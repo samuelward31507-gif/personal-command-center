@@ -419,7 +419,7 @@ export default function Dashboard() {
         return <Link href="/crm/scoreboard" className="v5-card s5-dials">
           <span className="v5-lab">Dials · last 5 weekdays</span>
           <span className="s5-hv"><span className="v5-kv">{sum}</span><span className="v5-muted">of {target * 5}</span></span>
-          <span className="s5-bars" role="img" aria-label={days.map(x => `${x.date}: ${x.calls}`).join(", ")}>{days.map(x => <span key={x.date} className="s5-bar"><i style={{ height: `${(x.calls / max) * 100}%`, background: x.calls >= target ? "var(--acc)" : "#c4c8cf" }} /><small>{new Date(x.date + "T12:00:00").toLocaleDateString("en-US", { weekday: "short" }).charAt(0)}</small></span>)}<u style={{ bottom: `${(target / max) * 100}%` }} /></span>
+          <span className="s5-bars" role="img" aria-label={days.map(x => `${x.date}: ${x.calls}`).join(", ")}>{days.map(x => <span key={x.date} className="s5-bar"><i style={{ height: `${(x.calls / max) * 100}%`, background: x.calls >= target ? "var(--acc)" : "var(--kx-c4c8cf)" }} /><small>{new Date(x.date + "T12:00:00").toLocaleDateString("en-US", { weekday: "short" }).charAt(0)}</small></span>)}<u style={{ bottom: `${(target / max) * 100}%` }} /></span>
           <span className="v5-muted">today {b?.today.calls ?? 0} of {target}{b?.streak ? ` · ${b.streak}-day streak` : ""}</span>
         </Link>; })()}
       {(() => { // Open deals by stage
@@ -466,7 +466,7 @@ export default function Dashboard() {
       {waiting.length > 0 && <section className="td-sec td-side-sec">
         <div className="td-sh">Waiting on you<span className="ct">{waiting.length}</span></div>
         <div className="td-card">{waiting.map(t => <Link key={t.key} className="td-mt" href={t.href} target={t.href.startsWith("http") ? "_blank" : undefined}>
-          <span className="dot" style={{ background: t.overdue ? "#F2431D" : "#b5bdc9" }} /><b>{t.title}</b>{t.why && <span className="what">{t.why}</span>}<span className="t">{t.action}</span>
+          <span className="dot" style={{ background: t.overdue ? "var(--kx-f2431d)" : "var(--kx-b5bdc9)" }} /><b>{t.title}</b>{t.why && <span className="what">{t.why}</span>}<span className="t">{t.action}</span>
         </Link>)}</div>
       </section>}
 
@@ -476,7 +476,7 @@ export default function Dashboard() {
           {events === null ? <p className="td-empty">Loading…</p> : upcoming.length === 0 ? <p className="td-empty">Nothing booked today or tomorrow. Meetings come from dials.</p>
             : upcoming.slice(0, 5).map((e, i) => { const k = stepOf(e); const done = false; const who = e.contactCompany || e.contactName || e.title;
               return <div key={e.id} className="td-mt">
-                <span className="dot" style={{ background: i === 0 ? "#16a34a" : "#e3a008" }} />
+                <span className="dot" style={{ background: i === 0 ? "var(--kx-16a34a)" : "var(--kx-e3a008)" }} />
                 <Logo name={who} size={20} />
                 <Link href={e.dealId ? `/crm/deals/${e.dealId}` : e.contactId ? `/crm?contact=${e.contactId}` : "/crm/calendar"} style={{ minWidth: 0, display: "flex", gap: 10, color: "inherit" }}><b>{who}</b><span className="what">{e.title !== who ? e.title : ""}</span></Link>
                 <span className="t">{when(e).day ? "Tomorrow, " : i === 0 && until(e.startsAt) ? until(e.startsAt) + " · " : ""}{when(e).t}</span>
@@ -489,11 +489,11 @@ export default function Dashboard() {
         <div className="td-sh">Grok<span className="ct">{grok.briefs.length}</span><span className="r">{grok.drafts > 0 ? `${grok.drafts} draft${grok.drafts === 1 ? "" : "s"} to check` : "last 24 hours"}</span></div>
         <div className="td-card">
           {grok.runs.map((r, i) => <div key={"r" + i} className="td-mt">
-            <span className="dot" style={{ background: r.status === "failed" ? "#F2431D" : "#b5bdc9" }} /><b>{r.agent}</b><span className="what">{r.summary || r.task}</span>
+            <span className="dot" style={{ background: r.status === "failed" ? "var(--kx-f2431d)" : "var(--kx-b5bdc9)" }} /><b>{r.agent}</b><span className="what">{r.summary || r.task}</span>
             <span className="t">{r.at ? new Date(r.at).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" }) : ""}</span>
           </div>)}
           {grok.briefs.slice(0, 8).map(b => <Link key={b.id} className="td-mt" href={b.contactId ? `/crm/call?contact=${b.contactId}` : "/crm"}>
-            <span className="dot" style={{ background: "#b5bdc9" }} /><b>{b.who || "A prospect"}</b><span className="what">{b.type === "meeting_brief" ? "Meeting brief" : "Researched"}</span>
+            <span className="dot" style={{ background: "var(--kx-b5bdc9)" }} /><b>{b.who || "A prospect"}</b><span className="what">{b.type === "meeting_brief" ? "Meeting brief" : "Researched"}</span>
           </Link>)}
           {grok.briefs.length > 8 && <p className="td-empty">and {grok.briefs.length - 8} more on the call screen</p>}
         </div>
@@ -544,7 +544,7 @@ export default function Dashboard() {
       <section className="db-goal">{!g ? null : g.gapAfterExpected <= 0 ? <><div className="u-h2-row"><h2 className="u-h2">Goal</h2></div><p className="db-goal-need">Collected plus expected covers {g ? usd(g.goal) : ""}. Keep billing on time.</p></> : <>
       <div className="u-h2-row"><h2 className="u-h2">What closes the gap to {usd(g.goal)} by {byLabel}</h2></div>
       <div className="db-goalbar" aria-label={`${g.progressPct}% collected`}><i className="is-paid" style={{ width: g.progressPct + "%" }} /><i className="is-exp" style={{ left: g.progressPct + "%", width: Math.max(0, g.withExpectedPct - g.progressPct) + "%" }} /></div>
-      <div className="u-legend" style={{ marginTop: 12 }}><span><i style={{ background: "#292c32" }} />Collected {usd(g.collected)}</span><span><i className="is-2" />Expected {usd(g.expected)}</span><span>Gap {usd(g.gapAfterExpected)}</span></div>
+      <div className="u-legend" style={{ marginTop: 12 }}><span><i style={{ background: "var(--kx-292c32)" }} />Collected {usd(g.collected)}</span><span><i className="is-2" />Expected {usd(g.expected)}</span><span>Gap {usd(g.gapAfterExpected)}</span></div>
       <p className="db-goal-need">{g.perDeal.filter(p => p.dealsNeeded).map((p, i) => <span key={p.label}>{i > 0 && " or "}<b>{p.dealsNeeded} {p.label.split(" · ")[0]} deal{p.dealsNeeded === 1 ? "" : "s"}</b></span>)} signed soon.</p>
     </>}</section>
     </div>

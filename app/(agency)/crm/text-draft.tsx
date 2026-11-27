@@ -38,11 +38,11 @@ export default function TextDraft({ ctx, contactId, who, onDone, primaryClass = 
   const [error, setError] = useState<string | null>(null);
 
   const tasks = ctx.tasks ?? [];
-  const taskLine = tasks.length ? <p style={{ margin: "8px 0 0", fontSize: 12.5, color: "#515862" }}>Added to Tasks: {tasks.map(t => `${t.title} · ${dueLabel(t.due, ctx.timeZone)}`).join("; ")}</p>
-    : ctx.closed ? <p style={{ margin: "8px 0 0", fontSize: 12.5, color: "#515862" }}>No answer after both redials. Closed out, no more reminders.</p> : null;
+  const taskLine = tasks.length ? <p style={{ margin: "8px 0 0", fontSize: 12.5, color: "var(--kx-515862)" }}>Added to Tasks: {tasks.map(t => `${t.title} · ${dueLabel(t.due, ctx.timeZone)}`).join("; ")}</p>
+    : ctx.closed ? <p style={{ margin: "8px 0 0", fontSize: 12.5, color: "var(--kx-515862)" }}>No answer after both redials. Closed out, no more reminders.</p> : null;
 
-  if (state === "sent" || state === "skipped") return <div style={box} role="status"><p style={{ margin: 0, fontSize: 13.5, color: "#25282d" }}>{state === "sent" ? `Logged: text sent to ${who}.` : "Skipped. Nothing was logged."}</p>{taskLine}</div>;
-  if (!ctx.template) return ctx.notice || taskLine ? <div style={box}>{ctx.notice && <p style={{ margin: 0, fontSize: 13.5, color: ctx.notice.startsWith("No texts") ? "#a31414" : "#c69619" }}>{ctx.notice}</p>}{taskLine}</div> : null;
+  if (state === "sent" || state === "skipped") return <div style={box} role="status"><p style={{ margin: 0, fontSize: 13.5, color: "var(--kx-25282d)" }}>{state === "sent" ? `Logged: text sent to ${who}.` : "Skipped. Nothing was logged."}</p>{taskLine}</div>;
+  if (!ctx.template) return ctx.notice || taskLine ? <div style={box}>{ctx.notice && <p style={{ margin: 0, fontSize: 13.5, color: ctx.notice.startsWith("No texts") ? "var(--kx-a31414)" : "var(--kx-c69619)" }}>{ctx.notice}</p>}{taskLine}</div> : null;
 
   const quiet = quietHoursWarning(new Date(), ctx.timeZone);
   const needsName = ctx.template === "T-INFO" && !ctx.firstName.trim();
@@ -64,13 +64,13 @@ export default function TextDraft({ ctx, contactId, who, onDone, primaryClass = 
     <div style={box}>
       <div style={{ display: "flex", justifyContent: "space-between", gap: 10, alignItems: "baseline", flexWrap: "wrap" }}>
         <b style={{ fontSize: 14 }}>{TEMPLATE_LABEL[ctx.template]} for {who}</b>
-        <span style={{ fontSize: 12, color: "#515862" }}>Nothing sends from Cinder. You send it from your phone.</span>
+        <span style={{ fontSize: 12, color: "var(--kx-515862)" }}>Nothing sends from Cinder. You send it from your phone.</span>
       </div>
       {needsName && <p style={warn}>No first name on this contact. Add one, or edit the greeting before you send.</p>}
       {quiet && <p style={warn}>{quiet}</p>}
       <textarea rows={7} value={body} onChange={e => { setBody(e.target.value); setEdited(true); }} aria-label="Text draft" style={{ ...field, marginTop: 10 }} />
-      <div style={{ display: "flex", justifyContent: "space-between", fontSize: 12, color: body.length > 320 ? "#c69619" : "#828891", marginTop: 4 }}>
-        <span>{edited ? <button type="button" onClick={() => { setEdited(false); setBody(generated); }} style={{ background: "none", border: 0, color: "#515862", padding: 0, cursor: "pointer", fontSize: 12 }}>Reset to template</button> : "Edit anything before you send."}</span>
+      <div style={{ display: "flex", justifyContent: "space-between", fontSize: 12, color: body.length > 320 ? "var(--kx-c69619)" : "var(--kx-828891)", marginTop: 4 }}>
+        <span>{edited ? <button type="button" onClick={() => { setEdited(false); setBody(generated); }} style={{ background: "none", border: 0, color: "var(--kx-515862)", padding: 0, cursor: "pointer", fontSize: 12 }}>Reset to template</button> : "Edit anything before you send."}</span>
         <span>{body.length} characters{body.length > 160 ? ` · ${Math.ceil(body.length / 153)} SMS segments` : ""}</span>
       </div>
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill,minmax(120px,1fr))", gap: 6, marginTop: 10 }}>
@@ -80,7 +80,7 @@ export default function TextDraft({ ctx, contactId, who, onDone, primaryClass = 
         <button type="button" className={quietClass} data-variant="primary" style={btn} disabled={state === "saving" || !body.trim()} onClick={() => void markSent()}>{state === "saving" ? "Logging…" : "Mark sent"}</button>
         <button type="button" className={quietClass} data-variant="primary" style={btn} onClick={() => setState("skipped")}>Skip</button>
       </div>
-      {error && <p style={{ ...warn, color: "#a31414" }} role="alert">{error}</p>}
+      {error && <p style={{ ...warn, color: "var(--kx-a31414)" }} role="alert">{error}</p>}
       {taskLine}
     </div>
   );

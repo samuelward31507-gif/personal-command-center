@@ -1,7 +1,7 @@
 /* Public lead form — matches the public website and the app: true black, neutral greys, Geist. */
 .st-page {
-  --st-night: #0a0a0a; --st-night-2: #131313; --st-line: #1f1f1f; --st-line-2: #2a2a2a;
-  --st-concrete: #767676; --st-fog: #a3a3a3; --st-paper: #ededed; --st-ember: #a3a3a3;
+  --st-night: var(--kx-0a0a0a); --st-night-2: var(--kx-131313); --st-line: var(--kx-1f1f1f); --st-line-2: var(--kx-2a2a2a);
+  --st-concrete: var(--kx-767676); --st-fog: var(--kx-a3a3a3); --st-paper: var(--kx-ededed); --st-ember: var(--kx-a3a3a3);
   min-height: 100vh; background: var(--st-night); color: var(--st-fog);
   font-family: var(--font-geist-sans), Inter, system-ui, sans-serif; -webkit-font-smoothing: antialiased;
 }
@@ -24,16 +24,16 @@
   width: 100%; padding: 12px 13px; border-radius: 10px; border: 1px solid var(--st-line-2) !important; background: var(--st-night) !important;
   color: var(--st-paper) !important; font: inherit; font-size: 16px; font-weight: 400; outline: none; transition: border-color .15s, box-shadow .15s;
 }
-.st-form ::placeholder { color: #5b6672; }
+.st-form ::placeholder { color: var(--kx-5b6672); }
 .st-form textarea { resize: vertical; }
 .st-form :is(input, select, textarea):focus { border-color: var(--st-fog) !important; box-shadow: 0 0 0 3px rgba(241,239,233,.08); }
-.st-form select:invalid { color: #5b6672 !important; }
-.st-err { margin: 16px 0 0; color: #f2a5a5 !important; font-size: 14.5px; }
+.st-form select:invalid { color: var(--kx-5b6672) !important; }
+.st-err { margin: 16px 0 0; color: var(--kx-f2a5a5) !important; font-size: 14.5px; }
 button.st-submit {
   margin-top: 22px; width: 100%; height: 46px; border: 0 !important; border-radius: 10px; background: var(--st-paper) !important; color: var(--st-night) !important;
   font: inherit; font-size: 15px; font-weight: 550; cursor: pointer; transition: background-color .15s;
 }
-button.st-submit:hover:not(:disabled) { background: #fff !important; }
+button.st-submit:hover:not(:disabled) { background: var(--kx-ffffff) !important; }
 button.st-submit:focus-visible { outline: 2px solid var(--st-paper); outline-offset: 3px; }
 button.st-submit:disabled { opacity: .6; }
 .st-fine { margin: 14px 0 0; font-size: 13px; line-height: 1.5; color: var(--st-concrete) !important; text-align: center; }
@@ -41,6 +41,6 @@ button.st-submit:disabled { opacity: .6; }
 .st-check { width: 52px; height: 52px; margin: 0 0 24px; display: grid; place-items: center; border-radius: 50%; border: 1px solid var(--st-line-2); color: var(--st-ember); font-size: 22px; font-weight: 700; }
 @media (max-width: 600px) { .st-grid { grid-template-columns: 1fr; } .st-form { padding: 20px; } }
 .st-grid label.st-check-row { display: grid; grid-template-columns: 18px minmax(0, 1fr); gap: 10px; align-items: start; font-size: 13px; font-weight: 400; line-height: 1.5; color: var(--st-concrete); cursor: pointer; }
-.st-check-row input { width: 16px; height: 16px; margin: 2px 0 0; accent-color: #ededed; cursor: pointer; }
+.st-check-row input { width: 16px; height: 16px; margin: 2px 0 0; accent-color: var(--kx-ededed); cursor: pointer; }
 .st-check-row a, .st-fine a { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
 .st-form .st-check-row input[type=checkbox] { width: 16px; height: 16px; padding: 0; border-radius: 4px; appearance: auto; -webkit-appearance: checkbox; }

@@ -41,7 +41,7 @@ function inline(text: string, key: string): ReactNode[] {
     if (m[1]) nodes.push(<strong key={k} style={{ color: C.text, fontWeight: 600 }}>{inline(m[1].slice(2, -2), k)}</strong>);
     else if (m[2]) {
       const url = m[2].replace(/[.,;:]+$/, "");
-      nodes.push(<a key={k} href={url} target="_blank" rel="noreferrer" style={{ color: C.accent, textDecoration: "none", borderBottom: "1px dotted #886a59", whiteSpace: "nowrap" }}>{host(url)}</a>);
+      nodes.push(<a key={k} href={url} target="_blank" rel="noreferrer" style={{ color: C.accent, textDecoration: "none", borderBottom: "1px dotted var(--kx-886a59)", whiteSpace: "nowrap" }}>{host(url)}</a>);
       if (url.length < m[2].length) nodes.push(m[2].slice(url.length));
     } else if (m[3]) {
       const color = TAGS[m[3]];
@@ -121,14 +121,14 @@ export function AuditReport({ audit }: { audit: AuditView }) {
         {fit && <span style={{ color: fit.fg, background: fit.bg, border: `1px solid ${fit.border}`, borderRadius: 999, padding: "4px 11px", fontWeight: 700, fontSize: 12 }}>{fit.label}</span>}
         <span style={{ border: `1px solid ${C.line}`, borderRadius: 999, padding: "4px 11px" }}>{audit.confidence} confidence</span>
         {audit.officialWebsite
-          ? <a href={audit.officialWebsite} target="_blank" rel="noreferrer" style={{ border: `1px solid ${C.line}`, borderRadius: 999, padding: "4px 11px", color: C.body, textDecoration: "none" }}>{host(audit.officialWebsite)} <span style={{ color: audit.websiteStatus === "verified" ? "#181a1e" : "var(--u-ember-ink)" }}>{audit.websiteStatus === "verified" ? "✓ verified" : `· ${(audit.websiteStatus ?? "unverified").replace("_", " ")}`}</span></a>
+          ? <a href={audit.officialWebsite} target="_blank" rel="noreferrer" style={{ border: `1px solid ${C.line}`, borderRadius: 999, padding: "4px 11px", color: C.body, textDecoration: "none" }}>{host(audit.officialWebsite)} <span style={{ color: audit.websiteStatus === "verified" ? "var(--kx-181a1e)" : "var(--u-ember-ink)" }}>{audit.websiteStatus === "verified" ? "✓ verified" : `· ${(audit.websiteStatus ?? "unverified").replace("_", " ")}`}</span></a>
           : <span style={{ border: `1px solid ${C.line}`, borderRadius: 999, padding: "4px 11px", color: "var(--u-ember-ink)" }}>No website found</span>}
       </div>
       {verdict && <p style={{ margin: 0, padding: "12px 14px", background: C.inset, borderLeft: `3px solid ${fit?.fg ?? C.accent}`, borderRadius: 8, fontSize: 14.5, lineHeight: 1.6, color: C.text }}>{inline(verdict.replace(/\*\*/g, ""), "verdict")}</p>}
-      {audit.incomplete && <p style={{ margin: 0, fontSize: 12.5, color: "#a31414" }}>Research stopped early. Treat this report as partial.</p>}
+      {audit.incomplete && <p style={{ margin: 0, fontSize: 12.5, color: "var(--kx-a31414)" }}>Research stopped early. Treat this report as partial.</p>}
     </header>
 
-    {sections.next && <div style={{ display: "flex", gap: 12, alignItems: "baseline", background: "#ffffff", border: "1px solid #dcddda", borderRadius: 12, padding: "13px 18px" }}>
+    {sections.next && <div style={{ display: "flex", gap: 12, alignItems: "baseline", background: "var(--kx-ffffff)", border: "1px solid var(--kx-dcddda)", borderRadius: 12, padding: "13px 18px" }}>
       <span style={{ fontSize: 10.5, fontWeight: 700, letterSpacing: 1.4, color: C.accent, whiteSpace: "nowrap" }}>Next step</span>
       <div style={{ fontSize: 13.5, lineHeight: 1.6, color: C.text }}>{inline(sections.next, "next")}</div>
     </div>}

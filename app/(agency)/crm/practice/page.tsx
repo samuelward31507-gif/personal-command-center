@@ -54,7 +54,7 @@ export default function PracticePage() {
     {hist.length > 0 && (() => { const last = hist[hist.length - 1].score, firstS = hist[0].score, w = 260, h = 46, mx = 100;
       const pts = hist.map((x, i) => `${hist.length === 1 ? w : (i / (hist.length - 1)) * w},${h - 3 - (x.score / mx) * (h - 6)}`).join(" ");
       return <div className="u-figs" style={{ marginTop: 20 }}><div className="u-fig"><span className="u-fig-k">Score · last {hist.length} {hist.length === 1 ? "rep" : "reps"}</span>
-        <div className="u-fig-v">{last}{hist.length > 1 && <small style={{ fontSize: 13, marginLeft: 8, color: last >= firstS ? "#15803d" : "#4a4f57" }}>{last >= firstS ? "+" : ""}{last - firstS} since {new Date(hist[0].at).toLocaleDateString("en-US", { month: "short", day: "numeric" })}</small>}</div>
+        <div className="u-fig-v">{last}{hist.length > 1 && <small style={{ fontSize: 13, marginLeft: 8, color: last >= firstS ? "var(--kx-15803d)" : "var(--kx-4a4f57)" }}>{last >= firstS ? "+" : ""}{last - firstS} since {new Date(hist[0].at).toLocaleDateString("en-US", { month: "short", day: "numeric" })}</small>}</div>
         <svg width={w} height={h} viewBox={`0 0 ${w} ${h}`} role="img" aria-label={`Scores: ${hist.map(x => x.score).join(", ")}`} style={{ marginTop: 8, overflow: "visible" }}><polyline points={pts} fill="none" stroke="#f2431d" strokeWidth="1.75" strokeLinejoin="round" strokeLinecap="round" /></svg></div></div>; })()}
     <p className="u-note pr-intro">Cinder plays a contractor who doesn’t want to talk to you. Get through the opener, handle the objections, ask for the meeting. Then you get scored.</p>
 

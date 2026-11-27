@@ -1,5 +1,5 @@
 /* Speed test + Loom script (under the research card) */
-.sl { margin: 10px 0 4px; padding: 12px 14px; border-radius: 12px; background: #fff; box-shadow: 0 0 0 1px var(--k-line2), 0 1px 2px rgba(0, 22, 62, .04); }
+.sl { margin: 10px 0 4px; padding: 12px 14px; border-radius: 12px; background: var(--kx-ffffff); box-shadow: 0 0 0 1px var(--k-line2), 0 1px 2px rgba(0, 22, 62, .04); }
 .sl-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .sl-k { font: 600 12.5px/1 var(--k-ff); color: var(--k-g2); margin-right: 4px; }
 .sl-hint { font-size: 13px; color: var(--k-g3); }

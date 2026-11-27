@@ -288,7 +288,7 @@ export default function OutboundPage() {
           })}
           {gmail?.connected && <>
             <div className="ob-lab"><span>In the sequence</span><span>{seq.total} {seq.total === 1 ? "person" : "people"}</span></div>
-            <div className="ob-seq" aria-hidden="true">{(["intro", "follow_up", "breakup"] as const).map((k, i) => <i key={k} style={{ flexGrow: Math.max(seq[k], seq.total ? 0 : 1), background: ["#1c1d1f", "#8a919c", "#d3d8df"][i] }} />)}</div>
+            <div className="ob-seq" aria-hidden="true">{(["intro", "follow_up", "breakup"] as const).map((k, i) => <i key={k} style={{ flexGrow: Math.max(seq[k], seq.total ? 0 : 1), background: ["var(--kx-1c1d1f)", "var(--kx-8a919c)", "var(--kx-d3d8df)"][i] }} />)}</div>
             <div className="ob-seqk"><span>First · {seq.intro}</span><span>Follow-up · {seq.follow_up}</span><span>Last · {seq.breakup}</span></div>
             {seq.due > 0 && <p className="ob-due">{seq.due} follow-up{seq.due === 1 ? "" : "s"} due. {autopilot?.enabled ? "Autopilot sends them on its next run." : <Link href="/crm/email">Send them on the Email page</Link>}</p>}
           </>}
