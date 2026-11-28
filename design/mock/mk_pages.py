@@ -870,6 +870,43 @@ CSS = r"""
 .juk-n,.juk-c,.jug-g{grid-template-columns:minmax(0,1fr)}.juk-n>div{border-right:0;padding:22px 0;border-bottom:1px solid var(--dl)}.juk-n>div+div{padding-left:0}}
 @media(prefers-reduced-motion:reduce){.jux,.juh-pics,.juh-fill,.juh-trk span i{animation:none!important;opacity:1}}
 
+@keyframes jbo{0%,16%{background:#fff;color:#17181a;box-shadow:inset 0 0 0 1.5px #17181a}18%{background:#266df1;color:#fff;box-shadow:inset 0 0 0 1.5px #266df1}21%,94%{background:#eef3fe;color:#266df1;box-shadow:inset 0 0 0 1.5px #266df1}100%{background:#fff;color:#17181a}}@keyframes jbd{0%,62%{background:#fff;color:#17181a;box-shadow:inset 0 0 0 1.5px #17181a}64%{background:#17181a;color:#fff}67%,94%{background:#f3f4f6;color:#17181a;box-shadow:inset 0 0 0 1.5px #17181a}100%{background:#fff}}@keyframes jboe{0%,20%{opacity:0}22%,94%{opacity:1}100%{opacity:0}}@keyframes jbde{0%,66%{opacity:0}68%,94%{opacity:1}100%{opacity:0}}@keyframes jw1{0%{left:0;opacity:0}17%{left:0;opacity:0}17.3%{left:0;opacity:1}20%{left:100%;opacity:1}20.3%{left:100%;opacity:0}63%{left:0;opacity:0}63.3%{left:0;opacity:1}66%{left:100%;opacity:1}66.3%{left:100%;opacity:0}100%{left:100%;opacity:0}}@keyframes jw2{0%{left:0;opacity:0}6%{left:0;opacity:0}6.3%{left:0;opacity:1}9%{left:100%;opacity:1}9.3%{left:100%;opacity:0}18%{left:0;opacity:0}18.3%{left:0;opacity:1}21%{left:100%;opacity:1}21.3%{left:100%;opacity:0}30%{left:0;opacity:0}30.3%{left:0;opacity:1}33%{left:100%;opacity:1}33.3%{left:100%;opacity:0}50%{left:0;opacity:0}50.3%{left:0;opacity:1}53%{left:100%;opacity:1}53.3%{left:100%;opacity:0}64%{left:0;opacity:0}64.3%{left:0;opacity:1}67%{left:100%;opacity:1}67.3%{left:100%;opacity:0}100%{left:100%;opacity:0}}/* job updates v2: three synced windows */
+.juh-t{display:block;text-align:center;padding:clamp(80px,7.5vw,130px) var(--pad) clamp(40px,3.6vw,64px);border-left:1px solid var(--ln);border-right:1px solid var(--ln)}.juh-t .fu-lab{display:inline-block}
+.juh h1{margin:22px auto 0;max-width:12em}.juh .sub{margin:24px auto 0;max-width:34em}.juh .cta{justify-content:center}
+.juh-p{display:block;border-left:1px solid var(--ln);border-right:1px solid var(--ln);border-top:1px solid var(--ln);padding:clamp(40px,4vw,64px) 24px 32px}
+.juh-row{display:flex;justify-content:center;align-items:flex-start}.juh-a,.juh-o{padding-top:64px}.juh-wire{margin-top:200px}.juh-col{display:flex;flex-direction:column;align-items:center}
+.juh-cap{margin:0 0 14px;font:500 10.5px/1 "Geist Mono",monospace;color:#8a8d93}
+.juh-c .juh-ph{width:280px;height:572px}
+.juh-tp{width:206px;padding:14px;box-sizing:border-box;border-radius:30px;background:#fff;box-shadow:0 0 0 1.5px #17181a,0 30px 60px -40px rgba(30,40,110,.35)}
+.juh-tpt{margin:6px 0 10px;text-align:center;font:500 10px/1 "Geist Mono",monospace;color:#9a9da3}.juh-tj{padding:12px;border-radius:12px;background:#f5f6f8}.juh-tj b{display:block;font-size:14px}.juh-tj span{display:block;margin-top:3px;font-size:11.5px;color:#5d6068}
+.juh-btn{position:relative;margin-top:9px;padding:13px;border-radius:11px;text-align:center;font-size:13.5px;font-weight:600;background:#fff;box-shadow:inset 0 0 0 1.5px #17181a}
+.juh-btn em{position:absolute;right:12px;top:50%;transform:translateY(-50%);font:500 10px/1 "Geist Mono",monospace;font-style:normal;opacity:0}
+.jbo{animation:jbo 16s infinite}.jbo em{animation:jboe 16s infinite}.jbd{animation:jbd 16s infinite}.jbd em{animation:jbde 16s infinite}
+.juh-tn{margin:12px 0 2px;text-align:center;font:500 10px/1.3 "Geist Mono",monospace;color:#9a9da3}
+.juh-wire{position:relative;flex:none;width:clamp(36px,5vw,84px);height:1.5px;background:repeating-linear-gradient(90deg,#c9ccd3 0 4px,transparent 4px 8px)}
+.juh-wire u{position:absolute;top:-4px;left:0;width:9.5px;height:9.5px;margin-left:-5px;background:#266df1;opacity:0}.jw1 u{animation:jw1 16s linear infinite}.jw2 u{animation:jw2 16s linear infinite}
+.juh-ow{width:330px;border-radius:12px;background:#fff;box-shadow:0 0 0 1px rgba(23,24,26,.1),0 30px 60px -40px rgba(30,40,110,.35);overflow:hidden}
+.juh-obar{display:flex;align-items:center;gap:8px;height:42px;padding:0 14px;border-bottom:1px solid #ececef;font-size:12.5px}.juh-obar .mk{width:14px;height:14px}.juh-obar span{color:#8a8d93}
+.juh-ol{padding:6px 14px}.juh-oi{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;padding:10px 0;border-bottom:1px solid #f0f0f3;opacity:0;animation:16s infinite both}
+.juh-oi span{grid-row:1/3;font:500 10px/1.5 "Geist Mono",monospace;color:#9a9da3;width:70px}.juh-oi b{font-size:12.5px;font-weight:600}.juh-oi em{font-style:normal;font-size:11.5px;color:#266df1}
+.juh-oi.jo1{animation-name:jux1}.juh-oi.jo2{animation-name:jux2}.juh-oi.jo3{animation-name:jux3}.juh-oi.jo5{animation-name:jux5}.juh-oi.jo6{animation-name:jux6}
+.juh-os{padding:12px 14px 14px;border-top:1.5px solid #17181a}.juh-os div{display:flex;justify-content:space-between;padding:4px 0;font-size:12.5px}.juh-os span{color:#5d6068}.juh-os b{font:600 14px/1 "Geist Mono",monospace;color:#266df1}
+.juh-x{text-align:center}
+/* one tap v2: live map */
+.jut-card{width:100%;max-width:560px;position:relative;background:#fff;box-shadow:inset 0 0 0 1px #17181a}
+.jut-top{display:flex;gap:12px;align-items:center;padding:13px 16px;border-bottom:1px solid #17181a;font-size:14px}.jut-top span{color:#8a8d93}.jut-top em{margin-left:auto;font:500 10.5px/1 "Geist Mono",monospace;font-style:normal;color:#9a9da3}
+.jut-card svg{display:block;width:100%;height:auto}.jut-gr path{stroke:#eef0f3;stroke-width:1}
+.jut-rt{fill:none;stroke:#c9ccd3;stroke-width:1.5;stroke-dasharray:5 5}.jut-rd{fill:none;stroke:#266df1;stroke-width:2.5;stroke-dasharray:1;stroke-dashoffset:calc(1 - var(--p,0)*1.15)}
+.jut-home{fill:#17181a}.jut-vr{fill:#266df1;stroke:rgba(38,109,241,.22);stroke-width:8;paint-order:stroke}
+@property --eta{syntax:"<integer>";inherits:true;initial-value:20}
+.jut-ft{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 16px;border-top:1px solid #17181a}.jut-ft span{display:block;font:500 10.5px/1 "Geist Mono",monospace;color:#9a9da3}
+.jut-eta{--eta:calc(20 - 20*min(var(--p,0)*1.15,1));counter-reset:eta var(--eta);display:block;margin-top:6px;font-size:18px;font-weight:600;letter-spacing:-.02em}
+.jut-bt{display:flex;gap:6px}.jut-bt i{font-style:normal;font-size:12.5px;font-weight:600;padding:9px 12px;border-radius:9px;box-shadow:inset 0 0 0 1.5px #17181a}
+.jut-out{display:grid;grid-template-columns:1fr 1fr;gap:0 16px;margin:0;padding:12px 16px 14px;border-top:1px solid #eef0f3}
+/* black: bigger timelines */
+.juk-tl{padding:26px 30px 38px}.juk-tl>p{font-size:12px}.juk-ax{height:150px;top:56px;margin-top:24px}.juk-ax>span{font-size:11px}.juk-ev i{width:13px;height:13px;left:-6.5px;top:-1px}.juk-ev b{font-size:15px}
+@media(max-width:860px){.juh-row{flex-direction:column;align-items:center}.juh-o{padding-top:0}.juh-a,.juh-wire{display:none}.juh-c .juh-ph{width:270px;height:560px}.juh-o{margin-top:24px;width:100%}.juh-ow{width:100%}.juh-p{padding:32px 16px 24px}
+.jut-card{max-width:none}.jut-out{display:none}.jut-top em,.jut-top span{display:none}.jut-ft{padding:10px 12px}.jut-eta{font-size:15px}.jut-bt i{padding:7px 9px;font-size:11.5px}.juk-ax{height:auto;top:0}}
 /* the full picture */
 .fx{border-top:1px solid var(--ln)}.fx-a,.fx-q{background:#fff}.fx-b{background:#f3f4f6}.fx-c2{background:#fff}.fx-c2 .fx-i{background:#fcfcfd radial-gradient(circle,#d3d6de .8px,transparent 1.2px) 0 0/10px 10px}
 .fx-i{border-left:1px solid var(--ln);border-right:1px solid var(--ln);padding:clamp(88px,7vw,140px) var(--pad)}
@@ -6070,13 +6107,25 @@ _JM = [('o', 'Booked: Thursday, 1 to 3 PM. Alex will be with you.', 'Mon 10:02 A
        ('c', 'No problem, thanks for the heads-up', 'Thu 2:03 PM'),
        ('o', 'Work has started. Should be done around 4 PM.', 'Thu 2:31 PM'),
        ('o', 'All done. Photos of the finished work below.', 'Thu 3:54 PM')]
-JUHERO = ('<section class="juh"><div class="w juh-g"><div class="juh-t"><p class="fu-lab">Job updates</p><h1>%s</h1><p class="sub">%s</p><div class="cta">%s%s</div></div>'
-          '<div class="juh-p"><div class="juh-trk"><i class="juh-fill"></i>%s</div>'
-          '<div class="juh-ph"><div class="juh-top"><span>Cinder Revenue</span><em>Text message</em></div><div class="juh-th">%s<div class="juh-pics jux6"><i></i><i></i></div></div></div>'
-          '<div class="juh-off"><span>Texts your office sent</span><b>0</b></div><p class="juh-x">Example business. Sample data.</p></div></div></section>'
+_JO = [('Mon 10:02 AM', 'Booking confirmed', 'Sent automatically', 'jo1'), ('Thu 1:48 PM', 'On the way, arriving 2:10', 'Sent when Alex tapped', 'jo2'),
+       ('Thu 2:02 PM', 'Running late, new time 2:25', 'Sent when the job before ran over', 'jo3'), ('Thu 2:31 PM', 'Work started', 'Logged on arrival', 'jo5'),
+       ('Thu 3:54 PM', 'Done, two photos sent', 'Invoice drafted', 'jo6')]
+JUHERO = ('<section class="juh"><div class="w juh-t"><p class="fu-lab">Job updates</p><h1>%s</h1><p class="sub">%s</p><div class="cta">%s%s</div></div>'
+          '<div class="w juh-p"><div class="juh-row">'
+          '<div class="juh-col juh-a"><p class="juh-cap">Alex&rsquo;s phone</p><div class="juh-tp"><p class="juh-tpt">Next job</p><div class="juh-tj"><b>Kim A.</b><span>Thu 2:10 PM</span><span>14 Elm Ct</span></div>'
+          '<div class="juh-btn jbo">On my way<em>Sent</em></div><div class="juh-btn jbd">Done<em>Sent</em></div><p class="juh-tn">Two taps. Nothing to type.</p></div></div>'
+          '<i class="juh-wire jw1"><u></u></i>'
+          '<div class="juh-col juh-c"><p class="juh-cap">Kim&rsquo;s phone</p><div class="juh-trk"><i class="juh-fill"></i>%s</div>'
+          '<div class="juh-ph"><div class="juh-top"><span>Cinder Revenue</span><em>Text message</em></div><div class="juh-th">%s<div class="juh-pics jux6"><i></i><i></i></div></div></div></div>'
+          '<i class="juh-wire jw2"><u></u></i>'
+          '<div class="juh-col juh-o"><p class="juh-cap">Your office</p><div class="juh-ow"><div class="juh-obar">@@MARK@@<b>Cinder Revenue</b><span>Kim A. &middot; updates</span></div>'
+          '<div class="juh-ol">%s</div><div class="juh-os"><div><span>Texts your office typed</span><b>0</b></div><div><span>Calls from Kim</span><b>0</b></div></div></div></div>'
+          '</div><p class="juh-x">Example business. Sample data.</p></div></section>'
           % (ap(p['h1']), ap(p['lede']), BOOK, AUDITLINK,
              ''.join('<span class="jt%d" style="--x:%d"><i></i>%s</span>' % (k, k, t) for k, t in enumerate(('Booked', 'On the way', 'Started', 'Done'))),
-             ''.join('<div class="jux jux%d %s"><p>%s</p><span>%s</span></div>' % (k + 1, c, ap(t), when) for k, (c, t, when) in enumerate(_JM))))
+             ''.join('<div class="jux jux%d %s"><p>%s</p><span>%s</span></div>' % (k + 1, c, ap(t), when) for k, (c, t, when) in enumerate(_JM)),
+             ''.join('<div class="juh-oi %s"><span>%s</span><b>%s</b><em>%s</em></div>' % (c, t, ap(x), ap(y)) for t, x, y, c in _JO)))
+JUHERO = JUHERO.replace('@@MARK@@', H.mark)
 _juw = ap(p['line']).split()
 JUSTATE = ('<section class="dpst jus"><div class="w dpst-i" data-in=".1" style="--n:%d"><p class="fu-lab">The problem</p><h2>%s</h2><p class="dpst-s">%s</p></div></section>'
            % (len(_juw), ' '.join('<span style="--k:%d">%s</span>' % (k, w) for k, w in enumerate(_juw)), ap(X['job-updates'][0][1])))
@@ -6084,11 +6133,18 @@ _JT = [('On my way', 'One tap when the crew leaves.', 'The customer gets a text 
        ('Running late', 'Nobody taps anything.', 'If the job before runs over, the next customer hears about it before they start to wonder.'),
        ('Started', 'Logged when the crew arrives.', 'The customer knows work has begun and roughly when it will finish.'),
        ('Done', 'One tap when the work is finished.', 'A done message goes out, with photos if the crew took them, and the job is closed for invoicing.')]
+_JR = 'M60 300 C 140 300 150 210 230 200 S 330 120 400 140 S 500 90 540 70'
 JUTAP = ('<section class="jut"><div class="w jut-i"><div class="jut-h"><p class="fu-lab">One tap</p><h2>Your crew taps twice. The customer hears four times.</h2></div>'
-         '<div class="jut-sp" data-sp="all"><div class="jut-st"><div class="jut-ph"><p class="jut-pt">Alex &middot; next job</p><div class="jut-job"><b>Kim A.</b><span>2:10 PM &middot; Repair</span><span>14 Elm Ct</span></div>'
-         '<div class="jut-b jb1">On my way</div><div class="jut-b jb2">Done</div><div class="jut-out">%s</div></div></div>'
-         '<div class="jut-tx">%s</div></div></div></section>'
-         % (''.join('<p class="jo%d"><i></i>%s</p>' % (k, a) for k, (a, b, c) in enumerate(_JT)),
+         '<div class="jut-sp" data-sp="all"><div class="jut-st"><div class="jut-card"><div class="jut-top"><b>Alex &rarr; Kim A.</b><span>14 Elm Ct</span><em>Sample data</em></div>'
+         '<svg viewBox="0 0 600 360" aria-hidden="true"><g class="jut-gr">%s</g><path class="jut-rt" d="%s"/><path class="jut-rd" d="%s" pathLength="1"/>'
+         '<rect class="jut-home" x="532" y="62" width="16" height="16"/><rect class="jut-vr" x="-9" y="-9" width="18" height="18" transform="translate(60 300)"/></svg>'
+         '<div class="jut-ft"><div><span>Kim sees</span><b class="jut-eta">Arriving in 20 min</b></div><div class="jut-bt"><i class="jb1">On my way</i><i class="jb2">Done</i></div></div>'
+         '<div class="jut-out">%s</div></div></div>'
+         '<div class="jut-tx">%s</div></div></div>'
+         '<script>(function(){var sp=document.querySelector(".jut-sp"),pa=document.querySelector(".jut-rd"),v=document.querySelector(".jut-vr"),e=document.querySelector(".jut-eta");if(!sp||!pa||!v||!e)return;var L=pa.getTotalLength(),last=-1;'
+         'function f(){var t=parseFloat(getComputedStyle(sp).getPropertyValue("--p"))||0;t=Math.min(t*1.15,1);if(t!==last){last=t;var q=pa.getPointAtLength(L*t);v.setAttribute("transform","translate("+q.x.toFixed(1)+" "+q.y.toFixed(1)+")");var m=Math.round(20-20*t);e.textContent=t>=1?"Arrived":"Arriving in "+m+" min"}requestAnimationFrame(f)}requestAnimationFrame(f)})();</script></section>'
+         % (''.join('<path d="M%d 0 V360"/>' % x for x in range(0, 601, 40)) + ''.join('<path d="M0 %d H600"/>' % y for y in range(0, 361, 40)), _JR, _JR,
+            ''.join('<p class="jo%d"><i></i>%s</p>' % (k, a) for k, (a, b, c) in enumerate(_JT)),
             ''.join('<div class="jut-s"><span>0%d</span><h3>%s</h3><b>%s</b><p>%s</p></div>' % (k + 1, a, b, c) for k, (a, b, c) in enumerate(_JT))))
 JUBAR = ('<section class="jub" data-in=".02"><div class="jub-lab">%s</div><i class="jub-bar"></i>'
          '<div class="jub-tx"><div class="w"><h2>%s</h2></div></div></section>'
