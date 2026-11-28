@@ -826,3 +826,13 @@ Sam: not at homepage level, no real transition, wants all the themes on every pa
 - Transition extended (330vh): inboxes merge, replies land, then the inbox card folds to a line and a black band opens from that line up and down to fill the screen, "Nine messages. Nine replies. None of them typed by you." then black continues.
 - Black section gets a real diagram: "Every reply asks what you would ask." A Facebook message runs along a line through three gates (Job type: Repair, Address: Monument 80132, Timing: This week), each turning blue with a tick as the dot passes, into a white "Booked, Thu 11 AM" card; a top-to-bottom version on phones. The four points sit under it as a compact row with line drawings.
 Rule from Sam (standing): every page uses all the themes somewhere: white, black, grey band, dotted panel; plus one big transition and top diagrams.
+
+### 24v. After hours, rebuilt (Nov 28)
+Built to the all-themes rule from the first pass:
+- Hero split; on the dotted panel the 7 AM morning summary prints out of a black slot like a receipt (mono, dashed rules, scalloped edge): four overnight items, totals, "Waiting on you 0".
+- Problem on a grey band: a Voicemail card with two identical unknown-number messages at 2:07 and 2:12 AM; as you scroll each opens to what it was ("Needed someone tonight" red, "Needed a time next week" blue). "To voicemail they sound the same."
+- Transition: "Sorted while you sleep." Six overnight calls appear in the middle one at a time and fly into two lanes (Can wait / Urgent, red rule), each landing with its outcome; then the whole white sheet lifts away upward to black: "Only the real emergencies wake anyone." (sheet lift, new move).
+- On black: the on-call rota as a week line (Wed tonight lit), then "What counts as urgent" as a rules table with Rings on-call (white chip) or Booked / Answered (outline chip).
+- Questions printed as a slip on a grey panel.
+Gotcha (again): never use .w or bare one-letter state classes like w; .w is the page container. Use prefixed state classes (xu, xw).
+No trade wording: the old page had plumbing examples (burst pipe, water heater); replaced with generic ones.

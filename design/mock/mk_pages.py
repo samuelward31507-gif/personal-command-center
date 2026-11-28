@@ -450,6 +450,76 @@ CSS = r"""
 
 
 
+
+/* ============ after hours, rebuilt ============ */
+.ahr-r{padding:26px 24px 34px;background:#fff;color:#17181a;font:500 12.5px/1.5 "Geist Mono",monospace;box-shadow:0 0 0 1px rgba(23,24,26,.06),0 30px 60px -34px rgba(30,40,110,.45);-webkit-mask:radial-gradient(circle 7px at 50% 100%,#0000 97%,#000) bottom/16px 100% repeat-x;mask:radial-gradient(circle 7px at 50% 100%,#0000 97%,#000) bottom/16px 100% repeat-x}
+.ahr-r p.c{margin:0;text-align:center;letter-spacing:.04em;line-height:1.6}.ahr-r p.f{margin-top:14px;color:#8a8d93}
+.ahr-r hr{margin:16px 0;border:0;border-top:1.5px dashed #c9ccd2}
+.ahr-r .l{display:grid;grid-template-columns:5.6em minmax(0,1fr);gap:1px 10px;padding:6px 0}.ahr-r .l time{color:#8a8d93}.ahr-r .l b{grid-column:2;font-weight:500;color:#266df1}.ahr-r .l.u b{color:#e5484e}
+.ahr-r .t{display:flex;justify-content:space-between;padding:3px 0}.ahr-r .t b{font-weight:600}.ahr-r .t.k{margin-top:6px;padding-top:9px;border-top:1px solid #eef0f3;font-size:14px}
+.ahr-r .q{display:grid;gap:6px;padding:12px 0;border-bottom:1px dashed #e3e5e9}.ahr-r .q:last-of-type{border-bottom:0}.ahr-r .q b{font-weight:600;letter-spacing:.02em}.ahr-r .q span{font:400 15px/1.45 "Inter",system-ui,sans-serif;font-family:inherit;color:#5d6067}
+.ahh-g{display:grid;grid-template-columns:minmax(0,.95fr) minmax(0,1.05fr);min-height:min(880px,calc(100vh - 64px));border-left:1px solid var(--ln);border-right:1px solid var(--ln)}
+.ahh-t{align-self:center;padding:clamp(48px,5vw,96px) var(--pad)}.ahh h1{margin:22px 0 0;max-width:8em;font-size:clamp(48px,5vw,92px);line-height:.96;font-weight:600;letter-spacing:-.05em;white-space:normal}
+.ahh .sub{margin:26px 0 0;max-width:25em;font-size:clamp(16px,1.12vw,20px);line-height:1.45;color:var(--t2)}.ahh .cta{display:flex;flex-wrap:wrap;gap:10px;margin-top:34px}
+.ahh-p{position:relative;display:grid;place-items:center;padding:clamp(48px,5vw,90px) 24px clamp(64px,6vw,100px);border-left:1px solid var(--ln);background:#fcfcfd radial-gradient(circle,#d3d6de .8px,transparent 1.2px) 0 0/10px 10px}
+.ahh-s{position:relative;width:min(380px,88%);padding-top:10px}
+.ahh-slot{position:absolute;z-index:2;top:0;left:-16px;right:-16px;height:16px;border-radius:9px;background:#17181a;box-shadow:0 10px 20px -8px rgba(0,0,0,.35)}
+.ahh-pp{overflow:hidden;padding:0 4px 30px;margin:0 -4px}.ahh-pp .ahr-r{animation:ahprint 2.4s .35s cubic-bezier(.3,.6,.25,1) both}
+@keyframes ahprint{from{transform:translateY(-100%)}}
+.ahh-x{position:absolute;left:24px;bottom:16px;margin:0;font:500 11px/1 "Geist Mono",monospace;color:var(--t3)}
+@media(prefers-reduced-motion:reduce){.ahh-pp .ahr-r{animation:none}}
+/* two voicemails that sound the same */
+.ahp{border-top:1px solid var(--ln);background:#f3f4f6}.ahp-g{display:grid;grid-template-columns:minmax(0,.95fr) minmax(0,1.05fr);gap:clamp(32px,5vw,96px);padding:clamp(96px,8vw,150px) var(--pad);border-left:1px solid var(--ln);border-right:1px solid var(--ln)}
+.ahp-t{align-self:center}.ahp-t h2{margin:22px 0 0;max-width:10em;font:400 clamp(40px,4.4vw,80px)/1.02 Georgia,"Times New Roman",serif;letter-spacing:-.03em}.ahp-t>p:not(.fu-lab){margin:22px 0 0;max-width:26em;font-size:clamp(16px,1.1vw,19px);line-height:1.45;color:var(--t2)}
+.ahp-t ul{list-style:none;margin:34px 0 0;padding:0;max-width:28em;border-top:1px solid #dcdee3}.ahp-t li{padding:13px 0;border-bottom:1px solid #dcdee3;font-size:clamp(15px,1vw,17.5px);font-weight:500;letter-spacing:-.01em}
+.ahp-p{display:grid;place-items:center}.ahp-c{width:100%;max-width:540px;border-radius:18px;background:#fff;box-shadow:0 0 0 1px rgba(23,24,26,.07),0 40px 80px -44px rgba(30,40,110,.45);overflow:hidden}
+.ahp-h{display:flex;align-items:center;gap:10px;padding:16px 20px;border-bottom:1px solid #eef0f3;font-size:14px}.ahp-h b{font-weight:600}.ahp-h span{color:var(--t2);font-size:13px}.ahp-h em{margin-left:auto;font:500 11px/1 "Geist Mono",monospace;font-style:normal;color:#8a8d93}
+.ahp-r{--v:clamp(0,calc(var(--p,1)*4 - var(--i)*.9 - 1.1),1);border-bottom:1px solid #f0f1f4}.ahp-r:last-of-type{border-bottom:0}
+.ahp-v{display:grid;grid-template-columns:24px auto minmax(0,1fr) auto;gap:14px;align-items:center;padding:16px 20px}
+.ahp-v svg{width:22px;height:22px;fill:none;stroke:#17181a;stroke-width:1.5}.ahp-v b{display:block;font-size:14.5px;font-weight:600}.ahp-v div span{display:block;margin-top:2px;font:500 11.5px/1 "Geist Mono",monospace;color:#8a8d93}
+.ahp-v u{display:flex;align-items:center;gap:2px;height:26px;text-decoration:none}.ahp-v u i{flex:1;max-width:5px;border-radius:2px;background:#c9ccd2}.ahp-v time{font:500 12px/1 "Geist Mono",monospace;color:#8a8d93}
+.ahp-w{display:grid;gap:10px;max-height:calc(var(--v)*140px);padding:0 20px calc(var(--v)*18px) 58px;overflow:hidden;opacity:var(--v)}
+.ahp-w p{margin:0;font-size:15.5px;line-height:1.42}.ahp-w em{display:flex;align-items:center;gap:8px;font:500 12px/1 "Geist Mono",monospace;font-style:normal;color:#266df1}.ahp-w em::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}.ahp-r.xu .ahp-w em{color:#e5484e}
+.ahp-f{--v:clamp(0,calc(var(--p,1)*4 - 3.2),1);margin:0;padding:16px 20px 18px;background:#fbfbfc;border-top:1px solid #eef0f3;font:400 clamp(17px,1.3vw,21px)/1.35 Georgia,"Times New Roman",serif;opacity:calc(.3 + var(--v)*.7)}
+/* the night sorted into two lanes, then the white sheet lifts to black */
+.aht{--q:var(--p,1);position:relative;height:320vh}
+.aht-s{position:sticky;top:0;height:100vh;overflow:hidden;background:#101010}
+.aht-e{--v:clamp(0,calc((var(--q) - .76)*7),1);position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:18px;padding:0 24px;text-align:center;color:#fff;opacity:var(--v);transform:translateY(calc((1 - var(--v))*16px))}
+.aht-e p{margin:0;max-width:12em;font:400 clamp(44px,5.4vw,100px)/1.02 Georgia,"Times New Roman",serif;letter-spacing:-.035em}.aht-e span{max-width:30em;font-size:clamp(16px,1.2vw,21px);line-height:1.45;color:#a3a5aa}
+.aht-p{--g:clamp(0,calc((var(--q) - .6)/.22),1);position:absolute;inset:0;background:#fff;box-shadow:0 40px 80px rgba(0,0,0,.5);transform:translateY(calc(var(--g)*var(--g)*(3 - 2*var(--g))*-100%))}
+.aht-w{height:100%;border-left:1px solid var(--ln);border-right:1px solid var(--ln)}
+.aht-h{position:absolute;left:0;right:0;top:clamp(80px,9vh,110px);text-align:center}.aht-h .fu-lab{display:inline-block}.aht-h h2{margin:14px 0 0;font:400 clamp(36px,3.6vw,64px)/1.02 Georgia,"Times New Roman",serif;letter-spacing:-.03em}
+.aht-l.w{position:absolute;left:0;right:0;top:calc(clamp(80px,9vh,110px) + clamp(90px,10vw,130px));display:grid;grid-template-columns:1fr 1fr;gap:clamp(40px,6vw,120px);padding:0 var(--pad);box-sizing:border-box;border:0}
+.aht-lh{padding-top:12px;border-top:2px solid #17181a}.aht-lh.u{border-top-color:#e5484e}.aht-lh b{display:block;font-size:17px;font-weight:600;letter-spacing:-.015em}.aht-lh span{display:block;margin-top:4px;font-size:13.5px;color:var(--t2)}
+.aht-k{--a:clamp(0,calc((var(--q) - var(--t0))*30),1);--g2:clamp(0,calc((var(--q) - var(--t0) - .02)/.05),1);--s:calc(var(--g2)*var(--g2)*(3 - 2*var(--g2)));position:absolute;z-index:1;left:calc(50% + (var(--x)*1% - 50%)*var(--s));top:calc(56% + (var(--y)*1% + 6% - 56%)*var(--s));width:min(360px,36vw);display:grid;grid-template-columns:5.2em minmax(0,1fr);gap:2px 12px;padding:14px 16px;border-radius:14px;background:#fff;box-shadow:0 0 0 1px rgba(23,24,26,.08),0 20px 40px -24px rgba(30,40,110,.45);opacity:var(--a);transform:translate(-50%,-50%) scale(calc(.92 + var(--a)*.08))}
+.aht-k time{font:500 11.5px/1.6 "Geist Mono",monospace;color:#8a8d93}.aht-k b{font-size:14.5px;font-weight:560;letter-spacing:-.01em}.aht-k em{grid-column:2;display:flex;align-items:center;gap:7px;font:500 11.5px/1.4 "Geist Mono",monospace;font-style:normal;color:#266df1;opacity:clamp(0,calc((var(--s) - .85)*8),1)}.aht-k em::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+.aht-k.xu{box-shadow:inset 3px 0 0 #e5484e,0 0 0 1px rgba(23,24,26,.08),0 20px 40px -24px rgba(30,40,110,.45)}.aht-k.xu em{color:#e5484e}
+.aht:not(.sp-live){--q:.55;height:auto}.aht:not(.sp-live) .aht-s{position:relative;height:900px}.aht:not(.sp-live) .aht-e{display:none}
+/* on call, on black */
+.ahb{position:relative;background:var(--dk);color:#fff}
+.ahb::after{content:"";position:absolute;bottom:0;left:max(100px,calc((100vw - 1390px)/2));right:max(100px,calc((100vw - 1390px)/2));height:240px;pointer-events:none;background:repeating-linear-gradient(90deg,rgba(255,255,255,.075) 0 1px,transparent 1px 7px);-webkit-mask-image:linear-gradient(0deg,#000,transparent);mask-image:linear-gradient(0deg,#000,transparent)}
+.ahb-i{position:relative;z-index:1;border-left:1px solid var(--dl);border-right:1px solid var(--dl);padding:clamp(60px,5vw,100px) var(--pad) clamp(170px,14vw,250px)}
+.ahb-h{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:24px 64px;align-items:end}.ahb-h .fu-lab{grid-column:1/-1;color:#8f9197}
+.ahb-h h2{margin:0;max-width:11em;font:400 clamp(40px,4.4vw,80px)/1.02 Georgia,"Times New Roman",serif;letter-spacing:-.03em}.ahb-h p:last-child{margin:0;max-width:26em;font-size:clamp(16px,1.1vw,19px);line-height:1.45;color:#a3a5aa}
+.ahb-r{position:relative;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));margin-top:clamp(64px,5.6vw,104px);padding:28px 0 32px;border-top:1px solid var(--dl);border-bottom:1px solid var(--dl)}
+.ahb-ln{position:absolute;left:0;right:0;top:66px;width:100%;height:20px;overflow:visible}.ahb-ln path{fill:none;stroke:rgba(255,255,255,.35);stroke-width:1.5;vector-effect:non-scaling-stroke;stroke-dasharray:1;stroke-dashoffset:calc(1 - clamp(0,calc(var(--p,1)*1.6 - .1),1))}
+.ahb-d{--v:clamp(0,calc(var(--p,1)*6 - var(--i)*.55 - .3),1);position:relative;display:grid;justify-items:center;gap:14px;text-align:center;opacity:calc(.25 + var(--v)*.75)}
+.ahb-d span{font:500 11px/1 "Geist Mono",monospace;text-transform:uppercase;letter-spacing:.06em;color:#8f9197}.ahb-d i{width:16px;height:16px;border-radius:50%;background:#101010;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.5)}
+.ahb-d b{font-size:clamp(13px,1vw,16px);font-weight:500;color:#a3a5aa}.ahb-d.on i{background:#fff;box-shadow:0 0 0 5px rgba(255,255,255,.12)}.ahb-d.on b{color:#fff;font-weight:600}.ahb-d em{font:500 11px/1 "Geist Mono",monospace;font-style:normal;color:#7fa8f7}
+.ahb-u{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:clamp(32px,5vw,96px);margin-top:clamp(80px,7vw,130px)}
+.ahb-uh h3{margin:0;font:400 clamp(30px,2.8vw,48px)/1.06 Georgia,"Times New Roman",serif;letter-spacing:-.025em}.ahb-uh p{margin:14px 0 0;font-size:clamp(15.5px,1.08vw,18.5px);color:#a3a5aa}
+.ahb-t{border-top:1px solid var(--dl)}
+.ahb-x{--v:clamp(0,calc(var(--p,1)*5 - var(--i)*.55 - .3),1);display:flex;align-items:center;justify-content:space-between;gap:24px;padding:18px 0;border-bottom:1px solid var(--dl);opacity:calc(.2 + var(--v)*.8);transform:translateX(calc((1 - var(--v))*14px))}
+.ahb-x p{margin:0;font-size:clamp(15.5px,1.1vw,19px);line-height:1.35}.ahb-x span{flex:none;padding:7px 12px;border-radius:999px;font:500 11.5px/1 "Geist Mono",monospace;box-shadow:inset 0 0 0 1px rgba(255,255,255,.25);color:#a3a5aa}.ahb-x.xu span{background:#fff;color:#101010;box-shadow:none}
+/* questions as a printed slip */
+.ahq{border-top:1px solid var(--ln)}.ahq-g{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);border-left:1px solid var(--ln);border-right:1px solid var(--ln)}
+.ahq-t{align-self:center;padding:clamp(96px,8vw,150px) var(--pad)}.ahq-t h2{margin:0;font:400 clamp(52px,6vw,110px)/1 Georgia,"Times New Roman",serif;letter-spacing:-.035em}.ahq-t p{margin:18px 0 0;font:500 12px/1 "Geist Mono",monospace;color:var(--t3)}
+.ahq-p{display:grid;place-items:center;padding:clamp(56px,5vw,96px) 24px;border-left:1px solid var(--ln);background:#f3f4f6}.ahq-p .ahr-r{width:min(460px,100%)}
+@media(max-width:860px){.ahh-g,.ahp-g,.ahq-g,.ahb-h,.ahb-u{grid-template-columns:minmax(0,1fr)}.ahh-g{min-height:0}.ahh-t{padding:44px 20px 36px}.ahh h1{font-size:46px}.ahh-p{border-left:0;border-top:1px solid var(--ln)}
+.ahp-v{grid-template-columns:22px minmax(0,1fr) auto}.ahp-v u{display:none}.ahp-w{padding-left:20px}
+.aht{height:280vh}.aht-k{width:44vw;grid-template-columns:minmax(0,1fr);padding:10px 11px}.aht-k b{font-size:12.5px}.aht-k em{grid-column:1;font-size:10.5px}.aht-k time{font-size:10px}.aht-l.w{gap:16px}.aht-lh span{display:none}
+.ahb-r{grid-template-columns:repeat(7,minmax(0,1fr));padding:20px 0}.ahb-d b{font-size:10.5px}.ahb-d span{font-size:9.5px}.ahb-ln{top:57px}.ahb-x{flex-direction:column;align-items:flex-start;gap:10px}
+.ahq-t{padding:64px var(--pad) 28px}.ahq-p{border-left:0;border-top:1px solid var(--ln);padding:32px 14px}}
 /* ============ messages and DMs, rebuilt ============ */
 .smh-g{display:grid;grid-template-columns:minmax(0,.95fr) minmax(0,1.05fr);min-height:min(860px,calc(100vh - 64px));border-left:1px solid var(--ln);border-right:1px solid var(--ln)}
 .smh-t{align-self:center;padding:clamp(48px,5vw,96px) var(--pad)}
@@ -1334,13 +1404,51 @@ ROTA = ('<div class="cd ro"><div class="rep-h"><span class="dot"></span><b>On ca
         % (SAMPLE, ''.join('<div class="%s"><b>%s</b><span>%s</span></div>' % x for x in [('', 'Mon', 'You'), ('', 'Tue', 'You'), ('o', 'Wed', 'Crew lead'), ('o', 'Thu', 'Crew lead'), ('', 'Fri', 'You'), ('o', 'Sat', 'Crew lead'), ('o', 'Sun', 'Crew lead')])))
 MORNING = ('<div class="cd mr mo"><div class="rep-h"><span class="dot"></span><b>Morning summary</b><span>7:00 AM</span><span class="tag">%s</span></div>'
            '<p>Overnight: 4 came in. 1 emergency went to on-call at 2:07 AM. 2 were booked. 1 question was answered. Nothing is waiting on you.</p></div>' % SAMPLE)
-AFTER_HOURS = ('<section class="dh"><div class="w dh-i"><span class="lb">Front desk</span><h1>%s</h1><p class="sub">%s</p><div class="cta">%s<a class="btn q" href="/free-audit">How the audit works</a></div>%s</div></section>'
-               % (ap(p['h1']), ap(p['lede']), BOOK, NIGHT)
-               + statement('The problem', X['after-hours'][0][0], ap(X['after-hours'][0][1]))
-               + sx('The burst pipe at 2 AM and the quote request at 2 AM', 'are not the same call.', TWO, 'wh')
-               + H.split('On call', 'The right person gets woken.', 'Emergencies ring your on-call number. Nothing else does. Whoever you set, on a rota you control.', ROTA)
-               + '<section class="sp sp-r"><div class="w sp-g"><div class="sp-p">%s</div><div class="sp-t"><span class="lb">The morning after</span><p class="st-t">You read what was handled. <span>Not what you missed.</span></p></div></div></section>' % MORNING
-               + qfold(p['faq'][:2] + [p['faq'][2]]) + CL)
+# --- After hours, rebuilt (Nov 28): the morning receipt printing in the hero (dots); two voicemails that sound the same, then what they were (grey);
+# the night's calls sorted into two lanes, then the white sheet lifts to black; the on-call rota and your rules on black; questions as a printed slip.
+_RC = [('9:14 PM', 'Quote request', 'Booked Tue 9 AM'), ('11:40 PM', 'Question about hours', 'Answered'), ('2:07 AM', 'Urgent, can&rsquo;t wait', 'On-call rang'), ('6:31 AM', 'Website form', 'Booked Thu 11 AM')]
+def _slip(head, rows, foot):
+    return ('<div class="ahr-r"><p class="c">%s</p>%s<p class="c f">%s</p></div>' % (head, rows, foot))
+AHRECEIPT = _slip('RIDGELINE SERVICES<br>OVERNIGHT, 6:00 PM TO 7:00 AM',
+                  '<hr>%s<hr><div class="t"><span>Came in</span><b>4</b></div><div class="t"><span>Woke someone</span><b>1</b></div><div class="t"><span>Booked</span><b>2</b></div><div class="t k"><span>Waiting on you</span><b>0</b></div><hr>'
+                  % ''.join('<div class="l%s"><time>%s</time><span>%s</span><b>%s</b></div>' % (' u' if 'On-call' in b else '', t, a, b) for t, a, b in _RC),
+                  'SENT TO YOUR PHONE, 7:00 AM')
+AHHERO = ('<section class="ahh"><div class="w ahh-g"><div class="ahh-t"><p class="fu-lab">After hours</p><h1>Nights and weekends, covered.</h1>'
+          '<p class="sub">Calls and messages that come in after you close get handled, and only the urgent ones reach whoever is on call.</p><div class="cta">%s%s</div></div>'
+          '<div class="ahh-p"><div class="ahh-s"><i class="ahh-slot"></i><div class="ahh-pp">%s</div></div><p class="ahh-x">What you read at 7 AM. Example business, sample data.</p></div></div></section>' % (BOOK, AUDITLINK, AHRECEIPT))
+_VM = [('2:07 AM', '0:23', 'u', '&ldquo;Something you put in last week stopped working, and it can&rsquo;t wait till morning.&rdquo;', 'Needed someone tonight'),
+       ('2:12 AM', '0:19', 'w', '&ldquo;Could I get a quote sometime next week?&rdquo;', 'Needed a time next week')]
+AHPROB = ('<section class="ahp"><div class="w ahp-g"><div class="ahp-t"><p class="fu-lab">The problem</p><h2>%s</h2><p>%s</p><ul>%s</ul></div>'
+          '<div class="ahp-p"><div class="ahp-c" data-in=".2"><div class="ahp-h"><b>Voicemail</b><span>Saturday night</span><em>Example. Sample data.</em></div>%s'
+          '<p class="ahp-f">To voicemail they sound the same. One needed someone tonight.</p></div></div></div></section>'
+          % (ap(X['after-hours'][0][0]), ap(X['after-hours'][0][1]), ''.join('<li>%s</li>' % ap(t) for t in X['after-hours'][1]),
+             ''.join('<div class="ahp-r x%s" style="--i:%d"><div class="ahp-v"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6.5" cy="12" r="3.5"/><circle cx="17.5" cy="12" r="3.5"/><path d="M6.5 15.5h11"/></svg>'
+                     '<div><b>Unknown number</b><span>%s</span></div><u aria-hidden="true">%s</u><time>%s</time></div><div class="ahp-w"><p>%s</p><em>%s</em></div></div>'
+                     % (c, k, t, ''.join('<i style="height:%d%%"></i>' % h for h in (30, 60, 45, 80, 55, 35, 70, 40, 65, 50, 30, 75, 45, 60, 35, 55, 40, 70, 30, 50)), d, q, tag) for k, (t, d, c, q, tag) in enumerate(_VM))))
+_SC = [('8:52 PM', 'Quote for next month', 'w', 'Booked Tue 9 AM'), ('9:40 PM', 'Are you open Saturday?', 'w', 'Answered'), ('11:15 PM', 'Can someone come this week?', 'w', 'Booked Thu 11 AM'),
+       ('2:07 AM', 'Stopped working, can&rsquo;t wait', 'u', 'Rang Crew lead'), ('4:30 AM', 'Question about my invoice', 'w', 'Booked Fri 8 AM'), ('5:58 AM', 'Customer stuck, needs help now', 'u', 'Rang Crew lead')]
+_slots = {'w': [30, 43, 56, 69], 'u': [30, 43]}
+_used = {'w': 0, 'u': 0}; _cards = []
+for k, (t, m, c, res) in enumerate(_SC):
+    y = _slots[c][_used[c]]; _used[c] += 1
+    _cards.append('<div class="aht-k x%s" style="--x:%d;--y:%d;--t0:%.3f"><time>%s</time><b>%s</b><em>%s</em></div>' % (c, 26 if c == 'w' else 74, y, .05 + k * .075, t, m, res))
+AHSORT = ('<section class="aht" data-sp="all"><div class="aht-s"><div class="aht-e"><p>Only the real emergencies wake anyone.</p><span>Everything else is booked for the next open slot, with a confirmation.</span></div>'
+          '<div class="aht-p"><div class="w aht-w"></div><div class="aht-h"><p class="fu-lab">One night</p><h2>Sorted while you sleep.</h2></div>'
+          '<div class="aht-l w"><div class="aht-lh"><b>Can wait</b><span>Booked for the next open slot</span></div><div class="aht-lh u"><b>Urgent</b><span>Rings whoever is on call</span></div></div>'
+          '%s</div></div></section>' % ''.join(_cards))
+_ROTA = [('Mon', 'You'), ('Tue', 'You'), ('Wed', 'Crew lead'), ('Thu', 'Crew lead'), ('Fri', 'You'), ('Sat', 'Crew lead'), ('Sun', 'Crew lead')]
+_RULES = [('Something you installed stopped working, and it can&rsquo;t wait', 'u', 'Rings on-call'), ('A safety risk at the property', 'u', 'Rings on-call'),
+          ('An existing customer asks for a person after 10 PM', 'u', 'Rings on-call'), ('A quote request', 'w', 'Booked for the morning'),
+          ('A question about hours, area or price', 'w', 'Answered on the spot'), ('Anything about an invoice', 'w', 'Booked for the morning')]
+AHBLACK = ('<section class="ahb"><div class="w ahb-i"><div class="ahb-h"><p class="fu-lab">On call</p><h2>The right person gets woken. Nobody else.</h2>'
+           '<p>Whoever you set, on a rota you control. Emergencies ring the on-call number. Nothing else does.</p></div>'
+           '<div class="ahb-r" data-in=".2"><svg class="ahb-ln" viewBox="0 0 700 20" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M50 10H650"/></svg>%s</div>'
+           '<div class="ahb-u"><div class="ahb-uh"><h3>What counts as urgent.</h3><p>Your rules. We write them with you.</p></div><div class="ahb-t" data-in=".1">%s</div></div></div></section>'
+           % (''.join('<div class="ahb-d%s" style="--i:%d"><span>%s</span><i></i><b>%s</b>%s</div>' % (' on' if d == 'Wed' else '', k, d, who, '<em>Tonight</em>' if d == 'Wed' else '') for k, (d, who) in enumerate(_ROTA)),
+              ''.join('<div class="ahb-x x%s" style="--i:%d"><p>%s</p><span>%s</span></div>' % (c, k, r, o) for k, (r, c, o) in enumerate(_RULES))))
+AHQ = ('<section class="ahq"><div class="w ahq-g"><div class="ahq-t"><h2>Questions.</h2><p>Printed plainly.</p></div><div class="ahq-p">%s</div></div></section>'
+       % _slip('QUESTIONS', '<hr>%s' % ''.join('<div class="q"><b>%s</b><span>%s</span></div>' % (ap(q).upper(), ap(a)) for q, a in p['faq']), 'END OF SLIP'))
+AFTER_HOURS = AHHERO + AHPROB + AHSORT + AHBLACK + AHQ + CL
 
 CSS_DESK = r"""
 /* ============ pieces the front-desk pages draw on ============ */
@@ -2793,7 +2901,6 @@ KIND = {'wbh': 'top', 'wbw': 'wbw', 'wbm': 'wbm', 'wbc': 'wbc', 'scr': 'scr', 'a
         'fa': 'faq', 'qc': 'faq', 'qf': 'faq', 'cv': 'faq', 'cl': 'cl', 'itg': 'itg'}
 RHYTHM = {
     'lead-vetting': ('st lvg acd lvc', {'st': 'v-2 t-rule'}),
-    'after-hours': ('st sx sp', {'st': 'v-c t-arc', 'sp': 's-dkp'}),
     'booking': ('st bkg sx sp ic', {'st': 'v-xl', 'sx': 's-tn t-exp', 'sp': 'v-f'}),
     'reminders': ('sx st sp', {'sx': 't-sheet v-b', 'st': 's-dk t-angle', 'sp': 'v-f'}),
     'dispatch': ('st sx hw', {'st': 'v-2', 'sx': 't-rule v-c'}),
@@ -4454,7 +4561,7 @@ PAGES = [
     ('answering', 'Answering', 'Missed calls and new leads get a text back from your business in seconds, even after hours and while you are on a job.', ANSWERING),
 ]
 if __name__ == '__main__':
-    SIDE.pop('websites', None); SIDE.pop('phone-agent', None); SIDE.pop('website-chat', None); SIDE.pop('social-messages', None)
+    SIDE.pop('websites', None); SIDE.pop('phone-agent', None); SIDE.pop('website-chat', None); SIDE.pop('social-messages', None); SIDE.pop('after-hours', None)
     for slug, title, desc, body in PAGES:
         _b = plug(slug, liven(slug, trans(slug, figs(slug, full(slug, flag(slug, body))))))
         _b = re.sub(r'(<section class="pt [^"]*") data-sp', r'\1', _b)
@@ -4464,6 +4571,8 @@ if __name__ == '__main__':
             _b = _b.replace('<section class="sn"><div class="w sn-i"><b>78%</b>', '<section class="sn"><div class="w sn-i"><b data-count="78" data-suf="%">78%</b>', 1)
             _b = _b.replace('<div class="cd dc">', '<div class="cd dc" data-in>', 1).replace('<div class="anx-l">', '<div class="anx-l" data-in>', 1).replace('<dl>', '<dl data-in>', 1)
             _b = _b.replace('<section class="dy">', '<section class="dy dy-c">', 1)
+        if slug == 'after-hours':
+            _b = re.sub(r'<section class="pt [^"]*"[^>]*>.*?</section>', '', _b, count=1, flags=re.S)   # the sort and the lifting sheet are this page's transition
         if slug == 'social-messages':
             _b = re.sub(r'<section class="pt [^"]*"[^>]*>.*?</section>', '', _b, count=1, flags=re.S)   # the inbox merge is this page's transition
         if slug == 'website-chat':
