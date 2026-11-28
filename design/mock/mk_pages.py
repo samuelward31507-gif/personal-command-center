@@ -1202,6 +1202,19 @@ transform:matrix(.704,.278,-.704,.278,220,calc(var(--y) - (1 - var(--q))*70))}
 @media(max-width:860px){.jdp-g{grid-template-columns:minmax(0,1fr)}.jdp-a{position:static;height:auto;order:-1;padding:24px 0 0}.jd{--s:9;width:300px}.jdp-w{padding:24px 0 30px}.jdp-x{min-height:0;padding:22px 0}.jdp .figc{display:none}}
 .jh-th .jux{text-align:right}.jh-th .jux p{background:#266df1!important;color:#fff!important;box-shadow:none!important;text-align:left}.jh-th .jux span{text-align:right}
 .jh-th .jux.c{text-align:left}.jh-th .jux.c p{background:#eceef2!important;color:#17181a!important}.jh-th .jux.c span{text-align:left}.jh-th .juh-pics{justify-content:flex-end}
+/* job updates: staircase */
+.js{--s:calc(var(--p,0)*5.7 - .25);width:min(680px,100%);height:auto;max-height:78vh;overflow:visible}
+.js *{vector-effect:non-scaling-stroke}
+.js-fl{stroke:#3a3b40;stroke-width:1.2;stroke-dasharray:0 6;stroke-linecap:round}
+.js-b{--t:clamp(0,calc((var(--s) - var(--k))*1.6),1);opacity:clamp(0,calc(var(--t)*3),1);transform:translateY(calc((1 - var(--t))*-150px))}
+.js-t{fill:#1b1c20;stroke:#fff;stroke-width:1.2}.js-l{fill:#141518;stroke:#c9cbd0;stroke-width:1}.js-r{fill:#101010;stroke:#c9cbd0;stroke-width:1}.js-hk{stroke:#5a5c62;stroke-width:1}
+.js-last .js-t{fill:#266df1;stroke:#7fa8f7}.js-last .js-l{fill:#1f4fbe;stroke:#7fa8f7}.js-last .js-r{fill:#1b4fc0;stroke:#7fa8f7}
+.js-b:nth-of-type(3) .js-t{stroke:#f0a001}
+.js-lb{opacity:clamp(0,calc((var(--s) - var(--k) - .55)*4),1)}.js-dot{fill:#fff}.js-ld{stroke:#5a5c62;stroke-width:1;stroke-dasharray:2 3;fill:none}
+.js-lb text{fill:#fff;font:500 10.5px "Geist Mono",monospace;letter-spacing:.05em}.js-tm{fill:#8f9197}
+.js-path{fill:none;stroke:#7fa8f7;stroke-width:1.4;stroke-dasharray:1 5;stroke-linecap:round;opacity:clamp(0,calc((var(--s) - 4.6)*3),1)}
+.js-end{fill:#7fa8f7;font:500 11px "Geist Mono",monospace;letter-spacing:.05em;opacity:clamp(0,calc((var(--s) - 4.7)*3),1)}
+@media(max-width:860px){.js{--s:9;width:330px}}
 /* the full picture */
 .fx{border-top:1px solid var(--ln)}.fx-a,.fx-q{background:#fff}.fx-b{background:#f3f4f6}.fx-c2{background:#fff}.fx-c2 .fx-i{background:#fcfcfd radial-gradient(circle,#d3d6de .8px,transparent 1.2px) 0 0/10px 10px}
 .fx-i{border-left:1px solid var(--ln);border-right:1px solid var(--ln);padding:clamp(88px,7vw,140px) var(--pad)}
@@ -6839,6 +6852,41 @@ JUBLACK = ('<section class="juc jdp"><div class="w jdp-i"><div class="jdp-h"><p 
            '<div class="jdp-a"><div>%s<!--JCSFIG--></div></div></div></div></section>'
            % (''.join('<div class="jdp-x"><span class="jdp-t">[0%d] %s</span><h3>%s</h3><p>%s</p></div>' % (k + 1, t, w, ap(m)) for k, (w, t, m) in enumerate(_JP)),
               ''.join('<div><s>%s</s><span>%s</span></div>' % (ap(a), ap(b)) for a, b in p['cmp']), _jdrop()))
+JOB_UPDATES = JUHERO + JUSTATE + JUTAP + JUBAR + JUBLACK + JUDAY + JUSET + JUQ + CL
+
+# ---- Job updates round 7: a staircase of blocks, one step up per update ----
+def _jstair():
+    import math
+    S = 50; C = math.cos(math.radians(30)); OX, OY = 170, 420
+    def P(x, y, z=0): return (OX + (x - y) * C * S, OY + (x + y) * .5 * S - z * S)
+    def pt(q): return '%.1f %.1f' % q
+    o = []
+    for i in range(-1, 3):
+        o.append('<path class="js-fl" d="M%s L%s"/>' % (pt(P(i, 1.5)), pt(P(i, -7))))
+    for j in [1.5 - n for n in range(0, 9)]:
+        o.append('<path class="js-fl" d="M%s L%s"/>' % (pt(P(-1, j)), pt(P(2, j))))
+    blocks, tops = [], []
+    for k, (w, t, m) in enumerate(_JP):
+        x0, y0, h = 0, -k * 1.3, .6 * (k + 1)
+        a, b, c, e = P(x0, y0, h), P(x0 + 1, y0, h), P(x0 + 1, y0 + 1, h), P(x0, y0 + 1, h)
+        b0, c0, e0 = P(x0 + 1, y0, 0), P(x0 + 1, y0 + 1, 0), P(x0, y0 + 1, 0)
+        cls = ' js-last' if k == 4 else ''
+        g = ('<path class="js-l" d="M%s L%s L%s L%s Z"/><path class="js-r" d="M%s L%s L%s L%s Z"/><path class="js-t" d="M%s L%s L%s L%s Z"/>'
+             % (pt(e), pt(c), pt(c0), pt(e0), pt(b), pt(c), pt(c0), pt(b0), pt(a), pt(b), pt(c), pt(e)))
+        g += ''.join('<path class="js-hk" d="M%s L%s"/>' % (pt(P(x0 + .15, y0 + 1, z)), pt(P(x0 + .85, y0 + 1, z))) for z in [n * .6 for n in range(1, k + 1)])
+        blocks.append('<g class="js-b%s" style="--k:%d">%s</g>' % (cls, k, g))
+        tops.append(P(x0 + .5, y0 + .5, h))
+    o += blocks[::-1]
+    lx = max(q[0] for q in tops) + 70
+    for k, (w, t, m) in enumerate(_JP):
+        q = tops[k]
+        o.append('<g class="js-lb" style="--k:%d"><circle class="js-dot" cx="%.1f" cy="%.1f" r="2.5"/><path class="js-ld" d="M%.1f %.1f H%.1f"/><text x="%.1f" y="%.1f"><tspan class="js-tm">[%s]</tspan> %s</text></g>'
+                 % (k, q[0], q[1], q[0] + 4, q[1], lx - 8, lx, q[1] + 4, t.split(' ', 1)[1], w.rstrip('.').upper()))
+    o.append('<path class="js-path" d="M%s"/>' % ' L'.join(pt(q) for q in tops))
+    q = tops[-1]
+    o.append('<text class="js-end" x="%.1f" y="%.1f">[CALLS FROM KIM] 00</text>' % (lx, q[1] - 34))
+    return '<svg class="js" viewBox="20 40 620 440" aria-hidden="true">%s</svg>' % ''.join(o)
+JUBLACK = JUBLACK.replace(_jdrop(), _jstair())
 JOB_UPDATES = JUHERO + JUSTATE + JUTAP + JUBAR + JUBLACK + JUDAY + JUSET + JUQ + CL
 
 PAGES = [
