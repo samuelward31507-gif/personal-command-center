@@ -1152,6 +1152,31 @@ CSS = r"""
 .jcs .figc{margin:18px 0 0;text-align:center}.jcs-mid p{flex-direction:column;align-items:center;gap:6px}.jcs-mid p span{font-size:9px!important;max-width:9em;text-align:center;line-height:1.3!important}.jcs-mid p b,.jcs-on .jcs-mid p b{font-size:30px!important}.jcs-mid{gap:14px}
 .juq-one{display:grid;grid-template-columns:minmax(0,.7fr) minmax(0,1.3fr);gap:clamp(32px,5vw,96px)}.juq-one h2{margin:0}
 @media(max-width:860px){.jh-in{grid-template-columns:minmax(0,1fr)}.jh-list,.jh-side{display:none}.jh-th .jux p{max-width:85%}.juq-one{grid-template-columns:minmax(0,1fr)}.jcs .figc{display:none}}
+/* job updates: stacked plates */
+.jst{position:relative;background:#101010;color:#fff;border-top:0}
+.jst::after{content:"";position:absolute;left:max(100px,calc((100vw - 1390px)/2));right:max(100px,calc((100vw - 1390px)/2));bottom:0;height:220px;pointer-events:none;background:repeating-linear-gradient(90deg,rgba(255,255,255,.075) 0 1px,transparent 1px 7px);-webkit-mask-image:linear-gradient(0deg,#000,transparent);mask-image:linear-gradient(0deg,#000,transparent)}
+.jst-o{display:grid;place-items:center;min-height:56vh;padding:0 24px;text-align:center}.jst-o p{margin:0;max-width:17em;font:400 clamp(30px,3.3vw,60px)/1.12 Georgia,"Times New Roman",serif;letter-spacing:-.022em;text-wrap:balance;color:#fff}
+.jst-g{position:relative;z-index:1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(32px,5vw,96px);padding:0 var(--pad);box-sizing:border-box;border-left:1px solid var(--dl);border-right:1px solid var(--dl)}
+.jst-w{padding:22vh 0 26vh}
+.jst-x{min-height:78vh}.jst-x b{display:block;font:400 clamp(46px,6vw,108px)/1 Georgia,"Times New Roman",serif;letter-spacing:-.03em}.jst-x sup{margin-left:10px;font:500 11px/1 "Geist Mono",monospace;letter-spacing:.04em;color:#8f9197;vertical-align:top;position:relative;top:.9em}
+.jst-t{display:block;margin-top:20vh;font:500 11px/1 "Geist Mono",monospace;color:#8f9197}.jst-x p{margin:12px 0 0;max-width:20em;font-size:clamp(18px,1.5vw,25px);line-height:1.3;font-weight:500;letter-spacing:-.015em}
+.jst-end{min-height:60vh}.jst-cmp{margin-top:8vh}.jst-cmp div{padding:16px 0;border-top:1px solid var(--dl)}.jst-cmp s{display:block;font-size:15px;color:#6b6e75;text-decoration-color:#5d6068}.jst-cmp span{display:block;margin-top:6px;font-size:18px;font-weight:500}
+.jst-a{position:sticky;top:0;height:100vh;display:flex;align-items:center;justify-content:center}.jst-a>div{width:100%;display:flex;flex-direction:column;align-items:center}
+.jst-d{width:min(640px,100%);height:auto;max-height:74vh;overflow:visible}
+.jst-d *{fill:none;stroke:#fff;stroke-width:1;vector-effect:non-scaling-stroke}.jst-d .gd{stroke:#3a3b40;stroke-dasharray:1.5 5}
+.jst-d .jp{--c:calc(var(--p,1) - var(--i)*.17 + .02);--q:clamp(0,calc(var(--c)*12),1);--n:clamp(0,calc(1 - max(var(--c) - .07,.07 - var(--c))*7),1);opacity:var(--q);
+transform:matrix(.704,.278,-.704,.278,220,calc(var(--y) - (1 - var(--q))*70))}
+.jst-d .jp>*{stroke-opacity:calc(.24 + var(--n)*.6)}.jst-d .pl{fill:rgba(16,16,16,.94);stroke-opacity:calc(.32 + var(--n)*.68)}
+.jst-d .q{fill:#fff;stroke:none;fill-opacity:calc(.35 + var(--n)*.6)}.jst-d .ds{stroke-dasharray:2 5}.jst-d .hl{stroke:#7fa8f7;stroke-width:1.6;stroke-opacity:calc(.5 + var(--n)*.5)}
+.jst-d .jp:nth-of-type(3) .hl{stroke:#f0a001}
+.jst-d .jth{stroke:#7fa8f7;stroke-dasharray:1.5 4;opacity:clamp(0,calc((var(--p,1) - .82)*8),1)}
+.jst-d text{--c:calc(var(--p,1) - var(--i)*.17 + .02);fill:#fff;stroke:none;font:500 9.5px "Geist Mono",monospace;letter-spacing:.06em;opacity:clamp(.0,calc(var(--c)*10),1)}
+.jst-d text .jtm{fill:#8f9197}
+.jst-d .jend text{fill:#7fa8f7;font-size:11px;opacity:clamp(0,calc((var(--p,1) - .86)*8),1)}
+.jst .figc{margin:10px 0 0;text-align:center}
+.jst-sp{height:12vh;border-left:1px solid var(--dl);border-right:1px solid var(--dl)}
+@media(max-width:860px){.jst-g{grid-template-columns:minmax(0,1fr)}.jst-a{position:static;height:auto;order:-1;padding-top:8px}.jst-d{width:280px}.jst-d text{display:none}.jst-d .jp{--q:1;--n:1;opacity:1;transform:matrix(.704,.278,-.704,.278,220,var(--y))}.jst-d .jth,.jst-d .jend text{opacity:1}
+.jst-w{padding:28px 0 40px}.jst-x{min-height:0;padding:22px 0;border-top:1px solid var(--dl)}.jst-x b{font-size:34px}.jst-t{margin-top:10px}.jst-x p{font-size:16px;font-weight:400;color:#c9cbd0}.jst .figc{display:none}}
 /* the full picture */
 .fx{border-top:1px solid var(--ln)}.fx-a,.fx-q{background:#fff}.fx-b{background:#f3f4f6}.fx-c2{background:#fff}.fx-c2 .fx-i{background:#fcfcfd radial-gradient(circle,#d3d6de .8px,transparent 1.2px) 0 0/10px 10px}
 .fx-i{border-left:1px solid var(--ln);border-right:1px solid var(--ln);padding:clamp(88px,7vw,140px) var(--pad)}
@@ -6731,6 +6756,43 @@ def _rings():
 JUBLACK = JUBLACK.replace(_clock2(), _rings()).replace('<div class="jcs-now">', '<!--JCSFIG--><div class="jcs-now">')
 _JQ6 = [(a, b) for a, b in p['faq'] if 'package' not in a][:2] + [q for q in CAP['job-updates']['faq'] if q[0] in ('Will this cut calls to the office?', 'Can customers reply?')] + [q for q in _GQ if q[0] in ('What does the audit cost?', 'Who builds it?')]
 JUQ = ('<section class="juq2"><div class="w juq-i juq-one"><h2>Questions.</h2><div>%s</div></div></section>' % _qblock('Short answers', _JQ6, 0))
+JOB_UPDATES = JUHERO + JUSTATE + JUTAP + JUBAR + JUBLACK + JUDAY + JUSET + JUQ + CL
+
+# ---- Job updates round 5: the afternoon as stacked plates, like the homepage build, with this page's own drawings ----
+_JP = [('Booked.', 'Mon 10:02 AM', 'Thursday, 1 to 3 PM. Alex will be with you.'),
+       ('On the way.', 'Thu 1:48 PM', 'Alex is on the way. Arriving about 2:10.'),
+       ('Running late.', 'Thu 2:02 PM', 'Running about 15 minutes behind. New arrival 2:25.'),
+       ('Started.', 'Thu 2:31 PM', 'Work has started. Should be done around 4 PM.'),
+       ('Done.', 'Thu 3:54 PM', 'All done. Photos of the finished work below.')]
+def _jp_inner(k):
+    if k == 0:   # calendar, one day marked
+        o = ''.join('<path class="ds" d="M-84 %d H84"/>' % y for y in (-42, 0, 42))
+        o += ''.join('<path class="ds" d="M%d -84 V84"/>' % x for x in (-48, -12, 24, 60))
+        return o + '<rect class="q" x="-10" y="-38" width="32" height="34"/>'
+    if k == 1:   # a route from the crew to the house
+        return ('<path class="ds" d="M-70 60 C -20 60, -40 -10, 10 -10 S 50 -60, 70 -64"/><rect class="q" x="-76" y="54" width="12" height="12"/>'
+                '<rect x="62" y="-72" width="16" height="16"/>')
+    if k == 2:   # a clock with the fifteen minutes marked
+        return ('<circle r="62"/><circle class="ds" r="80"/><path d="M0 0 V-46 M0 0 L30 18"/>'
+                '<path class="hl" d="M0 -62 A62 62 0 0 1 62 0"/>')
+    if k == 3:   # work in progress
+        return ''.join('<rect x="-80" y="%d" width="160" height="14"/>' % y for y in (-40, -10, 20)) + '<rect class="q" x="-80" y="-40" width="110" height="14"/><rect class="q" x="-80" y="-10" width="70" height="14"/>'
+    return ('<rect x="-62" y="-62" width="56" height="56"/><path class="hl" d="M-50 -34 l12 12 l24 -26"/>'
+            '<rect class="ds" x="8" y="-62" width="56" height="42"/><rect class="ds" x="8" y="-12" width="56" height="42"/><rect class="ds" x="-62" y="6" width="56" height="24"/>')
+def _jp_stack():
+    ys = [430 - k * 64 for k in range(5)]
+    guides = ''.join('<path class="gd" d="M%d %d V%d"/>' % (x, ys[-1] - 40, ys[0] + 40) for x in (78, 362))
+    plates = ''.join('<g class="jp" style="--i:%d;--y:%d"><rect class="pl" x="-104" y="-104" width="208" height="208"/>%s</g>' % (k, y, _jp_inner(k)) for k, y in enumerate(ys))
+    thread = '<path class="jth" d="M220 %d V%d"/>' % (ys[-1] - 20, ys[0] + 20)
+    labels = ''.join('<text style="--i:%d" x="376" y="%d"><tspan class="jtm">%s</tspan> %s</text>' % (k, y + 4, t.split(' ', 1)[1], w.rstrip('.').upper()) for k, (y, (w, t, m)) in enumerate(zip(ys, _JP)))
+    end = '<g class="jend"><text x="220" y="%d" text-anchor="middle">[CALLS FROM KIM] 00</text></g>' % (ys[-1] - 70)
+    return '<svg class="jst-d" viewBox="50 70 470 470" aria-hidden="true">%s%s%s%s%s</svg>' % (guides, thread, plates, labels, end)
+JUBLACK = ('<section class="juc jst"><div class="jst-o"><p>Without updates, Kim calls your office twice. With them, she hears five times and never calls.</p></div>'
+           '<div class="jst-p" data-sp="all"><div class="w jst-g"><div class="jst-w">%s'
+           '<div class="jst-x jst-end"><b>Two calls became none.</b><div class="jst-cmp">%s</div></div></div>'
+           '<div class="jst-a"><div>%s<!--JCSFIG--></div></div></div></div><div class="w jst-sp" aria-hidden="true"></div></section>'
+           % (''.join('<div class="jst-x"><b>%s<sup>[0%d]</sup></b><span class="jst-t">%s</span><p>%s</p></div>' % (w, k + 1, t, ap(m)) for k, (w, t, m) in enumerate(_JP)),
+              ''.join('<div><s>%s</s><span>%s</span></div>' % (ap(a), ap(b)) for a, b in p['cmp']), _jp_stack()))
 JOB_UPDATES = JUHERO + JUSTATE + JUTAP + JUBAR + JUBLACK + JUDAY + JUSET + JUQ + CL
 
 PAGES = [
