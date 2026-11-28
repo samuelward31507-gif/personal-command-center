@@ -437,13 +437,12 @@ function Account({ d, biz, go, push, onPush, demo, onSignOut, api, project, relo
 }
 
 export function SystemScreen(p: { d: Data; biz: Biz; go: Go; push: string; onPush: () => void; toast: Toast; api: Api; project: string; reload: () => Promise<void>; demo: boolean; onSignOut: () => void; view?: View }) {
-  const [view, setView] = useState<View>(p.view ?? "connections");
+  const view: View = p.view ?? "connections";
   const sub = view === "connections" ? "Every place leads come from, and whether it's working." : view === "tools" ? "Where things go out: your texting number, calendar, books and alerts." : view === "help" ? "Short answers, and the screen that does each thing. Sam set up your account and answers himself, usually the same day." : view === "agent" ? "What Cinder says and does, in your words." : "The business, your team and this device.";
-  return <>
-    <PageHead title="Settings" sub={sub}
-      actions={<div className="seg" role="tablist">{(["connections", "tools", "agent", "account", "help"] as View[]).map(v => <button key={v} type="button" role="tab" aria-selected={view === v} className={view === v ? "on" : ""} onClick={() => setView(v)}>{v === "connections" ? "Connections" : v === "tools" ? "Tools" : v === "agent" ? "Agent" : v === "account" ? "Account" : "Help"}</button>)}</div>} />
+  return <div className="k-page k-legacy">
+    <PageHead title={view === "help" ? "Help" : "Settings"} icon={view === "help" ? "search" : "gear"} sub={sub} />
     <div className="set-body">{view === "help" ? <div className="set-help"><HelpScreen go={p.go} /></div> : view === "connections" ? <Connections {...p} /> : view === "tools" ? <Tools {...p} /> : view === "agent" ? <Agent {...p} /> : <Account {...p} />}</div>
-  </>;
+  </div>;
 }
 
 /** QuickBooks Online: connect once, then invoices and payments land in the books. Sync now catches up anything missed. */

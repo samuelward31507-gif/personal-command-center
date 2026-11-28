@@ -37,8 +37,8 @@ export function PlansScreen({ d, project, api, toast, reload, go }: { d: Data; p
   const [arm, setArm] = useArm();
   const { busy, act } = useAct(project, api, toast, reload);
   const crew = d.role === "crew";
-  return <>
-    <PageHead title="Service plans" sub={active.length ? `${active.length} active, ${usd(mrr)} a month coming back.` : "Repeat work on a schedule, reminded and invoiced for you."}
+  return <div className="k-page k-legacy">
+    <PageHead icon="clock" title="Service plans" sub={active.length ? `${active.length} active, ${usd(mrr)} a month coming back.` : "Repeat work on a schedule, reminded and invoiced for you."}
       actions={!crew ? <button type="button" className="btn ink" onClick={() => setSheet({})}><Icon name="plus" size={14} />New plan</button> : undefined} />
     <div className="dash">
       {plans.length ? <>
@@ -86,7 +86,7 @@ export function PlansScreen({ d, project, api, toast, reload, go }: { d: Data; p
         ]} />}
     </div>
     {sheet && <PlanSheet d={d} thread={sheet.thread} plan={sheet.plan} project={project} api={api} toast={toast} reload={reload} onClose={() => setSheet(null)} />}
-  </>;
+  </div>;
 }
 const clock12 = (t: string) => { const [h, m] = t.split(":").map(Number); return `${h % 12 || 12}${m ? ":" + String(m).padStart(2, "0") : ""} ${h < 12 ? "AM" : "PM"}`; };
 

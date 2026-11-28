@@ -516,3 +516,9 @@ button.k-prop-v:hover { background: var(--k-hover); }
 .k-split.has-insp .k-tbl col:nth-child(4), .k-split.has-insp .k-tbl th:nth-child(4), .k-split.has-insp .k-tbl td:nth-child(4) { display: none; }
 .k-split.has-insp .k-tbl col:nth-child(4) { visibility: collapse; }
 @media (max-width: 899px) { .shell .k-page :is(.btn, .btn.sm) { min-height: 44px; } }
+.k-select { height: 44px; padding: 0 28px 0 10px; border: 0; border-radius: 9px; background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%238a8d93' stroke-width='1.5'/%3E%3C/svg%3E") no-repeat right 10px center; box-shadow: var(--k-ring); font: 500 13.5px/1 var(--k-f); color: var(--k-t1); -webkit-appearance: none; appearance: none; cursor: pointer; flex: none; }
+@media (min-width: 900px) { .k-select { height: 30px; font-size: 13px; border-radius: 8px; } }
+
+/* ---------- Screens still on older inner parts: same canvas, same type ---------- */
+.shell .k-legacy, .shell .k-legacy :is(.set-body, .dash, .pad, .rep2) { background: #fff; }
+.shell .k-legacy :is(h2, h3) { letter-spacing: -.01em; }

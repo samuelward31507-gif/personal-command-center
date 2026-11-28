@@ -7,8 +7,9 @@ import { useCallback, useEffect, useState } from "react";
 import { jobPrice } from "@/lib/service";
 import type { People, Period, Report, ReportNumbers } from "@/lib/client-reports";
 import { PERIODS, periodRange, type PeriodKey } from "@/lib/periods";
-import { Avatar, Spinner, ago, secs, short, usd, type Api, type Toast } from "./parts";
+import { Icon, Avatar, Spinner, ago, secs, short, usd, type Api, type Toast } from "./parts";
 import { Bars, Donut, Guide, Kpis, PageHead, type Kpi } from "./charts";
+import { Head } from "./kit";
 import { GroupedBars, UnitDots, C } from "./v5-charts";
 import { HoursPanel, RecurringPanel } from "./jobwork";
 import { GoalBox } from "./today";
@@ -55,17 +56,13 @@ export function ReportsScreen({ d, biz, go, project, api, toast, reload, onWinba
   const srcTotal = r?.sources.reduce((a, s) => a + s.wonValue, 0) ?? 0;
   const ready = !!(r && n && b && R && B);
 
-  return <>
-    <header className="v5-top v5">
-      <div>
-        <div className="v5-eyebrow"><span className="v5-lab" style={{ color: "var(--t2)" }}>{new Date().toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric", year: "numeric" }).replace(",", " ·").toUpperCase()}</span>{d.project === "demo" && <span className="v5-ex">Example business, sample data</span>}</div>
-        <h1 className="v5-h1">Numbers</h1>
-        <p className="v5-sub">{ready && n!.leads ? `${usd(n!.wonValue)} won from ${n!.leads} leads in ${rg.phrase}. Both close rates, defined, on one screen.` : ready ? "No leads yet in this period." : `How ${rg.phrase} went.`}</p>
-      </div>
-      <div className="v5-acts"><span className="acts-row"><div className="v5-seg" role="tablist" aria-label="Period">{(["30", "90", "365"] as PeriodKey[]).map(p => <button key={p} type="button" role="tab" aria-selected={key === p} className={key === p ? "on" : ""} onClick={() => { setR(null); setKey(p); }}>{PERIODS.find(x => x[0] === p)![1]}</button>)}</div>
-        <select className="input sm v5-sel" style={{ width: "auto" }} aria-label="Calendar period" value={["month", "lastmonth", "year", "lastyear"].includes(key) ? key : ""} onChange={e => { if (e.target.value) { setR(null); setKey(e.target.value as PeriodKey); } }}>
-          <option value="">Month or year</option>{PERIODS.filter(p => !/^\d/.test(p[0])).map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select></span><a className="b5 pri" href={`/api/app/export?p=${encodeURIComponent(project)}&what=jobs`} onClick={e => { if (project === "demo") { e.preventDefault(); toast("The example business has nothing to export. Your own export downloads a real file."); } }}>Export for my bookkeeper</a></div>
-    </header>
+  return <div className="k-page k-legacy">
+    <Head title="Numbers" icon="bars" sub={ready && n!.leads ? `${usd(n!.wonValue)} won from ${n!.leads} leads in ${rg.phrase}` : ready ? "No leads yet in this period" : `How ${rg.phrase} went`} actions={<>
+      <div className="k-seg" role="tablist" aria-label="Period">{(["30", "90", "365"] as PeriodKey[]).map(p => <button key={p} type="button" role="tab" aria-selected={key === p} onClick={() => { setR(null); setKey(p); }}>{PERIODS.find(x => x[0] === p)![1]}</button>)}</div>
+      <select className="k-select" aria-label="Calendar period" value={["month", "lastmonth", "year", "lastyear"].includes(key) ? key : ""} onChange={e => { if (e.target.value) { setR(null); setKey(e.target.value as PeriodKey); } }}>
+        <option value="">Month or year</option>{PERIODS.filter(p => !/^\d/.test(p[0])).map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select>
+      <a className="k-btn" href={`/api/app/export?p=${encodeURIComponent(project)}&what=jobs`} onClick={e => { if (project === "demo") { e.preventDefault(); toast("The example business has nothing to export. Your own export downloads a real file."); } }}><Icon name="upload" size={13} />Export for my bookkeeper</a>
+    </>} />
     <div className="dash rep2">
       {/* The monthly goal moved here from Today: it's a number to check, not a thing to do. */}
       {!biz.crew && d.role !== "office" && <div className="panel rep-goal"><div className="panel-b"><GoalBox d={d} cards={d.board ?? []} api={api} project={project} toast={toast} reload={reload} /></div></div>}
@@ -182,7 +179,7 @@ export function ReportsScreen({ d, biz, go, project, api, toast, reload, onWinba
         </div>
       </>}
     </div>
-  </>;
+  </div>;
 }
 
 /** Who on the crew did what in the period: jobs won with them on it, their value, and hours clocked. */

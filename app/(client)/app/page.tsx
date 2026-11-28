@@ -31,6 +31,7 @@ const Wait = () => <div className="page-wait" role="status" aria-label="Loading"
 const CalendarScreen = dynamic(() => import("./calendar").then(m => m.CalendarScreen), { ssr: false, loading: Wait });
 const ReportsScreen = dynamic(() => import("./numbers").then(m => m.ReportsScreen), { ssr: false, loading: Wait });
 const SystemScreen = dynamic(() => import("./system").then(m => m.SystemScreen), { ssr: false, loading: Wait });
+import type { View as SysView } from "./system";
 const SwitchScreen = dynamic(() => import("./switch").then(m => m.SwitchScreen), { ssr: false, loading: Wait });
 const ComingFromScreen = dynamic(() => import("./coming-from").then(m => m.ComingFromScreen), { ssr: false, loading: Wait });
 const HelpScreen = dynamic(() => import("./help").then(m => m.HelpScreen), { ssr: false, loading: Wait });
@@ -177,6 +178,7 @@ export default function CinderApp() {
   const [tab, setTab] = useState<Tab>("today");
   const [open, setOpen] = useState<Open>(null);
   const [jobsView, setJobsView] = useState<JobsView>("open");
+  const [sysView, setSysView] = useState<SysView>("connections");
   const [wide, setWide] = useState(false);
   useEffect(() => { const m = matchMedia("(min-width: 900px)"); const f = () => setWide(m.matches); f(); m.addEventListener("change", f); return () => m.removeEventListener("change", f); }, []);
   const { show: toast, node: toastNode } = useToast();
@@ -304,10 +306,10 @@ export default function CinderApp() {
       { k: "plans", l: "Service plans", on: tab === "plans", go: () => goTab("plans") },
       { k: "numbers", l: "Numbers", on: tab === "numbers", go: () => goTab("numbers") }]
     : here === "system" ? [
-      { k: "system", l: "Settings", on: tab === "system", go: () => goTab("system") },
+      ...(["connections", "tools", "agent", "account"] as SysView[]).map(v => ({ k: v, l: v === "connections" ? "Connections" : v === "tools" ? "Tools" : v === "agent" ? "Agent" : "Account", on: tab === "system" && sysView === v, go: () => { setSysView(v); goTab("system"); } })),
       { k: "sam", l: "Sam", n: d.unreadFromSam, on: tab === "sam", go: () => goTab("sam") },
-      { k: "help", l: "Help", on: tab === "help", go: () => goTab("help") },
-      { k: "switch", l: "Move your business in", on: tab === "switch" || tab === "from", go: () => goTab("switch") }]
+      { k: "switch", l: "Move in", on: tab === "switch" || tab === "from", go: () => goTab("switch") },
+      { k: "help", l: "Help", on: tab === "help", go: () => goTab("help") }]
     : undefined;
   const shellCtx = { views, onMore: wide ? undefined : () => goTab(crew ? "system" : "more"), me: d.owner || bizName || "Me" };
   let page: React.ReactNode;
@@ -325,7 +327,7 @@ export default function CinderApp() {
   else if (tab === "calendar") page = <CalendarScreen d={d} biz={biz} project={project} api={api} toast={toast} reload={reload} go={go} wide={wide} />;
   else if (tab === "invoices") page = <MoneyScreen d={d} go={go} wide={wide} biz={biz} project={project} api={api} toast={toast} reload={reload} />;
   else if (tab === "numbers") page = <ReportsScreen d={d} biz={biz} go={go} project={project} api={api} toast={toast} reload={reload} onWinback={() => setSheet("winback")} />;
-  else if (tab === "system") page = <SystemScreen d={d} biz={biz} go={go} push={push} onPush={() => void enablePush()} toast={toast} api={api} project={project} reload={reload} demo={demo} onSignOut={signOut} />;
+  else if (tab === "system") page = <SystemScreen view={sysView} d={d} biz={biz} go={go} push={push} onPush={() => void enablePush()} toast={toast} api={api} project={project} reload={reload} demo={demo} onSignOut={signOut} />;
   else if (tab === "more") page = <MoreScreen d={d} go={go} owed={owed} />;
   else if (tab === "help") page = <SystemScreen key="help" view="help" d={d} biz={biz} go={go} push={push} onPush={() => void enablePush()} toast={toast} api={api} project={project} reload={reload} demo={demo} onSignOut={signOut} />;
   else page = <SamScreen d={d} project={project} api={api} toast={toast} reload={reload} go={go} />;
