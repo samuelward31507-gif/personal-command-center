@@ -802,3 +802,8 @@ Register additions, do not reuse: evening timeline with question pins, day-to-ni
 
 ### 24q. Website chat, problem section redrawn (Nov 28)
 Sam (driving) asked me to make sure the page is at homepage level and improve anything that is not. The one template section left was the problem statement; it is now a centred serif headline over an overnight chart: five contact forms sent in the evening, each a blue dot (where the chat would have answered) and an amber bar to when it was seen the next day, with the hours written at the end ("12 h 28 m, Seen Tue 7:40 AM"). Bars grow with the scroll. The three signs sit under it in three numbered columns. Register addition: overnight wait bars.
+
+### 24r. Sam notes on Phone agent and Website chat (Nov 28)
+- Phone agent rings: were choppy (ring, stop, ring). Now always moving: ring ramps overlap evenly, the answer lands between ring 2 and 3, and the whole drawing grows slowly the entire time until the black takes over. No rotation (it tilted the labels).
+- Website chat clock: faster. 5:00 to 10:04 PM now finishes by half way through the section (data-clock takes a third value, the fraction where it ends); the section is 200vh; after 10:04 the clock drifts up while the line appears, so nothing holds still.
+- Website chat 10 PM conversation: the centred bubbles with small margin notes "not great". Now a split on black: left a sticky serif heading with Started 10:04 PM / Booked 10:06 PM / Your part: Nothing; right a timed log with a blue spine filling with the scroll, mono seconds stamps, bubbles, a coloured source chip under each answer, ending in a white calendar card (Thursday, 9:00 AM; chat attached, reminder the night before).
