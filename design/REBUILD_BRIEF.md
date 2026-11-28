@@ -870,3 +870,6 @@ Sam: the two diagrams looked the same, no transitions, wants a mix (split screen
 
 ### 24z6. /patterns review page (Nov 28)
 Sam asked to see every Attio pattern mocked up in our style so he can pick. Built /patterns (noindex, not in the menu): 22 numbered patterns (P01 announcement bar ... P22 horizon ending), each labelled with where it could go, sample data only, all four looks. Patterns already on the site are listed at the top. Waiting on his picks and his Attio screen recording.
+
+### 24z7. Figure captions and the horizon close (Nov 28)
+Finished pages (home, Answering, Websites, Phone agent, Website chat, Messages, After hours) get numbered captions under their diagrams (`FIGC` + `figcap()` in mk_pages; `fig. 01 [Tag] text`, dkc on dark). Pinned sections are skipped. The closing section (CL in mk_home) now has the horizon floor with markers coming toward you, site-wide.

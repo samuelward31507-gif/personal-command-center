@@ -196,6 +196,10 @@
 .ahk-bg{clip-path:inset(0 calc((1 - var(--e))*14px) 0 round calc((1 - var(--e))*20px))}.ahk-r{order:-1;position:sticky;top:64px;z-index:2}.ahk-p{position:static;padding:14px 14px 10px}.ahk-ph{padding-bottom:10px}
 .ahk-f{gap:8px;padding:12px 0 2px 28px}.ahk-n{padding:9px 11px}.ahk-n b{font-size:13.5px}.ahk-n>span{display:none}.ahk-n .k{display:none}.ahk-x{display:none}.ahk-b{gap:5px}.ahk-b span{padding:8px 2px;font-size:10px}.ahk-rail{left:8px}.ahk-n::before,.ahk-b::before{left:-26px}.ahk-n::after{left:-22px}
 .ahk-s{min-height:52vh}}
+
+/* figure captions */
+.figc{position:relative;z-index:2;display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline;margin:clamp(28px,2.6vw,44px) 0 0;padding-top:12px;border-top:1px solid #e3e5e9;font:500 11.5px/1.45 "Geist Mono",monospace;color:#8a8d93;text-align:left}
+.ahu-f{flex-wrap:wrap}.ahu-f .figc{flex-basis:100%;margin-top:8px}.figc span{color:#266df1}.figc b{font-weight:500;color:#17181a}.figc.dkc{border-top-color:#2a2b30;color:#8f9197}.figc.dkc span{color:#7fa8f7}.figc.dkc b{color:#fff}
 /* ============ /patterns ============ */
 .pz-top{background:#fff}.pz-ti{border-left:1px solid var(--ln);border-right:1px solid var(--ln);padding:clamp(80px,7vw,130px) var(--pad) clamp(48px,4vw,80px)}
 .pz-ti h1{margin:20px 0 0;font-size:clamp(46px,5.4vw,96px);line-height:.96;font-weight:600;letter-spacing:-.05em}.pz-ti .sub{margin:22px 0 0;max-width:34em;font-size:clamp(16px,1.12vw,20px);line-height:1.45;color:var(--t2)}

@@ -502,6 +502,10 @@ CSS = r"""
 .ahk-bg{clip-path:inset(0 calc((1 - var(--e))*14px) 0 round calc((1 - var(--e))*20px))}.ahk-r{order:-1;position:sticky;top:64px;z-index:2}.ahk-p{position:static;padding:14px 14px 10px}.ahk-ph{padding-bottom:10px}
 .ahk-f{gap:8px;padding:12px 0 2px 28px}.ahk-n{padding:9px 11px}.ahk-n b{font-size:13.5px}.ahk-n>span{display:none}.ahk-n .k{display:none}.ahk-x{display:none}.ahk-b{gap:5px}.ahk-b span{padding:8px 2px;font-size:10px}.ahk-rail{left:8px}.ahk-n::before,.ahk-b::before{left:-26px}.ahk-n::after{left:-22px}
 .ahk-s{min-height:52vh}}
+
+/* figure captions */
+.figc{position:relative;z-index:2;display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline;margin:clamp(28px,2.6vw,44px) 0 0;padding-top:12px;border-top:1px solid #e3e5e9;font:500 11.5px/1.45 "Geist Mono",monospace;color:#8a8d93;text-align:left}
+.ahu-f{flex-wrap:wrap}.ahu-f .figc{flex-basis:100%;margin-top:8px}.figc span{color:#266df1}.figc b{font-weight:500;color:#17181a}.figc.dkc{border-top-color:#2a2b30;color:#8f9197}.figc.dkc span{color:#7fa8f7}.figc.dkc b{color:#fff}
 /* ============ /patterns ============ */
 .pz-top{background:#fff}.pz-ti{border-left:1px solid var(--ln);border-right:1px solid var(--ln);padding:clamp(80px,7vw,130px) var(--pad) clamp(48px,4vw,80px)}
 .pz-ti h1{margin:20px 0 0;font-size:clamp(46px,5.4vw,96px);line-height:.96;font-weight:600;letter-spacing:-.05em}.pz-ti .sub{margin:22px 0 0;max-width:34em;font-size:clamp(16px,1.12vw,20px);line-height:1.45;color:var(--t2)}
@@ -5261,6 +5265,29 @@ PATTERNS = ('<section class="pz-top"><div class="w pz-ti"><p class="fu-lab">Patt
             % '%%IX%%' + PZ01 + PZ02 + PZ03 + PZ04 + PZ05 + PZ06 + PZ07 + PZ08 + PZ09 + PZ10 + PZ11 + PZ12 + PZ13 + PZ14 + PZ15 + PZ16 + PZ17 + PZ18 + PZ19 + PZ20 + PZ21 + PZ22)
 PATTERNS = PATTERNS.replace('%%IX%%', ''.join('<a href="#p%02d"><i>P%02d</i>%s</a>' % (n, n, nm) for n, nm in _PZ))
 
+
+# numbered figure captions under the diagrams on the finished pages (Attio's fig. 01 [tag] line, in our type)
+FIGC = {
+  'index': [('hq', 'The audit', 'One call, a written report, the build, then it runs.', 0), ('pv', 'What we build', 'Eight parts of the business, stacked.', 1)],
+  'answering': [('dy', 'One day', 'When calls come in across a day. Sample data, example business.', 0), ('anx', 'Every lead', 'What happens after the reply.', 0)],
+  'websites': [('wbw', 'Before and after', 'The same business, two websites.', 0), ('wbm', 'Site map', 'Every page carries the same button.', 1), ('wbc', 'Checklist', 'What every site we build has.', 0)],
+  'phone-agent': [('pam', 'Recents', 'Missed calls in one evening. Example business.', 0), ('pax', 'Call summary', 'A call becomes a few lines you can read.', 1), ('paf', 'After the call', 'Every call ends one of two ways.', 0)],
+  'website-chat': [('wcp', 'Overnight', 'Forms that waited for morning. Sample data.', 0), ('wcx', 'One question', 'A visitor at 10 PM, booked before they close the tab.', 0), ('wcs', 'Sources', 'Answers come only from your own information.', 0)],
+  'social-messages': [('smr', 'The race', 'Reply time against the competition.', 0), ('smd', 'Sorted', 'A message, its details, a booking.', 1)],
+  'after-hours': [('ahu', 'Seven ways in', 'Real after-hours messages from one example night.', 0), ('ahk', 'One message', 'Each step ticks to completed as you scroll.', 1), ('ahm', 'A month of nights', 'Thirty nights, hour by hour. Sample data.', 0), ('ahg', 'The details', 'Five parts of the after-hours setup.', 0), ('ahn', 'Your morning', 'The 7 AM summary. Example business.', 1)]}
+def figcap(slug, html):
+    n = 0
+    for cls, tag, cap, dk in FIGC.get(slug, []):
+        m = re.search(r'<section class="(?:[^"]* )?%s(?: [^"]*)?"' % re.escape(cls), html)
+        if not m:
+            continue
+        e = html.find('</section>', m.end())
+        n += 1
+        c = '<p class="figc%s"><span>fig. %02d</span><b>[%s]</b>%s</p>' % (' dkc' if dk else '', n, tag, cap)
+        k = e - 6 if html[e - 6:e] == '</div>' else e
+        html = html[:k] + c + html[k:]
+    return html
+
 PAGES = [
     ('everything', 'Everything we build', 'Every build Cinder makes for service businesses, in eight parts of the business. Each one is made for the business it goes into, and your free audit decides which ones you need.', EVERYTHING),
     ('websites', 'Websites', 'A website built for your business that loads fast on a phone, says what you do, and books the estimate from the page.', WEBSITES),
@@ -5334,11 +5361,12 @@ if __name__ == '__main__':
             _b = re.sub(r'(<section class="ic ic-fu" data-in>.*?</div>)(<ul>)', lambda m: m.group(1) + '<svg class="icf-l" viewBox="0 0 200 500" preserveAspectRatio="none" aria-hidden="true"><path d="M0 250 C110 250 90 50 200 50"/><path d="M0 250 C110 250 90 150 200 150"/><path d="M0 250 C110 250 90 250 200 250"/><path d="M0 250 C110 250 90 350 200 350"/><path d="M0 250 C110 250 90 450 200 450"/><circle cx="2" cy="250" r="3"/></svg>' + m.group(2), _b, count=1, flags=re.S)
             _b = _b.replace('<section class="as">', '<section class="as as-fu">', 1)
             _b = re.sub(r'<section class="sg sg2">.*?</section>', lambda m: FUSIGNS, _b, count=1, flags=re.S)   # no stops: the transition band scrolls past like any other section
+        _b = figcap(slug, _b)
         doc = page(title, desc, '/' + slug, _b, css=PCSS, index=(slug not in ('404', 'day', 'terms')))
         if slug == 'audit':
             doc = doc.replace('</body>', '<script src="/audit.js" defer></script></body>')
         (out / (slug + '.html')).write_text(doc)
     (out / 'free-audit.html').write_text(page('The free audit', 'A free fifteen-minute audit of your service business. We walk it from the first call to the last invoice, put a number on what it is costing you, and tell you what to fix first. You keep the plan.', '/free-audit', trans('free-audit', FAUDIT), css=PCSS))
-    (out / 'index.html').write_text(page('Find out what your business is losing', H.DESC, '/', _home, css=PCSS))
+    (out / 'index.html').write_text(page('Find out what your business is losing', H.DESC, '/', figcap('index', _home), css=PCSS))
     (out / 'patterns.html').write_text(page('Patterns', 'Section patterns for review.', '/patterns', PATTERNS + CL, index=False, css=PCSS))
     print('pages', [p[0] for p in PAGES], V)

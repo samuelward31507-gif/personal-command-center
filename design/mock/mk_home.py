@@ -366,7 +366,7 @@ HW = ('<section class="hq"><div class="w hq-i"><div class="hq-t"><span class="lb
       '<p class="st-t">One call. Then a plan with numbers on it. <span>You decide what gets built.</span></p></div>'
       '<div class="hq-g" data-in>%s</div></div></section>'
       % ''.join('<div class="%s" style="--i:%d"><em>[Step 0%d]</em>%s<b>%s</b><span>%s</span></div>' % ('on' if k == 3 else '', k, k + 1, _hq_tile(k), a, b) for k, (a, b) in enumerate(STEPS)))
-CL = ('<section class="cl"><div class="w cl-i"><h2>Find out what you&rsquo;re missing.</h2><p>A free audit of your business. You keep what we find.</p>'
+CL = ('<section class="cl"><div class="cl-hz" aria-hidden="true"><div class="cl-fl"></div><div class="cl-mk"><i style="--x:-24vw"></i><i style="--x:-10vw;animation-delay:-1.1s"></i><i style="--x:2vw;animation-delay:-2.2s"></i><i style="--x:14vw;animation-delay:-3.3s"></i><i style="--x:26vw;animation-delay:-4.4s"></i><i style="--x:-4vw;animation-delay:-5.5s"></i></div></div><div class="w cl-i"><h2>Find out what you&rsquo;re missing.</h2><p>A free audit of your business. You keep what we find.</p>'
       '<div><a class="btn" %s>Book your free audit</a><a class="btn g" href="/free-audit">See what we check</a></div></div></section>' % CAL)
 
 # ---------- hero: the path of a job through the business, with the findings on it ----------
@@ -1087,7 +1087,8 @@ td i.h{background:var(--amber)}td.n.h{color:#a86a00}td.n{white-space:nowrap}
 .wk-r div{height:10px;border-radius:5px;background:#f1f2f5}.wk-r u{display:block;height:100%;border-radius:5px;background:var(--amber)}
 .wk-r b{text-align:right;font-weight:540;color:var(--ink);font-variant-numeric:tabular-nums}
 .cl{background:var(--dk);color:#fff;text-align:center}
-.cl-i{border-left:1px solid var(--dl);border-right:1px solid var(--dl);padding:clamp(112px,9.5vw,180px) 24px clamp(120px,10vw,190px)}
+.cl{position:relative;overflow:hidden}.cl-i{position:relative;z-index:1}.cl-hz{position:absolute;left:0;right:0;bottom:0;height:62%;pointer-events:none}.cl-fl{position:absolute;left:-100%;right:-100%;bottom:0;height:150%;background:repeating-linear-gradient(90deg,rgba(255,255,255,.34) 0 1px,transparent 1px 70px),repeating-linear-gradient(0deg,rgba(255,255,255,.34) 0 1px,transparent 1px 70px);transform:perspective(1100px) rotateX(70deg);transform-origin:50% 100%;animation:clfl 3s linear infinite;-webkit-mask-image:linear-gradient(0deg,#000 40%,transparent 92%);mask-image:linear-gradient(0deg,#000 40%,transparent 92%)}@keyframes clfl{to{background-position:0 0,0 70px}}.cl-mk i{position:absolute;left:50%;top:38%;width:14px;height:14px;margin:-7px 0 0 -7px;border:1.5px solid #7fa8f7;opacity:0;animation:clmk 6.6s cubic-bezier(.55,0,.9,.6) infinite}@keyframes clmk{0%{opacity:0;transform:translate(calc(var(--x)*.05),0) scale(.2)}15%{opacity:1}100%{opacity:1;transform:translate(var(--x),40vh) scale(2.6)}}@media(prefers-reduced-motion:reduce){.cl-fl,.cl-mk i{animation:none}.cl-mk{display:none}}
+.cl-i{border-left:1px solid var(--dl);border-right:1px solid var(--dl);padding:clamp(112px,9.5vw,180px) 24px clamp(260px,22vw,380px)}
 .cl h2{margin:0;font-size:clamp(34px,2.95vw,56px);line-height:1.04;font-weight:600;letter-spacing:-.04em}
 .cl p{margin:clamp(12px,.95vw,18px) 0 0;font-size:clamp(16px,1vw,19px);color:#8f9197}
 .cl-i div{margin-top:clamp(24px,1.9vw,36px);display:flex;gap:8px;justify-content:center}.cl .btn:not(.g){background:#fff;color:var(--ink)}
