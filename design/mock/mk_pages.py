@@ -716,12 +716,12 @@ CSS = r"""
 .dph-tr{grid-column:2;grid-row:1/4;position:relative;background:repeating-linear-gradient(90deg,#f0f0f3 0 1px,transparent 1px 10%),linear-gradient(#f0f0f3,#f0f0f3) 0 64px/100% 1px no-repeat,linear-gradient(#f0f0f3,#f0f0f3) 0 128px/100% 1px no-repeat;border-top:1px solid #f0f0f3}
 .dpj{position:absolute;top:calc(var(--y)*64px + 12px);left:calc(var(--a)*100%);width:calc((var(--b) - var(--a))*100% - 4px);height:40px;padding:5px 9px;box-sizing:border-box;border-radius:6px;background:#f5f6f8;box-shadow:inset 0 0 0 1px #dfe1e6;overflow:hidden;white-space:nowrap}
 .dpj b{display:block;font-size:12px;font-weight:600;line-height:1.3}.dpj span{display:block;font-size:11px;color:#8a8d93}
-.dpj-run{background:#f5f6f8;animation:dprun 14s infinite}.dpj-run::after{content:"";position:absolute;top:0;bottom:0;right:0;width:27%;background:repeating-linear-gradient(-45deg,rgba(229,72,78,.55) 0 1.2px,transparent 1.2px 5px);border-left:1.5px solid #e5484e;opacity:0;animation:dprunx 14s infinite}
+.dpj-run{background:#f5f6f8;animation:dprun 14s infinite}.dpj-run::after{content:"";position:absolute;top:0;bottom:0;right:0;width:27%;background:#e5484e repeating-linear-gradient(-45deg,rgba(255,255,255,.35) 0 1.5px,transparent 1.5px 6px);border-left:0;opacity:0;animation:dprunx 14s infinite}
 .dpj-push{animation:dppush 14s infinite}.dpj-move{animation:dpmove 14s infinite}
 @keyframes dprun{0%,28%{width:calc((var(--b) - var(--a))*100% - 4px)}34%,94%{width:calc((var(--b) - var(--a) + .075)*100% - 4px)}100%{width:calc((var(--b) - var(--a))*100% - 4px)}}
 @keyframes dprunx{0%,29%{opacity:0}33%,94%{opacity:1}100%{opacity:0}}
-@keyframes dppush{0%,36%{left:calc(var(--a)*100%);box-shadow:inset 0 0 0 1px #dfe1e6;background:#f5f6f8}42%,94%{left:calc((var(--a) + .075)*100%);box-shadow:inset 0 0 0 1.5px #266df1;background:#eef3fe}100%{left:calc(var(--a)*100%)}}
-@keyframes dpmove{0%,44%{top:calc(var(--y)*64px + 12px);box-shadow:inset 0 0 0 1px #dfe1e6;background:#f5f6f8}52%,94%{top:calc((var(--y) + 1)*64px + 12px);box-shadow:inset 0 0 0 1.5px #266df1;background:#eef3fe}100%{top:calc(var(--y)*64px + 12px)}}
+@keyframes dppush{0%,36%{left:calc(var(--a)*100%);box-shadow:inset 0 0 0 1px #dfe1e6;background:#f5f6f8}42%,94%{left:calc((var(--a) + .075)*100%);box-shadow:none;background:#266df1;color:#fff}100%{left:calc(var(--a)*100%)}}
+@keyframes dpmove{0%,44%{top:calc(var(--y)*64px + 12px);box-shadow:inset 0 0 0 1px #dfe1e6;background:#f5f6f8}52%,94%{top:calc((var(--y) + 1)*64px + 12px);box-shadow:none;background:#8b5cf6;color:#fff}100%{top:calc(var(--y)*64px + 12px)}}
 .dph-ph{position:absolute;top:-6px;bottom:0;left:0;width:1.5px;background:#17181a;z-index:2;animation:dpph 14s linear infinite}.dph-ph u{position:absolute;left:-4px;top:-4px;width:9.5px;height:9.5px;background:#17181a}
 @keyframes dpph{0%{left:0}94%{left:100%;opacity:1}97%{left:100%;opacity:0}100%{left:0;opacity:0}}
 .dph-log{display:flex;flex-direction:column;padding:16px 18px 18px;font-size:12.5px}.dph-lt{margin:0 0 10px;font:500 10.5px/1 "Geist Mono",monospace;color:#9a9da3}
@@ -1052,6 +1052,106 @@ CSS = r"""
 .dpq-two{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:6px;padding-top:22px;border-top:1px solid var(--ln)}.dpq-two p{margin:0;font:500 11px/1 "Geist Mono",monospace;color:#8a8d93}.dpq-two ul{list-style:none;margin:12px 0 0;padding:0}.dpq-two li{padding:8px 0;border-bottom:1px solid var(--ln);font-size:14.5px}
 .dpq-r .juq-b+.juq-b{margin-top:48px}
 @media(max-width:860px){.dps-h,.dpq-i,.dpq-two{grid-template-columns:minmax(0,1fr)}.dps-g{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.dps-c{padding:14px 12px 20px}.dps-c h3{font-size:15px}.dps-c>p{font-size:13px}}
+/* dispatch round 3 */
+.dph-bar i{background:#ff5f57}.dph-bar i:nth-child(2){background:#febc2e}.dph-bar i:nth-child(3){background:#28c840}
+.jt-install{--jc:#266df1}.jt-repair{--jc:#f0a001}.jt-estimate{--jc:#8b5cf6}.jt-service{--jc:#0ea5a0}.jt-urgent{--jc:#e5484e}[class*=jt-]{--jt:color-mix(in srgb,var(--jc) 22%,#fff)}
+.dpj{background:var(--jt,#f5f6f8);box-shadow:inset 4px 0 0 var(--jc,#dfe1e6)}
+.dph-log p:not(.dph-lt)::before{content:"";display:inline-block;width:7px;height:7px;margin-right:7px;background:#266df1;vertical-align:1px}.dph-log .dl1::before{background:#e5484e}.dph-log .dl4::before{background:#28c840}
+/* routes radar */
+.dpr .dpm-i{padding-bottom:clamp(96px,8vw,150px)}.dpr-h{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:24px 64px;align-items:end}.dpr-h h2{margin:22px 0 0;max-width:12em;font:400 clamp(38px,4.2vw,76px)/1.03 Georgia,"Times New Roman",serif;letter-spacing:-.03em}.dpr-h>p{margin:0;max-width:26em;font-size:clamp(16px,1.12vw,19px);line-height:1.45;color:var(--t2)}
+.dpr-g{--q:clamp(0,calc((var(--p,1) - .55)*2.5),1);display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,.75fr);gap:clamp(32px,5vw,96px);align-items:center;margin-top:clamp(48px,4vw,80px)}
+.dpr-v{background:#fff;box-shadow:inset 0 0 0 1px #17181a;padding:clamp(12px,2vw,28px)}.dpr-v svg{display:block;width:100%;height:auto;overflow:visible}
+.rd-r{fill:none;stroke:#c9ccd3;stroke-width:1.3;stroke-dasharray:0 6;stroke-linecap:round}.rd-l{font:500 10px "Geist Mono",monospace;fill:#9a9da3}.rd-x{stroke:#eef0f3;stroke-width:1}.rd-t{stroke:#9a9da3;stroke-width:1}
+.rd-sw{transform-box:view-box;transform-origin:300px 300px;transform:rotate(calc(var(--p,0)*300deg))}.rd-sw path{fill:rgba(38,109,241,.14)}.rd-sw .rd-swl{fill:none;stroke:#266df1;stroke-width:1;opacity:.5}
+.rd-tg{fill:none;stroke:#e5484e;stroke-width:1.6;stroke-dasharray:5 5;stroke-linejoin:round;opacity:calc(1 - var(--q)*.88)}
+.rd-cl{fill:none;stroke:#266df1;stroke-width:2.6;stroke-linejoin:round;stroke-dasharray:1;stroke-dashoffset:calc(1 - var(--q))}
+.rd-st rect{fill:color-mix(in srgb,#266df1 calc(var(--q,0)*100%),#fff);stroke:#17181a;stroke-width:1.5}.rd-st text{font:500 11px "Geist Mono",monospace;fill:#17181a}.rd-dp{fill:#17181a}.rd-dpl{font:500 10px "Geist Mono",monospace;fill:#5d6068}
+.dpr-k p{display:flex;gap:10px;align-items:center;margin:0 0 10px;font:500 11px/1.4 "Geist Mono",monospace;color:#5d6068}.dpr-k i{flex:none;width:22px;height:0;border-top:1.6px dashed #e5484e}.dpr-k i.k2{border-top:2.6px solid #266df1}
+.dpr-mi{margin:26px 0 8px;padding:18px 0;border-top:1.5px solid #17181a;border-bottom:1px solid var(--ln)}.dpr-mi span{display:block;font:500 11px/1 "Geist Mono",monospace;color:#8a8d93}.dpr-mi b{display:block;margin-top:10px;font:500 clamp(40px,4vw,64px)/1 "Geist Mono",monospace;letter-spacing:-.04em}
+.dpr .dpm-mi{--mi:calc(142 - 57*var(--q));counter-reset:mi var(--mi)}.dpr .dpm-mi::after{content:counter(mi) " mi"}
+.dpr-s{padding:14px 0;border-bottom:1px solid var(--ln)}.dpr-s span{font:500 11px/1 "Geist Mono",monospace;color:#9a9da3}.dpr-s h3{margin:6px 0 0;font-size:17px;font-weight:600}.dpr-s p{margin:4px 0 0;font-size:14.5px;line-height:1.45;color:var(--t2)}
+.dpr-x{margin:20px 0 0;font:500 11px/1 "Geist Mono",monospace;color:#9a9da3}
+/* hub */
+.dph2{--v:clamp(0,calc((var(--p,1) - .6)*2.6),1);display:grid;grid-template-columns:minmax(0,1fr) 230px;gap:clamp(24px,4vw,64px);align-items:center;margin-top:clamp(48px,4vw,80px)}
+.dph2-v svg{display:block;width:100%;height:auto;overflow:visible}
+.hb-r{fill:none;stroke:#3a3b40;stroke-width:1.3;stroke-dasharray:0 6;stroke-linecap:round}.hb-r2{fill:none;stroke:#2e2f34;stroke-width:1.2;stroke-dasharray:0 5;stroke-linecap:round}
+.hb-call{fill:none;stroke:#e5484e;stroke-width:1.2;stroke-dasharray:4 4;opacity:calc(clamp(0,calc((.55 - var(--v))*2.2),1) * clamp(.25,calc(1 - var(--k)*.06),1))}
+.hb-ct{font:500 9.5px "Geist Mono",monospace;fill:#ff8a8e;opacity:clamp(0,calc((.45 - var(--v))*2.5),1)}
+.hb-you{fill:#e5484e;opacity:calc(1 - var(--v)*.8)}.hb-yl{font:500 10px "Geist Mono",monospace;fill:#8f9197;opacity:calc(1 - var(--v)*.8)}
+.hb-sp{fill:none;stroke:#fff;stroke-width:1.4;stroke-dasharray:1;stroke-dashoffset:calc(1 - clamp(0,calc((var(--v) - .45)*2.2),1))}
+.hb-c{fill:#fff;opacity:clamp(0,calc((var(--v) - .4)*3),1)}.hb-cl{font:500 10px "Geist Mono",monospace;fill:#fff;text-anchor:middle;opacity:clamp(0,calc((var(--v) - .5)*3),1)}
+.hb-n rect{fill:#101010;stroke:#c9cbd0;stroke-width:1.2}.hb-a{font:500 13px "Geist",system-ui,sans-serif;fill:#fff}.hb-b{font:500 10px "Geist Mono",monospace;fill:#8f9197}
+.hb-n.c2 rect{fill:#f0a001;stroke:#f0a001}.hb-n.cu rect{fill:#266df1;stroke:#266df1}.hb-n.c3 rect{fill:#0ea5a0;stroke:#0ea5a0}.hb-n.of rect,.hb-n.yo rect{fill:#fff;stroke:#fff}.hb-c{fill:#266df1!important}.hb-sp{stroke:#7fa8f7!important}
+.dph2-r>div{padding:16px 0;border-top:1px solid var(--dl)}.dph2-r span{display:block;font:500 10.5px/1 "Geist Mono",monospace;color:#8f9197}.dph2-r b{display:block;margin-top:10px;font:500 34px/1 "Geist Mono",monospace;letter-spacing:-.03em;color:#fff}
+.dph2-r .dpa{color:#ff8a8e;opacity:clamp(0,calc(1 - var(--v)*2),1);height:0;overflow:visible}.dph2-r .dpb{color:#7fa8f7;opacity:clamp(0,calc(var(--v)*2 - 1),1)}
+/* bento */
+.dpb3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:auto;gap:16px;margin-top:clamp(56px,5vw,96px)}
+.dpb3-c{display:flex;flex-direction:column;padding:16px;border-radius:14px;background:#fff;box-shadow:0 0 0 1px rgba(23,24,26,.07)}.dpb3-ph{grid-column:1/3;grid-row:1/3}.dpb3-ed{grid-column:1/-1;flex-direction:row;gap:28px;align-items:center}
+.dpb3-v{flex:1;display:flex;align-items:center;justify-content:center;min-height:220px;padding:18px;border-radius:10px;background:#fafafb;box-shadow:inset 0 0 0 1px #eef0f3}
+.dpb3-t{padding:18px 6px 4px}.dpb3-t h3{margin:0;font-size:19px;font-weight:600;letter-spacing:-.02em}.dpb3-t p{margin:6px 0 0;max-width:30em;font-size:14.5px;line-height:1.45;color:var(--t2)}
+.dpb3-ph .dpb3-v{background:#fafafb radial-gradient(circle,#dfe1e6 .8px,transparent 1.2px) 0 0/10px 10px}
+.dpb3-phone{width:300px;padding:16px 14px;border-radius:34px;background:#fff;box-shadow:0 0 0 1.5px #17181a,0 30px 60px -36px rgba(30,40,110,.35)}
+.dpb3-pt{display:flex;justify-content:space-between;padding:4px 6px 12px;font-size:13px}.dpb3-pt span{color:#8a8d93}
+.dpb3-nt{display:flex;gap:10px;align-items:center;margin-bottom:10px;padding:10px 12px;border-radius:12px;background:#17181a;color:#fff}.dpb3-nt i{width:8px;height:8px;flex:none;background:#266df1}.dpb3-nt b{display:block;font-size:12.5px}.dpb3-nt span{display:block;font-size:11px;color:#a3a5aa}
+.dpb3-j{display:grid;grid-template-columns:42px 1fr auto;gap:8px;align-items:center;margin-top:6px;padding:9px 10px;border-radius:9px;background:var(--jt);box-shadow:inset 3px 0 0 var(--jc)}
+.dpb3-j b{font:600 11px/1 "Geist Mono",monospace}.dpb3-j p{margin:0;font-size:12.5px;font-weight:600}.dpb3-j span{font-size:11px;color:#5d6068}.dpb3-j em{font-style:normal;font:500 9.5px/1 "Geist Mono",monospace;color:var(--jc)}
+.dpb3-j.gone{opacity:.55}.dpb3-j.gone p{text-decoration:line-through}
+.dpb3-sk .dpb3-v{flex-direction:column}.dpb3-job,.dpb3-cr{width:100%;padding:12px;box-sizing:border-box;background:#fff;border-radius:8px;box-shadow:inset 0 0 0 1px #dfe1e6}.dpb3-cr{box-shadow:inset 0 0 0 1.5px #266df1}
+.dpb3-job span,.dpb3-cr span{font:500 10px/1 "Geist Mono",monospace;color:#9a9da3}.dpb3-job b,.dpb3-cr b{display:block;margin-top:5px;font-size:13.5px}
+.dpb3-v p{display:flex;flex-wrap:wrap;gap:5px;margin:9px 0 0}.dpb3-v p i{font:normal 500 10.5px/1 "Geist Mono",monospace;padding:5px 7px;border-radius:5px}.dpb3-v .t1{color:#b07600;background:#fdf3dd}.dpb3-v .t2{color:#6d3fe0;background:#f1ecfe}.dpb3-v .t3{color:#0b7f7b;background:#e3f5f4}
+.dpb3-cn{width:1.5px;height:26px;background:#266df1}
+.dpb3-sum{flex:1;display:grid;grid-template-columns:repeat(4,minmax(0,.6fr)) minmax(0,1.6fr);gap:18px;align-items:end;padding:18px 20px;border-radius:10px;background:#17181a;color:#fff}
+.dpb3-sum>div>span,.dpb3-bars>span{display:block;font:500 10.5px/1 "Geist Mono",monospace;color:#8f9197}.dpb3-sum b{display:block;margin-top:10px;font:500 40px/1 "Geist Mono",monospace;letter-spacing:-.03em}.dpb3-sum small{font-size:18px;color:#8f9197}.dpb3-sum>div:nth-child(2) b{color:#7fa8f7}
+.dpb3-bars p{display:grid;grid-template-columns:78px 1fr;gap:10px;align-items:center;margin:9px 0 0;font-size:12px;color:#c9cbd0}.dpb3-bars em{font-style:normal}.dpb3-bars i{display:block;height:8px;width:calc(var(--w)*1%);background:var(--c)}
+.dpb3-ed .dpb3-t{width:260px;flex:none}
+/* board that keeps up */
+.dpv-sp{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,.7fr);gap:clamp(40px,5vw,96px);margin-top:clamp(40px,4vw,72px)}
+.dpv-st{position:sticky;top:16vh;height:68vh;display:flex;flex-direction:column;justify-content:center}
+.dpv{position:relative;border-radius:14px;background:#fff;box-shadow:0 0 0 1px rgba(23,24,26,.1),0 30px 60px -36px rgba(30,40,110,.3);overflow:hidden}
+.dpv-bar{display:flex;align-items:center;gap:7px;height:44px;padding:0 16px;border-bottom:1px solid #ececef;font-size:13px}.dpv-bar i{width:10px;height:10px;border-radius:50%;background:#ff5f57}.dpv-bar i:nth-child(2){background:#febc2e}.dpv-bar i:nth-child(3){background:#28c840;margin-right:8px}.dpv-bar span{margin-left:auto;font:500 11px/1 "Geist Mono",monospace;color:#266df1}
+.dpv-hd{display:grid;grid-template-columns:96px minmax(0,1fr);padding:14px 20px 0 0}.dpv-hd>div{position:relative;height:16px}.dpv-hd>div span{position:absolute;left:calc(var(--x)*100%);transform:translateX(-50%);font:500 10px/1 "Geist Mono",monospace;color:#9a9da3;white-space:nowrap}.dpv-hd>div span:first-child{transform:none}
+.dpv-ln{position:relative;display:grid;grid-template-columns:96px minmax(0,1fr);grid-template-rows:repeat(3,70px);padding:0 20px 18px 0}.dpv-ln>span{grid-column:1;display:flex;align-items:center;padding-left:18px;font-size:13px;font-weight:500;border-top:1px solid #f0f0f3;transition:color .3s}
+.dpv[data-st="1"] .l2{color:#e5484e;text-decoration:line-through}
+.dpv-tr{grid-column:2;grid-row:1/4;position:relative;background:repeating-linear-gradient(90deg,#f0f0f3 0 1px,transparent 1px 10%),linear-gradient(#f0f0f3,#f0f0f3) 0 70px/100% 1px no-repeat,linear-gradient(#f0f0f3,#f0f0f3) 0 140px/100% 1px no-repeat;border-top:1px solid #f0f0f3}
+.dpj2{position:absolute;top:calc(var(--y)*70px + 13px);left:calc(var(--a)*100%);width:calc((var(--b) - var(--a))*100% - 4px);height:44px;padding:0 10px;box-sizing:border-box;display:flex;align-items:center;border-radius:7px;background:var(--jt);color:#17181a;box-shadow:inset 4px 0 0 var(--jc);font-size:12px;white-space:nowrap;overflow:hidden;transition:top .6s cubic-bezier(.2,.7,.2,1),left .6s cubic-bezier(.2,.7,.2,1),width .6s cubic-bezier(.2,.7,.2,1),opacity .4s,background .3s}
+.dpj2 b{font-weight:600}.b9,.b10{opacity:0}
+.dpv[data-st="0"] .b4{background:repeating-linear-gradient(-45deg,rgba(255,255,255,.35) 0 1.5px,transparent 1.5px 7px),#f0a001!important}
+.dpv[data-st="2"] .b9{box-shadow:inset 0 0 0 1.5px #e5484e}
+.dpv[data-st="3"] .b6{opacity:.45;background:#fff;box-shadow:inset 0 0 0 1.2px #c9ccd3;border:1px dashed transparent}
+.dpv[data-st="5"] .b5::after,.dpv[data-st="5"] .b10::after{content:"";position:absolute;inset:0;border-radius:7px;box-shadow:inset 0 0 0 1.5px #266df1}
+.dpv[data-st="6"] .b3{opacity:.45;text-decoration:line-through;background:#fff;box-shadow:inset 0 0 0 1.5px #e5484e}
+.dpv-done{position:absolute;right:20px;bottom:18px;padding:12px 14px;border-radius:10px;background:#17181a;color:#fff;opacity:0;transform:translateY(8px);transition:opacity .4s,transform .4s}.dpv-done b{display:block;font-size:15px}.dpv-done span{display:block;margin-top:3px;font:500 10.5px/1 "Geist Mono",monospace;color:#a3a5aa}
+.dpv[data-st="7"] .dpv-done{opacity:1;transform:none}
+.dpv-x{margin:16px 0 0;font:500 11px/1 "Geist Mono",monospace;color:#9a9da3}
+.dpv-tx{padding:18vh 0 28vh}.dpv-s{min-height:48vh;display:flex;flex-direction:column;justify-content:center;border-top:1px solid var(--ln);opacity:.3;transition:opacity .3s}.dpv-s.on{opacity:1}.dpv-s span{font:500 11px/1 "Geist Mono",monospace;color:#9a9da3}.dpv-s h3{margin:12px 0 0;font:400 clamp(28px,2.6vw,44px)/1.08 Georgia,"Times New Roman",serif;letter-spacing:-.02em}.dpv-s p{margin:10px 0 0;max-width:24em;font-size:clamp(16px,1.15vw,19px);line-height:1.45;color:var(--t2)}
+@media(max-width:860px){.dpr-h,.dpr-g,.dph2{grid-template-columns:minmax(0,1fr)}.dpb3{grid-template-columns:minmax(0,1fr)}.dpb3-ph,.dpb3-ed{grid-column:auto;grid-row:auto}.dpb3-ed{flex-direction:column;align-items:stretch}.dpb3-ed .dpb3-t{width:auto}.dpb3-sum{grid-template-columns:1fr 1fr}.dpb3-bars{grid-column:1/-1}.dpb3-phone{width:100%;max-width:300px}
+.dpv-sp{grid-template-columns:minmax(0,1fr)}.dpv-st{top:54px;height:auto;z-index:2;padding:8px 0;background:#fff}.dpv-x{display:none}.dpv-hd,.dpv-ln{grid-template-columns:58px minmax(0,1fr)}.dpv-ln{grid-template-rows:repeat(3,46px)}.dpv-ln>span{padding-left:8px;font-size:10px}.dpj2{top:calc(var(--y)*46px + 8px);height:30px;font-size:9.5px;padding:0 5px}.dpv-tr{background-size:auto,100% 1px,100% 1px;background-position:0 0,0 46px,0 92px}.dpv-hd>div span:nth-child(even){display:none}.dpv-done{right:8px;bottom:8px;padding:8px 10px}.dpv-tx{padding:4vh 0 14vh}.dpv-s{min-height:40vh}}
+/* job updates round 4 */
+.jh-w{max-width:1240px}.jh-in{display:grid;grid-template-columns:250px minmax(0,1fr) 290px;min-height:560px}
+.jh-lt{margin:0 0 12px;font:500 10.5px/1 "Geist Mono",monospace;color:#9a9da3}
+.jh-list{padding:18px 14px;border-right:1px solid #ececef;background:#fafafb}
+.jh-li{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px;border-radius:9px;margin-bottom:4px}.jh-li.on{background:#fff;box-shadow:0 0 0 1px rgba(23,24,26,.08),0 6px 14px -10px rgba(30,40,110,.35)}
+.jh-li b{display:block;font-size:13px}.jh-li span{display:block;margin-top:2px;font:500 10.5px/1 "Geist Mono",monospace;color:#8a8d93}
+.jh-li em{font-style:normal;font-size:11px;font-weight:600;padding:5px 8px;border-radius:6px;color:#fff;white-space:nowrap}
+.jc-live{background:#e5484e;animation:jclive 16s infinite}.jc-blue{background:#266df1}.jc-purple{background:#8b5cf6}.jc-grey{background:#eceef2;color:#5d6068!important}
+@keyframes jclive{0%,29%{background:#266df1}31%,48%{background:#f0a001}50%,63%{background:#0ea5a0}65%,94%{background:#8b5cf6}100%{background:#266df1}}
+.jh-th{display:flex;flex-direction:column;padding:16px 22px}.jh-tt{display:flex;gap:10px;align-items:baseline;padding-bottom:12px;border-bottom:1px solid #f0f0f3}.jh-tt b{font-size:15px}.jh-tt span{font-size:12.5px;color:#8a8d93}
+.jh-th .juh-th{padding:14px 0 0;gap:9px}.jh-th .jux p{font-size:13.5px;max-width:70%;padding:10px 13px}.jh-th .jux.c p{background:#266df1}
+.jh-th .jux3 p{background:#f0a001;color:#fff;box-shadow:none}.jh-th .jux6 p{background:#17181a;color:#fff}
+.jh-side{padding:18px 18px;border-left:1px solid #ececef;display:flex;flex-direction:column}
+.jh-side .juh-trk{width:100%;margin:6px 0 24px}
+.jh-st{border-top:1.5px solid #17181a}.jh-st div{display:flex;justify-content:space-between;align-items:baseline;padding:13px 0;border-bottom:1px solid #f0f0f3;font-size:13px}.jh-st span{color:#5d6068}.jh-st b{font:600 22px/1 "Geist Mono",monospace;color:#17181a}.jh-st .jh-up{color:#266df1}
+.jh-crew{display:flex;gap:12px;align-items:center;margin-top:auto;padding:14px;border-radius:10px;background:#17181a;color:#fff}.jh-crew i{width:30px;height:30px;border-radius:50%;background:#266df1;flex:none}.jh-crew b{display:block;font-size:13.5px}.jh-crew span{display:block;font-size:11.5px;color:#a3a5aa}
+/* rings that build one at a time */
+.rz-c{fill:none;stroke:#2e2f34;stroke-width:1}.rz-t{stroke:#5d6068;stroke-width:1}.rz-h{fill:#5d6068;font:500 11px "Geist Mono",monospace;text-anchor:middle}
+.rz-r{fill:none;stroke-width:1.6;stroke-dasharray:1;stroke-dashoffset:calc(1 - clamp(0,calc((var(--s,-1) - var(--k) + .7)*1.6),1))}
+.rz-r.jwo{stroke:#e5484e;stroke-dasharray:1;opacity:.55}.rz-r.jwi{stroke:#266df1}
+.rz-r.cur{stroke-width:2.6;opacity:1}
+.rz-n{opacity:clamp(0,calc((var(--s,-1) - var(--k) + .2)*4),1)}.rz-n rect{stroke:none}.rz-n.jwo rect{fill:#e5484e}.rz-n.jwi rect{fill:#7fa8f7}
+.rz-n text{fill:#fff;font:500 11px "Geist Mono",monospace;opacity:0;transition:opacity .3s}.rz-n .rz-tm{fill:#8f9197}.rz-n.cur text{opacity:1}.rz-n.cur rect{fill:#fff}
+.jcs .figc{margin:18px 0 0;text-align:center}.jcs-mid p{flex-direction:column;align-items:center;gap:6px}.jcs-mid p span{font-size:9px!important;max-width:9em;text-align:center;line-height:1.3!important}.jcs-mid p b,.jcs-on .jcs-mid p b{font-size:30px!important}.jcs-mid{gap:14px}
+.juq-one{display:grid;grid-template-columns:minmax(0,.7fr) minmax(0,1.3fr);gap:clamp(32px,5vw,96px)}.juq-one h2{margin:0}
+@media(max-width:860px){.jh-in{grid-template-columns:minmax(0,1fr)}.jh-list,.jh-side{display:none}.jh-th .jux p{max-width:85%}.juq-one{grid-template-columns:minmax(0,1fr)}.jcs .figc{display:none}}
 /* the full picture */
 .fx{border-top:1px solid var(--ln)}.fx-a,.fx-q{background:#fff}.fx-b{background:#f3f4f6}.fx-c2{background:#fff}.fx-c2 .fx-i{background:#fcfcfd radial-gradient(circle,#d3d6de .8px,transparent 1.2px) 0 0/10px 10px}
 .fx-i{border-left:1px solid var(--ln);border-right:1px solid var(--ln);padding:clamp(88px,7vw,140px) var(--pad)}
@@ -6186,7 +6286,7 @@ p = BY['dispatch']
 def _hx(h):
     return ('%d AM' % h) if h < 12 else ('12 PM' if h == 12 else '%d PM' % (h - 12))
 def _jb(cls, lane, a, b, who, what):
-    return ('<div class="dpj %s" style="--y:%d;--a:%.3f;--b:%.3f"><b>%s</b><span>%s</span></div>' % (cls, lane, (a - 7) / 10, (b - 7) / 10, who, what))
+    return ('<div class="dpj %s jt-%s" style="--y:%d;--a:%.3f;--b:%.3f"><b>%s</b><span>%s</span></div>' % (cls, what.lower(), lane, (a - 7) / 10, (b - 7) / 10, who, what))
 _DPJ = [('', 0, 8, 10.5, 'Kim A.', 'Install'), ('', 0, 11, 12.5, 'Ortiz', 'Repair'), ('', 0, 13.5, 15, 'Lee', 'Estimate'),
         ('dpj-run', 1, 8, 10, 'Jordan P.', 'Repair'), ('dpj-push', 1, 10.5, 13, 'Patel', 'Install'), ('dpj-move', 1, 14, 15, 'New number', 'Estimate'),
         ('', 2, 8.5, 10, 'Rivera', 'Service'), ('', 2, 11, 12, 'Chen', 'Estimate')]
@@ -6281,6 +6381,128 @@ DPQ = ('<section class="dpq2"><div class="w dpq-i"><div class="dpq-l"><h2>Questi
        '<div class="dpq-r">%s%s</div></div></section>'
        % (''.join('<li>%s</li>' % ap(t) for t in _DW[0]), ''.join('<li>%s</li>' % ap(t) for t in _DW[1]),
           _qblock('About dispatch', _DQ1, 0), _qblock('Working with us', _GQ, len(_DQ1))))
+DISPATCH = DPHERO + DPSTATE + DPMAP + DPSWEEP + DPBLACK + DPGRID + DPSIT + DPQ + CL
+
+# ---- Dispatch, round 3 ----
+import math as _dm
+def _pol(ang, r, cx=300, cy=300):
+    a = _dm.radians(ang - 90); return (cx + r * _dm.cos(a), cy + r * _dm.sin(a))
+_RS = [('A', 28, 175), ('B', 82, 118), ('C', 138, 222), ('D', 196, 150), ('E', 255, 205), ('F', 318, 112)]
+def _radar():
+    o = []
+    for r, lab in ((80, '5 MI'), (160, '10 MI'), (240, '15 MI')):
+        o.append('<circle class="rd-r" cx="300" cy="300" r="%d"/>' % r)
+        o.append('<text class="rd-l" x="%d" y="296">[%s]</text>' % (300 + r + 6, lab))
+    o.append('<path class="rd-x" d="M300 44 V556 M44 300 H556"/>')
+    for a in range(0, 360, 30):
+        x1, y1 = _pol(a, 244); x2, y2 = _pol(a, 254); o.append('<path class="rd-t" d="M%.1f %.1f L%.1f %.1f"/>' % (x1, y1, x2, y2))
+    w1, w2 = _pol(-14, 250), _pol(14, 250)
+    o.append('<g class="rd-sw"><path d="M300 300 L%.1f %.1f A250 250 0 0 1 %.1f %.1f Z"/><path class="rd-swl" d="M300 300 L300 50"/></g>' % (w1[0], w1[1], w2[0], w2[1]))
+    pts = {l: _pol(a, r) for l, a, r in _RS}
+    tang = ['C', 'A', 'F', 'E', 'D', 'B']; clean = ['A', 'B', 'C', 'D', 'E', 'F']
+    td = 'M300 300 ' + ' '.join('L%.1f %.1f' % pts[l] for l in tang)
+    cd = 'M300 300 ' + ' '.join('L%.1f %.1f' % pts[l] for l in clean) + ' L300 300'
+    o.append('<path class="rd-tg" d="%s"/><path class="rd-cl" pathLength="1" d="%s"/>' % (td, cd))
+    for l, a, r in _RS:
+        x, y = pts[l]
+        o.append('<g class="rd-st"><rect x="%.1f" y="%.1f" width="12" height="12"/><text x="%.1f" y="%.1f">[%s]</text></g>' % (x - 6, y - 6, x + 12, y - 8, l))
+    o.append('<rect class="rd-dp" x="292" y="292" width="16" height="16"/><text class="rd-dpl" x="314" y="326">[YARD]</text>')
+    return '<svg viewBox="0 0 640 600" aria-hidden="true">%s</svg>' % ''.join(o)
+DPMAP = ('<section class="dpm dpr"><div class="w dpm-i"><div class="dpr-h"><div><p class="fu-lab">Routes</p><h2>%s.</h2></div><p>The same six stops for crew two, in two orders. Scroll, and the day straightens out.</p></div>'
+         '<div class="dpr-g" data-in=".1"><div class="dpr-v">%s</div><div class="dpr-side"><div class="dpr-k"><p><i class="k1"></i>[Before] Stops in the order they were booked</p><p><i class="k2"></i>[After] Stops grouped and put in a line</p></div>'
+         '<div class="dpr-mi"><span>[Miles driven today]</span><b class="dpm-mi"></b></div>%s</div></div><p class="dpr-x">Example business. Sample data.</p></div></section>'
+         % (ap(p['does'][1][0]), _radar(), ''.join('<div class="dpr-s"><span>0%d</span><h3>%s</h3><p>%s</p></div>' % (k + 1, a, b) for k, (a, b) in enumerate(_DPSTEP))))
+_HUB = [('Crew two', 'Running long', 'c2'), ('Crew three', 'Takes the 2 PM', 'c3'), ('Patel', 'Now 11:15', 'cu'), ('New number', 'Now with crew three', 'cu'), ('Your office', 'Board updated', 'of'), ('Your phone', 'One summary', 'yo')]
+def _hub():
+    o = ['<circle class="hb-r" cx="500" cy="250" r="190"/><circle class="hb-r2" cx="500" cy="250" r="120"/>']
+    n = len(_HUB); nodes = []
+    for k, (a, b, c) in enumerate(_HUB):
+        ang = -150 + k * (300 / (n - 1)) + 90
+        x = 500 + 190 * _dm.cos(_dm.radians(ang - 90)); y = 250 + 190 * _dm.sin(_dm.radians(ang - 90)); nodes.append((x, y))
+    # before: you call each one in turn
+    yx, yy = 90, 250
+    for k, (x, y) in enumerate(nodes):
+        o.append('<path class="hb-call" style="--k:%d" d="M%d %d C %.1f %d, %.1f %.1f, %.1f %.1f"/>' % (k, yx, yy, yx + 160, yy, x - 160, y, x - 8, y))
+        o.append('<text class="hb-ct" style="--k:%d" x="%.1f" y="%.1f">[Call %d &middot; 10:%02d]</text>' % (k, yx + (x - yx) * .3, yy + (y - yy) * .3 - 5, k + 1, 15 + k * 5))
+    o.append('<rect class="hb-you" x="%d" y="%d" width="14" height="14"/><text class="hb-yl" x="%d" y="%d">[YOU, ON THE PHONE]</text>' % (yx - 7, yy - 7, yx - 7, yy + 28))
+    # after: one update, all at once
+    for k, (x, y) in enumerate(nodes):
+        o.append('<path class="hb-sp" pathLength="1" d="M500 250 L%.1f %.1f"/>' % (x, y))
+    o.append('<rect class="hb-c" x="490" y="240" width="20" height="20"/><text class="hb-cl" x="500" y="290">[ONE UPDATE &middot; 10:13]</text>')
+    for k, ((x, y), (a, b, c)) in enumerate(zip(nodes, _HUB)):
+        right = x >= 500
+        o.append('<g class="hb-n %s"><rect x="%.1f" y="%.1f" width="12" height="12"/><text x="%.1f" y="%.1f" text-anchor="%s"><tspan class="hb-a">%s</tspan><tspan class="hb-b" x="%.1f" dy="15">%s</tspan></text></g>'
+                 % (c, x - 6, y - 6, x + (16 if right else -16), y - 2, 'start' if right else 'end', a, x + (16 if right else -16), b))
+    return '<svg viewBox="0 0 860 500" aria-hidden="true">%s</svg>' % ''.join(o)
+DPBLACK = ('<section class="dpk"><div class="w dpk-i"><div class="dpk-h"><p class="fu-lab">What changes</p><h2>One update instead of six phone calls.</h2>'
+           '<p>A job runs 45 minutes long. Without a board, you call everyone it touches, one at a time. With one, everyone hears at once.</p></div>'
+           '<div class="dph2" data-in=".15"><div class="dph2-v">%s</div><div class="dph2-r"><div><span>[Time on the phone]</span><b class="dpa">26 min</b><b class="dpb">0 min</b></div>'
+           '<div><span>[People told]</span><b>6</b></div><div><span>[Calls you made]</span><b class="dpa">6</b><b class="dpb">0</b></div></div></div>'
+           '<div class="dpk-c">%s</div><p class="dpk-x">Example business. Sample data.</p></div></section>'
+           % (_hub(), ''.join('<div><s>%s</s><b>%s</b></div>' % (ap(a), ap(b)) for a, b in p['cmp'])))
+DPGRID = ('<section class="dpg"><div class="w dpg-i"><div class="dpg-h"><p class="fu-lab">The details</p><h2>Built around how your crews already work.</h2></div><div class="dpb3">'
+          '<div class="dpb3-c dpb3-ph"><div class="dpb3-v"><div class="dpb3-phone"><div class="dpb3-pt"><b>Crew two</b><span>Thursday</span></div>'
+          '<div class="dpb3-nt"><i></i><div><b>Patel moved to 11:15</b><span>The job before is running long</span></div></div>'
+          '<div class="dpb3-j jt-repair"><b>8:00</b><div><p>Jordan P.</p><span>Repair &middot; 14 Elm Ct</span></div><em>Running long</em></div>'
+          '<div class="dpb3-j jt-install up"><b>11:15</b><div><p>Patel</p><span>Install &middot; 2 Oak Way</span></div><em>Moved</em></div>'
+          '<div class="dpb3-j jt-estimate gone"><b>2:00</b><div><p>New number</p><span>Estimate</span></div><em>To crew three</em></div>'
+          '<div class="dpb3-j jt-service"><b>3:30</b><div><p>Rivera</p><span>Service &middot; 90 Pine St</span></div></div></div></div>'
+          '<div class="dpb3-t"><h3>On every phone</h3><p>Each crew sees its own day, and the change lands the moment it happens. No group text, no call.</p></div></div>'
+          '<div class="dpb3-c dpb3-sk"><div class="dpb3-v"><div class="dpb3-job"><span>[New job]</span><b>Install, two people</b><p><i class="t1">Ladder</i><i class="t2">Two people</i><i class="t3">East side</i></p></div>'
+          '<i class="dpb3-cn"></i><div class="dpb3-cr"><span>[Matched]</span><b>Crew one</b><p><i class="t1">Ladder</i><i class="t2">Two people</i><i class="t3">East side</i></p></div></div>'
+          '<div class="dpb3-t"><h3>Matched by skill</h3><p>A job only goes to a crew that can do it.</p></div></div>'
+          '<div class="dpb3-c dpb3-ru"><div class="dpb3-v"><div class="dpg-set"><div><span>Who does which jobs</span><b>By skill</b></div><div><span>Areas and hours</span><b>Per crew</b></div><div><span>Buffer between jobs</span><b>20 min</b></div><div><span>Tell customers about changes</span><i class="tg on"></i></div><div><span>Who can change the schedule</span><b>You, office</b></div></div></div>'
+          '<div class="dpb3-t"><h3>Your rules</h3><p>Five settings. You choose every one.</p></div></div>'
+          '<div class="dpb3-c dpb3-ed"><div class="dpb3-sum"><div><span>[Jobs done]</span><b>7<small>/8</small></b></div><div><span>[Moved]</span><b>2</b></div><div><span>[Rebooked]</span><b>1</b></div><div><span>[Miles]</span><b>85</b></div>'
+          '<div class="dpb3-bars"><span>[Hours on jobs, by crew]</span><p><em>Crew one</em><i style="--w:86;--c:#266df1"></i></p><p><em>Crew two</em><i style="--w:74;--c:#f0a001"></i></p><p><em>Crew three</em><i style="--w:68;--c:#0ea5a0"></i></p></div></div>'
+          '<div class="dpb3-t"><h3>The day, summed up</h3><p>What got done, what moved and why, in one message at 5:30.</p></div></div>'
+          '</div><p class="dpg-x">Example business. Sample data.</p></div></section>')
+# the board that keeps up: one board, eight states
+_B0 = {'b1': (0, 8, 10.5, 'install', 'Kim A.'), 'b2': (0, 11, 12.5, 'repair', 'Ortiz'), 'b3': (0, 13.5, 15, 'estimate', 'Lee'),
+       'b4': (1, 8, 10, 'repair', 'Jordan P.'), 'b5': (1, 10.5, 13, 'install', 'Patel'), 'b6': (1, 14, 15, 'estimate', 'New number'),
+       'b7': (2, 8.5, 10, 'service', 'Rivera'), 'b8': (2, 11, 12, 'estimate', 'Chen')}
+_BS = [{'b4': (1, 8, 10.75, 'repair run', 'Jordan P.'), 'b5': (1, 11.25, 13.75, 'install mv', 'Patel'), 'b6': (1, 14.25, 15.25, 'estimate mv', 'New number')},
+       {'b7': (0, 15.25, 16.75, 'service mv', 'Rivera'), 'b8': (1, 15.25, 16.25, 'estimate mv', 'Chen'), 'lane2': 'out'},
+       {'b9': (2, 12.25, 13.25, 'urgent', 'Urgent')},
+       {'b6': (1, 14, 15, 'estimate wait', 'Waiting on part')},
+       {'b2': (2, 11, 12.5, 'repair mv', 'Ortiz'), 'b8': (0, 11, 12, 'estimate mv', 'Chen')},
+       {'b10': (2, 10.5, 13, 'install mv', 'Patel'), 'b5': (1, 10.5, 13, 'install mv', 'Patel'), 'b8': (2, 13.25, 14.25, 'estimate mv', 'Chen')},
+       {'b3': (0, 13.5, 15, 'estimate gone', 'Not home'), 'b2': (0, 11, 12.5, 'repair', 'Ortiz')},
+       {'done': 1}]
+def _bstyle():
+    allb = dict(_B0); allb['b9'] = (2, 12.25, 13.25, 'urgent', 'Urgent'); allb['b10'] = (2, 10.5, 13, 'install', 'Patel')
+    css = ['.dpv .%s{--y:%d;--a:%.3f;--b:%.3f}' % (bid, ln, (a - 7) / 10, (b - 7) / 10) for bid, (ln, a, b, cls, who) in allb.items()]
+    for k, st in enumerate(_BS):
+        for bid, v in st.items():
+            if bid.startswith('b'):
+                ln, a, b, cls, who = v
+                css.append('.dpv[data-st="%d"] .%s{--y:%d;--a:%.3f;--b:%.3f;opacity:1%s}' % (k, bid, ln, (a - 7) / 10, (b - 7) / 10, ';background:var(--jc);color:#fff;box-shadow:none' if any(t in cls for t in ('mv', 'urgent', 'run')) else ''))
+    return ''.join(css)
+def _bblocks():
+    o = []
+    allb = dict(_B0); allb['b9'] = (2, 12.25, 13.25, 'urgent', 'Urgent'); allb['b10'] = (2, 10.5, 13, 'install', 'Patel')
+    for bid, (ln, a, b, cls, who) in allb.items():
+        o.append('<div class="dpj2 %s jt-%s"><b>%s</b></div>' % (bid, cls.split()[0], who))
+    return ''.join(o)
+_DSITX = [(k, a, b) for k, (a, b) in enumerate(CAP['dispatch']['handles'])]
+DPSIT = ('<section class="dps"><div class="w dps-i"><div class="dps-h"><p class="fu-lab">Every situation</p><h2>The day changes. The board keeps up.</h2></div>'
+         '<div class="dpv-sp" data-sp="all"><div class="dpv-st"><div class="dpv" data-st="-1"><div class="dpv-bar"><i></i><i></i><i></i><b>Today</b><span class="dpv-now">A normal Thursday</span></div>'
+         '<div class="dpv-hd"><span></span><div>%s</div></div><div class="dpv-ln"><span>Crew one</span><span>Crew two</span><span class="l2">Crew three</span><div class="dpv-tr">%s</div></div>'
+         '<div class="dpv-done"><b>7 of 8 done</b><span>2 moved &middot; 1 rebooked &middot; 85 miles</span></div></div><p class="dpv-x">Example business. Sample data.</p></div>'
+         '<div class="dpv-tx">%s</div></div></div>'
+         '<script>(function(){var g=document.querySelector(".dpv-sp"),b=document.querySelector(".dpv"),n=document.querySelector(".dpv-now"),L=%s;if(!g||!b)return;var last=-9;'
+         'var ss=g.querySelectorAll(".dpv-s");function f(){var m=innerHeight*.55,i=-1;for(var k=0;k<ss.length;k++){var r=ss[k].getBoundingClientRect();if(r.top<m)i=k}if(i!==last){last=i;b.setAttribute("data-st",i);n.textContent=i<0?"A normal Thursday":L[i];for(var k=0;k<ss.length;k++)ss[k].classList.toggle("on",k===i)}requestAnimationFrame(f)}requestAnimationFrame(f)})();</script>'
+         '<style>%s</style></section>'
+         % (''.join('<span style="--x:%.3f">%s</span>' % ((h - 7) / 10, _hx(h)) for h in range(7, 18, 2)), _bblocks(),
+            ''.join('<div class="dpv-s"><span>[%02d]</span><h3>%s</h3><p>%s</p></div>' % (k + 1, ap(a), ap(b)) for k, a, b in _DSITX),
+            __import__('json').dumps([a for k, a, b in _DSITX]), _bstyle()))
+_DQ1 = [q for q in CAP['dispatch']['faq'] if q[0] in ('Does my team need a new app?', 'Does it track my team\'s location?')]
+_DQ1 = [(a, b) for a, b in p['faq'] if 'package' not in a] + _DQ1 + [q for q in _GQ if q[0] in ('What does the audit cost?', 'Who builds it?')]
+DPQ = ('<section class="dpq2"><div class="w dpq-i"><div class="dpq-l"><h2>Questions.</h2><div class="dpq-set"><p class="fu-lab">Getting set up</p><div class="jse-path"><i class="jse-pl"></i>'
+       '<div><b>[01] The free audit</b><span>Fifteen minutes, one call</span></div><div><b>[02] Built and tested with you</b><span>On a real week of jobs</span></div><div><b>[03] Live, and watched</b><span>Adjusted over the first weeks</span></div></div>'
+       '<div class="dpq-two"><div><p>What we need from you</p><ul>%s</ul></div><div><p>What we take care of</p><ul>%s</ul></div></div></div></div>'
+       '<div class="dpq-r">%s</div></div></section>'
+       % (''.join('<li>%s</li>' % ap(t) for t in _DW[0]), ''.join('<li>%s</li>' % ap(t) for t in _DW[1]), _qblock('Short answers', _DQ1, 0)))
 DISPATCH = DPHERO + DPSTATE + DPMAP + DPSWEEP + DPBLACK + DPGRID + DPSIT + DPQ + CL
 
 
@@ -6432,9 +6654,9 @@ JUBLACK = ('<section class="juc"><div class="w juc-i"><div class="juc-h"><p clas
            '<div class="jcs-tx">%s<div class="jcs-s jcs-end"><span class="jcs-tag">[The difference]</span><h3>Two calls became none.</h3><div class="jcs-cmp">%s</div><p class="juc-x">Example business. Sample data.</p></div></div></div></div>'
            '<script>(function(){var g=document.querySelector(".jcs");if(!g)return;var S=%s,N=S.length+1,h=g.querySelector(".cz-hand"),arc=g.querySelector(".cz-arc"),c=g.querySelector(".jcs-calls"),u=g.querySelector(".jcs-ups"),tm=g.querySelector(".jcs-tm"),lb=g.querySelector(".jcs-lb"),last=-2;'
            'function f(){var p=parseFloat(getComputedStyle(g).getPropertyValue("--p"))||0,s=p*N*1.02-.25;g.style.setProperty("--s",s.toFixed(3));var i=Math.max(-1,Math.min(S.length,Math.floor(s+.5)));'
-           'if(i!==last){last=i;var st=i>=0&&i<S.length?S[i]:null,t=st?st[1]:(i<0?12:16);h.style.transform="rotate("+((t%%12)/12*360)+"deg)";'
-           'var calls=0,ups=0;for(var k=0;k<=Math.min(i,S.length-1);k++){if(S[k][0]=="jwo")calls++;if(S[k][0]=="jwi")ups++}calls=Math.min(calls,2);if(i>=3)calls=0;c.textContent=("0"+calls).slice(-2);u.textContent=("0"+ups).slice(-2);var ns=g.querySelectorAll(".cz-n");for(var q=0;q<ns.length;q++){ns[q].classList.toggle("cur",+ns[q].style.getPropertyValue("--k")===i)}g.classList.toggle("jcs-on",i>=3);'
-           'var lastWi=12;for(var k=0;k<=Math.min(i,S.length-1);k++){if(S[k][0]=="jwi")lastWi=S[k][1]}if(i>=S.length)lastWi=16;arc.style.strokeDashoffset=i>=4?(1-(lastWi-12)/4).toFixed(3):1;'
+           'if(i!==last){last=i;var st=i>=0&&i<S.length?S[i]:null,t=st?st[1]:(i<0?12:16);if(h)h.style.transform="rotate("+((t%%12)/12*360)+"deg)";'
+           'var calls=0,ups=0;for(var k=0;k<=Math.min(i,S.length-1);k++){if(S[k][0]=="jwo")calls++;if(S[k][0]=="jwi")ups++}calls=Math.min(calls,2);if(i>=3)calls=0;c.textContent=("0"+calls).slice(-2);u.textContent=("0"+ups).slice(-2);var ns=g.querySelectorAll(".cz-n,.rz-n,.rz-r");for(var q=0;q<ns.length;q++){ns[q].classList.toggle("cur",+ns[q].style.getPropertyValue("--k")===i)}g.classList.toggle("jcs-on",i>=3);'
+           'var lastWi=12;for(var k=0;k<=Math.min(i,S.length-1);k++){if(S[k][0]=="jwi")lastWi=S[k][1]}if(i>=S.length)lastWi=16;if(arc)arc.style.strokeDashoffset=i>=4?(1-(lastWi-12)/4).toFixed(3):1;'
            'tm.textContent=st?st[4]:(i<0?"12:00 PM":"4:00 PM");lb.textContent=st?st[2]:(i<0?"Thursday afternoon":"End of the visit")}requestAnimationFrame(f)}requestAnimationFrame(f)})();</script></section>'
            % (len(_JST) + 1, _clock2(),
               ''.join(('<div class="jcs-s %s" style="--k:%d">%s<span class="jcs-time">%s</span><h3>%s</h3><p>%s</p>%s</div>'
@@ -6475,6 +6697,40 @@ _JQ2 = _GQ
 def _qblock(t, qs, off):
     return '<div class="juq-b"><p class="fu-lab">%s</p>%s</div>' % (t, ''.join('<details><summary><span>%02d</span>%s<i></i></summary><p>%s</p></details>' % (off + k + 1, ap(q), a if '&' in a else ap(a)) for k, (q, a) in enumerate(qs)))
 JUQ = ('<section class="juq2"><div class="w juq-i"><h2>Questions.</h2><div class="juq-g">%s%s</div></div></section>' % (_qblock('About job updates', _JQ1, 0), _qblock('Working with us', _JQ2, len(_JQ1))))
+JOB_UPDATES = JUHERO + JUSTATE + JUTAP + JUBAR + JUBLACK + JUDAY + JUSET + JUQ + CL
+
+# ---- Job updates round 4: one rich app window up top; afternoon diagram builds ring by ring ----
+_JL = [('Kim A.', '2:10 PM', 'Live', 'live'), ('Lee', '3:30 PM', 'On the way', 'blue'), ('Ortiz', '11:00 AM', 'Done', 'purple'), ('Rivera', '9:00 AM', 'Done', 'purple'), ('Chen', '4:15 PM', 'Booked', 'grey')]
+JUHERO = ('<section class="dph jh2"><div class="w dph-t"><p class="fu-lab">Job updates</p><h1>%s</h1><p class="sub">%s</p><div class="cta">%s%s</div></div>'
+          '<div class="dph-p"><div class="dph-w jh-w"><div class="dph-bar"><i></i><i></i><i></i>@@MARK@@<b>Cinder Revenue</b><span>Job updates &middot; Thursday</span><em>Example business. Sample data.</em></div>'
+          '<div class="jh-in"><div class="jh-list"><p class="jh-lt">Today&rsquo;s visits</p>%s</div>'
+          '<div class="jh-th"><div class="jh-tt"><b>Kim A.</b><span>14 Elm Ct &middot; Repair with Alex</span></div><div class="juh-th">%s<div class="juh-pics jux6"><i></i><i></i></div></div></div>'
+          '<div class="jh-side"><p class="jh-lt">Status</p><div class="juh-trk">%s<i class="juh-fill"></i></div>'
+          '<div class="jh-st"><div><span>Texts your office typed</span><b>0</b></div><div><span>Calls from Kim</span><b>0</b></div><div><span>Updates sent for you</span><b class="jh-up">5</b></div></div>'
+          '<div class="jh-crew"><i></i><div><b>Alex</b><span>Two taps today. Nothing typed.</span></div></div></div></div></div></div></section>'
+          % (ap(p['h1']), ap(p['lede']), BOOK, AUDITLINK,
+             ''.join('<div class="jh-li%s"><div><b>%s</b><span>%s</span></div><em class="jc-%s">%s</em></div>' % (' on' if k == 0 else '', a, b, c, t) for k, (a, b, t, c) in enumerate(_JL)),
+             ''.join('<div class="jux jux%d %s"><p>%s</p><span>%s</span></div>' % (k + 1, c, ap(t), when) for k, (c, t, when) in enumerate(_JM)),
+             ''.join('<span class="jt%d" style="--x:%d"><i></i>%s</span>' % (k, k, t) for k, t in enumerate(('Booked', 'On the way', 'Started', 'Done'))))).replace('@@MARK@@', H.mark)
+def _rings():
+    o = []
+    ks = [k for k, st in enumerate(_JST) if st[0] != 'jrw']
+    radii = {k: 122 + i * 18 for i, k in enumerate(ks)}
+    o.append('<circle class="rz-c" cx="300" cy="300" r="104"/>')
+    for h in range(12):
+        x1, y1 = _clk(h, 262); x2, y2 = _clk(h, 272); o.append('<path class="rz-t" d="M%.1f %.1f L%.1f %.1f"/>' % (x1, y1, x2, y2))
+        lx, ly = _clk(h, 288); o.append('<text class="rz-h" x="%.1f" y="%.1f">%02d</text>' % (lx, ly + 4, 12 if h == 0 else h))
+    for k in ks:
+        kind, t, h3, body, msg = _JST[k]; r = radii[k]
+        o.append('<circle class="rz-r %s" style="--k:%d" cx="300" cy="300" r="%d" pathLength="1" transform="rotate(-90 300 300)"/>' % (kind, k, r))
+        x, y = _clk(t, r)
+        lab = _JTAG[k]
+        o.append('<g class="rz-n %s" style="--k:%d"><rect x="%.1f" y="%.1f" width="12" height="12"/><text x="%.1f" y="%.1f"><tspan class="rz-tm">[%s]</tspan> %s</text></g>'
+                 % (kind, k, x - 6, y - 6, x + 14, y + 4, _tlab(t).replace(' PM', ''), lab))
+    return '<svg viewBox="0 0 600 600" aria-hidden="true">%s</svg>' % ''.join(o)
+JUBLACK = JUBLACK.replace(_clock2(), _rings()).replace('<div class="jcs-now">', '<!--JCSFIG--><div class="jcs-now">')
+_JQ6 = [(a, b) for a, b in p['faq'] if 'package' not in a][:2] + [q for q in CAP['job-updates']['faq'] if q[0] in ('Will this cut calls to the office?', 'Can customers reply?')] + [q for q in _GQ if q[0] in ('What does the audit cost?', 'Who builds it?')]
+JUQ = ('<section class="juq2"><div class="w juq-i juq-one"><h2>Questions.</h2><div>%s</div></div></section>' % _qblock('Short answers', _JQ6, 0))
 JOB_UPDATES = JUHERO + JUSTATE + JUTAP + JUBAR + JUBLACK + JUDAY + JUSET + JUQ + CL
 
 PAGES = [
@@ -6557,7 +6813,13 @@ if __name__ == '__main__':
         if slug in ('answering', 'websites', 'phone-agent', 'website-chat', 'social-messages', 'after-hours', 'reminders'):
             _b = evidence(slug, fullpic(slug, _b))
         _b = capsec(slug, _b)
-        _b = figcap(slug, _b)
+        if slug == 'job-updates':
+            _b = figcap(slug, _b)
+            _m = re.search(r'<p class="figc dkc"><span>fig\. 02</span>.*?</p>', _b)
+            if _m:
+                _b = _b.replace(_m.group(0), '').replace('<!--JCSFIG-->', _m.group(0))
+        if slug != 'job-updates':
+            _b = figcap(slug, _b)
         doc = page(title, desc, '/' + slug, _b, css=PCSS, index=(slug not in ('404', 'day', 'terms')))
         if slug == 'audit':
             doc = doc.replace('</body>', '<script src="/audit.js" defer></script></body>')
