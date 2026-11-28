@@ -593,6 +593,30 @@ CSS = r"""
 /* diagram upgrades, applied */
 .smr-r>i{border-radius:0!important}.smr-r.y>i{box-shadow:0 0 0 2px #266df1}.smr-dm{--v:clamp(0,calc((var(--p,1) - .2)*4),1);position:absolute;right:0;width:1px;background:#17181a;opacity:var(--v)}.smr-dm::before,.smr-dm::after{content:"";position:absolute;left:-4px;width:9px;height:1px;background:#17181a}.smr-dm::before{top:0}.smr-dm::after{bottom:0}.smr-dm span{position:absolute;right:10px;top:50%;transform:translateY(-50%);padding:3px 0;background:#f3f4f6;font:500 12px/1 "Geist Mono",monospace;white-space:nowrap}.smr-dm.a{top:28px;height:calc(14% * .8)}.smr-dm.a span{color:#266df1}.smr-dm.a{background:#266df1}.smr-dm.a::before,.smr-dm.a::after{background:#266df1}.smr-dm.b{right:56px;top:28px;height:calc(100% * .8)}.smr-dm.b::before,.smr-dm.b::after{left:-4px}@media(max-width:860px){.smr-dm{display:none}}
 .ahm-m{position:relative}.ahm-col i{border-radius:1px!important}.ahm-col i.u{outline:1.5px solid #e5484e;outline-offset:2px}.ahm-q{position:absolute;left:-2px;right:-2px;top:50%;bottom:-2px;pointer-events:none;background:repeating-linear-gradient(-45deg,rgba(23,24,26,.13) 0 1px,transparent 1px 8px);box-shadow:inset 0 1px 0 #17181a;opacity:clamp(0,calc(var(--p,1)*2.4 - .8),1)}.ahm-q span{position:absolute;right:0;top:-20px;font:500 11px/1 "Geist Mono",monospace;color:#4a4d53;background:#fff;padding-left:6px}.ahm-co{position:absolute;z-index:2;transform:translate(18px,-50%);padding:5px 8px;background:#fff;box-shadow:0 0 0 1px #17181a;font:500 11px/1 "Geist Mono",monospace;color:#17181a;white-space:nowrap;opacity:clamp(0,calc(var(--p,1)*2.4 - 1.2),1)}.ahm-co::before{content:"";position:absolute;right:100%;top:50%;width:14px;height:1px;background:#17181a}.ahm-co.r{transform:translate(calc(-100% - 18px),-50%)}.ahm-co.r::before{right:auto;left:100%}@media(max-width:860px){.ahm-co,.ahm-q span{display:none}}
+/* the numbers */
+.evd{position:relative;border-top:1px solid var(--ln)}.evd.wh{background:#fff}.evd.gy{background:#f3f4f6}.evd.dt{background:#fcfcfd radial-gradient(circle,#d3d6de .8px,transparent 1.2px) 0 0/10px 10px}.evd.dk{background:#101010;color:#fff;border-top-color:#101010}
+.evd.dk::after{content:"";position:absolute;left:0;right:0;bottom:0;height:180px;pointer-events:none;background:repeating-linear-gradient(90deg,rgba(255,255,255,.075) 0 1px,transparent 1px 7px);-webkit-mask-image:linear-gradient(0deg,#000,transparent);mask-image:linear-gradient(0deg,#000,transparent)}
+.evd-i{position:relative;z-index:1;border-left:1px solid var(--ln);border-right:1px solid var(--ln);padding:clamp(96px,8vw,150px) var(--pad)}.evd.dk .evd-i{border-color:var(--dl)}
+.evd-h{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:24px 64px;align-items:end}.evd-h h2{margin:22px 0 0;max-width:12em;font:400 clamp(38px,4.2vw,76px)/1.03 Georgia,"Times New Roman",serif;letter-spacing:-.03em}.evd-h>p{margin:0;max-width:26em;font-size:clamp(16px,1.1vw,19px);line-height:1.45;color:var(--t2)}
+.evd.dk .fu-lab{color:#8f9197}.evd.dk .evd-h>p{color:#a3a5aa}
+.evd-s{display:inline-block;margin-top:10px;font:500 11px/1.4 "Geist Mono",monospace;color:#8a8d93;text-decoration:underline;text-decoration-color:#c9ccd3;text-underline-offset:3px}.evd.dk .evd-s{color:#8f9197;text-decoration-color:#3a3b40}
+.evd-x{margin:36px 0 0;font:500 11px/1.4 "Geist Mono",monospace;color:#9a9da3}
+.evd-b{margin-top:clamp(48px,4.6vw,84px);border-top:1px solid var(--ink)}.evd-b .r{--v:clamp(0,calc((var(--p,1) - var(--i)*.12)*3),1);display:grid;grid-template-columns:minmax(0,.32fr) minmax(0,1fr);gap:24px;align-items:center;padding:26px 0;border-bottom:1px solid var(--ln)}
+.evd-b .r>b{font-size:clamp(48px,5vw,92px);font-weight:600;letter-spacing:-.05em;line-height:1}.evd-b .bar{display:block;position:relative;height:14px;background:repeating-linear-gradient(-45deg,rgba(23,24,26,.18) 0 1px,transparent 1px 7px);box-shadow:inset 0 0 0 1px #17181a}
+.evd-b .bar u{position:absolute;left:0;top:0;bottom:0;width:calc(var(--w)*1%*var(--v));background:#266df1}.evd-b .r:last-child .bar u{background:#17181a}.evd-b p{margin:14px 0 0;max-width:34em;font-size:clamp(16px,1.15vw,19px);line-height:1.45}
+.evd-c{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(20px,3vw,48px);margin-top:clamp(48px,4.6vw,84px);align-items:start}
+.evd-c .col{--v:clamp(0,calc((var(--p,1) - var(--i)*.12)*3),1)}.evd-c .tube{position:relative;height:clamp(260px,26vw,380px);background:#fff;box-shadow:inset 0 0 0 1px #17181a}
+.evd-c .tube i{position:absolute;left:0;right:0;bottom:0;height:calc(var(--w)*1%*var(--v));background:repeating-linear-gradient(-45deg,rgba(23,24,26,.35) 0 1px,transparent 1px 7px),#eef0f3;border-top:1.5px solid #17181a}
+.evd-c .col.k .tube i{background:#266df1;border-top-color:#266df1}.evd-c .col:last-child .tube i{background:#e5484e;border-top-color:#e5484e}
+.evd-c .tube b{position:absolute;left:16px;top:14px;font-size:clamp(40px,4vw,72px);font-weight:600;letter-spacing:-.05em;line-height:1}.evd-c p{margin:16px 0 0;font-size:clamp(15.5px,1.1vw,18px);line-height:1.4}
+.evd-n{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin-top:clamp(48px,4.6vw,84px);border-top:1px solid var(--dl)}.evd-n>div{padding:28px 24px 0 0;border-right:1px solid var(--dl)}.evd-n>div+div{padding-left:24px}.evd-n>div:last-child{border-right:0}
+.evd-n b{display:block;font-size:clamp(56px,6vw,110px);font-weight:600;letter-spacing:-.05em;line-height:1}.evd-n>div:nth-child(2) b{color:#7fa8f7}.evd-n p{margin:14px 0 0;max-width:22em;font-size:clamp(15.5px,1.1vw,18px);line-height:1.45;color:#c9cbd0}
+.evd-l{--e:clamp(0,var(--p,1)*1.4,1);position:relative;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px;margin-top:clamp(56px,5vw,96px);padding-top:44px}
+.evd-l .ln{position:absolute;left:0;right:0;top:12px;height:1.5px;background:linear-gradient(90deg,#266df1,#17181a 30%,#e5484e);transform-origin:0 50%;transform:scaleX(var(--e))}
+.evd-l .st{--v:clamp(0,calc((var(--e) - var(--i)*.2)*5),1);position:relative;opacity:var(--v)}.evd-l .sq{position:absolute;left:0;top:-38px;width:12px;height:12px;background:#fff;box-shadow:0 0 0 1.5px #17181a}.evd-l .st:first-child .sq{background:#266df1;box-shadow:0 0 0 1.5px #266df1}.evd-l .st:last-child .sq{background:#e5484e;box-shadow:0 0 0 1.5px #e5484e}
+.evd-l b{display:block;white-space:nowrap;font:500 clamp(26px,2.3vw,40px)/1 "Geist Mono",monospace;letter-spacing:-.03em}.evd-l .st:last-child b{color:#e5484e}.evd-l p{margin:14px 0 0;font-size:15.5px;line-height:1.45;color:var(--t2)}
+@media(max-width:860px){.evd-h,.evd-b .r,.evd-c,.evd-n,.evd-l{grid-template-columns:minmax(0,1fr)}.evd-n>div{border-right:0;padding:24px 0;border-bottom:1px solid var(--dl)}.evd-n>div+div{padding-left:0}.evd-c .tube{height:200px}.evd-l .ln{display:none}.evd-l .sq{position:static;display:block;margin-bottom:12px}}
+
 /* the full picture */
 .fx{border-top:1px solid var(--ln)}.fx-a,.fx-q{background:#fff}.fx-b{background:#f3f4f6}.fx-c2{background:#fcfcfd radial-gradient(circle,#d3d6de .8px,transparent 1.2px) 0 0/10px 10px}
 .fx-i{border-left:1px solid var(--ln);border-right:1px solid var(--ln);padding:clamp(88px,7vw,140px) var(--pad)}
@@ -1654,7 +1678,7 @@ PARINGS = ('<section class="par" data-sp="all"><div class="par-s"><div class="w 
            + '<circle class="pr-a" r="156"/><text class="pr-at" x="120" y="-118">Answered, 0:06</text>'
            '<g class="pr-p"><circle r="40"/><circle class="b" r="40"/><g class="pr-h">%s</g></g></svg>'
            '<div class="par-z" aria-hidden="true"></div>'
-           '<div class="par-e"><time>0:06</time><p>&ldquo;Thanks for calling Ridgeline Services.&rdquo;</p><span>The phone rang while you were on a roof. It still got answered.</span></div></div></section>' % _HS)
+           '<div class="par-e"><time>0:06</time><p>&ldquo;Thanks for calling Ridgeline Services.&rdquo;</p><span>The phone rang while you were on a job. It still got answered.</span></div></div></section>' % _HS)
 _TX = [('a', 'Assistant', 'Thanks for calling Ridgeline Services, this is the assistant. What can I help with?', ''),
        ('c', 'Caller', 'I need a quote on a <mark class="pk1">new install</mark> out back.', '1'),
        ('a', 'Assistant', 'Happy to set that up. What&rsquo;s the address, and how soon?', ''),
@@ -5575,6 +5599,69 @@ def fullpic(slug, body):
     j = m.start() if m else body.find(tail) if tail else i
     return body[:j] + main + body[j:]
 
+# ---- the numbers: sourced industry figures on each finished page, each page in its own layout ----
+_SRC = {'invoca': ('Invoca, home services call data', 'https://www.invoca.com/blog/how-much-missed-sales-calls-cost-home-services-businesses'),
+        'pmmag': ('pmmag.com, missed-call study, 2026', 'https://www.pmmag.com/articles/107694-the-hidden-cost-of-missed-calls-for-plumbers'),
+        'mit': ('Lead Response Management Study (MIT, InsideSales)', 'https://resources.rework.com/libraries/lead-management/lead-response-time'),
+        'hbr': ('Harvard Business Review, lead response study', 'https://www.retellai.com/blog/speed-to-lead'),
+        'sd': ('Service Direct, home service call survey', 'https://www.abby.com/blog/are-your-home-service-calls-performing-well/'),
+        'workato': ('Workato, lead response study of 114 companies', 'https://workato.com/the-connector/lead-response-time-study'),
+        'callrail': ('CallRail, home services marketing statistics 2026', 'https://callrail.com/blog/home-services-marketing-statistics'),
+        'np': ('Neil Patel, survey of 500 marketers', 'https://neilpatel.com/marketing-stats/response-time-new-leads/'),
+        'bit': ('Behavioural Insights Team, cited by NSW Government', 'https://www.nsw.gov.au/departments-and-agencies/behavioural-insights-unit/blog/using-reminders-to-cut-missed-hospital-appointments'),
+        'bmc': ('BMC Ophthalmology, SMS reminder study', 'https://pubmed.ncbi.nlm.nih.gov/18513438/'),
+        'hcp': ('Housecall Pro, homeowner survey', 'https://www.housecallpro.com/wp-content/uploads/2022/09/2020-consumer-survey-ebook.pdf'),
+        'localiq': ('LocaliQ review of 100 home services listings', 'https://www.wordstream.com/blog/ai-visibility'),
+        'bl': ('BrightLocal, Local Consumer Review Survey 2026', 'https://www.brightlocal.com/?p=132601'),
+        'blr': ('BrightLocal, Local Consumer Review Survey 2026', 'https://www.brightlocal.com/research/consumer-review-survey/')}
+def _sl(k):
+    n, u = _SRC[k]
+    return '<a class="evd-s" href="%s" target="_blank" rel="noopener">%s</a>' % (u, n)
+EVID = {
+ 'answering': ('bars', 'What happens to a call nobody picks up.', 'Three numbers from people who measure calls for a living.',
+               [(27, '%', 'of calls to home services businesses are never answered.', 'invoca'), (85, '%', 'of those callers hang up and call the next company instead of waiting.', 'pmmag'),
+                (21, '&times;', 'more likely to qualify a lead reached in 5 minutes than one reached in 30.', 'mit')]),
+ 'phone-agent': ('compare', 'You probably answer fewer calls than you think.', 'Owners asked to guess their answer rate said 97%. The call data says something else.',
+                 [(97, '%', 'What owners estimate they answer', 'sd'), (73, '%', 'What home services businesses actually answer', 'invoca'), (85, '%', 'of unanswered callers call the next company', 'pmmag')]),
+ 'website-chat': ('nums', 'Your website is where they decide.', 'And most businesses answer a question long after the visitor has left.',
+                  [(98, '%', 'of consumers search online before hiring a home services business.', 'callrail'), (3, '%', 'of businesses reply to a new lead within 5 minutes.', 'np'),
+                   (7, '&times;', 'more likely to qualify a lead contacted within an hour than one contacted an hour later.', 'hbr')]),
+ 'social-messages': ('ladder', 'Every minute a message waits costs you.', 'How the odds of turning an enquiry into a job fall as the reply gets slower.',
+                     [('5 min', 'The window. Reach them here and you are 21 times more likely to qualify them than at 30 minutes.', 'mit'),
+                      ('10 min', 'Wait 10 minutes instead of 5 and the odds of qualifying fall to a quarter.', 'workato'),
+                      ('1 hour', 'Let it pass an hour and the odds fall sevenfold compared with a reply inside it.', 'hbr'),
+                      ('11:54', 'Hours and minutes the average company in one study took to send a personal reply.', 'workato')]),
+ 'after-hours': ('nums', 'Closed is when the phone keeps ringing.', 'The same rules apply at 9 PM as at 9 AM. Most businesses just are not there.',
+                 [(27, '%', 'of calls to home services businesses go unanswered, before counting nights and weekends.', 'invoca'),
+                  (85, '%', 'of callers who reach nobody call the next company.', 'pmmag'), (21, '&times;', 'better odds when the reply comes in the first 5 minutes.', 'mit')]),
+ 'reminders': ('bars', 'People want to be reminded. It works.', 'What homeowners ask for, and what reminders do to no-shows.',
+               [(69, '%', 'of homeowners want an appointment confirmation by text or email.', 'hcp'), (61, '%', 'want an &ldquo;on my way&rdquo; text.', 'hcp'),
+                (56, '%', 'want a reminder the day before.', 'hcp'), (38, '%', 'fewer missed appointments with text reminders in one clinical study.', 'bmc')]),
+ 'websites': ('compare', 'Being found is not the same as being chosen.', 'Nearly everyone looks you up first. Most listings let them down.',
+              [(98, '%', 'Search online before hiring a home services business', 'callrail'), (85, '%', 'Home services listings with wrong or missing details', 'localiq'),
+               (45, '%', 'Now ask AI tools for local business recommendations', 'bl')]),
+}
+def evidence(slug, body):
+    if slug not in EVID:
+        return body
+    kind, h, sub, rows = EVID[slug]
+    if kind == 'bars':
+        inner = '<div class="evd-b" data-in=".15">%s</div>' % ''.join('<div class="r" style="--w:%d;--i:%d"><b data-count="%d" data-suf="%s">%d%s</b><div class="t"><i class="bar"><u></u></i><p>%s</p>%s</div></div>' % (min(n, 100), k, n, html_unescape_suf(s), n, s, t, _sl(src)) for k, (n, s, t, src) in enumerate(rows))
+    elif kind == 'compare':
+        inner = '<div class="evd-c" data-in=".15">%s</div>' % ''.join('<div class="col%s" style="--w:%d;--i:%d"><div class="tube"><i></i><b data-count="%d" data-suf="%s">%d%s</b></div><p>%s</p>%s</div>' % (' k' if k == 1 else '', n, k, n, html_unescape_suf(s), n, s, t, _sl(src)) for k, (n, s, t, src) in enumerate(rows))
+    elif kind == 'nums':
+        inner = '<div class="evd-n">%s</div>' % ''.join('<div><b data-count="%d" data-suf="%s">%d%s</b><p>%s</p>%s</div>' % (n, html_unescape_suf(s), n, s, t, _sl(src)) for n, s, t, src in rows)
+    else:
+        inner = '<div class="evd-l" data-in=".15"><i class="ln"></i>%s</div>' % ''.join('<div class="st" style="--i:%d"><i class="sq"></i><b>%s</b><p>%s</p>%s</div>' % (k, a, t, _sl(src)) for k, (a, t, src) in enumerate(rows))
+    theme = {'bars': 'wh', 'compare': 'dt', 'nums': 'dk', 'ladder': 'gy'}[kind]
+    sec = ('<section class="evd evd-%s %s"><div class="w evd-i"><div class="evd-h"><div><p class="fu-lab">The numbers</p><h2>%s</h2></div><p>%s</p></div>%s'
+           '<p class="evd-x">Industry research, not results from our clients. Links open the source.</p></div></section>' % (kind, theme, h, sub, inner))
+    m = re.search(r'<section class="fx[" ]', body) or re.search(r'<section class="(?:ahq|rmq|smq|paq|wcq|aq|fq fq-t)[" ]', body)
+    i = m.start() if m else body.find('<section class="pl8"')
+    return body[:i] + sec + body[i:]
+def html_unescape_suf(s):
+    return {'&times;': '×'}.get(s, s)
+
 PAGES = [
     ('everything', 'Everything we build', 'Every build Cinder makes for service businesses, in eight parts of the business. Each one is made for the business it goes into, and your free audit decides which ones you need.', EVERYTHING),
     ('websites', 'Websites', 'A website built for your business that loads fast on a phone, says what you do, and books the estimate from the page.', WEBSITES),
@@ -5651,7 +5738,7 @@ if __name__ == '__main__':
             _b = _b.replace('<section class="as">', '<section class="as as-fu">', 1)
             _b = re.sub(r'<section class="sg sg2">.*?</section>', lambda m: FUSIGNS, _b, count=1, flags=re.S)   # no stops: the transition band scrolls past like any other section
         if slug in ('answering', 'websites', 'phone-agent', 'website-chat', 'social-messages', 'after-hours', 'reminders'):
-            _b = fullpic(slug, _b)
+            _b = evidence(slug, fullpic(slug, _b))
         _b = figcap(slug, _b)
         doc = page(title, desc, '/' + slug, _b, css=PCSS, index=(slug not in ('404', 'day', 'terms')))
         if slug == 'audit':
