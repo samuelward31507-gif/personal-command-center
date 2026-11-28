@@ -1215,6 +1215,51 @@ transform:matrix(.704,.278,-.704,.278,220,calc(var(--y) - (1 - var(--q))*70))}
 .js-path{fill:none;stroke:#7fa8f7;stroke-width:1.4;stroke-dasharray:1 5;stroke-linecap:round;opacity:clamp(0,calc((var(--s) - 4.6)*3),1)}
 .js-end{fill:#7fa8f7;font:500 11px "Geist Mono",monospace;letter-spacing:.05em;opacity:clamp(0,calc((var(--s) - 4.7)*3),1)}
 @media(max-width:860px){.js{--s:9;width:330px}}
+/* dispatch round 4: red blue green, solid */
+.jt-install,.jt-estimate{--jc:#266df1}.jt-repair,.jt-service{--jc:#16a34a}.jt-urgent{--jc:#e5484e}.jt-estimate{--jc:#17181a}
+[class*=jt-]{--jt:var(--jc)}
+.dpj,.dpj2{background:var(--jc,#f5f6f8)!important;color:#fff!important;box-shadow:none!important}.dpj span{color:rgba(255,255,255,.78)!important}
+.dpj-push{animation:dppush4 14s infinite}.dpj-move{animation:dpmove4 14s infinite}
+@keyframes dppush4{0%,36%{left:calc(var(--a)*100%);outline:0 solid #17181a}42%,94%{left:calc((var(--a) + .075)*100%);outline:2px solid #17181a;outline-offset:2px}100%{left:calc(var(--a)*100%)}}
+@keyframes dpmove4{0%,44%{top:calc(var(--y)*64px + 12px);outline:0 solid #17181a}52%,94%{top:calc((var(--y) + 1)*64px + 12px);outline:2px solid #17181a;outline-offset:2px}100%{top:calc(var(--y)*64px + 12px)}}
+.dpj-run::after{background:#17181a repeating-linear-gradient(-45deg,rgba(255,255,255,.3) 0 1.5px,transparent 1.5px 6px)}
+.dpv [class*=jt-].mv,.dpv .dpj2[class*="mv"]{outline:2px solid #17181a;outline-offset:2px}
+/* crew section */
+.dpz{background:#fff}.dpz-i{border-left:1px solid var(--ln);border-right:1px solid var(--ln);padding:clamp(96px,8vw,150px) var(--pad)}
+.dpz-h{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:24px 64px;align-items:end}.dpz-h .fu-lab{grid-column:1/-1}
+.dpz-h h2{margin:0;max-width:12em;font:400 clamp(38px,4.2vw,76px)/1.03 Georgia,"Times New Roman",serif;letter-spacing:-.03em}.dpz-h>p:last-child{margin:0;max-width:26em;font-size:clamp(16px,1.12vw,19px);line-height:1.45;color:var(--t2)}
+.dpz-f{--q:clamp(0,calc(var(--p,1)*1.25),1);margin-top:clamp(48px,4vw,80px);padding:clamp(18px,3vw,48px);background:#fcfcfd radial-gradient(circle,#d3d6de .8px,transparent 1.2px) 0 0/10px 10px;box-shadow:inset 0 0 0 1px #17181a}
+.dpz-g{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,.9fr);gap:clamp(16px,2.4vw,40px);align-items:center}
+.dpz-c{background:#fff;box-shadow:inset 0 0 0 1px #17181a;padding:16px 18px}
+.dpz-ct{display:flex;align-items:center;gap:8px;font:500 10.5px/1 "Geist Mono",monospace;letter-spacing:.06em;text-transform:uppercase;color:#17181a;margin-bottom:12px}
+.sq{width:9px;height:9px;flex:none}.sq-k{background:#17181a}.sq-r{background:#e5484e}.sq-b{background:#266df1}.sq-g{background:#16a34a}
+.dpz-ru p{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:0;padding:10px 0;border-top:1px solid #ececef;font-size:13px}.dpz-ru p span{color:#3c3e44;flex:1;min-width:0}.dpz-ru .dzc{flex:none}
+.dzc{position:static;display:inline-block;width:auto;font:600 10.5px/1 "Geist Mono",monospace;padding:6px 8px;color:#fff;white-space:nowrap}.dzc-b{background:#266df1}.dzc-k{background:#17181a}
+.tg2{width:30px;height:17px;border-radius:9px;background:#16a34a;position:relative}.tg2::after{content:"";position:absolute;right:2px;top:2px;width:13px;height:13px;border-radius:50%;background:#fff}
+.dpz-m{display:grid;gap:0}.dpz-m h4{margin:0 0 12px;font-size:17px;font-weight:600;letter-spacing:-.01em}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin:0}.tags i{font:500 10.5px/1 "Geist Mono",monospace;font-style:normal;padding:6px 8px;box-shadow:inset 0 0 0 1px #17181a;color:#17181a}
+.tags-on i{background:#266df1;color:#fff;box-shadow:none;opacity:calc(.25 + var(--q)*.75)}
+.dpz-ln{position:relative;height:64px;display:flex;align-items:center;padding-left:28px}.dpz-ln::before{content:"";position:absolute;left:18px;top:0;width:2px;height:calc(var(--q)*100%);background:#266df1}
+.dpz-ln span{font:500 10.5px "Geist Mono",monospace;color:#266df1;opacity:var(--q)}
+.dpz-crew{box-shadow:inset 0 0 0 2px #266df1;position:relative}.dpz-ru{position:relative}.dpz-ru::after,.dpz-crew::after{content:"";position:absolute;left:100%;top:50%;width:calc(clamp(16px,2.4vw,40px)*var(--q));height:2px;background:#17181a}.dpz-crew::after{background:#266df1}@media(max-width:960px){.dpz-ru::after,.dpz-crew::after{display:none}}
+.dpz-ph{background:#fff;border:2px solid #17181a;border-radius:26px;padding:16px 12px 14px;box-shadow:12px 12px 0 #17181a}
+.dpz-pt{display:flex;justify-content:space-between;font-size:13px;margin:0 4px 10px}.dpz-pt span{color:#8a8d93}
+.dpz-nt{display:flex;gap:9px;align-items:center;padding:10px;background:#17181a;color:#fff;border-radius:9px;margin-bottom:6px;font-size:12px;opacity:clamp(0,calc((var(--q) - .6)*3),1)}.dpz-nt i{width:7px;height:7px;background:#266df1;flex:none}.dpz-nt b{display:block}.dpz-nt span{opacity:.7;font-size:11px}
+.dpz-j{display:grid;grid-template-columns:40px 1fr auto;gap:8px;align-items:center;margin-top:6px;padding:10px;border-radius:8px;background:var(--jc);color:#fff}
+.dpz-j b{font:600 11px/1 "Geist Mono",monospace}.dpz-j p{margin:0;font-size:12.5px;font-weight:600}.dpz-j p span{display:block;font-size:11px;font-weight:400;opacity:.78}.dpz-j em{font:600 9.5px/1 "Geist Mono",monospace;font-style:normal;background:#fff;color:#266df1;padding:4px 6px}
+.dpz-new{transform:scale(calc(.9 + var(--q)*.1));opacity:clamp(0,calc((var(--q) - .4)*3),1);outline:2px solid #17181a;outline-offset:2px}
+.dpz-s{display:grid;grid-template-columns:auto minmax(0,1fr) minmax(0,1fr);gap:20px 40px;align-items:center;margin-top:clamp(24px,3vw,44px);padding:22px 26px;background:#17181a;color:#fff}
+.dpz-st{grid-column:1/-1;display:flex;align-items:center;gap:8px;font:500 10.5px/1 "Geist Mono",monospace;letter-spacing:.06em;text-transform:uppercase;color:#c9cbd0}
+.dpz-n{grid-column:1/3;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}.dpz-n span{display:block;font:500 10.5px "Geist Mono",monospace;color:#8f9197;margin-bottom:8px}.dpz-n b{font-size:clamp(30px,2.8vw,44px);font-weight:500;letter-spacing:-.03em}.dpz-n small{font-size:.45em;color:#8f9197}
+.dpz-n .dz-g{color:#28c840}.dpz-n .dz-b{color:#7fa8f7}.dpz-n .dz-r{color:#e5484e}
+.dpz-bars p{display:grid;grid-template-columns:80px 1fr 44px;gap:10px;align-items:center;margin:0 0 9px;font-size:12px}.dpz-bars em{font-style:normal;color:#c9cbd0}.dpz-bars u{text-decoration:none;font:500 10.5px "Geist Mono",monospace;color:#8f9197}
+.dpz-bars i{height:12px;width:calc(var(--w)*1%*var(--q))}.dpz-bars i{display:block;justify-self:start}.dpz-bars .dzb1{background:#266df1}.dpz-bars .dzb2{background:#16a34a}.dpz-bars .dzb3{background:#fff}
+.dpz-k{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px;margin-top:28px}.dpz-k p{margin:0;font-size:14px;line-height:1.45;color:var(--t2)}.dpz-k b{display:block;color:#17181a;font-size:15px;font-weight:600;margin-bottom:4px}
+@media(max-width:960px){.dpz-h,.dpz-g,.dpz-k{grid-template-columns:minmax(0,1fr)}.dpz-s{grid-template-columns:minmax(0,1fr)}.dpz-n{grid-column:1;grid-template-columns:repeat(2,minmax(0,1fr))}.dpz-f{--q:1}.dpz-ph{box-shadow:8px 8px 0 #17181a;margin-right:8px}}
+/* job updates round 8 */
+.jdp-no{color:#c9cbd0}.jdp-av{display:inline-block;margin-top:12px;padding:6px 9px;font:500 10.5px/1 "Geist Mono",monospace;font-style:normal;color:#fff;background:#16a34a}
+.jdp-x p.jdp-no{background:none;padding:0;border-radius:0;max-width:22em;font-size:clamp(16px,1.2vw,19px);line-height:1.45;color:#c9cbd0}.jdp-x .jdp-av{width:max-content;max-width:100%;display:block}.js-gh{fill:none;stroke:#3d3f45;stroke-width:1;stroke-dasharray:3 4}
+.jus .dpst-s{margin-bottom:0}
 /* the full picture */
 .fx{border-top:1px solid var(--ln)}.fx-a,.fx-q{background:#fff}.fx-b{background:#f3f4f6}.fx-c2{background:#fff}.fx-c2 .fx-i{background:#fcfcfd radial-gradient(circle,#d3d6de .8px,transparent 1.2px) 0 0/10px 10px}
 .fx-i{border-left:1px solid var(--ln);border-right:1px solid var(--ln);padding:clamp(88px,7vw,140px) var(--pad)}
@@ -6568,6 +6613,39 @@ DPQ = ('<section class="dpq2"><div class="w dpq-i"><div class="dpq-l"><h2>Questi
        % (''.join('<li>%s</li>' % ap(t) for t in _DW[0]), ''.join('<li>%s</li>' % ap(t) for t in _DW[1]), _qblock('Short answers', _DQ1, 0)))
 DISPATCH = DPHERO + DPSTATE + DPMAP + DPSWEEP + DPBLACK + DPGRID + DPSIT + DPQ + CL
 
+# ---- Dispatch round 4: red / blue / green only, solid; rebuilt crew section ----
+DPGRID = ('<section class="dpz"><div class="w dpz-i"><div class="dpz-h"><p class="fu-lab">The details</p><h2>Built around how your crews already work.</h2>'
+          '<p>Your rules decide who gets each job. The crew sees it on their phone. You get the day in one message.</p></div>'
+          '<div class="dpz-f" data-in=".15"><div class="dpz-g">'
+          # rules
+          '<div class="dpz-c dpz-ru"><div class="dpz-ct"><i class="sq sq-k"></i>Your rules</div>'
+          '<p><span>Who does which jobs</span><b class="dzc dzc-b">By skill</b></p><p><span>Areas and hours</span><b class="dzc dzc-b">Per crew</b></p>'
+          '<p><span>Buffer between jobs</span><b class="dzc dzc-k">20 min</b></p><p><span>Tell customers about changes</span><i class="tg2"></i></p>'
+          '<p><span>Who can change the schedule</span><b class="dzc dzc-k">You, office</b></p></div>'
+          # match
+          '<div class="dpz-m"><div class="dpz-c dpz-job"><div class="dpz-ct"><i class="sq sq-r"></i>New job</div><h4>Install, two people</h4>'
+          '<p class="tags"><i>Ladder</i><i>Two people</i><i>East side</i></p></div>'
+          '<div class="dpz-ln"><span>Matched by skill</span></div>'
+          '<div class="dpz-c dpz-crew"><div class="dpz-ct"><i class="sq sq-b"></i>Crew one</div><h4>Free at 11:15</h4>'
+          '<p class="tags tags-on"><i>Ladder</i><i>Two people</i><i>East side</i></p></div></div>'
+          # phone
+          '<div class="dpz-ph"><div class="dpz-pt"><b>Crew one</b><span>Thursday</span></div>'
+          '<div class="dpz-nt"><i></i><div><b>New job at 11:15</b><span>Install, 2 Oak Way</span></div></div>'
+          '<div class="dpz-j jt-repair"><b>8:00</b><p>Jordan P.<span>Repair</span></p></div>'
+          '<div class="dpz-j jt-install dpz-new"><b>11:15</b><p>Patel<span>Install</span></p><em>New</em></div>'
+          '<div class="dpz-j jt-urgent"><b>1:30</b><p>Leak call<span>Urgent</span></p></div>'
+          '<div class="dpz-j jt-service"><b>3:30</b><p>Rivera<span>Service</span></p></div></div>'
+          '</div>'
+          # summary
+          '<div class="dpz-s"><div class="dpz-st"><i class="sq sq-g"></i>5:30 PM &middot; the day, summed up</div>'
+          '<div class="dpz-n"><p><span>[Jobs done]</span><b class="dz-g">7<small>/8</small></b></p><p><span>[Moved]</span><b class="dz-b">2</b></p><p><span>[Rebooked]</span><b class="dz-r">1</b></p><p><span>[Miles]</span><b>85</b></p></div>'
+          '<div class="dpz-bars"><p><em>Crew one</em><i style="--w:86" class="dzb1"></i><u>6.9 h</u></p><p><em>Crew two</em><i style="--w:74" class="dzb2"></i><u>5.9 h</u></p><p><em>Crew three</em><i style="--w:68" class="dzb3"></i><u>5.4 h</u></p></div></div>'
+          '</div>'
+          '<div class="dpz-k"><p><b>Your rules</b>Five settings. You choose every one.</p><p><b>Matched by skill</b>A job only goes to a crew that can do it.</p>'
+          '<p><b>On every phone</b>Each crew sees its own day. No group text, no call.</p><p><b>Summed up</b>What got done and what moved, in one message at 5:30.</p></div>'
+          '<p class="dpg-x">Example business. Sample data.</p></div></section>')
+DISPATCH = DPHERO + DPSTATE + DPMAP + DPSWEEP + DPBLACK + DPGRID + DPSIT + DPQ + CL
+
 
 # ---- /job-updates rebuilt: self-playing customer thread, one-tap split, progress-bar transition, afternoon two ways ----
 p = BY['job-updates']
@@ -6887,6 +6965,43 @@ def _jstair():
     o.append('<text class="js-end" x="%.1f" y="%.1f">[CALLS FROM KIM] 00</text>' % (lx, q[1] - 34))
     return '<svg class="js" viewBox="20 40 620 440" aria-hidden="true">%s</svg>' % ''.join(o)
 JUBLACK = JUBLACK.replace(_jdrop(), _jstair())
+JOB_UPDATES = JUHERO + JUSTATE + JUTAP + JUBAR + JUBLACK + JUDAY + JUSET + JUQ + CL
+
+# ---- Job updates round 8: say each thing once ----
+# 1. the problem: statement only (the before/after lines live in the dark section)
+JUSTATE = re.sub(r'<div class="jus-sg">.*?</ul></div>', '', JUSTATE, flags=re.S)
+# 2. one tap: the crew side only; customer messages are shown in the hero
+JUTAP = re.sub(r'<div class="jut-msg [^"]*" style="[^"]*"><span>.*?</p>(?:<u><i></i><i></i></u>)?</div>', '', JUTAP, flags=re.S)
+# 3. the afternoon: what Kim did not have to do, instead of the same texts again
+_JNO = ['She knows the day and the window. Nothing to confirm.',
+        'She stops watching the window and gets on with her afternoon.',
+        'She knew before 2:10 came and went.',
+        'She can plan the rest of her day around 4 PM.',
+        'She sees the finished work before she walks outside.']
+_JAV = {2: 'No call at 2:15', 4: 'No call at 4:20'}
+for _k, (_w, _t, _m) in enumerate(_JP):
+    JUBLACK = JUBLACK.replace('<h3>%s</h3><p>%s</p></div>' % (_w, ap(_m)),
+                              '<h3>%s</h3><p class="jdp-no">%s</p>%s</div>' % (_w, _JNO[_k], ('<em class="jdp-av">%s</em>' % _JAV[_k]) if _k in _JAV else ''))
+# 4. every situation: no repeat of running late or done
+_JDAYX = {'Running late': ('The crew is early', 'They are asked first, before anyone turns up.', 'Alex can be there at 1:30 instead of 2:10. Reply YES if that works.'),
+          'Finished work': ('The visit is moved', 'The new time goes out the moment the office changes it.', 'Your visit has moved to Friday at 9 AM. Reply here if that does not work.')}
+_jdh = [(_JDAYX[a][0], _JDAYX[a][1]) if a in _JDAYX else (a, b) for a, b in _JCAP['handles']]
+_jdm = dict(_JDM); _jdm.update({v[0]: v[2] for v in _JDAYX.values()})
+JUDAY = ('<section class="jud"><div class="w jud-i"><div class="jud-h"><p class="fu-lab">Every situation</p><h2>When the day does not go to plan.</h2>'
+         '<p>Eight things that go sideways on a normal week. Each one gets its own message, sent at the moment it happens.</p></div>'
+         '<div class="jud-r" data-in=".1"><i class="jud-ln"></i>%s</div><p class="jud-x">Example messages. Your wording replaces these.</p></div></section>'
+         % ''.join('<div class="jud-row" style="--k:%d"><div class="jud-a"><span>[%02d]</span><b>%s</b><p>%s</p></div><i class="jud-n"></i><div class="jud-m"><p>%s</p></div></div>'
+                   % (k, k + 1, ap(a), ap(b), ap(_jdm.get(a, b))) for k, (a, b) in enumerate(_jdh)))
+JUSET = JUSET.replace('&ldquo;Alex is on the way. Arriving about 2:10.&rdquo;', '&ldquo;Hi Kim, Alex is heading over now.&rdquo;')
+# 5. questions: drop the one that restates the page
+_JQ6 = [q for q in _JQ6 if q[0] != 'Will this cut calls to the office?']
+JUQ = ('<section class="juq2"><div class="w juq-i juq-one"><h2>Questions.</h2><div>%s</div></div></section>' % _qblock('Short answers', _JQ6, 0))
+# 6. staircase: every step is drawn as an outline from the start; blocks drop into them
+def _jghost(svg):
+    import re as _r
+    gh = ''.join('<path class="js-gh" d="%s"/>' % d for d in _r.findall(r'<path class="js-[lrt]" d="([^"]+)"/>', svg))
+    return svg.replace('<g class="js-b', gh + '<g class="js-b', 1)
+JUBLACK = JUBLACK.replace(_jstair(), _jghost(_jstair()))
 JOB_UPDATES = JUHERO + JUSTATE + JUTAP + JUBAR + JUBLACK + JUDAY + JUSET + JUQ + CL
 
 PAGES = [
