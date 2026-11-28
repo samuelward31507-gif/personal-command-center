@@ -504,26 +504,31 @@ CSS = r"""
 .wct-b{width:min(460px,70vw);height:2px;margin:30px auto 0;background:rgba(255,255,255,.35)}.wct-b i{display:block;height:100%;width:calc(clamp(0,calc(var(--q)/.5),1)*100%);background:#fff}
 .wct-m{--v:clamp(0,calc((var(--q) - .5)*5),1);position:absolute;left:0;right:0;top:calc(50% + clamp(90px,10vw,170px));margin:0;padding:0 24px;text-align:center;color:#fff;font:400 clamp(24px,2.2vw,40px)/1.2 Georgia,"Times New Roman",serif;letter-spacing:-.02em;opacity:var(--v);transform:translateY(calc((1 - var(--v))*14px))}
 .wct:not(.sp-live){--q:1;height:auto}.wct:not(.sp-live) .wct-s{position:relative;height:720px}
-/* the 10 PM conversation on black: a timed log beside a heading that stays */
-.wcx{position:relative;background:var(--dk);color:#fff}
-.wcx::after{content:"";position:absolute;bottom:0;left:max(100px,calc((100vw - 1390px)/2));right:max(100px,calc((100vw - 1390px)/2));height:240px;pointer-events:none;background:repeating-linear-gradient(90deg,rgba(255,255,255,.075) 0 1px,transparent 1px 7px);-webkit-mask-image:linear-gradient(0deg,#000,transparent);mask-image:linear-gradient(0deg,#000,transparent)}
-.wcx-g{position:relative;z-index:1;display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:clamp(40px,5vw,100px);padding:clamp(80px,7vw,130px) var(--pad) clamp(170px,14vw,250px);border-left:1px solid var(--dl);border-right:1px solid var(--dl)}
-.wcx-ls{position:sticky;top:clamp(100px,14vh,160px)}.wcx-ls .fu-lab{color:#7fa8f7}
-.wcx-ls h2{margin:22px 0 0;max-width:10em;font:400 clamp(40px,4.4vw,80px)/1.02 Georgia,"Times New Roman",serif;letter-spacing:-.03em}
-.wcx-ls dl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;max-width:30em;margin:clamp(36px,3.4vw,60px) 0 0;padding-top:22px;border-top:1px solid var(--dl)}
-.wcx-ls dt{font:500 11px/1 "Geist Mono",monospace;text-transform:uppercase;letter-spacing:.06em;color:#8f9197}.wcx-ls dd{margin:10px 0 0;font-size:clamp(22px,1.9vw,34px);font-weight:560;letter-spacing:-.03em}
-.wcx-t{position:relative;padding-top:clamp(20px,3vw,60px)}
-.wcx-t::before{content:"";position:absolute;left:calc(5.6em + 5px);top:calc(clamp(20px,3vw,60px) + 10px);bottom:70px;width:1.5px;background:#266df1;transform-origin:50% 0;transform:scaleY(clamp(0,calc(var(--p,1)*1.35 - .1),1))}
-.wcx-m{--v:clamp(0,calc(var(--p,1)*6 - var(--i)*.62 - .3),1);display:grid;grid-template-columns:5.6em 12px minmax(0,1fr);column-gap:18px;align-items:start;padding-bottom:22px;opacity:calc(.12 + var(--v)*.88);transform:translateY(calc((1 - var(--v))*16px))}
-.wcx-m time{padding-top:15px;font:500 11.5px/1 "Geist Mono",monospace;color:#8f9197}
-.wcx-m>i{width:12px;height:12px;margin-top:14px;border-radius:50%;background:#101010;box-shadow:inset 0 0 0 2px #8f9197}.wcx-m.o>i,.wcx-m.e>i{background:#266df1;box-shadow:0 0 0 4px #101010}
-.wcx-m p{width:fit-content;max-width:100%;margin:0;padding:13px 17px;border-radius:16px;font-size:clamp(15.5px,1.15vw,19px);line-height:1.4}
-.wcx-m.v p{background:#fff;color:#17181a;border-top-left-radius:5px}.wcx-m.o p{background:#266df1;color:#fff;border-top-left-radius:5px}
-.wcx-src{display:inline-flex;align-items:center;gap:8px;margin-top:10px;padding:6px 10px;border-radius:8px;background:rgba(255,255,255,.06);font:500 11.5px/1 "Geist Mono",monospace;color:var(--c)}.wcx-src::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--c)}
-.wcx-ev{display:grid;gap:6px;width:min(100%,400px);padding:18px 20px;border-radius:14px;background:#fff;color:#17181a;box-shadow:inset 4px 0 0 #0ea5a0}
-.wcx-ev span{font:500 11px/1 "Geist Mono",monospace;text-transform:uppercase;letter-spacing:.06em;color:#0ea5a0}.wcx-ev b{font-size:clamp(20px,1.6vw,26px);font-weight:600;letter-spacing:-.025em}.wcx-ev em{font-style:normal;font-size:15px;color:var(--t2)}.wcx-ev u{margin-top:6px;padding-top:10px;border-top:1px solid #eef0f3;text-decoration:none;font-size:13px;color:#8a8d93}
-.wcx-m.e .wcx-ev{transform:scale(calc(.94 + var(--v)*.06));transform-origin:0 0}
-.wcx-k{margin:24px 0 0 calc(5.6em + 30px);font:500 11px/1 "Geist Mono",monospace;color:#6f7177}
+/* the 10 PM conversation on black: the chat itself, filling as you scroll; one accent, the booking */
+.wcx{--q:var(--p,1);position:relative;height:240vh;background:var(--dk);color:#fff}
+.wcx-s{position:sticky;top:0;height:100vh;overflow:hidden}
+.wcx-g{height:100%;display:grid;grid-template-columns:minmax(0,.95fr) minmax(0,1.05fr);align-items:center;gap:clamp(40px,5vw,100px);padding:0 var(--pad);border-left:1px solid var(--dl);border-right:1px solid var(--dl);box-sizing:border-box}
+.wcx-l .fu-lab{color:#8f9197}.wcx-l h2{margin:22px 0 0;max-width:10em;font:400 clamp(40px,4.4vw,80px)/1.02 Georgia,"Times New Roman",serif;letter-spacing:-.03em}
+.wcx-l dl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;max-width:30em;margin:clamp(36px,3.4vw,60px) 0 0;padding-top:22px;border-top:1px solid var(--dl)}
+.wcx-l dt{font:500 11px/1 "Geist Mono",monospace;text-transform:uppercase;letter-spacing:.06em;color:#8f9197}.wcx-l dd{margin:10px 0 0;font-size:clamp(22px,1.9vw,34px);font-weight:560;letter-spacing:-.03em}
+.wcx-l dd{opacity:calc(.3 + clamp(0,calc((var(--q) - .78)*8),1)*.7)}
+.wcx-r{display:grid;justify-items:center}
+.wcx-c{display:flex;flex-direction:column;width:min(100%,440px);height:min(600px,72vh);border-radius:22px;background:#fff;color:#17181a;overflow:hidden;box-shadow:0 0 0 1px rgba(255,255,255,.08),0 50px 100px -40px rgba(0,0,0,.8)}
+.wcx-h{display:flex;align-items:center;gap:10px;padding:16px 20px;border-bottom:1px solid #eef0f3;font-size:14.5px}.wcx-h i{width:30px;height:30px;border-radius:9px;background:#17181a}.wcx-h b{font-weight:600}.wcx-h span{margin-left:auto;font-size:12.5px;color:#8a8d93}
+.wcx-b{flex:1;display:flex;flex-direction:column;justify-content:flex-end;gap:10px;padding:18px 18px 10px;overflow:hidden}
+.wcx-m{--v:clamp(0,calc((var(--q) - var(--t))*14),1);display:grid;max-height:calc(var(--v)*140px);opacity:var(--v);transform:translateY(calc((1 - var(--v))*10px))}
+.wcx-m p{width:fit-content;max-width:82%;margin:0;padding:12px 15px;border-radius:18px;font-size:15px;line-height:1.4}
+.wcx-m.v p{justify-self:end;background:#f0f1f4;border-bottom-right-radius:5px}
+.wcx-m.o{--w:clamp(0,calc((var(--q) - var(--t) - .045)*20),1)}.wcx-m.o p{grid-area:1/1;background:#17181a;color:#fff;border-bottom-left-radius:5px}
+.wcx-m.o .tx{opacity:var(--w)}.wcx-m.o .ty{display:flex;gap:4px;align-items:center;height:20px;opacity:calc(1 - var(--w))}
+.wcx-m.o .ty i{width:6px;height:6px;border-radius:50%;background:#a3a5aa;animation:wcty 1s infinite ease-in-out}.wcx-m.o .ty i:nth-child(2){animation-delay:.15s}.wcx-m.o .ty i:nth-child(3){animation-delay:.3s}
+@keyframes wcty{50%{transform:translateY(-3px);opacity:.5}}
+.wcx-bk{display:flex;gap:12px;align-items:flex-start;padding:14px 15px;border-radius:14px;box-shadow:inset 0 0 0 1.5px #266df1}
+.wcx-bk svg{flex:none;width:20px;height:20px;padding:3px;border-radius:50%;background:#266df1;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.wcx-bk b{display:block;font-size:15.5px;font-weight:600;letter-spacing:-.015em}.wcx-bk span{display:block;margin-top:3px;font-size:13px;color:#6b6e75}
+.wcx-f{margin:6px 14px 14px;padding:12px 14px;border-radius:12px;box-shadow:inset 0 0 0 1px #e3e5e9;font-size:14px;color:#a3a5aa}
+.wcx-k{margin:18px 0 0;font:500 11px/1 "Geist Mono",monospace;color:#6f7177}
+.wcx:not(.sp-live){--q:1;height:auto}.wcx:not(.sp-live) .wcx-s{position:relative;height:auto;padding:100px 0}
 /* every answer traced to where it came from */
 .wcs{border-top:1px solid var(--ln)}.wcs-i{border-left:1px solid var(--ln);border-right:1px solid var(--ln);padding:clamp(96px,8vw,150px) var(--pad)}
 .wcs-h{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:24px 64px;align-items:end}.wcs-h .fu-lab{grid-column:1/-1}
@@ -548,7 +553,7 @@ CSS = r"""
 @media(max-width:860px){.wch h1{font-size:40px}.wch-l{height:auto;margin-top:22px}.wch-l::before{left:5px;right:auto;top:0;bottom:0;width:1.5px;height:auto;transform-origin:50% 0;animation-name:wclinev}
 @keyframes wclinev{from{transform:scaleY(0)}}
 .wch-x{display:none}.wch-q{position:relative;left:auto;top:auto;padding:0 0 16px 28px}.wch-q>i{left:0;top:14px}.wch-q>div,.wch-q:last-child>div{position:static;max-width:none;width:auto}.wch-q>div::before{display:none}
-.wct{height:200vh}.wcx-g{grid-template-columns:minmax(0,1fr);padding:72px var(--pad) 150px}.wcx-ls{position:static}.wcx-ls h2{font-size:38px}.wcx-m{grid-template-columns:4.6em 10px minmax(0,1fr);column-gap:12px}.wcx-m time{font-size:10.5px}.wcx-t::before{left:calc(4.6em + 4px)}.wcx-k{margin-left:0}
+.wct{height:200vh}.wcx{height:230vh}.wcx-g{grid-template-columns:minmax(0,1fr);align-content:center;gap:22px;padding:70px var(--pad) 20px}.wcx-l h2{margin-top:12px;font-size:28px}.wcx-l dl{display:none}.wcx-c{height:min(470px,62vh)}.wcx-h span{display:none}.wcx-k{display:none}
 .wcs-h,.wcq-g{grid-template-columns:minmax(0,1fr)}.wcs-g{grid-template-columns:minmax(0,1fr)}.wcq-t{padding:64px var(--pad) 28px}.wcq-p{border-left:0;border-top:1px solid var(--ln);padding:32px 14px}}
 /* ============ phone agent, rebuilt ============ */
 .pah,.pax{position:relative;background:var(--dk);color:#fff}
@@ -1058,15 +1063,15 @@ WCHERO = ('<section class="wch"><div class="w wch-i"><p class="fu-lab">Website c
 WCTURN = ('<section class="wct" data-sp="all"><div class="wct-s"><div class="w wct-w"></div><div class="wct-n" aria-hidden="true"></div>'
           '<div class="wct-c"><p class="wct-l">Your site, tonight</p><p class="wct-t" data-clock="1020,1324,.5">10:04 PM</p><div class="wct-b"><i></i></div></div>'
           '<p class="wct-m">Someone is on your site with one question.</p></div></section>')
-_WX = [('v', '10:04:12', 'Do you work in Monument?', ''), ('o', '10:04:15', 'Yes, Monument is in our area. Want a time for a free estimate?', ('b2', 'From your service area')),
-       ('v', '10:04:40', 'Is the estimate free?', ''), ('o', '10:04:42', 'Yes, always.', ('b4', 'From how you price')),
-       ('v', '10:05:31', 'Thursday morning?', ''), ('o', '10:05:33', 'Thursday at 9 is open. Want it?', ('b3', 'Open times from your calendar')),
-       ('v', '10:06:02', 'Yes please.', '')]
-WCCHAT = ('<section class="wcx"><div class="w wcx-g"><div class="wcx-l"><div class="wcx-ls"><p class="fu-lab">10:04 PM</p><h2>One question at night. Booked before they close the tab.</h2>'
-          '<dl><div><dt>Started</dt><dd>10:04 PM</dd></div><div><dt>Booked</dt><dd>10:06 PM</dd></div><div><dt>Your part</dt><dd>Nothing</dd></div></dl></div></div>'
-          '<div class="wcx-t" data-in=".1">%s<div class="wcx-m e" style="--i:%d"><time>10:06:04</time><i></i><div class="wcx-ev"><span>Added to your calendar</span><b>Thursday, 9:00 AM</b><em>Free estimate. New install, Monument.</em><u>Chat attached. Reminder the night before.</u></div></div>'
-          '<p class="wcx-k">Example business. Sample data.</p></div></div></section>'
-          % (''.join('<div class="wcx-m %s" style="--i:%d"><time>%s</time><i></i><div><p>%s</p>%s</div></div>' % (c, k, tm, t, ('<span class="wcx-src %s">%s</span>' % n) if n else '') for k, (c, tm, t, n) in enumerate(_WX)), len(_WX)))
+_WX = [('v', 'Do you work in Monument?'), ('o', 'Yes, Monument is in our area. Want a time for a free estimate?'),
+       ('v', 'Is the estimate free?'), ('o', 'Yes, always.'), ('v', 'Thursday morning?'), ('o', 'Thursday at 9 is open. Want it?'), ('v', 'Yes please.')]
+_WT = [.06, .16, .27, .36, .47, .56, .66]
+WCCHAT = ('<section class="wcx" data-sp="all"><div class="wcx-s"><div class="w wcx-g"><div class="wcx-l"><p class="fu-lab">10:04 PM</p><h2>One question at night. Booked before they close the tab.</h2>'
+          '<dl><div><dt>Started</dt><dd>10:04 PM</dd></div><div><dt>Booked</dt><dd>10:06 PM</dd></div><div><dt>Your part</dt><dd>Nothing</dd></div></dl></div>'
+          '<div class="wcx-r"><div class="wcx-c"><div class="wcx-h"><i></i><b>Ridgeline Services</b><span>Replies right away</span></div><div class="wcx-b">%s'
+          '<div class="wcx-m k" style="--t:.76"><div class="wcx-bk"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m3.6 8.4 2.8 2.8 6-6.4"/></svg><div><b>Booked: Thursday, 9:00 AM</b><span>Free estimate. A reminder comes the night before.</span></div></div></div></div>'
+          '<div class="wcx-f"><span>Type a message</span></div></div><p class="wcx-k">Example business. Sample data.</p></div></div></div></section>'
+          % ''.join(('<div class="wcx-m o" style="--t:%s"><p class="ty"><i></i><i></i><i></i></p><p class="tx">%s</p></div>' if c == 'o' else '<div class="wcx-m v" style="--t:%s"><p class="tx">%s</p></div>') % (t, x) for (c, x), t in zip(_WX, _WT)))
 _WS = [('b1', 'Services', 'New installs, repairs and maintenance', [('Do you do repairs?', 'Yes, repairs and new installs.'), ('Do you do maintenance?', 'Yes, regular maintenance visits.')]),
        ('b2', 'Service area', 'Colorado Springs, Monument, Castle Rock', [('Do you work in Monument?', 'Yes, Monument is in our area.'), ('What about Pueblo?', 'Not right now. We cover Colorado Springs, Monument and Castle Rock.')]),
        ('b3', 'Hours', 'Monday to Saturday, 7 to 5', [('Are you open Saturday?', 'Yes, 7 to 5.'), ('Can someone come at 6 PM?', 'We book 7 to 5. Thursday at 9 is open.')]),
