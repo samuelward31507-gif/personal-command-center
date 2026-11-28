@@ -701,6 +701,98 @@ CSS = r"""
 .cp-g{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.cp-c{min-height:0;padding:18px 14px}.cp-c b{font-size:15px}.cp-c p{font-size:13.5px}
 .cp-lr{grid-template-columns:minmax(0,1fr);gap:10px}.cp-cn{display:none}.cp-qq{border-left:0;padding-left:0}}
 
+/* dispatch */
+.dph{background:#fff}.dph-t{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,.75fr);gap:28px 64px;align-items:end;border-left:1px solid var(--ln);border-right:1px solid var(--ln);padding:clamp(80px,7.5vw,130px) var(--pad) clamp(48px,4vw,72px)}
+.dph-t .fu-lab{grid-column:1/-1}.dph h1{margin:0;max-width:9em;white-space:normal;font-size:clamp(52px,6.2vw,112px);line-height:.94;font-weight:600;letter-spacing:-.055em}
+.dph .sub{margin:0;max-width:26em;font-size:clamp(16px,1.12vw,20px);line-height:1.45;color:var(--t2)}.dph .cta{grid-column:2;display:flex;flex-wrap:wrap;gap:10px;margin-top:-8px}
+.dph-p{border-top:1px solid var(--ln);border-bottom:1px solid var(--ln);background:#f3f4f6;padding:clamp(28px,3vw,56px) clamp(16px,3vw,56px)}
+.dph-w{max-width:1240px;margin:0 auto;border-radius:14px;background:#fff;box-shadow:0 0 0 1px rgba(23,24,26,.08),0 30px 60px -36px rgba(30,40,110,.3);overflow:hidden;animation:ahwup .9s .1s cubic-bezier(.2,.7,.2,1) both}
+.dph-bar{display:flex;align-items:center;gap:7px;height:44px;padding:0 16px;border-bottom:1px solid #ececef;font-size:13px}.dph-bar i{width:10px;height:10px;border-radius:50%;background:#e3e4e8}.dph-bar .mk{margin-left:10px;width:15px;height:15px}.dph-bar b{font-weight:600}.dph-bar span{color:#8a8d93}.dph-bar em{margin-left:auto;font:500 11px/1 "Geist Mono",monospace;font-style:normal;color:#9a9da3}
+.dph-in{display:grid;grid-template-columns:minmax(0,1fr) 300px}
+.dph-bd{padding:18px 0 22px;border-right:1px solid #ececef}
+.dph-hd{display:grid;grid-template-columns:110px minmax(0,1fr);padding-right:22px}.dph-hd>div{position:relative;height:18px}.dph-hd>div span{position:absolute;left:calc(var(--x)*100%);transform:translateX(-50%);font:500 10.5px/1 "Geist Mono",monospace;color:#9a9da3;white-space:nowrap}.dph-hd>div span:first-child{transform:none}
+.dph-ln{position:relative;display:grid;grid-template-columns:110px minmax(0,1fr);grid-template-rows:repeat(3,64px);padding-right:22px}
+.dph-ln>span{grid-column:1;display:flex;align-items:center;padding-left:20px;font-size:13px;font-weight:500;border-top:1px solid #f0f0f3}
+.dph-tr{grid-column:2;grid-row:1/4;position:relative;background:repeating-linear-gradient(90deg,#f0f0f3 0 1px,transparent 1px 10%),linear-gradient(#f0f0f3,#f0f0f3) 0 64px/100% 1px no-repeat,linear-gradient(#f0f0f3,#f0f0f3) 0 128px/100% 1px no-repeat;border-top:1px solid #f0f0f3}
+.dpj{position:absolute;top:calc(var(--y)*64px + 12px);left:calc(var(--a)*100%);width:calc((var(--b) - var(--a))*100% - 4px);height:40px;padding:5px 9px;box-sizing:border-box;border-radius:6px;background:#f5f6f8;box-shadow:inset 0 0 0 1px #dfe1e6;overflow:hidden;white-space:nowrap}
+.dpj b{display:block;font-size:12px;font-weight:600;line-height:1.3}.dpj span{display:block;font-size:11px;color:#8a8d93}
+.dpj-run{background:#f5f6f8;animation:dprun 14s infinite}.dpj-run::after{content:"";position:absolute;top:0;bottom:0;right:0;width:27%;background:repeating-linear-gradient(-45deg,rgba(229,72,78,.55) 0 1.2px,transparent 1.2px 5px);border-left:1.5px solid #e5484e;opacity:0;animation:dprunx 14s infinite}
+.dpj-push{animation:dppush 14s infinite}.dpj-move{animation:dpmove 14s infinite}
+@keyframes dprun{0%,28%{width:calc((var(--b) - var(--a))*100% - 4px)}34%,94%{width:calc((var(--b) - var(--a) + .075)*100% - 4px)}100%{width:calc((var(--b) - var(--a))*100% - 4px)}}
+@keyframes dprunx{0%,29%{opacity:0}33%,94%{opacity:1}100%{opacity:0}}
+@keyframes dppush{0%,36%{left:calc(var(--a)*100%);box-shadow:inset 0 0 0 1px #dfe1e6;background:#f5f6f8}42%,94%{left:calc((var(--a) + .075)*100%);box-shadow:inset 0 0 0 1.5px #266df1;background:#eef3fe}100%{left:calc(var(--a)*100%)}}
+@keyframes dpmove{0%,44%{top:calc(var(--y)*64px + 12px);box-shadow:inset 0 0 0 1px #dfe1e6;background:#f5f6f8}52%,94%{top:calc((var(--y) + 1)*64px + 12px);box-shadow:inset 0 0 0 1.5px #266df1;background:#eef3fe}100%{top:calc(var(--y)*64px + 12px)}}
+.dph-ph{position:absolute;top:-6px;bottom:0;left:0;width:1.5px;background:#17181a;z-index:2;animation:dpph 14s linear infinite}.dph-ph u{position:absolute;left:-4px;top:-4px;width:9.5px;height:9.5px;background:#17181a}
+@keyframes dpph{0%{left:0}94%{left:100%;opacity:1}97%{left:100%;opacity:0}100%{left:0;opacity:0}}
+.dph-log{display:flex;flex-direction:column;padding:16px 18px 18px;font-size:12.5px}.dph-lt{margin:0 0 10px;font:500 10.5px/1 "Geist Mono",monospace;color:#9a9da3}
+.dph-log p:not(.dph-lt){margin:0;padding:9px 0;border-top:1px solid #f0f0f3;line-height:1.4;opacity:.12;animation:dpl 14s infinite}.dph-log p span{display:block;font:500 10.5px/1.4 "Geist Mono",monospace;color:#9a9da3}
+.dph-log .dl1{animation-name:dpl1}.dph-log .dl2{animation-name:dpl2}.dph-log .dl3{animation-name:dpl3}.dph-log .dl4{animation-name:dpl4;font-weight:600}
+@keyframes dpl1{0%,30%{opacity:.12}33%,94%{opacity:1}100%{opacity:.12}}@keyframes dpl2{0%,38%{opacity:.12}41%,94%{opacity:1}100%{opacity:.12}}@keyframes dpl3{0%,46%{opacity:.12}49%,94%{opacity:1}100%{opacity:.12}}@keyframes dpl4{0%,54%{opacity:.12}57%,94%{opacity:1}100%{opacity:.12}}
+.dph-sum{display:grid;grid-template-columns:1fr auto;gap:8px 12px;margin-top:auto;padding-top:14px;border-top:1.5px solid #17181a;font-size:12.5px}.dph-sum span{color:#5d6068}.dph-sum b{grid-column:2;text-align:right;font:600 13px/1.2 "Geist Mono",monospace}.dph-sum b:last-child{color:#266df1}
+.dph-sum .dsa,.dph-sum .dsb{grid-row:auto}.dph-sum .dsa{animation:dsa 14s infinite}.dph-sum .dsb{display:none}
+@keyframes dsa{0%,40%{color:#17181a}}
+/* statement */
+.dpst{background:#fff;border-top:1px solid var(--ln)}.dpst-i{--v:clamp(0,var(--p,1)*2.4,1);border-left:1px solid var(--ln);border-right:1px solid var(--ln);padding:clamp(110px,10vw,190px) var(--pad);text-align:center}.dpst .fu-lab{display:inline-block}
+.dpst h2{margin:26px auto 0;max-width:14em;font:400 clamp(38px,4.8vw,88px)/1.03 Georgia,"Times New Roman",serif;letter-spacing:-.035em}.dpst h2 span{opacity:clamp(.14,calc(var(--p,1)*1.7*var(--n) - var(--k)),1)}.dpst-s{margin:26px auto 0;max-width:34em;font-size:clamp(16px,1.12vw,19px);line-height:1.5;color:var(--t2);opacity:clamp(0,calc(var(--p,1)*2.4 - 1),1)}
+/* routes */
+.dpm{border-top:1px solid var(--ln);background:#fff}.dpm-i{border-left:1px solid var(--ln);border-right:1px solid var(--ln);padding:clamp(96px,8vw,150px) var(--pad) 0;background:#fcfcfd radial-gradient(circle,#d3d6de .8px,transparent 1.2px) 0 0/10px 10px}
+.dpm-h h2{margin:22px 0 0;max-width:12em;font:400 clamp(38px,4.2vw,76px)/1.03 Georgia,"Times New Roman",serif;letter-spacing:-.03em}
+.dpm-sp{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:clamp(40px,6vw,110px)}
+.dpm-tx{padding:14vh 0 26vh}.dpm-s{min-height:52vh;display:flex;flex-direction:column;justify-content:center;border-top:1px solid var(--ln)}.dpm-s span{font:500 11px/1 "Geist Mono",monospace;color:#8a8d93}.dpm-s h3{margin:16px 0 0;font:400 clamp(28px,2.6vw,44px)/1.08 Georgia,"Times New Roman",serif;letter-spacing:-.02em}.dpm-s p{margin:14px 0 0;max-width:22em;font-size:clamp(16px,1.15vw,19px);line-height:1.45;color:var(--t2)}
+.dpm-st{position:sticky;top:14vh;height:72vh;display:flex;align-items:center}
+.dpm-card{--q:clamp(0,calc(var(--p,0)*1.6 - .2),1);width:100%;background:#fff;box-shadow:inset 0 0 0 1px #17181a}
+.dpm-top{display:flex;gap:12px;align-items:center;padding:14px 18px;border-bottom:1px solid #17181a;font-size:14px}.dpm-top span{color:#8a8d93}.dpm-top em{margin-left:auto;font:500 11px/1 "Geist Mono",monospace;font-style:normal;color:#9a9da3}
+.dpm-card svg{display:block;width:100%;height:auto}.dpm-gr path{stroke:#eef0f3;stroke-width:1}
+.dpm-tg{fill:none;stroke:#e5484e;stroke-width:1.5;stroke-dasharray:5 5;opacity:calc(1 - var(--q))}.dpm-cl{fill:none;stroke:#266df1;stroke-width:2.2;opacity:var(--q)}
+.dpm-card rect{fill:#fff;stroke:#17181a;stroke-width:1.5}.dpm-card rect.dpm-yd{fill:#17181a}.dpm-card text{font:500 13px "Geist Mono",monospace;fill:#17181a}
+.dpm-ft{display:flex;gap:14px;align-items:baseline;padding:14px 18px;border-top:1px solid #17181a;font-size:14px}.dpm-ft>span:first-child{color:#5d6068}
+@property --mi{syntax:"<integer>";inherits:true;initial-value:142}
+.dpm-mi{--mi:calc(142 - 54*var(--q));counter-reset:mi var(--mi);font:600 22px/1 "Geist Mono",monospace;letter-spacing:-.02em}.dpm-mi::after{content:counter(mi) " mi"}
+.dpm-tag,.dpm-tag2{margin-left:auto;font:500 11px/1 "Geist Mono",monospace;padding:5px 8px;color:#e5484e;box-shadow:inset 0 0 0 1px #e5484e;opacity:calc(1 - var(--q))}.dpm-tag2{margin-left:-62px;color:#266df1;box-shadow:inset 0 0 0 1px #266df1;opacity:var(--q)}
+/* playhead sweep */
+.dpw{--s:clamp(0,calc((var(--p,1) - .42)*2.1),1);position:relative;height:min(92vh,860px);overflow:hidden;border-top:1px solid var(--ln)}
+.dpw-a,.dpw-b{position:absolute;inset:0;display:flex;align-items:center}.dpw-a{background:#fff}.dpw-b{background:#101010;color:#fff;clip-path:inset(0 calc(100% - var(--s)*100%) 0 0)}
+.dpw-b::after{content:"";position:absolute;left:0;right:0;bottom:0;height:200px;background:repeating-linear-gradient(90deg,rgba(255,255,255,.075) 0 1px,transparent 1px 7px);-webkit-mask-image:linear-gradient(0deg,#000,transparent);mask-image:linear-gradient(0deg,#000,transparent)}
+.dpw-i{position:relative;z-index:1;width:100%}.dpw h2{margin:0 auto;max-width:13em;text-align:center;font:400 clamp(44px,6vw,110px)/1 Georgia,"Times New Roman",serif;letter-spacing:-.04em}.dpw-a h2{color:#d5d8de}
+.dpw-ph{position:absolute;top:0;bottom:0;left:calc(var(--s)*100%);width:1.5px;background:#266df1;opacity:calc(1 - var(--s)*var(--s)*var(--s));z-index:3}.dpw-ph span{position:absolute;top:22px;left:-5px;width:11px;height:11px;background:#266df1}
+/* black chapter */
+.dpk{position:relative;background:#101010;color:#fff}.dpk::after{content:"";position:absolute;left:0;right:0;bottom:0;height:180px;pointer-events:none;background:repeating-linear-gradient(90deg,rgba(255,255,255,.075) 0 1px,transparent 1px 7px);-webkit-mask-image:linear-gradient(0deg,#000,transparent);mask-image:linear-gradient(0deg,#000,transparent)}
+.dpk-i{position:relative;z-index:1;border-left:1px solid var(--dl);border-right:1px solid var(--dl);padding:clamp(40px,4vw,80px) var(--pad) clamp(96px,8vw,150px)}.dpk .fu-lab{color:#8f9197}
+.dpk-h h2{margin:22px 0 0;max-width:12em;font:400 clamp(38px,4.2vw,76px)/1.03 Georgia,"Times New Roman",serif;letter-spacing:-.03em}.dpk-h>p{margin:20px 0 0;max-width:30em;font-size:clamp(16px,1.12vw,19px);line-height:1.45;color:#a3a5aa}
+.dpk-d{--v:clamp(0,var(--p,1)*1.8,1);display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:28px;align-items:center;margin-top:clamp(56px,5vw,96px)}
+.dpk-tl{padding:20px;box-shadow:inset 0 0 0 1px #2e2f34}.dpk-tl>p{margin:0 0 14px;font:500 11px/1 "Geist Mono",monospace;color:#8f9197}.dpk-hr{display:flex;justify-content:space-between;margin-left:92px;font:500 10px/1 "Geist Mono",monospace;color:#6b6e75}
+.dpk-ln{display:grid;grid-template-columns:92px minmax(0,1fr);align-items:center;height:52px;border-top:1px solid #222327}.dpk-ln>span{font-size:13px;color:#c9cbd0}.dpk-ln>div{position:relative;height:30px}
+.dpk-ln i{position:absolute;top:0;bottom:0;left:calc(var(--a)*100%);width:calc((var(--b) - var(--a))*100% - 3px);padding:0 7px;box-sizing:border-box;display:flex;align-items:center;font-style:normal;font-weight:500;font-size:11px;line-height:1;color:#d5d8de;background:#1b1c20;box-shadow:inset 0 0 0 1px #3a3b40;overflow:hidden;white-space:nowrap}
+.dpk-tl:last-child .dpk-ln i.run{background:repeating-linear-gradient(-45deg,rgba(229,72,78,.5) 0 1.2px,transparent 1.2px 5px),#1b1c20;box-shadow:inset 0 0 0 1.5px #e5484e}
+.dpk-tl:last-child .dpk-ln i.mv{box-shadow:inset 0 0 0 1.5px #7fa8f7;color:#fff;opacity:var(--v);transform:translateX(calc((1 - var(--v))*-14px))}
+.dpk-mid{display:flex;flex-direction:column;align-items:center;gap:10px}.dpk-mid i{width:1px;height:44px;background:#3a3b40}.dpk-mid span{font:500 11px/1.3 "Geist Mono",monospace;color:#7fa8f7;text-align:center;max-width:9em}
+.dpk-n{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin-top:clamp(56px,5vw,96px);border-top:1px solid var(--dl)}.dpk-n>div{padding:26px 24px 0 0;border-right:1px solid var(--dl)}.dpk-n>div+div{padding-left:24px}.dpk-n>div:last-child{border-right:0}
+.dpk-n b{display:block;font-size:clamp(56px,6vw,108px);font-weight:600;letter-spacing:-.05em;line-height:1}.dpk-n>div:last-child b{color:#7fa8f7}.dpk-n p{margin:12px 0 0;font-size:16px;color:#c9cbd0}
+.dpk-c{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;margin-top:clamp(48px,4vw,72px)}.dpk-c div{padding-top:18px;border-top:1px solid #2e2f34}.dpk-c s{display:block;font-size:15px;color:#6b6e75;text-decoration-color:#e5484e}.dpk-c b{display:block;margin-top:8px;font-size:17px;font-weight:500}
+.dpk-x{margin:32px 0 0;font:500 11px/1 "Geist Mono",monospace;color:#6b6e75}
+/* detail grid */
+.dpg{background:#f3f4f6;border-top:1px solid var(--ln)}.dpg-i{border-left:1px solid var(--ln);border-right:1px solid var(--ln);padding:clamp(96px,8vw,150px) var(--pad)}
+.dpg-h h2{margin:22px 0 0;max-width:13em;font:400 clamp(38px,4.2vw,76px)/1.03 Georgia,"Times New Roman",serif;letter-spacing:-.03em}
+.dpg-g{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-top:clamp(56px,5vw,96px)}
+.dpg-c{display:flex;flex-direction:column;padding:16px 16px 24px;border-radius:12px;background:#fff;box-shadow:0 0 0 1px rgba(23,24,26,.07)}
+.dpg-v{height:230px;display:flex;align-items:center;justify-content:center;border-radius:8px;background:#fafafb;box-shadow:inset 0 0 0 1px #eef0f3;padding:14px;position:relative;overflow:hidden}
+.dpg-c h3{margin:20px 6px 0;font-size:18px;font-weight:600;letter-spacing:-.02em}.dpg-c>p{margin:8px 6px 0;font-size:14.5px;line-height:1.45;color:var(--t2)}
+.dpg-sk .dpg-v{flex-direction:column;gap:0}.dpg-job,.dpg-cr{width:100%;padding:10px 12px;box-sizing:border-box;background:#fff;box-shadow:inset 0 0 0 1px #dfe1e6;border-radius:6px}.dpg-job span{font:500 10px/1 "Geist Mono",monospace;color:#9a9da3}.dpg-job b,.dpg-cr b{display:block;margin-top:4px;font-size:13px}
+.dpg-v p{display:flex;flex-wrap:wrap;gap:5px;margin:8px 0 0}.dpg-v p i{font:normal 500 10.5px/1 "Geist Mono",monospace;padding:4px 6px;color:#5d6068;box-shadow:inset 0 0 0 1px #dfe1e6}.dpg-v p i.ok{color:#266df1;box-shadow:inset 0 0 0 1px #266df1}
+.dpg-cn{width:1.5px;height:22px;background:#266df1}
+.dpg-phn{width:150px;height:208px;padding:10px;box-sizing:border-box;border-radius:20px;background:#fff;box-shadow:inset 0 0 0 1.5px #17181a;font-size:11px}.dpg-pt{margin:4px 0 8px;font:500 9.5px/1 "Geist Mono",monospace;color:#9a9da3;text-align:center}
+.dpg-phn>div{display:flex;gap:8px;padding:7px 4px;border-top:1px solid #f0f0f3}.dpg-phn b{font:600 10.5px/1.3 "Geist Mono",monospace;width:32px}.dpg-phn span{font-weight:600;line-height:1.3}.dpg-phn em{display:block;font-style:normal;font-weight:400;color:#8a8d93}
+.dpg-phn .up b,.dpg-phn .up em{color:#266df1}.dpg-phn .gone span{text-decoration:line-through;text-decoration-color:#c9ccd3;color:#9a9da3}.dpg-phn .gone em{text-decoration:none}
+.dpg-set{width:100%}.dpg-set div{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 4px;border-top:1px solid #eef0f3;font-size:12px}.dpg-set div:first-child{border-top:0}.dpg-set b{font:600 11.5px/1 "Geist Mono",monospace}
+.tg{flex:none;width:26px;height:15px;border-radius:9px;background:#dfe1e6;position:relative}.tg::after{content:"";position:absolute;left:2px;top:2px;width:11px;height:11px;border-radius:50%;background:#fff}.tg.on{background:#266df1}.tg.on::after{left:13px}
+.dpg-sum{width:100%;padding:12px 14px;box-sizing:border-box;background:#17181a;color:#fff;border-radius:8px;font-size:12px}.dpg-sum p{margin:0 0 8px;font:500 10px/1 "Geist Mono",monospace;color:#8f9197}.dpg-sum div{display:flex;justify-content:space-between;padding:7px 0;border-top:1px solid #2e2f34}.dpg-sum b{font:600 12px/1 "Geist Mono",monospace}.dpg-sum div:nth-child(3) b{color:#7fa8f7}
+.dpg-x{margin:24px 0 0;font:500 11px/1 "Geist Mono",monospace;color:#9a9da3}
+@media(max-width:860px){.dpk-ln i{font-size:0;padding:0}.dph-t{grid-template-columns:minmax(0,1fr);text-align:left}.dph .cta{grid-column:1;margin-top:0}.dph-in{grid-template-columns:minmax(0,1fr)}.dph-bd{border-right:0;border-bottom:1px solid #ececef}.dph-hd,.dph-ln{grid-template-columns:64px minmax(0,1fr);padding-right:12px}.dph-ln>span{padding-left:10px;font-size:11px}.dpj span{display:none}.dpj b{font-size:10.5px}.dpj{padding:4px 5px}.dph-hd>div span:nth-child(even){display:none}.dph-log p:not(.dph-lt){animation:none;opacity:1}.dph-bar span{display:none}
+.dpm-sp{grid-template-columns:minmax(0,1fr)}.dpm-st{order:-1;position:sticky;top:60px;height:auto;z-index:2;padding:8px 0}.dpm-top em,.dpm-top span{display:none}.dpm-tx{padding:2vh 0 10vh}.dpm-s{min-height:42vh}
+.dpw{height:70vh}.dpk-d{grid-template-columns:minmax(0,1fr)}.dpk-mid{flex-direction:row}.dpk-mid i{width:40px;height:1px}.dpk-ln{grid-template-columns:72px minmax(0,1fr)}.dpk-hr{margin-left:72px}.dpk-n,.dpk-c{grid-template-columns:minmax(0,1fr)}.dpk-n>div{border-right:0;padding:22px 0;border-bottom:1px solid var(--dl)}.dpk-n>div+div{padding-left:0}
+.dpg-g{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){.dpj-run,.dpj-run::after,.dpj-push,.dpj-move,.dph-ph,.dph-log p{animation:none!important}.dph-log p:not(.dph-lt){opacity:1}}
+
 /* the full picture */
 .fx{border-top:1px solid var(--ln)}.fx-a,.fx-q{background:#fff}.fx-b{background:#f3f4f6}.fx-c2{background:#fcfcfd radial-gradient(circle,#d3d6de .8px,transparent 1.2px) 0 0/10px 10px}
 .fx-i{border-left:1px solid var(--ln);border-right:1px solid var(--ln);padding:clamp(88px,7vw,140px) var(--pad)}
@@ -3785,7 +3877,6 @@ KIND = {'wbh': 'top', 'wbw': 'wbw', 'wbm': 'wbm', 'wbc': 'wbc', 'scr': 'scr', 'a
 RHYTHM = {
     'lead-vetting': ('st lvg acd lvc', {'st': 'v-2 t-rule'}),
     'booking': ('st bkg sx sp ic', {'st': 'v-xl', 'sx': 's-tn t-exp', 'sp': 'v-f'}),
-    'dispatch': ('st sx hw', {'st': 'v-2', 'sx': 't-rule v-c'}),
     'job-updates': ('bl sx st sp', {'bl': 'v-sf t-sheet', 'sx': 's-tn', 'st': 'v-c', 'sp': 'v-f'}),
     'estimates': ('st v3 ewk acd', {'st': 's-tn v-xl'}),
     'proposals': ('st bl sx sp', {'bl': 's-dk t-arc', 'sx': 't-sheet'}),
@@ -5610,6 +5701,7 @@ FIGC = {
   'phone-agent': [('pam', 'Recents', 'Missed calls in one evening. Example business.', 0), ('pax', 'Call summary', 'A call becomes a few lines you can read.', 1), ('paf', 'After the call', 'Every call ends one of two ways.', 0)],
   'website-chat': [('wcp', 'Overnight', 'Forms that waited for morning. Sample data.', 0), ('wcx', 'One question', 'A visitor at 10 PM, booked before they close the tab.', 0), ('wcs', 'Sources', 'Answers come only from your own information.', 0)],
   'social-messages': [('smr', 'The race', 'Reply time against the competition.', 0), ('smd', 'Sorted', 'A message, its details, a booking.', 1)],
+  'dispatch': [('dpm', 'One crew', 'Six stops, two orders. Sample data.', 0), ('dpk', 'One afternoon', 'Before and after a job runs long. Sample data.', 1)],
   'reminders': [('rmt', 'Booked to the door', 'Four touches per appointment. Spans not to scale.', 0), ('rmk', 'One month', 'An example business. Sample data.', 1), ('rmf', 'Freed slot', 'A cancellation, offered and filled.', 0)],
   'after-hours': [('ahu', 'Seven ways in', 'Real after-hours messages from one example night.', 0), ('ahk', 'One message', 'Each step ticks to completed as you scroll.', 1), ('ahm', 'A month of nights', 'Thirty nights, hour by hour. Sample data.', 0), ('ahg', 'The details', 'Five parts of the after-hours setup.', 0), ('ahn', 'Your morning', 'The 7 AM summary. Example business.', 1)]}
 def figcap(slug, html):
@@ -5823,11 +5915,74 @@ def capsec(slug, body):
             body = body[:mb] + led + body[mb:]
             led = ''
     blk = (led + fl + dq) if re.search(r'<section class="evd evd-\w+ dk"', body) else (fl + led + dq)
-    m = re.search(r'<section class="evd[ "]', body) or re.search(r'<section class="fx fx-q[" ]', body) or re.search(r'<section class="(?:ahq|rmq|smq|paq|wcq|aq|fq fq-t)[" ]', body)
+    m = re.search(r'<section class="evd[ "]', body) or re.search(r'<section class="fx fx-a[" ]', body) or re.search(r'<section class="fx fx-q[" ]', body) or re.search(r'<section class="(?:ahq|rmq|smq|paq|wcq|aq|fq fq-t)[" ]', body)
     k = m.start() if m else body.find('<section class="pl8"')
     if k < 0:
         k = body.rfind('<section class="cl')
     return body[:k] + blk + body[k:]
+
+
+# ---- /dispatch rebuilt: live day board hero, route split, playhead sweep into black, detail grid ----
+p = BY['dispatch']
+def _hx(h):
+    return ('%d AM' % h) if h < 12 else ('12 PM' if h == 12 else '%d PM' % (h - 12))
+def _jb(cls, lane, a, b, who, what):
+    return ('<div class="dpj %s" style="--y:%d;--a:%.3f;--b:%.3f"><b>%s</b><span>%s</span></div>' % (cls, lane, (a - 7) / 10, (b - 7) / 10, who, what))
+_DPJ = [('', 0, 8, 10.5, 'Kim A.', 'Install'), ('', 0, 11, 12.5, 'Ortiz', 'Repair'), ('', 0, 13.5, 15, 'Lee', 'Estimate'),
+        ('dpj-run', 1, 8, 10, 'Jordan P.', 'Repair'), ('dpj-push', 1, 10.5, 13, 'Patel', 'Install'), ('dpj-move', 1, 14, 15, 'New number', 'Estimate'),
+        ('', 2, 8.5, 10, 'Rivera', 'Service'), ('', 2, 11, 12, 'Chen', 'Estimate')]
+_DPL = [('10:12 AM', 'Crew two is running about 45 minutes long', 'dl1'), ('10:13 AM', 'Patel moved to 11:15. Customer told by text', 'dl2'),
+        ('10:13 AM', 'New number moved to crew three, same time. Customer told', 'dl3'), ('10:14 AM', 'Day rebuilt. Calls you made: 0', 'dl4')]
+DPHERO = ('<section class="dph"><div class="w dph-t"><p class="fu-lab">Scheduling and dispatch</p><h1>%s</h1><p class="sub">%s</p><div class="cta">%s%s</div></div>'
+          '<div class="w dph-p"><div class="dph-w"><div class="dph-bar"><i></i><i></i><i></i>@@MARK@@<b>Cinder Revenue</b><span>Today &middot; three crews</span><em>Example business. Sample data.</em></div>'
+          '<div class="dph-in"><div class="dph-bd"><div class="dph-hd"><span></span><div>%s</div></div>'
+          '<div class="dph-ln"><span>Crew one</span><span>Crew two</span><span>Crew three</span><div class="dph-tr"><i class="dph-ph"><u></u></i>%s</div></div></div>'
+          '<div class="dph-log"><p class="dph-lt">Changes today</p>%s<div class="dph-sum"><span>Jobs moved</span><b class="dsa">0</b><b class="dsb">2</b><span>Customers told</span><b class="dsa">0</b><b class="dsb">2</b><span>Calls you made</span><b>0</b></div></div></div></div></div></section>'
+          % (ap(p['h1']), ap(p['lede']), BOOK, AUDITLINK, ''.join('<span style="--x:%.3f">%s</span>' % ((h - 7) / 10, _hx(h)) for h in range(7, 18, 2)),
+             ''.join(_jb(*j) for j in _DPJ), ''.join('<p class="%s"><span>%s</span>%s</p>' % (c, t, x) for t, x, c in _DPL)))
+DPHERO = DPHERO.replace('@@MARK@@', H.mark)
+_dpw = ap(p['line']).split()
+DPSTATE = ('<section class="dpst"><div class="w dpst-i" data-in=".1" style="--n:%d"><p class="fu-lab">The problem</p><h2>%s</h2><p class="dpst-s">%s</p></div></section>'
+           % (len(_dpw), ' '.join('<span style="--k:%d">%s</span>' % (k, w) for k, w in enumerate(_dpw)), ap(X['dispatch'][0][1])))
+# routes: the same six stops, two ways. Coordinates on a 600x440 board.
+_DPS = [(90, 330, 'A'), (170, 120, 'B'), (300, 250, 'C'), (420, 90, 'D'), (500, 300, 'E'), (250, 380, 'F')]
+_tang = 'M40 220 L%d %d L%d %d L%d %d L%d %d L%d %d L%d %d' % tuple(v for k in (3, 5, 1, 4, 0, 2) for v in _DPS[k][:2])
+_clean = 'M40 220 L%d %d L%d %d L%d %d L%d %d L%d %d L%d %d' % tuple(v for k in (1, 3, 4, 2, 5, 0) for v in _DPS[k][:2])
+_DPSTEP = [('Stops are grouped by area', 'Jobs on the same side of town go to the same crew on the same day.'),
+           ('Matched by skill and equipment', 'A job only goes to someone who can do it, with what they need on the truck.'),
+           ('Ordered to cut the driving', 'The stops run in a line, not back and forth across town.')]
+DPMAP = ('<section class="dpm"><div class="w dpm-i"><div class="dpm-h"><p class="fu-lab">Routes</p><h2>%s</h2></div>'
+         '<div class="dpm-sp" data-sp="all"><div class="dpm-tx">%s</div><div class="dpm-st"><div class="dpm-card"><div class="dpm-top"><b>Crew two</b><span>Six stops</span><em>Sample data</em></div>'
+         '<svg viewBox="0 0 600 440" aria-hidden="true"><g class="dpm-gr">%s</g><path class="dpm-tg" d="%s"/><path class="dpm-cl" d="%s"/>'
+         '<rect class="dpm-yd" x="32" y="212" width="16" height="16"/>%s</svg>'
+         '<div class="dpm-ft"><span>Miles driven</span><b class="dpm-mi"></b><span class="dpm-tag">Before</span><span class="dpm-tag2">After</span></div></div></div></div></div></section>'
+         % (ap(p['does'][1][0]) + '.', ''.join('<div class="dpm-s"><span>0%d</span><h3>%s</h3><p>%s</p></div>' % (k + 1, a, b) for k, (a, b) in enumerate(_DPSTEP)),
+            ''.join('<path d="M%d 0 V440"/>' % x for x in range(0, 601, 40)) + ''.join('<path d="M0 %d H600"/>' % y for y in range(0, 441, 40)),
+            _tang, _clean, ''.join('<rect x="%d" y="%d" width="14" height="14"/><text x="%d" y="%d">%s</text>' % (x - 7, y - 7, x + 14, y + 4, l) for x, y, l in _DPS)))
+DPSWEEP = ('<section class="dpw" data-in=".05"><div class="dpw-a"><div class="w dpw-i"><h2>%s</h2></div></div>'
+           '<div class="dpw-b"><div class="w dpw-i"><h2>%s</h2></div></div><i class="dpw-ph"><span></span></i></section>' % (ap(X['dispatch'][3]), ap(X['dispatch'][3])))
+def _mini(rows, lab):
+    return '<div class="dpk-tl"><p>%s</p><div class="dpk-hr">%s</div>%s</div>' % (lab, ''.join('<span>%s</span>' % _hx(h) for h in (8, 10, 12, 14, 16)),
+        ''.join('<div class="dpk-ln"><span>%s</span><div>%s</div></div>' % (who, ''.join('<i class="%s" style="--a:%.3f;--b:%.3f">%s</i>' % (c, (a - 8) / 9, (b - 8) / 9, t) for a, b, t, c in js)) for who, js in rows))
+_BEF = [('Crew two', [(8, 10, 'Repair', ''), (10.5, 13, 'Install', ''), (14, 15, 'Estimate', '')]), ('Crew three', [(8.5, 10, 'Service', ''), (11, 12, 'Estimate', '')])]
+_AFT = [('Crew two', [(8, 10.75, 'Repair', 'run'), (11.25, 13.75, 'Install', 'mv')]), ('Crew three', [(8.5, 10, 'Service', ''), (11, 12, 'Estimate', ''), (14, 15, 'Estimate', 'mv')])]
+DPBLACK = ('<section class="dpk"><div class="w dpk-i"><div class="dpk-h"><p class="fu-lab">What changes</p><h2>One update instead of six phone calls.</h2>'
+           '<p>A job runs 45 minutes long. Here is the same afternoon, before and after it is rebuilt.</p></div>'
+           '<div class="dpk-d" data-in=".15">%s<div class="dpk-mid"><i></i><span>Rebuilt at 10:13 AM</span><i></i></div>%s</div>'
+           '<div class="dpk-n"><div><b data-count="2" data-suf="">2</b><p>Jobs moved, on their own</p></div><div><b data-count="2" data-suf="">2</b><p>Customers told the new time</p></div><div><b>0</b><p>Calls you had to make</p></div></div>'
+           '<div class="dpk-c">%s</div><p class="dpk-x">Example business. Sample data.</p></div></section>'
+           % (_mini(_BEF, 'Before'), _mini(_AFT, 'After'), ''.join('<div><s>%s</s><b>%s</b></div>' % (ap(a), ap(b)) for a, b in p['cmp'])))
+DPGRID = ('<section class="dpg"><div class="w dpg-i"><div class="dpg-h"><p class="fu-lab">The details</p><h2>Built around how your crews already work.</h2></div><div class="dpg-g">'
+          '<div class="dpg-c dpg-sk"><div class="dpg-v"><div class="dpg-job"><span>New job</span><b>Install, two people</b><p><i>Ladder</i><i>Two people</i><i>East side</i></p></div><i class="dpg-cn"></i>'
+          '<div class="dpg-cr"><b>Crew one</b><p><i class="ok">Ladder</i><i class="ok">Two people</i><i class="ok">East side</i></p></div></div><h3>Matched by skill</h3><p>A job only goes to a crew that can do it, with the right gear.</p></div>'
+          '<div class="dpg-c dpg-ph"><div class="dpg-v"><div class="dpg-phn"><p class="dpg-pt">Crew two &middot; today</p><div><b>8:00</b><span>Jordan P.<em>Repair</em></span></div><div class="up"><b>11:15</b><span>Patel<em>Moved from 10:30</em></span></div><div class="gone"><b>2:00</b><span>New number<em>Now with crew three</em></span></div></div></div><h3>On every phone</h3><p>Each crew sees its own day, updated the moment it changes.</p></div>'
+          '<div class="dpg-c dpg-bf"><div class="dpg-v"><div class="dpg-set"><div><span>Travel between jobs</span><b>20 min</b></div><div><span>Buffer after installs</span><b>30 min</b></div><div><span>Tell customers about changes</span><i class="tg on"></i></div><div><span>Ask me before moving a job</span><i class="tg"></i></div></div></div><h3>Your rules</h3><p>Travel time, buffers and when it checks with you first.</p></div>'
+          '<div class="dpg-c dpg-ed"><div class="dpg-v"><div class="dpg-sum"><p>End of day &middot; 5:30 PM</p><div><span>Jobs done</span><b>7 of 8</b></div><div><span>Moved</span><b>2</b></div><div><span>Rebooked</span><b>1</b></div><div><span>Miles</span><b>88</b></div></div></div><h3>The day, summed up</h3><p>What got done, what moved and why, in one message.</p></div>'
+          '</div><p class="dpg-x">Example business. Sample data.</p></div></section>')
+_DQ = [(a, b) for a, b in p['faq']]
+DPQ = ('<section class="rmq dpq"><div class="w rmq-g"><div class="rmq-t"><h2>Questions.</h2><p>Short answers.</p></div><div class="rmq-l">%s</div></div></section>'
+       % ''.join('<details%s><summary><span>0%d</span>%s<i></i></summary><p>%s</p></details>' % (' open' if k == 0 else '', k + 1, ap(q), ap(a)) for k, (q, a) in enumerate(_DQ)))
+DISPATCH = DPHERO + DPSTATE + DPMAP + DPSWEEP + DPBLACK + DPGRID + DPQ + CL
 
 PAGES = [
     ('everything', 'Everything we build', 'Every build Cinder makes for service businesses, in eight parts of the business. Each one is made for the business it goes into, and your free audit decides which ones you need.', EVERYTHING),
@@ -5876,7 +6031,7 @@ PAGES = [
     ('answering', 'Answering', 'Missed calls and new leads get a text back from your business in seconds, even after hours and while you are on a job.', ANSWERING),
 ]
 if __name__ == '__main__':
-    SIDE.pop('websites', None); SIDE.pop('phone-agent', None); SIDE.pop('website-chat', None); SIDE.pop('social-messages', None); SIDE.pop('after-hours', None); SIDE.pop('reminders', None)
+    SIDE.pop('websites', None); SIDE.pop('phone-agent', None); SIDE.pop('website-chat', None); SIDE.pop('social-messages', None); SIDE.pop('after-hours', None); SIDE.pop('reminders', None); SIDE.pop('dispatch', None)
     for slug, title, desc, body in PAGES:
         _b = plug(slug, liven(slug, trans(slug, figs(slug, full(slug, flag(slug, body))))))
         _b = re.sub(r'(<section class="pt [^"]*") data-sp', r'\1', _b)
@@ -5896,6 +6051,8 @@ if __name__ == '__main__':
             _b = re.sub(r'<section class="pt [^"]*"[^>]*>.*?</section>', '', _b, count=1, flags=re.S)   # the day-to-night clock is this page's transition
         if slug == 'phone-agent':
             _b = re.sub(r'<section class="pt [^"]*"[^>]*>.*?</section>', '', _b, count=1, flags=re.S)   # the rings are this page's transition
+        if slug == 'dispatch':
+            _b = re.sub(r'<section class="pt [^"]*"[^>]*>.*?</section>', '', _b, count=1, flags=re.S)   # the playhead sweep is this page's transition
         if slug == 'websites':
             _b = re.sub(r'<section class="pt [^"]*"[^>]*>.*?</section>', '', _b, count=1, flags=re.S)   # the tap is this page's transition
         if slug == 'follow-up':
@@ -5904,7 +6061,7 @@ if __name__ == '__main__':
             _b = re.sub(r'(<section class="ic ic-fu" data-in>.*?</div>)(<ul>)', lambda m: m.group(1) + '<svg class="icf-l" viewBox="0 0 200 500" preserveAspectRatio="none" aria-hidden="true"><path d="M0 250 C110 250 90 50 200 50"/><path d="M0 250 C110 250 90 150 200 150"/><path d="M0 250 C110 250 90 250 200 250"/><path d="M0 250 C110 250 90 350 200 350"/><path d="M0 250 C110 250 90 450 200 450"/><circle cx="2" cy="250" r="3"/></svg>' + m.group(2), _b, count=1, flags=re.S)
             _b = _b.replace('<section class="as">', '<section class="as as-fu">', 1)
             _b = re.sub(r'<section class="sg sg2">.*?</section>', lambda m: FUSIGNS, _b, count=1, flags=re.S)   # no stops: the transition band scrolls past like any other section
-        if slug in ('answering', 'websites', 'phone-agent', 'website-chat', 'social-messages', 'after-hours', 'reminders'):
+        if slug in ('answering', 'websites', 'phone-agent', 'website-chat', 'social-messages', 'after-hours', 'reminders', 'dispatch'):
             _b = evidence(slug, fullpic(slug, _b))
         _b = capsec(slug, _b)
         _b = figcap(slug, _b)
