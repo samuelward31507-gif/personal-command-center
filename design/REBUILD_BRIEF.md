@@ -858,3 +858,6 @@ Gotcha: a rule like `.x svg{position:absolute}` also hits icon svgs inside; scop
 
 ### 24z2. No pinned sideways scrolls (Nov 28)
 Sam on After hours v4: "Pristine... the only thing I don't like is when it starts scrolling to the right." Rule: every scroll animation keeps the page moving down the whole time: split page (sticky side + scrolling side) or plain scrolling. No sections that pin the page while things pop in or slide sideways. The night shift is now split: clock, count and a "now" line pinned on the left, the night (6 PM to 7 AM, cards flipping to handled as they pass the line) scrolling on the right. Clock maps exactly: grid = timeline + one viewport of padding, so progress = time at screen centre.
+
+### 24z3. After hours: diagram instead of the night scroll (Nov 28)
+Sam: "no real diagrams... I don't really like the scroll thing." Replaced the night-shift section with a decision diagram on black: Comes in (seven channel icons) -> Reply goes out in seconds -> Sorted (white node, your rules) -> four branches (new job/quote booked 41%, question answered 34%, can't wait first slot 7%, not a fit polite no 18%), with share bars and coloured dots travelling each branch. Draws in as the page scrolls; nothing pins.

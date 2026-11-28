@@ -454,6 +454,33 @@ CSS = r"""
 
 
 
+
+/* one message, start to finish */
+.ahd{position:relative;background:#101010;color:#fff}
+.ahd::after{content:"";position:absolute;left:0;right:0;bottom:0;height:200px;pointer-events:none;background:repeating-linear-gradient(90deg,rgba(255,255,255,.075) 0 1px,transparent 1px 7px);-webkit-mask-image:linear-gradient(0deg,#000,transparent);mask-image:linear-gradient(0deg,#000,transparent)}
+.ahd-i{position:relative;z-index:1;border-left:1px solid var(--dl);border-right:1px solid var(--dl);padding:clamp(96px,8vw,150px) var(--pad) clamp(120px,9vw,170px)}
+.ahd-h{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:24px 64px;align-items:end}.ahd-h .fu-lab{color:#8f9197}.ahd-h h2{margin:22px 0 0;max-width:10em;font:400 clamp(40px,4.4vw,80px)/1.02 Georgia,"Times New Roman",serif;letter-spacing:-.03em}.ahd-h>p{margin:0;max-width:26em;font-size:clamp(16px,1.1vw,19px);line-height:1.45;color:#a3a5aa}
+.ahd-d{position:relative;aspect-ratio:1200/620;margin-top:clamp(56px,5vw,96px)}
+.ahd-d>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.ahd-l{--e:clamp(0,calc((var(--p,1) - var(--s))*5),1);fill:none;stroke:rgba(255,255,255,.28);stroke-width:1.5;vector-effect:non-scaling-stroke;stroke-dasharray:1;stroke-dashoffset:calc(1 - var(--e))}
+.ahd-m{fill:none;stroke-width:6;stroke-linecap:round;vector-effect:non-scaling-stroke;stroke-dasharray:.001 .999;animation:ahdm 3.6s var(--dl) linear infinite;opacity:clamp(0,calc((var(--p,1) - .6)*4),1)}
+@keyframes ahdm{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+.ahd-m.xb{stroke:#7fa8f7}.ahd-m.xa{stroke:#fff}.ahd-m.xu{stroke:#e5484e}.ahd-m.xn{stroke:#8f9197}
+.ahd-n{--v:clamp(0,calc((var(--p,1) - var(--s))*5),1);position:absolute;top:50%;z-index:1;display:grid;gap:8px;padding:18px 18px 16px;border-radius:14px;background:#1b1c1f;box-shadow:inset 0 0 0 1px rgba(255,255,255,.1);transform:translateY(calc(-50% + (1 - var(--v))*12px));opacity:var(--v)}
+.ahd-n.a{--s:0;left:1%;width:17.5%}.ahd-n.b{--s:.12;left:23.5%;width:15%}.ahd-n.c{--s:.22;left:43%;width:14%;background:#fff;color:#17181a;box-shadow:none}
+.ahd-n p{margin:0;font:500 11px/1 "Geist Mono",monospace;text-transform:uppercase;letter-spacing:.06em;color:#8f9197}.ahd-n b{font-size:clamp(16px,1.3vw,20px);line-height:1.2;font-weight:600;letter-spacing:-.01em}.ahd-n em{font:500 11.5px/1.3 "Geist Mono",monospace;font-style:normal;color:#a3a5aa}.ahd-n.c em{color:#266df1}
+.ahd-n .ic{display:flex;gap:6px}.ahd-n .ic svg{flex:none;width:16px;height:16px;fill:none;stroke:#fff;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.ahd-e{--v:clamp(0,calc((var(--p,1) - .36 - var(--i)*.05)*5),1);position:absolute;left:69%;width:26%;z-index:1;padding:14px 16px 13px;border-radius:12px;background:#1b1c1f;box-shadow:inset 0 0 0 1px rgba(255,255,255,.1);transform:translate(calc((1 - var(--v))*16px),-50%);opacity:var(--v)}
+.ahd-e p{margin:0;font-size:clamp(14px,1.08vw,16.5px);font-weight:500}.ahd-e b{display:flex;align-items:center;gap:7px;margin-top:7px;font:500 12px/1 "Geist Mono",monospace}.ahd-e b::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+.ahd-e .ahd-br{display:flex;align-items:center;gap:10px;margin-top:11px}.ahd-e .ahd-br i{flex:1;height:4px;border-radius:2px;background:rgba(255,255,255,.1);position:relative;overflow:hidden;display:block}
+.ahd-e .ahd-br i::after{content:"";position:absolute;left:0;top:0;bottom:0;width:calc(var(--w)*var(--v));border-radius:2px;background:currentColor}.ahd-e .ahd-br span{font:500 11.5px/1 "Geist Mono",monospace;color:#a3a5aa}
+.ahd-e.xb{color:#7fa8f7}.ahd-e.xa{color:#fff}.ahd-e.xu{color:#e5484e;box-shadow:inset 3px 0 0 #e5484e,inset 0 0 0 1px rgba(255,255,255,.1)}.ahd-e.xn{color:#8f9197}.ahd-e p{color:#fff}
+.ahd-x{position:absolute;left:0;bottom:-44px;margin:0;font:500 11px/1 "Geist Mono",monospace;color:#6f7177}
+@media(prefers-reduced-motion:reduce){.ahd-m{display:none}}
+@media(max-width:860px){.ahd-h{grid-template-columns:minmax(0,1fr)}.ahd-d{aspect-ratio:auto;display:grid;gap:22px}.ahd-d>svg{display:none}
+.ahd-n,.ahd-e{position:relative;left:auto!important;top:auto!important;width:auto!important;transform:none;opacity:1}
+.ahd-n:not(.a)::before,.ahd-e:first-of-type::before{content:"";position:absolute;left:24px;top:-22px;width:1.5px;height:22px;background:rgba(255,255,255,.28)}
+.ahd-e{margin-top:-12px}.ahd-x{position:static;margin-top:6px}}
 /* the night, split page: nothing pins the page */
 .ahs{position:relative;background:#101010;color:#fff;overflow:clip}
 .ahs::after{content:"";position:absolute;left:0;right:0;bottom:0;height:220px;pointer-events:none;background:repeating-linear-gradient(90deg,rgba(255,255,255,.075) 0 1px,transparent 1px 7px);-webkit-mask-image:linear-gradient(0deg,#000,transparent);mask-image:linear-gradient(0deg,#000,transparent)}
@@ -1764,6 +1791,23 @@ AH5NIGHT = ('<section class="ahs"><div class="w ahs-w"><div class="ahs-g" data-s
                ''.join('<div class="ahs-k x%s" style="top:%.3f%%;--f:%.4f"><p class="t">%s<span>%s</span><time>%s</time></p><b>%s</b><small>%s</small><em><i>Incoming</i><u>%s</u></em></div>'
                        % (c, (m - 1080) * 100 / 780, (m - 1080) / 780, _aic(ic), ch, _hm2(m), txt, _NR[k], res) for k, (m, ic, ch, txt, res, c) in enumerate(_NS))))
 AFTER_HOURS = AH4HERO + AH4FLOW + AH5NIGHT + AHMAP + AH4MORN + AHQ + CL
+
+# one message, start to finish: a decision diagram on black; every branch ends somewhere, with its share of a month
+_BR = [('New job or a quote', 'Two times offered, booked', 'b', 41, 87), ('A question: hours, area, price', 'Answered on the spot', 'a', 34, 236),
+       ('Something that can&rsquo;t wait', 'First slot, top of your list', 'u', 7, 384), ('Not a fit for you', 'A clear, polite no', 'n', 18, 533)]
+AHDIAG = ('<section class="ahd"><div class="w ahd-i"><div class="ahd-h"><div><p class="fu-lab">How it decides</p><h2>One message, start to finish.</h2></div>'
+          '<p>Every call, text, email and form that comes in after close goes through the same steps. You set the rules once.</p></div>'
+          '<div class="ahd-d" data-in=".15"><svg viewBox="0 0 1200 620" preserveAspectRatio="none" aria-hidden="true">'
+          '<path class="ahd-l" style="--s:.1" pathLength="1" d="M222 310H282"/><path class="ahd-l" style="--s:.2" pathLength="1" d="M462 310H516"/>%s%s</svg>'
+          '<div class="ahd-n a"><p>Comes in</p><span class="ic">%s</span><em>Any channel, any hour</em></div>'
+          '<div class="ahd-n b"><p>Reply goes out</p><b>In seconds</b><em>With a question back</em></div>'
+          '<div class="ahd-n c"><p>Sorted</p><b>What do they need?</b><em>Your rules</em></div>%s'
+          '<p class="ahd-x">Share of after-hours messages, last 30 nights. Example business. Sample data.</p></div></div></section>'
+          % (''.join('<path class="ahd-l" style="--s:%.2f" pathLength="1" d="M684 310C760 310 752 %d 828 %d"/>' % (.32 + k * .05, y, y) for k, (*_, y) in enumerate(_BR)),
+             ''.join('<path class="ahd-m x%s" style="--dl:%.2fs" pathLength="1" d="M216 310H684C760 310 752 %d 828 %d"/>' % (c, k * .9, y, y) for k, (_, _, c, _, y) in enumerate(_BR)),
+             ''.join(_aic(k) for k in ('call', 'vm', 'text', 'mail', 'web', 'fb', 'g')),
+             ''.join('<div class="ahd-e x%s" style="--i:%d;top:%.3f%%"><p>%s</p><b>%s</b><div class="ahd-br"><i style="--w:%d%%"></i><span>%d%%</span></div></div>' % (c, k, y * 100 / 620, t, r, pc, pc) for k, (t, r, c, pc, y) in enumerate(_BR))))
+AFTER_HOURS = AH4HERO + AH4FLOW + AHDIAG + AHMAP + AH4MORN + AHQ + CL
 
 CSS_DESK = r"""
 /* ============ pieces the front-desk pages draw on ============ */
