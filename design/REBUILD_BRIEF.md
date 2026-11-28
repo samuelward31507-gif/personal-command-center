@@ -818,3 +818,11 @@ Sam: the timed log "still garbage", too many colours. Now black and white with o
 - What it does on black: 2 by 2, each with a small white line drawing that draws in (tray, speech bubble, checklist, loop arrow), serif titles.
 - Questions as real open/close rows (details), first one open.
 Colour kept to one accent (blue) after the Website chat lesson. Register additions: rolling notifications hero, vertical reply race, inbox merge transition, line-icon 2 by 2 on black, opening questions.
+
+### 24u. Messages and DMs, second pass (Nov 28)
+Sam: not at homepage level, no real transition, wants all the themes on every page in different places (dots, black, white, grey) and top-notch diagrams. Changes:
+- Hero notification panel now on the dotted ground.
+- The reply race sits on a grey band.
+- Transition extended (330vh): inboxes merge, replies land, then the inbox card folds to a line and a black band opens from that line up and down to fill the screen, "Nine messages. Nine replies. None of them typed by you." then black continues.
+- Black section gets a real diagram: "Every reply asks what you would ask." A Facebook message runs along a line through three gates (Job type: Repair, Address: Monument 80132, Timing: This week), each turning blue with a tick as the dot passes, into a white "Booked, Thu 11 AM" card; a top-to-bottom version on phones. The four points sit under it as a compact row with line drawings.
+Rule from Sam (standing): every page uses all the themes somewhere: white, black, grey band, dotted panel; plus one big transition and top diagrams.
