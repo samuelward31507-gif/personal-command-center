@@ -1016,6 +1016,20 @@ CSS = r"""
 .jcs-end{opacity:1;min-height:70vh}.jcs-cmp{display:grid;gap:16px;margin-top:22px}.jcs-cmp div{padding-top:16px;border-top:1px solid var(--dl)}.jcs-cmp s{display:block;font-size:15px;color:#6b6e75;text-decoration-color:#e5484e}.jcs-cmp b{display:block;margin-top:6px;font-size:18px;font-weight:500}
 @media(max-width:860px){.jcs{grid-template-columns:minmax(0,1fr)}.jcs-st{top:54px;height:auto;z-index:2;padding:10px 0 12px;background:#101010;border-bottom:1px solid var(--dl)}.jcs-ck{width:min(250px,64vw)}.ck-h{font-size:16px}.jcs-now{margin-top:8px;min-height:0}.jcs-lb{font-size:14px}
 .jcs-c b,.jcs-on .jcs-u b{font-size:46px}.jcs-u b,.jcs-on .jcs-c b{font-size:16px}.jcs-mid{gap:8px}.jcs-mid span{font-size:8.5px;margin-top:4px}.jcs-tx{padding:6vh 0 20vh}.jcs-s{min-height:56vh}.jcs-s h3{font-size:30px}}
+/* afternoon, Attio-simple */
+.cz-d1,.cz-d2,.cz-d3{fill:none;stroke-linecap:round}.cz-d1{stroke:#5a5c62;stroke-width:1.6;stroke-dasharray:0 7}.cz-d2{stroke:#3a3b40;stroke-width:1.4;stroke-dasharray:0 6}.cz-d3{stroke:#2e2f34;stroke-width:1.2;stroke-dasharray:0 5}
+.cz-l{fill:none;stroke:#2e2f34;stroke-width:1}.cz-t{stroke:#6b6e75;stroke-width:1}.cz-h{fill:#5d6068;font:500 11px "Geist Mono",monospace;text-anchor:middle}
+.cz-arc{fill:none;stroke:#fff;stroke-width:1.5;stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset .8s cubic-bezier(.2,.7,.2,1)}
+.cz-hand{transform-box:view-box;transform-origin:300px 300px;transition:transform .9s cubic-bezier(.2,.7,.2,1)}.cz-hand path{stroke:#8f9197;stroke-width:1.2;stroke-dasharray:2 4}.cz-hand rect{fill:#fff}
+.cz-n{opacity:clamp(0,calc((var(--s,-1) - var(--k) + .45)*4),1)}.cz-n rect{fill:#101010;stroke:#c9cbd0;stroke-width:1.2}.cz-n text{fill:#a3a5aa;font:500 10.5px "Geist Mono",monospace;letter-spacing:.02em}.cz-n .cz-tm{fill:#6b6e75}
+.cz-n.jwo{opacity:calc(clamp(0,calc((var(--s,-1) - var(--k) + .45)*4),1)*(1 - clamp(0,calc((var(--s,-1) - 2.6)*3),1)*.75))}.cz-n.jwo rect{stroke-dasharray:2 2}
+.cz-n.cur rect{fill:#fff;stroke:#fff}.cz-n.cur text{fill:#fff}
+.jcs-mid{gap:6px}.jcs-mid p{display:flex;gap:12px;align-items:baseline;justify-content:center;margin:0;transition:opacity .5s}.jcs-mid p span{margin:0;font:500 10.5px/1 "Geist Mono",monospace;color:#6b6e75}.jcs-mid p b{font:500 26px/1 "Geist Mono",monospace;letter-spacing:-.02em;color:#fff}
+.jcs-mid p b,.jcs-on .jcs-mid p b,.jcs-on .jcs-u b,.jcs-on .jcs-c b{font-size:26px!important;color:#fff!important}.cz-n.jwi text{opacity:0;transition:opacity .3s}.cz-n.jwi.cur text{opacity:1}.jcs-mid .jcs-u{opacity:.3}.jcs-on .jcs-mid p:first-child{opacity:.3}.jcs-on .jcs-mid .jcs-u{opacity:1}
+.jcs-tag{padding:0;background:none!important;color:#8f9197;font:500 11px/1 "Geist Mono",monospace}
+.jcs-s.jwo .jcs-time,.jcs-s.jwi .jcs-time{color:#8f9197}
+.jcs-s:nth-child(7) .jcs-msg>p,.jcs-s:nth-child(9) .jcs-msg>p{box-shadow:inset 0 0 0 1px #5a5c62}
+@media(max-width:860px){.cz-n text{font-size:13px}.jcs-mid p b{font-size:18px}.jcs-mid p span{font-size:8px}}
 /* the full picture */
 .fx{border-top:1px solid var(--ln)}.fx-a,.fx-q{background:#fff}.fx-b{background:#f3f4f6}.fx-c2{background:#fff}.fx-c2 .fx-i{background:#fcfcfd radial-gradient(circle,#d3d6de .8px,transparent 1.2px) 0 0/10px 10px}
 .fx-i{border-left:1px solid var(--ln);border-right:1px solid var(--ln);padding:clamp(88px,7vw,140px) var(--pad)}
@@ -6325,40 +6339,44 @@ _JST = [('jwo', 13.5, 'Kim calls the office.', 'She took the afternoon off. Nobo
 def _tlab(t):
     h = int(t); m = round((t % 1) * 60)
     return '%d:%02d PM' % (h - 12 if h > 12 else 12, m)
+_JTAG = ['CALL', 'CALL', 'NO WORD', '', 'TOLD', 'ON THE WAY', 'LATE, 2:25', 'STARTED', 'DONE']
 def _clock2():
-    o = ['<circle class="ck-o" cx="300" cy="300" r="250"/><circle class="ck-r1" cx="300" cy="300" r="214"/><circle class="ck-r2" cx="300" cy="300" r="160"/>']
+    o = ['<circle class="cz-d1" cx="300" cy="300" r="250"/><circle class="cz-d2" cx="300" cy="300" r="214"/><circle class="cz-l" cx="300" cy="300" r="160"/><circle class="cz-d3" cx="300" cy="300" r="96"/>']
     for h in range(12):
-        x1, y1 = _clk(h, 238); x2, y2 = _clk(h, 250); o.append('<path class="ck-t" d="M%.1f %.1f L%.1f %.1f"/>' % (x1, y1, x2, y2))
-        lx, ly = _clk(h, 274); o.append('<text class="ck-h" x="%.1f" y="%.1f">%d</text>' % (lx, ly + 4, 12 if h == 0 else h))
-    for m in range(60):
-        if m % 5:
-            x1, y1 = _clk(m / 5, 244); x2, y2 = _clk(m / 5, 250); o.append('<path class="ck-m" d="M%.1f %.1f L%.1f %.1f"/>' % (x1, y1, x2, y2))
-    a0, a1 = _clk(13, 187), _clk(15, 187)
-    o.append('<path class="ck-win" d="M%.1f %.1f A187 187 0 0 1 %.1f %.1f"/>' % (a0[0], a0[1], a1[0], a1[1]))
+        x1, y1 = _clk(h, 242); x2, y2 = _clk(h, 258); o.append('<path class="cz-t" d="M%.1f %.1f L%.1f %.1f"/>' % (x1, y1, x2, y2))
+        lx, ly = _clk(h, 280); o.append('<text class="cz-h" x="%.1f" y="%.1f">%02d</text>' % (lx, ly + 4, 12 if h == 0 else h))
     w0, w1 = _clk(12, 160), _clk(16, 160)
-    o.append('<path class="ck-arc" pathLength="1" d="M%.1f %.1f A160 160 0 0 1 %.1f %.1f"/>' % (w0[0], w0[1], w1[0], w1[1]))
+    o.append('<path class="cz-arc" pathLength="1" d="M%.1f %.1f A160 160 0 0 1 %.1f %.1f"/>' % (w0[0], w0[1], w1[0], w1[1]))
+    o.append('<g class="cz-hand"><path d="M300 300 L300 44"/><rect x="296" y="40" width="8" height="8"/></g>')
     for k, (kind, t, _, _, _) in enumerate(_JST):
-        if kind == 'jwo':
-            x, y = _clk(t, 214); o.append('<rect class="ck-bad" style="--k:%d" x="%.1f" y="%.1f" width="15" height="15"/>' % (k, x - 7.5, y - 7.5))
-        elif kind == 'jwi':
-            x, y = _clk(t, 160); o.append('<rect class="ck-good" style="--k:%d" x="%.1f" y="%.1f" width="14" height="14"/>' % (k, x - 7, y - 7))
-    o.append('<g class="ck-hand"><path d="M300 128 L300 66"/><rect x="295" y="56" width="10" height="10"/></g>')
+        if kind == 'jrw':
+            continue
+        r = 214 if kind == 'jwo' else 160
+        x, y = _clk(t, r)
+        lx, ly = _clk(t, r + (-58 if kind == 'jwi' else 0))
+        o.append('<g class="cz-n %s" style="--k:%d"><rect x="%.1f" y="%.1f" width="11" height="11"/>' % (kind, k, x - 5.5, y - 5.5))
+        # label: placed beside the node, outward for the outer ring, inward for the inner ring
+        ang = (t % 12) / 12 * 360
+        right = ang < 180
+        tx = x + (14 if right else -14) if kind == 'jwo' else x + (-14 if right else 14)
+        anchor = ('start' if right else 'end') if kind == 'jwo' else ('end' if right else 'start')
+        o.append('<text x="%.1f" y="%.1f" text-anchor="%s"><tspan class="cz-tm">[%s]</tspan> %s</text></g>' % (tx, y + 4, anchor, _tlab(t).replace(' PM', ''), _JTAG[k]))
     return '<svg viewBox="0 0 600 600" aria-hidden="true">%s</svg>' % ''.join(o)
 JUBLACK = ('<section class="juc"><div class="w juc-i"><div class="juc-h"><p class="fu-lab">What changes</p><h2>One customer&rsquo;s afternoon, two ways.</h2>'
            '<p>The same visit and the same 15-minute delay. Keep scrolling and watch the afternoon play out twice.</p></div>'
            '<div class="jcs" data-sp="all" style="--n:%d"><div class="jcs-st"><div class="jcs-ck">%s'
-           '<div class="jcs-mid"><div class="jcs-c"><b class="jcs-calls">0</b><span>Calls to your office</span></div><div class="jcs-u"><b class="jcs-ups">0</b><span>Updates Kim got</span></div></div></div>'
+           '<div class="jcs-mid"><p><span>[CALLS TO YOUR OFFICE]</span><b class="jcs-calls">0</b></p><p class="jcs-u"><span>[UPDATES KIM GOT]</span><b class="jcs-ups">0</b></p></div></div>'
            '<div class="jcs-now"><span class="jcs-tm">12:00 PM</span><b class="jcs-lb">Thursday afternoon</b></div></div>'
-           '<div class="jcs-tx">%s<div class="jcs-s jcs-end"><span class="jcs-tag">The difference</span><h3>Two calls became none.</h3><div class="jcs-cmp">%s</div><p class="juc-x">Example business. Sample data.</p></div></div></div></div>'
-           '<script>(function(){var g=document.querySelector(".jcs");if(!g)return;var S=%s,N=S.length+1,h=g.querySelector(".ck-hand"),arc=g.querySelector(".ck-arc"),c=g.querySelector(".jcs-calls"),u=g.querySelector(".jcs-ups"),tm=g.querySelector(".jcs-tm"),lb=g.querySelector(".jcs-lb"),last=-2;'
+           '<div class="jcs-tx">%s<div class="jcs-s jcs-end"><span class="jcs-tag">[The difference]</span><h3>Two calls became none.</h3><div class="jcs-cmp">%s</div><p class="juc-x">Example business. Sample data.</p></div></div></div></div>'
+           '<script>(function(){var g=document.querySelector(".jcs");if(!g)return;var S=%s,N=S.length+1,h=g.querySelector(".cz-hand"),arc=g.querySelector(".cz-arc"),c=g.querySelector(".jcs-calls"),u=g.querySelector(".jcs-ups"),tm=g.querySelector(".jcs-tm"),lb=g.querySelector(".jcs-lb"),last=-2;'
            'function f(){var p=parseFloat(getComputedStyle(g).getPropertyValue("--p"))||0,s=p*N*1.02-.25;g.style.setProperty("--s",s.toFixed(3));var i=Math.max(-1,Math.min(S.length,Math.floor(s+.5)));'
            'if(i!==last){last=i;var st=i>=0&&i<S.length?S[i]:null,t=st?st[1]:(i<0?12:16);h.style.transform="rotate("+((t%%12)/12*360)+"deg)";'
-           'var calls=0,ups=0;for(var k=0;k<=Math.min(i,S.length-1);k++){if(S[k][0]=="jwo")calls++;if(S[k][0]=="jwi")ups++}calls=Math.min(calls,2);if(i>=3)calls=0;c.textContent=calls;u.textContent=ups;g.classList.toggle("jcs-on",i>=3);'
+           'var calls=0,ups=0;for(var k=0;k<=Math.min(i,S.length-1);k++){if(S[k][0]=="jwo")calls++;if(S[k][0]=="jwi")ups++}calls=Math.min(calls,2);if(i>=3)calls=0;c.textContent=("0"+calls).slice(-2);u.textContent=("0"+ups).slice(-2);var ns=g.querySelectorAll(".cz-n");for(var q=0;q<ns.length;q++){ns[q].classList.toggle("cur",+ns[q].style.getPropertyValue("--k")===i)}g.classList.toggle("jcs-on",i>=3);'
            'var lastWi=12;for(var k=0;k<=Math.min(i,S.length-1);k++){if(S[k][0]=="jwi")lastWi=S[k][1]}if(i>=S.length)lastWi=16;arc.style.strokeDashoffset=i>=4?(1-(lastWi-12)/4).toFixed(3):1;'
            'tm.textContent=st?st[4]:(i<0?"12:00 PM":"4:00 PM");lb.textContent=st?st[2]:(i<0?"Thursday afternoon":"End of the visit")}requestAnimationFrame(f)}requestAnimationFrame(f)})();</script></section>'
            % (len(_JST) + 1, _clock2(),
               ''.join(('<div class="jcs-s %s" style="--k:%d">%s<span class="jcs-time">%s</span><h3>%s</h3><p>%s</p>%s</div>'
-                       % (kind, k, ('<span class="jcs-tag">Without updates</span>' if k == 0 else '<span class="jcs-tag">With updates</span>' if kind == 'jrw' else ''),
+                       % (kind, k, ('<span class="jcs-tag">[Without updates]</span>' if k == 0 else '<span class="jcs-tag">[With updates]</span>' if kind == 'jrw' else ''),
                           ('Rewind' if kind == 'jrw' else _tlab(t)), ap(h3), ap(body), ('<div class="jcs-msg"><p>%s</p>%s</div>' % (ap(msg), '<u><i></i><i></i></u>' if k == 8 else '') if msg else '')))
                       for k, (kind, t, h3, body, msg) in enumerate(_JST)),
               ''.join('<div><s>%s</s><b>%s</b></div>' % (ap(a), ap(b)) for a, b in p['cmp']),
