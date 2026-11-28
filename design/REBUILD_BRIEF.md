@@ -851,3 +851,7 @@ Lesson: big blurred shadows on full-screen moving layers read as lag; keep movin
 
 ### 24y. Nobody gets woken up (Nov 28)
 Sam: "The owner shouldn't be getting woken up from a phone call after hours. The call should just be handled." Removed every on-call / rota / "wakes" claim site-wide (after-hours, day, questions, build_services copy, legacy questions source). Urgent now means: handled, booked into the first slot next morning, top of the list (red). The black section is now "Nobody gets woken up." with the next morning laid out (7 AM urgent first) instead of a rota. Never pitch waking anyone again.
+
+### 24z. After hours, fourth pass (Nov 28)
+Sam: "still not up to par with the homepage, weak." Rebuilt to the homepage pattern: centered hero over a full product window (the Cinder app, overnight inbox: channel sidebar, threads arriving, Kim A. thread playing out to Booked Wed 2 PM); grey band "Seven ways in. One place it all lands." with seven channel lanes curving into one inbox, blue dots flowing continuously; the night shift now has a playhead at screen centre in step with the clock, each item flips Incoming -> result as it crosses, a "n of 10 handled" counter, white line fringe; heat map kept; black "Nobody gets woken up." with a white 7 AM overnight summary (Woke you 0) and the urgent rules; slip FAQ. 60fps, 0 dropped, desktop and phone x4.
+Gotcha: a rule like `.x svg{position:absolute}` also hits icon svgs inside; scope with `>`.
