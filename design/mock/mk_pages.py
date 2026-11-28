@@ -928,6 +928,68 @@ CSS = r"""
 .jut-msg u{display:flex;gap:5px;margin-top:7px}.jut-msg u i{width:52px;height:36px;border-radius:6px;background:repeating-linear-gradient(-45deg,rgba(23,24,26,.18) 0 1px,transparent 1px 6px),#f5f6f8;box-shadow:inset 0 0 0 1px #dfe1e6}
 .jut-tx{padding:12vh 0 26vh}.jut-s{min-height:58vh}
 @media(max-width:860px){.jut-sp{grid-template-columns:minmax(0,1fr)}.jut-msg{left:50%!important;top:30%!important}.jut-msg.jc4{top:47%!important}.jut-lb{font-size:9px;padding:3px 4px}.jut-lh{transform:translateX(-88%)}.jut-st{top:56px;height:auto}.jut-msg{width:150px;margin-left:-75px;font-size:10.5px;padding:6px 8px}.jut-msg span{display:none}.jut-msg u i{width:34px;height:24px}.jut-s{min-height:46vh}}
+/* job updates full pass */
+.jus-sg{max-width:900px;margin:56px auto 0;text-align:left;border-top:1px solid var(--ln);opacity:clamp(0,calc(var(--p,1)*2.4 - 1.2),1)}.jus-sg>p{margin:20px 0 0;font:500 11px/1 "Geist Mono",monospace;color:#8a8d93}
+.jus-sg ul{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;list-style:none;margin:18px 0 0;padding:0}.jus-sg li{display:flex;gap:12px;align-items:baseline;font-size:16px;line-height:1.4}.jus-sg li i{flex:none;width:9px;height:9px;background:#e5484e;transform:translateY(-1px)}
+/* clock */
+.juc{position:relative;background:#101010;color:#fff}.juc::after{content:"";position:absolute;left:0;right:0;bottom:0;height:180px;pointer-events:none;background:repeating-linear-gradient(90deg,rgba(255,255,255,.075) 0 1px,transparent 1px 7px);-webkit-mask-image:linear-gradient(0deg,#000,transparent);mask-image:linear-gradient(0deg,#000,transparent)}
+.juc-i{position:relative;z-index:1;border-left:1px solid var(--dl);border-right:1px solid var(--dl);padding:clamp(40px,4vw,80px) var(--pad) clamp(96px,8vw,150px)}.juc .fu-lab{color:#8f9197}
+.juc-h h2{margin:22px 0 0;max-width:12em;font:400 clamp(38px,4.2vw,76px)/1.03 Georgia,"Times New Roman",serif;letter-spacing:-.03em}.juc-h>p{margin:20px 0 0;max-width:30em;font-size:clamp(16px,1.12vw,19px);line-height:1.45;color:#a3a5aa}
+.juc-g{--v:clamp(0,calc((var(--p,1) - .45)*1.9),1);display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:clamp(40px,6vw,110px);align-items:center;margin-top:clamp(56px,5vw,96px)}
+.juc-ck{position:relative;max-width:600px}.juc-ck svg{display:block;width:100%;height:auto;overflow:visible}
+.ck-o{fill:none;stroke:#3a3b40;stroke-width:1}.ck-r1{fill:none;stroke:#2e2f34;stroke-width:1;stroke-dasharray:3 5}.ck-r2{fill:none;stroke:#2e2f34;stroke-width:1}
+.ck-t{stroke:#8f9197;stroke-width:1.5}.ck-m{stroke:#3a3b40;stroke-width:1}.ck-h{fill:#8f9197;font:500 13px "Geist Mono",monospace;text-anchor:middle}
+.ck-win{fill:none;stroke:#2e2f34;stroke-width:22}
+.ck-arc{fill:none;stroke:#266df1;stroke-width:2.5;stroke-dasharray:1;stroke-dashoffset:calc(1 - var(--v))}
+.ck-bad{fill:#e5484e;opacity:calc(1 - var(--v)*.85)}
+.ck-good{fill:#101010;stroke:#7fa8f7;stroke-width:1.5;opacity:clamp(0,calc((var(--v) - var(--k)*.16)*5),1)}
+.juc-mid{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;pointer-events:none}.juc-mid span{grid-row:2;margin-top:14px;font:500 11px/1 "Geist Mono",monospace;color:#8f9197}
+.juc-mid b{grid-row:1;grid-column:1;font-size:clamp(64px,7vw,120px);font-weight:600;letter-spacing:-.05em;line-height:1}
+.juc-a{color:#e5484e;opacity:calc(1 - var(--v)*1.4)}.juc-b{color:#7fa8f7;opacity:calc(var(--v)*1.4 - .4)}
+.juc-k{padding:20px 0;border-top:1px solid var(--dl)}.juc-k>p{display:flex;gap:10px;align-items:center;margin:0;font:500 11px/1 "Geist Mono",monospace;color:#c9cbd0}.juc-k>p i{width:11px;height:11px}
+.juc-k.wo>p i{background:#e5484e}.juc-k.wi>p i{box-shadow:inset 0 0 0 1.5px #7fa8f7}
+.juc-k ul{list-style:none;margin:12px 0 0;padding:0}.juc-k li{display:grid;grid-template-columns:82px 1fr;padding:6px 0;font-size:15px;color:#d5d8de}.juc-k li span{font:500 11px/1.6 "Geist Mono",monospace;color:#6b6e75}
+.juc-k.wo{opacity:calc(1 - var(--v)*.6)}.juc-k.wo li{text-decoration:line-through;text-decoration-color:rgba(229,72,78,calc(var(--v)))}
+.juc-c{display:grid;gap:14px;margin-top:10px;padding-top:20px;border-top:1px solid var(--dl)}.juc-c s{display:block;font-size:14px;color:#6b6e75;text-decoration-color:#e5484e}.juc-c b{display:block;margin-top:4px;font-size:16px;font-weight:500}
+.juc-x{margin:32px 0 0;font:500 11px/1 "Geist Mono",monospace;color:#6b6e75}
+/* the day, sideways */
+.jud{background:#f3f4f6;border-top:1px solid var(--ln)}.jud-i{border-left:1px solid var(--ln);border-right:1px solid var(--ln);padding:clamp(96px,8vw,150px) var(--pad)}
+.jud-h{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:24px 64px;align-items:end}.jud-h .fu-lab{grid-column:1/-1}.jud-h h2{margin:0;max-width:12em;font:400 clamp(38px,4.2vw,76px)/1.03 Georgia,"Times New Roman",serif;letter-spacing:-.03em}.jud-h>p{margin:0;max-width:26em;font-size:clamp(16px,1.12vw,19px);line-height:1.45;color:var(--t2)}
+.jud-r{position:relative;margin-top:clamp(56px,5vw,96px)}.jud-ln{position:absolute;left:50%;top:0;bottom:0;width:1.5px;margin-left:-.75px;background:#c9ccd3}
+.jud-row{--v:clamp(0,calc((var(--p,1) - var(--k)*.075)*4),1);position:relative;display:grid;grid-template-columns:minmax(0,1fr) 60px minmax(0,1fr);align-items:center;padding:22px 0;opacity:calc(.2 + var(--v)*.8)}
+.jud-a{text-align:right}.jud-a span{font:500 11px/1 "Geist Mono",monospace;color:#9a9da3}.jud-a b{display:block;margin-top:8px;font-size:clamp(18px,1.4vw,22px);font-weight:600;letter-spacing:-.02em}.jud-a p{margin:6px 0 0 auto;max-width:24em;font-size:15px;line-height:1.45;color:var(--t2)}
+.jud-n{justify-self:center;width:13px;height:13px;background:#fff;box-shadow:0 0 0 1.5px #17181a;position:relative;z-index:1}.jud-row:nth-child(2) .jud-n{background:#f0a001;box-shadow:0 0 0 1.5px #f0a001}.jud-row:last-child .jud-n{background:#266df1;box-shadow:0 0 0 1.5px #266df1}
+.jud-m{position:relative;transform:translateX(calc((1 - var(--v))*14px))}.jud-m>p{display:inline-block;margin:0;max-width:26em;padding:12px 15px;border-radius:16px 16px 16px 4px;background:#fff;box-shadow:0 0 0 1px rgba(23,24,26,.1),0 12px 24px -18px rgba(30,40,110,.35);font-size:14.5px;line-height:1.4}
+.jud-row:nth-child(2) .jud-m>p{box-shadow:inset 0 0 0 1.5px #f0a001}.jud-row:last-child .jud-m>p{box-shadow:inset 0 0 0 1.5px #266df1}
+.jud-m u{display:flex;gap:6px;margin-top:8px}.jud-m u i{width:72px;height:50px;border-radius:8px;background:repeating-linear-gradient(-45deg,rgba(23,24,26,.18) 0 1px,transparent 1px 6px),#fff;box-shadow:inset 0 0 0 1px #dfe1e6}
+.jud-x{margin:28px 0 0;font:500 11px/1 "Geist Mono",monospace;color:#9a9da3}
+/* settings + setup */
+.jse{border-top:1px solid var(--ln);background:#fff}.jse-i{border-left:1px solid var(--ln);border-right:1px solid var(--ln);padding:clamp(96px,8vw,150px) var(--pad);background:#fcfcfd radial-gradient(circle,#d3d6de .8px,transparent 1.2px) 0 0/10px 10px}
+.jse-h h2{margin:22px 0 0;max-width:12em;font:400 clamp(38px,4.2vw,76px)/1.03 Georgia,"Times New Roman",serif;letter-spacing:-.03em}
+.jse-g{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:clamp(32px,5vw,96px);margin-top:clamp(56px,5vw,96px);align-items:start}
+.jse-win{border-radius:14px;background:#fff;box-shadow:0 0 0 1px rgba(23,24,26,.1),0 30px 60px -36px rgba(30,40,110,.3);overflow:hidden}
+.jse-bar{display:flex;align-items:center;gap:8px;height:46px;padding:0 18px;border-bottom:1px solid #ececef;font-size:13.5px}.jse-bar .mk{width:15px;height:15px}.jse-bar span{color:#8a8d93}
+.jse-row{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:16px;align-items:center;padding:18px 20px;border-bottom:1px solid #f0f0f3;font-size:14.5px}.jse-row>span{font-weight:500}
+.jse-row>div{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end}
+.jse-row .jch{font:500 11px/1 "Geist Mono",monospace;padding:6px 8px;color:#5d6068;box-shadow:inset 0 0 0 1px #dfe1e6}.jse-row .jch.on{color:#266df1;box-shadow:inset 0 0 0 1px #266df1;background:#eef3fe}
+.jse-row .jed{font-size:13px;color:#5d6068;padding:7px 10px;border-radius:8px;background:#f5f6f8}
+.jse-row .jdd{font-size:13px;padding:7px 28px 7px 10px;border-radius:8px;box-shadow:inset 0 0 0 1px #dfe1e6;background:#fff linear-gradient(45deg,transparent 50%,#5d6068 50%) right 12px center/6px 6px no-repeat;position:relative}
+.jse-nt{margin:0;padding:16px 20px;font:500 11px/1.5 "Geist Mono",monospace;color:#8a8d93;background:#fafafb}
+.jse-path{position:relative;margin-top:22px;padding-left:28px}.jse-pl{position:absolute;left:5px;top:8px;bottom:8px;width:1.5px;background:#17181a}
+.jse-path div{position:relative;padding:0 0 22px}.jse-path div::before{content:"";position:absolute;left:-28px;top:3px;width:11px;height:11px;background:#fff;box-shadow:0 0 0 1.5px #17181a}.jse-path div:last-child::before{background:#266df1;box-shadow:0 0 0 1.5px #266df1}
+.jse-path b{display:block;font-size:16px;font-weight:600}.jse-path span{display:block;margin-top:4px;font:500 11px/1.4 "Geist Mono",monospace;color:#8a8d93}
+.jse-two{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:12px;padding-top:22px;border-top:1px solid var(--ln)}.jse-two p{margin:0;font:500 11px/1 "Geist Mono",monospace;color:#8a8d93}.jse-two ul{list-style:none;margin:12px 0 0;padding:0}.jse-two li{padding:8px 0;border-bottom:1px solid var(--ln);font-size:14.5px}
+/* questions */
+.juq2{border-top:1px solid var(--ln);background:#fff}.juq-i{border-left:1px solid var(--ln);border-right:1px solid var(--ln);padding:clamp(96px,8vw,150px) var(--pad)}.juq-i h2{margin:0;font:400 clamp(44px,5vw,92px)/1 Georgia,"Times New Roman",serif;letter-spacing:-.04em}
+.juq-g{display:grid;grid-template-columns:1fr 1fr;gap:clamp(32px,5vw,96px);margin-top:clamp(48px,4vw,80px)}.juq-b .fu-lab{margin-bottom:20px}
+.juq-b details{border-top:1px solid var(--ln)}.juq-b details:last-child{border-bottom:1px solid var(--ln)}
+.juq-b summary{display:grid;grid-template-columns:34px 1fr 14px;gap:10px;align-items:center;padding:19px 0;cursor:pointer;list-style:none;font-size:clamp(16px,1.15vw,19px);font-weight:500;letter-spacing:-.01em}.juq-b summary::-webkit-details-marker{display:none}
+.juq-b summary span{font:500 11px/1 "Geist Mono",monospace;color:#266df1}.juq-b summary i{position:relative;width:12px;height:12px}.juq-b summary i::before,.juq-b summary i::after{content:"";position:absolute;left:0;right:0;top:5.5px;height:1.5px;background:#17181a}.juq-b summary i::after{transform:rotate(90deg);transition:transform .25s}
+.juq-b details[open] summary i::after{transform:rotate(0)}.juq-b details p{margin:0 0 20px 44px;max-width:32em;font-size:15.5px;line-height:1.5;color:var(--t2)}.juq-b summary:focus-visible{outline:2px solid #266df1;outline-offset:4px}
+@media(max-width:860px){.jus-sg ul,.juc-g,.jud-h,.jse-g,.jse-two,.juq-g{grid-template-columns:minmax(0,1fr)}
+.jud-ln{left:6px}.jud-row{grid-template-columns:minmax(0,1fr);padding:16px 0 16px 30px}.jud-n{position:absolute;left:0;top:22px}.jud-a{text-align:left}.jud-a p{margin-left:0}.jud-m{margin-top:10px}
+.jse-row{grid-template-columns:minmax(0,1fr)}.jse-row>div{justify-content:flex-start}}
+
 /* the full picture */
 .fx{border-top:1px solid var(--ln)}.fx-a,.fx-q{background:#fff}.fx-b{background:#f3f4f6}.fx-c2{background:#fff}.fx-c2 .fx-i{background:#fcfcfd radial-gradient(circle,#d3d6de .8px,transparent 1.2px) 0 0/10px 10px}
 .fx-i{border-left:1px solid var(--ln);border-right:1px solid var(--ln);padding:clamp(88px,7vw,140px) var(--pad)}
@@ -5835,7 +5897,7 @@ FIGC = {
   'phone-agent': [('pam', 'Recents', 'Missed calls in one evening. Example business.', 0), ('pax', 'Call summary', 'A call becomes a few lines you can read.', 1), ('paf', 'After the call', 'Every call ends one of two ways.', 0)],
   'website-chat': [('wcp', 'Overnight', 'Forms that waited for morning. Sample data.', 0), ('wcx', 'One question', 'A visitor at 10 PM, booked before they close the tab.', 0), ('wcs', 'Sources', 'Answers come only from your own information.', 0)],
   'social-messages': [('smr', 'The race', 'Reply time against the competition.', 0), ('smd', 'Sorted', 'A message, its details, a booking.', 1)],
-  'job-updates': [('jut', 'Two taps', 'What the crew does, and what the customer hears.', 0), ('juk', 'One afternoon', 'The same visit with and without updates. Sample data.', 1)],
+  'job-updates': [('jut', 'Two taps', 'What the crew does, and what the customer hears.', 0), ('juc', 'One afternoon', 'The same visit with and without updates. Sample data.', 1), ('jud', 'Eight exceptions', 'Each one gets its own message.', 0)],
   'dispatch': [('dpm', 'One crew', 'Six stops, two orders. Sample data.', 0), ('dpk', 'One afternoon', 'Before and after a job runs long. Sample data.', 1)],
   'reminders': [('rmt', 'Booked to the door', 'Four touches per appointment. Spans not to scale.', 0), ('rmk', 'One month', 'An example business. Sample data.', 1), ('rmf', 'Freed slot', 'A cancellation, offered and filled.', 0)],
   'after-hours': [('ahu', 'Seven ways in', 'Real after-hours messages from one example night.', 0), ('ahk', 'One message', 'Each step ticks to completed as you scroll.', 1), ('ahm', 'A month of nights', 'Thirty nights, hour by hour. Sample data.', 0), ('ahg', 'The details', 'Five parts of the after-hours setup.', 0), ('ahn', 'Your morning', 'The 7 AM summary. Example business.', 1)]}
@@ -6002,7 +6064,7 @@ _CPH = [('How it runs, start to finish.', 'Every step, in the order it happens. 
 _CPL = [('Every situation, and what happens.', 'The normal days and the awkward ones. Each is handled the same way every time.'),
         ('What it does when things are not simple.', 'Real situations owners ask us about, and what happens in each one.')]
 def capsec(slug, body):
-    if slug not in CAP:
+    if slug not in CAP or slug in ('job-updates',):
         return body
     c = CAP[slug]; i = list(CAP).index(slug); fv = i % 3; lv = (i // 3) % 2
     h, sub = _CPH[fv]; lh, lsub = _CPL[lv]
@@ -6196,6 +6258,76 @@ JUQ = ('<section class="rmq juq"><div class="w rmq-g"><div class="rmq-t"><h2>Que
        % ''.join('<details%s><summary><span>0%d</span>%s<i></i></summary><p>%s</p></details>' % (' open' if k == 0 else '', k + 1, ap(q), ap(a)) for k, (q, a) in enumerate(p['faq'])))
 JOB_UPDATES = JUHERO + JUSTATE + JUTAP + JUBAR + JUBLACK + JUGRID + JUQ + CL
 
+
+# ---- Job updates, full pass: every section drawn for this page; shared kit folded in ----
+_JCAP = CAP['job-updates']
+_jsg = ''.join('<li><i></i>%s</li>' % ap(t) for t in X['job-updates'][1])
+JUSTATE = ('<section class="dpst jus"><div class="w dpst-i" data-in=".1" style="--n:%d"><p class="fu-lab">The problem</p><h2>%s</h2><p class="dpst-s">%s</p>'
+           '<div class="jus-sg"><p>Sound familiar</p><ul>%s</ul></div></div></section>'
+           % (len(_juw), ' '.join('<span style="--k:%d">%s</span>' % (k, w) for k, w in enumerate(_juw)), ap(X['job-updates'][0][1]), _jsg))
+import math as _jm
+def _clk(t, r):
+    a = _jm.radians((t % 12) / 12 * 360 - 90); return (300 + r * _jm.cos(a), 300 + r * _jm.sin(a))
+_CW = [(13.5, 'Calls: where are you?'), (14.6, 'Calls again'), (16.9, 'Not sure it is done')]
+_CI = [(12.08, 'Told: 1 to 3 PM'), (13.8, 'On the way, 2:10'), (14.03, 'Running late, 2:25'), (14.52, 'Work started'), (15.9, 'Done, with photos')]
+def _clock():
+    o = ['<circle class="ck-o" cx="300" cy="300" r="250"/><circle class="ck-r1" cx="300" cy="300" r="214"/><circle class="ck-r2" cx="300" cy="300" r="160"/>']
+    for h in range(12):
+        x1, y1 = _clk(h, 238); x2, y2 = _clk(h, 250); o.append('<path class="ck-t" d="M%.1f %.1f L%.1f %.1f"/>' % (x1, y1, x2, y2))
+        lx, ly = _clk(h, 274); o.append('<text class="ck-h" x="%.1f" y="%.1f">%d</text>' % (lx, ly + 4, 12 if h == 0 else h))
+    for m in range(60):
+        if m % 5:
+            x1, y1 = _clk(m / 5, 244); x2, y2 = _clk(m / 5, 250); o.append('<path class="ck-m" d="M%.1f %.1f L%.1f %.1f"/>' % (x1, y1, x2, y2))
+    a0, a1 = _clk(13, 187), _clk(15, 187)
+    o.append('<path class="ck-win" d="M%.1f %.1f A187 187 0 0 1 %.1f %.1f"/>' % (a0[0], a0[1], a1[0], a1[1]))
+    w0, w1 = _clk(12, 160), _clk(16, 160)
+    o.append('<path class="ck-arc" pathLength="1" d="M%.1f %.1f A160 160 0 0 1 %.1f %.1f"/>' % (w0[0], w0[1], w1[0], w1[1]))
+    for k, (t, lab) in enumerate(_CW):
+        x, y = _clk(t, 214); o.append('<rect class="ck-bad" style="--k:%d" x="%.1f" y="%.1f" width="14" height="14"/>' % (k, x - 7, y - 7))
+    for k, (t, lab) in enumerate(_CI):
+        x, y = _clk(t, 160); o.append('<rect class="ck-good" style="--k:%d" x="%.1f" y="%.1f" width="13" height="13"/>' % (k, x - 6.5, y - 6.5))
+    return '<svg viewBox="0 0 600 600" aria-hidden="true">%s</svg>' % ''.join(o)
+JUBLACK = ('<section class="juc"><div class="w juc-i"><div class="juc-h"><p class="fu-lab">What changes</p><h2>One customer&rsquo;s afternoon, two ways.</h2>'
+           '<p>The same visit and the same 15-minute delay. Scroll, and watch what happens when the customer is told.</p></div>'
+           '<div class="juc-g" data-in=".1"><div class="juc-ck">%s<div class="juc-mid"><span>Calls to your office</span><b class="juc-a">2</b><b class="juc-b">0</b></div></div>'
+           '<div class="juc-lg"><div class="juc-k wo"><p><i></i>Without updates</p><ul>%s</ul></div><div class="juc-k wi"><p><i></i>With updates</p><ul>%s</ul></div>'
+           '<div class="juc-c">%s</div></div></div><p class="juc-x">Example business. Sample data.</p></div></section>'
+           % (_clock(), ''.join('<li><span>%s</span>%s</li>' % (_hx(int(t)) .replace(' PM', ':%02d PM' % round((t % 1) * 60)), ap(l)) for t, l in _CW),
+              ''.join('<li><span>%s</span>%s</li>' % (_hx(int(t)).replace(' PM', ':%02d PM' % round((t % 1) * 60)), ap(l)) for t, l in _CI),
+              ''.join('<div><s>%s</s><b>%s</b></div>' % (ap(a), ap(b)) for a, b in p['cmp'])))
+_JDM = {'Running late': 'Running about 15 minutes behind. New arrival 2:25 PM.',
+        'A part needs ordering': 'The part is ordered and due Tuesday. We will be back Wednesday at 9 AM.',
+        'A multi-day job': 'Day one is done. Tomorrow we start at 8 AM on the second half.',
+        "They're not home": 'We are at the door and nobody is home. Reply here to let us in or pick a new time.',
+        'A question during the job': 'Alex asks: is it all right to park in the driveway?',
+        'Weather delays outdoor work': 'Rain is forecast Thursday. Can we move you to Friday at 9 AM?',
+        'A change to the scope': 'We found more to fix than planned. It adds about two hours. Reply YES and we will send the new price.',
+        'Finished work': 'All done. Photos of the finished work are below.'}
+JUDAY = ('<section class="jud"><div class="w jud-i"><div class="jud-h"><p class="fu-lab">Every situation</p><h2>When the day does not go to plan.</h2>'
+         '<p>Eight things that go sideways on a normal week. Each one gets its own message, sent at the moment it happens.</p></div>'
+         '<div class="jud-r" data-in=".1"><i class="jud-ln"></i>%s</div><p class="jud-x">Example messages. Your wording replaces these.</p></div></section>'
+         % ''.join('<div class="jud-row" style="--k:%d"><div class="jud-a"><span>[%02d]</span><b>%s</b><p>%s</p></div><i class="jud-n"></i><div class="jud-m"><p>%s</p>%s</div></div>'
+                   % (k, k + 1, ap(a), ap(b), ap(_JDM.get(a, b)), '<u><i></i><i></i></u>' if a == 'Finished work' else '') for k, (a, b) in enumerate(_JCAP['handles'])))
+_JSET = [('Which updates get sent', '<span class="jch on">On the way</span><span class="jch on">Running late</span><span class="jch on">Started</span><span class="jch on">Done</span>'),
+         ('What each one says', '<span class="jed">&ldquo;Alex is on the way. Arriving about 2:10.&rdquo;</span>'),
+         ('Whether photos are sent', '<i class="tg on"></i>'),
+         ('Who sends scope changes', '<span class="jdd">Office approves first</span>'),
+         ('Which jobs get daily updates', '<span class="jdd">Jobs longer than a day</span>')]
+_JW = pages2.YW['cal']
+JUSET = ('<section class="jse"><div class="w jse-i"><div class="jse-h"><p class="fu-lab">You decide</p><h2>You make the calls. It follows them.</h2></div><div class="jse-g">'
+         '<div class="jse-win"><div class="jse-bar">@@MARK@@<b>Cinder Revenue</b><span>Settings &middot; job updates</span></div>%s<p class="jse-nt">Change any of these by sending us a text. Most changes are live the same day.</p></div>'
+         '<div class="jse-set"><p class="fu-lab">Getting set up</p><div class="jse-path"><i class="jse-pl"></i>'
+         '<div><b>[01] The free audit</b><span>Fifteen minutes, one call</span></div><div><b>[02] Built and tested with you</b><span>Before it texts a real customer</span></div><div><b>[03] Live, and watched</b><span>Adjusted over the first weeks</span></div></div>'
+         '<div class="jse-two"><div><p>What we need from you</p><ul>%s</ul></div><div><p>What we take care of</p><ul>%s</ul></div></div></div></div></div></section>'
+         % (''.join('<div class="jse-row"><span>%s</span><div>%s</div></div>' % (ap(a), b) for a, b in _JSET),
+            ''.join('<li>%s</li>' % ap(t) for t in _JW[0]), ''.join('<li>%s</li>' % ap(t) for t in _JW[1]))).replace('@@MARK@@', H.mark)
+_JQ1 = [(a, b) for a, b in p['faq'] if 'package' not in a] + _JCAP['faq']
+_JQ2 = _GQ
+def _qblock(t, qs, off):
+    return '<div class="juq-b"><p class="fu-lab">%s</p>%s</div>' % (t, ''.join('<details><summary><span>%02d</span>%s<i></i></summary><p>%s</p></details>' % (off + k + 1, ap(q), a if '&' in a else ap(a)) for k, (q, a) in enumerate(qs)))
+JUQ = ('<section class="juq2"><div class="w juq-i"><h2>Questions.</h2><div class="juq-g">%s%s</div></div></section>' % (_qblock('About job updates', _JQ1, 0), _qblock('Working with us', _JQ2, len(_JQ1))))
+JOB_UPDATES = JUHERO + JUSTATE + JUTAP + JUBAR + JUBLACK + JUDAY + JUSET + JUQ + CL
+
 PAGES = [
     ('everything', 'Everything we build', 'Every build Cinder makes for service businesses, in eight parts of the business. Each one is made for the business it goes into, and your free audit decides which ones you need.', EVERYTHING),
     ('websites', 'Websites', 'A website built for your business that loads fast on a phone, says what you do, and books the estimate from the page.', WEBSITES),
@@ -6273,7 +6405,7 @@ if __name__ == '__main__':
             _b = re.sub(r'(<section class="ic ic-fu" data-in>.*?</div>)(<ul>)', lambda m: m.group(1) + '<svg class="icf-l" viewBox="0 0 200 500" preserveAspectRatio="none" aria-hidden="true"><path d="M0 250 C110 250 90 50 200 50"/><path d="M0 250 C110 250 90 150 200 150"/><path d="M0 250 C110 250 90 250 200 250"/><path d="M0 250 C110 250 90 350 200 350"/><path d="M0 250 C110 250 90 450 200 450"/><circle cx="2" cy="250" r="3"/></svg>' + m.group(2), _b, count=1, flags=re.S)
             _b = _b.replace('<section class="as">', '<section class="as as-fu">', 1)
             _b = re.sub(r'<section class="sg sg2">.*?</section>', lambda m: FUSIGNS, _b, count=1, flags=re.S)   # no stops: the transition band scrolls past like any other section
-        if slug in ('answering', 'websites', 'phone-agent', 'website-chat', 'social-messages', 'after-hours', 'reminders', 'dispatch', 'job-updates'):
+        if slug in ('answering', 'websites', 'phone-agent', 'website-chat', 'social-messages', 'after-hours', 'reminders', 'dispatch'):
             _b = evidence(slug, fullpic(slug, _b))
         _b = capsec(slug, _b)
         _b = figcap(slug, _b)
