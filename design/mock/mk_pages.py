@@ -502,6 +502,109 @@ CSS = r"""
 .ahk-bg{clip-path:inset(0 calc((1 - var(--e))*14px) 0 round calc((1 - var(--e))*20px))}.ahk-r{order:-1;position:sticky;top:64px;z-index:2}.ahk-p{position:static;padding:14px 14px 10px}.ahk-ph{padding-bottom:10px}
 .ahk-f{gap:8px;padding:12px 0 2px 28px}.ahk-n{padding:9px 11px}.ahk-n b{font-size:13.5px}.ahk-n>span{display:none}.ahk-n .k{display:none}.ahk-x{display:none}.ahk-b{gap:5px}.ahk-b span{padding:8px 2px;font-size:10px}.ahk-rail{left:8px}.ahk-n::before,.ahk-b::before{left:-26px}.ahk-n::after{left:-22px}
 .ahk-s{min-height:52vh}}
+/* ============ /patterns ============ */
+.pz-top{background:#fff}.pz-ti{border-left:1px solid var(--ln);border-right:1px solid var(--ln);padding:clamp(80px,7vw,130px) var(--pad) clamp(48px,4vw,80px)}
+.pz-ti h1{margin:20px 0 0;font-size:clamp(46px,5.4vw,96px);line-height:.96;font-weight:600;letter-spacing:-.05em}.pz-ti .sub{margin:22px 0 0;max-width:34em;font-size:clamp(16px,1.12vw,20px);line-height:1.45;color:var(--t2)}
+.pz-ix{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;margin-top:40px;border-top:1px solid var(--ln)}.pz-ix a{display:flex;gap:10px;padding:12px 10px 12px 0;border-bottom:1px solid var(--ln);font-size:14px;color:var(--ink)}.pz-ix i{font:500 11px/1.6 "Geist Mono",monospace;font-style:normal;color:#266df1}
+.pz-have{margin:22px 0 0;max-width:60em;font:500 12px/1.6 "Geist Mono",monospace;color:var(--t3)}
+.pz-s{position:relative;border-top:1px solid var(--ln)}.pz-s.wh{background:#fff}.pz-s.gy{background:#f3f4f6}.pz-s.dt{background:#fcfcfd radial-gradient(circle,#d3d6de .8px,transparent 1.2px) 0 0/10px 10px}.pz-s.dk{background:#101010;color:#fff;border-top-color:#101010}
+.pz-s.dk::after{content:"";position:absolute;left:0;right:0;bottom:0;height:160px;pointer-events:none;background:repeating-linear-gradient(90deg,rgba(255,255,255,.075) 0 1px,transparent 1px 7px);-webkit-mask-image:linear-gradient(0deg,#000,transparent);mask-image:linear-gradient(0deg,#000,transparent)}
+.pz-i{position:relative;z-index:1;border-left:1px solid var(--ln);border-right:1px solid var(--ln);padding:clamp(72px,6vw,120px) var(--pad)}.pz-s.dk .pz-i{border-color:var(--dl)}
+.pz-lab{display:flex;align-items:baseline;flex-wrap:wrap;gap:6px 14px;margin-bottom:clamp(36px,3.4vw,60px);padding-bottom:14px;border-bottom:1px dashed #c9ccd3}.pz-s.dk .pz-lab{border-bottom-color:#3a3b40}
+.pz-lab span{font:500 12px/1 "Geist Mono",monospace;color:#266df1}.pz-s.dk .pz-lab span{color:#7fa8f7}.pz-lab b{font-size:15px;font-weight:600}.pz-lab em{margin-left:auto;font:500 11.5px/1.3 "Geist Mono",monospace;font-style:normal;color:#8a8d93}
+.pz-s h2{margin:0;max-width:13em;font:400 clamp(34px,3.6vw,64px)/1.04 Georgia,"Times New Roman",serif;letter-spacing:-.03em}.pz-s h2+p,.pz-two p{margin:18px 0 0;max-width:28em;font-size:clamp(16px,1.1vw,19px);line-height:1.5;color:var(--t2)}.pz-s.dk p{color:#a3a5aa}
+.pz-two{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:clamp(32px,5vw,96px);align-items:center}.pz-two.r>:first-child{order:2}
+.pz-hd{margin-bottom:clamp(36px,3.6vw,64px)}
+.pz-cap{display:flex;gap:12px;align-items:baseline;margin:28px 0 0;padding-top:12px;border-top:1px solid var(--ln);font:500 11.5px/1.4 "Geist Mono",monospace;color:#8a8d93}.pz-s.dk .pz-cap{border-top-color:var(--dl)}.pz-cap span{color:#266df1}.pz-s.dk .pz-cap span{color:#7fa8f7}.pz-cap b{font-weight:500;color:var(--ink)}.pz-s.dk .pz-cap b{color:#fff}
+.pz-fig{position:relative;margin:0}.pz-fig svg{display:block;width:100%;height:auto;overflow:visible}
+.pz-tg{position:absolute;transform:translate(-50%,-50%);padding:5px 9px;border-radius:6px;background:#fff;color:#17181a;font:500 11.5px/1 "Geist Mono",monospace;white-space:nowrap}.pz-tg.o{background:transparent;color:#7fa8f7;transform:translate(-100%,-50%)}.pz-tg.d{background:transparent;color:#17181a}.pz-tg.b{background:#17181a;color:#fff}
+.pz-note{margin:16px 0 0;font:500 11px/1 "Geist Mono",monospace;color:var(--t3)}
+/* P01 */
+.pz-ann{display:flex;align-items:center;justify-content:center;gap:12px;padding:10px 16px;border-radius:10px;background:#101010;color:#fff;font-size:13.5px}.pz-new{padding:4px 8px;border-radius:999px;background:#266df1;font:500 10.5px/1 "Geist Mono",monospace}.pz-ann a{color:#7fa8f7;text-decoration:underline;text-underline-offset:3px}
+.pz-mh{padding:60px 0 10px;text-align:center}.pz-mh h2{margin:16px auto 0;font:600 clamp(40px,4.4vw,72px)/1 inherit;letter-spacing:-.045em}
+/* P02 */
+.pz-chn{position:sticky;top:64px;z-index:2;display:flex;gap:4px;margin-bottom:48px;padding:6px;border-radius:12px;background:#fff;box-shadow:0 0 0 1px var(--ln)}.pz-chn a{flex:1;display:flex;align-items:center;gap:8px;padding:10px 12px;border-radius:8px;font-size:13.5px;color:#6f7177}.pz-chn a i{font:500 11px/1 "Geist Mono",monospace;font-style:normal;color:#9a9da3}.pz-chn a.on{background:#f3f4f6;color:#17181a;font-weight:600}.pz-chn a.on i{color:#266df1}
+.pz-sub{margin:26px 0 0!important;font:500 11.5px/1 "Geist Mono",monospace!important;text-transform:uppercase;letter-spacing:.06em;color:#8a8d93!important}.pz-cols{display:grid;grid-template-columns:1fr 1fr;gap:40px;margin-top:16px;padding-top:16px;border-top:1px solid var(--ln)}.pz-cols p{margin:0;font-size:17px;line-height:1.55;color:var(--t2)}
+/* P03 */
+.pz-st{--v:clamp(0,calc(var(--p,1)*2),1);padding:clamp(56px,6vw,100px) 0;border-top:1px solid var(--ink);border-bottom:1px solid var(--ink);text-align:center}.pz-st p{margin:0 auto;max-width:16em;font:400 clamp(36px,4.6vw,84px)/1.04 Georgia,"Times New Roman",serif;letter-spacing:-.035em;opacity:var(--v);transform:translateY(calc((1 - var(--v))*16px))}
+/* P04 P05 rings */
+.pz-rg{--v:clamp(0,calc((var(--p,1) - var(--i)*.05)*4),1);fill:none;stroke:rgba(255,255,255,.35);stroke-width:1;vector-effect:non-scaling-stroke;opacity:var(--v);transform-origin:300px 300px;transform:scale(calc(.6 + var(--v)*.4))}
+.pz-rg:nth-child(n+6){stroke:#7fa8f7;stroke-dasharray:3 5}.pz-core{fill:#fff}
+.pz-s.gy .pz-rg{stroke:rgba(23,24,26,.3)}.pz-s.gy .pz-rg:nth-child(n+6){stroke:rgba(23,24,26,.3)}.pz-s.gy .pz-rg:nth-child(n+8){stroke:#266df1;stroke-dasharray:3 5}
+/* P06 */
+.pz-bl{--o:clamp(0,1 - abs(var(--p,1)*3.2 - var(--k)),1);fill:none;stroke:#17181a;stroke-width:1.5;vector-effect:non-scaling-stroke;opacity:calc(var(--o)*.95 + .05)}.pz-bl:last-child{stroke:#266df1;stroke-width:2}
+.pz-wk{display:flex;gap:6px;margin-top:22px}.pz-wk span{--o:clamp(0,1 - abs(var(--p,1)*3.2 - var(--k)),1);padding:6px 10px;border-radius:999px;font:500 11.5px/1 "Geist Mono",monospace;background:color-mix(in srgb,#17181a calc(var(--o)*100%),#f3f4f6);color:color-mix(in srgb,#fff calc(var(--o)*100%),#8a8d93)}
+.pz-sh{}.pz-s .pz-two:has(.pz-sh){--p:inherit}
+/* P07 layers */
+.pz-ly{height:440px}.pz-pl{--e:clamp(0,var(--p,1)*1.6,1);position:absolute;left:8%;right:30%;top:calc(4% + var(--k)*(14% + var(--e)*12%));height:44%}
+.pz-pl i{position:absolute;inset:0;border-radius:18px;background:#fff;box-shadow:0 0 0 1px rgba(23,24,26,.14),0 30px 40px -30px rgba(30,40,110,.35);transform:rotateX(60deg) rotateZ(-40deg) scale(.9)}.pz-pl:nth-child(1) i{background:#17181a}.pz-pl:nth-child(2) i{background:#eef3fe;box-shadow:0 0 0 1px #9fbcf5}
+.pz-pl span{position:absolute;left:calc(100% + 8px);top:50%;display:flex;align-items:center;gap:8px;transform:translateY(-50%);font:500 11.5px/1 "Geist Mono",monospace;color:#17181a;white-space:nowrap}.pz-pl span::before{content:"";width:28px;height:1px;background:#17181a}
+.pz-ol{margin:22px 0 0;padding:0;list-style:none;border-top:1px solid var(--ln)}.pz-ol li{display:grid;grid-template-columns:3em 1fr;gap:2px 10px;padding:16px 0;border-bottom:1px solid var(--ln)}.pz-ol span{grid-row:1/3;font:500 12px/1.6 "Geist Mono",monospace;color:#266df1}.pz-ol b{font-size:16px}.pz-ol p{margin:0!important;font-size:15px!important}
+/* P08 hub */
+.pz-hub{aspect-ratio:2/1}.pz-hub svg{position:absolute;inset:0;width:100%;height:100%}.pz-sp{--e:clamp(0,calc((var(--p,1) - var(--i)*.05)*4),1);fill:none;stroke:rgba(255,255,255,.3);stroke-width:1.5;vector-effect:non-scaling-stroke;stroke-dasharray:1;stroke-dashoffset:calc(1 - var(--e))}
+.pz-sd{fill:none;stroke:#7fa8f7;stroke-width:6;stroke-linecap:round;vector-effect:non-scaling-stroke;stroke-dasharray:.001 .999;animation:pzsd 2.6s var(--dl) linear infinite;opacity:clamp(0,calc((var(--p,1) - .5)*4),1)}@keyframes pzsd{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+.pz-hc{position:absolute;left:50%;top:55%;display:grid;gap:4px;padding:18px 22px;border-radius:14px;background:#fff;color:#17181a;text-align:center;transform:translate(-50%,-50%)}.pz-hc b{font:400 24px/1 Georgia,"Times New Roman",serif}.pz-hc span{font:500 11px/1 "Geist Mono",monospace;color:#266df1}
+.pz-hn{position:absolute;transform:translate(-50%,-50%);padding:9px 14px;border-radius:10px;background:#1b1c1f;box-shadow:inset 0 0 0 1px rgba(255,255,255,.12);font-size:14px}
+/* P09 globe */
+.pz-gb{max-width:520px;margin:0 auto}.pz-go{fill:#151517;stroke:rgba(255,255,255,.3);stroke-width:1.2}.pz-gp{fill:none;stroke:rgba(255,255,255,.14);stroke-width:1}
+.pz-gm{fill:none;stroke:rgba(255,255,255,.22);stroke-width:1;animation:pzgm 12s linear infinite}@keyframes pzgm{0%{rx:180px}25%{rx:0px}50%{rx:180px}75%{rx:0px}100%{rx:180px}}
+.pz-gn{position:absolute;display:flex;align-items:center;gap:7px;transform:translate(-50%,-50%);padding:7px 11px;border-radius:999px;background:#fff;color:#17181a;font-size:13px;white-space:nowrap;box-shadow:0 10px 30px -10px rgba(0,0,0,.6)}.pz-gn i{font:500 10.5px/1 "Geist Mono",monospace;font-style:normal;color:#266df1}
+/* P10 curve */
+.pz-cv{aspect-ratio:5/3}.pz-cv svg{position:absolute;inset:0;width:100%;height:100%}.pz-ax{fill:none;stroke:#c9ccd3;stroke-width:1;vector-effect:non-scaling-stroke}
+.pz-cl{fill:none;stroke:#266df1;stroke-width:2;vector-effect:non-scaling-stroke;stroke-dasharray:1;stroke-dashoffset:calc(1 - clamp(0,var(--p,1)*1.5,1))}.pz-ch{fill:rgba(38,109,241,.06);opacity:clamp(0,calc(var(--p,1)*1.5 - .5),1)}
+.pz-cm{--v:clamp(0,calc((var(--p,1)*1.5 - var(--i)*.2)*4),1);position:absolute;display:flex;align-items:center;gap:6px;transform:translate(-8px,-140%);font:500 11.5px/1 "Geist Mono",monospace;opacity:var(--v)}.pz-cm i{position:absolute;left:4px;top:calc(100% + 6px);width:8px;height:8px;border-radius:2px;background:#266df1}
+/* P11 */
+.pz-pl5{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));border-top:1px solid var(--ink)}.pz-pl5>div{--v:clamp(0,calc((var(--p,1) - var(--i)*.06)*4),1);padding:22px 18px 0 0;opacity:calc(.2 + var(--v)*.8)}.pz-pl5 span{font:500 12px/1 "Geist Mono",monospace;color:#266df1}.pz-pl5 h3{margin:16px 0 0;font:400 26px/1.1 Georgia,"Times New Roman",serif}.pz-pl5 p{margin:10px 0 0;font-size:15px;line-height:1.45;color:var(--t2)}
+/* P12 */
+.pz-chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:40px}.pz-chips span{padding:8px 13px;border-radius:999px;background:#fff;box-shadow:0 0 0 1px #e1e3e8;font:500 12px/1 "Geist Mono",monospace}
+.pz-p3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:40px;border-top:1px solid var(--ln);padding-top:24px}.pz-p3 span{font:500 12px/1 "Geist Mono",monospace;color:#266df1}.pz-p3 h3{margin:14px 0 0;font:400 30px/1.1 Georgia,"Times New Roman",serif}.pz-p3 p{margin:10px 0 0;font-size:15.5px;line-height:1.5;color:var(--t2)}
+/* P13 tabs */
+.pz-tabs input{position:absolute;opacity:0;pointer-events:none}.pz-tl{display:flex;gap:6px;border-bottom:1px solid var(--ln)}
+.pz-tl label{display:flex;align-items:center;gap:8px;padding:12px 16px;border-bottom:2px solid transparent;margin-bottom:-1px;font-size:15px;color:#6f7177;cursor:pointer}.pz-tl label i{display:grid;place-items:center;width:22px;height:22px;border-radius:6px;background:#f3f4f6;font:500 11px/1 "Geist Mono",monospace;font-style:normal}
+#pz-t0:checked~.pz-tl label[for=pz-t0],#pz-t1:checked~.pz-tl label[for=pz-t1],#pz-t2:checked~.pz-tl label[for=pz-t2],#pz-t3:checked~.pz-tl label[for=pz-t3],#pz-t4:checked~.pz-tl label[for=pz-t4]{color:#17181a;font-weight:600;border-bottom-color:#17181a}
+#pz-t0:checked~.pz-tl label[for=pz-t0] i,#pz-t1:checked~.pz-tl label[for=pz-t1] i,#pz-t2:checked~.pz-tl label[for=pz-t2] i,#pz-t3:checked~.pz-tl label[for=pz-t3] i,#pz-t4:checked~.pz-tl label[for=pz-t4] i{background:#266df1;color:#fff}
+.pz-tb{margin-top:24px;padding:26px;border-radius:16px;background:#fcfcfd radial-gradient(circle,#d3d6de .8px,transparent 1.2px) 0 0/10px 10px;box-shadow:inset 0 0 0 1px var(--ln)}.pz-tp{display:none;max-width:640px;margin:0 auto;padding:18px 20px;border-radius:14px;background:#fff;box-shadow:0 0 0 1px #e6e7eb,0 30px 60px -40px rgba(30,40,110,.5);animation:pztp .4s ease both}@keyframes pztp{from{opacity:0;transform:translateY(8px)}}
+#pz-t0:checked~.pz-tb .pz-tp0,#pz-t1:checked~.pz-tb .pz-tp1,#pz-t2:checked~.pz-tb .pz-tp2,#pz-t3:checked~.pz-tb .pz-tp3,#pz-t4:checked~.pz-tb .pz-tp4{display:block}
+.pz-tph{display:flex;justify-content:space-between;padding-bottom:12px;border-bottom:1px solid #ececef}.pz-tph span{font:500 11px/1 "Geist Mono",monospace;color:#9a9da3}.pz-tp .r{display:grid;grid-template-columns:6em 1fr auto;gap:12px;padding:12px 0;border-bottom:1px solid #f0f0f2;font-size:14px}.pz-tp .r:last-child{border-bottom:0}.pz-tp time{font:500 11.5px/1.4 "Geist Mono",monospace;color:#8a8d93}.pz-tp em{font:500 11.5px/1.4 "Geist Mono",monospace;font-style:normal;color:#266df1}
+/* P14 stats */
+.pz-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:1px solid var(--dl)}.pz-stats>div{padding:26px 20px 0 0;border-right:1px solid var(--dl)}.pz-stats>div:last-child{border-right:0}.pz-stats b{display:block;font-size:clamp(44px,4.6vw,80px);font-weight:600;letter-spacing:-.05em;line-height:1}.pz-stats>div:last-child b{color:#7fa8f7}.pz-stats span{display:block;margin-top:12px;font:500 12px/1.4 "Geist Mono",monospace;color:#8f9197}
+/* P15 approvals */
+.pz-ap{position:relative;display:grid;gap:14px}.pz-ac{--v:clamp(0,calc((var(--p,1) - var(--i)*.15)*3),1);padding:18px 20px;border-radius:14px;background:#fff;box-shadow:0 0 0 1px #e6e7eb,0 30px 50px -36px rgba(30,40,110,.5);opacity:var(--v);transform:translateY(calc((1 - var(--v))*20px)) rotate(calc((var(--i) - .5)*1.2deg))}
+.pz-ac .h{display:flex;justify-content:space-between;gap:10px;margin:0!important;font-size:14px!important}.pz-ac .h b{color:#17181a}.pz-ac .h span{font:500 11px/1.4 "Geist Mono",monospace;color:#8a8d93}.pz-ac .m{margin:12px 0 0!important;font-size:15px!important;line-height:1.45;color:#17181a!important}
+.pz-ac .f{display:flex;gap:8px;margin:14px 0 0!important}.pz-ac .f a{padding:8px 12px;border-radius:8px;box-shadow:inset 0 0 0 1px #e1e3e8;font-size:13px;color:#17181a}.pz-ac .f a.y{background:#17181a;color:#fff;box-shadow:none}
+/* P16 floating */
+.pz-fc{position:relative;height:460px;display:grid;place-items:center}.pz-fc h2{position:relative;z-index:0;text-align:center}
+.pz-fk{position:absolute;z-index:1;width:250px;padding:16px 18px;border-radius:14px;background:#fff;box-shadow:0 0 0 1px rgba(23,24,26,.07),0 30px 60px -30px rgba(30,40,110,.45);animation:pzbob 6s ease-in-out infinite}
+.pz-fk.a{left:6%;top:6%}.pz-fk.b{right:6%;top:18%;animation-delay:-2s}.pz-fk.c{left:30%;bottom:2%;animation-delay:-4s}@keyframes pzbob{50%{transform:translateY(-10px)}}
+.pz-fk b{display:block;font-size:15px}.pz-fk span{font:500 11.5px/1.6 "Geist Mono",monospace;color:#8a8d93}.pz-fk p{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 0}.pz-fk i{padding:5px 9px;border-radius:999px;background:#f3f4f6;font:500 11px/1 "Geist Mono",monospace;font-style:normal}.pz-fk i.b{background:#eef3fe;color:#266df1}.pz-fk i.u{background:#fdf0f0;color:#e5484e}
+/* P17 Q and A */
+.pz-qa{display:flex;flex-direction:column;gap:12px;padding:22px;border-radius:16px;background:#fcfcfd radial-gradient(circle,#d3d6de .8px,transparent 1.2px) 0 0/10px 10px;box-shadow:inset 0 0 0 1px var(--ln)}
+.pz-qa .q{align-self:flex-end;max-width:80%;margin:0!important;padding:12px 15px;border-radius:14px;border-bottom-right-radius:4px;background:#17181a;color:#fff!important;font-size:15px!important}
+.pz-qa .th{--v:clamp(0,calc((var(--p,1) - .25)*8),1);--w:clamp(0,calc((var(--p,1) - .5)*8),1);display:flex;align-items:center;gap:5px;margin:0!important;font:500 11.5px/1 "Geist Mono",monospace!important;color:#8a8d93!important;opacity:calc(var(--v) - var(--w)*.6)}.pz-qa .th i{width:5px;height:5px;border-radius:50%;background:#8a8d93;animation:ahkp 1.2s infinite}.pz-qa .th i:nth-child(2){animation-delay:.2s}.pz-qa .th i:nth-child(3){animation-delay:.4s;margin-right:6px}
+.pz-qa .a{--v:clamp(0,calc((var(--p,1) - .5)*6),1);padding:16px 18px;border-radius:14px;background:#fff;box-shadow:0 0 0 1px #e6e7eb;opacity:var(--v);transform:translateY(calc((1 - var(--v))*10px))}.pz-qa .a p{margin:0!important;font-size:15px!important;color:#17181a!important}
+.pz-qa .pz-bars{display:grid;gap:7px;margin-top:14px}.pz-qa .pz-bars span{display:grid;grid-template-columns:1fr 6em;gap:10px;align-items:center}.pz-qa .pz-bars i{display:block;height:8px;border-radius:4px;background:#eef1f6;position:relative}.pz-qa .pz-bars i::after{content:"";position:absolute;left:0;top:0;bottom:0;width:calc(var(--h)*var(--v));border-radius:4px;background:#266df1}.pz-qa .pz-bars em{font:500 11px/1 "Geist Mono",monospace;font-style:normal;color:#6f7177}
+/* P18 board */
+.pz-bd{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.pz-bd .col{--v:clamp(0,calc((var(--p,1) - var(--i)*.08)*4),1);padding:12px;border-radius:14px;background:#e9ebef;opacity:var(--v);transform:translateY(calc((1 - var(--v))*14px))}
+.pz-bd .col>p{display:flex;justify-content:space-between;margin:0 0 10px;padding:4px 4px 0;font-size:13.5px}.pz-bd .col>p span{font:500 11px/1 "Geist Mono",monospace;color:#8a8d93}.pz-bd .cd{margin-top:8px;padding:12px 14px;border-radius:10px;background:#fff;box-shadow:0 0 0 1px #e1e3e8}.pz-bd .cd b{display:block;font-size:14px}.pz-bd .cd span{font:500 11px/1.6 "Geist Mono",monospace;color:#266df1}
+/* P19 zigzag */
+.pz-zz{display:grid;gap:clamp(48px,5vw,90px)}.pz-zz .row{--v:clamp(0,calc(var(--p,1)*2.5),1);display:grid;grid-template-columns:1fr 1fr;gap:clamp(32px,5vw,96px);align-items:center;opacity:var(--v);transform:translateY(calc((1 - var(--v))*20px))}.pz-zz .row.r>:first-child{order:2}
+.pz-zz span{font:500 12px/1 "Geist Mono",monospace;color:#266df1}.pz-zz h3{margin:14px 0 0;font:400 clamp(28px,2.4vw,40px)/1.1 Georgia,"Times New Roman",serif;letter-spacing:-.02em}.pz-zz p{margin:12px 0 0;font-size:16px;color:var(--t2)}
+.pz-zz .pic{display:grid;place-items:center;aspect-ratio:16/10;border-radius:16px;background:#fcfcfd radial-gradient(circle,#d3d6de .8px,transparent 1.2px) 0 0/10px 10px;box-shadow:inset 0 0 0 1px var(--ln)}.pz-zz .m{display:grid;gap:8px;width:70%}.pz-zz .m p{margin:0;padding:12px 15px;border-radius:14px;font-size:14.5px;line-height:1.4}.pz-zz .m .b{justify-self:start;background:#fff;color:#17181a;box-shadow:0 0 0 1px #e6e7eb}.pz-zz .m .y{justify-self:end;background:#17181a;color:#fff}
+/* P20 cards */
+.pz-cg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.pz-cg>div{padding:18px;border-radius:14px;background:#fff;box-shadow:0 0 0 1px #e6e7eb}.pz-cg time{font:500 11px/1 "Geist Mono",monospace;color:#266df1}.pz-cg b{display:block;margin-top:12px;font-size:16px}.pz-cg p{margin:8px 0 0;font-size:14px;line-height:1.45;color:var(--t2)}
+/* P21 strip */
+.pz-ts{overflow:hidden;-webkit-mask-image:linear-gradient(90deg,transparent,#000 10%,#000 90%,transparent);mask-image:linear-gradient(90deg,transparent,#000 10%,#000 90%,transparent)}.pz-tt{display:flex;gap:44px;width:max-content;animation:ahut 40s linear infinite}.pz-tt span{font-size:clamp(18px,1.6vw,24px);font-weight:600;letter-spacing:-.02em;color:#6f7177;white-space:nowrap}
+/* P22 horizon */
+.pz-hzs .pz-i{padding-bottom:0}.pz-hz{position:relative;height:clamp(520px,52vw,720px);overflow:hidden}
+.pz-fl{position:absolute;left:-100%;right:-100%;bottom:0;height:150%;background:repeating-linear-gradient(90deg,rgba(255,255,255,.4) 0 1px,transparent 1px 70px),repeating-linear-gradient(0deg,rgba(255,255,255,.4) 0 1px,transparent 1px 70px);transform:perspective(1100px) rotateX(70deg);transform-origin:50% 100%;animation:pzfl 3s linear infinite;-webkit-mask-image:linear-gradient(0deg,#000 45%,transparent 92%);mask-image:linear-gradient(0deg,#000 45%,transparent 92%)}
+@keyframes pzfl{to{background-position:0 0,0 70px}}
+.pz-mks{position:absolute;inset:0;pointer-events:none}.pz-mks i{position:absolute;left:50%;top:71%;width:16px;height:16px;margin:-8px 0 0 -8px;border:1.5px solid #7fa8f7;opacity:0;animation:pzmk 6.6s cubic-bezier(.55,0,.9,.6) infinite}
+@keyframes pzmk{0%{opacity:0;transform:translate(calc(var(--x)*.05),0) scale(.2)}15%{opacity:1}100%{opacity:1;transform:translate(var(--x),32vh) scale(2.6)}}
+.pz-ht{position:relative;z-index:1;padding-top:clamp(40px,5vw,90px);text-align:center}.pz-ht h2{margin:0 auto;max-width:12em;font:400 clamp(40px,5vw,92px)/1.02 Georgia,"Times New Roman",serif}.pz-ht .cta{display:flex;justify-content:center;gap:10px;margin-top:28px}
+.pz-hzs .pz-cap{position:relative;z-index:1;margin:0;padding:12px 0 24px}
+@media(max-width:860px){.pz-ix{grid-template-columns:1fr 1fr}.pz-two,.pz-cols,.pz-p3,.pz-zz .row{grid-template-columns:minmax(0,1fr)}.pz-two.r>:first-child,.pz-zz .row.r>:first-child{order:0}.pz-lab em{margin-left:0;width:100%}
+.pz-chn{overflow-x:auto}.pz-chn a{flex:none}.pz-pl5{grid-template-columns:1fr 1fr}.pz-stats{grid-template-columns:1fr 1fr}.pz-stats>div{border-right:0;padding-bottom:20px}.pz-bd,.pz-cg{grid-template-columns:1fr 1fr}.pz-tl{overflow-x:auto}.pz-tl label{flex:none;padding:10px}
+.pz-hub{aspect-ratio:1}.pz-hn{font-size:12px;padding:6px 9px}.pz-fc{height:auto;display:grid;gap:12px;padding-bottom:10px}.pz-fk{position:static;width:auto;animation:none}.pz-ly{height:320px}.pz-gn{font-size:11px}.pz-tb{padding:12px}}
 /* the details grid */
 .ahg{border-top:1px solid var(--ln);background:#fff}.ahg-i{border-left:1px solid var(--ln);border-right:1px solid var(--ln);padding:clamp(96px,8vw,150px) var(--pad)}
 .ahg-h h2{margin:22px 0 0;max-width:12em;font:400 clamp(40px,4.4vw,80px)/1.02 Georgia,"Times New Roman",serif;letter-spacing:-.03em}
@@ -4997,6 +5100,167 @@ CSS = H.mono(CSS + CSS_DESK + CSS_CAL + CSS_AFT + CSS_TEAM + CSS_REST + CSS_RHY 
 (out / 'assets/light-pages.css').write_text(CSS.strip() + '\n')
 V = hashlib.sha1(CSS.encode()).hexdigest()[:8]
 PCSS = 'light-pages.css?v=' + V
+# =====================================================================================
+# /patterns : every section pattern from Attio's site, redrawn in Cinder's style, numbered, so Sam can pick. Not linked, not indexed.
+# =====================================================================================
+import random as _rnd
+def _pzl(n, name, where):
+    return '<div class="pz-lab"><span>P%02d</span><b>%s</b><em>%s</em></div>' % (n, name, where)
+def _pzfig(n, tag, cap):
+    return '<p class="pz-cap"><span>fig. %02d</span><b>[%s]</b>%s</p>' % (n, tag, cap)
+_PZ = []
+def pz(n, theme, name, where, inner, extra=''):
+    _PZ.append((n, name))
+    return '<section class="pz-s %s" id="p%02d"%s><div class="w pz-i">%s%s</div></section>' % (theme, n, extra, _pzl(n, name, where), inner)
+
+# P01 announcement bar and header
+PZ01 = pz(1, 'wh', 'Announcement bar', 'Top of every page, for one current message',
+  '<div class="pz-ann"><span class="pz-new">New</span><span>The free audit now checks your after-hours calls too.</span><a>Read how it works</a></div>'
+  '<div class="pz-mh"><p class="fu-lab">After hours</p><h2>Everything after hours, covered.</h2></div>')
+# P02 chapter header with sub-label and numbered chapter nav
+PZ02 = pz(2, 'wh', 'Chapter header and chapter nav', 'Long pages: the day, the audit, our story',
+  '<div class="pz-chn"><a class="on"><i>01</i>The problem</a><a><i>02</i>How it works</a><a><i>03</i>What you get</a><a><i>04</i>Questions</a></div>'
+  '<div class="pz-ch"><p class="fu-lab">The problem</p><h2>For years, a missed call has meant a missed job.</h2><p class="pz-sub">Introduction</p>'
+  '<div class="pz-cols"><p>Most calls after five go to voicemail. Most voicemails are never left. The ones that are get heard the next morning, after the customer has already called someone else.</p>'
+  '<p>None of that is anyone&rsquo;s fault. There are only so many hours, and you spend the good ones on the job.</p></div></div>')
+# P03 statement between rules
+PZ03 = pz(3, 'wh', 'Statement line', 'Between two sections on any page, once',
+  '<div class="pz-st" data-in><p>Nobody was built to answer the phone at 2 AM.</p></div>')
+# P04 ring diagram: you vs everything else
+_rings = ''.join('<circle class="pz-rg" style="--i:%d" cx="300" cy="300" r="%d"/>' % (k, 34 + k * 26) for k in range(10))
+PZ04 = pz(4, 'dk', 'Ring figure', 'Team assistant, our story, the homepage',
+  '<div class="pz-two"><div><h2>You can only be in one place.</h2><p>What you get to yourself sits in the middle. Everything the system handles grows around it, ring by ring, without asking more of you.</p></div>'
+  '<figure class="pz-fig" data-in><svg viewBox="0 0 600 600" aria-hidden="true">%s<circle class="pz-core" cx="300" cy="300" r="22"/></svg>'
+  '<span class="pz-tg" style="left:50%%;top:50%%">[You]</span><span class="pz-tg o" style="left:88%%;top:14%%">[Cinder] Calls, texts, follow-ups</span></figure></div>%s'
+  % (_rings, _pzfig(1, 'You', 'Rings grow out from you as more of the work is handled.')))
+# P05 overlapping rings: one system
+_r2 = ''.join('<circle class="pz-rg" style="--i:%d" cx="%d" cy="300" r="%d"/>' % (k, cx, 40 + k * 30) for cx in (220, 380) for k in range(7))
+PZ05 = pz(5, 'gy', 'Overlapping rings', 'Integrations, Team assistant',
+  '<div class="pz-two r"><figure class="pz-fig" data-in><svg viewBox="0 0 600 600" aria-hidden="true">%s</svg>'
+  '<span class="pz-tg d" style="left:24%%;top:50%%">[Your crew]</span><span class="pz-tg d" style="left:76%%;top:50%%">[The app]</span><span class="pz-tg b" style="left:50%%;top:50%%">One system</span></figure>'
+  '<div><h2>Your crew and the app, in one place.</h2><p>What your crew knows and what the app does overlap in the middle. That overlap is where nothing falls through.</p></div></div>%s'
+  % (_r2, _pzfig(2, 'One system', 'Two sets of rings overlap into one shared system.')))
+# P06 a figure that sharpens as you scroll
+_rr = _rnd.Random(7)
+def _blob(j):
+    import math
+    pts = []
+    for k in range(40):
+        a = k / 40 * 2 * math.pi
+        r = 150 + (_rr.uniform(-1, 1) * j)
+        pts.append('%.1f,%.1f' % (300 + r * math.cos(a), 300 + r * math.sin(a)))
+    return ' '.join(pts)
+_bl = ''.join('<polygon class="pz-bl" style="--k:%d" points="%s"/>' % (k, _blob(j)) for k, j in enumerate((46, 24, 9, 0)))
+PZ06 = pz(6, 'wh', 'Figure that sharpens as you scroll', 'Reports, the free audit',
+  '<div class="pz-two"><div><h2>Messy at first. Clean by week twelve.</h2><p>The shape is your week. Every job handled without you smooths it out a little more.</p>'
+  '<div class="pz-wk"><span style="--k:0">Week 1</span><span style="--k:1">Week 4</span><span style="--k:2">Week 12</span><span style="--k:3">Week 52</span></div></div>'
+  '<figure class="pz-fig pz-sh" data-in><svg viewBox="0 0 600 600" aria-hidden="true">%s</svg></figure></div>%s'
+  % (_bl, _pzfig(3, 'Your week', 'The outline goes from rough to round as more gets handled.')))
+# P07 stacked layers with a numbered list
+PZ07 = pz(7, 'dt', 'Stacked layers', 'Custom builds, Everything we build, the app',
+  '<div class="pz-two"><figure class="pz-fig pz-ly" data-in>%s</figure>'
+  '<div><h2>Three layers. One business.</h2><ol class="pz-ol"><li><span>[01]</span><b>Your business</b><p>Your services, your area, your prices, your rules.</p></li>'
+  '<li><span>[02]</span><b>The app</b><p>Every lead, job, quote and invoice in one place.</p></li><li><span>[03]</span><b>What runs</b><p>Replies, reminders, follow-ups and invoices that go out on their own.</p></li></ol></div></div>%s'
+  % (''.join('<div class="pz-pl" style="--k:%d"><i></i><span>%s</span></div>' % (k, t) for k, t in enumerate(['What runs', 'The app', 'Your business'])),
+     _pzfig(4, 'Layers', 'Three layers stacked; they part as you scroll.')))
+# P08 hub and spokes
+_hub = [('Phone', 18, 22), ('Website', 82, 22), ('Google', 92, 55), ('Calendar', 78, 88), ('Invoices', 22, 88), ('Texts', 8, 55)]
+PZ08 = pz(8, 'dk', 'Hub and spokes', 'Integrations, the app page',
+  '<div class="pz-hd"><h2>Everything points to one app.</h2><p>Your phone, site, Google profile, calendar and invoices all read and write to the same place.</p></div>'
+  '<figure class="pz-fig pz-hub" data-in><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">%s%s</svg><div class="pz-hc"><b>Your app</b><span>One record per customer</span></div>%s</figure>%s'
+  % (''.join('<path class="pz-sp" style="--i:%d" pathLength="1" d="M50 55L%d %d"/>' % (k, x, y) for k, (_, x, y) in enumerate(_hub)),
+     ''.join('<path class="pz-sd" style="--dl:%.1fs" pathLength="1" d="M%d %dL50 55"/>' % (k * .6, x, y) for k, (_, x, y) in enumerate(_hub)),
+     ''.join('<span class="pz-hn" style="left:%d%%;top:%d%%">%s</span>' % (x, y, n) for n, x, y in _hub), _pzfig(5, 'Hub', 'Six sources, one centre; dots travel inward.')))
+# P09 globe of connected tools
+_gl = ''.join('<ellipse class="pz-gm" style="animation-delay:-%.1fs" cx="200" cy="200" rx="180" ry="180"/>' % (k * 2) for k in range(6))
+_gt = ''.join('<ellipse class="pz-gp" cx="200" cy="200" rx="180" ry="%d"/>' % r for r in (40, 90, 140))
+PZ09 = pz(9, 'dk', 'Globe of connected tools', 'Integrations',
+  '<div class="pz-two r"><figure class="pz-fig pz-gb" data-in><svg viewBox="0 0 400 400" aria-hidden="true"><circle class="pz-go" cx="200" cy="200" r="180"/>%s%s</svg>%s</figure>'
+  '<div><h2>Works with what you already use.</h2><p>No switching. The app connects to the calendar, inbox and books you already have.</p></div></div>%s'
+  % (_gt, _gl, ''.join('<span class="pz-gn" style="left:%d%%;top:%d%%"><i>0%d</i>%s</span>' % (x, y, k + 1, n) for k, (n, x, y) in enumerate([('Google Calendar', 70, 24), ('QuickBooks', 22, 34), ('Jobber', 64, 66), ('Gmail', 30, 74), ('Housecall Pro', 50, 46)])),
+     _pzfig(6, 'Connected', 'A turning globe; each tool you use is a point on it.')))
+# P10 steep curve
+PZ10 = pz(10, 'wh', 'Steep curve', 'Reports, the homepage',
+  '<div class="pz-two"><div><h2>Handled without you, month by month.</h2><p>Replies, reminders and follow-ups that went out on their own. It climbs as more of the business runs.</p></div>'
+  '<figure class="pz-fig pz-cv" data-in><svg viewBox="0 0 100 60" preserveAspectRatio="none" aria-hidden="true"><path class="pz-ax" d="M0 60H100M0 0V60"/>'
+  '<path class="pz-cl" pathLength="1" d="M0 59 C30 58 50 56 62 50 C74 44 84 28 100 2"/><path class="pz-ch" d="M0 59 C30 58 50 56 62 50 C74 44 84 28 100 2 V60 H0Z"/></svg>'
+  '%s</figure></div>%s'
+  % (''.join('<span class="pz-cm" style="left:%d%%;top:%.1f%%;--i:%d"><i></i>%s</span>' % (x, y, k, t) for k, (x, y, t) in enumerate([(10, 97, '12'), (40, 94, '180'), (62, 83, '950'), (82, 55, '2,400'), (100, 4, '5,000')])),
+     _pzfig(7, 'Handled', 'Sample data, example business.')))
+# P11 numbered problem list
+PZ11 = pz(11, 'wh', 'Numbered problem list', 'Any page&rsquo;s &ldquo;the problem&rdquo; section',
+  '<div class="pz-hd"><h2>Five reasons the phone wins.</h2></div><div class="pz-pl5">%s</div>'
+  % ''.join('<div data-in style="--i:%d"><span>0%d</span><h3>%s</h3><p>%s</p></div>' % (k, k + 1, h, t) for k, (h, t) in enumerate([
+      ('Timing', 'Calls come in while you are on a job.'), ('Hours', 'Half of them come in after you close.'), ('Memory', 'Callbacks get written on a hand and washed off.'),
+      ('Speed', 'Whoever answers first usually gets the job.'), ('Follow-up', 'A quote with no follow-up is a quote you gave away.')])))
+# P12 three pillars with a chip row
+PZ12 = pz(12, 'gy', 'Three pillars and a chip row', 'Everything we build, the audit',
+  '<div class="pz-chips">%s</div><div class="pz-p3">%s</div>'
+  % (''.join('<span>%s</span>' % t for t in ('Answering', 'Booking', 'Reminders', 'Quotes', 'Invoices', 'Reviews', 'Reports', 'Websites')),
+     ''.join('<div><span>[0%d]</span><h3>%s</h3><p>%s</p></div>' % (k + 1, h, t) for k, (h, t) in enumerate([
+         ('Get the work', 'Every call, form and message answered, and the good ones booked.'), ('Do the work', 'The day planned, the crew told, the customer kept in the loop.'), ('Get paid', 'Invoices out the day the job ends, chased until they are paid.')]))))
+# P13 numbered tabs that switch the panel (no script: radio buttons)
+_TB = [('Answer', 'Every call answered', [('6:14 PM', 'New number', 'Booked Tue 9 AM'), ('7:02 PM', 'Kim A.', 'Booked Wed 2 PM'), ('8:30 PM', 'Existing customer', 'Answered')]),
+       ('Book', 'Times offered, picked, confirmed', [('Tue 9 AM', 'New number', 'Confirmed'), ('Wed 2 PM', 'Kim A.', 'Confirmed'), ('Thu 8 AM', 'Dana R.', 'Reminder sent')]),
+       ('Quote', 'Followed up until a yes or a no', [('Day 2', 'Quote #1042', 'Checked in'), ('Day 5', 'Quote #1042', 'Questions answered'), ('Day 10', 'Quote #1042', 'Accepted')]),
+       ('Invoice', 'Sent the day the job ends', [('Fri', 'Split Rail Dr', 'Sent'), ('Mon', 'Split Rail Dr', 'Reminder'), ('Wed', 'Split Rail Dr', 'Paid')]),
+       ('Review', 'Asked at the right moment', [('Thu', 'Kim A.', 'Asked'), ('Thu', 'Kim A.', 'Left 5 stars'), ('Fri', 'Kim A.', 'Replied to')])]
+PZ13 = pz(13, 'wh', 'Numbered tabs', 'The homepage, Everything we build, Dispatch',
+  '<div class="pz-tabs">%s<div class="pz-tl">%s</div><div class="pz-tb">%s</div></div><p class="pz-note">Click a tab. Sample data.</p>'
+  % (''.join('<input type="radio" name="pz-t" id="pz-t%d"%s>' % (k, ' checked' if k == 0 else '') for k in range(5)),
+     ''.join('<label for="pz-t%d"><i>%d</i>%s</label>' % (k, k + 1, n) for k, (n, _, _) in enumerate(_TB)),
+     ''.join('<div class="pz-tp pz-tp%d"><div class="pz-tph"><b>%s</b><span>Example business</span></div>%s</div>' % (k, h, ''.join('<div class="r"><time>%s</time><span>%s</span><em>%s</em></div>' % r for r in rows)) for k, (_, h, rows) in enumerate(_TB))))
+# P14 stats row that counts up
+PZ14 = pz(14, 'dk', 'Stats row', 'The homepage, Reports, the audit',
+  '<div class="pz-hd"><h2>One month at an example business.</h2></div><div class="pz-stats">%s</div><p class="pz-note">Sample data, example business.</p>'
+  % ''.join('<div><b data-count="%d" data-suf="%s">%d%s</b><span>%s</span></div>' % (n, s, n, s, t) for n, s, t in ((412, '', 'Calls and messages answered'), (9, ' sec', 'Average first reply'), (63, '', 'Estimates booked'), (0, '', 'Times you were woken up'))))
+# P15 approval cards
+PZ15 = pz(15, 'gy', 'Drafts waiting for a yes', 'Proposals, Win-backs, Review replies',
+  '<div class="pz-two"><div><h2>Drafted. You make the call.</h2><p>Anything you want to see first waits for one tap. Everything else just goes.</p></div>'
+  '<div class="pz-ap" data-in>%s</div></div>'
+  % ''.join('<div class="pz-ac" style="--i:%d"><p class="h"><b>%s</b><span>%s</span></p><p class="m">%s</p><p class="f"><a class="y">Send</a><a>Edit</a><a>Skip</a></p></div>' % (k, a, b, c) for k, (a, b, c) in enumerate([
+      ('Win-back', 'Kim A., last job 14 months ago', 'Hi Kim, it has been a while since the install. Want us to take a look before winter? We have Thursday at 9 open.'),
+      ('Review reply', '5 stars from Dana R.', 'Thanks Dana. Glad the crew left it clean. We appreciate you.')])))
+# P16 floating card cluster
+PZ16 = pz(16, 'dt', 'Floating card cluster', 'Lead vetting, Messages, the homepage',
+  '<div class="pz-fc" data-in><div class="pz-fk a"><b>Jordan P.</b><span>New lead, Facebook</span><p><i class="b">Within 12 mi</i><i>Wants this week</i></p></div>'
+  '<div class="pz-fk b"><b>Dana R.</b><span>Property manager</span><p><i class="b">3 units</i><i>Repeat work</i></p></div>'
+  '<div class="pz-fk c"><b>Unknown number</b><span>Voicemail, 0:18</span><p><i class="u">Outside your area</i></p></div><h2>Good fits rise to the top.</h2></div>')
+# P17 question and answer panel
+PZ17 = pz(17, 'wh', 'Question and answer panel', 'Reports, Team assistant, the app',
+  '<div class="pz-two"><div><h2>Ask your business a question.</h2><p>Plain words in, a straight answer out, from your own numbers.</p></div>'
+  '<div class="pz-qa" data-in><p class="q">Which quotes are still open from last month?</p><p class="th"><i></i><i></i><i></i>Looking through 38 quotes</p>'
+  '<div class="a"><p>Four are still open, worth about a week of work. Two have had no follow-up yet.</p><div class="pz-bars">%s</div></div></div></div>'
+  % ''.join('<span style="--h:%d%%"><i></i><em>%s</em></span>' % (h, t) for h, t in ((90, 'Split Rail'), (64, 'Oak St'), (40, 'Hill Rd'), (22, 'Main St'))))
+# P18 board by stage
+_BD = [('New', [('Jordan P.', 'Facebook lead')]), ('Estimate booked', [('Kim A.', 'Wed 2 PM'), ('New number', 'Tue 9 AM')]), ('Quoted', [('Dana R.', 'Day 5 check-in')]), ('Won', [('Maria L.', 'Starts Mon')])]
+PZ18 = pz(18, 'gy', 'Board by stage', 'Quotes, Dispatch, the app',
+  '<div class="pz-hd"><h2>Every job, by where it stands.</h2></div><div class="pz-bd" data-in>%s</div>'
+  % ''.join('<div class="col" style="--i:%d"><p><b>%s</b><span>%d</span></p>%s</div>' % (k, n, len(c), ''.join('<div class="cd"><b>%s</b><span>%s</span></div>' % x for x in c)) for k, (n, c) in enumerate(_BD)))
+# P19 alternating split rows
+PZ19 = pz(19, 'wh', 'Alternating split rows', 'Any service page, three features in a row',
+  '<div class="pz-zz">%s</div>'
+  % ''.join('<div class="row%s" data-in><div><span>[0%d]</span><h3>%s</h3><p>%s</p></div><div class="pic"><div class="m">%s</div></div></div>' % (' r' if k % 2 else '', k + 1, h, t, m) for k, (h, t, m) in enumerate([
+      ('Confirmation the moment it books', 'Time, address and what to expect, by text.', '<p class="b">Booked: Wed 2:00 PM<br>14 Split Rail Dr</p>'),
+      ('Reminders before the visit', 'The day before and the morning of.', '<p class="b">Reminder: tomorrow at 2 PM. Reply 1 to confirm.</p><p class="y">1</p>'),
+      ('One tap to move it', 'They pick a new time. Your calendar updates.', '<p class="b">Moved to Thu 9:00 AM</p>')])))
+# P20 dated update cards
+PZ20 = pz(20, 'gy', 'Dated update cards', 'Our story, a what&rsquo;s-new page',
+  '<div class="pz-hd"><h2>Better every month.</h2></div><div class="pz-cg">%s</div>'
+  % ''.join('<div><time>%s</time><b>%s</b><p>%s</p></div>' % x for x in (('Nov 2026', 'After hours, rebuilt', 'Urgent calls now take the first slot instead of waking anyone.'), ('Oct 2026', 'One inbox for DMs', 'Facebook, Instagram and Google messages in one thread.'), ('Sep 2026', 'Quote follow-ups', 'Days 2, 5 and 10, then monthly, until a yes or a no.'), ('Aug 2026', 'Morning summary', 'What came in overnight, at 7 AM.'))))
+# P21 tool strip
+PZ21 = pz(21, 'wh', 'Tool strip', 'The homepage, Integrations',
+  '<div class="pz-ts"><div class="pz-tt">%s%s</div></div>'
+  % tuple([''.join('<span>%s</span>' % t for t in ('Google Calendar', 'QuickBooks', 'Jobber', 'Gmail', 'Housecall Pro', 'Google Business Profile', 'Facebook Lead Ads', 'Instagram', 'Thumbtack', 'Angi'))] * 2))
+# P22 horizon ending
+PZ22 = pz(22, 'dk pz-hzs', 'Horizon ending', 'The last section of every page',
+  '<div class="pz-hz"><div class="pz-fl"></div><div class="pz-mks">' + ''.join('<i style="--x:%dvw;animation-delay:-%.1fs"></i>' % (x, d) for x, d in ((-26, 0), (-12, 1.1), (0, 2.2), (12, 3.3), (26, 4.4), (-4, 5.5))) + '</div><div class="pz-ht"><h2>Your phone should not be your second job.</h2><div class="cta">%s%s</div></div></div>%s'
+  % (BOOK, AUDITLINK, _pzfig(8, 'The horizon', 'A floor running to the horizon, with markers coming toward you.')))
+PATTERNS = ('<section class="pz-top"><div class="w pz-ti"><p class="fu-lab">Patterns</p><h1>Every section, our way.</h1><p class="sub">Each pattern from Attio&rsquo;s site, redrawn in our style with sample data. Pick the ones you want; each says where it could go.</p>'
+            '<div class="pz-ix">%s</div><p class="pz-have">Already on the site: card marquee (After hours), bento grid (After hours), steps beside a sticky panel (After hours, Answering), live workflow (After hours), line graphs (Follow-up, Reports), chapter bar (A day with it), heat map (After hours).</p></div></section>'
+            % '%%IX%%' + PZ01 + PZ02 + PZ03 + PZ04 + PZ05 + PZ06 + PZ07 + PZ08 + PZ09 + PZ10 + PZ11 + PZ12 + PZ13 + PZ14 + PZ15 + PZ16 + PZ17 + PZ18 + PZ19 + PZ20 + PZ21 + PZ22)
+PATTERNS = PATTERNS.replace('%%IX%%', ''.join('<a href="#p%02d"><i>P%02d</i>%s</a>' % (n, n, nm) for n, nm in _PZ))
+
 PAGES = [
     ('everything', 'Everything we build', 'Every build Cinder makes for service businesses, in eight parts of the business. Each one is made for the business it goes into, and your free audit decides which ones you need.', EVERYTHING),
     ('websites', 'Websites', 'A website built for your business that loads fast on a phone, says what you do, and books the estimate from the page.', WEBSITES),
@@ -5076,4 +5340,5 @@ if __name__ == '__main__':
         (out / (slug + '.html')).write_text(doc)
     (out / 'free-audit.html').write_text(page('The free audit', 'A free fifteen-minute audit of your service business. We walk it from the first call to the last invoice, put a number on what it is costing you, and tell you what to fix first. You keep the plan.', '/free-audit', trans('free-audit', FAUDIT), css=PCSS))
     (out / 'index.html').write_text(page('Find out what your business is losing', H.DESC, '/', _home, css=PCSS))
+    (out / 'patterns.html').write_text(page('Patterns', 'Section patterns for review.', '/patterns', PATTERNS + CL, index=False, css=PCSS))
     print('pages', [p[0] for p in PAGES], V)

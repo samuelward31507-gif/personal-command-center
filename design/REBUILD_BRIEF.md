@@ -867,3 +867,6 @@ Added an Attio-style grid of five small product cards between the heat map and t
 
 ### 24z5. After hours: Attio patterns (Nov 28)
 Sam: the two diagrams looked the same, no transitions, wants a mix (split screens etc.) and Attio's patterns. attio.com research (homepage, /platform/workflows, /solutions/startup-crm): numbered step list beside a sticky product panel; live workflow diagrams with Running/Completed node states; looping card marquees; bento grids; alternating split rows; stats rows; floating card clusters. Applied: the seven-ways diagram became two drifting marquee rows of real messages (opposite directions); the decision diagram became a split screen on black: four steps scroll on the left, a sticky white workflow panel on the right ticks each node from Waiting to Completed and fills a blue rail as you go; the black opens from an inset rounded card to full width as you reach it (clip-path, page never pins). Gotcha: .rv is taken globally.
+
+### 24z6. /patterns review page (Nov 28)
+Sam asked to see every Attio pattern mocked up in our style so he can pick. Built /patterns (noindex, not in the menu): 22 numbered patterns (P01 announcement bar ... P22 horizon ending), each labelled with where it could go, sample data only, all four looks. Patterns already on the site are listed at the top. Waiting on his picks and his Attio screen recording.
