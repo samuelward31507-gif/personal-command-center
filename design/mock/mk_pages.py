@@ -594,7 +594,7 @@ CSS = r"""
 .smr-r>i{border-radius:0!important}.smr-r.y>i{box-shadow:0 0 0 2px #266df1}.smr-dm{--v:clamp(0,calc((var(--p,1) - .2)*4),1);position:absolute;right:0;width:1px;background:#17181a;opacity:var(--v)}.smr-dm::before,.smr-dm::after{content:"";position:absolute;left:-4px;width:9px;height:1px;background:#17181a}.smr-dm::before{top:0}.smr-dm::after{bottom:0}.smr-dm span{position:absolute;right:10px;top:50%;transform:translateY(-50%);padding:3px 0;background:#f3f4f6;font:500 12px/1 "Geist Mono",monospace;white-space:nowrap}.smr-dm.a{top:28px;height:calc(14% * .8)}.smr-dm.a span{color:#266df1}.smr-dm.a{background:#266df1}.smr-dm.a::before,.smr-dm.a::after{background:#266df1}.smr-dm.b{right:56px;top:28px;height:calc(100% * .8)}.smr-dm.b::before,.smr-dm.b::after{left:-4px}@media(max-width:860px){.smr-dm{display:none}}
 .ahm-m{position:relative}.ahm-col i{border-radius:1px!important}.ahm-col i.u{outline:1.5px solid #e5484e;outline-offset:2px}.ahm-q{position:absolute;left:-2px;right:-2px;top:50%;bottom:-2px;pointer-events:none;background:repeating-linear-gradient(-45deg,rgba(23,24,26,.13) 0 1px,transparent 1px 8px);box-shadow:inset 0 1px 0 #17181a;opacity:clamp(0,calc(var(--p,1)*2.4 - .8),1)}.ahm-q span{position:absolute;right:0;top:-20px;font:500 11px/1 "Geist Mono",monospace;color:#4a4d53;background:#fff;padding-left:6px}.ahm-co{position:absolute;z-index:2;transform:translate(18px,-50%);padding:5px 8px;background:#fff;box-shadow:0 0 0 1px #17181a;font:500 11px/1 "Geist Mono",monospace;color:#17181a;white-space:nowrap;opacity:clamp(0,calc(var(--p,1)*2.4 - 1.2),1)}.ahm-co::before{content:"";position:absolute;right:100%;top:50%;width:14px;height:1px;background:#17181a}.ahm-co.r{transform:translate(calc(-100% - 18px),-50%)}.ahm-co.r::before{right:auto;left:100%}@media(max-width:860px){.ahm-co,.ahm-q span{display:none}}
 /* the numbers */
-.evd{position:relative;border-top:1px solid var(--ln)}.evd.wh{background:#fff}.evd.gy{background:#f3f4f6}.evd.dt{background:#fcfcfd radial-gradient(circle,#d3d6de .8px,transparent 1.2px) 0 0/10px 10px}.evd.dk{background:#101010;color:#fff;border-top-color:#101010}
+.evd{position:relative;border-top:1px solid var(--ln)}.evd.wh{background:#fff}.evd.gy{background:#f3f4f6}.evd.dt{background:#fff}.evd.dt .evd-i{background:#fcfcfd radial-gradient(circle,#d3d6de .8px,transparent 1.2px) 0 0/10px 10px}.evd.dk{background:#101010;color:#fff;border-top-color:#101010}
 .evd.dk::after{content:"";position:absolute;left:0;right:0;bottom:0;height:180px;pointer-events:none;background:repeating-linear-gradient(90deg,rgba(255,255,255,.075) 0 1px,transparent 1px 7px);-webkit-mask-image:linear-gradient(0deg,#000,transparent);mask-image:linear-gradient(0deg,#000,transparent)}
 .evd-i{position:relative;z-index:1;border-left:1px solid var(--ln);border-right:1px solid var(--ln);padding:clamp(96px,8vw,150px) var(--pad)}.evd.dk .evd-i{border-color:var(--dl)}
 .evd-h{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:24px 64px;align-items:end}.evd-h h2{margin:22px 0 0;max-width:12em;font:400 clamp(38px,4.2vw,76px)/1.03 Georgia,"Times New Roman",serif;letter-spacing:-.03em}.evd-h>p{margin:0;max-width:26em;font-size:clamp(16px,1.1vw,19px);line-height:1.45;color:var(--t2)}
@@ -617,6 +617,37 @@ CSS = r"""
 .evd-l b{display:block;white-space:nowrap;font:500 clamp(26px,2.3vw,40px)/1 "Geist Mono",monospace;letter-spacing:-.03em}.evd-l .st:last-child b{color:#e5484e}.evd-l p{margin:14px 0 0;font-size:15.5px;line-height:1.45;color:var(--t2)}
 @media(max-width:860px){.evd-h,.evd-b .r,.evd-c,.evd-n,.evd-l{grid-template-columns:minmax(0,1fr)}.evd-n>div{border-right:0;padding:24px 0;border-bottom:1px solid var(--dl)}.evd-n>div+div{padding-left:0}.evd-c .tube{height:200px}.evd-l .ln{display:none}.evd-l .sq{position:static;display:block;margin-bottom:12px}}
 
+.evd-g{--v:clamp(0,var(--p,1)*1.5,1);position:relative;margin-top:clamp(56px,5vw,96px);padding-top:34px}
+.evd-g .gp-rl{position:absolute;left:calc(var(--lw) + 0px);right:0;top:0;height:14px;border-bottom:1px solid #17181a}.evd-g{--lw:clamp(220px,22vw,340px)}
+.evd-g .gp-rl i{position:absolute;left:calc(var(--x)*1%);bottom:0;width:1px;height:6px;background:#17181a}.evd-g .gp-rl i:nth-child(odd){height:10px}
+.evd-g .gp-rl em{position:absolute;bottom:14px;left:0;transform:translateX(-50%);font:500 10.5px/1 "Geist Mono",monospace;font-style:normal;color:#8a8d93}
+.evd-g .gp-row{display:grid;grid-template-columns:var(--lw) minmax(0,1fr);align-items:center;margin-top:26px}
+.evd-g .gp-lb{margin:0;padding-right:24px;font-size:15px;line-height:1.4;color:var(--t2)}.evd-g .gp-lb b{display:block;margin-bottom:4px;font-size:clamp(40px,3.6vw,64px);font-weight:600;letter-spacing:-.05em;line-height:1;color:#17181a}.evd-g .gp-row.k .gp-lb b{color:#266df1}
+.evd-g .gp-tr{position:relative;height:44px;background:#fff;box-shadow:inset 0 0 0 1px #17181a}
+.evd-g .gp-tr u{position:absolute;left:0;top:0;bottom:0;width:calc(var(--w)*1%*var(--v));background:#266df1}.evd-g .gp-tr u.h{background:repeating-linear-gradient(-45deg,rgba(23,24,26,.45) 0 1px,transparent 1px 7px),#f3f4f6;box-shadow:inset -1.5px 0 0 #17181a}
+.evd-g .gp-br{--o:clamp(0,calc(var(--p,1)*3 - 1.8),1);position:relative;margin:14px 0 0 var(--lw);height:40px;opacity:var(--o)}
+.evd-g .gp-br::before{content:"";position:absolute;left:calc(var(--b)*1%);width:calc((var(--a) - var(--b))*1%);top:0;height:12px;border:1.5px solid #e5484e;border-top:0}
+.evd-g .gp-br span{position:absolute;left:calc((var(--a) + var(--b))/2*1%);top:20px;transform:translateX(-50%);background:#fcfcfd;padding:0 6px;white-space:nowrap;font:500 12px/1 "Geist Mono",monospace;color:#e5484e}
+.evd-g .gp-nx{display:grid;grid-template-columns:var(--lw) minmax(0,1fr);align-items:center;row-gap:8px;margin-top:clamp(36px,3.4vw,56px);padding-top:26px;border-top:1px solid var(--ln)}.evd-g .gp-nx b{font-size:clamp(40px,3.6vw,64px);font-weight:600;letter-spacing:-.05em;line-height:1;color:#e5484e}.evd-g .gp-nx p{margin:0;max-width:30em;font-size:clamp(16px,1.15vw,19px);line-height:1.45}.evd-g .gp-nx .evd-s{grid-column:2}
+.evd-w{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(24px,3.6vw,64px);margin-top:clamp(56px,5vw,96px)}
+.evd-w b{display:block;font-size:clamp(44px,4.2vw,76px);font-weight:600;letter-spacing:-.05em;line-height:1}.evd-w .wf1 b{color:#e5484e}.evd-w .wf2 b{color:#266df1}
+.evd-w .gr{display:grid;grid-template-columns:repeat(10,1fr);gap:4px;margin-top:22px;padding:12px;background:#fff;box-shadow:inset 0 0 0 1px #17181a}
+.evd-w .gr i{aspect-ratio:1;box-shadow:inset 0 0 0 1px #c9ccd3;position:relative}
+.evd-w .gr i.f::after{content:"";position:absolute;inset:0;opacity:clamp(0,calc(var(--p,1)*170 - var(--k)),1);background:#17181a}
+.evd-w .wf1 .gr i.f::after{background:repeating-linear-gradient(-45deg,#e5484e 0 1.2px,transparent 1.2px 4px);box-shadow:inset 0 0 0 1px #e5484e}.evd-w .wf2 .gr i.f::after{background:#266df1}
+.evd-w p{margin:18px 0 0;font-size:clamp(15.5px,1.1vw,18px);line-height:1.4}
+.evd-j{--v:clamp(0,var(--p,1)*1.5,1);display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:clamp(32px,5vw,96px);margin-top:clamp(56px,5vw,96px);align-items:end}
+.evd-j .tl{position:relative;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));height:clamp(360px,32vw,460px);padding-left:48px;border-left:1px solid var(--ln);background:linear-gradient(var(--ln),var(--ln)) 0 calc(100% - 128px - (100% - 128px)*.5)/100% 1px no-repeat}
+.evd-j .ax{position:absolute;left:0;right:0;bottom:128px;height:1.5px;background:#17181a}
+.evd-j .yl{position:absolute;left:8px;top:0;font:500 10.5px/1 "Geist Mono",monospace;color:#8a8d93}.evd-j .y5{top:calc((100% - 128px)*.5 - 5px)}
+.evd-j .sp{--s:clamp(0,calc((var(--v) - var(--i)*.18)*2.4),1);position:relative;height:100%}
+.evd-j .stem{position:absolute;left:0;bottom:128px;width:1.5px;height:calc((100% - 128px)*var(--h)/100*var(--s));background:#17181a}.evd-j .sp:nth-child(4) .stem{background:#266df1}
+.evd-j .sp>b{position:absolute;left:14px;bottom:calc(128px + (100% - 128px)*var(--h)/100*var(--s) - 18px);font-size:clamp(32px,2.8vw,50px);font-weight:600;letter-spacing:-.05em;line-height:1;opacity:var(--s)}
+.evd-j .dot{position:absolute;left:-5px;bottom:123px;width:11px;height:11px;background:#fff;box-shadow:0 0 0 1.5px #17181a}.evd-j .sp:nth-child(4) .dot{background:#266df1;box-shadow:0 0 0 1.5px #266df1}
+.evd-j em{position:absolute;left:0;bottom:92px;font:500 12px/1 "Geist Mono",monospace;font-style:normal;color:#17181a}
+.evd-j .sp p{position:absolute;left:0;right:16px;top:calc(100% - 78px);margin:0;font-size:14.5px;line-height:1.35;color:var(--t2)}.evd-j .sp .evd-s{position:absolute;left:0;right:16px;top:calc(100% - 32px);margin:0}
+.evd-j .res{padding:28px 28px 30px;background:#17181a;color:#fff}.evd-j .res .fu-lab{color:#8f9197}.evd-j .res b{display:block;margin-top:18px;font-size:clamp(72px,7vw,128px);font-weight:600;letter-spacing:-.06em;line-height:.9;color:#7fa8f7}.evd-j .res p:not(.fu-lab){margin:16px 0 0;font-size:16px;line-height:1.45;color:#c9cbd0}.evd-j .res .evd-s{color:#8f9197;text-decoration-color:#3a3b40}
+@media(max-width:860px){.evd-g{--lw:0px}.evd-g .gp-br span{left:auto;right:0;transform:none}.evd-g .gp-row,.evd-g .gp-nx{grid-template-columns:minmax(0,1fr)}.evd-g .gp-lb{margin-bottom:12px}.evd-g .gp-nx .evd-s{grid-column:1}.evd-g .gp-rl{display:none}.evd-g .gp-br{margin-left:0}.evd-w,.evd-j{grid-template-columns:minmax(0,1fr)}.evd-j .tl{height:400px;padding-left:28px}.evd-j .sp p{font-size:13px}.evd-j .sp .evd-s{display:none}.evd-j .sp>b{font-size:28px}}
 /* the full picture */
 .fx{border-top:1px solid var(--ln)}.fx-a,.fx-q{background:#fff}.fx-b{background:#f3f4f6}.fx-c2{background:#fcfcfd radial-gradient(circle,#d3d6de .8px,transparent 1.2px) 0 0/10px 10px}
 .fx-i{border-left:1px solid var(--ln);border-right:1px solid var(--ln);padding:clamp(88px,7vw,140px) var(--pad)}
@@ -5621,7 +5652,7 @@ EVID = {
  'answering': ('bars', 'What happens to a call nobody picks up.', 'Three numbers from people who measure calls for a living.',
                [(27, '%', 'of calls to home services businesses are never answered.', 'invoca'), (85, '%', 'of those callers hang up and call the next company instead of waiting.', 'pmmag'),
                 (21, '&times;', 'more likely to qualify a lead reached in 5 minutes than one reached in 30.', 'mit')]),
- 'phone-agent': ('compare', 'You probably answer fewer calls than you think.', 'Owners asked to guess their answer rate said 97%. The call data says something else.',
+ 'phone-agent': ('gap', 'You probably answer fewer calls than you think.', 'Owners asked to guess their answer rate said 97%. The call data says something else.',
                  [(97, '%', 'What owners estimate they answer', 'sd'), (73, '%', 'What home services businesses actually answer', 'invoca'), (85, '%', 'of unanswered callers call the next company', 'pmmag')]),
  'website-chat': ('nums', 'Your website is where they decide.', 'And most businesses answer a question long after the visitor has left.',
                   [(98, '%', 'of consumers search online before hiring a home services business.', 'callrail'), (3, '%', 'of businesses reply to a new lead within 5 minutes.', 'np'),
@@ -5634,10 +5665,10 @@ EVID = {
  'after-hours': ('nums', 'Closed is when the phone keeps ringing.', 'The same rules apply at 9 PM as at 9 AM. Most businesses just are not there.',
                  [(27, '%', 'of calls to home services businesses go unanswered, before counting nights and weekends.', 'invoca'),
                   (85, '%', 'of callers who reach nobody call the next company.', 'pmmag'), (21, '&times;', 'better odds when the reply comes in the first 5 minutes.', 'mit')]),
- 'reminders': ('bars', 'People want to be reminded. It works.', 'What homeowners ask for, and what reminders do to no-shows.',
-               [(69, '%', 'of homeowners want an appointment confirmation by text or email.', 'hcp'), (61, '%', 'want an &ldquo;on my way&rdquo; text.', 'hcp'),
-                (56, '%', 'want a reminder the day before.', 'hcp'), (38, '%', 'fewer missed appointments with text reminders in one clinical study.', 'bmc')]),
- 'websites': ('compare', 'Being found is not the same as being chosen.', 'Nearly everyone looks you up first. Most listings let them down.',
+ 'reminders': ('journey', 'People want to be reminded. It works.', 'Three messages homeowners ask for, placed where they land in the week. And what reminders do to no-shows.',
+               [(69, 'Booked', 'Want a confirmation by text or email', 'hcp'), (56, 'Day before', 'Want a reminder the day before', 'hcp'),
+                (61, 'On the way', 'Want an &ldquo;on my way&rdquo; text', 'hcp'), (38, '', 'fewer missed appointments when patients got a text reminder, in one clinical study.', 'bmc')]),
+ 'websites': ('waffle', 'Being found is not the same as being chosen.', 'Nearly everyone looks you up first. Most listings let them down.',
               [(98, '%', 'Search online before hiring a home services business', 'callrail'), (85, '%', 'Home services listings with wrong or missing details', 'localiq'),
                (45, '%', 'Now ask AI tools for local business recommendations', 'bl')]),
 }
@@ -5651,9 +5682,28 @@ def evidence(slug, body):
         inner = '<div class="evd-c" data-in=".15">%s</div>' % ''.join('<div class="col%s" style="--w:%d;--i:%d"><div class="tube"><i></i><b data-count="%d" data-suf="%s">%d%s</b></div><p>%s</p>%s</div>' % (' k' if k == 1 else '', n, k, n, html_unescape_suf(s), n, s, t, _sl(src)) for k, (n, s, t, src) in enumerate(rows))
     elif kind == 'nums':
         inner = '<div class="evd-n">%s</div>' % ''.join('<div><b data-count="%d" data-suf="%s">%d%s</b><p>%s</p>%s</div>' % (n, html_unescape_suf(s), n, s, t, _sl(src)) for n, s, t, src in rows)
+    elif kind == 'gap':
+        (a, _, ta, sa), (b, _, tb, sb), (c, _, tc, sc) = rows
+        ticks = ''.join('<i style="--x:%d"><em>%d</em></i>' % (x, x) for x in range(0, 101, 10))
+        inner = ('<div class="evd-g" data-in=".2"><div class="gp-rl">%s</div>'
+                 '<div class="gp-row"><p class="gp-lb"><b>%d%%</b>%s<br>%s</p><div class="gp-tr"><u class="h" style="--w:%d"></u></div></div>'
+                 '<div class="gp-row k"><p class="gp-lb"><b>%d%%</b>%s<br>%s</p><div class="gp-tr"><u style="--w:%d"></u></div></div>'
+                 '<div class="gp-br" style="--a:%d;--b:%d"><span>The gap: %d points</span></div>'
+                 '<div class="gp-nx"><b>%d%%</b><p>%s</p>%s</div></div>') % (ticks, a, ta, _sl(sa), a, b, tb, _sl(sb), b, a, b, a - b, c, tc, _sl(sc))
+    elif kind == 'waffle':
+        cols = []
+        for k, (n, s_, t, src) in enumerate(rows):
+            cells = ''.join('<i%s style="--k:%d"></i>' % (' class="f"' if j < n else '', j) for j in range(100))
+            cols.append('<div class="wf wf%d"><b data-count="%d" data-suf="%%">%d%%</b><div class="gr">%s</div><p>%s</p>%s</div>' % (k, n, n, cells, t, _sl(src)))
+        inner = '<div class="evd-w" data-in=".2">%s</div>' % ''.join(cols)
+    elif kind == 'journey':
+        st = ''.join('<div class="sp" style="--h:%d;--i:%d"><b>%d%%</b><i class="stem"></i><i class="dot"></i><em>%s</em><p>%s</p>%s</div>' % (n, k, n, lab, t, _sl(src)) for k, (n, lab, t, src) in enumerate(rows[:3]))
+        n, _, t, src = rows[3]
+        inner = ('<div class="evd-j" data-in=".2"><div class="tl"><i class="ax"></i><span class="yl">100%%</span><span class="yl y5">50%%</span>%s</div>'
+                 '<div class="res"><p class="fu-lab">The result</p><b data-count="%d" data-suf="%%">%d%%</b><p>%s</p>%s</div></div>') % (st, n, n, t, _sl(src))
     else:
         inner = '<div class="evd-l" data-in=".15"><i class="ln"></i>%s</div>' % ''.join('<div class="st" style="--i:%d"><i class="sq"></i><b>%s</b><p>%s</p>%s</div>' % (k, a, t, _sl(src)) for k, (a, t, src) in enumerate(rows))
-    theme = {'bars': 'wh', 'compare': 'dt', 'nums': 'dk', 'ladder': 'gy'}[kind]
+    theme = {'bars': 'wh', 'compare': 'dt', 'nums': 'dk', 'ladder': 'gy', 'gap': 'dt', 'waffle': 'dt', 'journey': 'wh'}[kind]
     sec = ('<section class="evd evd-%s %s"><div class="w evd-i"><div class="evd-h"><div><p class="fu-lab">The numbers</p><h2>%s</h2></div><p>%s</p></div>%s'
            '<p class="evd-x">Industry research, not results from our clients. Links open the source.</p></div></section>' % (kind, theme, h, sub, inner))
     m = re.search(r'<section class="fx[" ]', body) or re.search(r'<section class="(?:ahq|rmq|smq|paq|wcq|aq|fq fq-t)[" ]', body)
