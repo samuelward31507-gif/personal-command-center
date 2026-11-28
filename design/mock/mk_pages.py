@@ -456,6 +456,52 @@ CSS = r"""
 
 
 
+
+/* every way in: two drifting rows */
+.ahu{border-top:1px solid var(--ln);background:#f3f4f6;overflow:hidden}.ahu-i{border-left:1px solid var(--ln);border-right:1px solid var(--ln);padding:clamp(96px,8vw,150px) var(--pad) 0}
+.ahu-h{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:24px 64px;align-items:end}.ahu-h h2{margin:22px 0 0;max-width:10em;font:400 clamp(40px,4.4vw,80px)/1.02 Georgia,"Times New Roman",serif;letter-spacing:-.03em}.ahu-h>p{margin:0;max-width:26em;font-size:clamp(16px,1.1vw,19px);line-height:1.45;color:var(--t2)}
+.ahu-m{display:grid;gap:14px;margin-top:clamp(56px,5vw,90px);-webkit-mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent);mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent)}
+.ahu-row{overflow:hidden}.ahu-tr{display:flex;gap:14px;width:max-content;animation:ahut 60s linear infinite}.ahu-rr .ahu-tr{animation-direction:reverse;animation-duration:70s}
+@keyframes ahut{to{transform:translateX(calc(-50% - 7px))}}
+.ahu-k{flex:none;width:300px;padding:16px 18px;border-radius:14px;background:#fff;box-shadow:0 0 0 1px rgba(23,24,26,.07),0 14px 30px -24px rgba(30,40,110,.45)}
+.ahu-k .t{display:flex;align-items:center;gap:8px;margin:0;font:500 11.5px/1 "Geist Mono",monospace;color:#8a8d93}.ahu-k .t svg,.ahu-ch svg{flex:none;width:15px;height:15px;fill:none;stroke:#17181a;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}.ahu-k .t span{color:#17181a}.ahu-k .t time{margin-left:auto}
+.ahu-k b{display:block;margin-top:12px;font-size:15.5px;line-height:1.35;font-weight:500}.ahu-k em{display:flex;align-items:center;gap:7px;margin-top:12px;font:500 11.5px/1 "Geist Mono",monospace;font-style:normal;color:#17181a}.ahu-k em::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+.ahu-k.xb em{color:#266df1}.ahu-k.xu{box-shadow:inset 3px 0 0 #e5484e,0 0 0 1px rgba(23,24,26,.07),0 14px 30px -24px rgba(30,40,110,.45)}.ahu-k.xu em{color:#e5484e}
+.ahu-f{display:flex;justify-content:space-between;align-items:center;gap:20px;padding:clamp(40px,3.6vw,64px) var(--pad) clamp(96px,8vw,150px);border-left:1px solid var(--ln);border-right:1px solid var(--ln)}
+.ahu-ch{display:flex;flex-wrap:wrap;gap:8px}.ahu-ch span{display:flex;align-items:center;gap:7px;padding:8px 12px;border-radius:999px;background:#fff;box-shadow:0 0 0 1px #e6e7eb;font-size:13px}.ahu-f>p{margin:0;font:500 11px/1 "Geist Mono",monospace;color:var(--t3)}
+@media(prefers-reduced-motion:reduce){.ahu-tr{animation:none}}
+/* the black opens to full width, then a split screen with a live workflow */
+.ahk{--e:clamp(0,calc(var(--p,1)*1.5),1);position:relative;color:#fff}
+.ahk-bg{position:absolute;inset:0;background:#101010;clip-path:inset(0 calc((1 - var(--e))*6vw) 0 round calc((1 - var(--e))*32px))}
+.ahk-bg::after{content:"";position:absolute;left:0;right:0;bottom:0;height:220px;background:repeating-linear-gradient(90deg,rgba(255,255,255,.075) 0 1px,transparent 1px 7px);-webkit-mask-image:linear-gradient(0deg,#000,transparent);mask-image:linear-gradient(0deg,#000,transparent)}
+.ahk-i{position:relative;border-left:1px solid var(--dl);border-right:1px solid var(--dl);padding:clamp(96px,8vw,150px) var(--pad) clamp(140px,11vw,200px)}
+.ahk-h .fu-lab{color:#8f9197}.ahk-h h2{margin:22px 0 0;max-width:10em;font:400 clamp(40px,4.4vw,80px)/1.02 Georgia,"Times New Roman",serif;letter-spacing:-.03em}
+.ahk-g{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:clamp(32px,5vw,96px);margin-top:clamp(40px,4vw,72px)}
+.ahk-s{--a:clamp(0,calc((var(--p,0) - .35)*6),1);min-height:62vh;display:flex;flex-direction:column;justify-content:center;opacity:calc(.25 + var(--a)*.75);transition:opacity .2s}
+.ahk-s span{font:500 12px/1 "Geist Mono",monospace;color:#7fa8f7}.ahk-s h3{margin:14px 0 0;font:400 clamp(28px,2.6vw,44px)/1.08 Georgia,"Times New Roman",serif;letter-spacing:-.025em}.ahk-s p{margin:14px 0 0;max-width:24em;font-size:clamp(16px,1.12vw,19px);line-height:1.5;color:#a3a5aa}
+.ahk-r{position:relative}.ahk-p{position:sticky;top:calc(50vh - 290px);padding:20px 22px 16px;border-radius:18px;background:#fff;color:#17181a}
+.ahk-ph{display:flex;align-items:center;gap:10px;padding-bottom:16px;border-bottom:1px solid #ececef;font-size:15px}.ahk-ph b{font-weight:600}.ahk-ph span{color:#8a8d93;font-size:13px}
+.ahk-ph em{display:flex;align-items:center;gap:7px;margin-left:auto;padding:6px 10px;border-radius:999px;background:#eef3fe;font:500 11px/1 "Geist Mono",monospace;font-style:normal;color:#266df1}.ahk-ph em i{width:6px;height:6px;border-radius:50%;background:#266df1;animation:ahkp 1.6s ease-in-out infinite}
+@keyframes ahkp{50%{opacity:.25}}
+.ahk-f{position:relative;display:grid;gap:14px;padding:20px 0 6px 34px}
+.ahk-rail{position:absolute;left:10px;top:34px;bottom:30px;width:2px;border-radius:1px;background:#ececef}.ahk-rail u{position:absolute;left:0;right:0;top:0;height:calc(clamp(0,var(--p,1)*1.12,1)*100%);border-radius:1px;background:#266df1}
+.ahk-n{--r:clamp(0,calc((var(--p,1)*4.4 - var(--n))*4),1);position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 12px;padding:13px 15px;border-radius:12px;background:#fff;box-shadow:0 0 0 1px color-mix(in srgb,#266df1 calc(var(--r)*100%),#e6e7eb)}
+.ahk-n::before{content:"";position:absolute;left:-30px;top:17px;width:12px;height:12px;border-radius:50%;background:#fff;box-shadow:inset 0 0 0 2px color-mix(in srgb,#266df1 calc(var(--r)*100%),#d3d6de)}
+.ahk-n::after{content:"";position:absolute;left:-26px;top:21px;width:4px;height:4px;border-radius:50%;background:#266df1;opacity:var(--r)}
+.ahk-n .k{grid-column:1/-1;margin:0;font:500 10.5px/1 "Geist Mono",monospace;text-transform:uppercase;letter-spacing:.06em;color:#9a9da3}.ahk-n b{font-size:15.5px;font-weight:600}.ahk-n>span{grid-column:1;font:500 11.5px/1.3 "Geist Mono",monospace;color:#6f7177}
+.ahk-n em{grid-column:2;grid-row:2/4;align-self:center;display:grid;font:500 11px/1 "Geist Mono",monospace;font-style:normal}.ahk-n em i{grid-area:1/1;display:flex;align-items:center;gap:6px;padding:6px 9px;border-radius:999px;font-style:normal}
+.ahk-n .w8{background:#f3f4f6;color:#8a8d93;opacity:calc(1 - var(--r))}.ahk-n .ok{background:#eef3fe;color:#266df1;opacity:var(--r)}.ahk-n .ok::before{content:"";width:8px;height:5px;margin-top:-2px;border-left:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:rotate(-45deg)}
+.ahk-b{--r:clamp(0,calc((var(--p,1)*4.4 - var(--n))*4),1);position:relative;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.ahk-b::before{content:"";position:absolute;left:-30px;top:50%;width:12px;height:12px;margin-top:-6px;border-radius:50%;background:#fff;box-shadow:inset 0 0 0 2px color-mix(in srgb,#266df1 calc(var(--r)*100%),#d3d6de)}
+.ahk-b span{display:flex;align-items:center;justify-content:center;gap:6px;padding:12px 6px;border-radius:10px;background:#f6f7f9;box-shadow:0 0 0 1px #eceef1;font:500 11.5px/1 "Geist Mono",monospace;color:#8a8d93;transition:none}
+.ahk-b span::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+.ahk-b .xb{color:color-mix(in srgb,#266df1 calc(var(--r)*100%),#8a8d93)}.ahk-b .xa{color:color-mix(in srgb,#17181a calc(var(--r)*100%),#8a8d93)}.ahk-b .xu{color:color-mix(in srgb,#e5484e calc(var(--r)*100%),#8a8d93)}
+.ahk-x{margin:14px 0 0;font:500 11px/1 "Geist Mono",monospace;color:#9a9da3}
+.ahk-g:not(.sp-live){--p:1}
+@media(max-width:860px){.ahu-h,.ahk-g{grid-template-columns:minmax(0,1fr)}.ahu-k{width:250px}.ahu-f{flex-direction:column;align-items:flex-start}
+.ahk-bg{clip-path:inset(0 calc((1 - var(--e))*14px) 0 round calc((1 - var(--e))*20px))}.ahk-r{order:-1;position:sticky;top:64px;z-index:2}.ahk-p{position:static;padding:14px 14px 10px}.ahk-ph{padding-bottom:10px}
+.ahk-f{gap:8px;padding:12px 0 2px 28px}.ahk-n{padding:9px 11px}.ahk-n b{font-size:13.5px}.ahk-n>span{display:none}.ahk-n .k{display:none}.ahk-x{display:none}.ahk-b{gap:5px}.ahk-b span{padding:8px 2px;font-size:10px}.ahk-rail{left:8px}.ahk-n::before,.ahk-b::before{left:-26px}.ahk-n::after{left:-22px}
+.ahk-s{min-height:52vh}}
 /* the details grid */
 .ahg{border-top:1px solid var(--ln);background:#fff}.ahg-i{border-left:1px solid var(--ln);border-right:1px solid var(--ln);padding:clamp(96px,8vw,150px) var(--pad)}
 .ahg-h h2{margin:22px 0 0;max-width:12em;font:400 clamp(40px,4.4vw,80px)/1.02 Georgia,"Times New Roman",serif;letter-spacing:-.03em}
@@ -1855,6 +1901,37 @@ AHGRID = ('<section class="ahg"><div class="w ahg-i"><div class="ahg-h"><p class
              _aic('web'), _aic('text'), _aic('call'),
              ''.join('<div class="ahg-r x%s" style="--i:%d"><time>%s</time><span>%s%s</span><b>%s</b></div>' % (c, k, t, _aic(ic), who, res) for k, (t, ic, who, res, c) in enumerate(_LOG))))
 AFTER_HOURS = AH4HERO + AH4FLOW + AHDIAG + AHMAP + AHGRID + AH4MORN + AHQ + CL
+
+# every way in, as two rows of real messages drifting past (an Attio-style marquee)
+_MQ1 = [('call', 'Call', '6:14 PM', 'Need a quote for next week', 'Booked Tue 9 AM', 'b'), ('fb', 'Facebook lead', '6:52 PM', 'Jordan P. filled in the form', 'Texted in 6 seconds', 'a'),
+        ('web', 'Website quote', '7:02 PM', 'New install, is next week possible?', 'Booked Wed 2 PM', 'b'), ('text', 'Text', '8:15 PM', 'Are you open Saturday?', 'Answered', 'a'),
+        ('mail', 'Email', '9:05 PM', 'Three units, need a site visit', 'Booked Thu 8 AM', 'b'), ('vm', 'Voicemail', '10:20 PM', 'Voicemail, 0:18', 'Texted back', 'a')]
+_MQ2 = [('g', 'Google message', '11:40 PM', 'Do you work in Monument?', 'Answered', 'a'), ('call', 'Call', '2:07 AM', 'Something stopped working', 'First slot, 7 AM', 'u'),
+        ('mail', 'Email', '4:30 AM', 'Question about my invoice', 'Booked Fri 8 AM', 'b'), ('web', 'Website quote', '5:58 AM', 'A repair, this week', 'Two times offered', 'a'),
+        ('text', 'Text', '6:20 AM', 'Can you come earlier?', 'Moved to 8 AM', 'b'), ('fb', 'Facebook lead', '6:41 AM', 'Asked about a free estimate', 'Booked Mon 10 AM', 'b')]
+def _mqc(r):
+    return ''.join('<div class="ahu-k x%s"><p class="t">%s<span>%s</span><time>%s</time></p><b>%s</b><em>%s</em></div>' % (c, _aic(ic), ch, t, txt, res) for ic, ch, t, txt, res, c in r)
+AHMARQ = ('<section class="ahu"><div class="w ahu-i"><div class="ahu-h"><div><p class="fu-lab">Every way in</p><h2>Seven ways in. All of it answered.</h2></div>'
+          '<p>Calls, voicemail, texts, email, website quotes, Facebook lead ads and Google messages. Whichever one they use after you close, it gets a reply.</p></div></div>'
+          '<div class="ahu-m"><div class="ahu-row"><div class="ahu-tr">%s%s</div></div><div class="ahu-row ahu-rr"><div class="ahu-tr">%s%s</div></div></div>'
+          '<div class="w ahu-f"><div class="ahu-ch">%s</div><p>Example business. Sample data.</p></div></section>'
+          % (_mqc(_MQ1), _mqc(_MQ1), _mqc(_MQ2), _mqc(_MQ2),
+             ''.join('<span>%s%s</span>' % (_aic(k), n) for k, n in (('call', 'Calls'), ('vm', 'Voicemail'), ('text', 'Texts'), ('mail', 'Email'), ('web', 'Website quotes'), ('fb', 'Facebook lead ads'), ('g', 'Google')))))
+# the black opens out of a card into full width as you reach it; inside, a split screen: steps scroll on the left, a live workflow on the right lights up as you go
+_KS = [('Comes in', 'Any channel, any hour. The workflow starts the second it lands.'),
+       ('Reply goes out', 'In seconds, in your wording, with one question back so it knows what they need.'),
+       ('Sorted by your rules', 'A new job, a question, something that can&rsquo;t wait, or not a fit. You decide what each one gets.'),
+       ('Handled, then logged', 'Booked, answered or given the first slot. Every word is saved for your 7 AM summary.')]
+_KN = [('Trigger', 'Message comes in', 'Any of seven channels'), ('Reply', 'Reply goes out', 'Sent in 9 seconds'), ('Sort', 'What do they need?', 'Your rules'), ('', '', ''), ('Log', 'Added to your 7 AM summary', 'Every word saved')]
+AHWORK = ('<section class="ahk" data-in><div class="ahk-bg"></div><div class="w ahk-i"><div class="ahk-h"><p class="fu-lab">How it works</p><h2>One message, start to finish.</h2></div>'
+          '<div class="ahk-g" data-sp="all"><div class="ahk-l">%s</div>'
+          '<div class="ahk-r"><div class="ahk-p"><div class="ahk-ph"><b>After hours</b><span>Workflow</span><em><i></i>Live</em></div><div class="ahk-f"><i class="ahk-rail"><u></u></i>%s</div>'
+          '<p class="ahk-x">Example business. Sample data.</p></div></div></div></div></section>'
+          % (''.join('<div class="ahk-s" data-in style="--i:%d"><span>0%d</span><h3>%s</h3><p>%s</p></div>' % (k, k + 1, h, t) for k, (h, t) in enumerate(_KS)),
+             ''.join(('<div class="ahk-n" style="--n:%d"><p class="k">%s</p><b>%s</b><span>%s</span><em><i class="w8">Waiting</i><i class="ok">Completed</i></em></div>' % (n, k, b, t) if b else
+                      '<div class="ahk-b" style="--n:%d">%s</div>' % (n, ''.join('<span class="x%s">%s</span>' % (c, l) for l, c in (('Booked', 'b'), ('Answered', 'a'), ('First slot', 'u'), ('Polite no', 'n')))))
+                     for n, (k, b, t) in enumerate([(a, b, c) for a, b, c in _KN]))))
+AFTER_HOURS = AH4HERO + AHMARQ + AHWORK + AHMAP + AHGRID + AH4MORN + AHQ + CL
 
 CSS_DESK = r"""
 /* ============ pieces the front-desk pages draw on ============ */

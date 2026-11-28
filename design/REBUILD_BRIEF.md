@@ -864,3 +864,6 @@ Sam: "no real diagrams... I don't really like the scroll thing." Replaced the ni
 
 ### 24z4. After hours: details grid (Nov 28)
 Added an Attio-style grid of five small product cards between the heat map and the morning section: replies that sound like your business (chat), your rules (toggles, "Wake me up: Never"), one thread per person, works on your number, every reply on the record (log). Gotcha: .pp, .st, .ch, .hd are taken globally; prefix grid classes (ahg-*).
+
+### 24z5. After hours: Attio patterns (Nov 28)
+Sam: the two diagrams looked the same, no transitions, wants a mix (split screens etc.) and Attio's patterns. attio.com research (homepage, /platform/workflows, /solutions/startup-crm): numbered step list beside a sticky product panel; live workflow diagrams with Running/Completed node states; looping card marquees; bento grids; alternating split rows; stats rows; floating card clusters. Applied: the seven-ways diagram became two drifting marquee rows of real messages (opposite directions); the decision diagram became a split screen on black: four steps scroll on the left, a sticky white workflow panel on the right ticks each node from Waiting to Completed and fills a blue rail as you go; the black opens from an inset rounded card to full width as you reach it (clip-path, page never pins). Gotcha: .rv is taken globally.
