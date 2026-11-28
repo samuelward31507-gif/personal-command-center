@@ -848,3 +848,6 @@ Sam: the hero receipt and the voicemail section were not liked; the sort was "we
 - Transition: the night shift. A long strip 6 PM to 7 AM travels sideways with the scroll on black, a big clock in the corner runs with it, ten items from every channel along the line (one red, rang on-call); at 7 AM morning rises from the bottom as a white sheet: "7:00 AM. Nothing is waiting on you." No shadows on moving layers.
 - Then the heat map, then on-call rota and rules on black (reveals now finish early), then the printed questions slip.
 Lesson: big blurred shadows on full-screen moving layers read as lag; keep moving layers flat.
+
+### 24y. Nobody gets woken up (Nov 28)
+Sam: "The owner shouldn't be getting woken up from a phone call after hours. The call should just be handled." Removed every on-call / rota / "wakes" claim site-wide (after-hours, day, questions, build_services copy, legacy questions source). Urgent now means: handled, booked into the first slot next morning, top of the list (red). The black section is now "Nobody gets woken up." with the next morning laid out (7 AM urgent first) instead of a rota. Never pitch waking anyone again.

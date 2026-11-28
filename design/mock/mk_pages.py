@@ -558,12 +558,12 @@ CSS = r"""
 .ahb-ln{position:absolute;left:0;right:0;top:66px;width:100%;height:20px;overflow:visible}.ahb-ln path{fill:none;stroke:rgba(255,255,255,.35);stroke-width:1.5;vector-effect:non-scaling-stroke;stroke-dasharray:1;stroke-dashoffset:calc(1 - clamp(0,calc(var(--p,1)*4 - .1),1))}
 .ahb-d{--v:clamp(0,calc(var(--p,1)*9 - var(--i)*.5 - .2),1);position:relative;display:grid;justify-items:center;align-content:start;gap:14px;text-align:center;opacity:calc(.25 + var(--v)*.75)}
 .ahb-d span{font:500 11px/1 "Geist Mono",monospace;text-transform:uppercase;letter-spacing:.06em;color:#8f9197}.ahb-d i{width:16px;height:16px;border-radius:50%;background:#101010;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.5)}
-.ahb-d b{font-size:clamp(13px,1vw,16px);font-weight:500;color:#a3a5aa}.ahb-d.on i{background:#fff;box-shadow:0 0 0 5px rgba(255,255,255,.12)}.ahb-d.on b{color:#fff;font-weight:600}.ahb-d em{font:500 11px/1 "Geist Mono",monospace;font-style:normal;color:#7fa8f7}
+.ahb-d b{font-size:clamp(13px,1vw,16px);font-weight:500;color:#a3a5aa}.ahb-d.on i{background:#e5484e;box-shadow:0 0 0 5px rgba(229,72,78,.18)}.ahb-d.on b{color:#fff;font-weight:600}.ahb-d em{font:500 11px/1 "Geist Mono",monospace;font-style:normal;color:#e5484e}
 .ahb-u{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:clamp(32px,5vw,96px);margin-top:clamp(80px,7vw,130px)}
 .ahb-uh h3{margin:0;font:400 clamp(30px,2.8vw,48px)/1.06 Georgia,"Times New Roman",serif;letter-spacing:-.025em}.ahb-uh p{margin:14px 0 0;font-size:clamp(15.5px,1.08vw,18.5px);color:#a3a5aa}
 .ahb-t{border-top:1px solid var(--dl)}
 .ahb-x{--v:clamp(0,calc(var(--p,1)*8 - var(--i)*.45 - .2),1);display:flex;align-items:center;justify-content:space-between;gap:24px;padding:18px 0;border-bottom:1px solid var(--dl);opacity:calc(.2 + var(--v)*.8);transform:translateX(calc((1 - var(--v))*14px))}
-.ahb-x p{margin:0;font-size:clamp(15.5px,1.1vw,19px);line-height:1.35}.ahb-x span{flex:none;padding:7px 12px;border-radius:999px;font:500 11.5px/1 "Geist Mono",monospace;box-shadow:inset 0 0 0 1px rgba(255,255,255,.25);color:#a3a5aa}.ahb-x.xu span{background:#fff;color:#101010;box-shadow:none}
+.ahb-x p{margin:0;font-size:clamp(15.5px,1.1vw,19px);line-height:1.35}.ahb-x span{flex:none;padding:7px 12px;border-radius:999px;font:500 11.5px/1 "Geist Mono",monospace;box-shadow:inset 0 0 0 1px rgba(255,255,255,.25);color:#a3a5aa}.ahb-x.xu span{background:#fff;color:#101010;box-shadow:none}.ahb-x.xu span::before{content:"";display:inline-block;width:6px;height:6px;margin-right:7px;border-radius:50%;background:#e5484e;vertical-align:1px}
 /* questions as a printed slip */
 .ahq{border-top:1px solid var(--ln)}.ahq-g{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);border-left:1px solid var(--ln);border-right:1px solid var(--ln)}
 .ahq-t{align-self:center;padding:clamp(96px,8vw,150px) var(--pad)}.ahq-t h2{margin:0;font:400 clamp(52px,6vw,110px)/1 Georgia,"Times New Roman",serif;letter-spacing:-.035em}.ahq-t p{margin:18px 0 0;font:500 12px/1 "Geist Mono",monospace;color:var(--t3)}
@@ -1510,15 +1510,15 @@ AHSORT = ('<section class="aht" data-sp="all"><div class="aht-s"><div class="aht
           '<div class="aht-p"><div class="w aht-w"></div><div class="aht-h"><p class="fu-lab">One night</p><h2>Sorted while you sleep.</h2></div>'
           '<div class="aht-l w"><div class="aht-lh"><b>Can wait <em class="n4"></em></b><span>Booked for the next open slot</span></div><div class="aht-lh u"><b>Urgent <em class="n2"></em></b><span>Rings whoever is on call</span></div></div>'
           '%s</div></div></section>' % ''.join(_cards))
-_ROTA = [('Mon', 'You'), ('Tue', 'You'), ('Wed', 'Crew lead'), ('Thu', 'Crew lead'), ('Fri', 'You'), ('Sat', 'Crew lead'), ('Sun', 'Crew lead')]
-_RULES = [('Something you installed stopped working, and it can&rsquo;t wait', 'u', 'Rings on-call'), ('A safety risk at the property', 'u', 'Rings on-call'),
-          ('An existing customer asks for a person after 10 PM', 'u', 'Rings on-call'), ('A quote request', 'w', 'Booked for the morning'),
+_ROTA = [('7:00 AM', 'Existing customer', 'Urgent'), ('8:00 AM', 'Kim A.', ''), ('9:00 AM', 'New number', ''), ('10:30 AM', 'Property manager', ''), ('12:00 PM', 'Jordan P.', ''), ('1:30 PM', 'Website quote', ''), ('3:00 PM', 'Open', '')]
+_RULES = [('Something you installed stopped working, and it can&rsquo;t wait', 'u', 'First slot, top of your list'), ('A safety risk at the property', 'u', 'First slot, top of your list'),
+          ('An existing customer asks for a person', 'w', 'Booked for a call back'), ('A quote request', 'w', 'Booked for the morning'),
           ('A question about hours, area or price', 'w', 'Answered on the spot'), ('Anything about an invoice', 'w', 'Booked for the morning')]
-AHBLACK = ('<section class="ahb"><div class="w ahb-i"><div class="ahb-h"><p class="fu-lab">On call</p><h2>The right person gets woken. Nobody else.</h2>'
-           '<p>Whoever you set, on a rota you control. Emergencies ring the on-call number. Nothing else does.</p></div>'
+AHBLACK = ('<section class="ahb"><div class="w ahb-i"><div class="ahb-h"><p class="fu-lab">Your morning</p><h2>Nobody gets woken up.</h2>'
+           '<p>Urgent jobs take the first slot and sit at the top of your list. You wake up to a plan, not a missed call.</p></div>'
            '<div class="ahb-r" data-in=".2"><svg class="ahb-ln" viewBox="0 0 700 20" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M50 10H650"/></svg>%s</div>'
            '<div class="ahb-u"><div class="ahb-uh"><h3>What counts as urgent.</h3><p>Your rules. We write them with you.</p></div><div class="ahb-t" data-in=".1">%s</div></div></div></section>'
-           % (''.join('<div class="ahb-d%s" style="--i:%d"><span>%s</span><i></i><b>%s</b>%s</div>' % (' on' if d == 'Wed' else '', k, d, who, '<em>Tonight</em>' if d == 'Wed' else '') for k, (d, who) in enumerate(_ROTA)),
+           % (''.join('<div class="ahb-d%s" style="--i:%d"><span>%s</span><i></i><b>%s</b>%s</div>' % (' on' if u else '', k, d, who, '<em>%s</em>' % u if u else '') for k, (d, who, u) in enumerate(_ROTA)),
               ''.join('<div class="ahb-x x%s" style="--i:%d"><p>%s</p><span>%s</span></div>' % (c, k, r, o) for k, (r, c, o) in enumerate(_RULES))))
 AHQ = ('<section class="ahq"><div class="w ahq-g"><div class="ahq-t"><h2>Questions.</h2><p>Printed plainly.</p></div><div class="ahq-p">%s</div></div></section>'
        % _slip('QUESTIONS', '<hr>%s' % ''.join('<div class="q"><b>%s</b><span>%s</span></div>' % (ap(q).upper(), ap(a)) for q, a in p['faq']), 'END OF SLIP'))
@@ -1539,10 +1539,10 @@ for d in range(30):
     _HM.append(col)
 _tot[2] = _tot[0] - _tot[1]
 AHMAP = ('<section class="ahm"><div class="w ahm-i"><div class="ahm-h"><p class="fu-lab">A month of nights</p><h2>Most of it can wait. Some of it can&rsquo;t.</h2>'
-         '<p>Every call and message after close for one month, hour by hour. Each red square woke the person on call. Everything else was answered or booked by morning.</p></div>'
+         '<p>Every call and message after close for one month, hour by hour. Red squares were urgent and got the first slot next morning. Everything else was answered or booked. Nobody was woken up.</p></div>'
          '<div class="ahm-g"><div class="ahm-c" data-in=".15"><div class="ahm-y">%s</div><div class="ahm-m">%s</div><div class="ahm-x"><span>Nov 1</span><span>Nov 15</span><span>Nov 30</span></div>'
-         '<div class="ahm-k"><span><i class="a"></i>One call</span><span><i class="b"></i>Two or more</span><span><i class="u"></i>Urgent, woke on-call</span><em>Example business. Sample data.</em></div></div>'
-         '<dl class="ahm-s"><div><dt>Came in after close</dt><dd data-count="%d">%d</dd></div><div><dt>Answered or booked by morning</dt><dd data-count="%d">%d</dd></div><div class="u"><dt>Woke someone</dt><dd data-count="%d">%d</dd></div></dl></div></div></section>'
+         '<div class="ahm-k"><span><i class="a"></i>One call</span><span><i class="b"></i>Two or more</span><span><i class="u"></i>Urgent, first slot booked</span><em>Example business. Sample data.</em></div></div>'
+         '<dl class="ahm-s"><div><dt>Came in after close</dt><dd data-count="%d">%d</dd></div><div><dt>Answered or booked by morning</dt><dd data-count="%d">%d</dd></div><div class="u"><dt>Urgent, booked first thing</dt><dd data-count="%d">%d</dd></div></dl></div></div></section>'
          % (''.join('<span>%s</span>' % t for t in ('6 PM', '', '', '9 PM', '', '', '12 AM', '', '', '3 AM', '', '5 AM')),
             ''.join('<div class="ahm-col" style="--c:%d">%s</div>' % (d, ''.join('<i class="%s"></i>' % ('u' if u else ('b' if n > 1 else ('a' if n else ''))) for n, u in col)) for d, col in enumerate(_HM)),
             _tot[0], _tot[0], _tot[2], _tot[2], _tot[1], _tot[1]))
@@ -1554,9 +1554,9 @@ def _aic(k):
 _BD = [('6:14 PM', 'call', 'Call', 'New number', 'Booked Tue 9 AM', 'b'), ('7:02 PM', 'web', 'Website quote', 'Kim A.', 'Booked Wed 2 PM', 'b'),
        ('7:45 PM', 'fb', 'Facebook lead', 'Jordan P.', 'Replied, picking a time', 'a'), ('8:30 PM', 'text', 'Text', 'Existing customer', 'Answered', 'a'),
        ('9:12 PM', 'mail', 'Email', 'Property manager', 'Booked Thu 8 AM', 'b'), ('10:20 PM', 'vm', 'Voicemail', 'Unknown number', 'Texted back', 'a'),
-       ('11:05 PM', 'g', 'Google message', 'Maria L.', 'Answered', 'a'), ('2:07 AM', 'call', 'Call', 'Existing customer', 'Urgent, on-call rang', 'u')]
+       ('11:05 PM', 'g', 'Google message', 'Maria L.', 'Answered', 'a'), ('2:07 AM', 'call', 'Call', 'Existing customer', 'Urgent, first slot 7 AM', 'u')]
 AH2HERO = ('<section class="ahx"><div class="w ahx-g"><div class="ahx-t"><p class="fu-lab">After hours</p><h1>Everything after hours, covered.</h1>'
-           '<p class="sub">Calls, voicemails, texts, emails, website quotes and Facebook leads that come in after you close all get a reply. Only the real emergencies wake whoever is on call.</p>'
+           '<p class="sub">Calls, voicemails, texts, emails, website quotes and Facebook leads that come in after you close all get a reply. Nobody gets woken up.</p>'
            '<div class="cta">%s%s</div></div><div class="ahx-p"><div class="ahx-b"><div class="ahx-bh"><b>Tonight</b><span>After 6 PM</span><em>8 handled</em></div>'
            '<div class="ahx-bc"><span>Time</span><span>Channel</span><span>From</span><span>Status</span></div>%s</div><p class="ahx-x">Example business. Sample data.</p></div></div></section>'
            % (BOOK, AUDITLINK, ''.join('<div class="ahx-r %s" style="--i:%d"><time>%s</time><span class="c">%s%s</span><span>%s</span><b><i>Incoming</i><u>%s</u></b></div>' % ('x' + c, k, t, _aic(ic), ch, who, st) for k, (t, ic, ch, who, st, c) in enumerate(_BD))))
@@ -1574,7 +1574,7 @@ AH2HUB = ('<section class="ahy"><div class="w ahy-i"><div class="ahy-h"><p class
 _NS = [(18 * 60 + 14, 'call', 'Call', 'New number, wants a quote', 'Booked Tue 9 AM', 'b'), (18 * 60 + 52, 'fb', 'Facebook lead', 'Jordan P. filled in the form', 'Texted in 6 seconds', 'a'),
        (19 * 60 + 30, 'web', 'Website quote', 'Kim A., new install', 'Times offered', 'a'), (20 * 60 + 15, 'text', 'Text', 'Are you open Saturday?', 'Answered', 'a'),
        (21 * 60 + 5, 'mail', 'Email', 'Property manager, three units', 'Booked Thu 8 AM', 'b'), (22 * 60 + 20, 'vm', 'Voicemail', 'Unknown number, 0:18', 'Texted back', 'a'),
-       (23 * 60 + 40, 'g', 'Google message', 'Do you work in Monument?', 'Answered', 'a'), (26 * 60 + 7, 'call', 'Call', 'Existing customer, can&rsquo;t wait', 'Rang on-call', 'u'),
+       (23 * 60 + 40, 'g', 'Google message', 'Do you work in Monument?', 'Answered', 'a'), (26 * 60 + 7, 'call', 'Call', 'Existing customer, can&rsquo;t wait', 'Urgent, first slot 7 AM', 'u'),
        (28 * 60 + 30, 'mail', 'Email', 'Question about my invoice', 'Booked Fri 8 AM', 'b'), (29 * 60 + 58, 'web', 'Website quote', 'A repair, this week', 'Times offered', 'a')]
 def _hm2(m):
     h = (m // 60) % 24
@@ -1582,7 +1582,7 @@ def _hm2(m):
 AH2NIGHT = ('<section class="ahz" data-sp="all"><div class="ahz-s"><div class="ahz-day" aria-hidden="true"></div>'
             '<div class="ahz-top"><div><p class="fu-lab">The night shift</p><h2>6 PM to 7 AM, handled.</h2></div><p class="ahz-clk" data-clock="1080,1860,.76">6:00 PM</p></div>'
             '<div class="ahz-strip"><i class="ahz-line"></i>%s%s</div>'
-            '<div class="ahz-end"><p>7:00 AM. Nothing is waiting on you.</p><span>Ten came in overnight. Nine were handled. One woke the person on call.</span></div></div></section>'
+            '<div class="ahz-end"><p>7:00 AM. Nothing is waiting on you.</p><span>Ten came in overnight. All ten were handled. Nobody was woken up.</span></div></div></section>'
             % (''.join('<span class="ahz-h" style="left:%.3f%%">%s</span>' % ((h * 60) * 100 / 780, _hm2(18 * 60 + h * 60).replace(':00', '')) for h in range(14)),
                ''.join('<div class="ahz-k %s %s" style="left:%.3f%%"><p class="t">%s<span>%s</span><time>%s</time></p><b>%s</b><em>%s</em></div>'
                        % ('up' if k % 2 == 0 else 'dn', 'x' + c, (m - 1080) * 100 / 780, _aic(ic), ch, _hm2(m), txt, res) for k, (m, ic, ch, txt, res, c) in enumerate(_NS))))
@@ -4442,7 +4442,7 @@ CHB = '<nav class="chb" aria-label="Parts of the day">%s</nav>' % ''.join('<a hr
 DAYP = ('<div class="dayp2">'
         + '<section class="dhero">%s<div class="w dhero-i"><span class="lb">A day with it running</span><h1>One day, start to finish.</h1><p class="sub">Scroll through a day at an example business. The pictures are sample data.</p><div class="cta">%s</div></div></section>' % (DHERO_ART, BOOK)
         + ch(0, spine('One day at an example business', [('6:31 AM', 'A form came in. Answered and booked.'), ('9:12 AM', 'A missed call. A text back in 9 seconds.'), ('12:40 PM', 'One job ran long. Two stops moved.'),
-                                                          ('4:12 PM', 'The job ended. The invoice went out.'), ('6:05 PM', 'Monday&rsquo;s quote got its check-in.'), ('2:07 AM', 'A burst pipe. The on-call phone rang.')]).replace('data-sp', 'data-sp data-cv', 1))
+                                                          ('4:12 PM', 'The job ended. The invoice went out.'), ('6:05 PM', 'Monday&rsquo;s quote got its check-in.'), ('2:07 AM', 'An urgent call. Booked for 7 AM, nobody woken.')]).replace('data-sp', 'data-sp data-cv', 1))
         + ch(1, wash('a', '9:12 AM', 'The phone rings while you&rsquo;re on a roof.', 'It still gets answered.'))
         + ch(1, words([('', 'A reply goes out in seconds.', 'Sorry we missed you, with times to pick from. No callback list.'),
                        ('', 'It all lands in your app.', 'The thread, the lead and what happens next, in one place.')], THREAD))
@@ -4453,10 +4453,10 @@ DAYP = ('<div class="dayp2">'
                        ('', 'You get paid without being the one who asks.', 'What is outstanding, by customer and by age.')], INVOICE, True))
         + ch(3, wash('b', '6:05 PM', 'A quote nobody chases is a job you gave away.'))
         + ch(3, design('stack', 'Days 2, 5 and 10, then monthly, until it&rsquo;s a yes or a no.', 'Each quote is followed up on a schedule and stops the moment there is an answer.', '/follow-up', 'Follow-up', False, 'f'))
-        + ch(3, dayline('Five things handled without you. One worth waking up for.', 'The whole day on one line. Sample data from an example business.', '/reports', 'Reports',
+        + ch(3, dayline('Six things handled without you. Not one woke you up.', 'The whole day on one line. Sample data from an example business.', '/reports', 'Reports',
                         [(6.52, '6:31 AM', 'Form answered and booked'), (9.2, '9:12 AM', 'Missed call texted back'), (12.67, '12:40 PM', 'Two stops moved'), (16.2, '4:12 PM', 'Invoice sent'),
-                         (18.08, '6:05 PM', 'Quote check-in sent'), (26.12, '2:07 AM', 'On-call phone rang')]))
-        + ch(4, design('dotsfs', 'Only the real emergencies wake you.', 'The burst pipe at 2 AM and the quote request at 2 AM are not the same call.', '/after-hours', 'After hours', True, 'fs'))
+                         (18.08, '6:05 PM', 'Quote check-in sent'), (26.12, '2:07 AM', 'Urgent call, first slot booked')]))
+        + ch(4, design('dotsfs', 'Nobody gets woken up at 2 AM.', 'The urgent call gets the first slot. The quote request gets the next open one.', '/after-hours', 'After hours', True, 'fs'))
         + CHB + '</div>' + CL)
 
 CSS_DAY = r"""
@@ -4659,7 +4659,7 @@ PAGES = [
     ('website-chat', 'Website chat', 'A chat on your website answers questions from your own information and offers a time for an estimate, including at night.', WEBSITE_CHAT),
     ('social-messages', 'Messages and DMs', 'Messages from Facebook, Instagram and your Google profile land in one inbox and get a reply in seconds.', SOCIAL),
     ('lead-vetting', 'Lead vetting', 'Every new lead is asked your questions first, so good fits are booked and poor fits get a polite no before anyone drives out.', LEAD_VETTING),
-    ('after-hours', 'After hours', 'Calls and messages that come in after you close get handled, and only real emergencies ring whoever is on call.', AFTER_HOURS),
+    ('after-hours', 'After hours', 'Calls and messages that come in after you close get handled, and nobody gets woken up.', AFTER_HOURS),
     ('booking', 'Booking', 'Serious leads pick a time for their estimate themselves, from times you are actually free, get reminded, and show up.', BOOKING),
     ('reminders', 'Reminders', 'Every appointment gets a confirmation and reminders, and a customer who cannot make it can move it without calling you.', REMINDERS),
     ('dispatch', 'Scheduling and dispatch', 'Jobs are placed on the calendar by who can do them, where they are and how long they take, and the day is rebuilt when something changes.', DISPATCH),
