@@ -836,3 +836,7 @@ Built to the all-themes rule from the first pass:
 - Questions printed as a slip on a grey panel.
 Gotcha (again): never use .w or bare one-letter state classes like w; .w is the page container. Use prefixed state classes (xu, xw).
 No trade wording: the old page had plumbing examples (burst pipe, water heater); replaced with generic ones.
+
+### 24w. After hours, second pass (Nov 28)
+Sam: "I want better". Added "A month of nights": a heat map of 30 nights by 12 hours (6 PM to 5 AM), light blue one call, blue two or more, red urgent (woke on-call), squares arriving night by night with the scroll; beside it three big counted numbers (came in after close, answered or booked by morning, woke someone in red). Lane counters on the sort (Can wait 0 to 4, Urgent 0 to 2, counting as cards land). Receipt in the hero larger. Register addition: month heat map.
+Note: #bcd0fb is greyed by the mono pass; use #cfdcfd for light blue.

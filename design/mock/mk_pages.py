@@ -520,6 +520,27 @@ CSS = r"""
 .aht{height:280vh}.aht-k{width:44vw;grid-template-columns:minmax(0,1fr);padding:10px 11px}.aht-k b{font-size:12.5px}.aht-k em{grid-column:1;font-size:10.5px}.aht-k time{font-size:10px}.aht-l.w{gap:16px}.aht-lh span{display:none}
 .ahb-r{grid-template-columns:repeat(7,minmax(0,1fr));padding:20px 0}.ahb-d b{font-size:10.5px}.ahb-d span{font-size:9.5px}.ahb-ln{top:57px}.ahb-x{flex-direction:column;align-items:flex-start;gap:10px}
 .ahq-t{padding:64px var(--pad) 28px}.ahq-p{border-left:0;border-top:1px solid var(--ln);padding:32px 14px}}
+
+/* after hours: lane counters, bigger receipt, a month of nights */
+.aht-lh b em{display:inline-grid;place-items:center;min-width:24px;height:22px;margin-left:8px;padding:0 6px;border-radius:999px;background:#17181a;color:#fff;font:500 11.5px/1 "Geist Mono",monospace;font-style:normal;vertical-align:2px}.aht-lh.u b em{background:#e5484e}
+.aht-lh b em::after{counter-reset:n var(--n);content:counter(n)}
+.aht-lh b em.n4{--n:calc(min(1,max(0,(var(--q) - .1)*80)) + min(1,max(0,(var(--q) - .175)*80)) + min(1,max(0,(var(--q) - .25)*80)) + min(1,max(0,(var(--q) - .4)*80)))}
+.aht-lh b em.n2{--n:calc(min(1,max(0,(var(--q) - .325)*80)) + min(1,max(0,(var(--q) - .475)*80)))}
+.ahh-s{width:min(440px,90%)}.ahh .ahr-r{font-size:13.5px;padding:30px 28px 38px}
+.ahm{border-top:1px solid var(--ln)}.ahm-i{border-left:1px solid var(--ln);border-right:1px solid var(--ln);padding:clamp(96px,8vw,150px) var(--pad)}
+.ahm-h{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:24px 64px;align-items:end}.ahm-h .fu-lab{grid-column:1/-1}
+.ahm-h h2{margin:0;max-width:11em;font:400 clamp(40px,4.4vw,80px)/1.02 Georgia,"Times New Roman",serif;letter-spacing:-.03em}.ahm-h p:last-child{margin:0;max-width:27em;font-size:clamp(16px,1.1vw,19px);line-height:1.45;color:var(--t2)}
+.ahm-g{display:grid;grid-template-columns:minmax(0,1fr) minmax(200px,260px);gap:clamp(28px,3vw,56px);align-items:stretch;margin-top:clamp(52px,4.6vw,84px)}
+.ahm-c{position:relative;display:grid;grid-template-columns:42px minmax(0,1fr);grid-template-rows:auto auto auto;gap:10px 12px;padding:24px clamp(16px,1.8vw,28px) 22px;border-radius:18px;background:#fff;box-shadow:0 0 0 1px rgba(23,24,26,.07),0 40px 80px -48px rgba(30,40,110,.4)}
+.ahm-y{display:grid;grid-template-rows:repeat(12,minmax(0,1fr));gap:4px}.ahm-y span{font:500 10px/1 "Geist Mono",monospace;color:#8a8d93;align-self:center;white-space:nowrap}
+.ahm-m{display:grid;grid-template-columns:repeat(30,minmax(0,1fr));gap:4px}
+.ahm-col{--v:clamp(0,calc(var(--p,1)*3.4 - var(--c)*.06 - .3),1);display:grid;grid-template-rows:repeat(12,minmax(0,1fr));gap:4px}
+.ahm-col i{aspect-ratio:1;border-radius:3px;background:#f0f1f4;transform:scale(calc(.4 + var(--v)*.6));opacity:calc(.3 + var(--v)*.7)}.ahm-col i.a{background:#cfdcfd}.ahm-col i.b{background:#266df1}.ahm-col i.u{background:#e5484e}
+.ahm-x{grid-column:2;display:flex;justify-content:space-between;font:500 10.5px/1 "Geist Mono",monospace;color:#8a8d93}
+.ahm-k{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:8px 20px;padding-top:14px;border-top:1px solid #eef0f3;font-size:12.5px;color:var(--t2)}.ahm-k span{display:flex;align-items:center;gap:7px}.ahm-k i{width:11px;height:11px;border-radius:3px}.ahm-k i.a{background:#cfdcfd}.ahm-k i.b{background:#266df1}.ahm-k i.u{background:#e5484e}.ahm-k em{margin-left:auto;font:500 11px/1 "Geist Mono",monospace;font-style:normal;color:#8a8d93}
+.ahm-s{display:grid;align-content:center;gap:0;margin:0}.ahm-s div{padding:22px 0;border-top:1px solid var(--ln)}.ahm-s div:last-child{border-bottom:1px solid var(--ln)}
+.ahm-s dt{font:500 11px/1.3 "Geist Mono",monospace;text-transform:uppercase;letter-spacing:.06em;color:var(--t3)}.ahm-s dd{margin:10px 0 0;font-size:clamp(44px,4.2vw,72px);font-weight:600;line-height:.9;letter-spacing:-.05em}.ahm-s .u dd{color:#e5484e}
+@media(max-width:860px){.ahm-h,.ahm-g{grid-template-columns:minmax(0,1fr)}.ahm-c{grid-template-columns:30px minmax(0,1fr);gap:8px;padding:16px 12px}.ahm-m,.ahm-col,.ahm-y{gap:2px}.ahm-col i{border-radius:1.5px}.ahm-y span{font-size:8.5px}.ahm-s{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.ahm-s div{border-bottom:1px solid var(--ln)}.ahm-s dd{font-size:34px}.ahm-s dt{font-size:9.5px}.ahm-k em{margin-left:0}}
 /* ============ messages and DMs, rebuilt ============ */
 .smh-g{display:grid;grid-template-columns:minmax(0,.95fr) minmax(0,1.05fr);min-height:min(860px,calc(100vh - 64px));border-left:1px solid var(--ln);border-right:1px solid var(--ln)}
 .smh-t{align-self:center;padding:clamp(48px,5vw,96px) var(--pad)}
@@ -1434,7 +1455,7 @@ for k, (t, m, c, res) in enumerate(_SC):
     _cards.append('<div class="aht-k x%s" style="--x:%d;--y:%d;--t0:%.3f"><time>%s</time><b>%s</b><em>%s</em></div>' % (c, 26 if c == 'w' else 74, y, .05 + k * .075, t, m, res))
 AHSORT = ('<section class="aht" data-sp="all"><div class="aht-s"><div class="aht-e"><p>Only the real emergencies wake anyone.</p><span>Everything else is booked for the next open slot, with a confirmation.</span></div>'
           '<div class="aht-p"><div class="w aht-w"></div><div class="aht-h"><p class="fu-lab">One night</p><h2>Sorted while you sleep.</h2></div>'
-          '<div class="aht-l w"><div class="aht-lh"><b>Can wait</b><span>Booked for the next open slot</span></div><div class="aht-lh u"><b>Urgent</b><span>Rings whoever is on call</span></div></div>'
+          '<div class="aht-l w"><div class="aht-lh"><b>Can wait <em class="n4"></em></b><span>Booked for the next open slot</span></div><div class="aht-lh u"><b>Urgent <em class="n2"></em></b><span>Rings whoever is on call</span></div></div>'
           '%s</div></div></section>' % ''.join(_cards))
 _ROTA = [('Mon', 'You'), ('Tue', 'You'), ('Wed', 'Crew lead'), ('Thu', 'Crew lead'), ('Fri', 'You'), ('Sat', 'Crew lead'), ('Sun', 'Crew lead')]
 _RULES = [('Something you installed stopped working, and it can&rsquo;t wait', 'u', 'Rings on-call'), ('A safety risk at the property', 'u', 'Rings on-call'),
@@ -1448,7 +1469,31 @@ AHBLACK = ('<section class="ahb"><div class="w ahb-i"><div class="ahb-h"><p clas
               ''.join('<div class="ahb-x x%s" style="--i:%d"><p>%s</p><span>%s</span></div>' % (c, k, r, o) for k, (r, c, o) in enumerate(_RULES))))
 AHQ = ('<section class="ahq"><div class="w ahq-g"><div class="ahq-t"><h2>Questions.</h2><p>Printed plainly.</p></div><div class="ahq-p">%s</div></div></section>'
        % _slip('QUESTIONS', '<hr>%s' % ''.join('<div class="q"><b>%s</b><span>%s</span></div>' % (ap(q).upper(), ap(a)) for q, a in p['faq']), 'END OF SLIP'))
-AFTER_HOURS = AHHERO + AHPROB + AHSORT + AHBLACK + AHQ + CL
+# a month of nights as a heat map: 30 nights by 12 hours; red where it was urgent
+_hr = random.Random(11); _HM = []; _tot = [0, 0, 0]
+for d in range(30):
+    col = []
+    for h in range(12):
+        base = [.55, .5, .42, .3, .18, .1, .06, .05, .05, .08, .18, .3][h] * (1.25 if d % 7 in (5, 6) else 1)
+        n = 0
+        r = _hr.random()
+        if r < base:
+            n = 2 if r < base * .3 else 1
+        u = 1 if (n and h >= 4 and _hr.random() < .16) else 0
+        if d in (3, 17, 24) and h == 6:
+            n, u = 1, 1
+        col.append((n, u)); _tot[0] += n; _tot[1] += u
+    _HM.append(col)
+_tot[2] = _tot[0] - _tot[1]
+AHMAP = ('<section class="ahm"><div class="w ahm-i"><div class="ahm-h"><p class="fu-lab">A month of nights</p><h2>Most of it can wait. Some of it can&rsquo;t.</h2>'
+         '<p>Every call and message after close for one month, hour by hour. Each red square woke the person on call. Everything else was answered or booked by morning.</p></div>'
+         '<div class="ahm-g"><div class="ahm-c" data-in=".15"><div class="ahm-y">%s</div><div class="ahm-m">%s</div><div class="ahm-x"><span>Nov 1</span><span>Nov 15</span><span>Nov 30</span></div>'
+         '<div class="ahm-k"><span><i class="a"></i>One call</span><span><i class="b"></i>Two or more</span><span><i class="u"></i>Urgent, woke on-call</span><em>Example business. Sample data.</em></div></div>'
+         '<dl class="ahm-s"><div><dt>Came in after close</dt><dd data-count="%d">%d</dd></div><div><dt>Answered or booked by morning</dt><dd data-count="%d">%d</dd></div><div class="u"><dt>Woke someone</dt><dd data-count="%d">%d</dd></div></dl></div></div></section>'
+         % (''.join('<span>%s</span>' % t for t in ('6 PM', '', '', '9 PM', '', '', '12 AM', '', '', '3 AM', '', '5 AM')),
+            ''.join('<div class="ahm-col" style="--c:%d">%s</div>' % (d, ''.join('<i class="%s"></i>' % ('u' if u else ('b' if n > 1 else ('a' if n else ''))) for n, u in col)) for d, col in enumerate(_HM)),
+            _tot[0], _tot[0], _tot[2], _tot[2], _tot[1], _tot[1]))
+AFTER_HOURS = AHHERO + AHPROB + AHSORT + AHBLACK + AHMAP + AHQ + CL
 
 CSS_DESK = r"""
 /* ============ pieces the front-desk pages draw on ============ */
