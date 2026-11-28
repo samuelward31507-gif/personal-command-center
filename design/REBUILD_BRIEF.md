@@ -861,3 +861,6 @@ Sam on After hours v4: "Pristine... the only thing I don't like is when it start
 
 ### 24z3. After hours: diagram instead of the night scroll (Nov 28)
 Sam: "no real diagrams... I don't really like the scroll thing." Replaced the night-shift section with a decision diagram on black: Comes in (seven channel icons) -> Reply goes out in seconds -> Sorted (white node, your rules) -> four branches (new job/quote booked 41%, question answered 34%, can't wait first slot 7%, not a fit polite no 18%), with share bars and coloured dots travelling each branch. Draws in as the page scrolls; nothing pins.
+
+### 24z4. After hours: details grid (Nov 28)
+Added an Attio-style grid of five small product cards between the heat map and the morning section: replies that sound like your business (chat), your rules (toggles, "Wake me up: Never"), one thread per person, works on your number, every reply on the record (log). Gotcha: .pp, .st, .ch, .hd are taken globally; prefix grid classes (ahg-*).
