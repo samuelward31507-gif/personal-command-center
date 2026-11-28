@@ -1207,7 +1207,7 @@ _SR = [('m', 0, 'Sent, 7:12 PM', 'Lead', 'Hi, looking for a quote on a new insta
        ('g', 100, 'Two days later', 'Company one', 'Sorry for the delay, are you still looking?')]
 SMRACE = ('<section class="smr"><div class="w smr-i"><div class="smr-h"><p class="fu-lab">The problem</p><h2>%s</h2><p>%s</p></div>'
           '<div class="smr-g"><div class="smr-c"><p class="smr-l">One message, three companies</p><h3>The first real reply usually gets the job.</h3><p class="smr-x">Example. Sample data.</p></div>'
-          '<div class="smr-t" data-in=".1">%s<p class="smr-e">Booked with you, two days ago.</p></div></div>'
+          '<div class="smr-t" data-in=".1">%s<p class="smr-e">By then, they had booked with you.</p></div></div>'
           '<div class="smr-s">%s</div></div></section>'
           % (ap(X['social-messages'][0][0]), ap(X['social-messages'][0][1]),
              ''.join('<div class="smr-r %s" style="--y:%d;--i:%d"><time>%s</time><i></i><div><b>%s</b><p>%s</p></div></div>' % (c, y, k, t, who, m) for k, (c, y, t, who, m) in enumerate(_SR)),
