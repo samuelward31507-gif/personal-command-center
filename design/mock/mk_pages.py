@@ -503,6 +503,93 @@ CSS = r"""
 .ahk-f{gap:8px;padding:12px 0 2px 28px}.ahk-n{padding:9px 11px}.ahk-n b{font-size:13.5px}.ahk-n>span{display:none}.ahk-n .k{display:none}.ahk-x{display:none}.ahk-b{gap:5px}.ahk-b span{padding:8px 2px;font-size:10px}.ahk-rail{left:8px}.ahk-n::before,.ahk-b::before{left:-26px}.ahk-n::after{left:-22px}
 .ahk-s{min-height:52vh}}
 
+/* ============ /reminders, rebuilt ============ */
+.rmh-g{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);min-height:min(860px,calc(100vh - 64px));border-left:1px solid var(--ln);border-right:1px solid var(--ln)}
+.rmh-t{align-self:center;padding:clamp(48px,5vw,96px) var(--pad)}.rmh h1{margin:22px 0 0;max-width:9em;white-space:normal;font-size:clamp(42px,3.9vw,70px);line-height:.96;font-weight:600;letter-spacing:-.05em}
+.rmh .sub{margin:24px 0 0;max-width:24em;font-size:clamp(16px,1.12vw,20px);line-height:1.45;color:var(--t2)}.rmh .cta{display:flex;flex-wrap:wrap;gap:10px;margin-top:32px}
+.rmh-p{display:grid;place-items:center;padding:clamp(40px,4vw,72px) clamp(16px,2.4vw,44px);border-left:1px solid var(--ln);background:#fcfcfd radial-gradient(circle,#d3d6de .8px,transparent 1.2px) 0 0/10px 10px}
+.rmh-w{width:100%;max-width:760px;border-radius:16px;background:#fff;box-shadow:0 0 0 1px rgba(23,24,26,.08),0 40px 80px -40px rgba(30,40,110,.35);overflow:hidden}
+.rmh-bar{display:flex;align-items:center;gap:10px;height:46px;padding:0 18px;border-bottom:1px solid #ececef;font-size:14px}.rmh-bar b{font-weight:600}.rmh-bar span{color:#8a8d93;font-size:13px}.rmh-bar em{margin-left:auto;font:500 11px/1 "Geist Mono",monospace;font-style:normal;color:#9a9da3}
+.rmh-cal{padding:0 14px 14px}.rmh-hd{display:grid;grid-template-columns:52px repeat(5,minmax(0,1fr));padding:10px 0;font:500 11px/1 "Geist Mono",monospace;text-transform:uppercase;letter-spacing:.05em;color:#8a8d93}.rmh-hd span{padding-left:8px}
+.rmh-gr{position:relative;height:400px;margin-left:52px;border-left:1px solid #ececef;background:linear-gradient(90deg,#ececef 1px,transparent 1px) 0 0/20% 100%,linear-gradient(0deg,#f1f2f4 1px,transparent 1px) 0 0/100% 11.111%}
+.rmh-hr span{position:absolute;left:-52px;top:calc((var(--h) - 8)*11.111% - 6px);font:500 10.5px/1 "Geist Mono",monospace;color:#9a9da3}
+.rmh-ap{position:absolute;left:calc(var(--d)*20% + 4px);top:calc((var(--h) - 8)*11.111% + 3px);width:calc(20% - 8px);height:calc(11.111% * 1.75 - 6px);display:grid;align-content:start;gap:1px;padding:7px 9px;line-height:1.25;border-radius:8px;background:#f6f7f9;box-shadow:inset 3px 0 0 #17181a,0 0 0 1px #e6e7eb;font-size:12.5px;animation:rmin .5s calc(.3s + var(--i,0)*.15s) cubic-bezier(.2,.7,.2,1) both}
+@keyframes rmin{from{opacity:0;transform:translateY(6px)}}
+.rmh-ap b{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.rmh-ap>span{color:#6f7177;font-size:11.5px}
+.rmh-ap em{display:grid;margin-top:3px;font:500 10.5px/1.2 "Geist Mono",monospace;font-style:normal}.rmh-ap em>*{grid-area:1/1;text-decoration:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rmh-ap em i{color:#8a8d93;animation:rmout .3s calc(1.3s + var(--i,0)*.35s) both}.rmh-ap em u{animation:rmon .3s calc(1.35s + var(--i,0)*.35s) both}@keyframes rmout{to{opacity:0}}@keyframes rmon{from{opacity:0}}
+.rmh-ap .xb{color:#266df1}.rmh-ap .xu{color:#e5484e}
+.rmh-ap.mv{animation:rmin .5s .75s both,rmmv .5s 3.4s both}@keyframes rmmv{to{opacity:.35;box-shadow:inset 3px 0 0 #c9ccd3,0 0 0 1px #e6e7eb;filter:grayscale(1)}}
+.rmh-ap.cx{animation:rmin .5s .9s both,rmcx .4s 3.6s both}@keyframes rmcx{to{opacity:0;transform:scale(.96)}}
+.rmh-new{box-shadow:inset 3px 0 0 #266df1,0 0 0 1.5px #266df1;background:#fff;animation:rmin .5s 3.7s cubic-bezier(.2,.7,.2,1) both}.rmh-new em,.rmh-fill em{color:#266df1}
+.rmh-fill{background:repeating-linear-gradient(-45deg,rgba(38,109,241,.12) 0 1px,transparent 1px 6px),#fff;box-shadow:inset 3px 0 0 #266df1,0 0 0 1.5px #266df1;animation:rmin .5s 4.3s cubic-bezier(.2,.7,.2,1) both}
+@media(prefers-reduced-motion:reduce){.rmh-ap,.rmh-ap em i,.rmh-ap em u{animation:none!important}.rmh-ap em i{opacity:0}.rmh-ap.mv{opacity:.35}.rmh-ap.cx{display:none}}
+/* statement */
+.rmst{border-top:1px solid var(--ln);background:#fff}.rmst-i{border-left:1px solid var(--ln);border-right:1px solid var(--ln);padding:clamp(64px,6vw,110px) var(--pad)}
+.rmst-s{--v:clamp(0,calc(var(--p,1)*2),1);padding:clamp(48px,5vw,90px) 0;border-top:1px solid var(--ink);border-bottom:1px solid var(--ink);text-align:center}
+.rmst-s p{margin:0 auto;max-width:15em;font:400 clamp(36px,4.6vw,84px)/1.04 Georgia,"Times New Roman",serif;letter-spacing:-.035em;opacity:var(--v);transform:translateY(calc((1 - var(--v))*16px))}.rmst-s span{display:block;margin:22px auto 0;max-width:34em;font-size:clamp(16px,1.12vw,19px);line-height:1.5;color:var(--t2);opacity:var(--v)}
+/* measured timeline */
+.rmt{border-top:1px solid var(--ln);background:#f3f4f6}.rmt-i{border-left:1px solid var(--ln);border-right:1px solid var(--ln);padding:clamp(96px,8vw,150px) var(--pad)}
+.rmt-h{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:24px 64px;align-items:end}.rmt-h h2{margin:22px 0 0;max-width:11em;font:400 clamp(40px,4.4vw,80px)/1.02 Georgia,"Times New Roman",serif;letter-spacing:-.03em}.rmt-h>p{margin:0;max-width:26em;font-size:clamp(16px,1.1vw,19px);line-height:1.45;color:var(--t2)}
+.rmt-d{--e:clamp(0,var(--p,1)*1.4,1);position:relative;height:420px;margin:clamp(64px,6vw,110px) 3% 0 1%}
+.rmt-ln{position:absolute;left:0;right:0;top:120px;height:1.5px;background:#17181a;transform-origin:0 50%;transform:scaleX(var(--e))}
+.rmt-s{--v:clamp(0,calc((var(--e) - var(--i)*.18)*6),1);position:absolute;top:0;width:14%;transform:translateX(-7px);opacity:var(--v)}.rmt-s:last-of-type{transform:translateX(calc(-100% + 7px));text-align:right}
+.rmt-s i{position:absolute;left:0;top:114px;width:13px;height:13px;background:#fff;box-shadow:0 0 0 1.5px #17181a}.rmt-s:last-of-type i{left:auto;right:0;background:#266df1;box-shadow:0 0 0 1.5px #266df1}
+.rmt-s b{display:block;font:500 12px/1 "Geist Mono",monospace;color:#17181a}.rmt-s time{display:block;margin-top:6px;font:500 11.5px/1 "Geist Mono",monospace;color:#8a8d93}
+.rmt-s p{margin:150px 0 0;padding:12px 14px;border-radius:12px;background:#fff;box-shadow:0 0 0 1px #e3e5e9;font-size:13.5px;line-height:1.4;text-align:left}
+.rmt-m{--v:clamp(0,calc((var(--e) - .1 - var(--i)*.18)*6),1);position:absolute;top:78px;height:1px;background:#17181a;opacity:var(--v)}.rmt-m::before,.rmt-m::after{content:"";position:absolute;top:-4px;width:1px;height:9px;background:#17181a}.rmt-m::before{left:0}.rmt-m::after{right:0}
+.rmt-m span{position:absolute;left:50%;top:-8px;transform:translateX(-50%);padding:0 6px;background:#f3f4f6;font:500 12px/1 "Geist Mono",monospace}
+.rmt-br{--v:clamp(0,calc((var(--e) - .75)*5),1);position:absolute;left:46%;top:127px;opacity:var(--v)}.rmt-drop{position:absolute;left:6px;top:0;width:0;height:200px;border-left:1.5px dashed #17181a}
+.rmt-bt{position:absolute;left:6px;top:200px;width:min(440px,44vw);margin:0;padding:12px 14px 12px 22px;border-top:1.5px dashed #17181a;font-size:14px;line-height:1.45;color:#4a4d53}.rmt-bt span{display:block;margin-bottom:4px;font:500 11.5px/1 "Geist Mono",monospace;color:#266df1}
+/* the black, opening as a circle */
+.rmk{--e:clamp(0,calc(var(--p,1)*1.35),1);position:relative;color:#fff}
+.rmk-bg{position:absolute;inset:0;background:#101010;clip-path:circle(calc(8% + var(--e)*110%) at 50% 0%)}
+.rmk-bg::after{content:"";position:absolute;left:0;right:0;bottom:0;height:220px;background:repeating-linear-gradient(90deg,rgba(255,255,255,.075) 0 1px,transparent 1px 7px);-webkit-mask-image:linear-gradient(0deg,#000,transparent);mask-image:linear-gradient(0deg,#000,transparent)}
+.rmk-i{position:relative;border-left:1px solid var(--dl);border-right:1px solid var(--dl);padding:clamp(110px,9vw,170px) var(--pad) clamp(140px,11vw,200px);opacity:clamp(0,calc(var(--e)*1.6 - .4),1)}
+.rmk-h .fu-lab{color:#8f9197}.rmk-h h2{margin:22px 0 0;max-width:11em;font:400 clamp(40px,4.4vw,80px)/1.02 Georgia,"Times New Roman",serif;letter-spacing:-.03em}
+.rmk-st{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));margin-top:clamp(48px,4.6vw,84px);border-top:1px solid var(--dl)}.rmk-st>div{padding:24px 18px 0 0;border-right:1px solid var(--dl)}.rmk-st>div:last-child{border-right:0}
+.rmk-st b{display:block;font-size:clamp(40px,4vw,72px);font-weight:600;letter-spacing:-.05em;line-height:1}.rmk-st .z b{color:#7fa8f7}.rmk-st span{display:block;margin-top:12px;font:500 12px/1.4 "Geist Mono",monospace;color:#8f9197}
+.rmk-x{margin:20px 0 0;font:500 11px/1 "Geist Mono",monospace;color:#6f7177}
+.rmk-sw{margin-top:clamp(56px,5vw,96px);border-top:1px solid var(--dl)}.rmk-sw .r{display:grid;grid-template-columns:minmax(0,1fr) 40px minmax(0,1fr);align-items:center;gap:16px;padding:20px 0;border-bottom:1px solid var(--dl)}
+.rmk-sw s{font-size:clamp(16px,1.2vw,20px);color:#6f7177;text-decoration-color:rgba(255,255,255,.35)}.rmk-sw i{height:1px;background:rgba(255,255,255,.3);position:relative}.rmk-sw i::after{content:"";position:absolute;right:0;top:-3px;width:7px;height:7px;background:#fff}.rmk-sw b{font-size:clamp(17px,1.3vw,22px);font-weight:500}
+/* the refill schematic */
+.rmf{border-top:1px solid var(--ln);background:#fff}.rmf-i{border-left:1px solid var(--ln);border-right:1px solid var(--ln);padding:clamp(96px,8vw,150px) var(--pad)}
+.rmf-h h2{margin:22px 0 0;max-width:12em;font:400 clamp(40px,4.4vw,80px)/1.02 Georgia,"Times New Roman",serif;letter-spacing:-.03em}.rmf-h>p:last-child{margin:20px 0 0;max-width:30em;font-size:clamp(16px,1.1vw,19px);line-height:1.45;color:var(--t2)}
+.rmf-d{position:relative;aspect-ratio:2.5/1;margin-top:clamp(48px,4.6vw,84px);border-radius:18px;background:#fcfcfd radial-gradient(circle,#d3d6de .8px,transparent 1.2px) 0 0/10px 10px;box-shadow:inset 0 0 0 1px var(--ln)}.rmf-d>svg{position:absolute;inset:0;width:100%;height:100%}
+.rmf-w{--e:clamp(0,calc((var(--p,1) - var(--i,0)*.08)*3.5),1);fill:none;stroke:#17181a;stroke-width:1.3;vector-effect:non-scaling-stroke;opacity:var(--e)}.rmf-w.b{stroke:#266df1;stroke-width:2}
+.rmf-n,.rmf-o{position:absolute;top:50%;display:grid;gap:4px;padding:13px 15px;border:1px solid #17181a;background:#fff;transform:translateY(-50%);box-sizing:border-box}
+.rmf-n p{margin:0;font:500 11px/1 "Geist Mono",monospace;color:#8a8d93}.rmf-n b{font-size:15px;font-weight:600}.rmf-n span{font:500 11px/1.3 "Geist Mono",monospace;color:#6f7177}
+.rmf-n.a{left:2%;width:22%;overflow:hidden}.rmf-n.a b{color:#e5484e}.rmf-hz{position:absolute;inset:auto 0 0 0;height:6px;background:repeating-linear-gradient(-45deg,#e5484e 0 1px,transparent 1px 5px)}
+.rmf-n.b{left:30%;width:15%}.rmf-n.c{left:84%;width:15%;border-color:#266df1;box-shadow:0 0 0 1px #266df1}.rmf-n.c p,.rmf-n.c b{color:#266df1}
+.rmf-o{--v:clamp(0,calc((var(--p,1) - .3 - var(--i)*.08)*5),1);left:57%;width:20%;grid-template-columns:1fr auto;opacity:var(--v)}.rmf-o b{font-size:14px}.rmf-o span{grid-column:1;font:500 10.5px/1 "Geist Mono",monospace;color:#8a8d93}.rmf-o em{grid-column:2;grid-row:1/3;align-self:center;font:500 11px/1 "Geist Mono",monospace;font-style:normal;color:#8a8d93}
+.rmf-o.xb{border-color:#266df1}.rmf-o.xb em{color:#266df1}.rmf-o.xn{border-color:#c9ccd3;color:#8a8d93}
+/* details */
+.rmg{border-top:1px solid var(--ln);background:#f3f4f6}.rmg-i{border-left:1px solid var(--ln);border-right:1px solid var(--ln);padding:clamp(96px,8vw,150px) var(--pad)}
+.rmg-h h2{margin:22px 0 0;max-width:12em;font:400 clamp(40px,4.4vw,80px)/1.02 Georgia,"Times New Roman",serif;letter-spacing:-.03em}
+.rmg-g{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:clamp(48px,4.6vw,84px)}
+.rmg-c{--v:clamp(0,calc(var(--p,1)*3),1);border-radius:16px;background:#fff;box-shadow:inset 0 0 0 1px #e6e7eb;overflow:hidden;opacity:var(--v);transform:translateY(calc((1 - var(--v))*16px))}
+.rmg-v{min-height:220px;display:grid;align-content:center;gap:10px;padding:24px;background:#fcfcfd radial-gradient(circle,#d3d6de .8px,transparent 1.2px) 0 0/10px 10px;border-bottom:1px solid #eceef1}
+.rmg-t{padding:18px 24px 22px}.rmg-t h3{margin:0;font-size:18px;font-weight:600;letter-spacing:-.015em}.rmg-t p{margin:6px 0 0;font-size:15px;line-height:1.45;color:var(--t2)}
+.rmg-wd p{max-width:80%;margin:0;padding:12px 15px;border-radius:14px;border-bottom-left-radius:4px;background:#fff;box-shadow:0 0 0 1px #e6e7eb;font-size:14.5px;line-height:1.42}.rmg-wd span{font:500 11px/1 "Geist Mono",monospace;color:#266df1}
+.rmg-qh .bar{position:relative;height:28px;background:#fff;box-shadow:inset 0 0 0 1px #17181a}.rmg-qh .q{position:absolute;top:0;bottom:0;background:repeating-linear-gradient(-45deg,rgba(23,24,26,.4) 0 1px,transparent 1px 6px);border-left:1px solid #17181a;border-right:1px solid #17181a}
+.rmg-qh .lb{display:flex;justify-content:space-between;font:500 10.5px/1 "Geist Mono",monospace;color:#8a8d93}.rmg-qh p{margin:4px 0 0;font:500 12px/1 "Geist Mono",monospace;color:#17181a}
+.rmg-ch{justify-items:start}.rmg-ch{grid-template-columns:auto auto 1fr}.rmg-ch span{padding:9px 14px;border-radius:999px;background:#fff;box-shadow:0 0 0 1px #e1e3e8;font:500 12px/1 "Geist Mono",monospace}.rmg-ch span.on{background:#17181a;color:#fff;box-shadow:none}.rmg-ch p{grid-column:1/-1;margin:0;font-size:14px;color:var(--t2)}
+.rmg-st p{max-width:78%;margin:0;padding:11px 14px;border-radius:14px;font-size:14px}.rmg-st .o{background:#fff;box-shadow:0 0 0 1px #e6e7eb;border-bottom-left-radius:4px}.rmg-st .i{justify-self:end;background:#17181a;color:#fff;border-bottom-right-radius:4px}.rmg-st span{font:500 11px/1 "Geist Mono",monospace;color:#266df1}
+.rmg-x{margin:16px 0 0;font:500 11px/1 "Geist Mono",monospace;color:var(--t3)}
+/* questions */
+.rmq{border-top:1px solid var(--ln);background:#fff}.rmq-g{display:grid;grid-template-columns:minmax(0,.7fr) minmax(0,1.3fr);gap:clamp(32px,5vw,96px);border-left:1px solid var(--ln);border-right:1px solid var(--ln);padding:clamp(96px,8vw,150px) var(--pad)}
+.rmq-t h2{margin:0;font:400 clamp(40px,4.4vw,80px)/1 Georgia,"Times New Roman",serif;letter-spacing:-.03em}.rmq-t p{margin:14px 0 0;color:var(--t2)}
+.rmq-l{border-top:1px solid var(--ink)}.rmq-l details{border-bottom:1px solid var(--ln)}.rmq-l summary{display:flex;align-items:center;gap:16px;padding:22px 0;list-style:none;cursor:pointer;font-size:clamp(17px,1.25vw,21px);font-weight:500}.rmq-l summary::-webkit-details-marker{display:none}
+.rmq-l summary span{font:500 12px/1 "Geist Mono",monospace;color:#266df1}.rmq-l summary i{position:relative;flex:none;width:14px;height:14px;margin-left:auto}.rmq-l summary i::before,.rmq-l summary i::after{content:"";position:absolute;left:0;right:0;top:6px;height:1.5px;background:#17181a}.rmq-l summary i::after{transform:rotate(90deg);transition:transform .25s}.rmq-l details[open] summary i::after{transform:rotate(0)}
+.rmq-l details p{margin:0;padding:0 0 22px 36px;max-width:36em;font-size:16px;line-height:1.5;color:var(--t2)}
+@media(max-width:860px){.rmh-g,.rmt-h,.rmq-g{grid-template-columns:minmax(0,1fr)}.rmh-g{min-height:0}.rmh-t{padding:44px 20px 36px}.rmh h1{font-size:44px}.rmh-p{border-left:0;border-top:1px solid var(--ln);padding:24px 10px 40px}
+.rmh-hd{grid-template-columns:30px repeat(5,minmax(0,1fr));font-size:9.5px}.rmh-hd span{padding-left:3px}.rmh-gr{height:360px;margin-left:30px}.rmh-hr span{left:-30px;font-size:8.5px}.rmh-ap{padding:5px;font-size:10px;left:calc(var(--d)*20% + 2px);width:calc(20% - 4px)}.rmh-ap>span{display:none}.rmh-ap em{font-size:8.5px}.rmh-bar span,.rmh-bar em{display:none}
+.rmt-d{height:auto;margin:40px 0 0;display:grid;gap:12px}.rmt-ln,.rmt-m{display:none}.rmt-s{position:relative;width:auto;transform:none!important;text-align:left!important;opacity:1;padding-left:26px}.rmt-s i{left:0!important;right:auto!important;top:2px}.rmt-s p{margin-top:10px}
+.rmt-br{position:static;opacity:1;padding-left:26px}.rmt-drop{display:none}.rmt-bt{position:static;width:auto;border-top:0;border-left:1.5px dashed #17181a;padding-left:14px}
+.rmk-st{grid-template-columns:1fr 1fr}.rmk-st>div{border-right:0;padding-bottom:20px}.rmk-sw .r{grid-template-columns:1fr;gap:6px}.rmk-sw i{display:none}.rmk-bg{clip-path:circle(calc(8% + var(--e)*160%) at 50% 0%)}
+.rmf-d{aspect-ratio:auto;display:grid;gap:10px;padding:14px}.rmf-d>svg{display:none}.rmf-n,.rmf-o{position:relative;left:auto!important;top:auto!important;width:auto!important;transform:none;opacity:1}
+.rmg-g{grid-template-columns:minmax(0,1fr)}.rmg-v{min-height:0;padding:18px}}
+
 /* diagram upgrades, applied */
 .smr-r>i{border-radius:0!important}.smr-r.y>i{box-shadow:0 0 0 2px #266df1}.smr-dm{--v:clamp(0,calc((var(--p,1) - .2)*4),1);position:absolute;right:0;width:1px;background:#17181a;opacity:var(--v)}.smr-dm::before,.smr-dm::after{content:"";position:absolute;left:-4px;width:9px;height:1px;background:#17181a}.smr-dm::before{top:0}.smr-dm::after{bottom:0}.smr-dm span{position:absolute;right:10px;top:50%;transform:translateY(-50%);padding:3px 0;background:#f3f4f6;font:500 12px/1 "Geist Mono",monospace;white-space:nowrap}.smr-dm.a{top:28px;height:calc(14% * .8)}.smr-dm.a span{color:#266df1}.smr-dm.a{background:#266df1}.smr-dm.a::before,.smr-dm.a::after{background:#266df1}.smr-dm.b{right:56px;top:28px;height:calc(100% * .8)}.smr-dm.b::before,.smr-dm.b::after{left:-4px}@media(max-width:860px){.smr-dm{display:none}}
 .ahm-m{position:relative}.ahm-col i{border-radius:1px!important}.ahm-col i.u{outline:1.5px solid #e5484e;outline-offset:2px}.ahm-q{position:absolute;left:-2px;right:-2px;top:50%;bottom:-2px;pointer-events:none;background:repeating-linear-gradient(-45deg,rgba(23,24,26,.13) 0 1px,transparent 1px 8px);box-shadow:inset 0 1px 0 #17181a;opacity:clamp(0,calc(var(--p,1)*2.4 - .8),1)}.ahm-q span{position:absolute;right:0;top:-20px;font:500 11px/1 "Geist Mono",monospace;color:#4a4d53;background:#fff;padding-left:6px}.ahm-co{position:absolute;z-index:2;transform:translate(18px,-50%);padding:5px 8px;background:#fff;box-shadow:0 0 0 1px #17181a;font:500 11px/1 "Geist Mono",monospace;color:#17181a;white-space:nowrap;opacity:clamp(0,calc(var(--p,1)*2.4 - 1.2),1)}.ahm-co::before{content:"";position:absolute;right:100%;top:50%;width:14px;height:1px;background:#17181a}.ahm-co.r{transform:translate(calc(-100% - 18px),-50%)}.ahm-co.r::before{right:auto;left:100%}@media(max-width:860px){.ahm-co,.ahm-q span{display:none}}
@@ -525,7 +612,7 @@ CSS = r"""
 .dz-call{position:absolute;padding:4px 8px;background:#fff;box-shadow:0 0 0 1px #17181a;font:500 11px/1 "Geist Mono",monospace;white-space:nowrap;transform:translate(14px,-50%)}.dz-call::before{content:"";position:absolute;right:100%;top:50%;width:14px;height:1px;background:#17181a}
 .dz-tx{grid-column:2;display:flex;justify-content:space-between;font:500 10.5px/1 "Geist Mono",monospace;color:#8a8d93}
 .dz-sc{position:relative;aspect-ratio:2.4/1}.dz-sc svg{position:absolute;inset:0;width:100%;height:100%}
-.dz-w{--e:clamp(0,calc((var(--p,1) - var(--i,0)*.06)*3),1);fill:none;stroke:rgba(255,255,255,.5);stroke-width:1.2;vector-effect:non-scaling-stroke;stroke-dasharray:1;stroke-dashoffset:calc(1 - var(--e))}
+.dz-w{--e:clamp(0,calc((var(--p,1) - var(--i,0)*.06)*3),1);fill:none;stroke:rgba(255,255,255,.5);stroke-width:1.2;vector-effect:non-scaling-stroke;opacity:var(--e)}
 .dz-nd{position:absolute;display:grid;gap:6px;padding:12px 14px;width:14%;box-sizing:border-box;border:1px solid rgba(255,255,255,.55);background:#101010;transform:translate(0,-50%)}.dz-nd i{position:absolute;left:-5px;top:50%;width:9px;height:9px;margin-top:-4.5px;background:#fff}
 .dz-nd b{font:500 11.5px/1 "Geist Mono",monospace;color:#7fa8f7}.dz-nd span{font-size:15px;color:#fff}
 .dz-out{--v:clamp(0,calc((var(--p,1) - .3 - var(--i)*.06)*5),1);position:absolute;left:78%;display:flex;align-items:center;gap:10px;padding:8px 12px;border:1px solid currentColor;background:#101010;font:500 12px/1 "Geist Mono",monospace;transform:translateY(-50%);opacity:var(--v)}.dz-out i{width:8px;height:8px;background:currentColor}.dz-out b{font-weight:500}
@@ -2332,6 +2419,56 @@ REMINDERS = (inner_hero('Calendar', ap(p['h1']), ap(p['lede']), BOOK + AUDITLINK
              + H.split('What changes', 'The people on your calendar show up.', 'A reminder costs nothing.', swap(p['cmp']))
              + qcards(p['faq']) + CL)
 
+# ---- /reminders, rebuilt: a week that confirms itself; booked to the knock on the door, measured; the black opens as a circle; a cancellation refilled ----
+p = BY['reminders']
+_RA = [(0, 9, 'Kim A.', 'Estimate', 'Confirmed', 'b', ''), (1, 14, 'Dana R.', 'Site visit', 'Confirmed', 'b', ''), (2, 10, 'New number', 'Estimate', 'Moved to Thu 9 AM', 'b', 'mv'),
+       (3, 13, 'Maria L.', 'Estimate', 'Cancelled', 'u', 'cx'), (4, 11, 'Chris T.', 'Repair visit', 'Confirmed', 'b', '')]
+RMHERO = ('<section class="rmh"><div class="w rmh-g"><div class="rmh-t"><p class="fu-lab">Reminders</p><h1>%s</h1><p class="sub">%s</p><div class="cta">%s%s</div></div>'
+          '<div class="rmh-p"><div class="rmh-w"><div class="rmh-bar"><b>This week</b><span>Estimates and visits</span><em>Example business. Sample data.</em></div>'
+          '<div class="rmh-cal"><div class="rmh-hd"><i></i>%s</div><div class="rmh-gr"><div class="rmh-hr">%s</div>%s'
+          '<div class="rmh-ap rmh-fill" style="--d:3;--h:13"><b>Jordan P.</b><span>Estimate</span><em>Slot refilled</em></div>'
+          '<div class="rmh-ap rmh-new" style="--d:3;--h:9"><b>New number</b><span>Estimate</span><em>Moved by text</em></div></div></div></div></div></div></section>'
+          % (ap(p['h1']), ap(p['lede']), BOOK, AUDITLINK, ''.join('<span>%s</span>' % d for d in ('Mon', 'Tue', 'Wed', 'Thu', 'Fri')),
+             ''.join('<span style="--h:%d">%s</span>' % (h, ('%d AM' % h) if h < 12 else ('12 PM' if h == 12 else '%d PM' % (h - 12))) for h in range(8, 17)),
+             ''.join('<div class="rmh-ap %s" style="--d:%d;--h:%d;--i:%d"><b>%s</b><span>%s</span><em><i>Reminder sent</i><u class="x%s">%s</u></em></div>' % (cls, d, h, k, who, what, c, st) for k, (d, h, who, what, st, c, cls) in enumerate(_RA))))
+RMSTATE = ('<section class="rmst"><div class="w rmst-i"><div class="rmst-s" data-in><p>%s</p><span>%s</span></div></div></section>' % (ap(X['reminders'][0][0]), ap(X['reminders'][0][1])))
+_RT = [(0, 'Booked', 'Mon 10:02 AM', 'Kim A. picks Wed 2 PM.'), (18, 'Confirmation', 'Mon 10:02 AM', 'Booked: Wed 2:00 PM, 14 Split Rail Dr. Here is what to expect.'),
+       (48, 'Day before', 'Tue 2:00 PM', 'Reminder: tomorrow at 2 PM. Reply 1 to confirm, 2 to move it.'), (80, 'Morning of', 'Wed 7:00 AM', 'See you at 2 PM today.'), (100, 'Visit', 'Wed 2:00 PM', 'Someone is home.')]
+_RS = [(0, 18, '4 s'), (18, 48, '28 h'), (48, 80, '17 h'), (80, 100, '7 h')]
+RMTIME = ('<section class="rmt"><div class="w rmt-i"><div class="rmt-h"><div><p class="fu-lab">How it works</p><h2>%s</h2></div><p>Every appointment gets the same four touches. Nobody on your side has to remember any of them.</p></div>'
+          '<div class="rmt-d" data-in=".15"><i class="rmt-ln"></i>%s%s'
+          '<div class="rmt-br"><i class="rmt-drop"></i><p class="rmt-bt"><span>[If they reply 2]</span>They pick Thu 9 AM. Your calendar updates. Wed 2 PM is offered to the next person waiting.</p></div></div></div></section>'
+          % (ap(X['reminders'][2]),
+             ''.join('<div class="rmt-s" style="left:%.1f%%;--i:%d"><i></i><b>[%s]</b><time>%s</time><p>%s</p></div>' % (x, k, t, tm, m) for k, (x, t, tm, m) in enumerate(_RT)),
+             ''.join('<div class="rmt-m" style="left:%.1f%%;width:%.1f%%;--i:%d"><span>%s</span></div>' % (a, b - a, k, t) for k, (a, b, t) in enumerate(_RS))))
+RMBLACK = ('<section class="rmk" data-in><div class="rmk-bg"></div><div class="w rmk-i"><div class="rmk-h"><p class="fu-lab">What changes</p><h2>%s</h2></div>'
+           '<div class="rmk-st">%s</div><p class="rmk-x">One month at an example business. Sample data.</p>'
+           '<div class="rmk-sw">%s</div></div></section>'
+           % (ap(X['reminders'][3]),
+              ''.join('<div%s><b data-count="%d">%d</b><span>%s</span></div>' % (' class="z"' if z else '', n, n, t) for n, t, z in ((84, 'Appointments on the calendar', 0), (77, 'Confirmed by text', 0), (9, 'Moved by text, no calls', 0), (4, 'Cancelled slots refilled', 0), (0, 'Calls you made to confirm', 1))),
+              ''.join('<div class="r" style="--i:%d"><s>%s</s><i></i><b>%s</b></div>' % (k, ap(a), ap(b)) for k, (a, b) in enumerate(p['cmp']))))
+_RW = [('Jordan P.', 'Waiting since Mon', 'First yes', 'b'), ('Chris T.', 'Waiting since Tue', 'Too late', 'n'), ('Ana W.', 'Waiting since Tue', 'No reply', 'n')]
+RMFILL = ('<section class="rmf"><div class="w rmf-i"><div class="rmf-h"><p class="fu-lab">Freed slots</p><h2>A cancellation becomes a booking.</h2>'
+          '<p>When someone cancels, the slot goes straight to the people waiting for one. The first yes gets it.</p></div>'
+          '<div class="rmf-d" data-in=".2"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path class="rmf-w" pathLength="1" d="M22 50H30"/>%s%s</svg>'
+          '<div class="rmf-n a"><p>[Thu 1 PM]</p><b>Maria L. cancels</b><span>By text, two days ahead</span><i class="rmf-hz"></i></div>'
+          '<div class="rmf-n b"><p>[Offered]</p><b>To 3 people waiting</b><span>Same text, same minute</span></div>%s'
+          '<div class="rmf-n c"><p>[Filled]</p><b>Thu 1 PM, Jordan P.</b><span>Confirmed, on your calendar</span></div></div>'
+          '</div></section>'
+          % (''.join('<path class="rmf-w" style="--i:%d" pathLength="1" d="M45 50H51V%dH57"/>' % (k + 1, y) for k, y in enumerate((24, 50, 76))),
+             '<path class="rmf-w b" style="--i:4" pathLength="1" d="M77 24H80.5V50H84"/>',
+             ''.join('<div class="rmf-o x%s" style="top:%d%%;--i:%d"><b>%s</b><span>%s</span><em>%s</em></div>' % (c, y, k, a, b, e) for k, ((a, b, e, c), y) in enumerate(zip(_RW, (24, 50, 76))))))
+RMGRID = ('<section class="rmg"><div class="w rmg-i"><div class="rmg-h"><p class="fu-lab">The details</p><h2>Set up once, around how you work.</h2></div><div class="rmg-g">'
+          '<div class="rmg-c" data-in><div class="rmg-v rmg-wd"><p>Hi Kim, it&rsquo;s Ridgeline. Just a reminder we&rsquo;re out at 2 tomorrow. Reply 1 to confirm or 2 to move it.</p><span>In your wording</span></div><div class="rmg-t"><h3>Sounds like you.</h3><p>%s</p></div></div>'
+          '<div class="rmg-c" data-in><div class="rmg-v rmg-qh"><div class="bar"><i class="q" style="left:0;width:33.3%%"></i><i class="q" style="left:83.3%%;width:16.7%%"></i></div><div class="lb"><span>12 AM</span><span>8 AM</span><span>Noon</span><span>8 PM</span><span>12 AM</span></div><p>[8 PM to 8 AM] Nothing goes out</p></div><div class="rmg-t"><h3>Quiet hours.</h3><p>Nobody gets a reminder at 6 in the morning.</p></div></div>'
+          '<div class="rmg-c" data-in><div class="rmg-v rmg-ch"><span class="on">Text</span><span>Email</span><p>Customers just reply. No app, no link to log in to.</p></div><div class="rmg-t"><h3>Text first.</h3><p>%s</p></div></div>'
+          '<div class="rmg-c" data-in><div class="rmg-v rmg-st"><p class="o">Reminder: tomorrow at 2 PM. Reply 1 to confirm.</p><p class="i">1</p><span>Confirmed. No more reminders for this visit.</span></div><div class="rmg-t"><h3>Stops when they confirm.</h3><p>One reply and the reminders for that visit end.</p></div></div>'
+          '</div><p class="rmg-x">Example business. Sample data.</p></div></section>' % (ap(p['faq'][1][1]), ap(p['faq'][0][1])))
+_RQ = p['faq'] + [('What if they don&rsquo;t reply?', 'You see it on your list that morning, marked unconfirmed, before you drive out.'), ('Can a customer move it without calling?', 'Yes. They pick a new time and your calendar updates.')]
+RMQ = ('<section class="rmq"><div class="w rmq-g"><div class="rmq-t"><h2>Questions.</h2><p>Short answers.</p></div><div class="rmq-l">%s</div></div></section>'
+       % ''.join('<details%s><summary><span>0%d</span>%s<i></i></summary><p>%s</p></details>' % (' open' if k == 0 else '', k + 1, ap(q), ap(a)) for k, (q, a) in enumerate(_RQ)))
+REMINDERS = RMHERO + RMSTATE + RMTIME + RMBLACK + RMFILL + RMGRID + RMQ + CL
+
 # ---- /dispatch : three crews on a day board with a job running long; two maps of the same stops ----
 p = BY['dispatch']
 def blk(a, b, cls='', t=''):
@@ -3524,7 +3661,6 @@ KIND = {'wbh': 'top', 'wbw': 'wbw', 'wbm': 'wbm', 'wbc': 'wbc', 'scr': 'scr', 'a
 RHYTHM = {
     'lead-vetting': ('st lvg acd lvc', {'st': 'v-2 t-rule'}),
     'booking': ('st bkg sx sp ic', {'st': 'v-xl', 'sx': 's-tn t-exp', 'sp': 'v-f'}),
-    'reminders': ('sx st sp', {'sx': 't-sheet v-b', 'st': 's-dk t-angle', 'sp': 'v-f'}),
     'dispatch': ('st sx hw', {'st': 'v-2', 'sx': 't-rule v-c'}),
     'job-updates': ('bl sx st sp', {'bl': 'v-sf t-sheet', 'sx': 's-tn', 'st': 'v-c', 'sp': 'v-f'}),
     'estimates': ('st v3 ewk acd', {'st': 's-tn v-xl'}),
@@ -5350,6 +5486,7 @@ FIGC = {
   'phone-agent': [('pam', 'Recents', 'Missed calls in one evening. Example business.', 0), ('pax', 'Call summary', 'A call becomes a few lines you can read.', 1), ('paf', 'After the call', 'Every call ends one of two ways.', 0)],
   'website-chat': [('wcp', 'Overnight', 'Forms that waited for morning. Sample data.', 0), ('wcx', 'One question', 'A visitor at 10 PM, booked before they close the tab.', 0), ('wcs', 'Sources', 'Answers come only from your own information.', 0)],
   'social-messages': [('smr', 'The race', 'Reply time against the competition.', 0), ('smd', 'Sorted', 'A message, its details, a booking.', 1)],
+  'reminders': [('rmt', 'Booked to the door', 'Four touches per appointment. Spans not to scale.', 0), ('rmk', 'One month', 'An example business. Sample data.', 1), ('rmf', 'Freed slot', 'A cancellation, offered and filled.', 0)],
   'after-hours': [('ahu', 'Seven ways in', 'Real after-hours messages from one example night.', 0), ('ahk', 'One message', 'Each step ticks to completed as you scroll.', 1), ('ahm', 'A month of nights', 'Thirty nights, hour by hour. Sample data.', 0), ('ahg', 'The details', 'Five parts of the after-hours setup.', 0), ('ahn', 'Your morning', 'The 7 AM summary. Example business.', 1)]}
 def figcap(slug, html):
     n = 0
@@ -5411,7 +5548,7 @@ PAGES = [
     ('answering', 'Answering', 'Missed calls and new leads get a text back from your business in seconds, even after hours and while you are on a job.', ANSWERING),
 ]
 if __name__ == '__main__':
-    SIDE.pop('websites', None); SIDE.pop('phone-agent', None); SIDE.pop('website-chat', None); SIDE.pop('social-messages', None); SIDE.pop('after-hours', None)
+    SIDE.pop('websites', None); SIDE.pop('phone-agent', None); SIDE.pop('website-chat', None); SIDE.pop('social-messages', None); SIDE.pop('after-hours', None); SIDE.pop('reminders', None)
     for slug, title, desc, body in PAGES:
         _b = plug(slug, liven(slug, trans(slug, figs(slug, full(slug, flag(slug, body))))))
         _b = re.sub(r'(<section class="pt [^"]*") data-sp', r'\1', _b)
@@ -5421,6 +5558,8 @@ if __name__ == '__main__':
             _b = _b.replace('<section class="sn"><div class="w sn-i"><b>78%</b>', '<section class="sn"><div class="w sn-i"><b data-count="78" data-suf="%">78%</b>', 1)
             _b = _b.replace('<div class="cd dc">', '<div class="cd dc" data-in>', 1).replace('<div class="anx-l">', '<div class="anx-l" data-in>', 1).replace('<dl>', '<dl data-in>', 1)
             _b = _b.replace('<section class="dy">', '<section class="dy dy-c">', 1)
+        if slug == 'reminders':
+            _b = re.sub(r'<section class="pt [^"]*"[^>]*>.*?</section>', '', _b, count=1, flags=re.S)   # the circle opening into black is this page's transition
         if slug == 'after-hours':
             _b = re.sub(r'<section class="pt [^"]*"[^>]*>.*?</section>', '', _b, count=1, flags=re.S)   # the sort and the lifting sheet are this page's transition
         if slug == 'social-messages':
