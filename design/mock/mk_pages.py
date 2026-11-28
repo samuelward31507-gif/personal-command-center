@@ -794,7 +794,7 @@ CSS = r"""
 @media(prefers-reduced-motion:reduce){.dpj-run,.dpj-run::after,.dpj-push,.dpj-move,.dph-ph,.dph-log p{animation:none!important}.dph-log p:not(.dph-lt){opacity:1}}
 
 /* the full picture */
-.fx{border-top:1px solid var(--ln)}.fx-a,.fx-q{background:#fff}.fx-b{background:#f3f4f6}.fx-c2{background:#fcfcfd radial-gradient(circle,#d3d6de .8px,transparent 1.2px) 0 0/10px 10px}
+.fx{border-top:1px solid var(--ln)}.fx-a,.fx-q{background:#fff}.fx-b{background:#f3f4f6}.fx-c2{background:#fff}.fx-c2 .fx-i{background:#fcfcfd radial-gradient(circle,#d3d6de .8px,transparent 1.2px) 0 0/10px 10px}
 .fx-i{border-left:1px solid var(--ln);border-right:1px solid var(--ln);padding:clamp(88px,7vw,140px) var(--pad)}
 .fx h2{margin:20px 0 0;max-width:13em;font:400 clamp(36px,3.8vw,68px)/1.04 Georgia,"Times New Roman",serif;letter-spacing:-.03em}
 .fx-d{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin-top:clamp(40px,4vw,72px);border-top:1px solid var(--ink)}.fx-d>div{padding:22px 22px 0 0}.fx-d>div+div{padding-left:22px;border-left:1px solid var(--ln)}
