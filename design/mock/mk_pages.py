@@ -451,6 +451,59 @@ CSS = r"""
 
 
 
+
+/* ============ after hours, third version ============ */
+.ahx-g{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);min-height:min(880px,calc(100vh - 64px));border-left:1px solid var(--ln);border-right:1px solid var(--ln)}
+.ahx-t{align-self:center;padding:clamp(48px,5vw,96px) var(--pad)}.ahx h1{margin:22px 0 0;max-width:8em;font-size:clamp(48px,5vw,92px);line-height:.96;font-weight:600;letter-spacing:-.05em;white-space:normal}
+.ahx .sub{margin:26px 0 0;max-width:26em;font-size:clamp(16px,1.12vw,20px);line-height:1.45;color:var(--t2)}.ahx .cta{display:flex;flex-wrap:wrap;gap:10px;margin-top:34px}
+.ahx-p{position:relative;display:grid;place-items:center;padding:clamp(48px,4vw,80px) clamp(20px,2.4vw,44px) clamp(60px,5vw,90px);border-left:1px solid var(--ln);background:#fcfcfd radial-gradient(circle,#d3d6de .8px,transparent 1.2px) 0 0/10px 10px}
+.ahx-b{width:100%;max-width:720px;padding:20px 22px 12px;border-radius:18px;background:#101010;color:#fff;box-shadow:0 50px 90px -50px rgba(0,0,0,.7)}
+.ahx-bh{display:flex;align-items:center;gap:12px;padding-bottom:16px;font-size:15px}.ahx-bh b{font-weight:600}.ahx-bh span{color:#8f9197;font-size:13px}.ahx-bh em{margin-left:auto;font:500 12px/1 "Geist Mono",monospace;font-style:normal;color:#7fa8f7}
+.ahx-bc,.ahx-r{display:grid;grid-template-columns:5.6em minmax(0,1.15fr) minmax(0,1fr) minmax(0,1.25fr);gap:12px;align-items:center}
+.ahx-bc{padding:9px 0;border-top:1px solid #26272b;border-bottom:1px solid #26272b;font:500 10.5px/1 "Geist Mono",monospace;text-transform:uppercase;letter-spacing:.06em;color:#6f7177}
+.ahx-r{padding:12px 0;border-bottom:1px solid #1f2023;font-size:13.5px;animation:ahxin .45s calc(.3s + var(--i)*.3s) cubic-bezier(.2,.7,.2,1) both}.ahx-r:last-child{border-bottom:0}
+@keyframes ahxin{from{opacity:0;transform:translateY(-6px)}}
+.ahx-r time{font:500 11.5px/1 "Geist Mono",monospace;color:#8f9197}.ahx-r .c{display:flex;align-items:center;gap:8px;color:#d9dade}.ahx-r .c svg{flex:none;width:16px;height:16px;fill:none;stroke:#a3a5aa;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}.ahx-r>span:nth-child(3){color:#a3a5aa}
+.ahx-r b{display:grid;font:500 12px/1.3 "Geist Mono",monospace}.ahx-r b>*{grid-area:1/1;font-style:normal;text-decoration:none}.ahx-r b i{color:#6f7177;animation:ahxout .3s calc(.75s + var(--i)*.3s) both}.ahx-r b u{display:flex;align-items:center;gap:7px;animation:ahxon .35s calc(.8s + var(--i)*.3s) both}.ahx-r b u::before{content:"";flex:none;width:6px;height:6px;border-radius:50%;background:currentColor}
+@keyframes ahxout{to{opacity:0}}@keyframes ahxon{from{opacity:0}}
+.ahx-r.xa b u{color:#fff}.ahx-r.xb b u{color:#7fa8f7}.ahx-r.xu b u{color:#e5484e}
+.ahx-x{position:absolute;left:24px;bottom:16px;margin:0;font:500 11px/1 "Geist Mono",monospace;color:var(--t3)}
+@media(prefers-reduced-motion:reduce){.ahx-r,.ahx-r b i,.ahx-r b u{animation:none}.ahx-r b i{opacity:0}}
+/* seven ways in, around one night */
+.ahy{border-top:1px solid var(--ln);background:#f3f4f6}.ahy-i{border-left:1px solid var(--ln);border-right:1px solid var(--ln);padding:clamp(96px,8vw,150px) var(--pad)}
+.ahy-h{text-align:center}.ahy-h .fu-lab{display:inline-block}.ahy-h h2{margin:22px auto 0;max-width:13em;font:400 clamp(40px,4.4vw,80px)/1.02 Georgia,"Times New Roman",serif;letter-spacing:-.03em;text-wrap:balance}.ahy-h p:last-child{margin:22px auto 0;max-width:30em;font-size:clamp(16px,1.1vw,19px);line-height:1.45;color:var(--t2)}
+.ahy-d{position:relative;aspect-ratio:1200/760;max-width:1180px;margin:clamp(40px,4vw,72px) auto 0}
+.ahy-d svg{position:absolute;inset:0;width:100%;height:100%}
+.ahy-l{--e:clamp(0,calc((var(--p,1) - .08 - var(--i)*.05)*6),1);fill:none;stroke:#b9bdc6;stroke-width:1.5;vector-effect:non-scaling-stroke;stroke-dasharray:1;stroke-dashoffset:calc(1 - var(--e))}
+.ahy-c{position:absolute;left:50%;top:50%;display:grid;place-content:center;justify-items:center;gap:6px;width:clamp(150px,15vw,210px);aspect-ratio:1;border-radius:50%;background:#101010;color:#fff;text-align:center;transform:translate(-50%,-50%)}.ahy-c b{font:400 clamp(20px,1.7vw,28px)/1.1 Georgia,"Times New Roman",serif;letter-spacing:-.02em}.ahy-c span{font:500 11px/1 "Geist Mono",monospace;color:#7fa8f7}
+.ahy-n{--f:clamp(0,calc((var(--p,1) - .3 - var(--i)*.06)*9),1);position:absolute;display:grid;grid-template-columns:22px minmax(0,1fr);gap:2px 10px;width:clamp(170px,16vw,220px);padding:14px 16px;border-radius:14px;background:#fff;box-shadow:0 0 0 1px rgba(23,24,26,.07),0 20px 40px -26px rgba(30,40,110,.4);transform:translate(-50%,-50%)}
+.ahy-n b{grid-column:2;grid-row:1}.ahy-n svg{grid-column:1;grid-row:1/3;width:20px;height:20px;margin-top:1px;fill:none;stroke:#17181a;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}.ahy-n b{font-size:14.5px;font-weight:600;letter-spacing:-.01em}
+.ahy-n s,.ahy-n em{grid-column:2;grid-row:2;font:500 11.5px/1.35 "Geist Mono",monospace;font-style:normal}.ahy-n s{color:#8a8d93;text-decoration-color:rgba(138,141,147,.6);opacity:calc(1 - var(--f))}.ahy-n em{color:#266df1;opacity:var(--f)}
+/* the night shift: a strip you travel along, night into morning */
+.ahz{--q:var(--p,1);--m:clamp(0,calc(var(--q)/.76),1);--d:clamp(0,calc((var(--q) - .76)/.12),1);--sw:420vw;position:relative;height:420vh}
+.ahz-s{position:sticky;top:0;height:100vh;overflow:hidden;background:#101010}
+.ahz-day{position:absolute;inset:0;z-index:3;background:#fff;transform:translateY(calc((1 - var(--d)*var(--d)*(3 - 2*var(--d)))*100%))}
+.ahz-top{position:absolute;z-index:2;left:calc(max(0px,(100vw - 1390px)/2) + var(--pad));right:calc(max(0px,(100vw - 1390px)/2) + var(--pad));top:clamp(90px,11vh,130px);display:flex;justify-content:space-between;align-items:flex-start;gap:24px;color:#fff}
+.ahz-top .fu-lab{color:inherit;opacity:.6}.ahz-top h2{margin:14px 0 0;font:400 clamp(34px,3.6vw,64px)/1.02 Georgia,"Times New Roman",serif;letter-spacing:-.03em}
+.ahz-clk{margin:0;font:500 clamp(34px,4vw,72px)/1 "Geist Mono",monospace;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.ahz-strip{position:absolute;left:0;top:0;bottom:0;width:var(--sw);transform:translateX(calc(10vw - var(--m)*(var(--sw) - 80vw)))}
+.ahz-line{position:absolute;left:0;right:0;top:58%;height:1.5px;background:rgba(255,255,255,.22)}
+.ahz-h{position:absolute;top:calc(58% + 14px);transform:translateX(-50%);font:500 12.5px/1 "Geist Mono",monospace;color:#6f7177;white-space:nowrap}.ahz-h::before{content:"";position:absolute;left:50%;top:-18px;width:1px;height:8px;background:rgba(255,255,255,.3)}
+.ahz-k{position:absolute;width:clamp(260px,21vw,340px);padding:18px 20px;border-radius:14px;background:#1b1c1f;box-shadow:inset 0 0 0 1px rgba(255,255,255,.08);color:#fff;transform:translateX(-22px)}
+.ahz-k.up{bottom:calc(42% + 30px)}.ahz-k.dn{top:calc(58% + 44px)}
+.ahz-k::before{content:"";position:absolute;left:22px;width:1px;background:rgba(255,255,255,.25)}.ahz-k.up::before{bottom:-30px;height:30px}.ahz-k.dn::before{top:-44px;height:44px}
+.ahz-k::after{content:"";position:absolute;left:18px;width:9px;height:9px;border-radius:50%;background:#fff}.ahz-k.up::after{bottom:-35px}.ahz-k.dn::after{top:-49px}
+.ahz-k.xu::after{background:#e5484e}.ahz-k.xu{box-shadow:inset 3px 0 0 #e5484e,inset 0 0 0 1px rgba(255,255,255,.08)}
+.ahz-k .t{display:flex;align-items:center;gap:8px;margin:0;font:500 11px/1 "Geist Mono",monospace;color:#8f9197}.ahz-k .t svg{width:15px;height:15px;fill:none;stroke:#a3a5aa;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}.ahz-k .t time{margin-left:auto}
+.ahz-k b{display:block;margin-top:12px;font-size:clamp(15.5px,1.15vw,18.5px);line-height:1.35;font-weight:500}.ahz-k em{display:flex;align-items:center;gap:7px;margin-top:10px;font:500 11.5px/1 "Geist Mono",monospace;font-style:normal}.ahz-k em::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+.ahz-k.xa em{color:#fff}.ahz-k.xb em{color:#7fa8f7}.ahz-k.xu em{color:#e5484e}
+.ahz-end{--v:clamp(0,calc((var(--q) - .86)*9),1);position:absolute;inset:0;z-index:4;display:grid;place-content:center;justify-items:center;gap:18px;padding:0 24px;text-align:center;color:#17181a;opacity:var(--v);transform:translateY(calc((1 - var(--v))*16px))}
+.ahz-end p{margin:0;max-width:12em;font:400 clamp(44px,5.4vw,100px)/1.02 Georgia,"Times New Roman",serif;letter-spacing:-.035em}.ahz-end span{max-width:30em;font-size:clamp(16px,1.2vw,21px);line-height:1.45;color:var(--t2)}
+.ahz:not(.sp-live){--q:.3;height:auto}.ahz:not(.sp-live) .ahz-s{position:relative;height:760px}
+@media(max-width:860px){.ahx-g,.ahy-h{grid-template-columns:minmax(0,1fr)}.ahx-g{min-height:0}.ahx-t{padding:44px 20px 36px}.ahx h1{font-size:44px}.ahx-p{border-left:0;border-top:1px solid var(--ln);padding:28px 12px 52px}
+.ahx-b{padding:16px 14px 8px}.ahx-bc{display:none}.ahx-r{grid-template-columns:4.6em minmax(0,1fr);gap:4px 10px}.ahx-r>span:nth-child(3){display:none}.ahx-r b{grid-column:2}
+.ahy-d{aspect-ratio:auto;display:grid;gap:10px}.ahy-d svg{display:none}.ahy-c{position:static;width:auto;aspect-ratio:auto;padding:20px;border-radius:14px;transform:none}.ahy-n{position:static;width:auto;transform:none;left:auto!important;top:auto!important}
+.ahz{--sw:1000vw;height:380vh}.ahz-top{flex-direction:column;gap:8px}.ahz-top h2{font-size:30px}.ahz-clk{font-size:34px}.ahz-k{width:220px}}
 /* ============ after hours, rebuilt ============ */
 .ahr-r{padding:26px 24px 34px;background:#fff;color:#17181a;font:500 12.5px/1.5 "Geist Mono",monospace;box-shadow:0 0 0 1px rgba(23,24,26,.06),0 30px 60px -34px rgba(30,40,110,.45);-webkit-mask:radial-gradient(circle 7px at 50% 100%,#0000 97%,#000) bottom/16px 100% repeat-x;mask:radial-gradient(circle 7px at 50% 100%,#0000 97%,#000) bottom/16px 100% repeat-x}
 .ahr-r p.c{margin:0;text-align:center;letter-spacing:.04em;line-height:1.6}.ahr-r p.f{margin-top:14px;color:#8a8d93}
@@ -502,14 +555,14 @@ CSS = r"""
 .ahb-h{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:24px 64px;align-items:end}.ahb-h .fu-lab{grid-column:1/-1;color:#8f9197}
 .ahb-h h2{margin:0;max-width:11em;font:400 clamp(40px,4.4vw,80px)/1.02 Georgia,"Times New Roman",serif;letter-spacing:-.03em}.ahb-h p:last-child{margin:0;max-width:26em;font-size:clamp(16px,1.1vw,19px);line-height:1.45;color:#a3a5aa}
 .ahb-r{position:relative;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));margin-top:clamp(64px,5.6vw,104px);padding:28px 0 32px;border-top:1px solid var(--dl);border-bottom:1px solid var(--dl)}
-.ahb-ln{position:absolute;left:0;right:0;top:66px;width:100%;height:20px;overflow:visible}.ahb-ln path{fill:none;stroke:rgba(255,255,255,.35);stroke-width:1.5;vector-effect:non-scaling-stroke;stroke-dasharray:1;stroke-dashoffset:calc(1 - clamp(0,calc(var(--p,1)*1.6 - .1),1))}
-.ahb-d{--v:clamp(0,calc(var(--p,1)*6 - var(--i)*.55 - .3),1);position:relative;display:grid;justify-items:center;gap:14px;text-align:center;opacity:calc(.25 + var(--v)*.75)}
+.ahb-ln{position:absolute;left:0;right:0;top:66px;width:100%;height:20px;overflow:visible}.ahb-ln path{fill:none;stroke:rgba(255,255,255,.35);stroke-width:1.5;vector-effect:non-scaling-stroke;stroke-dasharray:1;stroke-dashoffset:calc(1 - clamp(0,calc(var(--p,1)*4 - .1),1))}
+.ahb-d{--v:clamp(0,calc(var(--p,1)*9 - var(--i)*.5 - .2),1);position:relative;display:grid;justify-items:center;align-content:start;gap:14px;text-align:center;opacity:calc(.25 + var(--v)*.75)}
 .ahb-d span{font:500 11px/1 "Geist Mono",monospace;text-transform:uppercase;letter-spacing:.06em;color:#8f9197}.ahb-d i{width:16px;height:16px;border-radius:50%;background:#101010;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.5)}
 .ahb-d b{font-size:clamp(13px,1vw,16px);font-weight:500;color:#a3a5aa}.ahb-d.on i{background:#fff;box-shadow:0 0 0 5px rgba(255,255,255,.12)}.ahb-d.on b{color:#fff;font-weight:600}.ahb-d em{font:500 11px/1 "Geist Mono",monospace;font-style:normal;color:#7fa8f7}
 .ahb-u{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:clamp(32px,5vw,96px);margin-top:clamp(80px,7vw,130px)}
 .ahb-uh h3{margin:0;font:400 clamp(30px,2.8vw,48px)/1.06 Georgia,"Times New Roman",serif;letter-spacing:-.025em}.ahb-uh p{margin:14px 0 0;font-size:clamp(15.5px,1.08vw,18.5px);color:#a3a5aa}
 .ahb-t{border-top:1px solid var(--dl)}
-.ahb-x{--v:clamp(0,calc(var(--p,1)*5 - var(--i)*.55 - .3),1);display:flex;align-items:center;justify-content:space-between;gap:24px;padding:18px 0;border-bottom:1px solid var(--dl);opacity:calc(.2 + var(--v)*.8);transform:translateX(calc((1 - var(--v))*14px))}
+.ahb-x{--v:clamp(0,calc(var(--p,1)*8 - var(--i)*.45 - .2),1);display:flex;align-items:center;justify-content:space-between;gap:24px;padding:18px 0;border-bottom:1px solid var(--dl);opacity:calc(.2 + var(--v)*.8);transform:translateX(calc((1 - var(--v))*14px))}
 .ahb-x p{margin:0;font-size:clamp(15.5px,1.1vw,19px);line-height:1.35}.ahb-x span{flex:none;padding:7px 12px;border-radius:999px;font:500 11.5px/1 "Geist Mono",monospace;box-shadow:inset 0 0 0 1px rgba(255,255,255,.25);color:#a3a5aa}.ahb-x.xu span{background:#fff;color:#101010;box-shadow:none}
 /* questions as a printed slip */
 .ahq{border-top:1px solid var(--ln)}.ahq-g{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);border-left:1px solid var(--ln);border-right:1px solid var(--ln)}
@@ -1493,7 +1546,47 @@ AHMAP = ('<section class="ahm"><div class="w ahm-i"><div class="ahm-h"><p class=
          % (''.join('<span>%s</span>' % t for t in ('6 PM', '', '', '9 PM', '', '', '12 AM', '', '', '3 AM', '', '5 AM')),
             ''.join('<div class="ahm-col" style="--c:%d">%s</div>' % (d, ''.join('<i class="%s"></i>' % ('u' if u else ('b' if n > 1 else ('a' if n else ''))) for n, u in col)) for d, col in enumerate(_HM)),
             _tot[0], _tot[0], _tot[2], _tot[2], _tot[1], _tot[1]))
-AFTER_HOURS = AHHERO + AHPROB + AHSORT + AHBLACK + AHMAP + AHQ + CL
+# --- After hours, third version (Nov 28): every channel after close is covered. A night board in the hero; seven channels around one night;
+# the night shift as a strip you travel along (6 PM to 7 AM), turning from night to morning; the month of nights; on call; questions.
+_AIC = {'call': '<path d="M7 4h3l1.5 4-2 1.3a11 11 0 0 0 5.2 5.2L16 12.5l4 1.5v3a2 2 0 0 1-2.2 2A15 15 0 0 1 5 6.2 2 2 0 0 1 7 4z"/>', 'vm': '<circle cx="7" cy="12.5" r="3.5"/><circle cx="17" cy="12.5" r="3.5"/><path d="M7 16h10"/>', 'text': '<path d="M4 6h16v10H10l-5 4v-4H4z"/>', 'mail': '<rect x="3.5" y="6" width="17" height="12" rx="1.5"/><path d="m4 7 8 6 8-6"/>', 'web': '<rect x="3.5" y="5" width="17" height="14" rx="1.5"/><path d="M3.5 9h17M7 7h.01M9.5 7h.01"/>', 'fb': '<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M13.5 20v-6.5h2.3l.4-2.6h-2.7V9.4c0-.8.3-1.3 1.4-1.3h1.4V5.8a17 17 0 0 0-2-.1c-2 0-3.3 1.2-3.3 3.4v1.8H9v2.6h2.1V20"/>', 'g': '<path d="M5 12a7 7 0 1 0 2-5"/><path d="M12 12h7"/>'}
+def _aic(k):
+    return '<svg viewBox="0 0 24 24" aria-hidden="true">%s</svg>' % _AIC[k]
+_BD = [('6:14 PM', 'call', 'Call', 'New number', 'Booked Tue 9 AM', 'b'), ('7:02 PM', 'web', 'Website quote', 'Kim A.', 'Booked Wed 2 PM', 'b'),
+       ('7:45 PM', 'fb', 'Facebook lead', 'Jordan P.', 'Replied, picking a time', 'a'), ('8:30 PM', 'text', 'Text', 'Existing customer', 'Answered', 'a'),
+       ('9:12 PM', 'mail', 'Email', 'Property manager', 'Booked Thu 8 AM', 'b'), ('10:20 PM', 'vm', 'Voicemail', 'Unknown number', 'Texted back', 'a'),
+       ('11:05 PM', 'g', 'Google message', 'Maria L.', 'Answered', 'a'), ('2:07 AM', 'call', 'Call', 'Existing customer', 'Urgent, on-call rang', 'u')]
+AH2HERO = ('<section class="ahx"><div class="w ahx-g"><div class="ahx-t"><p class="fu-lab">After hours</p><h1>Everything after hours, covered.</h1>'
+           '<p class="sub">Calls, voicemails, texts, emails, website quotes and Facebook leads that come in after you close all get a reply. Only the real emergencies wake whoever is on call.</p>'
+           '<div class="cta">%s%s</div></div><div class="ahx-p"><div class="ahx-b"><div class="ahx-bh"><b>Tonight</b><span>After 6 PM</span><em>8 handled</em></div>'
+           '<div class="ahx-bc"><span>Time</span><span>Channel</span><span>From</span><span>Status</span></div>%s</div><p class="ahx-x">Example business. Sample data.</p></div></div></section>'
+           % (BOOK, AUDITLINK, ''.join('<div class="ahx-r %s" style="--i:%d"><time>%s</time><span class="c">%s%s</span><span>%s</span><b><i>Incoming</i><u>%s</u></b></div>' % ('x' + c, k, t, _aic(ic), ch, who, st) for k, (t, ic, ch, who, st, c) in enumerate(_BD))))
+_HB = [('call', 'Calls', 'Voicemail until morning', 'Answered, sorted'), ('vm', 'Voicemail', 'Heard at 7 AM', 'Texted back in a minute'), ('text', 'Texts', 'Seen when you wake up', 'Replied in seconds'),
+       ('mail', 'Email', 'Read Monday', 'Replied tonight'), ('web', 'Website quotes', 'Answered next day', 'Times offered'), ('fb', 'Facebook lead ads', 'Seen in a day or two', 'Replied in seconds'),
+       ('g', 'Google messages', 'Often missed', 'Answered')]
+import math as _m
+_hp = [(50 + 40 * _m.cos(_m.radians(-90 + k * 360 / 7)), 50 + 40 * _m.sin(_m.radians(-90 + k * 360 / 7))) for k in range(7)]
+AH2HUB = ('<section class="ahy"><div class="w ahy-i"><div class="ahy-h"><p class="fu-lab">Every way in</p><h2>However they reach you, after hours, it gets handled.</h2>'
+          '<p>Most businesses cover the phone, sometimes. The rest waits until morning. This covers all seven.</p></div>'
+          '<div class="ahy-d" data-in=".25"><svg viewBox="0 0 1200 760" preserveAspectRatio="none" aria-hidden="true">%s</svg>'
+          '<div class="ahy-c"><b>6 PM to 7 AM</b><span>All of it covered</span></div>%s</div></div></section>'
+          % (''.join('<path class="ahy-l" style="--i:%d" pathLength="1" d="M600 380L%.1f %.1f"/>' % (k, x * 12, y * 7.6) for k, (x, y) in enumerate(_hp)),
+             ''.join('<div class="ahy-n" style="--i:%d;left:%.2f%%;top:%.2f%%">%s<b>%s</b><s>%s</s><em>%s</em></div>' % (k, x, y, _aic(ic), name, bef, aft) for k, ((ic, name, bef, aft), (x, y)) in enumerate(zip(_HB, _hp)))))
+_NS = [(18 * 60 + 14, 'call', 'Call', 'New number, wants a quote', 'Booked Tue 9 AM', 'b'), (18 * 60 + 52, 'fb', 'Facebook lead', 'Jordan P. filled in the form', 'Texted in 6 seconds', 'a'),
+       (19 * 60 + 30, 'web', 'Website quote', 'Kim A., new install', 'Times offered', 'a'), (20 * 60 + 15, 'text', 'Text', 'Are you open Saturday?', 'Answered', 'a'),
+       (21 * 60 + 5, 'mail', 'Email', 'Property manager, three units', 'Booked Thu 8 AM', 'b'), (22 * 60 + 20, 'vm', 'Voicemail', 'Unknown number, 0:18', 'Texted back', 'a'),
+       (23 * 60 + 40, 'g', 'Google message', 'Do you work in Monument?', 'Answered', 'a'), (26 * 60 + 7, 'call', 'Call', 'Existing customer, can&rsquo;t wait', 'Rang on-call', 'u'),
+       (28 * 60 + 30, 'mail', 'Email', 'Question about my invoice', 'Booked Fri 8 AM', 'b'), (29 * 60 + 58, 'web', 'Website quote', 'A repair, this week', 'Times offered', 'a')]
+def _hm2(m):
+    h = (m // 60) % 24
+    return '%d:%02d %s' % ((h + 11) % 12 + 1, m % 60, 'AM' if h < 12 else 'PM')
+AH2NIGHT = ('<section class="ahz" data-sp="all"><div class="ahz-s"><div class="ahz-day" aria-hidden="true"></div>'
+            '<div class="ahz-top"><div><p class="fu-lab">The night shift</p><h2>6 PM to 7 AM, handled.</h2></div><p class="ahz-clk" data-clock="1080,1860,.76">6:00 PM</p></div>'
+            '<div class="ahz-strip"><i class="ahz-line"></i>%s%s</div>'
+            '<div class="ahz-end"><p>7:00 AM. Nothing is waiting on you.</p><span>Ten came in overnight. Nine were handled. One woke the person on call.</span></div></div></section>'
+            % (''.join('<span class="ahz-h" style="left:%.3f%%">%s</span>' % ((h * 60) * 100 / 780, _hm2(18 * 60 + h * 60).replace(':00', '')) for h in range(14)),
+               ''.join('<div class="ahz-k %s %s" style="left:%.3f%%"><p class="t">%s<span>%s</span><time>%s</time></p><b>%s</b><em>%s</em></div>'
+                       % ('up' if k % 2 == 0 else 'dn', 'x' + c, (m - 1080) * 100 / 780, _aic(ic), ch, _hm2(m), txt, res) for k, (m, ic, ch, txt, res, c) in enumerate(_NS))))
+AFTER_HOURS = AH2HERO + AH2HUB + AH2NIGHT + AHMAP + AHBLACK + AHQ + CL
 
 CSS_DESK = r"""
 /* ============ pieces the front-desk pages draw on ============ */

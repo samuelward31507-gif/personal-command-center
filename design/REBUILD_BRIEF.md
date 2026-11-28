@@ -840,3 +840,11 @@ No trade wording: the old page had plumbing examples (burst pipe, water heater);
 ### 24w. After hours, second pass (Nov 28)
 Sam: "I want better". Added "A month of nights": a heat map of 30 nights by 12 hours (6 PM to 5 AM), light blue one call, blue two or more, red urgent (woke on-call), squares arriving night by night with the scroll; beside it three big counted numbers (came in after close, answered or booked by morning, woke someone in red). Lane counters on the sort (Can wait 0 to 4, Urgent 0 to 2, counting as cards land). Receipt in the hero larger. Register addition: month heat map.
 Note: #bcd0fb is greyed by the mono pass; use #cfdcfd for light blue.
+
+### 24x. After hours, third version (Nov 28)
+Sam: the hero receipt and the voicemail section were not liked; the sort was "weak"; the sheet-lift transition "laggy" (a big blurred shadow on a full-screen moving layer). Kept the month-of-nights heat map. The page now says: everything after hours, every channel, covered.
+- Hero split: a black night board on the dotted panel, rows arriving one by one (time, channel with line icon, from, status flipping from Incoming to Booked / Answered / Urgent on-call rang): call, website quote, Facebook lead, text, email, voicemail, Google message.
+- Grey band: seven channels around one black circle ("6 PM to 7 AM, all of it covered"); lines draw out and each channel card turns from its old fate (struck: "Read Monday", "Seen in a day or two") to what happens now (blue).
+- Transition: the night shift. A long strip 6 PM to 7 AM travels sideways with the scroll on black, a big clock in the corner runs with it, ten items from every channel along the line (one red, rang on-call); at 7 AM morning rises from the bottom as a white sheet: "7:00 AM. Nothing is waiting on you." No shadows on moving layers.
+- Then the heat map, then on-call rota and rules on black (reveals now finish early), then the printed questions slip.
+Lesson: big blurred shadows on full-screen moving layers read as lag; keep moving layers flat.
