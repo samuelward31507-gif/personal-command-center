@@ -793,6 +793,83 @@ CSS = r"""
 .dpg-g{grid-template-columns:minmax(0,1fr)}}
 @media(prefers-reduced-motion:reduce){.dpj-run,.dpj-run::after,.dpj-push,.dpj-move,.dph-ph,.dph-log p{animation:none!important}.dph-log p:not(.dph-lt){opacity:1}}
 
+/* job updates */
+.juh{background:#fff}.juh-g{display:grid;grid-template-columns:minmax(0,.95fr) minmax(0,1.05fr);border-left:1px solid var(--ln);border-right:1px solid var(--ln)}
+.juh-t{align-self:center;padding:clamp(64px,6vw,120px) var(--pad)}.juh h1{margin:22px 0 0;max-width:9em;font-size:clamp(46px,5vw,88px);line-height:.96;font-weight:600;letter-spacing:-.05em;white-space:normal}
+.juh .sub{margin:24px 0 0;max-width:28em;font-size:clamp(16px,1.12vw,20px);line-height:1.45;color:var(--t2)}.juh .cta{display:flex;flex-wrap:wrap;gap:10px;margin-top:30px}
+.juh-p{position:relative;display:flex;flex-direction:column;align-items:center;padding:clamp(40px,4vw,72px) 24px clamp(36px,3vw,56px);border-left:1px solid var(--ln);background:#fcfcfd radial-gradient(circle,#d3d6de .8px,transparent 1.2px) 0 0/10px 10px}
+.juh-trk{position:relative;display:flex;justify-content:space-between;width:min(380px,100%);margin-bottom:26px;padding-top:4px}.juh-trk::before{content:"";position:absolute;left:6px;right:6px;top:9px;height:1.5px;background:#dfe1e6}
+.juh-fill{position:absolute;left:6px;top:9px;height:1.5px;max-width:calc(100% - 12px);background:#266df1;animation:jfill 16s infinite}
+.juh-trk span{position:relative;display:flex;flex-direction:column;align-items:center;gap:10px;font:500 10.5px/1 "Geist Mono",monospace;color:#5d6068;width:12px;white-space:nowrap}.juh-trk span i{width:11px;height:11px;background:#fff;box-shadow:0 0 0 1.5px #c9ccd3}
+.juh-ph{width:300px;height:600px;border-radius:40px;background:#fff;box-shadow:0 0 0 1.5px #17181a,0 30px 60px -36px rgba(30,40,110,.35);padding:14px;box-sizing:border-box;display:flex;flex-direction:column}
+.juh-top{display:flex;flex-direction:column;align-items:center;gap:3px;padding:14px 0 12px;border-bottom:1px solid #f0f0f3;font-size:13px;font-weight:600}.juh-top em{font:500 10px/1 "Geist Mono",monospace;font-style:normal;color:#9a9da3}
+.juh-th{display:flex;flex-direction:column;gap:8px;padding:12px 4px 0}
+.jux{opacity:0;animation:16s infinite both}.jux p{display:inline-block;margin:0;max-width:82%;padding:8px 11px;border-radius:15px;font-size:12.5px;line-height:1.35;background:#f0f1f4;color:#17181a}.jux span{display:block;margin-top:3px;font:500 9.5px/1 "Geist Mono",monospace;color:#9a9da3}
+.jux.c{text-align:right}.jux.c p{background:#266df1;color:#fff;text-align:left}
+.jux3 p{box-shadow:inset 0 0 0 1.5px #f0a001;background:#fff}
+.juh-pics{display:flex;gap:6px;opacity:0;animation:16s infinite both}.juh-pics i{width:72px;height:56px;border-radius:8px;background:repeating-linear-gradient(-45deg,rgba(23,24,26,.18) 0 1px,transparent 1px 6px),#f5f6f8;box-shadow:inset 0 0 0 1px #dfe1e6}
+.juh-off{position:absolute;left:20px;bottom:64px;display:flex;flex-direction:column;gap:6px;padding:14px 16px;background:#fff;box-shadow:inset 0 0 0 1px #17181a;font-size:12px}.juh-off span{color:#5d6068}.juh-off b{font:600 28px/1 "Geist Mono",monospace;color:#266df1}
+.juh-x{margin:20px 0 0;font:500 11px/1 "Geist Mono",monospace;color:#9a9da3}
+@keyframes jux1{0%,6%{opacity:0;transform:translateY(8px)}9%,94%{opacity:1;transform:none}100%{opacity:0;transform:none}}@keyframes jux2{0%,18%{opacity:0;transform:translateY(8px)}21%,94%{opacity:1;transform:none}100%{opacity:0;transform:none}}@keyframes jux3{0%,30%{opacity:0;transform:translateY(8px)}33%,94%{opacity:1;transform:none}100%{opacity:0;transform:none}}@keyframes jux4{0%,38%{opacity:0;transform:translateY(8px)}41%,94%{opacity:1;transform:none}100%{opacity:0;transform:none}}@keyframes jux5{0%,50%{opacity:0;transform:translateY(8px)}53%,94%{opacity:1;transform:none}100%{opacity:0;transform:none}}@keyframes jux6{0%,64%{opacity:0;transform:translateY(8px)}67%,94%{opacity:1;transform:none}100%{opacity:0;transform:none}}.jux1{animation-name:jux1}.jux2{animation-name:jux2}.jux3{animation-name:jux3}.jux4{animation-name:jux4}.jux5{animation-name:jux5}.jux6{animation-name:jux6}@keyframes jfill{0%,6%{width:0}9%,18%{width:0}21%,50%{width:33.3%}53%,64%{width:66.6%}67%,94%{width:100%}100%{width:0}}@keyframes jt0{0%,6%{background:#fff;box-shadow:0 0 0 1.5px #c9ccd3}8%,94%{background:#266df1;box-shadow:0 0 0 1.5px #266df1}100%{background:#fff}}.jt0 i{animation:jt0 16s infinite}@keyframes jt1{0%,21%{background:#fff;box-shadow:0 0 0 1.5px #c9ccd3}23%,94%{background:#266df1;box-shadow:0 0 0 1.5px #266df1}100%{background:#fff}}.jt1 i{animation:jt1 16s infinite}@keyframes jt2{0%,53%{background:#fff;box-shadow:0 0 0 1.5px #c9ccd3}55%,94%{background:#266df1;box-shadow:0 0 0 1.5px #266df1}100%{background:#fff}}.jt2 i{animation:jt2 16s infinite}@keyframes jt3{0%,67%{background:#fff;box-shadow:0 0 0 1.5px #c9ccd3}69%,94%{background:#266df1;box-shadow:0 0 0 1.5px #266df1}100%{background:#fff}}.jt3 i{animation:jt3 16s infinite}
+/* one tap */
+.jut{border-top:1px solid var(--ln);background:#fff}.jut-i{border-left:1px solid var(--ln);border-right:1px solid var(--ln);padding:clamp(96px,8vw,150px) var(--pad) 0;background:#fcfcfd radial-gradient(circle,#d3d6de .8px,transparent 1.2px) 0 0/10px 10px}
+.jut-h h2{margin:22px 0 0;max-width:13em;font:400 clamp(38px,4.2vw,76px)/1.03 Georgia,"Times New Roman",serif;letter-spacing:-.03em}
+.jut-sp{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(40px,6vw,110px)}
+.jut-st{position:sticky;top:14vh;height:72vh;display:flex;align-items:center;justify-content:center}
+.jut-ph{width:290px;padding:18px;box-sizing:border-box;border-radius:36px;background:#fff;box-shadow:0 0 0 1.5px #17181a}.jut-pt{margin:6px 0 14px;text-align:center;font:500 10.5px/1 "Geist Mono",monospace;color:#9a9da3}
+.jut-job{padding:14px;border-radius:12px;background:#f5f6f8}.jut-job b{display:block;font-size:16px}.jut-job span{display:block;margin-top:4px;font-size:12.5px;color:#5d6068}
+.jut-b{margin-top:10px;padding:15px;border-radius:12px;text-align:center;font-size:15px;font-weight:600;box-shadow:inset 0 0 0 1.5px #17181a;color:#17181a;background:#fff}
+.jb1{--a:clamp(0,calc((.46 - var(--p,0))*30),1);background:rgba(38,109,241,var(--a));color:color-mix(in srgb,#fff calc(var(--a)*100%),#17181a);box-shadow:inset 0 0 0 1.5px color-mix(in srgb,#266df1 calc(var(--a)*100%),#17181a)}
+.jb2{--a:clamp(0,calc((var(--p,0) - .62)*30),1);background:rgba(23,24,26,var(--a));color:color-mix(in srgb,#fff calc(var(--a)*100%),#17181a)}
+.jut-out{margin-top:16px;padding-top:12px;border-top:1px solid #f0f0f3}.jut-out p{display:flex;gap:8px;align-items:center;margin:0;padding:5px 0;font-size:12.5px;opacity:clamp(.2,calc(var(--p,0)*4.4 - var(--k)),1)}.jut-out i{width:8px;height:8px;background:#266df1}
+.jo0{--k:0}.jo1{--k:1}.jo2{--k:2}.jo3{--k:3}.jo3 i{background:#17181a}
+.jut-tx{padding:10vh 0 22vh}.jut-s{min-height:50vh;display:flex;flex-direction:column;justify-content:center;border-top:1px solid var(--ln)}.jut-s span{font:500 11px/1 "Geist Mono",monospace;color:#8a8d93}
+.jut-s h3{margin:16px 0 0;font:400 clamp(30px,2.8vw,48px)/1.08 Georgia,"Times New Roman",serif;letter-spacing:-.02em}.jut-s b{display:block;margin-top:12px;font-size:15px;font-weight:600;color:#266df1}.jut-s p{margin:10px 0 0;max-width:24em;font-size:clamp(16px,1.15vw,19px);line-height:1.45;color:var(--t2)}
+/* progress-bar transition */
+.jub{--v1:clamp(0,calc((var(--p,1) - .42)*3.6),1);--v2:clamp(0,calc((var(--p,1) - .74)*3.9),1);position:relative;height:100vh;min-height:620px;overflow:hidden;background:#fff;border-top:1px solid var(--ln)}
+.jub-bar{position:absolute;left:0;top:calc(30% - 3px - var(--v2)*(30% - 3px));width:calc(var(--v1)*100%);height:calc(6px + var(--v2)*(100% - 6px));background:#101010}.jub-bar::after{content:"";position:absolute;right:-6px;top:50%;width:12px;height:12px;margin-top:-6px;background:#266df1;opacity:calc(1 - var(--v2)*4)}
+
+.jub-lab{position:absolute;left:0;right:0;top:calc(30% - 58px);display:flex;justify-content:space-between;padding:0 clamp(20px,6vw,100px);opacity:calc(1 - var(--v2)*3)}
+.jub-lab span{display:flex;flex-direction:column;align-items:center;gap:12px;font:500 12px/1 "Geist Mono",monospace;color:#9a9da3}.jub-lab span i{width:11px;height:11px;background:#fff;box-shadow:0 0 0 1.5px #c9ccd3}
+.jub-lab span{--on:clamp(0,calc((var(--v1) - var(--k)*.3)*12),1);color:color-mix(in srgb,#17181a calc(var(--on)*100%),#9a9da3)}.jub-lab span i{background:color-mix(in srgb,#266df1 calc(var(--on)*100%),#fff)}
+.jub-tx{position:absolute;inset:0;display:flex;align-items:center;opacity:clamp(0,calc((var(--v2) - .55)*3),1)}.jub-tx h2{margin:0 auto;max-width:12em;text-align:center;color:#fff;font:400 clamp(44px,6vw,110px)/1 Georgia,"Times New Roman",serif;letter-spacing:-.04em}
+/* afternoon two ways */
+.juk{position:relative;background:#101010;color:#fff}.juk::after{content:"";position:absolute;left:0;right:0;bottom:0;height:180px;pointer-events:none;background:repeating-linear-gradient(90deg,rgba(255,255,255,.075) 0 1px,transparent 1px 7px);-webkit-mask-image:linear-gradient(0deg,#000,transparent);mask-image:linear-gradient(0deg,#000,transparent)}
+.juk-i{position:relative;z-index:1;border-left:1px solid var(--dl);border-right:1px solid var(--dl);padding:clamp(40px,4vw,80px) var(--pad) clamp(96px,8vw,150px)}.juk .fu-lab{color:#8f9197}
+.juk-h h2{margin:22px 0 0;max-width:12em;font:400 clamp(38px,4.2vw,76px)/1.03 Georgia,"Times New Roman",serif;letter-spacing:-.03em}.juk-h>p{margin:20px 0 0;max-width:30em;font-size:clamp(16px,1.12vw,19px);line-height:1.45;color:#a3a5aa}
+.juk-d{--v:clamp(0,var(--p,1)*1.6,1);margin-top:clamp(56px,5vw,96px)}
+.juk-tl{position:relative;padding:22px 24px 30px;box-shadow:inset 0 0 0 1px #2e2f34}.juk-tl+.juk-tl{margin-top:20px}.juk-tl>p{margin:0;font:500 11px/1 "Geist Mono",monospace;color:#8f9197}.juk-tl.wi>p{color:#7fa8f7}
+.juk-ax{position:relative;height:120px;margin:20px 10px 0;border-top:1px solid #3a3b40;top:44px}
+.juk-ax>span{position:absolute;top:8px;left:calc(var(--x)*100%);transform:translateX(-50%);font:500 10px/1 "Geist Mono",monospace;color:#6b6e75}
+.juk-ev{--o:clamp(0,calc((var(--v) - var(--k)*.15)*4),1);position:absolute;top:-6px;left:calc(var(--x)*100%);opacity:var(--o)}
+.juk-ev i{position:absolute;left:-5.5px;top:0;width:11px;height:11px;background:#101010;box-shadow:0 0 0 1.5px #8f9197}
+.juk-ev b{position:absolute;left:-2px;bottom:16px;white-space:nowrap;font-size:13px;font-weight:500;color:#c9cbd0}.juk-ev:nth-child(odd) b{bottom:auto;top:38px}
+.juk-ev:nth-child(odd)::before{content:"";position:absolute;left:0;top:12px;width:1px;height:24px;background:#3a3b40}.juk-ev:nth-child(even)::before{content:"";position:absolute;left:0;bottom:0;width:1px;height:14px;background:#3a3b40}
+.juk-ev.bad i{background:#e5484e;box-shadow:0 0 0 1.5px #e5484e}.juk-ev.bad b{color:#ff8a8e}.juk-ev.good i{background:#266df1;box-shadow:0 0 0 1.5px #266df1}
+.juk-ev:last-child b{left:auto;right:-2px}
+.juk-n{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin-top:clamp(56px,5vw,96px);border-top:1px solid var(--dl)}.juk-n>div{padding:26px 24px 0 0;border-right:1px solid var(--dl)}.juk-n>div+div{padding-left:24px}.juk-n>div:last-child{border-right:0}
+.juk-n b{display:inline-block;font-size:clamp(56px,6vw,108px);font-weight:600;letter-spacing:-.05em;line-height:1}.juk-n s{margin-left:18px;font-size:clamp(56px,6vw,108px);font-weight:600;letter-spacing:-.05em;line-height:1;text-decoration:none;color:#7fa8f7}
+.juk-n>div:first-child b{color:#5d6068;text-decoration:line-through;text-decoration-color:#e5484e;text-decoration-thickness:3px}.juk-n>div:last-child b{color:#7fa8f7}.juk-n p{margin:12px 0 0;font-size:16px;color:#c9cbd0}
+.juk-c{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;margin-top:clamp(48px,4vw,72px)}.juk-c div{padding-top:18px;border-top:1px solid #2e2f34}.juk-c s{display:block;font-size:15px;color:#6b6e75;text-decoration-color:#e5484e}.juk-c b{display:block;margin-top:8px;font-size:17px;font-weight:500}
+.juk-x{margin:32px 0 0;font:500 11px/1 "Geist Mono",monospace;color:#6b6e75}
+/* six messages */
+.jug{background:#f3f4f6;border-top:1px solid var(--ln)}.jug-i{border-left:1px solid var(--ln);border-right:1px solid var(--ln);padding:clamp(96px,8vw,150px) var(--pad)}
+.jug-h{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:24px 64px;align-items:end}.jug-h .fu-lab{grid-column:1/-1}.jug-h h2{margin:0;max-width:13em;font:400 clamp(38px,4.2vw,76px)/1.03 Georgia,"Times New Roman",serif;letter-spacing:-.03em}.jug-h>p{margin:0;max-width:24em;font-size:clamp(16px,1.12vw,19px);line-height:1.45;color:var(--t2)}
+.jug-g{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:clamp(56px,5vw,96px)}
+.jug-c{padding:16px 16px 24px;border-radius:12px;background:#fff;box-shadow:0 0 0 1px rgba(23,24,26,.07)}
+.jug-v{height:170px;display:flex;flex-direction:column;justify-content:center;gap:8px;padding:18px;border-radius:8px;background:#fafafb;box-shadow:inset 0 0 0 1px #eef0f3}
+.jug-b p{display:inline-block;margin:0;max-width:85%;padding:10px 13px;border-radius:16px;background:#fff;box-shadow:inset 0 0 0 1px #dfe1e6;font-size:13.5px;line-height:1.4}
+.jug-c:nth-child(2) .jug-b p{box-shadow:inset 0 0 0 1.5px #f0a001}.jug-c:nth-child(6) .jug-b p{box-shadow:inset 0 0 0 1.5px #266df1}
+.jug-pics{display:flex;gap:6px}.jug-pics i{width:64px;height:46px;border-radius:7px;background:repeating-linear-gradient(-45deg,rgba(23,24,26,.18) 0 1px,transparent 1px 6px),#f5f6f8;box-shadow:inset 0 0 0 1px #dfe1e6}
+.jug-c h3{margin:20px 6px 0;font-size:18px;font-weight:600;letter-spacing:-.02em}.jug-c>p{margin:6px 6px 0;font:500 11.5px/1.4 "Geist Mono",monospace;color:#8a8d93}
+.jug-x{margin:24px 0 0;font:500 11px/1 "Geist Mono",monospace;color:#9a9da3}
+@media(max-width:860px){.juh-g,.jut-sp,.jug-h{grid-template-columns:minmax(0,1fr)}.juh-p{border-left:0;border-top:1px solid var(--ln)}.juh-ph{width:270px;height:500px}.juh-off{position:static;margin-top:18px;flex-direction:row;align-items:center;gap:14px}.juh-off b{font-size:20px}
+.jut-st{order:-1;position:sticky;top:58px;height:auto;z-index:2;padding:8px 0;background:transparent}.jut-ph{width:100%;max-width:330px;padding:10px 12px;border-radius:18px;display:grid;grid-template-columns:1fr 1fr;gap:8px}.jut-pt,.jut-job,.jut-out{display:none}.jut-b{margin-top:0;padding:11px;font-size:13px}.jut-tx{padding:4vh 0 10vh}.jut-s{min-height:44vh}
+.jub{height:80vh;min-height:520px}.jub-lab{padding:0 14px}.jub-lab span{font-size:10px}
+.juk-ax{height:auto;top:0;border-top:0;border-left:1px solid #3a3b40;margin:16px 0 0 6px;padding:4px 0 0}.juk-ax>span{display:none}.juk-ev{position:relative;left:0;top:0;padding:8px 0 8px 18px}.juk-ev i{left:-6px;top:12px}.juk-ev b,.juk-ev:nth-child(odd) b,.juk-ev:last-child b{position:static;white-space:normal}.juk-ev::before{display:none}
+.juk-n,.juk-c,.jug-g{grid-template-columns:minmax(0,1fr)}.juk-n>div{border-right:0;padding:22px 0;border-bottom:1px solid var(--dl)}.juk-n>div+div{padding-left:0}}
+@media(prefers-reduced-motion:reduce){.jux,.juh-pics,.juh-fill,.juh-trk span i{animation:none!important;opacity:1}}
+
 /* the full picture */
 .fx{border-top:1px solid var(--ln)}.fx-a,.fx-q{background:#fff}.fx-b{background:#f3f4f6}.fx-c2{background:#fff}.fx-c2 .fx-i{background:#fcfcfd radial-gradient(circle,#d3d6de .8px,transparent 1.2px) 0 0/10px 10px}
 .fx-i{border-left:1px solid var(--ln);border-right:1px solid var(--ln);padding:clamp(88px,7vw,140px) var(--pad)}
@@ -3877,7 +3954,6 @@ KIND = {'wbh': 'top', 'wbw': 'wbw', 'wbm': 'wbm', 'wbc': 'wbc', 'scr': 'scr', 'a
 RHYTHM = {
     'lead-vetting': ('st lvg acd lvc', {'st': 'v-2 t-rule'}),
     'booking': ('st bkg sx sp ic', {'st': 'v-xl', 'sx': 's-tn t-exp', 'sp': 'v-f'}),
-    'job-updates': ('bl sx st sp', {'bl': 'v-sf t-sheet', 'sx': 's-tn', 'st': 'v-c', 'sp': 'v-f'}),
     'estimates': ('st v3 ewk acd', {'st': 's-tn v-xl'}),
     'proposals': ('st bl sx sp', {'bl': 's-dk t-arc', 'sx': 't-sheet'}),
     'follow-up': ('st v3 sx fub ic as', {'st': 'v-2', 'sx': 't-exp'}),
@@ -5701,6 +5777,7 @@ FIGC = {
   'phone-agent': [('pam', 'Recents', 'Missed calls in one evening. Example business.', 0), ('pax', 'Call summary', 'A call becomes a few lines you can read.', 1), ('paf', 'After the call', 'Every call ends one of two ways.', 0)],
   'website-chat': [('wcp', 'Overnight', 'Forms that waited for morning. Sample data.', 0), ('wcx', 'One question', 'A visitor at 10 PM, booked before they close the tab.', 0), ('wcs', 'Sources', 'Answers come only from your own information.', 0)],
   'social-messages': [('smr', 'The race', 'Reply time against the competition.', 0), ('smd', 'Sorted', 'A message, its details, a booking.', 1)],
+  'job-updates': [('jut', 'Two taps', 'What the crew does, and what the customer hears.', 0), ('juk', 'One afternoon', 'The same visit with and without updates. Sample data.', 1)],
   'dispatch': [('dpm', 'One crew', 'Six stops, two orders. Sample data.', 0), ('dpk', 'One afternoon', 'Before and after a job runs long. Sample data.', 1)],
   'reminders': [('rmt', 'Booked to the door', 'Four touches per appointment. Spans not to scale.', 0), ('rmk', 'One month', 'An example business. Sample data.', 1), ('rmf', 'Freed slot', 'A cancellation, offered and filled.', 0)],
   'after-hours': [('ahu', 'Seven ways in', 'Real after-hours messages from one example night.', 0), ('ahk', 'One message', 'Each step ticks to completed as you scroll.', 1), ('ahm', 'A month of nights', 'Thirty nights, hour by hour. Sample data.', 0), ('ahg', 'The details', 'Five parts of the after-hours setup.', 0), ('ahn', 'Your morning', 'The 7 AM summary. Example business.', 1)]}
@@ -5984,6 +6061,64 @@ DPQ = ('<section class="rmq dpq"><div class="w rmq-g"><div class="rmq-t"><h2>Que
        % ''.join('<details%s><summary><span>0%d</span>%s<i></i></summary><p>%s</p></details>' % (' open' if k == 0 else '', k + 1, ap(q), ap(a)) for k, (q, a) in enumerate(_DQ)))
 DISPATCH = DPHERO + DPSTATE + DPMAP + DPSWEEP + DPBLACK + DPGRID + DPQ + CL
 
+
+# ---- /job-updates rebuilt: self-playing customer thread, one-tap split, progress-bar transition, afternoon two ways ----
+p = BY['job-updates']
+_JM = [('o', 'Booked: Thursday, 1 to 3 PM. Alex will be with you.', 'Mon 10:02 AM'),
+       ('o', 'Alex is on the way. Arriving about 2:10 PM.', 'Thu 1:48 PM'),
+       ('o', 'Running about 15 minutes behind. New arrival 2:25 PM.', 'Thu 2:02 PM'),
+       ('c', 'No problem, thanks for the heads-up', 'Thu 2:03 PM'),
+       ('o', 'Work has started. Should be done around 4 PM.', 'Thu 2:31 PM'),
+       ('o', 'All done. Photos of the finished work below.', 'Thu 3:54 PM')]
+JUHERO = ('<section class="juh"><div class="w juh-g"><div class="juh-t"><p class="fu-lab">Job updates</p><h1>%s</h1><p class="sub">%s</p><div class="cta">%s%s</div></div>'
+          '<div class="juh-p"><div class="juh-trk"><i class="juh-fill"></i>%s</div>'
+          '<div class="juh-ph"><div class="juh-top"><span>Cinder Revenue</span><em>Text message</em></div><div class="juh-th">%s<div class="juh-pics jux6"><i></i><i></i></div></div></div>'
+          '<div class="juh-off"><span>Texts your office sent</span><b>0</b></div><p class="juh-x">Example business. Sample data.</p></div></div></section>'
+          % (ap(p['h1']), ap(p['lede']), BOOK, AUDITLINK,
+             ''.join('<span class="jt%d" style="--x:%d"><i></i>%s</span>' % (k, k, t) for k, t in enumerate(('Booked', 'On the way', 'Started', 'Done'))),
+             ''.join('<div class="jux jux%d %s"><p>%s</p><span>%s</span></div>' % (k + 1, c, ap(t), when) for k, (c, t, when) in enumerate(_JM))))
+_juw = ap(p['line']).split()
+JUSTATE = ('<section class="dpst jus"><div class="w dpst-i" data-in=".1" style="--n:%d"><p class="fu-lab">The problem</p><h2>%s</h2><p class="dpst-s">%s</p></div></section>'
+           % (len(_juw), ' '.join('<span style="--k:%d">%s</span>' % (k, w) for k, w in enumerate(_juw)), ap(X['job-updates'][0][1])))
+_JT = [('On my way', 'One tap when the crew leaves.', 'The customer gets a text with a real arrival time, worked out from where they are.'),
+       ('Running late', 'Nobody taps anything.', 'If the job before runs over, the next customer hears about it before they start to wonder.'),
+       ('Started', 'Logged when the crew arrives.', 'The customer knows work has begun and roughly when it will finish.'),
+       ('Done', 'One tap when the work is finished.', 'A done message goes out, with photos if the crew took them, and the job is closed for invoicing.')]
+JUTAP = ('<section class="jut"><div class="w jut-i"><div class="jut-h"><p class="fu-lab">One tap</p><h2>Your crew taps twice. The customer hears four times.</h2></div>'
+         '<div class="jut-sp" data-sp="all"><div class="jut-st"><div class="jut-ph"><p class="jut-pt">Alex &middot; next job</p><div class="jut-job"><b>Kim A.</b><span>2:10 PM &middot; Repair</span><span>14 Elm Ct</span></div>'
+         '<div class="jut-b jb1">On my way</div><div class="jut-b jb2">Done</div><div class="jut-out">%s</div></div></div>'
+         '<div class="jut-tx">%s</div></div></div></section>'
+         % (''.join('<p class="jo%d"><i></i>%s</p>' % (k, a) for k, (a, b, c) in enumerate(_JT)),
+            ''.join('<div class="jut-s"><span>0%d</span><h3>%s</h3><b>%s</b><p>%s</p></div>' % (k + 1, a, b, c) for k, (a, b, c) in enumerate(_JT))))
+JUBAR = ('<section class="jub" data-in=".02"><div class="jub-lab">%s</div><i class="jub-bar"></i>'
+         '<div class="jub-tx"><div class="w"><h2>%s</h2></div></div></section>'
+         % (''.join('<span style="--k:%d"><i></i>%s</span>' % (k, t) for k, t in enumerate(('Booked', 'On the way', 'Started', 'Done'))), ap(X['job-updates'][3])))
+def _juline(ev, lab, cls):
+    return ('<div class="juk-tl %s"><p>%s</p><div class="juk-ax">%s%s</div></div>'
+            % (cls, lab, ''.join('<span style="--x:%.3f">%s</span>' % ((h - 12) / 5, ('12 PM' if h == 12 else '%d PM' % (h - 12))) for h in range(12, 18)),
+               ''.join('<div class="juk-ev %s" style="--x:%.3f;--k:%d"><i></i><b>%s</b></div>' % (c, (t - 12) / 5, k, ap(x)) for k, (t, x, c) in enumerate(ev))))
+_WO = [(12.05, 'Waiting at home', ''), (13.5, 'Calls: where are you?', 'bad'), (14.6, 'Calls again', 'bad'), (15.2, 'Crew arrives, no warning', ''), (16.9, 'Not sure if it is done', 'bad')]
+_WI = [(12.05, 'Told: 1 to 3 PM', 'good'), (13.8, 'On the way, 2:10', 'good'), (14.05, 'Running late, 2:25', 'good'), (14.5, 'Work started', 'good'), (15.9, 'Done, with photos', 'good')]
+JUBLACK = ('<section class="juk"><div class="w juk-i"><div class="juk-h"><p class="fu-lab">What changes</p><h2>One customer&rsquo;s afternoon, two ways.</h2>'
+           '<p>The same visit, the same 15-minute delay. The only difference is what the customer was told.</p></div>'
+           '<div class="juk-d" data-in=".15">%s%s</div>'
+           '<div class="juk-n"><div><b>2</b><s>0</s><p>&ldquo;Where are you&rdquo; calls to your office</p></div><div><b data-count="5" data-suf="">5</b><p>Updates the customer got</p></div><div><b>0</b><p>Texts anyone in your office sent</p></div></div>'
+           '<div class="juk-c">%s</div><p class="juk-x">Example business. Sample data.</p></div></section>'
+           % (_juline(_WO, 'Without updates', 'wo'), _juline(_WI, 'With updates', 'wi'), ''.join('<div><s>%s</s><b>%s</b></div>' % (ap(a), ap(b)) for a, b in p['cmp'])))
+_JG = [('On the way', 'Alex is on the way. Arriving about 2:10 PM.', 'Sent when the crew taps'),
+       ('Running late', 'Running about 15 minutes behind. New arrival 2:25 PM.', 'Sent when the job before runs over'),
+       ('Part ordered', 'The part is ordered and due Tuesday. We will be back Wednesday morning.', 'Sent when a return visit is booked'),
+       ('Weather delay', 'Rain is forecast Thursday. Can we move you to Friday, 9 AM?', 'Sent when outdoor work moves'),
+       ('Started', 'Work has started. Should be done around 4 PM.', 'Sent when the crew arrives'),
+       ('Done', 'All done. Photos of the finished work below.', 'Sent when the crew taps done')]
+JUGRID = ('<section class="jug"><div class="w jug-i"><div class="jug-h"><p class="fu-lab">Every message</p><h2>Six messages. Each one sent at the right moment.</h2><p>Written in your words. You approve every one before it goes live.</p></div>'
+          '<div class="jug-g">%s</div><p class="jug-x">Example messages. Your wording replaces these.</p></div></section>'
+          % ''.join('<div class="jug-c"><div class="jug-v"><div class="jug-b%s"><p>%s</p></div>%s</div><h3>%s</h3><p>%s</p></div>'
+                    % (' jdn' if k == 5 else '', ap(m), '<div class="jug-pics"><i></i><i></i></div>' if k == 5 else '', ap(t), ap(w)) for k, (t, m, w) in enumerate(_JG)))
+JUQ = ('<section class="rmq juq"><div class="w rmq-g"><div class="rmq-t"><h2>Questions.</h2><p>Short answers.</p></div><div class="rmq-l">%s</div></div></section>'
+       % ''.join('<details%s><summary><span>0%d</span>%s<i></i></summary><p>%s</p></details>' % (' open' if k == 0 else '', k + 1, ap(q), ap(a)) for k, (q, a) in enumerate(p['faq'])))
+JOB_UPDATES = JUHERO + JUSTATE + JUTAP + JUBAR + JUBLACK + JUGRID + JUQ + CL
+
 PAGES = [
     ('everything', 'Everything we build', 'Every build Cinder makes for service businesses, in eight parts of the business. Each one is made for the business it goes into, and your free audit decides which ones you need.', EVERYTHING),
     ('websites', 'Websites', 'A website built for your business that loads fast on a phone, says what you do, and books the estimate from the page.', WEBSITES),
@@ -6031,7 +6166,7 @@ PAGES = [
     ('answering', 'Answering', 'Missed calls and new leads get a text back from your business in seconds, even after hours and while you are on a job.', ANSWERING),
 ]
 if __name__ == '__main__':
-    SIDE.pop('websites', None); SIDE.pop('phone-agent', None); SIDE.pop('website-chat', None); SIDE.pop('social-messages', None); SIDE.pop('after-hours', None); SIDE.pop('reminders', None); SIDE.pop('dispatch', None)
+    SIDE.pop('websites', None); SIDE.pop('phone-agent', None); SIDE.pop('website-chat', None); SIDE.pop('social-messages', None); SIDE.pop('after-hours', None); SIDE.pop('reminders', None); SIDE.pop('dispatch', None); SIDE.pop('job-updates', None)
     for slug, title, desc, body in PAGES:
         _b = plug(slug, liven(slug, trans(slug, figs(slug, full(slug, flag(slug, body))))))
         _b = re.sub(r'(<section class="pt [^"]*") data-sp', r'\1', _b)
@@ -6051,7 +6186,7 @@ if __name__ == '__main__':
             _b = re.sub(r'<section class="pt [^"]*"[^>]*>.*?</section>', '', _b, count=1, flags=re.S)   # the day-to-night clock is this page's transition
         if slug == 'phone-agent':
             _b = re.sub(r'<section class="pt [^"]*"[^>]*>.*?</section>', '', _b, count=1, flags=re.S)   # the rings are this page's transition
-        if slug == 'dispatch':
+        if slug in ('dispatch', 'job-updates'):
             _b = re.sub(r'<section class="pt [^"]*"[^>]*>.*?</section>', '', _b, count=1, flags=re.S)   # the playhead sweep is this page's transition
         if slug == 'websites':
             _b = re.sub(r'<section class="pt [^"]*"[^>]*>.*?</section>', '', _b, count=1, flags=re.S)   # the tap is this page's transition
@@ -6061,7 +6196,7 @@ if __name__ == '__main__':
             _b = re.sub(r'(<section class="ic ic-fu" data-in>.*?</div>)(<ul>)', lambda m: m.group(1) + '<svg class="icf-l" viewBox="0 0 200 500" preserveAspectRatio="none" aria-hidden="true"><path d="M0 250 C110 250 90 50 200 50"/><path d="M0 250 C110 250 90 150 200 150"/><path d="M0 250 C110 250 90 250 200 250"/><path d="M0 250 C110 250 90 350 200 350"/><path d="M0 250 C110 250 90 450 200 450"/><circle cx="2" cy="250" r="3"/></svg>' + m.group(2), _b, count=1, flags=re.S)
             _b = _b.replace('<section class="as">', '<section class="as as-fu">', 1)
             _b = re.sub(r'<section class="sg sg2">.*?</section>', lambda m: FUSIGNS, _b, count=1, flags=re.S)   # no stops: the transition band scrolls past like any other section
-        if slug in ('answering', 'websites', 'phone-agent', 'website-chat', 'social-messages', 'after-hours', 'reminders', 'dispatch'):
+        if slug in ('answering', 'websites', 'phone-agent', 'website-chat', 'social-messages', 'after-hours', 'reminders', 'dispatch', 'job-updates'):
             _b = evidence(slug, fullpic(slug, _b))
         _b = capsec(slug, _b)
         _b = figcap(slug, _b)
