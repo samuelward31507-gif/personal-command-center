@@ -507,6 +507,30 @@ CSS = r"""
 .figc{position:relative;z-index:2;display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline;margin:clamp(28px,2.6vw,44px) 0 0;padding-top:12px;border-top:1px solid #e3e5e9;font:500 11.5px/1.45 "Geist Mono",monospace;color:#8a8d93;text-align:left}
 .ahu-f{flex-wrap:wrap}.ahu-f .figc{flex-basis:100%;margin-top:8px}.figc span{color:#266df1}.figc b{font-weight:500;color:#17181a}.figc.dkc{border-top-color:#2a2b30;color:#8f9197}.figc.dkc span{color:#7fa8f7}.figc.dkc b{color:#fff}
 /* ============ /patterns ============ */
+/* diagram upgrades */
+.pz-dh{background:#fff}.pz-dh h2{margin-top:18px}
+.dz-race{--e:clamp(0,var(--p,1)*1.6,1);display:grid;gap:18px;padding:30px 0 10px}.dz-trk{display:grid;grid-template-columns:5em 1fr;align-items:center;gap:16px}.dz-trk b{font:500 12px/1 "Geist Mono",monospace;color:#6f7177}
+.dz-ln{position:relative;height:28px;border-left:1px solid #17181a;border-right:1px solid #17181a}.dz-ln::before{content:"";position:absolute;left:0;right:0;top:50%;height:1px;background:#17181a}
+.dz-ht{position:absolute;left:0;top:4px;width:calc(var(--e)*100%);height:20px;background:repeating-linear-gradient(-45deg,#a3a6ad 0 1px,transparent 1px 7px)}
+.dz-n{position:absolute;top:50%;width:9px;height:9px;margin:-4.5px 0 0 -4.5px;background:#fff;box-shadow:0 0 0 1.5px #17181a}.dz-n.e{background:#17181a}.dz-n.b{background:#266df1;box-shadow:0 0 0 1.5px #266df1}
+.dz-bar{position:absolute;left:0;top:10px;width:.6%;height:8px;background:#266df1}
+.dz-t{position:absolute;top:calc(100% + 8px);font:500 11.5px/1 "Geist Mono",monospace;color:#17181a;white-space:nowrap}.dz-t.r{transform:translateX(-100%)}.dz-t.b{top:auto;bottom:calc(100% + 6px);color:#266df1}
+.dz-dim{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:10px;margin:16px 0 4px 6em;padding-left:16px}.dz-dim i{height:1px;background:#17181a;position:relative}.dz-dim i::before,.dz-dim i::after{content:"";position:absolute;top:-4px;width:1px;height:9px;background:#17181a}.dz-dim i::before{left:0}.dz-dim i::after{right:0}.dz-dim span{font:500 13px/1 "Geist Mono",monospace}
+.dz-hm{position:relative;display:grid;grid-template-columns:3.6em 1fr;gap:8px}.dz-ax{display:grid;grid-template-rows:repeat(12,1fr);font:500 10.5px/1 "Geist Mono",monospace;color:#8a8d93}.dz-ax span{display:flex;align-items:center}
+.dz-g{position:relative;display:grid;grid-template-columns:repeat(30,1fr);gap:3px}.dz-g .c{display:grid;grid-template-rows:repeat(12,1fr);gap:3px}.dz-g i{aspect-ratio:1;background:#f0f1f4}.dz-g i.a{background:#cfdcfd}.dz-g i.b{background:#266df1}.dz-g i.u{background:#e5484e;outline:1.5px solid #e5484e;outline-offset:2px}
+.dz-band{position:absolute;left:0;right:0;top:50%;height:42%;pointer-events:none;background:repeating-linear-gradient(-45deg,rgba(23,24,26,.22) 0 1px,transparent 1px 8px);box-shadow:inset 0 1px 0 #17181a}.dz-band span{position:absolute;right:0;top:-18px;font:500 11px/1 "Geist Mono",monospace;color:#6f7177}
+.dz-call{position:absolute;padding:4px 8px;background:#fff;box-shadow:0 0 0 1px #17181a;font:500 11px/1 "Geist Mono",monospace;white-space:nowrap;transform:translate(14px,-50%)}.dz-call::before{content:"";position:absolute;right:100%;top:50%;width:14px;height:1px;background:#17181a}
+.dz-tx{grid-column:2;display:flex;justify-content:space-between;font:500 10.5px/1 "Geist Mono",monospace;color:#8a8d93}
+.dz-sc{position:relative;aspect-ratio:2.4/1}.dz-sc svg{position:absolute;inset:0;width:100%;height:100%}
+.dz-w{--e:clamp(0,calc((var(--p,1) - var(--i,0)*.06)*3),1);fill:none;stroke:rgba(255,255,255,.5);stroke-width:1.2;vector-effect:non-scaling-stroke;stroke-dasharray:1;stroke-dashoffset:calc(1 - var(--e))}
+.dz-nd{position:absolute;display:grid;gap:6px;padding:12px 14px;width:14%;box-sizing:border-box;border:1px solid rgba(255,255,255,.55);background:#101010;transform:translate(0,-50%)}.dz-nd i{position:absolute;left:-5px;top:50%;width:9px;height:9px;margin-top:-4.5px;background:#fff}
+.dz-nd b{font:500 11.5px/1 "Geist Mono",monospace;color:#7fa8f7}.dz-nd span{font-size:15px;color:#fff}
+.dz-out{--v:clamp(0,calc((var(--p,1) - .3 - var(--i)*.06)*5),1);position:absolute;left:78%;display:flex;align-items:center;gap:10px;padding:8px 12px;border:1px solid currentColor;background:#101010;font:500 12px/1 "Geist Mono",monospace;transform:translateY(-50%);opacity:var(--v)}.dz-out i{width:8px;height:8px;background:currentColor}.dz-out b{font-weight:500}
+.dz-out.xb{color:#7fa8f7}.dz-out.xa{color:#fff}.dz-out.xu{color:#e5484e}.dz-out.xn{color:#8f9197}
+.dz-day{position:relative;padding:34px 0 0}.dz-pl{position:relative;height:200px}.dz-hb{position:absolute;top:0;bottom:0;background:repeating-linear-gradient(-45deg,rgba(23,24,26,.25) 0 1px,transparent 1px 8px);opacity:clamp(0,calc(var(--p,1)*2 - .2),1)}.dz-hb.k{background:repeating-linear-gradient(-45deg,rgba(23,24,26,.45) 0 1px,transparent 1px 6px)}.dz-hb span{position:absolute;left:50%;top:-24px;transform:translateX(-50%);font:500 11px/1 "Geist Mono",monospace;color:#4a4d53;white-space:nowrap}.dz-bl{position:absolute;left:0;right:0;top:70%;height:1px;background:#17181a}.dz-mk{--v:clamp(0,calc((var(--p,1)*1.6 - var(--i)*.06)*4),1);position:absolute;top:70%;width:10px;height:10px;margin:-5px 0 0 -5px;background:#266df1;opacity:var(--v)}.dz-mk.m{background:#fff;box-shadow:0 0 0 1.5px #e5484e}.dz-dm{position:absolute;bottom:0;height:1px;background:#17181a}.dz-dm::before,.dz-dm::after{content:"";position:absolute;top:-4px;width:1px;height:9px;background:#17181a}.dz-dm::before{left:0}.dz-dm::after{right:0}.dz-dm span{position:absolute;left:50%;top:-20px;transform:translateX(-50%);padding:0 6px;background:#f3f4f6;font:500 11.5px/1 "Geist Mono",monospace;white-space:nowrap}
+.dz-x{display:flex;justify-content:space-between;margin-top:10px;font:500 10.5px/1 "Geist Mono",monospace;color:#8a8d93}
+@media(max-width:860px){.dz-sc{aspect-ratio:1/1.1}.dz-nd{min-width:0;padding:8px 9px}.dz-nd span{font-size:12px}.dz-out{left:70%;font-size:10px;padding:6px 8px}.dz-call{font-size:9.5px}.dz-band span{display:none}.dz-dim{margin-left:0}.dz-t{font-size:10px}.dz-hm{grid-template-columns:2.8em 1fr}}
+
 .pz-top{background:#fff}.pz-ti{border-left:1px solid var(--ln);border-right:1px solid var(--ln);padding:clamp(80px,7vw,130px) var(--pad) clamp(48px,4vw,80px)}
 .pz-ti h1{margin:20px 0 0;font-size:clamp(46px,5.4vw,96px);line-height:.96;font-weight:600;letter-spacing:-.05em}.pz-ti .sub{margin:22px 0 0;max-width:34em;font-size:clamp(16px,1.12vw,20px);line-height:1.45;color:var(--t2)}
 .pz-ix{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;margin-top:40px;border-top:1px solid var(--ln)}.pz-ix a{display:flex;gap:10px;padding:12px 10px 12px 0;border-bottom:1px solid var(--ln);font-size:14px;color:var(--ink)}.pz-ix i{font:500 11px/1.6 "Geist Mono",monospace;font-style:normal;color:#266df1}
@@ -5261,8 +5285,52 @@ PZ22 = pz(22, 'dk pz-hzs', 'Horizon ending', 'The last section of every page',
   '<div class="pz-hz"><div class="pz-fl"></div><div class="pz-mks">' + ''.join('<i style="--x:%dvw;animation-delay:-%.1fs"></i>' % (x, d) for x, d in ((-26, 0), (-12, 1.1), (0, 2.2), (12, 3.3), (26, 4.4), (-4, 5.5))) + '</div><div class="pz-ht"><h2>Your phone should not be your second job.</h2><div class="cta">%s%s</div></div></div>%s'
   % (BOOK, AUDITLINK, _pzfig(8, 'The horizon', 'A floor running to the horizon, with markers coming toward you.')))
 PATTERNS = ('<section class="pz-top"><div class="w pz-ti"><p class="fu-lab">Patterns</p><h1>Every section, our way.</h1><p class="sub">Each pattern from Attio&rsquo;s site, redrawn in our style with sample data. Pick the ones you want; each says where it could go.</p>'
-            '<div class="pz-ix">%s</div><p class="pz-have">Already on the site: card marquee (After hours), bento grid (After hours), steps beside a sticky panel (After hours, Answering), live workflow (After hours), line graphs (Follow-up, Reports), chapter bar (A day with it), heat map (After hours).</p></div></section>'
+            '<div class="pz-ix">%s<a href="#dz"><i>D01</i>Diagram upgrades</a></div><p class="pz-have">Already on the site: card marquee (After hours), bento grid (After hours), steps beside a sticky panel (After hours, Answering), live workflow (After hours), line graphs (Follow-up, Reports), chapter bar (A day with it), heat map (After hours).</p></div></section>'
             % '%%IX%%' + PZ01 + PZ02 + PZ03 + PZ04 + PZ05 + PZ06 + PZ07 + PZ08 + PZ09 + PZ10 + PZ11 + PZ12 + PZ13 + PZ14 + PZ15 + PZ16 + PZ17 + PZ18 + PZ19 + PZ20 + PZ21 + PZ22)
+
+# diagram upgrades: our existing diagrams redrawn in Attio's technical register (hairlines, square nodes, hatching, measured spans)
+def _dzl(n, name, where):
+    return '<div class="pz-lab"><span>D%02d</span><b>%s</b><em>%s</em></div>' % (n, name, where)
+HATCH = '<defs><pattern id="dzh" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="6" stroke="currentColor" stroke-width="1"/></pattern></defs>'
+# D01 the reply race as a measured timeline
+DZ01 = ('<section class="pz-s wh" id="d01"><div class="w pz-i">' + _dzl(1, 'Reply race, measured', 'Upgrade for: Messages (the race), Answering') +
+  '<div class="dz-race" data-in><div class="dz-trk"><b>Them</b><div class="dz-ln"><i class="dz-n" style="left:0"></i><i class="dz-ht"></i><i class="dz-n e" style="left:100%"></i>'
+  '<span class="dz-t" style="left:0">[9:14 PM] Message in</span><span class="dz-t r" style="left:100%">[12:26 AM] First reply</span></div></div>'
+  '<div class="dz-dim"><i></i><span>3 h 12 min</span><i></i></div>'
+  '<div class="dz-trk"><b>You</b><div class="dz-ln"><i class="dz-n" style="left:0"></i><i class="dz-bar"></i><i class="dz-n b" style="left:.4%"></i>'
+  '<span class="dz-t" style="left:0">[9:14 PM] Message in</span><span class="dz-t b" style="left:3%">[9:14 PM +9 s] Replied, two times offered</span></div></div></div>'
+  '<p class="figc"><span>fig. D1</span><b>[The race]</b>Hatched: time nobody answered. Sample data.</p></div></section>')
+# D02 the heat map, annotated
+_rr2 = _rnd.Random(3)
+_dhm = [[(1 if _rr2.random() < (.5 if h < 4 else .18) else 0) + (1 if _rr2.random() < (.25 if h < 3 else .05) else 0) for h in range(12)] for d in range(30)]
+for d, h in ((4, 6), (13, 8), (21, 7)):
+    _dhm[d][h] = 9
+DZ02 = ('<section class="pz-s wh" id="d02"><div class="w pz-i">' + _dzl(2, 'Heat map, annotated', 'Upgrade for: After hours (a month of nights)') +
+  '<div class="dz-hm" data-in><div class="dz-ax">%s</div><div class="dz-g">%s<div class="dz-band">' % (''.join('<span>%s</span>' % t for t in ('6 PM', '', '', '9 PM', '', '', '12 AM', '', '', '3 AM', '', '5 AM')),
+   ''.join('<div class="c">%s</div>' % ''.join('<i class="%s"></i>' % ('u' if v == 9 else 'b' if v > 1 else 'a' if v else '') for v in col) for col in _dhm)) + \
+  '<span>[Midnight to 5 AM] Quiet, 9 in 30 nights</span></div>'
+  '<span class="dz-call" style="left:15%;top:58%">[Nov 5, 12:07 AM] Urgent, first slot</span><span class="dz-call" style="left:45%;top:75%">[Nov 14, 2:07 AM] Urgent, first slot</span></div>'
+  '<div class="dz-tx"><span>Nov 1</span><span>Nov 15</span><span>Nov 30</span></div></div>'
+  '<p class="figc"><span>fig. D2</span><b>[A month of nights]</b>Square cells, bracketed callouts, hatched quiet hours. Sample data.</p></div></section>')
+# D03 one message as a schematic: square nodes and elbow connectors
+_sn = [('[01] In', 'Any channel', 6, 50), ('[02] Reply', '9 seconds', 30, 50), ('[03] Sort', 'Your rules', 54, 50)]
+_se = [('Booked', 'b', 18), ('Answered', 'a', 39), ('First slot', 'u', 61), ('Polite no', 'n', 82)]
+DZ03 = ('<section class="pz-s dk" id="d03"><div class="w pz-i">' + _dzl(3, 'Workflow as a schematic', 'Upgrade for: After hours (one message), Lead vetting') +
+  '<div class="dz-sc" data-in><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path class="dz-w" pathLength="1" d="M20 50H30"/><path class="dz-w" pathLength="1" d="M44 50H54"/>%s</svg>%s%s</div>'
+  '<p class="figc dkc"><span>fig. D3</span><b>[One message]</b>Square nodes, right-angle connectors, mono labels, one accent per outcome.</p></div></section>'
+  % (''.join('<path class="dz-w" style="--i:%d" pathLength="1" d="M68 50H72V%dH78"/>' % (k + 1, y) for k, (_, _, y) in enumerate(_se)),
+     ''.join('<div class="dz-nd" style="left:%d%%;top:%d%%"><i></i><b>%s</b><span>%s</span></div>' % (x, y, a, b) for a, b, x, y in _sn),
+     ''.join('<div class="dz-out x%s" style="top:%d%%;--i:%d"><i></i><b>%s</b></div>' % (c, y, k, n) for k, (n, c, y) in enumerate(_se))))
+# D04 the day as a measured chart
+DZ04 = ('<section class="pz-s gy" id="d04"><div class="w pz-i">' + _dzl(4, 'Day chart, measured', 'Upgrade for: Answering (one day), Website chat (overnight)') +
+  '<div class="dz-day" data-in><div class="dz-pl"><i class="dz-hb" style="left:12%%;width:22%%"><span>[On a job]</span></i><i class="dz-hb" style="left:45%%;width:20%%"><span>[On a job]</span></i><i class="dz-hb k" style="left:75%%;width:25%%"><span>[Closed]</span></i>'
+  '<i class="dz-bl"></i>%s<div class="dz-dm" style="left:12%%;width:22%%"><span>4 h, 4 calls missed</span></div></div>'
+  '<div class="dz-x">%s</div></div><p class="figc"><span>fig. D4</span><b>[One day]</b>Square marks are calls; red outlines went unanswered. Hatched: hours nobody could answer. Sample data.</p></div></section>'
+  % (''.join('<i class="dz-mk%s" style="--i:%d;left:%.1f%%"></i>' % (' m' if (12 <= x <= 34 or 45 <= x <= 65 or x >= 75) else '', k, x) for k, x in enumerate((8, 15, 19, 26, 31, 38, 47, 52, 58, 63, 70, 78, 84, 91))),
+     ''.join('<span>%s</span>' % t for t in ('7 AM', '10 AM', '1 PM', '4 PM', '7 PM', '10 PM'))))
+DIAGRAMS = ('<section class="pz-s wh pz-dh" id="dz"><div class="w pz-i"><p class="fu-lab">Diagram upgrades</p><h2>Our diagrams, in Attio&rsquo;s technical register.</h2>'
+            '<p>Same diagrams, same data. Square nodes instead of dots, hatching for lost time, measured spans, bracketed callouts.</p></div></section>' + DZ01 + DZ02 + DZ03 + DZ04)
+
 PATTERNS = PATTERNS.replace('%%IX%%', ''.join('<a href="#p%02d"><i>P%02d</i>%s</a>' % (n, n, nm) for n, nm in _PZ))
 
 
@@ -5368,5 +5436,5 @@ if __name__ == '__main__':
         (out / (slug + '.html')).write_text(doc)
     (out / 'free-audit.html').write_text(page('The free audit', 'A free fifteen-minute audit of your service business. We walk it from the first call to the last invoice, put a number on what it is costing you, and tell you what to fix first. You keep the plan.', '/free-audit', trans('free-audit', FAUDIT), css=PCSS))
     (out / 'index.html').write_text(page('Find out what your business is losing', H.DESC, '/', figcap('index', _home), css=PCSS))
-    (out / 'patterns.html').write_text(page('Patterns', 'Section patterns for review.', '/patterns', PATTERNS + CL, index=False, css=PCSS))
+    (out / 'patterns.html').write_text(page('Patterns', 'Section patterns for review.', '/patterns', PATTERNS.replace('<section class="pz-s dk pz-hzs"', DIAGRAMS + '<section class="pz-s dk pz-hzs"', 1) + CL, index=False, css=PCSS))
     print('pages', [p[0] for p in PAGES], V)

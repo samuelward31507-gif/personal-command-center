@@ -873,3 +873,4 @@ Sam asked to see every Attio pattern mocked up in our style so he can pick. Buil
 
 ### 24z7. Figure captions and the horizon close (Nov 28)
 Finished pages (home, Answering, Websites, Phone agent, Website chat, Messages, After hours) get numbered captions under their diagrams (`FIGC` + `figcap()` in mk_pages; `fig. 01 [Tag] text`, dkc on dark). Pinned sections are skipped. The closing section (CL in mk_home) now has the horizon floor with markers coming toward you, site-wide.
+- (Same day) Diagram upgrades D01-D04 on /patterns: our reply race, heat map, workflow and day chart redrawn in the technical register (square nodes, fine CSS hatching for lost time, measured spans with end ticks, bracketed callouts, right-angle connectors). Gotcha: SVG pattern hatching stretches under preserveAspectRatio none; use CSS repeating-linear-gradient hatching.
