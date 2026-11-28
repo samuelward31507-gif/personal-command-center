@@ -449,6 +449,76 @@ CSS = r"""
 .uc+.fa{border-top:1px solid var(--ln)}
 
 
+
+/* ============ messages and DMs, rebuilt ============ */
+.smh-g{display:grid;grid-template-columns:minmax(0,.95fr) minmax(0,1.05fr);min-height:min(860px,calc(100vh - 64px));border-left:1px solid var(--ln);border-right:1px solid var(--ln)}
+.smh-t{align-self:center;padding:clamp(48px,5vw,96px) var(--pad)}
+.smh h1{margin:22px 0 0;max-width:7em;font-size:clamp(48px,5vw,92px);line-height:.96;font-weight:600;letter-spacing:-.05em;white-space:normal}
+.smh .sub{margin:26px 0 0;max-width:25em;font-size:clamp(16px,1.12vw,20px);line-height:1.45;color:var(--t2)}.smh .cta{display:flex;flex-wrap:wrap;gap:10px;margin-top:34px}
+.smh-p{position:relative;overflow:hidden;border-left:1px solid var(--ln);background:#f6f7f9}
+.smh-s{position:absolute;inset:0;-webkit-mask-image:linear-gradient(180deg,transparent,#000 18%,#000 82%,transparent);mask-image:linear-gradient(180deg,transparent,#000 18%,#000 82%,transparent)}
+.smh-r{display:grid;gap:14px;width:min(420px,84%);margin:0 auto;animation:smroll 26s linear infinite}
+@keyframes smroll{to{transform:translateY(calc(-50% - 7px))}}
+.smh-n{padding:14px 16px 15px;border-radius:16px;background:#fff;box-shadow:0 0 0 1px rgba(23,24,26,.07),0 18px 36px -24px rgba(30,40,110,.35)}
+.smh-a{display:flex;align-items:center;gap:9px;font-size:12.5px;color:var(--t2)}.smh-a i{display:grid;place-items:center;width:22px;height:22px;border-radius:6px;background:#17181a;color:#fff;font:600 11px/1 "Geist Mono",monospace;font-style:normal}.smh-a b{font-weight:560;color:var(--ink)}.smh-a time{margin-left:auto;font:500 11px/1 "Geist Mono",monospace;color:#8a8d93}
+.smh-n p{margin:10px 0 0;font-size:14.5px;line-height:1.4;color:#3d3f44}.smh-n p b{display:block;margin-bottom:2px;font-weight:600;color:var(--ink)}
+.smh-n em{display:flex;align-items:center;gap:7px;margin-top:11px;padding-top:10px;border-top:1px solid #f0f1f4;font:500 11.5px/1 "Geist Mono",monospace;font-style:normal;color:#266df1}.smh-n em::before{content:"";width:6px;height:6px;border-radius:50%;background:#266df1}
+.smh-x{position:absolute;left:24px;bottom:16px;margin:0;font:500 11px/1 "Geist Mono",monospace;color:var(--t3)}
+@media(prefers-reduced-motion:reduce){.smh-r{animation:none}}
+/* one message, three companies, on one falling time line */
+.smr{border-top:1px solid var(--ln)}.smr-i{border-left:1px solid var(--ln);border-right:1px solid var(--ln);padding:clamp(96px,8vw,150px) var(--pad) clamp(80px,6vw,120px)}
+.smr-h{text-align:center}.smr-h .fu-lab{display:inline-block}.smr-h h2{margin:22px auto 0;max-width:12em;font:400 clamp(40px,4.4vw,80px)/1.02 Georgia,"Times New Roman",serif;letter-spacing:-.03em;text-wrap:balance}.smr-h p:last-child{margin:22px auto 0;max-width:36em;font-size:clamp(16px,1.1vw,19px);line-height:1.45;color:var(--t2)}
+.smr-g{display:grid;grid-template-columns:minmax(0,.7fr) minmax(0,1.3fr);gap:clamp(32px,5vw,96px);max-width:1160px;margin:clamp(60px,5.4vw,100px) auto 0}
+.smr-c{align-self:start;position:sticky;top:140px}.smr-l{margin:0;font:500 11px/1 "Geist Mono",monospace;text-transform:uppercase;letter-spacing:.06em;color:var(--t3)}.smr-c h3{margin:18px 0 0;font:400 clamp(28px,2.6vw,46px)/1.08 Georgia,"Times New Roman",serif;letter-spacing:-.025em}.smr-x{margin:22px 0 0;font:500 11px/1 "Geist Mono",monospace;color:var(--t3)}
+.smr-t{position:relative;height:clamp(600px,52vw,720px)}
+.smr-t::before,.smr-t::after{content:"";position:absolute;left:131px;top:14px;bottom:0;width:1.5px;background:#e3e5e9}.smr-t::after{background:#266df1;transform-origin:50% 0;transform:scaleY(clamp(0,calc(var(--p,1)*1.4 - .15),1))}
+.smr-r{--v:clamp(0,calc((var(--p,1)*1.4 - .15 - var(--y)/112)*7 + 1),1);position:absolute;left:0;right:0;top:calc(var(--y)*1% * .8);display:grid;grid-template-columns:116px 30px minmax(0,1fr);align-items:start;opacity:calc(.15 + var(--v)*.85);transform:translateY(calc((1 - var(--v))*12px))}
+.smr-r time{padding-top:15px;text-align:right;font:500 11.5px/1 "Geist Mono",monospace;color:#8a8d93}.smr-r>i{justify-self:center;width:12px;height:12px;margin-top:14px;border-radius:50%;background:#fff;box-shadow:0 0 0 2px #b9bdc6;position:relative;z-index:1}
+.smr-r>div{max-width:460px;padding:13px 16px;border-radius:14px;background:#fff;box-shadow:0 0 0 1px rgba(23,24,26,.08)}.smr-r b{display:block;font:500 11px/1 "Geist Mono",monospace;text-transform:uppercase;letter-spacing:.06em;color:#8a8d93}.smr-r p{margin:8px 0 0;font-size:15.5px;line-height:1.4}
+.smr-r.m>div{background:#f0f1f4;box-shadow:none}
+.smr-r.y>i{background:#266df1;box-shadow:0 0 0 2px #266df1}.smr-r.y>div{box-shadow:0 0 0 1.5px #266df1,0 20px 40px -24px rgba(30,40,110,.4)}.smr-r.y b,.smr-r.y time{color:#266df1}
+.smr-r.g p{color:#6b6e75}
+.smr-e{--v:clamp(0,calc((var(--p,1) - .78)*8),1);position:absolute;left:146px;bottom:-34px;margin:0;font:500 12px/1 "Geist Mono",monospace;color:#266df1;opacity:var(--v)}
+.smr-s{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px clamp(24px,3vw,56px);max-width:1160px;margin:clamp(90px,7vw,130px) auto 0}
+.smr-s p{margin:0;padding-top:16px;border-top:1px solid var(--ln);font-size:clamp(15px,1.02vw,18px);line-height:1.38;font-weight:500;letter-spacing:-.012em}.smr-s i{display:block;margin-bottom:10px;font:500 11px/1 "Geist Mono",monospace;font-style:normal;color:#8a8d93}
+/* three inboxes slide into one */
+.smm{--q:var(--p,1);position:relative;height:270vh;background:#fff}
+.smm-s{position:sticky;top:0;height:100vh;overflow:hidden}.smm-w{height:100%;border-left:1px solid var(--ln);border-right:1px solid var(--ln)}
+.smm-h{position:absolute;left:0;right:0;top:clamp(84px,11vh,120px);text-align:center}.smm-h .fu-lab{display:inline-block}.smm-h h2{margin:16px 0 0;font:400 clamp(36px,3.6vw,64px)/1.02 Georgia,"Times New Roman",serif;letter-spacing:-.03em}
+.smm-e{--v:clamp(0,calc((var(--q) - .8)*7),1);position:absolute;left:0;right:0;bottom:clamp(28px,5vh,60px);margin:0;padding:0 24px;text-align:center;font-size:clamp(15px,1.1vw,18px);color:var(--t2);opacity:var(--v)}
+.smm-a{--g:clamp(0,calc((var(--q) - .06)/.36),1);--m:calc(var(--g)*var(--g)*(3 - 2*var(--g)));position:absolute;left:50%;top:58%;display:flex;gap:24px;transform:translate(-50%,-50%);opacity:calc(1 - clamp(0,calc((var(--q) - .42)*22),1))}
+.smm-c{width:310px;flex:none;border-radius:16px;background:#fff;box-shadow:0 0 0 1px rgba(23,24,26,.08),0 30px 60px -36px rgba(30,40,110,.45);overflow:hidden;transform:translateX(calc(var(--k)*-1*var(--m)*(100% + 24px))) rotate(calc(var(--k)*(1 - var(--m))*-2deg))}
+.smm-ch{display:flex;align-items:center;gap:9px;padding:13px 16px;border-bottom:1px solid #eef0f3;font-size:14px}.smm-ch i{display:grid;place-items:center;width:22px;height:22px;border-radius:6px;background:#17181a;color:#fff;font:600 11px/1 "Geist Mono",monospace;font-style:normal}.smm-ch b{font-weight:600}
+.smm-m{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;padding:12px 16px;border-bottom:1px solid #f3f4f6}.smm-m span{font-size:13px;font-weight:600}.smm-m time{font:500 11px/1.6 "Geist Mono",monospace;color:#8a8d93}.smm-m p{grid-column:1/-1;margin:0;font-size:13px;line-height:1.35;color:#5d6067;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.smm-u{--v:clamp(0,calc((var(--q) - .46)*12),1);position:absolute;left:50%;top:58%;width:min(480px,92vw);border-radius:18px;background:#fff;box-shadow:0 0 0 1px rgba(23,24,26,.08),0 40px 80px -40px rgba(30,40,110,.5);overflow:hidden;opacity:var(--v);transform:translate(-50%,-50%) scale(calc(.94 + var(--v)*.06))}
+.smm-uh{display:flex;align-items:center;gap:10px;padding:14px 18px;border-bottom:1px solid #eef0f3;font-size:14.5px}.smm-uh b{font-weight:600}.smm-uh span{margin-left:auto;font-size:12.5px;color:#8a8d93}
+.smm-r{--r:clamp(0,calc((var(--q) - .55 - var(--i)*.028)*22),1);display:grid;grid-template-columns:74px minmax(0,1fr) auto;grid-template-areas:"e b t" "e p u";gap:1px 12px;align-items:center;padding:9px 18px;border-bottom:1px solid #f3f4f6}
+.smm-r em{grid-area:e;font:500 10.5px/1 "Geist Mono",monospace;font-style:normal;color:#8a8d93}.smm-r b{grid-area:b;font-size:13.5px;font-weight:600}.smm-r p{grid-area:p;margin:0;font-size:13px;color:#5d6067;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.smm-r time{grid-area:t;justify-self:end;font:500 11px/1 "Geist Mono",monospace;color:#8a8d93}.smm-r u{grid-area:u;justify-self:end;display:flex;align-items:center;gap:5px;text-decoration:none;font:500 11px/1 "Geist Mono",monospace;color:#266df1;opacity:var(--r);transform:translateX(calc((1 - var(--r))*8px))}.smm-r u::before{content:"";width:6px;height:6px;border-radius:50%;background:#266df1}
+.smm:not(.sp-live){--q:1;height:auto}.smm:not(.sp-live) .smm-s{position:relative;height:900px}
+/* what it does, drawn on black */
+.smd{position:relative;background:var(--dk);color:#fff}
+.smd::before,.smd::after{content:"";position:absolute;left:max(100px,calc((100vw - 1390px)/2));right:max(100px,calc((100vw - 1390px)/2));height:240px;pointer-events:none;background:repeating-linear-gradient(90deg,rgba(255,255,255,.075) 0 1px,transparent 1px 7px)}
+.smd::before{top:0;-webkit-mask-image:linear-gradient(180deg,#000,transparent);mask-image:linear-gradient(180deg,#000,transparent)}.smd::after{bottom:0;-webkit-mask-image:linear-gradient(0deg,#000,transparent);mask-image:linear-gradient(0deg,#000,transparent)}
+.smd-i{position:relative;z-index:1;border-left:1px solid var(--dl);border-right:1px solid var(--dl);padding:clamp(150px,13vw,240px) var(--pad)}
+.smd-h .fu-lab{color:#8f9197}.smd-h h2{margin:22px 0 0;max-width:12em;font:400 clamp(40px,4.4vw,80px)/1.02 Georgia,"Times New Roman",serif;letter-spacing:-.03em}
+.smd-g{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));margin-top:clamp(60px,5vw,96px);border-top:1px solid var(--dl)}
+.smd-c{--e:clamp(0,calc(var(--p,1)*3.6 - var(--i)*.5 - .3),1);padding:clamp(36px,3.4vw,60px) clamp(20px,2.4vw,44px) clamp(40px,3.6vw,64px) 0;border-bottom:1px solid var(--dl)}.smd-c:nth-child(even){padding-left:clamp(20px,2.4vw,44px);border-left:1px solid var(--dl)}
+.smd-c svg{width:56px;height:56px;overflow:visible}.smd-c path{fill:none;stroke:#fff;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1;stroke-dashoffset:calc(1 - var(--e))}
+.smd-c h3{margin:26px 0 0;font:400 clamp(28px,2.4vw,42px)/1.06 Georgia,"Times New Roman",serif;letter-spacing:-.02em;opacity:calc(.3 + var(--e)*.7)}.smd-c p{margin:12px 0 0;max-width:24em;font-size:clamp(15.5px,1.08vw,18.5px);line-height:1.45;color:#a3a5aa}
+/* questions you can open */
+.smq{border-top:1px solid var(--ln)}.smq-g{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:clamp(32px,5vw,96px);padding:clamp(96px,8vw,150px) var(--pad);border-left:1px solid var(--ln);border-right:1px solid var(--ln)}
+.smq h2{margin:0;font:400 clamp(52px,6vw,110px)/1 Georgia,"Times New Roman",serif;letter-spacing:-.035em}
+.smq-l{border-top:1.5px solid var(--ink)}.smq details{border-bottom:1px solid var(--ln)}
+.smq summary{display:flex;align-items:center;justify-content:space-between;gap:24px;padding:clamp(24px,2.2vw,36px) 0;cursor:pointer;list-style:none}.smq summary::-webkit-details-marker{display:none}
+.smq summary b{font-size:clamp(20px,1.7vw,30px);font-weight:500;letter-spacing:-.02em}
+.smq summary i{position:relative;flex:none;width:28px;height:28px;border-radius:50%;box-shadow:inset 0 0 0 1px #c9ccd2;transition:transform .3s,background .3s}.smq summary i::before,.smq summary i::after{content:"";position:absolute;left:8px;right:8px;top:13.25px;height:1.5px;background:var(--ink)}.smq summary i::after{transform:rotate(90deg);transition:transform .3s}
+.smq details[open] summary i{background:#17181a}.smq details[open] summary i::before{background:#fff}.smq details[open] summary i::after{transform:rotate(0);background:#fff}
+.smq details p{margin:-6px 0 0;padding:0 48px clamp(26px,2.4vw,38px) 0;max-width:36em;font-size:clamp(16px,1.12vw,19.5px);line-height:1.5;color:var(--t2)}
+@media(max-width:860px){.smh-g{grid-template-columns:minmax(0,1fr);min-height:0}.smh-t{padding:44px 20px 36px}.smh h1{font-size:46px}.smh-p{height:440px;border-left:0;border-top:1px solid var(--ln)}
+.smr-g{grid-template-columns:minmax(0,1fr)}.smr-c{position:static}.smr-t{height:880px}.smr-r{top:calc(var(--y)*1% * .8 + var(--i)*46px)}.smr-t::before,.smr-t::after{left:81px}.smr-r{grid-template-columns:70px 24px minmax(0,1fr)}.smr-r time{font-size:10px}.smr-e{left:96px}.smr-s{grid-template-columns:minmax(0,1fr);gap:0}.smr-s p{padding:14px 0}
+.smm{height:240vh}.smm-a{top:56%;transform:translate(-50%,-50%) scale(.52)}.smm-u{top:56%}.smm-r:nth-of-type(n+8){display:none}.smm-e{display:none}.smm-r{grid-template-columns:62px minmax(0,1fr) auto;padding:8px 14px}.smm-h h2{font-size:32px}
+.smd-g{grid-template-columns:minmax(0,1fr)}.smd-c:nth-child(even){padding-left:0;border-left:0}.smq-g{grid-template-columns:minmax(0,1fr)}}
 /* ============ website chat, rebuilt ============ */
 .b0{--c:#17181a}.b1{--c:#266df1}.b2{--c:#f0a001}.b3{--c:#0ea5a0}.b4{--c:#8b5cf6}
 .wch-i{display:grid;justify-items:center;text-align:center;padding:clamp(64px,6vw,110px) var(--pad) clamp(70px,6vw,110px);border-left:1px solid var(--ln);border-right:1px solid var(--ln)}
@@ -1118,11 +1188,50 @@ RACE = ('<div class="cd ra"><div class="rep-h"><span class="dot"></span><b>One m
             ('y', 'You', '14px', 'Replied in 8 seconds, with times to pick from.')]))
 WHO = ('<section class="pg pg-4"><div class="w pg-g">%s</div></section>'
        % ''.join('<div>%s<h3>%s</h3><p>%s</p></div>' % (svg(k), ap(t), ap(x)) for k, (t, x) in zip(('chat', 'time', 'quote', 'cal'), p['does'])))
-SOCIAL = (hero_split('Front desk', p['h1'], p['lede'], '', FUNNEL)
-          + statement('The problem', X['social-messages'][0][0], ap(X['social-messages'][0][1]))
-          + sx('A lead messages three companies.', 'The first real reply usually gets the job.', RACE)
-          + WHO
-          + faq('Questions.', [(ap(q), ap(a)) for q, a in p['faq']]) + CL)
+# --- Messages and DMs, rebuilt (Nov 28): replies streaming in the hero; one message and three companies on a single falling time line;
+# three app inboxes sliding into one as you scroll; what it does on black, drawn in lines; questions you can open.
+_SN = [('F', 'Facebook', 'Jordan P.', 'Do you do repairs, or only new installs?', 'Replied in 7 sec. Asked for a photo.'),
+       ('I', 'Instagram', 'Maria L.', 'Are you taking new jobs this month?', 'Replied in 9 sec. Picking a time.'),
+       ('G', 'Google', 'Dan R.', 'How soon could someone come out?', 'Replied in 6 sec. Booked Thu 11 AM.'),
+       ('F', 'Facebook', 'Chris T.', 'Do you work in Castle Rock?', 'Replied in 5 sec. Times offered.'),
+       ('I', 'Instagram', 'Sam K.', 'Saw your last job post. Price range?', 'Replied in 8 sec. Estimate offered.')]
+def _snote(a, app, who, msg, rep_):
+    return ('<div class="smh-n"><div class="smh-a"><i>%s</i><b>%s</b><time>now</time></div><p><b>%s</b>%s</p><em>%s</em></div>' % (a, app, who, msg, rep_))
+SMHERO = ('<section class="smh"><div class="w smh-g"><div class="smh-t"><p class="fu-lab">Messages and DMs</p><h1>Every message gets a reply.</h1>'
+          '<p class="sub">Messages from Facebook, Instagram and your Google profile get the same fast reply as a call or a form. With times to pick from, not just &ldquo;thanks for reaching out&rdquo;.</p>'
+          '<div class="cta">%s%s</div></div><div class="smh-p" aria-hidden="true"><div class="smh-s"><div class="smh-r">%s%s</div></div><p class="smh-x">Example business. Sample data.</p></div></div></section>'
+          % (BOOK, AUDITLINK, ''.join(_snote(*x) for x in _SN), ''.join(_snote(*x) for x in _SN)))
+_SR = [('m', 0, 'Sent, 7:12 PM', 'Lead', 'Hi, looking for a quote on a new install. Do you have time this week?'),
+       ('y', 14, '+ 8 seconds', 'You', 'Thanks for the message. Is this a new install or a repair? I have Tue 9 AM or Wed 2 PM.'),
+       ('g', 58, 'That evening', 'Company two', 'Call the office tomorrow and we can talk.'),
+       ('g', 100, 'Two days later', 'Company one', 'Sorry for the delay, are you still looking?')]
+SMRACE = ('<section class="smr"><div class="w smr-i"><div class="smr-h"><p class="fu-lab">The problem</p><h2>%s</h2><p>%s</p></div>'
+          '<div class="smr-g"><div class="smr-c"><p class="smr-l">One message, three companies</p><h3>The first real reply usually gets the job.</h3><p class="smr-x">Example. Sample data.</p></div>'
+          '<div class="smr-t" data-in=".1">%s<p class="smr-e">Booked with you, two days ago.</p></div></div>'
+          '<div class="smr-s">%s</div></div></section>'
+          % (ap(X['social-messages'][0][0]), ap(X['social-messages'][0][1]),
+             ''.join('<div class="smr-r %s" style="--y:%d;--i:%d"><time>%s</time><i></i><div><b>%s</b><p>%s</p></div></div>' % (c, y, k, t, who, m) for k, (c, y, t, who, m) in enumerate(_SR)),
+             ''.join('<p><i>0%d</i>%s</p>' % (k + 1, ap(t)) for k, t in enumerate(X['social-messages'][1]))))
+_SM = {'Facebook': [('Jordan P.', 'Do you do repairs, or only new installs?', '7:12 PM'), ('Chris T.', 'Do you work in Castle Rock?', '8:40 PM'), ('Ana W.', 'Can I send a photo?', '9:58 PM')],
+       'Instagram': [('Maria L.', 'Are you taking new jobs this month?', '7:31 PM'), ('Sam K.', 'Saw your last job post. Price range?', '8:05 PM'), ('Lee M.', 'Do you do weekends?', '10:20 PM')],
+       'Google': [('Dan R.', 'How soon could someone come out?', '7:48 PM'), ('Pat O.', 'Are estimates free?', '9:02 PM'), ('Rae H.', 'Open on Saturday?', '10:41 PM')]}
+_SMALL = sorted([(t, app, who, m) for app, rows in _SM.items() for who, m, t in rows], key=lambda x: (x[0][-2:], int(x[0].split(':')[0]) % 12, x[0]))
+SMMERGE = ('<section class="smm" data-sp="all"><div class="smm-s"><div class="w smm-w"></div><div class="smm-h"><p class="fu-lab">One inbox</p><h2>Three apps. One thread.</h2></div>'
+           '<div class="smm-a">%s</div>'
+           '<div class="smm-u"><div class="smm-uh"><b>Inbox</b><span>In your app</span></div>%s</div>'
+           '<p class="smm-e">Every channel lands in one thread in your app, and every one gets the same fast reply.</p></div></section>'
+           % (''.join('<div class="smm-c" style="--k:%d"><div class="smm-ch"><i>%s</i><b>%s</b></div>%s</div>' % (k - 1, app[0], app, ''.join('<div class="smm-m"><span>%s</span><p>%s</p><time>%s</time></div>' % r for r in rows)) for k, (app, rows) in enumerate(_SM.items())),
+              ''.join('<div class="smm-r" style="--i:%d"><em>%s</em><b>%s</b><p>%s</p><time>%s</time><u>Replied</u></div>' % (k, app, who, m, t) for k, (t, app, who, m) in enumerate(_SMALL))))
+_SD = [('One inbox', 'Every channel lands in one thread in your app.', '<path pathLength="1" d="M8 28h14l4 8h12l4-8h14"/><path pathLength="1" d="M8 28 16 10h32l8 18v18H8z"/>'),
+       ('A reply in seconds', 'With times to pick from, not just &ldquo;thanks for reaching out&rdquo;.', '<path pathLength="1" d="M10 14h44v26H30l-10 9v-9H10z"/><path pathLength="1" d="M22 27h4M30 27h4M38 27h4"/>'),
+       ('Your questions first', 'Job type, address and timing before anything books.', '<path pathLength="1" d="M14 18l4 4 7-8M14 32l4 4 7-8M14 46l4 4 7-8"/><path pathLength="1" d="M32 19h20M32 33h20M32 47h14"/>'),
+       ('Nothing forgotten', 'A message that goes quiet gets a follow-up.', '<path pathLength="1" d="M50 30a18 18 0 1 1-6-13"/><path pathLength="1" d="M46 8v10H36"/>')]
+SMDOES = ('<section class="smd"><div class="w smd-i"><div class="smd-h"><p class="fu-lab">What it does</p><h2>The same fast reply, whichever app they use.</h2></div>'
+          '<div class="smd-g" data-in=".15">%s</div></div></section>'
+          % ''.join('<div class="smd-c" style="--i:%d"><svg viewBox="0 0 64 64" aria-hidden="true">%s</svg><h3>%s</h3><p>%s</p></div>' % (k, d, a, b) for k, (a, b, d) in enumerate(_SD)))
+SMQ = ('<section class="smq"><div class="w smq-g"><h2>Questions.</h2><div class="smq-l">%s</div></div></section>'
+       % ''.join('<details%s><summary><b>%s</b><i></i></summary><p>%s</p></details>' % (' open' if k == 0 else '', ap(q), ap(a)) for k, (q, a) in enumerate(p['faq'])))
+SOCIAL = SMHERO + SMRACE + SMMERGE + SMDOES + SMQ + CL
 
 # ---- /lead-vetting : a left-set top over a sorting table; two lead cards, one booked and one turned away ----
 p = BY['lead-vetting']
@@ -2643,7 +2752,6 @@ CSS_REST = r"""
 KIND = {'wbh': 'top', 'wbw': 'wbw', 'wbm': 'wbm', 'wbc': 'wbc', 'scr': 'scr', 'anh': 'top', 'anx': 'anx', 'aq': 'aq', 'fuh': 'top', 'fub': 'fub', 'bkg': 'bkg', 'rvqs': 'rvqs', 'rvt': 'rvt', 'rvd': 'rvd', 'ivc': 'ivc', 'v3': 'v3', 'acd': 'acd', 'ewk': 'ewk', 'rvc': 'rvc', 'rvp': 'rvp', 'rh': 'top', 'ivn': 'ivn', 'ivb': 'ivb', 'ivl': 'ivl', 'lvg': 'lvg', 'lvc': 'lvc', 'hs': 'top', 'ih': 'top', 'dh': 'top', 'st': 'st', 'sx': 'sx', 'sp': 'sp', 'hw': 'hw', 'bl': 'bl', 'pg': 'pg', 'ic': 'ic', 'as': 'as', 'fq': 'fq',
         'fa': 'faq', 'qc': 'faq', 'qf': 'faq', 'cv': 'faq', 'cl': 'cl', 'itg': 'itg'}
 RHYTHM = {
-    'social-messages': ('sx st pg', {'sx': 't-sheet', 'st': 's-dk v-c t-angle', 'pg': 's-dk'}),
     'lead-vetting': ('st lvg acd lvc', {'st': 'v-2 t-rule'}),
     'after-hours': ('st sx sp', {'st': 'v-c t-arc', 'sp': 's-dkp'}),
     'booking': ('st bkg sx sp ic', {'st': 'v-xl', 'sx': 's-tn t-exp', 'sp': 'v-f'}),
@@ -4306,7 +4414,7 @@ PAGES = [
     ('answering', 'Answering', 'Missed calls and new leads get a text back from your business in seconds, even after hours and while you are on a job.', ANSWERING),
 ]
 if __name__ == '__main__':
-    SIDE.pop('websites', None); SIDE.pop('phone-agent', None); SIDE.pop('website-chat', None)
+    SIDE.pop('websites', None); SIDE.pop('phone-agent', None); SIDE.pop('website-chat', None); SIDE.pop('social-messages', None)
     for slug, title, desc, body in PAGES:
         _b = plug(slug, liven(slug, trans(slug, figs(slug, full(slug, flag(slug, body))))))
         _b = re.sub(r'(<section class="pt [^"]*") data-sp', r'\1', _b)
@@ -4316,6 +4424,8 @@ if __name__ == '__main__':
             _b = _b.replace('<section class="sn"><div class="w sn-i"><b>78%</b>', '<section class="sn"><div class="w sn-i"><b data-count="78" data-suf="%">78%</b>', 1)
             _b = _b.replace('<div class="cd dc">', '<div class="cd dc" data-in>', 1).replace('<div class="anx-l">', '<div class="anx-l" data-in>', 1).replace('<dl>', '<dl data-in>', 1)
             _b = _b.replace('<section class="dy">', '<section class="dy dy-c">', 1)
+        if slug == 'social-messages':
+            _b = re.sub(r'<section class="pt [^"]*"[^>]*>.*?</section>', '', _b, count=1, flags=re.S)   # the inbox merge is this page's transition
         if slug == 'website-chat':
             _b = re.sub(r'<section class="pt [^"]*"[^>]*>.*?</section>', '', _b, count=1, flags=re.S)   # the day-to-night clock is this page's transition
         if slug == 'phone-agent':

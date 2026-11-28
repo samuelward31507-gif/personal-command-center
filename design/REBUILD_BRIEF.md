@@ -810,3 +810,11 @@ Sam (driving) asked me to make sure the page is at homepage level and improve an
 
 ### 24s. Website chat 10 PM section, third try (Nov 28)
 Sam: the timed log "still garbage", too many colours. Now black and white with one blue accent: a sticky stage on black, serif heading and Started / Booked / Your part on the left, on the right the chat window itself (white card, dark replies, grey visitor bubbles) filling message by message with the scroll, a typing dot row before each reply, ending in a blue-outlined "Booked: Thursday, 9:00 AM" card. The three figures brighten once it books. Lesson: on black, keep colour to one accent; source chips in four colours read as clutter.
+
+### 24t. Messages and DMs, rebuilt (Nov 28)
+- Hero split: headline left; right a grey panel with message notifications (Facebook / Instagram / Google as letter tiles, no logos) rolling upward continuously, each with a blue "Replied in 7 sec" line.
+- Problem: centred serif statement, then "One message, three companies" on one vertical time line: the lead at 7:12 PM, you at +8 seconds (blue), Company two that evening ("call the office"), Company one two days later ("still looking?"), then "Booked with you, two days ago." Blue line fills with the scroll. Three signs below.
+- Transition: three app inboxes side by side slide together into one stack and become one Inbox card sorted by time, then a blue "Replied" lands on each row in turn. Sticky 270vh, keeps moving throughout.
+- What it does on black: 2 by 2, each with a small white line drawing that draws in (tray, speech bubble, checklist, loop arrow), serif titles.
+- Questions as real open/close rows (details), first one open.
+Colour kept to one accent (blue) after the Website chat lesson. Register additions: rolling notifications hero, vertical reply race, inbox merge transition, line-icon 2 by 2 on black, opening questions.
