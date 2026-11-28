@@ -799,3 +799,6 @@ Sam asked if it was at homepage level; my honest answer: hero, rings and after-t
 - Sources: five cards (Services, Service area, Hours, How you price, Not in your information in black), each with the questions it answers as chat bubbles.
 - Questions inside a chat card on a dotted panel.
 Register additions, do not reuse: evening timeline with question pins, day-to-night clock transition, margin-noted chat, source cards with Q&A.
+
+### 24q. Website chat, problem section redrawn (Nov 28)
+Sam (driving) asked me to make sure the page is at homepage level and improve anything that is not. The one template section left was the problem statement; it is now a centred serif headline over an overnight chart: five contact forms sent in the evening, each a blue dot (where the chat would have answered) and an amber bar to when it was seen the next day, with the hours written at the end ("12 h 28 m, Seen Tue 7:40 AM"). Bars grow with the scroll. The three signs sit under it in three numbered columns. Register addition: overnight wait bars.

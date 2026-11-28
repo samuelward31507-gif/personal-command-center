@@ -473,6 +473,27 @@ CSS = r"""
 .wch-q time{display:block;font:500 10.5px/1 "Geist Mono",monospace;color:#8a8d93}.wch-q p{margin:6px 0 0;font-size:14px;line-height:1.3;font-weight:540;letter-spacing:-.01em}
 .wch-q em{display:flex;align-items:center;gap:6px;margin-top:8px;font:500 11px/1 "Geist Mono",monospace;font-style:normal;color:var(--c)}.wch-q em::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--c)}
 @media(prefers-reduced-motion:reduce){.wch-l::before,.wch-q>i,.wch-q>div{animation:none}}
+/* website chat: the problem, as forms waiting overnight */
+.wcp{border-top:1px solid var(--ln)}.wcp-i{border-left:1px solid var(--ln);border-right:1px solid var(--ln);padding:clamp(96px,8vw,150px) var(--pad) clamp(90px,7vw,130px)}
+.wcp-h{text-align:center}.wcp-h .fu-lab{display:inline-block}.wcp-h h2{margin:22px auto 0;max-width:13em;font:400 clamp(40px,4.4vw,80px)/1.02 Georgia,"Times New Roman",serif;letter-spacing:-.03em;text-wrap:balance}
+.wcp-h p:last-child{margin:22px auto 0;max-width:34em;font-size:clamp(16px,1.1vw,19px);line-height:1.45;color:var(--t2)}
+.wcp-c{max-width:1120px;margin:clamp(56px,5vw,90px) auto 0;padding:24px clamp(18px,2vw,32px) 28px;border-radius:18px;background:#fff;box-shadow:0 0 0 1px rgba(23,24,26,.08),0 2px 4px rgba(23,24,26,.04),0 40px 80px -44px rgba(30,40,110,.4)}
+.wcp-k{display:flex;flex-wrap:wrap;align-items:center;gap:10px 22px;padding-bottom:18px;border-bottom:1px solid #eef0f3;font-size:13px;color:var(--t2)}.wcp-k b{margin-right:auto;font-size:15px;font-weight:600;color:var(--ink)}
+.wcp-k span{display:flex;align-items:center;gap:8px}.wcp-k i{width:22px;height:6px;border-radius:3px;background:#f0a001}.wcp-k i.c{width:9px;height:9px;border-radius:50%;background:#266df1}
+.wcp-k em{flex-basis:100%;font:500 11px/1 "Geist Mono",monospace;font-style:normal;color:#8a8d93}
+.wcp-a,.wcp-t{position:relative;margin:0 calc(clamp(130px,11vw,170px) + 0px) 0 clamp(130px,11vw,170px)}
+.wcp-a{height:38px}.wcp-a span{position:absolute;bottom:10px;white-space:nowrap;transform:translateX(-50%);font:500 11px/1 "Geist Mono",monospace;color:#8a8d93}.wcp-a span:first-child{transform:none}.wcp-a span:last-child{transform:translateX(-100%)}
+.wcp-r{--v:clamp(0,calc(var(--p,1)*4.6 - var(--i)*.55 - .4),1);position:relative;display:grid;grid-template-columns:clamp(130px,11vw,170px) minmax(0,1fr) clamp(130px,11vw,170px);align-items:center;min-height:62px;border-top:1px solid #f0f1f4}
+.wcp-r p{margin:0}.wcp-r p b{display:block;font-size:14.5px;font-weight:580;letter-spacing:-.01em}.wcp-r p span{display:block;margin-top:3px;font:500 11.5px/1.2 "Geist Mono",monospace;color:#8a8d93}.wcp-r p.r{padding-left:18px}
+.wcp-r .wcp-t{margin:0;height:100%;background:repeating-linear-gradient(90deg,transparent 0 calc(20% - 1px),#f0f1f4 calc(20% - 1px) 20%)}
+.wcp-t .bar{position:absolute;top:50%;height:8px;margin-top:-4px;border-radius:4px;background:#f0a001;transform-origin:0 50%;transform:scaleX(var(--v))}
+.wcp-t .dot{position:absolute;top:50%;width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:50%;background:#266df1;box-shadow:0 0 0 3px #fff;transform:scale(clamp(0,calc(var(--v)*4),1))}
+.wcp-r p.r{opacity:clamp(0,calc(var(--v)*3 - 2),1)}
+.wcp-s{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px clamp(24px,3vw,56px);max-width:1120px;margin:clamp(40px,3.6vw,64px) auto 0}
+.wcp-s p{margin:0;padding-top:16px;border-top:1px solid var(--ln);font-size:clamp(15px,1.02vw,18px);line-height:1.38;font-weight:500;letter-spacing:-.012em}.wcp-s i{display:block;margin-bottom:10px;font:500 11px/1 "Geist Mono",monospace;font-style:normal;color:#8a8d93}
+@media(max-width:860px){.wcp-c{padding:18px 14px 20px}.wcp-k b{flex-basis:100%}.wcp-a{margin:0}.wcp-a span:nth-child(even){display:none}
+.wcp-r{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"l r" "t t";padding:12px 0}.wcp-r p:first-child{grid-area:l}.wcp-r p.r{grid-area:r;padding-left:0;text-align:right}.wcp-r .wcp-t{grid-area:t;height:26px;margin-top:6px}
+.wcp-s{grid-template-columns:minmax(0,1fr);gap:0}.wcp-s p{padding:14px 0}}
 /* day to night: the clock runs to 10:04 PM and the page goes dark */
 .wct{--q:var(--p,1);position:relative;height:260vh;background:#fff}
 .wct-s{position:sticky;top:0;height:100vh;overflow:hidden;background:#fff}.wct-w{position:relative;z-index:1;height:100%;border-left:1px solid var(--ln);border-right:1px solid var(--ln);pointer-events:none}
@@ -1049,9 +1070,24 @@ WCSRC = ('<section class="wcs"><div class="w wcs-i"><div class="wcs-h"><p class=
 WCFAQ = ('<section class="wcq"><div class="w wcq-g"><div class="wcq-t"><h2>Questions.</h2><p>Asked the way a visitor would ask the chat.</p></div>'
          '<div class="wcq-p"><div class="wcq-c"><div class="wcq-b"><span class="dot"></span><b>Ask us anything</b><em>Cinder Revenue</em></div>%s</div></div></div></section>'
          % ''.join('<p class="v">%s</p><p class="o">%s</p>' % (ap(q), ap(a)) for q, a in p['faq']))
+# the problem, drawn: forms sent in the evening, seen the next day; a blue dot where the chat would have answered
+_WF = [('Mon', 19 * 60 + 12, 'Tue', 31 * 60 + 40), ('Tue', 21 * 60 + 41, 'Wed', 31 * 60 + 55), ('Wed', 20 * 60 + 5, 'Thu', 36 * 60 + 20),
+       ('Thu', 22 * 60 + 30, 'Fri', 32 * 60 + 2), ('Sat', 18 * 60 + 50, 'Sun', 35 * 60 + 15)]
+def _hm(m):
+    h = (m // 60) % 24
+    return '%d:%02d %s' % ((h + 11) % 12 + 1, m % 60, 'AM' if h < 12 else 'PM')
+_X0, _XS = 18 * 60, 20 * 60
+WCPROB = ('<section class="wcp"><div class="w wcp-i"><div class="wcp-h"><p class="fu-lab">The problem</p><h2>%s</h2><p>%s</p></div>'
+          '<div class="wcp-c" data-in=".2"><div class="wcp-k"><b>Contact form, one week</b><span><i class="o"></i>Waiting for a reply</span><span><i class="c"></i>Where the chat would have answered</span><em>Example business. Sample data.</em></div>'
+          '<div class="wcp-a">%s</div>%s</div>'
+          '<div class="wcp-s">%s</div></div></section>'
+          % (ap(X['website-chat'][0][0]), ap(X['website-chat'][0][1]),
+             ''.join('<span style="left:%.3f%%">%s</span>' % ((m - _X0) * 100 / _XS, t) for m, t in [(18 * 60, '6 PM'), (22 * 60, '10 PM'), (26 * 60, '2 AM'), (30 * 60, '6 AM'), (34 * 60, '10 AM'), (38 * 60, '2 PM')]),
+             ''.join('<div class="wcp-r" style="--i:%d"><p><b>%s form</b><span>%s</span></p><div class="wcp-t"><i class="bar" style="left:%.3f%%;width:%.3f%%"></i><i class="dot" style="left:%.3f%%"></i></div><p class="r"><b>%d h %02d m</b><span>Seen %s %s</span></p></div>'
+                     % (k, d1, _hm(a), (a - _X0) * 100 / _XS, (b - a) * 100 / _XS, (a - _X0) * 100 / _XS, (b - a) // 60, (b - a) % 60, d2, _hm(b)) for k, (d1, a, d2, b) in enumerate(_WF)),
+             ''.join('<p><i>0%d</i>%s</p>' % (k + 1, ap(t)) for k, t in enumerate(X['website-chat'][1]))))
 WEBSITE_CHAT = (WCHERO
-                + statement('The problem', X['website-chat'][0][0], ap(X['website-chat'][0][1]))
-                + WCTURN + WCCHAT + WCSRC + WCFAQ + CL)
+                + WCPROB + WCTURN + WCCHAT + WCSRC + WCFAQ + CL)
 
 # ---- /social-messages : three apps dropping into one inbox; three companies racing to reply ----
 p = BY['social-messages']
