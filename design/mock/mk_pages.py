@@ -1177,6 +1177,31 @@ transform:matrix(.704,.278,-.704,.278,220,calc(var(--y) - (1 - var(--q))*70))}
 .jst-sp{height:12vh;border-left:1px solid var(--dl);border-right:1px solid var(--dl)}
 @media(max-width:860px){.jst-g{grid-template-columns:minmax(0,1fr)}.jst-a{position:static;height:auto;order:-1;padding-top:8px}.jst-d{width:280px}.jst-d text{display:none}.jst-d .jp{--q:1;--n:1;opacity:1;transform:matrix(.704,.278,-.704,.278,220,var(--y))}.jst-d .jth,.jst-d .jend text{opacity:1}
 .jst-w{padding:28px 0 40px}.jst-x{min-height:0;padding:22px 0;border-top:1px solid var(--dl)}.jst-x b{font-size:34px}.jst-t{margin-top:10px}.jst-x p{font-size:16px;font-weight:400;color:#c9cbd0}.jst .figc{display:none}}
+/* job updates: updates travel to Kim */
+.jdp{position:relative;background:#101010;color:#fff}
+.jdp::after{content:"";position:absolute;left:0;right:0;bottom:0;height:200px;pointer-events:none;background:repeating-linear-gradient(90deg,rgba(255,255,255,.075) 0 1px,transparent 1px 7px);-webkit-mask-image:linear-gradient(0deg,#000,transparent);mask-image:linear-gradient(0deg,#000,transparent)}
+.jdp-i{position:relative;z-index:1;border-left:1px solid var(--dl);border-right:1px solid var(--dl);padding:clamp(56px,5vw,96px) var(--pad) clamp(80px,7vw,130px)}.jdp .fu-lab{color:#8f9197}
+.jdp-h h2{margin:22px 0 0;max-width:15em;font:400 clamp(36px,3.8vw,68px)/1.06 Georgia,"Times New Roman",serif;letter-spacing:-.03em}
+.jdp-g{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:clamp(32px,5vw,96px)}
+.jdp-w{padding:18vh 0 22vh}.jdp-x{min-height:64vh;display:flex;flex-direction:column;justify-content:center;border-top:1px solid var(--dl)}
+.jdp-t{font:500 11px/1 "Geist Mono",monospace;color:#8f9197}.jdp-x h3{margin:14px 0 0;font-size:clamp(24px,2.2vw,36px);font-weight:600;letter-spacing:-.025em}
+.jdp-x p{display:inline-block;align-self:flex-start;margin:18px 0 0;max-width:22em;padding:12px 15px;border-radius:16px 16px 4px 16px;background:#266df1;font-size:15.5px;line-height:1.4;color:#fff}
+.jdp-end h3{font:400 clamp(34px,3.4vw,58px)/1.05 Georgia,"Times New Roman",serif;letter-spacing:-.03em;font-weight:400}.jdp-cmp{margin-top:28px}.jdp-cmp div{padding:15px 0;border-top:1px solid var(--dl)}.jdp-cmp s{display:block;font-size:14.5px;color:#6b6e75;text-decoration-color:#5d6068}.jdp-cmp span{display:block;margin-top:6px;font-size:17px;font-weight:500}
+.jdp-a{position:sticky;top:0;height:100vh;display:flex;align-items:center;justify-content:center}.jdp-a>div{width:100%;display:flex;flex-direction:column;align-items:center}
+.jd{--s:calc(var(--p,0)*5.7 - .25);width:min(460px,100%);height:auto;max-height:80vh;overflow:visible}
+.jd *{vector-effect:non-scaling-stroke}
+.jd-ln{stroke:#5a5c62;stroke-width:1.4;stroke-dasharray:0 6;stroke-linecap:round;fill:none}
+.jd-crew{fill:#fff}.jd-kim{fill:none;stroke:#fff;stroke-width:1.2}.jd-ring{fill:none;stroke:#3a3b40;stroke-width:1.2;stroke-dasharray:0 5;stroke-linecap:round}
+.jd-l{fill:#fff;font:500 10.5px "Geist Mono",monospace;letter-spacing:.04em}.jd-m{fill:#8f9197}
+.jd-call{fill:none;stroke:#e5484e;stroke-width:1.2;stroke-dasharray:4 5;opacity:.28}.jd-off{fill:none;stroke:#8f9197;stroke-width:1.2}.jd-cn{fill:#7fa8f7;font:500 10.5px "Geist Mono",monospace;opacity:clamp(0,calc((var(--s) - 4.6)*3),1)}
+.jd-pk{--t:clamp(0,calc((var(--s) - var(--k))*1.35),1);transform:translate(200px,calc(76px + var(--t)*290px));opacity:calc(clamp(0,var(--t)*20,1)*clamp(0,calc((1 - var(--t))*12),1))}
+.jd-pk rect{fill:#7fa8f7}
+.jd-in{opacity:clamp(0,calc((var(--s) - var(--k) - .68)*5),1)}.jd-in rect{fill:#7fa8f7}.jd-in text{fill:#fff;font:500 10.5px "Geist Mono",monospace;letter-spacing:.04em}
+.jd-kim{stroke-width:calc(1.2px + clamp(0,calc(var(--s)*.4),2)*1px)}
+.jdp .figc{margin:16px 0 0;text-align:center}
+@media(max-width:860px){.jdp-g{grid-template-columns:minmax(0,1fr)}.jdp-a{position:static;height:auto;order:-1;padding:24px 0 0}.jd{--s:9;width:300px}.jdp-w{padding:24px 0 30px}.jdp-x{min-height:0;padding:22px 0}.jdp .figc{display:none}}
+.jh-th .jux{text-align:right}.jh-th .jux p{background:#266df1!important;color:#fff!important;box-shadow:none!important;text-align:left}.jh-th .jux span{text-align:right}
+.jh-th .jux.c{text-align:left}.jh-th .jux.c p{background:#eceef2!important;color:#17181a!important}.jh-th .jux.c span{text-align:left}.jh-th .juh-pics{justify-content:flex-end}
 /* the full picture */
 .fx{border-top:1px solid var(--ln)}.fx-a,.fx-q{background:#fff}.fx-b{background:#f3f4f6}.fx-c2{background:#fff}.fx-c2 .fx-i{background:#fcfcfd radial-gradient(circle,#d3d6de .8px,transparent 1.2px) 0 0/10px 10px}
 .fx-i{border-left:1px solid var(--ln);border-right:1px solid var(--ln);padding:clamp(88px,7vw,140px) var(--pad)}
@@ -6793,6 +6818,27 @@ JUBLACK = ('<section class="juc jst"><div class="jst-o"><p>Without updates, Kim 
            '<div class="jst-a"><div>%s<!--JCSFIG--></div></div></div></div><div class="w jst-sp" aria-hidden="true"></div></section>'
            % (''.join('<div class="jst-x"><b>%s<sup>[0%d]</sup></b><span class="jst-t">%s</span><p>%s</p></div>' % (w, k + 1, t, ap(m)) for k, (w, t, m) in enumerate(_JP)),
               ''.join('<div><s>%s</s><span>%s</span></div>' % (ap(a), ap(b)) for a, b in p['cmp']), _jp_stack()))
+JOB_UPDATES = JUHERO + JUSTATE + JUTAP + JUBAR + JUBLACK + JUDAY + JUSET + JUQ + CL
+
+# ---- Job updates round 6: updates travel down a line to Kim (no plates) ----
+def _jdrop():
+    o = []
+    top, bot = 70, 420
+    o.append('<path class="jd-ln" d="M200 %d V%d"/>' % (top + 12, bot - 34))
+    o.append('<rect class="jd-crew" x="192" y="%d" width="16" height="16"/><text class="jd-l" x="222" y="%d"><tspan class="jd-m">[CREW]</tspan> ALEX</text>' % (top - 8, top + 4))
+    o.append('<circle class="jd-ring" cx="200" cy="%d" r="46"/><circle class="jd-kim" cx="200" cy="%d" r="24"/><text class="jd-l" x="258" y="%d"><tspan class="jd-m">[CUSTOMER]</tspan> KIM A.</text>' % (bot, bot, bot + 4))
+    # the call line that never gets used
+    o.append('<path class="jd-call" d="M176 %d C 90 %d, 60 250, 60 200"/><rect class="jd-off" x="52" y="186" width="16" height="16"/><text class="jd-l jd-ol" x="40" y="176" text-anchor="middle"><tspan class="jd-m">[YOUR OFFICE]</tspan></text>' % (bot - 10, bot - 10))
+    o.append('<text class="jd-cn" x="40" y="226" text-anchor="middle">[CALLS] 00</text>')
+    for k, (w, t, m) in enumerate(_JP):
+        o.append('<g class="jd-pk" style="--k:%d"><rect x="-7" y="-7" width="14" height="14"/></g>' % k)
+        o.append('<g class="jd-in" style="--k:%d"><rect x="150" y="%d" width="9" height="9"/><text x="168" y="%d"><tspan class="jd-m">[%s]</tspan> %s</text></g>' % (k, 488 + k * 24, 497 + k * 24, t.split(' ', 1)[1], w.rstrip('.').upper()))
+    return '<svg class="jd" viewBox="0 20 400 610" aria-hidden="true">%s</svg>' % ''.join(o)
+JUBLACK = ('<section class="juc jdp"><div class="w jdp-i"><div class="jdp-h"><p class="fu-lab">What changes</p><h2>Without updates, Kim calls twice. With them, she never has to.</h2></div>'
+           '<div class="jdp-g" data-sp="all"><div class="jdp-w">%s<div class="jdp-x jdp-end"><span class="jdp-t">The difference</span><h3>Two calls became none.</h3><div class="jdp-cmp">%s</div></div></div>'
+           '<div class="jdp-a"><div>%s<!--JCSFIG--></div></div></div></div></section>'
+           % (''.join('<div class="jdp-x"><span class="jdp-t">[0%d] %s</span><h3>%s</h3><p>%s</p></div>' % (k + 1, t, w, ap(m)) for k, (w, t, m) in enumerate(_JP)),
+              ''.join('<div><s>%s</s><span>%s</span></div>' % (ap(a), ap(b)) for a, b in p['cmp']), _jdrop()))
 JOB_UPDATES = JUHERO + JUSTATE + JUTAP + JUBAR + JUBLACK + JUDAY + JUSET + JUQ + CL
 
 PAGES = [
