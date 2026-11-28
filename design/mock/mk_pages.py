@@ -593,6 +593,22 @@ CSS = r"""
 /* diagram upgrades, applied */
 .smr-r>i{border-radius:0!important}.smr-r.y>i{box-shadow:0 0 0 2px #266df1}.smr-dm{--v:clamp(0,calc((var(--p,1) - .2)*4),1);position:absolute;right:0;width:1px;background:#17181a;opacity:var(--v)}.smr-dm::before,.smr-dm::after{content:"";position:absolute;left:-4px;width:9px;height:1px;background:#17181a}.smr-dm::before{top:0}.smr-dm::after{bottom:0}.smr-dm span{position:absolute;right:10px;top:50%;transform:translateY(-50%);padding:3px 0;background:#f3f4f6;font:500 12px/1 "Geist Mono",monospace;white-space:nowrap}.smr-dm.a{top:28px;height:calc(14% * .8)}.smr-dm.a span{color:#266df1}.smr-dm.a{background:#266df1}.smr-dm.a::before,.smr-dm.a::after{background:#266df1}.smr-dm.b{right:56px;top:28px;height:calc(100% * .8)}.smr-dm.b::before,.smr-dm.b::after{left:-4px}@media(max-width:860px){.smr-dm{display:none}}
 .ahm-m{position:relative}.ahm-col i{border-radius:1px!important}.ahm-col i.u{outline:1.5px solid #e5484e;outline-offset:2px}.ahm-q{position:absolute;left:-2px;right:-2px;top:50%;bottom:-2px;pointer-events:none;background:repeating-linear-gradient(-45deg,rgba(23,24,26,.13) 0 1px,transparent 1px 8px);box-shadow:inset 0 1px 0 #17181a;opacity:clamp(0,calc(var(--p,1)*2.4 - .8),1)}.ahm-q span{position:absolute;right:0;top:-20px;font:500 11px/1 "Geist Mono",monospace;color:#4a4d53;background:#fff;padding-left:6px}.ahm-co{position:absolute;z-index:2;transform:translate(18px,-50%);padding:5px 8px;background:#fff;box-shadow:0 0 0 1px #17181a;font:500 11px/1 "Geist Mono",monospace;color:#17181a;white-space:nowrap;opacity:clamp(0,calc(var(--p,1)*2.4 - 1.2),1)}.ahm-co::before{content:"";position:absolute;right:100%;top:50%;width:14px;height:1px;background:#17181a}.ahm-co.r{transform:translate(calc(-100% - 18px),-50%)}.ahm-co.r::before{right:auto;left:100%}@media(max-width:860px){.ahm-co,.ahm-q span{display:none}}
+/* the full picture */
+.fx{border-top:1px solid var(--ln)}.fx-a,.fx-q{background:#fff}.fx-b{background:#f3f4f6}.fx-c2{background:#fcfcfd radial-gradient(circle,#d3d6de .8px,transparent 1.2px) 0 0/10px 10px}
+.fx-i{border-left:1px solid var(--ln);border-right:1px solid var(--ln);padding:clamp(88px,7vw,140px) var(--pad)}
+.fx h2{margin:20px 0 0;max-width:13em;font:400 clamp(36px,3.8vw,68px)/1.04 Georgia,"Times New Roman",serif;letter-spacing:-.03em}
+.fx-d{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin-top:clamp(40px,4vw,72px);border-top:1px solid var(--ink)}.fx-d>div{padding:22px 22px 0 0}.fx-d>div+div{padding-left:22px;border-left:1px solid var(--ln)}
+.fx-d span{font:500 12px/1 "Geist Mono",monospace;color:#266df1}.fx-d h3{margin:14px 0 0;font:400 clamp(22px,1.7vw,28px)/1.15 Georgia,"Times New Roman",serif;letter-spacing:-.015em}.fx-d p{margin:10px 0 0;font-size:15.5px;line-height:1.5;color:var(--t2)}
+.fx-two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:clamp(40px,5vw,96px)}
+.fx-s{margin:32px 0 0;padding:0;list-style:none;border-top:1px solid var(--ink)}.fx-s li{display:flex;align-items:center;gap:14px;padding:18px 0;border-bottom:1px solid var(--ln);font-size:clamp(16px,1.15vw,19px)}.fx-s li::before{content:"";flex:none;width:9px;height:9px;background:#e5484e}
+.fx-c{margin-top:32px;border-top:1px solid var(--ink)}.fx-c>div{display:grid;gap:6px;padding:16px 0;border-bottom:1px solid var(--ln)}.fx-c s{font-size:15px;color:#8a8d93}.fx-c b{display:flex;align-items:center;gap:10px;font-size:clamp(16px,1.15vw,19px);font-weight:500}.fx-c b::before{content:"";width:9px;height:9px;background:#266df1}
+.fx-st{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:clamp(40px,4vw,72px)}.fx-k{padding:22px 24px 10px;border-radius:16px;background:#fff;box-shadow:0 0 0 1px #e3e5e9}.fx-k.d{background:#101010;color:#fff;box-shadow:none}
+.fx-k>p{margin:0;font:500 11.5px/1 "Geist Mono",monospace;text-transform:uppercase;letter-spacing:.06em;color:#8a8d93}.fx-k ol{margin:14px 0 0;padding:0;list-style:none;counter-reset:fx}.fx-k li{counter-increment:fx;display:flex;gap:14px;padding:14px 0;border-top:1px solid #ececef;font-size:16px}.fx-k.d li{border-top-color:#2a2b30}.fx-k li::before{content:"0" counter(fx);font:500 12px/1.5 "Geist Mono",monospace;color:#266df1}.fx-k.d li::before{color:#7fa8f7}
+.fx-path{display:grid;grid-template-columns:1fr 40px 1fr 40px 1fr;align-items:center;margin-top:28px}.fx-path>div{display:grid;gap:4px;padding:14px 16px;border:1px solid #17181a;background:#fff}.fx-path span{font:500 11px/1 "Geist Mono",monospace;color:#266df1}.fx-path b{font-size:15px}.fx-path em{font:500 11px/1.3 "Geist Mono",monospace;font-style:normal;color:#8a8d93}.fx-path i{height:1px;background:#17181a}
+.fx-ql{display:grid;grid-template-columns:1fr 1fr;gap:0 clamp(32px,4vw,72px);margin:clamp(40px,4vw,72px) 0 0;border-top:1px solid var(--ink)}.fx-ql>div{padding:20px 0;border-bottom:1px solid var(--ln)}
+.fx-ql dt{font-size:clamp(16px,1.15vw,19px);font-weight:600;letter-spacing:-.01em}.fx-ql dd{margin:8px 0 0;font-size:15.5px;line-height:1.5;color:var(--t2)}
+@media(max-width:860px){.fx-d,.fx-st,.fx-ql{grid-template-columns:minmax(0,1fr)}.fx-d>div+div{padding-left:0;border-left:0;border-top:1px solid var(--ln);margin-top:18px}.fx-path{grid-template-columns:1fr}.fx-path i{width:1px;height:18px;margin-left:20px}}
+
 /* figure captions */
 .figc{position:relative;z-index:2;display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline;margin:clamp(28px,2.6vw,44px) 0 0;padding-top:12px;border-top:1px solid #e3e5e9;font:500 11.5px/1.45 "Geist Mono",monospace;color:#8a8d93;text-align:left}
 .ahu-f{flex-wrap:wrap}.ahu-f .figc{flex-basis:100%;margin-top:8px}.figc span{color:#266df1}.figc b{font-weight:500;color:#17181a}.figc.dkc{border-top-color:#2a2b30;color:#8f9197}.figc.dkc span{color:#7fa8f7}.figc.dkc b{color:#fff}
@@ -5501,6 +5517,64 @@ def figcap(slug, html):
         html = html[:k] + c + html[k:]
     return html
 
+# ---- the full picture: on every finished page, everything we know that the page does not already show ----
+_GQ = [('What does the audit cost?', 'Nothing. It is free, and you keep the plan whether or not you work with us.'),
+       ('What happens in the audit?', 'You bring rough numbers: leads a month, your average job, how many quotes you close. We walk your business from the first call to the review, including after hours, and show you where jobs are going.'),
+       ('Do I have to buy a package?', 'No. There are no packages. We build what your audit calls for and nothing else.'),
+       ('How is it priced?', 'Every fix is scoped after the audit, only if you want it, and priced to your business&rsquo;s size.'),
+       ('Do you run ads?', 'No. Everything we build works on leads and customers you already have.'),
+       ('Who builds it?', 'Sam does. He builds and watches every client&rsquo;s system himself, and takes on a few businesses at a time.'),
+       ('Where do I see what it is doing?', 'In one app on your phone. Every reply, booking and follow-up is there.'),
+       ('Does it work with the tools I already use?', 'Yes. It connects to your calendar, your books and your lead sources.')]
+_LQ = {}
+for _m in re.finditer(r'<summary>([^<]*)</summary><p>(.*?)</p>', (LEG / 'questions.html').read_text()):
+    _q = _m.group(1)
+    if ': ' in _q:
+        _g, _qq = _q.split(': ', 1); _LQ.setdefault(_g, []).append((_qq, re.sub(r'<[^>]+>', '', _m.group(2))))
+_LQN = {'phone-agent': 'Phone agent', 'website-chat': 'Website chat', 'social-messages': 'Messages and DMs', 'after-hours': 'After hours', 'reminders': 'Reminders'}
+_FXSET = {'websites': (['The work you do and the towns you cover', 'Photos from real jobs, if you have them', 'Your logo and colours, if you have them'],
+                       ['Write every page from your call', 'Build it to load fast on a phone', 'Connect the booking button to your calendar']),
+          'answering': (pages2.YW['desk'][0], pages2.YW['desk'][1])}
+_FXSIGN = {'after-hours': ['Being on call for every call', 'Emergencies you found out about in the morning', 'Weekend quote requests answered on Monday']}
+def _fxn(t):
+    return re.sub(r'\s+', ' ', re.sub(r'<[^>]+>|&[a-z]+;', ' ', t)).lower()[:30]
+def fullpic(slug, body):
+    """Sections only for what the page is missing: everything it does, the signs, before and after, getting set up, and working with us."""
+    have = re.sub(r'\s+', ' ', re.sub(r'<[^>]+>|&[a-z]+;', ' ', body)).lower()
+    miss = lambda t: _fxn(t)[:24] not in have
+    p = BY.get(slug, {}); out = ''
+    does = [d for d in p.get('does', [])]
+    if does and any(miss(a) or miss(b) for a, b in does):
+        out += ('<section class="fx fx-a"><div class="w fx-i"><div class="fx-h"><p class="fu-lab">In full</p><h2>Everything it does.</h2></div><div class="fx-d">%s</div></div></section>'
+                % ''.join('<div><span>[%02d]</span><h3>%s</h3><p>%s</p></div>' % (k + 1, ap(a), ap(b)) for k, (a, b) in enumerate(does)))
+    signs = _FXSIGN.get(slug) or ([s for s in X[slug][1]] if slug in X else [])
+    signs = [s for s in signs if miss(s)]
+    cmp = [c for c in p.get('cmp', []) if miss(c[0]) or miss(c[1])]
+    if signs or cmp:
+        out += ('<section class="fx fx-b"><div class="w fx-i fx-two">%s%s</div></section>'
+                % (('<div><p class="fu-lab">Sound familiar</p><h2>Signs it&rsquo;s costing you.</h2><ul class="fx-s">%s</ul></div>' % ''.join('<li>%s</li>' % ap(s) for s in signs)) if signs else '',
+                   ('<div><p class="fu-lab">Before and after</p><h2>What it changes.</h2><div class="fx-c">%s</div></div>' % ''.join('<div><s>%s</s><b>%s</b></div>' % (ap(a), ap(b)) for a, b in cmp)) if cmp else ''))
+    st = _FXSET.get(slug) or (pages2.YW[p['group']] if p.get('group') in pages2.YW else None)
+    if st and any(miss(s) for s in st[0] + st[1]):
+        out += ('<section class="fx fx-c2"><div class="w fx-i"><div class="fx-h"><p class="fu-lab">Getting set up</p><h2>What it takes from you. Not much.</h2></div>'
+                '<div class="fx-st"><div class="fx-k"><p>What we need from you</p><ol>%s</ol></div><div class="fx-k d"><p>What we take care of</p><ol>%s</ol></div></div>'
+                '<div class="fx-path"><div><span>[01]</span><b>The free audit</b><em>Fifteen minutes, one call</em></div><i></i><div><span>[02]</span><b>Built and tested with you</b><em>Before it takes a real lead</em></div><i></i><div><span>[03]</span><b>Live, and watched</b><em>Adjusted over the first weeks</em></div></div></div></section>'
+                % (''.join('<li>%s</li>' % ap(s) for s in st[0]), ''.join('<li>%s</li>' % ap(s) for s in st[1])))
+    qs = [q for q in _LQ.get(_LQN.get(slug, ''), []) + _GQ if miss(q[0])]
+    if qs:
+        out += ('<section class="fx fx-q"><div class="w fx-i"><div class="fx-h"><p class="fu-lab">Working with us</p><h2>Everything else you&rsquo;d ask.</h2></div><dl class="fx-ql">%s</dl></div></section>'
+                % ''.join('<div><dt>%s</dt><dd>%s</dd></div>' % (ap(q), ap(a)) for q, a in qs))
+    if not out:
+        return body
+    k = out.find('<section class="fx fx-q"'); main, tail = (out[:k], out[k:]) if k >= 0 else (out, '')
+    i = body.find('<section class="pl8"')
+    if i < 0:
+        i = body.rfind('<section class="cl')
+    body = body[:i] + tail + body[i:]
+    m = re.search(r'<section class="(?:ahq|rmq|smq|paq|wcq|aq|fq fq-t)[" ]', body)
+    j = m.start() if m else body.find(tail) if tail else i
+    return body[:j] + main + body[j:]
+
 PAGES = [
     ('everything', 'Everything we build', 'Every build Cinder makes for service businesses, in eight parts of the business. Each one is made for the business it goes into, and your free audit decides which ones you need.', EVERYTHING),
     ('websites', 'Websites', 'A website built for your business that loads fast on a phone, says what you do, and books the estimate from the page.', WEBSITES),
@@ -5576,12 +5650,14 @@ if __name__ == '__main__':
             _b = re.sub(r'(<section class="ic ic-fu" data-in>.*?</div>)(<ul>)', lambda m: m.group(1) + '<svg class="icf-l" viewBox="0 0 200 500" preserveAspectRatio="none" aria-hidden="true"><path d="M0 250 C110 250 90 50 200 50"/><path d="M0 250 C110 250 90 150 200 150"/><path d="M0 250 C110 250 90 250 200 250"/><path d="M0 250 C110 250 90 350 200 350"/><path d="M0 250 C110 250 90 450 200 450"/><circle cx="2" cy="250" r="3"/></svg>' + m.group(2), _b, count=1, flags=re.S)
             _b = _b.replace('<section class="as">', '<section class="as as-fu">', 1)
             _b = re.sub(r'<section class="sg sg2">.*?</section>', lambda m: FUSIGNS, _b, count=1, flags=re.S)   # no stops: the transition band scrolls past like any other section
+        if slug in ('answering', 'websites', 'phone-agent', 'website-chat', 'social-messages', 'after-hours', 'reminders'):
+            _b = fullpic(slug, _b)
         _b = figcap(slug, _b)
         doc = page(title, desc, '/' + slug, _b, css=PCSS, index=(slug not in ('404', 'day', 'terms')))
         if slug == 'audit':
             doc = doc.replace('</body>', '<script src="/audit.js" defer></script></body>')
         (out / (slug + '.html')).write_text(doc)
     (out / 'free-audit.html').write_text(page('The free audit', 'A free fifteen-minute audit of your service business. We walk it from the first call to the last invoice, put a number on what it is costing you, and tell you what to fix first. You keep the plan.', '/free-audit', trans('free-audit', FAUDIT), css=PCSS))
-    (out / 'index.html').write_text(page('Find out what your business is losing', H.DESC, '/', figcap('index', _home), css=PCSS))
+    (out / 'index.html').write_text(page('Find out what your business is losing', H.DESC, '/', figcap('index', fullpic('index', _home)), css=PCSS))
     (out / 'patterns.html').write_text(page('Patterns', 'Section patterns for review.', '/patterns', PATTERNS.replace('<section class="pz-s dk pz-hzs"', DIAGRAMS + '<section class="pz-s dk pz-hzs"', 1) + CL, index=False, css=PCSS))
     print('pages', [p[0] for p in PAGES], V)
