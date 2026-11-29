@@ -11,6 +11,16 @@ def _xj_dots(n, seed, w=100, h=100, cls=''):
         for _ in range(n)))
 
 
+def _xj_route():
+    # scattered dots that gather into the crew's route as you scroll, then a marker drives it to the customer's door
+    pr = random.Random(3)
+    dots = ''.join('<rect class="rd" data-x="%.0f" data-y="%.0f" width="%d" height="%d"/>' % (pr.uniform(300, 900), pr.uniform(40, 200), sz, sz) for sz in [pr.choice([4, 5, 6, 7]) for _ in range(34)])
+    return ('<svg class="xj-rt" viewBox="0 0 1200 760" preserveAspectRatio="xMidYMid slice" aria-hidden="true">'
+            '<path class="rp" d="M130 640 C 330 560, 470 720, 640 640 S 930 560, 1070 620"/>%s'
+            '<g class="tk"><rect x="-9" y="-9" width="18" height="18"/><g class="tl"><rect x="14" y="-30" width="152" height="22" rx="2"/><text x="90" y="-15">SAM &middot; 20 MIN AWAY</text></g></g>'
+            '<g class="pn"><circle cx="1070" cy="620" r="7"/><circle class="h" cx="1070" cy="620" r="16"/><rect x="1004" y="572" width="132" height="22" rx="2"/><text x="1070" y="587">14 OAK ST</text></g></svg>' % dots)
+
+
 def _xj_iso(u, v, cx, cy, a=150, b=86):
     return cx + (u - v) * a, cy + (u + v) * b - b
 
@@ -44,10 +54,10 @@ def _xj_stack():
                      % (x - len(lab) * 3.4 - 6, y - 26, len(lab) * 6.8 + 12, x, y - 14.5, lab))
         lx, ly = _xj_iso(0, 1, cx, cy)
         g.append('<text class="ln" x="%.1f" y="%.1f">[%s]</text>' % (lx - 10, ly + 4, name))
-        o.append('<g class="ly l%d">%s</g>' % (li, ''.join(g)))
+        o.append('<g class="lb b%d"><g class="ly l%d">%s</g></g>' % (li, li, ''.join(g)))
     for u, v in [(.25, .3), (.5, .75), (.72, .35)]:
         x, y1 = _xj_iso(u, v, cx, 120); _, y2 = _xj_iso(u, v, cx, 420)
-        o.append('<path class="cn" d="M%.1f %.1f V%.1f"/>' % (x, y1, y2))
+        o.append('<path class="cn" pathLength="1" d="M%.1f %.1f V%.1f"/>' % (x, y1, y2))
     return '<svg class="xj-iso" viewBox="0 0 600 640" aria-hidden="true">%s</svg>' % ''.join(o)
 
 
@@ -62,20 +72,23 @@ def _xj_page():
     words = ['On the way', 'Arrived', 'Started', 'Photos', 'Done', 'Paid']
     giant = ''.join('<span class="xj-gw" data-k="%d">%s<sup>[%02d]</sup></span>' % (k, w, k + 1) for k, w in enumerate(words))
     squares = ''
-    for k, (lab, n) in enumerate([('JOB 1', 2), ('JOB 10', 4), ('JOB 100', 8), ('EVERY JOB', 0)]):
-        if n:
-            squares += '<div class="xj-sq"><p>[%s]</p><div class="xj-sg" style="--n:%d">%s</div></div>' % (lab, n, '<i></i>' * (n * n))
-        else:
-            squares += '<div class="xj-sq on"><p>[%s]</p><div class="xj-sc"></div></div>' % lab
+    for k, (lab, calls, sent) in enumerate([('NO UPDATES', 5, 0), ('ON THE WAY', 3, 1), ('+ ARRIVED', 2, 2), ('EVERY UPDATE', 0, 4)]):
+        rows = ''.join('<i class="c">%s Where are you?</i>' % ak_ic('phone') for _ in range(calls)) + ''.join('<i class="s">%s Update sent</i>' % ak_ic('check') for _ in range(sent))
+        squares += '<div class="xj-sq%s"><p>[%s]</p><div class="xj-log">%s</div><b>%d call%s</b></div>' % (' on' if k == 3 else '', lab, rows, calls, '' if calls == 1 else 's')
     chapters = [('On the way', '01', 'The crew taps &ldquo;on the way&rdquo; in the app. The customer gets a text with who&rsquo;s coming and roughly when.'),
                 ('On site', '02', 'Arriving and starting are a tap each. Photos taken on the job attach themselves to the record.'),
                 ('Done', '03', 'Marking it done sends the finished message, then the invoice, then a review ask. Nobody types a thing.')]
     ch = ''.join('<div class="xj-c" data-c="%d"><h3>%s<sup>[%s]</sup></h3><p>%s</p></div>' % (k, a, n, b) for k, (a, n, b) in enumerate(chapters))
-    globe = ''.join('<ellipse cx="200" cy="200" rx="%d" ry="180"/>' % rx for rx in (180, 140, 95, 45)) + ''.join('<ellipse cx="200" cy="200" rx="180" ry="%d"/>' % ry for ry in (140, 90, 40))
+    # an arrival window on a clock face: someone will be there between 8 and 12, the hand keeps sweeping
+    A = lambda h: math.radians(h * 30 - 90)
+    ticks = ''.join('<path d="M%.1f %.1f L%.1f %.1f"/>' % (200 + 170 * math.cos(A(t / 5.0)), 200 + 170 * math.sin(A(t / 5.0)), 200 + (156 if t % 5 == 0 else 163) * math.cos(A(t / 5.0)), 200 + (156 if t % 5 == 0 else 163) * math.sin(A(t / 5.0))) for t in range(60))
+    arc = 'M%.1f %.1f A140 140 0 0 1 %.1f %.1f' % (200 + 140 * math.cos(A(8)), 200 + 140 * math.sin(A(8)), 200 + 140 * math.cos(A(12)), 200 + 140 * math.sin(A(12)))
+    globe = ('<circle cx="200" cy="200" r="178"/><circle cx="200" cy="200" r="120" class="in"/>%s<path class="wn" d="%s"/>'
+             '<text x="200" y="300">8:00 &ndash; 12:00</text><text class="q" x="200" y="322">SOMEONE WILL BE THERE</text><g class="hd"><path d="M200 200 V70"/><circle cx="200" cy="200" r="5"/></g>' % (ticks, arc))
     return (
         '<div class="xj">'
-        '<section class="xj-s xj-hero"><div class="w xj-in">%s<h1 class="xj-serif">They always know where the job is<i class="xj-u">_</i></h1>'
-        '<p class="xj-sub">Customers get a text when you&rsquo;re on the way, when the work starts and when it&rsquo;s done. Nobody in your office types a thing.</p>%s</div></section>'
+        '<section class="xj-s xj-hero"><div class="xj-hs"><div class="w xj-in">%s<h1 class="xj-serif">They always know where the job is<i class="xj-u">_</i></h1>'
+        '<p class="xj-sub">Customers get a text when you&rsquo;re on the way, when the work starts and when it&rsquo;s done. Nobody in your office types a thing.</p>%s</div></div></section>'
         '<section class="xj-s xj-globe" data-tab="0"><div class="w xj-in"><svg class="xj-gl" viewBox="0 0 400 400" aria-hidden="true">%s</svg>'
         '<h2 class="xj-serif xj-mid">Most customers are left guessing<i class="xj-u">_</i></h2></div></section>'
         '<section class="xj-s xj-band a" data-tab="0"><div class="w xj-in"><p class="xj-lab">[THE STORY]</p><h2 class="xj-serif">For years, the only update was<br>the truck pulling up.</h2></div></section>'
@@ -87,22 +100,35 @@ def _xj_page():
         '<div class="xj-dr"><div class="xj-stk">%s</div></div></div></section>'
         '<section class="xj-s xj-band b" data-tab="2"><div class="w xj-in"><p class="xj-lab">[THE RESULT]</p><h2 class="xj-serif">Fewer &ldquo;where are you?&rdquo; calls.</h2></div></section>'
         '<section class="xj-s xj-fact" data-tab="2"><div class="w xj-in xj-cols"><h3 class="xj-serif">61%% of homeowners want an &ldquo;on my way&rdquo; text before the crew arrives.</h3>'
-        '<div><p>Housecall Pro asked homeowners what they want to hear from the businesses they hire. A heads-up before the crew arrives was one of the top answers.</p>'
+        '<div><p>Housecall Pro asked homeowners what they want to hear from the businesses they hire. A heads-up before the crew arrives was one of the top answers. Below, an example morning: the more updates go out, the fewer calls come in.</p>'
         '<a href="%s" rel="nofollow noopener" target="_blank">Housecall Pro, homeowner survey</a></div></div><div class="w xj-in xj-sqs">%s</div></section>'
         '<section class="xj-s xj-end" data-tab="2"><div class="w xj-in"><h2 class="xj-serif">Every job, told as it happens<i class="xj-u">_</i></h2>%s</div>%s</section>'
         '<nav class="xj-tabs" aria-label="Story"><a href="#" data-t="0">STORY <em>[01]</em></a><a href="#" data-t="1">UPDATES <em>[02]</em></a><a href="#" data-t="2">RESULT <em>[03]</em></a></nav>'
         '</div>'
-        % (_xj_dots(26, 3, cls='hd'), ak_cta(), globe, giant, ch, _xj_stack(), _SRC['hcp'][1], squares, ak_cta(), _xj_floor()))
+        % (_xj_route(), ak_cta(), globe, giant, ch, _xj_stack(), _SRC['hcp'][1], squares, ak_cta(), _xj_floor()))
 
 
 def _xj_js():
     return ('<script>(function(){var R=document.querySelector(".xj");if(!R)return;var T=R.querySelectorAll(".xj-tabs a"),S=R.querySelectorAll("[data-tab]"),W=R.querySelectorAll(".xj-gw"),C=R.querySelectorAll(".xj-c"),st=R.querySelector(".xj-iso");'
+            'var H=R.querySelector(".xj-hero"),rt=R.querySelector(".xj-rt"),rp=rt.querySelector(".rp"),L=rp.getTotalLength(),D=[].slice.call(rt.querySelectorAll(".rd")),tk=rt.querySelector(".tk"),pn=rt.querySelector(".pn");'
+            'D.forEach(function(d,i){var q=rp.getPointAtLength(L*(i+.5)/D.length);d.tx=q.x;d.ty=q.y;d.sx=+d.dataset.x;d.sy=+d.dataset.y;d.w=+d.getAttribute("width")});'
+            'var G=R.querySelector(".xj-globe"),B=R.querySelector(".xj-band.a"),DK=R.querySelector(".xj-dark");'
             'T.forEach(function(a){a.addEventListener("click",function(e){e.preventDefault();var t=R.querySelector("[data-tab=\\""+a.dataset.t+"\\"]");if(t)t.scrollIntoView({behavior:"smooth"})})});'
-            'function f(){var m=innerHeight*.5,t=-1;S.forEach(function(s){if(s.getBoundingClientRect().top<m)t=+s.dataset.tab});T.forEach(function(a){a.classList.toggle("on",+a.dataset.t==t)});'
-            'var rb=R.getBoundingClientRect();R.classList.toggle("tb",rb.top<-innerHeight*.5&&rb.bottom>innerHeight*1.2);'
-            'var g=R.querySelector(".xj-giant"),r=g.getBoundingClientRect(),p=Math.max(0,Math.min(1,(innerHeight*.8-r.top)/(r.height*.7)));W.forEach(function(w,i){w.classList.toggle("on",p*W.length>i+.2)});'
-            'var a=0;C.forEach(function(c,i){if(c.getBoundingClientRect().top<innerHeight*.55)a=i});C.forEach(function(c,i){c.classList.toggle("on",i==a)});if(st)st.setAttribute("data-a",a)}'
-            'addEventListener("scroll",f,{passive:true});f()})()</script>')
+            'function cl(v){return v<0?0:v>1?1:v}function ez(v){return v<.5?2*v*v:1-Math.pow(-2*v+2,2)/2}'
+            'function f(){var vh=innerHeight,m=vh*.5,t=-1;S.forEach(function(s){if(s.getBoundingClientRect().top<m)t=+s.dataset.tab});T.forEach(function(a){a.classList.toggle("on",+a.dataset.t==t)});'
+            'var rb=R.getBoundingClientRect();R.classList.toggle("tb",rb.top<-vh*.5&&rb.bottom>vh*1.2);'
+            # hero: gather the dots (first 45 percent), then drive the route
+            'var hr=H.getBoundingClientRect(),p=cl(-hr.top/(hr.height-vh)),e=ez(cl(p/.45)),dr=cl((p-.42)/.5);'
+            'D.forEach(function(d,i){var x=d.sx+(d.tx-d.sx)*e,y=d.sy+(d.ty-d.sy)*e;d.setAttribute("x",x-d.w/2);d.setAttribute("y",y-d.w/2);d.style.opacity=1-dr*.85*(d.tx<rp.getPointAtLength(L*dr).x?1:0)});'
+            'rp.style.strokeDashoffset=1-e;var q=rp.getPointAtLength(L*dr);tk.setAttribute("transform","translate("+q.x+" "+q.y+")");tk.style.opacity=cl((p-.4)*10);'
+            'tk.querySelector(".tl").style.opacity=dr>.86?0:1;pn.classList.toggle("on",dr>.98);pn.querySelector("text").textContent=dr>.98?"ARRIVED \u00b7 14 OAK ST":"14 OAK ST";H.style.setProperty("--p",p);'
+            # the band rises over the dial like a new page
+            'var bt=B.getBoundingClientRect().top,c=cl(1-bt/vh);G.style.setProperty("--c",c);B.style.setProperty("--c",c);'
+            'var g=R.querySelector(".xj-giant"),r=g.getBoundingClientRect(),gp=cl((vh*.8-r.top)/(r.height*.7));W.forEach(function(w,i){w.classList.toggle("on",gp*W.length>i+.2)});'
+            # the stack builds as you read the chapters
+            'var dk=DK.getBoundingClientRect(),dp=cl((vh*.55-dk.top)/(dk.height*.62));if(st){st.style.setProperty("--b0",cl(dp*4.2));st.style.setProperty("--b1",cl(dp*4.2-1.3));st.style.setProperty("--b2",cl(dp*4.2-2.6));st.style.setProperty("--cn",cl(dp*4.2-2.9))}'
+            'var a=0;C.forEach(function(c2,i){if(c2.getBoundingClientRect().top<vh*.55)a=i});C.forEach(function(c2,i){c2.classList.toggle("on",i==a)});if(st)st.setAttribute("data-a",a)}'
+            'addEventListener("scroll",f,{passive:true});addEventListener("resize",f);f()})()</script>')
 
 
 JOB_UPDATES = _xj_page() + CL + _xj_js()
