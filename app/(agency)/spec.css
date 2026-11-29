@@ -155,12 +155,12 @@ html body label.u-lab { font: 500 13px/18px var(--k-ff); color: var(--kx-1c1d1f)
 html body .crm-shell-main main :where(input, select, textarea):focus { border-color: var(--kx-1c1d1f); box-shadow: none; outline: 2px solid var(--kx-1c1d1f); outline-offset: 1px; }
 html body .crm-shell-main main :where(input[type="checkbox"], input[type="radio"]) { accent-color: var(--kx-1c1d1f); }
 
-/* ---------- Status is a word ---------- */
-html body .lg-pill, html body .u-page .u-mark, html body :is(.task-priority, .task-chip, .overdue), html body .task-meta > span,
+/* ---------- Status is a word (except tags: .lg-pill chips are tinted, see cinder.css) ---------- */
+html body .u-page .u-mark, html body :is(.task-priority, .task-chip, .overdue), html body .task-meta > span,
 html body :is(.crm-import-pill, .date-chip, .schedule-category), html body .pt-domain {
   height: auto; padding: 0; background: transparent !important; box-shadow: none !important; border-radius: 0; font: 500 13px/18px var(--k-ff); letter-spacing: 0; color: var(--kx-5d6674) !important; }
-html body .lg-pill[data-tone="green"], html body .lg-pill[data-tone="teal"], html body .u-page .u-mark.is-good { color: var(--kx-15803d) !important; }
-html body .lg-pill:is([data-tone="orange"], [data-tone="amber"], [data-tone="red"]), html body .u-page .u-mark.is-ember,
+html body .u-page .u-mark.is-good { color: var(--kx-15803d) !important; }
+html body .u-page .u-mark.is-ember,
 html body :is(.task-priority.priority-urgent, .task-priority.priority-high, .overdue) { color: var(--kx-b3461c) !important; }
 html body .u-page .u-mark.is-bad { color: var(--kx-c81e1e) !important; }
 html body .pt-domain:hover { color: var(--kx-1c1d1f) !important; text-decoration: underline; text-underline-offset: 3px; }

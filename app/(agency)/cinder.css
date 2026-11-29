@@ -23,6 +23,11 @@
   --k-amber: #f0a001; --k-amber-tint: #fff4d6; --k-amber-ink: #a86a00;
   --k-green: #2f9e5f; --k-green-tint: #e7f6ec; --k-green-ink: #1c7a43;
   --k-good: var(--k-green-ink); --k-bad: var(--k-red); --k-urgent: var(--k-red-ink);
+  /* Tag chips, Attio style: tint behind darker text of the same colour. Tints only on small chips. */
+  --k-tag-red-bg: #f9e0e4; --k-tag-red-fg: #b22d42; --k-tag-orange-bg: #f8e3db; --k-tag-orange-fg: #a3461a;
+  --k-tag-yellow-bg: #f6e9c3; --k-tag-yellow-fg: #765e1d; --k-tag-green-bg: #e3f1d3; --k-tag-green-fg: #376f11;
+  --k-tag-blue-bg: #dbe8fc; --k-tag-blue-fg: #1d5aa6; --k-tag-purple-bg: #efdaf6; --k-tag-purple-fg: #922bae;
+  --k-tag-pink-bg: #fadcec; --k-tag-pink-fg: #ab246a; --k-tag-grey-bg: #ecebf0; --k-tag-grey-fg: #55535c;
   /* Dark surfaces, used rarely */
   --k-dark: #101010; --k-dark-card: #17181a; --k-dark-line: rgba(255, 255, 255, .1);
   --k-ff: "Inter", "Inter Variable", var(--font-geist-sans), -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
@@ -625,17 +630,16 @@ kbd { font: 500 11px/1 var(--k-ff); letter-spacing: 0; color: var(--k-g3); }
 .lg-mono[data-tone="3"] { background: linear-gradient(160deg, var(--kx-8b5cf6), var(--kx-6233d4)); }
 .lg-mono[data-tone="4"] { background: linear-gradient(160deg, var(--kx-ef5a4c), var(--kx-c4372a)); }
 .lg-mono[data-tone="5"] { background: linear-gradient(160deg, var(--kx-1aa3b8), var(--kx-0b7489)); }
-.lg-pill { display: inline-flex; align-items: center; gap: 5px; height: 22px; padding: 0 7px; border-radius: 6px; font: 500 13px/1 var(--k-ff); letter-spacing: -.07px; white-space: nowrap; }
-.lg-pill[data-tone="blue"]   { background: var(--kx-eef4ff); color: var(--kx-1d4fb8); box-shadow: inset 0 0 0 1px var(--kx-d8e5ff); }
-.lg-pill[data-tone="sky"]    { background: var(--kx-ecf8fd); color: var(--kx-0b6a8f); box-shadow: inset 0 0 0 1px var(--kx-d2eef9); }
-.lg-pill[data-tone="violet"] { background: var(--kx-f4f0ff); color: var(--kx-5b39c4); box-shadow: inset 0 0 0 1px var(--kx-e3daff); }
-.lg-pill[data-tone="amber"]  { background: var(--kx-fff7e0); color: var(--kx-8a5a00); box-shadow: inset 0 0 0 1px var(--kx-fbe7b0); }
-.lg-pill[data-tone="orange"] { background: var(--kx-fff1e8); color: var(--kx-a8430f); box-shadow: inset 0 0 0 1px var(--kx-fddcc6); }
-.lg-pill[data-tone="pink"]   { background: var(--kx-fdeef6); color: var(--kx-a3245f); box-shadow: inset 0 0 0 1px var(--kx-f8d6e8); }
-.lg-pill[data-tone="green"]  { background: var(--kx-ebf9f0); color: var(--kx-16703f); box-shadow: inset 0 0 0 1px var(--kx-cdeedb); }
-.lg-pill[data-tone="teal"]   { background: var(--kx-e8f8f6); color: var(--kx-0f6e66); box-shadow: inset 0 0 0 1px var(--kx-c9eeea); }
-.lg-pill[data-tone="red"]    { background: var(--kx-fff0ee); color: var(--kx-b42318); box-shadow: inset 0 0 0 1px var(--kx-fbd7d2); }
-.lg-pill[data-tone="grey"]   { background: var(--kx-f3f4f6); color: var(--kx-505967); box-shadow: inset 0 0 0 1px var(--kx-e6e7ea); }
+.lg-pill { display: inline-flex; align-items: center; gap: 5px; height: 22px; padding: 0 6px; border-radius: 5px; font: 500 13px/1 var(--k-ff); letter-spacing: -.07px; white-space: nowrap; background: var(--k-tag-grey-bg); color: var(--k-tag-grey-fg); }
+/* Ten tones in code, eight colours on screen: sky joins blue, violet joins purple, teal joins green (no teal). */
+.lg-pill:is([data-tone="blue"], [data-tone="sky"]) { background: var(--k-tag-blue-bg); color: var(--k-tag-blue-fg); }
+.lg-pill[data-tone="violet"] { background: var(--k-tag-purple-bg); color: var(--k-tag-purple-fg); }
+.lg-pill[data-tone="amber"]  { background: var(--k-tag-yellow-bg); color: var(--k-tag-yellow-fg); }
+.lg-pill[data-tone="orange"] { background: var(--k-tag-orange-bg); color: var(--k-tag-orange-fg); }
+.lg-pill[data-tone="pink"]   { background: var(--k-tag-pink-bg); color: var(--k-tag-pink-fg); }
+.lg-pill:is([data-tone="green"], [data-tone="teal"]) { background: var(--k-tag-green-bg); color: var(--k-tag-green-fg); }
+.lg-pill[data-tone="red"]    { background: var(--k-tag-red-bg); color: var(--k-tag-red-fg); }
+.lg-pill[data-tone="grey"]   { background: var(--k-tag-grey-bg); color: var(--k-tag-grey-fg); }
 .th-ic { width: 14px; height: 14px; flex: 0 0 14px; color: var(--k-g3); vertical-align: -2px; margin-right: 6px; }
 
 /* ---------- Page frame: the title is a 52px bar, content sits below ---------- */
