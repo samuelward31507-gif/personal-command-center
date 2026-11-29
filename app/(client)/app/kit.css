@@ -677,3 +677,9 @@ button.k-hl-c { cursor: pointer; transition: background var(--k-fast) var(--k-ea
 .k-tbl td.act .k-btn { height: 26px; padding: 0 10px; font-size: 12.5px; }
 .k-tbl tbody td b, .k-tbl .k-name { font-weight: 500; }
 .k-tbl .ck input { opacity: .55; } .k-tbl tr:hover .ck input, .k-tbl .ck input:checked { opacity: 1; }
+
+/* Attio's main action is blue ("+ New Company", "Send email"). One per screen; everything else stays white. */
+.k-btn.pri { background: var(--k-blue); color: #fff; box-shadow: 0 0 0 1px color-mix(in srgb, var(--k-blue) 88%, #000), 0 1px 2px rgba(38, 109, 240, .25), inset 0 1px 0 rgba(255, 255, 255, .14); }
+.k-btn.pri:hover { background: color-mix(in srgb, var(--k-blue) 90%, #000); }
+/* Secondary actions in a page head read like Attio's "Import / Export": quiet, no box until hovered. */
+@media (min-width: 761px) { .k-head-acts .k-btn:not(.pri) { box-shadow: none; background: transparent; color: var(--k-t2); } .k-head-acts .k-btn:not(.pri):hover { background: var(--k-hover); color: var(--k-t1); } }
