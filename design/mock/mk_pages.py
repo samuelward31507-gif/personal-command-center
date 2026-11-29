@@ -6116,6 +6116,7 @@ CSS += open(pathlib.Path(__file__).with_name('v18.css')).read()
 CSS += open(pathlib.Path(__file__).with_name('v19.css')).read()
 CSS += open(pathlib.Path(__file__).with_name('v20.css')).read()
 CSS += open(pathlib.Path(__file__).with_name('v21.css')).read()
+CSS += open(pathlib.Path(__file__).with_name('v22.css')).read()
 (out / 'assets/light-pages.css').write_text(re.sub(r'(?<![\w"])Georgia', '"Newsreader",Georgia', CSS).strip() + '\n')
 V = hashlib.sha1(CSS.encode()).hexdigest()[:8]
 PCSS = 'light-pages.css?v=' + V
@@ -7331,6 +7332,7 @@ exec(open(pathlib.Path(__file__).with_name('pg_v16.py')).read())
 exec(open(pathlib.Path(__file__).with_name('pg_v19.py')).read())
 exec(open(pathlib.Path(__file__).with_name('pg_v20.py')).read())
 exec(open(pathlib.Path(__file__).with_name('pg_v21.py')).read())
+exec(open(pathlib.Path(__file__).with_name('pg_v22.py')).read())
 PAGES = [
     ('everything', 'Everything we build', 'Every build Cinder makes for service businesses, in eight parts of the business. Each one is made for the business it goes into, and your free audit decides which ones you need.', EVERYTHING),
     ('websites', 'Websites', 'A website built for your business that loads fast on a phone, says what you do, and books the estimate from the page.', WEBSITES),
@@ -7380,7 +7382,7 @@ PAGES = [
 if __name__ == '__main__':
     SIDE.pop('websites', None); SIDE.pop('phone-agent', None); SIDE.pop('website-chat', None); SIDE.pop('social-messages', None); SIDE.pop('after-hours', None); SIDE.pop('reminders', None); SIDE.pop('dispatch', None); SIDE.pop('job-updates', None)
     for slug, title, desc, body in PAGES:
-        _b = plug(slug, body) if slug in ('reminders', 'after-hours', 'answering', 'phone-agent', 'website-chat', 'social-messages', 'lead-vetting') else plug(slug, liven(slug, trans(slug, figs(slug, full(slug, flag(slug, body))))))
+        _b = plug(slug, body) if slug in ('reminders', 'after-hours', 'answering', 'phone-agent', 'website-chat', 'social-messages', 'lead-vetting', 'booking') else plug(slug, liven(slug, trans(slug, figs(slug, full(slug, flag(slug, body))))))
         _b = re.sub(r'(<section class="pt [^"]*") data-sp', r'\1', _b)
         if slug == 'answering':
             _b = re.sub(r'<section class="sc"[^>]*>.*?</section>', lambda m: _scrows(m.group(0)), _b, count=1, flags=re.S)
@@ -7410,14 +7412,14 @@ if __name__ == '__main__':
             _b = re.sub(r'<section class="sg sg2">.*?</section>', lambda m: FUSIGNS, _b, count=1, flags=re.S)   # no stops: the transition band scrolls past like any other section
         if slug in ('websites',):
             _b = evidence(slug, fullpic(slug, _b))
-        if slug not in ('reminders', 'after-hours', 'answering', 'phone-agent', 'website-chat', 'social-messages', 'lead-vetting'):
+        if slug not in ('reminders', 'after-hours', 'answering', 'phone-agent', 'website-chat', 'social-messages', 'lead-vetting', 'booking'):
             _b = capsec(slug, _b)
         if slug == 'job-updates':
             _b = figcap(slug, _b)
             _m = re.search(r'<p class="figc dkc"><span>fig\. 02</span>.*?</p>', _b)
             if _m:
                 _b = _b.replace(_m.group(0), '').replace('<!--JCSFIG-->', _m.group(0))
-        if slug not in ('job-updates', 'reminders', 'after-hours', 'answering', 'phone-agent', 'website-chat', 'social-messages', 'lead-vetting'):
+        if slug not in ('job-updates', 'reminders', 'after-hours', 'answering', 'phone-agent', 'website-chat', 'social-messages', 'lead-vetting', 'booking'):
             _b = figcap(slug, _b)
         doc = page(title, desc, '/' + slug, _b, css=PCSS, index=(slug not in ('404', 'day', 'terms')))
         if slug == 'audit':
