@@ -6106,6 +6106,7 @@ assert _home != H.HOME
 CSS = H.mono(CSS + CSS_DESK + CSS_CAL + CSS_AFT + CSS_TEAM + CSS_REST + CSS_RHY + CSS_CLEAN + CSS_FULL + CSS_STAGE + CSS_DAY + CSS_LINE + CSS_FA)
 CSS += open(pathlib.Path(__file__).with_name('v10.css')).read()
 CSS += open(pathlib.Path(__file__).with_name('v11.css')).read()
+CSS += open(pathlib.Path(__file__).with_name('v12.css')).read()
 (out / 'assets/light-pages.css').write_text(CSS.strip() + '\n')
 V = hashlib.sha1(CSS.encode()).hexdigest()[:8]
 PCSS = 'light-pages.css?v=' + V
@@ -7312,6 +7313,7 @@ JOB_UPDATES = JUHERO + JUSTATE + JUTAP + JUBAR + JUBLACK + JUDAY + JUSET + JUQ +
 
 exec(open(pathlib.Path(__file__).with_name('pg_v10.py')).read())
 exec(open(pathlib.Path(__file__).with_name('pg_v11.py')).read())
+exec(open(pathlib.Path(__file__).with_name('pg_v12.py')).read())
 PAGES = [
     ('everything', 'Everything we build', 'Every build Cinder makes for service businesses, in eight parts of the business. Each one is made for the business it goes into, and your free audit decides which ones you need.', EVERYTHING),
     ('websites', 'Websites', 'A website built for your business that loads fast on a phone, says what you do, and books the estimate from the page.', WEBSITES),
