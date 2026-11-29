@@ -155,3 +155,5 @@
 .zk-v[data-st="0"] .rr-flow .k0 path,.zk-v[data-st="1"] .rr-flow :is(.k0,.k1) path,.zk-v[data-st="2"] .rr-flow :is(.k0,.k1,.k2) path,.zk-v[data-st="3"] .rr-flow :is(.k0,.k1,.k2,.k3) path{stroke-dashoffset:0}
 @media (prefers-reduced-motion:reduce){.rr-flow .kL path{transition:none}}
 @media(max-width:860px){.zk-v .rr-flow .kL path{stroke-dashoffset:0;transition:none}}
+.rr-flow .kv.e,.rr-flow .kn.e{text-anchor:end}.rr-flow .kn.c{text-anchor:middle}.rr-flow .kfg2{stroke:rgba(255,255,255,.18);stroke-width:1;fill:none}
+.rr-flow .kfw{stroke:rgba(255,255,255,.7)}.rr-flow .kfd{stroke:rgba(255,255,255,.22)}
