@@ -1,5 +1,6 @@
 // Client runtime, I/O: what happens when a client's customer calls or texts their Cinder number,
 // plus quote follow-ups and review requests. Every send is logged on the customer's thread.
+import { helpText } from "./help-articles";
 import type { NeonQueryFunction } from "@neondatabase/serverless";
 import { claudeText } from "@/lib/ai-text";
 import { sendSms, sendSmsDetailed } from "@/lib/twilio";
@@ -308,7 +309,7 @@ export async function sendMonthlyReports(sql: Sql, origin: string, today: string
  * Ask Cinder: the owner's question answered from his own board, calendar and numbers. Short, names people, says
  * which screen to open when there's something to do. Nothing is stored and nobody is texted.
  */
-export async function askCinder(sql: Sql, c: Client, question: string): Promise<string | null> {
+export async function askCinder(sql: Sql, c: Client, question: string, history: { who: string; text: string }[] = []): Promise<string | null> {
   const key = process.env.ANTHROPIC_API_KEY;
   if (!key) return null;
   const tz = tzOf(c);
@@ -334,9 +335,20 @@ export async function askCinder(sql: Sql, c: Client, question: string): Promise<
     "Estimates:", ...appts.map(a => `- ${a.name}: ${when(a.starts_at)}, ${a.status}`),
     "Invoices:", ...inv.map(i => `- #${i.number} ${i.name}: ${Math.round(Number(i.total))}, ${i.status}${i.due_on ? `, due ${i.due_on}` : ""}`),
   ].filter(Boolean).join("\n").slice(0, 12000);
-  const system = `You are Cinder, the assistant inside a contractor's CRM. Answer the owner's question from the data below only. Two to four short sentences, plain words, name the people and the dollar amounts. If the data can't answer, say what isn't tracked. When something should be done, say which screen (Inbox, Jobs, Calendar, Money, Reports, Settings). Never invent a customer or a number.\n\n${lines}`;
+  const system = `You are Cinder, the helper inside a service business's app. The owner may be older and not technical: plain words, short sentences, no jargon.
+Two kinds of question:
+1. About their business (jobs, customers, money, the week): answer from the business data below only. Name the people and the dollar amounts. Never invent a customer or a number. If the data can't answer, say what isn't tracked.
+2. How to do something in the app: answer from "How the app works" below. Give the steps in order and name the screen (Today, Inbox, Jobs, Quotes, Calendar, Money, Customers, Service plans, Numbers, Settings).
+Keep it to two to five short sentences. If neither section covers it, or they want something changed in their setup, say Sam can help and end your answer with the exact tag [SAM].
+
+How the app works:
+${helpText()}
+
+Business data:
+${lines}`;
+  const past = history.slice(-8).map(h => `${h.who === "me" ? "Owner" : "Cinder"}: ${String(h.text).slice(0, 600)}`).join("\n");
   try {
-    return (await claudeText({ apiKey: key, system, user: question.slice(0, 500), label: "Ask Cinder", model: process.env.CINDER_ASK_MODEL?.trim() || "claude-sonnet-5-5", maxTokens: 400, timeoutMs: 25000 })).trim().slice(0, 1200);
+    return (await claudeText({ apiKey: key, system, user: (past ? `Earlier in this chat:\n${past}\n\nNow: ` : "") + question.slice(0, 500), label: "Ask Cinder", model: process.env.CINDER_ASK_MODEL?.trim() || "claude-sonnet-5-5", maxTokens: 500, timeoutMs: 25000 })).trim().slice(0, 1200);
   } catch (e) { console.error("Ask failed", e instanceof Error ? e.message : e); return null; }
 }
 

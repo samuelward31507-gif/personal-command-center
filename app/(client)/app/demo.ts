@@ -1,5 +1,6 @@
 // The example business behind /app?demo=1: the real app over an in-memory copy of its API,
 // so Sam (and prospects on a call) can click through exactly what a client sees. Nothing leaves the browser.
+import { ARTICLES } from "@/lib/help-articles";
 import { ballpark, cleanDate, cleanDetails, cleanOwnerSetup, rangeText, cleanWinback, detailLine, parsePriceBook, stageFor, STAGES, winbackDraft, type Card, type CardInvoice, type Details , cleanPayMethod, type Payment, type Photo } from "@/lib/crm";
 import type { Report, ReportNumbers } from "@/lib/client-reports";
 import { cleanItems, cleanTax, DEPOSIT_NOTE, totals, type Item } from "@/lib/billing";
@@ -457,9 +458,13 @@ export async function demoApi(path: string, b: Record<string, unknown> = {}): Pr
     if (b.action === "ask") {
       await new Promise(r => setTimeout(r, 700));
       const q = String(b.question ?? "").toLowerCase(), bd = board();
+      const words = q.replace(/[^a-z0-9 ]/g, " ").split(/\s+/).filter(w => w.length > 3);
+      const best = ARTICLES.map(x => ({ x, n: words.filter(w => (x.q + " " + x.a.join(" ")).toLowerCase().includes(w)).length })).sort((a, z) => z.n - a.n)[0];
+      if (/how|where|can i|what happens|set up|change/.test(q) && best && best.n >= 2) return { ok: true, answer: best.x.a.join(" ") + (best.x.to ? ` It's under ${best.x.to.label.replace(/^Open /, "")}.` : "") };
+      if (/how|where|can i|set up|change/.test(q)) return { ok: true, answer: "That one isn't in my notes yet. Sam can sort it out for you. [SAM]" };
       const quoted = bd.filter(c => c.stage === "quoted"), paused = Object.values(s.threads).filter(t => t.thread.status === "paused");
       if (/quote/.test(q)) return { ok: true, answer: `${quoted.length} quotes are out: ${quoted.map(c => `${c.name.split(" ")[0]} (${c.quote?.amount ? "$" + c.quote.amount.toLocaleString("en-US") : "no amount"}${c.quote?.viewed ? ", opened" : ", not opened"})`).join(", ")}. Cinder follows up on its own; open Jobs to nudge one yourself.` };
-      if (/owe|money|paid|invoice/.test(q)) { const owed = s.invoices.filter(i => i.status === "sent"); return { ok: true, answer: owed.length ? `${owed.length} invoices are out for ${owed.reduce((a, i) => a + i.total, 0).toLocaleString("en-US")}: ${owed.map(i => `${s.threads[i.thread_id]?.thread.customer_name.split(" ")[0]} ${i.total.toLocaleString("en-US")}`).join(", ")}. Reminders go out on their own; Money has the details.` : "Nothing is owed right now." }; }
+      if (/owe|money|paid|invoice/.test(q)) { const owed = s.invoices.filter(i => i.status === "sent"); return { ok: true, answer: owed.length ? `${owed.length} invoices are out for $${owed.reduce((a, i) => a + i.total, 0).toLocaleString("en-US")}: ${owed.map(i => `${s.threads[i.thread_id]?.thread.customer_name.split(" ")[0]} $${i.total.toLocaleString("en-US")}`).join(", ")}. Reminders go out on their own; Money has the details.` : "Nothing is owed right now." }; }
       if (/book|week|calendar|estimate|schedule/.test(q)) return { ok: true, answer: `${s.appts.length} estimates are on the calendar: ${s.appts.map(a => `${a.customer_name.split(" ")[0]} ${new Date(a.starts_at).toLocaleString("en-US", { weekday: "short", hour: "numeric", minute: "2-digit" })}`).join(", ")}. Carla Mendez's install is today.` };
       if (/reply|waiting|answer|needs/.test(q)) return { ok: true, answer: paused.length ? `${paused.length} waiting on you: ${paused.map(t => t.thread.customer_name).join(", ")}. Open Inbox to reply.` : "Nothing is waiting on you." };
       return { ok: true, answer: `Last 30 days: 41 leads, all answered, 14 estimates booked, ${s.wonValue.toLocaleString("en-US")} won. ${paused.length} conversation${paused.length === 1 ? "" : "s"} waiting on you and ${quoted.length} quotes out. Ask about quotes, money, the week, or who's waiting.` };

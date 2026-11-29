@@ -54,7 +54,7 @@ const UUID = /^[0-9a-f-]{36}$/i;
 async function handle(req: Request) {
   const s = appSession(req);
   if (!s) return json({ error: "Sign in" }, 401);
-  const b = await req.json().catch(() => ({})) as { p?: string; action?: string; thread?: string; body?: string; status?: string; appt?: string; result?: string; amount?: string; review?: boolean; quote?: string;
+  const b = await req.json().catch(() => ({})) as { p?: string; action?: string; history?: unknown; thread?: string; body?: string; status?: string; appt?: string; result?: string; amount?: string; review?: boolean; quote?: string;
     setup?: unknown; stage?: string; details?: unknown; value?: string | null; notes?: string; name?: string; phone?: string;
     link?: boolean; note?: string; install?: string | null; send?: boolean;
     items?: unknown; tax?: unknown; time?: string | null; days?: number; invoice?: string; what?: string; due?: string | null; step?: string; done?: boolean; on?: string; costs?: unknown;
@@ -347,7 +347,8 @@ async function handle(req: Request) {
     if (b.action === "ask") {
       const q = String(b.question ?? "").trim().slice(0, 500);
       if (!q) return json({ error: "Ask something." }, 400);
-      const a = await askCinder(sql, c, q);
+      const hist = Array.isArray(b.history) ? (b.history as unknown[]).filter((h): h is { who: string; text: string } => !!h && typeof h === "object" && typeof (h as { text?: unknown }).text === "string").slice(-8) : [];
+      const a = await askCinder(sql, c, q, hist);
       return a ? json({ ok: true, answer: a }) : json({ error: "Cinder couldn't answer just now." }, 503);
     }
     if (b.action === "assign") {
