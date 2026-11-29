@@ -147,3 +147,11 @@
 
 .rr-dc .rr-bub{color:#fff;font-size:11.5px;line-height:1.4}
 .rr-zk .kc0{fill:none;stroke:rgba(255,255,255,.14);rx:3}.rr-zk .kso{fill:none;stroke:rgba(255,255,255,.6);stroke-width:1}.rr-zk .ksw{fill:#fff}.rr-zk .ksa{fill:#f0a001}.rr-zk .ksb{fill:#266df0}
+.rr-flow path{fill:none}.rr-flow .kfg{stroke:rgba(255,255,255,.35);stroke-width:1;stroke-dasharray:2 3}
+.rr-flow .kfi{stroke:rgba(255,255,255,.28);stroke-width:.7}.rr-flow .kfw{stroke:rgba(255,255,255,.78);stroke-width:.7}.rr-flow .kfd{stroke:rgba(255,255,255,.3);stroke-width:.7;stroke-dasharray:none}
+.rr-flow .kfa{stroke:#f0a001;stroke-width:1}.rr-flow .kfb{stroke:#266df0;stroke-width:1.3}.rr-flow .kfo{fill:#111;stroke:#fff;stroke-width:.8}
+.rr-flow .kn.e{text-anchor:end}.rr-flow .kL{transform:none}
+.rr-flow .kL path{stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset 1.1s cubic-bezier(.4,0,.2,1) calc(var(--i,0)*8ms)}
+.zk-v[data-st="0"] .rr-flow .k0 path,.zk-v[data-st="1"] .rr-flow :is(.k0,.k1) path,.zk-v[data-st="2"] .rr-flow :is(.k0,.k1,.k2) path,.zk-v[data-st="3"] .rr-flow :is(.k0,.k1,.k2,.k3) path{stroke-dashoffset:0}
+@media (prefers-reduced-motion:reduce){.rr-flow .kL path{transition:none}}
+@media(max-width:860px){.zk-v .rr-flow .kL path{stroke-dashoffset:0;transition:none}}

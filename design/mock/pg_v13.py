@@ -87,33 +87,34 @@ def _rr_slats():
 
 
 def _rr_month():
-    cw, ch, x0, y0 = 92, 66, 70, 60
-    o = []
-    for c, d in enumerate(('MON', 'TUE', 'WED', 'THU', 'FRI')):
-        o.append('<text class="kl c" x="%d" y="%d">%s</text>' % (x0 + c * cw + (cw - 6) / 2, y0 - 14, d))
-    off = {(1, 2), (2, 4), (3, 0), (4, 3)}  # four days with nothing booked: 21 days x 4 = 84
-    slots = []
-    for r in range(5):
-        o.append('<text class="kl" x="%d" y="%d">W%d</text>' % (x0 - 40, y0 + r * ch + (ch - 6) / 2 + 3, r + 1))
-        for c in range(5):
-            o.append('<rect class="kc0" x="%d" y="%d" width="%d" height="%d" rx="3"/>' % (x0 + c * cw, y0 + r * ch, cw - 6, ch - 6))
-            if (r, c) in off:
-                continue
-            for j in range(4):
-                slots.append((x0 + c * cw + 10 + (j % 2) * 37, y0 + r * ch + 12 + (j // 2) * 20))
-    S = lambda x, y, cls: '<rect class="%s" x="%d" y="%d" width="30" height="12" rx="2.5"/>' % (cls, x, y)
-    unconf = {5, 22, 37, 50, 61, 70, 81}
-    moved = {2, 13, 19, 30, 44, 55, 66, 74, 79}
-    refill = {9, 27, 47, 58}
-    l0 = ''.join(S(x, y, 'kso') for x, y in slots)
-    l1 = ''.join(S(x, y, 'ksw') for i, (x, y) in enumerate(slots) if i not in unconf)
-    l2 = ''.join(S(x, y, 'ksa') for i, (x, y) in enumerate(slots) if i in moved)
-    l3 = ''.join(S(x, y, 'ksb') for i, (x, y) in enumerate(slots) if i in refill)
-    yl = y0 + 5 * ch + 22
-    key = [('ksw', 'CONFIRMED', 1), ('kso', 'NO REPLY', 1), ('ksa', 'MOVED', 2), ('ksb', 'REFILLED', 3)]
-    keys = ''.join('<g class="kL k%d">%s<text class="kn" x="%d" y="%d">%s</text></g>' % (lv, S(x0 + k * 112, yl - 9, c), x0 + k * 112 + 36, yl + 1, t) for k, (c, t, lv) in enumerate(key))
-    l3 += '<text class="kn" x="%d" y="%d" text-anchor="end">CALLS YOU MADE TO CONFIRM&nbsp;&nbsp;<tspan class="w">00</tspan></text>' % (x0 + 5 * cw - 6, yl + 34)
-    svg = ('<svg viewBox="20 30 560 440" aria-hidden="true">%s<g class="kL k0">%s</g><g class="kL k1">%s</g><g class="kL k2">%s</g><g class="kL k3">%s</g>%s</svg>' % (''.join(o), l0, l1, l2, l3, keys))
+    # 84 appointments as hairlines, through the reminder texts, sorted into where they ended up
+    N, gx, ox = 84, 210, 560
+    yin = lambda i: 52 + i * 4.3
+    unconf = {5, 17, 29, 41, 53, 64, 77}
+    moved = {2, 11, 20, 33, 44, 50, 59, 70, 81}
+    conf = [i for i in range(N) if i not in unconf and i not in moved]
+    out = {}
+    for k, i in enumerate(conf):
+        out[i] = 58 + k * 2.3
+    for k, i in enumerate(sorted(moved)):
+        out[i] = 262 + k * 3.2
+    for k, i in enumerate(sorted(unconf)):
+        out[i] = 336 + k * 3.6
+    C = lambda y0, y1, x1: 'M%d %.1f C%d %.1f %d %.1f %d %.1f' % (gx, y0, gx + 130, y0, x1 - 150, y1, x1, y1)
+    P = lambda cls, d, n: '<path class="%s" pathLength="1" style="--i:%d" d="%s"/>' % (cls, n, d)
+    l0 = ''.join(P('kfi', 'M40 %.1f H%d' % (yin(i), gx), i) for i in range(N))
+    l1 = ''.join(P('kfw', C(yin(i), out[i], ox) + ' H%d' % (ox + 14), n) for n, i in enumerate(conf + sorted(moved)))
+    l1 += ''.join(P('kfd', C(yin(i), out[i], 400), n) for n, i in enumerate(sorted(unconf)))
+    l1 += ''.join('<circle class="kfo" cx="403" cy="%.1f" r="1.7"/>' % out[i] for i in sorted(unconf))
+    l2 = ''.join(P('kfa', C(yin(i), out[i], ox) + ' H%d' % (ox + 14), n) for n, i in enumerate(sorted(moved)))
+    l3 = ''.join(P('kfb', 'M%d %.1f C%d %.1f %d %.1f %d %.1f H%d' % (470, 404 + k * 4.3, 530, 404 + k * 4.3, 500, 220 + k * 2.3, ox, 220 + k * 2.3, ox + 14), k) for k in range(4))
+    T = lambda x, y, t, cls='kn': '<text class="%s" x="%d" y="%.1f">%s</text>' % (cls, x, y, t)
+    g = ('<path class="kfg" d="M%d 36 V422"/>' % gx + T(gx - 56, 30, 'REMINDER TEXTS'))
+    k0 = l0 + T(40, 30, 'BOOKED') + T(40, 425, '84', 'kv')
+    k1 = l1 + T(ox + 22, 140, 'CONFIRMED') + T(ox + 22, 154, 'SAME TIME', 'kn') + T(ox + 22, 172, '68', 'kv') + T(412, 348, 'NO REPLY,') + T(412, 361, 'FLAGGED 07')
+    k2 = l2 + T(ox + 22, 270, 'MOVED BY TEXT') + T(ox + 22, 288, '09', 'kv')
+    k3 = l3 + T(462, 415, 'WAITING LIST', 'kn e') + T(ox + 22, 214, 'SLOT REFILLED') + T(ox + 22, 232, '04', 'kv') + T(ox + 88, 30, 'CALLS YOU MADE TO CONFIRM&nbsp;&nbsp;<tspan class="w">00</tspan>', 'kn e')
+    svg = ('<svg class="rr-flow" viewBox="20 14 660 430" aria-hidden="true">%s<g class="kL k0">%s</g><g class="kL k1">%s</g><g class="kL k2">%s</g><g class="kL k3">%s</g></svg>' % (g, k0, k1, k2, k3))
     steps = [('84 on the calendar', 'One month at an example business: estimates and visits, booked from every channel.'),
              ('77 confirmed by text', 'One reply, and the reminders for that visit stop. The ones who never reply are flagged on your list that morning, before you drive out.'),
              ('9 moved by text', 'They picked a new time themselves from real open slots. Nobody called to reschedule.'),
