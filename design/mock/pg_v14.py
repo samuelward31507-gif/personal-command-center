@@ -110,19 +110,19 @@ def _ah_night():
         o.append('<path class="kt" d="M%d 146 v8"/><text class="kn c" x="%d" y="132">%s</text>' % (X(h), X(h), {18: '6 PM', 21: '9 PM', 0: '12 AM', 3: '3 AM', 6: '6 AM'}[h]))
     o.append('<path class="kt" d="M%d 140 V400"/><text class="kn w" x="%d" y="420" text-anchor="end">7 AM</text>' % (X(7), X(7) + 4))
     for lab, y in lanes:
-        o.append('<path class="kt" d="M70 %d H%d"/><text class="kn" x="70" y="%d">%s</text>' % (y, X(7), y - 8, lab))
+        o.append('<path class="kt" d="M70 %d H%d"/><text class="kn" x="58" y="%d" text-anchor="end">%s</text>' % (y, X(7), y + 3, lab))
     ev = [(18.2, 'b', 1, 'TEXT &middot; 6:12 PM', 'BOOKED THU 9 AM'), (21.667, 'b', 1, 'CALL &middot; 9:40 PM', 'MOVED TO MON 10 AM'), (2.233, 'r', 0, 'CALL &middot; 2:14 AM', 'FIRST SLOT 7:30 AM')]
     layers = []
     for k, (h, c, lane, a, b) in enumerate(ev):
         x = X(h); y = lanes[lane][1]
-        layers.append('<g class="kL k%d"><circle class="kd" cx="%d" cy="150" r="5"/><text class="kn w" x="%d" y="182">%s</text>'
+        layers.append('<g class="kL k%d"><circle class="kd" cx="%d" cy="150" r="5"/><text class="kn w" x="%d" y="176">%s</text>'
                       '<path class="ah-dr ah-%s" d="M%d 158 V%d H%d"/><rect class="ah-q ah-%s" x="%d" y="%d" width="9" height="9"/><text class="kn" x="%d" y="%d">%s</text></g>'
-                      % (k, x, x + 8, a, c, x, y, X(7), c, X(7) - 4.5, y - 4.5, X(7) + 12, y + 4, b))
-    layers.append('<g class="kL k3"><path class="ah-flat" d="M70 370 H%d"/><text class="kn" x="%d" y="374">0 CALLS</text>'
+                      % (k, x, x + 8, a, c, x, y, X(7), c, X(7) - 4.5, y - 4.5, X(7) + 12, y + ({0: -8, 1: 14}.get(k, 4)), b))
+    layers.append('<g class="kL k3"><path class="ah-flat" d="M70 370 H%d"/><text class="kn w" x="%d" y="374">0 CALLS</text>'
                   '<rect class="ah-sum7" x="%d" y="200" width="150" height="66"/><text class="kn w" x="%d" y="222">7:00 AM SUMMARY</text>'
                   '<text class="kn" x="%d" y="242">1 URGENT &middot; 2 BOOKED</text><text class="kn" x="%d" y="258">0 CALLS TO YOU</text></g>'
                   % (X(7), X(7) + 12, X(7) + 12, X(7) + 22, X(7) + 22, X(7) + 22))
-    svg = '<svg viewBox="40 90 760 360" aria-hidden="true">%s%s</svg>' % (''.join(o), ''.join(layers))
+    svg = '<svg viewBox="-50 90 850 350" aria-hidden="true">%s%s</svg>' % (''.join(o), ''.join(layers))
     steps = [('6:12 PM, a text', 'A new number asks for a quote. It is answered in seconds and booked for Thursday at 9 AM, with a confirmation.'),
              ('9:40 PM, a call', 'Dana needs to move Friday. She picks Monday at 10 AM from real open slots. Your calendar updates.'),
              ('2:14 AM, something urgent', 'A gate stuck open with a customer waiting. That is urgent by your rules, so it takes the first slot and the top of your list. Nobody is called.'),
@@ -133,10 +133,7 @@ def _ah_night():
 
 def _bk_stars():
     rnd = __import__('random').Random(31)
-    o = ['<circle class="bs" cx="%.1f" cy="%.1f" r="%.1f"/>' % (rnd.uniform(40, 800), rnd.uniform(90, 450), rnd.choice((.8, .8, 1.1, 1.4))) for _ in range(130)]
-    o.append('<circle class="b0 d" cx="720" cy="90" r="%d"/>' % 60)
-    o += ['<path class="b0" d="M40 %d H800"/>' % y for y in (190, 330, 420)]
-    return o
+    return ['<circle class="bs" cx="%.1f" cy="%.1f" r="%.1f"/>' % (rnd.uniform(-40, 800), rnd.uniform(92, 114), rnd.choice((.7, .9, 1.2))) for k in range(46)]
 
 
 def _ah_sort():
@@ -160,26 +157,24 @@ def _ah_sort():
 
 
 def _ah_morning():
-    rnd = __import__('random').Random(5)
-    cells, tot, urg = [], 0, 0
-    for d in range(30):
-        for h in range(13):
-            base = [.5, .45, .4, .3, .2, .12, .07, .05, .05, .06, .1, .2, .32][h] * (1.3 if d % 7 in (5, 6) else 1)
-            r = rnd.random(); n = 1 if r < base else 0
-            u = 1 if (n and 6 <= h <= 11 and rnd.random() < .22) else 0
-            tot += n; urg += u
-            cells.append('<i class="%s" style="--d:%d;--h:%d"></i>' % ('u' if u else ('n' if n else ''), d, h))
-    hrs = ''.join('<span style="--h:%d">%s</span>' % (h, t) for h, t in ((0, '6 PM'), (3, '9 PM'), (6, '12 AM'), (9, '3 AM'), (12, '6 AM')))
-    grid = ('<div class="ah-mg"><div class="ah-mgh">%s</div><div class="ah-mgg">%s</div><p class="ah-mgk"><span><i class="n"></i>Handled</span><span><i class="u"></i>Urgent</span>'
-            '<span>%d after-hours calls and messages &middot; %d urgent &middot; 0 calls to you</span></p></div>' % (hrs, ''.join(cells), tot, urg))
-    summary = ('<div class="ah-ms"><p class="ah-msk">7:00 AM &middot; Wednesday</p><h4>Overnight</h4>'
-               '<div class="ah-mr r"><b>Lee M.</b><span>Gate stuck open</span><em>First slot, 7:30 AM</em></div>'
-               '<div class="ah-mr b"><b>New number</b><span>Quote request</span><em>Booked, Thu 9 AM</em></div>'
-               '<div class="ah-mr b"><b>Dana R.</b><span>Moved her visit</span><em>Mon 10 AM</em></div>'
-               '<div class="ah-mr"><b>Unknown</b><span>Sales call</span><em>Noted</em></div><p class="ah-msx">Calls to you overnight <b>0</b></p></div>')
-    return ('<section class="ah-mo"><div class="w ah-moi"><div class="ah-moh"><p class="fu-lab">Your morning</p><h2>You read what happened. You don&rsquo;t find out what you missed.</h2></div>'
-            '<div class="ah-mog">%s<div class="ah-mom"><p class="ah-mok">A month of nights &middot; 30 nights, 6 PM to 7 AM</p>%s</div></div>'
-            '<p class="figc"><span>fig. 03</span><b>[A month of nights]</b>An example business. Sample data.</p></div></section>' % (summary, grid))
+    # grey: the same morning two ways. Drag the line: voicemails to play back on one side, a summary of what was done on the other.
+    before = ('<div class="ah-cv ah-cv0"><p class="ah-cvk">Without it &middot; 7:00 AM</p><h4>Voicemail &middot; 3 new</h4>'
+              '<div class="ah-vr"><i></i><b>Unknown</b><span>6:12 PM</span><em>0:31</em></div>'
+              '<div class="ah-vr"><i></i><b>Dana R.</b><span>9:40 PM</span><em>0:22</em></div>'
+              '<div class="ah-vr"><i></i><b>Unknown</b><span>2:14 AM</span><em>1:04</em></div>'
+              '<p class="ah-cvx">Three to play back, three to call back, and no way to tell which one could not wait.</p></div>')
+    after = ('<div class="ah-cv ah-cv1"><p class="ah-cvk">With it &middot; 7:00 AM</p><h4>Overnight &middot; 3 handled</h4>'
+             '<div class="ah-mr r"><b>Lee M.</b><span>Gate stuck open, 2:14 AM</span><em>First slot, 7:30 AM</em></div>'
+             '<div class="ah-mr b"><b>New number</b><span>Quote request, 6:12 PM</span><em>Booked, Thu 9 AM</em></div>'
+             '<div class="ah-mr b"><b>Dana R.</b><span>Moved her visit, 9:40 PM</span><em>Mon 10 AM</em></div>'
+             '<p class="ah-cvx">Calls to you overnight <b>0</b></p></div>')
+    js = ('<script>(function(){var c=document.currentScript.previousElementSibling,r=c.querySelector("input");'
+          'function f(){c.style.setProperty("--x",r.value+"%")}r.addEventListener("input",f);f()})();</script>')
+    return ('<section class="ah-mo"><div class="w ah-moi"><div class="ah-moh"><p class="fu-lab">Your morning</p><h2>You read what happened. You don&rsquo;t find out what you missed.</h2>'
+            '<p>Drag the line. Same night, same three calls.</p></div>'
+            '<div class="ah-cmp" style="--x:52%%">%s<div class="ah-cvc">%s</div><div class="ah-hdl" aria-hidden="true"><span></span></div>'
+            '<input type="range" min="4" max="96" value="52" aria-label="Compare the morning without it and with it"></div>%s'
+            '<p class="figc"><span>fig. 03</span><b>[Your morning]</b>An example business. Sample data.</p></div></section>' % (after, before, js))
 
 
 def _ah_end():
