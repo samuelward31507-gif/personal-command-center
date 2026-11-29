@@ -158,7 +158,7 @@ transform:matrix(calc(1 - .296*var(--t)),calc(.278*var(--t)),calc(-.704*var(--t)
 .rsp::before,.rsp::after{content:"";position:absolute;top:-3px;width:5px;height:5px;background:#55575d;box-shadow:0 58px 0 #55575d}.rsp::before{left:-3px}.rsp::after{right:-3px}
 @media(max-width:860px){.pv::before,.pv::after{left:var(--pad);right:var(--pad)}}
 /* past the top, the audit window steps back and three small windows come out from behind it, each filling in as you scroll */
-.hm{overflow:visible;overflow-x:clip}.hm-x .hm-s{width:min(1640px,calc(100vw - 64px))}
+.hm{overflow:visible;overflow-x:clip}.hm-x .hm-s{width:min(1640px,calc(100vw - 64px));perspective:1600px}.hm-x .hm-w{--e:calc(1 - (1 - var(--hp,0))*(1 - var(--hp,0)));transform-origin:50% 0;transform:translateY(calc((1 - var(--e))*28px)) rotateX(calc((1 - var(--e))*16deg)) scale(calc(.92 + var(--e)*.08));will-change:transform;box-shadow:0 0 0 1px rgba(23,24,26,.1),0 calc(20px + var(--e)*40px) calc(40px + var(--e)*60px) calc(-30px - var(--e)*10px) rgba(38,38,40,calc(.18 + var(--e)*.14))}@media(max-width:860px){.hm-x .hm-w{transform:none}}
 .hm-q{display:none}
 .hm-x.sp-live{height:155vh}.hm-x.sp-live .hm-y{position:sticky;top:0;height:100vh;display:flex;align-items:flex-start;justify-content:center;padding-top:clamp(84px,12vh,130px);box-sizing:border-box}
 .hm-x.sp-live .hm-s{padding-bottom:0}.hm-x.sp-live .hm-w{transform:scale(calc(1 - min(var(--p,0)*2,1)*.2));transform-origin:50% 45%}
