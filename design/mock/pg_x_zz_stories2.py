@@ -98,15 +98,9 @@ ST_PRICING = ak_story('From fifteen minutes to a quote.', 'What happens after yo
     ('You decide', 'Say yes, change it, or keep the plan and do it yourself.')], _xqs_vis())
 
 # ---- splice into the page bodies
-PHONE_AGENT = PHONE_AGENT.replace(_xp_trio() + _xp_tracks(), _xp_trio() + _xp_tracks() + ST_PHONE, 1)
-WEBSITE_CHAT = WEBSITE_CHAT.replace(_xw_trio(), _xw_trio() + ST_WEBCHAT, 1)
 LEAD_VETTING = LEAD_VETTING.replace(_xl_rule(), _xl_rule() + ST_VETTING, 1)
-ANSWERING = ANSWERING.replace(_xa_trio(), _xa_trio() + ST_ANSWERING, 1)
 AFTER_HOURS = AFTER_HOURS.replace(_xh_chart(), _xh_chart() + ST_AFTER, 1)
-REVIEWS = REVIEWS.replace(_xv_trio(), ST_REVIEWS + _xv_trio(), 1)
-SOCIAL = SOCIAL.replace(_xs_chapters(), _xs_chapters() + ST_MESSAGES, 1)
 _i = PRICING.find('<section class="ak-g4')
 PRICING = PRICING[:_i] + ST_PRICING + PRICING[_i:]
-for _n, _b, _s in [('PHONE_AGENT', PHONE_AGENT, ST_PHONE), ('WEBSITE_CHAT', WEBSITE_CHAT, ST_WEBCHAT), ('LEAD_VETTING', LEAD_VETTING, ST_VETTING), ('ANSWERING', ANSWERING, ST_ANSWERING),
-                   ('AFTER_HOURS', AFTER_HOURS, ST_AFTER), ('REVIEWS', REVIEWS, ST_REVIEWS), ('SOCIAL', SOCIAL, ST_MESSAGES), ('PRICING', PRICING, ST_PRICING)]:
+for _n, _b, _s in [('LEAD_VETTING', LEAD_VETTING, ST_VETTING), ('AFTER_HOURS', AFTER_HOURS, ST_AFTER), ('PRICING', PRICING, ST_PRICING)]:
     assert _s in _b, 'story not spliced into ' + _n
