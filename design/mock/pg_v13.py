@@ -220,7 +220,8 @@ def _zj13_hero():
     return ('<section class="jh3"><div class="w jh3-i" data-live="14" data-from="2,1">%s<div class="jh3-cds">%s</div>'
             '<div class="jh3-t"><a class="hm-p" href="/free-audit">Job updates<i></i></a><h1>Customers know when you are coming.</h1>'
             '<p class="sub">They are told when the crew is on the way, when the job starts and when it is done, without anyone in your office sending a text.</p>'
-            '<div class="cta">%s%s</div><p class="jh3-x">Calls to your office about this visit <b>0</b> &middot; Example business, sample data</p></div></div></section>'
+            '<div class="cta">%s%s</div><p class="jh3-x">Calls to your office about this visit <b>0</b> &middot; Example business, sample data</p></div></div>'
+            '<script>(function(){var x=document.currentScript.parentNode;function f(){x.style.setProperty("--hs",Math.min(1,scrollY/900).toFixed(3));requestAnimationFrame(f)}requestAnimationFrame(f)})();</script></section>'
             % (svg, cards, AUDITLINK, BOOK))
 
 

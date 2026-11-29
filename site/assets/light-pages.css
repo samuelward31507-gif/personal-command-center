@@ -4589,3 +4589,14 @@ opacity:var(--w);transform:translateY(calc(-50% + (1 - var(--w))*40px))}}
 .ah-cv{position:relative;inset:auto;padding:24px 22px!important;border-radius:16px}.ah-cv1{box-shadow:0 0 0 1px rgba(23,24,26,.08),0 20px 40px -24px rgba(38,38,40,.25)}
 .ah-cvc{position:relative;inset:auto;clip-path:none!important;margin-bottom:12px}.ah-cv0{border:1px solid var(--ln)}
 .ah-hdl,.ah-cmp input{display:none}.ah-moh>p:not(.fu-lab){display:none}}
+/* motion: black-section drawings draw continuously with the scroll */
+.zk-v .kL .zd{stroke-dasharray:1;stroke-dashoffset:calc(1 - var(--d,1))}
+@media(min-width:861px){.zk-v .kL{opacity:clamp(0,calc(var(--d,0)*2.5),1)!important;transform:translateY(calc((1 - var(--d,1))*10px))!important;transition:none!important}}
+/* motion: a hand sweeps the closed hours as you scroll past the dial */
+.ah-hand{transform-origin:300px 300px;transform:rotate(calc(270deg + var(--q,1)*195deg))}
+.ah-hand path{stroke:#1d1e20;stroke-width:1.4}.ah-hand circle{fill:#e5484e;stroke:#fff;stroke-width:2}.ah-hub{fill:#1d1e20}
+.ah-dl .dc,.ah-dl .dcs{paint-order:stroke;stroke:#f6f7f8;stroke-width:8px}
+/* motion: Job updates rings open out and turn as you start to scroll */
+.jh-c,.jh-t{transform-origin:700px 400px;transform:scale(calc(1 + var(--hs,0)*.16)) rotate(calc(var(--hs,0)*10deg))}
+.jh3-cds .jh-cd{translate:0 calc(var(--hs,0)*-40px)}
+@media(prefers-reduced-motion:reduce){.jh-c,.jh-t{transform:none}.jh3-cds .jh-cd{translate:none}}

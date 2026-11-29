@@ -97,8 +97,10 @@ def _zk_section(lab, h2, txt, svg, fn, fb, fc):
     return ('<section class="zk"><div class="w zk-i"><div class="zk-h"><p class="zk-l">[%s]</p><h2>%s</h2></div>'
             '<div class="zk-g"><div class="zk-tx">%s</div><div class="zk-sk"><div class="zk-v" data-st="-1">%s</div></div></div>'
             '<p class="figc dkc"><span>%s</span><b>%s</b>%s</p></div>'
-            '<script>(function(){var g=document.currentScript.parentNode,v=g.querySelector(".zk-v");if(!v)return;var ss=g.querySelectorAll(".zk-s"),last=-9;'
-            'function f(){var m=innerHeight*.6,i=-1;for(var k=0;k<ss.length;k++){if(ss[k].getBoundingClientRect().top<m)i=k}if(i!==last){last=i;v.setAttribute("data-st",i);for(var k=0;k<ss.length;k++)ss[k].classList.toggle("on",k<=i)}requestAnimationFrame(f)}requestAnimationFrame(f)})();</script>'
+            '<script>(function(){var g=document.currentScript.parentNode,v=g.querySelector(".zk-v");if(!v)return;var ss=g.querySelectorAll(".zk-s"),last=-9,L=v.querySelectorAll(".kL");'
+            '[].forEach.call(L,function(l){[].forEach.call(l.querySelectorAll("path,line,polyline"),function(e){var c=e.getAttribute("class")||"";if(/kpl|kpd/.test(c))return;if(getComputedStyle(e).strokeDasharray!=="none")return;e.setAttribute("pathLength","1");e.classList.add("zd")})});'
+            'function f(){var m=innerHeight*.6,i=-1,w=innerHeight*.38,sm=innerWidth<=860;for(var k=0;k<ss.length;k++){var t=ss[k].getBoundingClientRect().top;if(t<m)i=k;if(L[k])L[k].style.setProperty("--d",sm?1:Math.max(0,Math.min(1,(m+w-t)/w)).toFixed(3))}'
+            'if(i!==last){last=i;v.setAttribute("data-st",i);for(var k=0;k<ss.length;k++)ss[k].classList.toggle("on",k<=i)}requestAnimationFrame(f)}requestAnimationFrame(f)})();</script>'
             '</section>' % (lab, h2, txt, svg, fn, fb, fc))
 
 

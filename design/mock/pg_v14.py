@@ -80,6 +80,7 @@ def _ah_dial():
     for h, lab in ((7, 'OPEN 7 AM'), (18, 'CLOSED 6 PM')):
         a, b = pt(h, R - 46), pt(h, R + 46)
         o.append('<path class="dm" d="M%.1f %.1f L%.1f %.1f"/>' % (a[0], a[1], b[0], b[1]))
+    o.append('<g class="ah-hand"><path d="M300 136 V%d"/><circle cx="300" cy="%d" r="5"/></g>' % (cy - R - 30, cy - R))
     o.append('<text class="dc" x="300" y="292">13 of 24 hours</text><text class="dcs" x="300" y="318">nobody is there to pick up</text>')
     svg = '<svg class="ah-dl" viewBox="0 0 600 600" aria-hidden="true">%s</svg>' % ''.join(o)
     stats = [(27, '%', 'of calls to home services businesses go unanswered, before counting nights and weekends.', 'invoca'),
