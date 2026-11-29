@@ -5573,6 +5573,13 @@ opacity:var(--w);transform:translateY(calc(-50% + (1 - var(--w))*40px))}}
 /* the stacked drawing: one colour only */
 .dm-zk .zk-v .dl-b,.dm-zk .zk-v .dl-f{fill:rgba(255,255,255,.18);stroke:rgba(255,255,255,.75)}
 .dm-zk .zk-v .dl-n{stroke:rgba(255,255,255,.75)}
+/* the conversation drawing: flat, one grey, built piece by piece */
+.dm-zk .zk-v .gl-c{fill:#101010;stroke:rgba(255,255,255,.7);stroke-width:1.1}
+.dm-zk .zk-v .gl-d{stroke-dasharray:4 4}
+.dm-zk .zk-v .gl-a{fill:none;stroke:rgba(255,255,255,.55);stroke-width:1}
+.dm-zk .zk-v .gl-f{fill:rgba(255,255,255,.22);stroke:none}
+.dm-zk .zk-v .gl-l{stroke:rgba(255,255,255,.35);stroke-width:1;stroke-dasharray:2 3}
+@media(max-width:860px){.dm-zk .zk-v.zk-pan svg{width:100%!important;margin-left:0}.dm-zk .zk-v .kn{font-size:13px}}
 /* ===== Lead vetting, v21 ===== */
 /* hero: a triage board */
 .fz-h{background:#fff;border-bottom:1px solid var(--ln);overflow-x:clip}

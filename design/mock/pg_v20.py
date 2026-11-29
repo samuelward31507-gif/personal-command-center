@@ -108,34 +108,28 @@ def _dm_stack():
 
 
 def _dm_seq():
-    # black: one conversation, built up as flat layers stacked on each other. Clean lines, one idea per layer.
-    X, W, DX, DY = 250, 300, 84, 42
-    ys = [318, 250, 182, 114]
-    M = lambda y: 'matrix(1 0 %.2f %.2f %d %d)' % (DX / 100, -DY / 100, X, y)
-    def plane(y):
-        return '<path class="kn0 dl-pl" d="M%d %d H%d L%d %d H%d Z"/>' % (X, y, X + W, X + W + DX, y - DY, X + DX)
-    lab = ['REPLY IN SECONDS', 'YOUR QUESTIONS', 'ONE NUDGE', 'BOOKED']
-    body = [
-        '<rect class="dl-a" x="20" y="58" width="118" height="24" rx="12"/><rect class="dl-b" x="160" y="18" width="118" height="24" rx="12"/>',
-        ''.join('<rect class="dl-a" x="%d" y="38" width="76" height="26" rx="6"/><circle class="dl-f" cx="%d" cy="51" r="5"/>' % (x, x + 14) for x in (18, 112, 206)),
-        '<circle class="dl-a" cx="52" cy="50" r="16"/><path class="dl-a" d="M52 40 V50 L60 55"/><rect class="dl-n" x="110" y="38" width="170" height="24" rx="12"/>',
-        ''.join('<rect class="%s" x="%d" y="%d" width="40" height="24" rx="4"/>' % ('dl-f' if (c, r) == (3, 0) else 'dl-a', 24 + c * 52, 20 + r * 34, ) for c in range(5) for r in range(2)),
-    ]
-    lay = []
-    for k, y in enumerate(ys):
-        g = [plane(y), '<g transform="%s">%s</g>' % (M(y), body[k]),
-             '<text class="kl" x="%d" y="%d" text-anchor="end">%s</text><path class="kt" d="M%d %d H%d"/>' % (X - 26, y - 4, lab[k], X - 20, y - 8, X - 4)]
-        if k:
-            p = ys[k - 1]
-            g.insert(0, '<path class="kt dl-up" d="M%d %d V%d M%d %d V%d M%d %d V%d"/>' % (X, p, y, X + W, p, y, X + W + DX, p - DY, y - DY))
-        lay.append('<g class="kL k%d">%s</g>' % (k, ''.join(g)))
-    svg = '<svg viewBox="100 56 560 290" aria-hidden="true">%s</svg>' % ''.join(lay)
+    # black: one flat drawing that builds up. The thread card first, then the questions, a note for the next day, the calendar.
+    lay = {0: [], 1: [], 2: [], 3: []}
+    lay[0] += ['<rect class="gl-c" x="180" y="56" width="290" height="250" rx="16"/>',
+               '<circle class="gl-a" cx="204" cy="80" r="8"/><rect class="gl-f" x="220" y="76" width="70" height="8" rx="4"/><path class="gl-a" d="M180 100 H470"/>',
+               '<rect class="gl-a" x="198" y="114" width="150" height="26" rx="13"/><rect class="gl-f" x="302" y="150" width="150" height="26" rx="13"/>',
+               '<path class="gl-l" d="M452 163 H520"/><text class="kn" x="526" y="166">REPLY &middot; 0:04</text>']
+    for k, y in enumerate((196, 226, 256)):
+        lay[1] += ['<rect class="gl-a" x="198" y="%d" width="254" height="22" rx="6"/><circle class="gl-f" cx="212" cy="%d" r="4.5"/><rect class="gl-f" x="224" y="%d" width="%d" height="5" rx="2.5"/>'
+                   % (y, y + 11, y + 8.5, (110, 140, 90)[k])]
+    lay[1] += ['<path class="gl-l" d="M452 237 H520"/><text class="kn" x="526" y="240">YOUR QUESTIONS</text>']
+    lay[2] += ['<rect class="gl-c gl-d" x="410" y="44" width="150" height="74" rx="12"/><text class="kn" x="426" y="66">NEXT DAY &middot; NUDGE</text>',
+               '<rect class="gl-a" x="426" y="78" width="118" height="24" rx="12"/>']
+    cal = ''.join('<rect class="%s" x="%d" y="%d" width="26" height="18" rx="3"/>' % ('gl-f' if (c, r) == (2, 1) else 'gl-a', 112 + c * 34, 268 + r * 26) for c in range(4) for r in range(2))
+    lay[3] += ['<rect class="gl-c" x="96" y="238" width="160" height="92" rx="12"/><text class="kn" x="112" y="258">BOOKED</text>' + cal]
+    layers = ''.join('<g class="kL k%d">%s</g>' % (k, ''.join(v)) for k, v in lay.items())
+    svg = '<svg viewBox="70 30 570 310" aria-hidden="true">%s</svg>' % layers
     steps = [('A reply in seconds', 'From your business account, in your words, before they open another tab.'),
              ('Your questions first', 'The job, the address and how soon. Asked the way you would ask them.'),
              ('A quiet thread gets a nudge', 'One the next day. One more later. Then it stops, so nobody gets pestered.'),
              ('A time, then booked', 'When they&rsquo;re ready, they pick from your open times and it lands on your calendar.')]
     txt = ''.join('<div class="zk-s"><span>[0%d]</span><h3>%s</h3><p>%s</p></div>' % (k + 1, a, b) for k, (a, b) in enumerate(steps))
-    return _zk_section('How a conversation goes', 'Built up one step at a time.', txt, svg, 'fig. 02', '[One conversation]', 'Each layer is one step. Each step sits on the one before.').replace('<section class="zk">', '<section class="zk dm-zk">', 1)
+    return _zk_section('How a conversation goes', 'One thread, built up step by step.', txt, svg, 'fig. 02', '[One conversation]', 'Each step adds one piece to the same thread.').replace('<section class="zk">', '<section class="zk dm-zk">', 1)
 
 
 def _bk_bubbles():  # Messages: faint speech bubbles scattered behind the drawing
