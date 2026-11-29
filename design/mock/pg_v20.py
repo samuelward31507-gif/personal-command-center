@@ -157,7 +157,7 @@ def _dm_follow():
          ('Day 3, 10 AM', 'Last nudge', 'Last check from us. Reply any time and we&rsquo;ll find a slot.', 'a'), ('After that', 'It stops', 'No more messages. The thread stays in your inbox.', 'k')]
     st = ''.join('<li class="df-%s"><i></i><time>%s</time><b>%s</b><p>%s</p></li>' % (c, t, h, m) for t, h, m, c in S)
     return ('<section class="df"><div class="w df-i"><div class="df-h"><p class="fu-lab">When it goes quiet</p><h2>Two nudges. <em>Then it stops.</em></h2>'
-            '<p>People get busy. A short, polite follow-up brings plenty of them back, and nobody gets pestered.</p></div>'
+            '<p>People get busy. A short, polite follow-up gives them an easy way back, and nobody gets pestered.</p></div>'
             '<ol class="df-s" data-in=".1">%s</ol><p class="df-x">Example timing and wording. Yours is set with you.</p></div></section>' % st)
 
 
