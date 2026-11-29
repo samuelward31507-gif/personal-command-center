@@ -6349,6 +6349,18 @@ span.bz-ic>svg{display:block;margin:auto}
 .xa-pl{display:block}.xa-cv.on{background:none}.xa-cv.sel{background:#f6f8fe;box-shadow:inset 3px 0 0 #266df0}
 .xa-th{min-height:420px}.xa-th .ak-h{transition:opacity .4s,transform .4s}
 .xa-nw.ak-h{max-height:0;padding-top:0;padding-bottom:0;overflow:hidden;transition:max-height .5s,padding .5s,opacity .5s}.xa-nw.on{max-height:90px;padding-top:12px;padding-bottom:12px}
+.xk-h{border-bottom:1px solid var(--ln)}
+.xk-hi{padding:clamp(80px,8vw,128px) 24px 52px;text-align:center;border-left:1px solid var(--ln);border-right:1px solid var(--ln)}
+.xk-hi h1{margin:22px 0 0;font-size:clamp(44px,5.4vw,76px);line-height:1;letter-spacing:-.045em;font-weight:600}
+.xk-hi p{max-width:480px;margin:18px auto 0;font-size:18px;line-height:1.5;color:var(--g2)}
+.xk-g{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;padding:0 24px clamp(80px,8vw,120px);border-left:1px solid var(--ln);border-right:1px solid var(--ln);box-sizing:border-box}
+.xk-c{display:flex;flex-direction:column;align-items:flex-start;padding:26px 24px 24px;text-align:left}
+.xk-c>span{margin-bottom:22px}.xk-c h3{margin:0;font-size:18px;font-weight:600;letter-spacing:-.015em}
+.xk-c p{flex:1;margin:8px 0 22px;font-size:14.5px;line-height:1.5;color:var(--g2)}
+.xk-c .btn{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:pointer;font-family:inherit}
+.xk-c>span .bz-ic{width:40px!important;height:40px!important;border-radius:11px}.xk-c>span .bz-ic svg{width:20px;height:20px}
+@media(max-width:860px){.xk-g{grid-template-columns:minmax(0,1fr)}.xk-hi{padding:64px 20px 36px}}
+.xk-c button.btn{border:0;line-height:1}
 /* ===== Dispatch on Attio's Data Model layout (xd) ===== */
 .xd-h .ak-hci{min-height:min(700px,80vh);padding-bottom:30px}
 .xd-h .ak-hcb{background:linear-gradient(180deg,#fff,#f4f5f8)}

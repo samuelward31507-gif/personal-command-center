@@ -7392,6 +7392,7 @@ PAGES = [
     ('404', 'Page not found', 'This page does not exist.', NOTFOUND),
     ('day', 'One day, start to finish', 'A scroll through one day at an example business: what gets answered, booked, chased and paid while the owner is on the job.', DAYP),
     ('answering', 'Answering', 'Missed calls and new leads get a text back from your business in seconds, even after hours and while you are on a job.', ANSWERING),
+    ('contact', 'Contact', 'Book a free fifteen-minute audit with Sam, email him, or ask the assistant a quick question.', CONTACT),
 ]
 if __name__ == '__main__':
     SIDE.pop('websites', None); SIDE.pop('phone-agent', None); SIDE.pop('website-chat', None); SIDE.pop('social-messages', None); SIDE.pop('after-hours', None); SIDE.pop('reminders', None); SIDE.pop('dispatch', None); SIDE.pop('job-updates', None)

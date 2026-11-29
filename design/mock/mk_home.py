@@ -543,9 +543,10 @@ FQ = ('<section class="fq"><div class="w fq-i"><blockquote>&ldquo;I build and wa
 FT = ('<footer class="fo"><div class="w fo-g"><div class="fo-b"><a href="/" class="nav-b"><b>%s Cinder Revenue</b></a><p>We audit service businesses, then build what fixes them.</p></div>'
       '<div><h4>The audit</h4><a href="/free-audit">How it works</a><a href="/audit">Check your site</a><a %s>Book your free audit</a></div>'
       '<div><h4>What we build</h4><a href="/everything">Everything we build</a><a href="/websites">Websites</a><a href="/booking">Booking</a><a href="/estimates">Quotes</a><a href="/invoicing">Invoices</a><a href="/custom-builds">Custom builds</a></div>'
-      '<div><h4>Company</h4><a href="/software">The app</a><a href="/who-its-for">Who it&rsquo;s for</a><a href="/story">Our story</a><a href="/questions">Questions</a><a href="mailto:sam.cinderrevenue@gmail.com">Email Sam</a></div></div>'
+      '<div><h4>Resources</h4><a href="/questions">Questions</a><a href="/day">One day with it running</a><a href="/whats-new">What&rsquo;s new</a><a href="/software">The app</a></div>'
+      '<div><h4>Company</h4><a href="/story">Our story</a><a href="/who-its-for">Who it&rsquo;s for</a><a href="/contact">Contact</a><a href="mailto:sam.cinderrevenue@gmail.com">Email Sam</a></div></div>'
       '<div class="w fo-l"><span>&copy; 2026 Cinder Revenue Company, Colorado</span><span>Pictures show an example business with sample data.</span>'
-      '<span><a href="/privacy">Privacy</a></span></div></footer>' % (mark, CAL))
+      '<span><a href="/privacy">Privacy</a><a href="/terms" style="margin-left:22px">Terms</a></span></div></footer>' % (mark, CAL))
 
 JS = r"""
 (function(){
@@ -842,6 +843,18 @@ transform:matrix(calc(1 - .296*var(--t)),calc(.278*var(--t)),calc(-.704*var(--t)
 .mm-p .mm-b a{height:40px;font-size:15.5px;font-weight:480;border-bottom:0}
 .mm-p{max-height:calc(100vh - 70px);overflow:auto}
 @media(max-width:1180px){.mg-p{display:none}}
+.nav ul li.dd{position:relative}.dd>a{display:inline-flex;align-items:center;gap:7px}
+.dd>a i{width:6px;height:6px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:translateY(-2px) rotate(45deg);opacity:.55;transition:transform .2s}
+.dd:hover>a i,.dd:focus-within>a i{transform:translateY(1px) rotate(225deg)}
+.dd-p{position:absolute;left:50%;top:calc(100% + 6px);width:330px;margin-left:-165px;padding:6px;border-radius:14px;background:#fff;box-shadow:0 0 0 1px rgba(23,24,26,.09),0 24px 50px -20px rgba(23,24,26,.3);opacity:0;visibility:hidden;transform:translateY(-6px);transition:opacity .18s,transform .18s,visibility 0s .18s}
+.dd-p:before{content:"";position:absolute;left:0;right:0;top:-14px;height:14px}
+.dd:hover .dd-p,.dd:focus-within .dd-p{opacity:1;visibility:visible;transform:none;transition:opacity .18s,transform .18s}
+.dd-p a{display:grid!important;grid-template-columns:34px minmax(0,1fr);column-gap:12px;align-items:center;padding:9px 10px!important;border-radius:9px;color:var(--ink);text-decoration:none;height:auto!important}
+.dd-p a:hover{background:#f5f6f7}
+.dd-p span{grid-row:1/3;display:grid;place-items:center;width:34px;height:34px;border-radius:9px;box-shadow:inset 0 0 0 1px var(--ln);background:#fff;color:var(--ink)}.dd-p span svg{width:17px;height:17px}
+.dd-p b{font-size:14px;font-weight:540;letter-spacing:-.01em;line-height:1.25}.dd-p em{font-style:normal;font-size:12.5px;line-height:1.35;color:var(--g2)}
+@media(max-width:1180px){.dd-p{display:none}}
+
 .tl.tl2{border-top:0}.tl.tl2 ul{grid-template-columns:repeat(7,minmax(0,1fr))}.tl2 li a{display:flex;align-items:center;justify-content:center;width:100%;height:100%;color:inherit}
 @media(min-width:861px){.tl.tl2 li{border-right:1px solid var(--ln);border-bottom:0}.tl.tl2 li:last-child{border-right:0}}
 @media(max-width:860px){.tl.tl2 ul{grid-template-columns:repeat(2,minmax(0,1fr))}.tl.tl2 li:nth-last-child(2){border-bottom:1px solid var(--ln)!important}}
@@ -1266,7 +1279,7 @@ td i.h{background:var(--amber)}td.n.h{color:#a86a00}td.n{white-space:nowrap}
 .fq blockquote.fill span{color:#c9cbd0;transition:color .25s}.fq blockquote.fill span.on{color:var(--ink)}
 .fq p{margin:clamp(26px,2.2vw,42px) 0 0;font-size:clamp(13.5px,.82vw,15.5px);color:var(--t3)}.fq p b{display:block;color:var(--ink);font-weight:560}
 .fo{background:var(--dk);color:#8f9197;border-top:1px solid var(--dl);font-size:clamp(13.5px,.82vw,15.5px)}
-.fo-g{display:grid;grid-template-columns:minmax(0,1.7fr) repeat(3,minmax(0,1fr));gap:32px;border-left:1px solid var(--dl);border-right:1px solid var(--dl);padding:clamp(40px,3.2vw,60px) var(--pad) clamp(40px,3.4vw,64px)}
+.fo-g{display:grid;grid-template-columns:minmax(0,1.5fr) repeat(4,minmax(0,1fr));gap:32px;border-left:1px solid var(--dl);border-right:1px solid var(--dl);padding:clamp(40px,3.2vw,60px) var(--pad) clamp(40px,3.4vw,64px)}
 .fo .nav-b b{display:flex;align-items:center;gap:8px;color:#fff;font-weight:600;font-size:clamp(15px,.95vw,18px)}.fo .mk{color:#fff}
 .fo-b p{margin:14px 0 0;max-width:19em;line-height:1.4}
 .fo h4{margin:0 0 12px;font-size:inherit;font-weight:560;color:#fff}
@@ -1422,12 +1435,19 @@ _bn = {'__file__': ROOT + '/design/build_services.py'}
 exec(_bs, _bn)
 _BY = {p['slug']: p for p in _bn['ALL']}
 MEGA = ''.join('<div><p>%s</p>%s</div>' % (gname, ''.join('<a href="/%s">%s</a>' % (sl, _BY[sl]['name']) for sl in _bn['ORDER'][g])) for g, gname in _bn['GROUPS'])
+RES = [('/questions', 'Questions', 'Straight answers before you book', '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.3a2.5 2.5 0 0 1 4.8.9c0 1.7-2.4 2.2-2.4 3.6"/><path d="M12 17h.01"/></svg>'), ('/audit', 'Check your site', 'A free look at your website in a minute', '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg>'), ('/day', 'One day with it running', 'A full day at an example business', '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>'), ('/whats-new', 'What&rsquo;s new', 'What we have shipped lately', '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/></svg>')]
+COM = [('/story', 'Our story', 'Why Cinder exists and who runs it', '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h11l3 3v13H5z"/><path d="M9 10h6M9 14h6"/></svg>'), ('/who-its-for', 'Who it&rsquo;s for', 'Owner-run service businesses', '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 19a5.5 5.5 0 0 1 11 0"/><path d="M16 5.5a3 3 0 0 1 0 5.5M17.5 14.5a5 5 0 0 1 3 4.5"/></svg>'), ('/contact', 'Contact', 'Talk to Sam, the founder', '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5.5" width="17" height="13" rx="2"/><path d="m4.5 7 7.5 5.5L19.5 7"/></svg>')]
+def _dd(name, items):
+    return ('<li class="dd"><a href="%s" aria-haspopup="true">%s<i></i></a><div class="dd-p">%s</div></li>'
+            % (items[0][0], name, ''.join('<a href="%s"><span>%s</span><b>%s</b><em>%s</em></a>' % (h, g, t, d) for h, t, d, g in items)))
 NAV = ('<a class="skip" href="#main">Skip to content</a><header class="top"><div class="nav"><a href="/" class="nav-b" aria-label="Cinder Revenue Company, home"><b>%s Cinder Revenue</b></a>'
        '<ul><li class="mg"><a href="/everything" aria-haspopup="true">What we build<i></i></a><div class="mg-p"><div class="mg-g">%s</div>'
-       '<div class="mg-f"><a href="/everything">See everything we build</a><a href="/day">One day with it running</a><a href="/audit">Check your site</a><a href="/questions">Questions</a></div></div></li>%s</ul>'
+       '<div class="mg-f"><a href="/everything">See everything we build</a><a href="/day">One day with it running</a><a href="/audit">Check your site</a><a href="/questions">Questions</a></div></div></li>'
+       '<li><a href="/free-audit">The free audit</a></li><li><a href="/software">The app</a></li>%s%s</ul>'
        '<div class="nav-r"><a class="btn" %s>Book your free audit</a>'
        '<details class="mm"><summary aria-label="Menu"><i></i><i></i></summary><nav class="mm-p" aria-label="Menu">%s<details class="mm-b"><summary>All 32 builds</summary>%s</details></nav></details></div></div></header>'
-       % (mark, MEGA, ''.join('<li><a href="%s">%s</a></li>' % l for l in LINKS[1:]), CAL, ''.join('<a href="%s">%s</a>' % l for l in LINKS + [('/questions', 'Questions')]), MEGA))
+       % (mark, MEGA, _dd('Resources', RES), _dd('Company', COM), CAL,
+          ''.join('<a href="%s">%s</a>' % l for l in [('/everything', 'What we build'), ('/free-audit', 'The free audit'), ('/software', 'The app')] + [(h, t) for h, t, d, g in RES + COM]), MEGA))
 
 
 # =====================================================================================
