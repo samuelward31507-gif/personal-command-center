@@ -392,6 +392,11 @@ export function winbackDraft(trade: string | undefined, owner: string, business:
     : "Checking in on the work we did for you.";
   return `Hi {first}, ${intro}. ${ask} Want us to come take a look? Just reply YES.`;
 }
+/** The one referral ask, ten days after the job. */
+export function referralAsk(owner: string, business: string): string {
+  const first = owner.trim().split(" ")[0], biz = business.trim().replace(/\.+$/, "") || "us";
+  return `Hi {first}, ${first ? `it's ${first} with ${biz}` : `it's ${biz}`}. Thanks again for having us out. If you know anyone who needs the same kind of work, we'd love the intro. Just reply with their name and number.`;
+}
 /** Owner-edited win-back wording: plain text, the business named, a real ask, one message long. */
 export function cleanWinback(body: unknown, business: string): { ok: true; text: string } | { ok: false; error: string } {
   const s = String(body ?? "").replace(/[\u0000-\u0009\u000b-\u001f\u007f]/g, " ").replace(/[ \t]+/g, " ").trim();

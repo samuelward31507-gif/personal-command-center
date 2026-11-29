@@ -4,7 +4,7 @@
 export type AutoNeed = "number" | "calendar" | "quickbooks" | "reviewLink" | "payLink" | "sam";
 export type AutoItem = { key: string; name: string; does: string; needs?: AutoNeed; switch?: true };
 // switch: the server checks this one before it sends anything (lib/*-run.ts), so turning it off really stops it.
-export const SWITCHED = ["winbacks", "answering", "booking", "reminders", "job_updates", "follow_up", "invoices", "reviews", "service_reminders"];
+export const SWITCHED = ["referrals", "winbacks", "answering", "booking", "reminders", "job_updates", "follow_up", "invoices", "reviews", "service_reminders"];
 export type AutoGroup = { key: string; name: string; items: AutoItem[] };
 
 export const AUTOMATIONS: AutoGroup[] = [
@@ -36,7 +36,7 @@ export const AUTOMATIONS: AutoGroup[] = [
     { key: "review_replies", name: "Review replies", does: "Every review gets a reply.", needs: "sam" },
     { key: "winbacks", name: "Win-backs", does: "About a year after their job, past customers who agreed to offers get a check-in text from you. Starts off; turn it on when you want it." },
     { key: "service_reminders", name: "Service reminders", does: "Customers get reminded when it's time again." },
-    { key: "referrals", name: "Referrals", does: "Happy customers get asked to send a neighbor." },
+    { key: "referrals", name: "Referrals", does: "Ten days after a job, customers who agreed to offers get one text asking who else could use you. Starts off; turn it on when you want it." },
     { key: "campaigns", name: "Email and text campaigns", does: "Your own list, put to work." },
   ] },
   { key: "found", name: "Getting found", items: [
@@ -65,7 +65,7 @@ export function readAutoOff(v: unknown): Set<string> {
   return new Set(String(v ?? "").split(",").map(s => s.trim()).filter(k => AUTO_KEYS.includes(k)));
 }
 /** Switches that start off: they text people who didn't just ask for something (past customers), so the owner turns them on. */
-export const OPT_IN = ["winbacks"];
+export const OPT_IN = ["winbacks", "referrals"];
 export function readAutoOn(v: unknown): Set<string> {
   return new Set(String(v ?? "").split(",").map(s => s.trim()).filter(k => OPT_IN.includes(k)));
 }

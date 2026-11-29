@@ -5,7 +5,7 @@ import { autoOn } from "./automation-catalog";
 import { randomBytes } from "node:crypto";
 import type { NeonQueryFunction } from "@neondatabase/serverless";
 import { chosen, cleanChoice, cleanItems, totals } from "@/lib/billing";
-import { cleanWinback, winbackDraft, detailLine, cleanDetails, money, quoteText, reviewDue, QUOTE_TOKEN } from "@/lib/crm";
+import { cleanWinback, referralAsk, winbackDraft, detailLine, cleanDetails, money, quoteText, reviewDue, QUOTE_TOKEN } from "@/lib/crm";
 import { quoteExpired, quoteGoodThrough, quoteValidDays } from "@/lib/service";
 import { cleanDrawing, measureOf, staticMapUrl } from "@/lib/fence";
 import { digits10, fill, inTextingHours } from "@/lib/client-runtime";
@@ -263,6 +263,36 @@ export async function runAutoWinbacks(sql: Sql, perClient = 25): Promise<{ sent:
       WHERE id = ${r.id}::uuid AND (winback_at IS NULL OR winback_at < now() - interval '365 days') AND status <> 'opted_out' RETURNING id`;
     if (!claimed) continue;
     const text = winbackDraft(c.setup.trade, c.setup.owner_name || "", c.setup.display_name || "");
+    const ok = await sendToCustomer(sql, c, r.id, r.customer_phone, fill(text, { first: first(r.customer_name), business: c.setup.display_name, owner: c.setup.owner_name }), "auto");
+    count.set(key, (count.get(key) ?? 0) + 1);
+    if (ok) sent++; else skipped++;
+  }
+  return { sent, skipped };
+}
+
+/**
+ * The Referrals switch (off until the owner turns it on): ten days after an install, a customer who agreed to offers gets
+ * one referral ask, ever. Never to anyone who opted out.
+ */
+export async function runReferralAsks(sql: Sql, perClient = 25): Promise<{ sent: number; skipped: number }> {
+  const rows = await sql`SELECT t.id, t.owner_id, t.project_id, t.customer_phone, t.customer_name FROM public.client_threads t
+    WHERE t.stage = 'won' AND t.install_on IS NOT NULL AND t.install_on <= current_date - 10 AND t.install_on > current_date - 45
+      AND t.referral_asked_at IS NULL AND t.status <> 'opted_out' AND t.hidden_at IS NULL AND t.customer_phone NOT LIKE 'nophone:%'
+      AND EXISTS (SELECT 1 FROM public.client_consent k WHERE k.project_id = t.project_id AND k.evidence ILIKE '%opted in to promo texts%'
+        AND right(regexp_replace(k.phone, '[^0-9]', '', 'g'), 10) = right(regexp_replace(t.customer_phone, '[^0-9]', '', 'g'), 10))
+    ORDER BY t.install_on LIMIT 1000` as { id: string; owner_id: string; project_id: string; customer_phone: string; customer_name: string }[];
+  const clients = new Map<string, Client | null>(), count = new Map<string, number>();
+  let sent = 0, skipped = 0;
+  for (const r of rows) {
+    const key = r.owner_id + r.project_id;
+    if (!clients.has(key)) clients.set(key, await clientById(sql, r.owner_id, r.project_id));
+    const c = clients.get(key);
+    if (!c || !autoOn(c.setup, "referrals") || !c.setup.texting_number) continue;
+    if ((count.get(key) ?? 0) >= perClient) continue;
+    if (!inTextingHours(tz(c))) { skipped++; continue; }
+    const [claimed] = await sql`UPDATE public.client_threads SET referral_asked_at = now() WHERE id = ${r.id}::uuid AND referral_asked_at IS NULL RETURNING id`;
+    if (!claimed) continue;
+    const text = referralAsk(c.setup.owner_name || "", c.setup.display_name || "");
     const ok = await sendToCustomer(sql, c, r.id, r.customer_phone, fill(text, { first: first(r.customer_name), business: c.setup.display_name, owner: c.setup.owner_name }), "auto");
     count.set(key, (count.get(key) ?? 0) + 1);
     if (ok) sent++; else skipped++;
