@@ -657,3 +657,14 @@ button.k-hl-c { cursor: pointer; transition: background var(--k-fast) var(--k-ea
 .k-did > div b { font: 600 18px/1 var(--k-f); letter-spacing: -.02em; color: var(--k-t1); font-variant-numeric: tabular-nums; min-width: 28px; }
 .k-did-total { grid-column: 1 / -1; justify-content: space-between; background: var(--k-sunk); }
 .k-did-total span { font-weight: 500; color: var(--k-t1); } .k-did-total b { font-size: 22px !important; color: var(--k-green-ink) !important; }
+
+/* Line items (quotes and invoices): one list with dividers, fields that look like text until you touch them. */
+.shell .le > ul { border: 1px solid var(--k-line); border-radius: 10px; background: #fff; overflow: hidden; padding: 0; margin: 0 0 10px; }
+.shell .le .lrow { border: 0 !important; border-radius: 0 !important; background: none !important; box-shadow: none !important; margin: 0 !important; padding: 10px 12px 12px !important; border-top: 1px solid var(--k-line) !important; }
+.shell .le .lrow:first-child { border-top: 0 !important; }
+.shell .le .lrow .input { border-color: transparent; background: transparent; box-shadow: none; transition: border-color .15s, background .15s; }
+.shell .le .lrow .input:hover { background: var(--k-sunk); }
+.shell .le .lrow .input:focus, .shell .le .lrow .input:focus-within { border-color: var(--k-line-2, #d6d6d6); background: #fff; }
+.shell .le .lrow .le-what { font: 500 14.5px/1.4 var(--k-f); color: var(--k-t1); padding-left: 8px; }
+.shell .le .lrow :is(input, .inwrap):not(.le-what) { font-variant-numeric: tabular-nums; }
+.shell .le .tax input { width: 56px; height: 32px; border: 1px solid var(--k-line); border-radius: 7px; text-align: right; padding: 0 8px; font: 400 13.5px var(--k-f); }
