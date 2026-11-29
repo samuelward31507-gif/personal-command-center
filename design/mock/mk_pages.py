@@ -1260,6 +1260,160 @@ transform:matrix(.704,.278,-.704,.278,220,calc(var(--y) - (1 - var(--q))*70))}
 .jdp-no{color:#c9cbd0}.jdp-av{display:inline-block;margin-top:12px;padding:6px 9px;font:500 10.5px/1 "Geist Mono",monospace;font-style:normal;color:#fff;background:#16a34a}
 .jdp-x p.jdp-no{background:none;padding:0;border-radius:0;max-width:22em;font-size:clamp(16px,1.2vw,19px);line-height:1.45;color:#c9cbd0}.jdp-x .jdp-av{width:max-content;max-width:100%;display:block}.js-gh{fill:none;stroke:#3d3f45;stroke-width:1;stroke-dasharray:3 4}
 .jus .dpst-s{margin-bottom:0}
+/* ==== dispatch round 5 ==== */
+.d5-b{--c:#266df1;--ct:#eef3fe;--cd:#1b4fc0}.d5-g{--c:#16a34a;--ct:#e3f4e8;--cd:#12813b}.d5-r{--c:#e5484e;--ct:#fdeaea;--cd:#c23a40}.d5-n{--c:#e8eaee;--ct:#f4f4f6;--cd:#3e3e40}
+.cd5{background:#fff;border-radius:12px;box-shadow:0 0 0 1px rgba(23,24,26,.06),0 1px 2px rgba(23,24,26,.04),0 14px 34px -22px rgba(42,42,44,.28);overflow:hidden}
+.cd5-h{display:flex;justify-content:space-between;align-items:center;gap:12px;height:44px;padding:0 16px;border-bottom:1px solid rgba(23,24,26,.08);font-size:13px}.cd5-h b{font-weight:600}.cd5-h span{font:500 10.5px/1 "Geist Mono",monospace;color:#8a8d93;white-space:nowrap}
+.cd5-k{margin:0;padding:14px 16px 4px;font:500 10.5px/1 "Geist Mono",monospace;color:#8a8d93}
+.pl{width:max-content;flex:none;font-style:normal;display:inline-flex;align-items:center;height:22px;padding:0 8px;border-radius:999px;font-size:11.5px;font-weight:520;white-space:nowrap}
+.pl-b{background:#eef3fe;color:#1b4fc0}.pl-g{background:#e3f4e8;color:#12813b}.pl-r{background:#fdeaea;color:#c23a40}.pl-n{background:#f4f4f6;color:#3e3e40}
+.dot{width:7px;height:7px;border-radius:50%;flex:none}.dot.b{background:#266df1}.dot.g{background:#16a34a}.dot.r{background:#e5484e}.dot.n{background:#b9bcc4}
+.av{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font:600 10.5px/1 Inter,sans-serif;font-style:normal;flex:none}.av-b{background:#eef3fe;color:#1b4fc0}.av-g{background:#e3f4e8;color:#12813b}.av-n{background:#f4f4f6;color:#3e3e40}
+.d5-i{border-left:1px solid var(--ln);border-right:1px solid var(--ln);padding:clamp(96px,8vw,150px) var(--pad)}
+.d5-h{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:20px 64px;align-items:end}.d5-h .fu-lab{grid-column:1/-1;margin:0}
+.d5-h h2{margin:0;max-width:12em;font:400 clamp(38px,4.2vw,72px)/1.03 Georgia,"Times New Roman",serif;letter-spacing:-.03em}.d5-h>p:last-child{margin:0;max-width:27em;font-size:clamp(16px,1.12vw,19px);line-height:1.45;color:var(--t2)}
+.d5-band{margin:clamp(44px,4vw,72px) calc(var(--pad)*-1) 0;padding:clamp(36px,4.4vw,80px) var(--pad);background:linear-gradient(180deg,#f1f3f7,#f7f8fa);border-top:1px solid var(--ln);border-bottom:1px solid var(--ln)}
+.d5-x{margin:18px 0 0;font:500 11px/1 "Geist Mono",monospace;color:#9a9da3}
+/* hero */
+.d5h-t{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:24px 64px;align-items:end;border-left:1px solid var(--ln);border-right:1px solid var(--ln);padding:clamp(80px,9vw,150px) var(--pad) clamp(48px,4vw,72px)}.d5h-t .fu-lab{grid-column:1/-1;margin:0}
+.d5h-t h1{margin:0;font-size:clamp(52px,6.6vw,104px);line-height:.95;letter-spacing:-.055em;font-weight:600}.d5h-s .sub{margin:0 0 22px;max-width:27em}.d5h-s .cta{margin:0;justify-content:flex-start}
+.d5h-b{border-left:1px solid var(--ln);border-right:1px solid var(--ln);padding:0}
+.d5h-band{position:relative;padding:clamp(36px,4vw,64px) var(--pad) clamp(64px,6vw,110px);background:linear-gradient(180deg,#f1f3f7,#f8f9fb);border-top:1px solid var(--ln)}
+.d5w{border-radius:16px;background:#fff;box-shadow:0 0 0 1px rgba(23,24,26,.1),0 40px 80px -40px rgba(38,38,40,.28);overflow:hidden}
+.d5w-bar{display:flex;align-items:center;gap:7px;height:46px;padding:0 16px;border-bottom:1px solid rgba(23,24,26,.08);font-size:13px}.d5w-bar i{width:11px;height:11px;border-radius:50%;background:#ff5f57}.d5w-bar i:nth-child(2){background:#febc2e}.d5w-bar i:nth-child(3){background:#28c840;margin-right:8px}
+.d5w-bar svg{width:16px;height:16px}.d5w-bar b{font-weight:600}.d5w-bar span{color:#8a8d93}.d5w-bar em{margin-left:auto;font:500 10.5px/1 "Geist Mono",monospace;font-style:normal;color:#9a9da3}
+.d5w-in{display:grid;grid-template-columns:200px minmax(0,1fr) 290px}
+.d5w-side{padding:16px 14px;border-right:1px solid rgba(23,24,26,.08)}.d5w-side>p,.d5w-log>p{margin:0 0 10px;font:500 10.5px/1 "Geist Mono",monospace;color:#8a8d93}
+.d5w-cr{display:flex;align-items:center;gap:10px;padding:9px 4px;border-bottom:1px solid rgba(23,24,26,.06)}.d5w-cr b{display:block;font-size:13px;font-weight:560}.d5w-cr span{display:block;font-size:11.5px;color:#8a8d93}.d5w-cr em{margin-left:auto;font:500 10.5px "Geist Mono",monospace;font-style:normal;color:#8a8d93}
+.d5w-tot{display:flex;justify-content:space-between;margin-top:14px;padding:10px 4px 0;font-size:12.5px;color:#5c5e63}.d5w-tot b{color:#17181a}
+.d5w-cal{padding:14px 18px 22px}.d5w-hd{position:relative;height:16px;margin-bottom:8px}.d5w-hd span{position:absolute;left:calc(var(--x)*100%);transform:translateX(-50%);font:500 10px/1 "Geist Mono",monospace;color:#9a9da3;white-space:nowrap}.d5w-hd span:first-child{transform:none}
+.d5w-tr{position:relative;height:300px;background:repeating-linear-gradient(90deg,rgba(23,24,26,.06) 0 1px,transparent 1px 10%),linear-gradient(rgba(23,24,26,.07),rgba(23,24,26,.07)) 0 100px/100% 1px no-repeat,linear-gradient(rgba(23,24,26,.07),rgba(23,24,26,.07)) 0 200px/100% 1px no-repeat}
+.d5j{position:absolute;top:calc(var(--y)*100px + 26px);left:calc(var(--a)*100%);width:calc((var(--b) - var(--a))*100% - 4px);height:44px;padding:0 10px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;border-radius:7px;background:var(--c);color:#fff;overflow:visible;white-space:nowrap}
+.d5j b{font-size:12px;font-weight:600;line-height:1.2;overflow:hidden;text-overflow:ellipsis}.d5j span{font-size:10.5px;opacity:.82;overflow:hidden;text-overflow:ellipsis}.d5-n.d5j{color:#2b2b2d}.d5-n.d5j span{opacity:.6}
+.d5-tail{position:absolute;left:100%;top:0;bottom:0;width:0;border-radius:0 7px 7px 0;background:#e5484e repeating-linear-gradient(-45deg,rgba(255,255,255,.35) 0 1.5px,transparent 1.5px 6px);animation:d5tail 14s infinite}
+.d5j.k4{border-radius:7px 0 0 7px}
+@keyframes d5tail{0%,22%{width:0}28%,93%{width:calc(var(--tw,1)*100%)}100%{width:0}}
+.d5j.k4 .d5-tail{--tw:.375}
+.d5j.k5{animation:d5mv5 14s infinite}.d5j.k6{animation:d5mv6 14s infinite}
+@keyframes d5mv5{0%,34%{left:calc(var(--a)*100%);box-shadow:none}40%,93%{left:calc((var(--a) + .075)*100%);box-shadow:0 0 0 2px #fff,0 0 0 3.5px #266df1}100%{left:calc(var(--a)*100%)}}
+@keyframes d5mv6{0%,46%{top:calc(var(--y)*100px + 26px);box-shadow:none}52%,93%{top:calc((var(--y) + 1)*100px + 26px);box-shadow:0 0 0 2px #fff,0 0 0 3.5px #b9bcc4}100%{top:calc(var(--y)*100px + 26px)}}
+.d5g5{display:none}.d5g{position:absolute;top:calc(var(--y)*100px + 26px);left:calc(var(--a)*100%);width:calc((var(--b) - var(--a))*100% - 4px);height:44px;box-sizing:border-box;border-radius:7px;border:1.5px dashed #c9ccd3;opacity:0}
+.d5g5{animation:d5gh 14s infinite}.d5g6{animation:d5gh6 14s infinite}@keyframes d5gh{0%,35%{opacity:0}40%,93%{opacity:1}100%{opacity:0}}@keyframes d5gh6{0%,47%{opacity:0}52%,93%{opacity:1}100%{opacity:0}}
+.d5w-now{position:absolute;top:-6px;bottom:0;left:calc(.312*100%);width:1.5px;background:#e5484e;z-index:2}.d5w-now u{position:absolute;top:-16px;left:50%;transform:translateX(-50%);padding:2px 5px;border-radius:4px;background:#e5484e;color:#fff;font:600 9.5px/1.2 "Geist Mono",monospace;text-decoration:none}
+.d5w-log{padding:16px 16px 14px;border-left:1px solid rgba(23,24,26,.08);display:flex;flex-direction:column}
+em.pl{width:max-content!important;max-width:100%;display:inline-flex!important;justify-content:center;grid-template-columns:none!important;gap:0!important}.d5w-lr p{min-width:0}.d5w-lr{display:grid;grid-template-columns:38px minmax(0,1fr);gap:2px 8px;padding:9px 0;border-bottom:1px solid rgba(23,24,26,.06);opacity:0;transform:translateY(6px)}.d5w-lr span{font:500 10.5px/1.6 "Geist Mono",monospace;color:#8a8d93}.d5w-lr p{margin:0;font-size:12.5px;line-height:1.35}.d5w-lr .pl{grid-column:2;justify-self:start;margin-top:5px;height:20px;font-size:11px}
+.d5l0{animation:d5in0 14s infinite}.d5l1{animation:d5in1 14s infinite}.d5l2{animation:d5in2 14s infinite}.d5l3{animation:d5in3 14s infinite}
+@keyframes d5in0{0%,24%{opacity:0;transform:translateY(6px)}28%,93%{opacity:1;transform:none}100%{opacity:0}}@keyframes d5in1{0%,37%{opacity:0;transform:translateY(6px)}41%,93%{opacity:1;transform:none}100%{opacity:0}}
+@keyframes d5in2{0%,49%{opacity:0;transform:translateY(6px)}53%,93%{opacity:1;transform:none}100%{opacity:0}}@keyframes d5in3{0%,61%{opacity:0;transform:translateY(6px)}65%,93%{opacity:1;transform:none}100%{opacity:0}}
+.d5w-ft{margin-top:auto;padding-top:10px}.d5w-ft div{display:flex;justify-content:space-between;align-items:center;padding:6px 0;font-size:12.5px;color:#5c5e63}.d5w-ft b{position:relative;display:inline-block;width:16px;height:16px;text-align:right;font:600 12.5px/16px "Geist Mono",monospace;color:#17181a}
+.d5w-ft b i{position:absolute;right:0;top:0;font-style:normal}.d5w-ft b i:first-child{animation:d5n0 14s infinite}.d5w-ft b i+i{animation:d5n1 14s infinite;color:#1b4fc0}.d5w-ft .z{color:#12813b}
+@keyframes d5n0{0%,52%{opacity:1}56%,93%{opacity:0}100%{opacity:1}}@keyframes d5n1{0%,52%{opacity:0}56%,93%{opacity:1}100%{opacity:0}}
+.d5f{position:absolute;z-index:3;border-radius:14px;background:#fff;box-shadow:0 0 0 1px rgba(23,24,26,.08),0 24px 50px -24px rgba(30,32,40,.35);opacity:0}
+.d5f-ph{right:calc(var(--pad) - 18px);bottom:28px;width:300px;display:flex;gap:11px;padding:13px 14px;animation:d5fp 14s infinite}
+.d5f-ic{width:30px;height:30px;border-radius:8px;background:#17181a;display:grid;place-items:center;flex:none}.d5f-ic svg{width:16px;height:16px;color:#fff;filter:invert(1)}
+.d5f-ph span{display:block;font:500 10px/1 "Geist Mono",monospace;color:#9a9da3;margin-bottom:5px}.d5f-ph b{display:block;font-size:13px;font-weight:600}.d5f-ph p{margin:2px 0 0;font-size:12px;line-height:1.35;color:#5c5e63}
+.d5f-tx{left:calc(var(--pad) + 200px);bottom:34px;width:270px;padding:12px 14px;animation:d5ft 14s infinite}.d5f-tx span{display:block;font:500 10px/1 "Geist Mono",monospace;color:#9a9da3;margin-bottom:8px}
+.d5f-tx p{margin:0;padding:9px 12px;border-radius:15px 15px 4px 15px;background:#266df1;color:#fff;font-size:12.5px;line-height:1.35}.d5f-tx em{display:block;margin-top:6px;text-align:right;font:500 10px/1 "Geist Mono",monospace;font-style:normal;color:#9a9da3}
+@keyframes d5fp{0%,39%{opacity:0;transform:translateY(10px)}44%,93%{opacity:1;transform:none}100%{opacity:0}}@keyframes d5ft{0%,44%{opacity:0;transform:translateY(10px)}49%,93%{opacity:1;transform:none}100%{opacity:0}}
+/* routes */
+.d5r-g{max-width:1000px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr) 290px;gap:0;align-items:end}
+.d5r-map svg{display:block;width:100%;height:auto}
+.m-bg{fill:#fbfbfc}.m-st{stroke:#eff1f4;stroke-width:3}.m-av{stroke:#e6e8ec;stroke-width:7}.m-pk{fill:#e8f3ec}
+.d5r-band{--q:clamp(0,calc((var(--p,1) - .25)*1.6),1)}
+.m-bef{fill:none;stroke:#b9bcc4;stroke-width:2;stroke-dasharray:5 6;stroke-linejoin:round;opacity:calc(1 - var(--q)*.75)}
+.m-aft{fill:none;stroke:#266df1;stroke-width:3;stroke-linejoin:round;stroke-linecap:round;stroke-dasharray:1;stroke-dashoffset:calc(1 - var(--q))}
+.m-yd rect{fill:#17181a}.m-yd text{font:500 10px "Geist Mono",monospace;fill:#5c5e63}
+.m-sp circle{fill:#fff;stroke:#17181a;stroke-width:1.5}.m-sp text{font:600 11px Inter,sans-serif}.m-sp{transform-box:fill-box}.m-l{fill:#17181a;opacity:calc(1 - clamp(0,(var(--q) - .8)*5,1))}.m-n{fill:#fff;opacity:clamp(0,calc((var(--q) - .8)*5),1)}
+.m-sp circle{fill:color-mix(in srgb,#266df1 calc(clamp(0,(var(--q) - .8)*5,1)*100%),#fff);stroke:color-mix(in srgb,#266df1 calc(clamp(0,(var(--q) - .8)*5,1)*100%),#17181a)}
+.d5r-key{display:flex;gap:18px;padding:12px 16px;border-top:1px solid rgba(23,24,26,.08);font-size:12px;color:#5c5e63}.d5r-key span{display:inline-flex;align-items:center;gap:8px}.d5r-key i{display:block;width:18px;border-top:2px dashed #b9bcc4}.d5r-key i.ka{border-top:3px solid #266df1}
+.d5r-st{margin:0 0 -28px -40px;position:relative;z-index:2;padding-bottom:12px}
+.d5r-row{display:flex;justify-content:space-between;align-items:baseline;padding:11px 16px;border-bottom:1px solid rgba(23,24,26,.06);font-size:13px;color:#5c5e63}.d5r-row b{font-size:17px;font-weight:600;color:#17181a;letter-spacing:-.01em}.d5r-row s{margin-right:6px;font-size:13px;font-weight:500;color:#b0b2b8}
+.d5r-bars{padding:12px 16px 4px}.d5r-bars p{display:grid;grid-template-columns:56px 1fr;gap:10px;align-items:center;margin:0 0 8px;font-size:11.5px}.d5r-bars em{font-style:normal;color:#8a8d93}.d5r-bars i{height:8px;border-radius:4px}
+.bb0{background:#d9dbe0;width:100%}.bb1{background:#266df1;width:calc(100% - var(--q)*39%)}
+.d5r-3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:32px;margin-top:clamp(40px,4vw,64px)}.d5r-3 b{display:block;margin:12px 0 6px;font-size:15px;font-weight:600}.d5r-3 p{margin:0;font-size:14.5px;line-height:1.5;color:var(--t2)}
+.sq5{display:block;width:9px;height:9px;border-radius:2px}.sq5.sq-b{background:#266df1}.sq5.sq-g{background:#16a34a}.sq5.sq-r{background:#e5484e}
+/* calls */
+.d5k-band{--q:clamp(0,calc((var(--p,1) - .2)*1.5),1)}
+.d5k-g{display:grid;grid-template-columns:minmax(0,1fr) 72px minmax(0,1fr);align-items:center;max-width:1040px;margin:0 auto}
+.d5k-r .pl{justify-self:end}.d5k-r{display:grid;grid-template-columns:28px 1fr auto;gap:11px;align-items:center;height:52px;padding:0 15px;border-bottom:1px solid rgba(23,24,26,.06);--o:clamp(0,calc((var(--q) - var(--k)*.1)*4),1)}
+.d5k-r u{width:28px;height:28px;border-radius:8px;background:#fdeceb;color:#c23a40;display:grid;place-items:center;text-decoration:none}.d5k-r u svg{width:14px;height:14px}
+.d5k-r b,.d5k-t b{display:block;font-size:13.5px;font-weight:540}.d5k-r span,.d5k-t span{display:block;font-size:12px;color:#8a8d93}
+.d5k-r>div,.d5k-r .pl{opacity:calc(1 - var(--o)*.55)}.d5k-r b{text-decoration:line-through;text-decoration-color:rgba(229,72,78,calc(var(--o)));text-decoration-thickness:1.5px}
+.d5k-tot{display:flex;justify-content:space-between;align-items:center;padding:14px 16px;font-size:13px;color:#5c5e63}.d5k-tot b{font-size:20px;font-weight:600;letter-spacing:-.02em}.d5k-tot .r{color:#e5484e}.d5k-tot .g{color:#16a34a}
+.d5k-ar{display:grid;place-items:center}.d5k-ar i{width:40px;height:1.5px;background:#17181a;position:relative}.d5k-ar i::after{content:"";position:absolute;right:-1px;top:-4px;width:8px;height:8px;border-top:1.5px solid #17181a;border-right:1.5px solid #17181a;transform:rotate(45deg)}
+.d5k-ev{display:flex;gap:11px;align-items:center;padding:14px 16px;border-bottom:1px solid rgba(23,24,26,.06)}.d5k-ev b{display:block;font-size:14px;font-weight:600}.d5k-ev span{display:block;font-size:12px;color:#8a8d93}
+.d5k-t{display:flex;justify-content:space-between;align-items:center;gap:10px;height:50px;padding:0 16px 0 34px;border-bottom:1px solid rgba(23,24,26,.06);opacity:clamp(0,calc((var(--q) - .35 - var(--k)*.08)*5),1)}
+.d5k-c{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:32px;margin-top:clamp(40px,4vw,64px)}.d5k-c div{border-top:1px solid var(--ln);padding-top:16px}.d5k-c span{display:block;font-size:14.5px;color:#9a9da3;text-decoration:line-through}.d5k-c b{display:block;margin-top:6px;font-size:16px;font-weight:560}
+/* match */
+.d5m-band{--q:clamp(0,calc((var(--p,1) - .2)*1.5),1)}
+.d5m-g{display:grid;grid-template-columns:minmax(0,1fr) 90px minmax(0,1.05fr);align-items:center;max-width:1080px;margin:0 auto}
+.d5m-job h4{margin:0;padding:16px 16px 6px;font-size:18px;font-weight:600;letter-spacing:-.015em}
+.d5m-f{display:grid;grid-template-columns:120px 1fr;gap:10px;align-items:center;padding:10px 16px;border-top:1px solid rgba(23,24,26,.06);font-size:13px}.d5m-f span{color:#8a8d93}.d5m-f b{font-weight:520;display:flex;gap:6px;flex-wrap:wrap}
+.d5m-job .d5m-f:first-of-type{border-top:0}
+.d5m-ln{width:100%;height:330px}.d5m-ln path{fill:none;stroke:#c9ccd3;stroke-width:1.5;stroke-dasharray:3 4;vector-effect:non-scaling-stroke}.d5m-ln .l0{stroke:#266df1;stroke-width:2;stroke-dasharray:none;opacity:var(--q)}
+.d5m-cr{display:grid;gap:14px}
+.d5m-c{padding:12px 14px;opacity:calc(.55 + var(--q)*.45)}.d5m-c.on{box-shadow:0 0 0 2px #266df1,0 14px 34px -22px rgba(38,109,241,.45)}
+.d5m-ch{display:flex;align-items:center;gap:10px}.d5m-ch b{font-size:13.5px;font-weight:600;white-space:nowrap}.d5m-ch .pl{margin-left:auto}
+.d5m-ck{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:10px;padding-left:38px}.d5m-ck span{display:inline-flex;align-items:center;gap:5px;font-size:12px;color:#5c5e63;opacity:clamp(0,calc((var(--q) - .2 - var(--k)*.12)*5),1)}.d5m-ck svg{width:12px;height:12px}.d5m-ck .y svg{color:#16a34a}.d5m-ck .x{color:#9a9da3}.d5m-ck .x svg{color:#e5484e}
+.d5m-3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(20px,2.4vw,36px);margin-top:clamp(40px,4vw,64px)}.d5m-3>div>b{display:block;margin:18px 0 6px;font-size:15px;font-weight:600}.d5m-3>div>p{margin:0;font-size:14.5px;line-height:1.5;color:var(--t2)}
+.d5m-s{min-height:232px;background:#fff}
+.d5m-r{display:flex;justify-content:space-between;align-items:center;gap:10px;height:37px;padding:0 16px;border-bottom:1px solid rgba(23,24,26,.06);font-size:12.5px}.d5m-r span{color:#5c5e63}.d5m-r b{font:500 11.5px "Geist Mono",monospace;color:#17181a}
+.tg5{width:28px;height:16px;border-radius:8px;background:#16a34a;position:relative}.tg5::after{content:"";position:absolute;right:2px;top:2px;width:12px;height:12px;border-radius:50%;background:#fff}
+.d5m-p{display:grid;grid-template-columns:40px 1fr auto;gap:8px;align-items:center;margin:8px 12px 0;padding:8px 10px;border-radius:8px;background:var(--ct);box-shadow:inset 3px 0 0 var(--c)}.d5m-p b{font:600 11px "Geist Mono",monospace;color:var(--cd)}.d5m-p p{margin:0;font-size:12.5px;font-weight:600}.d5m-p span{font-size:11px;color:#5c5e63}
+.d5m-n{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding:14px 16px 6px}.d5m-n span{display:block;font:500 10px "Geist Mono",monospace;color:#8a8d93}.d5m-n b{font-size:22px;font-weight:600;letter-spacing:-.02em}
+.d5m-hb{padding:6px 16px 10px}.d5m-hb p{display:grid;grid-template-columns:72px 1fr;gap:8px;align-items:center;margin:0 0 7px;font-size:11.5px}.d5m-hb em{font-style:normal;color:#5c5e63}.d5m-hb i{height:7px!important;border-radius:4px;width:calc(var(--w)*1%)}.hb{background:#266df1}.hg{background:#16a34a}.hn{background:#c9ccd3}
+/* situations board, restyled */
+
+.dpj2{height:40px!important;top:calc(var(--y)*70px + 15px)!important;border-radius:7px!important;color:#fff!important;font-weight:600}
+.dpj2.jt-install{background:#266df1!important}.dpj2.jt-repair,.dpj2.jt-service{background:#16a34a!important}.dpj2.jt-urgent{background:#e5484e!important}.dpj2.jt-estimate{background:#e8eaee!important;color:#2b2b2d!important}
+.dpv[data-st="0"] .b4{background:repeating-linear-gradient(-45deg,rgba(255,255,255,.35) 0 1.5px,transparent 1.5px 7px),#e5484e!important}
+.dpv-done{display:none}
+.dpv-ev{position:absolute;right:18px;bottom:16px;width:270px;padding:12px 14px 6px;border-radius:12px;background:#fff;box-shadow:0 0 0 1px rgba(23,24,26,.08),0 24px 50px -24px rgba(30,32,40,.35);opacity:0;transform:translateY(8px);transition:opacity .35s,transform .35s;z-index:4}
+.dpv-ev>p{margin:0 0 6px;font:500 10px/1 "Geist Mono",monospace;color:#9a9da3}.dpv-ev div{display:grid;grid-template-columns:1fr auto;gap:2px 10px;align-items:center;padding:7px 0;border-top:1px solid rgba(23,24,26,.06)}.dpv-ev b{font-size:12.5px;font-weight:600}.dpv-ev span{grid-column:1;font-size:11.5px;color:#5c5e63}.dpv-ev .dot{grid-column:2;grid-row:1/3}
+.dpv[data-st="0"] .dpv-ev0,.dpv[data-st="1"] .dpv-ev1,.dpv[data-st="2"] .dpv-ev2,.dpv[data-st="3"] .dpv-ev3,.dpv[data-st="4"] .dpv-ev4,.dpv[data-st="5"] .dpv-ev5,.dpv[data-st="6"] .dpv-ev6,.dpv[data-st="7"] .dpv-ev7{opacity:1;transform:none}
+.dpv{padding-bottom:150px}.dpv-ev{bottom:14px}
+@media(max-width:1100px){.d5w-in{grid-template-columns:minmax(0,1fr) 260px}.d5w-side{display:none}.d5f-tx{left:var(--pad)}}
+@media(max-width:860px){.d5h-t,.d5-h{grid-template-columns:minmax(0,1fr)}.d5w-in{grid-template-columns:minmax(0,1fr)}.d5w-log{border-left:0;border-top:1px solid rgba(23,24,26,.08)}.d5w-cal{padding:12px 10px 18px}.d5j{padding:0 6px}.d5j span{display:none}.d5j b{font-size:10.5px}
+.d5f{position:relative;right:auto;left:auto;bottom:auto;width:auto;margin-top:14px;animation:none!important;opacity:1}
+.d5r-g,.d5k-g,.d5m-g,.d5r-3,.d5k-c,.d5m-3{grid-template-columns:minmax(0,1fr)}.d5r-st{margin:16px 0 0}.d5k-ar{height:44px}.d5k-ar i{transform:rotate(90deg)}.d5m-ln{display:none}.d5m-cr{margin-top:14px}
+.d5r-band,.d5k-band,.d5m-band{--q:1}.d5w-bar span,.d5w-bar em{display:none}.d5w-ft{margin-top:10px}.d5w-tr{height:236px}.dpv-ev{width:auto;left:12px;right:12px}}
+@media(prefers-reduced-motion:reduce){.d5h *{animation:none!important}.d5w-lr,.d5f{opacity:1;transform:none}}
+/* job updates round 9 */
+.j9w{margin-right:250px}
+.j9-in{display:grid;grid-template-columns:250px minmax(0,1fr)}
+.j9-list{padding:16px 12px;border-right:1px solid rgba(23,24,26,.08)}.j9-list>p{margin:0 4px 10px;font:500 10.5px/1 "Geist Mono",monospace;color:#8a8d93}
+.j9-li{display:flex;align-items:center;gap:10px;padding:9px 8px;border-radius:9px}.j9-li.on{background:#f4f6fa}.j9-li b{display:block;font-size:13px;font-weight:560}.j9-li span{display:block;font-size:11.5px;color:#8a8d93}.j9-li>div{min-width:0}.j9-li .pl{margin-left:auto;height:20px;font-size:11px}
+.j9-rec{padding:20px 24px 18px}
+.j9-rh{display:flex;align-items:center;gap:12px}.j9-rh .av{width:38px;height:38px;font-size:12.5px}.j9-rh h4{margin:0;font-size:19px;font-weight:600;letter-spacing:-.015em}.j9-rh span{font-size:12.5px;color:#8a8d93}
+.j9-trk{position:relative;margin:18px 0 0;height:30px;border-radius:8px;background:#f1f3f6;overflow:hidden}.j9-seg{position:relative;z-index:2;display:grid;grid-template-columns:repeat(4,1fr);height:100%}.j9-seg span{display:grid;place-items:center;font-size:11.5px;font-weight:540;color:#3e3e40;border-left:1px solid rgba(255,255,255,.7);mix-blend-mode:normal}
+.j9-fill{position:absolute;left:0;top:0;bottom:0;background:#266df1;border-radius:8px;animation:j9fill 16s infinite}
+@keyframes j9fill{0%,6%{width:25%}21%,50%{width:50%}53%,64%{width:75%}67%,94%{width:100%}100%{width:25%}}
+.j9-seg span{color:#3e3e40}.j9-trk{--w:0}.j9-seg span{animation:none}
+.j9-seg span:nth-child(1){color:#fff}.j9-seg span:nth-child(2){animation:j9s2 16s infinite}.j9-seg span:nth-child(3){animation:j9s3 16s infinite}.j9-seg span:nth-child(4){animation:j9s4 16s infinite}
+@keyframes j9s2{0%,20%{color:#3e3e40}21%,94%{color:#fff}100%{color:#3e3e40}}@keyframes j9s3{0%,52%{color:#3e3e40}53%,94%{color:#fff}100%{color:#3e3e40}}@keyframes j9s4{0%,66%{color:#3e3e40}67%,94%{color:#fff}100%{color:#3e3e40}}
+.j9-tabs{display:flex;align-items:center;gap:18px;margin:20px 0 4px;padding-bottom:10px;border-bottom:1px solid rgba(23,24,26,.08);font-size:12.5px;color:#8a8d93}.j9-tabs b{color:#17181a;font-weight:600;margin-right:auto}.j9-tabs em{font-style:normal;font:600 12px "Geist Mono",monospace;color:#12813b;margin-left:4px}
+.j9-feed{position:relative}.j9-feed::before{content:"";position:absolute;left:3px;top:14px;bottom:14px;width:1px;background:rgba(23,24,26,.1)}
+.j9-ev{position:relative;display:grid;grid-template-columns:7px 1fr auto;gap:14px;align-items:center;padding:9px 0}.j9-ev .dot{position:relative;z-index:1;box-shadow:0 0 0 3px #fff}.j9-ev b{display:block;font-size:13px;font-weight:560}.j9-ev span{display:block;font-size:12px;color:#8a8d93}.j9-ev em{font:500 10.5px "Geist Mono",monospace;font-style:normal;color:#9a9da3}
+.j9-ev.jux1,.j9b.jux1{opacity:1;animation:none}.j9b p{box-shadow:none!important}.j9-rec{padding-right:60px}
+.j9ph{right:calc(var(--pad) - 6px);top:clamp(70px,6vw,110px);width:290px;padding:0 0 14px;opacity:1}
+.j9ph-h{display:flex;justify-content:space-between;align-items:center;padding:12px 14px;border-bottom:1px solid rgba(23,24,26,.08);margin-bottom:10px}.j9ph-h b{font-size:13px;font-weight:600}.j9ph-h span{font:500 10px "Geist Mono",monospace;color:#9a9da3}
+.j9b{padding:3px 12px}.j9b p{display:inline-block;max-width:84%;margin:0;padding:8px 11px;border-radius:15px;font-size:12.5px;line-height:1.35}.j9b.me{text-align:right}.j9b.me p{background:#266df1;color:#fff;text-align:left;border-bottom-right-radius:4px}.j9b.them p{background:#eef0f3;color:#17181a;border-bottom-left-radius:4px}
+.j9pics{display:flex;justify-content:flex-end;gap:5px;padding:4px 12px 0}.j9pics i{width:58px;height:44px;border-radius:8px;background:linear-gradient(135deg,#dfe6f3,#c9d4ea)}.j9pics i+i{background:linear-gradient(135deg,#e4ede6,#c8dccd)}
+/* exceptions */
+.j9d-g{position:relative;max-width:1060px;margin:0 auto;padding-right:220px}
+.j9d-hd{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:16px;padding:9px 16px;border-bottom:1px solid rgba(23,24,26,.08);font:500 10.5px/1 "Geist Mono",monospace;color:#8a8d93}
+.j9d-r{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:16px;align-items:center;padding:11px 16px;border-bottom:1px solid rgba(23,24,26,.06);animation:j9row 24s infinite;animation-delay:calc(var(--k)*3s - 24s)}
+.j9d-r:last-child{border-bottom:0}.j9d-r>div{display:flex;align-items:center;gap:10px}.j9d-r .pl{width:76px!important;justify-content:center;height:21px;font-size:11px}.j9d-r b{font-size:13.5px;font-weight:560}.j9d-r p{margin:0;font-size:13px;line-height:1.4;color:#5c5e63}
+@keyframes j9row{0%,12%{background:#f4f7fe}12.6%,100%{background:#fff}}
+.j9d-ph{position:absolute;right:0;top:50%;transform:translateY(-50%);width:290px;opacity:1}
+.j9d-ms{position:relative;height:132px;margin:0 14px 12px}
+.j9d-m{position:absolute;inset:0;opacity:0;animation:j9msg 24s infinite;animation-delay:calc(var(--k)*3s - 24s)}.j9d-m span{display:block;margin-bottom:8px;font:500 10px "Geist Mono",monospace;color:#9a9da3}
+.j9d-m p{display:inline-block;margin:0;padding:9px 12px;border-radius:15px 15px 4px 15px;background:#266df1;color:#fff;font-size:12.5px;line-height:1.4}
+@keyframes j9msg{0%{opacity:0;transform:translateY(6px)}1.2%,11.5%{opacity:1;transform:none}12.5%,100%{opacity:0}}
+@media(max-width:1100px){.j9w{margin-right:0}.j9ph{position:relative;right:auto;top:auto;width:auto;max-width:360px;margin:16px 0 0 auto}}
+@media(max-width:860px){.j9-in{grid-template-columns:minmax(0,1fr)}.j9-list{display:none}.j9-rec{padding:16px}.j9-tabs span{display:none}.j9-ev em{display:none}
+.j9d-g{padding-right:0}.j9d-r,.j9d-hd{grid-template-columns:minmax(0,1fr)}.j9d-hd span+span{display:none}.j9d-ph{position:relative;top:auto;transform:none;width:auto;margin-top:16px}}
+@media(prefers-reduced-motion:reduce){.j9h *,.j9d *{animation:none!important}.j9d-m{opacity:0}.j9d-m:first-child{opacity:1}}
 /* the full picture */
 .fx{border-top:1px solid var(--ln)}.fx-a,.fx-q{background:#fff}.fx-b{background:#f3f4f6}.fx-c2{background:#fff}.fx-c2 .fx-i{background:#fcfcfd radial-gradient(circle,#d3d6de .8px,transparent 1.2px) 0 0/10px 10px}
 .fx-i{border-left:1px solid var(--ln);border-right:1px solid var(--ln);padding:clamp(88px,7vw,140px) var(--pad)}
@@ -6646,6 +6800,123 @@ DPGRID = ('<section class="dpz"><div class="w dpz-i"><div class="dpz-h"><p class
           '<p class="dpg-x">Example business. Sample data.</p></div></section>')
 DISPATCH = DPHERO + DPSTATE + DPMAP + DPSWEEP + DPBLACK + DPGRID + DPSIT + DPQ + CL
 
+# ==== Dispatch round 5: full rebuild in the homepage's language (white cards, soft shadows, grey bands, tinted pills, colour only in the data) ====
+_D5JOBS = [  # id, lane, start, end, who, type, colour
+    ('k1', 0, 8, 10.5, 'Kim A.', 'Install', 'b'), ('k2', 0, 11, 12.5, 'Ortiz', 'Repair', 'g'), ('k3', 0, 13.5, 15, 'Lee', 'Estimate', 'n'),
+    ('k4', 1, 8, 10, 'Jordan P.', 'Repair', 'g'), ('k5', 1, 10.5, 13, 'Patel', 'Install', 'b'), ('k6', 1, 14, 15, 'New number', 'Estimate', 'n'),
+    ('k7', 2, 8.5, 10, 'Rivera', 'Service', 'g'), ('k8', 2, 11, 12, 'Chen', 'Estimate', 'n')]
+def _d5x(h): return (h - 7) / 10
+def _d5bar(i, ln, a, b, who, what, c, extra=''):
+    return '<div class="d5j d5-%s %s" style="--y:%d;--a:%.3f;--b:%.3f"><b>%s</b><span>%s</span>%s</div>' % (c, i, ln, _d5x(a), _d5x(b), who, what, extra)
+_D5CREW = [('Crew one', 'Alex and Dee', 'AD', 'b', '7.5 h'), ('Crew two', 'Marco and Kai', 'MK', 'g', '7 h'), ('Crew three', 'Ruth and Leo', 'RL', 'n', '4 h')]
+_D5LOG = [('10:12', 'Crew two is running about 45 minutes long', 'Running long', 'r'),
+          ('10:13', 'Patel moved to 11:15. Customer told by text', 'Moved', 'b'),
+          ('10:13', 'New number moved to crew three, same time', 'Moved', 'b'),
+          ('10:14', 'Day rebuilt. Calls you made: 0', 'Done', 'g')]
+DPHERO = ('<section class="d5h"><div class="w d5h-t"><p class="fu-lab">Scheduling and dispatch</p><h1>%s</h1><div class="d5h-s"><p class="sub">%s</p><div class="cta">%s%s</div></div></div>'
+          '<div class="w d5h-b"><div class="d5h-band"><div class="d5w">'
+          '<div class="d5w-bar"><i></i><i></i><i></i>@@MARK@@<b>Cinder Revenue</b><span>Schedule &middot; Thursday</span><em>Example business. Sample data.</em></div>'
+          '<div class="d5w-in"><div class="d5w-side"><p>Crews</p>%s<div class="d5w-tot"><span>Jobs today</span><b>8</b></div></div>'
+          '<div class="d5w-cal"><div class="d5w-hd">%s</div><div class="d5w-tr">%s<i class="d5w-now"><u>10:12</u></i>'
+          '<div class="d5g d5g5" style="--y:1;--a:%.3f;--b:%.3f"></div><div class="d5g d5g6" style="--y:1;--a:%.3f;--b:%.3f"></div></div></div>'
+          '<div class="d5w-log"><p>Changes today</p>%s<div class="d5w-ft"><div><span>Customers told</span><b><i>0</i><i>2</i></b></div><div><span>Crews updated</span><b><i>0</i><i>2</i></b></div><div><span>Calls you made</span><b class="z">0</b></div></div></div></div></div>'
+          '<div class="d5f d5f-ph"><div class="d5f-ic">@@MARK@@</div><div><span>Cinder &middot; now</span><b>Patel moved to 11:15</b><p>The job before is running long. Crew two, Thursday.</p></div></div>'
+          '<div class="d5f d5f-tx"><span>Text to Patel</span><p>Hi, it&rsquo;s Ridgeline. Your visit is now at 11:15. Reply here if that doesn&rsquo;t work.</p><em>Delivered 10:13</em></div>'
+          '</div></div></section>'
+          % ('The right crew on the right job.',
+             'Jobs are placed on the calendar by who can do them, where they are and how long they take, and the day is rebuilt when something changes.',
+             BOOK, AUDITLINK,
+             ''.join('<div class="d5w-cr"><i class="av av-%s">%s</i><div><b>%s</b><span>%s</span></div><em>%s</em></div>' % (c, ini, n, who, h) for n, who, ini, c, h in _D5CREW),
+             ''.join('<span style="--x:%.3f">%s</span>' % (_d5x(h), ('%d AM' % h) if h < 12 else ('12 PM' if h == 12 else '%d PM' % (h - 12))) for h in range(7, 18, 2)),
+             ''.join(_d5bar(i, ln, a, b, w, t, c, '<s class="d5-tail"></s>' if i == 'k4' else '') for i, ln, a, b, w, t, c in _D5JOBS),
+             _d5x(10.5), _d5x(13), _d5x(14), _d5x(15),
+             ''.join('<div class="d5w-lr d5l%d"><span>%s</span><p>%s</p><em class="pl pl-%s">%s</em></div>' % (k, t, x, c, pl) for k, (t, x, pl, c) in enumerate(_D5LOG))))
+DPHERO = DPHERO.replace('@@MARK@@', H.mark)
+
+# ---- routes: a street map card, booked order versus the order that makes sense ----
+_D5S = {'Y': (70, 330), 'A': (190, 95), 'B': (470, 110), 'C': (270, 300), 'D': (520, 320), 'E': (130, 205), 'F': (410, 225)}
+_D5BEF = ['Y', 'A', 'B', 'C', 'D', 'E', 'F', 'Y']
+_D5AFT = ['Y', 'E', 'A', 'B', 'F', 'D', 'C', 'Y']
+def _d5map():
+    o = ['<rect class="m-bg" x="0" y="0" width="600" height="400" rx="0"/>']
+    o += ['<path class="m-st" d="M%d 0V400"/>' % x for x in range(40, 600, 66)]
+    o += ['<path class="m-st" d="M0 %dH600"/>' % y for y in range(30, 400, 56)]
+    o += ['<path class="m-av" d="M0 150 L600 270"/>', '<path class="m-av" d="M330 0 V400"/>']
+    o.append('<rect class="m-pk" x="304" y="142" width="54" height="40" rx="3"/>')
+    pth = lambda seq: 'M' + ' L'.join('%d %d' % _D5S[k] for k in seq)
+    o.append('<path class="m-bef" d="%s"/>' % pth(_D5BEF))
+    o.append('<path class="m-aft" pathLength="1" d="%s"/>' % pth(_D5AFT))
+    o.append('<g class="m-yd"><rect x="58" y="318" width="24" height="24" rx="5"/><text x="70" y="358" text-anchor="middle">Yard</text></g>')
+    for k in 'ABCDEF':
+        x, y = _D5S[k]; n = _D5AFT.index(k)
+        o.append('<g class="m-sp" transform="translate(%d %d)"><circle r="11"/><text class="m-l" y="4" text-anchor="middle">%s</text><text class="m-n" y="4" text-anchor="middle">%d</text></g>' % (x, y, k, n))
+    return '<svg viewBox="0 0 600 400" aria-hidden="true">%s</svg>' % ''.join(o)
+DPMAP = ('<section class="d5r"><div class="w d5-i"><div class="d5-h"><p class="fu-lab">Routes</p><h2>Routes that make sense.</h2>'
+         '<p>The same six stops for crew two, in two orders. The first is the order they were booked. The second is the order that makes sense.</p></div>'
+         '<div class="d5-band d5r-band" data-in=".2"><div class="d5r-g"><div class="cd5 d5r-map"><div class="cd5-h"><b>Crew two &middot; Thursday</b><span>Example business. Sample data.</span></div>%s'
+         '<div class="d5r-key"><span><i class="kb"></i>Order booked</span><span><i class="ka"></i>Order driven</span></div></div>'
+         '<div class="cd5 d5r-st"><p class="cd5-k">One crew, one day</p>'
+         '<div class="d5r-row"><span>Miles</span><b><s>46</s> 28</b></div><div class="d5r-row"><span>Driving</span><b><s>2 h 10</s> 1 h 15</b></div><div class="d5r-row"><span>Stops</span><b>6</b></div>'
+         '<div class="d5r-bars"><p><em>Booked</em><i class="bb0"></i></p><p><em>Driven</em><i class="bb1"></i></p></div></div></div></div>'
+         '<div class="d5r-3"><div><i class="sq5 sq-b"></i><b>Grouped by area</b><p>Jobs on the same side of town go to the same crew on the same day.</p></div>'
+         '<div><i class="sq5 sq-g"></i><b>Matched by skill and equipment</b><p>A job only goes to someone who can do it, with what they need on the truck.</p></div>'
+         '<div><i class="sq5 sq-r"></i><b>Ordered to cut the driving</b><p>The stops run in a line, not back and forth across town.</p></div></div></div></section>' % _d5map())
+
+# ---- one update instead of six calls: your call log against one update ----
+_D5CALLS = [('Crew two', 'Tell them to push the next job', '4:12'), ('Patel', 'Ask if 11:15 works', '3:40'), ('Crew three', 'Can you take the 2 PM?', '5:05'),
+            ('New number', 'Tell them crew three is coming', '3:20'), ('Your office', 'Fix the board', '6:10'), ('Crew two', 'Confirm the new order', '3:31')]
+_D5TOLD = [('Crew two', 'Running long, next job at 11:15'), ('Crew three', 'Takes the 2 PM'), ('Patel', 'Now at 11:15'), ('New number', 'Now with crew three, same time'), ('Your office', 'Board updated')]
+DPBLACK = ('<section class="d5k"><div class="w d5-i"><div class="d5-h"><p class="fu-lab">What changes</p><h2>One update instead of six phone calls.</h2>'
+           '<p>A job runs 45 minutes long. Without a board, you call everyone it touches, one at a time. With one, everyone hears at once.</p></div>'
+           '<div class="d5-band d5k-band" data-in=".25"><div class="d5k-g">'
+           '<div class="cd5 d5k-a"><div class="cd5-h"><b>Your phone, without it</b><span>10:15 to 10:41</span></div>%s<div class="d5k-tot"><span>On the phone</span><b class="r">26 min</b></div></div>'
+           '<div class="d5k-ar"><i></i></div>'
+           '<div class="cd5 d5k-b"><div class="cd5-h"><b>One update, with it</b><span>10:13</span></div><div class="d5k-ev"><i class="dot g"></i><div><b>Day rebuilt</b><span>Everyone it touches is told at once</span></div></div>%s'
+           '<div class="d5k-tot"><span>On the phone</span><b class="g">0 min</b></div></div></div></div>'
+           '<div class="d5k-c">%s</div></div></section>'
+           % (''.join('<div class="d5k-r" style="--k:%d"><u>%s</u><div><b>%s</b><span>%s</span></div><em class="pl pl-n">%s</em></div>' % (k, H.PHONE, a, b, t) for k, (a, b, t) in enumerate(_D5CALLS)),
+              ''.join('<div class="d5k-t" style="--k:%d"><div><b>%s</b><span>%s</span></div><em class="pl pl-g">Told</em></div>' % (k, a, b) for k, (a, b) in enumerate(_D5TOLD)),
+              ''.join('<div><span>%s</span><b>%s</b></div>' % (a, b) for a, b in [('The schedule lives in your head.', 'It lives on the calendar.'), ('A delay means six phone calls.', 'A delay means one update.'), ('Crews cross town twice a day.', 'Stops are grouped.')])))
+
+# ---- how a job finds its crew: a job record, three crews, one match ----
+_D5M = [('Crew one', 'AD', 'b', [('Has a ladder', 1), ('Two people', 1), ('East side', 1)], ('Best fit &middot; free 11:15', 'g')),
+        ('Crew two', 'MK', 'g', [('Has a ladder', 1), ('Two people', 1), ('East side', 1)], ('Running long', 'r')),
+        ('Crew three', 'RL', 'n', [('Has a ladder', 0), ('Two people', 1), ('East side', 0)], ('West side today', 'n'))]
+_OK = '<svg viewBox="0 0 12 12"><path d="M2.5 6.2 5 8.6l4.6-5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+_NO = '<svg viewBox="0 0 12 12"><path d="m3.5 3.5 5 5m0-5-5 5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>'
+DPGRID = ('<section class="d5m"><div class="w d5-i"><div class="d5-h"><p class="fu-lab">The details</p><h2>Built around how your crews already work.</h2>'
+          '<p>A new job is checked against every crew: what it needs, where it is, who is free. It goes to the one that fits.</p></div>'
+          '<div class="d5-band d5m-band" data-in=".25"><div class="d5m-g">'
+          '<div class="cd5 d5m-job"><div class="cd5-h"><b>New job</b><span>Booked 9:58 AM</span></div><h4>Install, two people</h4>'
+          '<div class="d5m-f"><span>Address</span><b>2 Oak Way, east side</b></div><div class="d5m-f"><span>Needs</span><b><em class="pl pl-n">Ladder</em><em class="pl pl-n">Two people</em></b></div>'
+          '<div class="d5m-f"><span>Length</span><b>2.5 hours</b></div><div class="d5m-f"><span>Customer wants</span><b>Thursday</b></div></div>'
+          '<svg class="d5m-ln" viewBox="0 0 100 300" preserveAspectRatio="none" aria-hidden="true"><path class="l0" d="M0 150 C50 150 50 50 100 50"/><path class="l1" d="M0 150 C50 150 50 150 100 150"/><path class="l2" d="M0 150 C50 150 50 250 100 250"/></svg>'
+          '<div class="d5m-cr">%s</div></div></div>'
+          '<div class="d5m-3">'
+          '<div><div class="cd5 d5m-s"><div class="cd5-h"><b>Your rules</b></div>%s</div><b>Your rules</b><p>Five settings. You choose every one.</p></div>'
+          '<div><div class="cd5 d5m-s"><div class="cd5-h"><b>Crew one&rsquo;s phone</b><span>Thursday</span></div>%s</div><b>On every phone</b><p>Each crew sees its own day. No group text, no call.</p></div>'
+          '<div><div class="cd5 d5m-s"><div class="cd5-h"><b>The day, summed up</b><span>5:30 PM</span></div><div class="d5m-n"><p><span>Jobs done</span><b>7/8</b></p><p><span>Moved</span><b>2</b></p><p><span>Rebooked</span><b>1</b></p><p><span>Miles</span><b>85</b></p></div>'
+          '<div class="d5m-hb"><p><em>Crew one</em><i style="--w:86" class="hb"></i></p><p><em>Crew two</em><i style="--w:74" class="hg"></i></p><p><em>Crew three</em><i style="--w:68" class="hn"></i></p></div></div><b>Summed up</b><p>What got done and what moved, in one message at 5:30.</p></div>'
+          '</div><p class="d5-x">Example business. Sample data.</p></div></section>'
+          % (''.join('<div class="cd5 d5m-c%s" style="--k:%d"><div class="d5m-ch"><i class="av av-%s">%s</i><b>%s</b><em class="pl pl-%s">%s</em></div><div class="d5m-ck">%s</div></div>'
+                     % (' on' if k == 0 else '', k, c, ini, n, v[1], v[0], ''.join('<span class="%s">%s%s</span>' % ('y' if ok else 'x', _OK if ok else _NO, t) for t, ok in cks))
+                     for k, (n, ini, c, cks, v) in enumerate(_D5M)),
+             ''.join('<div class="d5m-r"><span>%s</span>%s</div>' % (a, b) for a, b in [('Who does which jobs', '<b>By skill</b>'), ('Areas and hours', '<b>Per crew</b>'), ('Buffer between jobs', '<b>20 min</b>'), ('Tell customers about changes', '<i class="tg5"></i>'), ('Who can change the schedule', '<b>You, office</b>')]),
+             ''.join('<div class="d5m-p d5-%s"><b>%s</b><div><p>%s</p><span>%s</span></div>%s</div>' % (c, t, w, x, '<em class="pl pl-b">New</em>' if w == 'Patel' else '') for t, w, x, c in [('8:00', 'Jordan P.', 'Repair', 'g'), ('11:15', 'Patel', 'Install', 'b'), ('3:30', 'Rivera', 'Service', 'g')])))
+
+# ---- every situation: the same board, restyled; a card says what just happened ----
+_D5EV = [[('Jordan P.', 'Running 45 min long', 'r'), ('Patel', 'Moved to 11:15, told by text', 'b'), ('New number', 'Moved to 2:15, told', 'b')],
+         [('Crew three', 'Out sick today', 'r'), ('Rivera', 'Moved to crew one, 3:15', 'b'), ('Chen', 'Moved to crew two, 3:15', 'b')],
+         [('Leak call', 'Urgent, slotted at 12:15', 'r'), ('Crew three', 'Nearest free gap', 'g')],
+         [('New number', 'Waiting on a part', 'n'), ('Customer', 'Told it comes after the part', 'b')],
+         [('Ortiz', 'Swapped to crew three', 'b'), ('Chen', 'Swapped to crew one', 'b'), ('Miles saved', '14', 'g')],
+         [('Patel', 'Booked with two crews', 'b'), ('Chen', 'Moved to 1:15 to make room', 'b')],
+         [('Lee', 'Not home, visit rebooked', 'r'), ('Crew one', 'Sent on to the next job', 'b')],
+         [('Done', '7 of 8 jobs', 'g'), ('Moved', '2', 'b'), ('Rebooked', '1', 'n')]]
+DPSIT = (DPSIT.replace('<div class="dpv-done">', '%s<div class="dpv-done">' % ''.join('<div class="dpv-ev dpv-ev%d"><p>What just happened</p>%s</div>' % (k, ''.join('<div><b>%s</b><span>%s</span><i class="dot %s"></i></div>' % (a, b, c) for a, b, c in ev)) for k, ev in enumerate(_D5EV)), 1)
+         .replace(';background:var(--jc);color:#fff;box-shadow:none', ';box-shadow:0 0 0 2px #fff,0 0 0 3.5px var(--jc)'))
+DISPATCH = DPHERO + DPSTATE + DPMAP + DPSWEEP + DPBLACK + DPGRID + DPSIT + DPQ + CL
+
 
 # ---- /job-updates rebuilt: self-playing customer thread, one-tap split, progress-bar transition, afternoon two ways ----
 p = BY['job-updates']
@@ -7002,6 +7273,39 @@ def _jghost(svg):
     gh = ''.join('<path class="js-gh" d="%s"/>' % d for d in _r.findall(r'<path class="js-[lrt]" d="([^"]+)"/>', svg))
     return svg.replace('<g class="js-b', gh + '<g class="js-b', 1)
 JUBLACK = JUBLACK.replace(_jstair(), _jghost(_jstair()))
+JOB_UPDATES = JUHERO + JUSTATE + JUTAP + JUBAR + JUBLACK + JUDAY + JUSET + JUQ + CL
+
+# ==== Job updates round 9: hero and exceptions in the homepage's language ====
+_J9L = [('KA', 'Kim A.', '2:10 PM &middot; Repair', 'On the way', 'b', 1), ('LE', 'Lee', '3:30 PM &middot; Install', 'Booked', 'n', 0),
+        ('OR', 'Ortiz', '11:00 AM &middot; Service', 'Done', 'g', 0), ('RI', 'Rivera', '9:00 AM &middot; Repair', 'Done', 'g', 0), ('CH', 'Chen', '4:15 PM &middot; Estimate', 'Booked', 'n', 0)]
+_J9F = [('Booking confirmed', 'Sent automatically', 'Mon 10:02 AM', 'n', 1), ('On the way, arriving 2:10', 'Sent when Alex tapped', 'Thu 1:48 PM', 'b', 2),
+        ('Running late, new time 2:25', 'Sent when the job before ran over', 'Thu 2:02 PM', 'r', 3), ('Kim replied', '&ldquo;No problem, thanks for the heads-up&rdquo;', 'Thu 2:03 PM', 'n', 4),
+        ('Work started', 'Logged when Alex arrived', 'Thu 2:31 PM', 'b', 5), ('Done, with two photos', 'Sent when Alex tapped done', 'Thu 3:54 PM', 'g', 6)]
+JUHERO = ('<section class="d5h j9h"><div class="w d5h-t"><p class="fu-lab">Job updates</p><h1>Customers know when you are coming.</h1><div class="d5h-s"><p class="sub">%s</p><div class="cta">%s%s</div></div></div>'
+          '<div class="w d5h-b"><div class="d5h-band"><div class="d5w j9w">'
+          '<div class="d5w-bar"><i></i><i></i><i></i>@@MARK@@<b>Cinder Revenue</b><span>Job updates &middot; Thursday</span><em>Example business. Sample data.</em></div>'
+          '<div class="j9-in"><div class="j9-list"><p>Today&rsquo;s visits</p>%s</div>'
+          '<div class="j9-rec"><div class="j9-rh"><i class="av av-b">KA</i><div><h4>Kim A.</h4><span>14 Elm Ct &middot; Repair with Alex &middot; Thursday, 1 to 3 PM</span></div></div>'
+          '<div class="j9-trk"><div class="j9-seg">%s</div><i class="j9-fill"></i></div>'
+          '<div class="j9-tabs"><b>Activity</b><span>Texts your office typed <em>0</em></span><span>Calls from Kim <em>0</em></span></div>'
+          '<div class="j9-feed">%s</div></div></div></div>'
+          '<div class="d5f j9ph"><div class="j9ph-h"><b>Kim A.</b><span>Text messages</span></div>%s</div>'
+          '</div></div></section>'
+          % ('Customers get told when the crew is on the way, when the job starts and when it is done, without anyone in your office sending a text.', BOOK, AUDITLINK,
+             ''.join('<div class="j9-li%s"><i class="av av-%s">%s</i><div><b>%s</b><span>%s</span></div><em class="pl pl-%s">%s</em></div>' % (' on' if on else '', c, ini, n, t, c, st) for ini, n, t, st, c, on in _J9L),
+             ''.join('<span>%s</span>' % t for t in ('Booked', 'On the way', 'Started', 'Done')),
+             ''.join('<div class="j9-ev jux%d"><i class="dot %s"></i><div><b>%s</b><span>%s</span></div><em>%s</em></div>' % (k, c, a, b, w) for a, b, w, c, k in _J9F),
+             ''.join('<div class="j9b jux%d %s"><p>%s</p></div>' % (k + 1, 'me' if c == 'o' else 'them', ap(t)) for k, (c, t, when) in enumerate(_JM)) + '<div class="j9pics jux6"><i></i><i></i></div>')).replace('@@MARK@@', H.mark)
+
+_J9X = {'The crew is early': ('Change', 'b'), 'A part needs ordering': ('Waiting', 'n'), 'A multi-day job': ('Daily', 'b'), "They're not home": ('Access', 'r'),
+        'A question during the job': ('Question', 'b'), 'Weather delays outdoor work': ('Delay', 'r'), 'A change to the scope': ('Approval', 'r'), 'The visit is moved': ('Change', 'b')}
+JUDAY = ('<section class="j9d"><div class="w d5-i"><div class="d5-h"><p class="fu-lab">Every situation</p><h2>When the day does not go to plan.</h2>'
+         '<p>Eight things that go sideways on a normal week. Each one gets its own message, sent at the moment it happens.</p></div>'
+         '<div class="d5-band"><div class="j9d-g"><div class="cd5 j9d-t"><div class="cd5-h"><b>Exceptions</b><span>Example messages. Your wording replaces these.</span></div>'
+         '<div class="j9d-hd"><span>Situation</span><span>What happens</span></div>%s</div>'
+         '<div class="d5f j9d-ph"><div class="j9ph-h"><b>To the customer</b><span>Text message</span></div><div class="j9d-ms">%s</div></div></div></div></div></section>'
+         % (''.join('<div class="j9d-r" style="--k:%d"><div><em class="pl pl-%s">%s</em><b>%s</b></div><p>%s</p></div>' % (k, _J9X.get(a, ('Update', 'n'))[1], _J9X.get(a, ('Update', 'n'))[0], ap(a), ap(b)) for k, (a, b) in enumerate(_jdh)),
+            ''.join('<div class="j9d-m" style="--k:%d"><span>%s</span><p>%s</p></div>' % (k, ap(a), ap(_jdm.get(a, b))) for k, (a, b) in enumerate(_jdh))))
 JOB_UPDATES = JUHERO + JUSTATE + JUTAP + JUBAR + JUBLACK + JUDAY + JUSET + JUQ + CL
 
 PAGES = [
