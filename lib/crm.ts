@@ -240,6 +240,8 @@ export function cleanOwnerSetup(input: unknown): Record<string, string> {
   // The agent's settings. Free text stays short; numbers stay in the ranges the engine can honour.
   pick("hours", undefined, 120); pick("rules", undefined, 400); pick("questions", undefined, 400); pick("prices", undefined, 400); pick("tone", undefined, 300); pick("avoid", undefined, 300); pick("financing", undefined, 200); pick("handoff", undefined, 300);
   pick("lang", ["", "en", "es", "both"]);
+  // Which of the automations in Settings the owner turned off (keys from lib/automation-catalog).
+  if (typeof r.auto_off === "string") out.auto_off = [...new Set(r.auto_off.split(",").map(k => k.trim()).filter(k => /^[a-z_]{2,30}$/.test(k)))].slice(0, 60).join(",");
   const int = (k: string, lo: number, hi: number) => { if (r[k] === undefined) return; const n = Math.round(Number(String(r[k]).replace(/[^\d.]/g, ""))); out[k] = Number.isFinite(n) && n >= lo && n <= hi ? String(n) : ""; };
   int("book_lead_hours", 1, 72); int("book_per_day", 1, 8); int("book_buffer_min", 0, 120);
   if (r.quote_days !== undefined) out.quote_days = parseDayList(r.quote_days, 6, 60).join(",");

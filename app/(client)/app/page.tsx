@@ -168,8 +168,10 @@ function SignIn({ onIn, onDemo }: { onIn: () => void; onDemo: () => void }) {
 type Open = { kind: "record"; id: string; ask?: "quoted" | "won"; view?: "activity" | "job"; draft?: string } | { kind: "thread"; id: string } | { kind: "quote"; id: string } | null;
 // Five places. Everything else is a view inside one of them: Quotes and Customers under Jobs, Plans and Numbers under Money,
 // Sam, Help and moving in under Settings. Quick search (⌘K) reaches all of it.
-const SECTIONS: { k: Tab; l: string; ic: string }[] = [{ k: "today", l: "Today", ic: "home" }, { k: "inbox", l: "Inbox", ic: "chat" }, { k: "jobs", l: "Jobs", ic: "jobs" }, { k: "calendar", l: "Calendar", ic: "cal" }, { k: "invoices", l: "Money", ic: "dollar" }];
-const PLACE: Partial<Record<Tab, Tab>> = { customers: "jobs", quotes: "jobs", plans: "invoices", numbers: "invoices", sam: "system", help: "system", switch: "system", from: "system" };
+const SECTIONS: { k: Tab; l: string; ic: string }[] = [{ k: "today", l: "Today", ic: "home" }, { k: "inbox", l: "Inbox", ic: "chat" }, { k: "jobs", l: "Jobs", ic: "jobs" }, { k: "quotes", l: "Quotes", ic: "quote" }, { k: "calendar", l: "Calendar", ic: "cal" }, { k: "invoices", l: "Money", ic: "dollar" }, { k: "customers", l: "Customers", ic: "users" }, { k: "plans", l: "Service plans", ic: "clock" }, { k: "numbers", l: "Numbers", ic: "bars" }];
+// The phone has room for five; the rest are one tap away under More.
+const PHONE_TABS: Tab[] = ["today", "inbox", "jobs", "calendar", "invoices"];
+const PLACE: Partial<Record<Tab, Tab>> = { sam: "system", help: "system", switch: "system", from: "system" };
 
 export default function CinderApp() {
   const [state, setState] = useState<"loading" | "out" | "in">("loading");
@@ -290,23 +292,16 @@ export default function CinderApp() {
     onDone={() => setSetupDone(true)} onClose={() => { setSetupOpen(false); setSetupDone(true); setTab("jobs"); window.scrollTo(0, 0); void load(project, "jobs"); }} />;
 
   const mailN = crew ? 0 : mailWaiting(d).length;
-  const counts: Partial<Record<Tab, number>> = { inbox: L.needs + mailN, calendar: due.length, invoices: owed };
+  const counts: Partial<Record<Tab, number>> = { inbox: L.needs + mailN, calendar: due.length, invoices: owed, quotes: cards.filter(c => c.stage === "quoted" && c.quote && !c.pastCustomer).length };
   // The place you're in: a quote is Jobs, a conversation is Inbox, a record is Jobs.
-  const here: Tab = !open ? (PLACE[tab] ?? tab) : open.kind === "thread" ? "inbox" : "jobs";
+  const here: Tab = !open ? (PLACE[tab] ?? tab) : open.kind === "thread" ? "inbox" : open.kind === "quote" ? "quotes" : tab === "customers" ? "customers" : "jobs";
   const places = crew ? SECTIONS.filter(s => s.k === "inbox" || s.k === "jobs" || s.k === "calendar") : SECTIONS;
-  const quotesOut = cards.filter(c => c.stage === "quoted" && c.quote && !c.pastCustomer).length;
-  const views: View[] | undefined = open || crew ? undefined
+    const views: View[] | undefined = open || crew ? undefined
     : here === "jobs" ? [
-      { k: "open", l: "Open", n: jobCounts.open, on: tab === "jobs" && jobsView === "open", go: () => { setJobsView("open"); goTab("jobs"); } },
-      { k: "won", l: "Won", n: jobCounts.won, on: tab === "jobs" && jobsView === "won", go: () => { setJobsView("won"); goTab("jobs"); } },
-      { k: "quotes", l: "Quotes", n: quotesOut, on: tab === "quotes", go: () => goTab("quotes") },
-      { k: "customers", l: "Customers", n: jobCounts.all, on: tab === "customers", go: () => goTab("customers") }]
-    : here === "invoices" ? [
-      { k: "invoices", l: "Invoices", n: owed, on: tab === "invoices", go: () => goTab("invoices") },
-      { k: "plans", l: "Service plans", on: tab === "plans", go: () => goTab("plans") },
-      { k: "numbers", l: "Numbers", on: tab === "numbers", go: () => goTab("numbers") }]
+      { k: "open", l: "Open", n: jobCounts.open, on: jobsView === "open", go: () => setJobsView("open") },
+      { k: "won", l: "Won", n: jobCounts.won, on: jobsView === "won", go: () => setJobsView("won") }]
     : here === "system" ? [
-      ...(["connections", "tools", "agent", "account"] as SysView[]).map(v => ({ k: v, l: v === "connections" ? "Connections" : v === "tools" ? "Tools" : v === "agent" ? "Agent" : "Account", on: tab === "system" && sysView === v, go: () => { setSysView(v); goTab("system"); } })),
+      ...(["connections", "automations", "tools", "agent", "account"] as SysView[]).map(v => ({ k: v, l: v === "connections" ? "Connections" : v === "automations" ? "Automations" : v === "tools" ? "Tools" : v === "agent" ? "Agent" : "Account", on: tab === "system" && sysView === v, go: () => { setSysView(v); goTab("system"); } })),
       { k: "sam", l: "Sam", n: d.unreadFromSam, on: tab === "sam", go: () => goTab("sam") },
       { k: "switch", l: "Move in", on: tab === "switch" || tab === "from", go: () => goTab("switch") },
       { k: "help", l: "Help", on: tab === "help", go: () => goTab("help") }]
@@ -327,7 +322,7 @@ export default function CinderApp() {
   else if (tab === "calendar") page = <CalendarScreen d={d} biz={biz} project={project} api={api} toast={toast} reload={reload} go={go} wide={wide} />;
   else if (tab === "invoices") page = <MoneyScreen d={d} go={go} wide={wide} biz={biz} project={project} api={api} toast={toast} reload={reload} />;
   else if (tab === "numbers") page = <ReportsScreen d={d} biz={biz} go={go} project={project} api={api} toast={toast} reload={reload} onWinback={() => setSheet("winback")} />;
-  else if (tab === "system") page = <SystemScreen view={sysView} d={d} biz={biz} go={go} push={push} onPush={() => void enablePush()} toast={toast} api={api} project={project} reload={reload} demo={demo} onSignOut={signOut} />;
+  else if (tab === "system") page = <SystemScreen view={sysView} onView={setSysView} d={d} biz={biz} go={go} push={push} onPush={() => void enablePush()} toast={toast} api={api} project={project} reload={reload} demo={demo} onSignOut={signOut} />;
   else if (tab === "more") page = <MoreScreen d={d} go={go} owed={owed} />;
   else if (tab === "help") page = <SystemScreen key="help" view="help" d={d} biz={biz} go={go} push={push} onPush={() => void enablePush()} toast={toast} api={api} project={project} reload={reload} demo={demo} onSignOut={signOut} />;
   else page = <SamScreen d={d} project={project} api={api} toast={toast} reload={reload} go={go} />;
@@ -367,7 +362,7 @@ export default function CinderApp() {
       <div className={"page" + (open ? " has-open" : "")} role="main"><ShellCtx.Provider value={shellCtx}>{page}</ShellCtx.Provider></div>
     </div>
     <nav className="k-tabs" aria-label="Places">
-      {places.map(t => { const on = here === t.k, n = t.k === "inbox" ? counts.inbox : undefined;
+      {places.filter(t => crew || PHONE_TABS.includes(t.k)).map(t => { const on = here === t.k, n = t.k === "inbox" ? counts.inbox : undefined;
         return <button key={t.k} type="button" className={on ? "on" : ""} aria-current={on ? "page" : undefined} onClick={() => goTab(t.k)}>
           <Icon name={t.ic} size={21} />{t.l}{n ? <em>{n}</em> : null}</button>; })}
     </nav>

@@ -1,0 +1,65 @@
+// Everything Cinder builds for a business (the same 32 as cinderrevenue.com/everything), as switches in Settings.
+// The owner turns each one on or off; `needs` names the connection it can't run without. Shared by the app and the server.
+
+export type AutoNeed = "number" | "calendar" | "quickbooks" | "reviewLink" | "payLink" | "sam";
+export type AutoItem = { key: string; name: string; does: string; needs?: AutoNeed };
+export type AutoGroup = { key: string; name: string; items: AutoItem[] };
+
+export const AUTOMATIONS: AutoGroup[] = [
+  { key: "front", name: "Front desk", items: [
+    { key: "answering", name: "Answering", does: "Every call and message gets a reply in seconds.", needs: "number" },
+    { key: "phone_agent", name: "Phone agent", does: "A voice assistant picks up when you can't.", needs: "sam" },
+    { key: "web_chat", name: "Website chat", does: "Visitors get an answer while they're still on the page." },
+    { key: "dms", name: "Messages and DMs", does: "Facebook, Instagram and Google messages, answered.", needs: "sam" },
+    { key: "vetting", name: "Lead vetting", does: "The serious ones reach you first." },
+    { key: "after_hours", name: "After hours", does: "Nights and weekends, covered.", needs: "number" },
+  ] },
+  { key: "calendar", name: "Calendar", items: [
+    { key: "booking", name: "Booking", does: "Serious leads land on your calendar and show up.", needs: "calendar" },
+    { key: "reminders", name: "Reminders", does: "Fewer no-shows.", needs: "number" },
+    { key: "dispatch", name: "Scheduling and dispatch", does: "The right crew on the right job." },
+    { key: "job_updates", name: "Job updates", does: "Customers know when you're coming.", needs: "number" },
+  ] },
+  { key: "quotes", name: "Quotes", items: [
+    { key: "estimates", name: "Estimates", does: "The estimate goes out the same day." },
+    { key: "proposals", name: "Proposals", does: "A proposal that looks like you spent an hour on it." },
+    { key: "follow_up", name: "Follow-up", does: "Every quote and invoice gets chased until it's settled.", needs: "number" },
+  ] },
+  { key: "money", name: "Money", items: [
+    { key: "invoices", name: "Invoices", does: "Invoices go out and get chased.", needs: "payLink" },
+    { key: "bookkeeping", name: "Bookkeeping prep", does: "Receipts sorted before your accountant asks.", needs: "quickbooks" },
+  ] },
+  { key: "after", name: "After the job", items: [
+    { key: "reviews", name: "Reviews", does: "Every happy customer gets asked for a review.", needs: "reviewLink" },
+    { key: "review_replies", name: "Review replies", does: "Every review gets a reply.", needs: "sam" },
+    { key: "winbacks", name: "Win-backs", does: "Old customers hear from you again." },
+    { key: "service_reminders", name: "Service reminders", does: "Customers get reminded when it's time again." },
+    { key: "referrals", name: "Referrals", does: "Happy customers get asked to send a neighbor." },
+    { key: "campaigns", name: "Email and text campaigns", does: "Your own list, put to work." },
+  ] },
+  { key: "found", name: "Getting found", items: [
+    { key: "website", name: "Website", does: "A site that turns visitors into booked jobs.", needs: "sam" },
+    { key: "local_search", name: "Local search", does: "Your Google profile, kept current.", needs: "sam" },
+    { key: "photo_posts", name: "Job photos to posts", does: "Finished jobs turn into posts.", needs: "sam" },
+  ] },
+  { key: "team", name: "Team and office", items: [
+    { key: "hiring", name: "Hiring", does: "Applicants screened before you pick up the phone.", needs: "sam" },
+    { key: "team_assistant", name: "Team assistant", does: "Your crew asks, your own playbook answers.", needs: "sam" },
+    { key: "field_notes", name: "Field notes", does: "Talk for a minute, get the job notes written." },
+    { key: "reports", name: "Reports", does: "Your numbers, every Monday." },
+    { key: "call_review", name: "Call review", does: "Every call read, the ones that matter flagged.", needs: "sam" },
+  ] },
+  { key: "custom", name: "Custom", items: [
+    { key: "custom_agents", name: "Custom agents", does: "An agent built for one job in your business.", needs: "sam" },
+    { key: "connections", name: "Tool connections", does: "Your calendar, your books and your lead sources, wired together." },
+    { key: "custom_builds", name: "Custom builds", does: "If it doesn't need a person, it can be built.", needs: "sam" },
+  ] },
+];
+
+export const AUTO_KEYS: string[] = AUTOMATIONS.flatMap(g => g.items.map(i => i.key));
+
+/** The switches stored as the keys turned off, so anything new starts on. */
+export function readAutoOff(v: unknown): Set<string> {
+  return new Set(String(v ?? "").split(",").map(s => s.trim()).filter(k => AUTO_KEYS.includes(k)));
+}
+export const autoOn = (setup: Record<string, unknown> | null | undefined, key: string) => !readAutoOff(setup?.auto_off).has(key);
