@@ -170,3 +170,7 @@
 .j12a-f{overflow-x:auto}.x-l{border-right:0;border-bottom:1px solid var(--ln)}.x-li{height:48px}.x-p{min-height:300px}.c-row{grid-template-columns:repeat(3,minmax(0,1fr))}
 .j12s-ln{display:none}.j12s-n>i{display:none}.j12s-l{padding-top:0}
 }
+
+/* homepage hero: the window at full desktop size, like Dispatch */
+@media(min-width:1181px){.hm-g{min-height:620px}
+.hm-x.sp-live .hm-w{transform:translateY(var(--dn)) scale(calc(1 - min(var(--p,0)*2.4,1)*.19))}}
