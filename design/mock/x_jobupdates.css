@@ -1,0 +1,27 @@
+/* ===== Job updates on Attio's changelog and help centre layouts (xj) ===== */
+.xj-h .ak-hci{min-height:0;padding-bottom:40px}
+.xj-h .ak-hcb{background:linear-gradient(180deg,#fff,#f6f6f8)}
+.xj-row{max-width:1200px;margin:0 auto}.xj-rl{display:flex;justify-content:space-between;padding:0 4px 14px;font-size:12.5px;color:#8f9197}.xj-rl u{text-decoration:none;font:500 10.5px/1 "Geist Mono",monospace;color:#9a9da3}
+.xj-us{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px}
+.xj-u{position:relative;padding:14px;display:flex;flex-direction:column;gap:6px;animation:xju .6s ease calc(var(--k) * .35s + .3s) both}
+.xj-u em{font:500 11px "Geist Mono",monospace;font-style:normal;color:#9a9da3}.xj-uv{height:110px;display:grid;place-items:center;margin:6px 0 8px;border-radius:8px;background:#f6f6f7;background-image:radial-gradient(rgba(29,30,32,.09) 1px,transparent 1.2px);background-size:12px 12px}
+.xj-uv .bz-ic{width:46px;height:46px;border-radius:14px}.xj-uv svg{width:22px;height:22px}
+.xj-u b{font-size:14px}.xj-u span{font-size:12.5px;line-height:1.45;color:#6b6f76}
+.xj-u::after{content:"";position:absolute;left:100%;top:30px;width:14px;border-top:1px dashed #c9ccd1}.xj-u:last-child::after{display:none}
+@keyframes xju{from{opacity:0;transform:translateY(10px)}}
+/* drawings 2x2 */
+.xj-d{background:#fff;border-bottom:1px solid var(--ln)}
+.xj-di{padding:clamp(90px,9vw,150px) var(--pad) 52px;border-left:1px solid var(--ln);border-right:1px solid var(--ln);box-sizing:border-box}
+.xj-dg{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--ln);border-bottom:0;box-sizing:border-box}
+.xj-dc{padding:30px 32px 40px;border-bottom:1px solid var(--ln)}.xj-dc:nth-child(odd){border-right:1px solid var(--ln)}
+.xj-dv{height:240px;display:grid;place-items:center}.xj-dv svg{width:min(300px,90%);height:auto}
+.xj-dv svg *{fill:none;stroke:#b9bcc2;stroke-width:1.2}.xj-dv svg .k{stroke:#1d1e20;stroke-width:1.8}.xj-dv svg circle.k{fill:#1d1e20}
+.xj-dc b{display:block;margin-top:18px;font-size:15.5px;font-weight:600}.xj-dc p{margin:5px 0 0;font-size:14.5px;line-height:1.5;color:#7a7e85;max-width:26em}
+/* thread */
+.xj-th{width:min(420px,100%);padding:16px;display:flex;flex-direction:column;gap:7px}
+.xj-thh{display:flex;align-items:center;gap:8px;padding-bottom:12px;margin-bottom:4px;border-bottom:1px solid #f0f1f3;font-size:13.5px}.xj-thh svg{width:16px;height:16px}.xj-thh span{margin-left:auto;font-size:12px;color:#8f9197}
+.xj-th p{margin:0;max-width:82%;padding:9px 12px;border-radius:14px;font-size:13px;line-height:1.45}.xj-th .o{align-self:flex-start;background:#f1f2f4;border-bottom-left-radius:4px}
+.xj-th .i{align-self:flex-end;background:#266df0;color:#fff;border-bottom-right-radius:4px}.xj-th em{font-style:normal;font-size:11px;color:#9a9da3;margin:-2px 0 4px 4px}
+.xj-ph{display:flex;gap:6px}.xj-ph i{width:62px;height:62px;border-radius:9px;background:linear-gradient(135deg,#dfe6f3,#c9d4ea)}.xj-ph i:nth-child(2){background:linear-gradient(135deg,#e2f3f1,#c3e2de)}.xj-ph i:nth-child(3){background:linear-gradient(135deg,#f3efff,#d9d1fb)}
+@media(max-width:860px){.xj-us{grid-template-columns:repeat(5,200px);overflow-x:auto;padding-bottom:6px}.xj-h .ak-hcb{padding-left:12px;padding-right:0;background:none}.xj-u::after{display:none}
+.xj-dg{grid-template-columns:minmax(0,1fr)}.xj-dc:nth-child(odd){border-right:0}.xj-dc{padding:20px 16px 28px}}

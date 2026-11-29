@@ -6121,6 +6121,9 @@ CSS += open(pathlib.Path(__file__).with_name('v23.css')).read()
 CSS += open(pathlib.Path(__file__).with_name('v24.css')).read()
 CSS += open(pathlib.Path(__file__).with_name('v25.css')).read()
 CSS += open(pathlib.Path(__file__).with_name('v26.css')).read()
+CSS += open(pathlib.Path(__file__).with_name('ak.css')).read()
+for _f in sorted(pathlib.Path(__file__).parent.glob('x_*.css')):
+    CSS += open(_f).read()
 (out / 'assets/light-pages.css').write_text(re.sub(r'(?<![\w"])Georgia', '"Newsreader",Georgia', CSS).strip() + '\n')
 V = hashlib.sha1(CSS.encode()).hexdigest()[:8]
 PCSS = 'light-pages.css?v=' + V
@@ -7341,6 +7344,9 @@ exec(open(pathlib.Path(__file__).with_name('pg_v23.py')).read())
 exec(open(pathlib.Path(__file__).with_name('pg_v24.py')).read())
 exec(open(pathlib.Path(__file__).with_name('pg_v25.py')).read())
 exec(open(pathlib.Path(__file__).with_name('pg_v26.py')).read())
+exec(open(pathlib.Path(__file__).with_name('pg_ak.py')).read())
+for _f in sorted(pathlib.Path(__file__).parent.glob('pg_x_*.py')):
+    exec(open(_f).read())
 PAGES = [
     ('everything', 'Everything we build', 'Every build Cinder makes for service businesses, in eight parts of the business. Each one is made for the business it goes into, and your free audit decides which ones you need.', EVERYTHING),
     ('websites', 'Websites', 'A website built for your business that loads fast on a phone, says what you do, and books the estimate from the page.', WEBSITES),
@@ -7390,6 +7396,8 @@ PAGES = [
 if __name__ == '__main__':
     SIDE.pop('websites', None); SIDE.pop('phone-agent', None); SIDE.pop('website-chat', None); SIDE.pop('social-messages', None); SIDE.pop('after-hours', None); SIDE.pop('reminders', None); SIDE.pop('dispatch', None); SIDE.pop('job-updates', None)
     for slug, title, desc, body in PAGES:
+        if slug in AKNEW:   # rebuilt on an Attio page layout: nothing else touches these
+            (out / (slug + '.html')).write_text(page(title, desc, '/' + slug, plug(slug, body), css=PCSS, index=True)); continue
         _b = plug(slug, body) if slug in ('reminders', 'after-hours', 'answering', 'phone-agent', 'website-chat', 'social-messages', 'lead-vetting', 'booking', 'estimates', 'invoicing', 'reviews') else plug(slug, liven(slug, trans(slug, figs(slug, full(slug, flag(slug, body))))))
         _b = re.sub(r'(<section class="pt [^"]*") data-sp', r'\1', _b)
         if slug == 'answering':
