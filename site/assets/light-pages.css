@@ -4729,3 +4729,19 @@ opacity:var(--w);transform:translateY(calc(-50% + (1 - var(--w))*40px))}}
 @media(max-width:860px){.aw-rc{display:none}.aw-rli{display:block;border-top:1px solid #1d1e20}
 .aw-rli p{display:grid;grid-template-columns:70px minmax(0,1fr);gap:12px;margin:0;padding:14px 0;border-bottom:1px solid var(--ln)}
 .aw-rli b{font-size:20px;font-weight:600;letter-spacing:-.02em;color:#1d1e20}.aw-rli b.b{color:#266df0}.aw-rli b.r{color:#e5484e}.aw-rli span{font-size:14px;line-height:1.45;color:#3a3c40}}
+/* bubble transition: a full field of incoming messages pulls into one reply */
+.aw-bp{background-image:radial-gradient(rgba(29,30,32,calc(.14 * (1 - var(--v)))) 1px,transparent 1.3px);background-size:22px 22px}
+.aw-b{--c:clamp(0,calc(var(--p,0)*2.3),1)}
+.aw-bf{position:absolute;inset:0;pointer-events:none}
+.aw-bi{position:absolute;white-space:nowrap;transform:translate(-50%,-50%) translate(calc(var(--dx)*1vw*var(--c)),calc(var(--dy)*1vh*var(--c))) scale(calc(1 - var(--c)*.5));
+  opacity:calc(1 - var(--c)*1.15);will-change:transform}
+.aw-bm{padding:9px 13px;border-radius:16px;border-bottom-right-radius:4px;background:#266df0;color:#fff;font:400 14px/1.3 Inter,sans-serif;box-shadow:0 10px 24px -14px rgba(38,109,240,.6)}
+.aw-bc{padding:6px 10px;border-radius:8px;background:#fff;color:#3a3c40;font:500 11px/1.2 "Geist Mono",monospace;box-shadow:0 0 0 1px rgba(23,24,26,.12),0 8px 18px -12px rgba(16,17,19,.3)}
+.aw-bk{position:absolute;left:0;right:0;top:calc(50% + 52px);margin:0;text-align:center;font:500 11px/1 "Geist Mono",monospace;color:#8f9197;opacity:calc(1 - var(--c)*2)}
+.aw-bb{z-index:1}
+@media(max-width:860px){.aw-bi:nth-child(3n){display:none}.aw-bm{font-size:12.5px}}
+@media(prefers-reduced-motion:reduce){.aw-bi{transition:none}}
+.aw-bt{opacity:clamp(0,calc((var(--v) - .82)*7),1)}
+@media(max-width:860px){.aw-bi{left:calc(20% + var(--x)*.6%)!important;max-width:40vw;white-space:normal;text-align:center}.aw-bi:nth-child(3n){display:none}}
+@media(max-width:860px){.aw-bi:nth-child(3n){display:block}.aw-bi:nth-child(3),.aw-bi:nth-child(5),.aw-bi:nth-child(7),.aw-bi:nth-child(10),.aw-bi:nth-child(11),.aw-bi:nth-child(13),.aw-bi:nth-child(14){display:none}}
+@media(max-width:860px){.aw-bi:nth-child(12){display:none}.aw-bi:nth-child(13){display:block}}

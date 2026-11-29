@@ -60,8 +60,17 @@ def _aw_race():
 
 
 def _aw_bubble():
-    return ('<section class="aw-b" data-sp><div class="aw-bp"><div class="aw-bb"><span>Booked: Thu 9 AM.</span></div>'
-            '<div class="aw-bt"><p>[Every channel]</p><h2>Wherever they reach you, the reply comes from you.</h2></div></div></section>')
+    # the screen starts full of what comes in: messages and channel tags from everywhere. Scrolling pulls them into one reply,
+    # and that reply grows until it is the page.
+    bits = [('m', 'Can you come Thursday?', 12, 22), ('c', 'Missed call &middot; 2:41 PM', 30, 13), ('m', 'Need a quote for some repair work', 64, 16),
+            ('c', 'Form &middot; Quote request', 82, 28), ('m', 'How much for a visit?', 8, 46), ('c', 'Facebook &middot; Lead ad', 22, 66),
+            ('m', 'Hola, ¿pueden venir esta semana?', 74, 44), ('c', 'Angi &middot; New request', 86, 62), ('m', 'Is anyone available tomorrow?', 40, 80),
+            ('c', 'Thumbtack &middot; Quote', 62, 84), ('m', 'Calling about the estimate', 16, 84), ('c', 'Text &middot; 11:52 PM', 46, 26),
+            ('m', 'Around $8k', 30, 40), ('c', 'Missed call &middot; 7:05 AM', 70, 70)]
+    f = ''.join('<span class="aw-bi aw-b%s" style="left:%d%%;top:%d%%;--x:%d;--dx:%d;--dy:%d;--i:%d">%s</span>' % (k, x, y, x, 50 - x, 50 - y, i, t) for i, (k, t, x, y) in enumerate(bits))
+    return ('<section class="aw-b" data-sp><div class="aw-bp"><div class="aw-bf" aria-hidden="true">%s</div><div class="aw-bb"><span>Booked: Thu 9 AM.</span></div>'
+            '<p class="aw-bk">[Everything that came in today]</p>'
+            '<div class="aw-bt"><p>[Every channel]</p><h2>Wherever they reach you, the reply comes from you.</h2></div></div></section>' % f)
 
 
 def _aw_lines():
