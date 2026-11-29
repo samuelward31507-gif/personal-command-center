@@ -68,7 +68,7 @@ def _aw_bubble():
             ('c', 'Thumbtack &middot; Quote', 62, 84), ('m', 'Calling about the estimate', 16, 84), ('c', 'Text &middot; 11:52 PM', 46, 26),
             ('m', 'Around $8k', 30, 40), ('c', 'Missed call &middot; 7:05 AM', 70, 70)]
     f = ''.join('<span class="aw-bi aw-b%s" style="left:%d%%;top:%d%%;--x:%d;--dx:%d;--dy:%d;--i:%d">%s</span>' % (k, x, y, x, 50 - x, 50 - y, i, t) for i, (k, t, x, y) in enumerate(bits))
-    return ('<section class="aw-b" data-sp><div class="aw-bp"><div class="aw-bf" aria-hidden="true">%s</div><div class="aw-bb"><span>Booked: Thu 9 AM.</span></div>'
+    return ('<section class="aw-b" data-sp="all"><div class="aw-bp"><div class="aw-bf" aria-hidden="true">%s</div><div class="aw-bb"><span>Booked: Thu 9 AM.</span></div>'
             '<p class="aw-bk">[Everything that came in today]</p>'
             '<div class="aw-bt"><p>[Every channel]</p><h2>Wherever they reach you, the reply comes from you.</h2></div></div></section>' % f)
 
