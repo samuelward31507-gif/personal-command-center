@@ -316,23 +316,49 @@ WHEEL = ('<svg class="bd-w" viewBox="0 0 520 412" role="img" aria-label="Eight p
          '<g class="bd-k">%s</g>%s%s%s<text class="bd-c1" x="%d" y="%d" text-anchor="middle">Example audit</text>'
          '<text class="bd-c2" x="%d" y="%d" text-anchor="middle">5 of 8</text></svg>' % (ring, spokes, nodes, labels, CX, CY - 8, CX, CY + 20))
 def _pv_stack():
-    # eight plates, one per part of the business. Each is drawn as a flat square with its own pattern and laid over by a CSS matrix,
-    # so the first one can start face-on as a dotted panel and tip into place, and the rest set down above it.
-    def inner(k):
-        t = k % 4
-        if t == 0:
-            return ''.join('<circle class="dt" cx="%d" cy="%d" r="1.7"/>' % (x, y) for x in range(-90, 91, 30) for y in range(-90, 91, 30))
-        if t == 1:
-            return '<circle r="30"/><circle r="60"/><circle class="ds" r="90"/><rect class="q" x="-4" y="-4" width="8" height="8"/>'
-        if t == 2:
-            return ''.join('<path class="%s" d="M-90 %d H90"/>' % ('ds' if n % 2 else '', y) for n, y in enumerate(range(-90, 91, 30)))
-        return ('<path d="M-60 -50 L40 -66 L58 44 L-44 62 Z"/>' + ''.join('<circle class="nb" cx="%d" cy="%d" r="9"/><circle class="dt" cx="%d" cy="%d" r="2.4"/>' % (x, y, x, y) for x, y in ((-60, -50), (40, -66), (58, 44), (-44, 62))))
-    ys = [476 - k * 52 for k in range(8)]
-    guides = ''.join('<path class="gd" d="M%d %d V%d"/>' % (x, ys[-1], ys[0]) for x in (68, 372)) + '<path class="gd" d="M220 %d V%d"/>' % (ys[-1] - 30, ys[0] + 30)
-    plates = ''.join('<g class="pt8" style="--i:%d;--y:%d"><rect class="pl" x="-108" y="-108" width="216" height="216"/>%s</g>' % (k, y, inner(k)) for k, y in enumerate(ys))
-    labels = ''.join('<text style="--i:%d" x="386" y="%d">%s</text>' % (k, y + 4, n.upper()) for k, (y, (n, _, _, _, _)) in enumerate(zip(ys, PARTS)))
-    return '<svg class="pv-d" viewBox="0 0 520 600" aria-hidden="true">%s%s%s</svg>' % (guides, plates, labels)
-
+    # eight flat grey drawings, one per part of the business. Each fades up as its part scrolls into view.
+    R = lambda x, y, w, h, c='ya', r=6: '<rect class="%s" x="%d" y="%d" width="%d" height="%d" rx="%d"/>' % (c, x, y, w, h, r)
+    L = lambda x, y, w, c='yf': '<rect class="%s" x="%d" y="%d" width="%d" height="6" rx="3"/>' % (c, x, y, w)
+    P = lambda d, c='ya': '<path class="%s" d="%s"/>' % (c, d)
+    C = lambda x, y, r, c='ya': '<circle class="%s" cx="%d" cy="%d" r="%d"/>' % (c, x, y, r)
+    d = [
+      # getting found: a search, three results, the first one is you, and the pin
+      R(120, 170, 280, 230, 'yc', 14) + P('M120 202 H400') + C(140, 186, 4, 'yf') + C(154, 186, 4, 'yf') + C(168, 186, 4, 'yf')
+      + R(144, 222, 232, 30, 'ya', 15) + C(164, 237, 6) + P('M168 241 l5 5') + L(180, 234, 90)
+      + R(144, 270, 232, 40, 'yw', 8) + L(158, 282, 120, 'yg') + L(158, 294, 80)
+      + ''.join(R(144, y, 232, 30, 'ya', 8) + L(158, y + 12, w) for y, w in ((320, 100), (358, 130)))
+      + P('M420 150 c0 -22 36 -22 36 0 c0 18 -18 30 -18 44 c0 -14 -18 -26 -18 -44 z', 'ya') + C(438, 150, 6, 'yf') + P('M438 194 V285 H378', 'yl'),
+      # front desk: three ways in, one reply out
+      ''.join(R(104, y, 120, 40, 'ya', 20) + C(126, y + 20, 7, 'yf') + L(142, y + 17, 64) + P('M224 %d C262 %d 262 290 300 290' % (y + 20, y + 20), 'yl') for y in (190, 270, 350))
+      + R(300, 250, 140, 80, 'yc', 14) + L(318, 270, 70, 'yg') + L(318, 286, 100) + L(318, 302, 84) + '<text class="yk" x="300" y="236">REPLY &middot; 0:04</text>',
+      # calendar: a week, three booked, one being booked now
+      R(120, 160, 280, 250, 'yc', 14) + P('M120 200 H400') + P('M170 148 V172 M350 148 V172')
+      + ''.join(R(136 + c * 54, 214 + r * 46, 44, 34, 'yw' if (c, r) in ((1, 0), (3, 1), (0, 3)) else 'ya', 6) for c in range(5) for r in range(4))
+      + R(244, 260, 44, 34, 'yg', 6) + P('M300 277 H430', 'yl') + '<text class="yk" x="436" y="281">BOOKED</text>',
+      # quotes: the quote, sent, and the follow-ups until there is an answer
+      R(130, 150, 180, 240, 'yc', 12) + L(150, 176, 80, 'yg') + ''.join(L(150, y, w) for y, w in ((206, 140), (222, 120), (238, 130), (270, 90), (286, 110)))
+      + P('M150 330 H290') + L(230, 346, 60, 'yg')
+      + P('M310 210 C360 210 360 170 410 170', 'yl') + C(410, 170, 6, 'yf') + '<text class="yk" x="420" y="174">SENT, SAME DAY</text>'
+      + P('M310 270 C360 270 360 250 410 250', 'yl') + C(410, 250, 6) + '<text class="yk" x="420" y="254">DAY 3</text>'
+      + P('M310 330 C360 330 360 330 410 330', 'yl') + C(410, 330, 6) + '<text class="yk" x="420" y="334">DAY 7, YES</text>',
+      # money: the invoice goes out, the payment comes back
+      R(140, 160, 180, 230, 'yc', 12) + L(160, 184, 70, 'yg') + ''.join(P('M160 %d H300' % y) for y in (220, 250, 280)) + L(160, 316, 50) + L(250, 312, 50, 'yg')
+      + R(160, 344, 140, 28, 'yw', 14) + P('M320 230 H400', 'yl') + R(400, 196, 70, 70, 'yc', 35) + P('M418 232 l10 10 l22 -22', 'ya2')
+      + '<text class="yk" x="400" y="290">PAID</text>',
+      # after the job: the review, and the referral it brings
+      R(120, 180, 240, 120, 'yc', 14) + ''.join(P('m%d 212 6 12 13 2 -9 9 2 13 -12 -6 -12 6 2 -13 -9 -9 13 -2 z' % x, 'yw2') for x in (156, 192, 228, 264, 300))
+      + L(142, 250, 170) + L(142, 266, 120) + P('M240 300 V350 H320', 'yl')
+      + P('M320 380 L360 346 L400 380 V420 H320 Z', 'ya') + R(350, 392, 20, 28, 'ya', 2) + '<text class="yk" x="410" y="370">A NEIGHBOUR CALLS</text>',
+      # team and office: the weekly report on one page
+      R(120, 160, 280, 250, 'yc', 14) + L(140, 182, 110, 'yg') + P('M120 206 H400')
+      + ''.join(R(150 + k * 40, 380 - h, 24, h, 'yw' if k == 5 else 'ya', 3) for k, h in enumerate((60, 90, 70, 120, 100, 150)))
+      + P('M140 380 H384') + P('M162 316 L202 290 L242 304 L282 256 L322 270 L362 222', 'yl'),
+      # custom: pieces that fit together, one of them is yours
+      ''.join(R(150 + c * 74, 170 + r * 74, 62, 62, 'ya', 10) for c in range(3) for r in range(3) if (c, r) != (2, 2))
+      + R(298, 318, 62, 62, 'yg', 10) + P('M329 334 V364 M314 349 H344', 'ya3') + P('M360 349 H430', 'yl') + '<text class="yk" x="436" y="353">BUILT FOR YOU</text>',
+    ]
+    gs = ''.join('<g class="pd8" style="--i:%d">%s<text class="ynm" x="260" y="470" text-anchor="middle">%s</text></g>' % (k, x, PARTS[k][0].upper()) for k, x in enumerate(d))
+    return '<svg class="pv-d" viewBox="60 110 440 390" aria-hidden="true">%s</svg>' % gs
 
 BD = ('<section class="pv"><div class="pv-o"><p>Then we build whatever fixes it.</p></div>'
       '<div class="pv-p" data-sp><div class="w pv-g"><div class="pv-w">%s</div><div class="pv-a">%s</div></div></div>'
@@ -733,17 +759,16 @@ CSS = r'''
 .pv-x span{display:block;margin-top:24vh;max-width:17em;font-size:clamp(18px,1.55vw,27px);line-height:1.28;font-weight:500;letter-spacing:-.015em;color:#fff}
 .pv-a{position:sticky;top:0;height:100vh;display:flex;align-items:center;justify-content:center}
 .pv-d{width:min(620px,100%);height:auto;max-height:78vh;overflow:visible}
-.pv-d *{fill:none;stroke:#fff;stroke-width:1;vector-effect:non-scaling-stroke}.pv-d .gd{stroke:#3a3b40;stroke-dasharray:1.5 5}
-.pv-d .pt8{--c:calc(var(--p,1) - var(--i)*.126 + .03);--q:clamp(0,calc(var(--c)*13),1);--n:clamp(0,calc(1 - max(var(--c) - .06,.06 - var(--c))*9),1);--t:1;opacity:var(--q);
-transform:matrix(calc(1 - .296*var(--t)),calc(.278*var(--t)),calc(-.704*var(--t)),calc(1 - .722*var(--t)),220,calc(var(--y) - (1 - var(--q))*60))}
-.pv-d .pt8:first-of-type{--t:clamp(0,calc(var(--p,1)*16 - .15),1);opacity:1;transform:matrix(calc(1 - .296*var(--t)),calc(.278*var(--t)),calc(-.704*var(--t)),calc(1 - .722*var(--t)),220,calc(290 + (var(--y) - 290)*var(--t)))}
-.pv-d .pt8>*{stroke-opacity:calc(.2 + var(--n)*.5)}.pv-d .pl{fill:rgba(16,16,16,.93);stroke-opacity:calc(.34 + var(--n)*.66)}
-.pv-d .dt{fill:#fff;stroke:none;fill-opacity:calc(.3 + var(--n)*.6)}.pv-d .q{fill:#fff;stroke:none;fill-opacity:calc(.4 + var(--n)*.6)}.pv-d .ds{stroke-dasharray:2 5}.pv-d .nb{fill:#101010}
-.pv-d text{--c:calc(var(--p,1) - var(--i)*.126 + .03);fill:#fff;stroke:none;font:500 9.5px "Geist Mono",monospace;letter-spacing:.06em;opacity:clamp(0,calc(1 - max(var(--c) - .06,.06 - var(--c))*14),1)}
-.pv-d text:first-of-type{opacity:calc(clamp(0,calc(var(--p,1)*16 - .6),1)*clamp(0,calc(1 - max(var(--c) - .06,.06 - var(--c))*14),1))}
+.pv-d *{vector-effect:non-scaling-stroke}.pv-d .pd8{--c:calc(var(--p,1) - var(--i)*.126 + .03);opacity:clamp(0,calc(1 - max(var(--c) - .07,.05 - var(--c))*18),1);transform:translateY(calc((1 - clamp(0,calc(1 - max(var(--c) - .07,.05 - var(--c))*18),1))*10px))}.pv-d .ya{fill:none;stroke:rgba(255,255,255,.55);stroke-width:1}.pv-d .yc{fill:#101010;stroke:rgba(255,255,255,.7);stroke-width:1.1}.pv-d .yf{fill:rgba(255,255,255,.22)}.pv-d .yg{fill:rgba(255,255,255,.75)}.pv-d .yw{fill:rgba(255,255,255,.12);stroke:rgba(255,255,255,.7);stroke-width:1}.pv-d .yl{fill:none;stroke:rgba(255,255,255,.35);stroke-width:1;stroke-dasharray:2 3}.pv-d .ya2{fill:none;stroke:#fff;stroke-width:1.6}.pv-d .ya3{fill:none;stroke:#101010;stroke-width:2}.pv-d .yw2{fill:rgba(255,255,255,.7)}.pv-d .yk,.pv-d .ynm{fill:rgba(255,255,255,.6);font:500 10px "Geist Mono",monospace;letter-spacing:.06em}.pv-d .ynm{fill:#8f9197}
+
+
+
+
+
+
 .pv-e{display:flex;align-items:center;justify-content:space-between;gap:24px;flex-wrap:wrap;padding:clamp(56px,6vw,110px) var(--pad) clamp(90px,9vw,170px);box-sizing:border-box}.pv-e p{margin:0;font-size:14.5px;color:#7f8187}
 @media(max-width:860px){.hq-i{padding:64px var(--pad)}.hq-t{grid-template-columns:minmax(0,1fr)}.hq-g{grid-template-columns:repeat(2,minmax(0,1fr));gap:40px 20px;margin-top:48px}.pv-o{min-height:60vh}
-.pv-g{grid-template-columns:minmax(0,1fr)}.pv-a{position:static;height:auto;order:-1;padding-top:8px}.pv-d{width:260px}.pv-d text{display:none}.pv-w{padding:36px 0 48px}.pv-x{min-height:0;padding:22px 0;border-top:1px solid var(--dl)}.pv-x b{font-size:34px}.pv-x span{margin-top:10px;font-size:16px;font-weight:400;color:#a3a5aa}.pv-e{padding:40px var(--pad) 72px}}
+.pv-g{grid-template-columns:minmax(0,1fr)}.pv-a{position:static;height:auto;order:-1;padding-top:8px}.pv-a{display:none}.pv-w{padding:36px 0 48px}.pv-x{min-height:0;padding:22px 0;border-top:1px solid var(--dl)}.pv-x b{font-size:34px}.pv-x span{margin-top:10px;font-size:16px;font-weight:400;color:#a3a5aa}.pv-e{padding:40px var(--pad) 72px}}
 /* fine vertical lines along the top and bottom of the dark section, inside the frame; side rules; a ruled strip with nodes */
 .pv{position:relative;border-top:1px solid var(--dl)}
 .pv::before,.pv::after{content:"";position:absolute;left:max(100px,calc((100vw - 1390px)/2));right:max(100px,calc((100vw - 1390px)/2));height:240px;pointer-events:none;background:repeating-linear-gradient(90deg,rgba(255,255,255,.075) 0 1px,transparent 1px 7px)}
