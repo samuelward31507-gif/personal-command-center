@@ -24,7 +24,7 @@ def _rq_hero():
     js = ('<script>(function(){var w=document.getElementById("rqw");if(!w)return;var S=[1500,1600,1700,1600,4200],k=0;'
           'if(matchMedia("(prefers-reduced-motion: reduce)").matches){w.className+=" o1 o2 o3 o4";return}'
           'function n(){w.className=w.className.replace(/ ?o\\d/g,"");for(var i=1;i<=k;i++)w.className+=" o"+i;var t=S[k];k=(k+1)%5;setTimeout(n,t)}setTimeout(n,600)})()</script>')
-    return ('<section class="bq-hs rq-hs"><div class="w bq-ht"><a class="hm-p" href="/free-audit">After the job<i></i></a><h1>More five-star reviews, every week.</h1>'
+    return ('<section class="bq-hs rq-hs"><div class="w bq-ht"><a class="hm-p" href="/free-audit">After the job<i></i></a><h1>More five-star reviews,<br>every week.</h1>'
             '<div class="bq-hr"><p>Every finished job gets asked for a review, at the right moment, in your words. Your name keeps showing up fresh where people look.</p><div class="cta">%s%s</div></div></div>'
             '<div class="w bq-hw">%s</div>%s</section>' % (BOOK, AUDITLINK, win, js))
 

@@ -26,7 +26,7 @@ def _et_hero():
           'function money(v){return "$"+v.toLocaleString("en-US")}'
           'if(matchMedia("(prefers-reduced-motion: reduce)").matches){w.className+=" o1 o2 o3 o4 o5 o6";tb.textContent=money(6930);return}'
           'function n(){w.className=w.className.replace(/ ?o\\d/g,"");for(var i=1;i<=k;i++)w.className+=" o"+i;tb.textContent=money(T[k]);var t=S[k];k=(k+1)%7;setTimeout(n,t)}setTimeout(n,600)})()</script>')
-    return ('<section class="bq-hs et-hs"><div class="w bq-ht"><a class="hm-p" href="/free-audit">Estimates<i></i></a><h1>The estimate goes out the same day.</h1>'
+    return ('<section class="bq-hs et-hs"><div class="w bq-ht"><a class="hm-p" href="/free-audit">Estimates<i></i></a><h1>The estimate goes out<br>the same day.</h1>'
             '<div class="bq-hr"><p>Your notes, photos and measurements become a draft with your own prices. You check it, approve it, and it&rsquo;s in their inbox before you leave the driveway.</p><div class="cta">%s%s</div></div></div>'
             '<div class="w bq-hw">%s</div>%s</section>' % (BOOK, AUDITLINK, win, js))
 

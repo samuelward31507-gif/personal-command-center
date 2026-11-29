@@ -19,7 +19,7 @@ def _ix_hero():
     js = ('<script>(function(){var w=document.getElementById("ixw");if(!w)return;var S=[1500,1400,1700,1300,1500,4000],k=0,ob=w.querySelector(".ix-ob");'
           'if(matchMedia("(prefers-reduced-motion: reduce)").matches){w.className+=" o1 o2 o3 o4 o5";ob.textContent="$12,750";return}'
           'function n(){w.className=w.className.replace(/ ?o\\d/g,"");for(var i=1;i<=k;i++)w.className+=" o"+i;ob.textContent=k>=5?"$12,750":"$14,600";var t=S[k];k=(k+1)%6;setTimeout(n,t)}setTimeout(n,600)})()</script>')
-    return ('<section class="bq-hs ix-hs"><div class="w bq-ht"><a class="hm-p" href="/free-audit">Invoices<i></i></a><h1>Invoices go out. Money comes in.</h1>'
+    return ('<section class="bq-hs ix-hs"><div class="w bq-ht"><a class="hm-p" href="/free-audit">Invoices<i></i></a><h1>Invoices go out.<br>Money comes in.</h1>'
             '<div class="bq-hr"><p>The invoice is sent the day the job is marked done, with a way to pay from the message. Polite reminders go out until it&rsquo;s settled, and you never have to ask.</p><div class="cta">%s%s</div></div></div>'
             '<div class="w bq-hw">%s</div>%s</section>' % (BOOK, AUDITLINK, win, js))
 
