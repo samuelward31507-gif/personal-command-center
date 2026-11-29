@@ -522,3 +522,10 @@ button.k-prop-v:hover { background: var(--k-hover); }
 /* ---------- Screens still on older inner parts: same canvas, same type ---------- */
 .shell .k-legacy, .shell .k-legacy :is(.set-body, .dash, .pad, .rep2) { background: #fff; }
 .shell .k-legacy :is(h2, h3) { letter-spacing: -.01em; }
+.k-rec-who small { display: flex; align-items: center; gap: 6px; }
+.shell .qe-h.k-head { display: block; padding: 0; height: auto; min-height: 0; border-bottom: 1px solid var(--k-line); background: #fff; }
+@media (max-width: 899px) { .shell .qe-h .qe-sec { display: none; } }
+@media (min-width: 900px) { .shell .qe-h .qe-more { display: none; } }
+.shell .scrim { background: rgba(23, 24, 26, .28); -webkit-backdrop-filter: blur(2px); backdrop-filter: blur(2px); animation: k-fade 140ms var(--k-ease) both; }
+.shell .scrim > .sheet { border-radius: 14px; box-shadow: var(--k-pop); animation: k-in 180ms var(--k-ease) both; font-family: var(--k-f); }
+@media (prefers-reduced-motion: reduce) { .shell .scrim, .shell .scrim > .sheet { animation: none; } }

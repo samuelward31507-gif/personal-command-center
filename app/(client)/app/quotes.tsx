@@ -18,7 +18,7 @@ import { emailDoc } from "./crew";
 import { Guide, Kpis, MiniDoc, PageHead } from "./charts";
 import { line, LostPicker } from "./jobs";
 import type { Biz, Data, Go } from "./types";
-import { Av, Head, Stats, Tag } from "./kit";
+import { Av, Head, Stats, Tag, type Tone as KTone } from "./kit";
 
 export type QStatus = "draft" | "awaiting" | "opened" | "changes" | "approved" | "declined";
 export const Q_LABEL: Record<QStatus, string> = { draft: "Draft", awaiting: "Awaiting response", opened: "Opened", changes: "Changes requested", approved: "Approved", declined: "Declined" };
@@ -251,25 +251,25 @@ export function QuoteEditor({ id, d, biz, project, api, toast, reload, go, onBac
   const mail = q?.url ? `mailto:${card.email ?? ""}?subject=${encodeURIComponent(`Your quote from ${biz.business}`)}&body=${encodeURIComponent(quoteText({ first: firstName, business: biz.business, amount: t.total, line: line(card), url: q.url }))}` : "";
 
   return <div className="qe">
-    <header className="qe-h">
-      <button type="button" className="btn ghost ic" onClick={onBack} aria-label="Back" title="Back (esc)"><Icon name="back" size={16} /></button>
-      <div className="t"><h1>Quote for {card.name || fmtPhone(card.phone)}</h1><span><span className={"dot " + TONE[s]}>{Q_LABEL[s]}</span>{q?.viewed ? `, opened ${ago(q.viewed)}` : ""}{q?.linked && q.steps ? `, ${q.steps} of 4 follow-ups sent` : ""}</span></div>
-      <div className="acts">
-        <div className="menu-wrap qe-more"><button type="button" className="btn" aria-haspopup="menu" aria-expanded={qMore} onClick={() => setQMore(m => !m)}>More<Icon name="down" size={13} /></button>
+    <header className="k-head qe-h"><div className="k-head-row">
+      <div className="k-head-t"><button type="button" className="k-btn ghost ic k-back" onClick={onBack} aria-label="Back" title="Back (esc)"><Icon name="back" size={16} /></button>
+      <span className="k-rec-who"><h1 className="k-title">Quote for {card.name || fmtPhone(card.phone)}</h1><small><Tag tone={({ approved: "green", lost: "red", draft: "amber" } as Record<string, KTone>)[s] ?? ""}>{Q_LABEL[s]}</Tag>{[q?.viewed ? `opened ${ago(q.viewed)}` : "", q?.linked && q.steps ? `${q.steps} of 4 follow-ups sent` : ""].filter(Boolean).join(", ")}</small></span></div>
+      <div className="k-head-acts">
+        <div className="menu-wrap qe-more"><button type="button" className="k-btn" aria-haspopup="menu" aria-expanded={qMore} onClick={() => setQMore(m => !m)}>More<Icon name="down" size={13} /></button>
           {qMore && <div className="menu pop" role="menu" onMouseLeave={() => setQMore(false)}>
             <button type="button" role="menuitem" onClick={() => { setQMore(false); go.record(card.id); }}>Customer</button>
             {!locked && <button type="button" role="menuitem" disabled={!!busy} onClick={() => { setQMore(false); void copy(); }}>Copy link</button>}
             {!locked && mail && <button type="button" role="menuitem" disabled={!!busy} onClick={async () => { setQMore(false); setBusy("email"); await emailDoc({ ready: d.emailReady, api, project, toast, reload, kind: "quote", thread: card.id, to: card.email, name: card.name, mailto: mail }); setBusy(""); }}>Email it</button>}
             {!locked && dirty && <button type="button" role="menuitem" disabled={!!busy} onClick={() => { setQMore(false); void save(false); }}>Save draft</button>}
           </div>}</div>
-        <button type="button" className="btn qe-sec" onClick={() => go.record(card.id)}>Customer</button>
-        {!locked && <button type="button" className="btn qe-sec" disabled={!!busy} onClick={() => void copy()}><Icon name="link" size={13} />Copy link</button>}
-        {!locked && mail && <button type="button" className="btn qe-sec" disabled={!!busy} title={card.email ? `Email it to ${card.email}` : "Add their email on the customer first"} onClick={async () => { setBusy("email"); await emailDoc({ ready: d.emailReady, api, project, toast, reload, kind: "quote", thread: card.id, to: card.email, name: card.name, mailto: mail }); setBusy(""); }}>{busy === "email" ? <Spinner /> : <Icon name="send" size={13} />}Email</button>}
-        {!locked && <button type="button" className="btn qe-sec" disabled={!!busy || !dirty} onClick={() => void save(false)}>{busy === "save" ? <Spinner /> : "Save draft"}</button>}
-        {!locked && <button type="button" className="btn ink" disabled={!!busy || t.total <= 0} onClick={() => void save(true)}>{busy === "send" ? <Spinner /> : q?.linked && !dirty ? `Text it again` : `Text ${firstName} ${dollars(t.total)}`}</button>}
-        {s === "approved" && <button type="button" className="btn ink" onClick={() => go.record(card.id, { view: "job" })}>Open the job</button>}
+        <button type="button" className="k-btn qe-sec" onClick={() => go.record(card.id)}>Customer</button>
+        {!locked && <button type="button" className="k-btn qe-sec" disabled={!!busy} onClick={() => void copy()}><Icon name="link" size={13} />Copy link</button>}
+        {!locked && mail && <button type="button" className="k-btn qe-sec" disabled={!!busy} title={card.email ? `Email it to ${card.email}` : "Add their email on the customer first"} onClick={async () => { setBusy("email"); await emailDoc({ ready: d.emailReady, api, project, toast, reload, kind: "quote", thread: card.id, to: card.email, name: card.name, mailto: mail }); setBusy(""); }}>{busy === "email" ? <Spinner /> : <Icon name="send" size={13} />}Email</button>}
+        {!locked && <button type="button" className="k-btn qe-sec" disabled={!!busy || !dirty} onClick={() => void save(false)}>{busy === "save" ? <Spinner /> : "Save draft"}</button>}
+        {!locked && <button type="button" className="k-btn pri" disabled={!!busy || t.total <= 0} onClick={() => void save(true)}>{busy === "send" ? <Spinner /> : q?.linked && !dirty ? `Text it again` : `Text ${firstName} ${dollars(t.total)}`}</button>}
+        {s === "approved" && <button type="button" className="k-btn pri" onClick={() => go.record(card.id, { view: "job" })}>Open the job</button>}
       </div>
-    </header>
+    </div></header>
     <div className="qe-body">
       <div className="qe-form">
         {q && (q.signed || q.signedName) && <section className="card box qe-signed"><b className="t-em">Approved online{q.signedName ? ` by ${q.signedName}` : ""}</b>
