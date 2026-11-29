@@ -142,3 +142,15 @@
 /* icon tiles: never let a card's generic span rules knock the symbol off-centre */
 span.bz-ic{display:inline-grid!important;place-items:center!important;margin:0!important;padding:0!important;line-height:0!important;min-height:0!important;flex:none}
 span.bz-ic>svg{display:block;margin:auto}
+
+/* scroll story: words scroll past, the drawing stays and builds */
+.ak-so{border-top:1px solid var(--ln)}
+.ak-soh{padding:clamp(80px,8vw,120px) var(--pad) 10px;border-left:1px solid var(--ln);border-right:1px solid var(--ln);box-sizing:border-box}
+.ak-soi{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);border-left:1px solid var(--ln);border-right:1px solid var(--ln);box-sizing:border-box}
+.ak-sot{padding:0 var(--pad) 22vh}
+.ak-sob{min-height:62vh;display:flex;flex-direction:column;justify-content:center;max-width:380px;opacity:.28;transition:opacity .45s}
+.ak-sob.on{opacity:1}.ak-sob h3{margin:8px 0 0;font-size:clamp(24px,2.1vw,30px);font-weight:600;letter-spacing:-.03em;line-height:1.15}.ak-sob>p:last-child{margin:10px 0 0;font-size:16px;line-height:1.55;color:var(--g2)}
+.ak-sov{position:relative;border-left:1px solid var(--ln)}
+.ak-sop{position:sticky;top:clamp(84px,9vh,110px);height:calc(100vh - clamp(120px,15vh,170px));min-height:460px;margin:20px;border-radius:16px;background:#f6f7f8;box-shadow:inset 0 0 0 1px #eceef1;overflow:hidden}
+.ak-so [data-in]{opacity:0;transform:translateY(14px);transition:opacity .55s,transform .6s cubic-bezier(.2,.8,.2,1)}
+@media(max-width:860px){.ak-soi{display:flex;flex-direction:column}.ak-sov{order:-1;border-left:0;position:sticky;top:56px;z-index:2;background:#fff}.ak-sop{position:relative;top:0;height:48vh;min-height:320px;margin:10px}.ak-sob{min-height:52vh;padding:0 4px}.ak-sot{padding-bottom:10vh}}

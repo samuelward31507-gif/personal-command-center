@@ -34,11 +34,29 @@ def _xb_panel(kind):
                 '<div class="xb-lk2"><s>Dana R. asked for Thu 2 PM</s><b>Offered Thu 3:30 PM instead</b></div></div>' % ak_ic('lock', 'b'))
     return ('<div class="xb-p3"><p class="xb-m out">Reminder: estimate tomorrow, Thu 2:00 PM at 14 Oak St. Reply C to confirm or M to move it.</p><p class="xb-m in">C</p>'
             '<em class="ak-chip g">Confirmed</em></div>')
+
+def _xb_story_vis():
+    days = ''.join('<span>%s</span>' % d for d in _XB_DAYS)
+    base = [(0, 1, 3, 'Pine Rd', 'Install', 'b'), (2, 2, 2, 'Cedar Ln', 'Repair', 'o'), (4, 4, 2, 'Lake Rd', 'Repair', 'o')]
+    new = [(1, 0, 2, 'Jordan P.', 'Estimate', 1), (3, 5, 2, 'Dana R.', 'Estimate', 1), (1, 4, 2, 'Owen B.', 'Estimate', 2), (3, 1, 2, 'Lena K.', 'Estimate', 2), (0, 5, 2, 'Chris M.', 'Estimate', 3), (4, 0, 2, 'Priya S.', 'Estimate', 3)]
+    blk = lambda d, st, n, a, t, c, extra='': '<b class="xb-j %s %s" style="left:%.2f%%;top:%.2f%%;height:%.2f%%">%s<span>%s</span></b>' % (c, extra, d * 20, st * 100 / 9, n * 100 / 9 - 1.4, a, t)
+    out = ''.join(blk(*b) for b in base)
+    out += ''.join(blk(d, st, n, a, t, 'g', 'xbs-n w%d' % w) + '<i class="xbs-bell w%d" style="left:calc(%.2f%% + 20%% - 26px);top:calc(%.2f%% + 4px)"></i>' % (w, d * 20, st * 100 / 9) for d, st, n, a, t, w in new)
+    out += ''.join('<i class="xbs-dr" style="left:%.2f%%;top:%.2f%%;height:%.2f%%"></i>' % (d * 20, st * 100 / 9, 100 / 9 - 1.4) for d, st in [(0, 4), (1, 2), (2, 4), (3, 3), (4, 2)])
+    leads = ''.join('<u class="xbs-l w%d">%s</u>' % (w, a) for d, st, n, a, t, w in new)
+    return ('<div class="xbs"><div class="xbs-top"><b>This week</b><div class="xbs-ls">%s</div><em class="ak-chip g xbs-full">Week full &middot; no phone tag</em></div>'
+            '<div class="xbs-dh">%s</div><div class="xbs-cs">%s%s</div></div>' % (leads, days, ''.join('<em style="left:%d%%"></em>' % (k * 20) for k in range(1, 5)), out))
 BOOKING = (ak_hero_center('Booking', 'Booked on your calendar.<br>Without the phone tag.', 'Serious leads pick a time you are actually free, get reminded, and show up.', below=_xb_hero(), cls='xb-h')
            + ak_chapters([
                ('Offer', 'Three real times.', 'Not a link to a calendar.', _xb_panel('offer'), [('Checks your week', 'Your hours, your booked jobs and the drive between them.'), ('Sends it in your words', 'Times you can actually do, in a text that sounds like you.')]),
                ('Lock', 'They tap one. It locks.', 'Nobody else gets it.', _xb_panel('lock'), [('Held while they confirm', 'Two people asking for one slot never both get it.'), ('Lands on your calendar', 'With the address and the job, so the crew sees it too.')]),
                ('Remind', 'Reminded the night before.', 'They confirm with one letter.', _xb_panel('remind'), [('Reply C to confirm', 'Or M to pick a new time without calling you.'), ('Moves rebook themselves', 'The freed slot goes to the next lead who needs one.')])])
+           + ak_story('Watch a week fill up.', 'Without you picking up the phone.', [
+               ('Monday morning', 'A few jobs on the calendar and room for more.'),
+               ('Leads say yes', 'From calls, messages and your website, each gets three real times.'),
+               ('Each one picks', 'The slot locks the moment they tap it, so nothing is double-booked.'),
+               ('Reminders go out', 'The night before, every booking gets a reminder they confirm with one letter.'),
+               ('A full week', 'Drive time kept between jobs, and not one round of phone tag.')], _xb_story_vis(), cls='xbs-so')
            + ak_quote('56% of homeowners want a reminder the day before their appointment, and 69% want a confirmation the moment they book.', 'A booking is not done when they pick a time.', 'Housecall Pro', 'Homeowner survey', 'https://www.housecallpro.com/wp-content/uploads/2022/09/2020-consumer-survey-ebook.pdf')
            + ak_cards('Built for the messy weeks.', 'The normal days and the awkward ones, each handled the same way every time.', [
                ('repeat', 'b', 'A slot just opened', 'It is offered to the next lead who needs one.'), ('cal', 'p', 'They need to move it', 'They reply to the text and pick a new time.'),
