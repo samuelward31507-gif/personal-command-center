@@ -52,8 +52,6 @@ def _fm_map():
     for a, d in [(0.15, 46), (3.0, 38), (2.6, 31), (-0.35, 52), (3.5, 41), (0.55, 34)]:
         pts.append(('r', a, d))
     o = ['<circle class="fm-ar" cx="%d" cy="%d" r="%d"/>' % (cx, cy, R * S), '<text class="fm-al" x="%d" y="%d">YOUR AREA &middot; 25 MI</text>' % (cx, cy - R * S - 8)]
-    for ring in (10, 20, 40, 50):
-        o.append('<circle class="fm-rr" cx="%d" cy="%d" r="%d"/>' % (cx, cy, ring * S))
     for k, (c, a, d) in enumerate(pts):
         x = cx + math.cos(a) * d * S; y = cy + math.sin(a) * d * S * .62
         o.append('<g class="fm-p fm-%s" style="--i:%d"><path d="M%d %d L%.1f %.1f"/><circle cx="%.1f" cy="%.1f" r="%s"/></g>' % (c, k % 12, cx, cy, x, y, x, y, '4.5' if c == 'b' else '5'))
@@ -66,7 +64,7 @@ def _fm_map():
     return ('<section class="fm"><div class="w fm-i"><div class="fm-h"><p class="fu-lab">The problem</p><h2>Some drives were never going to book.</h2>'
             '<p>Too far out, too small, or not ready. You find out once you&rsquo;re standing in their driveway.</p></div>'
             '<div class="fm-v" data-in=".05"><div class="fm-c">%s<div class="fm-key">%s</div></div>'
-            '<p class="figc"><span>fig. 01</span><b>[One month of estimate drives]</b>Each line is a drive from your base. Example business, sample data.</p></div>'
+            '<p class="figc"><span>fig. 01</span><b>[One month of estimate drives]</b>Each dot is a drive from your base. Lines mark the ones that went nowhere. Example business, sample data.</p></div>'
             '<div class="fm-ns"><div><b>%d<span>of</span>%d</b><p>estimate drives were never going to book.</p><a>Example business</a></div>'
             '<div class="r"><b>%d<span>h</span></b><p>on the road and on site for them. Round trips at 35 mph, plus 45 minutes there.</p><a>Example business</a></div></div></div></section>'
             % (svg, m, w, n, round(hrs)))
@@ -87,9 +85,15 @@ def _fs_sieve():
             side = pr.random() < .5
             x1, y1 = (pr.uniform(3, 14) if side else pr.uniform(86, 97)), pr.uniform(70, 90)
         dots.append('<i class="%s" style="--x0:%.1f;--y0:%.1f;--x1:%.1f;--y1:%.1f;--d:%.2f"></i>' % ('g' if g else 'n', x0, y0, x1, y1, pr.uniform(0, .38)))
-    return ('<section class="gs" data-sp="all"><div class="gs-p"><p class="gs-k">[Every lead this month]</p><div class="gs-d" aria-hidden="true">%s</div>'
+    return ('<section class="gs gs-play"><div class="gs-p"><p class="gs-k">[Every lead this month]</p><div class="gs-d" aria-hidden="true">%s</div>'
             '<div class="gs-line" aria-hidden="true"></div><p class="gs-lb g">%d booked</p><p class="gs-lb n">%d polite no</p>'
-            '<div class="gs-o" aria-hidden="true"></div><div class="gs-t"><p>[Sorted before you drive]</p><h2>Your time goes to the jobs you want.</h2></div></div></section>'
+            '<div class="gs-o" aria-hidden="true"></div><div class="gs-t"><p>[Sorted before you drive]</p><h2>Your time goes to the jobs you want.</h2></div></div>'
+            '<script>(function(){var s=document.currentScript.parentNode;if(!("IntersectionObserver" in window)){s.style.setProperty("--p",1);return}'
+            'var go=0,io=new IntersectionObserver(function(e){if(go||!e[0].isIntersecting)return;go=1;io.disconnect();'
+            'if(matchMedia("(prefers-reduced-motion: reduce)").matches){s.style.setProperty("--p",1);return}'
+            'var E=function(x){return x<.5?2*x*x:1-Math.pow(-2*x+2,2)/2},t0=performance.now();(function f(t){var m=t-t0,p;'
+            'if(m<2800)p=.55*E(m/2800);else if(m<4600)p=.55;else p=.55+.45*E(Math.min(1,(m-4600)/1300));'
+            's.style.setProperty("--p",p.toFixed(4));if(m<5900)requestAnimationFrame(f)})(t0)},{threshold:.55});io.observe(s)})()</script></section>'
             % (''.join(dots), good, 42 - good))
 
 
