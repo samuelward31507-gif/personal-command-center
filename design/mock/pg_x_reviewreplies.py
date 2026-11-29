@@ -18,9 +18,24 @@ def _xt_voice():
     return ('<div class="xt-vc"><div class="xt-same"><p class="ak-lab">[Every reply the same]</p>%s</div><div class="xt-real ak-card"><p class="ak-lab">[A real reply each time]</p>%s</div></div>'
             % (''.join('<s>Thanks for the review.</s>' for _ in range(3)),
                ''.join('<p>%s</p>' % x for x in ['Glad it is working right again. Thanks for having us back.', 'Thank you. Getting it to match took a few tries and it was worth it.', 'Appreciate it. Say hello to the dog for us.'])))
+
+def _xt_story_vis():
+    rv = [('Dana R.', 5, 'Fast, clean, and they called ahead.', 'Thanks, Dana. Calling ahead is the least we can do.'), ('Owen B.', 5, 'Fair price and good work.', 'Appreciate it, Owen. Glad it came in where you expected.'),
+          ('Chris M.', 2, 'Took two visits to get it right.', 'You&rsquo;re right, Chris, and I&rsquo;m sorry it took two trips. Thanks for sticking with us.'), ('Priya S.', 5, 'Would hire again.', 'Thank you, Priya. Anytime.')]
+    out = ''
+    for k, (n, st, t, r) in enumerate(rv):
+        stars = ''.join('<i class="%s"></i>' % ('on' if j < st else '') for j in range(5))
+        out += ('<div class="xts-r%s"><div class="xts-h"><b>%s</b><span class="xt-st">%s</span><em class="xts-no">No reply</em></div><p>%s</p><div class="xts-y"><b>Ridgeline Services</b>%s</div></div>'
+                % (' xts-bd' if st < 3 else '', n, stars, t, r))
+    return ('<div class="xts"><div class="xts-top"><b>Ridgeline Services</b><span>Reviews</span><em class="ak-chip g xts-all">Every review answered</em></div>%s'
+            '<div class="xts-ph ak-card">%s<div><b>Sent to you first</b><span>Draft ready to approve</span></div></div></div>' % (out, ak_ic('bell', 'o')))
 REVIEW_REPLIES = (ak_hero_center('Review replies', 'Every review gets a reply.<br>The hard ones come to you first.', 'Replies are drafted in your voice. Good reviews are answered quickly, and a bad one reaches you with a draft before anything is posted.', below=_xt_hero(), cls='xt-h')
                   + ak_bigsplit('Replies that sound like you.', 'People read the replies as closely as the stars.', [
                       ('Mentions the actual job', 'Not the same sentence under every review.'), ('Bad ones come to you', 'With a suggested reply and the job history.')], _xt_voice(), flip=True)
+                  + ak_story('A profile that looks looked after.', 'People read the replies as closely as the stars.', [
+                      ('Before', 'Good reviews with no reply look ignored. A bad one with no reply looks true.'), ('The good ones, answered', 'A real thank-you under each, mentioning the job.'),
+                      ('The hard one comes to you', 'A two-star goes to your phone with a draft before anything is posted.'), ('You approve, it posts', 'Calm, public, and in your words.'),
+                      ('Every review answered', 'Including last year&rsquo;s.')], _xt_story_vis())
                   + ak_cards('Every situation, and what happens.', 'Each handled the same way every time.', [
                       ('star', 'g', 'A five-star review', 'A thank-you that mentions the actual job.'), ('msg', 'b', 'A review with no words', 'A short thanks.'),
                       ('bell', 'o', 'A complaint', 'A calm public reply, and it comes to you first.'), ('search', 'p', 'Not a customer', 'Flagged to you, with how to report it.'),

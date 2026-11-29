@@ -14,10 +14,26 @@ def _xu_hero():
 def _xu_stop():
     return ('<div class="xu-sp"><p class="xu-m">Before the ground freezes: want your fence checked this fall?</p><p class="xu-m in">STOP</p>'
             '<div class="xu-off ak-card">%s<div><b>Off the list</b><span>One reply and they never hear from it again.</span></div></div></div>' % ak_ic('check', 'g'))
+
+def _xu_story_vis():
+    m = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
+    an = {0: ['Dave M.'], 2: ['Split Rail Dr'], 5: ['Lena K.', 'Ash St'], 7: ['Owen B.'], 10: ['Hill St']}
+    se = {8: ['Fall check'], 9: ['Before the freeze', 'Fall check']}
+    rp = {0: 'b', 2: 'r', 5: 'r', 9: 'b'}
+    cols = ''
+    for k, mm in enumerate(m):
+        chips = ''.join('<u class="a">%s</u>' % x for x in an.get(k, [])) + ''.join('<u class="s">%s</u>' % x for x in se.get(k, []))
+        dot = '<i class="xus-d %s"></i>' % rp[k] if k in rp else ''
+        cols += '<div class="xus-m%s"><span>%s</span>%s%s</div>' % (' slow' if k in (0, 1) else '', mm, chips, dot)
+    return '<div class="xus"><div class="xus-hd"><b>A year of reasons to write</b><span><i class="a"></i>Anniversary<i class="s"></i>Season<i class="r"></i>Replied<i class="b"></i>Booked</span></div><div class="xus-g">%s</div><p class="xus-lb">Example business, sample data</p></div>' % cols
 WIN_BACKS = (ak_hero_split('Win-backs', 'Old customers hear from you again.', 'Past customers and quotes that went quiet get a message from you at the right moment, written for them.', _xu_hero(), cls='xu-h')
-             + ak_dark('A year of reasons to write', 'The cheapest lead you will ever get is someone who already hired you.', [
+             + ak_dark('Who hears from you', 'The cheapest lead you will ever get is someone who already hired you.', [
                  ('cal', 'Anniversary', 'One year since the job.'), ('moon', 'Season', 'Before the ground freezes.'), ('doc', 'Dead quote', 'Last May, never answered.'),
                  ('tool', 'Service due', 'Two years since the install.'), ('heart', 'Thank-you', 'After a referral they sent.')], art='arc', sub='Each message is written for that person and that job.')
+             + ak_story('An old list becomes a year of work.', 'Each person gets a reason and a date.', [
+                 ('A year, empty', 'Past customers sit in old invoices and nobody writes.'), ('Anniversaries placed', 'A year since the job, two years since the install.'),
+                 ('Seasons added', 'Before the ground freezes, before summer.'), ('Replies come back', 'Some want a look, some say thanks.'),
+                 ('Slow months fill', 'Repeat work lands in the weeks new jobs do not.')], _xu_story_vis())
              + ak_bigsplit('It stops when asked.', 'No one is chased forever.', [
                  ('One reply and they are off', 'STOP, not interested, or a wrong number ends it.'), ('Once or twice a year', 'Enough to be remembered, never enough to annoy.')], _xu_stop(), flip=True)
              + ak_steps('From an old list to booked work.', 'You approve the first batch.', [

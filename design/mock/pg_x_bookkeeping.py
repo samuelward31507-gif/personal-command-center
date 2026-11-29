@@ -17,7 +17,21 @@ def _xn_profit():
     rows = [('Full install', 74, 'Made more than planned'), ('Small install', 52, 'On plan'), ('Large install', 18, 'Materials ran over'), ('Repair', 61, 'On plan')]
     return ('<div class="xn-pf ak-card"><div class="xn-pfh"><b>What each job made</b><em class="ak-chip">This month</em></div>%s<p class="xn-pfn">Example business, sample data</p></div>'
             % ''.join('<div class="xn-pr%s"><span>%s</span><div class="xn-pb"><i style="width:%d%%"></i></div><em>%s</em></div>' % (' bad' if w < 25 else '', n, w, x) for n, w, x in rows))
+
+def _xn_story_vis():
+    import random
+    rnd = random.Random(7); tiles = ''
+    for k in range(9):
+        col = k % 3; row = k // 3
+        tiles += ('<i class="xns-r" style="--x:%d%%;--y:%d%%;--r:%ddeg;--cx:%d%%;--cy:%d%%;--d:%.2fs"><b></b><b></b><b></b></i>'
+                  % (rnd.randint(18, 70), rnd.randint(16, 60), rnd.randint(-28, 28), 8 + col * 31, 26 + row * 15, k * .04))
+    cols = ''.join('<div class="xns-col" style="left:%d%%"><b>%s</b><u><i style="width:%d%%"></i></u></div>' % (6 + k * 31, n, w) for k, (n, w) in enumerate([('Split Rail Dr', 78), ('Elm Ave', 34), ('Oak St', 56)]))
+    return ('<div class="xns">%s%s<div class="xns-sum ak-card"><b>November, ready</b><span>27 receipts, 6 bills, 3 jobs</span><em class="ak-chip g xns-sent">Sent to your bookkeeper</em></div><p class="xns-lb">Example business, sample data</p></div>' % (cols, tiles))
 BOOKKEEPING = (ak_hero_split('Bookkeeping prep', 'Receipts sorted before your accountant asks.', 'Receipts, supplier bills and job costs are read, labelled and filed against the right job, ready for your bookkeeper.', _xn_hero(), cls='xn-h')
+               + ak_story('From a shoebox to a file.', 'Scroll through one month.', [
+                   ('A month of paper', 'Receipts in the truck, bills in email, nothing in order.'), ('Sorted by job', 'Each one is read and filed against the job it was for.'),
+                   ('Costs add up as you go', 'You can see what each job cost before it is finished.'), ('Month end, already done', 'A summary of where the money went, ready on the first.'),
+                   ('Handed over', 'Your bookkeeper gets a tidy file, not a shoebox.')], _xn_story_vis())
                + ak_bigsplit('Job profit is a number.', 'Not a feeling.', [
                    ('Costs land on the job', 'So you can see which jobs actually made money.'), ('Before you price the next one', 'You know what the last one like it really cost.')], _xn_profit())
                + ak_steps('Sorted as it happens.', 'Not once a year in a hurry.', [

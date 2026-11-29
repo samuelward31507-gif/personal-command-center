@@ -22,10 +22,25 @@ def _xo_vs():
             '<div class="xo-good ak-card"><p class="ak-lab">[After]</p><div class="xo-mini"><b>Ridgeline Services</b><span>Proposal &middot; New install</span>%s</div>'
             '<ul><li>Three options, so the choice is which</li><li>You see when it is opened</li><li>Signed from a phone</li></ul></div></div>'
             % ''.join('<i class="%s">%s</i>' % ('k' if k == 1 else '', n) for k, (n, s, xs) in enumerate(_XO_OPT)))
+
+def _xo_story_vis():
+    cards = ''.join('<div class="xos-c c%d"><p class="ak-lab">[%s]</p><b>%s</b>%s</div>' % (k, n, s_, ''.join('<i>%s</i>' % x for x in xs)) for k, (n, s_, xs) in enumerate(_XO_OPT))
+    doc = ('<div class="xos-d"><div class="xos-dh"><b>Ridgeline Services</b><span>Proposal &middot; Better &middot; 14 Oak St</span></div>'
+           '<div class="xos-sc"><p><b>Included</b>Upgraded materials, two add-ons, old one removed and hauled away</p><p><b>Not included</b>Permit fees, if the city asks for one</p><p><b>When</b>Two days, starting the week you pick</p></div>'
+           '<div class="xos-sg"><span>Signed, Jordan P.</span><svg viewBox="0 0 220 60"><path pathLength="1" d="M8 40c14-22 22-30 26-24s-10 30-2 30 18-34 26-30-6 26 2 26 14-18 22-18 4 14 12 14 12-10 20-12 8 8 16 8 20-4 32-10 22-6 40-8"/></svg></div>'
+           '<em class="xos-st">Signed</em></div>')
+    toast = '<div class="xos-t ak-card">%s<div><b>Deposit requested</b><span>Job booked for Thursday</span></div></div>' % ak_ic('cal', 'g')
+    return '<div class="xos"><div class="xos-cs">%s</div>%s%s</div>' % (cards, doc, toast)
 PROPOSALS = (ak_hero_split('Proposals', 'A proposal that looks like you spent an hour on it.', 'An approved estimate becomes a clean proposal with scope, options and a way to say yes from a phone.', _xo_phone(), cls='xo-h')
              + ak_bigsplit('Two contractors, the same price.', 'The clearer proposal wins.', [
                  ('Scope in plain words', 'What is included, what is not, and when.'), ('Options side by side', 'Good, better and best, so the choice is which, not whether.'),
                  ('You see when it is opened', 'So the follow-up is timed, not guessed.')], _xo_vs())
+             + ak_story('From three options to a signed job.', 'Scroll through one proposal.', [
+                 ('Three ways to say yes', 'Good, better and best, side by side, so the question is which, not whether.'),
+                 ('They pick one', 'They tap the one that fits, and it is marked as their pick.'),
+                 ('The scope is spelled out', 'What is included, what is not, and when. Nothing for them to wonder about.'),
+                 ('Signed from a phone', 'No printing, no scanning, no second visit.'),
+                 ('Straight onto the calendar', 'The deposit is requested and the job is booked.')], _xo_story_vis())
              + ak_steps('From estimate to signed.', 'You only step in where you choose to.', [
                  ('Drafted', 'Your scope, your photos and your terms, in plain words.'), ('Options laid out', 'So they choose, instead of comparing you to someone else.'),
                  ('Sent and tracked', 'You know when they open it.'), ('Signed', 'From a phone, with the deposit if you take one.')])

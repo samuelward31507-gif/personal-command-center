@@ -23,3 +23,16 @@
 .xn-pr em{grid-column:2;font-style:normal;font-size:11.5px;color:#7a7e85}.xn-pb{height:8px;border-radius:4px;background:#f1f2f4;overflow:hidden}.xn-pb i{display:block;height:100%;background:#1a9f4f;border-radius:4px}
 .xn-pr.bad .xn-pb i{background:#ee7a2c}.xn-pr.bad em{color:#c2620f}.xn-pfn{margin:10px 0 0;font-size:11px;color:#a3a6ab}
 @media(max-width:860px){.xn-hw{grid-template-columns:1fr}.xn-l{border-right:0;border-bottom:1px solid #eceef1}}
+.xns{position:absolute;inset:0;text-align:left}
+.xns-r{position:absolute;left:var(--x);top:var(--y);width:21%;height:13%;border-radius:6px;background:#fff;box-shadow:0 0 0 1px #e3e5e8,0 10px 20px -14px rgba(0,0,0,.4);transform:rotate(var(--r));display:flex;flex-direction:column;justify-content:center;gap:5px;padding:0 10px;
+ transition:left .8s cubic-bezier(.6,0,.2,1) var(--d),top .8s cubic-bezier(.6,0,.2,1) var(--d),transform .8s cubic-bezier(.6,0,.2,1) var(--d)}
+.xns-r b{display:block;height:4px;border-radius:2px;background:#e3e5e8}.xns-r b:nth-child(2){width:70%}.xns-r b:nth-child(3){width:45%}
+.sk1 .xns-r{left:var(--cx);top:var(--cy);transform:none}
+.xns-col{position:absolute;top:6%;width:27%;opacity:0;transform:translateY(-8px);transition:opacity .4s,transform .45s}.sk1 .xns-col{opacity:1;transform:none}
+.xns-col b{display:block;font-size:13px}.xns-col u{display:block;height:8px;margin-top:8px;border-radius:4px;background:#e9eaed;overflow:hidden}
+.xns-col u i{display:block;height:100%;width:0!important;background:#266df0;border-radius:4px;transition:width .9s cubic-bezier(.2,.8,.2,1)}
+.sk2 .xns-col:nth-child(1) u i{width:78%!important}.sk2 .xns-col:nth-child(2) u i{width:34%!important}.sk2 .xns-col:nth-child(3) u i{width:56%!important}
+.xns-sum{position:absolute;left:8%;right:8%;bottom:9%;padding:16px 18px;opacity:0;transform:translateY(24px);transition:opacity .45s,transform .5s cubic-bezier(.2,.8,.2,1)}.sk3 .xns-sum{opacity:1;transform:none}
+.xns-sum b{display:block;font-size:15px}.xns-sum span{display:block;margin-top:2px;font-size:12.5px;color:#7a7e85}
+.xns-sent{margin-top:10px;opacity:0;transform:scale(.9);transition:opacity .35s,transform .4s cubic-bezier(.2,1.5,.4,1)}.sk4 .xns-sent{opacity:1;transform:none}
+.xns-lb{position:absolute;right:16px;top:12px;margin:0;font-size:11px;color:#a3a6ab;opacity:0}.sk1 .xns-lb{opacity:0}

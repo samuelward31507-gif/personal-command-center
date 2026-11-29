@@ -151,6 +151,13 @@ def ak_play(inner, steps, cls=''):
     return '<div class="ak-pl %s" data-s="%s">%s</div>' % (cls, _h.escape(json.dumps(steps), quote=True), inner)
 
 
+def ak_story(a, b, beats, vis, cls=''):
+    # text scrolls past on the left while the drawing on the right stays put and builds: the section gets k0..kN as each beat passes
+    bs = ''.join('<div class="ak-sob" data-k="%d"><p class="ak-lab">%02d</p><h3>%s</h3><p>%s</p></div>' % (k, k + 1, t, x) for k, (t, x) in enumerate(beats))
+    return ('<section class="ak-so %s"><div class="w ak-soh">%s</div><div class="w ak-soi"><div class="ak-sot">%s</div><div class="ak-sov"><div class="ak-sop">%s</div></div></div></section>'
+            % (cls, ak_h(a, b), bs, vis))
+
+
 def ak_js():
     # tabs cycle on their own until someone clicks; chapter list follows the scroll; counters run once in view
     return ('<script>(function(){'
@@ -161,6 +168,7 @@ def ak_js():
             'document.querySelectorAll(".ak-ch").forEach(function(s){var L=s.querySelectorAll(".ak-cn a"),C=s.querySelectorAll(".ak-cc");'
             'function f(){var m=innerHeight*.45,a=0;C.forEach(function(c,i){if(c.getBoundingClientRect().top<m)a=i});L.forEach(function(l,i){l.classList.toggle("on",i==a)})}'
             'addEventListener("scroll",f,{passive:true});f()});'
+            'document.querySelectorAll(".ak-so").forEach(function(s){var B=s.querySelectorAll(".ak-sob");function f(){var m=innerHeight*.58,a=-1;B.forEach(function(b,i){if(b.getBoundingClientRect().top<m)a=i;b.classList.toggle("on",i==a)});B.forEach(function(b,i){s.classList.toggle("sk"+i,i<=a);b.classList.toggle("on",i==a)})}addEventListener("scroll",f,{passive:true});f()});'
             'document.querySelectorAll(".ak-type").forEach(function(e){var P=e.dataset.p.split("|"),k=0,i=0,del=false;'
             'function t(){var w=P[k];if(!del){i++;e.textContent=w.slice(0,i);if(i>=w.length){del=true;return setTimeout(t,2600)}return setTimeout(t,38)}'
             'i-=3;e.textContent=w.slice(0,Math.max(i,0));if(i<=0){del=false;i=0;k=(k+1)%P.length;return setTimeout(t,400)}setTimeout(t,14)}t()});'

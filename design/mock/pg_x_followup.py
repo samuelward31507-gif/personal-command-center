@@ -19,10 +19,22 @@ def _xf_hero():
 def _xf_price():
     return ('<div class="xf-pv"><p class="xf-m in"><b>Customer</b>That&rsquo;s more than I wanted to spend.</p>'
             '<div class="xf-split"><div class="ak-card"><b>Answered for you</b><span>A smaller option, or your financing</span></div><div class="ak-card k"><b>Comes to you</b><span>Real price negotiation, with the thread so far</span></div></div></div>')
+
+def _xf_story_vis():
+    it = [('xfs-out', 'Mon', 'Here is your quote from Ridgeline Services for the full install.'), ('xfs-out', 'Day 2', 'Any questions on the quote? Happy to walk you through it.'),
+          ('xfs-out', 'Day 5', 'Still happy to hold your date if you want it.'), ('xfs-in', 'Day 6', 'Sorry, crazy week. Let&rsquo;s do it.')]
+    msgs = ''.join('<div class="xfs-m %s xfs-s%d"><em>%s</em><p>%s</p></div>' % (d, k, w, t) for k, (d, w, t) in enumerate(it))
+    rail = ''.join('<i class="r%d"><span>%s</span></i>' % (k, w) for k, w in enumerate(['Sent', 'Day 2', 'Day 5', 'Answer']))
+    return ('<div class="xfs"><div class="xfs-rail">%s</div><div class="xfs-th"><div class="xfs-hd"><b>Jordan P.</b><span>Full install quote</span><em class="ak-chip xfs-st"><span class="xfs-o">Open</span><span class="xfs-w">Won</span></em></div>%s'
+            '<div class="xfs-won ak-card">%s<div><b>Won</b><span>The check-ins stopped on their own.</span></div></div></div></div>' % (rail, msgs, ak_ic('check', 'g')))
 FOLLOW_UP = (ak_hero_center('Follow-up', 'Every quote gets chased.<br>Until it is a yes or a no.', 'Most people do not say no. They get busy, then book whoever checked in. This checks in for you.', below=_xf_hero(), cls='xf-h')
             + ak_dark('The schedule', 'Days 2, 5 and 10. Then monthly.', [
                 ('mail', 'Sent', 'The quote goes out from you.'), ('msg', 'Day 2', 'Any questions on the quote?'), ('clock', 'Day 5', 'Still happy to hold your date.'),
                 ('repeat', 'Day 10', 'One last check before it goes quiet.'), ('cal', 'Monthly', 'A light check-in until they answer.')], art='curtain', sub='It stops the moment there is a yes, a no, or paid.')
+            + ak_story('One quote, start to finish.', 'Usually it just needed asking.', [
+                ('Monday: the quote goes out', 'Sent from you, in your words.'), ('Day 2: a light check-in', 'Any questions? Nothing pushy.'),
+                ('Day 5: still holding the date', 'A reason to answer, not a reminder they owe you.'), ('Day 6: they answer', 'Jordan was never saying no. Just busy.'),
+                ('Won, and it stops', 'The check-ins end the moment there is an answer.')], _xf_story_vis())
             + ak_bigsplit('Price talk comes to you.', 'Everything else is handled.', [
                 ('Too expensive', 'They get your smaller option or your financing, if you offer it.'), ('Real negotiation', 'Comes to you with the whole thread, so you can step in.')], _xf_price())
             + ak_grid4('Invoices too.', 'The same chasing, for money owed.', [

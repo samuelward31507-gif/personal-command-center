@@ -14,9 +14,20 @@ def _xz_year():
     m = 'JFMAMJJASOND'
     bars = ''.join('<div class="xz-c"><i class="r" style="height:%d%%"></i><i class="n" style="height:%d%%"></i><span>%s</span></div>' % (r * 8, n * 8, m[k]) for k, (n, r) in enumerate(data))
     return ('<div class="xz-yr ak-card"><div class="xz-yh"><b>A year of work</b><span><i class="n"></i>New jobs<i class="r"></i>Repeat visits</span></div><div class="xz-bars">%s</div><p class="xz-nt">Example business, sample data</p></div>' % bars)
+
+def _xz_story_vis():
+    jobs = [('Split Rail Dr', 'Install', 'Jun 2025', 'Jun 2027', 2), ('Elm Ave', 'Repair', 'Aug 2025', 'Aug 2026', 1), ('Oak St', 'Upgrade', 'Oct 2025', 'Oct 2026', 1), ('Hill St', 'Install', 'Jan 2026', 'Jan 2028', 2)]
+    rows = ''.join('<div class="xzs-r"><div><b>%s</b><span>%s &middot; done %s</span></div><em class="xzs-due">Due %s</em><em class="xzs-sent">Reminder sent</em><em class="xzs-bk">Booked</em></div>' % (a, t, d, du) for a, t, d, du, n in jobs)
+    m = 'JFMAMJJASOND'; base = [3, 4, 8, 10, 11, 9, 8, 7, 5, 3, 2, 2]; rep = [2, 2, 1, 0, 0, 1, 1, 2, 3, 4, 4, 3]
+    bars = ''.join('<div class="xzs-c"><i class="n" style="height:%d%%"></i><i class="p" style="height:%d%%"></i><span>%s</span></div>' % (b * 7, r * 7, m[k]) for k, (b, r) in enumerate(zip(base, rep)))
+    return '<div class="xzs"><div class="xzs-ls">%s</div><div class="xzs-ch"><b>Your year</b><div class="xzs-bars">%s</div></div><p class="xzs-lb">Example business, sample data</p></div>' % (rows, bars)
 MAINT = (ak_hero_center('Service reminders', 'Reminded when it is time.<br>Booked from the message.', 'Servicing, seasonal checks and inspections get a reminder when they are due, with times to pick from.', below=_xz_hero(), cls='xz-h')
          + ak_bigsplit('A steady off-season.', 'Repeat work fills the weeks new jobs do not.', [
              ('Due dates from the job', 'Set when the job is finished, by the type of work.'), ('Service plans', 'If you sell them, renewals and visits run themselves.')], _xz_year())
+         + ak_story('Finished jobs become next year&rsquo;s work.', 'Nobody has to remember a thing.', [
+             ('Jobs you finished', 'Every one of them will need a visit again.'), ('Each gets a due date', 'Set by the type of work the day it is done.'),
+             ('Reminders go out when due', 'With open times from your calendar.'), ('Visits get booked', 'From the message, without a call.'),
+             ('The off-season fills', 'Repeat visits land in the months that used to be quiet.')], _xz_story_vis())
          + ak_steps('From a finished job to the next visit.', 'Set once per type of work.', [
              ('Job finished', 'The next service date is set by the type of work.'), ('Due', 'A reminder goes out in your words.'),
              ('Times offered', 'Real open times from your calendar.'), ('Booked', 'The visit lands on your calendar the same week.')])
