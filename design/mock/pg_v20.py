@@ -108,30 +108,34 @@ def _dm_stack():
 
 
 def _dm_seq():
-    # black: one conversation as a sequence diagram, them on the left, your inbox on the right
-    TX, YX = 230, 590
-    def arrow(y, frm, txt, cls=''):
-        x0, x1 = (TX, YX) if frm == 't' else (YX, TX)
-        d = 1 if x1 > x0 else -1
-        return ('<path class="kp0%s" d="M%d %d H%d"/><path class="kp0%s" d="M%d %d l%d -4 M%d %d l%d 4"/><text class="kn c%s" x="410" y="%d">%s</text>'
-                % (cls, x0, y, x1 - 4 * d, cls, x1, y, -7 * d, x1, y, -7 * d, ' w' if frm == 'y' else '', y - 6, txt))
-    lay = {0: [], 1: [], 2: [], 3: []}
-    lay[0] += [arrow(136, 't', '&ldquo;HI, DO YOU DO REPAIRS?&rdquo;'), '<text class="kn" x="150" y="140" text-anchor="end">9:14 PM</text>',
-               arrow(162, 'y', '&ldquo;WE DO. WHAT NEEDS FIXING?&rdquo;'), '<text class="kn w" x="150" y="166" text-anchor="end">+0:04</text>']
-    lay[1] += [arrow(194, 't', 'A SECTION OUT BACK'), arrow(214, 'y', 'AND THE ADDRESS?'), arrow(234, 't', '22 RIDGE RD'), arrow(254, 'y', 'THU 10 OR FRI 2?')]
-    lay[2] += ['<path class="kp0" d="M%d 262 H%d M%d 262 V302 M%d 302 H%d"/><text class="kn" x="%d" y="286" text-anchor="end">QUIET</text>' % (TX - 14, TX - 6, TX - 10, TX - 14, TX - 6, TX - 18),
-               '<text class="kn" x="150" y="306" text-anchor="end">NEXT DAY</text>', arrow(302, 'y', 'ONE NUDGE, 10 AM')]
-    lay[3] += [arrow(334, 't', '&ldquo;FRIDAY WORKS&rdquo;'), '<rect class="kn0" x="612" y="318" width="132" height="34" rx="4"/><text class="kl c" x="678" y="339">BOOKED &middot; FRI 2 PM</text>']
-    base = ('<text class="kl c" x="%d" y="108">THEM &middot; INSTAGRAM</text><text class="kl c" x="%d" y="108">YOUR INBOX</text>'
-            '<path class="kt" d="M%d 118 V360 M%d 118 V360"/>' % (TX, YX, TX, YX))
-    layers = ''.join('<g class="kL k%d">%s</g>' % (k, ''.join(v)) for k, v in lay.items())
-    svg = '<svg viewBox="40 88 740 284" aria-hidden="true">%s%s</svg>' % (base, layers)
+    # black: one conversation, built up as flat layers stacked on each other. Clean lines, one idea per layer.
+    X, W, DX, DY = 250, 300, 84, 42
+    ys = [318, 250, 182, 114]
+    M = lambda y: 'matrix(1 0 %.2f %.2f %d %d)' % (DX / 100, -DY / 100, X, y)
+    def plane(y):
+        return '<path class="kn0 dl-pl" d="M%d %d H%d L%d %d H%d Z"/>' % (X, y, X + W, X + W + DX, y - DY, X + DX)
+    lab = ['REPLY IN SECONDS', 'YOUR QUESTIONS', 'ONE NUDGE', 'BOOKED']
+    body = [
+        '<rect class="dl-a" x="20" y="58" width="118" height="24" rx="12"/><rect class="dl-b" x="160" y="18" width="118" height="24" rx="12"/>',
+        ''.join('<rect class="dl-a" x="%d" y="38" width="76" height="26" rx="6"/><circle class="dl-f" cx="%d" cy="51" r="5"/>' % (x, x + 14) for x in (18, 112, 206)),
+        '<circle class="dl-a" cx="52" cy="50" r="16"/><path class="dl-a" d="M52 40 V50 L60 55"/><rect class="dl-n" x="110" y="38" width="170" height="24" rx="12"/>',
+        ''.join('<rect class="%s" x="%d" y="%d" width="40" height="24" rx="4"/>' % ('dl-f' if (c, r) == (3, 0) else 'dl-a', 24 + c * 52, 20 + r * 34, ) for c in range(5) for r in range(2)),
+    ]
+    lay = []
+    for k, y in enumerate(ys):
+        g = [plane(y), '<g transform="%s">%s</g>' % (M(y), body[k]),
+             '<text class="kl" x="%d" y="%d" text-anchor="end">%s</text><path class="kt" d="M%d %d H%d"/>' % (X - 26, y - 4, lab[k], X - 20, y - 8, X - 4)]
+        if k:
+            p = ys[k - 1]
+            g.insert(0, '<path class="kt dl-up" d="M%d %d V%d M%d %d V%d M%d %d V%d"/>' % (X, p, y, X + W, p, y, X + W + DX, p - DY, y - DY))
+        lay.append('<g class="kL k%d">%s</g>' % (k, ''.join(g)))
+    svg = '<svg viewBox="100 56 560 290" aria-hidden="true">%s</svg>' % ''.join(lay)
     steps = [('A reply in seconds', 'From your business account, in your words, before they open another tab.'),
              ('Your questions first', 'The job, the address and how soon. Asked the way you would ask them.'),
              ('A quiet thread gets a nudge', 'One the next day. One more later. Then it stops, so nobody gets pestered.'),
              ('A time, then booked', 'When they&rsquo;re ready, they pick from your open times and it lands on your calendar.')]
     txt = ''.join('<div class="zk-s"><span>[0%d]</span><h3>%s</h3><p>%s</p></div>' % (k + 1, a, b) for k, (a, b) in enumerate(steps))
-    return _zk_section('How a conversation goes', 'Two days, one thread, one booking.', txt, svg, 'fig. 02', '[One conversation]', 'Them on the left, your inbox on the right, time running down.').replace('<section class="zk">', '<section class="zk dm-zk">', 1)
+    return _zk_section('How a conversation goes', 'Built up one step at a time.', txt, svg, 'fig. 02', '[One conversation]', 'Each layer is one step. Each step sits on the one before.').replace('<section class="zk">', '<section class="zk dm-zk">', 1)
 
 
 def _bk_bubbles():  # Messages: faint speech bubbles scattered behind the drawing
@@ -252,4 +256,3 @@ def _dm_settings():
 
 SOCIAL = (_dm_hero() + _dm_grid() + _dm_stack() + _dm_seq()
           + _dm_typing() + _dm_stream() + _dm_settings() + _dm_end() + CL + _zs_script())
-SOCIAL = _with_bk(SOCIAL, _bk_bubbles())

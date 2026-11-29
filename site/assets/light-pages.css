@@ -5560,6 +5560,16 @@ opacity:var(--w);transform:translateY(calc(-50% + (1 - var(--w))*40px))}}
 .dq-pv .dq-cv{margin:0 auto;width:min(300px,100%);min-height:420px;padding:14px;border-radius:32px;border:1px solid rgba(23,24,26,.18);box-shadow:0 30px 60px -36px rgba(16,17,19,.4)}
 .dm-lt .dm-win{transform:none}
 }
+/* black: the conversation built in stacked layers */
+.dm-zk .zk-v .dl-pl{fill:#141414;stroke:rgba(255,255,255,.55);stroke-width:1}
+.dm-zk .zk-v .dl-a{fill:none;stroke:rgba(255,255,255,.75);stroke-width:1.1;vector-effect:non-scaling-stroke}
+.dm-zk .zk-v .dl-b{fill:rgba(38,109,240,.35);stroke:#7fa8f7;stroke-width:1.1;vector-effect:non-scaling-stroke}
+.dm-zk .zk-v .dl-f{fill:#266df0;stroke:#7fa8f7;stroke-width:1.1;vector-effect:non-scaling-stroke}
+.dm-zk .zk-v .dl-n{fill:none;stroke:#f0a001;stroke-width:1.1;stroke-dasharray:4 4;vector-effect:non-scaling-stroke}
+.dm-zk .zk-v .dl-t{fill:none;stroke:#7fa8f7;stroke-width:1.4;vector-effect:non-scaling-stroke}
+.dm-zk .zk-v .dl-up{stroke-dasharray:2 4}
+@media(min-width:861px){.dm-zk .zk-v .kL{transform:translateY(calc((1 - var(--d,1))*-26px))!important}}
+@media(max-width:860px){.dm-zk .zk-v.zk-pan svg{width:118%!important;max-width:none;margin-left:-14%;transform:none!important}.dm-zk .zk-v .kl,.dm-zk .zk-v .kt:not(.dl-up){display:none}}
 /* ===== Lead vetting, v21 ===== */
 /* hero: a triage board */
 .fz-h{background:#fff;border-bottom:1px solid var(--ln);overflow-x:clip}
