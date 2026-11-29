@@ -33,18 +33,43 @@ def _xcp_dots():
               '<span class="l3">Last visit 2+ years ago</span><span class="l4">Message sent</span><span class="l5">Replies</span></div>')
     steps = [['wait', 900], ['add', '.xcp-df', 'xcp-q1', 1200], ['add', '.xcp-df', 'xcp-q2', 1200], ['add', '.xcp-df', 'xcp-q3', 1300], ['add', '.xcp-df', 'xcp-q4', 1300], ['add', '.xcp-df', 'xcp-q5', 3400]]
     return ak_play('<div class="xcp-df">%s<div class="xcp-dg">%s</div><p class="xcp-dn">Example business, sample data</p></div>' % (labels, dots), steps, cls='xcp-dp')
+_XCQ_PPL = [('Dana Reyes', 'Monument', 'Yearly service', 'Nov 2025', '$1,240'), ('Owen Brooks', 'Palmer Lake', 'Gate repair', 'Oct 2025', '$380'), ('Lena Kim', 'Monument', 'Yearly service', 'Nov 2025', '$1,180'),
+            ('Chris Moore', 'Black Forest', 'Stain and seal', 'Sep 2025', '$2,100'), ('Priya Shah', 'Monument', 'Yearly service', 'Dec 2025', '$960'), ('Sam Torres', 'Woodmoor', 'Yearly service', 'Oct 2025', '$1,410'),
+            ('Ava Lund', 'Palmer Lake', 'Post repair', 'Aug 2025', '$520'), ('Ben Hart', 'Monument', 'Yearly service', 'Nov 2025', '$1,050')]
 def _xcq_panel(kind):
     if kind == 'pick':
-        rows = [('Service due', 'Last service 11+ months ago', '212', 'b'), ('Spring cleanup, last year', 'Booked March to May', '138', 'g'), ('Near this week&rsquo;s jobs', 'Within 5 miles of booked work', '47', 'o'), ('Quoted, never booked', 'Estimate in the last 6 months', '31', 'p')]
-        return '<div class="xcq-pk">%s</div>' % ''.join('<div class="xcq-sg %s"><i></i><div><b>%s</b><span>%s</span></div><em>%s</em></div>' % (c, t, x, n) for t, x, n, c in rows)
+        flt = ('<div class="xcq-fb">%s%s%s<span class="xcq-ad">+ Filter</span><b class="xcq-cnt">64 of 1,284 customers</b></div>'
+               % (aw_chip('Last service &middot; 11+ months', 'b'), aw_chip('Within 10 miles', 'b'), aw_chip('Not contacted this month', 'b')))
+        head = '<div class="xcq-tr xcq-th"><i class="xcq-cb on"></i><span>Customer</span><span>Town</span><span>Last job</span><span>Last visit</span><span>Lifetime</span></div>'
+        rows = ''.join('<div class="xcq-tr%s"><i class="xcq-cb on"></i><span class="xcq-nm">%s<b>%s</b></span><span>%s</span><span>%s</span><span>%s</span><span class="xcq-num">%s</span></div>'
+                       % (' sel' if k == 0 else '', aw_av(n, k), n, t, j, v, m) for k, (n, t, j, v, m) in enumerate(_XCQ_PPL))
+        bar = '<div class="xcq-sb"><b>64 selected</b><span>Saved as &ldquo;Service due&rdquo;</span>%s</div>' % aw_btn('Start campaign', True)
+        return aw('Campaigns', 'Campaigns <span>/</span> <b>New campaign</b> <span>/</span> Audience', flt + '<div class="xcq-tb">%s%s</div>' % (head, rows) + bar, aw_btn('Save group'))
     if kind == 'write':
-        return ('<div class="xcq-wr"><div class="xcq-ph"><p class="xcq-pt">Text</p><p class="xcq-bb">Hi Dana, it&rsquo;s Ridgeline. Your service is about due. We have Tue and Thu open next week. Reply with a day and we&rsquo;ll hold it.</p><p class="xcq-st">Reply STOP to opt out</p></div>'
-                '<div class="xcq-em"><p class="xcq-eh"><b>Ridgeline Services</b><span>Your yearly service is due</span></p><div class="xcq-eb"><span class="xcq-im"><i class="xjp-pic v1"></i></span><p>Hi Dana,</p><p>It&rsquo;s been about a year since we were out. Two openings next week, Tuesday and Thursday.</p><u>Pick a day</u></div></div></div>')
+        ed = ('<div class="xcq-ed"><p class="xcq-lb">Text message</p><div class="xcq-ta">Hi <u>{first name}</u>, it&rsquo;s Ridgeline. It&rsquo;s been about a year since your <u>{last job}</u>. '
+              'We have Tue and Thu open next week. Reply with a day and we&rsquo;ll hold it.</div><p class="xcq-mt"><span>148 characters &middot; 1 message</span><span>Reply STOP to opt out is added</span></p>'
+              '<p class="xcq-lb">Email, if they don&rsquo;t reply in 2 days</p><div class="xcq-eml"><b>Subject</b><span>Your yearly service is due</span></div>'
+              '<div class="xcq-tg"><span>Voice</span>%s%s%s</div></div>' % (aw_chip('Like you', 'b'), aw_chip('Shorter'), aw_chip('More formal')))
+        ph = ('<div class="xcq-pv"><div class="xcq-phn"><p class="xcq-pt">Dana Reyes</p><p class="xcq-bb">Hi Dana, it&rsquo;s Ridgeline. It&rsquo;s been about a year since your yearly service. '
+              'We have Tue and Thu open next week. Reply with a day and we&rsquo;ll hold it.</p><p class="xcq-st">Reply STOP to opt out</p></div><p class="xcq-pn">Preview as <b>Dana Reyes</b> &middot; 1 of 64</p></div>')
+        return aw('Campaigns', 'Campaigns <span>/</span> <b>Service due</b> <span>/</span> Message', '<div class="xcq-wg">%s%s</div>' % (ed, ph), aw_btn('Send test to me') + aw_btn('Next', True))
     if kind == 'approve':
-        return ('<div class="xcq-ap"><div class="xcq-ac"><p class="xcq-al">Ready to send</p><b>Service due &middot; 64 customers</b><ul><li><span>Goes out</span>Tue 9:00 AM</li><li><span>Channels</span>Text, then email if no reply</li><li><span>Skipped</span>3 opted out, 2 contacted this month</li></ul>'
-                '<div class="xcq-bt"><u class="y">Approve and send</u><u>Edit</u></div></div><p class="xcq-an">Example business, sample data</p></div>')
-    rows = [('Dana R.', 'Tuesday works for me.', 'Booked Tue 10 AM', 'g'), ('Owen B.', 'Yes please, Thursday?', 'Booked Thu 2 PM', 'g'), ('Lena K.', 'How much is it this year?', 'Price sent', 'b'), ('Sam T.', 'We moved, sorry.', 'Removed from list', 'n')]
-    return '<div class="xcq-rp">%s</div>' % ''.join('<div class="xcq-r"><i>%s</i><div><b>%s</b><span>%s</span></div><em class="%s">%s</em></div>' % (n[0], n, t, c, x) for n, t, x, c in rows)
+        stats = ''.join('<div><b>%s</b><span>%s</span></div>' % x for x in [('64', 'Will get it'), ('3', 'Opted out, skipped'), ('2', 'Contacted this month, skipped'), ('Tue 9:00', 'Sends, your time')])
+        tl = ''.join('<li class="%s"><i></i><div><b>%s</b><span>%s</span></div></li>' % x for x in [
+            ('d', 'Text to 64 customers', 'Tuesday 9:00 AM, spread over 20 minutes'), ('', 'Email to anyone who hasn&rsquo;t replied', 'Thursday 9:00 AM'), ('', 'Replies go to Inbox', 'Offered your open times, booked onto Calendar')])
+        body = ('<div class="xcq-rv"><div class="xcq-sx">%s</div><div class="xcq-rg"><div><p class="xcq-lb">What happens</p><ul class="xcq-tl">%s</ul></div>'
+                '<div class="xcq-ok"><p class="xcq-lb">Checks</p>%s</div></div><p class="xcq-lb xcq-wl">Who gets it</p><div class="xcq-rc">%s<span class="xcq-mo">+ 59 more</span></div></div>'
+                % (stats, tl, ''.join('<p><i></i>%s</p>' % t for t in ['Everyone has a valid mobile number', 'Nobody gets it twice', 'Quiet hours respected', 'Opt-out line included']),
+                   ''.join('<span>%s%s</span>' % (aw_av(n, k), n) for k, (n, *_r) in enumerate(_XCQ_PPL[:5]))))
+        return aw('Campaigns', 'Campaigns <span>/</span> <b>Service due</b> <span>/</span> Review', body, aw_btn('Back') + aw_btn('Approve and schedule', True))
+    convs = [('Dana Reyes', 'Tuesday works for me.', '9:14', aw_chip('Booked', 'g')), ('Owen Brooks', 'Yes please, Thursday?', '9:22', aw_chip('Booked', 'g')),
+             ('Lena Kim', 'How much is it this year?', '9:31', aw_chip('Your turn', 'o')), ('Sam Torres', 'We moved, sorry.', '9:40', aw_chip('Removed')), ('Ben Hart', 'Next month is better', '10:02', aw_chip('Follow up Dec', 'p'))]
+    lst = ''.join('<div class="xcq-cv%s">%s<div class="xcq-cm"><b>%s</b><span>%s</span></div><div class="xcq-cr"><em>%s</em>%s</div></div>' % (' on' if k == 0 else '', aw_av(n, k), n, t, tm, c) for k, (n, t, tm, c) in enumerate(convs))
+    th = ('<div class="xcq-th2"><div class="xcq-thh">%s<b>Dana Reyes</b>%s</div><div class="xcq-ms">'
+          '<p class="o">Hi Dana, it&rsquo;s Ridgeline. It&rsquo;s been about a year since your yearly service. We have Tue and Thu open next week. Reply with a day and we&rsquo;ll hold it.</p>'
+          '<p class="i">Tuesday works for me.</p><p class="o">Great. Tuesday at 10:00 AM or 1:30 PM?</p><p class="i">10 is perfect</p>'
+          '<div class="xcq-ev">%s<div><b>Booked &middot; Tue 10:00 AM</b><span>Yearly service &middot; 18 Ridge Rd, Monument</span></div></div></div></div>' % (aw_av('Dana Reyes', 0), aw_chip('Service due', 'b'), ak_ic('cal', 'g')))
+    return aw('Inbox', 'Inbox <span>/</span> <b>Campaign: Service due</b>', '<div class="xcq-ib"><div class="xcq-ls">%s</div>%s</div>' % (lst, th), aw_btn('All replies'), badge=('Inbox', '3'))
 def _xcq_week():
     steps = [['wait', 900], ['add', '.xcq-wk', 'sk1', 1300], ['add', '.xcq-wk', 'sk2', 1300], ['add', '.xcq-wk', 'sk3', 1500], ['add', '.xcq-wk', 'sk4', 3600]]
     return ak_play('<div class="xcq-wk">%s</div>' % _xcp_week(), steps, cls='xcq-wp')
