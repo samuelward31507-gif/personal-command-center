@@ -6881,6 +6881,32 @@ span.bz-ic>svg{display:block;margin:auto}
 .xq-qf{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 12px 10px;margin-top:6px;border-top:1px solid #eceef1}
 .xq-n{font-size:13px;color:#55585e}.xq-ok{border:0;cursor:pointer;font-family:inherit}.xq-q.ok .xq-ok{background:#1a9f4f}
 @media(max-width:860px){.xq-r{grid-template-columns:auto minmax(0,1fr)}.xq-r .ak-chip{grid-column:2;justify-self:start}.xq-rs{min-height:0}}
+.xo-pl{width:100%}
+.xo-hw{position:relative;display:flex;align-items:center;justify-content:center;gap:22px;min-height:620px;padding:20px 0}
+.xo-ph{flex:none;width:300px;height:600px;padding:12px;border-radius:44px;background:#17181a;box-shadow:0 40px 80px -30px rgba(0,0,0,.45)}
+.xo-sc{position:relative;height:100%;border-radius:34px;background:#fff;padding:22px 16px 16px;overflow:hidden;text-align:left;display:flex;flex-direction:column}
+.xo-top{display:flex;align-items:center;gap:10px}.xo-top span{display:grid;place-items:center;width:34px;height:34px;border-radius:10px;background:#17181a}.xo-top span svg{width:18px;height:18px}.xo-top span svg *{fill:#fff!important}
+.xo-top b{display:block;font-size:14px}.xo-top em{font-style:normal;font-size:12px;color:#8a8d93}
+.xo-lb{margin:16px 0 8px;font-size:12px;font-weight:600;color:#55585e}
+.xo-ops{display:flex;flex-direction:column;gap:7px}
+.xo-op{position:relative;padding:10px 12px;border-radius:12px;box-shadow:inset 0 0 0 1px #e6e8eb;transition:box-shadow .25s,background .25s}
+.xo-op b{font-size:13.5px}.xo-op span{margin-left:6px;font-size:12px;color:#8a8d93}.xo-op i{display:block;font-style:normal;font-size:11.5px;color:#6b6f76;margin-top:2px}
+.xo-op.k{box-shadow:inset 0 0 0 1.5px #266df0;background:#f4f8ff}.xo-op.k:after{content:"Picked";position:absolute;right:10px;top:10px;padding:2px 7px;border-radius:6px;background:#266df0;color:#fff;font-size:10.5px;font-weight:600}
+.xo-sig{margin-top:10px;padding:8px 10px;border-radius:12px;background:#fafafa;box-shadow:inset 0 0 0 1px #eceef1;position:relative;opacity:0;transform:translateY(8px);transition:opacity .35s,transform .35s}.xo-sig.on{opacity:1;transform:none}
+.xo-sig p{margin:0;font-size:11px;color:#9a9da3}.xo-sig i{position:absolute;left:24px;top:36px;width:4px;height:4px}
+.xo-sg{display:block;width:100%;height:44px}.xo-sg path{fill:none;stroke:#17181a;stroke-width:2.2;stroke-linecap:round;stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset 1.2s cubic-bezier(.4,0,.2,1)}.xo-sig.dr path{stroke-dashoffset:0}
+.xo-ac{margin-top:auto;height:42px;border:0;border-radius:12px;background:#17181a;color:#fff;font:600 14px Inter,sans-serif;cursor:pointer;transition:background .25s}.xo-ac.ok{background:#1a9f4f}
+.xo-sd{display:flex;flex-direction:column;gap:10px;width:250px}
+.xo-ev{display:flex;align-items:center;gap:10px;padding:12px 14px;text-align:left}.xo-ev b{display:block;font-size:13.5px}.xo-ev span{font-size:12px;color:#7a7e85}
+.xo-ev.ak-h{opacity:0;transform:translateX(-12px);transition:opacity .4s,transform .45s cubic-bezier(.2,.8,.2,1)}.xo-ev.ak-h.on{opacity:1;transform:none}
+.xo-vs{display:grid;grid-template-columns:1fr 1fr;gap:18px;padding:28px;width:100%;box-sizing:border-box}
+.xo-vs ul{margin:16px 0 0;padding:0;list-style:none}.xo-vs li{position:relative;padding:7px 0 7px 22px;font-size:13.5px;border-top:1px solid #eceef1}
+.xo-bad li:before{content:"";position:absolute;left:2px;top:13px;width:10px;height:1.5px;background:#d44b4b}.xo-good li:before{content:"";position:absolute;left:2px;top:11px;width:8px;height:4px;border-left:1.5px solid #1a9f4f;border-bottom:1.5px solid #1a9f4f;transform:rotate(-45deg)}
+.xo-bad{padding:18px}.xo-tx p{margin:12px 0 0;display:inline-block;padding:9px 12px;border-radius:14px;border-bottom-left-radius:4px;background:#e9eaed;font-size:13px;color:#55585e}
+.xo-good{padding:18px}.xo-mini{margin-top:12px;padding:12px;border-radius:10px;box-shadow:inset 0 0 0 1px #eceef1}.xo-mini b{display:block;font-size:13px}.xo-mini span{font-size:11.5px;color:#8a8d93}
+.xo-mini i{display:inline-block;margin:10px 6px 0 0;padding:4px 9px;border-radius:7px;font-style:normal;font-size:11.5px;font-weight:600;box-shadow:inset 0 0 0 1px #e3e5e8}.xo-mini i.k{box-shadow:inset 0 0 0 1.5px #266df0;color:#266df0}
+@media(max-width:860px){.xo-hw{flex-direction:column;min-height:0}.xo-sd{width:300px}.xo-vs{grid-template-columns:1fr;padding:16px}}
+.xo-h .ak-hsv{background:none!important;box-shadow:none!important}.xo-mini span{display:block}
 /* ===== Reminders on Attio's Enrichment layout (xm) ===== */
 u.ak-chip{text-decoration:none}
 .xm-h .ak-hci{min-height:0;padding-bottom:56px}
