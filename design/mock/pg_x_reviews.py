@@ -40,9 +40,9 @@ def _xv_trio():
     def app(cls, glyph, name, line):
         return '<div class="xv-ap %s"><span class="xv-ai">%s</span><div><b>%s</b><p>%s</p></div></div>' % (cls, glyph, name, line)
     v2 = ('<div class="xv-v2">%s%s%s</div>' % (
-        app('t', '<svg viewBox="0 0 24 24"><path d="M12 4.5c-4.7 0-8.5 3-8.5 6.8 0 2.2 1.3 4.1 3.3 5.4L6 20l3.9-2.1c.7.1 1.4.2 2.1.2 4.7 0 8.5-3 8.5-6.8S16.7 4.5 12 4.5z"/></svg>', 'Text &middot; now', 'Thanks for having us out, Marcus. A quick review helps a lot&hellip;'),
-        app('e', '<svg viewBox="0 0 24 24"><rect x="3.5" y="6" width="17" height="12.5" rx="2"/><path d="m4.5 7.5 7.5 5.5 7.5-5.5" fill="none"/></svg>', 'Email &middot; 2 hours later', 'How did we do on Pine Rd? Leave us a review'),
-        app('i', '<svg viewBox="0 0 24 24"><path d="M6.5 3.5h8l3 3v14h-11z"/><path d="M9 10h6M9 13h6M9 16h4" fill="none"/></svg>', 'On the invoice', 'Scan to leave a review &middot; QR code')))
+        app('t', '<svg viewBox="0 0 120 120"><path d="M60 28c-19.3 0-35 12.5-35 28 0 8.9 5.2 16.9 13.3 22-.7 4.7-3.2 9.1-7.1 12.1 6.9.4 13.5-2.1 18.4-6.2 3.3.8 6.8 1.2 10.4 1.2 19.3 0 35-12.5 35-28S79.3 28 60 28z" fill="#fff"/></svg>', 'Text &middot; now', 'Thanks for having us out, Marcus. A quick review helps a lot&hellip;'),
+        app('e', '<svg viewBox="0 0 120 120"><rect x="24" y="35" width="72" height="51" rx="9" fill="#fff"/><path d="M27 41l33 24 33-24" fill="none" stroke="#a9c1ee" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/></svg>', 'Email &middot; 2 hours later', 'How did we do on Pine Rd? Leave us a review'),
+        app('i', '<svg viewBox="0 0 120 120"><path d="M36 24h37l15 15v53a6 6 0 0 1-6 6H36a6 6 0 0 1-6-6V30a6 6 0 0 1 6-6z" fill="#fff"/><path d="M73 24v11a4 4 0 0 0 4 4h11" fill="#f7d9be"/><g stroke="#f1b88a" stroke-width="4.5" stroke-linecap="round"><path d="M42 52h26M42 62h33M42 72h20"/></g><rect x="42" y="80" width="34" height="7" rx="3.5" fill="#ee7a2c"/></svg>', 'On the invoice', 'Scan to leave a review &middot; QR code')))
     v3 = '<div class="xv-v3">%s</div>' % ''.join('<div class="ak-card%s"><i>%s</i><div><b>%s</b><span>%s</span></div></div>' % (c, n[0], n, s) for n, s, c in [
         ('Dana R.', 'Ask sent at 6:10 PM', ' f'), ('Owen B.', 'Ask sent at 5:45 PM', ''), ('Priya S.', 'Ask goes at 6:30 PM', ' k')])
     return ak_feature('Zero-touch asks.', 'The reviews keep coming while you keep working.',

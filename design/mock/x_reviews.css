@@ -21,10 +21,10 @@
 .xv-v2{display:flex;flex-direction:column;gap:10px;width:280px}
 .xv-ap{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:14px;background:#fff;box-shadow:0 0 0 1px rgba(23,24,26,.1),0 14px 30px -22px rgba(16,17,19,.35)}
 .xv-ap:nth-child(2){margin-left:18px}.xv-ap:nth-child(3){margin-left:36px}
-.xv-ai{flex:none;display:grid;place-items:center;width:38px;height:38px;border-radius:10px}.xv-ai svg{width:22px;height:22px;fill:#fff;stroke:#fff;stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round}
-.xv-ap.t .xv-ai{background:linear-gradient(180deg,#5fd36a,#1a9f4f)}.xv-ap.t .xv-ai svg{stroke:none}
-.xv-ap.e .xv-ai{background:linear-gradient(180deg,#5b8ff7,#266df0)}.xv-ap.e .xv-ai svg{fill:none}
-.xv-ap.i .xv-ai{background:linear-gradient(180deg,#f5a25d,#e8833a)}.xv-ap.i .xv-ai svg{fill:none}
+.xv-ai{position:relative;flex:none;display:grid;place-items:center;width:38px;height:38px;border-radius:10px;overflow:hidden;box-shadow:inset 0 0 0 1px rgba(0,0,0,.08),inset 0 1px 0 rgba(255,255,255,.35),0 2px 5px -1px rgba(16,17,19,.22)}.xv-ai:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(255,255,255,.22),rgba(255,255,255,0) 55%);pointer-events:none}.xv-ai svg{width:34px;height:34px;filter:drop-shadow(0 1px 1.5px rgba(0,0,0,.18))}
+.xv-ap.t .xv-ai{background:linear-gradient(180deg,#4fcf68,#1fa24a)}
+.xv-ap.e .xv-ai{background:linear-gradient(180deg,#4f8cf6,#2366e6)}
+.xv-ap.i .xv-ai{background:linear-gradient(180deg,#f9a252,#ee7a2c)}
 .xv-ap b{display:block;font-size:12.5px}.xv-ap p{margin:2px 0 0;font-size:11.5px;line-height:1.35;color:#6b6f76}
 .xv-v3{display:flex;flex-direction:column;gap:8px;width:250px}.xv-v3 .ak-card{display:flex;align-items:center;gap:10px;padding:10px 12px}.xv-v3 .f{opacity:.45}
 .xv-v3 i{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:#eef0f3;font:600 11px/1 Inter,sans-serif;font-style:normal}.xv-v3 b{display:block;font-size:13px}.xv-v3 span{font-size:11.5px;color:#1a7f37}.xv-v3 .k span{color:#266df0}
