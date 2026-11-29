@@ -52,6 +52,7 @@ const P: Record<string, React.ReactNode> = {
   star: <path d="m12 4 2.4 4.9 5.4.8-3.9 3.8.9 5.4L12 16.4l-4.8 2.5.9-5.4-3.9-3.8 5.4-.8z" />,
   check: <path d="M5 12.5l4.5 4.5L19 7.5" />,
   x: <path d="M6 6l12 12M18 6 6 18" />,
+  copy: <><rect x="9" y="9" width="11" height="11" rx="2" /><path d="M5 15V6a2 2 0 0 1 2-2h9" /></>,
   back: <path d="M15 5l-7 7 7 7" />,
   fwd: <path d="M9 5l7 7-7 7" />,
   down: <path d="m6 9 6 6 6-6" />,
