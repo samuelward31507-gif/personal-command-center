@@ -1,0 +1,74 @@
+/* Global nav: full width, Systems menu. Shared by every page. */
+.gnav{position:fixed;inset:0 0 auto;z-index:60;border-bottom:1px solid transparent;transition:background .3s,border-color .3s}
+.gnav.on{background:rgba(0,0,0,.9);border-color:rgba(255,248,240,.08)}
+.gnav-in{display:flex;align-items:center;gap:40px;height:64px;padding:0 clamp(20px,3.2vw,48px)}
+.gbrand{display:flex;align-items:center;gap:10px;font:600 16px/1 Inter,system-ui,sans-serif;letter-spacing:-.02em;color:#f2f1ee;text-decoration:none}
+.gbrand svg{width:22px;height:22px;fill:currentColor}
+.glinks{margin-left:auto}
+.glinks>ul{display:flex;align-items:center;gap:30px;list-style:none;margin:0;padding:0}
+.glinks a,.glinks button{font:400 14px/1 Inter,system-ui,sans-serif;color:#a3a19d;text-decoration:none;background:none;border:0;padding:8px 0;cursor:pointer;transition:color .2s}
+.glinks a:hover,.glinks button:hover,.glinks button[aria-expanded=true]{color:#f2f1ee}
+.glinks a[aria-current=page]{color:#f2f1ee}
+.has-menu{position:relative}
+.has-menu>button::after{content:"";display:inline-block;width:5px;height:5px;margin-left:8px;border:solid currentColor;border-width:0 1.2px 1.2px 0;transform:translateY(-3px) rotate(45deg)}
+.gmenu{position:absolute;left:50%;top:calc(100% + 14px);width:560px;transform:translate(-50%,6px);opacity:0;visibility:hidden;transition:opacity .2s,transform .25s cubic-bezier(.16,1,.3,1),visibility .2s;background:#0b0b0c;border-radius:16px;box-shadow:0 0 0 1px rgba(255,248,240,.12),0 40px 80px -20px rgba(0,0,0,.9);padding:10px}
+.gmenu::before{content:"";position:absolute;inset:-16px 0 auto;height:16px}
+.has-menu:hover .gmenu,.has-menu:focus-within .gmenu,.has-menu.open .gmenu{opacity:1;visibility:visible;transform:translate(-50%,0)}
+.gmenu ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:2px}
+.gmenu a{display:block;padding:14px 16px;border-radius:10px;transition:background .2s}
+.gmenu a:hover{background:#16161a}
+.gmenu b{display:block;font:600 14px/1.3 Inter,system-ui,sans-serif;color:#f2f1ee}
+.gmenu span{display:block;margin-top:4px;font-size:13px;line-height:1.45;color:#8c8b88}
+.gcta{display:inline-flex;align-items:center;height:36px;padding:0 14px;border-radius:6px;background:#f2f1ee;color:#000;font:550 14px/1 Inter,system-ui,sans-serif;text-decoration:none;transition:background .2s}
+.gcta:hover{background:#fff}
+.gmob{display:none}
+@media (max-width:1100px){
+  .glinks{display:none}.gcta{margin-left:auto}
+  .gmob{display:block;position:relative}
+  .gmob summary{list-style:none;width:36px;height:36px;display:grid;place-content:center;gap:5px;cursor:pointer;border-radius:6px;box-shadow:inset 0 0 0 1px rgba(255,248,240,.14)}
+  .gmob summary::-webkit-details-marker{display:none}
+  .gmob summary i{display:block;width:16px;height:1.5px;background:#f2f1ee}
+  .gmob-p{position:absolute;right:0;top:46px;width:240px;background:#0b0b0c;border-radius:14px;box-shadow:0 0 0 1px rgba(255,248,240,.12),0 30px 60px -20px #000;padding:8px;display:grid}
+  .gmob-p a{padding:12px 14px;border-radius:8px;color:#f2f1ee;font:500 15px/1 Inter,system-ui,sans-serif;text-decoration:none}
+  .gmob-p a:hover{background:#16161a}
+}
+@media (max-width:760px){.gbrand span{display:none}.gnav-in{gap:12px}}
+.glinks a[aria-current=page]{position:relative}.glinks a[aria-current=page]::after{content:"";position:absolute;left:0;right:0;bottom:-2px;height:2px;border-radius:1px;background:#ff2a3a}
+.gcta{transition:background .2s,box-shadow .2s}.gcta:hover{box-shadow:0 0 0 1px #ff2a3a}
+
+/* ---- mega menu: everything we build, by part of the business ---- */
+.gnav-in{position:relative}
+.has-menu.mega{position:static}
+.gmenu.mega{left:50%;width:min(1180px,calc(100vw - 32px));padding:26px 26px 14px}
+.gm-cols{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:8px 18px}
+.gm-h{margin:0 0 8px;padding:0 8px 10px;border-bottom:1px solid rgba(255,248,240,.1);font:500 11px/1 "Geist Mono",ui-monospace,monospace;letter-spacing:.04em;color:#8c8b88;white-space:nowrap}
+.gmenu.mega .gm-cols a{padding:7px 8px;border-radius:7px;font:500 13.5px/1.3 Inter,system-ui,sans-serif;color:#f2f1ee;letter-spacing:-.005em}
+.gmenu.mega .gm-all{display:flex;align-items:baseline;gap:14px;margin-top:16px;padding:14px 8px 10px;border-top:1px solid rgba(255,248,240,.1);border-radius:0}
+.gmenu.mega .gm-all:hover{background:none}.gmenu.mega .gm-all:hover b{color:#fff}
+.gmenu.mega .gm-all b{display:inline}.gmenu.mega .gm-all b::after{content:"";display:inline-block;width:6px;height:6px;margin-left:10px;background:#e0193a;border-radius:1px;vertical-align:1px}
+.gmenu.mega .gm-all span{display:inline;margin:0}
+@media (max-width:1180px){.gm-cols{grid-template-columns:repeat(4,minmax(0,1fr));row-gap:22px}}
+@media (max-width:900px){.gmob-p{width:min(300px,calc(100vw - 24px));max-height:calc(100svh - 76px);overflow:auto;overscroll-behavior:contain}.gmob-p .gm-h{margin:14px 6px 2px;padding:0 8px 8px}.gmob-p a{padding:10px 14px}}
+/* ---- the index of builds (homepage and /everything) ---- */
+.ixs{padding:var(--sec,300px) 0 0;position:relative}
+.ixs-h{display:grid;grid-template-columns:1fr 1fr;gap:48px;align-items:end;margin-bottom:84px}
+.ixs-h h2{font-size:clamp(40px,5.6vw,88px);letter-spacing:-.05em;line-height:.98;max-width:9ch}
+.ixs-h p{font-size:clamp(18px,1.5vw,21px);line-height:1.5;color:#a3a19d;max-width:26em;justify-self:end}
+.ix{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:64px 40px}
+.ix-g h3{margin:0 0 6px;padding-bottom:14px;border-bottom:1px solid rgba(255,248,240,.14);font:500 12px/1 "Geist Mono",ui-monospace,monospace;letter-spacing:.04em;color:#8c8b88}
+.ix-g a{position:relative;display:block;padding:11px 0;border-bottom:1px solid rgba(255,248,240,.07);color:#f2f1ee;transition:padding .35s cubic-bezier(.16,1,.3,1),color .2s}
+.ix-g a b{display:block;font:500 clamp(16px,1.25vw,18px)/1.3 Inter,system-ui,sans-serif;letter-spacing:-.015em}
+.ix-g a span{display:block;margin-top:4px;font-size:13.5px;line-height:1.45;color:#8c8b88}
+.ix-g a::before{content:"";position:absolute;left:0;top:50%;width:6px;height:6px;margin-top:-3px;background:#e0193a;border-radius:1px;opacity:0;transform:scale(.4);transition:opacity .2s,transform .35s cubic-bezier(.16,1,.3,1)}
+.ix-g a:hover{padding-left:16px;color:#fff}.ix-g a:hover::before{opacity:1;transform:none}
+.ixp{padding:120px 0 var(--sec,300px)}
+@media (max-width:900px){.ixs-h{grid-template-columns:1fr;gap:18px;margin-bottom:44px}.ixs-h p{justify-self:start}.ix{grid-template-columns:1fr 1fr;gap:40px 20px}.ixp{padding:56px 0 120px}}
+@media (max-width:520px){.ix{grid-template-columns:1fr}}
+
+/* ---- the booking bar: one clear next step, on every page, once you are past the first screen ---- */
+.bookbar{position:fixed;left:50%;bottom:18px;z-index:60;display:flex;align-items:center;gap:22px;padding:10px 10px 10px 22px;background:rgba(11,11,12,.92);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-radius:16px;box-shadow:0 0 0 1px rgba(255,248,240,.14),0 24px 60px -18px #000;transform:translate(-50%,160%);opacity:0;transition:transform .7s cubic-bezier(.16,1,.3,1),opacity .4s;white-space:nowrap}
+.bookbar.on{transform:translate(-50%,0);opacity:1}
+.bookbar p{margin:0;font:400 14px/1.3 Inter,system-ui,sans-serif;color:#a3a19d;max-width:none}.bookbar p b{color:#f2f1ee;font-weight:600;margin-right:4px}
+.bookbar .btn{height:40px;padding:0 16px;font-size:14px}
+.gmenu.mega .gm-q{margin-top:0;border-top:0;padding-top:2px}
+@media (max-width:760px){.bookbar{left:10px;right:10px;bottom:10px;transform:translateY(160%);justify-content:space-between;gap:10px;padding:8px 8px 8px 14px;white-space:normal}.bookbar.on{transform:none}.bookbar p{font-size:12.5px}.bookbar p b{display:block}.bookbar .btn{flex:none;height:42px}}

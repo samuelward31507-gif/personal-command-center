@@ -1,0 +1,59 @@
+/* ===== Lead vetting on Attio's Custom Agents layout (xl) ===== */
+.xl-h .ak-hci{min-height:min(780px,88vh)}.xl-h .ak-hct{margin-top:0}
+.xl-ln{position:absolute;inset:0;width:100%;height:100%;z-index:0}.xl-ln path{fill:none;stroke:#b9bcc2;stroke-width:1.2;stroke-dasharray:3 5;vector-effect:non-scaling-stroke;animation:xld 1.6s linear infinite}
+@keyframes xld{to{stroke-dashoffset:-16}}
+.xl-fa,.xl-fb,.xl-fc{position:absolute;z-index:1;display:flex;align-items:center;gap:10px;width:260px;padding:12px 14px;text-align:left}
+.xl-fa b,.xl-fb b,.xl-fc b{display:block;font-size:13.5px}.xl-fa span,.xl-fb span,.xl-fc span{display:block;font-size:12px;color:#8f9197}
+.xl-fa{left:5%;top:43%}.xl-fb{right:5%;top:22%;box-shadow:0 0 0 1.5px #1a9f4f,0 14px 30px -22px rgba(16,17,19,.35)}.xl-fc{right:5%;top:65%;box-shadow:0 0 0 1.5px #e8833a,0 14px 30px -22px rgba(16,17,19,.35)}
+.xl-ln path.g{stroke:#1a9f4f;opacity:.55}.xl-ln path.o{stroke:#e8833a;opacity:.55}
+.xl-lt{position:absolute;z-index:1;left:50%;transform:translateX(-50%);padding:3px 9px;border-radius:99px;background:#fff;font:500 11.5px/1.2 Inter,sans-serif}.xl-lt.g{top:calc(66 / 700 * 100% - 11px);color:#1a7f37;box-shadow:0 0 0 1px #bfe6cc}.xl-lt.o{top:calc(634 / 700 * 100% - 11px);color:#a06500;box-shadow:0 0 0 1px #ffd9a8}
+.xl-st .ak-str b small{font-size:.38em;letter-spacing:-.02em;color:#9a9da3;margin-left:4px}.xl-st .ak-str b{color:#6e56cf}
+/* rule */
+.xl-rv{width:min(500px,100%);display:flex;flex-direction:column;gap:16px}
+.xl-pr{padding:16px 16px 12px;font-size:14.5px;line-height:1.5;min-height:110px;display:flex;flex-direction:column;justify-content:space-between}
+.xl-pr>div{display:flex;justify-content:space-between;align-items:center;margin-top:14px}.xl-pr b{display:grid;place-items:center;width:28px;height:28px;border-radius:8px;background:#266df0}.xl-pr b .bz-ic{background:none;color:#fff}
+.xl-pr .ak-chip .bz-ic{width:12px;height:12px;background:none}
+.xl-bl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.xl-bl .ak-card{padding:12px}.xl-bl b{display:block;margin-top:10px;font-size:13px}.xl-bl span{display:block;margin-top:2px;font-size:11.5px;color:#8f9197;line-height:1.35}
+.xl-ex{margin:0;font:500 10.5px/1 "Geist Mono",monospace;color:#9a9da3;text-align:center}
+/* logic trio */
+.xl-v1{display:flex;flex-direction:column;gap:10px}.xl-v1 .ak-card{display:flex;align-items:center;gap:10px;width:210px;padding:10px 12px;font-size:13px}.xl-v1 .ak-card:nth-child(2){margin-left:24px}
+.xl-v2{display:flex;flex-direction:column;align-items:center;width:300px}
+.xl-q{display:flex;align-items:center;gap:8px;padding:10px 14px;box-shadow:0 0 0 1.5px #6e56cf,0 14px 30px -22px rgba(16,17,19,.35)}.xl-q b{font-size:13.5px}
+.xl-br{display:block;width:300px;height:70px}.xl-br path{fill:none;stroke:#c9ccd1;stroke-width:1.2}
+.xl-v2r{display:grid;grid-template-columns:repeat(3,94px);gap:9px;justify-content:center}
+.xl-v2r .ak-card{display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 6px;text-align:center}.xl-v2r b{font-size:12.5px}.xl-v2r span{font-size:10.5px;color:#8f9197;line-height:1.3}
+.xl-v2r .g{box-shadow:0 0 0 1.5px #1a9f4f}.xl-v2r .o{box-shadow:0 0 0 1.5px #e8833a}
+.xl-v3{width:260px;padding:14px}.xl-v3 p{margin:0 0 8px;font-size:11.5px;font-weight:600;color:#8f9197}
+.xl-v3>div{display:flex;align-items:center;gap:8px;padding:8px;margin-top:6px;border-radius:8px;box-shadow:inset 0 0 0 1px #eceef1;font-size:12.5px}.xl-v3 i{display:grid;place-items:center;width:18px;height:18px;border-radius:5px;background:#f3efff;color:#5b45b8;font:600 10px/1 Inter,sans-serif;font-style:normal}
+.xl-v3 .xl-add{justify-content:center;color:#8f9197;box-shadow:inset 0 0 0 1px #d5d7db;border-style:dashed}
+/* watch */
+.xl-w{background:#fff;border-bottom:1px solid var(--ln)}
+.xl-wi{padding:clamp(90px,9vw,150px) var(--pad) 48px;border-left:1px solid var(--ln);border-right:1px solid var(--ln);box-sizing:border-box}
+.xl-wv{padding:0 var(--pad) clamp(80px,8vw,130px);border-left:1px solid var(--ln);border-right:1px solid var(--ln);box-sizing:border-box;background:linear-gradient(180deg,#fff,#f4f2fb)}
+.xl-wv .ak-win{max-width:1000px;margin:0 auto}
+.xl-ww{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);min-height:400px}
+.xl-wl{padding:22px;border-right:1px solid rgba(23,24,26,.08)}.xl-wr{padding:22px;background:#fbfbfc}
+.xl-wh{display:flex;align-items:center;gap:10px;padding-bottom:16px;border-bottom:1px solid #f0f1f3}.xl-wh i{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:#f3efff;color:#5b45b8;font:600 14px/1 Inter,sans-serif;font-style:normal}
+.xl-wh b{display:block;font-size:15px}.xl-wh span{font-size:12.5px;color:#8f9197}.xl-wh .ak-chip{margin-left:auto}
+.xl-wk{margin:18px 0 8px;font-size:11.5px;font-weight:600;color:#9a9da3}
+.xl-wl>div:not(.xl-wh){display:grid;grid-template-columns:80px minmax(0,1fr) auto;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid #f4f5f6;font-size:13.5px}
+.xl-wl>div span{color:#8f9197}.xl-wl>div b{font-weight:500}.xl-wl .ak-chip .bz-ic{width:12px;height:12px;background:none}.xl-wl .ak-chip svg{width:11px;height:11px}
+.xl-ps{position:relative;display:flex;gap:12px;padding:0 0 22px}.xl-ps:not(:last-child)::after{content:"";position:absolute;left:13px;top:30px;bottom:2px;border-left:1px dashed #c9ccd1}
+.xl-ps b{display:block;font-size:13.5px}.xl-ps span{display:block;margin-top:2px;font-size:12.5px;color:#8f9197}
+/* standard */
+.xl-s{background:#fff;border-bottom:1px solid var(--ln)}.xl-si{padding:clamp(90px,9vw,140px) var(--pad);border-left:1px solid var(--ln);border-right:1px solid var(--ln);box-sizing:border-box}
+.xl-sg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin-top:52px;border-top:1px solid var(--ln)}.xl-sg>div{padding:26px 26px 60px 0}.xl-sg>div+div{padding-left:26px;border-left:1px solid var(--ln)}
+.xl-sg b{display:block;margin-top:14px;font-size:15.5px;font-weight:600}.xl-sg p{margin:6px 0 0;font-size:14px;line-height:1.5;color:#7a7e85;max-width:22em}
+@media(max-width:860px){.xl-h .ak-hct{margin-top:150px}.xl-h .ak-hci{padding-bottom:150px}.xl-fa{left:4%;top:3%;width:230px}.xl-fb{right:4%;top:auto;bottom:3%;width:230px}.xl-fc{display:none}.xl-ln,.xl-lt{display:none}
+.xl-ww{grid-template-columns:minmax(0,1fr)}.xl-wl{border-right:0;border-bottom:1px solid rgba(23,24,26,.08)}.xl-wv{padding-left:12px;padding-right:12px}
+.xl-sg{grid-template-columns:1fr}.xl-sg>div+div{padding-left:0;border-left:0;border-top:1px solid var(--ln)}.xl-sg>div{padding-bottom:30px}.xl-bl{grid-template-columns:1fr}}
+
+.xl-pl{display:block}.xl-wl b[class^="v"]{min-height:1.2em}
+.xl-bt{margin-top:10px;padding:12px 14px;border-radius:12px;box-shadow:inset 0 0 0 1.5px #1a9f4f;background:#f4fbf6}.xl-bt b{display:flex;align-items:center;gap:8px;font-size:13.5px}.xl-bt span{display:block;margin-top:4px;font-size:12px;color:#6b6f76}
+.xl-bt .bz-ic{width:20px;height:20px}
+/* what happened: solid colour tiles centred on the line */
+.xl-ps{align-items:flex-start;gap:14px;padding-bottom:24px}.xl-ps:not(:last-child)::after{left:15px;top:34px;bottom:4px;border-left:1.5px dashed #c9ccd1}
+.xl-ps .bz-ic{width:30px;height:30px;border-radius:9px;color:#fff;box-shadow:0 0 0 4px #fbfbfc,0 6px 14px -8px rgba(16,17,19,.45)}
+.xl-ps .bz-ic svg{width:16px;height:16px}.xl-ps .bz-ic.b{background:#266df0}.xl-ps .bz-ic.p{background:#6e56cf}.xl-ps .bz-ic.g{background:#1a9f4f}
+.xl-ps>div{padding-top:5px}
+.xl-bt b .bz-ic{width:24px;height:24px;background:#1a9f4f;color:#fff;border-radius:7px}.xl-bt b .bz-ic svg{width:14px;height:14px}
