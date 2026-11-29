@@ -278,9 +278,20 @@ export function RecordPage({ id, ask: ask0, view: view0, draft: draft0, d, biz, 
       </aside>
       <section className="rec-act" aria-label="Activity">
         <nav className="k-views k-rec-tabs" role="tablist">
-          <button type="button" role="tab" aria-selected={tab === "activity"} className={"k-view" + (tab === "activity" ? " on" : "")} onClick={() => setTab("activity")}>Activity</button>
-          <button type="button" role="tab" aria-selected={tab === "job"} className={"k-view" + (tab === "job" ? " on" : "")} onClick={() => setTab("job")}>{card ? (card.stage === "won" ? "Job, invoice, review" : card.stage === "quoted" ? "The quote" : "Job details") : "Details"}</button>
+          <button type="button" role="tab" aria-selected={tab === "activity"} className={"k-view" + (tab === "activity" ? " on" : "")} onClick={() => setTab("activity")}><Icon name="chat" size={14} />Activity{r.texts?.length ? <em>{r.texts.length}</em> : null}</button>
+          <button type="button" role="tab" aria-selected={tab === "job"} className={"k-view" + (tab === "job" ? " on" : "")} onClick={() => setTab("job")}><Icon name={card?.stage === "won" ? "invoice" : card?.stage === "quoted" ? "quote" : "ruler"} size={14} />{card ? (card.stage === "won" ? "Job, invoice, review" : card.stage === "quoted" ? "The quote" : "Job details") : "Details"}</button>
         </nav>
+        {card && tab === "activity" && !biz.crew && (() => { const nx = nextUp(card);
+          const cells: { l: string; ic: string; v: React.ReactNode; s?: string; go?: () => void }[] = [
+            { l: "Job value", ic: "dollar", v: price ? dollars(price) : card.ballpark ? `~${rangeText(card.ballpark)}` : "Not priced", s: card.ballpark && !price ? "Ballpark from your prices" : undefined },
+            { l: "Next step", ic: "bolt", v: nx.text, go: () => setTab("job") },
+            { l: card.install ? "Install" : "Estimate", ic: "cal", v: card.install ? dateLabel(card.install) : card.next ? new Date(card.next).toLocaleString("en-US", { weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }) : "Not booked" },
+            { l: "Quote", ic: "quote", v: card.quote?.amount ? dollars(card.quote.amount) : "None yet", s: card.quote?.viewed ? `Opened ${card.quote.views ?? 1}×` : card.quote?.linked ? "Sent, not opened" : undefined, go: card.quote ? () => go.quote(card.id) : undefined },
+            { l: "Invoice", ic: "invoice", v: inv ? (inv.status === "paid" ? "Paid" : `#${inv.number}, ${inv.status}`) : "None yet", go: inv ? () => go.invoice(inv.id) : undefined },
+            { l: "Came from", ic: "link", v: sourceLabel(source) },
+          ];
+          return <div className="k-hl">{cells.map(c => { const inner = <><span className="k-hl-l">{c.l}<Icon name={c.ic} size={13} /></span><b>{c.v}</b>{c.s && <small>{c.s}</small>}</>;
+            return c.go ? <button key={c.l} type="button" className="k-hl-c" onClick={c.go}>{inner}</button> : <div key={c.l} className="k-hl-c">{inner}</div>; })}</div>; })()}
         {tab === "activity" ? <Activity r={r} canText={!!canText} ta={ta} draft0={draft0} /> : <div className="job" style={{ display: "flex", flexDirection: "column", paddingTop: 8 }}><JobPanel r={r} biz={biz} ask={ask} setAsk={setAsk} go={go} canText={!!canText} /></div>}
       </section>
       {wide && <aside className="rec-rail" aria-label="Money and next steps">{rail}</aside>}

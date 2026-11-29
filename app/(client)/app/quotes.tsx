@@ -64,7 +64,7 @@ export function QuotesScreen({ d, go, wide, biz }: { d: Data; go: Go; wide: bool
     {list.length ? list.map(c => <Row key={c.id} c={c} right={right(c)} tag={tag?.(c)} />) : <p className="k-faint" style={{ margin: 0, padding: "14px 16px", font: "400 13px/1.4 var(--k-f)" }}>{empty}</p>}</Fragment> : null;
   const small = (t: string) => <span className="k-row-time">{t}</span>;
   return <div className="k-page">
-    <Head title="Quotes" icon="quote" sub={waiting.length ? `${usd(sum(waiting))} waiting on ${waiting.length} ${waiting.length === 1 ? "answer" : "answers"}` : "Nothing waiting on an answer"}
+    <Head title="Quotes" icon="quote" color="#e5a400" sub={waiting.length ? `${usd(sum(waiting))} waiting on ${waiting.length} ${waiting.length === 1 ? "answer" : "answers"}` : "Nothing waiting on an answer"}
       actions={<>{wide && <button type="button" className="k-btn" onClick={() => setTable(true)}>All quotes</button>}<button type="button" className="k-btn pri" onClick={() => setPicking(true)}><Icon name="plus" size={14} />New quote</button></>} />
     <div className="k-body">
       {!board.some(c => c.quote) && <Guide title="Quotes that close themselves" sub="Write the quote once. It goes out as a link the customer approves on their phone, then follows up on day 2, 5 and 10, and once a month after that, until they answer."

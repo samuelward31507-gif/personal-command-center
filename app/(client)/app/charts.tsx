@@ -67,8 +67,8 @@ export function Kpis({ items, quiet }: { items: Kpi[]; quiet?: boolean }) {
 }
 
 /** A page's top bar. Every screen's header is the kit's: title, one grey line, the actions, the place's views. */
-export function PageHead({ title, sub, actions, kicker, icon }: { title: string; sub?: string; actions?: React.ReactNode; kicker?: React.ReactNode; icon?: string }) {
-  return <Head title={title} sub={sub} icon={icon} actions={kicker || actions ? <>{kicker}{actions}</> : undefined} />;
+export function PageHead({ title, sub, actions, kicker, icon, color }: { title: string; sub?: string; actions?: React.ReactNode; kicker?: React.ReactNode; icon?: string; color?: string }) {
+  return <Head title={title} sub={sub} icon={icon} color={color} actions={kicker || actions ? <>{kicker}{actions}</> : undefined} />;
 }
 
 /** An empty screen that teaches: what this place is for, the steps to fill it, each with its button and a tick. */

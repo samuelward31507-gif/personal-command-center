@@ -169,7 +169,9 @@ function SignIn({ onIn, onDemo }: { onIn: () => void; onDemo: () => void }) {
 type Open = { kind: "record"; id: string; ask?: "quoted" | "won"; view?: "activity" | "job"; draft?: string } | { kind: "thread"; id: string } | { kind: "quote"; id: string } | null;
 // Five places. Everything else is a view inside one of them: Quotes and Customers under Jobs, Plans and Numbers under Money,
 // Sam, Help and moving in under Settings. Quick search (⌘K) reaches all of it.
-const SECTIONS: { k: Tab; l: string; ic: string }[] = [{ k: "today", l: "Today", ic: "home" }, { k: "inbox", l: "Inbox", ic: "chat" }, { k: "jobs", l: "Jobs", ic: "jobs" }, { k: "quotes", l: "Quotes", ic: "quote" }, { k: "calendar", l: "Calendar", ic: "cal" }, { k: "invoices", l: "Money", ic: "dollar" }, { k: "customers", l: "Customers", ic: "users" }, { k: "plans", l: "Service plans", ic: "clock" }, { k: "numbers", l: "Numbers", ic: "bars" }];
+const SECTIONS: { k: Tab; l: string; ic: string; c?: string }[] = [{ k: "today", l: "Today", ic: "home" }, { k: "inbox", l: "Inbox", ic: "chat" }, { k: "calendar", l: "Calendar", ic: "cal" }, { k: "numbers", l: "Numbers", ic: "bars" },
+  { k: "jobs", l: "Jobs", ic: "jobs", c: "#f2780c" }, { k: "quotes", l: "Quotes", ic: "quote", c: "#e5a400" }, { k: "customers", l: "Customers", ic: "users", c: "#266df0" }, { k: "invoices", l: "Money", ic: "dollar", c: "#22a35a" }, { k: "plans", l: "Service plans", ic: "clock", c: "#0fa3a3" }];
+export const PLACE_COLOR: Partial<Record<Tab, string>> = Object.fromEntries(SECTIONS.filter(s => s.c).map(s => [s.k, s.c!]));
 // The phone has room for five; the rest are one tap away under More.
 const PHONE_TABS: Tab[] = ["today", "inbox", "jobs", "calendar", "invoices"];
 const PLACE: Partial<Record<Tab, Tab>> = { sam: "system", help: "system", switch: "system", from: "system" };
@@ -341,9 +343,11 @@ export default function CinderApp() {
         {d.businesses.length > 1 && <select value={project} aria-label="Business" onChange={e => { setProject(e.target.value); void load(e.target.value); }}>{d.businesses.map(b => <option key={b.project_id} value={b.project_id}>{b.name}</option>)}</select>}
       </div>
       <button type="button" className="k-search" onClick={() => setSheet("cmd")}><Icon name="search" size={14} /><span>Search</span><kbd>⌘K</kbd></button>
-      <div className="k-nav">{places.map(s => { const on = here === s.k, n = counts[s.k];
-        return <button key={s.k} type="button" className={"k-ri" + (on ? " on" : "")} aria-current={on ? "page" : undefined} onClick={() => goTab(s.k)}>
-          <Icon name={s.ic} size={16} /><span>{s.l}</span>{n ? <em className={s.k === "inbox" ? "hot" : ""}>{n}</em> : null}</button>; })}</div>
+      {(() => { const item = (s: typeof SECTIONS[number]) => { const on = here === s.k, n = counts[s.k];
+          return <button key={s.k} type="button" className={"k-ri" + (on ? " on" : "")} aria-current={on ? "page" : undefined} onClick={() => goTab(s.k)}>
+            {s.c ? <span className="k-obj" style={{ background: s.c }} aria-hidden="true"><Icon name={s.ic} size={11} /></span> : <Icon name={s.ic} size={16} />}<span>{s.l}</span>{n ? <em className={s.k === "inbox" ? "hot" : ""}>{n}</em> : null}</button>; };
+        const top = places.filter(s => !s.c), recs = places.filter(s => s.c);
+        return <><div className="k-nav">{top.map(item)}</div>{recs.length > 0 && <><div className="k-rail-lbl">Records</div><div className="k-nav">{recs.map(item)}</div></>}</>; })()}
       <div className="k-rail-sp" />
       {!crew && d.role !== "office" && <div className="k-nav">
         <button type="button" className={"k-ri" + (here === "system" ? " on" : "")} aria-current={here === "system" ? "page" : undefined} onClick={() => goTab("system")}><Icon name="gear" size={16} /><span>Settings</span>{d.unreadFromSam ? <em className="hot">{d.unreadFromSam}</em> : null}</button>

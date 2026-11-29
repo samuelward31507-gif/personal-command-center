@@ -38,7 +38,7 @@ export function PlansScreen({ d, project, api, toast, reload, go }: { d: Data; p
   const { busy, act } = useAct(project, api, toast, reload);
   const crew = d.role === "crew";
   return <div className="k-page k-legacy">
-    <PageHead icon="clock" title="Service plans" sub={active.length ? `${active.length} active, ${usd(mrr)} a month coming back.` : "Repeat work on a schedule, reminded and invoiced for you."}
+    <PageHead icon="clock" color="#0fa3a3" title="Service plans" sub={active.length ? `${active.length} active, ${usd(mrr)} a month coming back.` : "Repeat work on a schedule, reminded and invoiced for you."}
       actions={!crew ? <button type="button" className="btn ink" onClick={() => setSheet({})}><Icon name="plus" size={14} />New plan</button> : undefined} />
     <div className="dash">
       {plans.length ? <>

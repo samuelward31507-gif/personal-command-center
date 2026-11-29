@@ -23,14 +23,14 @@ export function Tag({ tone = "", dot, children, title }: { tone?: Tone; dot?: bo
 }
 
 /** The page's top bar: icon and title, one grey line, the actions; the place's views underneath. */
-export function Head({ title, sub, actions, icon, back, views: own, noViews }: { title: React.ReactNode; sub?: React.ReactNode; actions?: React.ReactNode; icon?: string; back?: () => void; views?: View[]; noViews?: boolean }) {
+export function Head({ title, sub, actions, icon, color, back, views: own, noViews }: { title: React.ReactNode; sub?: React.ReactNode; actions?: React.ReactNode; icon?: string; color?: string; back?: () => void; views?: View[]; noViews?: boolean }) {
   const ctx = useContext(ShellCtx);
   const views = noViews ? undefined : own ?? ctx.views;
   return <header className="k-head">
     <div className="k-head-row">
       <div className="k-head-t">
         {back && <button type="button" className="k-btn ghost ic k-back" onClick={back} aria-label="Back"><Icon name="back" size={16} /></button>}
-        {icon && !back && <span className="k-head-ic" aria-hidden="true"><Icon name={icon} size={14} /></span>}
+        {icon && !back && <span className={"k-head-ic" + (color ? " k-obj-ic" : "")} style={color ? { background: color } : undefined} aria-hidden="true"><Icon name={icon} size={14} /></span>}
         <h1 className="k-title">{title}</h1>
       </div>
       {!back && ctx.onMore && <button type="button" className="k-me" onClick={ctx.onMore} aria-label="Settings and more"><Av name={ctx.me || "Me"} /></button>}

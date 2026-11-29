@@ -192,7 +192,7 @@ export function JobsScreen({ d, biz, project, api, toast, reload, go, wide, view
 
   const sub = view === "open" ? `${counts.open} open, ${usd(pipeline)} in play` : view === "won" ? `${counts.won} won` : `${counts.all} people · ${d.live.leads} leads in the last 30 days, ${d.live.booked} booked an estimate`;
   return <div className="k-page">
-    <Head title={view === "all" ? "Customers" : "Jobs"} icon={view === "all" ? "users" : "jobs"} sub={sub} actions={<>
+    <Head title={view === "all" ? "Customers" : "Jobs"} icon={view === "all" ? "users" : "jobs"} color={view === "all" ? "#266df0" : "#f2780c"} sub={sub} actions={<>
       {wide && view !== "all" && <div className="k-seg" role="tablist" aria-label="Layout">
         <button type="button" role="tab" aria-selected={mode === "board"} onClick={() => setMode("board")} title="Board (b)">Board</button>
         <button type="button" role="tab" aria-selected={mode === "table"} onClick={() => setMode("table")} title="Table (t)">Table</button></div>}

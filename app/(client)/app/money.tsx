@@ -275,7 +275,7 @@ export function MoneyScreen({ d, go, wide, biz, project, api, toast, reload }: {
   const AGE_C = ["var(--k-t4)", "var(--k-amber)", "var(--k-red)", "var(--k-red-ink)", "#8f2226"];
   const method = (m: string) => PAY_METHODS.find(x => x[0] === m)?.[1].split(",")[0] ?? "";
   return <div className="k-page">
-    <Head title="Money" icon="dollar" sub={fresh ? "No invoices yet" : outstanding ? `${usd(outstanding)} owed to you${late.length ? `, ${usd(lateAmt)} past due` : ", none late"}` : "Nothing owed. Everything is paid"} actions={<>
+    <Head title="Money" icon="dollar" color="#22a35a" sub={fresh ? "No invoices yet" : outstanding ? `${usd(outstanding)} owed to you${late.length ? `, ${usd(lateAmt)} past due` : ", none late"}` : "Nothing owed. Everything is paid"} actions={<>
       <div className="k-menu-wrap"><button type="button" className="k-btn" aria-expanded={exp} onClick={() => setExp(x => !x)}><Icon name="upload" size={13} />Export</button>
         {exp && <div className="k-pop" role="menu" onMouseLeave={() => setExp(false)}>
           <a role="menuitem" onClick={e => { if (inDemo()) { e.preventDefault(); toast("The example business has nothing to export. Your own export downloads a real file."); } }} href={`/api/app/export?p=${encodeURIComponent(project)}&what=invoices`}>Invoices, as CSV</a>
