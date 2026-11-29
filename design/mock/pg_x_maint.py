@@ -1,0 +1,32 @@
+# Service reminders, rebuilt on the kit. Signature: a job's timeline runs forward two years to its due date, a reminder goes out and the visit books itself. Prefix xz-.
+AKNEW.add('maintenance-reminders')
+def _xz_hero():
+    marks = ''.join('<i class="xz-tk" style="left:%d%%"><span>%s</span></i>' % (k * 25, y) for k, y in enumerate(['Jun 2025', 'Dec 2025', 'Jun 2026', 'Dec 2026', 'Jun 2027']))
+    tl = ('<div class="xz-tl"><div class="xz-ln"><i class="xz-fill"></i>%s<b class="xz-a">Job finished<em>Split Rail Dr &middot; Upgraded</em></b><b class="xz-b ak-h">Service due<em>Two years later</em></b><u class="xz-now"></u></div></div>' % marks)
+    phone = ('<div class="xz-ph ak-h"><p class="xz-m">Your install on Split Rail Dr is two years old this month, which is when it&rsquo;s due for service. Want us to do it?</p>'
+             '<div class="xz-ts"><u class="t0">Tue 9 AM</u><u class="t1">Wed 2 PM</u><u class="t2">Thu 11 AM</u></div><em class="ak-chip g ak-h xz-bk">Visit booked, Wed 2 PM</em></div>')
+    inner = ak_win('<div class="xz-hw">%s%s</div>' % (tl, phone), who='Service reminders')
+    steps = [['wait', 700], ['add', '.xz-ln', 'run', 2200], ['add', '.xz-b', 'on', 500], ['add', '.xz-ph', 'on', 1100],
+             ['move', '.xz-ts .t1', 800], ['click', '.xz-ts .t1'], ['add', '.xz-ts .t1', 'k', 300], ['add', '.xz-bk', 'on', 3400]]
+    return ak_play(inner, steps, cls='xz-pl')
+def _xz_year():
+    data = [(3, 1), (4, 1), (8, 0), (10, 0), (11, 0), (9, 1), (8, 1), (7, 2), (5, 3), (3, 4), (2, 4), (2, 3)]
+    m = 'JFMAMJJASOND'
+    bars = ''.join('<div class="xz-c"><i class="r" style="height:%d%%"></i><i class="n" style="height:%d%%"></i><span>%s</span></div>' % (r * 8, n * 8, m[k]) for k, (n, r) in enumerate(data))
+    return ('<div class="xz-yr ak-card"><div class="xz-yh"><b>A year of work</b><span><i class="n"></i>New jobs<i class="r"></i>Repeat visits</span></div><div class="xz-bars">%s</div><p class="xz-nt">Example business, sample data</p></div>' % bars)
+MAINT = (ak_hero_center('Service reminders', 'Reminded when it is time.<br>Booked from the message.', 'Servicing, seasonal checks and inspections get a reminder when they are due, with times to pick from.', below=_xz_hero(), cls='xz-h')
+         + ak_bigsplit('A steady off-season.', 'Repeat work fills the weeks new jobs do not.', [
+             ('Due dates from the job', 'Set when the job is finished, by the type of work.'), ('Service plans', 'If you sell them, renewals and visits run themselves.')], _xz_year())
+         + ak_steps('From a finished job to the next visit.', 'Set once per type of work.', [
+             ('Job finished', 'The next service date is set by the type of work.'), ('Due', 'A reminder goes out in your words.'),
+             ('Times offered', 'Real open times from your calendar.'), ('Booked', 'The visit lands on your calendar the same week.')])
+         + ak_cards('Every situation, and what happens.', 'Handled the same way every time.', [
+             ('repeat', 'b', 'They do not answer', 'One more reminder, then it waits for next season.'), ('home', 'g', 'They moved house', 'The reminder stops, and the new owner can be asked.'),
+             ('cal', 'p', 'Not ready yet', 'Pushed to the month they pick.'), ('tool', 'o', 'A plan customer', 'Visits book themselves on the plan dates.'),
+             ('moon', 'b', 'Seasonal work', 'Sent before the season, not during it.'), ('user', 'g', 'A different crew member', 'The visit goes to whoever covers that area.')])
+         + ak_faq('Questions.', [
+             ('How does it know when something is due?', 'You tell us how often each kind of work needs doing. The date is set when the job is finished.'),
+             ('Can I offer a service plan?', 'Yes, if you sell them. Renewals and visits then run on their own.'),
+             ('Will it remind people who already booked?', 'No. Once a visit is on the calendar, the reminders stop.'),
+             ('Does it work for old jobs?', 'Yes. Past jobs from your records get due dates during the build.')])
+         + CL + ak_js())
