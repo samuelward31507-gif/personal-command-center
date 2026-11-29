@@ -97,22 +97,63 @@ def _fs_sieve():
             % (''.join(dots), good, 42 - good))
 
 
+def _lq_week():
+    # grey: one example week of estimate visits on a calendar. Each visit carries its drive there and back.
+    # Hours 7 AM to 7 PM, 52px an hour. Drive time at 35 mph, 45 minutes on site.
+    V = [(0, 9.0, 'Dana K.', 'Full replacement', 8, ''), (0, 14.0, 'Chris B.', 'Install', 46, 'far'),
+         (1, 10.0, 'Kim A.', 'Install', 22, ''), (2, 8.75, 'Pat D.', 'Small fix, $300', 40, 'small'), (2, 14.25, 'Ana R.', 'Full install', 18, ''),
+         (3, 11.0, 'Nic L.', 'Install', 4, ''), (4, 9.5, 'Max H.', 'Large install', 14, ''), (4, 14.0, 'Tess W.', 'Just pricing, next year', 27, 'ready')]
+    why = {'far': '46 mi out', 'small': 'Too small', 'ready': 'Not ready'}
+    H, T0 = 52, 7
+    days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
+    col = ''
+    for d in range(6):
+        ev = ''
+        for k, (dd, t, nm, job, mi, w) in enumerate(V):
+            if dd != d:
+                continue
+            dr = mi / 35.0
+            top, site = (t - dr - T0) * H, .75 * H
+            ev += ('<div class="lq-e%s" style="top:%.0fpx;--k:%d"><i class="lq-dr" style="height:%.0fpx"></i><div class="lq-v" style="height:%.0fpx"><b>%s</b><span>%s &middot; %d mi</span></div>'
+                   '<i class="lq-dr" style="height:%.0fpx"></i>%s</div>'
+                   % (' lq-x' if w else '', top, k, dr * H, site, nm, job, mi, dr * H, '<em style="top:%.0fpx">%s</em>' % (dr * H - 10, why[w]) if w else ''))
+        col += '<div class="lq-d"><p>%s</p><div class="lq-c">%s</div></div>' % (days[d], ev)
+    hrs = ''.join('<span style="top:%dpx">%d %s</span>' % ((h - T0) * H, h % 12 or 12, 'AM' if h < 12 else 'PM') for h in range(8, 19, 2))
+    waste = sum(2 * mi / 35.0 + .75 for _, _, _, _, mi, w in V if w)
+    side = ('<div class="lq-k"><p class="lq-kl">This week</p><div class="lq-n"><b>8</b><span>estimate visits</span></div>'
+            '<div class="lq-n x"><b>3</b><span>were never going to book</span></div>'
+            '<div class="lq-n x"><b>%d h %02d min</b><span>driving to them and standing in their driveway</span></div>'
+            '<p class="lq-kg"><i class="b"></i>Visit<i class="g"></i>Drive there and back<i class="r"></i>Never going to book</p></div>' % (int(waste), round((waste % 1) * 60)))
+    return ('<section class="fm"><div class="w fm-i"><div class="fm-h"><p class="fu-lab">The problem</p><h2>Some drives were never going to book.</h2>'
+            '<p>Too far out, too small, or not ready. You find out once you&rsquo;re standing in their driveway.</p></div>'
+            '<div class="lq" data-in=".05"><div class="lq-cal"><div class="lq-h">%s</div><div class="lq-g">%s</div></div>%s</div>'
+            '<p class="figc"><span>fig. 01</span><b>[One week of estimate visits]</b>Drive time at 35 mph, 45 minutes on site. Example business, sample data.</p>'
+            '<div class="fm-ns"><div><b>9<span>of</span>31</b><p>estimate drives that month were never going to book.</p><a>Example business</a></div>'
+            '<div class="r"><b>23<span>h</span></b><p>on the road and on site for them. The same week, four times over.</p><a>Example business</a></div></div></div></section>'
+            % (hrs, col, side))
+
+
 def _fq_tree():
-    def dia(x, y, t):
-        return '<path class="kn0" d="M%d %d L%d %d L%d %d L%d %d Z"/><text class="kl c" x="%d" y="%d">%s</text>' % (x, y - 22, x + 46, y, x, y + 22, x - 46, y, x, y + 3, t)
-    def box(x, y, w, a, b, wc=''):
-        return '<rect class="kn0" x="%d" y="%d" width="%d" height="40" rx="4"/><text class="kl c" x="%d" y="%d">%s</text><text class="kn c%s" x="%d" y="%d">%s</text>' % (x, y, w, x + w / 2, y + 17, a, wc, x + w / 2, y + 31, b)
-    Y = 206
+    # black: one flat grey drawing that builds up. The lead, then each check it passes, then the booking with the answers.
     lay = {0: [], 1: [], 2: [], 3: []}
-    lay[0] += [box(40, Y - 20, 96, 'NEW LEAD', 'ANY CHANNEL'), '<path class="kp0" d="M136 %d H184"/>' % Y, dia(230, Y, 'IN AREA?'),
-               '<path class="kp0" d="M230 %d V292"/><text class="kn" x="238" y="262">NO</text>' % (Y + 22), box(170, 292, 120, 'POLITE NO', 'OUTSIDE YOUR AREA')]
-    lay[1] += ['<path class="kp0" d="M276 %d H334"/><text class="kn c w" x="305" y="%d">YES</text>' % (Y, Y - 6), dia(380, Y, 'BIG ENOUGH?'),
-               '<path class="kp0" d="M380 %d V292"/><text class="kn" x="388" y="262">NO</text>' % (Y + 22), box(320, 292, 120, 'POLITE NO', 'UNDER $3,000')]
-    lay[2] += ['<path class="kp0" d="M426 %d H484"/><text class="kn c w" x="455" y="%d">YES</text>' % (Y, Y - 6), dia(530, Y, 'WHEN?'),
-               '<path class="kp0" d="M530 %d V146"/><text class="kn" x="538" y="168">LATER</text>' % (Y - 22), box(462, 106, 136, 'FOLLOW-UP', 'CLOSER TO THE DATE')]
-    lay[3] += ['<path class="kp0" d="M576 %d H624"/><text class="kn c w" x="600" y="%d">SOON</text>' % (Y, Y - 6), box(624, Y - 20, 150, 'ESTIMATE BOOKED', '+ EVERY ANSWER', ' w'), '<circle class="kdot" r="4"><animateMotion dur="3.4s" repeatCount="indefinite" keyPoints="0;1;1" keyTimes="0;.8;1" calcMode="linear" path="M136 %d H624"/></circle>' % Y]
+    lay[0] += ['<rect class="gl-c" x="60" y="118" width="150" height="112" rx="14"/><circle class="gl-a" cx="84" cy="142" r="9"/><rect class="gl-f" x="100" y="138" width="70" height="8" rx="4"/>',
+               '<path class="gl-a" d="M60 160 H210"/><rect class="gl-a" x="74" y="172" width="122" height="20" rx="10"/><rect class="gl-a" x="74" y="198" width="90" height="20" rx="10"/>',
+               '<text class="kn" x="60" y="104">NEW LEAD</text><path class="gl-l" d="M210 174 H256"/>',
+               '<circle class="gl-a" cx="300" cy="174" r="44"/><circle class="gl-l" cx="300" cy="174" r="26"/><circle class="gl-f" cx="292" cy="166" r="6"/><rect class="gl-f" x="296" y="170" width="6" height="6" rx="1" transform="rotate(45 299 173)"/>',
+               '<text class="kn" x="300" y="104" text-anchor="middle">IN YOUR AREA</text>',
+               '<path class="gl-l" d="M300 218 V270"/><rect class="gl-c gl-d" x="250" y="270" width="100" height="30" rx="15"/><text class="kn" x="300" y="289" text-anchor="middle">POLITE NO</text>']
+    lay[1] += ['<path class="gl-l" d="M344 174 H384"/><rect class="gl-a" x="384" y="160" width="128" height="28" rx="6"/><rect class="gl-f" x="388" y="164" width="92" height="20" rx="4"/>',
+               '<path class="gl-a" d="M436 148 V200"/><text class="kn" x="448" y="104" text-anchor="middle">BIG ENOUGH</text><text class="kn" x="436" y="140" text-anchor="middle">YOUR MINIMUM</text>',
+               '<path class="gl-l" d="M448 188 V270"/><rect class="gl-c gl-d" x="398" y="270" width="100" height="30" rx="15"/><text class="kn" x="448" y="289" text-anchor="middle">POLITE NO</text>']
+    cells = ''.join('<rect class="%s" x="%d" y="%d" width="20" height="16" rx="3"/>' % ('gl-f' if (c, r) == (1, 0) else 'gl-a', 568 + c * 26, 158 + r * 24) for c in range(3) for r in range(2))
+    lay[2] += ['<path class="gl-l" d="M512 174 H552"/><rect class="gl-c" x="552" y="126" width="96" height="94" rx="12"/><path class="gl-a" d="M552 146 H648"/>' + cells,
+               '<text class="kn" x="600" y="104" text-anchor="middle">READY NOW</text>',
+               '<path class="gl-l" d="M600 220 V270"/><rect class="gl-c gl-d" x="540" y="270" width="120" height="30" rx="15"/><text class="kn" x="600" y="289" text-anchor="middle">FOLLOW-UP LATER</text>']
+    rows = ''.join('<circle class="gl-f" cx="%d" cy="%d" r="4"/><rect class="gl-a" x="%d" y="%d" width="%d" height="8" rx="4"/>' % (706, 172 + k * 22, 716, 168 + k * 22, (88, 70, 96)[k]) for k in range(3))
+    lay[3] += ['<path class="gl-l" d="M648 174 H688"/><rect class="gl-c" x="688" y="118" width="150" height="128" rx="14"/><text class="kn" x="704" y="144">BOOKED</text><path class="gl-a" d="M688 154 H838"/>' + rows,
+               '<text class="kn" x="763" y="104" text-anchor="middle">EVERY ANSWER ATTACHED</text>']
     layers = ''.join('<g class="kL k%d">%s</g>' % (k, ''.join(v)) for k, v in lay.items())
-    svg = '<svg viewBox="30 90 760 260" aria-hidden="true">%s</svg>' % layers
+    svg = '<svg viewBox="40 80 820 240" aria-hidden="true">%s</svg>' % layers
     steps = [('Is it in your area?', 'The address is checked against the area you set. Too far out gets a polite no before anyone drives.'),
              ('Is it big enough?', 'Job type and rough size, against the smallest job you take on.'),
              ('When do they want it?', 'Ready now gets a time. Months away gets a follow-up closer to the date.'),
@@ -201,6 +242,6 @@ def _lv_change():
             '<p class="dbf-x">The same example month as above, sample data. Your audit works out your own numbers.</p></div></section>' % r)
 
 
-LEAD_VETTING = (_fz_hero() + _fm_map() + _lv_why() + _fs_sieve() + _fq_tree()
+LEAD_VETTING = (_fz_hero() + _lq_week() + _lv_why() + _fs_sieve() + _fq_tree()
                 + _fq_rules() + _fy_brief() + _lv_change() + _fe_end() + CL + _zs_script())
-LEAD_VETTING = _with_bk(LEAD_VETTING, _bk_contour())
+
