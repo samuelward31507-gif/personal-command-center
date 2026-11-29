@@ -63,7 +63,7 @@ td.n{font-variant-numeric:tabular-nums;color:var(--red);font-weight:560}
 .hm-l div{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:10px 10px;border-radius:8px;font-size:14.5px;animation:hmin .5s calc(.5s + var(--k)*.07s) both}
 .hm-l div.on{background:#fff;box-shadow:0 0 0 1px var(--ln)}.hm-l b{font-weight:500;font-size:13px;white-space:nowrap}.hm-l b.f{color:var(--g3);font-weight:400}
 .hm-m{padding:26px clamp(22px,2.4vw,40px) 30px;min-width:0}
-.hm-h{display:flex;justify-content:space-between;align-items:flex-start;gap:16px}.hm-h h2{margin:0;font:400 clamp(24px,1.9vw,34px)/1.1 Georgia,"Times New Roman",serif;letter-spacing:-.018em}
+.hm-h{display:flex;justify-content:space-between;align-items:flex-start;gap:16px}.hm-h h2{margin:0;font:400 clamp(24px,1.9vw,34px)/1.1 "Newsreader",Georgia,"Times New Roman",serif;letter-spacing:-.018em}
 .hm-h p{margin:8px 0 0;font-size:14.5px;color:var(--g2)}.hm-h span{flex:none;font:500 10.5px/1 "Geist Mono",monospace;letter-spacing:.06em;text-transform:uppercase;color:var(--g2);padding-top:8px}
 .hm-c{position:relative;height:clamp(240px,31vh,330px);margin:34px 0 52px}
 .hm-c svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}.hm-c svg *{fill:none;vector-effect:non-scaling-stroke}
@@ -107,7 +107,7 @@ td.n{font-variant-numeric:tabular-nums;color:var(--red);font-weight:560}
 .pb li.z{--act:clamp(0,calc(var(--x)*6),1)}
 .pb li a{display:grid;grid-template-columns:44px minmax(0,1fr);align-items:baseline;padding:clamp(11px,1.5vh,17px) 0;color:#fff;opacity:var(--lit)}
 .pb li i{font:500 11px/1 "Geist Mono",monospace;font-style:normal;color:#8f9197}
-.pb li b{font:400 clamp(24px,2.5vw,44px)/1.1 Georgia,"Times New Roman",serif;letter-spacing:-.02em}
+.pb li b{font:400 clamp(24px,2.5vw,44px)/1.1 "Newsreader",Georgia,"Times New Roman",serif;letter-spacing:-.02em}
 .pb li span{grid-column:2;overflow:hidden;max-height:calc(var(--act)*3.2em);opacity:var(--act);font-size:clamp(14.5px,1.02vw,18px);line-height:1.45;color:#a3a5aa}
 .pb li span::before{content:"";display:block;height:8px}
 .pb.sp-live{height:440vh}.pb.sp-live .pb-s{position:sticky;top:0;height:100vh;display:flex;align-items:center}.pb.sp-live .pb-g{height:100%;padding-top:84px;padding-bottom:40px}
@@ -122,16 +122,16 @@ td.n{font-variant-numeric:tabular-nums;color:var(--red);font-weight:560}
 .hq-g em{display:table;margin:0 auto;padding:4px 6px 3px;border-radius:3px;background:#eceef2;font:500 9.5px/1 "Geist Mono",monospace;font-style:normal;letter-spacing:.05em;text-transform:uppercase;color:var(--ink)}
 .hq-g .on em{background:var(--ink);color:#fff}
 .hq-g svg{display:block;width:min(210px,72%);margin:22px auto 0;overflow:visible}.hq-g rect{fill:#c9ccd3}.hq-g .on rect{fill:var(--ink)}.hq-g .fr{fill:none!important;stroke:var(--ink);stroke-width:1}
-.hq-g b{display:block;margin-top:clamp(28px,3vw,48px);font:400 clamp(24px,2.1vw,38px)/1.1 Georgia,"Times New Roman",serif;letter-spacing:-.02em}
+.hq-g b{display:block;margin-top:clamp(28px,3vw,48px);font:400 clamp(24px,2.1vw,38px)/1.1 "Newsreader",Georgia,"Times New Roman",serif;letter-spacing:-.02em}
 .hq-g span{display:block;margin-top:12px;max-width:19em;font-size:clamp(14.5px,1vw,17px);line-height:1.5;color:var(--g2)}
 /* ---- what gets built: a statement on its own, then the words scroll past a drawing that builds in plates ---- */
 .pv{background:var(--dk);color:#fff}
 .pv-o{display:grid;place-items:center;min-height:92vh;padding:0 24px;text-align:center}
-.pv-o p{margin:0;max-width:14em;font:400 clamp(32px,3.6vw,66px)/1.1 Georgia,"Times New Roman",serif;letter-spacing:-.022em;text-wrap:balance}
+.pv-o p{margin:0;max-width:14em;font:400 clamp(32px,3.6vw,66px)/1.1 "Newsreader",Georgia,"Times New Roman",serif;letter-spacing:-.022em;text-wrap:balance}
 .pv-g{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start;gap:clamp(32px,5vw,96px);padding:0 var(--pad);box-sizing:border-box}
 .pv-w{padding:26vh 0 30vh}
 .pv-x{display:block;min-height:84vh;color:#fff}
-.pv-x b{display:block;font:400 clamp(46px,6.2vw,112px)/1 Georgia,"Times New Roman",serif;letter-spacing:-.03em}
+.pv-x b{display:block;font:400 clamp(46px,6.2vw,112px)/1 "Newsreader",Georgia,"Times New Roman",serif;letter-spacing:-.03em}
 .pv-x sup{margin-left:10px;font:500 11px/1 "Geist Mono",monospace;letter-spacing:.04em;color:#8f9197;vertical-align:top;position:relative;top:.9em}
 .pv-x span{display:block;margin-top:24vh;max-width:17em;font-size:clamp(18px,1.55vw,27px);line-height:1.28;font-weight:500;letter-spacing:-.015em;color:#fff}
 .pv-a{position:sticky;top:0;height:100vh;display:flex;align-items:center;justify-content:center}
@@ -620,7 +620,7 @@ td i.h{background:var(--amber)}td.n.h{color:#3e3e40}td.n{white-space:nowrap}
 .lk-c .bs{max-width:none}
 .fq{border-bottom:1px solid var(--ln);background:#fff}
 .fq-i{border-left:1px solid var(--ln);border-right:1px solid var(--ln);padding:clamp(104px,9vw,172px) 24px clamp(100px,8.6vw,164px);text-align:center}
-.fq blockquote{margin:0 auto;max-width:21em;font:400 clamp(27px,2.35vw,45px)/1.2 Georgia,"Times New Roman",serif;letter-spacing:-.018em;color:var(--ink);text-wrap:balance}
+.fq blockquote{margin:0 auto;max-width:21em;font:400 clamp(27px,2.35vw,45px)/1.2 "Newsreader",Georgia,"Times New Roman",serif;letter-spacing:-.018em;color:var(--ink);text-wrap:balance}
 .fq blockquote.fill span{color:#c9cbd0;transition:color .25s}.fq blockquote.fill span.on{color:var(--ink)}
 .fq p{margin:clamp(26px,2.2vw,42px) 0 0;font-size:clamp(13.5px,.82vw,15.5px);color:var(--t3)}.fq p b{display:block;color:var(--ink);font-weight:560}
 .fo{background:var(--dk);color:#8f9197;border-top:1px solid var(--dl);font-size:clamp(13.5px,.82vw,15.5px)}

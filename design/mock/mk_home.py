@@ -1517,7 +1517,7 @@ if(!('IntersectionObserver' in window))return;new IntersectionObserver(function(
 """
 ALLCSS = mono(hero_css + CSS)
 VER = hashlib.sha1((ALLCSS + JS).encode()).hexdigest()[:8]
-open(ROOT + '/site/assets/light.css', 'w').write(ALLCSS.strip() + '\n')
+open(ROOT + '/site/assets/light.css', 'w').write(re.sub(r'(?<![\w"])Georgia', '"Newsreader",Georgia', ALLCSS).strip() + '\n')
 open(ROOT + '/site/assets/light.js', 'w').write(JS.strip() + '\n')
 
 
@@ -1592,6 +1592,7 @@ def _page(title, desc, path, body, index=True, css=''):
     """One page of the light site: the shared head, nav, footer, stylesheet and script around its own sections."""
     url = 'https://cinderrevenue.com' + path
     return ('<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">'
+            '<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;1,6..72,400&amp;display=swap">'
             '<title>%(t)s | Cinder Revenue Company</title><meta name="description" content="%(d)s">%(robots)s<meta name="theme-color" content="#ffffff">'
             '<link rel="canonical" href="%(u)s"><meta property="og:title" content="%(t)s | Cinder Revenue Company"><meta property="og:description" content="%(d)s">'
             '<meta property="og:type" content="website"><meta property="og:url" content="%(u)s"><meta property="og:image" content="https://cinderrevenue.com/og.jpg">'

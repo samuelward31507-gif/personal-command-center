@@ -6109,7 +6109,7 @@ CSS += open(pathlib.Path(__file__).with_name('v11.css')).read()
 CSS += open(pathlib.Path(__file__).with_name('v12.css')).read()
 CSS += open(pathlib.Path(__file__).with_name('v13.css')).read()
 CSS += open(pathlib.Path(__file__).with_name('v14.css')).read()
-(out / 'assets/light-pages.css').write_text(CSS.strip() + '\n')
+(out / 'assets/light-pages.css').write_text(re.sub(r'(?<![\w"])Georgia', '"Newsreader",Georgia', CSS).strip() + '\n')
 V = hashlib.sha1(CSS.encode()).hexdigest()[:8]
 PCSS = 'light-pages.css?v=' + V
 # =====================================================================================
