@@ -6120,6 +6120,7 @@ CSS += open(pathlib.Path(__file__).with_name('v22.css')).read()
 CSS += open(pathlib.Path(__file__).with_name('v23.css')).read()
 CSS += open(pathlib.Path(__file__).with_name('v24.css')).read()
 CSS += open(pathlib.Path(__file__).with_name('v25.css')).read()
+CSS += open(pathlib.Path(__file__).with_name('v26.css')).read()
 (out / 'assets/light-pages.css').write_text(re.sub(r'(?<![\w"])Georgia', '"Newsreader",Georgia', CSS).strip() + '\n')
 V = hashlib.sha1(CSS.encode()).hexdigest()[:8]
 PCSS = 'light-pages.css?v=' + V
@@ -7339,6 +7340,7 @@ exec(open(pathlib.Path(__file__).with_name('pg_v22.py')).read())
 exec(open(pathlib.Path(__file__).with_name('pg_v23.py')).read())
 exec(open(pathlib.Path(__file__).with_name('pg_v24.py')).read())
 exec(open(pathlib.Path(__file__).with_name('pg_v25.py')).read())
+exec(open(pathlib.Path(__file__).with_name('pg_v26.py')).read())
 PAGES = [
     ('everything', 'Everything we build', 'Every build Cinder makes for service businesses, in eight parts of the business. Each one is made for the business it goes into, and your free audit decides which ones you need.', EVERYTHING),
     ('websites', 'Websites', 'A website built for your business that loads fast on a phone, says what you do, and books the estimate from the page.', WEBSITES),
