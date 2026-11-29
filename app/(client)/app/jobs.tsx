@@ -252,7 +252,7 @@ export function JobsScreen({ d, biz, project, api, toast, reload, go, wide, view
             <span style={{ flex: 1 }} />{bulkBusy && <Spinner />}
             <button type="button" className="k-btn ghost sm" onClick={() => setTicked(new Set())}>Clear</button>
           </div>
-          : <div className="k-foot"><span>{shown.length} of {base.length}</span><span className="k-keys"><span><kbd>j</kbd><kbd>k</kbd> move</span><span><kbd>↵</kbd> open</span><span><kbd>c</kbd> new lead</span></span></div>}
+          : <div className="k-foot"><span><b>{shown.length}</b> of {base.length} {shown.length === 1 ? "job" : "jobs"}</span>{(() => { const v = shown.reduce((a, c) => a + (c.value ?? c.quote?.amount ?? 0), 0); return v ? <span>Value <b>{usd(v)}</b></span> : null; })()}{(() => { const st = shown.filter(c => stale(c, daysIn(c))).length; return st ? <span className="k-red-t">{st} going stale</span> : null; })()}<span className="k-keys"><span><kbd>j</kbd><kbd>k</kbd> move</span><span><kbd>↵</kbd> open</span><span><kbd>c</kbd> new lead</span></span></div>}
         </>
         : <PhoneList cards={shown} open={id => go.record(id)} />}
       </div>
