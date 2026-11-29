@@ -3,7 +3,7 @@
 // Settings → Automations: everything Cinder runs for the business, one switch each, grouped the way the website groups it.
 // Off is stored as a list (auto_off), so anything added later starts on. A missing connection shows next to the switch.
 import { useState } from "react";
-import { AUTOMATIONS, SWITCHED, readAutoOff, type AutoNeed } from "@/lib/automation-catalog";
+import { AUTOMATIONS, OPT_IN, SWITCHED, readAutoOff, readAutoOn, type AutoNeed } from "@/lib/automation-catalog";
 import { Section, Tag } from "./kit";
 import type { Api, Toast } from "./parts";
 import type { Data } from "./types";
@@ -12,10 +12,19 @@ const NEED_LABEL: Record<AutoNeed, string> = { number: "Needs your texting numbe
 
 export function Automations({ d, api, project, toast, reload, onConnect }: { d: Data; api: Api; project: string; toast: Toast; reload: () => Promise<void>; onConnect: () => void }) {
   const [off, setOff] = useState(() => readAutoOff(d.setup?.auto_off));
+  const [optOn, setOptOn] = useState(() => readAutoOn(d.setup?.auto_on));
+  const isOnKey = (k: string) => !SWITCHED.includes(k) || (OPT_IN.includes(k) ? optOn.has(k) : !off.has(k));
   const [busy, setBusy] = useState("");
   const has: Record<AutoNeed, boolean> = { number: !!d.number, calendar: !!d.calendar?.connected, quickbooks: !!d.quickbooks?.connected, reviewLink: !!d.hasReviewLink, payLink: !!d.setup?.pay_link, sam: true };
-  const total = AUTOMATIONS.reduce((a, g) => a + g.items.length, 0), on = total - [...off].filter(k => SWITCHED.includes(k)).length;
   const flip = async (key: string, name: string) => {
+    if (OPT_IN.includes(key)) {
+      const next = new Set(optOn); const turningOn = !next.has(key); if (turningOn) next.add(key); else next.delete(key);
+      setOptOn(next); setBusy(key);
+      try { await api("/api/app/act", { p: project, action: "setup", setup: { auto_on: [...next].join(",") } }); toast(`${name} ${turningOn ? "on" : "off"}.`); await reload(); }
+      catch (e) { setOptOn(optOn); toast(e instanceof Error ? e.message : "Didn't save.", true); }
+      finally { setBusy(""); }
+      return;
+    }
     const next = new Set(off); const turningOn = next.has(key); if (turningOn) next.delete(key); else next.add(key);
     setOff(next); setBusy(key);
     try { await api("/api/app/act", { p: project, action: "setup", setup: { auto_off: [...next].join(",") } }); toast(`${name} ${turningOn ? "on" : "off"}.`); await reload(); }
@@ -23,9 +32,9 @@ export function Automations({ d, api, project, toast, reload, onConnect }: { d: 
     finally { setBusy(""); }
   };
   return <div className="k-body k-narrow">
-    <div className="k-hello"><h2>{on} of {total} running</h2><p>Each one runs on its own once it's on. Turn any of them off here and it stops. Connect what's missing under Connections and it starts.</p></div>
-    {AUTOMATIONS.map(g => <Section key={g.key} title={g.name} sub={`${g.items.filter(i => !SWITCHED.includes(i.key) || !off.has(i.key)).length} of ${g.items.length} on`}>
-      <div className="k-list">{g.items.map(i => { const isOn = !SWITCHED.includes(i.key) || !off.has(i.key), missing = i.needs && i.needs !== "sam" && !has[i.needs];
+    <div className="k-hello"><h2>{SWITCHED.filter(isOnKey).length} of {SWITCHED.length} automations on</h2><p>Each one runs on its own once it's on. Turn any of them off here and it stops. Connect what's missing under Connections and it starts.</p></div>
+    {AUTOMATIONS.map(g => <Section key={g.key} title={g.name} sub={`${g.items.filter(i => isOnKey(i.key)).length} of ${g.items.length} on`}>
+      <div className="k-list">{g.items.map(i => { const isOn = isOnKey(i.key), missing = i.needs && i.needs !== "sam" && !has[i.needs];
         return <div key={i.key} className="k-row k-auto">
           <span className="k-row-m"><span className="k-row-t"><b>{i.name}</b>{isOn && !missing && i.needs !== "sam" && <Tag tone="green">Running</Tag>}{!isOn && <Tag>Off</Tag>}{isOn && missing && <Tag tone="amber">Waiting</Tag>}</span>
             <span className="k-row-s">{i.does}{i.needs && (missing || i.needs === "sam") ? <> <button type="button" className="k-linkbtn" onClick={i.needs === "sam" ? undefined : onConnect} disabled={i.needs === "sam"}>{NEED_LABEL[i.needs]}</button></> : null}</span></span>

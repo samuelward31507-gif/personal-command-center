@@ -5,7 +5,7 @@ import { publishDue } from "@/lib/content-publish-run";
 import { metaConfig } from "@/lib/meta-publish";
 import { runDueTexts, runHandoffChecks, runLeadNudges, runOwnerReminders, sendMondayReports, sendMonthlyReports, sendReminders } from "@/lib/client-runtime-run";
 import { loadWorkspace } from "@/lib/workspace-data";
-import { runAutoReviews, runPaidReviews } from "@/lib/client-close-run";
+import { runAutoReviews, runAutoWinbacks, runPaidReviews } from "@/lib/client-close-run";
 import { runPlanReminders } from "@/lib/client-service-run";
 import { runEveningTexts } from "@/lib/client-evening";
 import { runInstallReminders } from "@/lib/client-parity-run";
@@ -50,6 +50,8 @@ export async function GET(request: Request) {
       texts.reviews = await runAutoReviews(sql).catch(e => { console.error("Review asks failed", e); return null; });
       // Paid in full a couple of hours ago: the review ask, once per customer.
       texts.paidReviews = await runPaidReviews(sql).catch(e => { console.error("Paid review asks failed", e); return null; });
+      // Win-backs, for owners who turned the switch on: past customers about a year after their job.
+      texts.winbacks = await runAutoWinbacks(sql).catch(e => { console.error("Win-backs failed", e); return null; });
       // Service plans: the day-before reminder for tomorrow's visits.
       texts.planReminders = await runPlanReminders(sql).catch(e => { console.error("Plan reminders failed", e); return null; });
       // The day before an install: one reminder text.

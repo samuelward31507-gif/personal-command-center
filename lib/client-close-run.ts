@@ -5,7 +5,7 @@ import { autoOn } from "./automation-catalog";
 import { randomBytes } from "node:crypto";
 import type { NeonQueryFunction } from "@neondatabase/serverless";
 import { chosen, cleanChoice, cleanItems, totals } from "@/lib/billing";
-import { cleanWinback, detailLine, cleanDetails, money, quoteText, reviewDue, QUOTE_TOKEN } from "@/lib/crm";
+import { cleanWinback, winbackDraft, detailLine, cleanDetails, money, quoteText, reviewDue, QUOTE_TOKEN } from "@/lib/crm";
 import { quoteExpired, quoteGoodThrough, quoteValidDays } from "@/lib/service";
 import { cleanDrawing, measureOf, staticMapUrl } from "@/lib/fence";
 import { digits10, fill, inTextingHours } from "@/lib/client-runtime";
@@ -237,6 +237,37 @@ export async function sendWinback(sql: Sql, c: Client, body: unknown, limit = 15
     if (ok) sent++;
   }
   return { ok: true, sent, left: Math.max(0, eligible.length - limit) };
+}
+
+/**
+ * The Win-backs switch (off until the owner turns it on): a past customer whose job was won about a year ago gets the
+ * owner's win-back text, once a year at most. Same rules as the manual send: agreed to offers, not opted out, texting hours.
+ */
+export async function runAutoWinbacks(sql: Sql, perClient = 25): Promise<{ sent: number; skipped: number }> {
+  const rows = await sql`SELECT t.id, t.owner_id, t.project_id, t.customer_phone, t.customer_name FROM public.client_threads t
+    WHERE t.stage = 'won' AND t.stage_at < now() - interval '330 days' AND t.status <> 'opted_out' AND t.hidden_at IS NULL
+      AND t.customer_phone NOT LIKE 'nophone:%' AND (t.winback_at IS NULL OR t.winback_at < now() - interval '365 days')
+      AND EXISTS (SELECT 1 FROM public.client_consent k WHERE k.project_id = t.project_id AND k.evidence ILIKE '%opted in to promo texts%'
+        AND right(regexp_replace(k.phone, '[^0-9]', '', 'g'), 10) = right(regexp_replace(t.customer_phone, '[^0-9]', '', 'g'), 10))
+    ORDER BY t.stage_at LIMIT 2000` as { id: string; owner_id: string; project_id: string; customer_phone: string; customer_name: string }[];
+  const clients = new Map<string, Client | null>(), count = new Map<string, number>();
+  let sent = 0, skipped = 0;
+  for (const r of rows) {
+    const key = r.owner_id + r.project_id;
+    if (!clients.has(key)) clients.set(key, await clientById(sql, r.owner_id, r.project_id));
+    const c = clients.get(key);
+    if (!c || !autoOn(c.setup, "winbacks") || !c.setup.texting_number) continue;
+    if ((count.get(key) ?? 0) >= perClient) continue;
+    if (!inTextingHours(tz(c))) { skipped++; continue; }
+    const [claimed] = await sql`UPDATE public.client_threads SET winback_at = now(), status = 'auto', updated_at = now()
+      WHERE id = ${r.id}::uuid AND (winback_at IS NULL OR winback_at < now() - interval '365 days') AND status <> 'opted_out' RETURNING id`;
+    if (!claimed) continue;
+    const text = winbackDraft(c.setup.trade, c.setup.owner_name || "", c.setup.display_name || "");
+    const ok = await sendToCustomer(sql, c, r.id, r.customer_phone, fill(text, { first: first(r.customer_name), business: c.setup.display_name, owner: c.setup.owner_name }), "auto");
+    count.set(key, (count.get(key) ?? 0) + 1);
+    if (ok) sent++; else skipped++;
+  }
+  return { sent, skipped };
 }
 
 /** The signature a customer drew approving a quote, for the owner's own businesses only. */
