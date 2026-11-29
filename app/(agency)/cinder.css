@@ -10,519 +10,531 @@
    ===================================================================================================== */
 
 :root {
-  --k-bg: #ffffff; --k-side: #fafafb; --k-hover: #f4f5f6; --k-sel: #eeeff1; --k-wash: #fbfbfc;
-  --k-ink: #1c1d1f; --k-ink2: #2e3238; --k-g1: #505967; --k-g2: #6f7988; --k-g3: #9aa3b0; --k-g4: #b5bdc9;
-  --k-line: #eeeff1; --k-line2: #e6e7ea; --k-line3: #d3d8df;
-  --k-blue: #266df0; --k-ember: #F2431D; --k-good: #16a34a; --k-bad: #dc2626;
+  /* Surfaces. Canvas and cards white, sidebar #fafafa, panels and picture areas #f1f2f5 (Attio app). */
+  --k-bg: #ffffff; --k-card: #ffffff; --k-side: #fafafa; --k-wash: #fafafa; --k-panel: #f1f2f5; --k-hover: #f4f4f5; --k-sel: #e9eaed;
+  /* One black, four greys. No warm or blue-tinted greys. */
+  --k-ink: #1d1e20; --k-ink2: #1d1e20; --k-g1: #5c5e63; --k-g2: #6f7279; --k-g3: #8a8d93; --k-g4: #c9cbd0;
+  /* Hairlines */
+  --k-line: #eeeeef; --k-line2: #e6e6e6; --k-line3: #d4d5d8;
+  /* One accent */
+  --k-blue: #266df0; --k-blue-tint: #e9eeff; --k-blue-ink: #2a4ea8;
+  /* Colour only where it means something: red lost/overdue, amber waiting/going cold, green done */
+  --k-red: #e5484e; --k-red-tint: #fdeaea; --k-red-ink: #c23b3f;
+  --k-amber: #f0a001; --k-amber-tint: #fff4d6; --k-amber-ink: #a86a00;
+  --k-green: #2f9e5f; --k-green-tint: #e7f6ec; --k-green-ink: #1c7a43;
+  --k-good: var(--k-green-ink); --k-bad: var(--k-red); --k-urgent: var(--k-red-ink);
+  /* Dark surfaces, used rarely */
+  --k-dark: #101010; --k-dark-card: #17181a; --k-dark-line: rgba(255, 255, 255, .1);
   --k-ff: "Inter", "Inter Variable", var(--font-geist-sans), -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
   --k-display: "Inter Display", "Inter", var(--font-display), -apple-system, system-ui, sans-serif;
+  --k-serif: "Newsreader", Georgia, "Times New Roman", serif;
   --k-mono: "Geist Mono", ui-monospace, "SF Mono", Menlo, monospace;
-  --k-sh-btn: 0 1px 2px rgba(0, 22, 62, .06);
-  --k-sh-pop: 0 0 0 1px rgba(0, 22, 62, .06), 0 4px 12px -1px rgba(0, 22, 62, .07), 0 1px 3px -1px rgba(0, 22, 62, .14);
-  --k-sh-panel: 0 0 0 1px rgba(0, 22, 62, .06), 0 24px 48px -12px rgba(0, 22, 62, .20), 0 2px 6px -2px rgba(0, 22, 62, .10);
-  --k-sh-pri: inset 0 .5px 0 rgba(255, 255, 255, .18), 0 1px 2px rgba(0, 0, 0, .22), 0 0 0 1px #16181b;
-  --k-ease: cubic-bezier(.2, .8, .2, 1);
+  --k-sh-btn: 0 0 #0000; --k-sh-pri: 0 0 #0000;
+  --k-sh-card: 0 0 0 1px rgba(23, 24, 26, .06), 0 1px 2px rgba(23, 24, 26, .04), 0 14px 34px -22px rgba(30, 40, 80, .28);
+  --k-sh-pop: 0 0 0 1px rgba(23, 24, 26, .06), 0 4px 12px -1px rgba(23, 24, 26, .07), 0 1px 3px -1px rgba(23, 24, 26, .14);
+  --k-sh-panel: 0 0 0 1px rgba(23, 24, 26, .06), 0 24px 48px -12px rgba(30, 40, 80, .20), 0 2px 6px -2px rgba(23, 24, 26, .10);
+  --k-ease: cubic-bezier(.2, 0, 0, 1);
 
-  /* Older names that page stylesheets still read, pointed at the new values. */
-  --u-bg: var(--kx-ffffff); --u-sheet: #ffffff; --u-raise: #ffffff; --u-panel: #ffffff; --u-panel2: #fafafb; --u-hover: #f4f5f6;
-  --u-line: #e6e7ea; --u-line-2: #d3d8df; --u-line-soft: #eeeff1; --u-text: #1c1d1f; --u-text-2: #2e3238; --u-soft: #2e3238; --u-muted: #6f7988; --u-mute: #6f7988; --u-faint: #9aa3b0;
-  --u-ember: #1c1d1f; --u-ember-ink: #2e3238; --u-ember-wash: rgba(28, 29, 31, .06); --u-good: #16a34a; --u-bad: #dc2626;
+  /* Older names that page stylesheets still read, pointed at the role tokens. */
+  --u-bg: var(--k-bg); --u-sheet: var(--k-card); --u-raise: var(--k-card); --u-panel: var(--k-card); --u-panel2: var(--k-side); --u-hover: var(--k-hover);
+  --u-line: var(--k-line2); --u-line-2: var(--k-line3); --u-line-soft: var(--k-line); --u-text: var(--k-ink); --u-text-2: var(--k-ink); --u-soft: var(--k-ink); --u-muted: var(--k-g2); --u-mute: var(--k-g2); --u-faint: var(--k-g3);
+  --u-ember: var(--k-blue); --u-ember-ink: var(--k-blue-ink); --u-ember-wash: rgba(38, 109, 240, .08); --u-good: var(--k-good); --u-bad: var(--k-bad);
   --u-display: var(--k-display); --u-text-font: var(--k-ff); --u-r-lg: 12px; --u-r-md: 10px; --u-r-sm: 8px;
-  --mc-bg: #fafafb; --mc-panel: #ffffff; --mc-raised: #ffffff; --mc-hover: #f4f5f6; --mc-line: #eeeff1; --mc-line-2: #e6e7ea;
-  --mc-text: #1c1d1f; --mc-soft: #2e3238; --mc-muted: #6f7988; --mc-faint: #9aa3b0; --mc-accent: #266df0; --mc-mono: var(--k-mono); --mc-sans: var(--k-ff);
-  --c-bg: #ffffff; --c-surface: #ffffff; --c-raised: #ffffff; --c-hover: #f4f5f6; --c-line: #e6e7ea; --c-line-soft: #eeeff1;
-  --c-text: #1c1d1f; --c-soft: #2e3238; --c-muted: #6f7988; --c-faint: #9aa3b0; --c-today: #F2431D; --c-now: #F2431D;
-  --st-font: var(--k-ff); --st-text: #1c1d1f; --st-soft: #505967; --st-muted: #6f7988; --st-faint: #9aa3b0; --st-line: #eeeff1; --st-line-2: #e6e7ea;
-  --st-surface: #ffffff; --st-raised: #f4f5f6; --st-raise: #ffffff; --st-bg-2: #ffffff; --st-accent: #266df0; --st-radius: 12px;
-  --d-bg: #ffffff; --d-raise: #ffffff; --d-card: #ffffff; --d-thumb: #fafafb; --d-text: #1c1d1f; --d-soft: #505967; --d-muted: #6f7988; --d-faint: #9aa3b0;
-  --d-line: #e6e7ea; --d-line-2: #d3d8df; --d-hover: #f4f5f6; --d-ember: #1c1d1f; --d-late: #c2410c;
-  --pl-display: var(--k-display); --pl-muted: #6f7988; --pl-line: #e6e7ea;
-  --background: #ffffff; --foreground: #1c1d1f; --muted: #6f7988; --line: #e6e7ea; --panel: #ffffff; --accent: #266df0;
-  --site-shadow: var(--k-sh-pop); --site-line: #e6e7ea;
+  --mc-bg: var(--k-side); --mc-panel: var(--k-card); --mc-raised: var(--k-card); --mc-hover: var(--k-hover); --mc-line: var(--k-line); --mc-line-2: var(--k-line2);
+  --mc-text: var(--k-ink); --mc-soft: var(--k-ink); --mc-muted: var(--k-g2); --mc-faint: var(--k-g3); --mc-accent: var(--k-blue); --mc-mono: var(--k-mono); --mc-sans: var(--k-ff);
+  --c-bg: var(--k-bg); --c-surface: var(--k-card); --c-raised: var(--k-card); --c-hover: var(--k-hover); --c-line: var(--k-line2); --c-line-soft: var(--k-line);
+  --c-text: var(--k-ink); --c-soft: var(--k-ink); --c-muted: var(--k-g2); --c-faint: var(--k-g3); --c-today: var(--k-ink); --c-now: var(--k-ink);
+  --st-font: var(--k-ff); --st-text: var(--k-ink); --st-soft: var(--k-g1); --st-muted: var(--k-g2); --st-faint: var(--k-g3); --st-line: var(--k-line); --st-line-2: var(--k-line2);
+  --st-surface: var(--k-card); --st-raised: var(--k-hover); --st-raise: var(--k-card); --st-bg-2: var(--k-card); --st-accent: var(--k-blue); --st-radius: 12px;
+  --d-bg: var(--k-bg); --d-raise: var(--k-card); --d-card: var(--k-card); --d-thumb: var(--k-side); --d-text: var(--k-ink); --d-soft: var(--k-g1); --d-muted: var(--k-g2); --d-faint: var(--k-g3);
+  --d-line: var(--k-line2); --d-line-2: var(--k-line3); --d-hover: var(--k-hover); --d-ember: var(--k-ink); --d-late: var(--k-red-ink);
+  --pl-display: var(--k-display); --pl-muted: var(--k-g2); --pl-line: var(--k-line2);
+  --background: var(--k-bg); --foreground: var(--k-ink); --muted: var(--k-g2); --line: var(--k-line2); --panel: var(--k-card); --accent: var(--k-blue);
+  --site-shadow: var(--k-sh-pop); --site-line: var(--k-line2);
 }
 
 
 /* ---------- Colour slots ----------
    Every colour that used to be written out in a page stylesheet or inline style has one slot here, named by its old value.
-   Each slot holds exactly that value, so swapping a literal for its slot changes nothing on screen.
-   Retune the look by pointing slots at the role tokens above, in this one table. ---------- */
+   Each slot now points at a role token above (its old value is in the comment). Slots marked with their own value
+   (alpha colours, a few one-offs) keep it. Retune the look here, not in page stylesheets. ---------- */
 :root {
-  --kx-000000: #000000;
-  --kx-0a0a0a: #0a0a0a;
-  --kx-0a6fd6: #0a6fd6;
-  --kx-0a84ff: #0a84ff;
-  --kx-0b3d91: #0b3d91;
-  --kx-0b6a8f: #0b6a8f;
-  --kx-0b7489: #0b7489;
-  --kx-0d5a33: #0d5a33;
-  --kx-0f6e66: #0f6e66;
-  --kx-111214: #111214;
-  --kx-121417: #121417;
-  --kx-131313: #131313;
-  --kx-1447a3: #1447a3;
-  --kx-144ca3: #144ca3;
-  --kx-157a4f: #157a4f;
-  --kx-15803d: #15803d;
-  --kx-16613f: #16613f;
-  --kx-16703f: #16703f;
-  --kx-16a34a: #16a34a;
-  --kx-17191c: #17191c;
-  --kx-17191d: #17191d;
-  --kx-17905a: #17905a;
-  --kx-181a1d: #181a1d;
-  --kx-181a1e: #181a1e;
-  --kx-191b1e: #191b1e;
-  --kx-191b1f: #191b1f;
-  --kx-1970c8: #1970c8;
-  --kx-1a1c1f: #1a1c1f;
-  --kx-1aa3b8: #1aa3b8;
-  --kx-1b1d20: #1b1d20;
-  --kx-1b1d21: #1b1d21;
-  --kx-1b1e22: #1b1e22;
-  --kx-1c1d1f: #1c1d1f;
-  --kx-1c1e22: #1c1e22;
-  --kx-1c1f23: #1c1f23;
-  --kx-1d4ed8: #1d4ed8;
-  --kx-1d4fb8: #1d4fb8;
-  --kx-1d5fd6: #1d5fd6;
-  --kx-1e2024: #1e2024;
-  --kx-1e509a: #1e509a;
-  --kx-1f1f1f: #1f1f1f;
-  --kx-1f2125: #1f2125;
-  --kx-1f2226: #1f2226;
-  --kx-1f7a45: #1f7a45;
-  --kx-1f9d55: #1f9d55;
-  --kx-212428: #212428;
-  --kx-22252a: #22252a;
-  --kx-229658: #229658;
-  --kx-22a06b: #22a06b;
-  --kx-232529: #232529;
-  --kx-23262b: #23262b;
-  --kx-24272c: #24272c;
-  --kx-25282d: #25282d;
-  --kx-262a2f: #262a2f;
-  --kx-266df0: #266df0;
-  --kx-272a2f: #272a2f;
-  --kx-292c32: #292c32;
-  --kx-2961b8: #2961b8;
-  --kx-29b779: #29b779;
-  --kx-2a2a2a: #2a2a2a;
-  --kx-2a2d32: #2a2d32;
-  --kx-2a2e34: #2a2e34;
-  --kx-2b2f35: #2b2f35;
-  --kx-2b3038: #2b3038;
-  --kx-2c2e31: #2c2e31;
-  --kx-2d3138: #2d3138;
-  --kx-2e3136: #2e3136;
-  --kx-2e3238: #2e3238;
-  --kx-2f6fe0: #2f6fe0;
-  --kx-2f884a: #2f884a;
-  --kx-30343b: #30343b;
-  --kx-30b175: #30b175;
-  --kx-311d9b: #311d9b;
-  --kx-31353b: #31353b;
-  --kx-31874e: #31874e;
-  --kx-328646: #328646;
-  --kx-32864d: #32864d;
-  --kx-33353a: #33353a;
-  --kx-343940: #343940;
-  --kx-3514a3: #3514a3;
-  --kx-353a41: #353a41;
-  --kx-35ac6e: #35ac6e;
-  --kx-36298f: #36298f;
-  --kx-3663aa: #3663aa;
-  --kx-3714a3: #3714a3;
-  --kx-372c8c: #372c8c;
-  --kx-383d45: #383d45;
-  --kx-3868a9: #3868a9;
-  --kx-38a96f: #38a96f;
-  --kx-397e49: #397e49;
-  --kx-3a3e44: #3a3e44;
-  --kx-3a3f47: #3a3f47;
-  --kx-3a7e4f: #3a7e4f;
-  --kx-3a7e51: #3a7e51;
-  --kx-3b2196: #3b2196;
-  --kx-3b4048: #3b4048;
-  --kx-3b4149: #3b4149;
-  --kx-3b7d49: #3b7d49;
-  --kx-3b82f6: #3b82f6;
-  --kx-3c3087: #3c3087;
-  --kx-3c424a: #3c424a;
-  --kx-3d3483: #3d3483;
-  --kx-3e2fa4: #3e2fa4;
-  --kx-434951: #434951;
-  --kx-434a52: #434a52;
-  --kx-445973: #445973;
-  --kx-449c6e: #449c6e;
-  --kx-449d6b: #449d6b;
+  --kx-000000: var(--k-ink); /* was #000000 */
+  --kx-0a0a0a: var(--k-ink); /* was #0a0a0a */
+  --kx-0a6fd6: var(--k-blue); /* was #0a6fd6 */
+  --kx-0a84ff: var(--k-blue); /* was #0a84ff */
+  --kx-0b3d91: var(--k-blue-ink); /* was #0b3d91 */
+  --kx-0b6a8f: var(--k-blue-ink); /* was #0b6a8f */
+  --kx-0b7489: var(--k-blue-ink); /* was #0b7489 */
+  --kx-0d5a33: var(--k-green-ink); /* was #0d5a33 */
+  --kx-0f6e66: var(--k-green-ink); /* was #0f6e66 */
+  --kx-111214: var(--k-ink); /* was #111214 */
+  --kx-121417: var(--k-ink); /* was #121417 */
+  --kx-131313: var(--k-ink); /* was #131313 */
+  --kx-1447a3: var(--k-blue-ink); /* was #1447a3 */
+  --kx-144ca3: var(--k-blue-ink); /* was #144ca3 */
+  --kx-157a4f: var(--k-green-ink); /* was #157a4f */
+  --kx-15803d: var(--k-green-ink); /* was #15803d */
+  --kx-16613f: var(--k-green-ink); /* was #16613f */
+  --kx-16703f: var(--k-green-ink); /* was #16703f */
+  --kx-16a34a: var(--k-green-ink); /* was #16a34a */
+  --kx-17191c: var(--k-ink); /* was #17191c */
+  --kx-17191d: var(--k-ink); /* was #17191d */
+  --kx-17905a: var(--k-green-ink); /* was #17905a */
+  --kx-181a1d: var(--k-ink); /* was #181a1d */
+  --kx-181a1e: var(--k-ink); /* was #181a1e */
+  --kx-191b1e: var(--k-ink); /* was #191b1e */
+  --kx-191b1f: var(--k-ink); /* was #191b1f */
+  --kx-1970c8: var(--k-blue); /* was #1970c8 */
+  --kx-1a1c1f: var(--k-ink); /* was #1a1c1f */
+  --kx-1aa3b8: var(--k-green-ink); /* was #1aa3b8 */
+  --kx-1b1d20: var(--k-ink); /* was #1b1d20 */
+  --kx-1b1d21: var(--k-ink); /* was #1b1d21 */
+  --kx-1b1e22: var(--k-ink); /* was #1b1e22 */
+  --kx-1c1d1f: var(--k-ink); /* was #1c1d1f */
+  --kx-1c1e22: var(--k-ink); /* was #1c1e22 */
+  --kx-1c1f23: var(--k-ink); /* was #1c1f23 */
+  --kx-1d4ed8: var(--k-blue); /* was #1d4ed8 */
+  --kx-1d4fb8: var(--k-blue-ink); /* was #1d4fb8 */
+  --kx-1d5fd6: var(--k-blue); /* was #1d5fd6 */
+  --kx-1e2024: var(--k-ink); /* was #1e2024 */
+  --kx-1e509a: var(--k-blue-ink); /* was #1e509a */
+  --kx-1f1f1f: var(--k-ink); /* was #1f1f1f */
+  --kx-1f2125: var(--k-ink); /* was #1f2125 */
+  --kx-1f2226: var(--k-ink); /* was #1f2226 */
+  --kx-1f7a45: var(--k-green-ink); /* was #1f7a45 */
+  --kx-1f9d55: var(--k-green-ink); /* was #1f9d55 */
+  --kx-212428: var(--k-ink); /* was #212428 */
+  --kx-22252a: var(--k-ink); /* was #22252a */
+  --kx-229658: var(--k-green-ink); /* was #229658 */
+  --kx-22a06b: var(--k-green-ink); /* was #22a06b */
+  --kx-232529: var(--k-ink); /* was #232529 */
+  --kx-23262b: var(--k-ink); /* was #23262b */
+  --kx-24272c: var(--k-ink); /* was #24272c */
+  --kx-25282d: var(--k-ink); /* was #25282d */
+  --kx-262a2f: var(--k-ink); /* was #262a2f */
+  --kx-266df0: var(--k-blue); /* was #266df0 */
+  --kx-272a2f: var(--k-ink); /* was #272a2f */
+  --kx-292c32: var(--k-ink); /* was #292c32 */
+  --kx-2961b8: var(--k-blue); /* was #2961b8 */
+  --kx-29b779: var(--k-green); /* was #29b779 */
+  --kx-2a2a2a: var(--k-ink); /* was #2a2a2a */
+  --kx-2a2d32: var(--k-ink); /* was #2a2d32 */
+  --kx-2a2e34: var(--k-ink); /* was #2a2e34 */
+  --kx-2b2f35: var(--k-ink); /* was #2b2f35 */
+  --kx-2b3038: var(--k-ink); /* was #2b3038 */
+  --kx-2c2e31: var(--k-ink); /* was #2c2e31 */
+  --kx-2d3138: var(--k-ink); /* was #2d3138 */
+  --kx-2e3136: var(--k-ink); /* was #2e3136 */
+  --kx-2e3238: var(--k-ink); /* was #2e3238 */
+  --kx-2f6fe0: var(--k-blue); /* was #2f6fe0 */
+  --kx-2f884a: var(--k-green-ink); /* was #2f884a */
+  --kx-30343b: var(--k-ink); /* was #30343b */
+  --kx-30b175: var(--k-green); /* was #30b175 */
+  --kx-311d9b: var(--k-blue-ink); /* was #311d9b */
+  --kx-31353b: var(--k-ink); /* was #31353b */
+  --kx-31874e: var(--k-green-ink); /* was #31874e */
+  --kx-328646: var(--k-green-ink); /* was #328646 */
+  --kx-32864d: var(--k-green-ink); /* was #32864d */
+  --kx-33353a: var(--k-ink); /* was #33353a */
+  --kx-343940: var(--k-ink); /* was #343940 */
+  --kx-3514a3: var(--k-blue-ink); /* was #3514a3 */
+  --kx-353a41: var(--k-ink); /* was #353a41 */
+  --kx-35ac6e: var(--k-green); /* was #35ac6e */
+  --kx-36298f: var(--k-blue-ink); /* was #36298f */
+  --kx-3663aa: var(--k-blue); /* was #3663aa */
+  --kx-3714a3: var(--k-blue-ink); /* was #3714a3 */
+  --kx-372c8c: var(--k-blue-ink); /* was #372c8c */
+  --kx-383d45: var(--k-ink); /* was #383d45 */
+  --kx-3868a9: var(--k-blue); /* was #3868a9 */
+  --kx-38a96f: var(--k-green); /* was #38a96f */
+  --kx-397e49: var(--k-green-ink); /* was #397e49 */
+  --kx-3a3e44: var(--k-ink); /* was #3a3e44 */
+  --kx-3a3f47: var(--k-g1); /* was #3a3f47 */
+  --kx-3a7e4f: var(--k-green-ink); /* was #3a7e4f */
+  --kx-3a7e51: var(--k-green-ink); /* was #3a7e51 */
+  --kx-3b2196: var(--k-blue-ink); /* was #3b2196 */
+  --kx-3b4048: var(--k-g1); /* was #3b4048 */
+  --kx-3b4149: var(--k-g1); /* was #3b4149 */
+  --kx-3b7d49: var(--k-green-ink); /* was #3b7d49 */
+  --kx-3b82f6: var(--k-blue); /* was #3b82f6 */
+  --kx-3c3087: var(--k-blue-ink); /* was #3c3087 */
+  --kx-3c424a: var(--k-g1); /* was #3c424a */
+  --kx-3d3483: var(--k-blue-ink); /* was #3d3483 */
+  --kx-3e2fa4: var(--k-blue-ink); /* was #3e2fa4 */
+  --kx-434951: var(--k-g1); /* was #434951 */
+  --kx-434a52: var(--k-g1); /* was #434a52 */
+  --kx-445973: var(--k-blue-ink); /* was #445973 */
+  --kx-449c6e: var(--k-green); /* was #449c6e */
+  --kx-449d6b: var(--k-green); /* was #449d6b */
   --kx-4514a3: #4514a3;
-  --kx-4537a7: #4537a7;
-  --kx-454b55: #454b55;
-  --kx-4636aa: #4636aa;
-  --kx-4639a0: #4639a0;
-  --kx-463a99: #463a99;
-  --kx-464c56: #464c56;
-  --kx-465772: #465772;
-  --kx-465872: #465872;
-  --kx-474d57: #474d57;
-  --kx-475871: #475871;
-  --kx-47995d: #47995d;
-  --kx-484e57: #484e57;
-  --kx-484e58: #484e58;
-  --kx-48995c: #48995c;
-  --kx-4a3ea3: #4a3ea3;
-  --kx-4a4f57: #4a4f57;
-  --kx-4a5059: #4a5059;
-  --kx-4b3ea3: #4b3ea3;
-  --kx-4b515b: #4b515b;
-  --kx-4b965e: #4b965e;
-  --kx-4c3fa1: #4c3fa1;
-  --kx-4c525c: #4c525c;
-  --kx-4d429d: #4d429d;
-  --kx-4d535e: #4d535e;
-  --kx-4d545e: #4d545e;
-  --kx-4e5560: #4e5560;
-  --kx-505761: #505761;
-  --kx-505967: #505967;
-  --kx-5135ab: #5135ab;
-  --kx-515862: #515862;
-  --kx-535a65: #535a65;
-  --kx-535b66: #535b66;
-  --kx-544d94: #544d94;
-  --kx-555c67: #555c67;
-  --kx-565d69: #565d69;
-  --kx-565e69: #565e69;
-  --kx-565e6a: #565e6a;
-  --kx-575f6b: #575f6b;
-  --kx-58606c: #58606c;
-  --kx-59616d: #59616d;
-  --kx-5a626e: #5a626e;
-  --kx-5a6f87: #5a6f87;
-  --kx-5b39c4: #5b39c4;
-  --kx-5b616b: #5b616b;
-  --kx-5b636f: #5b636f;
-  --kx-5b6672: #5b6672;
-  --kx-5c370f: #5c370f;
-  --kx-5c6470: #5c6470;
-  --kx-5d636c: #5d636c;
-  --kx-5d6572: #5d6572;
-  --kx-5d6674: #5d6674;
-  --kx-5e6672: #5e6672;
-  --kx-5e6673: #5e6673;
-  --kx-5f6875: #5f6875;
-  --kx-616976: #616976;
-  --kx-616a77: #616a77;
+  --kx-4537a7: var(--k-blue); /* was #4537a7 */
+  --kx-454b55: var(--k-g1); /* was #454b55 */
+  --kx-4636aa: var(--k-blue); /* was #4636aa */
+  --kx-4639a0: var(--k-blue); /* was #4639a0 */
+  --kx-463a99: var(--k-blue-ink); /* was #463a99 */
+  --kx-464c56: var(--k-g1); /* was #464c56 */
+  --kx-465772: var(--k-blue-ink); /* was #465772 */
+  --kx-465872: var(--k-blue-ink); /* was #465872 */
+  --kx-474d57: var(--k-g1); /* was #474d57 */
+  --kx-475871: var(--k-blue-ink); /* was #475871 */
+  --kx-47995d: var(--k-green); /* was #47995d */
+  --kx-484e57: var(--k-g1); /* was #484e57 */
+  --kx-484e58: var(--k-g1); /* was #484e58 */
+  --kx-48995c: var(--k-green); /* was #48995c */
+  --kx-4a3ea3: var(--k-blue); /* was #4a3ea3 */
+  --kx-4a4f57: var(--k-g1); /* was #4a4f57 */
+  --kx-4a5059: var(--k-g1); /* was #4a5059 */
+  --kx-4b3ea3: var(--k-blue); /* was #4b3ea3 */
+  --kx-4b515b: var(--k-g1); /* was #4b515b */
+  --kx-4b965e: var(--k-green); /* was #4b965e */
+  --kx-4c3fa1: var(--k-blue); /* was #4c3fa1 */
+  --kx-4c525c: var(--k-g1); /* was #4c525c */
+  --kx-4d429d: var(--k-blue); /* was #4d429d */
+  --kx-4d535e: var(--k-g1); /* was #4d535e */
+  --kx-4d545e: var(--k-g1); /* was #4d545e */
+  --kx-4e5560: var(--k-g1); /* was #4e5560 */
+  --kx-505761: var(--k-g1); /* was #505761 */
+  --kx-505967: var(--k-g1); /* was #505967 */
+  --kx-5135ab: var(--k-blue); /* was #5135ab */
+  --kx-515862: var(--k-g1); /* was #515862 */
+  --kx-535a65: var(--k-g1); /* was #535a65 */
+  --kx-535b66: var(--k-g1); /* was #535b66 */
+  --kx-544d94: var(--k-blue); /* was #544d94 */
+  --kx-555c67: var(--k-g1); /* was #555c67 */
+  --kx-565d69: var(--k-g1); /* was #565d69 */
+  --kx-565e69: var(--k-g1); /* was #565e69 */
+  --kx-565e6a: var(--k-g1); /* was #565e6a */
+  --kx-575f6b: var(--k-g1); /* was #575f6b */
+  --kx-58606c: var(--k-g1); /* was #58606c */
+  --kx-59616d: var(--k-g1); /* was #59616d */
+  --kx-5a626e: var(--k-g1); /* was #5a626e */
+  --kx-5a6f87: var(--k-blue); /* was #5a6f87 */
+  --kx-5b39c4: var(--k-blue); /* was #5b39c4 */
+  --kx-5b616b: var(--k-g1); /* was #5b616b */
+  --kx-5b636f: var(--k-g1); /* was #5b636f */
+  --kx-5b6672: var(--k-g1); /* was #5b6672 */
+  --kx-5c370f: var(--k-amber-ink); /* was #5c370f */
+  --kx-5c6470: var(--k-g1); /* was #5c6470 */
+  --kx-5d636c: var(--k-g1); /* was #5d636c */
+  --kx-5d6572: var(--k-g1); /* was #5d6572 */
+  --kx-5d6674: var(--k-g1); /* was #5d6674 */
+  --kx-5e6672: var(--k-g1); /* was #5e6672 */
+  --kx-5e6673: var(--k-g1); /* was #5e6673 */
+  --kx-5f6875: var(--k-g2); /* was #5f6875 */
+  --kx-616976: var(--k-g2); /* was #616976 */
+  --kx-616a77: var(--k-g2); /* was #616a77 */
   --kx-6233d4: #6233d4;
-  --kx-626b78: #626b78;
-  --kx-636c7a: #636c7a;
-  --kx-646d7a: #646d7a;
-  --kx-656e7b: #656e7b;
-  --kx-656e7c: #656e7c;
-  --kx-666c76: #666c76;
-  --kx-666f7d: #666f7d;
+  --kx-626b78: var(--k-g2); /* was #626b78 */
+  --kx-636c7a: var(--k-g2); /* was #636c7a */
+  --kx-646d7a: var(--k-g2); /* was #646d7a */
+  --kx-656e7b: var(--k-g2); /* was #656e7b */
+  --kx-656e7c: var(--k-g2); /* was #656e7c */
+  --kx-666c76: var(--k-g2); /* was #666c76 */
+  --kx-666f7d: var(--k-g2); /* was #666f7d */
   --kx-684a97: #684a97;
-  --kx-687280: #687280;
-  --kx-697280: #697280;
-  --kx-697381: #697381;
-  --kx-6a4fd6: #6a4fd6;
-  --kx-6a7381: #6a7381;
-  --kx-6a7482: #6a7482;
-  --kx-6b717a: #6b717a;
-  --kx-6b7482: #6b7482;
-  --kx-6b7583: #6b7583;
-  --kx-6c7583: #6c7583;
-  --kx-6c7684: #6c7684;
-  --kx-6d7785: #6d7785;
-  --kx-6d7786: #6d7786;
-  --kx-6e7886: #6e7886;
-  --kx-6e7887: #6e7887;
-  --kx-6f747c: #6f747c;
-  --kx-6f7987: #6f7987;
-  --kx-6f7988: #6f7988;
-  --kx-705f48: #705f48;
-  --kx-707a89: #707a89;
-  --kx-717b8a: #717b8a;
-  --kx-717b8b: #717b8b;
-  --kx-727c8c: #727c8c;
-  --kx-767676: #767676;
-  --kx-787e88: #787e88;
-  --kx-797f88: #797f88;
-  --kx-7a4a0d: #7a4a0d;
-  --kx-7a4a17: #7a4a17;
-  --kx-7a8089: #7a8089;
-  --kx-7a818a: #7a818a;
-  --kx-7c828a: #7c828a;
-  --kx-7c828b: #7c828b;
-  --kx-7d5d3a: #7d5d3a;
-  --kx-7f858d: #7f858d;
-  --kx-80858d: #80858d;
-  --kx-80868e: #80868e;
-  --kx-81878f: #81878f;
-  --kx-828890: #828890;
-  --kx-828891: #828891;
-  --kx-838991: #838991;
-  --kx-848991: #848991;
-  --kx-848a92: #848a92;
-  --kx-858a92: #858a92;
-  --kx-858b93: #858b93;
-  --kx-864331: #864331;
-  --kx-864731: #864731;
-  --kx-878d95: #878d95;
-  --kx-886a59: #886a59;
-  --kx-89472e: #89472e;
-  --kx-898f97: #898f97;
-  --kx-8a5300: #8a5300;
-  --kx-8a5a00: #8a5a00;
-  --kx-8a8f97: #8a8f97;
-  --kx-8a9098: #8a9098;
-  --kx-8a919c: #8a919c;
-  --kx-8b4e2d: #8b4e2d;
+  --kx-687280: var(--k-g2); /* was #687280 */
+  --kx-697280: var(--k-g2); /* was #697280 */
+  --kx-697381: var(--k-g2); /* was #697381 */
+  --kx-6a4fd6: var(--k-blue); /* was #6a4fd6 */
+  --kx-6a7381: var(--k-g2); /* was #6a7381 */
+  --kx-6a7482: var(--k-g2); /* was #6a7482 */
+  --kx-6b717a: var(--k-g2); /* was #6b717a */
+  --kx-6b7482: var(--k-g2); /* was #6b7482 */
+  --kx-6b7583: var(--k-g2); /* was #6b7583 */
+  --kx-6c7583: var(--k-g2); /* was #6c7583 */
+  --kx-6c7684: var(--k-g2); /* was #6c7684 */
+  --kx-6d7785: var(--k-g2); /* was #6d7785 */
+  --kx-6d7786: var(--k-g2); /* was #6d7786 */
+  --kx-6e7886: var(--k-g2); /* was #6e7886 */
+  --kx-6e7887: var(--k-g2); /* was #6e7887 */
+  --kx-6f747c: var(--k-g2); /* was #6f747c */
+  --kx-6f7987: var(--k-g2); /* was #6f7987 */
+  --kx-6f7988: var(--k-g2); /* was #6f7988 */
+  --kx-705f48: var(--k-amber-ink); /* was #705f48 */
+  --kx-707a89: var(--k-g2); /* was #707a89 */
+  --kx-717b8a: var(--k-g2); /* was #717b8a */
+  --kx-717b8b: var(--k-g2); /* was #717b8b */
+  --kx-727c8c: var(--k-g2); /* was #727c8c */
+  --kx-767676: var(--k-g2); /* was #767676 */
+  --kx-787e88: var(--k-g2); /* was #787e88 */
+  --kx-797f88: var(--k-g2); /* was #797f88 */
+  --kx-7a4a0d: var(--k-amber-ink); /* was #7a4a0d */
+  --kx-7a4a17: var(--k-amber-ink); /* was #7a4a17 */
+  --kx-7a8089: var(--k-g3); /* was #7a8089 */
+  --kx-7a818a: var(--k-g3); /* was #7a818a */
+  --kx-7c828a: var(--k-g3); /* was #7c828a */
+  --kx-7c828b: var(--k-g3); /* was #7c828b */
+  --kx-7d5d3a: var(--k-amber-ink); /* was #7d5d3a */
+  --kx-7f858d: var(--k-g3); /* was #7f858d */
+  --kx-80858d: var(--k-g3); /* was #80858d */
+  --kx-80868e: var(--k-g3); /* was #80868e */
+  --kx-81878f: var(--k-g3); /* was #81878f */
+  --kx-828890: var(--k-g3); /* was #828890 */
+  --kx-828891: var(--k-g3); /* was #828891 */
+  --kx-838991: var(--k-g3); /* was #838991 */
+  --kx-848991: var(--k-g3); /* was #848991 */
+  --kx-848a92: var(--k-g3); /* was #848a92 */
+  --kx-858a92: var(--k-g3); /* was #858a92 */
+  --kx-858b93: var(--k-g3); /* was #858b93 */
+  --kx-864331: var(--k-red-ink); /* was #864331 */
+  --kx-864731: var(--k-red-ink); /* was #864731 */
+  --kx-878d95: var(--k-g3); /* was #878d95 */
+  --kx-886a59: var(--k-red); /* was #886a59 */
+  --kx-89472e: var(--k-red-ink); /* was #89472e */
+  --kx-898f97: var(--k-g3); /* was #898f97 */
+  --kx-8a5300: var(--k-amber-ink); /* was #8a5300 */
+  --kx-8a5a00: var(--k-amber-ink); /* was #8a5a00 */
+  --kx-8a8f97: var(--k-g3); /* was #8a8f97 */
+  --kx-8a9098: var(--k-g3); /* was #8a9098 */
+  --kx-8a919c: var(--k-g3); /* was #8a919c */
+  --kx-8b4e2d: var(--k-red-ink); /* was #8b4e2d */
   --kx-8b5cf6: #8b5cf6;
-  --kx-8b9098: #8b9098;
-  --kx-8d9299: #8d9299;
-  --kx-8e939a: #8e939a;
-  --kx-8f1d12: #8f1d12;
-  --kx-8f949b: #8f949b;
-  --kx-8f949c: #8f949c;
-  --kx-90959c: #90959c;
-  --kx-91969e: #91969e;
-  --kx-93989f: #93989f;
-  --kx-943324: #943324;
-  --kx-9499a0: #9499a0;
-  --kx-9499a1: #9499a1;
-  --kx-953522: #953522;
-  --kx-955223: #955223;
-  --kx-969aa1: #969aa1;
-  --kx-979ba2: #979ba2;
-  --kx-979ca3: #979ca3;
-  --kx-999ea5: #999ea5;
-  --kx-9a3412: #9a3412;
-  --kx-9a5517: #9a5517;
-  --kx-9a9fa6: #9a9fa6;
-  --kx-9aa3b0: #9aa3b0;
-  --kx-9b1c12: #9b1c12;
-  --kx-9b6f1c: #9b6f1c;
-  --kx-9ba0a7: #9ba0a7;
-  --kx-9e3019: #9e3019;
-  --kx-9e6e1a: #9e6e1a;
-  --kx-a01717: #a01717;
-  --kx-a02b17: #a02b17;
-  --kx-a0a4aa: #a0a4aa;
-  --kx-a12b16: #a12b16;
-  --kx-a16207: #a16207;
-  --kx-a2513f: #a2513f;
-  --kx-a31414: #a31414;
-  --kx-a32014: #a32014;
+  --kx-8b9098: var(--k-g3); /* was #8b9098 */
+  --kx-8d9299: var(--k-g3); /* was #8d9299 */
+  --kx-8e939a: var(--k-g3); /* was #8e939a */
+  --kx-8f1d12: var(--k-red-ink); /* was #8f1d12 */
+  --kx-8f949b: var(--k-g3); /* was #8f949b */
+  --kx-8f949c: var(--k-g3); /* was #8f949c */
+  --kx-90959c: var(--k-g3); /* was #90959c */
+  --kx-91969e: var(--k-g3); /* was #91969e */
+  --kx-93989f: var(--k-g3); /* was #93989f */
+  --kx-943324: var(--k-red-ink); /* was #943324 */
+  --kx-9499a0: var(--k-g3); /* was #9499a0 */
+  --kx-9499a1: var(--k-g3); /* was #9499a1 */
+  --kx-953522: var(--k-red-ink); /* was #953522 */
+  --kx-955223: var(--k-amber-ink); /* was #955223 */
+  --kx-969aa1: var(--k-g3); /* was #969aa1 */
+  --kx-979ba2: var(--k-g3); /* was #979ba2 */
+  --kx-979ca3: var(--k-g3); /* was #979ca3 */
+  --kx-999ea5: var(--k-g3); /* was #999ea5 */
+  --kx-9a3412: var(--k-red-ink); /* was #9a3412 */
+  --kx-9a5517: var(--k-amber-ink); /* was #9a5517 */
+  --kx-9a9fa6: var(--k-g3); /* was #9a9fa6 */
+  --kx-9aa3b0: var(--k-g3); /* was #9aa3b0 */
+  --kx-9b1c12: var(--k-red-ink); /* was #9b1c12 */
+  --kx-9b6f1c: var(--k-amber-ink); /* was #9b6f1c */
+  --kx-9ba0a7: var(--k-g3); /* was #9ba0a7 */
+  --kx-9e3019: var(--k-red-ink); /* was #9e3019 */
+  --kx-9e6e1a: var(--k-amber-ink); /* was #9e6e1a */
+  --kx-a01717: var(--k-red-ink); /* was #a01717 */
+  --kx-a02b17: var(--k-red-ink); /* was #a02b17 */
+  --kx-a0a4aa: var(--k-g3); /* was #a0a4aa */
+  --kx-a12b16: var(--k-red-ink); /* was #a12b16 */
+  --kx-a16207: var(--k-amber-ink); /* was #a16207 */
+  --kx-a2513f: var(--k-red); /* was #a2513f */
+  --kx-a31414: var(--k-red-ink); /* was #a31414 */
+  --kx-a32014: var(--k-red-ink); /* was #a32014 */
   --kx-a3245f: #a3245f;
-  --kx-a32814: #a32814;
-  --kx-a33214: #a33214;
-  --kx-a34714: #a34714;
-  --kx-a34a14: #a34a14;
-  --kx-a34f3d: #a34f3d;
-  --kx-a36415: #a36415;
-  --kx-a36b14: #a36b14;
-  --kx-a37114: #a37114;
-  --kx-a37214: #a37214;
-  --kx-a3751f: #a3751f;
-  --kx-a3a3a3: #a3a3a3;
-  --kx-a3a7ad: #a3a7ad;
-  --kx-a4732b: #a4732b;
-  --kx-a5a9af: #a5a9af;
-  --kx-a6453a: #a6453a;
-  --kx-a6703a: #a6703a;
-  --kx-a6aab0: #a6aab0;
-  --kx-a6aab1: #a6aab1;
-  --kx-a75439: #a75439;
-  --kx-a7abb1: #a7abb1;
-  --kx-a7abb2: #a7abb2;
-  --kx-a8322a: #a8322a;
-  --kx-a8430f: #a8430f;
-  --kx-a8acb1: #a8acb1;
-  --kx-a8acb2: #a8acb2;
-  --kx-a95538: #a95538;
-  --kx-a9acb1: #a9acb1;
-  --kx-a9adb2: #a9adb2;
-  --kx-aa4637: #aa4637;
-  --kx-aa5536: #aa5536;
-  --kx-ac6435: #ac6435;
-  --kx-acb0b5: #acb0b5;
-  --kx-acb0b6: #acb0b6;
-  --kx-ae5132: #ae5132;
-  --kx-aeb2b7: #aeb2b7;
-  --kx-af5032: #af5032;
-  --kx-b0b4b9: #b0b4b9;
-  --kx-b14e30: #b14e30;
-  --kx-b1b4b9: #b1b4b9;
-  --kx-b2512f: #b2512f;
-  --kx-b27c26: #b27c26;
-  --kx-b3261e: #b3261e;
-  --kx-b3461c: #b3461c;
-  --kx-b42318: #b42318;
-  --kx-b4882d: #b4882d;
-  --kx-b5651d: #b5651d;
-  --kx-b57f29: #b57f29;
-  --kx-b5b9be: #b5b9be;
-  --kx-b5bdc9: #b5bdc9;
-  --kx-b6772a: #b6772a;
-  --kx-b6b9be: #b6b9be;
-  --kx-b73629: #b73629;
-  --kx-b77c1f: #b77c1f;
-  --kx-b7babf: #b7babf;
-  --kx-b9bcc0: #b9bcc0;
-  --kx-babdc1: #babdc1;
-  --kx-bbbec2: #bbbec2;
-  --kx-c0392b: #c0392b;
-  --kx-c07f20: #c07f20;
-  --kx-c2300f: #c2300f;
-  --kx-c2341b: #c2341b;
-  --kx-c2410c: #c2410c;
-  --kx-c4372a: #c4372a;
-  --kx-c4c8cf: #c4c8cf;
-  --kx-c4c9d1: #c4c9d1;
-  --kx-c69619: #c69619;
-  --kx-c81e1e: #c81e1e;
-  --kx-c88a19: #c88a19;
-  --kx-c98a12: #c98a12;
-  --kx-c98a3a: #c98a3a;
-  --kx-c9c8c3: #c9c8c3;
-  --kx-c9cbc8: #c9cbc8;
-  --kx-c9eeea: #c9eeea;
-  --kx-cceedf: #cceedf;
-  --kx-cdeedb: #cdeedb;
-  --kx-cf5f12: #cf5f12;
-  --kx-d08a2a: #d08a2a;
-  --kx-d1ede0: #d1ede0;
-  --kx-d2eef9: #d2eef9;
-  --kx-d3d8df: #d3d8df;
-  --kx-d4473a: #d4473a;
-  --kx-d6d8dc: #d6d8dc;
-  --kx-d8e5ff: #d8e5ff;
-  --kx-d9481c: #d9481c;
-  --kx-d9dfe8: #d9dfe8;
-  --kx-dcdbd7: #dcdbd7;
-  --kx-dcdcd9: #dcdcd9;
-  --kx-dcddda: #dcddda;
-  --kx-dcdde0: #dcdde0;
-  --kx-dfe3ea: #dfe3ea;
-  --kx-e0602f: #e0602f;
-  --kx-e0e6ee: #e0e6ee;
-  --kx-e2efe7: #e2efe7;
-  --kx-e2efe8: #e2efe8;
-  --kx-e3a008: #e3a008;
-  --kx-e3a093: #e3a093;
-  --kx-e3daff: #e3daff;
-  --kx-e3e2de: #e3e2de;
-  --kx-e3e4e1: #e3e4e1;
-  --kx-e3e5e8: #e3e5e8;
-  --kx-e3e6ea: #e3e6ea;
-  --kx-e4ddd7: #e4ddd7;
-  --kx-e4e3df: #e4e3df;
-  --kx-e5f1ea: #e5f1ea;
-  --kx-e6e5e1: #e6e5e1;
-  --kx-e6e6e2: #e6e6e2;
-  --kx-e6e6e3: #e6e6e3;
-  --kx-e6e6e9: #e6e6e9;
-  --kx-e6e7ea: #e6e7ea;
-  --kx-e6eaf0: #e6eaf0;
-  --kx-e7e7e4: #e7e7e4;
-  --kx-e8edf5: #e8edf5;
-  --kx-e8f6ee: #e8f6ee;
-  --kx-e8f8f6: #e8f8f6;
-  --kx-e9f1ff: #e9f1ff;
-  --kx-e9f5ee: #e9f5ee;
-  --kx-ea580c: #ea580c;
-  --kx-eadbd7: #eadbd7;
-  --kx-eae3de: #eae3de;
-  --kx-eaeef4: #eaeef4;
-  --kx-eaf2ff: #eaf2ff;
-  --kx-ebf9f0: #ebf9f0;
-  --kx-ecd29a: #ecd29a;
-  --kx-ece5d7: #ece5d7;
-  --kx-ecebe8: #ecebe8;
-  --kx-ececea: #ececea;
-  --kx-ecedef: #ecedef;
-  --kx-eceef1: #eceef1;
-  --kx-ecf6ef: #ecf6ef;
-  --kx-ecf8fd: #ecf8fd;
-  --kx-ecfdf3: #ecfdf3;
-  --kx-ede2de: #ede2de;
-  --kx-ededed: #ededed;
-  --kx-eee8de: #eee8de;
-  --kx-eeeff1: #eeeff1;
-  --kx-eef0f2: #eef0f2;
-  --kx-eef0f3: #eef0f3;
-  --kx-eef4ff: #eef4ff;
-  --kx-ef5a4c: #ef5a4c;
-  --kx-efd9d7: #efd9d7;
-  --kx-efe5e5: #efe5e5;
-  --kx-eff4ff: #eff4ff;
-  --kx-f08c3a: #f08c3a;
-  --kx-f0c9c0: #f0c9c0;
-  --kx-f0e1bd: #f0e1bd;
-  --kx-f0e5e5: #f0e5e5;
-  --kx-f0eade: #f0eade;
-  --kx-f0f0ee: #f0f0ee;
-  --kx-f1e0de: #f1e0de;
-  --kx-f1e2df: #f1e2df;
+  --kx-a32814: var(--k-red-ink); /* was #a32814 */
+  --kx-a33214: var(--k-red-ink); /* was #a33214 */
+  --kx-a34714: var(--k-red-ink); /* was #a34714 */
+  --kx-a34a14: var(--k-amber-ink); /* was #a34a14 */
+  --kx-a34f3d: var(--k-red); /* was #a34f3d */
+  --kx-a36415: var(--k-amber-ink); /* was #a36415 */
+  --kx-a36b14: var(--k-amber-ink); /* was #a36b14 */
+  --kx-a37114: var(--k-amber-ink); /* was #a37114 */
+  --kx-a37214: var(--k-amber-ink); /* was #a37214 */
+  --kx-a3751f: var(--k-amber-ink); /* was #a3751f */
+  --kx-a3a3a3: var(--k-g3); /* was #a3a3a3 */
+  --kx-a3a7ad: var(--k-g3); /* was #a3a7ad */
+  --kx-a4732b: var(--k-amber-ink); /* was #a4732b */
+  --kx-a5a9af: var(--k-g3); /* was #a5a9af */
+  --kx-a6453a: var(--k-red); /* was #a6453a */
+  --kx-a6703a: var(--k-amber); /* was #a6703a */
+  --kx-a6aab0: var(--k-g3); /* was #a6aab0 */
+  --kx-a6aab1: var(--k-g3); /* was #a6aab1 */
+  --kx-a75439: var(--k-red); /* was #a75439 */
+  --kx-a7abb1: var(--k-g3); /* was #a7abb1 */
+  --kx-a7abb2: var(--k-g3); /* was #a7abb2 */
+  --kx-a8322a: var(--k-red-ink); /* was #a8322a */
+  --kx-a8430f: var(--k-red-ink); /* was #a8430f */
+  --kx-a8acb1: var(--k-g3); /* was #a8acb1 */
+  --kx-a8acb2: var(--k-g3); /* was #a8acb2 */
+  --kx-a95538: var(--k-red); /* was #a95538 */
+  --kx-a9acb1: var(--k-g3); /* was #a9acb1 */
+  --kx-a9adb2: var(--k-g3); /* was #a9adb2 */
+  --kx-aa4637: var(--k-red); /* was #aa4637 */
+  --kx-aa5536: var(--k-red); /* was #aa5536 */
+  --kx-ac6435: var(--k-amber); /* was #ac6435 */
+  --kx-acb0b5: var(--k-g4); /* was #acb0b5 */
+  --kx-acb0b6: var(--k-g4); /* was #acb0b6 */
+  --kx-ae5132: var(--k-red); /* was #ae5132 */
+  --kx-aeb2b7: var(--k-g4); /* was #aeb2b7 */
+  --kx-af5032: var(--k-red); /* was #af5032 */
+  --kx-b0b4b9: var(--k-g4); /* was #b0b4b9 */
+  --kx-b14e30: var(--k-red); /* was #b14e30 */
+  --kx-b1b4b9: var(--k-g4); /* was #b1b4b9 */
+  --kx-b2512f: var(--k-red); /* was #b2512f */
+  --kx-b27c26: var(--k-amber); /* was #b27c26 */
+  --kx-b3261e: var(--k-red-ink); /* was #b3261e */
+  --kx-b3461c: var(--k-red-ink); /* was #b3461c */
+  --kx-b42318: var(--k-red-ink); /* was #b42318 */
+  --kx-b4882d: var(--k-amber); /* was #b4882d */
+  --kx-b5651d: var(--k-amber-ink); /* was #b5651d */
+  --kx-b57f29: var(--k-amber); /* was #b57f29 */
+  --kx-b5b9be: var(--k-g4); /* was #b5b9be */
+  --kx-b5bdc9: var(--k-g4); /* was #b5bdc9 */
+  --kx-b6772a: var(--k-amber); /* was #b6772a */
+  --kx-b6b9be: var(--k-g4); /* was #b6b9be */
+  --kx-b73629: var(--k-red); /* was #b73629 */
+  --kx-b77c1f: var(--k-amber-ink); /* was #b77c1f */
+  --kx-b7babf: var(--k-g4); /* was #b7babf */
+  --kx-b9bcc0: var(--k-g4); /* was #b9bcc0 */
+  --kx-babdc1: var(--k-g4); /* was #babdc1 */
+  --kx-bbbec2: var(--k-g4); /* was #bbbec2 */
+  --kx-c0392b: var(--k-red); /* was #c0392b */
+  --kx-c07f20: var(--k-amber); /* was #c07f20 */
+  --kx-c2300f: var(--k-red-ink); /* was #c2300f */
+  --kx-c2341b: var(--k-red); /* was #c2341b */
+  --kx-c2410c: var(--k-red-ink); /* was #c2410c */
+  --kx-c4372a: var(--k-red); /* was #c4372a */
+  --kx-c4c8cf: var(--k-g4); /* was #c4c8cf */
+  --kx-c4c9d1: var(--k-g4); /* was #c4c9d1 */
+  --kx-c69619: var(--k-amber); /* was #c69619 */
+  --kx-c81e1e: var(--k-red); /* was #c81e1e */
+  --kx-c88a19: var(--k-amber); /* was #c88a19 */
+  --kx-c98a12: var(--k-amber); /* was #c98a12 */
+  --kx-c98a3a: var(--k-amber); /* was #c98a3a */
+  --kx-c9c8c3: var(--k-g4); /* was #c9c8c3 */
+  --kx-c9cbc8: var(--k-g4); /* was #c9cbc8 */
+  --kx-c9eeea: var(--k-green); /* was #c9eeea */
+  --kx-cceedf: var(--k-green); /* was #cceedf */
+  --kx-cdeedb: var(--k-green); /* was #cdeedb */
+  --kx-cf5f12: var(--k-amber); /* was #cf5f12 */
+  --kx-d08a2a: var(--k-amber); /* was #d08a2a */
+  --kx-d1ede0: var(--k-green); /* was #d1ede0 */
+  --kx-d2eef9: var(--k-blue); /* was #d2eef9 */
+  --kx-d3d8df: var(--k-line3); /* was #d3d8df */
+  --kx-d4473a: var(--k-red); /* was #d4473a */
+  --kx-d6d8dc: var(--k-line3); /* was #d6d8dc */
+  --kx-d8e5ff: var(--k-blue-tint); /* was #d8e5ff */
+  --kx-d9481c: var(--k-red); /* was #d9481c */
+  --kx-d9dfe8: var(--k-blue); /* was #d9dfe8 */
+  --kx-dcdbd7: var(--k-line3); /* was #dcdbd7 */
+  --kx-dcdcd9: var(--k-line3); /* was #dcdcd9 */
+  --kx-dcddda: var(--k-line3); /* was #dcddda */
+  --kx-dcdde0: var(--k-line3); /* was #dcdde0 */
+  --kx-dfe3ea: var(--k-blue); /* was #dfe3ea */
+  --kx-e0602f: var(--k-red); /* was #e0602f */
+  --kx-e0e6ee: var(--k-blue-tint); /* was #e0e6ee */
+  --kx-e2efe7: var(--k-green-tint); /* was #e2efe7 */
+  --kx-e2efe8: var(--k-green-tint); /* was #e2efe8 */
+  --kx-e3a008: var(--k-amber); /* was #e3a008 */
+  --kx-e3a093: var(--k-red); /* was #e3a093 */
+  --kx-e3daff: var(--k-blue-tint); /* was #e3daff */
+  --kx-e3e2de: var(--k-line2); /* was #e3e2de */
+  --kx-e3e4e1: var(--k-line2); /* was #e3e4e1 */
+  --kx-e3e5e8: var(--k-line2); /* was #e3e5e8 */
+  --kx-e3e6ea: var(--k-line2); /* was #e3e6ea */
+  --kx-e4ddd7: var(--k-amber); /* was #e4ddd7 */
+  --kx-e4e3df: var(--k-line2); /* was #e4e3df */
+  --kx-e5f1ea: var(--k-green-tint); /* was #e5f1ea */
+  --kx-e6e5e1: var(--k-line2); /* was #e6e5e1 */
+  --kx-e6e6e2: var(--k-line2); /* was #e6e6e2 */
+  --kx-e6e6e3: var(--k-line2); /* was #e6e6e3 */
+  --kx-e6e6e9: var(--k-line2); /* was #e6e6e9 */
+  --kx-e6e7ea: var(--k-line2); /* was #e6e7ea */
+  --kx-e6eaf0: var(--k-blue-tint); /* was #e6eaf0 */
+  --kx-e7e7e4: var(--k-line2); /* was #e7e7e4 */
+  --kx-e8edf5: var(--k-line); /* was #e8edf5 */
+  --kx-e8f6ee: var(--k-line); /* was #e8f6ee */
+  --kx-e8f8f6: var(--k-green-tint); /* was #e8f8f6 */
+  --kx-e9f1ff: var(--k-blue-tint); /* was #e9f1ff */
+  --kx-e9f5ee: var(--k-line); /* was #e9f5ee */
+  --kx-ea580c: var(--k-red); /* was #ea580c */
+  --kx-eadbd7: var(--k-red); /* was #eadbd7 */
+  --kx-eae3de: var(--k-amber); /* was #eae3de */
+  --kx-eaeef4: var(--k-line); /* was #eaeef4 */
+  --kx-eaf2ff: var(--k-blue-tint); /* was #eaf2ff */
+  --kx-ebf9f0: var(--k-green-tint); /* was #ebf9f0 */
+  --kx-ecd29a: var(--k-amber); /* was #ecd29a */
+  --kx-ece5d7: var(--k-amber); /* was #ece5d7 */
+  --kx-ecebe8: var(--k-sel); /* was #ecebe8 */
+  --kx-ececea: var(--k-sel); /* was #ececea */
+  --kx-ecedef: var(--k-line); /* was #ecedef */
+  --kx-eceef1: var(--k-line); /* was #eceef1 */
+  --kx-ecf6ef: var(--k-panel); /* was #ecf6ef */
+  --kx-ecf8fd: var(--k-blue-tint); /* was #ecf8fd */
+  --kx-ecfdf3: var(--k-green-tint); /* was #ecfdf3 */
+  --kx-ede2de: var(--k-red-tint); /* was #ede2de */
+  --kx-ededed: var(--k-line); /* was #ededed */
+  --kx-eee8de: var(--k-amber-tint); /* was #eee8de */
+  --kx-eeeff1: var(--k-line); /* was #eeeff1 */
+  --kx-eef0f2: var(--k-line); /* was #eef0f2 */
+  --kx-eef0f3: var(--k-line); /* was #eef0f3 */
+  --kx-eef4ff: var(--k-blue-tint); /* was #eef4ff */
+  --kx-ef5a4c: var(--k-red); /* was #ef5a4c */
+  --kx-efd9d7: var(--k-red); /* was #efd9d7 */
+  --kx-efe5e5: var(--k-red-tint); /* was #efe5e5 */
+  --kx-eff4ff: var(--k-blue-tint); /* was #eff4ff */
+  --kx-f08c3a: var(--k-amber); /* was #f08c3a */
+  --kx-f0c9c0: var(--k-red); /* was #f0c9c0 */
+  --kx-f0e1bd: var(--k-amber); /* was #f0e1bd */
+  --kx-f0e5e5: var(--k-red-tint); /* was #f0e5e5 */
+  --kx-f0eade: var(--k-amber-tint); /* was #f0eade */
+  --kx-f0f0ee: var(--k-line); /* was #f0f0ee */
+  --kx-f1e0de: var(--k-red-tint); /* was #f1e0de */
+  --kx-f1e2df: var(--k-red-tint); /* was #f1e2df */
   --kx-f1ecff: #f1ecff;
-  --kx-f1ede8: #f1ede8;
-  --kx-f1edff: #f1edff;
-  --kx-f1f1ef: #f1f1ef;
-  --kx-f2431d: #f2431d;
-  --kx-f2a5a5: #f2a5a5;
-  --kx-f3ecd7: #f3ecd7;
-  --kx-f3f4f6: #f3f4f6;
-  --kx-f4f0ea: #f4f0ea;
+  --kx-f1ede8: var(--k-amber-tint); /* was #f1ede8 */
+  --kx-f1edff: var(--k-blue-tint); /* was #f1edff */
+  --kx-f1f1ef: var(--k-line); /* was #f1f1ef */
+  --kx-f2431d: var(--k-red); /* was #f2431d */
+  --kx-f2a5a5: var(--k-red); /* was #f2a5a5 */
+  --kx-f3ecd7: var(--k-amber); /* was #f3ecd7 */
+  --kx-f3f4f6: var(--k-hover); /* was #f3f4f6 */
+  --kx-f4f0ea: var(--k-line); /* was #f4f0ea */
   --kx-f4f0ff: #f4f0ff;
-  --kx-f4f5f6: #f4f5f6;
-  --kx-f5b70a: #f5b70a;
-  --kx-f5f5f3: #f5f5f3;
-  --kx-f5f8ff: #f5f8ff;
-  --kx-f6dccf: #f6dccf;
-  --kx-f6ecec: #f6ecec;
-  --kx-f6edec: #f6edec;
-  --kx-f6f2ea: #f6f2ea;
-  --kx-f6f6f4: #f6f6f4;
-  --kx-f6f7f9: #f6f7f9;
-  --kx-f7f7f5: #f7f7f5;
+  --kx-f4f5f6: var(--k-hover); /* was #f4f5f6 */
+  --kx-f5b70a: var(--k-amber); /* was #f5b70a */
+  --kx-f5f5f3: var(--k-hover); /* was #f5f5f3 */
+  --kx-f5f8ff: var(--k-blue-tint); /* was #f5f8ff */
+  --kx-f6dccf: var(--k-red); /* was #f6dccf */
+  --kx-f6ecec: var(--k-panel); /* was #f6ecec */
+  --kx-f6edec: var(--k-panel); /* was #f6edec */
+  --kx-f6f2ea: var(--k-line); /* was #f6f2ea */
+  --kx-f6f6f4: var(--k-hover); /* was #f6f6f4 */
+  --kx-f6f7f9: var(--k-side); /* was #f6f7f9 */
+  --kx-f7f7f5: var(--k-hover); /* was #f7f7f5 */
   --kx-f8d6e8: #f8d6e8;
-  --kx-f9f4f3: #f9f4f3;
-  --kx-f9f6f3: #f9f6f3;
-  --kx-fafaf8: #fafaf8;
-  --kx-fafaf9: #fafaf9;
-  --kx-fafafb: #fafafb;
-  --kx-fbd7d2: #fbd7d2;
-  --kx-fbe7b0: #fbe7b0;
-  --kx-fbe9e5: #fbe9e5;
-  --kx-fbeceb: #fbeceb;
-  --kx-fbf3e1: #fbf3e1;
-  --kx-fbfbfa: #fbfbfa;
-  --kx-fbfbfd: #fbfbfd;
-  --kx-fbfcfb: #fbfcfb;
-  --kx-fcf7f4: #fcf7f4;
-  --kx-fddcc6: #fddcc6;
-  --kx-fde3d5: #fde3d5;
-  --kx-fde7b0: #fde7b0;
-  --kx-fdecea: #fdecea;
-  --kx-fdeceb: #fdeceb;
-  --kx-fdeee7: #fdeee7;
+  --kx-f9f4f3: var(--k-hover); /* was #f9f4f3 */
+  --kx-f9f6f3: var(--k-hover); /* was #f9f6f3 */
+  --kx-fafaf8: var(--k-side); /* was #fafaf8 */
+  --kx-fafaf9: var(--k-side); /* was #fafaf9 */
+  --kx-fafafb: var(--k-side); /* was #fafafb */
+  --kx-fbd7d2: var(--k-red-tint); /* was #fbd7d2 */
+  --kx-fbe7b0: var(--k-amber); /* was #fbe7b0 */
+  --kx-fbe9e5: var(--k-red-tint); /* was #fbe9e5 */
+  --kx-fbeceb: var(--k-red-tint); /* was #fbeceb */
+  --kx-fbf3e1: var(--k-amber-tint); /* was #fbf3e1 */
+  --kx-fbfbfa: var(--k-side); /* was #fbfbfa */
+  --kx-fbfbfd: var(--k-side); /* was #fbfbfd */
+  --kx-fbfcfb: var(--k-side); /* was #fbfcfb */
+  --kx-fcf7f4: var(--k-amber-tint); /* was #fcf7f4 */
+  --kx-fddcc6: var(--k-amber); /* was #fddcc6 */
+  --kx-fde3d5: var(--k-red-tint); /* was #fde3d5 */
+  --kx-fde7b0: var(--k-amber); /* was #fde7b0 */
+  --kx-fdecea: var(--k-red-tint); /* was #fdecea */
+  --kx-fdeceb: var(--k-red-tint); /* was #fdeceb */
+  --kx-fdeee7: var(--k-red-tint); /* was #fdeee7 */
   --kx-fdeef6: #fdeef6;
-  --kx-fdf3e5: #fdf3e5;
-  --kx-fdf3e7: #fdf3e7;
-  --kx-fdf6ec: #fdf6ec;
-  --kx-fef3c7: #fef3c7;
-  --kx-ff7a3d: #ff7a3d;
-  --kx-fff0ee: #fff0ee;
-  --kx-fff1e8: #fff1e8;
-  --kx-fff6f1: #fff6f1;
-  --kx-fff6f5: #fff6f5;
-  --kx-fff7e0: #fff7e0;
-  --kx-fff7ed: #fff7ed;
-  --kx-fff7f3: #fff7f3;
-  --kx-fff8f4: #fff8f4;
-  --kx-fffaeb: #fffaeb;
-  --kx-fffaf9: #fffaf9;
-  --kx-fffdf7: #fffdf7;
+  --kx-fdf3e5: var(--k-amber-tint); /* was #fdf3e5 */
+  --kx-fdf3e7: var(--k-amber-tint); /* was #fdf3e7 */
+  --kx-fdf6ec: var(--k-amber-tint); /* was #fdf6ec */
+  --kx-fef3c7: var(--k-amber); /* was #fef3c7 */
+  --kx-ff7a3d: var(--k-red); /* was #ff7a3d */
+  --kx-fff0ee: var(--k-red-tint); /* was #fff0ee */
+  --kx-fff1e8: var(--k-amber-tint); /* was #fff1e8 */
+  --kx-fff6f1: var(--k-red-tint); /* was #fff6f1 */
+  --kx-fff6f5: var(--k-red-tint); /* was #fff6f5 */
+  --kx-fff7e0: var(--k-amber-tint); /* was #fff7e0 */
+  --kx-fff7ed: var(--k-amber-tint); /* was #fff7ed */
+  --kx-fff7f3: var(--k-red-tint); /* was #fff7f3 */
+  --kx-fff8f4: var(--k-red-tint); /* was #fff8f4 */
+  --kx-fffaeb: var(--k-amber-tint); /* was #fffaeb */
+  --kx-fffaf9: var(--k-red-tint); /* was #fffaf9 */
+  --kx-fffdf7: var(--k-amber-tint); /* was #fffdf7 */
   --kx-ffffff: #ffffff;
 }
 
@@ -700,7 +712,7 @@ label.u-lab { display: flex; flex-direction: column; gap: 6px; color: var(--k-g1
 .u-page .u-mark.is-good { color: var(--kx-16703f); background: var(--kx-ebf9f0); box-shadow: inset 0 0 0 1px var(--kx-cdeedb); }
 .u-page .u-mark.is-bad { color: var(--kx-b42318); background: var(--kx-fff0ee); box-shadow: inset 0 0 0 1px var(--kx-fbd7d2); }
 .u-dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--k-g4); flex: 0 0 auto; }
-.u-dot.is-ember { background: var(--k-ember); } .u-dot.is-good { background: var(--k-good); } .u-dot.is-bad { background: var(--k-bad); }
+.u-dot.is-ember { background: var(--k-red); } .u-dot.is-good { background: var(--k-good); } .u-dot.is-bad { background: var(--k-bad); }
 
 /* Rows: a hairline list inside a card */
 .u-page .u-rows { border-radius: 12px; background: var(--kx-ffffff); box-shadow: 0 0 0 1px var(--k-line2), 0 1px 2px rgba(0, 22, 62, .04); overflow: hidden; }

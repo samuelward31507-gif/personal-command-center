@@ -63,7 +63,7 @@
 .outreach-progress { display: flex; gap: 4px; margin-left: 42px; max-width: 320px; }
 .outreach-progress span { height: 4px; flex: 1; background: var(--kx-eceef1); border-radius: 4px; }
 .outreach-progress span.done { background: var(--kx-232529); }
-.outreach-progress span.current { background: var(--kx-f2431d); }
+.outreach-progress span.current { background: var(--k-blue); }
 .outreach-card-actions { display: flex; flex-direction: column; align-items: stretch; gap: 6px; min-width: 150px; justify-content: center; }
 .outreach-empty { padding: 44px 20px; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 6px; }
 .outreach-empty > div { font-size: 20px; color: var(--k-g3); }

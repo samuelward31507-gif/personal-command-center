@@ -466,7 +466,7 @@ export default function Dashboard() {
       {waiting.length > 0 && <section className="td-sec td-side-sec">
         <div className="td-sh">Waiting on you<span className="ct">{waiting.length}</span></div>
         <div className="td-card">{waiting.map(t => <Link key={t.key} className="td-mt" href={t.href} target={t.href.startsWith("http") ? "_blank" : undefined}>
-          <span className="dot" style={{ background: t.overdue ? "var(--kx-f2431d)" : "var(--kx-b5bdc9)" }} /><b>{t.title}</b>{t.why && <span className="what">{t.why}</span>}<span className="t">{t.action}</span>
+          <span className="dot" style={{ background: t.overdue ? "var(--k-red)" : "var(--kx-b5bdc9)" }} /><b>{t.title}</b>{t.why && <span className="what">{t.why}</span>}<span className="t">{t.action}</span>
         </Link>)}</div>
       </section>}
 
@@ -489,7 +489,7 @@ export default function Dashboard() {
         <div className="td-sh">Grok<span className="ct">{grok.briefs.length}</span><span className="r">{grok.drafts > 0 ? `${grok.drafts} draft${grok.drafts === 1 ? "" : "s"} to check` : "last 24 hours"}</span></div>
         <div className="td-card">
           {grok.runs.map((r, i) => <div key={"r" + i} className="td-mt">
-            <span className="dot" style={{ background: r.status === "failed" ? "var(--kx-f2431d)" : "var(--kx-b5bdc9)" }} /><b>{r.agent}</b><span className="what">{r.summary || r.task}</span>
+            <span className="dot" style={{ background: r.status === "failed" ? "var(--k-red)" : "var(--kx-b5bdc9)" }} /><b>{r.agent}</b><span className="what">{r.summary || r.task}</span>
             <span className="t">{r.at ? new Date(r.at).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" }) : ""}</span>
           </div>)}
           {grok.briefs.slice(0, 8).map(b => <Link key={b.id} className="td-mt" href={b.contactId ? `/crm/call?contact=${b.contactId}` : "/crm"}>

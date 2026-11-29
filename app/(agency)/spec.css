@@ -9,21 +9,7 @@
    Loaded after cinder.css. Selectors start with `html body` so page stylesheets (body .x-page …) don't win.
    ===================================================================================================== */
 
-:root {
-  --k-ink: #1c1d1f; --k-ink2: #1c1d1f; --k-g1: #5d6674; --k-g2: #5d6674; --k-g3: #5d6674; --k-g4: #8a919c;
-  --k-line: #eeeff1; --k-line2: #eeeff1; --k-line3: #d3d8df; --k-side: #fafafb; --k-hover: #f4f5f6; --k-sel: #eeeff1; --k-wash: #f4f5f6;
-  --k-blue: #1c1d1f; --k-good: #15803d; --k-bad: #c81e1e; --k-urgent: #b3461c;
-  --k-sh-btn: 0 0 #0000; --k-sh-pri: 0 0 #0000;
-  --k-ease: cubic-bezier(.2, 0, 0, 1);
-  /* Older names that page stylesheets read */
-  --u-text-2: var(--kx-1c1d1f); --u-soft: #1c1d1f; --u-muted: #5d6674; --u-mute: #5d6674; --u-faint: #5d6674; --u-line: #eeeff1; --u-line-2: #d3d8df; --u-line-soft: #eeeff1;
-  --u-good: #15803d; --u-bad: #c81e1e; --u-panel2: #fafafb;
-  --mc-soft: #1c1d1f; --mc-muted: #5d6674; --mc-faint: #5d6674; --mc-accent: #1c1d1f; --mc-line-2: #eeeff1;
-  --c-soft: #1c1d1f; --c-muted: #5d6674; --c-faint: #5d6674; --c-line: #eeeff1;
-  --st-soft: #5d6674; --st-muted: #5d6674; --st-faint: #5d6674; --st-line-2: #eeeff1; --st-accent: #1c1d1f;
-  --d-soft: #5d6674; --d-muted: #5d6674; --d-faint: #5d6674; --d-line: #eeeff1; --d-late: #b3461c;
-  --pl-muted: #5d6674; --pl-line: #eeeff1; --muted: #5d6674; --line: #eeeff1; --accent: #1c1d1f;
-}
+/* Tokens: retired. The Nov 20 overrides (blue as ink, one grey, flat greys) are replaced by the role tokens in cinder.css. */
 
 html body ::selection { background: rgba(28, 29, 31, .12); }
 html body :focus-visible { outline: 2px solid var(--kx-1c1d1f); outline-offset: 2px; }
@@ -179,7 +165,7 @@ html body :is(.task-priority.priority-urgent, .task-priority.priority-high, .ove
 html body .u-page .u-mark.is-bad { color: var(--kx-c81e1e) !important; }
 html body .pt-domain:hover { color: var(--kx-1c1d1f) !important; text-decoration: underline; text-underline-offset: 3px; }
 html body .u-dot { width: 6px; height: 6px; background: var(--kx-8a919c); }
-html body .u-dot.is-ember { background: var(--kx-b3461c); } html body .u-dot.is-good { background: var(--kx-15803d); } html body .u-dot.is-bad { background: var(--kx-c81e1e); }
+html body .u-dot.is-ember { background: var(--k-red); } html body .u-dot.is-good { background: var(--kx-15803d); } html body .u-dot.is-bad { background: var(--kx-c81e1e); }
 html body .u-up { color: var(--kx-15803d); } html body .u-down { color: var(--kx-c81e1e); }
 html body .hn-s.late, html body .hn-thumb span.late { color: var(--kx-b3461c); }
 html body .pt-ai { background: transparent; color: var(--kx-5d6674); padding: 0; }
@@ -312,6 +298,6 @@ html body .pb-deal.is-late .pb-foot-k { color: var(--kx-b3461c); }
 .cl-ob{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px;margin-top:12px}
 .cl-ob-card{display:flex;flex-direction:column;gap:10px;padding:16px;text-decoration:none;color:inherit;transition:border-color .15s}
 .cl-ob-card:hover{border-color:rgba(18,20,23,.2)}
-.cl-ob-card:focus-visible{outline:2px solid var(--kx-f2431d);outline-offset:2px}
+.cl-ob-card:focus-visible{outline:2px solid var(--k-blue);outline-offset:2px}
 .cl-wk-text{margin:0;white-space:pre-wrap;font:inherit;font-size:13px;line-height:1.5;color:var(--kx-4a4f57);background:var(--kx-f6f7f9);border-radius:10px;padding:10px 12px;max-height:180px;overflow:auto}
 .cl-ob-card .u-btn{align-self:flex-start}
