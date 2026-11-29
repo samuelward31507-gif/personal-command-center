@@ -482,14 +482,14 @@ HERO = ('<section class="hm"><div class="w hm-t"><a class="hm-p" href="/free-aud
         '<h1>Find out what your business is losing.</h1>'
         '<p class="sub">We take your business apart, put a number on what&rsquo;s costing you jobs and hours, and build systems made for it.</p>'
         '<div class="cta"><a class="btn q" href="/free-audit">See what we check</a><a class="btn" %s>Book your free audit</a></div></div>'
-        '<div class="hm-x" data-live="9,7,7,7,7" data-from="2,2"><div class="hm-y"><div class="w hm-s"><div class="hm-w"><div class="hm-b"><i></i><i></i><i></i>@@MARK@@<b>Cinder Revenue</b><em>Example business, sample data</em></div>'
+        '<div class="hm-x" data-sp data-live="9,7,7,7,7" data-from="2,2"><div class="hm-y"><div class="w hm-s"><div class="hm-w"><div class="hm-b"><i></i><i></i><i></i>@@MARK@@<b>Cinder Revenue</b><em>Example business, sample data</em></div>'
         '<div class="hm-g"><div class="hm-l"><p>Seven parts of the business</p>%s</div>'
         '<div class="hm-m"><div class="hm-v on" data-sc="0" data-s="-1" data-f="-1"><div class="hm-h"><div><h2>Where the jobs went</h2><p>100 leads in the last 30 days. 34 became paid jobs.</p></div><span>[Audit complete]</span></div>%s</div>@@VIEWS@@</div>'
         '<div class="hm-r"><p>Fix first</p>%s</div></div>'
         '</div></div>@@SAT@@</div></div></section>'
         % (CAL, ''.join('<div class="%s" style="--k:%d"><span>%s</span><b class="%s">%s</b></div>' % ('on' if on else '', k, a, 'f' if b == 'Fine' else '', b) for k, (a, b, on) in enumerate(_HM_SIDE)),
            _hm_chart(), ''.join('<div style="--k:%d"><span>%s</span><b>%s</b><em>%s</em><u>%s</u></div>' % (k, a, c, b, d) for k, (a, b, c, d) in enumerate(_HM_FIND))))
-HERO = HERO.replace('@@SAT@@', '<script>(function(){var x=document.querySelector(".hm-x");if(!x||matchMedia("(prefers-reduced-motion: reduce)").matches){x&&x.style.setProperty("--hp",1);return}var q=0;function u(){q=0;var p=Math.max(0,Math.min(1,scrollY/Math.max(260,innerHeight*.42)));x.style.setProperty("--hp",p.toFixed(3))}addEventListener("scroll",function(){if(!q){q=1;requestAnimationFrame(u)}},{passive:true});u()})()</script>')
+HERO = HERO.replace('@@SAT@@', '')
 HERO = HERO.replace('@@MARK@@', mark)
 # the window walks through the fixes on its own: each screen shows the leak the audit found, then the system handling it, step by step
 def _hm_view(n, side, find, tag, title, figure, body, fix):
@@ -780,9 +780,9 @@ transform:matrix(calc(1 - .296*var(--t)),calc(.278*var(--t)),calc(-.704*var(--t)
 .rsp::before,.rsp::after{content:"";position:absolute;top:-3px;width:5px;height:5px;background:#55575d;box-shadow:0 58px 0 #55575d}.rsp::before{left:-3px}.rsp::after{right:-3px}
 @media(max-width:860px){.pv::before,.pv::after{left:var(--pad);right:var(--pad)}}
 /* past the top, the audit window steps back and three small windows come out from behind it, each filling in as you scroll */
-.hm{overflow:visible;overflow-x:clip}.hm-x .hm-s{width:min(1640px,calc(100vw - 64px));perspective:1600px}.hm-x .hm-w{--e:calc(1 - (1 - var(--hp,0))*(1 - var(--hp,0)));transform-origin:50% 0;transform:translateY(calc((1 - var(--e))*28px)) rotateX(calc((1 - var(--e))*16deg)) scale(calc(.92 + var(--e)*.08));will-change:transform;box-shadow:0 0 0 1px rgba(23,24,26,.1),0 calc(20px + var(--e)*40px) calc(40px + var(--e)*60px) calc(-30px - var(--e)*10px) rgba(30,36,70,calc(.18 + var(--e)*.14))}@media(max-width:860px){.hm-x .hm-w{transform:none}}
+.hm{overflow:visible;overflow-x:clip}.hm-x .hm-s{width:min(1640px,calc(100vw - 64px))}
 .hm-q{display:none}
-.hm-x.sp-live{height:155vh}.hm-x.sp-live .hm-y{position:sticky;top:0;height:100vh;display:flex;align-items:flex-start;justify-content:center;padding-top:clamp(84px,12vh,130px);box-sizing:border-box}
+.hm-x.sp-live{height:132vh}.hm-x.sp-live .hm-y{position:sticky;top:0;height:100vh;display:flex;align-items:flex-start;justify-content:center;padding-top:clamp(84px,12vh,130px);box-sizing:border-box}
 .hm-x.sp-live .hm-s{padding-bottom:0}.hm-x.sp-live .hm-w{transform:scale(calc(1 - min(var(--p,0)*2,1)*.2));transform-origin:50% 45%}
 .hm-x.sp-live .hm-q{--e:clamp(0,calc((var(--p,0) - var(--s))*5),1);display:block;position:absolute;z-index:3;width:clamp(230px,17.5vw,300px);border-radius:4px;background:#fff;box-shadow:0 0 0 1px var(--ink);opacity:var(--e);font-size:13px}
 .hm-q.q1{--s:.04;left:max(24px,calc(50% - 800px));top:15vh;transform:translate(calc((1 - var(--e))*140px),calc((1 - var(--e))*40px))}
@@ -845,7 +845,7 @@ transform:matrix(calc(1 - .296*var(--t)),calc(.278*var(--t)),calc(-.704*var(--t)
 .vf span::after{content:"";display:inline-block;width:6px;height:12px;margin-left:4px;vertical-align:-2px;background:var(--ink);animation:vcar 1s steps(1) infinite}@keyframes vcar{50%{opacity:0}}
 .hx{display:none}
 @media(min-width:861px){
-.hm-x.sp-live{--dn:calc(min(var(--p,0)*2.4,1)*9vh)}.hm-x.sp-live .hm-w{transform:translateY(var(--dn)) scale(calc(1 - min(var(--p,0)*2.4,1)*.25));transform-origin:50% 42%}
+.hm-x.sp-live{--dn:calc(var(--p,0)*9vh)}.hm-x.sp-live .hm-w{transform:translateY(var(--dn)) scale(calc(1 - var(--p,0)*.22));transform-origin:50% 42%;will-change:transform}
 .hm-x.sp-live .hx{--e:clamp(0,calc((var(--p,0) - var(--s))*5),1);display:block;position:absolute;z-index:3;width:clamp(180px,16.6vw,262px);opacity:var(--e);background:#fff;box-shadow:0 0 0 1px rgba(23,24,26,.16),0 30px 60px -34px rgba(38,38,40,.4);font-size:13px}
 .hx-p{--s:.03;left:max(18px,calc(50% - 790px));top:calc(clamp(84px,12vh,130px) + 3vh + var(--dn));height:min(56vh,520px);border-radius:28px;padding:30px 12px 14px;box-sizing:border-box;transform:translateX(calc((1 - var(--e))*150px))}
 .hx-nc{position:absolute;left:50%;top:10px;width:64px;height:7px;margin-left:-32px;border-radius:4px;background:var(--ink)}

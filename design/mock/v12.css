@@ -173,4 +173,4 @@
 
 /* homepage hero: the window at full desktop size, like Dispatch */
 @media(min-width:1181px){.hm-g{min-height:620px}
-.hm-x.sp-live .hm-w{transform:translateY(var(--dn)) scale(calc(1 - min(var(--p,0)*2.4,1)*.19))}}
+.hm-x.sp-live .hm-w{transform:translateY(var(--dn)) scale(calc(1 - var(--p,0)*.2));will-change:transform}}
