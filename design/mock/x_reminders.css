@@ -41,7 +41,7 @@ u.ak-chip{text-decoration:none}
 .xm-tg{grid-template-columns:minmax(0,1fr)}.xm-tc{border-right:0;border-bottom:1px solid var(--ln);padding:20px 16px 30px}.xm-tb>div{grid-template-columns:1fr 1.2fr}.xm-tb>div>span{display:none}}
 
 .xm-pl{display:block;padding:0}.xm-c{transition:box-shadow .3s}
-.xm-toast{position:absolute;right:14px;top:8px;z-index:6;display:flex;align-items:center;gap:10px;padding:10px 14px;border-radius:12px;background:#1d1e20;color:#fff;box-shadow:0 20px 40px -20px rgba(0,0,0,.5)}
+.xm-toast{position:absolute;right:14px;bottom:14px;z-index:6;display:flex;align-items:center;gap:10px;padding:10px 14px;border-radius:12px;background:#1d1e20;color:#fff;box-shadow:0 20px 40px -20px rgba(0,0,0,.5)}
 .xm-toast b{display:block;font-size:13px}.xm-toast span{font-size:12px;color:#c9ccd1}
 .xm-tp{display:block;width:min(520px,100%)}.xm-tb>div{transition:background .3s}.xm-tb>div.hl{background:#f6f8fe}
 .xm-ep{display:block;width:min(520px,100%);padding:16px 0}.xm-ep .xm-ed{width:100%}

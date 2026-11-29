@@ -13,16 +13,16 @@ def _xm_board():
             ('Confirmed', 'p', [('Dana R.', 'Wed 1:00 PM', 'Elm Ave'), ('Marcus T.', 'Wed 3:30 PM', 'Pine Rd'), ('Lena K.', 'Thu 9:00 AM', 'Maple Dr')]),
             ('Reminded', 'o', [('Owen B.', 'Tomorrow 8:00 AM', 'Cedar Ln'), ('Chris M.', 'Tomorrow 11:00 AM', 'Ash St')]),
             ('Done', 'g', [('Sam W.', 'Today 10:00 AM', 'Lake Rd'), ('Ava L.', 'Today 1:30 PM', 'Hill St')])]
-    tag = {'b': 'Confirmation sent', 'p': 'Replied C', 'o': 'Reminder sent', 'g': 'Showed up'}
+    tag = {'b': 'Confirmation sent', 'p': 'Confirmed', 'o': 'Reminder sent', 'g': 'Showed up'}
     out = ''
     for ci, (name, c, cards) in enumerate(cols):
         cs = ''.join('<div class="xm-c ak-card j%d%d"><b>%s</b><span>%s %s</span><span>%s %s</span><em class="ak-chip %s">%s</em></div>'
                      % (ci, k, n, ak_ic('cal'), t, ak_ic('pin'), a, c, tag[c]) for k, (n, t, a) in enumerate(cards))
         out += '<div class="xm-col c%d"><p><i class="%s"></i>%s<span class="n%d">%d</span></p>%s</div>' % (ci, c, name, ci, len(cards), cs)
-    toast = '<div class="xm-toast ak-h">%s<div><b>Jordan P. replied C</b><span>Thu 2:00 PM confirmed</span></div></div>' % ak_ic('msg', 'p')
+    toast = '<div class="xm-toast ak-h">%s<div><b>Jordan P. confirmed</b><span>Thu 2:00 PM &middot; replied by text</span></div></div>' % ak_ic('msg', 'p')
     board = '<div class="xm-bh"><b>Appointments</b><span class="ak-chip">This week</span><u>%s</u></div><div class="xm-cols">%s</div>%s' % (_EX, out, toast)
     steps = [['wait', 900], ['add', '.xm-toast', 'on', 1200], ['move', '.j00', 900], ['click', '.j00'], ['add', '.ak-cur', 'dn', 0],
-             ['drag', '.j00', '.xm-col.c1', 1100, '.xm-col.c1 > .xm-c'], ['text', '.j00 em', 'Replied C', 0], ['rm', '.j00 em', 'b', 0], ['add', '.j00 em', 'p', 0],
+             ['drag', '.j00', '.xm-col.c1', 1100, '.xm-col.c1 > .xm-c'], ['text', '.j00 em', 'Confirmed', 0], ['rm', '.j00 em', 'b', 0], ['add', '.j00 em', 'p', 0],
              ['text', '.n0', '1', 0], ['text', '.n1', '4', 600], ['rm', '.xm-toast', 'on', 600], ['move', '.j21', 900], ['click', '.j21'], ['add', '.ak-cur', 'dn', 0],
              ['drag', '.j21', '.xm-col.c3', 1100, '.xm-col.c3 > .xm-c'], ['text', '.j21 em', 'Showed up', 0], ['rm', '.j21 em', 'o', 0], ['add', '.j21 em', 'g', 0],
              ['text', '.n2', '1', 0], ['text', '.n3', '3', 1800], ['cur', 90, 92, 700], ['wait', 700]]
