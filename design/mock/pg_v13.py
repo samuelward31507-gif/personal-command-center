@@ -300,4 +300,4 @@ def _hl3():
             % (svg, ''.join('<p><b>%s</b><span>%s</span><em>%s %s</em></p>' % (n, d, amt, per) for n, d, amt, per, x, v in L) + '<p class="t"><b>Together</b><em>$5,500 a month and 11 hours a week</em></p>'))
 
 
-_home = H.HOME.replace(H.WHAT, _hl3() + H.WHAT)
+# restored the bars transition (user asked to bring it back): _home = H.HOME.replace(H.WHAT, _hl3() + H.WHAT)
