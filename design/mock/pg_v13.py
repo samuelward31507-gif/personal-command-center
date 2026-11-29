@@ -55,7 +55,7 @@ def _rr_hero():
                    % (k, t, ''.join('<p class="rr-m %s" data-at="%d">%s</p>' % (w, a, m) for w, m, a in ms)) for k, (t, ms) in enumerate(phones))
     return ('<section class="rr-h"><div class="w rr-ht"><a class="hm-p" href="/free-audit">Reminders<i></i></a><h1>They remember, because they were reminded.</h1>'
             '<div class="rr-hs"><p class="sub">Every appointment gets a confirmation and reminders, and a customer who can&rsquo;t make it moves it without calling you.</p><div class="cta">%s%s</div></div></div>'
-            '<div class="w rr-stg" data-live="6,7,7,6"><div class="zz-win rr-win"><div class="zz-bar"><i></i><i></i><i></i>%s<b>Cinder Revenue</b><span>Calendar &middot; This week</span><em>%s</em></div>'
+            '<div class="w rr-stg" data-live="6,7,7,6" data-from="5,3"><div class="zz-win rr-win"><div class="zz-bar"><i></i><i></i><i></i>%s<b>Cinder Revenue</b><span>Calendar &middot; This week</span><em>%s</em></div>'
             '<div class="rr-tabs">%s</div><div class="rr-main">%s</div></div>%s</div></section>'
             % (AUDITLINK, BOOK, _MK, _EX, tabs, scenes, side))
 
@@ -196,3 +196,107 @@ def _rr_decide():
 REMINDERS = (_rr_hero() + _rr_problem() + _rr_rail() + _rr_slats() + _rr_month()
              + _zz_dot('A cancellation becomes a booking.', 'The slot goes straight to the people waiting for one, and the first yes gets it.', 'Cinder Revenue &middot; Reminders')
              + _rr_freed() + _rr_details() + _rr_sit() + _rr_numbers() + _rr_decide() + CL + _zs_script())
+
+
+# ---- Job updates hero, v13: headline over hairline rings, six real updates on the rings ----
+_JH = [  # (kind, label, time, detail, left%, top%, step)
+    ('b', 'Booked', 'Mon 10:42 AM', 'Thursday, 1 to 3 PM window', 7, 16, 1),
+    ('b', 'On the way', 'Thu 1:48 PM', 'Arriving about 2:10', 4, 50, 3),
+    ('a', 'Running late', 'Thu 2:02 PM', 'New time 2:25', 78, 13, 5),
+    ('k', 'Kim replied', 'Thu 2:03 PM', '&ldquo;Thanks for the heads up&rdquo;', 78, 47, 7),
+    ('b', 'Started', 'Thu 2:31 PM', 'Crew on site', 11, 80, 9),
+    ('b', 'Done', 'Thu 3:54 PM', 'Four photos attached', 74, 77, 11),
+]
+
+
+def _zj13_hero():
+    rings = ''.join('<circle cx="700" cy="400" r="%d"%s/>' % (r, ' class="d"' if k % 3 == 2 else '') for k, r in enumerate(range(150, 760, 68)))
+    ticks = ''.join('<path d="M%.1f %.1f L%.1f %.1f"/>' % (700 + 696 * math.cos(math.radians(a)), 400 + 696 * math.sin(math.radians(a)),
+                                                          700 + 708 * math.cos(math.radians(a)), 400 + 708 * math.sin(math.radians(a))) for a in range(0, 360, 6))
+    svg = ('<svg class="jh-rg" viewBox="0 0 1400 800" preserveAspectRatio="xMidYMid slice" aria-hidden="true">'
+           '<g class="jh-sw"><path d="M700 400 L1460 400"/><circle cx="1084" cy="400" r="3.5"/></g><g class="jh-c">%s</g><g class="jh-t">%s</g></svg>' % (rings, ticks))
+    cards = ''.join('<div class="jh-cd jh-%s" style="left:%d%%;top:%d%%" data-at="%d" data-to="%d"><p><i></i>%s<em>%s</em></p><span>%s</span></div>'
+                    % (k, x, y, s, s + 4, lab, t, d) for k, lab, t, d, x, y, s in _JH)
+    return ('<section class="jh3"><div class="w jh3-i" data-live="14" data-from="2,1">%s<div class="jh3-cds">%s</div>'
+            '<div class="jh3-t"><a class="hm-p" href="/free-audit">Job updates<i></i></a><h1>Customers know when you are coming.</h1>'
+            '<p class="sub">They are told when the crew is on the way, when the job starts and when it is done, without anyone in your office sending a text.</p>'
+            '<div class="cta">%s%s</div><p class="jh3-x">Calls to your office about this visit <b>0</b> &middot; Example business, sample data</p></div></div></section>'
+            % (svg, cards, AUDITLINK, BOOK))
+
+
+JOB_UPDATES = JOB_UPDATES.replace(_zj12_hero(), _zj13_hero(), 1)
+
+
+# ---- black-section backings: each drawing sits on its own fine texture, so the black is never empty ----
+def _bk_streets():  # Dispatch: top-down street grid with hatched blocks and one main road
+    o = ['<defs><pattern id="zkh" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path d="M0 0 V5" stroke="rgba(255,255,255,.16)" stroke-width="1"/></pattern></defs>']
+    for x in range(-20, 720, 46):
+        o.append('<path class="b0" d="M%d -40 V520"/>' % x)
+    for y in range(-30, 520, 46):
+        o.append('<path class="b0" d="M-40 %d H720"/>' % y)
+    for (x, y, w, h) in [(26, 62, 92, 46), (164, 292, 138, 92), (440, 338, 92, 46), (578, 62, 46, 138), (302, 16, 92, 46), (26, 338, 46, 92)]:
+        o.append('<rect class="bh" x="%d" y="%d" width="%d" height="%d" fill="url(#zkh)"/>' % (x + 3, y + 3, w - 6, h - 6))
+    o.append('<path class="b1" d="M-40 470 L720 120"/>')
+    return o
+
+
+def _bk_rings():  # Job updates: distance rings around the home, dotted, with a road band
+    o = ['<circle class="b0 d" cx="540" cy="150" r="%d"/>' % r for r in range(44, 520, 34)]
+    o += ['<path class="b0" d="M%d 20 V470"/>' % x for x in (110, 260, 410)]
+    o.append('<path class="b1" d="M60 196 C230 116 420 276 600 196"/><path class="b1" d="M60 104 C230 24 420 184 600 104"/>')
+    return o
+
+
+def _bk_week():  # Reminders: a month of weeks behind the stack
+    o = []
+    for k in range(6):
+        x = 30 + k * 108
+        o.append('<path class="b0" d="M%d 20 V470"/>' % x)
+    for k in range(9):
+        y = 40 + k * 52
+        o.append('<path class="b0 d" d="M20 %d H680"/>' % y)
+    return o
+
+
+def _with_bk(html, parts):
+    def crop(vb):
+        x, y, w, h = [float(v) for v in vb.split()]
+        m = []
+        for cx, cy in ((x + 6, y + 6), (x + w - 6, y + 6), (x + 6, y + h - 6), (x + w - 6, y + h - 6)):
+            m.append('<path class="bc" d="M%.1f %.1f h10 M%.1f %.1f v10"/>' % (cx - 5, cy, cx, cy - 5))
+        return ''.join(m)
+    def rep(m):
+        vb = re.search(r'viewBox="([^"]+)"', m.group(0)).group(1)
+        return m.group(0) + '<g class="bk" aria-hidden="true"><clipPath id="bkc%d"><rect x="%s" y="%s" width="%s" height="%s"/></clipPath><g clip-path="url(#bkc%d)">%s</g>%s</g>' % (
+            len(parts), *vb.split(), len(parts), ''.join(parts), crop(vb))
+    return re.sub(r'<div class="zk-v" data-st="-1"><svg[^>]*>', rep, html, count=1)
+
+
+DISPATCH = _with_bk(DISPATCH, _bk_streets())
+JOB_UPDATES = _with_bk(JOB_UPDATES, _bk_rings())
+REMINDERS = _with_bk(REMINDERS, _bk_week())
+
+
+# ---- Homepage: "Three leaks" as a hairline drawing instead of the bars portal ----
+def _hl3():
+    # one flow line of a month's money; three leaks drop off it into hatched pools; a bracket totals them
+    L = [('Quotes', '13 quotes never followed up', '$3,100', 'a month', 230, 3100), ('Front desk', '8 calls missed after hours', '$2,400', 'a month', 560, 2400),
+         ('Calendar', 'Scheduling and reminders by hand', '11 h', 'a week', 890, 1500)]
+    o = ['<defs><pattern id="hlh" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path d="M0 0 V6" stroke="#1d1e20" stroke-width="1"/></pattern></defs>',
+         '<path class="h0" pathLength="1" d="M40 120 H1180"/>',
+         '<text class="hk" x="40" y="96">[ONE MONTH OF WORK, AS IT COMES IN]</text><rect class="hq" x="36.5" y="116.5" width="7" height="7"/>']
+    for k, (n, d, amt, per, x, v) in enumerate(L):
+        h = 40 + v / 3100 * 150
+        o.append('<g class="hg" style="--i:%d"><path class="h1" pathLength="1" d="M%d 120 V%d"/><rect class="hq" x="%.1f" y="116.5" width="7" height="7"/>'
+                 '<rect class="hp" x="%d" y="%d" width="150" height="%d" fill="url(#hlh)"/><rect class="hb" x="%d" y="%d" width="150" height="%d"/>'
+                 '<text class="hn" x="%d" y="%d">%s</text><text class="hd" x="%d" y="%d">%s</text><text class="hv" x="%d" y="%d">%s<tspan> %s</tspan></text></g>'
+                 % (k, x, 400 - h, x - 3.5, x - 75, 400 - h, h, x - 75, 400 - h, h, x - 75, 432, n, x - 75, 452, d, x + 14, 400 - h - 22, amt, per))
+    o.append('<path class="h2" d="M155 480 V494 H965 V480 M560 494 V510"/><text class="ht" x="560" y="540" text-anchor="middle">$5,500 a month and 11 hours a week</text>')
+    svg = '<svg class="hl3-d" viewBox="0 60 1220 500" aria-hidden="true">%s</svg>' % ''.join(o)
+    return ('<section class="hl3"><div class="w hl3-i"><div class="hl3-h"><p>[One example business]</p><h2>Three leaks. <span>It adds up.</span></h2></div>'
+            '<div class="hl3-v" data-in=".05">%s</div><div class="hl3-m">%s</div><p class="hl3-c">Example business, sample data. The free audit finds your own numbers.</p></div></section>'
+            '<section class="hl3b"><div class="w"><h2>That is what an audit finds.</h2></div></section>'
+            % (svg, ''.join('<p><b>%s</b><span>%s</span><em>%s %s</em></p>' % (n, d, amt, per) for n, d, amt, per, x, v in L) + '<p class="t"><b>Together</b><em>$5,500 a month and 11 hours a week</em></p>'))
+
+
+_home = H.HOME.replace(H.WHAT, _hl3() + H.WHAT)

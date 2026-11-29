@@ -59,7 +59,7 @@ def _zd12_hero():
              '<div class="zz-fl v-fl v-fl-r3" data-sc="3"><p class="zw-k">Text to you &middot; 5:30 PM</p><p class="zw-bub">Thursday: 7 of 8 jobs done, 2 moved, 1 rebooked. 85 miles. Nothing needs you.</p></div>' % _MK)
     return ('<section class="zd-h v-h"><div class="w hm-t"><a class="hm-p" href="/free-audit">Scheduling and dispatch<i></i></a><h1>The right crew on the right job.</h1>'
             '<p class="sub">Jobs are placed by who can do them, where they are and how long they take. When the day changes, it is rebuilt and everyone is told.</p><div class="cta">%s%s</div></div>'
-            '<div class="w v-st" data-live="7,7,7,6"><div class="zz-win v-win"><div class="zz-bar"><i></i><i></i><i></i>%s<b>Cinder Revenue</b><span>Schedule &middot; Thursday</span><em>%s</em></div>'
+            '<div class="w v-st" data-live="7,7,7,6" data-from="4,2"><div class="zz-win v-win"><div class="zz-bar"><i></i><i></i><i></i>%s<b>Cinder Revenue</b><span>Schedule &middot; Thursday</span><em>%s</em></div>'
             '<div class="v-in"><div class="v-tabs"><p>Watch one day</p>%s</div><div class="v-main">%s%s%s%s</div></div></div>%s</div></section>'
             % (AUDITLINK, BOOK, _MK, _EX, tb, _v_match(), _v_board(1, '[02] The board fills, crew by crew'), _v_board(2, '[03] 10:12, a job runs long', True), _v_end(), sides))
 
