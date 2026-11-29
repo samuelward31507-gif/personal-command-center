@@ -171,7 +171,32 @@ def _fe_end():
                ''.join('<details%s><summary>%s<i></i></summary><p>%s</p></details>' % (' open' if k == 0 else '', ap(a), ap(b)) for k, (a, b) in enumerate(qs))))
 
 
-LEAD_VETTING = (_fz_hero() + _fm_map() + _fs_sieve() + _fq_tree()
-                + _zz_dot('Nobody drives out for nothing.', 'Every lead is asked your questions first, so the drive is for a job you actually want.', 'Cinder Revenue &middot; Lead vetting')
-                + _fq_rules() + _fy_brief() + _fe_end() + CL + _zs_script())
+def _lv_why():
+    # why it matters: 100 in-home visits, 27 end in a yes (Siro, 2026)
+    cells = ''.join('<i class="%s" style="--i:%d"></i>' % ('y' if k in _LVY else '', k) for k in range(100))
+    reg = [('Midwest', 31.1), ('West', 27.2), ('Northeast', 24.3), ('South', 23.3)]
+    bars = ''.join('<div class="lvw-r"><span>%s</span><i style="--w:%.3f"></i><b>%.1f%%</b></div>' % (a, b / 40, b) for a, b in reg)
+    return ('<section class="lvw"><div class="w lvw-i"><div class="lvw-h"><p class="fu-lab">Why it matters</p><h2>Most visits don&rsquo;t end in a yes. <em>So every drive should count.</em></h2>'
+            '<p>Across in-home sales conversations recorded in 2026, about 27 in 100 ended in a commitment. The other 73 still cost the drive and the time on site. You can&rsquo;t make every visit a yes. You can make sure each one is a job you want.</p></div>'
+            '<div class="lvw-v" data-in=".08"><div class="lvw-g" aria-hidden="true">%s</div>'
+            '<div class="lvw-k"><div class="lvw-n"><b>26.9<span>%%</span></b><p>of in-home consultations ended in a commitment, nationally.</p></div>'
+            '<div class="lvw-rs"><p class="lvw-rl">By region</p>%s</div>'
+            '<a href="https://www.siro.ai/in-home-insider/benchmarks" rel="nofollow noopener" target="_blank">Siro, home improvement close rate benchmarks, 2026</a></div></div></div></section>' % (cells, bars))
+
+
+_LVY = set(random.Random(7).sample(range(100), 27))
+
+
+def _lv_change():
+    rows = [('Estimate drives a month', '31', 'to find out who was a fit', '22', 'all inside your area, the right size'),
+            ('Hours on drives that went nowhere', '23 h', 'too far, too small, not ready', '0 h', 'those 9 got a polite no by text'),
+            ('Calls to qualify a lead', '31', 'one for every new lead', '0', 'the answers arrive written down')]
+    r = ''.join('<div class="dbf-r"><p class="dbf-l">%s</p><div class="dbf-b"><b>%s</b><span>%s</span></div><i aria-hidden="true"></i><div class="dbf-a"><b>%s</b><span>%s</span></div></div>' % x for x in rows)
+    return ('<section class="dbf lvx"><div class="w dbf-i"><div class="dbf-h"><p class="fu-lab">What changes for you</p><h2>Fewer drives. <em>Every one worth making.</em></h2></div>'
+            '<div class="dbf-t" data-in=".1"><div class="dbf-hd"><span></span><span>Before</span><i></i><span>With leads vetted first</span></div>%s</div>'
+            '<p class="dbf-x">The same example month as above, sample data. Your audit works out your own numbers.</p></div></section>' % r)
+
+
+LEAD_VETTING = (_fz_hero() + _fm_map() + _lv_why() + _fs_sieve() + _fq_tree()
+                + _fq_rules() + _fy_brief() + _lv_change() + _fe_end() + CL + _zs_script())
 LEAD_VETTING = _with_bk(LEAD_VETTING, _bk_contour())
