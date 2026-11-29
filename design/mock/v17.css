@@ -76,3 +76,26 @@
 @media(max-width:1180px){.wf-g{grid-template-columns:minmax(0,1fr) 280px}}
 @media(max-width:860px){.wf-g{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:860px){.wf-pn{height:420px}}
+
+/* ===== Homepage, phone pass ===== */
+@media(max-width:860px){
+/* hero: shorter canvas, a compact run panel */
+.wf-s{padding-top:18px;padding-bottom:40px}
+.wf-cvw{padding:14px 12px 62px}.wf-sc{inset:14px 12px 62px}
+.wf-pn{height:auto!important;padding:14px 14px 12px}.wf-log{flex:none;height:128px}.wf-pn .wf-k{display:none}.wf-bar{margin-top:6px}
+.wf-nx{display:none}
+/* the three leaks: one story, one chart and the proof each; the checklists stay on desktop */
+.lk .lk-2,.lk .cd.ta{display:none!important}
+.lk .cd{width:100%!important;max-width:100%!important;box-sizing:border-box}
+.lk .iv-b{overflow:hidden}
+/* how it works: one step per row, drawing beside the words */
+.hq-g{display:block!important}
+.hq-g>div{display:grid!important;grid-template-columns:84px minmax(0,1fr);column-gap:18px;align-items:start;padding:22px 0;border-top:1px solid var(--ln);text-align:left}
+.hq-g>div>svg{grid-row:1/4;grid-column:1;width:84px!important;height:84px!important;margin:0!important}
+.hq-g>div>em{grid-column:2;justify-self:start;margin:0 0 8px!important}
+.hq-g>div>b{grid-column:2;margin:0 0 6px!important;font-size:24px!important}
+.hq-g>div>span{grid-column:2;font-size:15px;line-height:1.5}
+/* the final band: no stray squares */
+.cl-mk{display:none}
+}
+@media(max-width:860px){.st .st-t,.hq .st-t,.ck .st-t{font-size:27px!important;line-height:1.18!important;letter-spacing:-.025em}}

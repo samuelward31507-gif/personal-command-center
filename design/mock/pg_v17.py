@@ -57,11 +57,11 @@ def _wf_canvas(k, r):
         o.append('</g>')
     o.append('</svg>')
     order = sorted(r['steps'], key=lambda n: r['steps'][n])
-    m = ['<svg class="wf-cvm" viewBox="0 0 260 %d" aria-hidden="true">' % (len(order) * 84 + 10)]
+    m = ['<svg class="wf-cvm" viewBox="0 0 260 %d" aria-hidden="true">' % (len(order) * 68 + 14)]
     for i, n in enumerate(order):
-        x, y, t, sub, c, g = _WN[n]; at = r['steps'][n]; Y = 24 + i * 84
+        x, y, t, sub, c, g = _WN[n]; at = r['steps'][n]; Y = 8 + i * 68
         if i:
-            m.append('<path class="wf-l0" d="M40 %d V%d"/><path class="wf-l1" pathLength="1" data-at="%d" d="M40 %d V%d"/>' % (Y - 30, Y, at, Y - 30, Y))
+            m.append('<path class="wf-l0" d="M40 %d V%d"/><path class="wf-l1" pathLength="1" data-at="%d" d="M40 %d V%d"/>' % (Y - 14, Y, at, Y - 14, Y))
         m.append('<rect class="wf-ring" data-at="%d" data-to="%d" x="6" y="%d" width="248" height="62" rx="11"/><rect class="wf-b" x="10" y="%d" width="240" height="54" rx="8"/>' % (at, at + 1, Y - 4, Y))
         m.append('<rect x="22" y="%d" width="20" height="20" rx="5" fill="%s"/><path class="wf-gl" transform="translate(32 %d)" d="%s"/>' % (Y + 17, c, Y + 27, g))
         m.append('<text class="wf-t" x="52" y="%d">%s</text><text class="wf-s" x="52" y="%d">%s</text>' % (Y + 24, t, Y + 40, sub))
