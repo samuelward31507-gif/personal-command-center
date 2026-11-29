@@ -46,18 +46,18 @@ def _dm_hero():
                                                                        ('Avery S.', 'gg', 'Fri', 'Sent to you')])
     toasts = ''.join('<div class="dm-ts" style="--x:%d;--y:%d;--r:%d"><span class="dn-ic" style="background:%s"></span><div><b>%s</b><span>%s</span></div></div>'
                      % (x, y, r, _DCH[ch][1], nm, tx) for ch, nm, tx, x, y, r in [
-                         ('ig', 'Jordan P.', 'Hi, do you do repairs?', -6, 12, -4), ('fb', 'Morgan L.', 'How much for a replacement?', 74, 6, 3),
-                         ('gg', 'Riley K.', 'Are you open Saturdays?', -8, 58, 3), ('ig', 'Quinn R.', 'Still available Friday?', 78, 52, -3)])
+                         ('ig', 'Jordan P.', 'Hi, do you do repairs?', -3, -4, -4), ('fb', 'Morgan L.', 'How much for a replacement?', 74, -6, 3),
+                         ('gg', 'Riley K.', 'Are you open Saturdays?', 40, -9, 2)])
     hs = ('<script>(function(){var h=document.querySelector(".dm-h");if(!h||/[?&]motion=off/.test(location.search))return;var t=0;'
           'function f(){t=0;var p=Math.max(0,Math.min(1,scrollY/(innerHeight*.75)));h.style.setProperty("--hp",p.toFixed(3))}'
           'addEventListener("scroll",function(){if(!t){t=1;requestAnimationFrame(f)}},{passive:true});f()})();</script>')
-    return ('<section class="dm-h dm-lt"><div class="w dm-ht"><div><a class="hm-p" href="/free-audit">Messages and DMs<i></i></a><h1>Every message gets a reply.</h1></div>'
-            '<div><p class="sub">Facebook, Instagram and your Google profile land in one inbox. Each message gets a reply in seconds, your questions get asked, and a time gets offered.</p>'
+    return ('<section class="dm-h dm-lt"><div class="w dm-ht"><div><a class="hm-p" href="/free-audit">Messages and DMs<i></i></a><h1>Messages turn into booked jobs.</h1></div>'
+            '<div><p class="sub">Facebook, Instagram and Google messages get a reply in seconds, your questions asked and a time offered, at 10 PM too. You stop living in three apps.</p>'
             '<div class="cta">%s%s</div></div></div>'
-            '<div class="w dm-stg" data-live="7,7,5" data-from="5,2"><div class="dm-tsw" aria-hidden="true">%s</div><div class="zz-win dm-win"><div class="zz-bar"><i></i><i></i><i></i>%s<b>Cinder Revenue</b><span>Inbox</span><em>Example business, sample data</em></div>'
-            '<div class="dm-g"><div class="dm-sd"><p class="dm-k">Inbox</p>%s<p class="dm-k">Replied</p><p class="dm-rp"><b>0:04</b><span>Average first reply</span></p></div>'
+            '<div class="w dm-stg" data-live="7,7,5" data-from="5,2"><div class="zz-win dm-win"><div class="zz-bar"><i></i><i></i><i></i>%s<b>Cinder Revenue</b><span>Inbox</span><em>Example business, sample data</em></div>'
+            '<div class="dm-g"><div class="dm-sd"><p class="dm-k">Inbox</p>%s<p class="dm-k">This week</p><p class="dm-rp"><b>0:04</b><span>Average first reply</span></p><p class="dm-rp dm-rp2"><b>9</b><span>Estimates booked from messages</span></p></div>'
             '<div class="dm-ls">%s%s</div><div class="dm-tw">%s</div></div></div></div>%s</section>'
-            % (BOOK, AUDITLINK, toasts, _MK, side, ''.join(rows), old, ''.join(threads), hs))
+            % (BOOK, AUDITLINK, _MK, side, ''.join(rows), old, ''.join(threads), hs))
 
 
 def _dm_grid():
@@ -67,6 +67,7 @@ def _dm_grid():
     hours = list(range(7, 23))
     cells, n, late, hrs, mins = [], 0, 0, 0, 0
     order = 0
+    booked = 0
     for d in range(7):
         for h in hours:
             w = .11 + (.24 if h >= 18 else 0) + (.12 if d >= 5 else 0)
@@ -78,11 +79,14 @@ def _dm_grid():
                     k = 'b'; mins += 1
                 else:
                     k = 'a'; hrs += 1
-                cells.append('<i class="%s" style="grid-row:%d;grid-column:%d;--i:%d"></i>' % (k, h - 6, d + 2, order)); order += 1
+                bk = ' bk' if (order % 4 == 1 and booked < 9) else ''
+                booked += 1 if bk else 0
+                cells.append('<i class="%s%s" style="grid-row:%d;grid-column:%d;--i:%d"></i>' % (k, bk, h - 6, d + 2, order)); order += 1
     lab = ''.join('<span class="dg-d" style="grid-row:17;grid-column:%d">%s</span>' % (d + 2, x) for d, x in enumerate(days))
     lab += ''.join('<span class="dg-hr" style="grid-row:%d;grid-column:1">%s</span>' % (h - 6, '%d %s' % (h % 12 or 12, 'AM' if h < 12 else 'PM')) for h in hours if h % 3 == 1)
     key_b = ('<p><i class="r"></i><b>%d</b> waited until the next day</p><p><i class="a"></i><b>%d</b> waited hours</p><p><i class="b"></i><b>%d</b> got a reply in minutes</p>' % (late, hrs, mins))
-    key_a = '<p><i class="b"></i><b>%d</b> of %d answered in seconds</p>' % (n, n)
+    key_a = ('<p><i class="b"></i><b>%d</b> of %d answered in seconds</p><p><i class="bk"></i><b>%d</b> became a booked estimate</p>'
+             '<p class="dg-kx">The same week, the same messages. Only the reply time changed.</p>' % (n, n, booked))
     st = ('<div class="dg-n"><b>21<span>&times;</span></b><p>more likely to qualify a lead reached within 5 minutes than one reached at 30.</p><a href="%s" rel="nofollow noopener" target="_blank">%s</a></div>'
           '<div class="dg-n r"><b>11<span>h</span> 54<span>min</span></b><p>The average company&rsquo;s time to a personal reply, in a study of 114.</p><a href="%s" rel="nofollow noopener" target="_blank">%s</a></div>'
           % (_SRC['mit'][1], _SRC['mit'][0], _SRC['workato'][1], _SRC['workato'][0]))
@@ -248,5 +252,16 @@ def _dm_settings():
             '<p class="o dq-end">Thursday at 10 or Friday at 2?</p></div></div></div></div></div></section>' % (boxes, _MK, rows, conv))
 
 
+def _dm_change():
+    # dotted: what changes for you. The same week, before and after, in the owner's terms.
+    rows = [('Time in your inbox', '3 h', 'a week, across three apps', '20 min', 'a week, reading what got booked'),
+            ('Messages after 6 PM', 'Morning', 'when they finally get a reply', '0:04', 'to the first reply, every time'),
+            ('From messages', '2', 'estimates booked', '9', 'estimates booked')]
+    r = ''.join('<div class="dbf-r"><p class="dbf-l">%s</p><div class="dbf-b"><b>%s</b><span>%s</span></div><i aria-hidden="true"></i><div class="dbf-a"><b>%s</b><span>%s</span></div></div>' % x for x in rows)
+    return ('<section class="dbf"><div class="w dbf-i"><div class="dbf-h"><p class="fu-lab">What changes for you</p><h2>Your evenings back. <em>The jobs booked anyway.</em></h2></div>'
+            '<div class="dbf-t" data-in=".1"><div class="dbf-hd"><span></span><span>Before</span><i></i><span>With replies in seconds</span></div>%s</div>'
+            '<p class="dbf-x">One example week at an example business, sample data. Your audit works out your own numbers.</p></div></section>' % r)
+
+
 SOCIAL = (_dm_hero() + _dm_grid() + _dm_stack() + _dm_seq()
-          + _dm_typing() + _dm_stream() + _dm_settings() + _dm_end() + CL + _zs_script())
+          + _dm_change() + _dm_settings() + _dm_end() + CL + _zs_script())
