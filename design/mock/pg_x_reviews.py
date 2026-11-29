@@ -24,10 +24,10 @@ def _xv_win():
         if not t:
             st += '<div class="xv-w"><i></i><span>%s</span></div>' % lab
             continue
-        st += '<div class="xv-s s%d"><p>%s</p><div class="ak-card">%s<div><b>%s</b>%s</div></div></div>' % (k, lab, ak_ic(ic, c), t, ('<span>%s</span>' % x) if x else '')
+        st += '<div class="xv-s vs%d"><p>%s</p><div class="ak-card">%s<div><b>%s</b>%s</div></div></div>' % (k, lab, ak_ic(ic, c), t, ('<span>%s</span>' % x) if x else '')
     body = ('<div class="xv-wb"><div class="xv-l"><div class="xv-lh"><b>Review asks</b><span class="ak-chip">This week &middot; 14</span></div>%s</div><div class="xv-r"><div class="xv-rh"><b>Marcus T.</b><span>Pine Rd &middot; New install</span></div>%s</div></div>' % (ls, st))
     toast = '<div class="xv-toast ak-h">%s<div><b>New review from Owen B.</b><span>%s &middot; &ldquo;On time and spotless.&rdquo;</span></div></div>' % (ak_ic('star', 'o'), _ST * 5)
-    steps = [['wait', 900], ['add', '.xv-s.s3', 'hi', 700], ['add', '.xv-s.s1', 'dim', 300], ['wait', 600], ['text', '.c1', 'Reviewed', 0], ['rm', '.c1', 'b', 0], ['add', '.c1', 'g', 0],
+    steps = [['wait', 900], ['add', '.xv-s.vs3', 'hi', 700], ['add', '.xv-s.vs1', 'dim', 300], ['wait', 600], ['text', '.c1', 'Reviewed', 0], ['rm', '.c1', 'b', 0], ['add', '.c1', 'g', 0],
              ['text', '.u1', '\u2605' * 5, 900],
              ['move', '.r4', 900], ['click', '.r4'], ['rm', '.r1', 'on', 0], ['add', '.r4', 'on', 300], ['text', '.c4', 'Ask sent just now', 0], ['add', '.c4', 'b', 1000],
              ['add', '.xv-toast', 'on', 1400], ['move', '.xv-toast', 900], ['wait', 1600], ['cur', 90, 92, 700], ['wait', 800]]
@@ -37,8 +37,12 @@ def _xv_win():
 def _xv_trio():
     v1 = ('<div class="xv-v1"><div class="ak-card"><span>%s</span><b>Job marked done</b><em class="ak-chip">Trigger</em></div><i></i><div class="ak-card k"><span>%s</span><b>Ask for a review</b><em class="ak-chip g">2 hours later</em></div></div>'
           % (ak_ic('check', 'g'), ak_ic('star', 'o')))
-    v2 = ('<div class="xv-v2"><svg viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="78"/><circle cx="100" cy="100" r="50"/></svg><div class="xv-ce ak-card">%s</div>'
-          '<span class="xv-tg a">%s Text</span><span class="xv-tg b">%s Email</span><span class="xv-tg c">%s QR on the invoice</span></div>' % (ak_ic('star', 'o'), ak_ic('msg'), ak_ic('mail'), ak_ic('doc')))
+    def app(cls, glyph, name, line):
+        return '<div class="xv-ap %s"><span class="xv-ai">%s</span><div><b>%s</b><p>%s</p></div></div>' % (cls, glyph, name, line)
+    v2 = ('<div class="xv-v2">%s%s%s</div>' % (
+        app('t', '<svg viewBox="0 0 24 24"><path d="M12 4.5c-4.7 0-8.5 3-8.5 6.8 0 2.2 1.3 4.1 3.3 5.4L6 20l3.9-2.1c.7.1 1.4.2 2.1.2 4.7 0 8.5-3 8.5-6.8S16.7 4.5 12 4.5z"/></svg>', 'Text &middot; now', 'Thanks for having us out, Marcus. A quick review helps a lot&hellip;'),
+        app('e', '<svg viewBox="0 0 24 24"><rect x="3.5" y="6" width="17" height="12.5" rx="2"/><path d="m4.5 7.5 7.5 5.5 7.5-5.5" fill="none"/></svg>', 'Email &middot; 2 hours later', 'How did we do on Pine Rd? Leave us a review'),
+        app('i', '<svg viewBox="0 0 24 24"><path d="M6.5 3.5h8l3 3v14h-11z"/><path d="M9 10h6M9 13h6M9 16h4" fill="none"/></svg>', 'On the invoice', 'Scan to leave a review &middot; QR code')))
     v3 = '<div class="xv-v3">%s</div>' % ''.join('<div class="ak-card%s"><i>%s</i><div><b>%s</b><span>%s</span></div></div>' % (c, n[0], n, s) for n, s, c in [
         ('Dana R.', 'Ask sent at 6:10 PM', ' f'), ('Owen B.', 'Ask sent at 5:45 PM', ''), ('Priya S.', 'Ask goes at 6:30 PM', ' k')])
     return ak_feature('Zero-touch asks.', 'The reviews keep coming while you keep working.',

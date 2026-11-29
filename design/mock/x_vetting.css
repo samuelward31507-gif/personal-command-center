@@ -51,3 +51,9 @@
 .xl-pl{display:block}.xl-wl b[class^="v"]{min-height:1.2em}
 .xl-bt{margin-top:10px;padding:12px 14px;border-radius:12px;box-shadow:inset 0 0 0 1.5px #1a9f4f;background:#f4fbf6}.xl-bt b{display:flex;align-items:center;gap:8px;font-size:13.5px}.xl-bt span{display:block;margin-top:4px;font-size:12px;color:#6b6f76}
 .xl-bt .bz-ic{width:20px;height:20px}
+/* what happened: solid colour tiles centred on the line */
+.xl-ps{align-items:flex-start;gap:14px;padding-bottom:24px}.xl-ps:not(:last-child)::after{left:15px;top:34px;bottom:4px;border-left:1.5px dashed #c9ccd1}
+.xl-ps .bz-ic{width:30px;height:30px;border-radius:9px;color:#fff;box-shadow:0 0 0 4px #fbfbfc,0 6px 14px -8px rgba(16,17,19,.45)}
+.xl-ps .bz-ic svg{width:16px;height:16px}.xl-ps .bz-ic.b{background:#266df0}.xl-ps .bz-ic.p{background:#6e56cf}.xl-ps .bz-ic.g{background:#1a9f4f}
+.xl-ps>div{padding-top:5px}
+.xl-bt b .bz-ic{width:24px;height:24px;background:#1a9f4f;color:#fff;border-radius:7px}.xl-bt b .bz-ic svg{width:14px;height:14px}

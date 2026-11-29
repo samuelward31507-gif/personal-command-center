@@ -79,27 +79,52 @@ def _xd_tabs():
 
 
 def _xd_map():
-    W, H = 1000, 480
-    xs = list(range(0, W + 1, 100)); ys = list(range(0, H + 1, 80))
-    o = ['<rect width="%d" height="%d" class="bg"/>' % (W, H)]
-    for x0, x1 in zip(xs, xs[1:]):
-        for y0, y1 in zip(ys, ys[1:]):
-            o.append('<rect class="bk" x="%d" y="%d" width="%d" height="%d" rx="3"/>' % (x0 + 7, y0 + 7, x1 - x0 - 14, y1 - y0 - 14))
-    o.append('<rect class="pk" x="607" y="247" width="186" height="66" rx="4"/><text class="pl" x="700" y="285" text-anchor="middle">Belmar Park</text>')
-    o.append('<path class="wt" d="M0 395 C 160 370, 260 430, 420 410 S 700 360, 1000 392" />')
-    o += ['<path class="rd%s" d="M%d 0 V%d"/>' % (' mj' if x in (300, 700) else '', x, H) for x in xs] + ['<path class="rd%s" d="M0 %d H%d"/>' % (' mj' if y in (160, 320) else '', y, W) for y in ys]
-    o += ['<text class="nb" x="%d" y="%d">%s</text>' % t for t in [(28, 40, 'ARVADA'), (740, 40, 'WHEAT RIDGE'), (28, 460, 'LAKEWOOD'), (800, 460, 'GOLDEN')]]
-    routes = [('p', 'Sam', [(100, 80), (300, 80), (300, 160), (400, 160), (400, 240)], [(200, 80), (300, 140), (400, 240)]),
-              ('o', 'Alex', [(600, 80), (700, 80), (700, 160), (900, 160), (900, 240)], [(700, 120), (800, 160), (900, 240)]),
-              ('g', 'Jo', [(200, 320), (300, 320), (300, 400), (500, 400), (500, 320), (600, 320)], [(300, 360), (500, 400), (600, 320)])]
-    for c, n, pts, stops in routes:
-        d = 'M' + ' L'.join('%d %d' % p for p in pts)
-        o.append('<path class="rtb" d="%s"/><path class="rt" style="stroke:%s" d="%s"/>' % (d, _XD_C[c], d))
-        x, y = pts[0]
-        o.append('<g class="st"><rect x="%d" y="%d" width="62" height="24" rx="12" style="fill:%s"/><text x="%d" y="%d">%s</text></g>' % (x - 31, y - 34, _XD_C[c], x, y - 18, n))
-        o.append('<circle class="sp" cx="%d" cy="%d" r="6" style="stroke:%s"/>' % (x, y, _XD_C[c]))
-        o += ['<g class="sn"><circle cx="%d" cy="%d" r="11" style="fill:%s"/><text x="%d" y="%d">%d</text></g>' % (sx, sy, _XD_C[c], sx, sy + 4, k + 1) for k, (sx, sy) in enumerate(stops)]
-    svg = '<svg class="xd-map" viewBox="0 0 %d %d" aria-hidden="true">%s</svg>' % (W, H, ''.join(o))
+    # a small isometric town: raised blocks, a park, a river, the routes along the streets, numbered pins standing up
+    A, B, CX, CY = 54, 31, 500, 70
+    P = lambda u, v, z=0: (CX + (u - v) * A, CY + (u + v) * B - z)
+    pt = lambda *q: ' '.join('%.1f,%.1f' % t for t in q)
+    pr = random.Random(21)
+    NU, NV = 10, 7
+    park = {(6, 3), (7, 3), (6, 4)}
+    o = ['<polygon class="gd" points="%s"/>' % pt(P(-.3, -.3), P(NU + .3, -.3), P(NU + .3, NV + .3), P(-.3, NV + .3))]
+    o.append('<polygon class="wt" points="%s"/>' % pt(P(-.3, 5.86), P(NU + .3, 5.86), P(NU + .3, 6.14), P(-.3, 6.14)))
+    routes = [('p', 'Sam', [(1, 0), (3, 0), (3, 2), (4, 2), (4, 4)], [(2, 0), (3, 1), (4, 4)]),
+              ('o', 'Alex', [(7, 0), (9, 0), (9, 2), (10, 2), (10, 4)], [(9, 1), (10, 2), (10, 4)]),
+              ('g', 'Jo', [(1, 5), (3, 5), (3, 7), (6, 7), (6, 5)], [(3, 6), (5, 7), (6, 5)])]
+    blocks = []
+    for i in range(NU):
+        for j in range(NV):
+            if j == 5 and False:
+                continue
+            blocks.append((i + j, i, j))
+    for _, i, j in sorted(blocks):
+        u0, u1, v0, v1 = i + .16, i + .84, j + .16, j + .84
+        if j == 5 and i in (0,):
+            pass
+        if (i, j) in park:
+            o.append('<polygon class="pk" points="%s"/>' % pt(P(u0, v0), P(u1, v0), P(u1, v1), P(u0, v1)))
+            o += ['<circle class="tr" cx="%.1f" cy="%.1f" r="5"/>' % P(i + .3 + .4 * pr.random(), j + .3 + .4 * pr.random(), 4) for _ in range(3)]
+            continue
+        h = pr.choice([6, 9, 12, 16, 22, 30]) if (i + j) % 3 else pr.choice([6, 9])
+        o.append('<polygon class="f1" points="%s"/><polygon class="f2" points="%s"/><polygon class="tp" points="%s"/>'
+                 % (pt(P(u0, v1), P(u1, v1), P(u1, v1, h), P(u0, v1, h)), pt(P(u1, v0), P(u1, v1), P(u1, v1, h), P(u1, v0, h)),
+                    pt(P(u0, v0, h), P(u1, v0, h), P(u1, v1, h), P(u0, v1, h))))
+    for c, n, path, stops in routes:
+        d = 'M' + ' L'.join('%.1f %.1f' % P(u, v) for u, v in path)
+        o.append('<path class="rtb" d="%s"/><path class="rt" id="xdr%s" style="stroke:%s" d="%s"/>' % (d, c, _XD_C[c], d))
+    for c, n, path, stops in routes:
+        x, y = P(*path[0])
+        o.append('<g class="cw"><rect x="%.1f" y="%.1f" width="58" height="22" rx="11" style="fill:%s"/><text x="%.1f" y="%.1f">%s</text><path d="M%.1f %.1f V%.1f" style="stroke:%s"/></g>'
+                 % (x - 29, y - 62, _XD_C[c], x, y - 47, n, x, y - 40, y, _XD_C[c]))
+        o.append('<circle class="vh" r="6" style="fill:%s"><animateMotion dur="%ds" repeatCount="indefinite" rotate="0"><mpath href="#xdr%s"/></animateMotion></circle>' % (_XD_C[c], 9 + len(path), c))
+        for k, (u, v) in enumerate(stops):
+            x, y = P(u, v)
+            o.append('<g class="sn"><path d="M%.1f %.1f V%.1f" style="stroke:%s"/><ellipse cx="%.1f" cy="%.1f" rx="6" ry="3.4" style="fill:%s"/><circle cx="%.1f" cy="%.1f" r="12" style="fill:%s"/><text x="%.1f" y="%.1f">%d</text></g>'
+                     % (x, y, y - 30, _XD_C[c], x, y, _XD_C[c], x, y - 38, _XD_C[c], x, y - 34, k + 1))
+    for u, v, t in [(-1.1, 1.4, 'ARVADA'), (8.4, -.9, 'WHEAT RIDGE'), (-1.2, 6.4, 'LAKEWOOD'), (7.6, 7.9, 'GOLDEN')]:
+        x, y = P(u, v)
+        o.append('<text class="nb" x="%.1f" y="%.1f">%s</text>' % (x, y, t))
+    svg = '<svg class="xd-map xd-iso" viewBox="0 0 1120 640" aria-hidden="true">%s</svg>' % ''.join(o)
     return ('<section class="xd-m"><div class="w xd-mi"><h2 class="ak-t c">Short drives, full days. <span>Jobs near each other go to the same crew, in the order that makes sense.</span></h2></div>'
             '<div class="w xd-mv2"><div class="xd-mf">%s<div class="xd-mk"><div class="ak-card"><p>Drive time today</p><b>1 h 40 m</b><span>3 crews &middot; 9 stops</span>'
             '<div class="xd-lg">%s</div></div><p class="xd-ex">%s</p></div></div></div></section>'

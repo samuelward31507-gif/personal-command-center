@@ -17,7 +17,7 @@ def _xj_route():
     dots = ''.join('<rect class="rd" data-x="%.0f" data-y="%.0f" width="%d" height="%d"/>' % (pr.uniform(300, 900), pr.uniform(40, 200), sz, sz) for sz in [pr.choice([4, 5, 6, 7]) for _ in range(34)])
     return ('<svg class="xj-rt" viewBox="0 0 1200 760" preserveAspectRatio="xMidYMid slice" aria-hidden="true">'
             '<path class="rp" d="M130 640 C 330 560, 470 720, 640 640 S 930 560, 1070 620"/>%s'
-            '<g class="tk"><rect x="-9" y="-9" width="18" height="18"/><g class="tl"><rect x="14" y="-30" width="152" height="22" rx="2"/><text x="90" y="-15">SAM &middot; 20 MIN AWAY</text></g></g>'
+            '<g class="tk"><rect x="-9" y="-9" width="18" height="18"/><g class="xj-tl"><rect x="14" y="-30" width="152" height="22" rx="2"/><text x="90" y="-15">SAM &middot; 20 MIN AWAY</text></g></g>'
             '<g class="pn"><circle cx="1070" cy="620" r="7"/><circle class="h" cx="1070" cy="620" r="16"/><rect x="1004" y="572" width="132" height="22" rx="2"/><text x="1070" y="587">14 OAK ST</text></g></svg>' % dots)
 
 
@@ -27,9 +27,10 @@ def _xj_iso(u, v, cx, cy, a=150, b=86):
 
 def _xj_stack():
     # three isometric planes, each a layer of the job: the crew taps, the job record, the customer's messages
-    layers = [('CREW APP', [(.25, .3, 'ON THE WAY'), (.72, .35, 'ARRIVED'), (.5, .75, 'DONE')]),
+    # top to bottom; it builds from the bottom up: the crew app first, then each layer drops on top
+    layers = [('CUSTOMER', [(.35, .35, 'TEXT'), (.7, .7, 'INVOICE')]),
               ('JOB RECORD', [(.3, .5, 'PHOTOS'), (.75, .6, 'NOTES')]),
-              ('CUSTOMER', [(.35, .35, 'TEXT'), (.7, .7, 'INVOICE')])]
+              ('CREW APP', [(.25, .3, 'ON THE WAY'), (.72, .35, 'ARRIVED'), (.5, .75, 'DONE')])]
     o = []
     cx = 300
     for li, (name, nodes) in enumerate(layers):
@@ -121,13 +122,13 @@ def _xj_js():
             'var hr=H.getBoundingClientRect(),p=cl(-hr.top/(hr.height-vh)),e=ez(cl(p/.45)),dr=cl((p-.42)/.5);'
             'D.forEach(function(d,i){var x=d.sx+(d.tx-d.sx)*e,y=d.sy+(d.ty-d.sy)*e;d.setAttribute("x",x-d.w/2);d.setAttribute("y",y-d.w/2);d.style.opacity=1-dr*.85*(d.tx<rp.getPointAtLength(L*dr).x?1:0)});'
             'rp.style.strokeDashoffset=1-e;var q=rp.getPointAtLength(L*dr);tk.setAttribute("transform","translate("+q.x+" "+q.y+")");tk.style.opacity=cl((p-.4)*10);'
-            'tk.querySelector(".tl").style.opacity=dr>.86?0:1;pn.classList.toggle("on",dr>.98);pn.querySelector("text").textContent=dr>.98?"ARRIVED \u00b7 14 OAK ST":"14 OAK ST";H.style.setProperty("--p",p);'
+            'tk.querySelector(".xj-tl").style.opacity=dr>.86?0:1;pn.classList.toggle("on",dr>.98);pn.querySelector("text").textContent=dr>.98?"ARRIVED \u00b7 14 OAK ST":"14 OAK ST";H.style.setProperty("--p",p);'
             # the band rises over the dial like a new page
             'var bt=B.getBoundingClientRect().top,c=cl(1-bt/vh);G.style.setProperty("--c",c);B.style.setProperty("--c",c);'
             'var g=R.querySelector(".xj-giant"),r=g.getBoundingClientRect(),gp=cl((vh*.8-r.top)/(r.height*.7));W.forEach(function(w,i){w.classList.toggle("on",gp*W.length>i+.2)});'
             # the stack builds as you read the chapters
-            'var dk=DK.getBoundingClientRect(),dp=cl((vh*.55-dk.top)/(dk.height*.62));if(st){st.style.setProperty("--b0",cl(dp*4.2));st.style.setProperty("--b1",cl(dp*4.2-1.3));st.style.setProperty("--b2",cl(dp*4.2-2.6));st.style.setProperty("--cn",cl(dp*4.2-2.9))}'
-            'var a=0;C.forEach(function(c2,i){if(c2.getBoundingClientRect().top<vh*.55)a=i});C.forEach(function(c2,i){c2.classList.toggle("on",i==a)});if(st)st.setAttribute("data-a",a)}'
+            'var dk=DK.getBoundingClientRect(),dp=cl((vh*.55-dk.top)/(dk.height*.62));if(st){st.style.setProperty("--b2",cl(dp*4.2));st.style.setProperty("--b1",cl(dp*4.2-1.3));st.style.setProperty("--b0",cl(dp*4.2-2.6));st.style.setProperty("--cn",cl(dp*4.2-2.9))}'
+            'var a=0;C.forEach(function(c2,i){if(c2.getBoundingClientRect().top<vh*.55)a=i});C.forEach(function(c2,i){c2.classList.toggle("on",i==a)});if(st)st.setAttribute("data-a",2-a)}'
             'addEventListener("scroll",f,{passive:true});addEventListener("resize",f);f()})()</script>')
 
 

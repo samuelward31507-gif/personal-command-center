@@ -343,17 +343,16 @@ def _pv_stack():
     pin = [(0, 0), (30, -10), (14, -35), (70, -4), (25, 15), (-30, 30), (78, -44), (40, -66)]
     chip = ['SEARCH', 'REPLY &middot; 0:04', 'BOOKED', 'FOLLOWED UP', 'PAID', 'REVIEW', 'REPORT', 'YOURS']
     ys = [476 - k * 52 for k in range(8)]
-    guides = ''.join('<path class="gd" d="M%d %d V%d"/>' % (x, ys[-1], ys[0]) for x in (68, 372)) + '<path class="gd" d="M220 %d V%d"/>' % (ys[-1] - 30, ys[0] + 30)
-    guides += ''.join('<path class="gd" d="M220 %d L372 %d L220 %d L68 %d Z"/>' % (y - 60, y, y + 60, y) for y in (ys[-1] - 22, ys[0] + 22))
+    # the outline box draws itself around the finished stack at the very end, on Custom: four edges and two lids
+    top, bot = ys[-1] - 46, ys[0] + 24
+    rh = lambda y: 'M260 %d L412 %d L260 %d L108 %d Z' % (y - 60, y, y + 60, y)
+    guides = ('<g class="bx"><path pathLength="1" d="%s"/><path pathLength="1" d="%s"/>%s</g>'
+              % (rh(bot), rh(top), ''.join('<path pathLength="1" d="M%d %d V%d"/>' % (x, yb, yt) for x, yb, yt in ((108, bot, top), (412, bot, top), (260, bot + 60, top + 60), (260, bot - 60, top - 60)))))
     grid = '<g class="gp">%s</g>' % ''.join('<path d="M%d -108 V108 M-108 %d H108"/>' % (v, v) for v in range(-72, 73, 36))
     plates = ''.join('<g class="pt8" style="--i:%d;--y:%d"><rect class="ed" x="-93.6" y="-93.6" width="216" height="216"/><rect class="pl" x="-108" y="-108" width="216" height="216"/>%s<g class="pin" clip-path="url(#pvc)">%s</g></g>' % (k, y, grid, inner(k)) for k, y in enumerate(ys))
-    # dashed threads running down through every layer, as in Attio's stacked architecture drawing
-    for lx, ly in ((-60, -40), (50, 30), (20, -80)):
-        X, o = .704 * lx - .704 * ly + 220, .278 * lx + .278 * ly
-        guides += '<path class="th" d="M%.1f %.1f V%.1f"/>' % (X, ys[-1] + o, ys[0] + o)
     # raised blocks standing up out of each slab, so the things on it pop out in 3D like Attio's drawing
     def cube(lx, ly, y, sz, h):
-        P = lambda a, b: (.704 * a - .704 * b + 220, .278 * a + .278 * b + y)
+        P = lambda a, b: (.704 * a - .704 * b + 260, .278 * a + .278 * b + y)
         p1, p2, p3, p4 = P(lx - sz, ly - sz), P(lx + sz, ly - sz), P(lx + sz, ly + sz), P(lx - sz, ly + sz)
         up = lambda q: (q[0], q[1] - h)
         poly = lambda *q: ' '.join('%.1f,%.1f' % t for t in q)
@@ -367,16 +366,16 @@ def _pv_stack():
     plates = ''.join(pg + '<g class="cb8" style="--i:%d">%s</g>' % (k, ''.join(cube(a, b, ys[k], c, d) for a, b, c, d in blocks[k])) for k, pg in enumerate(pl_list))
     chips = ''
     for k, (y, (lx, ly)) in enumerate(zip(ys, pin)):
-        X, Y = .704 * lx - .704 * ly + 220, .278 * lx + .278 * ly + y
+        X, Y = .704 * lx - .704 * ly + 260, .278 * lx + .278 * ly + y
         w = 12 + 6.2 * len(chip[k].replace('&middot;', '.'))
         chips += ('<g class="chp" style="--i:%d"><path d="M%.1f %.1f V%.1f"/><circle class="cd" cx="%.1f" cy="%.1f" r="3"/>'
                   '<rect class="cr" x="%.1f" y="%.1f" width="%.1f" height="18" rx="3"/><text x="%.1f" y="%.1f" text-anchor="middle">%s</text></g>'
                   % (k, X, Y, Y - 62, X, Y, X - w / 2, Y - 80, w, X, Y - 67.5, chip[k]))
-    labels = ''.join('<text style="--i:%d" x="386" y="%d">%s</text>' % (k, y + 4, n.upper()) for k, (y, (n, _, _, _, _)) in enumerate(zip(ys, PARTS)))
+    labels = ''.join('<text style="--i:%d" x="428" y="%d">%s</text>' % (k, y + 4, n.upper()) for k, (y, (n, _, _, _, _)) in enumerate(zip(ys, PARTS)))
     defs = ('<defs><clipPath id="pvc"><rect x="-104" y="-104" width="208" height="208"/></clipPath>'
             '<pattern id="pvg" width="16" height="16" patternUnits="userSpaceOnUse"><circle class="dt" cx="8" cy="8" r="1"/></pattern>'
             '<pattern id="pvd" width="12" height="12" patternUnits="userSpaceOnUse"><circle class="dt" cx="6" cy="6" r="1.4"/></pattern></defs>')
-    return '<svg class="pv-d" viewBox="0 0 520 600" aria-hidden="true">%s%s%s<g class="cbs">%s</g>%s<g class="chps">%s</g></svg>' % (defs, guides, plates, cubes, labels, chips)
+    return '<svg class="pv-d" viewBox="0 0 520 600" aria-hidden="true">%s<g class="stk">%s%s<g class="cbs">%s</g>%s<g class="chps">%s</g></g></svg>' % (defs, guides, plates, cubes, labels, chips)
 
 BD = ('<section class="pv"><div class="pv-o"><p>Then we build whatever fixes it.</p></div>'
       '<div class="pv-p" data-sp><div class="w pv-g"><div class="pv-w">%s</div><div class="pv-a">%s</div></div></div>'
@@ -410,7 +409,7 @@ HW = ('<section class="hq"><div class="w hq-i"><div class="hq-t"><span class="lb
       '<p class="st-t">One call. Then a plan with numbers on it. <span>You decide what gets built.</span></p></div>'
       '<div class="hq-g" data-in>%s</div></div></section>'
       % ''.join('<div class="%s" style="--i:%d"><em>[Step 0%d]</em>%s<b>%s</b><span>%s</span></div>' % ('on' if k == 3 else '', k, k + 1, _hq_tile(k), a, b) for k, (a, b) in enumerate(STEPS)))
-CL = ('<section class="cl"><div class="cl-hz" aria-hidden="true"><div class="cl-fl"></div><div class="cl-mk"><i style="--x:-24vw"></i><i style="--x:-10vw;animation-delay:-1.1s"></i><i style="--x:2vw;animation-delay:-2.2s"></i><i style="--x:14vw;animation-delay:-3.3s"></i><i style="--x:26vw;animation-delay:-4.4s"></i><i style="--x:-4vw;animation-delay:-5.5s"></i></div></div><div class="w cl-i"><h2>Find out what you&rsquo;re missing.</h2><p>A free audit of your business. You keep what we find.</p>'
+CL = ('<section class="cl"><div class="w cl-i"><h2>Find out what you&rsquo;re missing.</h2><p>A free audit of your business. You keep what we find.</p>'
       '<div><a class="btn" %s>Book your free audit</a><a class="btn g" href="/free-audit">See what we check</a></div></div></section>' % CAL)
 
 # ---------- hero: the path of a job through the business, with the findings on it ----------
@@ -779,9 +778,9 @@ CSS = r'''
 .pv-d{width:min(620px,100%);height:auto;max-height:78vh;overflow:visible}
 .pv-d *{fill:none;stroke:#fff;stroke-width:1;vector-effect:non-scaling-stroke}.pv-d .gd{stroke:#3a3b40;stroke-dasharray:1.5 5}
 .pv-d .pt8{--c:calc(var(--p,1) - var(--i)*.126 + .03);--q:clamp(0,calc(var(--c)*13),1);--n:clamp(0,calc(1 - max(var(--c) - .06,.06 - var(--c))*9),1);--t:1;opacity:calc(var(--q)*(.5 + .5*var(--n)));
-transform:matrix(calc(1 - .296*var(--t)),calc(.278*var(--t)),calc(-.704*var(--t)),calc(1 - .722*var(--t)),220,calc(var(--y) - (1 - var(--q))*60 - var(--n)*16))}
-.pv-d .pt8 .pin{opacity:calc(.32 + .68*var(--n))}.pv-d .cb8{--c:calc(var(--p,1) - var(--i)*.126 + .03);--q:clamp(0,calc(var(--c)*13),1);--n:clamp(0,calc(1 - max(var(--c) - .06,.06 - var(--c))*9),1);opacity:calc(var(--q)*(.18 + .82*var(--n)));transform:translateY(calc(-1px*((1 - var(--q))*60 + var(--n)*16)))}.pv-d .cb8 polygon{stroke:#fff;stroke-width:1;stroke-linejoin:round}.pv-d .cb8 .ct{fill:#2a2b2f}.pv-d .cb8 .cl{fill:#141416}.pv-d .cb8 .cr2{fill:#1d1e21}.pv-d .cb8:first-of-type{--q:1}.pv-d .pt8 .gp path{stroke-opacity:calc(.05 + .13*var(--n))}.pv-d .th{stroke:#4a4b50;stroke-dasharray:2 4}
-.pv-d .pt8:first-of-type{--t:clamp(0,calc(var(--p,1)*16 - .15),1);opacity:1;transform:matrix(calc(1 - .296*var(--t)),calc(.278*var(--t)),calc(-.704*var(--t)),calc(1 - .722*var(--t)),220,calc(290 + (var(--y) - 290)*var(--t)))}
+transform:matrix(calc(1 - .296*var(--t)),calc(.278*var(--t)),calc(-.704*var(--t)),calc(1 - .722*var(--t)),260,calc(var(--y) - (1 - var(--q))*90 - var(--n)*16))}
+.pv-d .pt8 .pin{opacity:calc(.32 + .68*var(--n))}.pv-d .cb8{--c:calc(var(--p,1) - var(--i)*.126 + .03);--q:clamp(0,calc(var(--c)*13),1);--n:clamp(0,calc(1 - max(var(--c) - .06,.06 - var(--c))*9),1);opacity:calc(var(--q)*(.18 + .82*var(--n)));transform:translateY(calc(-1px*((1 - var(--q))*90 + var(--n)*16)))}.pv-d .cb8 polygon{stroke:#fff;stroke-width:1;stroke-linejoin:round}.pv-d .cb8 .ct{fill:#2a2b2f}.pv-d .cb8 .cl{fill:#141416}.pv-d .cb8 .cr2{fill:#1d1e21}.pv-d .cb8:first-of-type{--q:1}.pv-d .pt8 .gp path{stroke-opacity:calc(.05 + .13*var(--n))}.pv-d .th{stroke:#4a4b50;stroke-dasharray:2 4}
+.pv-d .pt8:first-of-type{--q:1}.pv-d .cb8:first-of-type{--q:1}.pv-d .bx{--e:clamp(0,calc((var(--p,0) - .925)*15),1)}.pv-d .bx path{stroke:#fff;stroke-opacity:.34;vector-effect:none;stroke-width:.85;stroke-dasharray:1 1;stroke-dashoffset:calc(1 - var(--e));opacity:clamp(0,calc(var(--e)*6),1)}.pv-d .stk{transform:translateY(calc((var(--p,0) - 1)*175px));transition:transform .2s linear}.pv-d .pt8 .pin{opacity:calc(.32 + .68*max(var(--n),clamp(0,calc((var(--p,0) - .95)*20),1)*.75))}
 .pv-d .pt8>*{stroke-opacity:.7}.pv-d .pl{fill:rgba(16,16,16,calc(.55 + .4*var(--n)));stroke-opacity:calc(.34 + var(--n)*.66)}
 .pv-d .dt{fill:#fff;stroke:none}.pv-d .fg{fill:url(#pvg);stroke:none}.pv-d .fd{fill:url(#pvd);stroke:none}.pv-d .q{fill:#fff;stroke:none}.pv-d .ds{stroke-dasharray:2 5}.pv-d .nb{fill:#101010}.pv-d .ln{stroke-dasharray:3 4}.pv-d .dr{stroke-dasharray:0 7;stroke-linecap:round;stroke-width:2.2}.pv-d .pt8{will-change:transform,opacity}.pv-d .ed{fill:#0b0b0b;stroke-opacity:calc(.12 + var(--n)*.3)!important}.pv-d .chp{--c:calc(var(--p,1) - var(--i)*.126 + .03);opacity:clamp(0,calc(1 - max(var(--c) - .07,.05 - var(--c))*16),1);transform:translateY(calc((1 - clamp(0,calc(1 - max(var(--c) - .07,.05 - var(--c))*16),1))*8px))}.pv-d .chp path{stroke-opacity:.6}.pv-d .chp .cd{fill:#fff;stroke:none}.pv-d .chp .cr{fill:#101010;stroke:#fff;stroke-opacity:.75}.pv-d .chp text{opacity:1;fill:#fff;font:500 9.5px "Geist Mono",monospace;letter-spacing:.06em}
 .pv-d text{--c:calc(var(--p,1) - var(--i)*.126 + .03);fill:#fff;stroke:none;font:500 9.5px "Geist Mono",monospace;letter-spacing:.06em;opacity:clamp(0,calc(1 - max(var(--c) - .06,.06 - var(--c))*14),1)}
@@ -1133,7 +1132,8 @@ td i.h{background:var(--amber)}td.n.h{color:#a86a00}td.n{white-space:nowrap}
 .wk-r b{text-align:right;font-weight:540;color:var(--ink);font-variant-numeric:tabular-nums}
 .cl{background:var(--dk);color:#fff;text-align:center}
 .cl{position:relative;overflow:hidden}.cl-i{position:relative;z-index:1}.cl-hz{position:absolute;left:0;right:0;bottom:0;height:62%;pointer-events:none}.cl-fl{position:absolute;left:-100%;right:-100%;bottom:0;height:150%;background:repeating-linear-gradient(90deg,rgba(255,255,255,.34) 0 1px,transparent 1px 70px),repeating-linear-gradient(0deg,rgba(255,255,255,.34) 0 1px,transparent 1px 70px);transform:perspective(1100px) rotateX(70deg);transform-origin:50% 100%;animation:clfl 3s linear infinite;-webkit-mask-image:linear-gradient(0deg,#000 40%,transparent 92%);mask-image:linear-gradient(0deg,#000 40%,transparent 92%)}@keyframes clfl{to{background-position:0 0,0 70px}}.cl-mk i{position:absolute;left:50%;top:38%;width:14px;height:14px;margin:-7px 0 0 -7px;border:1.5px solid #7fa8f7;opacity:0;animation:clmk 6.6s cubic-bezier(.55,0,.9,.6) infinite}@keyframes clmk{0%{opacity:0;transform:translate(calc(var(--x)*.05),0) scale(.2)}15%{opacity:1}100%{opacity:1;transform:translate(var(--x),40vh) scale(2.6)}}@media(prefers-reduced-motion:reduce){.cl-fl,.cl-mk i{animation:none}.cl-mk{display:none}}
-.cl-i{border-left:1px solid var(--dl);border-right:1px solid var(--dl);padding:clamp(112px,9.5vw,180px) 24px clamp(260px,22vw,380px)}
+.cl-i{border-left:1px solid var(--dl);border-right:1px solid var(--dl);padding:clamp(112px,9.5vw,180px) 24px clamp(96px,8vw,150px)}
+.cl{background:var(--dk)!important;background-image:none!important}
 .cl h2{margin:0;font-size:clamp(34px,2.95vw,56px);line-height:1.04;font-weight:600;letter-spacing:-.04em}
 .cl p{margin:clamp(12px,.95vw,18px) 0 0;font-size:clamp(16px,1vw,19px);color:#8f9197}
 .cl-i div{margin-top:clamp(24px,1.9vw,36px);display:flex;gap:8px;justify-content:center}.cl .btn:not(.g){background:#fff;color:var(--ink)}
@@ -1266,12 +1266,12 @@ td i.h{background:var(--amber)}td.n.h{color:#a86a00}td.n{white-space:nowrap}
 .fq blockquote.fill span{color:#c9cbd0;transition:color .25s}.fq blockquote.fill span.on{color:var(--ink)}
 .fq p{margin:clamp(26px,2.2vw,42px) 0 0;font-size:clamp(13.5px,.82vw,15.5px);color:var(--t3)}.fq p b{display:block;color:var(--ink);font-weight:560}
 .fo{background:var(--dk);color:#8f9197;border-top:1px solid var(--dl);font-size:clamp(13.5px,.82vw,15.5px)}
-.fo-g{display:grid;grid-template-columns:minmax(0,1.7fr) repeat(3,minmax(0,1fr));gap:32px;border-left:1px solid var(--dl);border-right:1px solid var(--dl);padding:clamp(56px,4.6vw,88px) var(--pad) clamp(48px,4vw,76px)}
+.fo-g{display:grid;grid-template-columns:minmax(0,1.7fr) repeat(3,minmax(0,1fr));gap:32px;border-left:1px solid var(--dl);border-right:1px solid var(--dl);padding:clamp(40px,3.2vw,60px) var(--pad) clamp(40px,3.4vw,64px)}
 .fo .nav-b b{display:flex;align-items:center;gap:8px;color:#fff;font-weight:600;font-size:clamp(15px,.95vw,18px)}.fo .mk{color:#fff}
 .fo-b p{margin:14px 0 0;max-width:19em;line-height:1.4}
 .fo h4{margin:0 0 12px;font-size:inherit;font-weight:560;color:#fff}
 .fo-g>div>a:not(.nav-b){display:block;padding:5px 0;transition:color .2s}.fo a:hover{color:#fff}
-.fo-l{display:flex;flex-wrap:wrap;gap:8px 28px;align-items:center;border:1px solid var(--dl);border-bottom:0;padding:18px var(--pad) 22px;font-size:clamp(12.5px,.74vw,14px);color:#7f8187}
+.fo-l{display:flex;flex-wrap:wrap;gap:8px 28px;align-items:center;border:1px solid var(--dl);border-bottom:0;padding:18px var(--pad) clamp(56px,5vw,96px);font-size:clamp(12.5px,.74vw,14px);color:#7f8187}
 .fo-l span:last-child{margin-left:auto;display:flex;gap:20px}
 
 /* ---- nav on every page: skip link, the right-hand group, the phone menu ---- */
@@ -1646,7 +1646,7 @@ def _page(title, desc, path, body, index=True, css=''):
             '<meta name="twitter:card" content="summary_large_image"><link rel="icon" href="/assets/favicon.svg" type="image/svg+xml"><link rel="icon" href="/favicon.ico" sizes="any">'
             '<link rel="apple-touch-icon" href="/icon/apple-touch-icon.png"><link rel="manifest" href="/site.webmanifest">'
             '<link rel="preload" href="/assets/fonts/InterVariable.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/assets/light.css?v=%(v)s">%(css)s</head>'
-            '<body>%(nav)s<main id="main">%(body)s</main>%(ft)s<script src="/assets/light.js?v=%(v)s" defer></script><script src="/assets/cinder-chat.js" defer></script><script src="/t.js" defer></script></body></html>'
+            '<body>%(nav)s<main id="main">%(body)s</main>%(ft)s<script src="/assets/light.js?v=%(v)s" defer></script><script src="/assets/cinder-chat.js?v=%(v)s" defer></script><script src="/t.js" defer></script></body></html>'
             % dict(t=title, d=desc, u=url, v=VER, nav=NAV, body=mono(body), ft=FT, robots='' if index else '<meta name="robots" content="noindex">', css=('<link rel="stylesheet" href="/assets/%s">' % css) if css else ''))
 
 
