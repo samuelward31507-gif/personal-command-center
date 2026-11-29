@@ -96,7 +96,7 @@ def _dm_grid():
             '<div class="dg-v" data-in=".05"><div class="dg-tg"><label for="dg0">How they were answered</label><label for="dg1">With a reply in seconds</label></div>'
             '<div class="dg-c"><div class="dg-grid" style="--n:%d">%s%s</div><div class="dg-key"><div class="dg-kb">%s</div><div class="dg-ka">%s</div></div></div>'
             '<p class="figc"><span>fig. 01</span><b>[One week of messages]</b>Each dot is a message, placed by when it came in. Example business, sample data.</p></div>'
-            '<div class="dg-ns">%s</div></div></section>' % (order, lab, ''.join(cells), key_b, key_a, st))
+            '</div></section>' % (order, lab, ''.join(cells), key_b, key_a))
 
 
 def _dm_stack():
@@ -108,7 +108,7 @@ def _dm_stack():
                     % (k, k - (len(N) - 1) / 2, _DCH[ch][1], nm, ['now', '1m', '4m', '9m', '22m', '1h', '2h', '3h'][k], tx) for k, (ch, nm, tx) in enumerate(N))
     return ('<section class="dnt" data-sp="all"><div class="dn-p"><p class="dn-k">[Saturday, 9 PM]</p><div class="dn-st" aria-hidden="true">%s'
             '<div class="dn-one"><span class="dn-ic"></span><div><p><b>8 conversations</b><time>now</time></p><span>All answered. Three booked.</span></div></div></div>'
-            '<div class="dn-o" aria-hidden="true"></div><div class="dn-t"><p>[While you were off]</p><h2>Every thread answered, in one place.</h2></div></div></section>' % cards)
+            '<div class="dn-o" aria-hidden="true"></div><div class="dn-t"><p>[While you were off]</p><h2>Answered while you were off.</h2></div></div></section>' % cards)
 
 
 def _dm_seq():
@@ -252,6 +252,29 @@ def _dm_settings():
             '<p class="o dq-end">Thursday at 10 or Friday at 2?</p></div></div></div></div></div></section>' % (boxes, _MK, rows, conv))
 
 
+def _dm_why():
+    import math
+    X = lambda m: 70 + 860 * math.log10(1 + m) / math.log10(1 + 714)
+    ticks = ''.join('<line class="dwm-tk" x1="%.0f" x2="%.0f" y1="296" y2="304"/><text class="dwm-tl%s" x="%.0f" y="326">%s</text>' % (X(m), X(m), ' dwm-x' if m in (60, 180) else '', X(m), t)
+                    for m, t in [(0, '0'), (5, '5 min'), (30, '30 min'), (60, '1 h'), (180, '3 h'), (714, '12 h')])
+    x5, x30, xa = X(5), X(30), X(714 * .999)
+    svg = ('<svg viewBox="0 0 1000 350" role="img" aria-label="Reply time line: a lead reached within 5 minutes is 21 times more likely to qualify than one reached at 30 minutes; the average company replies after 11 hours 54 minutes">'
+           '<line class="dwm-ax" x1="70" x2="930" y1="300" y2="300"/>%s'
+           '<g class="dwm-b dwm-b1"><rect x="%.0f" y="110" width="46" height="190" rx="4"/></g><text class="dwm-v dwm-q1" x="%.0f" y="64" text-anchor="middle">21&times;</text>'
+           '<text class="dwm-s dwm-q1" x="%.0f" y="92" text-anchor="middle"><tspan class="dwm-x">reached </tspan>within 5 min</text>'
+           '<g class="dwm-b dwm-b2"><rect x="%.0f" y="291" width="46" height="9" rx="3"/></g><text class="dwm-v dwm-g dwm-q2" x="%.0f" y="246" text-anchor="middle">1&times;</text>'
+           '<text class="dwm-s dwm-q2" x="%.0f" y="274" text-anchor="middle"><tspan class="dwm-x">reached </tspan>at 30 min</text>'
+           '<g class="dwm-q3"><line class="dwm-av" x1="%.0f" x2="%.0f" y1="160" y2="300"/><circle class="dwm-ad" cx="%.0f" cy="300" r="6"/>'
+           '<text class="dwm-v dwm-r" x="%.0f" y="114" text-anchor="end">11 h 54 min</text><text class="dwm-s" x="%.0f" y="142" text-anchor="end"><tspan class="dwm-x">the </tspan>average<tspan class="dwm-x"> first</tspan> reply</text></g>'
+           '<g class="dwm-q0"><circle class="dwm-you" cx="70" cy="300" r="7"/><text class="dwm-s dwm-bl" x="62" y="274">0:04<tspan class="dwm-x">, every message</tspan></text></g></svg>'
+           % (ticks, x5 - 23, x5, x5, x30 - 23, x30, x30, xa, xa, xa, xa + 4, xa + 4))
+    src = ('<p class="dwm-src"><a href="%s" rel="nofollow noopener" target="_blank">%s</a><a href="%s" rel="nofollow noopener" target="_blank">%s</a></p>'
+           % (_SRC['mit'][1], _SRC['mit'][0], _SRC['workato'][1], _SRC['workato'][0]))
+    return ('<section class="dwm"><div class="w dwm-i"><div class="dwm-h"><p class="fu-lab">Why it matters</p><h2>Minutes decide it. <em>Most businesses take hours.</em></h2>'
+            '<p>People message two or three businesses at once. In the research, a lead reached within 5 minutes was 21 times more likely to qualify than one reached at 30. The average company took almost 12 hours.</p></div>'
+            '<div class="dwm-v0" data-in=".08">%s</div>%s</div></section>' % (svg, src))
+
+
 def _dm_change():
     # dotted: what changes for you. The same week, before and after, in the owner's terms.
     rows = [('Time in your inbox', '3 h', 'a week, across three apps', '20 min', 'a week, reading what got booked'),
@@ -263,5 +286,5 @@ def _dm_change():
             '<p class="dbf-x">One example week at an example business, sample data. Your audit works out your own numbers.</p></div></section>' % r)
 
 
-SOCIAL = (_dm_hero() + _dm_grid() + _dm_stack() + _dm_seq()
-          + _dm_change() + _dm_settings() + _dm_end() + CL + _zs_script())
+SOCIAL = (_dm_hero() + _dm_grid() + _dm_why() + _dm_stack() + _dm_seq()
+          + _dm_stream() + _dm_change() + _dm_end() + CL + _zs_script())

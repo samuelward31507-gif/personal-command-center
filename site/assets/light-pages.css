@@ -5609,6 +5609,26 @@ opacity:var(--w);transform:translateY(calc(-50% + (1 - var(--w))*40px))}}
 }
 .dg-key i.bk{flex:none;width:11px;height:11px;border-radius:50%;margin:0}
 .dg-key p{flex-wrap:nowrap}
+/* why it matters: research on one reply-time line */
+.dwm{background:#fff;border-bottom:1px solid var(--ln)}
+.dwm-i{border-left:1px solid var(--ln);border-right:1px solid var(--ln);padding:clamp(88px,9vw,140px) var(--pad)}
+.dwm-h{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:24px 64px;align-items:end}.dwm-h .fu-lab{grid-column:1/-1;margin:0}
+.dwm-h h2{margin:0;font:400 clamp(42px,5vw,84px)/1 "Newsreader",Georgia,serif;letter-spacing:-.035em;color:#1d1e20}.dwm-h h2 em{font-style:italic;color:#6b6f76}
+.dwm-h>p:last-child{margin:0;font-size:17px;line-height:1.55;color:#55585e;max-width:30em}
+.dwm-v0{margin-top:clamp(48px,6vw,88px)}.dwm-v0 svg{display:block;width:100%;height:auto;overflow:visible}
+.dwm-ax{stroke:#1d1e20;stroke-width:1.2}.dwm-tk{stroke:#1d1e20}
+.dwm-tl{font:500 12px "Geist Mono",monospace;fill:#8f9197;text-anchor:middle}
+.dwm-b{transform-box:fill-box;transform-origin:50% 100%;transform:scaleY(clamp(0,calc(var(--p,1)*1.8 - .2),1))}
+.dwm-b1 rect{fill:#266df0}.dwm-b2 rect{fill:#b4b7bd}
+.dwm-v{font:600 34px Inter,sans-serif;letter-spacing:-.04em;fill:#1d1e20}.dwm-g{fill:#8f9197}.dwm-r{fill:#e5484e}
+.dwm-s{font:500 14px Inter,sans-serif;fill:#6b6f76}.dwm-bl{fill:#1b4fb8;font-weight:600}
+.dwm-av{stroke:#e5484e;stroke-dasharray:3 4}.dwm-ad{fill:#e5484e}.dwm-you{fill:#266df0;stroke:#fff;stroke-width:3}
+.dwm-q1,.dwm-q2{opacity:clamp(0,calc(var(--p,1)*2.2 - .9),1)}
+.dwm-q3{opacity:clamp(0,calc(var(--p,1)*2.2 - 1.3),1)}.dwm-q0{opacity:clamp(0,calc(var(--p,1)*3 - .3),1)}
+.dwm-src{margin:28px 0 0;display:flex;gap:28px;flex-wrap:wrap}.dwm-src a{font:500 10.5px/1.5 "Geist Mono",monospace;color:#9a9da3;text-decoration:none}.dwm-src a:hover{color:#1d1e20}
+@media(max-width:860px){.dwm-h{grid-template-columns:1fr}
+.dwm-v0 svg{overflow:visible}.dwm-x{display:none}.dwm-s{font-size:40px}.dwm-v{font-size:66px}.dwm-tl{font-size:30px}.dwm-v{transform:translateY(-16px)}.dwm-you{r:12px}.dwm-ad{r:10px}
+.dwm-src{flex-direction:column;gap:8px}}
 /* ===== Lead vetting, v21 ===== */
 /* hero: a triage board */
 .fz-h{background:#fff;border-bottom:1px solid var(--ln);overflow-x:clip}
