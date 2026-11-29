@@ -316,34 +316,50 @@ WHEEL = ('<svg class="bd-w" viewBox="0 0 520 412" role="img" aria-label="Eight p
          '<g class="bd-k">%s</g>%s%s%s<text class="bd-c1" x="%d" y="%d" text-anchor="middle">Example audit</text>'
          '<text class="bd-c2" x="%d" y="%d" text-anchor="middle">5 of 8</text></svg>' % (ring, spokes, nodes, labels, CX, CY - 8, CX, CY + 20))
 def _pv_stack():
-    # a wireframe globe, turning slowly. Your business is one node; each part of the business lands on the globe as you scroll,
-    # the globe turns to face it, and a dashed line runs from your business to it. Positions are set by _GLJS.
-    lat = ''.join('<ellipse class="gl-lat" cx="260" cy="%.1f" rx="%.1f" ry="%.1f"/>' % (260 - 200 * math.sin(math.radians(a)) * math.cos(math.radians(18)), 200 * math.cos(math.radians(a)), 200 * math.cos(math.radians(a)) * math.sin(math.radians(18))) for a in (-40, 0, 40))
-    mer = ''.join('<ellipse class="gl-mer" cx="260" cy="260" rx="0" ry="200"/>' for _ in range(4))
-    nodes = ''.join('<g class="gl-n" style="opacity:0"><circle r="17"/><g transform="translate(-9 -9) scale(.75)">%s</g><text class="gl-t" x="28" y="4">%s</text><text class="gl-i" x="0" y="34" text-anchor="middle">[0%d]</text></g>'
-                    % (IC[ic], n.upper(), k + 1) for k, (n, ic, _, _, _) in enumerate(PARTS))
-    me = '<g class="gl-me"><rect x="-13" y="-13" width="26" height="26" rx="5"/><text x="0" y="36" text-anchor="middle">YOUR BUSINESS</text></g>'
-    return ('<svg class="pv-d pv-gl" viewBox="20 20 480 480" aria-hidden="true"><circle class="gl-o" cx="260" cy="260" r="200"/>%s<g class="gl-ms">%s</g>'
-            '<path class="gl-arc" d=""/>%s%s</svg>' % (lat, mer, me, nodes))
-
-
-_GLJS = """<script>(function(){var sv=document.querySelector('.pv-gl');if(!sv)return;var host=sv.closest('[data-sp]'),ms=sv.querySelectorAll('.gl-mer'),ns=sv.querySelectorAll('.gl-n'),me=sv.querySelector('.gl-me'),arc=sv.querySelector('.gl-arc');
-var R=200,C=260,T=18*Math.PI/180,P=[[38,-70],[52,10],[30,70],[-8,110],[-40,60],[-55,-20],[-20,-110],[10,-160]].map(function(a){return[a[0]*Math.PI/180,a[1]*Math.PI/180]});
-var rm=matchMedia('(prefers-reduced-motion: reduce)').matches,rot=-P[0][1],drift=0,last=performance.now();
-function pr(la,lo,r){var x=R*Math.cos(la)*Math.sin(lo+r),y0=R*Math.sin(la),z0=R*Math.cos(la)*Math.cos(lo+r);return[C+x,C-(y0*Math.cos(T)-z0*Math.sin(T)),y0*Math.sin(T)+z0*Math.cos(T)]}
-function f(t){var dt=Math.min(64,t-last);last=t;var p=parseFloat(host&&host.style.getPropertyValue('--p'));if(isNaN(p))p=1;var a=Math.max(0,Math.min(7,Math.floor(p*8.1)));
-if(!rm)drift+=dt*.00003;var tg=-P[a][1]+.35+drift;rot+=(tg-rot)*(rm?1:.05);
-for(var i=0;i<ms.length;i++){var l=i*Math.PI/4+rot;ms[i].setAttribute('rx',(R*Math.abs(Math.sin(l))).toFixed(1))}
-var m=pr(-.25,0,0);me.setAttribute('transform','translate('+m[0].toFixed(1)+' '+m[1].toFixed(1)+')');
-for(var k=0;k<ns.length;k++){var q=pr(P[k][0],P[k][1],rot),on=k<=a,dep=Math.max(.15,Math.min(1,(q[2]+90)/150));
-ns[k].setAttribute('transform','translate('+q[0].toFixed(1)+' '+q[1].toFixed(1)+')');ns[k].style.opacity=on?((k==a?1:.6)*dep).toFixed(2):0;ns[k].classList.toggle('on',k==a);
-if(k==a){var mx=(m[0]+q[0])/2,my=Math.min(m[1],q[1])-70;arc.setAttribute('d','M'+m[0].toFixed(1)+' '+m[1].toFixed(1)+' Q'+mx.toFixed(1)+' '+my.toFixed(1)+' '+q[0].toFixed(1)+' '+q[1].toFixed(1))}}
-requestAnimationFrame(f)}requestAnimationFrame(f)})()</script>"""
+    # eight plates, one per part of the business, set down one on top of the other as you scroll. Each plate has its own
+    # pattern, a thin edge underneath for depth, and a pin with a label that stands up from it while it is the current part.
+    import math as _m
+    def dots_ring(cx, cy, r, n, rr=1.3):
+        return ''.join('<circle class="dt" cx="%.1f" cy="%.1f" r="%.1f"/>' % (cx + r * _m.cos(2 * _m.pi * i / n), cy + r * _m.sin(2 * _m.pi * i / n), rr) for i in range(n))
+    def inner(k):
+        if k == 0:   # getting found: a search radar
+            return ''.join(dots_ring(0, 0, r, int(r * .9)) for r in (22, 40, 58, 76, 94)) + '<rect class="q" x="-5" y="-5" width="10" height="10"/>'
+        if k == 1:   # front desk: three lines in, one point answered
+            g = ''.join('<circle class="dt" cx="%d" cy="%d" r="1"/>' % (x, y) for x in range(-96, 97, 16) for y in range(-96, 97, 16))
+            return g + ''.join('<path class="ln" d="M%d %d C%d %d %d %d 30 -10"/>' % (x, y, x / 2, y, 30, y / 2) for x, y in ((-104, -70), (-104, 30), (-40, 104))) + '<circle class="nb" cx="30" cy="-10" r="9"/><circle class="q" cx="30" cy="-10" r="3"/>'
+        if k == 2:   # calendar: a month, three booked
+            return ''.join('<rect class="%s" x="%d" y="%d" width="22" height="22" rx="3"/>' % ('q' if (c, r) in ((1, 1), (3, 2), (4, 0)) else '', -86 + c * 30, -76 + r * 30, ) for c in range(6) for r in range(5))
+        if k == 3:   # quotes: the lines of a quote and the follow-up loop
+            return ''.join('<path d="M-70 %d H%d"/>' % (y, w) for y, w in ((-62, 10), (-40, 60), (-22, 40), (-4, 70), (14, 30), (42, 66), (60, 20))) + '<rect class="ds" x="-88" y="-84" width="176" height="166" rx="12"/><circle class="q" cx="70" cy="-4" r="4"/>'
+        if k == 4:   # money: a field of dots, one block paid
+            g = ''.join('<circle class="dt" cx="%d" cy="%d" r="1.4"/>' % (x, y) for x in range(-90, 91, 12) for y in range(-90, 91, 12) if x * x + y * y < 92 * 92)
+            return g + '<rect class="q" x="8" y="-2" width="34" height="34" rx="3"/>'
+        if k == 5:   # after the job: one review rippling out
+            return ''.join('<circle class="ds" cx="-40" cy="40" r="%d"/>' % r for r in (16, 34, 52, 70)) + dots_ring(-40, 40, 88, 60) + '<circle class="q" cx="-40" cy="40" r="5"/>'
+        if k == 6:   # team and office: the weekly report
+            return '<path d="M-90 86 H90"/>' + ''.join('<rect class="%s" x="%d" y="%d" width="16" height="%d"/>' % ('q' if i == 6 else '', -84 + i * 25, 86 - h, h) for i, h in enumerate((30, 52, 40, 76, 62, 96, 130)))
+        return ('<path d="M-60 -50 L40 -66 L58 44 L-44 62 Z"/><path class="ds" d="M-60 -50 L58 44 M40 -66 L-44 62"/>'
+                + ''.join('<circle class="nb" cx="%d" cy="%d" r="9"/><circle class="dt" cx="%d" cy="%d" r="2.4"/>' % (x, y, x, y) for x, y in ((-60, -50), (40, -66), (58, 44), (-44, 62))))
+    pin = [(0, 0), (30, -10), (14, -35), (70, -4), (25, 15), (-40, 40), (78, -44), (40, -66)]
+    chip = ['SEARCH', 'REPLY &middot; 0:04', 'BOOKED', 'FOLLOWED UP', 'PAID', 'REVIEW', 'REPORT', 'YOURS']
+    ys = [476 - k * 52 for k in range(8)]
+    guides = ''.join('<path class="gd" d="M%d %d V%d"/>' % (x, ys[-1], ys[0]) for x in (68, 372)) + '<path class="gd" d="M220 %d V%d"/>' % (ys[-1] - 30, ys[0] + 30)
+    guides += ''.join('<path class="gd" d="M220 %d L372 %d L220 %d L68 %d Z"/>' % (y - 60, y, y + 60, y) for y in (ys[-1] - 22, ys[0] + 22))
+    plates = ''.join('<g class="pt8" style="--i:%d;--y:%d"><rect class="ed" x="-93.6" y="-93.6" width="216" height="216"/><rect class="pl" x="-108" y="-108" width="216" height="216"/>%s</g>' % (k, y, inner(k)) for k, y in enumerate(ys))
+    chips = ''
+    for k, (y, (lx, ly)) in enumerate(zip(ys, pin)):
+        X, Y = .704 * lx - .704 * ly + 220, .278 * lx + .278 * ly + y
+        w = 12 + 6.2 * len(chip[k].replace('&middot;', '.'))
+        chips += ('<g class="chp" style="--i:%d"><path d="M%.1f %.1f V%.1f"/><circle class="cd" cx="%.1f" cy="%.1f" r="3"/>'
+                  '<rect class="cr" x="%.1f" y="%.1f" width="%.1f" height="18" rx="3"/><text x="%.1f" y="%.1f" text-anchor="middle">%s</text></g>'
+                  % (k, X, Y, Y - 62, X, Y, X - w / 2, Y - 80, w, X, Y - 67.5, chip[k]))
+    labels = ''.join('<text style="--i:%d" x="386" y="%d">%s</text>' % (k, y + 4, n.upper()) for k, (y, (n, _, _, _, _)) in enumerate(zip(ys, PARTS)))
+    return '<svg class="pv-d" viewBox="0 0 520 600" aria-hidden="true">%s%s%s<g class="chps">%s</g></svg>' % (guides, plates, labels, chips)
 
 BD = ('<section class="pv"><div class="pv-o"><p>Then we build whatever fixes it.</p></div>'
       '<div class="pv-p" data-sp><div class="w pv-g"><div class="pv-w">%s</div><div class="pv-a">%s</div></div></div>'
       '<div class="w rsp" aria-hidden="true"></div><div class="w pv-e"><a class="btn g" href="/everything">See everything we build</a><p>The one thing we don&rsquo;t do is run ads.</p></div></section>'
-      % (''.join('<a class="pv-x" style="--i:%d" href="%s"><b>%s<sup>[0%d]</sup></b><span>%s</span></a>' % (k, h, n, k + 1, t) for k, (n, _, t, h, _) in enumerate(PARTS)), _pv_stack())) + _GLJS
+      % (''.join('<a class="pv-x" style="--i:%d" href="%s"><b>%s<sup>[0%d]</sup></b><span>%s</span></a>' % (k, h, n, k + 1, t) for k, (n, _, t, h, _) in enumerate(PARTS)), _pv_stack()))
 
 # ---------- how it works: the call, the findings, the build, it runs ----------
 STEPS = [('The call.', 'Fifteen minutes, part by part: how work comes in, gets quoted, gets done and gets paid.'),
@@ -739,16 +755,17 @@ CSS = r'''
 .pv-x span{display:block;margin-top:24vh;max-width:17em;font-size:clamp(18px,1.55vw,27px);line-height:1.28;font-weight:500;letter-spacing:-.015em;color:#fff}
 .pv-a{position:sticky;top:0;height:100vh;display:flex;align-items:center;justify-content:center}
 .pv-d{width:min(620px,100%);height:auto;max-height:78vh;overflow:visible}
-.pv-d *{vector-effect:non-scaling-stroke}.pv-gl .gl-o{fill:none;stroke:rgba(255,255,255,.4);stroke-width:1;stroke-dasharray:1.5 4}.pv-gl .gl-lat,.pv-gl .gl-mer{fill:none;stroke:rgba(255,255,255,.16);stroke-width:1}.pv-gl .gl-lat{stroke-dasharray:2 5}.pv-gl .gl-arc{fill:none;stroke:rgba(255,255,255,.6);stroke-width:1;stroke-dasharray:3 4}.pv-gl .gl-n{transition:opacity .35s}.pv-gl .gl-n>circle{fill:#fff;transition:r .3s}.pv-gl .gl-n.on>circle{r:21px}.pv-gl .gl-n g *{fill:none;stroke:#101010;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.pv-gl .gl-t{fill:#fff;font:500 10.5px "Geist Mono",monospace;letter-spacing:.06em;opacity:0}.pv-gl .gl-n.on .gl-t{opacity:1}.pv-gl .gl-i{fill:#8f9197;font:500 9px "Geist Mono",monospace}.pv-gl .gl-n.on .gl-i{opacity:0}.pv-gl .gl-me rect{fill:#266df0}.pv-gl .gl-me text{fill:#8f9197;font:500 9.5px "Geist Mono",monospace;letter-spacing:.06em}.pv-d .ya{fill:none;stroke:rgba(255,255,255,.55);stroke-width:1}.pv-d .yc{fill:#101010;stroke:rgba(255,255,255,.7);stroke-width:1.1}.pv-d .yf{fill:rgba(255,255,255,.22)}.pv-d .yg{fill:rgba(255,255,255,.75)}.pv-d .yw{fill:rgba(255,255,255,.12);stroke:rgba(255,255,255,.7);stroke-width:1}.pv-d .yl{fill:none;stroke:rgba(255,255,255,.35);stroke-width:1;stroke-dasharray:2 3}.pv-d .ya2{fill:none;stroke:#fff;stroke-width:1.6}.pv-d .ya3{fill:none;stroke:#101010;stroke-width:2}.pv-d .yw2{fill:rgba(255,255,255,.7)}.pv-d .yk,.pv-d .ynm{fill:rgba(255,255,255,.6);font:500 10px "Geist Mono",monospace;letter-spacing:.06em}.pv-d .ynm{fill:#8f9197}
-
-
-
-
-
-
+.pv-d *{fill:none;stroke:#fff;stroke-width:1;vector-effect:non-scaling-stroke}.pv-d .gd{stroke:#3a3b40;stroke-dasharray:1.5 5}
+.pv-d .pt8{--c:calc(var(--p,1) - var(--i)*.126 + .03);--q:clamp(0,calc(var(--c)*13),1);--n:clamp(0,calc(1 - max(var(--c) - .06,.06 - var(--c))*9),1);--t:1;opacity:var(--q);
+transform:matrix(calc(1 - .296*var(--t)),calc(.278*var(--t)),calc(-.704*var(--t)),calc(1 - .722*var(--t)),220,calc(var(--y) - (1 - var(--q))*60))}
+.pv-d .pt8:first-of-type{--t:clamp(0,calc(var(--p,1)*16 - .15),1);opacity:1;transform:matrix(calc(1 - .296*var(--t)),calc(.278*var(--t)),calc(-.704*var(--t)),calc(1 - .722*var(--t)),220,calc(290 + (var(--y) - 290)*var(--t)))}
+.pv-d .pt8>*{stroke-opacity:calc(.2 + var(--n)*.5)}.pv-d .pl{fill:rgba(16,16,16,.93);stroke-opacity:calc(.34 + var(--n)*.66)}
+.pv-d .dt{fill:#fff;stroke:none;fill-opacity:calc(.3 + var(--n)*.6)}.pv-d .q{fill:#fff;stroke:none;fill-opacity:calc(.4 + var(--n)*.6)}.pv-d .ds{stroke-dasharray:2 5}.pv-d .nb{fill:#101010}.pv-d .ln{stroke-dasharray:3 4}.pv-d .ed{fill:#0b0b0b;stroke-opacity:calc(.12 + var(--n)*.3)!important}.pv-d .chp{--c:calc(var(--p,1) - var(--i)*.126 + .03);opacity:clamp(0,calc(1 - max(var(--c) - .07,.05 - var(--c))*16),1);transform:translateY(calc((1 - clamp(0,calc(1 - max(var(--c) - .07,.05 - var(--c))*16),1))*8px))}.pv-d .chp path{stroke-opacity:.6}.pv-d .chp .cd{fill:#fff;stroke:none}.pv-d .chp .cr{fill:#101010;stroke:#fff;stroke-opacity:.75}.pv-d .chp text{opacity:1;fill:#fff;font:500 9.5px "Geist Mono",monospace;letter-spacing:.06em}
+.pv-d text{--c:calc(var(--p,1) - var(--i)*.126 + .03);fill:#fff;stroke:none;font:500 9.5px "Geist Mono",monospace;letter-spacing:.06em;opacity:clamp(0,calc(1 - max(var(--c) - .06,.06 - var(--c))*14),1)}
+.pv-d text:first-of-type{opacity:calc(clamp(0,calc(var(--p,1)*16 - .6),1)*clamp(0,calc(1 - max(var(--c) - .06,.06 - var(--c))*14),1))}
 .pv-e{display:flex;align-items:center;justify-content:space-between;gap:24px;flex-wrap:wrap;padding:clamp(56px,6vw,110px) var(--pad) clamp(90px,9vw,170px);box-sizing:border-box}.pv-e p{margin:0;font-size:14.5px;color:#7f8187}
 @media(max-width:860px){.hq-i{padding:64px var(--pad)}.hq-t{grid-template-columns:minmax(0,1fr)}.hq-g{grid-template-columns:repeat(2,minmax(0,1fr));gap:40px 20px;margin-top:48px}.pv-o{min-height:60vh}
-.pv-g{grid-template-columns:minmax(0,1fr)}.pv-a{position:static;height:auto;order:-1;padding-top:8px}.pv-d{width:100%}.pv-w{padding:36px 0 48px}.pv-x{min-height:0;padding:22px 0;border-top:1px solid var(--dl)}.pv-x b{font-size:34px}.pv-x span{margin-top:10px;font-size:16px;font-weight:400;color:#a3a5aa}.pv-e{padding:40px var(--pad) 72px}}
+.pv-g{grid-template-columns:minmax(0,1fr)}.pv-a{position:static;height:auto;order:-1;padding-top:8px}.pv-d{width:260px}.pv-d text{display:none}.pv-w{padding:36px 0 48px}.pv-x{min-height:0;padding:22px 0;border-top:1px solid var(--dl)}.pv-x b{font-size:34px}.pv-x span{margin-top:10px;font-size:16px;font-weight:400;color:#a3a5aa}.pv-e{padding:40px var(--pad) 72px}}
 /* fine vertical lines along the top and bottom of the dark section, inside the frame; side rules; a ruled strip with nodes */
 .pv{position:relative;border-top:1px solid var(--dl)}
 .pv::before,.pv::after{content:"";position:absolute;left:max(100px,calc((100vw - 1390px)/2));right:max(100px,calc((100vw - 1390px)/2));height:240px;pointer-events:none;background:repeating-linear-gradient(90deg,rgba(255,255,255,.075) 0 1px,transparent 1px 7px)}
