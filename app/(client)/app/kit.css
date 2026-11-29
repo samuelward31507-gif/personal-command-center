@@ -650,3 +650,10 @@ button.k-hl-c { cursor: pointer; transition: background var(--k-fast) var(--k-ea
 .shell .compose .who { height: 28px; padding: 0 10px; border-radius: 999px; font: 500 12.5px/1 var(--k-f); }
 @media (max-width: 899px) { .shell .compose .msg-send { width: 44px; height: 44px; } .shell .compose .who { height: 36px; } }
 .shell .k-ib-conv .texts .lgx.them > p, .shell .k-ib-conv .texts .lgx.them .bub { background: #f1f2f4 !important; border: 0 !important; box-shadow: none !important; border-radius: 18px 18px 18px 6px !important; }
+
+/* Today: what Cinder did, the proof number. */
+.k-did { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); }
+.k-did > div { display: flex; align-items: baseline; gap: 10px; padding: 12px 16px; border-top: 1px solid var(--k-line); font: 400 13.5px/1.4 var(--k-f); color: var(--k-t2); }
+.k-did > div b { font: 600 18px/1 var(--k-f); letter-spacing: -.02em; color: var(--k-t1); font-variant-numeric: tabular-nums; min-width: 28px; }
+.k-did-total { grid-column: 1 / -1; justify-content: space-between; background: var(--k-sunk); }
+.k-did-total span { font-weight: 500; color: var(--k-t1); } .k-did-total b { font-size: 22px !important; color: var(--k-green-ink) !important; }

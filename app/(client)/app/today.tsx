@@ -339,6 +339,18 @@ export function TodayScreen({ d, biz, go, wide, api, project, ask, toast, reload
           </div>}
       </Section>
 
+      {isOwner && L.leads > 0 && <Section title="What Cinder did for you" sub="last 30 days">
+        <div className="k-did">
+          <div><b>{L.answered}</b><span>of {L.leads} leads answered{L.replySec != null ? `, first reply in ${secs(L.replySec)}` : ""}</span></div>
+          <div><b>{L.booked}</b><span>estimates booked without you</span></div>
+          {L.afterHours && L.afterHours.leads > 0 && <div><b>{L.afterHours.leads}</b><span>leads caught after hours{L.afterHours.wonValue ? `, ${usd(L.afterHours.wonValue)} of it won` : ""}</span></div>}
+          <div><b>{L.chasing}</b><span>quotes being chased{L.chasingValue ? `, ${usd(L.chasingValue)} open` : ""}</span></div>
+          {L.revived > 0 && <div><b>{L.revived}</b><span>cold leads brought back</span></div>}
+          {L.reviews > 0 && <div><b>{L.reviews}</b><span>review requests sent</span></div>}
+          <div className="k-did-total"><span>Won from work Cinder answered</span><b>{usd(L.wonValue)}</b></div>
+        </div>
+      </Section>}
+
       {isOwner && (nextSetup || openTasks > 0) && <Section title="Also">
         <div className="k-list">
           {openTasks > 0 && <button type="button" className="k-line" aria-expanded={showTasks} onClick={() => setShowTasks(x => !x)}><Icon name="check" size={15} /><b>To-dos</b><span>{openTasks} open</span><Icon name={showTasks ? "up" : "down"} size={14} /></button>}
