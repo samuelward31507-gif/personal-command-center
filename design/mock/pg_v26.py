@@ -35,7 +35,6 @@ def _bz_hero():
     flow = '<div class="bz-fl" id="bzf" aria-hidden="true">%s<svg class="bz-br" viewBox="0 0 420 70" preserveAspectRatio="none"><path d="M210 0 V24 Q210 34 200 34 H80 Q70 34 70 44 V70 M210 24 Q210 34 220 34 H340 Q350 34 350 44 V70"/></svg>%s</div>' % (n, leaves)
     js = ('<script>(function(){var f=document.getElementById("bzf");if(!f)return;var N=f.querySelectorAll("[data-k]"),k=0;'
           'function set(s){[].forEach.call(N,function(e){var i=+e.dataset.k;e.className=e.className.replace(/ (done|run)/g,"");if(i<s||(s>=6&&i>=4))e.className+=" done";else if(i==s||(s==4&&i==5))e.className+=" run"})}'
-          'if(matchMedia("(prefers-reduced-motion: reduce)").matches){set(6);return}'
           'function n(){set(k);k=k>=6?0:(k==4?6:k+1);setTimeout(n,k==0?3200:1300)}n()})()</script>')
     return ('<section class="bz-h"><div class="w bz-hi"><div class="bz-ht"><a class="hm-p" href="/free-audit">Booking<i></i></a><h1>Estimates on your calendar, booked for you.</h1>'
             '<p>Serious leads pick a time you&rsquo;re actually free, get reminded and show up. Nobody plays phone tag.</p><div class="cta">%s%s</div></div>%s</div>%s</section>' % (BOOK, AUDITLINK, flow, js))

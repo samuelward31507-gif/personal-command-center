@@ -1,6 +1,6 @@
 /* ===== Job updates on Attio's Architecture layout (xj) ===== */
 .xj{position:relative}
-.xj-s{position:relative;background:#fff;border-bottom:1px solid var(--ln);overflow:hidden}
+.xj-s{position:relative;background:#fff;border-bottom:1px solid var(--ln);overflow:clip}
 .xj-in{position:relative;border-left:1px solid var(--ln);border-right:1px solid var(--ln);box-sizing:border-box;padding:clamp(100px,11vw,170px) var(--pad)}
 .xj-serif{font-family:"Newsreader",Georgia,"Times New Roman",serif;font-weight:400;letter-spacing:-.025em;color:#1d1e20}
 .xj-u{font-style:normal;animation:xec 1.1s steps(1) infinite;margin-left:2px}
@@ -66,4 +66,7 @@
 @media(max-width:860px){.xj-cols,.xj-dk{grid-template-columns:minmax(0,1fr);gap:18px}.xj-stk{position:relative;top:auto;height:auto}.xj-dl h2{margin-bottom:40px}.xj-c{min-height:0;opacity:1;margin-bottom:40px}
 .xj-gw{font-size:40px;padding:14px 16px 16px}.xj-sqs.xj-in{grid-template-columns:1fr 1fr}.xj-sg,.xj-sc{width:110px;height:110px}.xj-tabs a{min-width:0;padding:10px 10px;font-size:10px}.xj-dots.hd{inset:3% 6% auto 6%;height:16%}.xj-hero .xj-in{padding-top:150px}
 .xj-band .xj-in{min-height:380px}}
-@media(prefers-reduced-motion:reduce){.xj-dots i,.xj-u{animation:none}}
+
+.xj-iso .cl,.xj-iso .cr,.xj-iso .ct{stroke:rgba(255,255,255,.45);stroke-width:1;stroke-linejoin:round}.xj-iso .cl{fill:#121214}.xj-iso .cr{fill:#19191c}.xj-iso .ct{fill:#26272b}
+.xj-iso[data-a="0"] .l0 polygon,.xj-iso[data-a="1"] .l1 polygon,.xj-iso[data-a="2"] .l2 polygon{stroke:#fff}
+.xj-iso[data-a="0"] .l0 .ct,.xj-iso[data-a="1"] .l1 .ct,.xj-iso[data-a="2"] .l2 .ct{fill:#3a3b40}

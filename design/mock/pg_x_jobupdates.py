@@ -32,10 +32,16 @@ def _xj_stack():
             g.append('<path class="gr" d="M%.1f %.1f L%.1f %.1f M%.1f %.1f L%.1f %.1f"/>' % (p1 + p2 + q1 + q2))
         for r in (0.18, 0.3):
             g.append('<ellipse class="rg" cx="%.1f" cy="%.1f" rx="%.1f" ry="%.1f"/>' % (_xj_iso(.5, .5, cx, cy) + (150 * r * 1.4, 86 * r * 1.4)))
-        for u, v, lab in nodes:
+        for ni, (u, v, lab) in enumerate(nodes):
             x, y = _xj_iso(u, v, cx, cy)
-            g.append('<circle class="nd" cx="%.1f" cy="%.1f" r="4"/><g class="tg"><rect x="%.1f" y="%.1f" width="%.1f" height="16" rx="2"/><text x="%.1f" y="%.1f">%s</text></g>'
-                     % (x, y, x - len(lab) * 3.4 - 6, y - 26, len(lab) * 6.8 + 12, x, y - 14.5, lab))
+            d, h = .045, 18 + 8 * ((ni + li) % 3)
+            P = [_xj_iso(u - d, v - d, cx, cy), _xj_iso(u + d, v - d, cx, cy), _xj_iso(u + d, v + d, cx, cy), _xj_iso(u - d, v + d, cx, cy)]
+            U = lambda q: (q[0], q[1] - h)
+            pp = lambda *q: ' '.join('%.1f,%.1f' % t for t in q)
+            g.append('<polygon class="cl" points="%s"/><polygon class="cr" points="%s"/><polygon class="ct" points="%s"/>' % (pp(P[3], P[2], U(P[2]), U(P[3])), pp(P[2], P[1], U(P[1]), U(P[2])), pp(*map(U, P))))
+            y -= h
+            g.append('<g class="tg"><rect x="%.1f" y="%.1f" width="%.1f" height="16" rx="2"/><text x="%.1f" y="%.1f">%s</text></g>'
+                     % (x - len(lab) * 3.4 - 6, y - 26, len(lab) * 6.8 + 12, x, y - 14.5, lab))
         lx, ly = _xj_iso(0, 1, cx, cy)
         g.append('<text class="ln" x="%.1f" y="%.1f">[%s]</text>' % (lx - 10, ly + 4, name))
         o.append('<g class="ly l%d">%s</g>' % (li, ''.join(g)))

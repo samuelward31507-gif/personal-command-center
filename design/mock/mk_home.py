@@ -351,6 +351,20 @@ def _pv_stack():
     for lx, ly in ((-60, -40), (50, 30), (20, -80)):
         X, o = .704 * lx - .704 * ly + 220, .278 * lx + .278 * ly
         guides += '<path class="th" d="M%.1f %.1f V%.1f"/>' % (X, ys[-1] + o, ys[0] + o)
+    # raised blocks standing up out of each slab, so the things on it pop out in 3D like Attio's drawing
+    def cube(lx, ly, y, sz, h):
+        P = lambda a, b: (.704 * a - .704 * b + 220, .278 * a + .278 * b + y)
+        p1, p2, p3, p4 = P(lx - sz, ly - sz), P(lx + sz, ly - sz), P(lx + sz, ly + sz), P(lx - sz, ly + sz)
+        up = lambda q: (q[0], q[1] - h)
+        poly = lambda *q: ' '.join('%.1f,%.1f' % t for t in q)
+        return ('<polygon class="cl" points="%s"/><polygon class="cr2" points="%s"/><polygon class="ct" points="%s"/>'
+                % (poly(p4, p3, up(p3), up(p4)), poly(p3, p2, up(p2), up(p3)), poly(up(p1), up(p2), up(p3), up(p4))))
+    blocks = [[(0, 0, 7, 34)], [(30, -10, 6, 24), (-62, 40, 5, 12)], [(-64, -32, 9, 16), (-15, -3, 9, 26), (45, -62, 9, 20)],
+              [(70, -4, 6, 22), (-60, -62, 4, 10)], [(25, 15, 15, 30), (-50, -40, 5, 12)], [(-30, 30, 6, 28), (40, -50, 4, 12)],
+              [(74, 30, 7, 44), (49, 50, 7, 30), (24, 66, 7, 20)], [(-60, -50, 5, 18), (40, -66, 5, 26), (58, 44, 5, 14), (-44, 62, 5, 22)]]
+    cubes = ''
+    pl_list = re.findall(r'<g class="pt8".*?</g></g>', plates)
+    plates = ''.join(pg + '<g class="cb8" style="--i:%d">%s</g>' % (k, ''.join(cube(a, b, ys[k], c, d) for a, b, c, d in blocks[k])) for k, pg in enumerate(pl_list))
     chips = ''
     for k, (y, (lx, ly)) in enumerate(zip(ys, pin)):
         X, Y = .704 * lx - .704 * ly + 220, .278 * lx + .278 * ly + y
@@ -362,7 +376,7 @@ def _pv_stack():
     defs = ('<defs><clipPath id="pvc"><rect x="-104" y="-104" width="208" height="208"/></clipPath>'
             '<pattern id="pvg" width="16" height="16" patternUnits="userSpaceOnUse"><circle class="dt" cx="8" cy="8" r="1"/></pattern>'
             '<pattern id="pvd" width="12" height="12" patternUnits="userSpaceOnUse"><circle class="dt" cx="6" cy="6" r="1.4"/></pattern></defs>')
-    return '<svg class="pv-d" viewBox="0 0 520 600" aria-hidden="true">%s%s%s%s<g class="chps">%s</g></svg>' % (defs, guides, plates, labels, chips)
+    return '<svg class="pv-d" viewBox="0 0 520 600" aria-hidden="true">%s%s%s<g class="cbs">%s</g>%s<g class="chps">%s</g></svg>' % (defs, guides, plates, cubes, labels, chips)
 
 BD = ('<section class="pv"><div class="pv-o"><p>Then we build whatever fixes it.</p></div>'
       '<div class="pv-p" data-sp><div class="w pv-g"><div class="pv-w">%s</div><div class="pv-a">%s</div></div></div>'
@@ -766,7 +780,7 @@ CSS = r'''
 .pv-d *{fill:none;stroke:#fff;stroke-width:1;vector-effect:non-scaling-stroke}.pv-d .gd{stroke:#3a3b40;stroke-dasharray:1.5 5}
 .pv-d .pt8{--c:calc(var(--p,1) - var(--i)*.126 + .03);--q:clamp(0,calc(var(--c)*13),1);--n:clamp(0,calc(1 - max(var(--c) - .06,.06 - var(--c))*9),1);--t:1;opacity:calc(var(--q)*(.5 + .5*var(--n)));
 transform:matrix(calc(1 - .296*var(--t)),calc(.278*var(--t)),calc(-.704*var(--t)),calc(1 - .722*var(--t)),220,calc(var(--y) - (1 - var(--q))*60 - var(--n)*16))}
-.pv-d .pt8 .pin{opacity:calc(.32 + .68*var(--n))}.pv-d .pt8 .gp path{stroke-opacity:calc(.05 + .13*var(--n))}.pv-d .th{stroke:#4a4b50;stroke-dasharray:2 4}
+.pv-d .pt8 .pin{opacity:calc(.32 + .68*var(--n))}.pv-d .cb8{--c:calc(var(--p,1) - var(--i)*.126 + .03);--q:clamp(0,calc(var(--c)*13),1);--n:clamp(0,calc(1 - max(var(--c) - .06,.06 - var(--c))*9),1);opacity:calc(var(--q)*(.18 + .82*var(--n)));transform:translateY(calc(-1px*((1 - var(--q))*60 + var(--n)*16)))}.pv-d .cb8 polygon{stroke:#fff;stroke-width:1;stroke-linejoin:round}.pv-d .cb8 .ct{fill:#2a2b2f}.pv-d .cb8 .cl{fill:#141416}.pv-d .cb8 .cr2{fill:#1d1e21}.pv-d .cb8:first-of-type{--q:1}.pv-d .pt8 .gp path{stroke-opacity:calc(.05 + .13*var(--n))}.pv-d .th{stroke:#4a4b50;stroke-dasharray:2 4}
 .pv-d .pt8:first-of-type{--t:clamp(0,calc(var(--p,1)*16 - .15),1);opacity:1;transform:matrix(calc(1 - .296*var(--t)),calc(.278*var(--t)),calc(-.704*var(--t)),calc(1 - .722*var(--t)),220,calc(290 + (var(--y) - 290)*var(--t)))}
 .pv-d .pt8>*{stroke-opacity:.7}.pv-d .pl{fill:rgba(16,16,16,calc(.55 + .4*var(--n)));stroke-opacity:calc(.34 + var(--n)*.66)}
 .pv-d .dt{fill:#fff;stroke:none}.pv-d .fg{fill:url(#pvg);stroke:none}.pv-d .fd{fill:url(#pvd);stroke:none}.pv-d .q{fill:#fff;stroke:none}.pv-d .ds{stroke-dasharray:2 5}.pv-d .nb{fill:#101010}.pv-d .ln{stroke-dasharray:3 4}.pv-d .dr{stroke-dasharray:0 7;stroke-linecap:round;stroke-width:2.2}.pv-d .pt8{will-change:transform,opacity}.pv-d .ed{fill:#0b0b0b;stroke-opacity:calc(.12 + var(--n)*.3)!important}.pv-d .chp{--c:calc(var(--p,1) - var(--i)*.126 + .03);opacity:clamp(0,calc(1 - max(var(--c) - .07,.05 - var(--c))*16),1);transform:translateY(calc((1 - clamp(0,calc(1 - max(var(--c) - .07,.05 - var(--c))*16),1))*8px))}.pv-d .chp path{stroke-opacity:.6}.pv-d .chp .cd{fill:#fff;stroke:none}.pv-d .chp .cr{fill:#101010;stroke:#fff;stroke-opacity:.75}.pv-d .chp text{opacity:1;fill:#fff;font:500 9.5px "Geist Mono",monospace;letter-spacing:.06em}
