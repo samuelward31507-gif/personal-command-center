@@ -6112,6 +6112,7 @@ CSS += open(pathlib.Path(__file__).with_name('v14.css')).read()
 CSS += open(pathlib.Path(__file__).with_name('v15.css')).read()
 CSS += open(pathlib.Path(__file__).with_name('v16.css')).read()
 CSS += open(pathlib.Path(__file__).with_name('v17.css')).read()
+CSS += open(pathlib.Path(__file__).with_name('v18.css')).read()
 (out / 'assets/light-pages.css').write_text(re.sub(r'(?<![\w"])Georgia', '"Newsreader",Georgia', CSS).strip() + '\n')
 V = hashlib.sha1(CSS.encode()).hexdigest()[:8]
 PCSS = 'light-pages.css?v=' + V
@@ -6391,7 +6392,7 @@ def fullpic(slug, body):
                 % (''.join('<li>%s</li>' % ap(s) for s in st[0]), ''.join('<li>%s</li>' % ap(s) for s in st[1])))
     qs = [q for q in _LQ.get(_LQN.get(slug, ''), []) + _GQ if miss(q[0])]
     if qs:
-        out += ('<section class="fx fx-q"><div class="w fx-i"><div class="fx-h"><p class="fu-lab">Working with us</p><h2>Everything else you&rsquo;d ask.</h2></div><dl class="fx-ql">%s</dl></div></section>'
+        out += ('<section class="fx fx-q"><div class="w fx-i"><div class="fx-h"><p class="fu-lab">Working with us</p><h2>Everything else you&rsquo;d ask.</h2></div><dl class="fx-ql">%s</dl><a class="fx-more" href="/questions">All questions</a></div></section>'
                 % ''.join('<div><dt>%s</dt><dd>%s</dd></div>' % (ap(q), ap(a)) for q, a in qs))
     if not out:
         return body

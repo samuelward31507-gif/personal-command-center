@@ -100,7 +100,10 @@ def _zk_section(lab, h2, txt, svg, fn, fb, fc):
             '<script>(function(){var g=document.currentScript.parentNode,v=g.querySelector(".zk-v");if(!v)return;var ss=g.querySelectorAll(".zk-s"),last=-9,L=v.querySelectorAll(".kL");'
             '[].forEach.call(L,function(l){[].forEach.call(l.querySelectorAll("path,line,polyline"),function(e){var c=e.getAttribute("class")||"";if(/kpl|kpd/.test(c))return;if(getComputedStyle(e).strokeDasharray!=="none")return;e.setAttribute("pathLength","1");e.classList.add("zd")})});'
             'function f(){var m=innerHeight*.6,i=-1,w=innerHeight*.38,sm=innerWidth<=860;for(var k=0;k<ss.length;k++){var t=ss[k].getBoundingClientRect().top;if(t<m)i=k;if(L[k])L[k].style.setProperty("--d",sm?1:Math.max(0,Math.min(1,(m+w-t)/w)).toFixed(3))}'
-            'if(i!==last){last=i;v.setAttribute("data-st",i);for(var k=0;k<ss.length;k++)ss[k].classList.toggle("on",k<=i)}requestAnimationFrame(f)}requestAnimationFrame(f)})();</script>'
+            'if(i!==last){last=i;v.setAttribute("data-st",i);for(var k=0;k<ss.length;k++)ss[k].classList.toggle("on",k<=i);pan(i)}requestAnimationFrame(f)}'
+            'var ph=innerWidth<=860,sv=v.querySelector("svg"),vb=sv&&sv.viewBox.baseVal,Z=1.12;if(ph&&vb&&vb.width){sv.style.width=Math.round(vb.width*Z)+"px";sv.style.maxWidth="none";v.classList.add("zk-pan")}'
+            'function pan(i){if(!ph||!vb||!vb.width)return;var l=L[Math.max(0,i)];if(!l)return;try{var b=l.getBBox()}catch(e){return}var W=v.clientWidth,cx=(b.x+b.width/2-vb.x)*Z,tx=b.width*Z>W-40?28-(b.x-vb.x)*Z:W/2-cx;tx=Math.min(0,Math.max(W-vb.width*Z,tx));sv.style.transform="translateX("+tx.toFixed(1)+"px)"}'
+            'pan(0);requestAnimationFrame(f)})();</script>'
             '</section>' % (lab, h2, txt, svg, fn, fb, fc))
 
 
