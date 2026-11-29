@@ -40,7 +40,7 @@ def _bq_hero():
     js = ('<script>(function(){var w=document.getElementById("bqw");if(!w)return;var S=["","o1","o1 o2","o1 o2 o3","o1 o2 o3 o4","o1 o2 o3 o4 o5"],T=[1400,1700,1700,1500,1900,3600],k=0;'
           'if(matchMedia("(prefers-reduced-motion: reduce)").matches){w.className+=" o1 o2 o3 o4 o5";return}'
           'function n(){w.className=w.className.replace(/ ?o\\d/g,"")+(S[k]?" "+S[k]:"");var t=T[k];k=(k+1)%S.length;setTimeout(n,t)}setTimeout(n,700)})()</script>')
-    return ('<section class="bq-hs"><div class="w bq-ht"><a class="hm-p" href="/free-audit">Booking<i></i></a><h1>Serious leads book themselves.</h1>'
+    return ('<section class="bq-hs"><div class="w bq-ht"><a class="hm-p" href="/free-audit">Booking<i></i></a><h1>Serious leads book<br>themselves.</h1>'
             '<div class="bq-hr"><p>They pick a time you&rsquo;re actually free, get a reminder the night before, and show up. You stop playing phone tag.</p><div class="cta">%s%s</div></div></div>'
             '<div class="w bq-hw">%s</div>%s</section>' % (BOOK, AUDITLINK, win, js))
 
