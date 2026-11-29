@@ -322,30 +322,30 @@ def _pv_stack():
     def dots_ring(cx, cy, r, n, rr=1.3):
         return ''.join('<circle class="dt" cx="%.1f" cy="%.1f" r="%.1f"/>' % (cx + r * _m.cos(2 * _m.pi * i / n), cy + r * _m.sin(2 * _m.pi * i / n), rr) for i in range(n))
     def inner(k):
-        if k == 0:   # getting found: a search radar
-            return ''.join(dots_ring(0, 0, r, int(r * .9)) for r in (22, 40, 58, 76, 94)) + '<rect class="q" x="-5" y="-5" width="10" height="10"/>'
+        if k == 0:   # getting found: a search radar, dotted rings
+            return ''.join('<circle class="dr" r="%d"/>' % r for r in (22, 40, 58, 76, 94)) + '<rect class="q" x="-5" y="-5" width="10" height="10"/>'
         if k == 1:   # front desk: three lines in, one point answered
-            g = ''.join('<circle class="dt" cx="%d" cy="%d" r="1"/>' % (x, y) for x in range(-96, 97, 16) for y in range(-96, 97, 16))
-            return g + ''.join('<path class="ln" d="M%d %d C%d %d %d %d 30 -10"/>' % (x, y, x / 2, y, 30, y / 2) for x, y in ((-104, -70), (-104, 30), (-40, 104))) + '<circle class="nb" cx="30" cy="-10" r="9"/><circle class="q" cx="30" cy="-10" r="3"/>'
+            return ('<rect class="fg" x="-100" y="-100" width="200" height="200"/>'
+                    + ''.join('<path class="ln" d="M%d %d C%d %d %d %d 30 -10"/>' % (x, y, x / 2, y, 30, y / 2) for x, y in ((-104, -70), (-104, 30), (-40, 104)))
+                    + '<circle class="nb" cx="30" cy="-10" r="9"/><circle class="q" cx="30" cy="-10" r="3"/>')
         if k == 2:   # calendar: a month, three booked
-            return ''.join('<rect class="%s" x="%d" y="%d" width="22" height="22" rx="3"/>' % ('q' if (c, r) in ((1, 1), (3, 2), (4, 0)) else '', -86 + c * 30, -76 + r * 30, ) for c in range(6) for r in range(5))
+            return ''.join('<rect class="%s" x="%d" y="%d" width="22" height="22" rx="3"/>' % ('q' if (c, r) in ((1, 1), (3, 2), (4, 0)) else '', -86 + c * 30, -76 + r * 30) for c in range(6) for r in range(5))
         if k == 3:   # quotes: the lines of a quote and the follow-up loop
             return ''.join('<path d="M-70 %d H%d"/>' % (y, w) for y, w in ((-62, 10), (-40, 60), (-22, 40), (-4, 70), (14, 30), (42, 66), (60, 20))) + '<rect class="ds" x="-88" y="-84" width="176" height="166" rx="12"/><circle class="q" cx="70" cy="-4" r="4"/>'
         if k == 4:   # money: a field of dots, one block paid
-            g = ''.join('<circle class="dt" cx="%d" cy="%d" r="1.4"/>' % (x, y) for x in range(-90, 91, 12) for y in range(-90, 91, 12) if x * x + y * y < 92 * 92)
-            return g + '<rect class="q" x="8" y="-2" width="34" height="34" rx="3"/>'
+            return '<circle class="fd" r="92"/><rect class="q" x="8" y="-2" width="34" height="34" rx="3"/>'
         if k == 5:   # after the job: one review rippling out
-            return ''.join('<circle class="ds" cx="-40" cy="40" r="%d"/>' % r for r in (16, 34, 52, 70)) + dots_ring(-40, 40, 88, 60) + '<circle class="q" cx="-40" cy="40" r="5"/>'
+            return ''.join('<circle class="ds" cx="-30" cy="30" r="%d"/>' % r for r in (16, 34, 52)) + '<circle class="dr" cx="-30" cy="30" r="70"/><circle class="q" cx="-30" cy="30" r="5"/>'
         if k == 6:   # team and office: the weekly report
             return '<path d="M-90 86 H90"/>' + ''.join('<rect class="%s" x="%d" y="%d" width="16" height="%d"/>' % ('q' if i == 6 else '', -84 + i * 25, 86 - h, h) for i, h in enumerate((30, 52, 40, 76, 62, 96, 130)))
         return ('<path d="M-60 -50 L40 -66 L58 44 L-44 62 Z"/><path class="ds" d="M-60 -50 L58 44 M40 -66 L-44 62"/>'
-                + ''.join('<circle class="nb" cx="%d" cy="%d" r="9"/><circle class="dt" cx="%d" cy="%d" r="2.4"/>' % (x, y, x, y) for x, y in ((-60, -50), (40, -66), (58, 44), (-44, 62))))
-    pin = [(0, 0), (30, -10), (14, -35), (70, -4), (25, 15), (-40, 40), (78, -44), (40, -66)]
+                + ''.join('<circle class="nb" cx="%d" cy="%d" r="9"/><circle class="q" cx="%d" cy="%d" r="2.4"/>' % (x, y, x, y) for x, y in ((-60, -50), (40, -66), (58, 44), (-44, 62))))
+    pin = [(0, 0), (30, -10), (14, -35), (70, -4), (25, 15), (-30, 30), (78, -44), (40, -66)]
     chip = ['SEARCH', 'REPLY &middot; 0:04', 'BOOKED', 'FOLLOWED UP', 'PAID', 'REVIEW', 'REPORT', 'YOURS']
     ys = [476 - k * 52 for k in range(8)]
     guides = ''.join('<path class="gd" d="M%d %d V%d"/>' % (x, ys[-1], ys[0]) for x in (68, 372)) + '<path class="gd" d="M220 %d V%d"/>' % (ys[-1] - 30, ys[0] + 30)
     guides += ''.join('<path class="gd" d="M220 %d L372 %d L220 %d L68 %d Z"/>' % (y - 60, y, y + 60, y) for y in (ys[-1] - 22, ys[0] + 22))
-    plates = ''.join('<g class="pt8" style="--i:%d;--y:%d"><rect class="ed" x="-93.6" y="-93.6" width="216" height="216"/><rect class="pl" x="-108" y="-108" width="216" height="216"/>%s</g>' % (k, y, inner(k)) for k, y in enumerate(ys))
+    plates = ''.join('<g class="pt8" style="--i:%d;--y:%d"><rect class="ed" x="-93.6" y="-93.6" width="216" height="216"/><rect class="pl" x="-108" y="-108" width="216" height="216"/><g clip-path="url(#pvc)">%s</g></g>' % (k, y, inner(k)) for k, y in enumerate(ys))
     chips = ''
     for k, (y, (lx, ly)) in enumerate(zip(ys, pin)):
         X, Y = .704 * lx - .704 * ly + 220, .278 * lx + .278 * ly + y
@@ -354,7 +354,10 @@ def _pv_stack():
                   '<rect class="cr" x="%.1f" y="%.1f" width="%.1f" height="18" rx="3"/><text x="%.1f" y="%.1f" text-anchor="middle">%s</text></g>'
                   % (k, X, Y, Y - 62, X, Y, X - w / 2, Y - 80, w, X, Y - 67.5, chip[k]))
     labels = ''.join('<text style="--i:%d" x="386" y="%d">%s</text>' % (k, y + 4, n.upper()) for k, (y, (n, _, _, _, _)) in enumerate(zip(ys, PARTS)))
-    return '<svg class="pv-d" viewBox="0 0 520 600" aria-hidden="true">%s%s%s<g class="chps">%s</g></svg>' % (guides, plates, labels, chips)
+    defs = ('<defs><clipPath id="pvc"><rect x="-104" y="-104" width="208" height="208"/></clipPath>'
+            '<pattern id="pvg" width="16" height="16" patternUnits="userSpaceOnUse"><circle class="dt" cx="8" cy="8" r="1"/></pattern>'
+            '<pattern id="pvd" width="12" height="12" patternUnits="userSpaceOnUse"><circle class="dt" cx="6" cy="6" r="1.4"/></pattern></defs>')
+    return '<svg class="pv-d" viewBox="0 0 520 600" aria-hidden="true">%s%s%s%s<g class="chps">%s</g></svg>' % (defs, guides, plates, labels, chips)
 
 BD = ('<section class="pv"><div class="pv-o"><p>Then we build whatever fixes it.</p></div>'
       '<div class="pv-p" data-sp><div class="w pv-g"><div class="pv-w">%s</div><div class="pv-a">%s</div></div></div>'
@@ -479,14 +482,14 @@ HERO = ('<section class="hm"><div class="w hm-t"><a class="hm-p" href="/free-aud
         '<h1>Find out what your business is losing.</h1>'
         '<p class="sub">We take your business apart, put a number on what&rsquo;s costing you jobs and hours, and build systems made for it.</p>'
         '<div class="cta"><a class="btn q" href="/free-audit">See what we check</a><a class="btn" %s>Book your free audit</a></div></div>'
-        '<div class="hm-x" data-sp data-live="9,7,7,7,7" data-from="2,2"><div class="hm-y"><div class="w hm-s"><div class="hm-w"><div class="hm-b"><i></i><i></i><i></i>@@MARK@@<b>Cinder Revenue</b><em>Example business, sample data</em></div>'
+        '<div class="hm-x" data-live="9,7,7,7,7" data-from="2,2"><div class="hm-y"><div class="w hm-s"><div class="hm-w"><div class="hm-b"><i></i><i></i><i></i>@@MARK@@<b>Cinder Revenue</b><em>Example business, sample data</em></div>'
         '<div class="hm-g"><div class="hm-l"><p>Seven parts of the business</p>%s</div>'
         '<div class="hm-m"><div class="hm-v on" data-sc="0" data-s="-1" data-f="-1"><div class="hm-h"><div><h2>Where the jobs went</h2><p>100 leads in the last 30 days. 34 became paid jobs.</p></div><span>[Audit complete]</span></div>%s</div>@@VIEWS@@</div>'
         '<div class="hm-r"><p>Fix first</p>%s</div></div>'
         '</div></div>@@SAT@@</div></div></section>'
         % (CAL, ''.join('<div class="%s" style="--k:%d"><span>%s</span><b class="%s">%s</b></div>' % ('on' if on else '', k, a, 'f' if b == 'Fine' else '', b) for k, (a, b, on) in enumerate(_HM_SIDE)),
            _hm_chart(), ''.join('<div style="--k:%d"><span>%s</span><b>%s</b><em>%s</em><u>%s</u></div>' % (k, a, c, b, d) for k, (a, b, c, d) in enumerate(_HM_FIND))))
-HERO = HERO.replace('@@SAT@@', _HM_SAT)
+HERO = HERO.replace('@@SAT@@', '')
 HERO = HERO.replace('@@MARK@@', mark)
 # the window walks through the fixes on its own: each screen shows the leak the audit found, then the system handling it, step by step
 def _hm_view(n, side, find, tag, title, figure, body, fix):
@@ -756,11 +759,11 @@ CSS = r'''
 .pv-a{position:sticky;top:0;height:100vh;display:flex;align-items:center;justify-content:center}
 .pv-d{width:min(620px,100%);height:auto;max-height:78vh;overflow:visible}
 .pv-d *{fill:none;stroke:#fff;stroke-width:1;vector-effect:non-scaling-stroke}.pv-d .gd{stroke:#3a3b40;stroke-dasharray:1.5 5}
-.pv-d .pt8{--c:calc(var(--p,1) - var(--i)*.126 + .03);--q:clamp(0,calc(var(--c)*13),1);--n:clamp(0,calc(1 - max(var(--c) - .06,.06 - var(--c))*9),1);--t:1;opacity:var(--q);
+.pv-d .pt8{--c:calc(var(--p,1) - var(--i)*.126 + .03);--q:clamp(0,calc(var(--c)*13),1);--n:clamp(0,calc(1 - max(var(--c) - .06,.06 - var(--c))*9),1);--t:1;opacity:calc(var(--q)*(.5 + .5*var(--n)));
 transform:matrix(calc(1 - .296*var(--t)),calc(.278*var(--t)),calc(-.704*var(--t)),calc(1 - .722*var(--t)),220,calc(var(--y) - (1 - var(--q))*60))}
 .pv-d .pt8:first-of-type{--t:clamp(0,calc(var(--p,1)*16 - .15),1);opacity:1;transform:matrix(calc(1 - .296*var(--t)),calc(.278*var(--t)),calc(-.704*var(--t)),calc(1 - .722*var(--t)),220,calc(290 + (var(--y) - 290)*var(--t)))}
-.pv-d .pt8>*{stroke-opacity:calc(.2 + var(--n)*.5)}.pv-d .pl{fill:rgba(16,16,16,.93);stroke-opacity:calc(.34 + var(--n)*.66)}
-.pv-d .dt{fill:#fff;stroke:none;fill-opacity:calc(.3 + var(--n)*.6)}.pv-d .q{fill:#fff;stroke:none;fill-opacity:calc(.4 + var(--n)*.6)}.pv-d .ds{stroke-dasharray:2 5}.pv-d .nb{fill:#101010}.pv-d .ln{stroke-dasharray:3 4}.pv-d .ed{fill:#0b0b0b;stroke-opacity:calc(.12 + var(--n)*.3)!important}.pv-d .chp{--c:calc(var(--p,1) - var(--i)*.126 + .03);opacity:clamp(0,calc(1 - max(var(--c) - .07,.05 - var(--c))*16),1);transform:translateY(calc((1 - clamp(0,calc(1 - max(var(--c) - .07,.05 - var(--c))*16),1))*8px))}.pv-d .chp path{stroke-opacity:.6}.pv-d .chp .cd{fill:#fff;stroke:none}.pv-d .chp .cr{fill:#101010;stroke:#fff;stroke-opacity:.75}.pv-d .chp text{opacity:1;fill:#fff;font:500 9.5px "Geist Mono",monospace;letter-spacing:.06em}
+.pv-d .pt8>*{stroke-opacity:.7}.pv-d .pl{fill:rgba(16,16,16,.93);stroke-opacity:calc(.34 + var(--n)*.66)}
+.pv-d .dt{fill:#fff;stroke:none}.pv-d .fg{fill:url(#pvg);stroke:none}.pv-d .fd{fill:url(#pvd);stroke:none}.pv-d .q{fill:#fff;stroke:none}.pv-d .ds{stroke-dasharray:2 5}.pv-d .nb{fill:#101010}.pv-d .ln{stroke-dasharray:3 4}.pv-d .dr{stroke-dasharray:0 7;stroke-linecap:round;stroke-width:2.2}.pv-d .pt8{will-change:transform,opacity}.pv-d .ed{fill:#0b0b0b;stroke-opacity:calc(.12 + var(--n)*.3)!important}.pv-d .chp{--c:calc(var(--p,1) - var(--i)*.126 + .03);opacity:clamp(0,calc(1 - max(var(--c) - .07,.05 - var(--c))*16),1);transform:translateY(calc((1 - clamp(0,calc(1 - max(var(--c) - .07,.05 - var(--c))*16),1))*8px))}.pv-d .chp path{stroke-opacity:.6}.pv-d .chp .cd{fill:#fff;stroke:none}.pv-d .chp .cr{fill:#101010;stroke:#fff;stroke-opacity:.75}.pv-d .chp text{opacity:1;fill:#fff;font:500 9.5px "Geist Mono",monospace;letter-spacing:.06em}
 .pv-d text{--c:calc(var(--p,1) - var(--i)*.126 + .03);fill:#fff;stroke:none;font:500 9.5px "Geist Mono",monospace;letter-spacing:.06em;opacity:clamp(0,calc(1 - max(var(--c) - .06,.06 - var(--c))*14),1)}
 .pv-d text:first-of-type{opacity:calc(clamp(0,calc(var(--p,1)*16 - .6),1)*clamp(0,calc(1 - max(var(--c) - .06,.06 - var(--c))*14),1))}
 .pv-e{display:flex;align-items:center;justify-content:space-between;gap:24px;flex-wrap:wrap;padding:clamp(56px,6vw,110px) var(--pad) clamp(90px,9vw,170px);box-sizing:border-box}.pv-e p{margin:0;font-size:14.5px;color:#7f8187}
@@ -777,7 +780,7 @@ transform:matrix(calc(1 - .296*var(--t)),calc(.278*var(--t)),calc(-.704*var(--t)
 .rsp::before,.rsp::after{content:"";position:absolute;top:-3px;width:5px;height:5px;background:#55575d;box-shadow:0 58px 0 #55575d}.rsp::before{left:-3px}.rsp::after{right:-3px}
 @media(max-width:860px){.pv::before,.pv::after{left:var(--pad);right:var(--pad)}}
 /* past the top, the audit window steps back and three small windows come out from behind it, each filling in as you scroll */
-.hm{overflow:visible;overflow-x:clip}
+.hm{overflow:visible;overflow-x:clip}.hm-x .hm-s{width:min(1640px,calc(100vw - 64px))}
 .hm-q{display:none}
 .hm-x.sp-live{height:155vh}.hm-x.sp-live .hm-y{position:sticky;top:0;height:100vh;display:flex;align-items:flex-start;justify-content:center;padding-top:clamp(84px,12vh,130px);box-sizing:border-box}
 .hm-x.sp-live .hm-s{padding-bottom:0}.hm-x.sp-live .hm-w{transform:scale(calc(1 - min(var(--p,0)*2,1)*.2));transform-origin:50% 45%}
