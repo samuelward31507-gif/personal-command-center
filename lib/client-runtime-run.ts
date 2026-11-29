@@ -154,6 +154,16 @@ export async function clientMissedCall(sql: Sql, c: Client, caller: string): Pro
   void emitEvent(c.setup, c.projectId, "lead.new", { customer: { id: t.id, name: "", phone: e164(caller) }, source: "missed_call" });
 }
 
+/** A missed caller's voicemail, written down by Twilio: it goes in their conversation and the owner hears about it. */
+export async function clientVoicemail(sql: Sql, c: Client, caller: string, words: string): Promise<boolean> {
+  const text = words.replace(/\s+/g, " ").trim().slice(0, 1200);
+  if (!text) return false;
+  const t = await thread(sql, c, caller, "missed_call");
+  await log(sql, c, t.id, "in", "system", `Voicemail: "${text}"`);
+  await alertOwner(c, ownerAlert("missed", e164(caller), `They left a voicemail: "${text.slice(0, 220)}"`), t.id, sql);
+  return true;
+}
+
 /** Open estimate times on the client's calendar, or null when it isn't connected (then the booking link is used). */
 async function openSlots(sql: Sql, c: Client, lang: Lang): Promise<Slot[] | null> {
   const cal = await clientCalendar(sql, c.projectId).catch(() => null);

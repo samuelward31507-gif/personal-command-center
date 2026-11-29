@@ -1,4 +1,4 @@
-import { e164, wasMissed, missedCallText, afterDialTwiml } from "@/lib/missed-call";
+import { e164, wasMissed, missedCallText, afterDialTwiml, voicemailTwiml, voicemailUrl } from "@/lib/missed-call";
 import { readTwilioRequest, sendSms, twilioConfigured, twiml } from "@/lib/twilio";
 import { sendAlert } from "@/lib/notify";
 import { neon } from "@neondatabase/serverless";
@@ -18,6 +18,7 @@ export async function POST(request: Request) {
     const missedC = wasMissed(p.DialCallStatus, false);
     const callerC = e164(p.From ?? "");
     if (missedC && callerC) await clientMissedCall(sql, client, callerC).catch(e => console.error("Client missed call failed", e));
+    if (missedC && callerC) return twiml(voicemailTwiml(client.setup.display_name || "us", voicemailUrl(request)));
     return twiml(afterDialTwiml(missedC, client.setup.display_name || "us"));
   }
   const business = process.env.CINDER_BUSINESS_NAME?.trim() || "Cinder Revenue Company";
