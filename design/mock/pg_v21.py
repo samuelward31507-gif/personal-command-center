@@ -106,7 +106,7 @@ def _fq_tree():
                '<path class="kp0" d="M380 %d V292"/><text class="kn" x="388" y="262">NO</text>' % (Y + 22), box(320, 292, 120, 'POLITE NO', 'UNDER $3,000')]
     lay[2] += ['<path class="kp0" d="M426 %d H484"/><text class="kn c w" x="455" y="%d">YES</text>' % (Y, Y - 6), dia(530, Y, 'WHEN?'),
                '<path class="kp0" d="M530 %d V146"/><text class="kn" x="538" y="168">LATER</text>' % (Y - 22), box(462, 106, 136, 'FOLLOW-UP', 'CLOSER TO THE DATE')]
-    lay[3] += ['<path class="kp0" d="M576 %d H624"/><text class="kn c w" x="600" y="%d">SOON</text>' % (Y, Y - 6), box(624, Y - 20, 150, 'ESTIMATE BOOKED', '+ EVERY ANSWER', ' w')]
+    lay[3] += ['<path class="kp0" d="M576 %d H624"/><text class="kn c w" x="600" y="%d">SOON</text>' % (Y, Y - 6), box(624, Y - 20, 150, 'ESTIMATE BOOKED', '+ EVERY ANSWER', ' w'), '<circle class="kdot" r="4"><animateMotion dur="3.4s" repeatCount="indefinite" keyPoints="0;1;1" keyTimes="0;.8;1" calcMode="linear" path="M136 %d H624"/></circle>' % Y]
     layers = ''.join('<g class="kL k%d">%s</g>' % (k, ''.join(v)) for k, v in lay.items())
     svg = '<svg viewBox="30 90 760 260" aria-hidden="true">%s</svg>' % layers
     steps = [('Is it in your area?', 'The address is checked against the area you set. Too far out gets a polite no before anyone drives.'),

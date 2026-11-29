@@ -51,7 +51,7 @@ def _dm_hero():
     hs = ('<script>(function(){var h=document.querySelector(".dm-h");if(!h||/[?&]motion=off/.test(location.search))return;var t=0;'
           'function f(){t=0;var p=Math.max(0,Math.min(1,scrollY/(innerHeight*.75)));h.style.setProperty("--hp",p.toFixed(3))}'
           'addEventListener("scroll",function(){if(!t){t=1;requestAnimationFrame(f)}},{passive:true});f()})();</script>')
-    return ('<section class="dm-h dm-dk"><div class="w dm-ht"><div><a class="hm-p" href="/free-audit">Messages and DMs<i></i></a><h1>Every message gets a reply.</h1></div>'
+    return ('<section class="dm-h dm-lt"><div class="w dm-ht"><div><a class="hm-p" href="/free-audit">Messages and DMs<i></i></a><h1>Every message gets a reply.</h1></div>'
             '<div><p class="sub">Facebook, Instagram and your Google profile land in one inbox. Each message gets a reply in seconds, your questions get asked, and a time gets offered.</p>'
             '<div class="cta">%s%s</div></div></div>'
             '<div class="w dm-stg" data-live="7,7,5" data-from="5,2"><div class="dm-tsw" aria-hidden="true">%s</div><div class="zz-win dm-win"><div class="zz-bar"><i></i><i></i><i></i>%s<b>Cinder Revenue</b><span>Inbox</span><em>Example business, sample data</em></div>'
@@ -232,4 +232,24 @@ def _dm_typing():
             '<p class="dv-c">Every message gets a reply in seconds, and a quiet one gets a nudge the next day.</p></div></section>')
 
 
-SOCIAL = (_dm_hero() + _dm_stream() + _dm_grid() + _dm_stack() + _dm_questions() + _dm_steps() + _dm_typing() + _dm_follow() + _dm_end() + CL + _zs_script())
+def _dm_settings():
+    # grey: a desktop settings window. Tick the questions on the left; the live preview on the right follows.
+    Q = [('dq1', 'What kind of job is it?', 'A repair, out back.', True), ('dq2', 'What&rsquo;s the address?', '22 Ridge Rd.', True),
+         ('dq3', 'How soon do you need it?', 'This week if you can.', True), ('dq4', 'Can you send a photo?', '[Photo]', False),
+         ('dq5', 'Do you have a budget in mind?', 'Around $5k.', False)]
+    boxes = ''.join('<input type="checkbox" id="%s"%s>' % (i, ' checked' if c else '') for i, _, _, c in Q)
+    rows = ''.join('<label class="dq-o" for="%s"><u></u><i></i><span>%s</span><em>%s</em></label>' % (i, q, 'Asked' if c else 'Off') for i, q, _, c in Q)
+    conv = ''.join('<div class="dq-m %s"><p class="o">%s</p><p class="c">%s</p></div>' % (i, q, a) for i, q, a, _ in Q)
+    return ('<section class="dq dq-win">%s<div class="w dq-i"><div class="dq-l"><p class="fu-lab">Your questions</p><h2>Asked your way, in your order, every time.</h2>'
+            '<p>Tick what you want to know before anything books. The preview follows.</p></div>'
+            '<div class="zz-win dq-w"><div class="zz-bar"><i></i><i></i><i></i>%s<b>Cinder Revenue</b><span>Settings &middot; Messages</span><em>Example business, sample data</em></div>'
+            '<div class="dq-g"><div class="dq-set"><p class="dq-k">Ask before anything books</p><div class="dq-ls">%s</div>'
+            '<p class="dq-k">Then</p><div class="dq-then"><b>Offer two open times</b><span>From your calendar</span></div>'
+            '<p class="dq-x">You set your own, and change them by sending us a text.</p></div>'
+            '<div class="dq-pv"><p class="dq-k">Preview &middot; Instagram</p><div class="dq-cv"><p class="c">Hi, do you do repairs?</p><p class="o">We do. Happy to help.</p>%s'
+            '<p class="o dq-end">Thursday at 10 or Friday at 2?</p></div></div></div></div></div></section>' % (boxes, _MK, rows, conv))
+
+
+SOCIAL = (_dm_hero() + _dm_grid() + _dm_stack() + _dm_seq()
+          + _dm_typing() + _dm_stream() + _dm_settings() + _dm_end() + CL + _zs_script())
+SOCIAL = _with_bk(SOCIAL, _bk_bubbles())
