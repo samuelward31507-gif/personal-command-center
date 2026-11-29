@@ -668,3 +668,12 @@ button.k-hl-c { cursor: pointer; transition: background var(--k-fast) var(--k-ea
 .shell .le .lrow .le-what { font: 500 14.5px/1.4 var(--k-f); color: var(--k-t1); padding-left: 8px; }
 .shell .le .lrow :is(input, .inwrap):not(.le-what) { font-variant-numeric: tabular-nums; }
 .shell .le .tax input { width: 56px; height: 32px; border: 1px solid var(--k-line); border-radius: 7px; text-align: right; padding: 0 8px; font: 400 13.5px var(--k-f); }
+
+/* Tables, Attio pass: group rows read as quiet labels, not grey bands; row actions appear on hover (the Next step
+   column already says what to do); names a touch lighter. Touch screens keep the buttons visible. */
+.k-tbl tr.k-grp td { height: 30px; background: #fff !important; border-bottom: 1px solid var(--k-line); padding-top: 4px; vertical-align: bottom; font: 500 12px/1 var(--k-f); color: var(--k-t3); }
+.k-tbl tr.k-grp b { font-weight: 550; color: var(--k-t2); }
+@media (hover: hover) { .k-tbl td.act .k-btn { opacity: 0; transition: opacity .12s; } .k-tbl tr:hover td.act .k-btn, .k-tbl tr.sel td.act .k-btn, .k-tbl tr:focus-within td.act .k-btn { opacity: 1; } }
+.k-tbl td.act .k-btn { height: 26px; padding: 0 10px; font-size: 12.5px; }
+.k-tbl tbody td b, .k-tbl .k-name { font-weight: 500; }
+.k-tbl .ck input { opacity: .55; } .k-tbl tr:hover .ck input, .k-tbl .ck input:checked { opacity: 1; }
