@@ -12,8 +12,8 @@ _ST = '&#9733;'
 def _xv_win():
     people = [('Dana R.', 'Reviewed', 'g', _ST * 5, 'Today'), ('Marcus T.', 'Reminder in 2 days', 'b', '', 'Yesterday'), ('Priya S.', 'Asked', 'b', '', 'Yesterday'),
               ('Owen B.', 'Reviewed', 'g', _ST * 5, 'Mon'), ('Lena K.', 'Paused by you', '', '', 'Mon'), ('Chris M.', 'Asked', 'b', '', 'Sun')]
-    ls = ''.join('<div class="xv-p%s"><i>%s</i><div><b>%s</b><span class="ak-chip %s">%s</span></div><em>%s</em><u>%s</u></div>'
-                 % (' on' if k == 1 else '', a[0], a, c, s, d, st) for k, (a, s, c, st, d) in enumerate(people))
+    ls = ''.join('<div class="xv-p r%d%s"><i>%s</i><div><b>%s</b><span class="ak-chip %s c%d">%s</span></div><em>%s</em><u class="u%d">%s</u></div>'
+                 % (k, ' on' if k == 1 else '', a[0], a, c, k, s, d, k, st) for k, (a, s, c, st, d) in enumerate(people))
     steps = [('Trigger', 'Job marked done', 'Pine Rd &middot; Marcus T.', 'check', 'g'),
              ('Step 1 &middot; 2 hours later', 'Thank-you text with your review link', 'Hi Marcus, thanks for having us out today. If you have a minute, a quick review helps a lot: g.page/r/&hellip;', 'msg', 'b'),
              ('Wait 3 days', '', '', '', ''),
@@ -24,9 +24,14 @@ def _xv_win():
         if not t:
             st += '<div class="xv-w"><i></i><span>%s</span></div>' % lab
             continue
-        st += '<div class="xv-s"><p>%s</p><div class="ak-card">%s<div><b>%s</b>%s</div></div></div>' % (lab, ak_ic(ic, c), t, ('<span>%s</span>' % x) if x else '')
+        st += '<div class="xv-s s%d"><p>%s</p><div class="ak-card">%s<div><b>%s</b>%s</div></div></div>' % (k, lab, ak_ic(ic, c), t, ('<span>%s</span>' % x) if x else '')
     body = ('<div class="xv-wb"><div class="xv-l"><div class="xv-lh"><b>Review asks</b><span class="ak-chip">This week &middot; 14</span></div>%s</div><div class="xv-r"><div class="xv-rh"><b>Marcus T.</b><span>Pine Rd &middot; New install</span></div>%s</div></div>' % (ls, st))
-    return ak_win(body, 'Reviews', cls='xv-win')
+    toast = '<div class="xv-toast ak-h">%s<div><b>New review from Owen B.</b><span>%s &middot; &ldquo;On time and spotless.&rdquo;</span></div></div>' % (ak_ic('star', 'o'), _ST * 5)
+    steps = [['wait', 900], ['add', '.xv-s.s3', 'hi', 700], ['add', '.xv-s.s1', 'dim', 300], ['wait', 600], ['text', '.c1', 'Reviewed', 0], ['rm', '.c1', 'b', 0], ['add', '.c1', 'g', 0],
+             ['text', '.u1', '\u2605' * 5, 900],
+             ['move', '.r4', 900], ['click', '.r4'], ['rm', '.r1', 'on', 0], ['add', '.r4', 'on', 300], ['text', '.c4', 'Ask sent just now', 0], ['add', '.c4', 'b', 1000],
+             ['add', '.xv-toast', 'on', 1400], ['move', '.xv-toast', 900], ['wait', 1600], ['cur', 90, 92, 700], ['wait', 800]]
+    return ak_win(ak_play(body + toast, steps, cls='xv-pl'), 'Reviews', cls='xv-win')
 
 
 def _xv_trio():

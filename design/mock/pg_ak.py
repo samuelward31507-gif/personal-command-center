@@ -122,7 +122,7 @@ def ak_cards(h2, sub, cards, cls=''):
         ic, col, t, x = c
         return '<div class="ak-kc">%s<b>%s</b><p>%s</p><em>%s Cinder</em></div>' % (ak_ic(ic, col), t, x, _MK)
     half = (len(cards) + 1) // 2
-    r1 = ''.join(card(c) for c in cards[:half]); r2 = ''.join(card(c) for c in cards[half:])
+    r1 = ''.join(card(c) for c in cards); r2 = ''.join(card(c) for c in cards[half:] + cards[:half])   # each row long enough that no card shows twice on screen
     return ('<section class="ak-k %s"><div class="w ak-ki"><h2 class="ak-t c">%s</h2><p class="ak-ks">%s</p></div>'
             '<div class="ak-kw"><div class="ak-kr"><div class="ak-kt">%s%s</div></div><div class="ak-kr rev"><div class="ak-kt">%s%s</div></div></div></section>'
             % (cls, h2, sub, r1, r1, r2, r2))
@@ -143,6 +143,14 @@ def ak_faq(title, items, cls=''):
     return '<section class="ak-fa %s"><div class="w ak-fai"><h2 class="ak-t">%s</h2><div>%s</div></div></section>' % (cls, title, qs)
 
 
+def ak_play(inner, steps, cls=''):
+    # a product video drawn live: a cursor moves, clicks, types and drags across the real interface, then it loops.
+    # steps: ["move", sel, ms] ["click", sel] ["type", sel, text, ms] ["add", sel, cls, ms] ["rm", sel, cls, ms] ["text", sel, html, ms]
+    #        ["wait", ms] ["drag", sel, into_sel, ms, before_sel] ["style", sel, prop, value, ms] ["cur", x%, y%, ms]
+    import json, html as _h
+    return '<div class="ak-pl %s" data-s="%s">%s</div>' % (cls, _h.escape(json.dumps(steps), quote=True), inner)
+
+
 def ak_js():
     # tabs cycle on their own until someone clicks; chapter list follows the scroll; counters run once in view
     return ('<script>(function(){'
@@ -156,6 +164,28 @@ def ak_js():
             'document.querySelectorAll(".ak-type").forEach(function(e){var P=e.dataset.p.split("|"),k=0,i=0,del=false;if(matchMedia("(prefers-reduced-motion: reduce)").matches){e.textContent=P[0];return}'
             'function t(){var w=P[k];if(!del){i++;e.textContent=w.slice(0,i);if(i>=w.length){del=true;return setTimeout(t,2600)}return setTimeout(t,38)}'
             'i-=3;e.textContent=w.slice(0,Math.max(i,0));if(i<=0){del=false;i=0;k=(k+1)%P.length;return setTimeout(t,400)}setTimeout(t,14)}t()});'
+            'var CUR=\'<svg viewBox="0 0 24 24"><path d="M5 3l13 8.5-5.6 1.2 3.4 6.6-2.6 1.3-3.4-6.6L5 18z"/></svg>\';'
+            'document.querySelectorAll(".ak-pl").forEach(function(R){var S;try{S=JSON.parse(R.dataset.s)}catch(e){return}var init=R.innerHTML,cur,i=0,run=false,vis=false,T;'
+            'if(matchMedia("(prefers-reduced-motion: reduce)").matches)return;'
+            'function setup(){cur=document.createElement("i");cur.className="ak-cur";cur.innerHTML=CUR;R.appendChild(cur);put(R.clientWidth*.82,R.clientHeight*.86,0)}'
+            'function put(x,y,ms){cur.style.transition=ms?"transform "+ms+"ms cubic-bezier(.45,.05,.25,1)":"none";cur.style.transform="translate("+x+"px,"+y+"px)"}'
+            'function q(x){return R.querySelector(x)}function at(e){var a=e.getBoundingClientRect(),b=R.getBoundingClientRect();return[a.left-b.left+Math.min(a.width*.5,60),a.top-b.top+a.height*.6]}'
+            'function go(ms){T=setTimeout(nx,ms)}'
+            'function nx(){if(!vis){run=false;return}if(i>=S.length){i=0;R.innerHTML=init;setup();return go(500)}var s=S[i++],t=s[0],e;'
+            'if(t=="move"){e=q(s[1]);if(e){var p=at(e);put(p[0],p[1],s[2]||700)}return go((s[2]||700)+90)}'
+            'if(t=="cur"){put(R.clientWidth*s[1]/100,R.clientHeight*s[2]/100,s[3]||700);return go((s[3]||700)+90)}'
+            'if(t=="click"){cur.classList.add("dn");e=s[1]&&q(s[1]);if(e){e.classList.add("ak-pr");setTimeout(function(){e.classList.remove("ak-pr")},240)}setTimeout(function(){cur.classList.remove("dn")},200);return go(300)}'
+            'if(t=="type"){e=q(s[1]);if(!e)return go(0);var x=s[2],k=0;e.textContent="";e.classList.add("ak-ty");(function f(){e.textContent=x.slice(0,++k);if(k<x.length)T=setTimeout(f,s[3]||34);else{e.classList.remove("ak-ty");go(350)}})();return}'
+            'if(t=="add"||t=="rm"){R.querySelectorAll(s[1]).forEach(function(z){z.classList[t=="add"?"add":"remove"](s[2]||"on")});return go(s[3]==null?380:s[3])}'
+            'if(t=="text"){e=q(s[1]);if(e)e.innerHTML=s[2];return go(s[3]==null?300:s[3])}'
+            'if(t=="style"){e=q(s[1]);if(e)e.style[s[2]]=s[3];return go(s[4]==null?300:s[4])}'
+            'if(t=="wait")return go(s[1]);'
+            'if(t=="drag"){e=q(s[1]);var to=q(s[2]);if(!e||!to)return go(0);var a=e.getBoundingClientRect(),b4=s[4]?q(s[4]):null;if(s[5])e.style.left=s[5];to.insertBefore(e,b4);var b=e.getBoundingClientRect(),dx=a.left-b.left,dy=a.top-b.top,ms=s[3]||900;'
+            'e.style.transition="none";e.style.transform="translate("+dx+"px,"+dy+"px)";e.classList.add("ak-lift");e.getBoundingClientRect();'
+            'var p=at(e);put(p[0]+dx,p[1]+dy,0);cur.getBoundingClientRect();e.style.transition="transform "+ms+"ms cubic-bezier(.45,.05,.25,1)";e.style.transform="none";put(p[0],p[1],ms);'
+            'setTimeout(function(){e.classList.remove("ak-lift");cur.classList.remove("dn")},ms);return go(ms+120)}'
+            'go(0)}'
+            'setup();new IntersectionObserver(function(es){es.forEach(function(x){vis=x.isIntersecting;if(vis&&!run){run=true;clearTimeout(T);T=setTimeout(nx,400)}})},{threshold:.3}).observe(R)});'
             'var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add("in");io.unobserve(e.target)}})},{threshold:.25});'
             'document.querySelectorAll(".ak-in").forEach(function(e){io.observe(e)})'
             '})()</script>')

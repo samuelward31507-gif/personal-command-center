@@ -25,15 +25,39 @@ def _xi_bars(vals, col, w=150, h=50, stack=None):
     return '<svg viewBox="0 0 %d %d" class="xi-sp">%s</svg>' % (w, h, o)
 
 
+def _xi_chart(kind, vals, col, labels, w=232, h=92, area=False):
+    # a small but complete chart: light gridlines, axis labels, the line or bars, the last value marked
+    mx = max(vals) * 1.12; n = len(vals); o = []
+    for g in range(4):
+        y = 6 + (h - 24) * g / 3.0
+        o.append('<line x1="0" x2="%d" y1="%.1f" y2="%.1f" class="gl"/>' % (w, y, y))
+    X = lambda i: 8 + (w - 16) * i / (n - 1.0) if kind == 'line' else 4 + (w - 8) * (i + .5) / n
+    Y = lambda v: 6 + (h - 24) * (1 - v / mx)
+    if kind == 'line':
+        d = 'M' + ' L'.join('%.1f %.1f' % (X(i), Y(v)) for i, v in enumerate(vals))
+        if area:
+            o.append('<path d="%s L%.1f %d L%.1f %d Z" fill="%s" opacity=".12"/>' % (d, X(n - 1), h - 18, X(0), h - 18, col))
+        o.append('<path d="%s" fill="none" stroke="%s" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>' % (d, col))
+        o.append('<circle cx="%.1f" cy="%.1f" r="3.5" fill="#fff" stroke="%s" stroke-width="2"/>' % (X(n - 1), Y(vals[-1]), col))
+    else:
+        bw = (w - 8) / n * .58
+        for i, v in enumerate(vals):
+            o.append('<rect x="%.1f" y="%.1f" width="%.1f" height="%.1f" rx="2" fill="%s" opacity="%.2f"/>' % (X(i) - bw / 2, Y(v), bw, h - 18 - Y(v), col, .3 + .7 * (i == n - 1) + .25 * (i < n - 1)))
+    for i, l in labels:
+        o.append('<text x="%.1f" y="%d" class="al">%s</text>' % (X(i), h - 4, l))
+    return '<svg viewBox="0 0 %d %d" class="xi-ch2">%s</svg>' % (w, h, ''.join(o))
+
+
 def _xi_hero():
     rings = ''.join('<circle cx="600" cy="420" r="%d"/>' % r for r in range(110, 760, 46))
     bg = '<svg class="xi-rings" viewBox="0 0 1200 840" preserveAspectRatio="xMidYMid slice" aria-hidden="true">%s</svg>' % rings
-    cards = [('tl', 'Days to get paid', '4.2', _xi_spark([14, 13, 11, 12, 9, 8, 7, 5.5, 4.2], '#266df0'), '#266df0'),
-             ('tc', 'Paid this month', '$18,420', _xi_bars([4, 5, 5.5, 6.5, 7, 8.5], '#6e56cf'), '#6e56cf'),
-             ('tr', 'Reminders sent', '23 this week', _xi_bars([2, 3, 2.5, 4, 3.5, 5, 4.5, 6, 5.5], '#e8833a'), '#e8833a'),
-             ('bl', 'Overdue', '2 invoices', '<div class="xi-pk"><i style="--w:.5"></i><i style="--w:.75"></i><i class="k" style="--w:.95"></i><i style="--w:.4"></i></div>', '#e5487d'),
-             ('br', 'Deposits collected', '$9,600', _xi_spark([2, 2.4, 2.2, 3.4, 3.1, 4.6, 4.2, 5.8], '#1a9f4f', area=True), '#1a9f4f')]
-    fl = ''.join('<div class="xi-fc ak-card %s" aria-hidden="true"><p>%s</p><b>%s</b>%s<i class="xi-dot" style="background:%s"></i></div>' % c for c in cards)
+    lab = [(0, 'Jun'), (4, 'Aug'), (8, 'Oct')]
+    cards = [('tl', 'Days to get paid', '4.2', '<em class="ak-chip g">&darr; 9.8 days</em>', _xi_chart('line', [14, 13, 11.5, 12, 9.4, 8.1, 7, 5.6, 4.2], '#266df0', lab), '#266df0'),
+             ('tc', 'Paid this month', '$18,420', '<em class="ak-chip g">+12%</em>', _xi_chart('bar', [9.1, 10.4, 11.2, 12.6, 13.9, 16.4, 18.4], '#6e56cf', [(0, 'Apr'), (3, 'Jul'), (6, 'Oct')]), '#6e56cf'),
+             ('tr', 'Reminders sent', '23 this week', '<em class="ak-chip">Mon&ndash;Fri</em>', _xi_chart('bar', [3, 5, 4, 6, 5], '#e8833a', [(0, 'M'), (1, 'T'), (2, 'W'), (3, 'T'), (4, 'F')]), '#e8833a'),
+             ('bl', 'Overdue', '2 invoices', '<em class="ak-chip r">$1,240</em>', '<div class="xi-od"><div><span>Elm Ave</span><i style="--w:.85"></i><b>12 days</b></div><div><span>Cedar Ln</span><i style="--w:.35"></i><b>5 days</b></div></div>', '#e5487d'),
+             ('br', 'Deposits collected', '$9,600', '<em class="ak-chip g">9 of 11 jobs</em>', _xi_chart('line', [2, 2.4, 2.2, 3.4, 3.1, 4.6, 4.2, 5.8, 6.4], '#1a9f4f', lab, area=True), '#1a9f4f')]
+    fl = ''.join('<div class="xi-fc ak-card %s" aria-hidden="true"><div class="xi-fh"><p>%s</p>%s</div><b>%s</b>%s<i class="xi-dot" style="background:%s"></i></div>' % (c[0], c[1], c[3], c[2], c[4], c[5]) for c in cards)
     return ak_hero_center('Invoices', 'Invoices go out.<br>Money comes in.',
                           'The invoice goes when the job is marked done. Polite reminders follow until it&rsquo;s paid. You stop chasing.',
                           around=bg + fl, cls='xi-h', after='<p class="xi-ex">%s</p>' % _EX)

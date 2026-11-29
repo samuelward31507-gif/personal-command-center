@@ -1,47 +1,102 @@
-# Job updates, laid out like Attio's changelog row and help centre: a dated row of update cards, big grey line drawings
-# in a ruled 2x2, a split with the customer's thread, and questions. Prefix xj-.
+# Job updates, laid out like Attio's Architecture page: serif headlines with a typing underscore, drifting dot fields,
+# soft pastel bands, a story told in chapters with a tab bar pinned to the bottom, giant grey words that light up,
+# a dark section with isometric layers stacked in 3D, and a perspective floor at the end. Prefix xj-.
 AKNEW.add('job-updates')
 
 
-def _xj_hero():
-    ups = [('8:02 AM', 'On the way', 'Sam is about 20 minutes out.', 'truck', 'b'), ('8:24 AM', 'Arrived', 'The crew is at 14 Oak St.', 'pin', 'p'),
-           ('11:40 AM', 'Halfway', 'Old unit out, new one going in. 2 photos.', 'cam', 'o'), ('2:15 PM', 'Done', 'All finished. Photos of the work attached.', 'check', 'g'),
-           ('2:16 PM', 'Invoice', 'Your invoice, payable in a tap.', 'doc', 'b')]
-    cards = ''.join('<div class="xj-u ak-card" style="--k:%d"><em>%s</em><div class="xj-uv">%s</div><b>%s</b><span>%s</span></div>' % (k, t, ak_ic(i, c), a, b) for k, (t, a, b, i, c) in enumerate(ups))
-    return ak_hero_center('Job updates', 'They always know where the job is.',
-                          'Customers get a text when you&rsquo;re on the way, when the work starts and when it&rsquo;s done. Nobody in your office types a thing.',
-                          cls='xj-h', below='<div class="xj-row"><div class="xj-rl"><span>Jordan P. &middot; 14 Oak St &middot; Thu</span><u>%s</u></div><div class="xj-us">%s</div></div>' % (_EX, cards))
+def _xj_dots(n, seed, w=100, h=100, cls=''):
+    pr = random.Random(seed)
+    return '<div class="xj-dots %s" aria-hidden="true">%s</div>' % (cls, ''.join(
+        '<i style="left:%.1f%%;top:%.1f%%;--dx:%dpx;--dy:%dpx;--t:%.1fs;--d:-%.1fs;--s:%dpx"></i>' % (pr.random() * w, pr.random() * h, pr.randint(-18, 18), pr.randint(-14, 14), 5 + pr.random() * 5, pr.random() * 6, pr.choice([3, 4, 4, 5, 6]))
+        for _ in range(n)))
 
 
-def _xj_drawings():
-    d = {
-        'way': '<svg viewBox="0 0 260 180"><circle cx="70" cy="90" r="46"/><circle cx="70" cy="90" r="20"/><path d="M116 90 H210" stroke-dasharray="4 5"/><circle class="k" cx="214" cy="90" r="6"/><path d="M190 60 h40 v60 h-40 z" opacity=".6"/></svg>',
-        'start': '<svg viewBox="0 0 260 180"><rect x="60" y="30" width="120" height="120" rx="10"/><rect x="90" y="60" width="120" height="120" rx="10" opacity=".7"/><circle class="k" cx="150" cy="120" r="6"/></svg>',
-        'photo': '<svg viewBox="0 0 260 180"><rect x="40" y="40" width="110" height="90" rx="8"/><rect x="110" y="60" width="110" height="90" rx="8"/><circle cx="150" cy="95" r="16"/><path d="M118 150 l30 -30 30 30"/><circle class="k" cx="200" cy="72" r="5"/></svg>',
-        'done': '<svg viewBox="0 0 260 180"><circle cx="130" cy="90" r="64"/><circle cx="130" cy="90" r="40" stroke-dasharray="3 5"/><path class="k" d="M108 92 l16 16 30 -34" fill="none"/></svg>'}
-    cells = [('way', 'On the way.', 'A text with who&rsquo;s coming and roughly when, as the truck leaves.'), ('start', 'Started.', 'They know the crew arrived, even if they&rsquo;re at work.'),
-             ('photo', 'Photos as it goes.', 'Before and after pictures, sent without anyone stopping work.'), ('done', 'Done.', 'A finished message, then the invoice and a review ask.')]
-    cs = ''.join('<div class="xj-dc"><div class="xj-dv">%s</div><b>%s</b><p>%s</p></div>' % (d[k], a, b) for k, a, b in cells)
-    return ('<section class="xj-d"><div class="w xj-di">%s</div><div class="w xj-dg">%s</div></section>'
-            % (ak_h('Four updates. Zero calls.', 'Each one goes out on its own, from what the crew is already doing.'), cs))
+def _xj_iso(u, v, cx, cy, a=150, b=86):
+    return cx + (u - v) * a, cy + (u + v) * b - b
 
 
-def _xj_thread():
-    t = ('<div class="xj-th ak-card"><div class="xj-thh">%s<b>Your business</b><span>Text &middot; to Jordan P.</span></div>'
-         '<p class="o">Hi Jordan, Sam is on the way and about 20 minutes out.</p><em>8:02 AM</em>'
-         '<p class="i">Great, the side gate is open.</p>'
-         '<p class="o">Thanks. The crew has arrived at 14 Oak St.</p><em>8:24 AM</em>'
-         '<p class="o">All done. Here are photos of the finished work.</p><div class="xj-ph"><i></i><i></i><i></i></div><em>2:15 PM</em></div>' % _MK)
-    return ak_bigsplit('Fewer &ldquo;where are you?&rdquo; calls.', 'The answer is already in their messages.',
-                       [('Sent from what the crew does.', 'Leaving, arriving and finishing in the app sends the update.'), ('Replies come to you.', 'If they answer, it lands in your inbox, on the job.'),
-                        ('In your words.', 'Every update is written your way, once.')], t, cls='xj-b', flip=True)
+def _xj_stack():
+    # three isometric planes, each a layer of the job: the crew taps, the job record, the customer's messages
+    layers = [('CREW APP', [(.25, .3, 'ON THE WAY'), (.72, .35, 'ARRIVED'), (.5, .75, 'DONE')]),
+              ('JOB RECORD', [(.3, .5, 'PHOTOS'), (.75, .6, 'NOTES')]),
+              ('CUSTOMER', [(.35, .35, 'TEXT'), (.7, .7, 'INVOICE')])]
+    o = []
+    cx = 300
+    for li, (name, nodes) in enumerate(layers):
+        cy = 120 + li * 150
+        pts = [_xj_iso(u, v, cx, cy) for u, v in [(0, 0), (1, 0), (1, 1), (0, 1)]]
+        g = ['<path class="pl" d="M%s Z"/>' % ' L'.join('%.1f %.1f' % p for p in pts)]
+        for k in range(1, 6):
+            p1, p2 = _xj_iso(k / 6.0, 0, cx, cy), _xj_iso(k / 6.0, 1, cx, cy)
+            q1, q2 = _xj_iso(0, k / 6.0, cx, cy), _xj_iso(1, k / 6.0, cx, cy)
+            g.append('<path class="gr" d="M%.1f %.1f L%.1f %.1f M%.1f %.1f L%.1f %.1f"/>' % (p1 + p2 + q1 + q2))
+        for r in (0.18, 0.3):
+            g.append('<ellipse class="rg" cx="%.1f" cy="%.1f" rx="%.1f" ry="%.1f"/>' % (_xj_iso(.5, .5, cx, cy) + (150 * r * 1.4, 86 * r * 1.4)))
+        for u, v, lab in nodes:
+            x, y = _xj_iso(u, v, cx, cy)
+            g.append('<circle class="nd" cx="%.1f" cy="%.1f" r="4"/><g class="tg"><rect x="%.1f" y="%.1f" width="%.1f" height="16" rx="2"/><text x="%.1f" y="%.1f">%s</text></g>'
+                     % (x, y, x - len(lab) * 3.4 - 6, y - 26, len(lab) * 6.8 + 12, x, y - 14.5, lab))
+        lx, ly = _xj_iso(0, 1, cx, cy)
+        g.append('<text class="ln" x="%.1f" y="%.1f">[%s]</text>' % (lx - 10, ly + 4, name))
+        o.append('<g class="ly l%d">%s</g>' % (li, ''.join(g)))
+    for u, v in [(.25, .3), (.5, .75), (.72, .35)]:
+        x, y1 = _xj_iso(u, v, cx, 120); _, y2 = _xj_iso(u, v, cx, 420)
+        o.append('<path class="cn" d="M%.1f %.1f V%.1f"/>' % (x, y1, y2))
+    return '<svg class="xj-iso" viewBox="0 0 600 640" aria-hidden="true">%s</svg>' % ''.join(o)
 
 
-JOB_UPDATES = (_xj_hero()
-               + ak_quote('61% of homeowners want an &ldquo;on my way&rdquo; text before the crew arrives.', 'So every job sends one.',
-                          'Housecall Pro', 'Homeowner survey', _SRC['hcp'][1])
-               + _xj_drawings() + _xj_thread()
-               + ak_faq('Questions.', [('Who sends the updates?', 'Nobody. They go out when the crew marks the job on the way, started or done in the app.'),
-                                       ('Can I turn some off?', 'Yes. Pick which updates each kind of job gets.'),
-                                       ('Do photos go out automatically?', 'Only if you want them to. You can review photos before they&rsquo;re sent.')])
-               + CL + ak_js())
+def _xj_floor():
+    o = ''.join('<path d="M%.1f 0 L%d 200"/>' % (600 + (x - 600) * .18, x) for x in range(-600, 1801, 120))
+    o += ''.join('<path d="M0 %.1f H1200"/>' % (200 * (k / 8.0) ** 1.8) for k in range(1, 9))
+    sq = ''.join('<rect class="s" x="%d" y="%d" width="%d" height="%d"/>' % t for t in [(140, 150, 14, 14), (300, 110, 9, 9), (560, 40, 5, 5), (860, 110, 9, 9), (1030, 150, 14, 14), (600, 186, 10, 10)])
+    return '<svg class="xj-floor" viewBox="0 0 1200 200" preserveAspectRatio="none" aria-hidden="true">%s%s</svg>' % (o, sq)
+
+
+def _xj_page():
+    words = ['On the way', 'Arrived', 'Started', 'Photos', 'Done', 'Paid']
+    giant = ''.join('<span class="xj-gw" data-k="%d">%s<sup>[%02d]</sup></span>' % (k, w, k + 1) for k, w in enumerate(words))
+    squares = ''
+    for k, (lab, n) in enumerate([('JOB 1', 2), ('JOB 10', 4), ('JOB 100', 8), ('EVERY JOB', 0)]):
+        if n:
+            squares += '<div class="xj-sq"><p>[%s]</p><div class="xj-sg" style="--n:%d">%s</div></div>' % (lab, n, '<i></i>' * (n * n))
+        else:
+            squares += '<div class="xj-sq on"><p>[%s]</p><div class="xj-sc"></div></div>' % lab
+    chapters = [('On the way', '01', 'The crew taps &ldquo;on the way&rdquo; in the app. The customer gets a text with who&rsquo;s coming and roughly when.'),
+                ('On site', '02', 'Arriving and starting are a tap each. Photos taken on the job attach themselves to the record.'),
+                ('Done', '03', 'Marking it done sends the finished message, then the invoice, then a review ask. Nobody types a thing.')]
+    ch = ''.join('<div class="xj-c" data-c="%d"><h3>%s<sup>[%s]</sup></h3><p>%s</p></div>' % (k, a, n, b) for k, (a, n, b) in enumerate(chapters))
+    globe = ''.join('<ellipse cx="200" cy="200" rx="%d" ry="180"/>' % rx for rx in (180, 140, 95, 45)) + ''.join('<ellipse cx="200" cy="200" rx="180" ry="%d"/>' % ry for ry in (140, 90, 40))
+    return (
+        '<div class="xj">'
+        '<section class="xj-s xj-hero"><div class="w xj-in">%s<h1 class="xj-serif">They always know where the job is<i class="xj-u">_</i></h1>'
+        '<p class="xj-sub">Customers get a text when you&rsquo;re on the way, when the work starts and when it&rsquo;s done. Nobody in your office types a thing.</p>%s</div></section>'
+        '<section class="xj-s xj-globe" data-tab="0"><div class="w xj-in"><svg class="xj-gl" viewBox="0 0 400 400" aria-hidden="true">%s</svg>'
+        '<h2 class="xj-serif xj-mid">Most customers are left guessing<i class="xj-u">_</i></h2></div></section>'
+        '<section class="xj-s xj-band a" data-tab="0"><div class="w xj-in"><p class="xj-lab">[THE STORY]</p><h2 class="xj-serif">For years, the only update was<br>the truck pulling up.</h2></div></section>'
+        '<section class="xj-s xj-two" data-tab="0"><div class="w xj-in xj-cols"><p class="xj-bul">The problem</p><div><p>A window of &ldquo;sometime between 8 and 12&rdquo; means a morning off work, a dog shut in a room and a phone that never rings.</p>'
+        '<p>So they call the office. Then they call again. Every one of those calls is someone in your business not doing their job.</p>'
+        '<h3 class="xj-serif">Nobody tells them anything. So they keep asking.</h3></div></div></section>'
+        '<section class="xj-s xj-giant" data-tab="1"><div class="w xj-in"><p class="xj-bul">Six moments worth a message</p><div class="xj-gws">%s</div></div></section>'
+        '<section class="xj-s xj-dark" data-tab="1"><div class="w xj-in xj-dk"><div class="xj-dl"><p class="xj-lab d">[HOW IT WORKS]</p><h2 class="xj-serif">Every update comes from what the crew already does.</h2>%s</div>'
+        '<div class="xj-dr"><div class="xj-stk">%s</div></div></div></section>'
+        '<section class="xj-s xj-band b" data-tab="2"><div class="w xj-in"><p class="xj-lab">[THE RESULT]</p><h2 class="xj-serif">Fewer &ldquo;where are you?&rdquo; calls.</h2></div></section>'
+        '<section class="xj-s xj-fact" data-tab="2"><div class="w xj-in xj-cols"><h3 class="xj-serif">61%% of homeowners want an &ldquo;on my way&rdquo; text before the crew arrives.</h3>'
+        '<div><p>Housecall Pro asked homeowners what they want to hear from the businesses they hire. A heads-up before the crew arrives was one of the top answers.</p>'
+        '<a href="%s" rel="nofollow noopener" target="_blank">Housecall Pro, homeowner survey</a></div></div><div class="w xj-in xj-sqs">%s</div></section>'
+        '<section class="xj-s xj-end" data-tab="2"><div class="w xj-in"><h2 class="xj-serif">Every job, told as it happens<i class="xj-u">_</i></h2>%s</div>%s</section>'
+        '<nav class="xj-tabs" aria-label="Story"><a href="#" data-t="0">STORY <em>[01]</em></a><a href="#" data-t="1">UPDATES <em>[02]</em></a><a href="#" data-t="2">RESULT <em>[03]</em></a></nav>'
+        '</div>'
+        % (_xj_dots(26, 3, cls='hd'), ak_cta(), globe, giant, ch, _xj_stack(), _SRC['hcp'][1], squares, ak_cta(), _xj_floor()))
+
+
+def _xj_js():
+    return ('<script>(function(){var R=document.querySelector(".xj");if(!R)return;var T=R.querySelectorAll(".xj-tabs a"),S=R.querySelectorAll("[data-tab]"),W=R.querySelectorAll(".xj-gw"),C=R.querySelectorAll(".xj-c"),st=R.querySelector(".xj-iso");'
+            'T.forEach(function(a){a.addEventListener("click",function(e){e.preventDefault();var t=R.querySelector("[data-tab=\\""+a.dataset.t+"\\"]");if(t)t.scrollIntoView({behavior:"smooth"})})});'
+            'function f(){var m=innerHeight*.5,t=-1;S.forEach(function(s){if(s.getBoundingClientRect().top<m)t=+s.dataset.tab});T.forEach(function(a){a.classList.toggle("on",+a.dataset.t==t)});'
+            'var rb=R.getBoundingClientRect();R.classList.toggle("tb",rb.top<-innerHeight*.5&&rb.bottom>innerHeight*1.2);'
+            'var g=R.querySelector(".xj-giant"),r=g.getBoundingClientRect(),p=Math.max(0,Math.min(1,(innerHeight*.8-r.top)/(r.height*.7)));W.forEach(function(w,i){w.classList.toggle("on",p*W.length>i+.2)});'
+            'var a=0;C.forEach(function(c,i){if(c.getBoundingClientRect().top<innerHeight*.55)a=i});C.forEach(function(c,i){c.classList.toggle("on",i==a)});if(st)st.setAttribute("data-a",a)}'
+            'addEventListener("scroll",f,{passive:true});f()})()</script>')
+
+
+JOB_UPDATES = _xj_page() + CL + _xj_js()

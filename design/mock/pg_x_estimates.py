@@ -17,9 +17,17 @@ def _xe_hero():
         h = 0.25 + 0.75 * abs(math.sin(i / 6.5)) * (0.55 + 0.45 * pr.random())
         cols.append('<i style="--h:%.2f;--d:%.2fs"></i>' % (h, (i % 16) * 0.12))
     field = '<div class="xe-field" aria-hidden="true">%s</div>' % ''.join(cols)
-    ask = ('<div class="xe-ask ak-card" aria-hidden="true"><span class="xe-typ ak-type" data-p="Estimate for 14 Oak St from today&rsquo;s visit. Three options.|Price the Elm Ave repair from my notes and photos.|Same as the Pine Rd job, but 64 ft and no haul-away.">Estimate for 14 Oak St from today&rsquo;s visit. Three options.</span><i class="xe-car"></i>'
-           '<div class="xe-askb"><span class="ak-chip">%s Photos &middot; 6</span><span class="ak-chip">%s Measurements</span><b>%s</b></div></div>'
-           % (ak_ic('cam'), ak_ic('doc'), ak_ic('up')))
+    opts = ''.join('<div class="xe-o ak-h o%d%s"><span>%s</span><b>%s</b><em>%s</em></div>' % (k, ' k' if k == 1 else '', a, b, c) for k, (a, b, c) in enumerate(
+        [('Basic', '$6,480', 'Standard materials'), ('Better', '$7,920', 'Upgraded materials'), ('Best', '$9,350', 'Premium materials')]))
+    card = ('<div class="xe-ask ak-card"><div class="xe-in"><span class="xe-typ"></span></div>'
+            '<div class="xe-askb"><span class="ak-chip">%s Photos &middot; 6</span><span class="ak-chip">%s Measurements</span><b class="xe-go">%s</b></div>'
+            '<div class="xe-out"><div class="xe-oh"><b>Draft &middot; 14 Oak St &middot; Full replacement</b><span class="ak-chip b">From your price list</span></div>'
+            '<div class="xe-os">%s</div><div class="xe-of"><span class="xe-st ak-h">%s Sent to Jordan P. &middot; 3:42 PM</span><i>Edit</i><b class="xe-ap">Approve and send</b></div></div></div>'
+            % (ak_ic('cam'), ak_ic('doc'), ak_ic('up'), opts, ak_ic('check')))
+    steps = [['wait', 600], ['type', '.xe-typ', 'Estimate for 14 Oak St from today\u2019s visit. Three options.', 30], ['move', '.xe-go', 800], ['click', '.xe-go'],
+             ['add', '.xe-ask', 'open', 500], ['add', '.xe-o.o0', 'on', 300], ['add', '.xe-o.o1', 'on', 300], ['add', '.xe-o.o2', 'on', 700],
+             ['move', '.xe-o.o1', 700], ['wait', 500], ['move', '.xe-ap', 700], ['click', '.xe-ap'], ['add', '.xe-st', 'on', 2600], ['cur', 88, 90, 600]]
+    ask = ak_play(card, steps, cls='xe-pa')
     return ak_hero_center('Estimates', 'The estimate goes out the same day.',
                           'Your measurements, photos and notes become a priced draft, using your own price list. You check it and send it.',
                           around=field, cls='xe-h', after=ask)
@@ -48,10 +56,14 @@ def _xe_home():
             ('Pine Rd &middot; New install', 'Approved', 'g', 'Deposit requested'), ('Birch Ct &middot; Service plan', 'Sent', '', '2 options')]
     rs = ''.join('<div class="xe-hr">%s<b>%s</b><span>%s</span><em class="ak-chip %s">%s</em></div>' % (ak_ic('doc'), a, d, c, b) for a, b, c, d in rows)
     body = ('<div class="xe-hm"><aside>%s</aside><div class="xe-hb"><h4>Good morning, Jordan</h4>'
-            '<div class="xe-hask"><span class="ak-type" data-p="Price the Elm Ave repair the same as last time, plus the new part|Which estimates have been viewed but not approved?|Send Pine Rd the deposit request">Price the Elm Ave repair the same as last time, plus the new part</span><div><span class="ak-chip">%s Auto</span><b>%s</b></div></div>'
-            '<div class="xe-hl"><p>Estimates <span>Today</span></p>%s</div></div></div>'
+            '<div class="xe-hask"><span class="xe-ht"></span><div><span class="ak-chip">%s Auto</span><b class="xe-hgo">%s</b></div></div>'
+            '<div class="xe-hl"><p>Estimates <span>Today</span></p><div class="xe-hr xe-nw ak-h">%s<b>Elm Ave &middot; Repair, revised</b><span>Same as May, plus the new part</span><em class="ak-chip b xe-nc">Draft ready</em></div>%s</div></div></div>'
             % (''.join('<span class="%s">%s%s</span>' % ('on' if k == 1 else '', ak_ic(i), t) for k, (i, t) in enumerate([('home', 'Home'), ('doc', 'Estimates'), ('cal', 'Calendar'), ('cash', 'Invoices'), ('user', 'Customers')])),
-               ak_ic('spark'), ak_ic('up'), rs))
+               ak_ic('spark'), ak_ic('up'), ak_ic('doc'), rs))
+    steps = [['wait', 500], ['cur', 50, 30, 700], ['click', '.xe-hask'], ['type', '.xe-ht', 'Price the Elm Ave repair the same as last time, plus the new part', 30],
+             ['move', '.xe-hgo', 700], ['click', '.xe-hgo'], ['add', '.xe-nw', 'on', 1200], ['move', '.xe-nw', 800], ['click', '.xe-nw'], ['add', '.xe-nw', 'sel', 500],
+             ['text', '.xe-nc', 'Sent', 0], ['rm', '.xe-nc', 'b', 0], ['add', '.xe-nc', 'g', 1400], ['move', '.xe-hr:nth-child(4)', 800], ['wait', 900], ['cur', 85, 88, 700], ['wait', 1200]]
+    body = ak_play(body, steps, cls='xe-hp')
     return ('<section class="xe-hs"><div class="w xe-hsi"><h2 class="ak-t c">Estimates built for how you work <span>and what you sell.</span></h2></div>'
             '<div class="w xe-hsw">%s</div></section>' % ak_win(body, 'Estimates'))
 

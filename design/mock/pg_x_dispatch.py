@@ -20,10 +20,16 @@ def _xd_board(hl=None):
              ('Truck 2', 'b', [(0, 1, 'Supply run', 'k'), (1.5, 5, 'Maple Dr &middot; Two-day job', 'p')])]
     hrs = ''.join('<span>%s</span>' % h for h in ['7 AM', '8', '9', '10', '11', '12', '1 PM', '2', '3'])
     rows = ''
-    for n, c, jobs in crews:
-        js = ''.join('<i style="left:%.2f%%;width:%.2f%%;--c:%s"><b>%s</b></i>' % (s / 8.5 * 100, d / 8.5 * 100 - .6, _XD_C[jc], t) for s, d, t, jc in jobs)
-        rows += '<div class="xd-r"><p><u style="background:%s">%s</u>%s</p><div>%s</div></div>' % (_XD_C[c], n[0], n, js)
-    return '<div class="xd-bd"><div class="xd-bh"><b>Today</b><span class="ak-chip">Thu, Oct 23</span><span class="ak-chip g">Rebuilt 9:12 AM</span></div><div class="xd-hr"><p></p><div>%s</div></div>%s<i class="xd-now"></i></div>' % (hrs, rows)
+    for ri, (n, c, jobs) in enumerate(crews):
+        js = ''.join('<i class="b%d%d" style="left:%.2f%%;width:%.2f%%;--c:%s"><b>%s</b></i>' % (ri, k, s / 8.5 * 100, d / 8.5 * 100 - .6, _XD_C[jc], t) for k, (s, d, t, jc) in enumerate(jobs))
+        rows += '<div class="xd-r"><p><u style="background:%s">%s</u>%s</p><div class="rw%d">%s</div></div>' % (_XD_C[c], n[0], n, ri, js)
+    toast = '<div class="xd-toast ak-h">%s<div><b>Sam is running 40 minutes late</b><span>Elm Ave moved to Jo, 2 miles closer. Customer told.</span></div></div>' % ak_ic('bolt', 'o')
+    body = ('<div class="xd-bh"><b>Today</b><span class="ak-chip">Thu, Oct 23</span><span class="ak-chip g xd-rb">Rebuilt 9:12 AM</span></div><div class="xd-hr"><p></p><div>%s</div></div>%s<i class="xd-now"></i>%s'
+            % (hrs, rows, toast))
+    steps = [['wait', 900], ['style', '.b01', 'width', '%.2f%%' % (3.6 / 8.5 * 100), 900], ['add', '.b01', 'late', 700], ['move', '.b02', 900], ['click', '.b02'], ['add', '.ak-cur', 'dn', 0],
+             ['drag', '.b02', '.rw2', 1200, None, '%.2f%%' % (6.7 / 8.5 * 100)], ['text', '.xd-rb', 'Rebuilt just now', 0], ['add', '.xd-toast', 'on', 2600],
+             ['cur', 90, 92, 700], ['wait', 900]]
+    return '<div class="xd-bd">%s</div>' % ak_play(body, steps, cls='xd-pl')
 
 
 def _xd_hero():
@@ -73,18 +79,31 @@ def _xd_tabs():
 
 
 def _xd_map():
-    pr = random.Random(4)
-    roads = ''.join('<path d="M%d 0 C %d 150, %d 300, %d 460"/>' % (x, x + pr.randint(-60, 60), x + pr.randint(-60, 60), x + pr.randint(-40, 40)) for x in range(60, 1000, 110))
-    roads += ''.join('<path d="M0 %d C 300 %d, 600 %d, 1000 %d"/>' % (y, y + pr.randint(-40, 40), y + pr.randint(-40, 40), y + pr.randint(-30, 30)) for y in range(50, 460, 90))
-    routes = [('p', [(150, 120), (230, 170), (300, 140), (360, 210)]), ('o', [(560, 90), (640, 150), (700, 120), (780, 180)]), ('g', [(420, 330), (500, 380), (590, 350), (650, 400)])]
-    rt = ''
-    for c, pts in routes:
-        rt += '<path class="rt" style="stroke:%s" d="M%s"/>' % (_XD_C[c], ' L'.join('%d %d' % p for p in pts))
-        rt += ''.join('<circle cx="%d" cy="%d" r="%d" style="fill:%s"/>' % (x, y, 7 if k else 9, _XD_C[c]) for k, (x, y) in enumerate(pts))
-    lab = ''.join('<g class="lb"><rect x="%d" y="%d" width="70" height="22" rx="5"/><text x="%d" y="%d">%s</text></g>' % (x, y, x + 10, y + 15, n) for x, y, n in [(100, 80, 'Sam'), (520, 50, 'Alex'), (380, 290, 'Jo')])
-    svg = '<svg class="xd-map" viewBox="0 0 1000 460" aria-hidden="true"><g class="rd">%s</g>%s%s</svg>' % (roads, rt, lab)
+    W, H = 1000, 480
+    xs = list(range(0, W + 1, 100)); ys = list(range(0, H + 1, 80))
+    o = ['<rect width="%d" height="%d" class="bg"/>' % (W, H)]
+    for x0, x1 in zip(xs, xs[1:]):
+        for y0, y1 in zip(ys, ys[1:]):
+            o.append('<rect class="bk" x="%d" y="%d" width="%d" height="%d" rx="3"/>' % (x0 + 7, y0 + 7, x1 - x0 - 14, y1 - y0 - 14))
+    o.append('<rect class="pk" x="607" y="247" width="186" height="66" rx="4"/><text class="pl" x="700" y="285" text-anchor="middle">Belmar Park</text>')
+    o.append('<path class="wt" d="M0 395 C 160 370, 260 430, 420 410 S 700 360, 1000 392" />')
+    o += ['<path class="rd%s" d="M%d 0 V%d"/>' % (' mj' if x in (300, 700) else '', x, H) for x in xs] + ['<path class="rd%s" d="M0 %d H%d"/>' % (' mj' if y in (160, 320) else '', y, W) for y in ys]
+    o += ['<text class="nb" x="%d" y="%d">%s</text>' % t for t in [(28, 40, 'ARVADA'), (740, 40, 'WHEAT RIDGE'), (28, 460, 'LAKEWOOD'), (800, 460, 'GOLDEN')]]
+    routes = [('p', 'Sam', [(100, 80), (300, 80), (300, 160), (400, 160), (400, 240)], [(200, 80), (300, 140), (400, 240)]),
+              ('o', 'Alex', [(600, 80), (700, 80), (700, 160), (900, 160), (900, 240)], [(700, 120), (800, 160), (900, 240)]),
+              ('g', 'Jo', [(200, 320), (300, 320), (300, 400), (500, 400), (500, 320), (600, 320)], [(300, 360), (500, 400), (600, 320)])]
+    for c, n, pts, stops in routes:
+        d = 'M' + ' L'.join('%d %d' % p for p in pts)
+        o.append('<path class="rtb" d="%s"/><path class="rt" style="stroke:%s" d="%s"/>' % (d, _XD_C[c], d))
+        x, y = pts[0]
+        o.append('<g class="st"><rect x="%d" y="%d" width="62" height="24" rx="12" style="fill:%s"/><text x="%d" y="%d">%s</text></g>' % (x - 31, y - 34, _XD_C[c], x, y - 18, n))
+        o.append('<circle class="sp" cx="%d" cy="%d" r="6" style="stroke:%s"/>' % (x, y, _XD_C[c]))
+        o += ['<g class="sn"><circle cx="%d" cy="%d" r="11" style="fill:%s"/><text x="%d" y="%d">%d</text></g>' % (sx, sy, _XD_C[c], sx, sy + 4, k + 1) for k, (sx, sy) in enumerate(stops)]
+    svg = '<svg class="xd-map" viewBox="0 0 %d %d" aria-hidden="true">%s</svg>' % (W, H, ''.join(o))
     return ('<section class="xd-m"><div class="w xd-mi"><h2 class="ak-t c">Short drives, full days. <span>Jobs near each other go to the same crew, in the order that makes sense.</span></h2></div>'
-            '<div class="w xd-mv2">%s<div class="xd-mk"><div class="ak-card"><p>Drive time today</p><b>1 h 40 m</b><span>across 3 crews</span></div><p class="xd-ex">%s</p></div></div></section>' % (svg, _EX))
+            '<div class="w xd-mv2"><div class="xd-mf">%s<div class="xd-mk"><div class="ak-card"><p>Drive time today</p><b>1 h 40 m</b><span>3 crews &middot; 9 stops</span>'
+            '<div class="xd-lg">%s</div></div><p class="xd-ex">%s</p></div></div></div></section>'
+            % (svg, ''.join('<span><i style="background:%s"></i>%s<em>%s</em></span>' % (_XD_C[c], n, t) for c, n, t in [('p', 'Sam', '32 m'), ('o', 'Alex', '41 m'), ('g', 'Jo', '27 m')]), _EX))
 
 
 DISPATCH = (_xd_hero() + _xd_two() + _xd_three() + _xd_tabs() + _xd_map() + CL + ak_js())

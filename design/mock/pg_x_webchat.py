@@ -63,11 +63,21 @@ def _xw_grid():
 
 
 def _xw_venn():
-    return ('<section class="xw-vn"><div class="w xw-vi"><svg viewBox="0 0 420 260" aria-hidden="true"><circle cx="160" cy="130" r="110"/><circle cx="260" cy="130" r="110"/><circle class="d" cx="160" cy="130" r="3"/><circle class="d" cx="260" cy="130" r="3"/>'
-            '<text x="160" y="168" text-anchor="middle">They ask</text><text x="260" y="168" text-anchor="middle">You answer</text></svg>%s'
-            '<div class="xw-vc"><div><b>Ask anything.</b><p>Prices, areas, hours, how long a job takes.</p></div><div><b>Book a time.</b><p>From your real calendar, in the same chat.</p></div>'
+    qa = [('Do you cover Golden?', 'Yes. Golden, Lakewood, Arvada and Wheat Ridge are all in our area.', 'From: your service area'),
+          ('How long does a replacement take?', 'Most are done in one day. Bigger jobs take two, and we&rsquo;ll tell you at the estimate.', 'From: your services page'),
+          ('Can I book for Saturday?', 'Yes. I have Saturday at 9 or 11. Want me to hold one?', 'From: your calendar'),
+          ('Do you work with insurance claims?', 'That&rsquo;s one for Sam. Can I take your number so he can call you back?', 'Passed to you')]
+    chips = ['Are you insured?', 'Do you do repairs?', 'What are your hours?', 'Can you send photos?', 'Do you offer plans?', 'How soon can you come?', 'Do you take card?', 'Is the estimate free?']
+    ring = ''.join('<span class="xw-rc" style="left:%.1fpx;top:%.1fpx">%s</span>' % (360 * math.cos(math.pi * (k * 45 + 22.5) / 180), 175 * math.sin(math.pi * (k * 45 + 22.5) / 180), q) for k, q in enumerate(chips))
+    card = ('<div class="xw-bc ak-card"><div class="xw-bq"><span class="xw-qq"></span></div><div class="xw-ba"><span>%s</span><p class="xw-aa"></p><em class="ak-chip b xw-as"></em></div></div>' % _MK)
+    steps = []
+    for q, ans, src in qa:
+        steps += [['rm', '.xw-ba', 'on', 0], ['type', '.xw-qq', q, 40], ['text', '.xw-aa', ans, 0], ['text', '.xw-as', src, 0], ['add', '.xw-ba', 'on', 3400], ['text', '.xw-qq', '', 200]]
+    vis = ak_play('<div class="xw-ring" aria-hidden="true">%s</div>%s' % (ring, card), steps + [['cur', 120, 120, 0]], cls='xw-big')
+    return ('<section class="xw-vn"><div class="w xw-vi">%s%s'
+            '<div class="xw-vc"><div><b>Ask anything.</b><p>Areas, hours, how long a job takes.</p></div><div><b>Book a time.</b><p>From your real calendar, in the same chat.</p></div>'
             '<div><b>Leave a message.</b><p>Anything else comes to you with their number.</p></div></div></div></section>'
-            % ak_h('The only limit is what they think to ask.', 'And what you&rsquo;ve told it to answer.', cls='c'))
+            % (ak_h('The only limit is what they think to ask.', 'And what you&rsquo;ve told it to answer.', cls='c'), vis))
 
 
 WEBSITE_CHAT = (_xw_hero() + _xw_chat() + _xw_answers() + _xw_trio()

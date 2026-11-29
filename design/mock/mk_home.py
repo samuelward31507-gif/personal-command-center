@@ -345,7 +345,12 @@ def _pv_stack():
     ys = [476 - k * 52 for k in range(8)]
     guides = ''.join('<path class="gd" d="M%d %d V%d"/>' % (x, ys[-1], ys[0]) for x in (68, 372)) + '<path class="gd" d="M220 %d V%d"/>' % (ys[-1] - 30, ys[0] + 30)
     guides += ''.join('<path class="gd" d="M220 %d L372 %d L220 %d L68 %d Z"/>' % (y - 60, y, y + 60, y) for y in (ys[-1] - 22, ys[0] + 22))
-    plates = ''.join('<g class="pt8" style="--i:%d;--y:%d"><rect class="ed" x="-93.6" y="-93.6" width="216" height="216"/><rect class="pl" x="-108" y="-108" width="216" height="216"/><g clip-path="url(#pvc)">%s</g></g>' % (k, y, inner(k)) for k, y in enumerate(ys))
+    grid = '<g class="gp">%s</g>' % ''.join('<path d="M%d -108 V108 M-108 %d H108"/>' % (v, v) for v in range(-72, 73, 36))
+    plates = ''.join('<g class="pt8" style="--i:%d;--y:%d"><rect class="ed" x="-93.6" y="-93.6" width="216" height="216"/><rect class="pl" x="-108" y="-108" width="216" height="216"/>%s<g class="pin" clip-path="url(#pvc)">%s</g></g>' % (k, y, grid, inner(k)) for k, y in enumerate(ys))
+    # dashed threads running down through every layer, as in Attio's stacked architecture drawing
+    for lx, ly in ((-60, -40), (50, 30), (20, -80)):
+        X, o = .704 * lx - .704 * ly + 220, .278 * lx + .278 * ly
+        guides += '<path class="th" d="M%.1f %.1f V%.1f"/>' % (X, ys[-1] + o, ys[0] + o)
     chips = ''
     for k, (y, (lx, ly)) in enumerate(zip(ys, pin)):
         X, Y = .704 * lx - .704 * ly + 220, .278 * lx + .278 * ly + y
@@ -760,9 +765,10 @@ CSS = r'''
 .pv-d{width:min(620px,100%);height:auto;max-height:78vh;overflow:visible}
 .pv-d *{fill:none;stroke:#fff;stroke-width:1;vector-effect:non-scaling-stroke}.pv-d .gd{stroke:#3a3b40;stroke-dasharray:1.5 5}
 .pv-d .pt8{--c:calc(var(--p,1) - var(--i)*.126 + .03);--q:clamp(0,calc(var(--c)*13),1);--n:clamp(0,calc(1 - max(var(--c) - .06,.06 - var(--c))*9),1);--t:1;opacity:calc(var(--q)*(.5 + .5*var(--n)));
-transform:matrix(calc(1 - .296*var(--t)),calc(.278*var(--t)),calc(-.704*var(--t)),calc(1 - .722*var(--t)),220,calc(var(--y) - (1 - var(--q))*60))}
+transform:matrix(calc(1 - .296*var(--t)),calc(.278*var(--t)),calc(-.704*var(--t)),calc(1 - .722*var(--t)),220,calc(var(--y) - (1 - var(--q))*60 - var(--n)*16))}
+.pv-d .pt8 .pin{opacity:calc(.32 + .68*var(--n))}.pv-d .pt8 .gp path{stroke-opacity:calc(.05 + .13*var(--n))}.pv-d .th{stroke:#4a4b50;stroke-dasharray:2 4}
 .pv-d .pt8:first-of-type{--t:clamp(0,calc(var(--p,1)*16 - .15),1);opacity:1;transform:matrix(calc(1 - .296*var(--t)),calc(.278*var(--t)),calc(-.704*var(--t)),calc(1 - .722*var(--t)),220,calc(290 + (var(--y) - 290)*var(--t)))}
-.pv-d .pt8>*{stroke-opacity:.7}.pv-d .pl{fill:rgba(16,16,16,.93);stroke-opacity:calc(.34 + var(--n)*.66)}
+.pv-d .pt8>*{stroke-opacity:.7}.pv-d .pl{fill:rgba(16,16,16,calc(.55 + .4*var(--n)));stroke-opacity:calc(.34 + var(--n)*.66)}
 .pv-d .dt{fill:#fff;stroke:none}.pv-d .fg{fill:url(#pvg);stroke:none}.pv-d .fd{fill:url(#pvd);stroke:none}.pv-d .q{fill:#fff;stroke:none}.pv-d .ds{stroke-dasharray:2 5}.pv-d .nb{fill:#101010}.pv-d .ln{stroke-dasharray:3 4}.pv-d .dr{stroke-dasharray:0 7;stroke-linecap:round;stroke-width:2.2}.pv-d .pt8{will-change:transform,opacity}.pv-d .ed{fill:#0b0b0b;stroke-opacity:calc(.12 + var(--n)*.3)!important}.pv-d .chp{--c:calc(var(--p,1) - var(--i)*.126 + .03);opacity:clamp(0,calc(1 - max(var(--c) - .07,.05 - var(--c))*16),1);transform:translateY(calc((1 - clamp(0,calc(1 - max(var(--c) - .07,.05 - var(--c))*16),1))*8px))}.pv-d .chp path{stroke-opacity:.6}.pv-d .chp .cd{fill:#fff;stroke:none}.pv-d .chp .cr{fill:#101010;stroke:#fff;stroke-opacity:.75}.pv-d .chp text{opacity:1;fill:#fff;font:500 9.5px "Geist Mono",monospace;letter-spacing:.06em}
 .pv-d text{--c:calc(var(--p,1) - var(--i)*.126 + .03);fill:#fff;stroke:none;font:500 9.5px "Geist Mono",monospace;letter-spacing:.06em;opacity:clamp(0,calc(1 - max(var(--c) - .06,.06 - var(--c))*14),1)}
 .pv-d text:first-of-type{opacity:calc(clamp(0,calc(var(--p,1)*16 - .6),1)*clamp(0,calc(1 - max(var(--c) - .06,.06 - var(--c))*14),1))}

@@ -54,3 +54,8 @@
 .xv-h .ak-hcb{padding-left:12px;padding-right:12px}
 .xv-tg2,.xv-og{grid-template-columns:minmax(0,1fr)}.xv-tg2>div:first-child,.xv-og>div:first-child{border-right:0;border-bottom:1px solid var(--ln)}.xv-tg2>div,.xv-og>div{padding:20px 16px 28px}
 .xv-c2{transform:scale(.82)}.xv-c2 svg{width:30px}}
+
+.xv-pl{display:block}.xv-s.hi .ak-card{box-shadow:0 0 0 1.5px #266df0,0 14px 30px -22px rgba(16,17,19,.35)!important}.xv-s.dim .ak-card{box-shadow:0 0 0 1px rgba(23,24,26,.1)!important}
+.xv-s .ak-card,.xv-p{transition:box-shadow .4s,background .4s}
+.xv-toast{position:absolute;right:18px;bottom:18px;z-index:5;display:flex;align-items:center;gap:10px;padding:12px 14px;border-radius:12px;background:#1d1e20;color:#fff;box-shadow:0 20px 40px -20px rgba(0,0,0,.5)}
+.xv-toast b{display:block;font-size:13px}.xv-toast span{font-size:12px;color:#c9ccd1}

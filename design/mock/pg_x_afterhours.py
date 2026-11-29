@@ -1,97 +1,94 @@
-# After hours, laid out like Attio's Developer Platform page: the whole page dark, a fine line grid, mono labels, wireframe drawings. Prefix xh-.
-# 1 dark split hero: mono label, three-word headline, a wireframe moon and clock face
-# 2 "Every night, handled": three numbered cells with line drawings
-# 3 "Leads don't keep office hours": a pixel grid of a week by the hour, with sourced numbers
-# 4 "Your rules for the night": three cells
-# 5 "Wake up to a summary": a dark window with last night
-# 6 ready for tonight: centred, floating cards
+# After hours, rebuilt light and product-led (replaces the dark wireframe version Sam disliked). Prefix xh-.
+# 1 split hero: a "Tonight" window, a 6 PM to 7 AM timeline that fills in as the night plays out
+# 2 Reporting-style chart: enquiries by hour of day, the hours you're closed in blue; sourced numbers under it
+# 3 three-up: answered, booked, urgent ones reach you
+# 4 tabs: your rules for the night
+# 5 split: wake up to a summary
+# 6 questions
 AKNEW.add('after-hours')
+_XH_EV = [(9.7, 'msg', 'b', '9:41 PM', 'Jordan P.', 'Missed call, texted back', 'Booked Thu 2 PM', 'g'),
+          (10.25, 'globe', 'p', '10:15 PM', 'Website visitor', 'Asked about weekend work', 'Answered', 'b'),
+          (11.65, 'bolt', 'o', '11:40 PM', 'Dana R.', 'Water through the ceiling', 'Passed to you', 'o'),
+          (13.4, 'phone', '', '1:22 AM', 'Unknown', 'Sales call', 'Screened out', ''),
+          (17.95, 'cal', 'g', '5:58 AM', 'Owen B.', 'Asked to move Monday', 'Moved to Tue', 'g')]
 
 
-def _xh_moon():
-    o = ['<circle class="r" cx="300" cy="230" r="%d"/>' % r for r in (70, 110, 150, 190)]
-    o += ['<path class="t" d="M%.1f %.1f L%.1f %.1f"/>' % (300 + 150 * math.cos(a), 230 + 150 * math.sin(a), 300 + (162 if k % 5 == 0 else 156) * math.cos(a), 230 + (162 if k % 5 == 0 else 156) * math.sin(a))
-          for k, a in enumerate([i * math.pi / 30 for i in range(60)])]
-    o.append('<path class="m" d="M352 150 A92 92 0 1 0 352 310 A72 72 0 1 1 352 150 Z"/>')
-    o += ['<path class="g" d="M%d 40 V420"/>' % x for x in range(60, 560, 40)] + ['<path class="g" d="M40 %d H560"/>' % y for y in range(50, 420, 40)]
-    o.append('<path class="h" d="M300 230 L300 120"/><path class="h k" d="M300 230 L370 262"/><circle class="c" cx="300" cy="230" r="4"/>')
-    for x, y, t in [(470, 96, '9:42 PM &middot; booked'), (78, 330, '11:40 PM &middot; urgent, passed on'), (430, 380, '6:00 AM &middot; summary sent')]:
-        o.append('<g class="lb"><rect x="%d" y="%d" width="%d" height="22" rx="4"/><text x="%d" y="%d">%s</text></g>' % (x, y, len(t.replace('&middot;', '.')) * 6.4 + 16, x + 8, y + 15, t))
-    return '<svg class="xh-moon" viewBox="0 0 600 460" aria-hidden="true">%s</svg>' % ''.join(o)
+def _xh_tonight():
+    X = lambda h: (h - 6) / 13.0 * 100
+    ticks = ''.join('<span style="left:%.2f%%">%s</span>' % (X(h), l) for h, l in [(6, '6 PM'), (9, '9 PM'), (12, '12 AM'), (15, '3 AM'), (18, '6 AM')])
+    pins = ''.join('<i class="xh-pin ak-h e%d" style="left:%.2f%%">%s</i>' % (k, X(e[0]), ak_ic(e[1], e[2])) for k, e in enumerate(_XH_EV))
+    rows = ''.join('<div class="xh-ev ak-h r%d"><em>%s</em>%s<div><b>%s</b><span>%s</span></div><u class="ak-chip %s">%s</u></div>' % (k, e[3], ak_ic(e[1], e[2]), e[4], e[5], e[7], e[6]) for k, e in enumerate(_XH_EV))
+    body = ('<div class="xh-tw"><div class="xh-th"><div><p>Tonight</p><b>You&rsquo;re closed. It isn&rsquo;t.</b></div><div class="xh-k"><span><b class="kb">0</b>booked</span><span><b class="ku">0</b>urgent</span><span><b>0</b>missed</span></div></div>'
+            '<div class="xh-tl"><div class="xh-sky"></div><i class="xh-now"></i>%s<div class="xh-tk">%s</div></div><div class="xh-evs">%s</div></div>' % (pins, ticks, rows))
+    steps = [['wait', 600], ['style', '.xh-now', 'left', '%.2f%%' % X(9.7), 1300]]
+    for k, e in enumerate(_XH_EV):
+        steps += [['style', '.xh-now', 'left', '%.2f%%' % X(e[0]), 900], ['add', '.e%d' % k, 'on', 150], ['add', '.r%d' % k, 'on', 300]]
+        if k == 0:
+            steps += [['text', '.kb', '1', 500]]
+        if k == 2:
+            steps += [['text', '.ku', '1', 500]]
+        if k == 4:
+            steps += [['text', '.kb', '2', 500]]
+    steps += [['style', '.xh-now', 'left', '100%', 1200], ['wait', 2600], ['cur', 120, 120, 0]]
+    return ak_win(ak_play(body, steps, cls='xh-pl'), 'After hours')
 
 
-def _xh_hero():
-    return ('<section class="xh-h"><div class="w xh-hi"><div class="xh-ht"><p class="xh-lab">[ AFTER HOURS ]</p><h1>Closed. Covered. Booked.</h1>'
-            '<p>Calls and messages after you close get answered. The urgent ones reach you. Nobody gets woken up for the rest.</p>%s</div>'
-            '<div class="xh-hv">%s</div></div></section>' % (ak_cta(), _xh_moon()))
-
-
-def _xh_cells(a, b, cells, cls=''):
-    cs = ''.join('<div class="xh-c"><p class="xh-lab">[%02d]</p><div class="xh-cv">%s</div><b>%s</b><p>%s</p></div>' % (k + 1, v, t, x) for k, (v, t, x) in enumerate(cells))
-    return '<section class="xh-s %s"><div class="w xh-si"><h2 class="xh-t">%s <span>%s</span></h2></div><div class="w xh-cg">%s</div></section>' % (cls, a, b, cs)
-
-
-def _xh_night():
-    d1 = ('<svg viewBox="0 0 240 150" aria-hidden="true"><rect x="20" y="30" width="120" height="34" rx="8"/><text x="34" y="52">Missed call 9:41</text>'
-          '<path d="M80 64 V86"/><rect class="k" x="70" y="86" width="150" height="40" rx="8"/><text x="84" y="111">Texted back 9:41</text></svg>')
-    d2 = ('<svg viewBox="0 0 240 150" aria-hidden="true">%s<rect class="k" x="122" y="78" width="40" height="26" rx="4"/><text x="40" y="22">THU</text></svg>'
-          % ''.join('<rect x="%d" y="%d" width="40" height="26" rx="4"/>' % (30 + c * 46, 30 + r * 32) for r in range(3) for c in range(4)))
-    d3 = ('<svg viewBox="0 0 240 150" aria-hidden="true"><circle cx="70" cy="75" r="26"/><circle class="k" cx="180" cy="75" r="26"/><path d="M96 75 H154" stroke-dasharray="4 4"/>'
-          '<text x="47" y="122">Urgent</text><text x="164" y="122">You</text><path class="k" d="M171 66 a9 9 0 0 1 18 0 v8 l3 4 h-24 l3 -4 z"/></svg>')
-    return _xh_cells('Every night, handled.', 'Answers, bookings and the calls that can&rsquo;t wait.',
-                     [(d1, 'Answered in seconds.', 'Every call and message after you close gets a reply, in your words.'),
-                      (d2, 'Booked into tomorrow.', 'Good jobs get a time from your calendar before they find someone else.'),
-                      (d3, 'Urgent ones reach you.', 'You decide what counts. Only those ring your phone.')])
-
-
-def _xh_heat():
+def _xh_chart():
     pr = random.Random(11)
-    days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']
-    rows = ''
-    for d in range(7):
-        cells = ''
-        for h in range(24):
-            base = 0.15 + 0.85 * math.exp(-((h - 12) / 4.2) ** 2) + (0.45 * math.exp(-((h - 20) / 2.2) ** 2))
-            if d >= 5: base = base * .8 + .15
-            v = min(1, max(0, base * (0.55 + 0.6 * pr.random())))
-            night = h < 7 or h >= 18
-            cells += '<i class="%s" style="--v:%.2f"></i>' % ('n' if night else '', v)
-        rows += '<div><span>%s</span>%s</div>' % (days[d], cells)
-    hours = ''.join('<em>%s</em>' % (('%d%s' % ((h % 12) or 12, 'a' if h < 12 else 'p')) if h % 3 == 0 else '') for h in range(24))
+    bars = ''
+    for h in range(24):
+        v = 0.18 + 0.82 * math.exp(-((h - 12) / 4.0) ** 2) + 0.5 * math.exp(-((h - 20) / 2.0) ** 2) + (0.08 if h < 6 else 0)
+        v = min(1, v * (0.85 + 0.25 * pr.random()))
+        closed = h < 7 or h >= 18
+        bars += '<div class="%s" style="--v:%.2f"><i></i><span>%s</span></div>' % ('c' if closed else '', v, ('%d%s' % ((h % 12) or 12, 'a' if h < 12 else 'p')) if h % 3 == 0 else '')
     nums = [('27%', 'of calls to home services businesses go unanswered, before counting nights and weekends.', 'invoca'),
             ('85%', 'of callers who reach nobody call the next company.', 'pmmag'), ('21&times;', 'better odds when the reply comes in the first 5 minutes.', 'mit')]
     ns = ''.join('<div><b>%s</b><p>%s</p><a href="%s" rel="nofollow noopener" target="_blank">%s</a></div>' % (a, b, _SRC[s][1], _SRC[s][0]) for a, b, s in nums)
-    return ('<section class="xh-s xh-hm"><div class="w xh-si"><h2 class="xh-t">Leads don&rsquo;t keep office hours. <span>A week of enquiries, hour by hour. Everything outside your hours is lit.</span></h2></div>'
-            '<div class="w xh-hg"><div class="xh-grid">%s<div class="xh-hrs"><span></span>%s</div></div><p class="xh-ex">%s</p></div>'
-            '<div class="w xh-ns">%s</div></section>' % (rows, hours, _EX, ns))
+    card = ('<div class="xh-cc ak-card"><div class="xh-cch"><div><p>Enquiries by hour</p><b>38%% arrive after you close</b></div><div class="xh-lg"><span><i class="o"></i>Open</span><span><i class="c"></i>Closed</span></div></div>'
+            '<div class="xh-bars">%s</div><p class="xh-ex">%s</p></div>' % (bars, _EX))
+    return ('<section class="xh-c"><div class="w xh-ci"><h2 class="ak-t c">Leads don&rsquo;t keep office hours. <span>A week of enquiries, hour by hour.</span></h2></div>'
+            '<div class="w xh-cv">%s</div><div class="w xh-ns">%s</div></section>' % (card, ns))
 
 
-def _xh_rules():
-    r1 = ('<div class="xh-rl"><div><span>Water coming in</span><b class="on">Urgent</b></div><div><span>No heat</span><b class="on">Urgent</b></div><div><span>Price question</span><b>Morning</b></div></div>')
-    r2 = ('<div class="xh-q"><span>Quiet hours</span><b>9:00 PM &rarr; 7:00 AM</b><div class="xh-tg"><i></i></div></div>')
-    r3 = ('<div class="xh-rl"><div><span>Summary to</span><b class="on">Your phone</b></div><div><span>Sent at</span><b>6:00 AM</b></div><div><span>Includes</span><b>Calls, messages, bookings</b></div></div>')
-    return _xh_cells('Your rules for the night.', 'You choose what wakes you, and what waits.',
-                     [(r1, 'Who counts as urgent.', 'Your words decide. Everything else waits for the morning.'),
-                      (r2, 'Quiet hours.', 'Replies still go out. Your phone stays quiet.'),
-                      (r3, 'A summary at breakfast.', 'One message with everything that happened overnight.')], cls='xh-r')
+def _xh_trio():
+    v1 = ('<div class="xh-v1"><div class="ak-card">%s<b>Missed call</b><span>9:41 PM</span></div><div class="ak-card k">%s<b>Texted back</b><span>9:41 PM</span></div></div>' % (ak_ic('phone', 'o'), ak_ic('msg', 'b')))
+    v2 = ('<div class="xh-v2 ak-card"><p>Tomorrow</p>%s</div>' % ''.join('<div class="%s"><em>%s</em><span>%s</span></div>' % x for x in [('', '8 AM', 'Cedar Ln &middot; repair'), ('k', '10 AM', 'Jordan P. &middot; booked last night'), ('', '1 PM', 'Pine Rd &middot; install')]))
+    v3 = ('<div class="xh-v3 ak-card"><p>%s Text to Sam &middot; 11:40 PM</p><b>Urgent: Dana R., 22 Elm Ave</b><span>Water coming through the ceiling. Wants a call now.</span></div>' % ak_ic('bolt', 'o'))
+    return ak_feature('Every night, handled.', 'Answers, bookings, and the calls that can&rsquo;t wait.',
+                      [(v1, 'Answered in seconds.', 'Every call and message after you close gets a reply, in your words.'),
+                       (v2, 'Booked into tomorrow.', 'Good jobs get a time from your calendar before they find someone else.'),
+                       (v3, 'Urgent ones reach you.', 'You decide what counts. Only those ring your phone.')], cls='xh-f')
+
+
+def _xh_tabs():
+    def rules(rows):
+        return '<div class="xh-rl ak-card">%s</div>' % ''.join('<div><span>%s</span><b class="ak-chip %s">%s</b></div>' % r for r in rows)
+    tabs = [('Urgent calls', 'You decide what&rsquo;s urgent.', 'Your words, not ours. Anything that matches comes straight to your phone with a summary.',
+             rules([('Water coming in', 'o', 'Ring me'), ('No heat', 'o', 'Ring me'), ('Price question', '', 'Morning'), ('New estimate', 'g', 'Book it')])),
+            ('Quiet hours', 'Your phone stays quiet.', 'Replies still go out. Nothing rings unless it&rsquo;s urgent.',
+             '<div class="xh-q ak-card"><span>Quiet hours</span><b>9:00 PM &rarr; 7:00 AM</b><div class="xh-tg"><i></i></div><em>Urgent calls still come through</em></div>'),
+            ('Weekends', 'Weekends, your way.', 'Book Saturday mornings, or keep weekends closed and book Monday instead.',
+             rules([('Saturday', 'g', '8 AM to 1 PM'), ('Sunday', '', 'Closed'), ('Weekend urgent calls', 'o', 'Ring me')])),
+            ('Holidays', 'Holidays handled.', 'Closed days get a friendly reply and the next open time.',
+             rules([('Thanksgiving', '', 'Closed'), ('Dec 24 to 26', '', 'Closed'), ('Reply', 'b', 'Next open: Dec 27')])),
+            ('Morning summary', 'One message at breakfast.', 'Everything that happened overnight, in a few lines.',
+             rules([('Sent to', 'b', 'Your phone'), ('At', '', '6:00 AM'), ('Includes', '', 'Calls, messages, bookings')]))]
+    return ak_tabs('Your rules for the night.', tabs, cls='xh-tb', sub='Pick a rule to see how it works.')
 
 
 def _xh_summary():
-    rows = [('9:41 PM', 'Jordan P.', 'Missed call &rarr; texted back &rarr; booked Thu 2 PM', 'g', 'Booked'), ('10:15 PM', 'Facebook', 'Question about weekend work, answered', 'b', 'Answered'),
-            ('11:40 PM', 'Dana R.', 'Water coming through the ceiling, passed to you', 'o', 'Urgent'), ('1:22 AM', 'Unknown', 'Sales call, screened out', '', 'Screened'),
-            ('5:58 AM', 'Owen B.', 'Asked to move Monday, picked Tuesday', 'g', 'Moved')]
-    rs = ''.join('<div class="xh-sr"><em>%s</em><b>%s</b><span>%s</span><u class="ak-chip %s">%s</u></div>' % r for r in rows)
-    win = ('<div class="xh-win"><div class="xh-wb"><i></i><i></i><i></i>%s<b>Cinder Revenue</b><em>Overnight</em><u>%s</u></div>'
-           '<div class="xh-wh"><div><p class="xh-lab">LAST NIGHT &middot; 6:00 PM TO 7:00 AM</p><h4>Good morning. 5 things happened.</h4></div><div class="xh-k"><span><b>2</b>booked</span><span><b>1</b>urgent</span><span><b>0</b>missed</span></div></div>%s</div>'
-           % (_MK, _EX, rs))
-    return ('<section class="xh-s xh-sm"><div class="w xh-si"><h2 class="xh-t">Wake up to a summary. <span>Not a voicemail box.</span></h2></div><div class="w xh-sw">%s</div></section>' % win)
+    rows = ''.join('<div class="xh-sr"><em>%s</em><b>%s</b><span>%s</span><u class="ak-chip %s">%s</u></div>' % (e[3], e[4], e[5], e[7], e[6]) for e in _XH_EV)
+    vis = ('<div class="xh-sum ak-card"><div class="xh-sh"><p>%s Good morning, Sam</p><b>Last night: 5 things happened.</b><div><span class="ak-chip g">2 booked</span><span class="ak-chip o">1 urgent, handled</span><span class="ak-chip">0 missed</span></div></div>%s</div>'
+           % (ak_ic('msg', 'b'), rows))
+    return ak_bigsplit('Wake up to a summary.', 'Not a voicemail box.', [('Read it in a minute.', 'Who called, what they wanted and what happened.'), ('Nothing left hanging.', 'Every enquiry answered, booked or passed to you.'),
+                                                                        ('On your phone at 6.', 'Or whenever you start your day.')], vis, cls='xh-b')
 
 
-def _xh_ready():
-    c = [('l', '9:41 PM', 'Booked Thu 2 PM'), ('r', '11:40 PM', 'Urgent, passed to you'), ('l2', '6:00 AM', 'Summary sent')]
-    cs = ''.join('<div class="xh-fl %s"><em>%s</em><b>%s</b></div>' % x for x in c)
-    return ('<section class="xh-s xh-rd"><div class="w xh-rdi">%s<p class="xh-lab">[ TONIGHT ]</p><h2 class="xh-t c">Ready for tonight?</h2><p class="xh-rs">Find out how many calls you miss after you close. Free, in fifteen minutes.</p>%s</div></section>'
-            % (cs, ak_cta()))
-
-
-AFTER_HOURS = _xh_hero() + _xh_night() + _xh_heat() + _xh_rules() + _xh_summary() + _xh_ready() + CL + ak_js()
+AFTER_HOURS = (ak_hero_split('After hours', 'Closed for the night. Still booking jobs.',
+                             'Calls and messages after you close get answered and booked. The urgent ones reach you. Nobody gets woken up for the rest.',
+                             '<div class="xh-hv">%s<p class="xh-ex2">%s</p></div>' % (_xh_tonight(), _EX), cls='xh-h')
+               + _xh_chart() + _xh_trio() + _xh_tabs() + _xh_summary()
+               + ak_faq('Questions.', [('Does it call people back at night?', 'No. It replies by text, so nobody gets a phone call at 10 PM.'),
+                                       ('What counts as urgent?', 'Whatever you say. You list the words and jobs that should reach you.'),
+                                       ('Can I turn it off for a night?', 'Yes. Switch it off any time, or set the hours it covers.')])
+               + CL + ak_js())

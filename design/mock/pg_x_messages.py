@@ -10,36 +10,47 @@ def _xs_dot(k):
 
 
 def _xs_hero():
-    convs = [('ig', 'Maya L.', 'Do you do weekend estimates?', '0:08', 'Replied'), ('fb', 'Jordan P.', 'Thursday at 2 works.', '2 min', 'Booked'),
-             ('gp', 'Visitor', 'Are you open on Saturdays?', '6 min', 'Replied'), ('tx', 'Dana R.', 'Can you resend the invoice?', '14 min', 'For you'), ('em', 'Owen B.', 'Thanks, see you Monday.', '1 h', 'Done')]
-    tags = {'Replied': 'b', 'Booked': 'g', 'For you': 'o', 'Done': ''}
-    ls = ''.join('<div class="xs-cv%s">%s<div><b>%s</b><span>%s</span></div><em>%s</em><u class="ak-chip %s">%s</u></div>'
-                 % (' on' if k == 0 else '', _xs_dot(c), n, m, t, tags[s], s) for k, (c, n, m, t, s) in enumerate(convs))
-    th = ('<div class="xs-th"><div class="xs-thh">%s<b>Maya L.</b><span>via Instagram</span></div>'
-          '<p class="i">Hi, do you do weekend estimates? Our place is in Arvada.</p>'
-          '<p class="o">Hi Maya, yes, Saturdays 8 to 1, and Arvada is in our area. I have Sat at 9 or 11. Which works?</p><em class="xs-tm">Replied in 8 seconds</em>'
-          '<p class="i">11 please</p><div class="xs-bk">%s<b>Booked &middot; Sat 11:00 AM</b></div></div>' % (_xs_dot('ig'), ak_ic('cal', 'g')))
-    side = ''.join('<span>%s%s</span>' % (_xs_dot(a), b) for a, b, c in _XS_CH)
-    win = ak_win('<div class="xs-wb"><aside><p>Inbox</p>%s</aside><div class="xs-l">%s</div>%s</div>' % (side, ls, th), 'Messages', cls='xs-win')
-    fl = ('<div class="xs-fl l ak-card">%s<div><b>New message</b><span>Instagram &middot; just now</span></div></div>'
-          '<div class="xs-fl r ak-card">%s<div><b>Replied in 8 seconds</b><span>Average today: 11 seconds</span></div></div>' % (ak_ic('msg', 'p'), ak_ic('bolt', 'g')))
+    convs = [('ig', 'Maya L.', 'Do you do weekend estimates?', 'now', 'b', 'New', ' xs-nw ak-h'), ('fb', 'Jordan P.', 'Thursday at 2 works.', '2 min', 'g', 'Booked', ''),
+             ('gp', 'Visitor', 'Are you open on Saturdays?', '6 min', 'b', 'Replied', ''), ('tx', 'Dana R.', 'Can you resend the invoice?', '14 min', 'o', 'For you', ''),
+             ('em', 'Owen B.', 'Thanks, see you Monday.', '1 h', '', 'Done', ''), ('fb', 'Chris M.', 'What areas do you cover?', '2 h', 'b', 'Replied', '')]
+    ls = ''.join('<div class="xs-cv%s">%s<div><b>%s</b><span class="xs-lm">%s</span></div><em>%s</em><u class="ak-chip %s xs-lc">%s</u></div>'
+                 % (x, _xs_dot(c), n, m, t, cl, st) for c, n, m, t, cl, st, x in convs)
+    nav = ('<div class="xs-nv"><p class="xs-nh">%s<b>Inbox</b></p><span class="on">%s All messages<em>12</em></span><span>%s Needs you<em>1</em></span><p class="xs-ns">Channels</p>%s</div>'
+           % (_MK, ak_ic('msg'), ak_ic('user'), ''.join('<span>%s%s<em>%d</em></span>' % (_xs_dot(a_), b_, n_) for (a_, b_, c_), n_ in zip(_XS_CH, [3, 4, 1, 3, 1]))))
+    th = ('<div class="xs-th"><div class="xs-thh">%s<b>Maya L.</b><span>via Instagram</span><em class="ak-chip">Arvada</em></div>'
+          '<div class="xs-em ak-g">Pick a conversation</div>'
+          '<p class="i ak-h t0">Hi, do you do weekend estimates? Our place is in Arvada.</p>'
+          '<p class="o ak-h t1">Hi Maya, yes, Saturdays 8 to 1, and Arvada is in our area. I have Sat at 9 or 11. Which works?</p><em class="xs-tm ak-h t2">%s Replied in 8 seconds</em>'
+          '<p class="i ak-h t3">11 please</p><div class="xs-bk ak-h t4">%s<b>Booked &middot; Sat 11:00 AM</b></div>'
+          '<div class="xs-cmp"><span>Reply to Maya&hellip;</span><b>%s</b></div></div>' % (_xs_dot('ig'), ak_ic('bolt'), ak_ic('cal', 'g'), ak_ic('up')))
+    body = '<div class="xs-wb">%s<div class="xs-l"><div class="xs-lh"><b>All messages</b><span class="ak-chip">Today</span></div>%s</div>%s</div>' % (nav, ls, th)
+    steps = [['wait', 700], ['add', '.xs-nw', 'on', 1000], ['move', '.xs-nw', 900], ['click', '.xs-nw'], ['add', '.xs-nw', 'sel', 200], ['add', '.t0', 'on', 900], ['add', '.t1', 'on', 500],
+             ['add', '.t2', 'on', 0], ['text', '.xs-nw .xs-lc', 'Replied', 1500], ['add', '.t3', 'on', 600], ['add', '.t4', 'on', 0], ['text', '.xs-nw .xs-lc', 'Booked', 0],
+             ['rm', '.xs-nw .xs-lc', 'b', 0], ['add', '.xs-nw .xs-lc', 'g', 0], ['text', '.xs-nw .xs-lm', 'Booked Sat 11 AM', 700], ['move', '.t4', 900], ['wait', 1800], ['cur', 90, 92, 700], ['wait', 500]]
+    win = ak_win(ak_play(body, steps, cls='xs-pl'), 'Messages', cls='xs-win')
     return ak_hero_center('Messages', 'Every message answered. One inbox.', 'Facebook, Instagram, your Google profile, texts and email land in one place and get a reply in seconds.',
-                          below='<div class="xs-hw">%s%s</div>' % (fl, win), cls='xs-h')
+                          below='<div class="xs-hw">%s</div>' % win, cls='xs-h')
 
 
 def _xs_chapters():
-    def panel(inner, c=''):
-        return '<div class="xs-pn %s">%s</div>' % (c, inner)
-    c1 = panel('<div class="xs-race"><div><span>Your reply</span><i class="a" style="--w:.06"></i><b>8 sec</b></div><div><span>Typical business</span><i style="--w:1"></i><b>11 h 54 m</b></div></div>'
-               '<p class="xs-pc">Time to a first personal reply. Typical figure from Workato&rsquo;s study of 114 companies.</p>')
-    c2 = panel('<div class="xs-qs">%s</div>' % ''.join('<div class="ak-card"><em>%s</em><b>%s</b><span>%s</span></div>' % x for x in [
-        ('Asked', 'Which town is the job in?', 'Arvada'), ('Asked', 'What kind of job?', 'Repair, side gate'), ('Asked', 'Any photos?', '2 photos sent')]))
-    c3 = panel('<div class="xs-bkp"><p class="i">Can someone come look this week?</p><p class="o">I have Thu at 2 or Fri at 8. Which suits you?</p>'
-               '<div class="xs-slots"><span>Thu 2 PM</span><span class="on">Fri 8 AM</span></div><div class="xs-bk">%s<b>Booked &middot; Fri 8:00 AM</b></div></div>' % ak_ic('cal', 'g'))
-    c4 = panel('<div class="xs-ho ak-card"><p>%s Passed to you &middot; 3:12 PM</p><b>Dana R. &middot; Text</b><span>Wants to change the colour on the quote. Needs your call.</span>'
-               '<div><em class="ak-chip o">For you</em><em class="ak-chip">Summary attached</em></div></div>' % ak_ic('user', 'o'))
-    c5 = panel('<div class="xs-fu">%s</div>' % ''.join('<div class="ak-card%s"><em>%s</em><p>%s</p></div>' % x for x in [
-        ('', 'Day 1', 'Hi Maya, just checking you saw the times for Saturday?'), (' g', 'Replied', 'Sorry, yes, 11 is great.')]))
+    def pw(inner, who):
+        return '<div class="xs-pn">%s</div>' % ak_win(inner, who, cls='xs-pw')
+    rows = [('ig', 'Maya L.', '0:08'), ('fb', 'Jordan P.', '0:06'), ('gp', 'Visitor', '0:11'), ('tx', 'Dana R.', '0:07'), ('em', 'Owen B.', '0:09')]
+    c1 = pw('<div class="xs-p1"><div class="xs-race"><div><span>Your reply</span><i class="a" style="--w:.06"></i><b>8 sec</b></div><div><span>Typical business</span><i style="--w:1"></i><b>11 h 54 m</b></div></div>'
+            '<div class="xs-rl"><p>First replies today</p>%s</div><p class="xs-pc">Typical figure from Workato&rsquo;s study of 114 companies.</p></div>'
+            % ''.join('<div>%s<b>%s</b><span class="ak-chip g">%s</span></div>' % (_xs_dot(c), n, t) for c, n, t in rows), 'Response times')
+    c2 = pw('<div class="xs-p2"><div class="xs-cht"><p class="o">Which town is the job in?</p><p class="i">Arvada</p><p class="o">What kind of job is it?</p><p class="i">A repair on the side gate</p>'
+            '<p class="o">Could you send a photo or two?</p><div class="xs-ph"><i></i><i></i></div></div>'
+            '<div class="xs-ld"><p>Lead details</p>%s</div></div>' % ''.join('<div><span>%s</span><b>%s</b></div>' % x for x in [('Name', 'Maya L.'), ('Town', 'Arvada'), ('Job', 'Gate repair'), ('Photos', '2'), ('Fit', '<em class="ak-chip g">Good fit</em>')]), 'Maya L.')
+    days = ['Thu', 'Fri', 'Sat', 'Mon']
+    cal = ''.join('<div><p>%s</p>%s</div>' % (d, ''.join('<i class="%s">%s</i>' % (('on' if (d == 'Fri' and t == '8 AM') else ('x' if (d, t) in [('Thu', '10 AM'), ('Sat', '8 AM'), ('Mon', '2 PM')] else '')), t) for t in ['8 AM', '10 AM', '2 PM'])) for d in days)
+    c3 = pw('<div class="xs-p3"><div class="xs-cht"><p class="i">Can someone come look this week?</p><p class="o">I have Thu at 2 or Fri at 8. Which suits you?</p><p class="i">Fri 8 please</p>'
+            '<div class="xs-bk">%s<b>Booked &middot; Fri 8:00 AM</b></div></div><div class="xs-cal"><p>Your calendar</p><div>%s</div></div></div>' % (ak_ic('cal', 'g'), cal), 'Booking')
+    c4 = pw('<div class="xs-p4"><div class="xs-ho"><p>%s Needs you &middot; 3:12 PM</p><b>Dana R. &middot; Text</b><span>Wants to change the colour on the quote. Prefers a call after 5.</span>'
+            '<div><em class="ak-chip o">For you</em><em class="ak-chip">Summary of 14 messages</em></div></div>'
+            '<div class="xs-rp"><p class="o">Sure Dana, I&rsquo;ll call you at 5:15.</p><div class="xs-cmp"><span>Reply from your phone&hellip;</span><b>%s</b></div></div></div>' % (ak_ic('user', 'o'), ak_ic('up')), 'Needs you')
+    seq = [('Day 0', 'Hi Maya, here are the times for Saturday.', ''), ('Day 1', 'Just checking you saw the times for Saturday?', ''), ('Replied', 'Sorry, yes, 11 is great.', ' g'), ('Stopped', 'No more nudges. She replied.', ' x')]
+    c5 = pw('<div class="xs-p5">%s</div>' % ''.join('<div class="xs-sq%s"><em>%s</em><p>%s</p></div>' % (c, a_, b_) for a_, b_, c in seq), 'Follow-up')
     chs = [('Reply in seconds', 'Reply in seconds.', 'Before they message the next company.', c1, [('Every channel, one speed.', 'Facebook at midnight gets the same answer as a text at noon.'), ('In your words.', 'Your answers, your tone, your sign-off.')]),
            ('Ask your questions', 'Ask your questions.', 'The same ones you&rsquo;d ask, every time.', c2, [('Area, job and timing.', 'Asked in a natural back-and-forth.'), ('Photos when it helps.', 'So you see the job before you drive.')]),
            ('Book the visit', 'Book the visit.', 'From your real calendar, in the same chat.', c3, [('No back and forth.', 'Real times, picked in one reply.'), ('Reminders follow.', 'The booking gets a confirmation and a reminder.')]),

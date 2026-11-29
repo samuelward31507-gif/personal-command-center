@@ -76,11 +76,19 @@ def _xp_tabs():
 
 
 def _xp_follow():
-    v1 = ('<div class="xp-f1 ak-card"><p>%s Text to Sam &middot; 11:05</p><b>Urgent call put through</b><span>Dana R., Elm Ave. Water coming through the ceiling. Called from 555-0142.</span></div>' % ak_ic('msg', 'b'))
-    v2 = ('<div class="xp-f2"><span class="ak-chip b">Estimate booked</span><svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="44"/><circle cx="60" cy="60" r="10"/></svg>'
-          '<span class="ak-chip p">Reminder set</span><span class="ak-chip g">Customer saved</span></div>')
-    return ('<section class="xp-o"><div class="w xp-oi">%s</div><div class="w xp-og"><div><div class="xp-ov">%s</div><b>Handed over, not dropped.</b><p>When it puts a call through, you get the summary first.</p></div>'
-            '<div><div class="xp-ov">%s</div><b>The next steps happen on their own.</b><p>Booking, reminder and the customer record, from one call.</p></div></div></section>'
+    v1 = ('<div class="xp-f1"><div class="xp-f1a ak-card"><span class="xp-live"><i></i>Putting Dana through to you</span><div class="xp-wv2">%s</div></div>'
+          '<div class="xp-f1b ak-card"><p>%s Summary &middot; read before you answer</p>%s<div class="xp-f1c"><b>%s Answer</b><span>Call back at 5</span></div></div></div>'
+          % (''.join('<i style="--h:%.2f"></i>' % (.3 + .7 * abs(math.sin(i * .7))) for i in range(28)), ak_ic('doc', 'b'),
+             ''.join('<div class="xp-sr"><em>%s</em><strong>%s</strong></div>' % x for x in [('Caller', 'Dana R., customer since May'), ('Issue', 'Water through the ceiling'), ('Urgent', 'Yes, by your rules')]),
+             ak_ic('phone')))
+    v2 = ('<div class="xp-f2"><svg class="xp-fl" viewBox="0 0 340 250" aria-hidden="true"><path d="M110 125 C 150 125, 150 40, 196 40"/><path d="M110 125 H196"/><path d="M110 125 C 150 125, 150 210, 196 210"/></svg>'
+          '<div class="xp-fn ak-card">%s<b>Call</b><span>Jordan P. &middot; 3:08</span></div>'
+          '<div class="xp-fo a ak-card">%s<div><b>Estimate booked</b><span>Thu 2:00 PM</span></div></div>'
+          '<div class="xp-fo b ak-card">%s<div><b>Reminder set</b><span>Wed 7:00 PM</span></div></div>'
+          '<div class="xp-fo c ak-card">%s<div><b>Customer saved</b><span>14 Oak St &middot; new</span></div></div></div>'
+          % (ak_ic('phone', 'b'), ak_ic('cal', 'g'), ak_ic('bell', 'p'), ak_ic('user', 'o')))
+    return ('<section class="xp-o"><div class="w xp-oi">%s</div><div class="w xp-og"><div><div class="xp-ov">%s</div><b>Handed over, not dropped.</b><p>When it puts a call through, you read the summary before you say hello.</p></div>'
+            '<div><div class="xp-ov">%s</div><b>The next steps happen on their own.</b><p>One call becomes a booking, a reminder and a customer record.</p></div></div></section>'
             % (ak_h('Follow-up without friction.', 'A call doesn&rsquo;t end when you hang up.'), v1, v2))
 
 
@@ -89,7 +97,10 @@ PHONE_AGENT = (_xp_hero()
                          'of calls to home services businesses are actually answered. 85% of those who reach nobody call the next company.',
                          _SRC['invoca'][0], _SRC['invoca'][1],
                          left='<p class="xp-src">Also: <a href="%s" rel="nofollow noopener" target="_blank">%s</a> &middot; <a href="%s" rel="nofollow noopener" target="_blank">%s</a></p>' % (_SRC['sd'][1], _SRC['sd'][0], _SRC['pmmag'][1], _SRC['pmmag'][0]), cls='xp-st')
-               + _xp_trio() + _xp_tracks() + _xp_tabs() + _xp_follow()
+               + _xp_trio() + _xp_tracks()
+               + ak_dark('Runs on', 'Your answers.', [('clock', 'Your hours.', 'When it picks up, and when it doesn&rsquo;t.'), ('tool', 'Your services.', 'What you do, and what you don&rsquo;t.'),
+                                                    ('pin', 'Your area.', 'The towns you cover.'), ('cal', 'Your calendar.', 'Real times, booked straight in.'), ('bolt', 'Your rules.', 'What counts as urgent.')], art='arc')
+               + _xp_tabs() + _xp_follow()
                + ak_faq('Questions.', [('Does it pretend to be a person?', 'No. It says it&rsquo;s an assistant for your business at the start of every call.'),
                                        ('Can someone reach me instead?', 'Yes. Ask for a person and it puts the call through, or books a call back if you can&rsquo;t take it.'),
                                        ('When does it answer?', 'Only when you choose: when you don&rsquo;t pick up, after hours, or both.'),
