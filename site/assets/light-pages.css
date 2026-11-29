@@ -4324,3 +4324,9 @@ opacity:var(--w);transform:translateY(calc(-50% + (1 - var(--w))*40px))}}
 @media(max-width:860px){.zk-v .rr-flow .kL path{stroke-dashoffset:0;transition:none}}
 .rr-flow .kv.e,.rr-flow .kn.e{text-anchor:end}.rr-flow .kn.c{text-anchor:middle}.rr-flow .kfg2{stroke:rgba(255,255,255,.18);stroke-width:1;fill:none}
 .rr-flow .kfw{stroke:rgba(255,255,255,.7)}.rr-flow .kfd{stroke:rgba(255,255,255,.22)}
+.rr-stack .rk{fill:none;stroke:rgba(255,255,255,.2);stroke-width:1.4;transition:stroke .5s calc(var(--i,0)*6ms)}
+.rr-stack .kbr{fill:none;stroke:rgba(255,255,255,.4);stroke-width:1}.rr-stack .kn.e,.rr-stack .kv.e{text-anchor:end}.rr-stack .kv{font-size:15px}
+.zk-v:is([data-st="1"],[data-st="2"],[data-st="3"]) .rr-stack :is(.g0,.g1,.g2){stroke:rgba(255,255,255,.85)}
+.zk-v:is([data-st="2"],[data-st="3"]) .rr-stack .g1{stroke:#f0a001}
+.zk-v[data-st="3"] .rr-stack .g2{stroke:#266df0}
+@media(max-width:860px){.zk-v .rr-stack .g0,.zk-v .rr-stack .g1,.zk-v .rr-stack .g2{stroke:rgba(255,255,255,.85)}.zk-v .rr-stack .g1{stroke:#f0a001}.zk-v .rr-stack .g2{stroke:#266df0}}

@@ -87,36 +87,30 @@ def _rr_slats():
 
 
 def _rr_month():
-    # 84 bookings as hairlines -> reminder texts -> one tidy column of outcomes
-    N, gx, ox, lx = 84, 210, 560, 588
-    yin = lambda i: 52 + i * 4.3
-    unconf = {5, 17, 29, 41, 53, 64, 77}
-    moved = {2, 11, 20, 33, 44, 50, 59, 70, 81}
-    conf = [i for i in range(N) if i not in unconf and i not in moved]
-    out = {}
-    for k, i in enumerate(conf):
-        out[i] = 52 + k * 2.4
-    for k, i in enumerate(sorted(moved)):
-        out[i] = 240 + k * 3
-    for k, i in enumerate(sorted(unconf)):
-        out[i] = 290 + k * 3
-    C = lambda y0, y1, x1: 'M%d %.1f C%d %.1f %d %.1f %d %.1f' % (gx, y0, gx + 150, y0, x1 - 170, y1, x1, y1)
-    P = lambda cls, d, n: '<path class="%s" pathLength="1" style="--i:%d" d="%s"/>' % (cls, n, d)
-    T = lambda x, y, t, cls='kn': '<text class="%s" x="%d" y="%.1f">%s</text>' % (cls, x, y, t)
-    row = lambda y, name, num: T(lx, y + 3.5, name) + T(lx + 150, y + 3.5, num, 'kv e')
-    l0 = ''.join(P('kfi', 'M40 %.1f H%d' % (yin(i), gx), i) for i in range(N))
-    l1 = ''.join(P('kfw', C(yin(i), out[i], ox) + ' H%d' % (ox + 14), n) for n, i in enumerate(conf + sorted(moved)))
-    l1 += ''.join(P('kfd', C(yin(i), out[i], ox) , n) for n, i in enumerate(sorted(unconf)))
-    l1 += ''.join('<circle class="kfo" cx="%d" cy="%.1f" r="1.4"/>' % (ox + 2, out[i]) for i in sorted(unconf))
-    l2 = ''.join(P('kfa', C(yin(i), out[i], ox) + ' H%d' % (ox + 14), n) for n, i in enumerate(sorted(moved)))
-    wy = lambda k: 432 + k * 4.3
-    l3 = ''.join(P('kfb', 'M40 %.1f H%d C%d %.1f %d %.1f %d %.1f H%d' % (wy(k), gx, gx + 150, wy(k), ox - 170, 336 + k * 3, ox, 336 + k * 3, ox + 14), k) for k in range(4))
-    g = '<path class="kfg" d="M%d 40 V412"/>' % gx + T(gx, 30, 'REMINDER TEXTS', 'kn c')
-    k0 = l0 + T(40, 30, 'BOOKED') + T(96, 30, '84', 'kv')
-    k1 = l1 + row(52 + 67 * 1.2, 'CONFIRMED', '68') + row(299, 'NO REPLY', '07')
-    k2 = l2 + row(252, 'MOVED BY TEXT', '09')
-    k3 = l3 + T(40, 424, 'WAITING LIST') + T(126, 424, '04', 'kv') + row(340.5, 'SLOT REFILLED', '04') + '<path class="kfg2" d="M%d 412 H%d"/>' % (lx, lx + 150) + row(432, 'CALLS TO CONFIRM', '00')
-    svg = ('<svg class="rr-flow" viewBox="20 14 730 450" aria-hidden="true">%s<g class="kL k0">%s</g><g class="kL k1">%s</g><g class="kL k2">%s</g><g class="kL k3">%s</g></svg>' % (g, k0, k1, k2, k3))
+    # one stack of 84 visits, grouped, recoloured step by step. No crossings.
+    x0, x1, pitch, gap = 200, 470, 3.6, 14
+    groups = [('g0', 64), ('g1', 9), ('g2', 4), ('g3', 7)]
+    y, spans, ls, n = 56, [], [], 0
+    for cls, cnt in groups:
+        top = y
+        for k in range(cnt):
+            ls.append('<path class="rk %s" style="--i:%d" d="M%d %.1f H%d"/>' % (cls, n, x0, y, x1)); y += pitch; n += 1
+        spans.append((top - 2, y - pitch + 2)); y += gap
+    T = lambda x, yy, t, cls='kn': '<text class="%s" x="%d" y="%.1f">%s</text>' % (cls, x, yy, t)
+    def br(side, a, b):
+        x = x0 - 14 if side == 'l' else x1 + 14
+        d = -5 if side == 'l' else 5
+        return '<path class="kbr" d="M%d %.1f h%d V%.1f h%d"/>' % (x - d, a, d, b, -d)
+    def lab(side, a, b, name, num):
+        m = (a + b) / 2
+        if side == 'l':
+            return br('l', a, b) + T(x0 - 26, m - 3, name, 'kn e') + T(x0 - 26, m + 13, num, 'kv e')
+        return br('r', a, b) + T(x1 + 26, m - 3, name) + T(x1 + 26, m + 13, num, 'kv')
+    k0 = T(x0, 38, 'ONE MONTH OF VISITS') + T(x1, 38, '84', 'kv e')
+    k1 = lab('l', spans[0][0], spans[2][1], 'CONFIRMED BY TEXT', '77') + lab('l', spans[3][0], spans[3][1], 'NO REPLY, FLAGGED', '07')
+    k2 = lab('r', spans[1][0], spans[1][1], 'MOVED BY TEXT', '09')
+    k3 = lab('r', spans[2][0], spans[2][1], 'CANCELLED, REFILLED', '04') + '<path class="kbr" d="M%d %.1f H%d"/>' % (x0, y + 6, x1) + T(x0, y + 28, 'CALLS YOU MADE TO CONFIRM') + T(x1, y + 28, '00', 'kv e')
+    svg = ('<svg class="rr-stack" viewBox="20 14 640 %d" aria-hidden="true">%s<g class="kL k0">%s</g><g class="kL k1">%s</g><g class="kL k2">%s</g><g class="kL k3">%s</g></svg>' % (y + 30, ''.join(ls), k0, k1, k2, k3))
     steps = [('84 on the calendar', 'One month at an example business: estimates and visits, booked from every channel.'),
              ('77 confirmed by text', 'One reply, and the reminders for that visit stop. The ones who never reply are flagged on your list that morning, before you drive out.'),
              ('9 moved by text', 'They picked a new time themselves from real open slots. Nobody called to reschedule.'),
