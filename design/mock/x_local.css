@@ -1,0 +1,31 @@
+.xlo-h .ak-hcb{padding-bottom:clamp(60px,6vw,100px)}
+.xlo-pl{width:min(1000px,100%);margin:0 auto}
+.xlo-hw{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,.7fr);min-height:400px;text-align:left}
+.xlo-pf{padding:20px;border-right:1px solid #eceef1;display:flex;flex-direction:column;gap:12px}
+.xlo-ph b{font-size:17px}.xlo-ph span{display:block;font-size:12.5px;color:#7a7e85}.xlo-op{font-style:normal;color:#1a9f4f;font-weight:600}
+.xlo-hr{margin:6px 0 0;font-size:12.5px;color:#55585e}.xlo-hr b{display:none;margin-left:6px;color:#1a9f4f;font-size:12.5px}.xlo-hr.fx s{color:#b4b7bc}.xlo-hr.fx b{display:inline}
+.xlo-ps{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.xlo-p{aspect-ratio:1;border-radius:9px;background:linear-gradient(160deg,#dfe7f3,#c7d3e6);position:relative;overflow:hidden}
+.xlo-p:after{content:"";position:absolute;left:10%;right:10%;bottom:22%;height:30%;background:repeating-linear-gradient(90deg,#8a97ab 0 3px,transparent 3px 11px);border-top:3px solid #8a97ab}
+.xlo-p.p1{background:linear-gradient(160deg,#e6efe3,#cbdcc6)}.xlo-p.p2{background:linear-gradient(160deg,#f1e8dc,#e2d2bd)}
+.xlo-new{opacity:0;transform:scale(.8);transition:opacity .4s,transform .45s cubic-bezier(.2,1.4,.4,1)}.xlo-new.on{opacity:1;transform:none;box-shadow:0 0 0 2px #266df0}
+.xlo-po{padding:11px 13px;border-radius:12px;box-shadow:inset 0 0 0 1px #eceef1}.xlo-po em{display:block;font-style:normal;font-size:11px;color:#266df0;font-weight:600}.xlo-po b{font-size:13.5px}
+.xlo-pl .xlo-po.ak-h{opacity:0;transform:translateY(8px);transition:opacity .4s,transform .45s}.xlo-pl .xlo-po.ak-h.on{opacity:1;transform:none}
+.xlo-qa{padding:11px 13px;border-radius:12px;background:#fafafa}.xlo-qa b{font-size:13px}.xlo-an{margin:4px 0 0;min-height:1.3em;font-size:13px;color:#16773b}
+.xlo-wk{padding:20px;display:flex;flex-direction:column;gap:8px}.xlo-wk>p{margin:0 0 4px;font-size:12px;font-weight:600;color:#8a8d93}
+.xlo-d{display:flex;justify-content:space-between;align-items:center;padding:10px 12px;border-radius:10px;box-shadow:inset 0 0 0 1px #eceef1;opacity:.35;transition:opacity .35s,box-shadow .35s}
+.xlo-d b{font-size:12.5px}.xlo-d span{font-size:12px;color:#55585e}.xlo-d.on{opacity:1;box-shadow:inset 0 0 0 1.5px #1a9f4f}
+.xlo-wp{width:100%}.xlo-wp .ak-cur{display:none}
+.xlo-wks{padding:26px;text-align:left}
+.xlo-hd,.xlo-row{display:grid;grid-template-columns:120px minmax(0,1fr);gap:10px;align-items:center}
+.xlo-hd b{font-size:10px;color:#9a9da3;text-align:center}.xlo-cs{display:grid;grid-template-columns:repeat(12,1fr);gap:5px}
+.xlo-row{margin-top:10px}.xlo-row p{margin:0;font-size:12px;font-weight:600;line-height:1.3}.xlo-row.old p{color:#9a9da3}
+.xlo-c{height:64px;border-radius:8px;background:#fff;box-shadow:inset 0 0 0 1px #eceef1;display:flex;flex-direction:column;justify-content:flex-end;gap:3px;padding:5px}
+.xlo-c i{height:8px;border-radius:3px;opacity:0;transform:scaleX(.3);transform-origin:left;transition:opacity .3s,transform .35s}
+.xlo-c i.xlo-b1,.xlo-lg i.xlo-b1{background:#266df0}.xlo-c i.xlo-b2,.xlo-lg i.xlo-b2{background:#1a9f4f}.xlo-c i.xlo-b3,.xlo-lg i.xlo-b3{background:#f0a001}
+.xlo-row.old .xlo-c{background:#fafafa}
+.xlo-wks.k0 .xlo-c.w0 i{opacity:1;transform:none}.xlo-wks.k1 .xlo-c.w1 i{opacity:1;transform:none}.xlo-wks.k2 .xlo-c.w2 i{opacity:1;transform:none}.xlo-wks.k3 .xlo-c.w3 i{opacity:1;transform:none}.xlo-wks.k4 .xlo-c.w4 i{opacity:1;transform:none}.xlo-wks.k5 .xlo-c.w5 i{opacity:1;transform:none}.xlo-wks.k6 .xlo-c.w6 i{opacity:1;transform:none}.xlo-wks.k7 .xlo-c.w7 i{opacity:1;transform:none}.xlo-wks.k8 .xlo-c.w8 i{opacity:1;transform:none}.xlo-wks.k9 .xlo-c.w9 i{opacity:1;transform:none}.xlo-wks.k10 .xlo-c.w10 i{opacity:1;transform:none}.xlo-wks.k11 .xlo-c.w11 i{opacity:1;transform:none}
+.xlo-lg{margin:14px 0 0;display:flex;align-items:center;gap:6px;font-size:11.5px;color:#7a7e85}.xlo-lg i{display:inline-block;width:12px;height:8px;border-radius:3px;margin-left:8px}
+.xlo-nt{margin:6px 0 0;font-size:11px;color:#a3a6ab}
+@media(max-width:860px){.xlo-hw{grid-template-columns:1fr}.xlo-pf{border-right:0}.xlo-hd,.xlo-row{grid-template-columns:70px minmax(0,1fr)}.xlo-cs{gap:2px}.xlo-c{height:44px;padding:3px}.xlo-hd b{font-size:8px}}
+.xlo-c i{flex:none;height:8px!important;width:100%}.xlo-lg i{flex:none;width:12px!important;height:8px!important}
