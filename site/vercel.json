@@ -290,13 +290,8 @@
       "permanent": false
     },
     {
-      "source": "/pricing",
-      "destination": "/free-audit",
-      "permanent": false
-    },
-    {
       "source": "/try",
-      "destination": "/demo#try",
+      "destination": "/audit",
       "permanent": false
     },
     {
@@ -316,12 +311,12 @@
     },
     {
       "source": "/fence-demo",
-      "destination": "/demo",
+      "destination": "/day",
       "permanent": false
     },
     {
       "source": "/pool-demo",
-      "destination": "/demo",
+      "destination": "/day",
       "permanent": false
     },
     {
