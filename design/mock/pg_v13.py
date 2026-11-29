@@ -87,31 +87,33 @@ def _rr_slats():
 
 
 def _rr_month():
-    import random as _r
-    rnd = _r.Random(7)
     cw, ch, x0, y0 = 92, 66, 70, 60
     o = []
     for c, d in enumerate(('MON', 'TUE', 'WED', 'THU', 'FRI')):
-        o.append('<text class="kl c" x="%d" y="%d">%s</text>' % (x0 + c * cw + cw / 2, y0 - 14, d))
+        o.append('<text class="kl c" x="%d" y="%d">%s</text>' % (x0 + c * cw + (cw - 6) / 2, y0 - 14, d))
+    off = {(1, 2), (2, 4), (3, 0), (4, 3)}  # four days with nothing booked: 21 days x 4 = 84
+    slots = []
     for r in range(5):
-        o.append('<text class="kl" x="%d" y="%d">W%d</text>' % (x0 - 40, y0 + r * ch + ch / 2 + 3, r + 1))
+        o.append('<text class="kl" x="%d" y="%d">W%d</text>' % (x0 - 40, y0 + r * ch + (ch - 6) / 2 + 3, r + 1))
         for c in range(5):
-            o.append('<rect class="kc0" x="%d" y="%d" width="%d" height="%d"/>' % (x0 + c * cw, y0 + r * ch, cw - 6, ch - 6))
-    cells = [(r, c) for r in range(5) for c in range(5)]
-    dots = []
-    for i in range(84):
-        r, c = cells[i % 25]; j = i // 25
-        dots.append((x0 + c * cw + 14 + j * 18, y0 + r * ch + 18 + (i % 2) * 18, i))
-    rnd.shuffle(dots)
-    unconf = set(d[2] for d in dots[:7])
-    l0 = ''.join('<circle class="kdo" cx="%d" cy="%d" r="4"/>' % (x, y) for x, y, i in dots)
-    l1 = ''.join('<circle class="kdf" cx="%d" cy="%d" r="4"/>' % (x, y) for x, y, i in dots if i not in unconf)
-    mv = dots[7:16]
-    l2 = ''.join('<path class="kmv" d="M%d %d q%d -30 %d -%d"/>' % (x, y, 24, 46, 6) for x, y, i in mv)
-    cx_ = dots[16:20]
-    l3 = ''.join('<path class="kx3" d="M%d %d l8 8 m0 -8 l-8 8"/><rect class="krf" x="%d" y="%d" width="9" height="9"/>' % (x - 4, y - 4, x + 8, y - 4) for x, y, i in cx_)
-    l3 += '<text class="kn" x="%d" y="%d" text-anchor="end">CALLS YOU MADE TO CONFIRM&nbsp;&nbsp;<tspan class="w">00</tspan></text>' % (x0 + 5 * cw - 6, y0 + 5 * ch + 30)
-    svg = ('<svg viewBox="20 30 560 420" aria-hidden="true">%s<g class="kL k0">%s</g><g class="kL k1">%s</g><g class="kL k2">%s</g><g class="kL k3">%s</g></svg>' % (''.join(o), l0, l1, l2, l3))
+            o.append('<rect class="kc0" x="%d" y="%d" width="%d" height="%d" rx="3"/>' % (x0 + c * cw, y0 + r * ch, cw - 6, ch - 6))
+            if (r, c) in off:
+                continue
+            for j in range(4):
+                slots.append((x0 + c * cw + 10 + (j % 2) * 37, y0 + r * ch + 12 + (j // 2) * 20))
+    S = lambda x, y, cls: '<rect class="%s" x="%d" y="%d" width="30" height="12" rx="2.5"/>' % (cls, x, y)
+    unconf = {5, 22, 37, 50, 61, 70, 81}
+    moved = {2, 13, 19, 30, 44, 55, 66, 74, 79}
+    refill = {9, 27, 47, 58}
+    l0 = ''.join(S(x, y, 'kso') for x, y in slots)
+    l1 = ''.join(S(x, y, 'ksw') for i, (x, y) in enumerate(slots) if i not in unconf)
+    l2 = ''.join(S(x, y, 'ksa') for i, (x, y) in enumerate(slots) if i in moved)
+    l3 = ''.join(S(x, y, 'ksb') for i, (x, y) in enumerate(slots) if i in refill)
+    yl = y0 + 5 * ch + 22
+    key = [('ksw', 'CONFIRMED', 1), ('kso', 'NO REPLY', 1), ('ksa', 'MOVED', 2), ('ksb', 'REFILLED', 3)]
+    keys = ''.join('<g class="kL k%d">%s<text class="kn" x="%d" y="%d">%s</text></g>' % (lv, S(x0 + k * 112, yl - 9, c), x0 + k * 112 + 36, yl + 1, t) for k, (c, t, lv) in enumerate(key))
+    l3 += '<text class="kn" x="%d" y="%d" text-anchor="end">CALLS YOU MADE TO CONFIRM&nbsp;&nbsp;<tspan class="w">00</tspan></text>' % (x0 + 5 * cw - 6, yl + 34)
+    svg = ('<svg viewBox="20 30 560 440" aria-hidden="true">%s<g class="kL k0">%s</g><g class="kL k1">%s</g><g class="kL k2">%s</g><g class="kL k3">%s</g>%s</svg>' % (''.join(o), l0, l1, l2, l3, keys))
     steps = [('84 on the calendar', 'One month at an example business: estimates and visits, booked from every channel.'),
              ('77 confirmed by text', 'One reply, and the reminders for that visit stop. The ones who never reply are flagged on your list that morning, before you drive out.'),
              ('9 moved by text', 'They picked a new time themselves from real open slots. Nobody called to reschedule.'),
