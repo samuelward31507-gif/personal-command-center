@@ -1,6 +1,7 @@
 // Closing jobs, on the server: quotes the customer approves from a link, the Google review ask the day after the
 // install, and win-back texts to past customers who agreed to offers. Every send goes through the same rules as
 // the rest of Cinder: the client's number, texting hours, opt-outs, and everything logged on the conversation.
+import { autoOn } from "./automation-catalog";
 import { randomBytes } from "node:crypto";
 import type { NeonQueryFunction } from "@neondatabase/serverless";
 import { chosen, cleanChoice, cleanItems, totals } from "@/lib/billing";
@@ -158,7 +159,7 @@ export async function runAutoReviews(sql: Sql, limit = 60): Promise<{ sent: numb
     const key = r.owner_id + r.project_id;
     if (!clients.has(key)) clients.set(key, await clientById(sql, r.owner_id, r.project_id));
     const c = clients.get(key);
-    if (!c || !reviewDue(r.install_on, todayIn(c))) continue;
+    if (!c || !reviewDue(r.install_on, todayIn(c)) || !autoOn(c.setup, "reviews")) continue;
     if (!inTextingHours(tz(c))) { skipped++; continue; }
     const res = await sendReviewRequest(sql, c, r.customer_phone, r.customer_name);
     // Sent, already asked, or no review link / opted out: either way this one is done. A failed send tries again next run.
@@ -179,7 +180,7 @@ export async function runPaidReviews(sql: Sql, limit = 60): Promise<{ sent: numb
     const key = r.owner_id + r.project_id;
     if (!clients.has(key)) clients.set(key, await clientById(sql, r.owner_id, r.project_id));
     const c = clients.get(key);
-    if (!c) continue;
+    if (!c || !autoOn(c.setup, "reviews")) continue;
     if (!inTextingHours(tz(c))) { skipped++; continue; }
     const res = await sendReviewRequest(sql, c, r.customer_phone, r.customer_name);
     if (res.ok || !/didn't send/.test(res.error ?? "")) await sql`UPDATE public.client_threads SET review_after = NULL, review_auto = false WHERE id = ${r.id}::uuid`;

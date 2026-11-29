@@ -2,7 +2,9 @@
 // The owner turns each one on or off; `needs` names the connection it can't run without. Shared by the app and the server.
 
 export type AutoNeed = "number" | "calendar" | "quickbooks" | "reviewLink" | "payLink" | "sam";
-export type AutoItem = { key: string; name: string; does: string; needs?: AutoNeed };
+export type AutoItem = { key: string; name: string; does: string; needs?: AutoNeed; switch?: true };
+// switch: the server checks this one before it sends anything (lib/*-run.ts), so turning it off really stops it.
+export const SWITCHED = ["answering", "booking", "reminders", "job_updates", "follow_up", "invoices", "reviews", "service_reminders"];
 export type AutoGroup = { key: string; name: string; items: AutoItem[] };
 
 export const AUTOMATIONS: AutoGroup[] = [

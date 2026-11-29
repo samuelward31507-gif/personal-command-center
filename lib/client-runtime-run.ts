@@ -1,5 +1,6 @@
 // Client runtime, I/O: what happens when a client's customer calls or texts their Cinder number,
 // plus quote follow-ups and review requests. Every send is logged on the customer's thread.
+import { autoOn } from "./automation-catalog";
 import { helpText } from "./help-articles";
 import type { NeonQueryFunction } from "@neondatabase/serverless";
 import { claudeText } from "@/lib/ai-text";
@@ -478,8 +479,8 @@ export async function clientInboundText(sql: Sql, c: Client, from: string, body:
     await recordConsent(sql, c, e164(from), "opt_in", "keyword", body.slice(0, 60));
     return;
   }
-  if (t.status === "paused" || t.status === "closed" || c.setup.agent_paused === "yes") { await alertOwner(c, ownerAlert("handoff", t.customer_name || e164(from), `They texted: "${body.slice(0, 160)}"`), t.id, sql); return; }
-  const slots = await openSlots(sql, c, lang);
+  if (t.status === "paused" || t.status === "closed" || c.setup.agent_paused === "yes" || !autoOn(c.setup, "answering")) { await alertOwner(c, ownerAlert("handoff", t.customer_name || e164(from), `They texted: "${body.slice(0, 160)}"`), t.id, sql); return; }
+  const slots = autoOn(c.setup, "booking") ? await openSlots(sql, c, lang) : null;
   // Already booked? The reply engine needs to know, so "can we do Friday instead?" moves the estimate, not doubles it.
   const [current] = await sql`SELECT id, starts_at, event_id FROM public.client_appointments WHERE thread_id = ${t.id}::uuid AND status = 'booked' AND starts_at > now() ORDER BY starts_at LIMIT 1` as { id: string; starts_at: string; event_id: string }[];
   const d = await draftReply(sql, c, t.id, t.customer_name, slots, current ? existingBookingRules(slotLabel(new Date(current.starts_at).toISOString(), tzOf(c), lang)) : "");
@@ -545,6 +546,7 @@ export async function runLeadNudges(sql: Sql, now = new Date(), limit = 80): Pro
     const step = nudgeStep({ anchor: anchorMs, lastOut: ms(r.last_out), nudgeAnchor: ms(r.nudge_anchor), nudgesSent: r.nudges_sent, now: now.getTime(), hours: nudgeHoursFor(clients.get(key)?.setup) });
     if (step === null) continue;
     const c = clients.get(key);
+    if (c && !autoOn(c.setup, "follow_up")) { skipped++; continue; }
     if (!c?.setup.texting_number || c.setup.agent_paused === "yes" || !inTextingHours(tzOf(c), now)) { skipped++; continue; }
     if (!(await roomFor(sql, r.id))) { skipped++; continue; }
     // Claim the step first, so two overlapping runs can never send the same nudge twice.
@@ -579,6 +581,7 @@ export async function runQuoteFollowUps(sql: Sql, today: string, limit = 60): Pr
     const key = q.owner_id + q.project_id;
     if (!clients.has(key)) clients.set(key, await clientById(sql, q.owner_id, q.project_id));
     const c = clients.get(key);
+    if (c && !autoOn(c.setup, "follow_up")) { skipped++; continue; }
     // Old leads for contractors; past customers for repeat-service trades (they bought before, so the wording differs).
     const seqKey = q.kind === "rehash" ? (isRepeatTrade(c?.setup.trade) ? "reactivate" : "rehash") : "quote";
     const seq = SEQUENCES[seqKey];
@@ -626,6 +629,7 @@ export async function sendReminders(sql: Sql, limit = 80): Promise<{ sent: numbe
   for (const r of rows) {
     if (r.status === "opted_out") continue;
     const c = await clientById(sql, r.owner_id, r.project_id);
+    if (c && !autoOn(c.setup, "reminders")) continue;
     if (!c?.setup.texting_number || !inTextingHours(tzOf(c))) continue; // a later run the same day sends it
     const tz = tzOf(c), start = new Date(r.starts_at);
     const tomorrow = new Intl.DateTimeFormat("en-CA", { timeZone: tz }).format(new Date(Date.now() + 86400000));

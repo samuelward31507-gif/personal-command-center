@@ -1,5 +1,6 @@
 // Service plans, change orders and crew hours on the server. Every write is scoped to the signed-in owner's business;
 // every text is logged on the customer's thread. Money still only moves through the owner's own pay link.
+import { autoOn } from "./automation-catalog";
 import { randomBytes } from "node:crypto";
 import type { NeonQueryFunction } from "@neondatabase/serverless";
 import { cleanItems, totals, dollars, type Item } from "@/lib/billing";
@@ -118,7 +119,7 @@ export async function runPlanReminders(sql: Sql, limit = 80): Promise<{ sent: nu
     const key = String(r.owner_id) + r.project_id;
     if (!clients.has(key)) clients.set(key, await clientById(sql, String(r.owner_id), String(r.project_id)));
     const c = clients.get(key);
-    if (!c?.setup.texting_number || r.thread_status === "opted_out") { skipped++; continue; }
+    if (!c?.setup.texting_number || r.thread_status === "opted_out" || !autoOn(c.setup, "service_reminders")) { skipped++; continue; }
     const tomorrow = new Date(Date.parse(todayIn(c) + "T12:00:00Z") + 86400000).toISOString().slice(0, 10);
     if (String(r.next_on) !== tomorrow) continue;
     if (!inTextingHours(tz(c))) { skipped++; continue; }

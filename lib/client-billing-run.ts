@@ -1,6 +1,7 @@
 // Jobber's core, on the server, without the bloat: quote lines the owner checks and sends himself, installs on his
 // Google Calendar, invoices paid through his own pay link (Cinder never holds money), payment reminders, and one
 // list of every customer. Every write is scoped to the signed-in owner's business; every text is logged.
+import { autoOn } from "./automation-catalog";
 import { randomBytes } from "node:crypto";
 import type { NeonQueryFunction } from "@neondatabase/serverless";
 import { reminderChannels, reminderEmail } from "@/lib/billing";
@@ -104,7 +105,7 @@ const round2 = (n: number) => Math.round(n * 100) / 100;
  * once per customer ever. The owner can turn this off (review_on_paid = no) or cancel one from the record.
  */
 export async function queueReview(sql: Sql, c: Client, threadId: string) {
-  if (!c.setup.review_link || c.setup.review_on_paid === "no") return;
+  if (!c.setup.review_link || c.setup.review_on_paid === "no" || !autoOn(c.setup, "reviews")) return;
   await sql`UPDATE public.client_threads t SET review_after = now() + interval '2 hours' WHERE t.id = ${threadId}::uuid AND t.review_after IS NULL AND t.status <> 'opted_out'
     AND NOT EXISTS (SELECT 1 FROM public.client_reviews r WHERE r.project_id = t.project_id AND right(regexp_replace(r.customer_phone, '[^0-9]', '', 'g'), 10) = right(regexp_replace(t.customer_phone, '[^0-9]', '', 'g'), 10))`;
 }
@@ -351,6 +352,7 @@ export async function runLateFees(sql: Sql, limit = 200): Promise<{ added: numbe
   let added = 0;
   for (const r of rows) {
     const setup = (r.setup ?? {}) as Record<string, string>;
+    if (!autoOn(setup, "invoices")) continue;
     const days = Math.max(1, Math.min(90, Number(setup.late_fee_days) || 15));
     if (Date.parse(String(r.due_on) + "T12:00:00Z") + days * 86400000 > Date.now()) continue;
     const fee = lateFeeOn(setup.late_fee, Number(r.balance));
@@ -383,6 +385,7 @@ export async function runInvoiceReminders(sql: Sql, limit = 60): Promise<{ sent:
     if (!clients.has(key)) clients.set(key, await clientById(sql, String(r.owner_id), String(r.project_id)));
     const c = clients.get(key);
     if (!c || !r.token) { skipped++; continue; }
+    if (!autoOn(c.setup, "follow_up")) { skipped++; continue; }
     const via = reminderChannels({ textingNumber: !!c.setup.texting_number, phone: String(r.customer_phone ?? ""), optedOut: r.thread_status === "opted_out", email: String(r.customer_email ?? ""), emailed: r.emailed === true });
     if (!via.text && !via.email) { skipped++; continue; }
     // They texted back since the last reminder: a person should answer, so reminders wait for the owner.
