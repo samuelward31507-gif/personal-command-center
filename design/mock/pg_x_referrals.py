@@ -123,7 +123,7 @@ def _xrz_faq():
     items = ''.join('<details class="xrz-q"%s><summary>%s<i></i></summary><p>%s</p></details>' % (' open' if k == 0 else '', q, a) for k, (q, a) in enumerate(_XRZ_Q))
     return ('<section class="xrz-fq"><div class="w xrz-fqi"><div class="xrz-fqh"><h2 class="ak-t">Questions.</h2><p>Anything else, ask on the free audit call.</p></div><div class="xrz-qs">%s</div></div></section>' % items)
 
-REFERRALS = (ak_hero_center('Referrals', 'Happy customers send<br>you their neighbours.', 'Right after a good job, the customer is asked who else needs the same work. Every lead shows who sent it, and every sender is thanked.', below=_xrz_hero(), cls='xrz-h')
+REFERRALS = (ak_hero_center('Referrals', 'Happy customers send <br>you their neighbours.', 'Right after a good job, the customer is asked who else needs the same work. Every lead shows who sent it, and every sender is thanked.', below=_xrz_hero(), cls='xrz-h')
              + _xrz_trust()
              + ak_story('One customer becomes a street.', 'Each new customer is asked too.', [
                  ('The job is done.', 'Owen leaves five stars. He is pleased and he says so.'),
