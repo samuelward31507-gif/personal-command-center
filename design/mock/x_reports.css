@@ -1,0 +1,65 @@
+.xrm-hero h1,.xrm-hero h2,.xrm-proof h2,.xrm-delivery h2,.xrm-setup h2{text-wrap:balance}
+.xrm-hero .xrm-problem{font-size:15px;margin:24px auto 0;max-width:50ch}
+.xrm-player{max-width:990px;margin-inline:auto}
+.xrm-dash{padding:32px;color:#20242a}
+.xrm-dashhead{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:22px}
+.xrm-dashhead h2{margin:0;font-size:24px;letter-spacing:-.03em}
+.xrm-dashhead p{margin:4px 0 0;color:#5e6571;font-size:13px}
+.xrm-metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin:0 0 20px}
+.xrm-metrics div,.xrm-panels>div{padding:15px;border:1px solid #e2e6ec;border-radius:9px;background:white;min-width:0}
+.xrm-metrics dt{font-size:13px;color:#555e6d}
+.xrm-metrics dd{margin:4px 0 0;font-size:27px;font-weight:620;font-variant-numeric:tabular-nums}
+.xrm-panels{display:grid;grid-template-columns:1.12fr 1fr;gap:9px}
+.xrm-panels h3{font-size:14px;margin:0 0 10px}
+.xrm-panels table{width:100%;border-collapse:collapse;font-size:13px}
+.xrm-panels th,.xrm-panels td{padding:8px 3px;text-align:right;border-bottom:1px solid #eef0f2}
+.xrm-panels th:first-child{text-align:left}
+.xrm-panels thead th{color:#555e6d;font-weight:500}
+.xrm-attention ul{padding:0;margin:0;list-style:none}
+.xrm-attention li{padding:9px;border-radius:5px;transition:background .24s}
+.xrm-attention b,.xrm-attention span{display:block;font-size:13px}
+.xrm-attention span{color:#555e6d}
+.xrm-highlight{background:#eaf0fd}
+.xrm-proof,.xrm-delivery,.xrm-statement,.xrm-setup{padding-block:clamp(65px,9vw,128px);border-block:1px solid #dce0e7}
+.xrm-proof{background:#f5f6f8}
+.xrm-proofgrid,.xrm-deliverygrid,.xrm-setupgrid{display:grid;grid-template-columns:1fr 1.15fr;gap:clamp(24px,6vw,100px);align-items:center}
+.xrm-proofgrid>*,.xrm-deliverygrid>*{min-width:0}
+.xrm-proofgrid p,.xrm-deliverygrid p,.xrm-setupgrid p{font-size:17px;line-height:1.6}
+.xrm-chart{margin:0;background:#fff;border:1px solid #dce0e7;border-radius:12px;padding:clamp(14px,3vw,28px)}
+.xrm-chart figcaption b,.xrm-chart small{display:block}
+.xrm-chart small{margin-top:4px;color:#5b6270}
+.xrm-chart .xrm-legend{display:flex;gap:18px;font-size:13px}
+.xrm-legend span::before{content:'';display:inline-block;width:9px;height:9px;margin-right:6px;border-radius:2px;background:#4265bf}
+.xrm-legend span+span::before{background:#9db1df}
+.xrm-plot{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.xrm-week{text-align:center;color:#505764;font-size:13px}
+.xrm-bars{height:176px;display:flex;align-items:end;justify-content:center;gap:6px;border-bottom:1px solid #dce0e7;margin-bottom:6px;padding-top:18px}
+.xrm-bars div{position:relative;width:32%;max-width:48px;height:var(--xrm-height);border-radius:4px 4px 0 0;background:#4265bf;transform-origin:bottom}
+.xrm-bars div+div{background:#9db1df}
+.xrm-bars span{position:absolute;left:0;right:0;bottom:100%;font-variant-numeric:tabular-nums}
+.xrm-delivery{background:#141518;color:#fff;border-color:#2e3035}
+.xrm-delivery h2{color:#fff}
+.xrm-delivery h2 span,.xrm-delivery p{color:#b6bdcb}
+.xrm-flow{color:#a9bbf0;margin:0}
+.xrm-flow svg{display:block;width:100%;height:auto}
+.xrm-flow figcaption{display:flex;justify-content:space-between;gap:12px;color:#d7deec;font-size:13px}
+.xrm-statement{text-align:center;background:#fff radial-gradient(#dce0e7 1px,transparent 1px) 0 0/16px 16px}
+.xrm-setup{background:linear-gradient(110deg,#edf2ff,#f7f9ff)}
+@media(prefers-reduced-motion:no-preference){
+  .xrm-chart.xjz-seen .xrm-bars div{animation:xrm-rise .7s ease-out both}
+  .xrm-flow.xjz-seen svg path{stroke-dasharray:540;animation:xrm-draw .9s ease-out both}
+}
+@keyframes xrm-rise{from{transform:scaleY(.65)}to{transform:scaleY(1)}}
+@keyframes xrm-draw{from{stroke-dashoffset:540}to{stroke-dashoffset:0}}
+@media(max-width:720px){
+  .xrm-proofgrid,.xrm-deliverygrid,.xrm-setupgrid{grid-template-columns:1fr}
+  .xrm-dash{padding:12px}
+  .xrm-dashhead{margin-bottom:12px}
+  .xrm-dashhead h2{font-size:17px}
+  .xrm-dashhead .cxa-ch{display:none}
+  .xrm-metrics{grid-template-columns:repeat(2,minmax(0,1fr));margin-bottom:9px}
+  .xrm-metrics div,.xrm-panels>div{padding:8px}
+  .xrm-metrics dd{font-size:20px}
+  .xrm-panels{grid-template-columns:1fr}
+}
+.xrm-hero .ak-hci{min-height:0;padding-block:clamp(48px,7vw,94px) clamp(36px,4vw,62px)}

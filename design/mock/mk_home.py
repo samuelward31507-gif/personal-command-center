@@ -2,9 +2,9 @@
 """Builds design/mock/home-light.html: approved hero + tools grid + problem statement + first leak block."""
 import json, math, random, re, sys
 
-ROOT = '/home/claude/personal-command-center'  # repo root
 import os
 HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(os.path.dirname(HERE))
 tools = json.load(open(HERE + '/tools.json'))
 fav = open(ROOT + '/site/assets/favicon.svg').read()
 mark = re.sub(r'<style>.*?</style>', '', fav, flags=re.S).replace('class="m"', 'fill="currentColor"').replace('<svg ', '<svg class="mk" aria-hidden="true" ')
