@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 import CinderSidebar from "../cinder-sidebar";
 import BookingAlerts from "./booking-alerts";
+import "./workspace-theme.css";
 
 function pageTitle(pathname: string, view: string) {
   if (pathname.startsWith("/crm/leads")) return "Lead finder";

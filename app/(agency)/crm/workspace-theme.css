@@ -1,0 +1,54 @@
+/* Shared by the personal workspace, including its record and outreach views. */
+.crm-app-shell {
+  --desk-paper: #fff;
+  --desk-rail: #f8f9fb;
+  --desk-ink: #202124;
+  --desk-muted: #59626f;
+  --desk-rule: #e5e7eb;
+  --desk-edge: #cbd0d8;
+  --desk-blue: #335bc4;
+  --desk-selected: #edf2ff;
+  --desk-attention: #854b0b;
+  --k-ff: var(--font-geist-sans), Inter, sans-serif;
+  --k-display: var(--font-geist-sans), Inter, sans-serif;
+  --foreground: var(--desk-ink);
+  --panel: var(--desk-paper);
+  --muted: var(--desk-muted);
+  --line: var(--desk-rule);
+  font-family: var(--k-ff);
+  font-optical-sizing: auto;
+}
+html body .crm-app-shell .cx-side {
+  background: var(--desk-rail);
+  border-color: var(--desk-rule);
+}
+html body .crm-app-shell .cx-item.is-active {
+  background: var(--desk-selected);
+  color: var(--desk-blue);
+}
+html body .crm-app-shell .cx-item.is-active .cx-icon { color: inherit; }
+html body .crm-app-shell :focus-visible { outline-color: var(--desk-blue); }
+.crm-app-shell ::selection { background: #d9e4ff; color: var(--desk-ink); }
+.crm-app-shell .od-work,
+.crm-app-shell .od-launch { border-radius: 9px; }
+.crm-app-shell .od-work > aside { background: var(--desk-rail); border-color: var(--desk-rule); }
+.crm-app-shell .od-person:hover,
+.crm-app-shell .od-tabs button:hover,
+.crm-app-shell .od-shortcuts a:hover { background: #f1f3f6; }
+.crm-app-shell .od-person[aria-pressed=true],
+.crm-app-shell .od-tabs button[aria-pressed=true] {
+  background: var(--desk-selected);
+  color: var(--desk-blue);
+}
+.crm-app-shell .od-recordhead {
+  background: var(--desk-paper);
+  border-color: var(--desk-rule);
+}
+.crm-app-shell .od-recordhead h2 { font-weight: 600; letter-spacing: -.035em; }
+.crm-app-shell .od-recordhead a { font-size: 13px; font-weight: 500; color: var(--desk-blue); }
+.crm-app-shell .od-shell :is(input, textarea, select) { border-color: var(--desk-edge); }
+.crm-app-shell .od-shell .od-primary { background: var(--desk-ink); border-color: var(--desk-ink); }
+.crm-app-shell .od-shell .od-primary:hover:enabled { background: #383b40; }
+.crm-app-shell .od-warning { color: var(--desk-attention); border-left: 2px solid #cf9558; padding-left: 10px; }
+.crm-app-shell .od-shell [role=alert] { color: #a33940; }
+.crm-app-shell :is(time, td, .od-evidence) { font-variant-numeric: tabular-nums; }

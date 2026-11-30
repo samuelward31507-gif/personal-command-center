@@ -100,7 +100,7 @@ function Composer({ record, onDirty }: { record: Context; onDirty: (dirty: boole
       <div className="od-fields"><label>Channel<select value={channel} disabled={busy} onChange={e=>changeFormat(()=>setChannel(e.target.value as Channel))}>{Object.entries(channels).map(([key,[name]])=><option key={key} value={key}>{name}</option>)}</select></label>
       <label>Goal<select value={goal} disabled={busy} onChange={e=>changeFormat(()=>setGoal(e.target.value))}>{goals.map(g=><option key={g}>{g}</option>)}</select></label></div>
       <label>Direction <small>(optional)</small><input value={note} maxLength={1200} onChange={e=>setNote(e.target.value)} placeholder="Mention the proposal we discussed on Tuesday" /></label>
-      {blocked && <p role="status">{blocked}</p>}
+      {blocked && <p className="od-warning" role="status">{blocked}</p>}
       <button className="od-primary" onClick={generate} disabled={!!blocked || busy}>{busy ? "Working…" : "Generate draft"}</button>
       <label>Draft<textarea rows={6} maxLength={20000} value={draft} disabled={busy || !!blocked} onChange={e=>setDraft(e.target.value)} placeholder="Generate a draft or write your own." /></label>
       <div className="od-actions"><button onClick={save} disabled={!!blocked || busy || !draft.trim() || draft === savedText}>Save draft</button>
