@@ -67,13 +67,28 @@ def _xwz_dark():
 _XWZ_ANAT = [('Says the work and the town', 'In the first line, so the right people stay and the wrong ones don&rsquo;t call.'), ('One button that books', 'Real open times from your calendar. No form that goes nowhere.'),
              ('Proof up top', 'Your rating and a recent review, before anyone scrolls.'), ('Recent work', 'Job photos from this month, posted as you finish jobs.'), ('Fast on a phone', 'Small pages, quick on a weak signal in a driveway.')]
 def _xwz_anat():
-    wf = ('<div class="xwz-wf"><div class="xwz-wn"><i class="xwz-lgo"></i><i class="ln s"></i><i class="ln s"></i><i class="ln s"></i><i class="bt"></i><em class="n n2b">2</em></div>'
-          '<div class="xwz-wh"><div><i class="ln k"></i><i class="ln h1"></i><i class="ln h2"></i><em class="n n1">1</em><i class="ln p"></i><i class="ln p s"></i><div class="xwz-wr"><i class="bt l"></i><i class="ln st"></i><em class="n n3">3</em></div><em class="n n2">2</em></div>'
-          '<div class="xwz-wq"><i class="ln"></i><i class="ln s"></i><i class="ln xs"></i></div></div>'
-          '<div class="xwz-wg"><i class="ln s"></i><div><i class="im"></i><i class="im"></i><i class="im"></i></div><em class="n n4">4</em></div><em class="n n5">5</em><i class="xwz-sig"></i></div>')
-    pts = ''.join('<li><em>%d</em><div><b>%s</b><p>%s</p></div></li>' % (k + 1, t, x) for k, (t, x) in enumerate(_XWZ_ANAT))
-    return ('<section class="xwz-an"><div class="w xwz-ani"><div class="xwz-anl">%s<ol>%s</ol></div><div class="xwz-anr">%s<p class="xwz-cap">Fig. 2 &nbsp;What sits on the first screen, and why</p></div></div></section>'
-            % (ak_h('Every part of the page has one job.', 'Get the right person to book.'), pts, wf))
+    tiles = ''.join(_xwz_tile(k, c) for k, c in enumerate(['Install &middot; Monument', 'Repair &middot; Fountain', 'Install &middot; Black Forest']))
+    def reg(k, wire, real, extra=''):
+        return '<div class="xwz-rg g%d %s"><div class="xwz-wi">%s</div><div class="xwz-re">%s</div><em class="xwz-nm">%d</em></div>' % (k, extra, wire, real, k + 1)
+    nav = ('<div class="xwz-an-n"><b><i></i>Ridgeline Services</b><span>Services</span><span>Areas</span><span>Reviews</span>%s</div>'
+           % reg(1, '<i class="xwz-gb"></i>', '<u class="xwz-sb">Book a time</u>', 'nb'))
+    head = reg(0, '<i class="xwz-gl k"></i><i class="xwz-gl h"></i><i class="xwz-gl h2"></i>',
+               '<p class="xwz-kk">Free estimates in Colorado Springs, Monument and Fountain</p><h4>Work done right.<br>Pick a time today.</h4>')
+    cta = reg(1, '<i class="xwz-gb l"></i>', '<u class="xwz-cta">Book a free estimate</u>', 'cb')
+    proof = reg(2, '<i class="xwz-gl"></i><i class="xwz-gl s"></i><i class="xwz-gl xs"></i>',
+                '<div class="xwz-rv"><p>&#9733;&#9733;&#9733;&#9733;&#9733; <b>4.9</b> from 212 reviews</p><span>&ldquo;Booked online Sunday night, they were here Tuesday morning.&rdquo;</span></div>')
+    work = reg(3, '<i class="xwz-gl s"></i><div class="xwz-g3"><i></i><i></i><i></i></div>', '<p class="xwz-rw">Recent work</p><div class="xwz-g3 r">%s</div>' % tiles)
+    speed = '<div class="xwz-spd"><i></i><b>Loads in 0.9 s</b><span>on a phone, on 4G</span></div>'
+    vis = ('<div class="xwz-av"><div class="xwz-asc"><div class="xwz-bb"><i></i><i></i><i></i><p class="xwz-url"><span>ridgelineservices.com</span></p></div>'
+           '<div class="xwz-apg">%s<div class="xwz-ah"><div class="xwz-ahl">%s%s</div>%s</div>%s</div>%s</div></div>' % (nav, head, cta, proof, work, speed))
+    return ak_story('Every part of the page has one job.', 'Get the right person to book.', _XWZ_ANAT, vis, cls='xwz-st2')
+_XWZ_MAPJS = """<script>(function(){var sv=document.querySelector('.xwz-mp');if(!sv)return;var ln=sv.querySelectorAll('.ln path'),lf=sv.querySelectorAll('.lf'),nd=sv.querySelectorAll('.nd'),dot=sv.querySelector('.xwz-dot');
+if(matchMedia('(prefers-reduced-motion: reduce)').matches){dot.style.display='none';return}
+var seq=[],i,j;for(i=0;i<3;i++)for(j=0;j<3;j++)seq.push([i,j]);var n=0,on=false;
+function leg(path,dur,done){var L=path.getTotalLength(),t0=null;function f(t){if(!t0)t0=t;var k=Math.min(1,(t-t0)/dur),e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2,p=path.getPointAtLength(e*L);dot.setAttribute('cx',p.x);dot.setAttribute('cy',p.y);if(k<1)requestAnimationFrame(f);else done()}requestAnimationFrame(f)}
+function run(){if(!on){setTimeout(run,400);return}var s=seq[n%9],a=ln[s[0]],b=ln[3+s[0]*3+s[1]];sv.querySelectorAll('.hit').forEach(function(x){x.classList.remove('hit')});a.classList.add('hit');
+leg(a,800,function(){nd[s[0]+1].classList.add('hit');b.classList.add('hit');leg(b,800,function(){lf[s[0]*3+s[1]].classList.add('hit');n++;setTimeout(run,900)})})}
+new IntersectionObserver(function(e){on=e[0].isIntersecting},{threshold:.2}).observe(sv);run()})();</script>"""
 def _xwz_map():
     towns = ['Colorado Springs', 'Monument', 'Fountain']
     svcs = ['Install', 'Repair', 'Upkeep']
@@ -88,25 +103,47 @@ def _xwz_map():
             lx = x - 100 + j * 100
             lines += '<path d="M%d,190 C%d,230 %d,230 %d,272"/>' % (x, x, lx, lx)
             leaves += '<g class="lf"><circle cx="%d" cy="280" r="5"/><text x="%d" y="310">%s</text><text class="s" x="%d" y="328">%s</text></g>' % (lx, lx, {'Colorado Springs': 'Colo. Springs'}.get(t, t), lx, s)
-    svg = '<svg class="xwz-mp" viewBox="0 0 %d %d"><g class="ln">%s</g>%s%s</svg>' % (W, H, lines, nodes, leaves)
-    return ('<section class="xwz-dt"><div class="w xwz-dti"><p class="xcx-se">One site. <span>A page for every service, in every town you work.</span></p><div class="xwz-mw">%s<p class="xwz-cap c">Fig. 3 &nbsp;Nine pages, each one found by people searching for that job, in that town</p></div></div></section>' % svg)
+    svg = '<svg class="xwz-mp" viewBox="0 0 %d %d"><g class="ln">%s</g>%s%s<circle class="xwz-dot" r="6" cx="500" cy="62"/></svg>' % (W, H, lines, nodes, leaves)
+    return ('<section class="xwz-dt"><div class="w xwz-dti"><p class="xcx-se">One site. <span>A page for every service, in every town you work.</span></p><div class="xwz-mw">%s<p class="xwz-cap c">Fig. 3 &nbsp;Nine pages, each one found by people searching for that job, in that town</p></div></div>%s</section>' % (svg, _XWZ_MAPJS))
 def _xwz_numbers():
-    kp = ''.join('<div><span>%s</span><b>%s</b><em class="%s">%s</em></div>' % x for x in [('Visitors', '1,942', '', 'last 30 days'), ('Booked from the site', '38', 'g', '+14 on last month'), ('Calls from the site', '51', '', 'tap to call'), ('Visitors who booked', '2.0%', 'g', 'up from 0.6%')])
+    kp = ''.join('<div><span>%s</span><b class="%s">%s</b><em class="%s">%s</em></div>' % x for x in [('Visitors', 'v0', '1,942', '', 'last 30 days'), ('Booked from the site', 'v1', '38', 'g', '+14 on last month'), ('Calls from the site', 'v2', '51', '', 'tap to call'), ('Visitors who booked', 'v3', '2.0%', 'g', 'up from 0.6%')])
     fn = [('Visited', 1942, 100), ('Saw the booking times', 412, 21), ('Picked a time', 61, 3.1), ('Booked', 38, 2)]
-    funnel = ''.join('<div class="xwz-fr"><span>%s</span><div class="xwz-fb"><i style="width:%s%%"></i></div><b>%s</b></div>' % (t, max(w, 1.5), '{:,}'.format(n)) for t, n, w in fn)
+    funnel = ''.join('<div class="xwz-fr"><span>%s</span><div class="xwz-fb"><i style="--w:%s%%"></i></div><b>%s</b></div>' % (t, max(w, 1.5), '{:,}'.format(n)) for t, n, w in fn)
+    vals = [41, 52, 48, 60, 57, 66, 49, 58, 71, 64, 69, 75, 62, 70, 81, 77, 68, 84, 79, 88, 73, 85, 92, 80, 87, 95, 90, 98, 86, 101]
+    W, H = 600, 110
+    P = [(k * W / 29, H - 8 - (v - 30) * (H - 20) / 80) for k, v in enumerate(vals)]
+    d = 'M%.1f,%.1f' % P[0]
+    for i in range(len(P) - 1):
+        p0 = P[i - 1] if i else P[i]; p1 = P[i]; p2 = P[i + 1]; p3 = P[i + 2] if i + 2 < len(P) else p2
+        d += ' C%.1f,%.1f %.1f,%.1f %.1f,%.1f' % (p1[0] + (p2[0] - p0[0]) / 6, p1[1] + (p2[1] - p0[1]) / 6, p2[0] - (p3[0] - p1[0]) / 6, p2[1] - (p3[1] - p1[1]) / 6, p2[0], p2[1])
+    bk = ''.join('<circle cx="%.1f" cy="%.1f" r="3"/>' % P[k] for k in (3, 8, 11, 14, 17, 19, 22, 25, 27))
+    spark = ('<div class="xcx-cb xwz-sk"><div class="xcx-chh"><b>Visitors per day</b><span class="xcx-lg"><i></i>Visitors <i class="s"></i>A booking came in</span></div>'
+             '<svg class="xwz-sks" viewBox="0 0 %d %d" preserveAspectRatio="none"><path class="a" d="%s L%d,%d L0,%d Z"/><path class="l" d="%s"/><g>%s</g></svg></div>' % (W, H, d, W, H, H, d, bk))
     rows = [('Home', 'All towns', '864', '14'), ('Repair', 'Monument', '311', '9'), ('Install', 'Colorado Springs', '288', '7'), ('Upkeep', 'Fountain', '142', '4'), ('Install', 'Monument', '131', '4')]
     tbl = ('<div class="xcx-tr xwz-tr xcx-th"><span>Page</span><span>Town</span><span>Visitors</span><span>Booked</span></div>'
-           + ''.join('<div class="xcx-tr xwz-tr"><span><b>%s</b></span><span>%s</span><span>%s</span><span class="xcx-v">%s</span></div>' % r for r in rows))
-    body = ('<div class="xwz-nb"><div class="xcx-kp">%s</div><div class="xwz-n2"><div class="xcx-cb"><div class="xcx-chh"><b>From visit to booking</b><span class="xcx-lg">Last 30 days</span></div>%s</div>'
-            '<div class="xcx-tb">%s</div></div></div>' % (kp, funnel, tbl))
+           + ''.join('<div class="xcx-tr xwz-tr r%d"><span><b>%s</b></span><span>%s</span><span>%s</span><span class="xcx-v">%s</span></div>' % ((k,) + r) for k, r in enumerate(rows)))
+    toast = '<div class="xwz-nt2 ak-h">%s<div><b>New booking from your site</b><span>Repair &middot; Monument &middot; Thu 10:00 AM</span></div></div>' % ak_ic('cal', 'g')
+    body = ('<div class="xwz-nb"><div class="xcx-kp">%s</div><div class="xwz-n2"><div class="xwz-nl"><div class="xcx-cb"><div class="xcx-chh"><b>From visit to booking</b><span class="xcx-lg">Last 30 days</span></div>%s</div>%s</div>'
+            '<div class="xcx-tb">%s</div></div>%s</div>' % (kp, funnel, spark, tbl, toast))
     win = aw('Numbers', 'Numbers <span>/</span> <b>Website</b>', body, aw_btn('Last 30 days') + aw_btn('Export'), frame='win')
+    steps = [['wait', 600], ['add', '.xwz-nb', 'gr', 1600], ['add', '.xwz-nb', 'sp', 1400], ['move', '.xwz-tr.r1', 900], ['add', '.xwz-tr.r1', 'sel', 900],
+             ['add', '.xwz-nt2', 'on', 700], ['text', '.xwz-nb .v1', '39', 0], ['text', '.xwz-tr.r1 .xcx-v', '10', 0], ['add', '.xwz-tr.r1', 'fl', 3600]]
     return ('<section class="xwz-pk"><div class="w xwz-pki"><div class="xwz-pkh">%s<p class="xcx-nt">Example business, sample data</p></div>%s</div></section>'
-            % (ak_h('You see what the site brings in.', 'Visits, calls and booked jobs, in the same app as everything else.', cls='c'), win))
+            % (ak_h('You see what the site brings in.', 'Visits, calls and booked jobs, in the same app as everything else.', cls='c'), ak_play(win, steps, cls='xwz-npl')))
 def _xwz_steps():
-    st = [('search', 'Checked', 'We start from the free audit of the site you have now.'), ('doc', 'Written', 'From a short call. You read every word before it goes live.'),
-          ('globe', 'Built', 'Fast pages for each service and town, on your own domain.'), ('cal', 'Booking', 'Connected to your calendar, so the button books real times.')]
-    cells = ''.join('<div class="xwz-st"><div class="xwz-sti">%s</div><b>%s</b><p>%s</p></div>' % (ak_ic(i, ''), t, x) for i, t, x in st)
-    return '<section class="xwz-ps"><div class="w xwz-psi">%s<div class="xwz-sg"><i class="xwz-rl"></i>%s</div></div></section>' % (ak_h('From the audit to a site that books.', 'You check it before anything goes live.'), cells)
+    v1 = ('<div class="xwz-v1"><div class="xwz-sc"><b>41</b><span>/100</span></div><div class="xwz-is">%s</div></div>'
+          % ''.join('<p><i class="%s"></i>%s</p>' % x for x in [('r', 'No way to book online'), ('o', '6.2 s to load on a phone'), ('o', 'No page for each town')]))
+    v2 = ('<div class="xwz-v2"><i class="xwz-dl"></i><i class="xwz-dl s"></i><p class="xwz-hl">Free estimates in Colorado Springs, Monument and Fountain.</p><i class="xwz-dl"></i><i class="xwz-dl xs"></i>'
+          '<em class="xwz-ap">%s</em></div>' % aw_chip('Approved by you', 'g'))
+    v3 = '<div class="xwz-v3">%s</div>' % ''.join('<i class="%s"><u></u></i>' % ('h' if k == 0 else '') for k in range(9))
+    v4 = ('<div class="xwz-v4"><div class="xwz-cd">%s</div><div class="xwz-cg">%s</div></div>'
+          % (''.join('<span>%s</span>' % d for d in ['Mon', 'Tue', 'Wed', 'Thu', 'Fri']), ''.join('<i class="%s">%s</i>' % (c, t) for c, t in
+             [('b', ''), ('', ''), ('o', ''), ('', ''), ('b', ''), ('', ''), ('', ''), ('g', 'Booked from site'), ('', ''), ('o', '')])))
+    st = [('Checked', 'We start from the free audit of the site you have now.', v1), ('Written', 'From a short call. You read every word before it goes live.', v2),
+          ('Built', 'Fast pages for each service and town, on your own domain.', v3), ('Booking', 'Connected to your calendar, so the button books real times.', v4)]
+    cells = ''.join('<div class="xwz-sc2"><div class="xwz-sv2">%s</div><div class="xwz-stx"><p class="ak-lab">%02d</p><b>%s</b><p>%s</p></div></div>' % (v, k + 1, t, x) for k, (t, x, v) in enumerate(st))
+    return ('<section class="xwz-ps"><div class="w xwz-psi">%s<div class="xwz-sg2"><i class="xwz-rl2"></i>%s</div></div></section>'
+            % (ak_h('From the audit to a site that books.', 'You check it before anything goes live.'), cells))
 _XWZ_Q = [('Do I need to write anything?', 'No. We write it from the audit and a short call. You check it before it goes live.'), ('Can I keep my domain?', 'Yes. Your domain stays yours.'),
           ('Who owns the site?', 'You do.'), ('Can I see how my current site does first?', 'Yes. Run the free <a href="/audit">site check</a> in about a minute.'),
           ('Does the booking button work with my calendar?', 'Yes. It offers the times you are actually free and books straight into your calendar.'), ('Can I change things later?', 'Yes. Ask by text and it is done.')]
