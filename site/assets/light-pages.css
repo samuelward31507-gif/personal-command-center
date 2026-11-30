@@ -7226,6 +7226,17 @@ span.bz-ic>svg{display:block;margin:auto}
 .xjz-ck{display:flex;gap:6px;align-items:center;margin:0;padding:4px 9px 4px 5px;border-radius:999px;font-size:11.5px;color:#9a9da2;box-shadow:inset 0 0 0 1px #e6e7ea;transition:color .3s,box-shadow .3s}
 .xjz-ck i{width:14px;height:14px;border-radius:50%;box-shadow:inset 0 0 0 1.5px #c9ced6;position:relative;transition:background .3s}
 .xjz-ck.xjz-on{color:#15803d;box-shadow:inset 0 0 0 1px #cdeed8}.xjz-ck.xjz-on i{background:#1a9f4f;box-shadow:none}.xjz-ck.xjz-on i:after{content:"";position:absolute;left:5px;top:2.5px;width:3px;height:6px;border:solid #fff;border-width:0 1.6px 1.6px 0;transform:rotate(45deg)}
+/* arrive-in-view animations */
+.xjz-anim .xjz-al{stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset 2.4s cubic-bezier(.45,.05,.25,1) .2s}.xjz-anim.xjz-seen .xjz-al{stroke-dashoffset:0}
+.xjz-anim .xjz-on{opacity:0;transition:opacity .5s .9s}.xjz-anim.xjz-seen .xjz-on{opacity:1}
+.xjz-anim [class^="xjz-r"]{opacity:0;transform:scale(.8);transform-box:fill-box;transform-origin:center;transition:opacity .4s,transform .45s cubic-bezier(.2,1.4,.4,1)}
+.xjz-anim.xjz-seen [class^="xjz-r"]{opacity:1;transform:none}
+.xjz-anim .xjz-r2{transition-delay:.1s}.xjz-anim .xjz-r3{transition-delay:.2s}.xjz-anim .xjz-r4{transition-delay:.3s}.xjz-anim .xjz-r5{transition-delay:.4s}.xjz-anim .xjz-r6{transition-delay:.5s}
+.xjz-anim .xjz-dl{stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset .9s ease .6s}.xjz-anim.xjz-seen .xjz-dl{stroke-dashoffset:0}
+.xjz-anim .xjz-eye,.xjz-anim .xjz-dr circle:not(.xjz-okc){transform-box:fill-box;transform-origin:center;transform:scaleY(.1);transition:transform .5s cubic-bezier(.2,1.3,.4,1) .9s}.xjz-anim.xjz-seen .xjz-eye,.xjz-anim.xjz-seen .xjz-dr circle:not(.xjz-okc){transform:none}
+.xjz-anim .xjz-okc{opacity:0;transform-box:fill-box;transform-origin:center;transform:scale(.6);transition:opacity .4s 1.2s,transform .5s cubic-bezier(.2,1.4,.4,1) 1.2s}.xjz-anim.xjz-seen .xjz-okc{opacity:1;transform:none}
+.xjz-anim .xjz-okp{stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset .5s ease 1.6s}.xjz-anim.xjz-seen .xjz-okp{stroke-dashoffset:0}
+@media(prefers-reduced-motion:reduce){.xjz-anim *{transition:none!important;stroke-dashoffset:0!important;opacity:1!important;transform:none!important}}
 /* ===== Job updates on Attio's Architecture layout (xj) ===== */
 .xj{position:relative}
 .xj-s{position:relative;background:#fff;border-bottom:1px solid var(--ln);overflow:clip}

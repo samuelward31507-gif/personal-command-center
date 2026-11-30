@@ -35,18 +35,18 @@ def _xjz_hero():
              ['add', '.xjz-ds.d2', 'xjz-on', 0], ['text', '.xjz-ds.d2 .xjz-st', 'Posted', 0], ['text', '.xjz-in.xjz-new .xjz-sub', 'Posted to 3 places', 3800]]
     return ak_play(inner, steps, cls='xjz-pl')
 _XJZ_EYE = ('<svg class="xjz-dr" viewBox="0 0 240 130"><g class="xjz-ln">'
-            '<rect x="18" y="14" width="118" height="92" rx="8"/><rect x="28" y="24" width="30" height="22" rx="3"/><rect x="62" y="24" width="30" height="22" rx="3"/><rect x="96" y="24" width="30" height="22" rx="3"/>'
-            '<rect x="28" y="50" width="30" height="22" rx="3"/><rect x="62" y="50" width="30" height="22" rx="3"/><rect x="96" y="50" width="30" height="22" rx="3"/><path d="M28 84h60M28 94h40"/>'
-            '<path d="M150 66c12-18 26-27 38-27s26 9 38 27c-12 18-26 27-38 27s-26-9-38-27z"/><circle cx="188" cy="66" r="11"/><circle class="xjz-fill" cx="188" cy="66" r="4"/>'
+            '<rect x="18" y="14" width="118" height="92" rx="8"/><rect class="xjz-r1" x="28" y="24" width="30" height="22" rx="3"/><rect class="xjz-r2" x="62" y="24" width="30" height="22" rx="3"/><rect class="xjz-r3" x="96" y="24" width="30" height="22" rx="3"/>'
+            '<rect class="xjz-r4" x="28" y="50" width="30" height="22" rx="3"/><rect class="xjz-r5" x="62" y="50" width="30" height="22" rx="3"/><rect class="xjz-r6" x="96" y="50" width="30" height="22" rx="3"/><path pathLength="1" class="xjz-dl" d="M28 84h60M28 94h40"/>'
+            '<path class="xjz-eye" d="M150 66c12-18 26-27 38-27s26 9 38 27c-12 18-26 27-38 27s-26-9-38-27z"/><circle cx="188" cy="66" r="11"/><circle class="xjz-fill" cx="188" cy="66" r="4"/>'
             '<path class="xjz-dash" d="M136 60h12"/></g></svg>')
 _XJZ_MSG = ('<svg class="xjz-dr" viewBox="0 0 220 130"><g class="xjz-ln">'
-            '<path d="M22 22h120a10 10 0 0 1 10 10v36a10 10 0 0 1-10 10H60l-20 16V78H22a10 10 0 0 1-10-10V32a10 10 0 0 1 10-10z"/><path d="M30 40h90M30 52h70M30 64h50"/>'
-            '<circle class="xjz-okc" cx="178" cy="86" r="24"/><path class="xjz-okp" d="M167 86l8 8 15-16"/></g></svg>')
+            '<path d="M22 22h120a10 10 0 0 1 10 10v36a10 10 0 0 1-10 10H60l-20 16V78H22a10 10 0 0 1-10-10V32a10 10 0 0 1 10-10z"/><path pathLength="1" class="xjz-dl" d="M30 40h90M30 52h70M30 64h50"/>'
+            '<circle class="xjz-okc" cx="178" cy="86" r="24"/><path class="xjz-okp" pathLength="1" d="M167 86l8 8 15-16"/></g></svg>')
 def _xjz_stat():
     c1 = '<div class="xjz-sc"><div class="xjz-dw">%s</div><b>92%%</b><p>of homeowners are swayed by photos of past work.</p></div>' % _XJZ_EYE
     c2 = '<div class="xjz-sc"><div class="xjz-dw">%s</div><b>68%%</b><p>want photo or video proof the job was done.</p></div>' % _XJZ_MSG
     return ('<section class="xjz-stt"><div class="w xjz-sti"><div class="xjz-stl">%s<p class="xwz-src">Housecall Pro, survey of more than 1,000 U.S. homeowners, 2025. '
-            '<a href="https://www.housecallpro.com/resources/home-service-customer-service-report-trends-statistics/" rel="nofollow noopener" target="_blank">Source</a></p></div><div class="xjz-str">%s%s</div></div></section>'
+            '<a href="https://www.housecallpro.com/resources/home-service-customer-service-report-trends-statistics/" rel="nofollow noopener" target="_blank">Source</a></p></div><div class="xjz-str xjz-anim">%s%s</div></div></section>'
             % (ak_h('People hire what they can see.', 'A finished job nobody sees does half the work.'), c1, c2))
 def _xjz_fan():
     W, H = 1000, 420
@@ -77,10 +77,10 @@ def _xjz_gallery():
     d = 'M%.1f,%.1f' % (xs(pts[0][0]), ys(pts[0][1])) + ''.join(' L%.1f,%.1f' % (xs(a), ys(v)) for a, v in pts[1:])
     grid = ''.join('<line x1="%d" x2="%d" y1="%.1f" y2="%.1f"/><text x="%d" y="%.1f">%s</text>' % (L, R, ys(v), ys(v), L - 10, ys(v) + 4, t) for v, t in [(1, '1 day'), (7, '1 week'), (30, '1 month'), (365, '1 year'), (1095, '3 years')])
     ax = ''.join('<text class="xjz-ax" x="%.1f" y="%d">%s</text>' % (xs(w), B + 26, t) for w, t in [(0, 'Week 1'), (9.6, 'Job photos on'), (17, 'Week 18'), (26, 'Week 27')])
-    svg = ('<svg class="xjz-age" viewBox="0 0 %d %d"><g class="xjz-ag">%s</g><line class="xjz-on" x1="%.1f" x2="%.1f" y1="%d" y2="%d"/><path class="xjz-al" d="%s"/></svg>'
+    svg = ('<svg class="xjz-age" viewBox="0 0 %d %d"><g class="xjz-ag">%s</g><line class="xjz-on" x1="%.1f" x2="%.1f" y1="%d" y2="%d"/><path class="xjz-al" pathLength="1" d="%s"/></svg>'
            % (W, H + 20, grid, xs(8.5), xs(8.5), T - 10, B, d))
     svg = svg.replace('</svg>', ax + '</svg>')
-    return ('<section class="xjz-gb"><div class="w xjz-gbi"><div class="xjz-gbh">%s</div><div class="xjz-gbw xjz-agw"><div class="xjz-agh"><b>Age of the newest photo on your site</b><span>Example business, sample data</span></div>%s</div></div></section>'
+    return ('<section class="xjz-gb"><div class="w xjz-gbi"><div class="xjz-gbh">%s</div><div class="xjz-gbw xjz-agw xjz-anim"><div class="xjz-agh"><b>Age of the newest photo on your site</b><span>Example business, sample data</span></div>%s</div></div></section>'
             % (ak_h('Your newest photo was three years old.', 'Now it is from this week, every week.', cls='c'), svg))
 def _xjz_year():
     import random
@@ -116,4 +116,5 @@ def _xjz_faq():
             '<div class="xjz-chat"><div class="xjz-chh">%s<b>Cinder Revenue</b><span>Usually replies in minutes</span></div>%s</div></div></section>' % (_MK, chat))
 JOB_PHOTOS = (ak_hero_split('Job photos to posts', 'Finished jobs turn into posts.', 'The crew takes a photo when the job is done. It becomes a post on your listing, your website and your social pages, with a caption written for you.', _xjz_hero(), cls='xjz-hs')
               + _xjz_stat() + _xjz_fan() + _xjz_gallery() + _xjz_year() + _xjz_approve() + _xjz_faq()
+              + '<script>(function(){var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add("xjz-seen");io.unobserve(e.target)}})},{threshold:.35});document.querySelectorAll(".xjz-anim").forEach(function(e){io.observe(e)})})();</script>'
               + CL + ak_js())
