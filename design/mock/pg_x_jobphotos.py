@@ -18,7 +18,7 @@ def _xjp_gallery():
 def _xjz_ph(k, cap='', cls=''):
     return '<div class="xjz-ph v%d %s"><i class="xjz-sky"></i><i class="xjz-gr"></i><i class="xjz-bd"></i>%s</div>' % (k % 4, cls, ('<span>%s</span>' % cap) if cap else '')
 def _xjz_hero():
-    inbox = ''.join('<div class="xjz-in%s">%s<div><b>%s</b><span>%s</span></div><em>%s</em></div>' % (' xjz-new' if k == 0 else '', _xjz_ph(k), t, x, d) for k, (t, x, d) in enumerate(
+    inbox = ''.join('<div class="xjz-in%s"><i class="xjz-ii">%s</i><div><b>%s</b><span>%s</span></div><em>%s</em></div>' % (' xjz-new' if k == 0 else '', ak_ic('cam', ''), t, x, d) for k, (t, x, d) in enumerate(
         [('Full install, Monument', 'From Mike T.', '4:12 PM'), ('Repair, Fountain', 'Posted to 3 places', 'Tue'), ('Install, Black Forest', 'Posted to 3 places', 'Mon')]))
     dests = ''.join('<div class="xjz-ds d%d"><i>%s</i><div><b>%s</b><span>%s</span></div><em class="xjz-st">Ready</em></div>' % (k, ak_ic(ic, ''), t, x) for k, (ic, t, x) in enumerate(
         [('pin', 'Google listing', 'Photo and a short post'), ('globe', 'Your website gallery', 'Added to Recent work'), ('heart', 'Facebook and Instagram', 'Post with the caption')]))
@@ -31,9 +31,17 @@ def _xjz_hero():
              ['add', '.xjz-ds.d0', 'xjz-on', 0], ['text', '.xjz-ds.d0 .xjz-st', 'Posted', 600], ['add', '.xjz-ds.d1', 'xjz-on', 0], ['text', '.xjz-ds.d1 .xjz-st', 'Posted', 600],
              ['add', '.xjz-ds.d2', 'xjz-on', 0], ['text', '.xjz-ds.d2 .xjz-st', 'Posted', 0], ['text', '.xjz-in.xjz-new span', 'Posted to 3 places', 3800]]
     return ak_play(inner, steps, cls='xjz-pl')
+_XJZ_EYE = ('<svg class="xjz-dr" viewBox="0 0 240 130"><g class="xjz-ln">'
+            '<rect x="18" y="14" width="118" height="92" rx="8"/><rect x="28" y="24" width="30" height="22" rx="3"/><rect x="62" y="24" width="30" height="22" rx="3"/><rect x="96" y="24" width="30" height="22" rx="3"/>'
+            '<rect x="28" y="50" width="30" height="22" rx="3"/><rect x="62" y="50" width="30" height="22" rx="3"/><rect x="96" y="50" width="30" height="22" rx="3"/><path d="M28 84h60M28 94h40"/>'
+            '<path d="M150 66c12-18 26-27 38-27s26 9 38 27c-12 18-26 27-38 27s-26-9-38-27z"/><circle cx="188" cy="66" r="11"/><circle class="xjz-fill" cx="188" cy="66" r="4"/>'
+            '<path class="xjz-dash" d="M136 60h12"/></g></svg>')
+_XJZ_MSG = ('<svg class="xjz-dr" viewBox="0 0 220 130"><g class="xjz-ln">'
+            '<path d="M22 22h120a10 10 0 0 1 10 10v36a10 10 0 0 1-10 10H60l-20 16V78H22a10 10 0 0 1-10-10V32a10 10 0 0 1 10-10z"/><path d="M30 40h90M30 52h70M30 64h50"/>'
+            '<circle class="xjz-okc" cx="178" cy="86" r="24"/><path class="xjz-okp" d="M167 86l8 8 15-16"/></g></svg>')
 def _xjz_stat():
-    c1 = '<div class="xjz-sc"><div class="xjz-sv">%s%s<i class="xjz-ok">%s</i></div><b>92%%</b><p>of homeowners are swayed by photos of past work.</p></div>' % (_xjz_ph(1), _xjz_ph(2), ak_ic('check', ''))
-    c2 = '<div class="xjz-sc"><div class="xjz-sv xjz-pf"><div class="xjz-msg">Job&rsquo;s done. Here&rsquo;s how it came out.</div>%s</div><b>68%%</b><p>want photo or video proof the job was done.</p></div>' % _xjz_ph(3)
+    c1 = '<div class="xjz-sc"><div class="xjz-dw">%s</div><b>92%%</b><p>of homeowners are swayed by photos of past work.</p></div>' % _XJZ_EYE
+    c2 = '<div class="xjz-sc"><div class="xjz-dw">%s</div><b>68%%</b><p>want photo or video proof the job was done.</p></div>' % _XJZ_MSG
     return ('<section class="xjz-stt"><div class="w xjz-sti"><div class="xjz-stl">%s<p class="xwz-src">Housecall Pro, survey of more than 1,000 U.S. homeowners, 2025. '
             '<a href="https://www.housecallpro.com/resources/home-service-customer-service-report-trends-statistics/" rel="nofollow noopener" target="_blank">Source</a></p></div><div class="xjz-str">%s%s</div></div></section>'
             % (ak_h('People hire what they can see.', 'A finished job nobody sees does half the work.'), c1, c2))
@@ -43,19 +51,34 @@ def _xjz_fan():
     paths = ''.join('<path id="xjzp%d" d="M%d,%d C%d,%d %d,%d %d,%d"/>' % (k, src[0] + 110, src[1], 470, src[1], 560, y, x - 20, y) for k, (x, y) in enumerate(tg))
     dots = ''.join('<circle r="4" class="xjz-dot"><animateMotion dur="2.6s" begin="%.1fs" repeatCount="indefinite"><mpath href="#xjzp%d"/></animateMotion></circle>' % (k * .5, k) for k in range(3))
     svg = '<svg class="xjz-fsv" viewBox="0 0 %d %d" preserveAspectRatio="xMidYMid meet"><g class="xjz-fl">%s</g>%s</svg>' % (W, H, paths, dots)
-    srcc = '<div class="xjz-fsrc"><div class="xjz-fph">%s</div><b>One photo</b><span>From the crew, at the job</span></div>' % _xjz_ph(0)
+    cam = ('<svg class="xjz-cam" viewBox="0 0 160 110"><g><path d="M20 34h28l10-14h44l10 14h28a8 8 0 0 1 8 8v52a8 8 0 0 1-8 8H20a8 8 0 0 1-8-8V42a8 8 0 0 1 8-8z"/>'
+           '<circle cx="80" cy="66" r="24"/><circle cx="80" cy="66" r="13"/><path d="M126 46h8"/></g></svg>')
+    srcc = '<div class="xjz-fsrc"><div class="xjz-fph">%s</div><b>One photo</b><span>From the crew, at the job</span></div>' % cam
     outs = ''.join('<div class="xjz-fo f%d"><i>%s</i><div><b>%s</b><span>%s</span></div></div>' % (k, ak_ic(ic, ''), t, x) for k, (ic, t, x) in enumerate(
         [('pin', 'Google listing', 'Keeps it looking active'), ('globe', 'Website gallery', 'Recent work, always recent'), ('heart', 'Social pages', 'A post with a real caption')]))
     return ('<section class="xjz-dk"><div class="xcx-fl t"></div><div class="w xjz-dki"><div class="xjz-dkh"><p class="ak-dk">Taken once</p><h2>One photo.<br>Three places it works.</h2>'
             '<p class="xwz-dks">The crew sends it the way they already would. It is captioned, checked and posted where people look before they call.</p></div>'
             '<div class="xjz-fw">%s%s<div class="xjz-fos">%s</div></div></div><div class="xcx-fl b"></div></section>' % (svg, srcc, outs))
 def _xjz_gallery():
-    days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Mon', 'Wed', 'Thu', 'Fri']
-    tiles = ''.join('<div class="xjz-gt t%d">%s<em class="xjz-go">2023</em><em class="xjz-gn">%s</em></div>' % (k, _xjz_ph(k), d) for k, d in enumerate(days))
-    steps = [['wait', 900]] + [['add', '.xjz-gg .t%d' % k, 'xjz-f', 260] for k in range(9)] + [['add', '.xjz-gw2', 'xjz-done', 3400]]
-    g = ak_play('<div class="xjz-gw2"><div class="xjz-gh"><b>Your gallery</b><em class="xjz-gs"><i class="xjz-g1">Last updated 2023</i><i class="xjz-g2">Updated this week</i></em></div><div class="xjz-gg">%s</div><p class="xcx-nt">Example business, sample data</p></div>' % tiles, steps, cls='xjz-gpl')
-    return ('<section class="xjz-gb"><div class="w xjz-gbi"><div class="xjz-gbh">%s</div><div class="xjz-gbw">%s</div></div></section>'
-            % (ak_h('Your gallery was three years old.', 'Now it is last week.', cls='c'), g))
+    W, H, L, R, T, B = 1000, 300, 70, 970, 30, 250
+    import math
+    # days since the newest photo on the site: climbing for years, then reset after every finished job
+    pts = [(0, 1040), (8, 1096)]
+    x = 9
+    while x <= 26:
+        pts += [(x, 1 + (x * 7) % 5), (x + .55, 4 + (x * 3) % 4)]
+        x += 1
+    ymax = 1150
+    xs = lambda d: L + d * (R - L) / 26
+    ys = lambda v: B - (math.log10(v + 1) / math.log10(ymax)) * (B - T)
+    d = 'M%.1f,%.1f' % (xs(pts[0][0]), ys(pts[0][1])) + ''.join(' L%.1f,%.1f' % (xs(a), ys(v)) for a, v in pts[1:])
+    grid = ''.join('<line x1="%d" x2="%d" y1="%.1f" y2="%.1f"/><text x="%d" y="%.1f">%s</text>' % (L, R, ys(v), ys(v), L - 10, ys(v) + 4, t) for v, t in [(1, '1 day'), (7, '1 week'), (30, '1 month'), (365, '1 year'), (1095, '3 years')])
+    ax = ''.join('<text class="xjz-ax" x="%.1f" y="%d">%s</text>' % (xs(w), B + 26, t) for w, t in [(0, 'Week 1'), (9.6, 'Job photos on'), (17, 'Week 18'), (26, 'Week 27')])
+    svg = ('<svg class="xjz-age" viewBox="0 0 %d %d"><g class="xjz-ag">%s</g><line class="xjz-on" x1="%.1f" x2="%.1f" y1="%d" y2="%d"/><path class="xjz-al" d="%s"/></svg>'
+           % (W, H + 20, grid, xs(8.5), xs(8.5), T - 10, B, d))
+    svg = svg.replace('</svg>', ax + '</svg>')
+    return ('<section class="xjz-gb"><div class="w xjz-gbi"><div class="xjz-gbh">%s</div><div class="xjz-gbw xjz-agw"><div class="xjz-agh"><b>Age of the newest photo on your site</b><span>Example business, sample data</span></div>%s</div></div></section>'
+            % (ak_h('Your newest photo was three years old.', 'Now it is from this week, every week.', cls='c'), svg))
 def _xjz_year():
     import random
     rnd = random.Random(3)
@@ -69,7 +92,8 @@ def _xjz_year():
             % (grid(.012, 'xjz-old'), grid(.5, 'xjz-new2'), months))
 def _xjz_approve():
     items = [('Full install, Monument', 'Clean lines and a gate on the side.', 'ok', 0), ('Repair, Fountain', 'Two posts replaced, matched the old stain.', 'ok', 1), ('Install, Palmer Lake', 'Photo is blurry. Held back.', 'blur', 2), ('Install, Woodmoor', 'House number visible. Cropped out.', 'crop', 3)]
-    rows = ''.join('<div class="xjz-q q%d %s">%s<div><b>%s</b><span>%s</span></div><div class="xjz-qa">%s</div></div>' % (k, c, _xjz_ph(v), t, x,
+    ico = {'ok': ak_ic('cam', ''), 'blur': ak_ic('moon', ''), 'crop': ak_ic('filter', '')}
+    rows = ''.join('<div class="xjz-q q%d %s"><i class="xjz-qi">%s</i><div><b>%s</b><span>%s</span></div><div class="xjz-qa">%s</div></div>' % (k, c, ico[c], t, x,
                aw_chip('Held back', 'o') if c == 'blur' else (aw_chip('Cropped', 'b') if c == 'crop' else '<u class="cxa-bt p xjz-ap">Approve</u>')) for k, (t, x, c, v) in enumerate(items))
     side = ('<div class="xjz-rl"><p class="xcq-lb">Rules</p>%s</div>' % ''.join('<p class="xjz-rr"><i></i>%s</p>' % t for t in
             ['Town only, never the street', 'Blurry or unfinished shots held back', 'House numbers and faces cropped', 'Posts at most once a day']))
