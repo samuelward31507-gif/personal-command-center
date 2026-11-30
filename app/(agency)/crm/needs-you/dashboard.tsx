@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import ConsultingWorkspace from "./consulting-workspace";
 import { STAGE_LABELS, type DealStage } from "@/lib/offers";
 import { MOVE_OUT_MRR, WEEKLY_MEETING_TARGET, DAILY_EMAIL_TARGET, DAILY_LINKEDIN_TARGET } from "@/lib/scoreboard";
 import { Logo } from "../../ui/logo";
@@ -405,6 +406,7 @@ export default function Dashboard() {
         <Link className="b5 pri" href="/crm/call">Start calling</Link>
       </div>
     </header>
+    <ConsultingWorkspace />
     <div className="v5 s5-figs">
       <Link href="/crm/finance" className="v5-card s5-hero">
         <span className="v5-lab">Monthly recurring</span>

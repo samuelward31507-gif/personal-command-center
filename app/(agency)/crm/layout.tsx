@@ -27,6 +27,7 @@ function pageTitle(pathname: string, view: string) {
   if (pathname.startsWith("/crm/finance")) return "Money";
   if (pathname.startsWith("/crm/pipeline")) return "Deals";
   if (pathname.startsWith("/crm/deals")) return "Deal";
+  if (pathname === "/crm/outreach-desk") return "Outreach desk";
   if (pathname.startsWith("/crm/outreach")) return "Outreach";
   if (pathname.startsWith("/crm/preparation")) return "Research";
   if (pathname.startsWith("/crm/workforce") || view === "workforce") return "AI team";

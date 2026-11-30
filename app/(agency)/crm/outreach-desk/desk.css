@@ -1,0 +1,25 @@
+.od-shell,.od-launch{color:var(--foreground,#24272c);background:var(--panel,#fff);font-family:inherit}
+.od-shell{padding:clamp(16px,3vw,42px);width:100%;max-width:1540px;margin:0 auto;box-sizing:border-box}
+.od-head,.od-recordhead,.od-launchbar,.od-actions{display:flex;align-items:center;justify-content:space-between;gap:14px}
+.od-head{margin-bottom:24px}.od-head h1{font-size:clamp(29px,3vw,42px);letter-spacing:-.05em;margin:0 0 6px}.od-head p,.od-recordhead p,.od-evidence p,.od-empty{color:var(--muted,#606a75);line-height:1.5}
+.od-head p,.od-recordhead p{margin:0}.od-shell a,.od-launch a{color:inherit;text-decoration:none}.od-shell a:hover,.od-launch a:hover{text-decoration:underline}
+.od-work,.od-launch{border:1px solid var(--line,#e2e5e9);border-radius:12px;overflow:hidden}
+.od-work{display:grid;grid-template-columns:minmax(190px,.36fr) minmax(0,1fr)}
+.od-work>aside{padding:18px 12px;background:#f7f8fa;color:#25282c;border-right:1px solid #e2e5e9;max-height:960px;overflow:auto}
+.od-shell label,.od-shell small,.od-launch small{font-size:12px}.od-shell label{font-weight:580;display:block}.od-shell label small,.od-shell small{font-weight:400;color:#637080}
+.od-shell input,.od-shell select,.od-shell textarea{width:100%;box-sizing:border-box;background:#fff;color:#24272c;border:1px solid #ced4dd;border-radius:6px;padding:9px 10px;font:inherit;font-size:14px}
+.od-shell label input,.od-shell label select,.od-shell label textarea{display:block;margin-top:6px}.od-work>aside>input{margin:8px 0 14px}
+.od-shell button,.od-launch button{font:inherit;color:inherit;cursor:pointer}
+.od-person{border:0;background:transparent;display:flex;gap:10px;align-items:center;text-align:left;width:100%;padding:9px;border-radius:6px}
+.od-person[aria-pressed=true]{background:#e6edf8}.od-person b,.od-person small{display:block;overflow-wrap:anywhere}.od-person b{font-size:14px}.od-avatar{flex:none;display:grid;place-items:center;width:29px;height:29px;border:1px solid #cdd5dd;border-radius:8px;background:#fff;color:#54677b}
+.od-detail{min-width:0}.od-recordhead,.od-compose,.od-evidence,.od-empty{padding:clamp(18px,3vw,32px)}
+.od-recordhead{background:linear-gradient(110deg,#f0f4fa,#fafbf9);color:#262a32;border-bottom:1px solid #e2e5e9}
+.od-recordhead h2{margin:5px 0;font-size:28px;letter-spacing:-.04em}.od-recordhead>span{font-size:12px;padding:4px 7px;border:1px solid #c8d3dd;border-radius:5px}
+.od-shell h3{font-size:17px;letter-spacing:-.025em;margin:0 0 12px}.od-compose{display:grid;gap:14px}.od-fields,.od-evidence{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.od-shell textarea{resize:vertical}.od-shell .od-primary,.od-actions button,.od-empty button{border:1px solid #c5cbd3;border-radius:6px;background:white;color:#222831;font-size:14px;padding:8px 12px}
+.od-shell .od-primary{justify-self:start;background:#292f38;color:white}.od-shell button:disabled{opacity:.5;cursor:default}.od-actions{justify-content:flex-start;flex-wrap:wrap;font-size:14px}
+.od-evidence{border-top:1px solid var(--line,#e2e5e9)}.od-evidence p,.od-evidence summary{font-size:14px;overflow-wrap:anywhere}.od-evidence summary{cursor:pointer}.od-evidence details{margin-bottom:8px}.od-pre{white-space:pre-wrap}
+.od-launch{margin:0 0 20px}.od-launchbar{padding:8px 14px;border-bottom:1px solid var(--line,#e2e5e9);flex-wrap:wrap}.od-launchbar a{font-size:13px;font-weight:550}.od-tabs{display:flex;gap:4px}.od-tabs button{border:0;border-radius:5px;background:transparent;padding:6px 9px;font-size:13px}.od-tabs button[aria-pressed=true]{background:#e7ecf4;color:#233044}
+.od-shortcuts{display:grid;grid-template-columns:repeat(3,1fr)}.od-shortcuts a{padding:14px 16px}.od-shortcuts a+a{border-left:1px solid var(--line,#e2e5e9)}.od-shortcuts b,.od-shortcuts small{display:block}.od-shortcuts b{font-size:15px}.od-shortcuts b span{color:#87909b}.od-shortcuts small{margin-top:4px;color:var(--muted,#626b76)}
+@media(max-width:750px){.od-work{grid-template-columns:1fr}.od-work>aside{max-height:225px;border-right:0;border-bottom:1px solid #e2e5e9}.od-head{align-items:start;flex-direction:column}.od-fields,.od-evidence{grid-template-columns:1fr}.od-shortcuts{grid-template-columns:1fr}.od-shortcuts a+a{border-left:0;border-top:1px solid var(--line,#e2e5e9)}}
+.od-next{padding:20px clamp(18px,3vw,32px);border-top:1px solid var(--line,#e2e5e9)}.od-next button{margin-top:12px;border:1px solid #c5cbd3;border-radius:6px;background:white;color:#222831;padding:8px 12px;font-size:14px}
