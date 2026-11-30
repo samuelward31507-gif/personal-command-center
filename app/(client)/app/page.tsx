@@ -11,6 +11,7 @@ import "./v5.css";
 import "./v6.css";
 import "../../../site/design-tokens.css";
 import "./kit.css";
+import "./setup.css";
 import { Av, Head, ShellCtx, type View } from "./kit";
 import { Assist } from "./assist";
 import { Wordmark } from "../brand";
@@ -320,13 +321,13 @@ export default function CinderApp() {
   const jobCounts = { open: cards.filter(c => c.stage === "new" || c.stage === "booked" || c.stage === "quoted").length, won: (d.customers ?? []).filter(c => c.stage === "won" || c.jobs > 0).length, all: d.customers?.length ?? cards.length };
 
   const needsSetup = canChangeSettings && !!d.setup && !d.setup.onboarded_at;
-  if (canChangeSettings && (setupOpen || (needsSetup && (!demo || d.project === "demo-setup") && setupDismissed !== project)) && !open) return <Onboarding key={project} project={project} initial={d.setup ?? {}} api={api} demo={demo} origin={d.origin} websiteKey={d.key} replyReady={!!d.replyProvider && d.replyProvider !== "unconfigured"}
+  if (canChangeSettings && (setupOpen || (needsSetup && (!demo || d.project === "demo-setup") && setupDismissed !== project)) && !open) return <Onboarding key={project} project={project} initial={d.setup ?? {}} api={api} demo={demo} data={d}
     onDone={() => setSetupOpen(true)} onClose={(next, patch) => {
       if (patch) setD(current => current && current.project === project ? { ...current, setup: { ...current.setup, ...patch } } : current);
       setSetupOpen(false); setSetupDismissed(project); window.scrollTo(0, 0);
-      if (next === "connections") { setSysView("connections"); goTab("system"); }
+      if (next === "connections" || next === "tools") { setSysView(next); goTab("system"); }
       else goTab(next === "saved" ? "today" : "jobs");
-      void load(project, next === "saved" ? "today" : next === "connections" ? "system" : "jobs");
+      void load(project, next === "saved" ? "today" : next === "connections" || next === "tools" ? "system" : "jobs");
     }} />;
 
   const mailN = crew ? 0 : mailWaiting(d).length;
@@ -368,7 +369,12 @@ export default function CinderApp() {
   else if (tab === "calendar") page = <CalendarScreen d={d} biz={biz} project={project} api={api} toast={toast} reload={reload} go={go} wide={wide} />;
   else if (tab === "invoices") page = <MoneyScreen d={d} go={go} wide={wide} biz={biz} project={project} api={api} toast={toast} reload={reload} />;
   else if (tab === "numbers") page = <ReportsScreen d={d} biz={biz} go={go} project={project} api={api} toast={toast} reload={reload} onWinback={() => setSheet("winback")} />;
-  else if (tab === "system") page = <SystemScreen view={sysView} onView={setSysView} d={d} biz={biz} go={go} push={push} onPush={() => void enablePush()} toast={toast} api={api} project={project} reload={reload} demo={demo} onSignOut={signOut} />;
+  else if (tab === "system") page = <>
+    {needsSetup && <div className="pad"><div className="k-setup-resume k-box">
+      <span>Workspace setup is saved.</span><button type="button" className="btn" onClick={go.setup}>Resume setup</button>
+    </div></div>}
+    <SystemScreen view={sysView} onView={setSysView} d={d} biz={biz} go={go} push={push} onPush={() => void enablePush()} toast={toast} api={api} project={project} reload={reload} demo={demo} onSignOut={signOut} />
+  </>;
   else if (tab === "more") page = <MoreScreen d={d} go={go} owed={owed} modules={mods} onSignOut={signOut} />;
   else if (tab === "help") page = <SystemScreen key="help" view="help" d={d} biz={biz} go={go} push={push} onPush={() => void enablePush()} toast={toast} api={api} project={project} reload={reload} demo={demo} onSignOut={signOut} />;
   else page = <SamScreen d={d} project={project} api={api} toast={toast} reload={reload} go={go} />;

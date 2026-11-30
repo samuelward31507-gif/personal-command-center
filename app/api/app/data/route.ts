@@ -5,6 +5,7 @@ import { loadAutomationActivity } from "@/lib/client-automation-activity";
 import { appSession, clientFor, db, json } from "@/lib/client-app-run";
 import { liveFor } from "@/lib/client-live";
 import { calState, clientCalendar, listEvents, type CalEvent } from "@/lib/client-calendar";
+import { gmailConfigured } from "@/lib/gmail";
 import { isRepeatTrade, SEQUENCES } from "@/lib/client-runtime";
 import { connectionsReport, loadBoard, ownerSetupView } from "@/lib/client-crm-run";
 import { jobberConfigured, jobberState } from "@/lib/jobber-core";
@@ -112,7 +113,7 @@ export async function GET(req: Request) {
     }
     const links = new Map(events.map(e => [e.id, e.link]));
     const origin = process.env.CINDER_APP_URL?.trim().replace(/\/$/, "") || new URL(req.url).origin;
-    const calendar = { connected, email: String((calRow as { google_email?: string }[])[0]?.google_email ?? ""), events, error: calError,
+    const calendar = { connected, available: gmailConfigured(), email: String((calRow as { google_email?: string }[])[0]?.google_email ?? ""), events, error: calError,
       connectUrl: `${origin}/api/client-calendar?state=${encodeURIComponent(calState(c.projectId))}` };
     if (q.get("tab") === "sam") await sql`UPDATE public.client_messages SET read_at = now() WHERE project_id = ${c.projectId}::uuid AND author = 'owner' AND read_at IS NULL`.catch(() => null);
     const crew = s.role === "crew";
