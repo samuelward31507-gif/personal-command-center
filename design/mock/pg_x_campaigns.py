@@ -15,7 +15,7 @@ def _xcp_hero():
              '<p class="xcq-lb">Replies</p><div class="xch-rs">%s<p class="xch-wt">Waiting for replies</p></div></div>' % reps)
     inner = aw('Campaigns', 'Campaigns <span>/</span> <b>Service due</b>', '<div class="xch-g">%s%s</div>' % (left, right), aw_btn('Preview') + '<u class="aw-bt p xcp-go">Send</u>', frame='win')
     steps = [['wait', 500], ['add', '.c0', 'on', 300], ['text', '.xcp-n', '612', 400], ['add', '.c1', 'on', 300], ['text', '.xcp-n', '188', 400], ['add', '.c2', 'on', 300], ['text', '.xcp-n', '64', 600],
-             ['type', '.xcp-tx', 'Hi Dana, it’s Ridgeline. Your yearly service is about due. We have Tue and Thu open next week. Reply with a day and we’ll hold it.', 16],
+             ['type', '.xcp-tx', 'Hi Dana, it’s Cinder Revenue. Your yearly service is about due. We have Tue and Thu open next week. Reply with a day and we’ll hold it.', 16],
              ['move', '.xcp-go', 700], ['click', '.xcp-go'], ['text', '.xcp-go', 'Sent', 0], ['add', '.xcp-go', 'ok', 0], ['text', '.xcp-sent', '64', 700], ['add', '.xch-rs', 'go', 0],
              ['add', '.p0', 'on', 0], ['text', '.xcp-rn', '1', 700], ['add', '.p1', 'on', 0], ['text', '.xcp-rn', '2', 0], ['text', '.xcp-bk', '1', 700], ['add', '.p2', 'on', 0], ['text', '.xcp-rn', '3', 0], ['text', '.xcp-bk', '2', 3200]]
     return ak_play(inner, steps, cls='xcp-pl')
@@ -56,12 +56,12 @@ def _xcq_panel(kind):
         bar = '<div class="xcq-sb"><b>64 selected</b><span>Saved as &ldquo;Service due&rdquo;</span>%s</div>' % aw_btn('Start campaign', True)
         return aw('Campaigns', 'Campaigns <span>/</span> <b>New campaign</b> <span>/</span> Audience', flt + '<div class="xcq-tb">%s%s</div>' % (head, rows) + bar, aw_btn('Save group'))
     if kind == 'write':
-        ed = ('<div class="xcq-ed"><p class="xcq-lb">Text message</p><div class="xcq-ta">Hi <u>{first name}</u>, it&rsquo;s Ridgeline. It&rsquo;s been about a year since your <u>{last job}</u>. '
+        ed = ('<div class="xcq-ed"><p class="xcq-lb">Text message</p><div class="xcq-ta">Hi <u>{first name}</u>, it&rsquo;s Cinder Revenue. It&rsquo;s been about a year since your <u>{last job}</u>. '
               'We have Tue and Thu open next week. Reply with a day and we&rsquo;ll hold it.</div><p class="xcq-mt"><span>148 characters &middot; 1 message</span><span>Reply STOP to opt out is added</span></p>'
               '<p class="xcq-lb">Email, if they don&rsquo;t reply in 2 days</p><div class="xcq-eml"><b>Subject</b><span>Your yearly service is due</span></div>'
               '<div class="xcq-tg"><span>Voice</span>%s%s%s</div></div>' % (aw_chip('Like you', 'b'), aw_chip('Shorter'), aw_chip('More formal')))
-        ph = ('<div class="xcq-pv"><div class="xcq-mail"><div class="xcq-mh"><b>Ridgeline Services</b><span>to Dana Reyes</span><em>Your yearly service is due</em></div>'
-              '<div class="xcq-mb"><p>Hi Dana,</p><p>It&rsquo;s been about a year since your yearly service. We have two openings next week, Tuesday and Thursday.</p><p>Reply with a day and we&rsquo;ll hold it for you.</p><u>Reply with a day</u><p class="xcq-sig">Ridgeline Services &middot; Unsubscribe</p></div></div>'
+        ph = ('<div class="xcq-pv"><div class="xcq-mail"><div class="xcq-mh"><b>Cinder Revenue</b><span>to Dana Reyes</span><em>Your yearly service is due</em></div>'
+              '<div class="xcq-mb"><p>Hi Dana,</p><p>It&rsquo;s been about a year since your yearly service. We have two openings next week, Tuesday and Thursday.</p><p>Reply with a day and we&rsquo;ll hold it for you.</p><u>Reply with a day</u><p class="xcq-sig">Cinder Revenue &middot; Unsubscribe</p></div></div>'
               '<p class="xcq-pn">Preview as <b>Dana Reyes</b> &middot; 1 of 64</p></div>')
         return aw('Campaigns', 'Campaigns <span>/</span> <b>Service due</b> <span>/</span> Message', '<div class="xcq-wg">%s%s</div>' % (ed, ph), aw_btn('Send test to me') + aw_btn('Next', True))
     if kind == 'approve':
@@ -77,7 +77,7 @@ def _xcq_panel(kind):
              ('Lena Kim', 'How much is it this year?', '9:31', aw_chip('Your turn', 'o')), ('Sam Torres', 'We moved, sorry.', '9:40', aw_chip('Removed')), ('Ben Hart', 'Next month is better', '10:02', aw_chip('Follow up Dec', 'p'))]
     lst = ''.join('<div class="xcq-cv%s">%s<div class="xcq-cm"><b>%s</b><span>%s</span></div><div class="xcq-cr"><em>%s</em>%s</div></div>' % (' on' if k == 0 else '', aw_av(n, k), n, t, tm, c) for k, (n, t, tm, c) in enumerate(convs))
     th = ('<div class="xcq-th2"><div class="xcq-thh">%s<b>Dana Reyes</b>%s</div><div class="xcq-ms">'
-          '<p class="o">Hi Dana, it&rsquo;s Ridgeline. It&rsquo;s been about a year since your yearly service. We have Tue and Thu open next week. Reply with a day and we&rsquo;ll hold it.</p>'
+          '<p class="o">Hi Dana, it&rsquo;s Cinder Revenue. It&rsquo;s been about a year since your yearly service. We have Tue and Thu open next week. Reply with a day and we&rsquo;ll hold it.</p>'
           '<p class="i">Tuesday works for me.</p><p class="o">Great. Tuesday at 10:00 AM or 1:30 PM?</p><p class="i">10 is perfect</p>'
           '<div class="xcq-ev">%s<div><b>Booked &middot; Tue 10:00 AM</b><span>Yearly service &middot; 18 Ridge Rd, Monument</span></div></div></div></div>' % (aw_av('Dana Reyes', 0), aw_chip('Service due', 'b'), ak_ic('cal', 'g')))
     return aw('Inbox', 'Inbox <span>/</span> <b>Campaign: Service due</b>', '<div class="xcq-ib"><div class="xcq-ls">%s</div>%s</div>' % (lst, th), aw_btn('All replies'), badge=('Inbox', '3'))

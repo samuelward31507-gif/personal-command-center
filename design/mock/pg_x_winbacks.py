@@ -5,7 +5,7 @@ _XU_ROWS = [('job - dave?? 2023, call back', 'Dave M.', 'Install, 2023', 'Servic
             ('Row 41: Split Rail Dr, install, paid', 'Split Rail Dr', 'Install, paid', 'Anniversary this month', 'g')]
 def _xu_hero():
     rows = ''.join('<div class="xu-r w%d"><s>%s</s><div class="xu-cl"><b>%s</b><span>%s</span><em class="ak-chip %s">%s</em></div></div>' % (k, raw, n, j, c, t) for k, (raw, n, j, t, c) in enumerate(_XU_ROWS))
-    phone = ('<div class="xu-ph ak-h"><p class="xu-m">Hi, it&rsquo;s Ridgeline Services. It&rsquo;s been a year since we finished your job on Split Rail Dr. Anything need a look?</p>'
+    phone = ('<div class="xu-ph ak-h"><p class="xu-m">Hi, it&rsquo;s Cinder Revenue. It&rsquo;s been a year since we finished your job on Split Rail Dr. Anything need a look?</p>'
              '<p class="xu-m in ak-h">Actually, the gate is sticking. Can you come by?</p><em class="ak-chip g ak-h xu-bk">Visit booked, Thu 9 AM</em></div>')
     inner = ak_win('<div class="xu-hw"><div class="xu-ls"><div class="xu-lh"><b>Your old list</b><em class="ak-chip xu-ct">Messy</em></div>%s</div>%s</div>' % (rows, phone), who='Win-backs')
     steps = [['wait', 800], ['add', '.w0', 'xu-dn', 600], ['add', '.w1', 'xu-dn', 600], ['add', '.w2', 'xu-dn', 500], ['add', '.xu-ct', 'g', 0], ['text', '.xu-ct', 'Cleaned up', 700],

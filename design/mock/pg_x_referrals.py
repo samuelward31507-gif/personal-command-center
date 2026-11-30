@@ -4,7 +4,7 @@ def _xrf_hero():
     feed = ('<div class="xrf-f"><div class="xrf-rv ak-h r1"><b>Owen B.</b><span class="xrf-s">&#9733;&#9733;&#9733;&#9733;&#9733;</span><p>Fence looks great. Crew was spotless.</p></div>'
             '<p class="xrf-m xrf-o ak-h r2">Glad you&rsquo;re happy with it, Owen. Know a neighbour who needs one?</p>'
             '<p class="xrf-m xrf-i ak-h r3">My neighbour asked about it, actually.</p>'
-            '<p class="xrf-m xrf-o ak-h r4">Send them this link and we&rsquo;ll take it from there. <u>ridgeline.link/owen</u></p></div>')
+            '<p class="xrf-m xrf-o ak-h r4">Send them this link and we&rsquo;ll take it from there. <u>cinderrevenue.com/r/owen</u></p></div>')
     side = ('<div class="xrf-sd"><div class="xrf-ld ak-card ak-h r5">%s<div><b>New lead: Hill St</b><span>Referred by Owen B. &middot; estimate Thu</span></div></div>'
             '<div class="xrf-ty ak-card ak-h r6">%s<div><b>Thank-you sent</b><span>To Owen, the same day</span></div></div></div>' % (ak_ic('user', 'b'), ak_ic('heart', 'g')))
     inner = ak_win('<div class="xrf-hw">%s%s</div>' % (feed, side), who='Referrals')

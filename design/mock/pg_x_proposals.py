@@ -6,7 +6,7 @@ _XO_OPT = [('Good', 'Standard', ['Standard materials', 'One add-on', 'Old one re
 def _xo_phone():
     opts = ''.join('<div class="xo-op o%d"><b>%s</b><span>%s</span>%s</div>' % (k, n, s, ''.join('<i>%s</i>' % x for x in xs)) for k, (n, s, xs) in enumerate(_XO_OPT))
     sig = '<svg class="xo-sg" viewBox="0 0 220 60"><path pathLength="1" d="M8 40c14-22 22-30 26-24s-10 30-2 30 18-34 26-30-6 26 2 26 14-18 22-18 4 14 12 14 12-10 20-12 8 8 16 8 20-4 32-10 22-6 40-8"/></svg>'
-    phone = ('<div class="xo-ph"><div class="xo-sc"><div class="xo-top"><span>%s</span><div><b>Ridgeline Services</b><em>Proposal for Jordan P.</em></div></div>'
+    phone = ('<div class="xo-ph"><div class="xo-sc"><div class="xo-top"><span>%s</span><div><b>Cinder Revenue</b><em>Proposal for Jordan P.</em></div></div>'
              '<p class="xo-lb">New install &middot; 14 Oak St</p><div class="xo-ops">%s</div>'
              '<div class="xo-sig ak-h"><p>Sign here</p>%s<i></i></div><button class="xo-ac" type="button">Accept Better</button></div></div>' % (_MK, opts, sig))
     side = ('<div class="xo-sd"><div class="xo-ev ak-card ak-h e1">%s<div><b>Proposal opened</b><span>Twice, last at 8:12 PM</span></div></div>'
@@ -19,13 +19,13 @@ def _xo_phone():
 def _xo_vs():
     return ('<div class="xo-vs"><div class="xo-bad"><p class="ak-lab">[Before]</p><div class="xo-tx"><p>Here is the price for 14 Oak St. Let me know</p></div>'
             '<ul><li>One number, take it or leave it</li><li>No idea if they saw it</li><li>Nothing to show their partner</li></ul></div>'
-            '<div class="xo-good ak-card"><p class="ak-lab">[After]</p><div class="xo-mini"><b>Ridgeline Services</b><span>Proposal &middot; New install</span>%s</div>'
+            '<div class="xo-good ak-card"><p class="ak-lab">[After]</p><div class="xo-mini"><b>Cinder Revenue</b><span>Proposal &middot; New install</span>%s</div>'
             '<ul><li>Three options, so the choice is which</li><li>You see when it is opened</li><li>Signed from a phone</li></ul></div></div>'
             % ''.join('<i class="%s">%s</i>' % ('k' if k == 1 else '', n) for k, (n, s, xs) in enumerate(_XO_OPT)))
 
 def _xo_story_vis():
     cards = ''.join('<div class="xos-c c%d"><p class="ak-lab">[%s]</p><b>%s</b>%s</div>' % (k, n, s_, ''.join('<i>%s</i>' % x for x in xs)) for k, (n, s_, xs) in enumerate(_XO_OPT))
-    doc = ('<div class="xos-d"><div class="xos-dh"><b>Ridgeline Services</b><span>Proposal &middot; Better &middot; 14 Oak St</span></div>'
+    doc = ('<div class="xos-d"><div class="xos-dh"><b>Cinder Revenue</b><span>Proposal &middot; Better &middot; 14 Oak St</span></div>'
            '<div class="xos-sc"><p><b>Included</b>Upgraded materials, two add-ons, old one removed and hauled away</p><p><b>Not included</b>Permit fees, if the city asks for one</p><p><b>When</b>Two days, starting the week you pick</p></div>'
            '<div class="xos-sg"><span>Signed, Jordan P.</span><svg viewBox="0 0 220 60"><path pathLength="1" d="M8 40c14-22 22-30 26-24s-10 30-2 30 18-34 26-30-6 26 2 26 14-18 22-18 4 14 12 14 12-10 20-12 8 8 16 8 20-4 32-10 22-6 40-8"/></svg></div>'
            '<em class="xos-st">Signed</em></div>')

@@ -1,7 +1,7 @@
 # Hiring, rebuilt on the kit. Hero: an applicant is asked your questions by text and booked for a call. Second moment: seven applicants sort onto a board and every one hears back. Prefix xhr-.
 AKNEW.add('hiring')
 def _xhr_hero():
-    msgs = [('o', 'm0', 'Thanks for applying to Ridgeline. A few quick questions.'), ('o', 'm1', 'How many years installing fence?'), ('c', 'm2', 'Six. Wood and vinyl.'),
+    msgs = [('o', 'm0', 'Thanks for applying to Cinder Revenue. A few quick questions.'), ('o', 'm1', 'How many years installing fence?'), ('c', 'm2', 'Six. Wood and vinyl.'),
             ('o', 'm3', 'Do you have a valid driver&rsquo;s license?'), ('c', 'm4', 'Yes'), ('o', 'm5', 'Can you do a call Thursday at 4 PM?'), ('c', 'm6', 'Works for me')]
     chat = ''.join('<p class="xhr-b xhr-w%s %s ak-h">%s</p>' % (w, k, t) for w, k, t in msgs)
     card = ('<div class="xhr-ap"><div class="xhr-aph"><i class="xhr-av">DM</i><div><b>Dan M.</b><span>Applied for Fence installer</span></div></div>'

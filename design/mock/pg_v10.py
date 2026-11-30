@@ -302,7 +302,7 @@ _JSTEPS = [('On my way', 'One tap when the crew leaves.', 'Kim gets a text with 
 
 def _zj_how():
     txt = ''.join('<div class="zj-hs" data-k="%d"><span>[0%d]</span><h3>%s</h3><b>%s</b><p>%s</p></div>' % (k, k + 1, a, b, c) for k, (a, b, c, t, m) in enumerate(_JSTEPS))
-    notes = ''.join('<div class="zj-nt zj-n%d"><i class="zz-app">%s</i><div><span>Ridgeline &middot; %s PM</span><p>%s</p></div></div>' % (k, _MK, t, m) for k, (a, b, c, t, m) in enumerate(_JSTEPS))
+    notes = ''.join('<div class="zj-nt zj-n%d"><i class="zz-app">%s</i><div><span>Cinder Revenue &middot; %s PM</span><p>%s</p></div></div>' % (k, _MK, t, m) for k, (a, b, c, t, m) in enumerate(_JSTEPS))
     clock = '<span class="zj-clk">%s</span>' % ''.join('<i class="zj-c%d">%s</i>' % (k, t) for k, (a, b, c, t, m) in enumerate(_JSTEPS))
     crew = ('<div class="zj-cp"><div class="zj-cph"><b>Today</b><span>Alex</span></div><div class="zj-job"><span>1 to 3 PM</span><b>Kim A.</b><p>Repair &middot; 14 Elm Ct</p></div>'
             '<div class="zj-auto"><i></i>Job before running long. Kim told.</div>'

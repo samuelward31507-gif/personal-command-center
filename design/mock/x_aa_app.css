@@ -29,3 +29,7 @@
 /* every product screen: thin black outline */
 .ak-win,.hm-w,.aw .aw-w,.xwz-asc{box-shadow:0 0 0 1.5px #1c1d1f,0 30px 60px -34px rgba(18,20,23,.32)!important}
 .xwz-asc .zz-bar{border-radius:12px 12px 0 0}
+.aw-ws svg{width:20px;height:20px;flex:none;color:#1c1d1f}
+.aw-bar u{margin-left:auto}
+.xwz-sn b svg,.xwz-an-n b svg{width:18px;height:18px;flex:none;color:#1c1d1f}.xwz-an-n b svg{width:14px;height:14px}
+.xlz-lg{display:grid;place-items:center;width:38px;height:38px;border-radius:10px;background:#1c1d1f;color:#fff}.xlz-lg svg{width:22px;height:22px}

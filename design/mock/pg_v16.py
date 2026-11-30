@@ -1,21 +1,21 @@
 # Phone agent, version 16. Own hero (a live call: the call on the left, the write-up filling in on the right),
 # own transition (a flat line becomes a voice, and the voice fills the page), own drawings. White, grey, black, dotted.
-# Classes start with vc-. Example business: Ridgeline Services. Sample data throughout, labelled.
+# Classes start with vc-. Example business: Cinder Revenue. Sample data throughout, labelled.
 
 _VCS = [  # who, time, list label, transcript [(side, text, step)], fields [(label, value, step)], outcome (text, kind, step), phone note (title, text)
     ('New number', '2:14 PM', 'Booked, Wed 2 PM',
-     [('a', 'Thanks for calling Ridgeline Services. This is the assistant. How can I help?', 0), ('c', 'I need a quote on some work out back.', 1),
+     [('a', 'Thanks for calling Cinder Revenue. This is the assistant. How can I help?', 0), ('c', 'I need a quote on some work out back.', 1),
       ('a', 'Happy to set that up. What&rsquo;s the address?', 2), ('c', '14 Elm Ct, in Monument.', 3),
       ('a', 'I have Wednesday at 2 or Thursday at 11.', 4), ('c', 'Wednesday works.', 5)],
      [('Who', 'New caller', 0), ('Job', 'Quote, work out back', 1), ('Where', '14 Elm Ct, Monument', 3), ('When', 'Wed 2 PM', 5)],
      ('Estimate booked &middot; Wed 2 PM', 'b', 6), ('Estimate booked', 'Wed 2 PM, 14 Elm Ct. The summary is in your app.')),
     ('Dana R.', '3:05 PM', 'Rang through to you',
-     [('a', 'Thanks for calling Ridgeline Services. This is the assistant.', 0), ('c', 'Hi, it&rsquo;s Dana. Can I talk to Alex about Friday?', 1),
+     [('a', 'Thanks for calling Cinder Revenue. This is the assistant.', 0), ('c', 'Hi, it&rsquo;s Dana. Can I talk to Alex about Friday?', 1),
       ('a', 'Of course. I&rsquo;ll put you through to Alex now.', 2)],
      [('Who', 'Dana R., a customer', 0), ('About', 'Friday&rsquo;s visit', 1), ('Asked for', 'Alex, by name', 1), ('Next', 'Ringing you', 3)],
      ('Ringing you &middot; asked for a person', 'p', 3), ('Incoming call', 'Dana R., a customer. Asked for you about Friday&rsquo;s visit.')),
     ('New number', '6:48 PM', 'Booked, Thu 11 AM',
-     [('a', 'Thanks for calling Ridgeline Services. This is the assistant. How can I help?', 0), ('c', 'Roughly what would something like this cost?', 1),
+     [('a', 'Thanks for calling Cinder Revenue. This is the assistant. How can I help?', 0), ('c', 'Roughly what would something like this cost?', 1),
       ('a', 'Alex prices every job once he&rsquo;s seen it. I can book a free estimate. Thursday at 11?', 2), ('c', 'Sure, Thursday.', 4)],
      [('Who', 'New caller', 0), ('Asked', 'A rough price', 1), ('Note', 'Price question, for Alex', 2), ('When', 'Thu 11 AM', 4)],
      ('Estimate booked &middot; question noted', 'b', 5), ('Estimate booked', 'Thu 11 AM. They asked about price, it&rsquo;s in the summary.')),
@@ -95,7 +95,7 @@ def _vc_lines():
     base = ('<text class="kn" x="108" y="%d" text-anchor="end">CALLER</text><text class="kn" x="108" y="%d" text-anchor="end">ASSISTANT</text>'
             '<path class="kt" d="M120 %d H500 M120 %d H500"/><path class="kt" d="M120 268 H500"/>' % (CY + 3, AY + 3, CY, AY)
             + ''.join('<path class="kt" d="M%d 264 V272"/><text class="kn c" x="%d" y="288">%s</text>' % (x, x, t) for x, t in [(120, '0:00'), (240, '0:30'), (360, '1:00'), (490, '1:32')]))
-    lay[0].append(seg(120, 200, AY, ' on') + '<text class="kn w" x="120" y="%d">&ldquo;RIDGELINE SERVICES, THIS IS THE ASSISTANT&rdquo;</text>' % (AY + 30))
+    lay[0].append(seg(120, 200, AY, ' on') + '<text class="kn w" x="120" y="%d">&ldquo;CINDER REVENUE SERVICES, THIS IS THE ASSISTANT&rdquo;</text>' % (AY + 30))
     for x0, x1, y in [(206, 262, CY), (268, 326, AY), (332, 380, CY), (386, 444, AY), (450, 482, CY)]:
         lay[1].append(seg(x0, x1, y))
     for x, t in [(234, 'JOB'), (356, 'WHERE'), (466, 'WHEN')]:
@@ -145,7 +145,7 @@ def _vc_rules():
 
 def _vc_summary():
     # grey: the transcript, marked; the summary it becomes. Matching numbers tie them together.
-    tx = [('a', 'Thanks for calling Ridgeline Services. This is the assistant. How can I help?'),
+    tx = [('a', 'Thanks for calling Cinder Revenue. This is the assistant. How can I help?'),
           ('c', 'I need a quote on <mark data-n="1">some work out back</mark>.'),
           ('a', 'Happy to set that up. What&rsquo;s the address?'),
           ('c', '<mark data-n="2">14 Elm Ct, in Monument</mark>.'),

@@ -1,6 +1,6 @@
 # Website chat, version 19. Own hero (a browser at night with the chat answering and a card showing where each
 # answer came from), own transition (the whole site shrinks into one chat button, then the button opens to black),
-# own drawings. White, grey, black, dotted. Classes start with wt-. Example business: Ridgeline Services. Sample data.
+# own drawings. White, grey, black, dotted. Classes start with wt-. Example business: Cinder Revenue. Sample data.
 
 _WTS = [  # time, messages [(side, text, step, source, times)], sources [(name, step)]
     ('10:04 PM', [('v', 'Do you work in Castle Rock?', 0, '', ()),
@@ -39,15 +39,15 @@ def _wt_hero():
         used = dict(srcs)
         rows = ''.join('<p class="%s"%s><i></i>%s</p>' % ('u' if n in used else '', ' data-at="%d"' % used[n] if n in used else '', n) for n in allsrc)
         cards.append('<div class="wt-sc" data-sc="%d"><p class="wt-sk">Answered from</p>%s<p class="wt-sf">Only what you gave it</p></div>' % (k, rows))
-    site = ('<div class="wt-site" aria-hidden="true"><div class="wt-sn"><b><i></i>Ridgeline Services</b><span>Services</span><span>Area</span><span>About</span><em>Free estimate</em></div>'
+    site = ('<div class="wt-site" aria-hidden="true"><div class="wt-sn"><b><i></i>Cinder Revenue</b><span>Services</span><span>Area</span><span>About</span><em>Free estimate</em></div>'
             '<div class="wt-sh"><p>Free estimates in Colorado Springs</p><h3>Work done right.<br>Pick a time today.</h3><div class="wt-sl"><i></i><i></i></div>'
             '<div class="wt-sg"><i></i><i></i><i></i></div></div></div>')
-    chat = ('<div class="wt-ch"><div class="wt-chh"><span class="wt-av">R</span><div><b>Ridgeline Services</b><em><i></i>Replies right away</em></div></div>'
+    chat = ('<div class="wt-ch"><div class="wt-chh"><span class="wt-av">R</span><div><b>Cinder Revenue</b><em><i></i>Replies right away</em></div></div>'
             '<div class="wt-cm">%s</div><div class="wt-in"><span>Ask a question</span><i></i></div></div>' % ''.join(chats))
     return ('<section class="wt-h"><div class="w wt-ht"><a class="hm-p" href="/free-audit">Website chat<i></i></a><h1>Answers while they&rsquo;re still on your site.</h1>'
             '<p class="sub">A chat on your website answers from your own information, offers a time for a free estimate, and sends you anything it can&rsquo;t answer. At 10 PM too.</p>'
             '<div class="cta">%s%s</div></div>'
-            '<div class="w wt-stg" data-live="6,6,5" data-from="4,2"><div class="zz-win wt-win"><div class="zz-bar"><i></i><i></i><i></i><span class="wt-url">ridgelineservices.com</span><em>Example business, sample data</em></div>'
+            '<div class="w wt-stg" data-live="6,6,5" data-from="4,2"><div class="zz-win wt-win"><div class="zz-bar"><i></i><i></i><i></i><span class="wt-url">cinderrevenue.com</span><em>Example business, sample data</em></div>'
             '<div class="wt-g">%s%s</div></div>%s</div></section>'
             % (BOOK, AUDITLINK, site, chat, ''.join(cards)))
 

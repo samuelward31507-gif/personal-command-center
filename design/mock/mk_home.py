@@ -67,7 +67,7 @@ dothtml = ''.join('<i class="%s%s" style="%s"></i>' % ('m' if m else 'a', ' hot'
 ticks = ''.join('<span style="left:%.2f%%">%s</span>' % ((h - H0) / (H1 - H0) * 100, lab)
                 for h, lab in [(6, '6 AM'), (9, '9'), (12, '12 PM'), (15, '3'), (18, '6'), (21, '9 PM')])
 vlines = ''.join('<s style="left:%.2f%%"></s>' % ((h - H0) / (H1 - H0) * 100) for h in (9, 12, 15, 18, 21))
-CHART = ('<div class="cd ch"><div class="ch-h"><div><b>Calls by day and hour</b><span>Ridgeline Fence, last 30 days</span></div>'
+CHART = ('<div class="cd ch"><div class="ch-h"><div><b>Calls by day and hour</b><span>Cinder Revenue, last 30 days</span></div>'
          '<em>Example business, sample data</em></div>'
          '<div class="ch-k"><span><i class="a"></i>Answered</span><span><i class="m"></i>Missed</span><span><i class="x"></i>After hours</span></div>'
          '<div class="ch-p"><div class="ch-d">%s</div><div class="ch-a"><div class="ch-o"><span>Office hours</span></div>%s%s'
@@ -91,7 +91,7 @@ SUM = None  # built below, once summ() exists
 SAMPLE = 'Example business, sample data'
 
 
-def head(title, sub='Ridgeline Fence, last 30 days'):
+def head(title, sub='Cinder Revenue, last 30 days'):
     return '<div class="ch-h"><div><b>%s</b><span>%s</span></div><em>%s</em></div>' % (title, sub, SAMPLE)
 
 
@@ -181,7 +181,7 @@ QT_B = summ([('Quotes with no follow-up', '13', False), ('Worth', '$31,000', Fal
 AGE = [('Not invoiced yet', 2100, '1 job', 'x'), ('Under 2 weeks', 5400, '3 jobs', 'a'),
        ('2 to 4 weeks', 3100, '1 job', 'y'), ('Over 30 days', 4000, '2 jobs', 'm')]
 IV = ('<div class="cd ch iv">%s<div class="iv-b">%s</div></div>'
-      % (head('Finished and unpaid', 'Ridgeline Fence, by how long it has waited'),
+      % (head('Finished and unpaid', 'Cinder Revenue, by how long it has waited'),
          ''.join('<div><div class="iv-c"><u class="%s" style="height:%d%%"><b>$%s</b></u></div><span>%s</span><em>%s</em></div>'
                  % (k, round(v / 5400 * 100), format(v, ','), l, j) for l, v, j, k in AGE)))
 IV_T = tally('Money owed to you, today', '$14,600 waiting.', pills((1, 'x'), (3, 'a'), (1, 'y'), (2, 'm')),
@@ -195,7 +195,7 @@ tiles = ''.join('<i class="%s">%s</i>' % (('v', STAR) if j in (4, 13, 27) else (
 RV = ('<div class="cd ch rv">%s<div class="ch-k"><span><i class="v"></i>Left a review</span><span><i class="k"></i>Asked, no review</span><span><i class="n"></i>Never asked</span></div>'
       '<div class="rv-g">%s</div><div class="rv-c"><div class="fk">Search: fence company near me</div>'
       '<div class="rv-r"><span>Top result</span><div><u style="width:100%%"></u></div><b>212 reviews</b></div>'
-      '<div class="rv-r you"><span>Ridgeline Fence</span><div><u style="width:18%%"></u></div><b>38 reviews</b></div></div></div>'
+      '<div class="rv-r you"><span>Cinder Revenue</span><div><u style="width:18%%"></u></div><b>38 reviews</b></div></div></div>'
       % (head('Finished jobs and reviews'), tiles))
 RV_T = tally('Reviews, last 30 days', '34 jobs. 3 reviews.',
              '<div class="ta-s"><i class="a" style="flex:3"></i><i class="l" style="flex:2"></i><i class="x" style="flex:29"></i></div>',
@@ -206,7 +206,7 @@ RV_B = summ([('Finished jobs never asked', '29', False), ('Leave one when asked'
 # ---------- 6: work done by hand ----------
 TASKS = [('Scheduling and rescheduling', 3), ('Writing up estimates', 2.5), ('Appointment reminders', 2), ('Typing leads into the calendar', 2), ('Invoices and payment reminders', 1.5)]
 WK = ('<div class="cd ch wk">%s<div class="wk-b">%s</div></div>'
-      % (head('A week of repeat work', 'Ridgeline Fence, one week'),
+      % (head('A week of repeat work', 'Cinder Revenue, one week'),
          ''.join('<div class="wk-r"><span>%s</span><div><u style="width:%d%%"></u></div><b>%s h</b></div>' % (n, round(h / 3 * 100), ('%g' % h)) for n, h in TASKS)))
 WK_T = tally('By hand, one week', '11 hours. Five tasks.',
              '<div class="ta-s">%s</div>' % ''.join('<i class="y" style="flex:%g"></i>' % h for _, h in TASKS),
@@ -392,7 +392,7 @@ FIND = [('Front desk', '8 calls missed after hours', '$2,400 a month', 'r', 'A t
         ('After the job', '29 finished jobs never asked for a review', '$900 a month', 'r', 'A request the day after'),
         ('Money', 'Invoices go out six days late', '$14,600 waiting', 'y', 'An invoice the day the job ends'),
         ('Calendar', 'Scheduling and reminders done by hand', '11 hours a week', 'y', 'Booking and reminders that run themselves')]
-FD = ('<div class="fd"><div class="fd-h"><span class="dot"></span><b>Audit findings</b><span>Ridgeline Fence</span><span class="tag">Example business, sample data</span></div>%s'
+FD = ('<div class="fd"><div class="fd-h"><span class="dot"></span><b>Audit findings</b><span>Cinder Revenue</span><span class="tag">Example business, sample data</span></div>%s'
       '<div class="fd-f"><div><b>$6,400</b>lost a month</div><div><b>$14,600</b>waiting to be paid</div><div><b>11 hours</b>by hand a week</div></div></div>'
       % ''.join('<div class="fd-r"><small>%s</small><b>%s</b><em class="%s">%s</em><span><i></i>%s</span></div>' % (p, f, t, c, b) for p, f, c, t, b in FIND))
 def _hq_tile(k):
@@ -457,10 +457,10 @@ _HM_SAT = (   # three windows beside the app, each running in step with the scre
     '<div class="hx hx-n" aria-hidden="true"><p class="hx-k">Your phone</p><div class="hx-b">%s</div></div>'
     '<div class="hx hx-l" aria-hidden="true"><p class="hx-k">&gt; What ran</p><div class="hx-b">%s</div></div>'
     % (_sc(0, ['<p class="hx-e">No new messages</p>'])
-       + _sc(1, [_b(1, 'c', '<b>Missed call</b>Sat 7:42 PM'), _b(2, 'o', 'Sorry we missed you, this is Ridgeline Fence. Want a time for an estimate?'), _b(3, 'c', 'Yes. Thursday afternoon?'), _b(4, 'o', 'Thursday 2 PM is yours.')])
+       + _sc(1, [_b(1, 'c', '<b>Missed call</b>Sat 7:42 PM'), _b(2, 'o', 'Sorry we missed you, this is Cinder Revenue. Want a time for an estimate?'), _b(3, 'c', 'Yes. Thursday afternoon?'), _b(4, 'o', 'Thursday 2 PM is yours.')])
        + _sc(2, [_b(1, 'o', 'Reminder: your estimate is tomorrow at 2 PM. Reply C to confirm.'), _b(3, 'c', 'C'), _b(4, 'o', 'Confirmed. See you then.')])
        + _sc(3, [_b(1, 'o', 'Any questions on your quote? Happy to walk through it.'), _b(3, 'o', 'Checking in on the cedar fence quote.'), _b(4, 'c', 'Looks good. Let&rsquo;s do it.')])
-       + _sc(4, [_b(1, 'o', 'Your invoice from Ridgeline Fence is ready. Pay here.'), _b(3, 'o', 'A reminder: your invoice is still open.'), _b(4, 'c', 'Paid. Thanks.')]),
+       + _sc(4, [_b(1, 'o', 'Your invoice from Cinder Revenue is ready. Pay here.'), _b(3, 'o', 'A reminder: your invoice is still open.'), _b(4, 'c', 'Paid. Thanks.')]),
        _sc(0, [_n(1, 'Audit complete', 'Three things to fix first')])
        + _sc(1, [_n(2, 'Missed call texted back', 'New number, Sat 7:42 PM'), _n(5, 'Estimate booked', 'Thu 2 PM')])
        + _sc(2, [_n(1, 'Reminder sent', 'Estimate, Thu 2 PM'), _n(4, 'Confirmed', 'No call needed')])
@@ -1489,7 +1489,7 @@ def ask(lead, rest, label, href):
 BOOK = '<a class="btn" %s>Book your free audit</a>' % CAL
 
 # ---------- /free-audit ----------
-MAP = ('<div class="card mp q"><div class="rep-h"><span class="dot"></span><b>Free audit</b><span>Ridgeline Fence</span><span class="tag">Example business, sample data</span></div>'
+MAP = ('<div class="card mp q"><div class="rep-h"><span class="dot"></span><b>Free audit</b><span>Cinder Revenue</span><span class="tag">Example business, sample data</span></div>'
        '<div class="mp-b"><div class="mp-l"><i></i></div>%s</div></div>' % steps)
 AUDIT = (
     inner_hero('The free audit', 'A full audit of your business, free.',
@@ -1633,7 +1633,7 @@ _DT = [
     ('Vinyl fence, 120 ft', 'Replacement'), ('Wants cedar', 'Wants the upgrade'), ('openings for fence staining', 'openings for service visits'), ('adds a gate on site', 'adds work on site'),
     ('What kind of fence, and roughly how long?', 'What do you need done, and how big is the job?'), ('warranty on cedar posts', 'warranty on parts'),
     ('Your cedar fence is two years old this month, which is when it should be stained.', 'Your install is two years old this month, which is when it&rsquo;s due for service.'),
-    ('fence company near me', 'service company near me'), ('fence job - dave', 'job - dave'), ('Fence estimate, 7:40 AM', 'Estimate request, 7:40 AM'), ('Ridgeline Fence', 'Ridgeline Services'),
+    ('fence company near me', 'service company near me'), ('fence job - dave', 'job - dave'), ('Fence estimate, 7:40 AM', 'Estimate request, 7:40 AM'), ('Cinder Revenue', 'Cinder Revenue'),
     ('Cedar with steel posts', 'Premium'), ('Cedar privacy fence', 'Upgraded'), ('Pine privacy fence', 'Standard'), ('Privacy fence', 'Full install'), ('Vinyl fence', 'Replacement'),
     ('Fence installer', 'Installer'), ('Fence install', 'Install'), ('Fence company', 'Service company'), ('Gate install', 'Small install'), ('Gate repair', 'Repair'), ('Gate quote', 'Repair quote'),
     ('Stain due in spring', 'Service due in spring'), ('Stain due', 'Service due'), ('>Stain<', '>Service<'), ('Matching the old stain took a few tries', 'Getting it to match took a few tries'),

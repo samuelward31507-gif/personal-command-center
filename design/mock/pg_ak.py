@@ -33,6 +33,8 @@ def ak_h(a, b='', tag='h2', cls=''):
 
 def ak_win(body, who='', cls=''):
     # an app window in our product: mac dots, mark, a name, the sample-data label
+    if 'Cinder Revenue' in body:   # the window already shows the name inside, so the bar keeps just the dots
+        return '<div class="ak-win %s"><div class="zz-bar aw-bar"><i></i><i></i><i></i><u>%s</u></div>%s</div>' % (cls, _EX, body)
     return ('<div class="ak-win %s"><div class="zz-bar"><i></i><i></i><i></i>%s<b>Cinder Revenue</b>%s<u>%s</u></div>%s</div>'
             % (cls, _MK, ('<em>%s</em>' % who) if who else '', _EX, body))
 

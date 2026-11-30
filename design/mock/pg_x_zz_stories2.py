@@ -5,7 +5,7 @@ def _phone(inner, cls=''):
 # ---- Answering: a missed call, start to finish
 def _xas_vis():
     return _phone('<div class="xas-call"><span>(555) 014-7781</span><b class="xas-st"><i class="a">Calling&hellip;</i><i class="b">Missed call</i></b></div>'
-                  '<p class="xas-m xas-o xas-k2">Hi, it&rsquo;s Ridgeline Services. Sorry we missed you, we&rsquo;re on a job. How can we help?<em>Sent 8 seconds later</em></p>'
+                  '<p class="xas-m xas-o xas-k2">Hi, it&rsquo;s Cinder Revenue. Sorry we missed you, we&rsquo;re on a job. How can we help?<em>Sent 8 seconds later</em></p>'
                   '<p class="xas-m xas-i xas-k3">Need a quote for a fence repair. Thursday any good?</p>'
                   '<p class="xas-m xas-o xas-k3b">Thursday works. Pick a time: <u>9 AM</u> <u class="k">2 PM</u> <u>4 PM</u></p>'
                   '<div class="xas-bk xas-k4">%s<div><b>Estimate booked</b><span>Thu 2:00 PM &middot; you never picked up</span></div></div>' % ak_ic('cal', 'g')) + '<div class="xas-roof xas-k1">%s<span>You, on a roof</span></div>' % ak_ic('tool', 'o')
@@ -39,7 +39,7 @@ ST_VETTING = ak_story('Six leads in. Three worth the drive.', 'Sorted before any
 
 # ---- Phone agent: one call
 def _xps_vis():
-    lines = [('a', 'Ridgeline Services, this is the assistant. How can I help?', 1), ('c', 'My gate won&rsquo;t latch. Can someone look at it?', 1),
+    lines = [('a', 'Cinder Revenue, this is the assistant. How can I help?', 1), ('c', 'My gate won&rsquo;t latch. Can someone look at it?', 1),
              ('a', 'Sure. What&rsquo;s the address, and is this week okay?', 2), ('c', '22 Elm Ave. Thursday afternoon is best.', 2), ('a', 'Booked for Thursday at 2. You&rsquo;ll get a text.', 3)]
     tx = ''.join('<p class="xps-l %s w%d"><b>%s</b>%s</p>' % (w, k, 'Assistant' if w == 'a' else 'Caller', t) for w, t, k in lines)
     return ('<div class="xps"><div class="xps-hd"><i></i><b>Incoming call</b><span>(555) 014-2210</span><em class="xps-live">Answered</em></div><div class="xps-tx">%s</div>'
@@ -51,7 +51,7 @@ ST_PHONE = ak_story('One call, while your hands are full.', 'Picked up on the fi
 
 # ---- Website chat: a visitor at 9:40 PM
 def _xws_vis():
-    return ('<div class="xws"><div class="xws-site"><div class="xws-bar"><i></i><i></i><i></i><span>ridgelineservices.com</span></div><div class="xws-hero"><b></b><b></b><b></b><u></u></div>'
+    return ('<div class="xws"><div class="xws-site"><div class="xws-bar"><i></i><i></i><i></i><span>cinderrevenue.com</span></div><div class="xws-hero"><b></b><b></b><b></b><u></u></div>'
             '<em class="xws-clock">9:40 PM</em></div><div class="xws-chat"><p class="xws-m v x1">Do you cover Golden?</p><p class="xws-m a x2">Yes. Golden, Lakewood and Arvada are all in our area.<em>From: your service area</em></p>'
             '<p class="xws-m v x3">Great. Can someone look at my fence this week?</p><p class="xws-m a x3b">Thursday at 2 or Friday at 9 are open. Which works?</p></div>'
             '<div class="xws-in">%s<div><b>New lead in your inbox</b><span>Golden &middot; fence &middot; booked Thu 2 PM &middot; full chat attached</span></div></div></div>' % ak_ic('mail', 'b'))
@@ -64,7 +64,7 @@ ST_WEBCHAT = ak_story('A visitor at 9:40 PM.', 'Your website, still working.', [
 def _xvs_vis():
     rv = [('Dana R.', 'today', 3), ('Owen B.', 'yesterday', 3), ('Priya S.', '3 days ago', 2), ('Marcus T.', 'last week', 2)]
     new = ''.join('<div class="xvs-r w%d"><b>%s</b><span class="xvs-s">&#9733;&#9733;&#9733;&#9733;&#9733;</span><em>%s</em></div>' % (w, n, d) for n, d, w in rv)
-    return ('<div class="xvs"><div class="xvs-p"><div><b>Ridgeline Services</b><span class="xvs-n"><i class="a">4.6 &middot; 38 reviews</i><i class="b">4.8 &middot; 52 reviews</i></span></div><em class="xvs-new"><i class="a">Newest: 8 months ago</i><i class="b">Newest: today</i></em></div>'
+    return ('<div class="xvs"><div class="xvs-p"><div><b>Cinder Revenue</b><span class="xvs-n"><i class="a">4.6 &middot; 38 reviews</i><i class="b">4.8 &middot; 52 reviews</i></span></div><em class="xvs-new"><i class="a">Newest: 8 months ago</i><i class="b">Newest: today</i></em></div>'
             '<div class="xvs-job">%s<div><b>Job marked done</b><span>Thank-you and review link sent</span></div></div><div class="xvs-ls">%s<div class="xvs-old"><b>Ken W.</b><span class="xvs-s">&#9733;&#9733;&#9733;&#9733;&#9733;</span><em>8 months ago</em></div></div>'
             '<p class="xvs-lb">Example business, sample data</p></div>' % (ak_ic('check', 'g'), new))
 ST_REVIEWS = ak_story('A profile that keeps getting newer.', 'People trust recent reviews.', [

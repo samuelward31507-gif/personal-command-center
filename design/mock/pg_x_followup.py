@@ -21,7 +21,7 @@ def _xf_price():
             '<div class="xf-split"><div class="ak-card"><b>Answered for you</b><span>A smaller option, or your financing</span></div><div class="ak-card k"><b>Comes to you</b><span>Real price negotiation, with the thread so far</span></div></div></div>')
 
 def _xf_story_vis():
-    it = [('xfs-out', 'Mon', 'Here is your quote from Ridgeline Services for the full install.'), ('xfs-out', 'Day 2', 'Any questions on the quote? Happy to walk you through it.'),
+    it = [('xfs-out', 'Mon', 'Here is your quote from Cinder Revenue for the full install.'), ('xfs-out', 'Day 2', 'Any questions on the quote? Happy to walk you through it.'),
           ('xfs-out', 'Day 5', 'Still happy to hold your date if you want it.'), ('xfs-in', 'Day 6', 'Sorry, crazy week. Let&rsquo;s do it.')]
     msgs = ''.join('<div class="xfs-m %s xfs-s%d"><em>%s</em><p>%s</p></div>' % (d, k, w, t) for k, (d, w, t) in enumerate(it))
     rail = ''.join('<i class="r%d"><span>%s</span></i>' % (k, w) for k, w in enumerate(['Sent', 'Day 2', 'Day 5', 'Answer']))

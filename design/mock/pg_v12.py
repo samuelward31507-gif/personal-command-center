@@ -55,7 +55,7 @@ def _zd12_hero():
     tb = ''.join('<div class="v-tab" data-sc="%d"><span>0%d</span>%s<i></i></div>' % (k, k + 1, t) for k, t in enumerate(tabs))
     sides = ('<div class="zz-fl v-fl v-fl-l" data-sc="0"><p class="zw-k">Customer call &middot; 9:56 AM</p><b>&ldquo;Can you do Thursday?&rdquo;</b><span>Booked on the phone, placed for you.</span></div>'
              '<div class="zz-fl v-fl v-fl-r" data-sc="2"><div class="zw-nt"><i class="zz-app">%s</i><div><span>Crew two &middot; now</span><b>Patel moved to 11:15</b><p>The job before is running long.</p></div></div></div>'
-             '<div class="zz-fl v-fl v-fl-r2" data-sc="2"><p class="zw-k">Text to Patel &middot; 10:13</p><p class="zw-bub">Hi, it&rsquo;s Ridgeline. Your visit is now at 11:15. Reply here if that doesn&rsquo;t work.</p></div>'
+             '<div class="zz-fl v-fl v-fl-r2" data-sc="2"><p class="zw-k">Text to Patel &middot; 10:13</p><p class="zw-bub">Hi, it&rsquo;s Cinder Revenue. Your visit is now at 11:15. Reply here if that doesn&rsquo;t work.</p></div>'
              '<div class="zz-fl v-fl v-fl-r3" data-sc="3"><p class="zw-k">Text to you &middot; 5:30 PM</p><p class="zw-bub">Thursday: 7 of 8 jobs done, 2 moved, 1 rebooked. 85 miles. Nothing needs you.</p></div>' % _MK)
     return ('<section class="zd-h v-h"><div class="w hm-t"><a class="hm-p" href="/free-audit">Scheduling and dispatch<i></i></a><h1>The right crew on the right job.</h1>'
             '<p class="sub">Jobs are placed by who can do them, where they are and how long they take. When the day changes, it is rebuilt and everyone is told.</p><div class="cta">%s%s</div></div>'

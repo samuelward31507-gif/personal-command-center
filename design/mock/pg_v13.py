@@ -140,7 +140,7 @@ def _rr_details():
                                                                           80 + 62 * __import__('math').sin(8 * __import__('math').pi / 12), 80 - 62 * __import__('math').cos(8 * __import__('math').pi / 12))
             + '<text class="d3" x="80" y="16" text-anchor="middle">12 AM</text><text class="d3" x="80" y="152" text-anchor="middle">NOON</text><text class="d4" x="80" y="78" text-anchor="middle">8 PM TO 8 AM</text><text class="d3" x="80" y="94" text-anchor="middle">NOTHING GOES OUT</text></svg>')
     cards = [
-        ('In your wording', 'Every message sounds like you, not like software.', '<p class="rr-bub">Hi Kim, it&rsquo;s Ridgeline. We&rsquo;re out at 2 tomorrow. Reply 1 to confirm or 2 to move it.</p>'),
+        ('In your wording', 'Every message sounds like you, not like software.', '<p class="rr-bub">Hi Kim, it&rsquo;s Cinder Revenue. We&rsquo;re out at 2 tomorrow. Reply 1 to confirm or 2 to move it.</p>'),
         ('Quiet hours', 'Nobody gets a reminder at 6 in the morning.', dial),
         ('Text first', 'Email as well if you want it. Customers just reply: no app, no link to log in to.',
          '<div class="rr-ch"><span><i class="on"></i>Text</span><span><i></i>Email</span><span class="x">No app &middot; no login</span></div>'),

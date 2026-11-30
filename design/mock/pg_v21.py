@@ -1,7 +1,7 @@
 # Lead vetting, version 21. Own hero (a triage board: a new lead is checked rule by rule, then lands in Booked,
 # Polite no or Sent to you), own transition (a scatter of leads sorts itself, the good ones line up, the page fills
 # black from below), own drawings (a month of estimate drives on a map, your rules as a decision tree, a lead brief).
-# Classes start with fz-, fm-, gs-, gk-, fy-, fe-. Example business: Ridgeline Services. Sample data.
+# Classes start with fz-, fm-, gs-, gk-, fy-, fe-. Example business: Cinder Revenue. Sample data.
 
 _FZ = [  # name, channel, time, checks [(label, answer, ok, step)], verdict (text, kind, step), column
     ('Dana K.', 'Website form', '9:12 PM',

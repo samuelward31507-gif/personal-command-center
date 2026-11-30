@@ -1,7 +1,7 @@
 # Messages and DMs, version 20. Own hero (a three-pane inbox: channels, conversations, the thread with a checklist
 # of your questions filling in), own transition (a stack of notifications folds into one card, the card opens to
 # black), own drawings (a week of messages as a grid you can flip, one conversation as a sequence diagram).
-# Classes start with dm-, dg-, dn-, dq-, df-, dx-. Example business: Ridgeline Services. Sample data.
+# Classes start with dm-, dg-, dn-, dq-, df-, dx-. Example business: Cinder Revenue. Sample data.
 
 _DCH = {'fb': ('Facebook', '#266df0'), 'ig': ('Instagram', '#e5484e'), 'gg': ('Google', '#f0a001')}
 _DMS = [  # name, channel, time, messages [(side, text, step, times)], checklist [(label, step)]

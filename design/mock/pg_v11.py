@@ -185,7 +185,7 @@ def _zw_msgs():
 
 def _zj11_hero():
     sides = [('zw-l', '<p class="zw-k">Alex&rsquo;s phone</p><b>Kim A. &middot; 1 to 3 PM</b><span>Repair, 14 Elm Ct</span><div class="zw-btn"><i class="on">On my way</i><i>Done</i></div>'),
-             ('zw-r', '<div class="zw-nt"><i class="zz-app">%s</i><div><span>Ridgeline &middot; 1:48 PM</span><b>Alex is on the way</b><p>Arriving about 2:10.</p></div></div>' % _MK),
+             ('zw-r', '<div class="zw-nt"><i class="zz-app">%s</i><div><span>Cinder Revenue &middot; 1:48 PM</span><b>Alex is on the way</b><p>Arriving about 2:10.</p></div></div>' % _MK),
              ('zw-r', '<p class="zw-k">Calls to your office today</p><b class="zw-big">0</b><span>Nobody had to ask where the crew was.</span>')]
     return _zw('Job updates', 'Customers know when you are coming.',
                'They are told when the crew is on the way, when the job starts and when it is done, without anyone in your office sending a text.',

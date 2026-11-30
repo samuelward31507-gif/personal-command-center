@@ -1,9 +1,9 @@
 # Answering, version 15. Own hero (two sides of one conversation: their phone, your inbox, the seconds between),
 # own transition (a reply bubble grows until it is the page), own drawings. White, grey, black, dotted.
-# Classes start with aw-. Example business: Ridgeline. Sample data throughout, labelled.
+# Classes start with aw-. Example business: Cinder Revenue. Sample data throughout, labelled.
 
 _AWS = [  # channel, who, time, thread [(side, text, step)], reply time, outcome
-    ('Missed call', 'New number', '2:41 PM', [('sys', 'Missed call &middot; 2:41 PM', 0), ('me', 'Hi, it&rsquo;s Ridgeline. Sorry we missed your call. What do you need done?', 1),
+    ('Missed call', 'New number', '2:41 PM', [('sys', 'Missed call &middot; 2:41 PM', 0), ('me', 'Hi, it&rsquo;s Cinder Revenue. Sorry we missed your call. What do you need done?', 1),
                                              ('them', 'Need a quote for some repair work', 3), ('me', 'Happy to help. What&rsquo;s the address, and when suits a visit?', 4), ('them', '14 Elm Ct. Thursday?', 5), ('me', 'Booked: Thu 9 AM. See you then.', 6)], '0:04', 'Booked, Thu 9 AM'),
     ('Website form', 'Dana R.', '7:12 PM', [('sys', 'Form &middot; Quote request', 0), ('me', 'Thanks Dana, got your request. Is this for your home or a business?', 1),
                                            ('them', 'Home', 3), ('me', 'And roughly what budget did you have in mind?', 4), ('them', 'Around $8k', 5), ('me', 'That works. Fri 1 PM for the estimate?', 6)], '0:06', 'Booked, Fri 1 PM'),
@@ -42,7 +42,7 @@ def _aw_race():
          '<path class="aw-r0" pathLength="1" d="M60 180 H%.1f"/>' % X(86400)]
     for s, lab in ticks:
         o.append('<path class="aw-r1" d="M%.1f 172 V188"/><text class="aw-rl" x="%.1f" y="232">%s</text>' % (X(s), X(s), lab))
-    marks = [(4, 'b', 'Ridgeline, 4 seconds', 'Example business. Sample data.', -1),
+    marks = [(4, 'b', 'Cinder Revenue, 4 seconds', 'Example business. Sample data.', -1),
              (300, 'k', 'Only 3% of businesses reply this fast', 'Neil Patel, survey of 500 marketers', 1),
              (3600, 'r', 'Odds of qualifying drop sevenfold after this', 'Harvard Business Review, lead response study', -1)]
     src = {1: _SRC['np'][1], -1: _SRC['hbr'][1]}
@@ -55,7 +55,7 @@ def _aw_race():
     svg = '<svg class="aw-rc" viewBox="0 60 1160 260" aria-hidden="true">%s</svg>' % ''.join(o)
     return ('<section class="aw-r"><div class="w aw-ri"><div class="aw-rh"><p class="fu-lab">The problem</p><h2>Most leads go to whoever answers first.</h2>'
             '<div class="aw-rn"><b>78<span>%%</span></b><p>of people have taken their business elsewhere after a company didn&rsquo;t pick up.<em>CallRail survey of 1,000 consumers, 2025</em></p></div></div>'
-            '<div class="aw-rv" data-in=".06">%s<div class="aw-rli"><p><b class="b">4 s</b><span>Ridgeline, an example business. Sample data.</span></p><p><b>5 min</b><span>Only 3%% of businesses reply this fast. Neil Patel, survey of 500 marketers.</span></p><p><b class="r">1 h</b><span>After an hour, the odds of qualifying a lead drop sevenfold. Harvard Business Review.</span></p></div><p class="figc"><span>fig. 01</span><b>[How fast a reply lands]</b>Time on a log scale. Sources: <a href="%s" rel="nofollow noopener" target="_blank">Neil Patel</a>, '
+            '<div class="aw-rv" data-in=".06">%s<div class="aw-rli"><p><b class="b">4 s</b><span>Cinder Revenue, an example business. Sample data.</span></p><p><b>5 min</b><span>Only 3%% of businesses reply this fast. Neil Patel, survey of 500 marketers.</span></p><p><b class="r">1 h</b><span>After an hour, the odds of qualifying a lead drop sevenfold. Harvard Business Review.</span></p></div><p class="figc"><span>fig. 01</span><b>[How fast a reply lands]</b>Time on a log scale. Sources: <a href="%s" rel="nofollow noopener" target="_blank">Neil Patel</a>, '
             '<a href="%s" rel="nofollow noopener" target="_blank">HBR</a>.</p></div></div></section>' % (svg, _SRC['np'][1], _SRC['hbr'][1]))
 
 
@@ -126,7 +126,7 @@ def _aw_week():
     th = [('them', 'Hola, ¿pueden venir esta semana?', 'Hi, can you come this week?'), ('me', 'Hola Ana, claro. ¿Le funciona el jueves a la 1?', 'Hi Ana, of course. Does Thursday at 1 work?'),
           ('them', 'Sí, perfecto', 'Yes, perfect'), ('me', 'Listo: jueves 1 PM. Le enviamos la confirmación.', 'Done: Thursday 1 PM. Confirmation on its way.')]
     t = ''.join('<div class="aw-es aw-%s"><p>%s</p><span>%s</span></div>' % x for x in th)
-    rep = ('<div class="aw-mon"><p class="aw-mk">Monday 8:00 AM &middot; Text</p><div class="aw-mt"><b>Ridgeline &middot; last week</b>'
+    rep = ('<div class="aw-mon"><p class="aw-mk">Monday 8:00 AM &middot; Text</p><div class="aw-mt"><b>Cinder Revenue &middot; last week</b>'
            '<p>23 new leads. Every one answered, most in under 10 seconds.</p><p>9 booked. 5 outside your range. 3 still deciding. 6 went quiet after 3 follow-ups.</p>'
            '<p>Every thread is in your app.</p></div><p class="aw-mx">Example business. Sample data.</p></div>')
     return ('<section class="aw-w"><div class="w aw-wi"><div class="aw-wc"><p class="fu-lab">English and Spanish</p><h2>Same answers, in their language.</h2>%s</div>'

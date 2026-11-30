@@ -2,7 +2,7 @@
 AKNEW.add('websites')
 def _xwb_hero():
     times = ''.join('<u class="t%d">%s</u>' % (k, t) for k, t in enumerate(['Tue 9 AM', 'Wed 2 PM', 'Thu 11 AM', 'Fri 8 AM']))
-    phone = ('<div class="xwb-ph"><div class="xwb-sc"><div class="xwb-nav"><b>Ridgeline Services</b><i></i></div><p class="xwb-k">Free estimates in Colorado Springs</p>'
+    phone = ('<div class="xwb-ph"><div class="xwb-sc"><div class="xwb-nav"><b>Cinder Revenue</b><i></i></div><p class="xwb-k">Free estimates in Colorado Springs</p>'
              '<h4>Work done right. Pick a time today.</h4><button class="xwb-cta" type="button">Book a free estimate</button>'
              '<div class="xwb-form"><p class="xwb-l">What do you need?</p><div class="xwb-ops"><u class="o0">New install</u><u class="o1">Repair</u></div>'
              '<p class="xwb-l">Zip code</p><p class="xwb-in"><span class="xwb-z"></span></p><p class="xwb-l">Open this week</p><div class="xwb-ts">%s</div>'
@@ -16,7 +16,7 @@ def _xwb_compare():
     before = ('<div class="xwb-b"><div class="xwb-bn"><span>yourbusiness.com</span><i>Home &middot; About Us &middot; Gallery &middot; Testimonials &middot; Blog &middot; FAQ &middot; Contact</i></div>'
               '<div class="xwb-bh"><b>Welcome to Our Website</b><p>Quality service you can trust.</p><u>Learn more</u></div>'
               '<div class="xwb-bf"><b>Contact Us</b><i>Name</i><i>Email</i><i>Message</i><u>Submit</u></div><p class="xwb-ck">This website uses cookies. <u>Accept</u></p></div>')
-    after = ('<div class="xwb-a"><div class="xwb-an"><b>Ridgeline Services</b><span>Book a time</span></div><p class="xwb-k">Free estimates in Colorado Springs</p>'
+    after = ('<div class="xwb-a"><div class="xwb-an"><b>Cinder Revenue</b><span>Book a time</span></div><p class="xwb-k">Free estimates in Colorado Springs</p>'
              '<h4>Work done right.<br>Pick a time today.</h4><p class="xwb-sub">Colorado Springs, Monument and Fountain. Choose a time and it goes straight on our calendar.</p>'
              '<u class="xwb-go">Book a free estimate</u><div class="xwb-rv">&#9733;&#9733;&#9733;&#9733;&#9733; <span>Reviews from this month</span></div></div>')
     return ('<div class="xwb-cmp">%s<div class="xwb-top">%s</div><div class="xwb-tg"><button type="button" class="b" onclick="var c=this.closest(\'.xwb-cmp\');c.classList.add(\'held\');c.classList.remove(\'aft\')">Before</button>'
@@ -25,7 +25,7 @@ def _xwz_tile(k, cap):
     return '<div class="xwz-tl v%d"><i></i><span>%s</span></div>' % (k % 4, cap)
 def _xwz_site(cls=''):
     tiles = ''.join(_xwz_tile(k, c) for k, c in enumerate(['Install &middot; Monument', 'Repair &middot; Fountain', 'Install &middot; Black Forest']))
-    return ('<div class="xwz-site %s"><div class="xwz-sn"><b><i></i>Ridgeline Services</b><span>Services</span><span>Areas</span><span>Reviews</span><u class="xwz-sb">Book a time</u></div>'
+    return ('<div class="xwz-site %s"><div class="xwz-sn"><b>XMKXCinder Revenue</b><span>Services</span><span>Areas</span><span>Reviews</span><u class="xwz-sb">Book a time</u></div>'
             '<div class="xwz-sh"><div class="xwz-shl"><p class="xwz-kk">Free estimates in Colorado Springs, Monument and Fountain</p><h4>Work done right.<br>Pick a time today.</h4>'
             '<p class="xwz-sp">Choose a time online and it goes straight onto our calendar. No phone tag.</p><div class="xwz-ba"><u class="xwz-cta">Book a free estimate</u><span>&#9733;&#9733;&#9733;&#9733;&#9733; 4.9 from 212 reviews</span></div></div>'
             '<div class="xwz-rv"><p>&ldquo;Booked online Sunday night, they were here Tuesday morning.&rdquo;</p><span>Google review &middot; this month</span></div></div>'
@@ -36,7 +36,7 @@ def _xwz_hero():
               '<p class="xwz-l">What do you need?</p><div class="xwz-op"><u class="o0">New install</u><u class="o1">Repair</u><u class="o2">Not sure yet</u></div>'
               '<p class="xwz-l">Zip code</p><p class="xwz-in"><span class="xwz-z"></span></p><p class="xwz-l">Open this week</p><div class="xwz-ts">%s</div>'
               '<u class="xwz-bk">Book Wed, 2:00 PM</u><div class="xwz-ok"><i></i><b>You&rsquo;re booked</b><span>Wednesday at 2:00 PM. A reminder comes the night before.</span></div></div>' % times)
-    browser = ak_win('<div class="xwz-bv">%s%s</div>' % (_xwz_site(), drawer), who='Websites', cls='xwz-br')
+    browser = '<div class="ak-win aw-win xwz-br"><div class="zz-bar aw-bar"><i></i><i></i><i></i><u>%s</u></div><div class="xwz-bv">%s%s</div></div>' % (_EX, _xwz_site(), drawer)
     card = ('<div class="xwz-pop ak-h"><div class="xwz-ph">%s<b>Cinder Revenue</b><span>now</span></div><b>New estimate booked from your site</b>'
             '<p>Wed 2:00 PM &middot; New install &middot; 80920</p><div class="xwz-pc">%s%s</div></div>' % (_MK, aw_chip('On your calendar', 'g'), aw_chip('Reminder set', 'b')))
     steps = [['wait', 800], ['move', '.xwz-cta', 900], ['click', '.xwz-cta'], ['add', '.xwz-bv', 'open', 800], ['move', '.xwz-op .o0', 600], ['click', '.xwz-op .o0'], ['add', '.xwz-op .o0', 'k', 300],
@@ -70,7 +70,7 @@ def _xwz_anat():
     tiles = ''.join(_xwz_tile(k, c) for k, c in enumerate(['Install &middot; Monument', 'Repair &middot; Fountain', 'Install &middot; Black Forest']))
     def reg(k, wire, real, extra=''):
         return '<div class="xwz-rg g%d %s"><div class="xwz-wi">%s</div><div class="xwz-re">%s</div><em class="xwz-nm">%d</em></div>' % (k, extra, wire, real, k + 1)
-    nav = ('<div class="xwz-an-n"><b><i></i>Ridgeline Services</b><span>Services</span><span>Areas</span><span>Reviews</span>%s</div>'
+    nav = ('<div class="xwz-an-n"><b>XMKX<span class="xwz-nn">Cinder Revenue</span></b><span>Services</span><span>Areas</span><span>Reviews</span>%s</div>'
            % reg(1, '<i class="xwz-gb"></i>', '<u class="xwz-sb">Book a time</u>', 'nb'))
     head = reg(0, '<i class="xwz-gl k"></i><i class="xwz-gl h"></i><i class="xwz-gl h2"></i>',
                '<p class="xwz-kk">Free estimates in Colorado Springs, Monument and Fountain</p><h4>Work done right.<br>Pick a time today.</h4>')
@@ -152,4 +152,4 @@ def _xwz_faq():
     return '<section class="xwz-fq"><div class="w xwz-fqi"><h2 class="ak-t">Questions.</h2><div class="xwz-ql">%s</div></div></section>' % rows
 WEBSITES = (ak_hero_center('Websites', 'A website that books the job.', 'Written and built for your business. Fast on a phone, clear about what you do, and one button that puts the estimate on your calendar.', below=_xwz_hero(), cls='xwz-h')
             + _xwz_speed() + _xwz_dark() + _xwz_anat() + _xwz_map() + _xwz_numbers() + _xwz_steps() + _xwz_faq()
-            + CL + ak_js())
+            + CL + ak_js()).replace('XMKX', _MK)

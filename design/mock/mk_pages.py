@@ -50,7 +50,7 @@ BOARD = '<div class="cd bo"><div class="rep-h"><span class="dot"></span><b>Every
 
 LIT = ('answering', 'follow-up', 'invoicing', 'reviews')
 assert all(x in BY for x in LIT), [x for x in LIT if x not in BY]
-PICK = ('<div class="cd pk"><div class="rep-h"><span class="dot"></span><b>One audit</b><span>Ridgeline Fence</span><span class="tag">Example business, sample data</span></div><div class="pk-b">%s</div>'
+PICK = ('<div class="cd pk"><div class="rep-h"><span class="dot"></span><b>One audit</b><span>Cinder Revenue</span><span class="tag">Example business, sample data</span></div><div class="pk-b">%s</div>'
         '<div class="pk-f"><b>%d of %d</b><span>built for this business. The rest left alone.</span></div></div>'
         % (''.join('<div class="pk-r"><span>%s</span><div>%s</div></div>' % (gn, ''.join('<i class="on">%s</i>' % BY[s]['name'] if s in LIT else '<i></i>' for s in ORDER[g])) for g, gn in GROUPS),
            len(LIT), len(ALL)))
@@ -63,7 +63,7 @@ MINI = {
     'sales': '<div class="mi mi-doc"><b>Estimate, new fence</b><u></u><u></u><u class="s"></u><div><span class="on">Sent</span><span class="on">Opened</span><span class="on">Followed up</span><span>Signed</span></div></div>',
     'money': '<div class="mi mi-inv"><div><b>Invoice sent</b><span>The day the job ends</span><em class="g">Paid</em></div><div><b>Invoice sent</b><span>Reminder went out on day 3</span><em class="y">Chasing</em></div></div>',
     'after': '<div class="mi mi-rv"><div>%s</div><p class="me">Thanks for choosing us. Mind leaving a quick review?</p></div>' % ('<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3.6 2.6 5.3 5.8.8-4.2 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.2-4.1 5.8-.8z"/></svg>' * 5),
-    'seen': '<div class="mi mi-se"><div class="q">%sfence company near me</div><div class="r"><b>Ridgeline Fence</b><span>Open now. Fences, gates, repairs.</span><em>Book online</em></div></div>' % svg('find'),
+    'seen': '<div class="mi mi-se"><div class="q">%sfence company near me</div><div class="r"><b>Cinder Revenue</b><span>Open now. Fences, gates, repairs.</span><em>Book online</em></div></div>' % svg('find'),
     'team': '<div class="mi mi-rp"><b>Monday report</b><div>%s</div><span>Every lead, quote and invoice, in one text.</span></div>' % ''.join('<i style="height:%d%%"></i>' % h for h in (42, 64, 50, 78, 58, 90, 70)),
     'custom': '<div class="mi mi-cu">%s<b>Your process here</b></div>' % svg('plus'),
 }
@@ -83,7 +83,7 @@ EVERYTHING = (inner_hero('What we build', 'If AI can do it, we build it.',
 # =====================================================================================
 # /websites : two phones side by side, most sites against yours; one visit drawn step by step; a field that checks your site
 # =====================================================================================
-GOOD = ('<div class="ph"><div class="ph-s"><div class="ph-n"><b>Ridgeline Fence</b><span>Menu</span></div>'
+GOOD = ('<div class="ph"><div class="ph-s"><div class="ph-n"><b>Cinder Revenue</b><span>Menu</span></div>'
         '<div class="ph-h">Fences built right.<br>Get a price today.</div>'
         '<div class="ph-f"><label>What do you need?<u>New fence</u></label><label>Zip code<u>80920</u></label><em>See open times</em>'
         '<div class="ph-t"><span>Tue 9 AM</span><span class="on">Wed 2 PM</span><span>Thu 11 AM</span></div></div>'
@@ -157,7 +157,7 @@ WANAT = ('<section class="wan"><div class="w wan-i"><div class="wan-h"><p class=
 # the site map drawn on black, every page running into one button; the free check with an example result.
 def _bw(url, inner, cls=''):
     return '<div class="wbx %s"><div class="wbx-b"><i></i><i></i><i></i><span>%s</span></div><div class="wbx-v">%s</div></div>' % (cls, url, inner)
-SM_AFTER = ('<div class="wsm"><div class="wsm-n"><b><i></i>Ridgeline Services</b><span>Services</span><span>Areas</span><span>Reviews</span><em>Book a time</em></div>'
+SM_AFTER = ('<div class="wsm"><div class="wsm-n"><b><i></i>Cinder Revenue</b><span>Services</span><span>Areas</span><span>Reviews</span><em>Book a time</em></div>'
             '<div class="wsm-g"><div class="wsm-t"><p class="wsm-k">Free estimates in Colorado Springs</p><h3>Work done right.<br>Pick a time today.</h3>'
             '<p class="wsm-s">Colorado Springs, Monument and Fountain. Choose a time and it goes straight on our calendar.</p>'
             '<div class="wsm-p"><i></i><i></i><i></i></div></div>'
@@ -173,7 +173,7 @@ WBHERO = ('<section class="wbh"><div class="w wbh-g"><div class="wbh-t"><p class
           '<p class="sub">Written and built for your business. Fast on a phone, clear about what you do, and one button that puts the estimate on your calendar.</p>'
           '<div class="cta">%s<a class="btn q" href="/audit">Check your site in 60 seconds</a></div></div>'
           '<div class="wbh-p">%s<div class="wbh-k"><i></i><div><b>New estimate booked</b><span>Wed, 2:00 PM. New install, 80920</span></div></div>'
-          '<p class="wbh-x">Example business. Sample data.</p></div></div></section>' % (BOOK, _bw('ridgelineservices.com', SM_AFTER)))
+          '<p class="wbh-x">Example business. Sample data.</p></div></div></section>' % (BOOK, _bw('cinderrevenue.com', SM_AFTER)))
 _WN = [('#266df1', 'Says the work and the town.', 'Not &ldquo;welcome to our website&rdquo;.', .22),
        ('#f0a001', 'One button, and it books.', 'Not a contact form that goes to an inbox.', .5),
        ('#0ea5a0', 'Light enough to load on a phone.', '53% of phone visits are dropped past three seconds (Google, 2016).', .78)]
@@ -230,7 +230,7 @@ WEBSITES = (WBHERO
 # =====================================================================================
 # /answering : one missed call timed to the second; one day charted hour by hour; the questions answered as a text thread
 # =====================================================================================
-THREAD = ('<div class="cd tr"><div class="rep-h"><span class="dot"></span><b>Missed call</b><span>Ridgeline Fence</span><span class="tag">Example, sample data</span></div>'
+THREAD = ('<div class="cd tr"><div class="rep-h"><span class="dot"></span><b>Missed call</b><span>Cinder Revenue</span><span class="tag">Example, sample data</span></div>'
           '<div class="tr-b"><div class="tr-e"><time>7:42:10 PM</time><p class="in">Missed call from a new number. No voicemail.</p></div>'
           '<div class="tr-e me"><time>7:42:19 PM</time><p>Sorry we missed you. Looking for a quote? Pick a time that works: Tue 9 AM, Wed 2 PM or Thu 11 AM.</p></div>'
           '<div class="tr-e"><time>7:44:02 PM</time><p class="in">Wed 2 works</p></div>'
@@ -248,7 +248,7 @@ LANES = [('On a job site.', 'Your hands are full and the phone rings out.', span
          ('After hours and weekends.', 'The form comes in at 9 PM. By morning they&rsquo;ve called someone else.', span(0, 7) + span(18, 24)),
          ('Lead sites.', 'Facebook, Angi and Thumbtack leads go to whoever answers first.', ''.join('<i class="d" style="left:%.1f%%"></i>' % (h / 24 * 100) for h in (1.5, 6.6, 8.2, 9.9, 11.4, 12.7, 14.1, 15.8, 17.2, 18.9, 20.3, 21.6, 23)))]
 DAY = ('<section class="dy"><div class="w dy-i"><p class="dy-t">Where jobs get missed, across one day.</p><div class="cd dc">'
-       '<div class="rep-h"><span class="dot"></span><b>One day</b><span>Ridgeline Fence</span><span class="tag">Example business, sample data</span></div>'
+       '<div class="rep-h"><span class="dot"></span><b>One day</b><span>Cinder Revenue</span><span class="tag">Example business, sample data</span></div>'
        '<div class="dc-r dc-x"><div></div><div><i>12 AM</i><i>6 AM</i><i>Noon</i><i>6 PM</i><i>12 AM</i></div></div>%s'
        '<div class="dc-r ok"><div><b>With it.</b><span>Every one of them gets a reply in seconds.</span></div><div class="dc-k"><i style="left:0;width:100%%"></i></div></div></div></div></section>'
        % ''.join('<div class="dc-r"><div><b>%s</b><span>%s</span></div><div class="dc-k">%s</div></div>' % x for x in LANES))
@@ -2425,12 +2425,12 @@ def hero_split(pill, h1, sub, note, picture, cls='', second=AUDITLINK):
 # ---- /phone-agent : a live call on a dark panel; the call drawn as a fork; the summary you read afterwards ----
 p = BY['phone-agent']
 bars = [22, 40, 64, 36, 80, 52, 30, 70, 92, 58, 34, 62, 84, 46, 26, 54, 76, 40, 66, 88, 50, 30, 60, 78, 44, 24, 56, 72, 38, 62, 46, 28]
-CALL = ('<div class="fl ca"><div class="fd-h"><span class="dot"></span><b>Live call</b><span>Ridgeline Fence</span><span class="tag">%s</span></div>'
+CALL = ('<div class="fl ca"><div class="fd-h"><span class="dot"></span><b>Live call</b><span>Cinder Revenue</span><span class="tag">%s</span></div>'
         '<div class="ca-w"><div>%s</div><time>0:48</time></div><div class="ca-t">%s</div>'
         '<div class="rn-f"><span>Estimate booked while you were on the roof.</span><em>Wed 2 PM</em></div></div>'
         % (SAMPLE, ''.join('<i style="height:%d%%"></i>' % b for b in bars),
            ''.join('<p class="%s"><i>%s</i>%s</p>' % x for x in [
-               ('a', 'Assistant', 'Thanks for calling Ridgeline Fence. I&rsquo;m the assistant here. What can I help with?'),
+               ('a', 'Assistant', 'Thanks for calling Cinder Revenue. I&rsquo;m the assistant here. What can I help with?'),
                ('c', 'Caller', 'I need a quote on a privacy fence.'),
                ('a', 'Assistant', 'I can set that up. What&rsquo;s the address, and how soon do you need it?'),
                ('c', 'Caller', 'It&rsquo;s in Monument. Sometime this month.'),
@@ -2455,14 +2455,14 @@ _bars = []
 for who, n in _SEG:
     for k in range(n):
         _bars.append('<i class="%s" style="--h:%d;--d:-%.2fs"></i>' % (who, _pr.randint(18, 96) if 1 < k < n - 2 else _pr.randint(8, 30), _pr.random() * 1.2))
-_PL = [('a', 'Assistant', 'Thanks for calling Ridgeline Services, this is the assistant. What can I help with?'),
+_PL = [('a', 'Assistant', 'Thanks for calling Cinder Revenue, this is the assistant. What can I help with?'),
        ('c', 'Caller', 'I need a quote on a new install out back.'),
        ('a', 'Assistant', 'Happy to set that up. What&rsquo;s the address, and how soon do you need it?'),
        ('c', 'Caller', 'It&rsquo;s in Monument. Sometime this month.')]
 PAHERO = ('<section class="pah"><div class="w pah-i"><p class="fu-lab">Phone agent</p><h1>Every call gets picked up.</h1>'
           '<p class="sub">A voice assistant answers when you can&rsquo;t, takes the details and books the estimate. It says who it is, and it hands the call to you when someone asks for a person.</p>'
           '<div class="cta">%s%s</div>'
-          '<div class="pah-c"><div class="pah-h"><span><i></i>Live call</span><b>Ridgeline Services</b><time>0:48</time></div>'
+          '<div class="pah-c"><div class="pah-h"><span><i></i>Live call</span><b>Cinder Revenue</b><time>0:48</time></div>'
           '<div class="pah-w" aria-hidden="true">%s</div><div class="pah-t">%s</div><p class="pah-x">Example business. Sample data.</p></div></div></section>'
           % (BOOK, AUDITLINK, ''.join(_bars), ''.join('<p class="%s" style="--i:%d"><span>%s</span>%s</p>' % (c, k, who, t) for k, (c, who, t) in enumerate(_PL))))
 _HS = '<path d="M-9-11h5l2.4 6-3 2a17 17 0 0 0 7.6 7.6l2-3 6 2.4v5a3 3 0 0 1-3.2 3A26 26 0 0 1-12-8a3 3 0 0 1 3-3z"/>'
@@ -2475,8 +2475,8 @@ PARINGS = ('<section class="par" data-sp="all"><div class="par-s"><div class="w 
            + '<circle class="pr-a" r="156"/><text class="pr-at" x="120" y="-118">Answered, 0:06</text>'
            '<g class="pr-p"><circle r="40"/><circle class="b" r="40"/><g class="pr-h">%s</g></g></svg>'
            '<div class="par-z" aria-hidden="true"></div>'
-           '<div class="par-e"><time>0:06</time><p>&ldquo;Thanks for calling Ridgeline Services.&rdquo;</p><span>The phone rang while you were on a job. It still got answered.</span></div></div></section>' % _HS)
-_TX = [('a', 'Assistant', 'Thanks for calling Ridgeline Services, this is the assistant. What can I help with?', ''),
+           '<div class="par-e"><time>0:06</time><p>&ldquo;Thanks for calling Cinder Revenue.&rdquo;</p><span>The phone rang while you were on a job. It still got answered.</span></div></div></section>' % _HS)
+_TX = [('a', 'Assistant', 'Thanks for calling Cinder Revenue, this is the assistant. What can I help with?', ''),
        ('c', 'Caller', 'I need a quote on a <mark class="pk1">new install</mark> out back.', '1'),
        ('a', 'Assistant', 'Happy to set that up. What&rsquo;s the address, and how soon?', ''),
        ('c', 'Caller', 'It&rsquo;s in <mark class="pk2">Monument</mark>. Sometime this month.', '2'),
@@ -2569,7 +2569,7 @@ _WX = [('v', 'Do you work in Monument?'), ('o', 'Yes, Monument is in our area. W
 _WT = [.06, .16, .27, .36, .47, .56, .66]
 WCCHAT = ('<section class="wcx" data-sp="all"><div class="wcx-s"><div class="w wcx-g"><div class="wcx-l"><p class="fu-lab">10:04 PM</p><h2>One question at night. Booked before they close the tab.</h2>'
           '<dl><div><dt>Started</dt><dd>10:04 PM</dd></div><div><dt>Booked</dt><dd>10:06 PM</dd></div><div><dt>Your part</dt><dd>Nothing</dd></div></dl></div>'
-          '<div class="wcx-r"><div class="wcx-c"><div class="wcx-h"><i></i><b>Ridgeline Services</b><span>Replies right away</span></div><div class="wcx-b">%s'
+          '<div class="wcx-r"><div class="wcx-c"><div class="wcx-h"><i></i><b>Cinder Revenue</b><span>Replies right away</span></div><div class="wcx-b">%s'
           '<div class="wcx-m k" style="--t:.76"><div class="wcx-bk"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m3.6 8.4 2.8 2.8 6-6.4"/></svg><div><b>Booked: Thursday, 9:00 AM</b><span>Free estimate. A reminder comes the night before.</span></div></div></div></div>'
           '<div class="wcx-f"><span>Type a message</span></div></div><p class="wcx-k">Example business. Sample data.</p></div></div></div></section>'
           % ''.join(('<div class="wcx-m o" style="--t:%s"><p class="ty"><i></i><i></i><i></i></p><p class="tx">%s</p></div>' if c == 'o' else '<div class="wcx-m v" style="--t:%s"><p class="tx">%s</p></div>') % (t, x) for (c, x), t in zip(_WX, _WT)))
@@ -2683,7 +2683,7 @@ SOCIAL = SMHERO + SMRACE + SMMERGE + SMDOES + SMQ + CL
 
 # ---- /lead-vetting : a left-set top over a sorting table; two lead cards, one booked and one turned away ----
 p = BY['lead-vetting']
-SORT = ('<div class="cd vt"><div class="rep-h"><span class="dot"></span><b>This week&rsquo;s leads</b><span>Ridgeline Fence</span><span class="tag">%s</span></div>'
+SORT = ('<div class="cd vt"><div class="rep-h"><span class="dot"></span><b>This week&rsquo;s leads</b><span>Cinder Revenue</span><span class="tag">%s</span></div>'
         '<div class="vt-r vt-h"><span>Lead</span><span>What they said</span><span>Sorted</span></div>%s'
         '<div class="vt-f"><b>4 asked</b><span>2 booked. 2 got a polite no. Nobody drove out to find out.</span></div></div>'
         % (SAMPLE, ''.join('<div class="vt-r %s"><b>%s</b><span>%s</span><em>%s</em></div>' % x for x in [
@@ -2747,7 +2747,7 @@ MORNING = ('<div class="cd mr mo"><div class="rep-h"><span class="dot"></span><b
 _RC = [('9:14 PM', 'Quote request', 'Booked Tue 9 AM'), ('11:40 PM', 'Question about hours', 'Answered'), ('2:07 AM', 'Urgent, can&rsquo;t wait', 'On-call rang'), ('6:31 AM', 'Website form', 'Booked Thu 11 AM')]
 def _slip(head, rows, foot):
     return ('<div class="ahr-r"><p class="c">%s</p>%s<p class="c f">%s</p></div>' % (head, rows, foot))
-AHRECEIPT = _slip('RIDGELINE SERVICES<br>OVERNIGHT, 6:00 PM TO 7:00 AM',
+AHRECEIPT = _slip('CINDER REVENUE SERVICES<br>OVERNIGHT, 6:00 PM TO 7:00 AM',
                   '<hr>%s<hr><div class="t"><span>Came in</span><b>4</b></div><div class="t"><span>Woke someone</span><b>1</b></div><div class="t"><span>Booked</span><b>2</b></div><div class="t k"><span>Waiting on you</span><b>0</b></div><hr>'
                   % ''.join('<div class="l%s"><time>%s</time><span>%s</span><b>%s</b></div>' % (' u' if 'On-call' in b else '', t, a, b) for t, a, b in _RC),
                   'SENT TO YOUR PHONE, 7:00 AM')
@@ -3185,7 +3185,7 @@ def bigline(text):
     return '<section class="bl"><div class="w bl-i"><p>%s</p></div></section>' % ap(text)
 
 
-def head(title, sub='Ridgeline Fence', tag=SAMPLE):
+def head(title, sub='Cinder Revenue', tag=SAMPLE):
     return '<div class="rep-h"><span class="dot"></span><b>%s</b>%s<span class="tag">%s</span></div>' % (title, ('<span>%s</span>' % sub) if sub else '', tag)
 
 
@@ -3206,7 +3206,7 @@ WEEK = ('<div class="cd wk">%s<div class="wkc-g">%s</div></div>' % (head('This w
         ('Fri', ['<i class="em" data-at="0" data-to="1"></i>' + _wo(1, 4, '8:00 AM') + '<i class="em" data-at="4"></i>', '<i class="j">Job<u>10:00 AM</u></i>', _we()])])))
 _pb = lambda at, who, text: '<p class="hb %s" data-at="%d">%s</p>' % (who, at, text)
 BKLIVE = ('<div class="lvh" data-live="9">%s<div class="ph2" aria-hidden="true"><p>Customer&rsquo;s phone</p>%s</div></div>'
-          % (WEEK, _pb(0, 'c', '<b>Form sent</b>Fence estimate, 7:40 AM') + _pb(1, 'o', 'Thanks for reaching out to Ridgeline Fence. Three open times: Wed 1 PM, Thu 2 PM or Fri 8 AM.')
+          % (WEEK, _pb(0, 'c', '<b>Form sent</b>Fence estimate, 7:40 AM') + _pb(1, 'o', 'Thanks for reaching out to Cinder Revenue. Three open times: Wed 1 PM, Thu 2 PM or Fri 8 AM.')
              + _pb(3, 'c', 'Thursday at 2 works') + _pb(4, 'o', 'Booked. Thursday at 2 PM.') + _pb(6, 'o', 'Reminder: your estimate is tomorrow at 2 PM. Reply C to confirm.') + _pb(7, 'c', 'C')))
 BKCARD = ('<div class="bkw" data-in><div class="cd bkd">%s<div class="bkd-b"><p class="bkd-t">Estimate<b>Thursday, 2:00 PM</b></p>%s</div></div>'
           '<p class="bkd-r" aria-hidden="true"><time>Wed 6 PM</time><span>A reminder text the night before.</span><i></i></p></div><p class="sd-n">Example. Sample data.</p>'
@@ -3243,7 +3243,7 @@ BOOKING = (inner_hero('Calendar', 'Estimates on your calendar.', 'Serious leads 
 # ---- /reminders : a lock screen of reminders; the four moments between booking and the knock on the door ----
 p = BY['reminders']
 LOCK = ('<div class="nt"><time>7:00</time><span>Thursday</span>%s<p>Example. Sample data.</p></div>' % ''.join(
-    '<div><i>Ridgeline Fence</i><em>%s</em><b>%s</b></div>' % x for x in [
+    '<div><i>Cinder Revenue</i><em>%s</em><b>%s</b></div>' % x for x in [
         ('now', 'See you today at 2 PM for your fence estimate. Reply C to confirm or R to pick a new time.'),
         ('Yesterday', 'Reminder: your estimate is tomorrow at 2 PM at your address on Split Rail Dr.'),
         ('Monday', 'You&rsquo;re booked for Thursday at 2 PM. Here is what to expect.')]))
@@ -3296,7 +3296,7 @@ RMFILL = ('<section class="rmf"><div class="w rmf-i"><div class="rmf-h"><p class
              '<path class="rmf-w b" style="--i:4" pathLength="1" d="M77 24H80.5V50H84"/>',
              ''.join('<div class="rmf-o x%s" style="top:%d%%;--i:%d"><b>%s</b><span>%s</span><em>%s</em></div>' % (c, y, k, a, b, e) for k, ((a, b, e, c), y) in enumerate(zip(_RW, (24, 50, 76))))))
 RMGRID = ('<section class="rmg"><div class="w rmg-i"><div class="rmg-h"><p class="fu-lab">The details</p><h2>Set up once, around how you work.</h2></div><div class="rmg-g">'
-          '<div class="rmg-c" data-in><div class="rmg-v rmg-wd"><p>Hi Kim, it&rsquo;s Ridgeline. Just a reminder we&rsquo;re out at 2 tomorrow. Reply 1 to confirm or 2 to move it.</p><span>In your wording</span></div><div class="rmg-t"><h3>Sounds like you.</h3><p>%s</p></div></div>'
+          '<div class="rmg-c" data-in><div class="rmg-v rmg-wd"><p>Hi Kim, it&rsquo;s Cinder Revenue. Just a reminder we&rsquo;re out at 2 tomorrow. Reply 1 to confirm or 2 to move it.</p><span>In your wording</span></div><div class="rmg-t"><h3>Sounds like you.</h3><p>%s</p></div></div>'
           '<div class="rmg-c" data-in><div class="rmg-v rmg-qh"><div class="bar"><i class="q" style="left:0;width:33.3%%"></i><i class="q" style="left:83.3%%;width:16.7%%"></i></div><div class="lb"><span>12 AM</span><span>8 AM</span><span>Noon</span><span>8 PM</span><span>12 AM</span></div><p>[8 PM to 8 AM] Nothing goes out</p></div><div class="rmg-t"><h3>Quiet hours.</h3><p>Nobody gets a reminder at 6 in the morning.</p></div></div>'
           '<div class="rmg-c" data-in><div class="rmg-v rmg-ch"><span class="on">Text</span><span>Email</span><p>Customers just reply. No app, no link to log in to.</p></div><div class="rmg-t"><h3>Text first.</h3><p>%s</p></div></div>'
           '<div class="rmg-c" data-in><div class="rmg-v rmg-st"><p class="o">Reminder: tomorrow at 2 PM. Reply 1 to confirm.</p><p class="i">1</p><span>Confirmed. No more reminders for this visit.</span></div><div class="rmg-t"><h3>Stops when they confirm.</h3><p>One reply and the reminders for that visit end.</p></div></div>'
@@ -3332,7 +3332,7 @@ DISPATCH = (hero_left('Calendar', p['h1'], p['lede'], GANTT)
 
 # ---- /job-updates : the customer's phone; the job as a tracker with four stops ----
 p = BY['job-updates']
-MSGS = ('<div class="ph"><div class="ph-s ms"><div class="ph-n"><b>Ridgeline Fence</b><span>Today</span></div>%s</div></div><p class="ph-k">Example. Sample data.</p>' % ''.join(
+MSGS = ('<div class="ph"><div class="ph-s ms"><div class="ph-n"><b>Cinder Revenue</b><span>Today</span></div>%s</div></div><p class="ph-k">Example. Sample data.</p>' % ''.join(
     '<time>%s</time><p>%s</p>' % x for x in [('12:58 PM', 'Your crew is on the way. They should arrive around 1:40 PM.'), ('1:31 PM', 'Running about 15 minutes behind. New arrival 1:55 PM. Sorry for the wait.'),
                                               ('4:12 PM', 'Job finished. Here are the photos of your new gate.<span><i></i><i></i></span>')]))
 TRACK = ('<div class="tk2"><div class="tk2-b"><i></i></div><ol>%s</ol></div>' % ''.join('<li class="%s"><b>%s</b><span>%s</span></li>' % x for x in [
@@ -3387,7 +3387,7 @@ ESTIMATES = (inner_hero('Quotes', ap(p['h1']), ap(p['lede']), BOOK + AUDITLINK, 
 
 # ---- /proposals : the proposal as a page; three options with one picked and a place to sign ----
 p = BY['proposals']
-PAPER = ('<div class="pp"><div class="pp-h"><b>Ridgeline Fence</b><span>Proposal</span></div><h3>New cedar privacy fence</h3><div class="pp-i"><i></i><i></i><i></i></div>'
+PAPER = ('<div class="pp"><div class="pp-h"><b>Cinder Revenue</b><span>Proposal</span></div><h3>New cedar privacy fence</h3><div class="pp-i"><i></i><i></i><i></i></div>'
          '<h4>What is included</h4><u></u><u></u><u class="s"></u><h4>What is not</h4><u class="s"></u><h4>When</h4><u class="m"></u><div class="pp-s"><span>Sign here</span><em>Accept</em></div></div><p class="ph-k">Example. Sample data.</p>')
 OPTS = ('<div class="op">%s</div><div class="op-f"><span><i></i>Opened twice, last at 7:42 PM</span><span><i></i>Signed from a phone</span></div>' % ''.join(
     '<div class="%s"><em>%s</em><b>%s</b><ul>%s</ul>%s</div>' % (c, t, n, ''.join('<li>%s</li>' % q for q in li), '<span>Picked</span>' if c else '') for c, t, n, li in [
@@ -3411,7 +3411,7 @@ OPEN = ('<div class="cd oq">%s%s</div>' % (head('Open quotes', '4 open'), ''.joi
     ('Vinyl fence, 120 ft', 'Sent 12 days ago', 'y', 'Asked about price. Sent to you'), ('Chain link, 300 ft', 'Sent 5 weeks ago', '', 'Monthly check-in')])))
 QUOTE_L = QUOTE.replace('<div class="qo-r "><i></i><b>Day 2', '<div class="qo-r " data-hd="2"><i></i><b>Day 2').replace('<div class="qo-r "><i></i><b>Day 5', '<div class="qo-r " data-hd="4"><i></i><b>Day 5').replace('<div class="qo-r y">', '<div class="qo-r y" data-hd="6">')
 FU_LIVE = ('<div class="lvh" data-live="9">%s<div class="ph2" aria-hidden="true"><p>Customer&rsquo;s phone</p>%s</div></div>'
-           % (QUOTE_L, ''.join('<p class="hb %s" data-at="%d">%s</p>' % x for x in [('o', 0, 'Here is your quote from Ridgeline Fence.'), ('o', 2, 'Any questions on the quote?'), ('o', 4, 'Still happy to hold your date.'), ('c', 5, 'Let&rsquo;s do it')])))
+           % (QUOTE_L, ''.join('<p class="hb %s" data-at="%d">%s</p>' % x for x in [('o', 0, 'Here is your quote from Cinder Revenue.'), ('o', 2, 'Any questions on the quote?'), ('o', 4, 'Still happy to hold your date.'), ('c', 5, 'Let&rsquo;s do it')])))
 # three small pictures, one per card, each made for this page
 _fv1 = '<div class="fv fv1"><p class="hb o">Quote sent</p><div><i>Day 2</i><i>Day 5</i><i>Day 10</i><i>Monthly</i></div></div>'
 _fv2 = '<div class="fv fv2"><p class="hb">Too expensive</p><div><span>A smaller option</span><span>Financing</span><span class="k">Real price talk: to you</span></div></div>'
@@ -3430,7 +3430,7 @@ FUACD = ('<section class="acd" data-live="3,3,3,3"><div class="w acd-g"><div cla
              (0, 'Two days in.', 'The first check-in goes out.'), (1, 'Five days in.', 'The second check-in goes out.'),
              (2, 'A real question.', 'They asked about price, so it comes to you.'), (3, 'Still open.', 'A check-in every month until they answer.')]), OPEN_L))
 # Follow-up's own first screen: a split, one quote's life drawn as a thread that plays on a loop
-_fl = [(0, 'Mon 9:12 AM', 'Quote sent', '<p class="hb">Here is your quote from Ridgeline Services.</p>', ''),
+_fl = [(0, 'Mon 9:12 AM', 'Quote sent', '<p class="hb">Here is your quote from Cinder Revenue.</p>', ''),
        (2, 'Wed', 'Day 2 check-in', '<p class="hb">Any questions on the quote?</p>', ''),
        (4, 'Sat', 'Day 5 check-in', '<p class="hb">Still happy to hold your date.</p>', ''),
        (6, 'Sat 11:20 AM', 'They replied', '<p class="hb c">Let&rsquo;s do it</p>', 'r'),
@@ -3961,7 +3961,7 @@ CSS_AFT = r"""
 # =====================================================================================
 # ---- /local-search : the profile as people see it; twelve weeks before and after ----
 p = BY['local-search']
-PROFILE = ('<div class="cd gpf"><div class="gpf-i"><i></i><i></i><i></i></div><div class="gpf-b"><b>Ridgeline Fence</b>%s<span>Fence contractor. Open now.</span>'
+PROFILE = ('<div class="cd gpf"><div class="gpf-i"><i></i><i></i><i></i></div><div class="gpf-b"><b>Cinder Revenue</b>%s<span>Fence contractor. Open now.</span>'
            '<div class="gpf-p"><em>New this week</em><p>Cedar privacy fence finished in Monument.</p></div><div class="gpf-q"><p>Do you do gate repairs?</p><p class="me">Yes. Fence and gate repairs across Monument and Colorado Springs.</p></div></div></div><p class="ph-k">Example. Sample data.</p>' % stars(5))
 def weeks(marks):
     return ''.join('<i class="%s"></i>' % ('on' if m else '') for m in marks)
@@ -4316,14 +4316,14 @@ STORY = ('<section class="ih sty"><div class="w ih-i"><span class="lb">Our story
          + CL)
 
 # ---- /software : the app, drawn; what you see beside what the customer sees ----
-APP = ('<div class="cd app"><div class="app-s"><b>Ridgeline Fence</b>%s</div><div class="app-m"><div class="app-h"><div><b>Good morning, Mike</b><span>6 things need you. Everything else is handled.</span></div><em>Example business, sample data</em></div>'
+APP = ('<div class="cd app"><div class="app-s"><b>Cinder Revenue</b>%s</div><div class="app-m"><div class="app-h"><div><b>Good morning, Mike</b><span>6 things need you. Everything else is handled.</span></div><em>Example business, sample data</em></div>'
        '<div class="app-k">%s</div><div class="app-2"><div><h3>Needs you <span>most urgent first</span></h3>%s</div><div><h3>Handled for you <span>today</span></h3>%s</div></div></div></div>' % (
            ''.join('<span class="%s">%s%s</span>' % (c, t, ('<i>%s</i>' % n) if n else '') for c, t, n in [('on', 'Today', ''), ('', 'Inbox', '2'), ('', 'Calendar', ''), ('', 'Quotes', ''), ('', 'Money', '2')]),
            ''.join('<div><span>%s</span><b>%s</b><em>%s</em></div>' % x for x in [('Won, 30 days', '$37,500', '5 jobs, $18,500 collected'), ('First reply', '9s', '41 of 41 leads answered'), ('Owed to you', '$10,700', '$6,100 late')]),
            ''.join('<p><b>%s</b><span>%s</span><em>%s</em></p>' % x for x in [('Tom Becker', 'Asked about financing', 'Reply'), ('Lena Ortiz', 'Opened her quote 3 times', 'Nudge'), ('Priya Shah', 'Estimate done, quote not written', 'Write quote'), ('Henderson family', 'Invoice 3 days late', 'Call')]),
            ''.join('<p><b>%s</b><span>%s</span></p>' % x for x in [('Replied to Tom Becker', '6 seconds after he wrote in'), ('Booked Dana Ruiz', 'Estimate, Friday 8:00 AM'), ('Followed up with Kyle Brandt', 'Quote, day 5'), ('Asked Bill Turner for a review', 'Job paid in full')])))
 DUO = ('<div class="duo">%s</div>' % ''.join('<div><div class="duo-t"><b>%s</b><span>%s</span></div><div class="duo-a"><em>What you see</em><p><b>%s</b>%s</p></div><div class="duo-b"><em>What the customer sees</em><p>%s</p></div></div>' % x for x in [
-    ('Every lead gets an answer in seconds.', 'Calls, texts, forms and lead sites. Day or night, the reply goes out from your number.', 'Lead answered', 'Tom Becker, website form. Replied in 6 seconds. Nothing for you to do.', 'Hi Tom, this is Ridgeline Fence. What&rsquo;s the address so I can give you a price range?'),
+    ('Every lead gets an answer in seconds.', 'Calls, texts, forms and lead sites. Day or night, the reply goes out from your number.', 'Lead answered', 'Tom Becker, website form. Replied in 6 seconds. Nothing for you to do.', 'Hi Tom, this is Cinder Revenue. What&rsquo;s the address so I can give you a price range?'),
     ('Estimates land on your calendar.', 'Leads pick from times you&rsquo;re actually free. You just show up.', 'Estimate booked', 'Tom Becker, Tue Dec 1 at 10:30 AM. 2210 Aspen Ct, Littleton.', 'You&rsquo;re booked for Tuesday at 10:30. See you then.'),
     ('Every quote gets chased.', 'Day 2, day 5, day 10, then monthly. It stops the moment they answer.', 'Lena opened her quote', 'Third time today. Good moment to call.', 'Hi Lena, any questions on the fence quote? Happy to walk you through the three options.'),
     ('Invoices chase themselves.', 'Reminders go out with your own pay link until it&rsquo;s settled.', 'Payment received', '$5,000 from Bill Turner, invoice #1041.', 'Hi, a quick reminder that invoice #1042 for $6,100 was due Nov 22. You can pay here.')]))
@@ -5707,7 +5707,7 @@ SIDE = {
     'invoicing': ('log', '&gt; What ran', [(0, 'Fri', 'Job finished'), (1, 'Fri', 'Invoice sent'), (3, 'Day 3', 'Friendly reminder'), (4, 'Day 10', 'Firmer reminder'), (5, 'Day 11', 'Paid')]),
     'bookkeeping': ('log', '&gt; One receipt', [(0, 'Receipt', 'Read'), (1, 'Receipt', 'Labelled: materials'), (2, 'Receipt', 'Put against the job'), (4, 'Month end', 'Costs by job ready')]),
     'review-replies': ('own', 'Your phone', [(1, 'Five stars', 'Reply posted'), (4, 'One star', 'Draft waiting for you')]),
-    'win-backs': ('phone', 'Past customer&rsquo;s phone', [(1, 'o', 'Hi, it&rsquo;s Ridgeline Fence. It&rsquo;s been a year since your fence went in. Anything need a look?'), (4, 'c', 'Actually the gate is sagging')]),
+    'win-backs': ('phone', 'Past customer&rsquo;s phone', [(1, 'o', 'Hi, it&rsquo;s Cinder Revenue. It&rsquo;s been a year since your fence went in. Anything need a look?'), (4, 'c', 'Actually the gate is sagging')]),
     'maintenance-reminders': ('log', '&gt; Due dates', [(0, 'Job done', 'Next service date set'), (2, 'When due', 'Reminder sent'), (4, 'Same week', 'Visit booked')]),
     'referrals': ('phone', 'Customer&rsquo;s phone', [(1, 'o', 'Glad you&rsquo;re happy with the fence. Know a neighbor who needs one?'), (3, 'c', 'My neighbor asked about it, actually'), (4, 'o', 'Send them this link and we&rsquo;ll take it from there.')]),
     'campaigns': ('log', '&gt; One send', [(0, 'List', 'People it fits picked'), (2, 'Message', 'Sent'), (4, 'Replies', 'Landing in your inbox')]),
@@ -6841,7 +6841,7 @@ DPHERO = ('<section class="d5h"><div class="w d5h-t"><p class="fu-lab">Schedulin
           '<div class="d5g d5g5" style="--y:1;--a:%.3f;--b:%.3f"></div><div class="d5g d5g6" style="--y:1;--a:%.3f;--b:%.3f"></div></div></div>'
           '<div class="d5w-log"><p>Changes today</p>%s<div class="d5w-ft"><div><span>Customers told</span><b><i>0</i><i>2</i></b></div><div><span>Crews updated</span><b><i>0</i><i>2</i></b></div><div><span>Calls you made</span><b class="z">0</b></div></div></div></div></div>'
           '<div class="d5f d5f-ph"><div class="d5f-ic">@@MARK@@</div><div><span>Cinder &middot; now</span><b>Patel moved to 11:15</b><p>The job before is running long. Crew two, Thursday.</p></div></div>'
-          '<div class="d5f d5f-tx"><span>Text to Patel</span><p>Hi, it&rsquo;s Ridgeline. Your visit is now at 11:15. Reply here if that doesn&rsquo;t work.</p><em>Delivered 10:13</em></div>'
+          '<div class="d5f d5f-tx"><span>Text to Patel</span><p>Hi, it&rsquo;s Cinder Revenue. Your visit is now at 11:15. Reply here if that doesn&rsquo;t work.</p><em>Delivered 10:13</em></div>'
           '</div></div></section>'
           % ('The right crew on the right job.',
              'Jobs are placed on the calendar by who can do them, where they are and how long they take, and the day is rebuilt when something changes.',

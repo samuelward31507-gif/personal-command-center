@@ -25,9 +25,9 @@ def _xt_story_vis():
     out = ''
     for k, (n, st, t, r) in enumerate(rv):
         stars = ''.join('<i class="%s"></i>' % ('on' if j < st else '') for j in range(5))
-        out += ('<div class="xts-r%s"><div class="xts-h"><b>%s</b><span class="xt-st">%s</span><em class="xts-no">No reply</em></div><p>%s</p><div class="xts-y"><b>Ridgeline Services</b>%s</div></div>'
+        out += ('<div class="xts-r%s"><div class="xts-h"><b>%s</b><span class="xt-st">%s</span><em class="xts-no">No reply</em></div><p>%s</p><div class="xts-y"><b>Cinder Revenue</b>%s</div></div>'
                 % (' xts-bd' if st < 3 else '', n, stars, t, r))
-    return ('<div class="xts"><div class="xts-top"><b>Ridgeline Services</b><span>Reviews</span><em class="ak-chip g xts-all">Every review answered</em></div>%s'
+    return ('<div class="xts"><div class="xts-top"><b>Cinder Revenue</b><span>Reviews</span><em class="ak-chip g xts-all">Every review answered</em></div>%s'
             '<div class="xts-ph ak-card">%s<div><b>Sent to you first</b><span>Draft ready to approve</span></div></div></div>' % (out, ak_ic('bell', 'o')))
 REVIEW_REPLIES = (ak_hero_center('Review replies', 'Every review gets a reply.<br>The hard ones come to you first.', 'Replies are drafted in your voice. Good reviews are answered quickly, and a bad one reaches you with a draft before anything is posted.', below=_xt_hero(), cls='xt-h')
                   + ak_bigsplit('Replies that sound like you.', 'People read the replies as closely as the stars.', [
