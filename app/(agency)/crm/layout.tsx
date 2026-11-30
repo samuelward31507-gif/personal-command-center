@@ -16,6 +16,7 @@ function pageTitle(pathname: string, view: string) {
   if (pathname.startsWith("/crm/needs-you")) return "Today";
   if (pathname.startsWith("/crm/call")) return "Call";
   if (pathname.startsWith("/crm/outbound")) return "Outbound";
+  if (pathname.startsWith("/crm/mailbox")) return "Email drafts";
   if (pathname.startsWith("/crm/email")) return "Email";
   if (pathname.startsWith("/crm/linkedin")) return "LinkedIn";
   if (pathname.startsWith("/crm/content")) return "Content";

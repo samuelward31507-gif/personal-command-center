@@ -25,7 +25,7 @@ async function tokenFor(sql: Sql, o: string, acc: Pick<Inbox, "email" | "refresh
 }
 
 /** One cold email (intro, follow-up or last try) to a contact, with every safety check, threaded and logged. */
-export async function sendColdEmail(sql: Sql, o: string, ws: WorkspaceSettings, m: { contactId: string; step: "intro" | "follow_up" | "breakup" | "info"; subject: string; body: string }): Promise<SendResult> {
+export async function sendColdEmail(sql: Sql, o: string, ws: WorkspaceSettings, m: { scheduled?: boolean; contactId: string; step: "intro" | "follow_up" | "breakup" | "info"; subject: string; body: string }): Promise<SendResult> {
   // Follow-ups and last tries reply in the first email's thread; an intro or an info email starts its own.
   const inThread = m.step === "follow_up" || m.step === "breakup";
   if (!ws.address.trim()) return fail("Add your business mailing address in Settings first. Every cold email has to include it.", 400);
@@ -45,6 +45,11 @@ export async function sendColdEmail(sql: Sql, o: string, ws: WorkspaceSettings, 
   const [reply] = await sql`SELECT 1 FROM public.contact_activities WHERE owner_id=${o} AND contact_id=${c.id}::uuid AND outreach_channel IS NOT NULL AND outcome IN ('reply_received','meeting_booked') LIMIT 1`;
   if (reply) return fail("A reply or meeting was logged for this person. Continue the conversation directly.",409);
   if (c.wrote_in) return fail("They already emailed you. Answer them from the inbox instead.", 409);
+  if (m.scheduled) {
+    const [draft] = await sql`SELECT subject,body,dismissed,version FROM public.crm_email_drafts WHERE owner_id=${o} AND contact_id=${c.id}::uuid AND step=${m.step}`;
+    if (draft?.dismissed) return fail("This draft was dismissed.", 409);
+    if (draft && draft.version > 1) m = { ...m, subject: draft.subject, body: draft.body };
+  }
   const [dup] = await sql`SELECT 1 FROM public.contact_activities WHERE owner_id = ${o} AND contact_id = ${c.id}::uuid AND notes LIKE ${`Email sent: ${m.step}%`} LIMIT 1`;
   if (dup) return fail("This email already went to them.", 409);
   const [heard] = await sql`SELECT notes FROM public.contact_activities WHERE owner_id = ${o} AND contact_id = ${c.id}::uuid AND (notes LIKE 'Email reply:%' OR notes LIKE 'Email bounced:%' OR notes LIKE 'Email undeliverable:%') LIMIT 1` as { notes: string }[];

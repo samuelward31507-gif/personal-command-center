@@ -17,12 +17,14 @@ type Props = {
 
 // The Nov 24 design: three groups named for the job. Each tab has one job and one main action.
 const groups: [string, (readonly [string, string, string, string])[]][] = [
-  ["Sell", [["needs-you", "Today", "sun", "/crm/needs-you"], ["call", "Call", "phone", "/crm/call"], ["outbound", "Outbound", "send", "/crm/outbound"], ["outreach-desk", "Outreach desk", "doc", "/crm/outreach-desk"], ["contacts", "Prospects", "users", "/crm"], ["relationships", "Relationships", "users", "/crm/relationships"], ["pipeline", "Deals", "dollar", "/crm/pipeline"]]],
+  ["Sell", [["needs-you", "Today", "sun", "/crm/needs-you"], ["call", "Call", "phone", "/crm/call"], ["mailbox", "Email drafts", "send", "/crm/mailbox"], ["contacts", "Prospects", "users", "/crm"], ["relationships", "Relationships", "users", "/crm/relationships"], ["pipeline", "Deals", "dollar", "/crm/pipeline"]]],
   ["Clients", [["client-success", "Clients", "check", "/crm/client-success"], ["finance", "Money", "money", "/crm/finance"]]],
   ["Get better", [["content", "Content", "megaphone", "/crm/content"], ["practice", "Practice", "mic", "/crm/practice"], ["funnel", "Numbers", "chart", "/crm/funnel"]]],
 ];
 // Folded into the tabs above (brief Part 4). Still reachable here until each tab carries them inside.
 const secondary = [
+  ["outbound","Outreach channels","send","/crm/outbound"],
+  ["outreach-desk","Write a personal message","doc","/crm/outreach-desk"],
   ["calendar", "Calendar", "calendar", "/crm/calendar"],
   ["ask", "Ask Cinder", "spark", "/crm/ask"],
   ["leads", "Lead finder", "search", "/crm/leads"],

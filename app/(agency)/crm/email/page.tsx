@@ -245,7 +245,7 @@ export default function EmailPage() {
       ? `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(current.email)}&su=${encodeURIComponent(filled.subject)}&body=${encodeURIComponent(filled.body)}`
       : mailtoLink(current.email, filled.subject, filled.body);
     window.open(url, kind === "gmail" ? "_blank" : "_self");
-    void markSent(current, filled.subject);
+    setNotice("Finish sending in your email app, then choose Already sent here.");
   }
 
   return <div className="u-page em-page" role="region" aria-label="Email">
@@ -263,6 +263,7 @@ export default function EmailPage() {
       <a className="u-btn u-btn-light" href="/api/gmail/connect">Reconnect Gmail</a>
     </div>}
 
+    <div id="automation"><Link href="/crm/mailbox">← Email drafts</Link></div>
     <FindEmails onDone={() => void load()} />
     {gmail?.connected && <AutopilotPanel room={room} onRan={() => { void load(); void loadGmail(); }} />}
     {gmail?.connected && <section className="u-sheet em-inboxes" aria-label="Sending inboxes">
@@ -390,7 +391,7 @@ export default function EmailPage() {
         </div>
         <p className="u-note" style={{ marginTop: 10 }}>{gmail?.connected
           ? (!ws.address ? <>Add your mailing address in <Link href="/crm/settings" style={{ textDecoration: "underline" }}>Settings</Link> to send. The law requires it on cold email.</> : <>Sends from {(gmail.inboxes?.length ?? 1) > 1 ? "the inbox with the most room left" : gmail.email} and moves to the next person. {gmail.sentLast24h} of {gmail.cap} sent in the last 24 hours.</>)
-          : "Opening it logs it as sent and moves to the next person. You hit send in your own inbox."}</p>
+          : "After sending in your email app, choose Already sent to schedule the follow-up."}</p>
       </div>}
     </div>}
   </div>;

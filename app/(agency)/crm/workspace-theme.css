@@ -1,3 +1,4 @@
+@font-face { font-family: "Cinder Inter"; src: url("../../../site/assets/fonts/InterVariable.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
 /* Shared by the personal workspace, including its record and outreach views. */
 .crm-app-shell {
   --desk-paper: #fff;
@@ -9,8 +10,8 @@
   --desk-blue: #335bc4;
   --desk-selected: #edf2ff;
   --desk-attention: #854b0b;
-  --k-ff: var(--font-geist-sans), Inter, sans-serif;
-  --k-display: var(--font-geist-sans), Inter, sans-serif;
+  --k-ff: "Cinder Inter", Inter, sans-serif;
+  --k-display: "Cinder Inter", Inter, sans-serif;
   --foreground: var(--desk-ink);
   --panel: var(--desk-paper);
   --muted: var(--desk-muted);
@@ -94,3 +95,16 @@ html body .crm-app-shell .u-page :is(.u-fig-k, .v5-lab, .s5-leg, .pb-col-h) {
   letter-spacing: .005em;
 }
 html body .crm-app-shell .cb-group { color: var(--desk-muted); }
+.crm-app-shell .cx-item[href="/crm/mailbox"] .cx-icon{color:#7362bb}.crm-app-shell .cx-item[href="/crm/pipeline"] .cx-icon{color:#4273b4}.crm-app-shell .cx-item[href="/crm/finance"] .cx-icon{color:#388168}
+.crm-app-shell .od-shortcuts a:first-child{background:linear-gradient(115deg,#f0edff,#f7f8ff)}.crm-app-shell .od-shortcuts a:nth-child(2){background:#f6faf8}.crm-app-shell .od-shortcuts a:nth-child(3){background:#f3f7fd}
+
+.crm-app-shell .cx-item[href="/crm/needs-you"] .cx-icon { color: #ab7425; }
+.crm-app-shell .cx-item[href="/crm/relationships"] .cx-icon { color: #9666ad; }
+.crm-app-shell .cx-item[href="/crm/client-success"] .cx-icon { color: #387e70; }
+.crm-app-shell .cx-item[href="/crm/call"] .cx-icon { color: #526da7; }
+.crm-app-shell .od-launch .od-shortcuts { margin: 12px 0; }
+.crm-app-shell .od-launch .od-shortcuts a { border-radius: 10px; padding: 18px; }
+.crm-app-shell .od-shortcuts b { letter-spacing: -.025em; }
+.crm-app-shell .od-launch .od-foot { justify-content: flex-start; column-gap: 18px; }
+.crm-app-shell .mb-head h1 { font: 600 clamp(27px,3vw,38px)/1.12 "Cinder Inter Display", var(--k-ff); letter-spacing: -.045em; }
+.crm-app-shell .mb-window { box-shadow: 0 8px 28px -18px #5d6492; }

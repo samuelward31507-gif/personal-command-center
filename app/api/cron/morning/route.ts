@@ -68,7 +68,7 @@ export async function GET(request: Request) {
       // The follow-up carries a free audit of their site when there's something real to show.
       const audit = d.step === "follow_up" ? await auditLinkFor(sql, o, c).catch(() => null) : null;
       const body = audit ? withAuditLine(fillTemplate(t.body, m), m.company, audit) : fillTemplate(t.body, m);
-      const r = await sendColdEmail(sql, o, ws, { contactId: c.id, step: d.step, subject: fillTemplate(t.subject, m), body });
+      const r = await sendColdEmail(sql, o, ws, { scheduled: true, contactId: c.id, step: d.step, subject: fillTemplate(t.subject, m), body });
       if (r.ok) sentTo.push(`${c.company || c.name} (${d.step === "breakup" ? "last try" : "follow-up"})`);
       else if (r.status === 401) { problems.push(r.error); continue; } // one inbox lost access: the others keep sending
       else if (r.status === 429 || r.status === 500 || /mailing address|Connect Gmail first/i.test(r.error)) { problems.push(r.error); break; }

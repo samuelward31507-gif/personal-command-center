@@ -52,6 +52,7 @@ export async function runAutopilot(sql: Sql, o: string, ws: WorkspaceSettings, o
         AND a.outcome IN ('answered','connected','interested','meeting_booked','not_a_fit','not_interested','send_info','callback_requested','do_not_contact','wrong_contact','wrong_number'))
       AND NOT EXISTS (SELECT 1 FROM public.contact_suppressions x WHERE x.owner_id = c.owner_id AND (x.contact_id = c.id OR x.email_normalized = lower(c.email)))
       AND NOT EXISTS (SELECT 1 FROM public.contact_outreach co WHERE co.owner_id = c.owner_id AND co.contact_id = c.id AND co.status = 'parked')
+      AND NOT EXISTS (SELECT 1 FROM public.crm_email_drafts d WHERE d.owner_id=c.owner_id AND d.contact_id=c.id AND d.step='intro' AND d.dismissed)
       AND NOT EXISTS (SELECT 1 FROM public.gmail_inbox g WHERE g.owner_id = c.owner_id AND g.contact_id = c.id)
     ORDER BY (coalesce(c.notes, '') LIKE '%Hiring:%') DESC, (coalesce(c.website, '') <> '') DESC, c.created_at DESC LIMIT ${Math.min(allowance, 60)}` as { id: string; name: string; company: string; location: string; niche: string; email: string; website: string | null; notes: string }[];
   if (!rows.length) { out.note = "Nobody new to email. Run Find emails, or import more contacts."; return save(); }
@@ -77,7 +78,7 @@ export async function runAutopilot(sql: Sql, o: string, ws: WorkspaceSettings, o
     // Companies hiring for the phones get the job-post pitch (no AI first line: the job post is the personal part).
     const t = role ? hiringIntro(m, role) : TEMPLATE_SETS[trackOf(c.niche)].intro;
     const line = role ? "" : lines.get(c.id) ?? "";
-    const r = await sendColdEmail(sql, o, ws, { contactId: c.id, step: "intro", subject: fillTemplate(t.subject, m), body: insertLine(fillTemplate(t.body, m), line) });
+    const r = await sendColdEmail(sql, o, ws, { scheduled: true, contactId: c.id, step: "intro", subject: fillTemplate(t.subject, m), body: insertLine(fillTemplate(t.body, m), line) });
     if (r.ok) { out.sent.push({ company: c.company || c.name, email: c.email, personal: !!line }); allowance--; }
     else if (r.status === 429) { out.stopped = r.error; break; }
     else if (r.status === 400 || r.status >= 500) { out.stopped = r.error; break; }

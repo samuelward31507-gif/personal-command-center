@@ -1,3 +1,4 @@
+import { prepareEmailDrafts } from "@/lib/email-drafts";
 import { neon } from "@neondatabase/serverless";
 import { loadWorkspace } from "@/lib/workspace-data";
 import { logRun } from "@/lib/pre-audit";
@@ -20,6 +21,7 @@ export async function GET(request: Request) {
   const day = new Intl.DateTimeFormat("en-US", { timeZone: ws.timezone || "America/Denver", weekday: "short" }).format(started);
   if (day === "Sat" || day === "Sun") return Response.json({ skipped: "weekend" });
   // Clients' quote follow-ups and revive texts go first, in daytime hours (these runs are 8:27am to 2:27pm Denver).
+  await prepareEmailDrafts(sql,o,ws).catch(() => console.error("Email draft preparation failed"));
   const clients = await runQuoteFollowUps(sql, started.toISOString().slice(0, 10)).catch(e => { console.error("Client follow-ups failed", e); return null; });
   const r = await runAutopilot(sql, o, ws, { budgetMs: 240_000 });
   await logRun(sql, "autopilot", "cron", r.stopped === "Autopilot is off." ? "off" : r.stopped && !r.sent.length ? "error" : "ok", r as unknown as Record<string, unknown>, started).catch(() => {});
