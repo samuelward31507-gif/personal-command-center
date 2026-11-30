@@ -1,176 +1,142 @@
-"""Reports opens on decisions, then shows lead trends, delivery and setup."""
+"""Reports: open the Monday issue, trace the booking, decide who to call."""
 AKNEW.add('reports')
 
-_XRM_METRICS = [('Leads in', '24'), ('Jobs booked', '14'), ('Quotes open', '7'), ('Money owed', '$3,840')]
-_XRM_SOURCES = [('Local search', 13, 8), ('Repeat customers', 7, 4), ('Referrals', 4, 2)]
 
-def _xrm_dashboard():
-    metrics = ''.join(f'<div><dt>{label}</dt><dd>{value}</dd></div>' for label, value in _XRM_METRICS)
-    sources = ''.join(f'<tr><th scope="row">{label}</th><td>{leads}</td><td>{booked}</td></tr>'
-                      for label, leads, booked in _XRM_SOURCES)
-    body = f'''<div class="xrm-dash">
-        <header class="xrm-dashhead"><div><h2>The Monday report</h2><p>May 11–17</p></div>{aw_chip('Weekly summary', 'g')}</header>
-        <dl class="xrm-metrics">{metrics}</dl>
-        <div class="xrm-panels">
-            <div><h3>Lead sources</h3><table><thead><tr><th scope="col">Source</th><th scope="col">Leads</th><th scope="col">Booked</th></tr></thead>
-            <tbody>{sources}</tbody></table></div>
-            <div class="xrm-attention"><h3>Needs your attention</h3><ul>
-            <li class="xrm-quote"><b>Two quotes are waiting</b><span>No reply since Tuesday</span></li>
-            <li class="xrm-invoice"><b>Three invoices are past due</b><span>Oldest due May 8</span></li>
-            </ul></div>
-        </div>
-        <div class="xrm-detailstrip"><b class="xrm-detailtitle">Weekly summary</b><span class="xrm-detailcopy">24 enquiries received · 14 jobs booked</span></div>
-    </div>'''
-    return ak_play(aw('Numbers', 'Numbers / Weekly report', body, frame='win'), [
-        ['wait', 800], ['move', '.xrm-quote', 600], ['click', '.xrm-quote'], ['add', '.xrm-quote', 'xrm-highlight', 100],
-        ['text', '.xrm-detailtitle', 'Open quotes', 100], ['text', '.xrm-detailcopy', '5 recently sent · 2 awaiting a reply since Tuesday', 2100],
-        ['rm', '.xrm-quote', 'xrm-highlight', 160], ['move', '.xrm-invoice', 500],
-        ['click', '.xrm-invoice'], ['add', '.xrm-invoice', 'xrm-highlight', 100],
-        ['text', '.xrm-detailtitle', 'Outstanding invoices', 100], ['text', '.xrm-detailcopy', '$2,400 within terms · $1,440 past due', 2400], ['rm', '.xrm-invoice', 'xrm-highlight', 400],
-    ], 'xrm-player')
+def _xrm_spark():
+    return '''<svg viewBox="0 0 320 65" aria-hidden="true" preserveAspectRatio="none">
+      <path d="M0 52H320M0 30H320M0 8H320" stroke="#e7eaf3" fill="none"/>
+      <path d="M0 51 42 44 70 48 113 27 154 32 194 18 237 23 277 11 320 6V65H0Z" fill="#eaeafd"/>
+      <path d="M0 51 42 44 70 48 113 27 154 32 194 18 237 23 277 11 320 6" stroke="#7169b3" stroke-width="2.5" fill="none"/></svg>'''
 
-def _xrm_trends():
-    weeks = [('Apr 27', 19, 14), ('May 4', 22, 16), ('May 11', 24, 14)]
-    bars = ''.join(f'''<div class="xrm-week"><div class="xrm-bars">
-        <div style="--xrm-height:{leads * 4}%"><span>{leads}</span></div>
-        <div style="--xrm-height:{booked * 4}%"><span>{booked}</span></div>
-        </div><span>{date}</span></div>''' for date, leads, booked in weeks)
-    return f'''<section class="xrm-proof"><div class="w xrm-proofgrid">
-        <div>{ak_h('Catch the change', 'while it’s still this week.')}
-        <p>If enquiries rise and bookings fall, you have somewhere to look. See which sources bring in work, which quotes went quiet and what money is still owed. One page gives you the numbers you need to decide what to do next.</p></div>
-        <figure class="xrm-chart xjz-anim">
-            <figcaption><b>Enquiries and jobs booked by week</b><small>{_EX}</small></figcaption>
-            <p class="xrm-legend"><span>Leads in</span><span>Jobs booked</span></p>
-            <div class="xrm-plot" role="img" aria-label="April 27: 19 leads and 14 jobs booked. May 4: 22 leads and 16 jobs booked. May 11: 24 leads and 14 jobs booked.">{bars}</div>
-        </figure>
-    </div></section>'''
 
-def _xrm_delivery():
-    return f'''<section class="xrm-delivery"><div class="w xrm-deliverygrid">
-        <div>{ak_h('One page,', 'every Monday.')}
-        <p>Your phone, calendar and books feed the report. It arrives on your phone, where you can read it in two minutes.</p></div>
-        <figure class="xrm-flow xjz-anim">
-            <svg viewBox="0 0 520 142" fill="none" aria-hidden="true"><g stroke="currentColor" stroke-width="1.5">
-                <path d="M28 25h141c51 0 36 46 86 46h214M28 71h227M28 117h141c51 0 36-46 86-46"/>
-                <rect x="469" y="42" width="47" height="58" rx="5"/><path d="M480 57h24m-24 10h24m-24 10h15"/>
-                <circle cx="20" cy="25" r="8"/><circle cx="20" cy="71" r="8"/><circle cx="20" cy="117" r="8"/>
-            </g></svg>
-            <figcaption><span>Phone · Calendar · Books</span><span>Monday report</span></figcaption>
-        </figure>
-    </div></section>'''
+def _xrm_issue():
+    metrics = ''.join(f'<div><small>{k}</small><b>{v}</b></div>' for k,v in
+                      [('Enquiries','24'),('Jobs booked','14'),('Open quotes','7'),('Money owed','$3,840')])
+    return f'''<article class="xrm-view xrm-over">
+      <small>Week of May 11–17</small><h3>The Monday report</h3>
+      <div class="xrm-metrics">{metrics}</div><div class="xrm-line"><b>Enquiries this week</b>{_xrm_spark()}</div>
+      <div class="xrm-row xrm-qopen">{ak_ic('doc')}<div><b>Quotes awaiting a reply</b><small>Oldest conversation · Tuesday</small></div><strong>2 &nbsp; ›</strong></div>
+      <div class="xrm-row">{ak_ic('cash')}<div><b>Invoices past due</b><small>Oldest due · May 8</small></div><strong>3 &nbsp; ›</strong></div></article>
+      <article class="xrm-view xrm-queue"><small>Weekly report / Quotes</small><h3>Waiting for a reply</h3>
+      <p>Two of seven open quotes have gone quiet.</p>
+      <div class="xrm-row xrm-mara">{aw_av('Mara Ellis',2)}<div><b>Mara Ellis</b><small>Estimate #1042 · Sent Tuesday</small></div><strong>Open ›</strong></div>
+      <div class="xrm-row">{aw_av('Ben Lewis',3)}<div><b>Ben Lewis</b><small>Estimate #1047 · Sent Wednesday</small></div></div></article>
+      <article class="xrm-view xrm-record"><small>Quotes / Estimate #1042</small><h3>Mara Ellis</h3>
+      <div class="xrm-note"><small>Tuesday · 10:42 AM</small><p>“Could you send the two options over? I’ll take a look this week.”</p></div>
+      <div class="xrm-row">{ak_ic('doc')}<div><b>Two options sent</b><small>Tuesday · 11:08 AM</small></div></div>
+      <div class="xrm-task"><b>Monday follow-up</b><p>Call Mara about the two options.</p></div></article>'''
+
 
 def _xrm_sources():
-    notes = ['Eight bookings started with a local search.',
-             'Four more came from customers who had hired you before.',
-             'Two came by referral. Together, the three sources filled fourteen calendar slots.']
-    paths = ['M8 16C72 16 56 65 145 65', 'M8 65H145', 'M8 114C72 114 56 65 145 65']
-    rows = ''.join(f'<div class="xrm-channel"><strong>{source}</strong><span>{leads} enquiries</span></div>'
-                   for source, leads, booked in _XRM_SOURCES)
-    lines = ''.join(f'<path d="{path}"/>' for path in paths)
-    booked_rows = ''.join(f'<div class="xrm-bookrow"><b>{booked}<small> booked</small></b><span aria-hidden="true">{"<i></i>" * booked}</span></div>'
-                          for _, _, booked in _XRM_SOURCES)
-    return f'''<section class="xrm-origin"><div class="w">
-        <header class="xrm-intro">{ak_h('Where did the booked jobs', 'actually come from?')}
-        <p>Follow a week’s enquiries from the first conversation to a place on the calendar.</p></header>
-        <figure class="xrm-film">
-          <div class="xrm-filmtop"><span>Booking sources</span><span>May 11–17</span></div>
-          <div class="xrm-stage"><div class="xrm-channels">{rows}</div>
-          <div class="xrm-bookrows" aria-label="Bookings by source">{booked_rows}</div>
-          <svg viewBox="0 0 153 130" preserveAspectRatio="none" aria-hidden="true">{lines}</svg>
-          <div class="xrm-total"><span>Jobs booked</span><strong>14</strong></div></div>
-          <figcaption><button hidden type="button" class="xrm-control">Pause</button>
-          <span class="xrm-caption">Of 24 enquiries, 14 became bookings.</span></figcaption>
-          <small>{_EX}</small>
-        </figure></div></section>
-        <script>(() => {{
-          const film=document.querySelector('.xrm-film'), control=film.querySelector('button');
-          const captions={notes!r}, caption=film.querySelector('.xrm-caption');
-          const reduce=matchMedia('(prefers-reduced-motion: reduce)');
-          let step=-1, timer, paused=false, visible=false;
-          function stop() {{clearTimeout(timer);}}
-          function advance() {{
-            stop(); step++; film.dataset.step=step;
-            caption.textContent=captions[step] || 'Of 24 enquiries, 14 became bookings.';
-            control.textContent=step===3?'Replay':'Pause';
-            if(step<3) timer=setTimeout(advance,3400);
-          }}
-          function sync() {{
-            stop();
-            if(reduce.matches) {{step=3; film.dataset.step=3; caption.textContent='Of 24 enquiries, 14 became bookings.'; control.hidden=true; return;}}
-            control.hidden=false;
-            if(visible && !paused && step<3) {{
-              if(step<0) advance(); else timer=setTimeout(advance,3400);
-            }}
-          }}
-          control.onclick=()=>{{
-            if(step===3) {{step=-1;paused=false;sync();return;}}
-            paused=!paused;control.textContent=paused?'Play':'Pause';sync();
-          }};
-          reduce.addEventListener('change',sync);
-          new IntersectionObserver(([entry])=>{{visible=entry.isIntersecting; sync();}},{{threshold:.35}}).observe(film);
-        }})();</script>'''
+    rows = ''.join(f'<div class="xrm-srcrow {cls}"><b>{name}</b><span>{leads}</span><strong>{jobs} ›</strong></div>'
+                   for name,leads,jobs,cls in [('Local search',13,8,'xrm-local'),('Returning customers',7,4,''),('Referrals',4,2,'')])
+    return f'''<article class="xrm-view xrm-over"><small>May 11–17</small><h3>Booking sources</h3>
+      <p>Match each new enquiry to the booking it produced.</p>
+      <div class="xrm-srcrow xrm-labels"><span>First contact</span><span>Enquiries</span><span>Booked</span></div>{rows}
+      <div class="xrm-srcrow"><b>Total</b><b>24</b><b>14</b></div></article>
+      <article class="xrm-view xrm-queue"><small>Booking sources / Local search</small><h3>8 booked jobs</h3>
+      <p>Recent bookings from local search</p>
+      <div class="xrm-row xrm-lee">{aw_av('Lee Park',1)}<div><b>Lee Park</b><small>Thursday · 2:00 PM</small></div><strong>View job ›</strong></div>
+      <div class="xrm-row">{aw_av('Ari Gray',2)}<div><b>Ari Gray</b><small>Thursday · 4:30 PM</small></div></div></article>
+      <article class="xrm-view xrm-record"><small>Jobs / Lee Park</small><h3>From search to booked.</h3>
+      <div class="xrm-history"><p><b>Found you in local search</b><small>Monday · First call</small></p>
+      <p><b>Sent a photo in the same thread</b><small>Monday · One enquiry on record</small></p>
+      <p><b>Confirmed Thursday at 2 PM</b><small>Tuesday · Added to the calendar</small></p></div></article>'''
 
 
-def _xrm_readthrough():
-    return f'''<section class="xrm-decisions"><div class="w">
-        <header class="xrm-intro">{ak_h('Who needs a call', 'on Monday morning?')}
-        <p>Seven open quotes and a stack of unpaid invoices can make everything feel urgent. Here’s how the report narrows the list.</p></header>
-        <div class="xrm-spread">
-        <article class="xrm-case"><small>Quote follow-up</small><h3>Two conversations went quiet.</h3>
-        <div class="xrm-calendar" aria-label="Last replies Tuesday, May 12. Still waiting on Friday, May 15.">
-        <div>Mon<b>11</b></div><div class="xrm-circled">Tue<b>12</b></div><div>Wed<b>13</b></div><div>Thu<b>14</b></div><div>Fri<b>15</b></div>
-        <svg viewBox="0 0 400 45" preserveAspectRatio="none" aria-hidden="true"><path d="M108 5q-3 19 25 19h206q12 0 12-14m-7 6 7-8 7 7"/></svg></div>
-        <p>Five quotes went out recently. Two customers last replied on Tuesday. Start Monday by asking those two if they need a change or a date.</p></article>
-        <article class="xrm-case"><small>Invoice follow-up</small><h3>Only part of the balance is late.</h3>
-        <div class="xrm-balance"><div><span>Within terms</span><b>$2,400</b></div><div><span>Past due</span><b>$1,440</b></div></div>
-        <p>Of the $3,840 outstanding, three invoices have passed their due dates. The oldest was due May 8. Start there when you check for payment.</p></article></div>
-        <small class="xrm-sample">{_EX} · May 11–17</small></div></section>'''
+def _xrm_movie(name, contents, first, second, title, description):
+    stage = '<div class="xrm-screen">'+contents+'</div>'
+    steps = [['wait',1050], ['move',first,850], ['click',first], ['add','.xrm-screen','xrm-level1',1900],
+             ['move',second,850], ['click',second], ['add','.xrm-screen','xrm-level2',3200]]
+    fallback = ak_play(aw('Numbers','Numbers / Weekly report',stage,frame='win'),steps,'xrm-demo')
+    return f'''<figure class="xrm-movie" data-film="{name}"><div class="xrm-media">
+      {fallback}<video muted playsinline controls preload="none" aria-label="{title}" hidden>
+      <source media="(max-width:650px)" src="/assets/reports/{name}-phone.mp4" type="video/mp4">
+      <source src="/assets/reports/{name}.mp4" type="video/mp4"></video></div>
+      <figcaption><b>{title}</b><span>{description}</span></figcaption></figure>'''
 
 
-def _xrm_sketches():
-    return f'''<section class="xrm-inputs"><div class="w xrm-trace">
-      <header>{ak_h('Follow one job', 'into the numbers.')}
-      <p>Lee calls, sends a photo, then picks a date. Here’s what the phone, calendar and books each contribute to Monday’s report.</p>
-      <small class="xrm-sample">{_EX}</small></header>
-      <ol class="xrm-records">
-      <li class="xrm-evidence"><div class="xrm-art"><svg viewBox="0 0 150 76" aria-hidden="true">
-      <path d="M7 23h10l3-8 4 19 5-27 5 35 5-24 4 11 4-6h24M73 23h19q10 0 10 11v12"/><path d="M77 46h58v23h-38l-9 5v-5H77zM85 54h40m-40 7h22"/></svg></div>
-      <div><small>Phone + inbox</small><h3>One enquiry, two messages.</h3><p>Lee’s photo belongs with the original local-search call. Count the enquiry once and keep its source.</p></div></li>
-      <li class="xrm-evidence"><div class="xrm-art"><svg viewBox="0 0 150 76" aria-hidden="true">
-      <path d="M12 13l44-4 5 47-44 4zM22 23l24-2m-23 10 18-2M62 37h22m-6-6 7 6-7 6"/><rect x="92" y="14" width="49" height="46" rx="4"/><path d="M92 26h49m-36-17v12m21-12v12m-20 20 7 6 13-14"/></svg></div>
-      <div><small>Quotes + calendar</small><h3>A date makes it a booking.</h3><p>While Lee considers the quote, it counts as open. Once Lee accepts and the job goes on the calendar, it counts as booked.</p></div></li>
-      <li class="xrm-evidence"><div class="xrm-art"><svg viewBox="0 0 150 76" aria-hidden="true">
-      <path d="M19 10h74v55l-7-4-7 4-7-4-7 4-7-4-7 4-7-4-7 4-7-4-11 4zM30 23h49m-49 10h17m14 0h18m-49 10h17m14 0h18"/><circle cx="110" cy="45" r="19"/><path d="M110 33v13l9 5"/></svg></div>
-      <div><small>Invoice ledger</small><h3>The due date decides what’s late.</h3><p>After the work, Lee’s unpaid invoice counts toward money owed. It moves into past due only if a balance remains after the due date.</p></div></li>
-      </ol></div></section>'''
+def _xrm_signal():
+    return f'''<section class="xrm-signal"><div class="w xrm-signalgrid">
+       <div>{ak_h('The phone got busier.', 'The calendar didn’t.')}
+       <p>Last week, 16 of 22 enquiries became jobs. This week, 14 of 24 did. If you only count the calls, you miss the change.</p>
+       <p>Before spending more to bring in leads, check where the bookings came from.</p></div>
+       <figure class="xrm-graph xjz-anim"><figcaption>Enquiries and bookings <small>{_EX}</small></figcaption>
+       <svg viewBox="0 0 450 241" role="img" aria-label="Over three weeks, enquiries rose from 19 to 22 to 24. Bookings went from 14 to 16 to 14.">
+       <defs><pattern id="xrm-grid" width="14" height="14" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1" fill="#c7d2e3"/></pattern></defs>
+       <rect x="0" y="0" width="450" height="204" fill="url(#xrm-grid)"/>
+       <path d="M35 97 220 59 410 30L410 162 220 135 35 162Z" fill="#e2e8f5"/>
+       <g fill="none" stroke-width="3"><path class="xrm-draw" d="M35 97 220 59 410 30" stroke="#435f9d"/><path class="xrm-draw" d="M35 162 220 135 410 162" stroke="#2b394d"/></g>
+       <g font-size="17" text-anchor="middle" fill="#273442"><text x="35" y="86">19</text><text x="220" y="47">22</text><text x="410" y="20">24</text>
+       <text x="35" y="185">14</text><text x="220" y="157">16</text><text x="410" y="185">14</text>
+       <text x="39" y="228">Apr 27</text><text x="220" y="228">May 4</text><text x="407" y="228">May 11</text></g></svg>
+       <div class="xrm-key"><span>Enquiries</span><span>Jobs booked</span></div></figure></div></section>'''
 
 
-def _xrm_fieldguide():
-    questions = [
-        ('Which numbers can I change?', 'Start with enquiries, booked jobs, open quotes and unpaid invoices. During setup we choose the measures that help you plan your week.'),
-        ('Do I need to enter everything twice?', 'We connect the phone, calendar and bookkeeping tools you already use during setup. Those records feed the report.'),
-        ('Where will I find it on Monday?', 'It comes to your phone and covers the previous week. You can read it before your first call.'),
-        ('Is this part of a package?', 'No. There are no packages. We build what your audit calls for and nothing else.'),
-    ]
-    entries = ''.join(f'<details {"open" if i==0 else ""}><summary>{q}</summary><p>{a}</p></details>'
-                      for i,(q,a) in enumerate(questions))
-    return f'''<section class="xrm-guide"><div class="w xrm-trace"><header>{ak_h('A short report,', 'built around your week.')}
-        <p>Setup starts with one question. When you open the report on Monday, what decision do you need to make?</p></header>
-        <div class="xrm-index">{entries}</div></div></section>'''
+def _xrm_receipt():
+    return f'''<section class="xrm-paperband"><div class="w xrm-papergrid">
+     <header>{ak_h('What needs you', 'before the week gets away?')}<p>Read the two exceptions first. One tells you who is waiting on a decision. The other tells you which payments are actually late.</p></header>
+     <div class="xrm-receipt xjz-anim"><div class="xrm-receipthead"><span>Monday, May 18</span><b>Owner’s copy</b></div>
+     <h3>Follow up this morning</h3>
+     <article><div class="xrm-pencil">2</div><div><h4>Quotes with no reply</h4><p>Five of seven were sent recently. Start with Mara and Ben, whose conversations went quiet last week.</p></div></article>
+     <article><div class="xrm-pencil">3</div><div><h4>Invoices past their due date</h4><p>$1,440 is overdue. The other $2,400 is still within terms. Check the invoice due May 8 first.</p></div></article>
+     <small>{_EX}</small></div></div></section>'''
 
+
+def _xrm_delivery():
+    drawing = '''<svg viewBox="0 0 450 188" fill="none" aria-hidden="true">
+     <g stroke="#89919b" stroke-width="1.5"><path d="M32 26h63l10 10v33H32z M95 26v11h10M44 43h36m-36 9h25"/>
+     <path d="M19 83h76v40H19z M19 95h76m-59-17v12m40-12v12m-45 14h9m9 0h9m9 0h9"/>
+     <path d="M43 137h59v35l-6-3-6 3-6-3-6 3-6-3-6 3-6-3-6 3-11-3z M53 148h39m-39 8h24"/></g>
+     <g class="xrm-wires" stroke="#bec6d7" stroke-width="1.6"><path d="M113 49c65 0 46 47 111 47h60M106 103h51c24 0 27-7 49-7h78M112 151c62 0 52-55 112-55h60"/></g>
+     <g stroke="#dce4f1" stroke-width="2"><rect x="287" y="8" width="105" height="170" rx="15"/><path d="M326 18h26m-24 149h23"/>
+     <rect x="299" y="40" width="81" height="77" rx="5"/><path d="M310 54h48m-48 13h59m-59 12h45m-45 22 9-8 10 3 17-12"/></g></svg>'''
+    return f'''<section class="xrm-deliver"><div class="w xrm-delivergrid"><div>{ak_h('One page.', 'On your phone by Monday.')}
+     <p>Your inbox tells us who got in touch. Your calendar shows who booked. Your books show what’s owed. The previous week comes together before your first call.</p></div>
+     <figure class="xrm-sketch xjz-anim">{drawing}<figcaption>Phone, calendar and books <span>Weekly report</span></figcaption></figure></div></section>'''
+
+
+def _xrm_guide():
+    items=[('What will I see first?','Leads in, jobs booked, open quotes and unpaid invoices. The report also shows where the work came from and which records need a closer look.'),
+           ('Can we change what’s in it?','Yes. During setup we connect the tools you already use and choose the numbers that help you decide what to do each Monday.'),
+           ('Does every message count as a lead?','A reply in the same conversation stays with the original enquiry. A booking needs a confirmed place on the calendar.'),
+           ('Do I need to log in each week?','The short report comes to your phone every Monday. Read it in about two minutes, then go to the underlying record if something needs your attention.'),
+           ('Is this part of a package?','No. There are no packages. We build what your audit calls for and nothing else.')]
+    qa=''.join(f'<details><summary>{q}</summary><p>{a}</p></details>' for q,a in items)
+    return f'''<section class="xrm-guide"><div class="w xrm-guidegrid"><div>{ak_h('Your Monday report,', 'in practice.')}</div><div>{qa}</div></div></section>'''
+
+
+_XRM_VIDEO_JS = """<script>(() => {
+ const motion = matchMedia('(prefers-reduced-motion: reduce)');
+ document.querySelectorAll('.xrm-movie').forEach(f => {
+   const v=f.querySelector('video'), demo=f.querySelector('.xrm-demo');
+   let visible=false, manuallyPaused=false, autoPausing=false;
+   function sync(){
+     if(!visible || motion.matches){if(!v.paused){autoPausing=true;v.pause();} return;}
+     if(!manuallyPaused && !v.ended) v.play().catch(()=>{});
+   }
+   v.addEventListener('loadeddata',()=>{v.hidden=false;demo.hidden=true;});
+   v.addEventListener('error',()=>{demo.hidden=false;v.hidden=true;});
+   v.addEventListener('pause',()=>{if(!autoPausing&&!v.ended) manuallyPaused=true;autoPausing=false;});
+   v.addEventListener('play',()=>{manuallyPaused=false;});
+   const io=new IntersectionObserver(([e])=>{
+     visible=e.isIntersecting;
+     if(visible && !v.dataset.loaded){v.dataset.loaded='yes';v.preload='auto';v.load();}
+     sync();
+   },{threshold:.25});
+   io.observe(f);motion.addEventListener('change',sync);
+ });
+})();</script>"""
 
 REPORTS = (
-    ak_hero_center('Reports', 'Know how the week went by Monday.',
-                   'Leads, bookings, open quotes and unpaid invoices in one short report. See what needs you while there’s still time to act.',
-                   below=_xrm_dashboard(), cls='xrm-hero',
-                   after='<p class="xrm-problem">When the numbers live in three places, it’s easy to run on gut feel and find out how the month went after it’s over.</p>')
-    + _xrm_trends()
-    + _xrm_sources()
-    + _xrm_readthrough()
-    + _xrm_delivery()
-    + _xrm_sketches()
-    + '''<section class="xrm-statement"><div class="w"><p class="xcx-se">You can’t fix in May what you only find out about at tax time.</p></div></section>'''
-    + _xrm_fieldguide()
-    + ak_motion('.xrm-player', '.xrm-chart, .xrm-flow, .xrm-evidence, .xrm-case')
-    + CL + ak_js()
+    ak_hero_center('Reports','Know how the week went by Monday.',
+        'A full inbox can hide an empty calendar. Open one short report to see what turned into work, what went quiet and who needs a call.',
+        below=_xrm_movie('monday',_xrm_issue(),'.xrm-qopen','.xrm-mara','Inside the Monday report','Open the quote list and follow one estimate back to the conversation.'),cls='xrm-hero')
+    + _xrm_signal()
+    + '<section class="xrm-origin"><div class="w"><header>'+ak_h('Which calls became jobs?', 'Follow one back to the source.')
+    + '<p>Local search brought in 13 enquiries. Eight made it onto the calendar. Open one of those bookings to see how a call and a photo became a single job.</p></header>'
+    + _xrm_movie('sources',_xrm_sources(),'.xrm-local','.xrm-lee','From lead source to booked job','Open local search, select Lee’s booking, and trace it back to the first call.')+'</div></section>'
+    + _xrm_receipt()+_xrm_delivery()
+    + '<section class="xrm-statement"><div class="w"><p class="xcx-se">You shouldn’t have to wait for tax time to find out how May went.</p></div></section>'
+    + _xrm_guide()+ak_motion('.xrm-demo','.xrm-graph,.xrm-receipt,.xrm-sketch')+CL+ak_js()+_XRM_VIDEO_JS
 )
