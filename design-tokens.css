@@ -1,0 +1,18 @@
+/* Shared by the Cinder marketing site and the client workspace. */
+:root {
+  --c-white: #fff;
+  --c-canvas: #f8f9fc;
+  --c-rail: #f7f8fb;
+  --c-line: #e6e9f0;
+  --c-line-strong: #d7dce7;
+  --c-ink: #161b26;
+  --c-muted: #4f596c;
+  --c-quiet: #616c81;
+  --c-blue: #254edb;
+  --c-blue-dark: #193aa9;
+  --c-blue-soft: #eaf0ff;
+  --c-hover: #eff2f8;
+  --c-control: 8px;
+  --c-card: 14px;
+  --c-shadow: 0 1px 2px #1628530b, 0 22px 56px -34px #1426585c;
+}
