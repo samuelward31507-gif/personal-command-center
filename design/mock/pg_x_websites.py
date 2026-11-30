@@ -36,7 +36,7 @@ def _xwz_hero():
               '<p class="xwz-l">What do you need?</p><div class="xwz-op"><u class="o0">New install</u><u class="o1">Repair</u><u class="o2">Not sure yet</u></div>'
               '<p class="xwz-l">Zip code</p><p class="xwz-in"><span class="xwz-z"></span></p><p class="xwz-l">Open this week</p><div class="xwz-ts">%s</div>'
               '<u class="xwz-bk">Book Wed, 2:00 PM</u><div class="xwz-ok"><i></i><b>You&rsquo;re booked</b><span>Wednesday at 2:00 PM. A reminder comes the night before.</span></div></div>' % times)
-    browser = ('<div class="xwz-br"><div class="xwz-bb"><i></i><i></i><i></i><p class="xwz-url"><span>ridgelineservices.com</span></p></div><div class="xwz-bv">%s%s</div></div>' % (_xwz_site(), drawer))
+    browser = ak_win('<div class="xwz-bv">%s%s</div>' % (_xwz_site(), drawer), who='Websites', cls='xwz-br')
     card = ('<div class="xwz-pop ak-h"><div class="xwz-ph">%s<b>Cinder Revenue</b><span>now</span></div><b>New estimate booked from your site</b>'
             '<p>Wed 2:00 PM &middot; New install &middot; 80920</p><div class="xwz-pc">%s%s</div></div>' % (_MK, aw_chip('On your calendar', 'g'), aw_chip('Reminder set', 'b')))
     steps = [['wait', 800], ['move', '.xwz-cta', 900], ['click', '.xwz-cta'], ['add', '.xwz-bv', 'open', 800], ['move', '.xwz-op .o0', 600], ['click', '.xwz-op .o0'], ['add', '.xwz-op .o0', 'k', 300],
@@ -79,8 +79,8 @@ def _xwz_anat():
                 '<div class="xwz-rv"><p>&#9733;&#9733;&#9733;&#9733;&#9733; <b>4.9</b> from 212 reviews</p><span>&ldquo;Booked online Sunday night, they were here Tuesday morning.&rdquo;</span></div>')
     work = reg(3, '<i class="xwz-gl s"></i><div class="xwz-g3"><i></i><i></i><i></i></div>', '<p class="xwz-rw">Recent work</p><div class="xwz-g3 r">%s</div>' % tiles)
     speed = '<div class="xwz-spd"><i></i><b>Loads in 0.9 s</b><span>on a phone, on 4G</span></div>'
-    vis = ('<div class="xwz-av"><div class="xwz-asc"><div class="xwz-bb"><i></i><i></i><i></i><p class="xwz-url"><span>ridgelineservices.com</span></p></div>'
-           '<div class="xwz-apg">%s<div class="xwz-ah"><div class="xwz-ahl">%s%s</div>%s</div>%s</div>%s</div></div>' % (nav, head, cta, proof, work, speed))
+    vis = (('<div class="xwz-av"><div class="xwz-asc"><div class="zz-bar"><i></i><i></i><i></i>%s<b>Cinder Revenue</b><em>Websites</em></div>' % _MK)
+           + '<div class="xwz-apg">%s<div class="xwz-ah"><div class="xwz-ahl">%s%s</div>%s</div>%s</div>%s</div></div>' % (nav, head, cta, proof, work, speed))
     return ak_story('Every part of the page has one job.', 'Get the right person to book.', _XWZ_ANAT, vis, cls='xwz-st2')
 _XWZ_MAPJS = """<script>(function(){var sv=document.querySelector('.xwz-mp');if(!sv)return;var ln=sv.querySelectorAll('.ln path'),lf=sv.querySelectorAll('.lf'),nd=sv.querySelectorAll('.nd'),dot=sv.querySelector('.xwz-dot');
 if(matchMedia('(prefers-reduced-motion: reduce)').matches){dot.style.display='none';return}

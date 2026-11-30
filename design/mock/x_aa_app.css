@@ -26,3 +26,6 @@
 .aw-sd .bz-ic{display:inline-grid;place-items:center;width:16px!important;height:16px!important;padding:0!important;margin:0!important;background:none!important;box-shadow:none!important;border-radius:0!important;color:#7a828e}
 .aw-sd .bz-ic svg{width:16px;height:16px}.aw-sd li.on .bz-ic{color:#1c1d1f}
 .aw-win{text-align:left;overflow:hidden}.aw-win .aw-w{border-radius:0;box-shadow:none;min-height:0}
+/* every product screen: thin black outline */
+.ak-win,.hm-w,.aw .aw-w,.xwz-asc{box-shadow:0 0 0 1.5px #1c1d1f,0 30px 60px -34px rgba(18,20,23,.32)!important}
+.xwz-asc .zz-bar{border-radius:12px 12px 0 0}

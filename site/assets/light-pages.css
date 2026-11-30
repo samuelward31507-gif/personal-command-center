@@ -6285,6 +6285,9 @@ span.bz-ic>svg{display:block;margin:auto}
 .aw-sd .bz-ic{display:inline-grid;place-items:center;width:16px!important;height:16px!important;padding:0!important;margin:0!important;background:none!important;box-shadow:none!important;border-radius:0!important;color:#7a828e}
 .aw-sd .bz-ic svg{width:16px;height:16px}.aw-sd li.on .bz-ic{color:#1c1d1f}
 .aw-win{text-align:left;overflow:hidden}.aw-win .aw-w{border-radius:0;box-shadow:none;min-height:0}
+/* every product screen: thin black outline */
+.ak-win,.hm-w,.aw .aw-w,.xwz-asc{box-shadow:0 0 0 1.5px #1c1d1f,0 30px 60px -34px rgba(18,20,23,.32)!important}
+.xwz-asc .zz-bar{border-radius:12px 12px 0 0}
 /* ===== After hours, light and product-led (xh) ===== */
 .xh-h .ak-hsi{background:linear-gradient(180deg,#fff 0,#fff 55%,#f1f3fb 100%)}
 .xh-hv{display:flex;flex-direction:column;align-items:stretch}
@@ -8033,6 +8036,7 @@ u.ak-chip{text-decoration:none}
 .xwz-nm{left:-32px;top:2px}.xwz-rg.cb .xwz-nm{left:auto;right:-32px;top:6px}.xwz-rg.nb .xwz-nm{right:-12px;top:-12px}.xwz-rg.g2 .xwz-nm{left:-12px;top:-12px}.xwz-rg.g3 .xwz-nm{left:-12px;top:-12px}
 .xwz-st2.sk4 .xwz-asc{transform:scale(1.12)}
 @media(max-width:760px){.xwz-nm{left:-10px;top:-10px}.xwz-st2.sk4 .xwz-asc{transform:scale(1.02)}}
+@media(max-width:760px){.xwz-asc .xwz-rv{display:block}.xwz-av{align-items:flex-start;padding:12px}.xwz-asc{transform:scale(.86);transform-origin:50% 0}.xwz-st2.sk4 .xwz-asc{transform:scale(.88)}.xwz-g3 .xwz-tl span{display:none}}
 .xu-h .ak-hsv{background:none!important;box-shadow:none!important}
 .xu-pl{width:100%}
 .xu-hw{display:grid;grid-template-columns:minmax(0,1fr) 260px;min-height:420px;text-align:left}
