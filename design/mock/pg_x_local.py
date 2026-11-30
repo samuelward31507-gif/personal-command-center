@@ -46,35 +46,31 @@ def _xls_three():
             '<div class="xlz-thr"><div class="xlz-ls"><p class="xlz-lq">%s<span>repair service near me</span></p>%s</div><p class="xwz-cap">Fig. 1 &nbsp;Results for a nearby search, example names</p></div></div>%s</section>'
             % (ak_h('Most people pick from the first few.', 'If you are not near the top, you are not on the list.'), ak_ic('search', ''), rows, _XLZ_THJS))
 def _xls_grid():
-    import random
-    rnd = random.Random(7); N = 7
-    ranks = []
-    for y in range(N):
-        for x in range(N):
-            d = ((x - 3) ** 2 + (y - 3) ** 2) ** .5
-            w0 = min(20, int(9 + d * 2.2 + rnd.random() * 4)); w3 = max(1, int(1 + d * .9 + rnd.random() * 1.6))
-            ranks.append([w0, int(w0 * .72 + w3 * .28), int(w0 * .35 + w3 * .65), w3])
-    col = lambda r: 'g' if r <= 3 else ('o' if r <= 10 else 'r')
-    dots = ''
-    for k, rr in enumerate(ranks):
-        x, y = k % N, k // N
-        if (x, y) == (3, 3):
-            dots += '<div class="xlz-gd me" style="left:50%;top:50%"><i class="xlz-mepin"></i><b class="xlz-melb">Your business</b></div>'
-            continue
-        dots += '<div class="xlz-gd" style="left:%.2f%%;top:%.2f%%">%s</div>' % (8 + x * 14, 8 + y * 14, ''.join('<i class="l%d %s">%s</i>' % (j, col(r), r if r < 20 else '20+') for j, r in enumerate(rr)))
-    streets = ('<svg class="xlz-sts" viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M0,22 C30,20 60,30 100,26"/><path d="M0,58 C25,62 55,50 100,56"/><path d="M0,84 L100,80"/>'
-               '<path d="M18,0 C20,40 14,70 20,100"/><path d="M47,0 C50,30 46,64 52,100"/><path d="M78,0 C74,34 82,70 76,100"/><path d="M0,40 L35,0" class="t"/><path d="M60,100 L100,64" class="t"/></svg>')
-    stack = lambda cls, vals: '<div class="xlz-sk %s">%s</div>' % (cls, ''.join('<b class="a%d">%s</b>' % (j, v) for j, v in enumerate(vals)))
-    top3 = ['0 of 48', '6 of 48', '19 of 48', '34 of 48']
-    side = ('<div class="xlz-gs"><div class="xlz-gc"><span class="xlz-gl">Average position</span>%s'
-            '<div class="xlz-seg">%s</div><div class="xlz-gr"><span>Shown</span>%s</div><div class="xlz-gr"><span>Spots where you are top 3</span>%s</div></div>'
-            '<p class="xlz-lgd"><i class="g"></i>Top 3 <i class="o"></i>4 to 10 <i class="r"></i>Further down</p></div>'
-            % (stack('xlz-big2', ['14.2', '9.8', '5.1', '2.4']), ''.join('<i class="w%d"></i>' % k for k in range(12)),
-               stack('xlz-sm', ['Week 1', 'Week 4', 'Week 8', 'Week 12']), stack('xlz-sm', top3)))
-    steps = [['wait', 1400], ['add', '.xlz-gw', 'xlz-q1', 1900], ['add', '.xlz-gw', 'xlz-q2', 1900], ['add', '.xlz-gw', 'xlz-q3', 4200]]
-    vis = '<div class="xlz-gw"><div class="xlz-gm">%s%s</div>%s</div>' % (streets, dots, side)
-    return ('<section class="xlz-dk"><div class="xcx-fl t"></div><div class="w xlz-dki"><div class="xlz-dkh"><p class="ak-dk">Where you show up</p><h2>Searched from every street.<br>Found from more of them.</h2>'
-            '<p class="xwz-dks">Each circle is someone searching from that spot. The number is where you came up for them. Example business, sample data.</p></div>%s</div><div class="xcx-fl b"></div></section>'
+    import math
+    cx, cy = 500, 290
+    rings = [(62, '1 mi'), (128, '3 mi'), (196, '6 mi'), (262, '10 mi')]
+    rg = ''.join('<circle class="xlz-ring" cx="%d" cy="%d" r="%d"/><text class="xlz-rl" x="%d" y="%d">%s</text>' % (cx, cy, r, cx + 6, cy - r - 6, t) for r, t in rings)
+    towns = [('Woodmoor', 40, 56, 1), ('Monument', 215, 70, 1), ('Palmer Lake', 300, 112, 2), ('Gleneagle', 130, 120, 2), ('Black Forest', 25, 178, 3), ('Briargate', 250, 184, 3), ('Colorado Springs', 165, 186, 3), ('Peyton', 80, 246, 4), ('Fountain', 200, 244, 4)]
+    tw = ''
+    for n, ang, r, k in towns:
+        x = cx + r * math.cos(math.radians(ang - 90)); y = cy + r * math.sin(math.radians(ang - 90))
+        if y > 560: continue
+        anchor = 'start' if x >= cx else 'end'; dx = 12 if x >= cx else -12
+        tw += '<g class="xlz-tn xlz-k%d"><circle cx="%.1f" cy="%.1f" r="5"/><text x="%.1f" y="%.1f" text-anchor="%s">%s</text></g>' % (k, x, y, x + dx, y + 4, anchor, n)
+    svg = ('<svg class="xlz-rad" viewBox="0 0 1000 580"><circle class="xlz-cov" cx="%d" cy="%d" r="262"/>%s'
+           '<line class="xlz-ax" x1="%d" x2="%d" y1="%d" y2="%d"/><line class="xlz-ax" x1="%d" x2="%d" y1="%d" y2="%d"/>%s'
+           '<circle class="xlz-me1" cx="%d" cy="%d" r="9"/><circle class="xlz-me2" cx="%d" cy="%d" r="16"/><text class="xlz-mt" x="%d" y="%d" text-anchor="middle">You</text></svg>'
+           % (cx, cy, rg, cx - 290, cx + 290, cy, cy, cx, cx, cy - 290, cy + 290, tw, cx, cy, cx, cy, cx, cy + 34))
+    stats = ('<div class="xlz-rs"><div><span>Week</span><b class="xlz-wv">1</b></div><div><span>Top 3 within</span><b class="xlz-mv">1 mile</b></div>'
+             '<div><span>Towns where you show up first</span><b class="xlz-tv">0 of 9</b></div></div>')
+    bar = '<div class="xlz-wb">%s</div>' % ''.join('<i class="xlz-wi%d"></i>' % k for k in range(12))
+    steps = [['wait', 1300], ['add', '.xlz-rw', 'xlz-r1', 0], ['text', '.xlz-wv', '3', 0], ['text', '.xlz-mv', '2 miles', 0], ['text', '.xlz-tv', '2 of 9', 1900],
+             ['add', '.xlz-rw', 'xlz-r2', 0], ['text', '.xlz-wv', '6', 0], ['text', '.xlz-mv', '4 miles', 0], ['text', '.xlz-tv', '4 of 9', 1900],
+             ['add', '.xlz-rw', 'xlz-r3', 0], ['text', '.xlz-wv', '9', 0], ['text', '.xlz-mv', '7 miles', 0], ['text', '.xlz-tv', '7 of 9', 1900],
+             ['add', '.xlz-rw', 'xlz-r4', 0], ['text', '.xlz-wv', '12', 0], ['text', '.xlz-mv', '10 miles', 0], ['text', '.xlz-tv', '9 of 9', 4200]]
+    vis = '<div class="xlz-rw">%s%s%s</div>' % (svg, bar, stats)
+    return ('<section class="xlz-dk"><div class="xcx-fl t"></div><div class="w xlz-dki"><div class="xlz-dkh"><p class="ak-dk">Where you show up</p><h2>Found first,<br>further from home.</h2>'
+            '<p class="xwz-dks">The shaded area is where you come up in the top three when someone nearby searches. It grows as the listing stays active. Example business, sample data.</p></div>%s</div><div class="xcx-fl b"></div></section>'
             % ak_play(vis, steps, cls='xlz-gp'))
 def _xls_listing():
     items = [('Service area set to the towns you want', 1), ('Every service listed, with a line on each', 1), ('Hours right, holidays included', 1), ('Photos from the last month', 0), ('Questions answered', 0), ('A post from this week', 0), ('Replies on every review', 0)]
