@@ -8,7 +8,7 @@ def _xjp_hero():
     outs = ''.join('<div class="xjp-o ak-card ak-h o%d">%s<div><b>%s</b><span>%s</span></div></div>' % (k, _xjp_pic(0), t, x) for k, (t, x) in enumerate(
         [('Google profile', 'New install, finished today in Monument.'), ('Your site gallery', 'Full install &middot; Monument'), ('Facebook and Instagram', 'Another one done. Full install in Monument.')]))
     steps = [['wait', 700], ['move', '.xjp-sh', 800], ['click', '.xjp-sh'], ['add', '.xjp-cam', 'snap', 700], ['add', '.xjp-cap', 'on', 300],
-             ['type', '.xjp-ct', 'New install, finished today in Monument. Cedar, black caps, gate on the side.', 22], ['add', '.o0', 'on', 400], ['add', '.o1', 'on', 400], ['add', '.o2', 'on', 3400]]
+             ['type', '.xjp-ct', 'New install, finished today in Monument. Clean finish, done in a day.', 22], ['add', '.o0', 'on', 400], ['add', '.o1', 'on', 400], ['add', '.o2', 'on', 3400]]
     return ak_play('<div class="xjp-hw"><div class="xjp-l">%s%s</div><div class="xjp-r">%s</div></div>' % (cam, cap, outs), steps, cls='xjp-pl')
 def _xjp_gallery():
     days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Mon', 'Wed', 'Thu', 'Fri']
@@ -30,7 +30,7 @@ def _xjz_hero():
     body = '<div class="xjz-hg"><div class="xjz-il"><p class="xcq-lb">From the crew</p>%s</div>%s</div>' % (inbox, main)
     inner = aw('Job photos', 'Job photos <span>/</span> <b>Full install, Monument</b>', body, aw_chip('Auto-post on', 'g') + aw_btn('Hold for my OK'), frame='win')
     steps = [['wait', 700], ['add', '.xjz-in.xjz-new', 'xjz-on', 700], ['add', '.xjz-ck.c0', 'xjz-on', 450], ['add', '.xjz-ck.c1', 'xjz-on', 450], ['add', '.xjz-ck.c2', 'xjz-on', 700],
-             ['type', '.xjz-ct', 'Another one done. New install in Monument this week, clean lines and a gate on the side.', 18],
+             ['type', '.xjz-ct', 'Another one done. New install in Monument this week, clean lines and a tidy finish.', 18],
              ['add', '.xjz-ds.d0', 'xjz-on', 0], ['text', '.xjz-ds.d0 .xjz-st', 'Posted', 600], ['add', '.xjz-ds.d1', 'xjz-on', 0], ['text', '.xjz-ds.d1 .xjz-st', 'Posted', 600],
              ['add', '.xjz-ds.d2', 'xjz-on', 0], ['text', '.xjz-ds.d2 .xjz-st', 'Posted', 0], ['text', '.xjz-in.xjz-new .xjz-sub', 'Posted to 3 places', 3800]]
     return ak_play(inner, steps, cls='xjz-pl')
@@ -94,7 +94,7 @@ def _xjz_year():
             '<div class="xjz-ym">%s</div><p class="xjz-yl"><i></i>No post <i class="p1"></i>1 <i class="p2"></i>2 <i class="p3"></i>3 or more &nbsp;&middot;&nbsp; Example business, sample data</p></div></div></section>'
             % (grid(.012, 'xjz-old'), grid(.5, 'xjz-new2'), months))
 def _xjz_approve():
-    items = [('Full install, Monument', 'Clean lines and a gate on the side.', 'ok', 0), ('Repair, Fountain', 'Two posts replaced, matched the old stain.', 'ok', 1), ('Install, Palmer Lake', 'Photo is blurry. Held back.', 'blur', 2), ('Install, Woodmoor', 'House number visible. Cropped out.', 'crop', 3)]
+    items = [('Full install, Monument', 'Clean lines and a tidy finish.', 'ok', 0), ('Repair, Fountain', 'Fixed in an afternoon, matched to the original.', 'ok', 1), ('Install, Palmer Lake', 'Photo is blurry. Held back.', 'blur', 2), ('Install, Woodmoor', 'House number visible. Cropped out.', 'crop', 3)]
     ico = {'ok': ak_ic('cam', ''), 'blur': ak_ic('moon', ''), 'crop': ak_ic('filter', '')}
     rows = ''.join('<div class="xjz-q q%d %s"><i class="xjz-qi">%s</i><div><b>%s</b><span>%s</span></div><div class="xjz-qa">%s</div></div>' % (k, c, ico[c], t, x,
                aw_chip('Held back', 'o') if c == 'blur' else (aw_chip('Cropped', 'b') if c == 'crop' else '<u class="cxa-bt p xjz-ap">Approve</u>')) for k, (t, x, c, v) in enumerate(items))
