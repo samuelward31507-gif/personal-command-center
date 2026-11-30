@@ -60,3 +60,37 @@ html body .crm-app-shell .u-page table.u-table tbody tr.is-on td {background:var
 html body .crm-app-shell .crm-shell-main :is(input,textarea,select):focus-visible {outline:2px solid var(--desk-blue);outline-offset:2px}
 html body .crm-app-shell :is(.pb-deal,.rel-actions a,.u-btn,.od-person,.rel-page nav a){transition:background-color 120ms ease,border-color 120ms ease,color 120ms ease}
 @media(prefers-reduced-motion:reduce){html body .crm-app-shell *,html body .crm-app-shell *::before,html body .crm-app-shell *::after{scroll-behavior:auto;transition-duration:0s;animation-duration:.01ms;animation-iteration-count:1}}
+
+/* The same display and UI families used in the public Attio reference. */
+@font-face {
+  font-family: "Cinder Inter Display";
+  src: url("../../../site/fonts/InterDisplay-SemiBold.woff") format("woff");
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+}
+html body .crm-app-shell :is(h1.u-title, .v5-h1, .rel-page h1, .od-head h1, .od-recordhead h2, .ask-hello) {
+  font-family: "Cinder Inter Display", var(--k-ff);
+  font-weight: 600;
+  letter-spacing: -.035em;
+}
+html body .crm-app-shell :is(.v5-card, .td-card, .pb-col, .u-dialog, .calendar-modal, .crm-modal, .cb-box) {
+  background-color: var(--desk-paper);
+  border: 1px solid var(--desk-rule);
+  border-radius: 10px;
+}
+html body .crm-app-shell :is(.u-dialog, .calendar-modal, .crm-modal, .cb-box) {
+  box-shadow: 0 16px 48px rgb(23 32 48 / 14%), 0 2px 8px rgb(23 32 48 / 6%);
+}
+html body .crm-app-shell :is(.cb-item.is-sel, .pb-col.is-over) {
+  background-color: var(--desk-selected);
+  color: var(--desk-blue);
+}
+html body .crm-app-shell .s5-meter i { background: var(--desk-blue); }
+html body .crm-app-shell .db-page { --acc: var(--desk-blue); }
+html body .crm-app-shell .pb-col-name::before { background: var(--st, var(--desk-muted)) !important; }
+html body .crm-app-shell .u-page :is(.u-fig-k, .v5-lab, .s5-leg, .pb-col-h) {
+  font-family: var(--k-ff);
+  letter-spacing: .005em;
+}
+html body .crm-app-shell .cb-group { color: var(--desk-muted); }
