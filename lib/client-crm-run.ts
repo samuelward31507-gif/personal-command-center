@@ -262,6 +262,7 @@ export async function assignCrew(sql: Sql, c: Client, threadId: string, member: 
   const m = typeof member === "string" && member ? team.find(x => digits10(x.cell) === digits10(member)) : null;
   if (member && !m) return { ok: false, error: "That person isn't on your team. Add them in Settings, Account." };
   const cell = m?.cell ?? "";
+  // Browser timestamps round-trip through Date and carry milliseconds only.
   const [row] = await sql`
     WITH job AS (
       UPDATE public.client_threads SET crew_member = ${cell}, updated_at = now()
@@ -273,7 +274,8 @@ export async function assignCrew(sql: Sql, c: Client, threadId: string, member: 
         AND (${expected?.estimate?.id ?? null}::uuid IS NULL OR EXISTS (
           SELECT 1 FROM public.client_appointments a WHERE a.id = ${expected?.estimate?.id ?? null}::uuid
             AND a.thread_id = ${t.id}::uuid AND a.project_id = ${c.projectId}::uuid AND a.status = 'booked'
-            AND a.starts_at = ${expected?.estimate?.start ?? null}::timestamptz AND a.crew_member = ${expected?.estimate?.member ?? null}
+            AND date_trunc('milliseconds', a.starts_at) = ${expected?.estimate?.start ?? null}::timestamptz
+            AND a.crew_member = ${expected?.estimate?.member ?? null}
             AND a.starts_at > now() - interval '2 hours'))
       RETURNING id, customer_name, details, install_on::text AS install_on, install_time
     ), estimates AS (

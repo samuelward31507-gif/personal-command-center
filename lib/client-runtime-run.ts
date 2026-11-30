@@ -99,8 +99,9 @@ export async function rescheduleAppointment(sql: Sql, c: Client, appointmentId: 
   const start = new Date(startIso);
   if (!Number.isFinite(start.getTime())) return { ok: false, error: "Pick a time." };
   if (start.getTime() < Date.now() - 3600000) return { ok: false, error: "That time has passed." };
-  const [a] = await sql`SELECT a.id, a.thread_id, a.starts_at, a.ends_at, a.event_id, t.customer_name, t.customer_phone, t.status, t.lang, t.details FROM public.client_appointments a JOIN public.client_threads t ON t.id = a.thread_id
-    WHERE a.id = ${appointmentId}::uuid AND a.project_id = ${c.projectId}::uuid AND a.status = 'booked'` as { id: string; thread_id: string; starts_at: string; ends_at: string; event_id: string; customer_name: string; customer_phone: string; status: string; lang: Lang; details: unknown }[];
+  // Keep the exact database timestamp for the concurrent-update check after calendar I/O.
+  const [a] = await sql`SELECT a.id, a.thread_id, a.starts_at, a.starts_at::text AS starts_at_exact, a.ends_at, a.event_id, t.customer_name, t.customer_phone, t.status, t.lang, t.details FROM public.client_appointments a JOIN public.client_threads t ON t.id = a.thread_id
+    WHERE a.id = ${appointmentId}::uuid AND a.project_id = ${c.projectId}::uuid AND a.status = 'booked'` as { id: string; thread_id: string; starts_at: string; starts_at_exact: string; ends_at: string; event_id: string; customer_name: string; customer_phone: string; status: string; lang: Lang; details: unknown }[];
   if (!a) return { ok: false, error: "That estimate isn't open." };
   const label = slotLabel(start.toISOString(), tzOf(c), a.lang === "es" ? "es" : "en");
   const previous = new Date(a.starts_at);
@@ -122,7 +123,7 @@ export async function rescheduleAppointment(sql: Sql, c: Client, appointmentId: 
   }
   const [moved] = await sql`UPDATE public.client_appointments SET starts_at = ${start.toISOString()}::timestamptz,
       ends_at = ${end.toISOString()}::timestamptz, event_id = ${eventId}, reminded_at = NULL
-    WHERE id = ${a.id}::uuid AND project_id = ${c.projectId}::uuid AND status = 'booked' AND starts_at = ${previous.toISOString()}::timestamptz RETURNING id`;
+    WHERE id = ${a.id}::uuid AND project_id = ${c.projectId}::uuid AND status = 'booked' AND starts_at = ${a.starts_at_exact}::timestamptz RETURNING id`;
   if (!moved) return { ok: false, error: "That estimate changed. Close this form and check the calendar before trying again." };
   await log(sql, c, a.thread_id, "out", "system", `Estimate moved to ${label}.`);
   let texted = false;
