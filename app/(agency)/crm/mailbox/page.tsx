@@ -13,6 +13,9 @@ type Draft = {
   version: number;
   total: number;
 };
+type Edit = Pick<Draft, "subject" | "body" | "version">;
+type Automation = { enabled: boolean; perDay: number };
+const draftKey = (draft: Draft) => draft.id + "/" + draft.step;
 const labels: Record<string, string> = {
   intro: "Introduction",
   follow_up: "Follow-up",
@@ -33,18 +36,20 @@ async function post(url: string, data: unknown) {
   if (!res.ok) throw Error(result.error || "Could not complete this action.");
   return result;
 }
-function Message({
-  draft,
-  refresh,
-  onSave,
-}: {
+function Message({ draft, edit, onEdit, automation, refresh, onSave }: {
   draft: Draft;
-  refresh: () => void;
-  onSave: (d: Draft) => void;
+  edit?: Edit;
+  onEdit: (edit?: Edit) => void;
+  automation: Automation | null;
+  refresh: (notice: string) => void;
+  onSave: (draft: Draft) => void;
 }) {
-  const [subject, S] = useState(draft.subject),
-    [body, B] = useState(draft.body),
-    [version, V] = useState(draft.version);
+  const { subject, body, version } = edit ?? draft;
+  function update(changes: Partial<Pick<Edit, "subject" | "body">>) {
+    const next = { subject, body, version, ...changes };
+    onEdit(next.subject === draft.subject && next.body === draft.body ? undefined : next);
+    N("");
+  }
   const [busy, setBusy] = useState(false),
     [notice, N] = useState("");
   async function act(action: "rewrite" | "send" | "save" | "dismiss") {
@@ -60,7 +65,7 @@ function Message({
             "Return only the email body. Use the contact history and the existing intent: " +
             subject,
         });
-        B(result.draft);
+        update({ body: result.draft });
         N("Review the new wording and save your edits.");
       } else if (action === "send") {
         await post("/api/gmail/send", {
@@ -69,7 +74,8 @@ function Message({
           subject,
           body,
         });
-        refresh();
+        onEdit();
+        refresh("Email sent to " + draft.email + ".");
       } else {
         const result = await post("/api/email-drafts", {
           id: draft.id,
@@ -79,8 +85,8 @@ function Message({
           version,
           action,
         });
-        V(result.version);
-        if (action === "dismiss") refresh();
+        onEdit();
+        if (action === "dismiss") refresh("Draft dismissed for " + draft.email + ".");
         else {
           onSave({ ...draft, subject, body, version: result.version });
           N("Edits saved.");
@@ -97,6 +103,11 @@ function Message({
       <header>
         <span className={"mb-pill " + draft.step}>{labels[draft.step]}</span>
         <p>{reason[draft.step]}</p>
+        <div className="mb-delivery">{draft.step !== "intro"
+          ? "Scheduled follow-up · Checked on weekday mornings after Gmail syncs."
+          : automation === null ? "Introduction · Sending settings unavailable."
+          : automation.enabled ? `Autopilot on · Up to ${automation.perDay} introductions per day across your workspace.`
+          : "Manual send · Autopilot for introductions is off."}</div>
       </header>
       <h2>{draft.company}</h2>
       <p className="mb-address">To {draft.email}</p>
@@ -106,7 +117,7 @@ function Message({
           <input
             value={subject}
             maxLength={200}
-            onChange={(e) => S(e.target.value)}
+            onChange={(e) => update({ subject: e.target.value })}
           />
         </label>
         <label>
@@ -115,7 +126,7 @@ function Message({
             rows={10}
             value={body}
             maxLength={10000}
-            onChange={(e) => B(e.target.value)}
+            onChange={(e) => update({ body: e.target.value })}
           />
         </label>
         <div className="mb-tools">
@@ -130,7 +141,7 @@ function Message({
           <button onClick={() => act("dismiss")}>Dismiss</button>
         </div>
       </fieldset>
-      <p role="status">{busy ? "Working…" : notice}</p>
+      <p role="status">{busy ? "Working…" : notice || (edit ? "Unsaved edits · Save to update the outgoing email." : "")}</p>
       <Link href={"/crm?contact=" + draft.id}>Open contact history ↗</Link>
     </section>
   );
@@ -142,6 +153,9 @@ export default function DraftInbox() {
     [rev, reload] = useState(0),
     [loading, L] = useState(true),
     [error, E] = useState("");
+  const [edits, setEdits] = useState<Record<string, Edit>>({});
+  const [automation, setAutomation] = useState<Automation | null>(null);
+  const [confirmation, setConfirmation] = useState("");
   useEffect(() => {
     let active = true;
     L(true);
@@ -150,6 +164,7 @@ export default function DraftInbox() {
       .then((d) => {
         if (active) {
           setRows(d.rows);
+          setAutomation(d.automation);
           select("");
           if (!d.rows.length && offset) setOffset(0);
         }
@@ -176,6 +191,7 @@ export default function DraftInbox() {
         </div>
         <Link href="/crm/email#automation">Sending settings ↗</Link>
       </header>
+      {confirmation && <p className="mb-confirm" role="status">{confirmation}</p>}
       <div className="mb-window">
         <aside>
           <h2>
@@ -196,7 +212,7 @@ export default function DraftInbox() {
                 </i>
                 <span>
                   <strong>{r.company || r.email}</strong>
-                  <small>{r.subject}</small>
+                  <small>{edits[draftKey(r)] ? "Unsaved · " + edits[draftKey(r)].subject : r.subject}</small>
                 </span>
               </button>
             ))}
@@ -229,10 +245,18 @@ export default function DraftInbox() {
           <Message
             key={draft.id + draft.step}
             draft={draft}
+            automation={automation}
+            edit={edits[draftKey(draft)]}
+            onEdit={(edit) => setEdits(old => {
+              const next = { ...old };
+              if (edit) next[draftKey(draft)] = edit;
+              else delete next[draftKey(draft)];
+              return next;
+            })}
             onSave={(next) =>
               setRows((old) => old.map((r) => (r.id === next.id ? next : r)))
             }
-            refresh={() => reload(rev + 1)}
+            refresh={notice => { setConfirmation(notice); reload(n => n + 1); }}
           />
         ) : (
           <div className="mb-empty">

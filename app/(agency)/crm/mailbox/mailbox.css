@@ -195,3 +195,6 @@
     margin: 6px 0;
   }
 }
+
+.mb-delivery { margin-top: 12px; border-left: 3px solid #b4a4eb; padding: 5px 10px; color: #544575; font-size: 13px; line-height: 1.5; }
+.mb-confirm { color: #236651; background: #ecf7f1; border-radius: 7px; padding: 10px 14px; overflow-wrap: anywhere; }
