@@ -47,7 +47,7 @@ INTEGRATIONS = (
     </div></section>'''
     + f'''<section class="xtc-route"><div class="w">
         {ak_h('Follow one enquiry', 'from first reply to paid.')}
-        <svg class="xtc-connector" viewBox="0 0 750 32" fill="none" aria-hidden="true"><g stroke="currentColor" stroke-width="1.5">
+        <svg class="xtc-connector" viewBox="0 0 750 32" preserveAspectRatio="none" fill="none" aria-hidden="true"><g stroke="currentColor" stroke-width="1.5">
         <path d="M125 16h500"/><circle cx="125" cy="16" r="5"/><circle cx="375" cy="16" r="5"/><circle cx="625" cy="16" r="5"/>
         </g></svg><ol><li>{ak_ic('msg')}<b>Inbox</b><p>One conversation per customer, with replies in seconds.</p></li>
         <li>{ak_ic('cal')}<b>Calendar</b><p>The booked estimate lands in Google Calendar and Jobber if you use it.</p></li>

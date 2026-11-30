@@ -1,7 +1,7 @@
 """Reports opens on decisions, then shows lead trends, delivery and setup."""
 AKNEW.add('reports')
 
-_XRM_METRICS = [('Leads in', '24'), ('Jobs booked', '14'), ('Quotes open', '7'), ('Invoices past due', '3')]
+_XRM_METRICS = [('Leads in', '24'), ('Jobs booked', '14'), ('Quotes open', '7'), ('Money owed', '$3,840')]
 _XRM_SOURCES = [('Local search', 13, 8), ('Repeat customers', 7, 4), ('Referrals', 4, 2)]
 
 def _xrm_dashboard():
