@@ -47,11 +47,16 @@ def _xta_day():
           (14.9, 'What do we leave with them?', 1), (15.8, 'Who signs off the job?', 1)]
     hrs = ''.join('<span style="left:%.2f%%">%s</span>' % ((h - 7) * 10, l) for h, l in [(7, '7 AM'), (9, '9'), (11, '11'), (13, '1 PM'), (15, '3'), (17, '5 PM')])
     dots = ''.join('<i class="xta-dq %s" style="left:%.2f%%;--d:%dms" title="%s"><u>%s</u></i>' % ('a' if auto else 'y', (h - 7) * 10, k * 90, t, t) for k, (h, t, auto) in enumerate(qs))
+    fmt = lambda h: '%d:%02d %s' % ((int(h) - 1) % 12 + 1, round((h % 1) * 60), 'AM' if h < 12 else 'PM')
+    need = ''.join('<p class="xta-qy"><em>%s</em>%s</p>' % (fmt(h), t) for h, t, a in qs if not a)
+    auto = ''.join('<span style="--d:%dms">%s</span>' % (k * 70, t) for k, (h, t, a) in enumerate([q for q in qs if q[2]]))
     return ('<section class="xta-dk"><div class="xcx-fl t"></div><div class="w xta-dki"><div class="xta-dkh"><p class="ak-dk">A normal Tuesday</p><h2>Fourteen questions.<br>Three needed you.</h2>'
-            '<p class="xwz-dks">Every dot is the crew asking something. Grey ones were answered from your playbook. Example business, sample data.</p></div>'
+            '<p class="xwz-dks">Every dot is the crew asking something. Most were answered from your playbook without reaching you. Example business, sample data.</p></div>'
             '<div class="xta-dy xjz-anim"><div class="xta-dl"><p class="xta-dlh"><span>To you</span><b class="xta-n1">14</b><b class="xta-n2">3</b></p></div>'
             '<div class="xta-tr"><div class="xta-ln"></div>%s<div class="xta-hr">%s</div></div>'
-            '<p class="xta-lg"><span><i class="y"></i>Needed you</span><span><i class="a"></i>Answered from the playbook</span></p></div></div><div class="xcx-fl b"></div></section>' % (dots, hrs))
+            '<p class="xta-lg"><span><i class="y"></i>Needed you</span><span><i class="a"></i>Answered from the playbook</span></p>'
+            '<div class="xta-qx xjz-anim"><div><p class="xta-qh"><b>3</b>needed you</p>%s</div><div><p class="xta-qh"><b>11</b>answered from your playbook</p><div class="xta-qa">%s</div></div></div>'
+            '</div></div><div class="xcx-fl b"></div></section>' % (dots, hrs, need, auto))
 
 def _xta_story_vis():
     shelf = ''.join('<div class="xta-bk b%d">%s<b>%s</b><span>%s</span></div>' % (k, ak_ic(ic, ''), t, x) for k, (ic, t, x) in enumerate(_XTA_DOCS))
