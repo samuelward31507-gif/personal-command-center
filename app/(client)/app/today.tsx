@@ -330,7 +330,7 @@ export function TodayScreen({ d, biz, go, wide, api, project, ask, toast, reload
   const dateLong = new Date(noon(today)).toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric" });
   const startBtn = lead ? <button type="button" className="k-btn pri" onClick={lead.go}>Start with {first(whoOf(lead)) || "the first one"}</button> : null;
 
-  return <div className="k-page">
+  return <div className="k-page k-today">
     <Head title="Today" icon="home" sub={dateLong} noViews actions={<><button type="button" className="k-btn" onClick={go.addLead}><Icon name="plus" size={14} />New lead</button>{startBtn}</>} />
     {ask && ask.q && <div className="k-body k-narrow" style={{ paddingBottom: 0 }}><AskBox api={api} project={project} ask={ask} d={d} go={go} /></div>}
     <div className="k-body k-narrow">

@@ -394,7 +394,7 @@ export default function CinderApp() {
       <button type="button" className="k-search" onClick={() => setSheet("cmd")}><Icon name="search" size={14} /><span>Search</span><kbd>⌘K</kbd></button>
       {(() => { const item = (s: typeof SECTIONS[number]) => { const on = here === s.k, n = counts[s.k];
           return <button key={s.k} type="button" className={"k-ri" + (on ? " on" : "")} aria-current={on ? "page" : undefined} onClick={() => goTab(s.k)}>
-            {s.c ? <span className="k-obj" style={{ background: s.c }} aria-hidden="true"><Icon name={s.ic} size={11} /></span> : <Icon name={s.ic} size={16} />}<span>{s.l}</span>{n ? <em className={s.k === "inbox" ? "hot" : ""}>{n}</em> : null}</button>; };
+            <Icon name={s.ic} size={16} /><span>{s.l}</span>{n ? <em className={s.k === "inbox" ? "hot" : ""}>{n}</em> : null}</button>; };
         const groups = [
           { title: "Workspace", items: places.filter(s => ["today", "inbox", "calendar", "numbers"].includes(s.k)) },
           { title: "Records", items: places.filter(s => ["jobs", "quotes", "customers", "invoices"].includes(s.k)) },
