@@ -27,12 +27,12 @@ export default function AutopilotPanel({ room, onRan }: { room: number; onRan?: 
   }
   if (!s) return null;
   const last = s.lastRun;
-  return <section className="u-sheet em-auto" aria-label="Autopilot">
+  return <section id="autopilot" className="u-sheet em-auto" aria-label="Autopilot">
     <div className="u-h2-row">
-      <h2 className="u-h2">Autopilot <span className="u-quiet">{s.enabled ? "on, weekdays 8am to 2pm" : "off"}</span></h2>
+      <h2 className="u-h2">Autopilot <span className="u-quiet">{s.enabled ? "on · hourly, 24/7" : "off"}</span></h2>
       <label className="em-auto-toggle"><input type="checkbox" checked={s.enabled} disabled={!!busy} onChange={e => void save({ enabled: e.target.checked })} /><span>{s.enabled ? "On" : "Off"}</span></label>
     </div>
-    <p className="u-note">Four times every weekday it checks every inbox for replies, writes a personal first line from each business's website, and sends new intros across your inboxes until it reaches today's goal or your inboxes are full. Follow-ups go out each morning. It never emails anyone you've talked to, anyone who replied, booked or asked to stop, or anyone parked.</p>
+    <p className="u-note">Turn this on once. Every hour, including nights and weekends, Cinder checks replies, sends due follow-ups, and introduces you to new prospects. It runs with the CRM closed. It never emails anyone you've talked to, anyone who replied, booked or asked to stop, or anyone parked.</p>
     <div className="u-row em-auto-row">
       <label>Intros per day <input type="number" min={5} max={200} step={5} value={s.perDay} disabled={!!busy} onChange={e => setS({ ...s, perDay: Number(e.target.value) })} onBlur={() => void save({ perDay: s.perDay })} /></label>
       <button type="button" className="u-btn u-btn-light" disabled={!!busy || room === 0} onClick={() => void run()}>{busy === "run" ? "Running…" : "Run now"}</button>

@@ -104,7 +104,7 @@ function Message({ draft, edit, onEdit, automation, refresh, onSave }: {
         <span className={"mb-pill " + draft.step}>{labels[draft.step]}</span>
         <p>{reason[draft.step]}</p>
         <div className="mb-delivery">{draft.step !== "intro"
-          ? "Scheduled follow-up · Checked on weekday mornings after Gmail syncs."
+          ? "Due follow-up · Sent during hourly Autopilot runs when enabled."
           : automation === null ? "Introduction · Sending settings unavailable."
           : automation.enabled ? `Autopilot on · Up to ${automation.perDay} introductions per day across your workspace.`
           : "Manual send · Autopilot for introductions is off."}</div>
@@ -191,7 +191,7 @@ export default function DraftInbox() {
         </div>
         <div className="mb-tools">
           <a href="/api/gmail/connect">Add Gmail inbox</a>
-          <Link href="/crm/email#automation">Sending settings ↗</Link>
+          <Link href="/crm/email#autopilot">Sending settings ↗</Link>
         </div>
       </header>
       {confirmation && <p className="mb-confirm" role="status">{confirmation}</p>}

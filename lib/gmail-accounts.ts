@@ -1,16 +1,9 @@
 // Sending inboxes: cold email rotates across every connected inbox, each under its own daily cap.
-// New inboxes warm up (10 a day, +10 each week, up to 40) so a fresh address doesn't land in spam.
 import type { NeonQueryFunction } from "@neondatabase/serverless";
 
 type Sql = NeonQueryFunction<false, false>;
 export const PER_INBOX_CAP = 40;
 export type Inbox = { email: string; refresh_token_enc: string; connected_at: string; ramp: boolean; is_main: boolean };
-
-export function inboxCap(i: { ramp: boolean; connected_at: string }, now = Date.now()): number {
-  if (!i.ramp) return PER_INBOX_CAP;
-  const weeks = Math.max(0, Math.floor((now - Date.parse(i.connected_at)) / (7 * 86400000)));
-  return Math.min(PER_INBOX_CAP, 10 + 10 * weeks);
-}
 
 /** The address a logged send went out from ("From: x" line); older logs have none. */
 export function senderOf(note: string): string | null {
@@ -30,10 +23,10 @@ export function countSends(notes: string[], inboxes: Inbox[]): Map<string, numbe
 }
 
 /** The inbox with the most room left today, or null when every inbox is at its cap. */
-export function pickInbox(inboxes: Inbox[], sent: Map<string, number>, now = Date.now()): Inbox | null {
+export function pickInbox(inboxes: Inbox[], sent: Map<string, number>): Inbox | null {
   let best: Inbox | null = null, room = 0;
   for (const i of inboxes) {
-    const left = inboxCap(i, now) - (sent.get(i.email.toLowerCase()) ?? 0);
+    const left = PER_INBOX_CAP - (sent.get(i.email.toLowerCase()) ?? 0);
     if (left <= 0) continue;
     // Most room wins; on a tie, spare the main inbox (it carries your real conversations).
     if (!best || left > room || (left === room && best.is_main && !i.is_main)) { best = i; room = left; }

@@ -1,7 +1,7 @@
 // Sending through the owner's connected Gmail. Shared by the Email page, the morning auto follow-ups and inbox replies.
 import type { NeonQueryFunction } from "@neondatabase/serverless";
 import { accessToken, buildRaw, classifyThread, complianceFooter, decryptToken, isEmail, type ThreadMessage } from "@/lib/gmail";
-import { inboxCap, inboxHealth, loadInboxes, mainOf, pickInbox, resting, senderOf, sendsToday, type Inbox } from "@/lib/gmail-accounts";
+import { PER_INBOX_CAP, inboxHealth, loadInboxes, mainOf, pickInbox, resting, senderOf, sendsToday, type Inbox } from "@/lib/gmail-accounts";
 import { recordVerdict } from "@/lib/gmail-sync";
 import { domainTakesMail } from "@/lib/mx-check";
 import type { WorkspaceSettings } from "@/lib/workspace";
@@ -69,7 +69,7 @@ export async function sendColdEmail(sql: Sql, o: string, ws: WorkspaceSettings, 
     const from = senderOf(prev.notes) ?? mainOf(inboxes)?.email.toLowerCase();
     acc = inboxes.find(i => i.email.toLowerCase() === from);
     if (!acc) return fail(`This thread started from ${from}, which isn't connected anymore. Connect it again on the Email page to send the follow-up.`, 409);
-    if ((sent.get(acc.email.toLowerCase()) ?? 0) >= inboxCap(acc)) return fail(`${acc.email} hit today's limit of ${inboxCap(acc)}. This follow-up goes tomorrow from the same inbox.`, 409);
+    if ((sent.get(acc.email.toLowerCase()) ?? 0) >= PER_INBOX_CAP) return fail(`${acc.email} hit today's limit of ${PER_INBOX_CAP}. This follow-up goes tomorrow from the same inbox.`, 409);
   } else {
     // A domain with no mail server is a certain bounce: never send, and note it so it isn't picked again.
     if (!(await domainTakesMail(c.email))) {
