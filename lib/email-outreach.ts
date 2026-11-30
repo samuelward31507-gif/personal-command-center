@@ -15,11 +15,11 @@ export const DEFAULT_TEMPLATES: Record<EmailStep, EmailTemplate> = {
     subject: "missed calls at {company}",
     body: `Hi {first_name},
 
-If a homeowner calls for an estimate while you're on a job, can they get on the calendar before you call back?
+If two quotes went quiet last month, would chasing them be worth more than bringing in two new leads?
 
-I set up a text that goes out when you miss the call. It asks what work they need and offers a time for an estimate. You get the job details before you pick up the phone.
+I offer a free audit for businesses like {company}. In 15 minutes, we walk through how a call becomes a paid job. Using your average job value and close rate, I’ll send you a short report showing where time or money may be slipping away and what I’d fix first.
 
-Would you like to see the text I'd use for {company}?
+Want me to send a couple of times?
 
 {my_name}
 {business}
@@ -29,11 +29,9 @@ Would you like to see the text I'd use for {company}?
     subject: "missed calls at {company}",
     body: `Hi {first_name},
 
-Here's the first text I'd try: “Sorry I missed you. What work did you have in mind, and what town is the job in?”
+One thing I’d look at with you is the last estimate you sent that never got an answer. Who followed up, and what would that job have been worth? That gives us a real number to work from.
 
-That gives you something to work with when you call back. If you'd like to see how the customer picks an estimate time, here's the walkthrough:
-
-{demo_link}
+That’s part of my free audit. You get the findings in writing, ranked by what’s worth fixing first. If you’d like to do it for {company}, reply with a day that works for a 15-minute call.
 
 {my_name}`,
   },
@@ -41,7 +39,9 @@ That gives you something to work with when you call back. If you'd like to see h
     subject: "missed calls at {company}",
     body: `Hi {first_name},
 
-I'll leave this with you. If you decide to change how {company} handles estimate calls after hours, I'd be happy to sketch out the first couple of texts.
+I’ll leave the free audit offer here. If you ever need to decide whether to spend more on leads or follow up on the ones you’ve already paid for, I can walk through your numbers and give you my recommendation in writing.
+
+Reply here if that decision comes up. The plan is yours to use.
 
 {my_name}`,
   },
@@ -54,11 +54,11 @@ export function hiringIntro(m: Merge, role: string): EmailTemplate {
     subject: fillTemplate(`your ${r.toLowerCase()} opening`, m),
     body: fillTemplate(`Hi {first_name},
 
-Saw {company} is hiring a ${r.toLowerCase()}. One part of the handoff I can help with is the call that comes in after the front desk closes.
+Saw {company} is hiring a ${r.toLowerCase()}. Before someone new takes over the phones, it can help to know which calls need a person and which callbacks keep piling up.
 
-I set up a text that asks the caller what they need. Whoever opens the next morning has a name, a number and a job to call back about.
+I offer a free 15-minute audit. We walk through a typical week, and I send you a short report on where the desk spends time and which handoff I’d fix first. You can put it straight into the new hire’s training.
 
-Would an example be useful while you're hiring?
+Would you like me to send a couple of times?
 
 {my_name}
 {business}
@@ -77,11 +77,11 @@ export const DETAILING_TEMPLATES: Record<EmailStep, EmailTemplate> = {
     subject: "past customers at {company}",
     body: `Hi {first_name},
 
-When a regular's car is due for another detail, does someone at {company} reach out, or do you wait for them to book again?
+When you’ve got an empty bay on Thursday, is it worth paying for a new booking or reaching out to customers who are due back?
 
-I help shops use the last service date to send a personal reminder to customers who've opted in. They can pick a time from the text.
+I offer a free audit for shops like {company}. On a 15-minute call we look at how customers book, what a detail is worth and how often people return. I’ll send you a short report with the numbers and the first change I’d make to fill those openings.
 
-Want me to send an example for an interior detail?
+Would you like a couple of times to choose from?
 
 {my_name}
 {business}
@@ -91,11 +91,9 @@ Want me to send an example for an interior detail?
     subject: "past customers at {company}",
     body: `Hi {first_name},
 
-For someone who's already had an interior detail, I'd keep the reminder simple: “How's the interior holding up? If it's ready for another clean, I can send over a few times.”
+One question I’d bring to the free audit: of the customers who had an interior detail last season, how many booked another one? Even a rough count and your usual ticket price help put a dollar figure on repeat work.
 
-Here's how booking from that text works:
-
-{demo_link}
+I’ll write up what I find and where I’d start. If that would help with planning the next slow week at {company}, reply with a day that works for 15 minutes.
 
 {my_name}`,
   },
@@ -103,7 +101,9 @@ Here's how booking from that text works:
     subject: "past customers at {company}",
     body: `Hi {first_name},
 
-I'll leave the reminder idea here. If you try it at {company}, I'd start with repeat customers who already book the same service. Their last visit gives you a reason to reach out.
+I’ll leave the free audit offer with you. If you’re weighing a promotion to fill the bays, I can help you compare it with inviting past customers back. You’ll have a written recommendation based on your own bookings.
+
+Reply here if you’d like to work through it together.
 
 {my_name}`,
   },
@@ -122,9 +122,9 @@ export const AFTER_CALL_TEMPLATES: Record<Track, EmailTemplate> = {
     subject: "missed calls at {company}",
     body: `Hi {first_name},
 
-I just tried calling {company}. I wanted to ask how you handle estimate requests when everyone's out on a job.
+I just tried calling {company} about a free audit I do for contractors. We spend 15 minutes tracing an estimate request from the first call through payment. I use your numbers to show which missed calls, open estimates or late invoices are worth tackling first.
 
-I set up a text that asks missed callers for the job details, so your callback can start with the work they need. Would it help if I sent an example?
+You keep the written plan. Would you like me to send a couple of times?
 
 {my_name}
 {business}
@@ -134,9 +134,9 @@ I set up a text that asks missed callers for the job details, so your callback c
     subject: "past customers at {company}",
     body: `Hi {first_name},
 
-I just tried calling {company} about repeat bookings. I help detailers send a reminder when a past customer is due for the same service again.
+I just tried calling about a free audit for {company}. We look at where bookings come from, how customers rebook and how much time the shop spends filling openings by hand.
 
-Would you like to see what that looks like from the customer's phone?
+After a 15-minute call, I send you a short report with the first change I’d make and what it could be worth. Interested? Reply here and I’ll send a couple of times.
 
 {my_name}
 {business}

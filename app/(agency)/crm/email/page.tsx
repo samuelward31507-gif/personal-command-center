@@ -21,7 +21,7 @@ type Mail = { id: string; threadId: string; from: string; addr: string; subject:
 const DAILY = 25;
 const STEPS: { key: EmailStep; label: string }[] = [{ key: "intro", label: "First email" }, { key: "follow_up", label: "Follow-up" }, { key: "breakup", label: "Last try" }];
 const STOP = new Set(["do_not_contact", "not_interested", "not_a_fit", "meeting_booked", "wrong_contact"]);
-const KEY = "cinder.email.templates.v7";
+const KEY = "cinder.email.templates.v8";
 const sleep = (ms: number) => new Promise(r => setTimeout(r, ms));
 /** Seconds to wait between bulk sends. A steady trickle looks like a person; a burst looks like a blast. */
 const GAP = [15, 30] as const;
@@ -41,11 +41,23 @@ const previousBodies = {
     "breakup": "69cef0633e4b85373f743b2209afa16e46b87d9727c5e0d9ce5c05a03183fded"
   }
 };
+const v7Bodies = {
+  "trades": {
+    "intro": "3c4706c7d841e8fb616f5f9ed499f64d3d980fb49aa1ef997ef4935d33d706ac",
+    "follow_up": "55270612db8e1aa60861254c0ea321e3574dab1f1de813d20b5d53948a9881b6",
+    "breakup": "4281eb6dabfd0f4db0552599cb2bdc0eae7902c16a65695fe03fec1a0b859412"
+  },
+  "detailing": {
+    "intro": "0a8e9f3cd6fb32dead430dc0238b803a83735978b6a541a196605fa53e59b97d",
+    "follow_up": "7dac70dddb8ea42a46931ced5b22deb30192b4954ec53e6abc6ac0e8c0ee7d87",
+    "breakup": "990b852f455941f67866651c8401f05262d7538376706bc5da8c047d3f97be26"
+  }
+};
 async function loadTemplates(): Promise<Sets> {
   try {
     const raw = localStorage.getItem(KEY);
     if (raw) return JSON.parse(raw);
-    const previous = JSON.parse(localStorage.getItem("cinder.email.templates.v6") || "null");
+    const previous = JSON.parse(localStorage.getItem("cinder.email.templates.v7") || localStorage.getItem("cinder.email.templates.v6") || "null");
     if (!previous) return TEMPLATE_SETS;
     const next = structuredClone(TEMPLATE_SETS);
     for (const track of Object.keys(next) as Track[]) {
@@ -55,7 +67,7 @@ async function loadTemplates(): Promise<Sets> {
         if (typeof saved?.body !== "string") continue;
         const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(saved.body));
         const hex = Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, "0")).join("");
-        if (hex !== previousBodies[track][key]) next[track][key].body = saved.body;
+        if (hex !== previousBodies[track][key] && hex !== v7Bodies[track][key]) next[track][key].body = saved.body;
       }
     }
     localStorage.setItem(KEY, JSON.stringify(next));

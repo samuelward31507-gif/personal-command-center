@@ -62,7 +62,7 @@ function Message({ draft, edit, onEdit, automation, refresh, onSave }: {
           channel: "email",
           goal: draft.step === "intro" ? "Start a conversation" : "Follow up",
           note:
-            "Return only the email body. Use the contact history and the existing intent: " +
+            "Return only the email body. Offer the free 15-minute business audit. Explain one reason it matters to this contact, the written plan they keep, and invite a reply. Use only supported facts. Subject: " +
             subject,
         });
         update({ body: result.draft });

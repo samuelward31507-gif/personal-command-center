@@ -47,22 +47,18 @@ export function buildDraft(kind: DraftKind, i: DraftInput): { subject?: string; 
     case "info_email":
       return { subject: `The estimate request we discussed`, body: `Hi${name},
 
-Thanks for the call.${pain} Here's what a homeowner would see after a missed call to ${displayCompany(co) || co}:
+Thanks for the call.${pain} I’d like to offer ${displayCompany(co) || co} a free audit. We’ll spend 15 minutes looking at how many requests turn into estimates, how many estimates turn into jobs and where follow-up might pay off.
 
-${video}
-
-They can describe the job and pick an available time. You get the details with the appointment. If you'd like to walk through one of your own estimate requests together, here's my calendar: ${i.bookingLink}
+I’ll send you a short report with the estimated dollar impact and the first fix I’d make. You can book the audit here: ${i.bookingLink}
 
 ${i.me}
 Cinder Revenue Company` };
     case "info_email_time":
       return { subject: "After-hours calls", body: `Hi${name},
 
-Thanks for talking today.${pain} Here's the part I'd start with: when someone calls after hours, a text asks what they need and lets them choose an available time. In the morning, you can see who's booked and who still needs a call.
+Thanks for talking today.${pain} My free audit would start with the work that follows you home: returning calls, finding estimate times and chasing payments.
 
-Here's the customer view: ${video}
-
-If you want to work out which calls should still come straight to you, you can pick a time here: ${i.bookingLink}
+In 15 minutes we can walk through a typical week. I’ll send you a written plan showing what takes the most time and what I’d change first. Pick a time for the audit here: ${i.bookingLink}
 
 ${i.me}
 Cinder Revenue Company` };
