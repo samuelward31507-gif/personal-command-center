@@ -698,9 +698,9 @@ CSS = r'''
 @keyframes hmup{from{opacity:0;transform:translateY(34px)}}@keyframes hmin{from{opacity:0;transform:translateY(8px)}}@keyframes hmwipe{from{clip-path:inset(-14px 100% -14px -14px)}to{clip-path:inset(-14px -14px -14px -14px)}}@keyframes hmfade{from{opacity:0}}
 .hm-b{display:flex;align-items:center;gap:8px;height:46px;padding:0 18px;border-bottom:1px solid var(--ln);background:#fafafa;font-size:13.5px}
 .hm-b i{width:11px;height:11px;border-radius:50%;background:#ff5f57}.hm-b i:nth-child(2){background:#febc2e}.hm-b i:nth-child(3){background:#28c840}.hm-b i:nth-child(3){margin-right:10px}.hm-b b{font-weight:600;white-space:nowrap}.hm-b .mk{width:17px;height:17px;flex:none}.hm-b span{color:var(--g2)}
-.hm-b em{margin-left:auto;font:500 11px/1 "Geist Mono",monospace;font-style:normal;color:#626872}
+.hm-b em{margin-left:auto;font:500 11px/1 "Geist Mono",monospace;font-style:normal;color:#515966}
 .hm-g{display:grid;grid-template-columns:clamp(230px,18vw,280px) minmax(0,1fr) clamp(270px,22vw,340px)}
-.hm-l{padding:22px 12px;border-right:1px solid var(--ln);background:#fafafa}.hm-l p,.hm-r>p{margin:0 10px 12px;font:500 10.5px/1 "Geist Mono",monospace;letter-spacing:.06em;text-transform:uppercase;color:#626872}
+.hm-l{padding:22px 12px;border-right:1px solid var(--ln);background:#fafafa}.hm-l p,.hm-r>p{margin:0 10px 12px;font:500 10.5px/1 "Geist Mono",monospace;letter-spacing:.06em;text-transform:uppercase;color:#515966}
 .hm-l div{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:10px 10px;border-radius:8px;font-size:14.5px;animation:hmin .5s calc(.5s + var(--k)*.07s) both}
 .hm-l div.on{background:#fff;box-shadow:0 0 0 1px var(--ln)}.hm-l b{font-weight:500;font-size:13px;white-space:nowrap}.hm-l b.f{color:var(--g3);font-weight:400}
 .hm-m{padding:26px clamp(22px,2.4vw,40px) 30px;min-width:0}
