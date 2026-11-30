@@ -1,6 +1,6 @@
 # Shared app window: the real Cinder app's sidebar and top bar around a product screen, so every panel shows the product itself. Prefix aw-.
 _AW_NAV = [('Today', 'home'), ('Inbox', 'msg'), ('Jobs', 'tool'), ('Quotes', 'doc'), ('Calendar', 'cal'), ('Money', 'cash'), ('Numbers', 'chart')]
-_AW_REC = [('Customers', 'user'), ('Service plans', 'repeat'), ('Campaigns', 'mail'), ('Local search', 'pin'), ('Job photos', 'cam')]
+_AW_REC = [('Customers', 'user'), ('Service plans', 'repeat'), ('Campaigns', 'mail'), ('Local search', 'pin'), ('Job photos', 'cam'), ('Hiring', 'flag')]
 def aw(active, crumb, body, actions='', badge=None, frame='bleed'):
     def item(n, ic):
         b = ('<em>%s</em>' % badge[1]) if badge and badge[0] == n else ''
