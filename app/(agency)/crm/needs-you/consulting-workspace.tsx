@@ -3,6 +3,8 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import "../outreach-desk/desk.css";
+import OutreachIllustration from "../outreach-illustration";
+import "../outreach-surface.css";
 
 const views = {
   Sales: {
@@ -24,17 +26,24 @@ const views = {
 
 export default function ConsultingWorkspace() {
   const [name, setName] = useState<keyof typeof views>("Sales");
-  const [due, setDue] = useState<number | null>(null);
+  const [stats, setStats] = useState<{ total: number; sent: number; replies: number; inboxes: number; enabled: boolean } | null>(null);
+  const due = stats?.total ?? null;
   useEffect(() => {
     const controller = new AbortController();
     fetch("/api/email-drafts", { signal: controller.signal })
       .then(res => res.ok ? res.json() : null)
-      .then(data => { if (typeof data?.total === "number") setDue(data.total); })
+      .then(data => { if (typeof data?.total === "number") setStats(data); })
       .catch(() => {});
     return () => controller.abort();
   }, []);
   const view = views[name];
   return <section className="od-launch" aria-label="Consulting workspace">
+    <div className="ow-summary">
+      <div className="ow-intro"><Link className="ow-state" href="/crm/email#autopilot"><i data-on={stats?.enabled && !!stats.inboxes}/>{stats ? stats.enabled ? stats.inboxes ? "Autopilot enabled" : "Connect an inbox" : "Autopilot off" : "Autopilot settings"} ↗</Link>
+        <h2>Email outreach</h2>
+        <div className="ow-numbers">{[["Sent in 24h",stats?.sent],["Replies in 24h",stats?.replies],["Connected inboxes",stats?.inboxes]].map(([label,value])=><div key={label}><strong>{value ?? "—"}</strong><small>{label}</small></div>)}</div>
+      </div><OutreachIllustration/>
+    </div>
     <div className="od-launchbar"><div className="od-tabs" role="group" aria-label="Work area">{(Object.keys(views) as (keyof typeof views)[]).map(key=><button key={key} type="button" aria-pressed={key===name} onClick={()=>setName(key)}>{key}</button>)}</div>
       <Link href={`/crm/ask?q=${encodeURIComponent(view.question)}`}>{view.ask} ↗</Link></div>
     <div className="od-shortcuts">{view.links.map(([title, desc, href]) =>

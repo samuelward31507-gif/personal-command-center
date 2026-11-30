@@ -2,6 +2,8 @@
 import Link from "next/link";
 import { useState, useEffect } from "react";
 import "./mailbox.css";
+import "../outreach-surface.css";
+import OutreachIllustration from "../outreach-illustration";
 
 type Draft = {
   id: string;
@@ -153,6 +155,7 @@ export default function DraftInbox() {
     [rev, reload] = useState(0),
     [loading, L] = useState(true),
     [error, E] = useState("");
+  const [step, setStep] = useState("");
   const [edits, setEdits] = useState<Record<string, Edit>>({});
   const [automation, setAutomation] = useState<Automation | null>(null);
   const [confirmation, setConfirmation] = useState("");
@@ -160,7 +163,7 @@ export default function DraftInbox() {
     let active = true;
     L(true);
     E("");
-    post("/api/email-drafts", { action: "list", offset })
+    post("/api/email-drafts", { action: "list", offset, step })
       .then((d) => {
         if (active) {
           setRows(d.rows);
@@ -178,7 +181,7 @@ export default function DraftInbox() {
     return () => {
       active = false;
     };
-  }, [offset, rev]);
+  }, [offset, rev, step]);
   const draft = rows.find((r) => r.id === selected) || rows[0];
   return (
     <main className="mb-page">
@@ -186,9 +189,10 @@ export default function DraftInbox() {
         <div>
           <h1>Email drafts</h1>
           <p>
-            Your introductions and due follow-ups are prepared automatically.
+            Review the next email, edit the wording, or let Autopilot send it.
           </p>
         </div>
+        <OutreachIllustration/>
         <div className="mb-tools">
           <a href="/api/gmail/connect">Add Gmail inbox</a>
           <Link href="/crm/email#autopilot">Sending settings ↗</Link>
@@ -198,9 +202,12 @@ export default function DraftInbox() {
       <div className="mb-window">
         <aside>
           <h2>
-            Ready for review{" "}
+            Draft queue{" "}
             <span>{loading ? "…" : (rows[0]?.total ?? 0)}</span>
           </h2>
+          <label className="mb-filter">Show <select value={step} onChange={e => {setStep(e.target.value); setOffset(0);}}>
+            <option value="">All drafts</option>{Object.entries(labels).map(([value,label])=><option key={value} value={value}>{label}</option>)}
+          </select></label>
           {!loading &&
             !error &&
             rows.map((r) => (
@@ -215,6 +222,7 @@ export default function DraftInbox() {
                 </i>
                 <span>
                   <strong>{r.company || r.email}</strong>
+                  <em className={"mb-stage " + r.step}>{labels[r.step]}</em>
                   <small>{edits[draftKey(r)] ? "Unsaved · " + edits[draftKey(r)].subject : r.subject}</small>
                 </span>
               </button>
@@ -263,7 +271,7 @@ export default function DraftInbox() {
           />
         ) : (
           <div className="mb-empty">
-            <h2>You’re caught up</h2>
+            <h2>{step ? "No drafts at this stage" : "You’re caught up"}</h2>
             <p>
               New prospects with email addresses and follow-ups that become due
               will appear here.

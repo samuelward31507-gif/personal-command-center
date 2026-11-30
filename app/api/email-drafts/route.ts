@@ -8,9 +8,15 @@ export async function GET() {
   const session = (await getAllowedSession())?.data;
   if (!session?.session || !session.user?.id) return fail("Sign in required.", 401);
   const sql = neon(process.env.DATABASE_URL!);
-  const [result] = await sql`SELECT count(*)::int AS total FROM public.crm_email_due v
+  const owner = String(session.user.id);
+  const [result] = await sql`SELECT count(*)::int AS total,
+    (SELECT count(*)::int FROM public.gmail_accounts WHERE owner_id=${owner}) AS inboxes,
+    (SELECT coalesce(bool_or(enabled),false) FROM public.autopilot WHERE owner_id=${owner}) AS enabled,
+    (SELECT count(*)::int FROM public.contact_activities WHERE owner_id=${owner} AND occurred_at > now()-interval '24 hours' AND notes LIKE 'Email sent: %via Gmail%') AS sent,
+    (SELECT count(*)::int FROM public.contact_activities WHERE owner_id=${owner} AND occurred_at > now()-interval '24 hours' AND notes LIKE 'Email reply:%') AS replies
+    FROM public.crm_email_due v
     LEFT JOIN public.crm_email_drafts d USING(owner_id,contact_id,step)
-    WHERE v.owner_id=${String(session.user.id)} AND NOT coalesce(d.dismissed,false)`;
+    WHERE v.owner_id=${owner} AND NOT coalesce(d.dismissed,false)`;
   return Response.json(result, {headers: {"Cache-Control": "private, no-store"}});
 }
 export async function POST(req: Request) {
@@ -22,10 +28,11 @@ export async function POST(req: Request) {
   if (!data) return fail("Invalid request.", 400);
   if (data.action === "list") {
     await prepareEmailDrafts(sql, owner, await loadWorkspace(owner));
+    const step = ["intro", "follow_up", "breakup"].includes(data.step) ? String(data.step) : "";
     const rows =
       await sql`SELECT d.contact_id AS id,d.step,d.subject,d.body,d.version,v.company,v.email,count(*) over()::int AS total
       FROM public.crm_email_drafts d JOIN public.crm_email_due v USING(owner_id,contact_id,step)
-      WHERE owner_id=${owner} AND NOT dismissed ORDER BY (d.step='intro'),lower(v.company),d.contact_id LIMIT 50 OFFSET ${Math.min(100000, Math.max(0, Math.floor(Number(data.offset)) || 0))}`;
+      WHERE owner_id=${owner} AND NOT dismissed AND (${step} = '' OR d.step=${step}) ORDER BY (d.step='intro'),lower(v.company),d.contact_id LIMIT 50 OFFSET ${Math.min(100000, Math.max(0, Math.floor(Number(data.offset)) || 0))}`;
     const [settings] = await sql`SELECT enabled, per_day FROM public.autopilot WHERE owner_id=${owner}`;
     return Response.json({ rows, automation: {enabled: !!settings?.enabled, perDay: settings?.per_day ?? 40} });
   }
