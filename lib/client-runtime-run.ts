@@ -4,6 +4,7 @@ import { autoOn } from "./automation-catalog";
 import { helpText } from "./help-articles";
 import type { NeonQueryFunction } from "@neondatabase/serverless";
 import { claudeText } from "@/lib/ai-text";
+import { clientReplyProvider, clientReplyText } from "@/lib/client-reply-provider";
 import { sendSms, sendSmsDetailed } from "@/lib/twilio";
 import { recordConsent } from "@/lib/client-consent";
 import { PAID, type Lead } from "@/lib/lead-sources";
@@ -258,15 +259,14 @@ export async function bookingPageLead(sql: Sql, c: Client, b: { name: string; ph
 /** The reply engine's next text, or null when it should hand off. Never throws. */
 export async function draftReply(sql: Sql, c: Client, threadId: string, customerName: string, slots: Slot[] | null = null, extra = "") {
   const history = await sql`SELECT direction, body FROM public.client_texts WHERE thread_id = ${threadId}::uuid ORDER BY at DESC LIMIT 20` as { direction: string; body: string }[];
-  const key = process.env.ANTHROPIC_API_KEY;
-  if (!key) return null;
+  if (clientReplyProvider() === "unconfigured") return null;
   try {
     // Estimate-ready intake: what's known about the job, what to ask next, and a ballpark from the owner's own prices.
     const [row] = await sql`SELECT details FROM public.client_threads WHERE id = ${threadId}::uuid`.catch(() => []) as { details?: unknown }[];
     const known = cleanDetails(c.setup.trade, row?.details);
     const bp = c.setup.share_ballpark === "no" ? null : ballpark(parsePriceBook(c.setup.price_book), known);
     const system = replySystem(c.setup, c.messages) + intakeRules(c.setup.trade, known, bp) + (slots ? bookingRules(slots) : "") + extra;
-    const text = await claudeText({ apiKey: key, system, user: replyUser(history.reverse(), customerName), label: "Client reply", model: process.env.CINDER_REPLY_MODEL?.trim() || "claude-haiku-5-5", maxTokens: 600, timeoutMs: 20000 });
+    const text = await clientReplyText({ system, user: replyUser(history.reverse(), customerName), label: "Client reply", maxTokens: 600 });
     const d = parseDecision(text);
     if (d?.job) {
       const learned = cleanDetails(c.setup.trade, d.job);
@@ -281,13 +281,12 @@ export async function draftReply(sql: Sql, c: Client, threadId: string, customer
  * nobody is texted. `overrides` are unsaved settings from the form, already cleaned, so he can preview before saving.
  */
 export async function previewReply(c: Client, message: string, overrides: Record<string, string> = {}): Promise<{ reply: string; handoff: boolean } | null> {
-  const key = process.env.ANTHROPIC_API_KEY;
-  if (!key) return null;
+  if (clientReplyProvider() === "unconfigured") return null;
   const setup = { ...c.setup, ...overrides };
   const bp = setup.share_ballpark === "no" ? null : ballpark(parsePriceBook(setup.price_book), {});
   const system = replySystem(setup, c.messages) + intakeRules(setup.trade, {}, bp);
   try {
-    const text = await claudeText({ apiKey: key, system, user: replyUser([{ direction: "in", body: message.slice(0, 500) }], "Lead"), label: "Client reply preview", model: process.env.CINDER_REPLY_MODEL?.trim() || "claude-haiku-5-5", maxTokens: 400, timeoutMs: 20000 });
+    const text = await clientReplyText({ system, user: replyUser([{ direction: "in", body: message.slice(0, 500) }], "Lead"), label: "Client reply preview", maxTokens: 400 });
     const d = parseDecision(text);
     return d ? { reply: d.reply ?? "", handoff: !!d.handoff } : null;
   } catch (e) { console.error("Preview failed", e instanceof Error ? e.message : e); return null; }
@@ -857,8 +856,7 @@ export async function runDueTexts(sql: Sql, now = new Date(), limit = 120): Prom
  */
 export async function rehearseReply(sql: Sql, c: Client, history: { direction: string; body: string }[], knownIn: unknown):
   Promise<{ reply: string; stage: string; handoff: boolean; booked: string | null; known: Record<string, unknown> } | null> {
-  const key = process.env.ANTHROPIC_API_KEY;
-  if (!key) return null;
+  if (clientReplyProvider() === "unconfigured") return null;
   const now = new Date();
   const slots = (await bookingSlots(sql, c, 8).catch(() => null))
     ?? freeSlots([], withBookingPrefs(parseHours(c.setup.hours, tzOf(c), 60), c.setup), now, { days: 14, max: 8, lang: "en" });
@@ -867,7 +865,7 @@ export async function rehearseReply(sql: Sql, c: Client, history: { direction: s
   const system = replySystem(c.setup, c.messages) + intakeRules(c.setup.trade, known, bp) + bookingRules(slots);
   try {
     const clean = history.slice(-12).map(h => ({ direction: h.direction === "out" ? "out" : "in", body: String(h.body ?? "").slice(0, 500) }));
-    const text = await claudeText({ apiKey: key, system, user: replyUser(clean, "Practice Lead"), label: "Client reply practice", model: process.env.CINDER_REPLY_MODEL?.trim() || "claude-haiku-5-5", maxTokens: 600, timeoutMs: 20000 });
+    const text = await clientReplyText({ system, user: replyUser(clean, "Practice Lead"), label: "Client reply practice", maxTokens: 600 });
     const d = parseDecision(text);
     if (!d) return null;
     const slot = pickedSlot(d.book, slots);

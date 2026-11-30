@@ -66,7 +66,7 @@ const DEMO_KEY = "cinder-demo";
 // Read once when the module loads, so a reload (or a dev hot-reload) of the example business stays in it.
 let demoOn = (() => { try { return typeof window !== "undefined" && sessionStorage.getItem(DEMO_KEY) === "1"; } catch { return false; } })();
 const demoStart = () => { demoOn = true; try { sessionStorage.setItem(DEMO_KEY, "1"); } catch { /* private mode */ } };
-const demoStop = () => { demoOn = false; try { sessionStorage.removeItem(DEMO_KEY); sessionStorage.removeItem("cinder-demo-mode"); sessionStorage.removeItem("cinder-demo-empty"); sessionStorage.removeItem("cinder-demo-crew"); } catch { /* private mode */ } };
+const demoStop = () => { demoOn = false; try { sessionStorage.removeItem(DEMO_KEY); sessionStorage.removeItem("cinder-demo-mode"); sessionStorage.removeItem("cinder-demo-onboarding"); sessionStorage.removeItem("cinder-demo-empty"); sessionStorage.removeItem("cinder-demo-crew"); } catch { /* private mode */ } };
 
 // Work done on the job without signal: these actions wait on the phone and go out, in order, when it's back.
 const QUEUE_KEY = "cinder-queue", QUEUEABLE = new Set(["jobstep", "checktick", "clockin", "clockout", "card", "photo", "signoff", "expense"]);
@@ -218,8 +218,8 @@ export default function CinderApp() {
   const [assistOpen, setAssistOpen] = useState(false);
   const [askQ, setAskQ] = useState<{ q: string; n: number } | undefined>(undefined);
   const [inv, setInv] = useState<string | null>(null);
-  const [setupOpen, setSetupOpen] = useState(false), [setupDone, setSetupDone] = useState(false);
-  const exitDemo = () => { demoStop(); setDemo(false); setD(null); setOpen(null); setProject(""); setState("out"); };
+  const [setupOpen, setSetupOpen] = useState(false), [setupDismissed, setSetupDismissed] = useState("");
+  const exitDemo = () => { setSetupOpen(false); setSetupDismissed(""); demoStop(); setDemo(false); setD(null); setOpen(null); setProject(""); setState("out"); };
 
   useEffect(() => {
     setPush(pushState());
@@ -242,7 +242,7 @@ export default function CinderApp() {
     (async () => {
       let wasDemo = false; try { wasDemo = sessionStorage.getItem(DEMO_KEY) === "1"; } catch { /* private mode */ }
       const mode = q.get("demo");
-      const example = mode === "1" || mode === "empty" || mode === "crew" || mode === "office";
+      const example = mode === "1" || mode === "empty" || mode === "crew" || mode === "office" || mode === "setup";
       if (example || (wasDemo && !t)) {
         if (example) try { sessionStorage.setItem("cinder-demo-mode", mode); } catch { /* private mode */ }
         demoStart(); setDemo(true);
@@ -313,14 +313,21 @@ export default function CinderApp() {
   const signOut = async () => { if (demo) return exitDemo(); await api("/api/app/auth", { action: "logout" }).catch(() => null);
     // A shared phone keeps nothing: the saved copy of the app's data and anything still waiting go with the sign-out.
     try { localStorage.removeItem(QUEUE_KEY); navigator.serviceWorker?.controller?.postMessage("cinder-clear"); } catch { /* nothing saved */ }
-    setState("out"); };
+    setSetupOpen(false); setSetupDismissed(""); setState("out"); };
   const reload = () => load(project, tab);
   const invNow = inv ? ((d.invoices ?? []).find(i => i.id === inv) ?? null) : null;
   const cards = d.board ?? [];
   const jobCounts = { open: cards.filter(c => c.stage === "new" || c.stage === "booked" || c.stage === "quoted").length, won: (d.customers ?? []).filter(c => c.stage === "won" || c.jobs > 0).length, all: d.customers?.length ?? cards.length };
 
-  if (canChangeSettings && (setupOpen || (!demo && !setupDone && d.setup && !d.setup.onboarded_at)) && !open) return <Onboarding project={project} initial={d.setup ?? {}} api={api}
-    onDone={() => setSetupDone(true)} onClose={() => { setSetupOpen(false); setSetupDone(true); setTab("jobs"); window.scrollTo(0, 0); void load(project, "jobs"); }} />;
+  const needsSetup = canChangeSettings && !!d.setup && !d.setup.onboarded_at;
+  if (canChangeSettings && (setupOpen || (needsSetup && (!demo || d.project === "demo-setup") && setupDismissed !== project)) && !open) return <Onboarding key={project} project={project} initial={d.setup ?? {}} api={api} demo={demo} origin={d.origin} websiteKey={d.key} replyReady={!!d.replyProvider && d.replyProvider !== "unconfigured"}
+    onDone={() => setSetupOpen(true)} onClose={(next, patch) => {
+      if (patch) setD(current => current && current.project === project ? { ...current, setup: { ...current.setup, ...patch } } : current);
+      setSetupOpen(false); setSetupDismissed(project); window.scrollTo(0, 0);
+      if (next === "connections") { setSysView("connections"); goTab("system"); }
+      else goTab(next === "saved" ? "today" : "jobs");
+      void load(project, next === "saved" ? "today" : next === "connections" ? "system" : "jobs");
+    }} />;
 
   const mailN = crew ? 0 : mailWaiting(d).length;
   const counts: Partial<Record<Tab, number>> = { inbox: L.needs + mailN, calendar: due.length, invoices: owed, quotes: cards.filter(c => c.stage === "quoted" && c.quote && !c.pastCustomer).length };
@@ -349,7 +356,7 @@ export default function CinderApp() {
   else if (open?.kind === "quote") page = <QuoteEditor key={open.id} id={open.id} d={d} biz={biz} project={project} api={api} toast={toast} reload={reload} go={go} onBack={() => setOpen(null)} />;
   else if (open?.kind === "record") page = <RecordPage onAsk={openAsk} key={open.id + (open.draft ? ":d" : "")} id={open.id} ask={open.ask} view={open.view} draft={open.draft} d={d} biz={biz} project={project} api={api} toast={toast} reload={reload} go={go} onBack={() => { setOpen(null); void reload(); }} />;
   else if (screen === "today" && crew) page = <MyDay d={d} biz={biz} project={project} api={api} toast={toast} reload={reload} go={go} />;
-  else if (screen === "today") page = <TodayScreen reload={reload} d={d} biz={biz} go={go} wide={wide} api={api} project={project} ask={askQ} toast={toast} demo={demo} />;
+  else if (screen === "today") page = <TodayScreen reload={reload} d={d} biz={biz} go={go} wide={wide} api={api} project={project} ask={askQ} toast={toast} demo={demo} resumeSetup={needsSetup ? go.setup : undefined} />;
   else if (tab === "inbox") page = <InboxScreen d={d} project={project} api={api} toast={toast} reload={reload} go={go} wide={wide} push={push} onPush={() => void enablePush()} />;
   else if (tab === "jobs" || tab === "customers") page = <JobsScreen d={d} biz={biz} project={project} api={api} toast={toast} reload={reload} go={go} wide={wide} view={tab === "customers" ? "all" : jobsView} setView={v => { setJobsView(v); setTab("jobs"); }} onWinback={() => setSheet("winback")} />;
   else if (tab === "switch") page = <SwitchScreen d={d} project={project} api={api} toast={toast} reload={reload} go={go} />;

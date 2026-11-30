@@ -52,6 +52,8 @@ ok(() => assert.equal(s.share_ballpark, undefined));
 ok(() => assert.equal(s.website, "https://frontrangefence.com"));
 ok(() => assert.equal(JSON.parse(s.price_book).rates[0].name, "Vinyl"));
 ok(() => assert.equal(cleanOwnerSetup({ trade: "Plumbing" }).trade, undefined));
+ok(() => assert.deepEqual(cleanOwnerSetup({ setup_step: "connect", timezone: "America/Phoenix" }), { setup_step: "connect", timezone: "America/Phoenix" }));
+ok(() => assert.deepEqual(cleanOwnerSetup({ setup_step: "unknown", timezone: "invalid" }), {}));
 ok(() => assert.match(previewFirstText("Front Range Fence", "Fence"), /Front Range Fence.*fence.*Reply STOP to opt out\.$/));
 
 

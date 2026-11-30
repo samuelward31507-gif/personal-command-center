@@ -3,12 +3,16 @@
 // Setup: five short steps that tailor Cinder to the owner's trade, with a live preview of how Cinder will text
 // their leads. Shown once; reopened from settings to change prices or details.
 import { useEffect, useMemo, useRef, useState } from "react";
-import { ballpark, isGeneratorTrade, LEAD_SOURCES, LEADS_MONTH, parsePriceBook, parseTeam, previewFirstText, PRIORITIES, rangeText, SOFTWARE, TEAM_SIZES, TRADES, YEARS, type PriceBook, type Rate } from "@/lib/crm";
+import { ballpark, isGeneratorTrade, LEAD_SOURCES, LEADS_MONTH, parsePriceBook, parseTeam, previewFirstText, PRIORITIES, rangeText, SETUP_STEPS, SOFTWARE, TEAM_SIZES, TRADES, YEARS, type PriceBook, type Rate } from "@/lib/crm";
 import { Wordmark } from "../brand";
 import { Icon, Spinner, type Api } from "./parts";
+import { WebsiteLinks } from "./website-links";
 
 type Setup = Record<string, string>;
-const STEPS = ["business", "glance", "leads", "prices", "day", "priority", "watch"] as const;
+const STEPS = SETUP_STEPS;
+const PROFILE_FIELDS = ["display_name", "owner_name", "website", "trade", "service_area", "team_size", "years", "leads_month", "lead_sources", "software", "priority", "share_ballpark", "hours", "timezone", "brand_color", "pay_link", "tax_rate", "invoice_days", "review_link"];
+const TIMEZONES = ["America/New_York", "America/Chicago", "America/Denver", "America/Phoenix", "America/Los_Angeles", "America/Anchorage", "Pacific/Honolulu"];
+type Exit = "saved" | "jobs" | "connections";
 const HOURS = ["Mon-Fri 7:00-17:00", "Mon-Fri 7:00-18:00, Sat 8:00-12:00", "Mon-Sat 8:00-18:00"];
 const COLORS = ["#c2410c", "#2f6b4f", "#1d4ed8", "#7c3aed", "#b91c1c", "#334155"];
 type Crew = { name: string; cell: string };
@@ -21,9 +25,15 @@ function Chips({ options, value, onPick, multi }: { options: readonly string[]; 
     <button key={o} type="button" role={multi ? undefined : "radio"} aria-checked={multi ? undefined : on(o)} aria-pressed={multi ? on(o) : undefined} className={on(o) ? "on" : ""} onClick={() => onPick(o)}>{o}{on(o) && multi && <Icon name="check" size={13} />}</button>)}</div>;
 }
 
-export function Onboarding({ project, initial, api, onDone, onClose }: { project: string; initial: Setup; api: Api; onDone: (s: Setup) => void; onClose?: () => void }) {
+export function Onboarding({ project, initial, api, demo, origin, websiteKey, replyReady, onDone, onClose }: {
+  project: string; initial: Setup; api: Api; demo: boolean; origin?: string; websiteKey?: string; replyReady: boolean;
+  onDone: () => void; onClose: (next: Exit, patch?: Setup) => void;
+}) {
   const [s, setS] = useState<Setup>(() => ({ ...initial, trade: initial.trade || "", share_ballpark: initial.share_ballpark || "yes" }));
-  const [step, setStep] = useState(0), [busy, setBusy] = useState(false), [err, setErr] = useState(""), [done, setDone] = useState(false);
+  const firstRun = useRef(!initial.onboarded_at).current;
+  const saved = useRef(initial);
+  const [practice, setPractice] = useState(false);
+  const [step, setStep] = useState(() => firstRun ? Math.max(0, STEPS.findIndex(k => k === initial.setup_step)) : 0), [busy, setBusy] = useState(false), [err, setErr] = useState(""), [done, setDone] = useState(false);
   const book0 = parsePriceBook(initial.price_book);
   const [rows, setRows] = useState<Rate[]>(() => book0?.rates.length ? book0.rates : blankRows(initial.trade || "Fence"));
   const [gate, setGate] = useState<[string, string]>(() => book0?.gate ? [String(book0.gate[0]), String(book0.gate[1])] : ["", ""]);
@@ -41,14 +51,28 @@ export function Onboarding({ project, initial, api, onDone, onClose }: { project
   const example = book ? ballpark(book, fence ? { length_ft: 150, material: book.rates[0].name, gates: 1 } : { service: book.rates[0].name }) : null;
   const key = STEPS[step];
   const ready = key === "business" ? !!(s.display_name?.trim() && s.owner_name?.trim() && s.trade) : key === "priority" ? !!s.priority : true;
-  async function save(last: boolean) {
+  async function save(last: boolean, exit = false) {
     setBusy(true); setErr("");
-    const people = crew.filter(m => m.name.trim() && m.cell.replace(/\D/g, "").length >= 10);
-    const kept = parseTeam(initial.team).filter(m => m.role === "office" || m.role === "owner");
-    const patch: Setup = { ...s, price_book: book ? JSON.stringify(book) : "", ...(key === "day" ? { team: JSON.stringify([...kept, ...people.map(m => ({ name: m.name.trim(), cell: m.cell, role: "crew" as const }))]) } : {}) };
-    if (last) patch.onboarded_at = new Date().toISOString();
-    try { await api("/api/app/act", { p: project, action: "setup", setup: patch }); if (last) { setDone(true); onDone(patch); } else setStep(step + 1); }
-    catch (e) { setErr(e instanceof Error ? e.message : "Couldn't save. Try again."); }
+    const patch: Setup = Object.fromEntries(PROFILE_FIELDS.filter(k => s[k] !== undefined && s[k] !== saved.current[k]).map(k => [k, s[k]]));
+    if (key === "prices") patch.price_book = book ? JSON.stringify(book) : "";
+    if (key === "day") {
+      const current = parseTeam(saved.current.team);
+      const selected = parseTeam(crew.filter(m => m.name.trim()).map(m => ({ ...m, role: "crew" })));
+      const people = selected.map(m => ({ ...current.find(previous => previous.cell === m.cell && previous.role === "crew"), ...m }));
+      const next = JSON.stringify(parseTeam([...current.filter(m => m.role !== "crew"), ...people]));
+      if (next !== JSON.stringify(current)) patch.team = next;
+    }
+    if (firstRun) patch.setup_step = last ? "" : STEPS[exit ? step : step + 1];
+    if (last && firstRun) patch.onboarded_at = new Date().toISOString();
+    try {
+      if (Object.keys(patch).length) {
+        const result = await api<{ setup?: Setup }>("/api/app/act", { p: project, action: "setup", setup: patch });
+        saved.current = { ...saved.current, ...patch, ...result.setup };
+      }
+      if (exit) onClose("saved", saved.current);
+      else if (last) { setDone(true); onDone(); }
+      else setStep(step + 1);
+    } catch (e) { setErr(e instanceof Error ? e.message : "Couldn't save. Try again."); }
     finally { setBusy(false); }
   }
   const first = (s.owner_name || "").trim().split(" ")[0];
@@ -66,25 +90,24 @@ export function Onboarding({ project, initial, api, onDone, onClose }: { project
       {key === "prices" && <><span className="bubble">{fence ? `About 150 ft of ${book?.rates[0]?.name.toLowerCase() || "wood privacy"}, 1 gate` : `${book?.rates[0]?.name || "A full job"}, please`}</span>
         <span className="bubble out">{example ? `Thanks! For that, most jobs run ${rangeText(example)}. ${first || "We"} can come out to measure and give you an exact price. Does Thursday or Friday work?` : `Thanks! ${first || "We"} can come out for a free estimate. Does Thursday or Friday work?`}</span></>}
     </div>}
-    <p className="foot">{key === "day" ? "Your color on everything customers see. Change it any time in Settings." : key === "prices" ? (example && s.share_ballpark !== "no" ? "From your own prices. Never a firm quote." : "Add your prices and Cinder can give leads a ballpark.") : "From your business number, in seconds, day or night."}</p>
+    <p className="foot">{key === "day" ? "Your color on everything customers see. Change it any time in Settings." : key === "prices" ? (example && s.share_ballpark !== "no" ? "From your own prices. Never a firm quote." : "Add your prices and Cinder can give leads a ballpark.") : "Sample copy. Texting requires a connected business number."}</p>
   </div></aside>;
 
   if (done) return <div className="ob"><div className="ob-main"><div className="ob-in done">
     <span className="ic ok" style={{ width: 44, height: 44, borderRadius: "50%", display: "grid", placeItems: "center" }}><Icon name="check" size={22} /></span>
-    <h1>You&rsquo;re set{first ? `, ${first}` : ""}.</h1>
-    <p className="sub" style={{ marginTop: 0 }}>Here&rsquo;s what happens next:</p>
-    <ol>
-      <li><b>Sam connects your number.</b><span>Usually within a day. You&rsquo;ll get a text when it&rsquo;s live.</span></li>
-      <li><b>Every lead lands in Jobs.</b><span>{fence ? "With the feet, material, gates and HOA already filled in." : "With the job details already filled in."}</span></li>
-      <li><b>You move a job when it moves.</b><span>Quoted starts the follow-ups. Won stops them.</span></li>
-    </ol>
-    <button type="button" className="btn ink lg" onClick={onClose}>Go to my jobs</button>
+    <h1>{firstRun ? <>Your workspace is ready{first ? `, ${first}` : ""}.</> : "Your settings are saved."}</h1>
+    <p className="sub">Add a job, or finish connecting the places your leads come from.</p>
+    <div className="website-link-actions">
+      <button type="button" className="btn ink lg" onClick={() => onClose("jobs", saved.current)}>Go to my jobs</button>
+      <button type="button" className="btn lg" onClick={() => onClose("connections", saved.current)}>Open connections</button>
+    </div>
   </div></div>{preview}</div>;
 
   return <div className="ob">
     <div className="ob-main"><div className="ob-in">
-      <div className="ob-top"><Wordmark className="word" />{onClose && <button type="button" className="btn ghost ic" onClick={onClose} aria-label="Close setup"><Icon name="x" size={18} /></button>}</div>
-      <div className="prog" aria-label={`Step ${step + 1} of ${STEPS.length}`}>{STEPS.map((k, i) => <i key={k} className={i <= step ? "on" : ""} />)}</div>
+      <div className="ob-top"><Wordmark className="word" />{firstRun ? <button type="button" className="btn ghost sm" disabled={busy} onClick={() => void save(false, true)}>Save and exit</button> : <button type="button" className="btn ghost ic" disabled={busy} onClick={() => onClose("jobs", saved.current)} aria-label="Close setup"><Icon name="x" size={18} /></button>}</div>
+      <small className="ob-step">{demo ? "Example business · " : ""}Step {step + 1} of {STEPS.length}</small>
+      <div className="prog" aria-hidden="true">{STEPS.map((k, i) => <i key={k} className={i <= step ? "on" : ""} />)}</div>
 
       {key === "business" && <>
         <h1>Tell us about your business</h1>
@@ -92,6 +115,7 @@ export function Onboarding({ project, initial, api, onDone, onClose }: { project
         <label className="field"><span>Business name</span><input value={s.display_name || ""} onChange={e => set("display_name", e.target.value)} placeholder="Front Range Fence" autoFocus /></label>
         <label className="field"><span>Your first name</span><input value={s.owner_name || ""} onChange={e => set("owner_name", e.target.value)} placeholder="Mike" /></label>
         <label className="field"><span>Website <em>optional</em></span><input inputMode="url" value={s.website || ""} onChange={e => set("website", e.target.value)} placeholder="frontrangefence.com" /></label>
+        <label className="field"><span>Service area <em>optional</em></span><input value={s.service_area || ""} onChange={e => set("service_area", e.target.value)} placeholder="Cities or ZIP codes you serve" /></label>
         <div className="q"><b>What do you do?</b><Chips options={TRADES} value={s.trade || ""} onPick={v => set("trade", v)} /></div>
         {(fence || generator) && <p className="fine">{fence
           ? "Your jobs start with fence measurements, permit and locate steps, and install and repair checklists."
@@ -141,6 +165,7 @@ export function Onboarding({ project, initial, api, onDone, onClose }: { project
         <p className="sub">Hours decide which estimate times leads are offered. Your color goes on your quotes, invoices and booking page.</p>
         <div className="q"><b>When can you do estimates?</b><Chips options={HOURS} value={s.hours || ""} onPick={v => set("hours", v)} />
           <input className="input" aria-label="Hours" value={s.hours || ""} onChange={e => set("hours", e.target.value)} placeholder="Mon-Fri 7:00-17:00, Sat 8:00-12:00" /></div>
+        <label className="field"><span>Time zone</span><select className="input" value={s.timezone || ""} onChange={e => set("timezone", e.target.value)}><option value="">Use existing workspace time zone</option>{s.timezone && !TIMEZONES.includes(s.timezone) && <option value={s.timezone}>{s.timezone.replaceAll("_", " ")}</option>}{TIMEZONES.map(zone => <option key={zone} value={zone}>{zone.replaceAll("_", " ")}</option>)}</select></label>
         <div className="q"><b>Your business color</b><div className="ob-colors" role="radiogroup" aria-label="Business color">{COLORS.map(c =>
           <button key={c} type="button" role="radio" aria-checked={(s.brand_color || "").toLowerCase() === c} aria-label={c} style={{ background: c }} onClick={() => set("brand_color", c)}>{(s.brand_color || "").toLowerCase() === c && <Icon name="check" size={14} />}</button>)}
           <label className="ob-pick"><input type="color" value={s.brand_color || "#c2410c"} onChange={e => set("brand_color", e.target.value)} aria-label="Pick any color" /><span>Other</span></label></div></div>
@@ -153,16 +178,33 @@ export function Onboarding({ project, initial, api, onDone, onClose }: { project
           {crew.length < 8 && <button type="button" className="btn sm" style={{ alignSelf: "flex-start" }} onClick={() => setCrew(cs => [...cs, { name: "", cell: "" }])}><Icon name="plus" size={14} />Add someone</button>}
         </div>
       </>}
-      {key === "watch" && <Practice project={project} api={api} s={s} />}
+      {key === "connect" && <>
+        <h1>Connect your website and customer portal</h1>
+        <p className="sub">Add these links to your website. New quote requests and estimate bookings land in this workspace.</p>
+        <WebsiteLinks project={project} origin={origin} websiteKey={websiteKey} demo={demo} bookingEnabled={s.booking_page !== "no"} api={api} />
+        <div className="ob-panel"><b>Customer portal</b><p>Open a job or customer record to share their private page for quotes, invoices, visits and completed work.</p><a className="btn sm" href="/p/example" target="_blank" rel="noreferrer">Preview a customer portal</a></div>
+        <label className="field"><span>Invoice payment link <em>optional</em></span><input inputMode="url" value={s.pay_link || ""} onChange={e => set("pay_link", e.target.value)} placeholder="Your checkout link" /></label>
+        <div className="ob-fields">
+          <label className="field"><span>Sales tax %</span><input inputMode="decimal" value={s.tax_rate || ""} onChange={e => set("tax_rate", e.target.value)} placeholder="0" /></label>
+          <label className="field"><span>Invoice due</span><select className="input" value={s.invoice_days || ""} onChange={e => set("invoice_days", e.target.value)}><option value="">Use workspace default</option>{[0, 7, 14, 30].map(days => <option value={days} key={days}>{days ? `${days} days` : "On receipt"}</option>)}</select></label>
+        </div>
+        <label className="field"><span>Google review link <em>optional</em></span><input inputMode="url" value={s.review_link || ""} onChange={e => set("review_link", e.target.value)} placeholder="https://…" /></label>
+      </>}
+      {key === "watch" && <>
+        <h1>Review your setup</h1>
+        <dl className="ob-review"><div><dt>Business</dt><dd>{s.display_name || "Not set"}</dd></div><div><dt>Trade</dt><dd>{s.trade || "Not set"}</dd></div><div><dt>Service area</dt><dd>{s.service_area || "Not set"}</dd></div><div><dt>Estimate hours</dt><dd>{s.hours || "Not set"}</dd></div><div><dt>Lead sources</dt><dd>{s.lead_sources || "Not selected"}</dd></div><div><dt>Price ranges</dt><dd>{book ? `${book.rates.length} saved` : "Add later"}</dd></div></dl>
+        {replyReady || demo ? <button type="button" className="btn ob-practice-toggle" aria-expanded={practice} onClick={() => setPractice(!practice)}>{practice ? "Hide practice lead" : "Try a practice lead"}</button> : <p className="fine">The practice lead will be available after a reply provider is configured.</p>}
+        {practice && <Practice project={project} api={api} s={s} />}
+      </>}
 
       {err && <p className="err" role="alert">{err}</p>}
       <div className="btns">
-        {step > 0 && <button type="button" className="btn" onClick={() => setStep(step - 1)}>Back</button>}
+        {step > 0 && <button type="button" className="btn" disabled={busy} onClick={() => setStep(step - 1)}>Back</button>}
         {key === "prices" && !book && <button type="button" className="btn ghost" disabled={busy} onClick={() => void save(false)}>Add prices later</button>}
         <button type="button" className="btn ink" disabled={!ready || busy} onClick={() => void save(step === STEPS.length - 1)}>{busy ? <Spinner /> : step === STEPS.length - 1 ? "Finish" : "Next"}</button>
       </div>
     </div></div>
-    {key === "watch" ? null : preview}
+    {key === "watch" || key === "connect" ? null : preview}
   </div>;
 }
 
@@ -198,7 +240,7 @@ function Practice({ project, api, s }: { project: string; api: Api; s: Setup }) 
     setState("stopped");
   }
   return <>
-    <h1>Watch your first lead get booked</h1>
+    <h2>Watch your first lead get booked</h2>
     <p className="sub">A practice lead texts in. Cinder answers it the way it will answer every real one: your prices, your hours, your open times. Nobody is texted and nothing is saved.</p>
     <div className="ob-chat" aria-live="polite">
       {!msgs.length && !state && <p className="mut">The homeowner&rsquo;s texts are on the left, your business&rsquo;s replies on the right.</p>}

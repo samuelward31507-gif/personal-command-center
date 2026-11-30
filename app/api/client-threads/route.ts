@@ -4,7 +4,7 @@ import { getAllowedSession } from "@/lib/auth/server";
 import { claudeText } from "@/lib/ai-text";
 import { markNoShow, clientById, sendToCustomer, sendReviewRequest } from "@/lib/client-runtime-run";
 import { digits10, isShortener, nextDue, parseCustomerList, parseDecision, parseLeadList, replySystem, replyUser } from "@/lib/client-runtime";
-import { randomBytes } from "node:crypto";
+import { ensureWebsiteKey } from "@/lib/client-crm-run";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -37,12 +37,7 @@ export async function GET(req: Request) {
   ]);
   const s = c?.setup ?? {};
   // The website chat bubble's key: made once per client, safe to put in their site's HTML.
-  let chatKey = "";
-  if (c) {
-    const [k] = await sql`SELECT chat_key FROM public.client_ops WHERE project_id = ${project}::uuid AND owner_id = ${o}` as { chat_key: string | null }[];
-    chatKey = k?.chat_key || randomBytes(18).toString("base64url");
-    if (!k?.chat_key) await sql`UPDATE public.client_ops SET chat_key = ${chatKey} WHERE project_id = ${project}::uuid AND owner_id = ${o} AND chat_key IS NULL`;
-  }
+  const chatKey = c ? await ensureWebsiteKey(sql, c) : "";
   const [appts, cal, customers] = await Promise.all([
     sql`SELECT a.id, a.starts_at, a.status, a.reminded_at, t.customer_name, t.customer_phone FROM public.client_appointments a JOIN public.client_threads t ON t.id = a.thread_id
       WHERE a.owner_id = ${o} AND a.project_id = ${project}::uuid AND a.starts_at > now() - interval '14 days' ORDER BY a.starts_at LIMIT 60`.catch(() => []),

@@ -76,7 +76,7 @@ export function GoalBox({ d, cards, api, project, toast, reload }: { d: Data; ca
   </section>;
 }
 
-export function TodayScreen({ d, biz, go, wide, api, project, ask, toast, reload, demo = false }: { d: Data; biz: Biz; go: Go; wide: boolean; api: Api; project: string; ask?: { q: string; n: number }; toast?: (t: string, bad?: boolean) => void; reload?: () => Promise<void>; demo?: boolean }) {
+export function TodayScreen({ d, biz, go, wide, api, project, ask, toast, reload, demo = false, resumeSetup }: { d: Data; biz: Biz; go: Go; wide: boolean; api: Api; project: string; ask?: { q: string; n: number }; toast?: (t: string, bad?: boolean) => void; reload?: () => Promise<void>; demo?: boolean; resumeSetup?: () => void }) {
   const today = todayIso(), L = d.live, cards = d.board ?? [], invoices = d.invoices ?? [];
   const byThread = new Map(cards.map(c => [c.id, c]));
   const waiting = new Map((d.automationActivity ?? []).filter(e => e.kind === "handoff").map(e => [e.thread, e.needsAttention]));
@@ -334,6 +334,7 @@ export function TodayScreen({ d, biz, go, wide, api, project, ask, toast, reload
     <Head title="Today" icon="home" sub={dateLong} noViews actions={<><button type="button" className="k-btn" onClick={go.addLead}><Icon name="plus" size={14} />New lead</button>{startBtn}</>} />
     {ask && ask.q && <div className="k-body k-narrow" style={{ paddingBottom: 0 }}><AskBox api={api} project={project} ask={ask} d={d} go={go} /></div>}
     <div className="k-body k-narrow">
+      {resumeSetup && <div className="k-box k-setup-resume"><div><b>Finish setting up your workspace</b><p>Your business details, website links and customer portal.</p></div><button type="button" className="k-btn pri" onClick={resumeSetup}>Resume setup</button></div>}
       <div className="k-hello k-workspace-summary">
         <h2>{greeting}</h2>
         <p>{actions.length ? <><b>{actions.length} {actions.length === 1 ? "thing needs" : "things need"} you</b>.</> : "Nothing is waiting for you right now."}{evText ? " " + evText : ""}</p>

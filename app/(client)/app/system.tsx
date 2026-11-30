@@ -13,6 +13,7 @@ import { HelpScreen } from "./help";
 import { ActivityLog, DaysOffEditor, FieldLabelsEditor } from "./records";
 import { FollowUps } from "./automations";
 import { Automations } from "./autos";
+import { WebsiteLinks } from "./website-links";
 import { FenceTypesEditor } from "./measure";
 
 export type View = "connections" | "automations" | "tools" | "agent" | "account" | "help";
@@ -123,6 +124,10 @@ function Connections({ d, toast, api, project, demo, reload, go }: { d: Data; bi
   const shown = more ? log : log.slice(0, 12);
 
   return <div className="pad cx-page">
+    <section className="k-box k-website-box" aria-labelledby="website-links-heading">
+      <h2 id="website-links-heading">Website links</h2><p className="fine">Use these links for buttons on your website, or connect an existing form below.</p>
+      <WebsiteLinks key={project} project={project} origin={origin} websiteKey={key} demo={demo} bookingEnabled={s.booking_page !== "no"} api={api} onEnabled={() => void reload()} />
+    </section>
     <p className="cx-sum"><b>{live} of {total} connected.</b>{sec != null ? " Every connected source got a first reply in " + (sec < 60 ? sec + " seconds" : Math.round(sec / 60) + " minutes") + " this week, median." : ""}</p>
     <div className="cx-table" role="table" aria-label="Lead sources">
       <div className="cx-head" role="row"><span /><span>Source</span><span>Status</span><span className="n30">30 days</span><span className="last">Last lead</span><span /></div>
@@ -172,6 +177,11 @@ function Tools({ d, biz, go, push, onPush, toast, api, project, reload }: { d: D
   const [open, setOpen] = useState<string | null>(null), [busy, setBusy] = useState(false);
   const a2pWord = a2p === "Approved" ? "Registered" : a2p === "Submitted" ? "Registration pending" + (s.a2p_submitted ? ", sent " + s.a2p_submitted : "") : a2p === "Rejected" ? "Registration rejected, Sam is on it" : "Registration not started";
   return <div className="pad cx-page">
+    {d.role !== "crew" && d.role !== "office" && <section className="k-box k-website-box" aria-labelledby="integration-heading">
+      <h2 id="integration-heading">AI and integrations</h2>
+      <p className="fine">Reply provider {d.replyProvider === "external" ? "configured through an external endpoint" : d.replyProvider === "anthropic" ? "configured through Anthropic" : "not configured"}. CRM events {s.has_webhook === "yes" ? "have a webhook destination" : "have no webhook destination configured"}.</p>
+      <p className="fine">The CRM works with manual replies while a provider is unconfigured. Use the reply connection for conversation suggestions and the workspace webhook for events such as new leads and approved jobs.</p>
+    </section>}
     <div className="cx-table" role="table" aria-label="Tools">
       <Row state={d.number ? (a2p === "Rejected" ? "bad" : a2p === "Approved" ? "on" : "todo") : "todo"} name="Texting number" st={d.number ? fmtPhone(d.number) + ", " + a2pWord : "Sam is connecting it"}
         open={open === "num"} onToggle={() => setOpen(open === "num" ? null : "num")}

@@ -1,5 +1,6 @@
 // The client CRM on the server: the board, moving a customer between stages, editing a card, adding a lead by hand,
 // and the owner's own setup. Every write is scoped to the signed-in owner's business.
+import { randomBytes } from "node:crypto";
 import type { NeonQueryFunction } from "@neondatabase/serverless";
 import { AGENT_KEYS, parseTeam, ballpark, cleanDetails, cleanEmail, cleanOwnerSetup, detailLine, parsePriceBook, stageFor, STAGES, cleanJob, cleanCosts, cleanLostReason, jobSteps, type Card, type Stage } from "@/lib/crm";
 import { digits10 } from "@/lib/client-runtime";
@@ -74,6 +75,16 @@ export async function loadBoard(sql: Sql, c: Client): Promise<Card[]> {
       lostReason: typeof r.lost_note === "string" ? (r.lost_note.match(/^Marked lost: (.+?)\. Follow-ups stopped\.$/)?.[1] ?? "") : "",
     };
   });
+}
+
+/** The stable public key shared by website forms, chat and booking. */
+export async function ensureWebsiteKey(sql: Sql, c: Client): Promise<string> {
+  const [current] = await sql`SELECT chat_key FROM public.client_ops WHERE project_id = ${c.projectId}::uuid AND owner_id = ${c.owner}` as { chat_key: string | null }[];
+  if (!current) return "";
+  if (current.chat_key) return current.chat_key;
+  const [row] = await sql`UPDATE public.client_ops SET chat_key = coalesce(nullif(chat_key, ''), ${randomBytes(18).toString("base64url")})
+    WHERE project_id = ${c.projectId}::uuid AND owner_id = ${c.owner} RETURNING chat_key` as { chat_key: string }[];
+  return row?.chat_key ?? "";
 }
 
 /** The owner's answers from the setup flow, merged into their setup. Sam's fields are never touched. */
@@ -196,7 +207,7 @@ export async function addLead(sql: Sql, c: Client, input: { name?: string; phone
 
 /** For the setup flow: what the owner already told us (or Sam filled in), so nothing is asked twice. */
 export function ownerSetupView(setup: Record<string, string>) {
-  const k = ["display_name", "owner_name", "website", "trade", "service_area", "team_size", "years", "leads_month", "lead_sources", "software", "price_book", "share_ballpark", "priority", "onboarded_at", "quote_terms", "warranty", "financing_note", "financing_link", "review_on_paid", "closeout_invoice", "closeout_photo", "closeout_signoff", "labor_rate", "catalog", "evening_text", "golive", "golive_start", "software", "checklists", "crew_prices", "brand_color", "brand_logo", "show_powered", "agent_paused", "review_link", "crew_scope", "mileage_rate", "late_fee", "late_fee_days", "monthly_goal", "custom_fields", "quote_templates", "automations", "auto_off", "auto_on", "modules", "views", "quote_valid_days", "days_off", "fence_types"];
+  const k = ["display_name", "owner_name", "website", "trade", "service_area", "team_size", "years", "leads_month", "lead_sources", "software", "price_book", "share_ballpark", "priority", "onboarded_at", "setup_step", "quote_terms", "warranty", "financing_note", "financing_link", "review_on_paid", "closeout_invoice", "closeout_photo", "closeout_signoff", "labor_rate", "catalog", "evening_text", "golive", "golive_start", "software", "checklists", "crew_prices", "brand_color", "brand_logo", "show_powered", "agent_paused", "review_link", "crew_scope", "mileage_rate", "late_fee", "late_fee_days", "monthly_goal", "custom_fields", "quote_templates", "automations", "auto_off", "auto_on", "modules", "views", "quote_valid_days", "days_off", "fence_types"];
   return { ...Object.fromEntries([...k, "pay_link", "tax_rate", "invoice_days"].map(x => [x, setup[x] ?? ""])), has_calendar: "", has_review_link: setup.review_link ? "yes" : "", has_number: setup.texting_number ? "yes" : "",
     // Read-only for the System screen: what Sam has wired. Values that could identify a person stay out.
     has_cell: setup.owner_cell ? "yes" : "", has_booking_link: setup.booking_link ? "yes" : "", hours: setup.hours ?? "",

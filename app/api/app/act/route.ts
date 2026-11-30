@@ -19,7 +19,7 @@ import { deleteOrder, saveOrder, setOrderStatus } from "@/lib/client-orders-run"
 import { measureOrder, measureQuote, saveFenceTypes, saveMeasure } from "@/lib/client-measure-run";
 import { savePaperwork } from "@/lib/client-records-run";
 import { addFile, removeEquipment, removeFile, saveEquipment, saveTask, serviceEquipment, setTask } from "@/lib/client-records-run";
-import { setPhone, addLead, addPhoto, assignCrew, importCustomers, moveStage, removePhoto, saveCard, saveOwnerSetup, setJobCosts, setJobStep, setReminder, type CrewAssignmentSnapshot } from "@/lib/client-crm-run";
+import { ensureWebsiteKey, setPhone, addLead, addPhoto, assignCrew, importCustomers, moveStage, removePhoto, saveCard, saveOwnerSetup, setJobCosts, setJobStep, setReminder, type CrewAssignmentSnapshot } from "@/lib/client-crm-run";
 import { reviewNow, sendQuoteLink, sendWinback } from "@/lib/client-close-run";
 import { closeOutJob, createInvoice, deletePayment, deleteRefund, recordDeposit, recordPayment, recordRefund, undoDeposit, saveInvoice, saveQuoteLines, scheduleInstall, sendInvoice, setInvoice } from "@/lib/client-billing-run";
 import { assignPlanCrew, clockIn, clockOut, editTime, planVisit, saveChangeOrder, savePlan, sendChangeOrder, setChangeOrder, setPlan } from "@/lib/client-service-run";
@@ -107,6 +107,11 @@ async function handle(req: Request) {
       return r.ok ? json({ ok: true, next: r.next, invoice: r.invoice, sent: r.sent, warn: r.warn }) : json({ error: r.error }, 409);
     }
     // The CRM: the owner's own setup, moving a customer between stages, editing a card, adding a lead by hand.
+    if (b.action === "intakekey") {
+      if (s.role !== "owner") return json({ error: "Only the owner can enable website links." }, 403);
+      const key = await ensureWebsiteKey(sql, c);
+      return key ? json({ key }) : json({ error: "This workspace could not be found." }, 404);
+    }
     if (b.action === "setup") { const saved = await saveOwnerSetup(sql, c, b.setup); return json({ ok: true, setup: saved }); }
     if (b.action === "lead") {
       const r = await addLead(sql, c, { name: b.name, phone: b.phone, details: b.details, notes: b.notes, stage: b.stage });

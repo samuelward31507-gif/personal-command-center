@@ -284,7 +284,12 @@ function demoMode() {
   } catch { /* private mode */ }
   return "1";
 }
-const emptyDemo = () => demoMode() === "empty";
+const setupDemo = () => demoMode() === "setup";
+const emptyDemo = () => demoMode() === "empty" || setupDemo();
+function demoOnboarding() {
+  try { return JSON.parse(sessionStorage.getItem("cinder-demo-onboarding") || "{}") as Record<string, string>; }
+  catch { return {}; }
+}
 const crewDemo = () => demoMode() === "crew";
 const officeDemo = () => demoMode() === "office";
 function asCrew<T extends Record<string, unknown>>(x: T): T {
@@ -432,6 +437,11 @@ export async function demoApi(path: string, b: Record<string, unknown> = {}): Pr
     const th = params.get("thread");
     if (th) { const t = s.threads[th] ?? fail("Not found", 404); return { thread: t!.thread, texts: t!.texts.map(x => ({ ...x, status: x.direction === "out" && x.author !== "system" ? "delivered" : "" })) }; }
     const workspace = data();
+    if (setupDemo()) {
+      const setup = demoOnboarding();
+      const business = setup.display_name || "Example business";
+      return { ...blank(workspace), project: "demo-setup", business, owner: setup.owner_name || "", number: "", canCall: false, setup, businesses: [{ project_id: "demo-setup", name: business }] };
+    }
     if (emptyDemo()) return blank(workspace);
     if (crewDemo()) return asCrew(workspace);
     if (officeDemo()) return { ...workspace, role: "office", me: "+17205550166", activity: [] };
@@ -462,6 +472,13 @@ export async function demoApi(path: string, b: Record<string, unknown> = {}): Pr
       return { ok: true };
     }
     if (b.action === "review") { s.wonJobs = s.wonJobs.filter(j => j.id !== b.quote); return { ok: true }; }
+    if (b.action === "setup" && setupDemo()) {
+      const setup = { ...demoOnboarding(), ...cleanOwnerSetup(b.setup) };
+      const color = (b.setup as Record<string, unknown> | undefined)?.brand_color;
+      if (color !== undefined) { const h = hexOk(color); setup.brand_color = h ? readableAccent(h) : ""; }
+      try { sessionStorage.setItem("cinder-demo-onboarding", JSON.stringify(setup)); } catch { /* private mode */ }
+      return { ok: true, setup };
+    }
     if (b.action === "setup") { Object.assign(s.setup, cleanOwnerSetup(b.setup)); const o = (b.setup ?? {}) as Record<string, unknown>; if (o.brand_color !== undefined) { const h = hexOk(o.brand_color); s.setup.brand_color = h ? readableAccent(h) : ""; } if (o.brand_logo !== undefined) s.setup.brand_logo = cleanLogo(o.brand_logo); if (o.show_powered !== undefined) s.setup.show_powered = o.show_powered === "yes" ? "yes" : "no"; return { ok: true }; }
     if (b.action === "testtext") return { ok: true };
     if (b.action === "expense") {

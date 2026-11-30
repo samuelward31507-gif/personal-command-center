@@ -1,3 +1,4 @@
+import { clientReplyProvider } from "@/lib/client-reply-provider";
 import { loadGrowth } from "@/lib/client-growth";
 import { readModules } from "@/lib/automation-catalog";
 import { loadAutomationActivity } from "@/lib/client-automation-activity";
@@ -120,7 +121,7 @@ export async function GET(req: Request) {
     if (crewOnlyMine) live.conversations = scoped(live.conversations, x => x.id);
     return json({
       role: s.role === "crew" ? "crew" : s.role === "office" ? "office" : "owner", me, project: c.projectId,
-      evening,
+      evening, replyProvider: s.role === "owner" ? clientReplyProvider() : undefined,
       plans: crew ? scoped(plans, p => p.thread_id).map(p => ({ ...p, items: [], total: 0, tax_rate: 0 })) : plans, visits, time,
       emailReady: customerEmailReady(), business: c.setup.display_name || "", number: c.setup.texting_number || "", canCall: !!(c.setup.owner_cell && c.setup.texting_number),
       owner: c.setup.owner_name || "", businesses: biz, live,

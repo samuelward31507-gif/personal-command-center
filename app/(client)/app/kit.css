@@ -960,3 +960,26 @@ button.k-hl-c { cursor: pointer; transition: background var(--k-fast) var(--k-ea
   .shell .k-head-row { min-height: 58px; }
   .shell .k-title { font-size: 17px; }
 }
+
+.k-setup-resume { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; padding: 14px 16px; }
+.k-setup-resume p { margin: 4px 0 0; color: var(--k-t2); }
+
+.website-links { display: grid; gap: 8px; }
+.website-link, .ob-panel { padding: 12px; border: 1px solid var(--c-line); border-radius: var(--c-control); background: var(--c-white); }
+.website-link { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
+.website-link small, .ob-panel p { display: block; color: var(--c-muted); margin-top: 4px; }
+.website-link-actions { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.k-website-box { padding: 14px; margin-bottom: 14px; }
+.k-website-box h2 { font-size: 15px; }
+.k-website-box .fine { margin: 4px 0 10px; }
+.ob { background: var(--c-canvas); }
+.ob .prog i.on { background: var(--c-blue); }
+.ob-step { color: var(--c-quiet); }
+.ob-review { margin: 0; padding: 4px 12px; border: 1px solid var(--c-line); border-radius: var(--c-control); background: var(--c-white); }
+.ob-review div { display: grid; grid-template-columns: minmax(7rem, 1fr) 2fr; gap: 10px; padding-block: 8px; }
+.ob-review div + div { border-top: 1px solid var(--c-line); }
+.ob-review dd { margin: 0; }
+.ob-review dt { color: var(--c-muted); }
+.ob-panel p { margin-bottom: 10px; }
+.ob-practice-toggle { align-self: flex-start; }
+.ob-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }

@@ -49,16 +49,24 @@ export function SignoffBox({ d, card, trade, save }: { d: Data; card: Card; trad
 /** The customer's own page: one private link with their quotes, invoices, change orders, visits and after photos. */
 export function PortalSheet({ name, thread, project, api, toast, canText, onClose }: { name: string; thread: string; project: string; api: Api; toast: Toast; canText: boolean; onClose: () => void }) {
   const [link, setLink] = useState(""), [busy, setBusy] = useState("");
-  useEffect(() => { void api<{ link: string }>("/api/app/act", { p: project, action: "portallink", thread }).then(r => setLink(r.link)).catch(e => toast(e instanceof Error ? e.message : "Couldn't make the link.", true)); }, [api, project, thread, toast]);
+  const [error, setError] = useState(""), [attempt, setAttempt] = useState(0);
+  useEffect(() => {
+    let active = true;
+    void api<{ link: string }>("/api/app/act", { p: project, action: "portallink", thread }).then(r => { if (active) setLink(r.link); })
+      .catch(e => { if (active) setError(e instanceof Error ? e.message : "Couldn't make the link."); });
+    return () => { active = false; };
+  }, [api, project, thread, attempt]);
   const copy = async () => { try { await navigator.clipboard.writeText(link); toast("Link copied."); } catch { prompt("Copy the link:", link); } };
   const text = async () => { setBusy("text"); try { const r = await api<{ sent?: boolean; warn?: string }>("/api/app/act", { p: project, action: "portallink", thread, send: true }); toast(r.sent ? `Texted ${first(name)} their page.` : r.warn || "Ready.", !r.sent); if (r.sent) onClose(); } catch (e) { toast(e instanceof Error ? e.message : "Didn't send.", true); } finally { setBusy(""); } };
-  return <Sheet onClose={onClose} title={`${first(name)}'s page`} sub="Private to them, always up to date"
+  return <Sheet onClose={onClose} title="Customer portal" sub={`A private link for ${first(name)}`}
     foot={<><a className={"btn" + (link ? "" : " disabled")} href={link || undefined} target="_blank" rel="noreferrer"><Icon name="expand" size={13} />Open it</a><span style={{ flex: 1 }} />
       <button type="button" className="btn" disabled={!link} onClick={() => void copy()}>Copy link</button>
       <button type="button" className="btn ink" disabled={!link || !canText || !!busy} onClick={() => void text()}>{busy ? <Spinner /> : `Text it to ${first(name)}`}</button></>}>
     <p>One link where {first(name)} sees everything with you, any time, no account or password:</p>
     <ul className="plain-list"><li>Quotes to look over and approve</li><li>Invoices with what&rsquo;s still owed and your Pay button</li><li>Change orders to approve</li><li>Their next estimate, install day or service visit</li><li>After photos and the job sign-off</li></ul>
-    <label className="field"><span>Their link</span><input readOnly value={link || "Making the link…"} onFocus={e => e.target.select()} /></label>
+    {error ? <div><p className="err" role="alert">{error}</p><button type="button" className="btn sm" onClick={() => { setError(""); setAttempt(n => n + 1); }}>Try again</button></div>
+      : link ? <label className="field"><span>Their link</span><input readOnly value={link} onFocus={e => e.target.select()} /></label>
+      : <p role="status">Preparing the private link…</p>}
     <p className="fine">Anyone with the link can see this page, so send it only to {first(name)}. It never shows your costs, notes or other customers.</p>
   </Sheet>;
 }

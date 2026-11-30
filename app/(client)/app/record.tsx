@@ -237,7 +237,7 @@ export function RecordPage({ id, ask: ask0, view: view0, draft: draft0, d, biz, 
           <button type="button" className="k-btn" onClick={() => { setTab("activity"); setTimeout(() => ta.current?.focus(), 50); }}><Icon name="chat" size={14} />Text</button>
           {address && <a className="k-btn ic" href={`https://maps.google.com/?q=${encodeURIComponent(address)}`} target="_blank" rel="noreferrer" aria-label="Directions" title="Directions"><Icon name="pin" size={14} /></a>}
           {card?.email && <a className="k-btn ic" href={`mailto:${card.email}`} aria-label="Email" title={card.email}><Icon name="send" size={14} /></a>}
-          {!biz.crew && (card || cust) && <button type="button" className="k-btn ic" onClick={() => setPortal(true)} aria-label="Customer page" title={`${first(name)}'s page: quotes, invoices, visits`}><Icon name="user" size={14} /></button>}
+          {!biz.crew && (card || cust) && <button type="button" className="k-btn" onClick={() => setPortal(true)} title={`${first(name)}'s page for quotes, invoices and visits`}><Icon name="user" size={14} />Customer portal</button>}
           {card && !biz.crew && <button type="button" className={"k-btn ic" + (card.remind && !card.remind.sent ? " pri" : "")} onClick={() => setReminding(true)} aria-label="Remind me" title={card.remind && !card.remind.sent ? `Reminder ${dateLabel(card.remind.at)}` : "Remind me"}><Icon name="clock" size={14} /></button>}
           {!biz.crew && primary}
         </div>

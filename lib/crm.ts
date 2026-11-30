@@ -162,7 +162,8 @@ export const PRIORITIES = [
 ] as const;
 
 /** The setup keys an owner may change from the app. Everything else (texting number, alerts, links) stays Sam's. */
-export const OWNER_KEYS = ["display_name", "owner_name", "website", "trade", "service_area", "team_size", "years", "leads_month", "lead_sources", "software", "price_book", "share_ballpark", "priority", "onboarded_at", "pay_link", "tax_rate", "invoice_days"] as const;
+export const SETUP_STEPS = ["business", "glance", "leads", "prices", "day", "priority", "connect", "watch"] as const;
+export const OWNER_KEYS = ["display_name", "owner_name", "website", "trade", "service_area", "team_size", "years", "leads_month", "lead_sources", "software", "price_book", "share_ballpark", "priority", "onboarded_at", "setup_step", "pay_link", "tax_rate", "invoice_days"] as const;
 /** The agent's own settings, in plain words, that the owner may change from the app. Each one changes what the texts say or do. */
 export const AGENT_KEYS = ["hours", "service_area", "rules", "questions", "prices", "tone", "avoid", "financing", "handoff", "lang", "book_lead_hours", "book_per_day", "book_buffer_min", "quote_days", "nudge_hours", "dnt"] as const;
 /** "2, 5, 10, 21" to [2, 5, 10, 21]: whole numbers, ascending, at most `max` of them, each at most `top`. */
@@ -236,7 +237,7 @@ export function cleanOwnerSetup(input: unknown): Record<string, string> {
   };
   pick("display_name", undefined, 80); pick("owner_name", undefined, 40); pick("website", undefined, 200); pick("service_area", undefined, 300);
   pick("trade", TRADES); pick("team_size", TEAM_SIZES); pick("years", YEARS); pick("leads_month", LEADS_MONTH); pick("software", SOFTWARE);
-  pick("priority", PRIORITIES.map(p => p.key)); pick("share_ballpark", ["yes", "no"]);
+  pick("priority", PRIORITIES.map(p => p.key)); pick("setup_step", SETUP_STEPS); pick("share_ballpark", ["yes", "no"]);
   if (typeof r.lead_sources === "string") out.lead_sources = r.lead_sources.split(",").map(s => s.trim()).filter(s => (LEAD_SOURCES as readonly string[]).includes(s)).join(", ");
   if (typeof r.price_book === "string") { const b = parsePriceBook(r.price_book); out.price_book = b ? serializePriceBook(b) : ""; }
   if (typeof r.onboarded_at === "string" && /^\d{4}-\d{2}-\d{2}T/.test(r.onboarded_at)) out.onboarded_at = r.onboarded_at.slice(0, 30);
@@ -246,6 +247,10 @@ export function cleanOwnerSetup(input: unknown): Record<string, string> {
   if (r.tax_rate !== undefined) { const n = Number(String(r.tax_rate).replace(/[%\s]/g, "")); out.tax_rate = n >= 0 && n <= 20 ? String(Math.round(n * 100) / 100) : "0"; }
   if (r.invoice_days !== undefined) out.invoice_days = ["0", "7", "14", "30"].includes(String(r.invoice_days)) ? String(r.invoice_days) : "7";
   // The agent's settings. Free text stays short; numbers stay in the ranges the engine can honour.
+  if (typeof r.timezone === "string" && r.timezone.length <= 80) {
+    try { if (r.timezone) { new Intl.DateTimeFormat("en-US", { timeZone: r.timezone }); out.timezone = r.timezone; } else out.timezone = ""; }
+    catch { /* Keep the existing time zone if the supplied value is invalid. */ }
+  }
   pick("hours", undefined, 120); pick("rules", undefined, 400); pick("questions", undefined, 400); pick("prices", undefined, 400); pick("tone", undefined, 300); pick("avoid", undefined, 300); pick("financing", undefined, 200); pick("handoff", undefined, 300);
   pick("lang", ["", "en", "es", "both"]);
   // Which of the automations in Settings the owner turned off (keys from lib/automation-catalog).
