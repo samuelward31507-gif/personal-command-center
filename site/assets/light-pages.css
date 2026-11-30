@@ -7038,6 +7038,29 @@ span.bz-ic>svg{display:block;margin:auto}
 .xhy-fn.xjz-seen .xhy-fin{transform:scaleX(1)}.xhy-fn.xjz-seen .xhy-fgo,.xhy-fn.xjz-seen .xhy-fnt{opacity:1}
 @media (prefers-reduced-motion:reduce){.xhy-fin,.xhy-fgo,.xhy-fnt{transition:none}}
 @media (max-width:760px){.xhy-fr{grid-template-columns:1fr;gap:8px}.xhy-fl b{font-size:28px;min-width:0;text-align:left}.xhy-ftk{height:28px}.xhy-fn{gap:26px}}
+/* funnel v3: people and the messages they got */
+.xhy-pw{max-width:1180px;margin:0 auto;border:1px solid rgba(255,255,255,.16);border-radius:14px;background:#141518;overflow:hidden;box-shadow:0 30px 80px rgba(0,0,0,.45)}
+.xhy-pbar{display:flex;align-items:center;gap:7px;padding:12px 16px;border-bottom:1px solid rgba(255,255,255,.09);font-size:13px;color:#8f949b}
+.xhy-pbar>i{width:10px;height:10px;border-radius:50%;background:#3a3c41}.xhy-pbar span{display:flex;align-items:center;gap:7px;margin-left:12px}.xhy-pbar span svg{width:15px;height:15px;color:#fff}
+.xhy-pbar b{color:#fff;font-weight:500}.xhy-pbar u{margin-left:auto;text-decoration:none;font:11px/1 ui-monospace,Menlo,monospace;color:#6c7077}
+.xhy-pbody{padding:6px 0}
+.xhy-pr{display:grid;grid-template-columns:190px minmax(0,1fr) 330px;gap:28px;align-items:center;padding:20px 26px;border-top:1px solid rgba(255,255,255,.06)}
+.xhy-pr:first-child{border-top:0}
+.xhy-pl2 b{display:block;font-size:34px;line-height:1;font-weight:600;letter-spacing:-.02em;font-variant-numeric:tabular-nums}.xhy-pl2 span{display:block;margin-top:6px;font-size:14px;color:#c9ccd1}
+.xhy-avs{display:flex;flex-wrap:wrap;gap:4px}
+.xhy-avs i{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font:600 8.5px/1 Inter,system-ui,sans-serif;font-style:normal;letter-spacing:-.02em;background:var(--b);color:var(--f);transition:background .5s,color .5s,box-shadow .5s,transform .6s cubic-bezier(.2,.7,.2,1),opacity .6s}
+.xhy-on .xhy-lv{background:transparent;color:#5d6168;box-shadow:inset 0 0 0 1px #4a4d53;transform:translateY(5px);opacity:.75;transition-delay:calc(var(--j) * 28ms)}
+.xhy-mh{margin:0 0 8px;font-size:12.5px;color:#8f949b}
+.xhy-bub{margin:0;min-height:20px;max-width:330px;padding:10px 13px;border-radius:14px 14px 4px 14px;background:#2f6bff;color:#fff;font-size:13.5px;line-height:1.4;opacity:0;transform:translateY(6px) scale(.97);transform-origin:right bottom;transition:opacity .35s,transform .35s cubic-bezier(.2,.7,.2,1)}
+.xhy-bub.xhy-go{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){.xhy-avs i,.xhy-bub{transition:none}.xhy-on .xhy-bub{opacity:1;transform:none}}
+@media (max-width:900px){.xhy-pr{grid-template-columns:1fr;gap:14px;padding:22px 18px}.xhy-avs i{width:20px;height:20px;font-size:7.5px}.xhy-pbar u{display:none}}
+.xhy-avs{gap:5px;align-content:center}
+.xhy-avs i{width:27px;height:27px;font-size:9.5px;font-weight:650}
+.xhy-bub{width:fit-content}
+.xhy-pr:last-child .xhy-sv{box-shadow:0 0 0 2px #141518,0 0 0 3.5px #3ecf8e}
+.xhy-pr{grid-template-columns:180px minmax(0,1fr) 320px}
+@media (max-width:900px){.xhy-avs i{width:22px;height:22px;font-size:8px}.xhy-pr{grid-template-columns:1fr}}
 /* ===== Invoicing on Attio's Reporting layout (xi) ===== */
 .xi-h .ak-hci{min-height:min(860px,94vh)}
 .xi-rings{position:absolute;inset:0;width:100%;height:100%;z-index:0}.xi-rings circle{fill:none;stroke:#eceef1;stroke-width:1}

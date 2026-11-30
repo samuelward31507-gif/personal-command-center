@@ -46,20 +46,32 @@ def _xhy_stat():
             '<a href="https://www.livecareer.com/resources/careers/ghosting-consequences" rel="nofollow noopener" target="_blank">Source</a></p></div><div class="xhy-sg xjz-anim">%s</div></div></section>'
             % (ak_h('Leave an applicant hanging and the whole town hears.', 'In a small market, the next good hire is their friend.'), cells))
 def _xhy_funnel():
-    rows = [('Applied', 47, None, ''), ('Answered the questions', 31, 16, 'never answered, after two reminders'),
-            ('Fit your bar', 9, 22, 'not a fit, each told why the same day'), ('Call booked', 6, 3, 'kept on file for spring'),
-            ('Hired', 2, 4, 'thanked and told the outcome')]
-    prev = 47; out = ''
-    for k, (t, n, gone, why) in enumerate(rows):
-        keep = n / 47 * 100; lost = (prev - n) / 47 * 100
-        drop = ('<span class="xhy-fgo" style="width:%.2f%%"></span>' % lost) if gone else ''
-        note = ('<p class="xhy-fnt"><b>%d</b> %s</p>' % (gone, why)) if gone else '<p class="xhy-fnt">Every applicant got the same questions</p>'
-        out += ('<div class="xhy-fr" style="--d:%dms"><div class="xhy-fl"><b>%d</b><span>%s</span></div>'
-                '<div class="xhy-ftk"><span class="xhy-fin" style="width:%.2f%%"></span>%s</div>%s</div>' % (k * 160, n, t, keep, drop, note))
-        prev = n
+    fn = ['Dan','Kyle','Maya','Jon','Luis','Tess','Ana','Ben','Cole','Rosa','Eli','Nina','Omar','Pia','Ray','Sam','Tia','Uma','Vic','Wes','Zoe','Abe','Bea','Cy','Dee','Ed','Fay','Gus','Hal','Ivy','Jay','Kim','Lou','Max','Ned','Oli','Pat','Quin','Rex','Sky','Ty','Val','Will','Xan','Yas','Zed','Ada']
+    ln = ['Miller','Park','Reed','Hale','Diaz','Shaw','Lopez','Ford','Nash','Torres','Wynn','Cole','Bell','Ruiz','Kent','Lane','Moss','Vega','Ross','Hart','Pope','Dunn','Gray','Holt','Ives','Kerr','Lowe','Marsh','Noble','Owen','Price','Quill','Rowe','Stone','Tate','Usher','Vance','Webb','Yates','Burke','Chen','Doyle','Earl','Finch','Glenn','Hood','Ito']
+    ini = ['%s%s' % (f[0], l[0]) for f, l in zip(fn, ln)]
+    rows = [('Applied', 47, 47, 'Sent to all 47, within a minute', 'Thanks for applying. A few quick questions about the job.'),
+            ('Answered the questions', 47, 31, '16 never answered, after two reminders', 'Still interested? Three quick questions and you are in the running.'),
+            ('Fit your bar', 31, 9, '22 not a fit, told why the same day', 'Thanks for your time. We need a license for this one, so we will not move ahead. Good luck out there.'),
+            ('Call booked', 9, 6, '3 kept on file for spring', 'Strong fit, nothing open this month. Can we reach out in spring?'),
+            ('Hired', 6, 2, '4 told the outcome', 'Thanks for coming in. We went with someone else this time and kept your details.')]
+    tint = ['#e8efff:#2f5bd8', '#e6f6ee:#1f8a55', '#fff1e4:#c06a17', '#f3ecff:#6b45c9', '#ffe9ee:#c33a57', '#e7f5f7:#18808c']
+    out = ''
+    for k, (t, prev, n, lbl, msg) in enumerate(rows):
+        av = ''
+        for j in range(prev):
+            bg, fg = tint[j % 6].split(':')
+            av += '<i class="%s" style="--b:%s;--f:%s;--j:%d">%s</i>' % ('xhy-sv' if j < n else 'xhy-lv', bg, fg, max(0, j - n), ini[j])
+        out += ('<div class="xhy-pr"><div class="xhy-pl2"><b>%d</b><span>%s</span></div><div class="xhy-avs">%s</div>'
+                '<div class="xhy-msg"><p class="xhy-mh">%s</p><p class="xhy-bub" data-t="%s"></p></div></div>' % (n, t, av, lbl, msg))
+    win = ('<div class="xhy-pw"><div class="xhy-pbar"><i></i><i></i><i></i><span>XMKX Hiring / Installer / <b>Pipeline</b></span><u>Example business, sample data</u></div>'
+           '<div class="xhy-pbody">%s</div></div>' % out).replace('XMKX', _MK)
+    js = ('<script>(function(){var R=window.matchMedia("(prefers-reduced-motion: reduce)").matches;'
+          'var io=new IntersectionObserver(function(es){es.forEach(function(e){if(!e.isIntersecting)return;var r=e.target;io.unobserve(r);r.classList.add("xhy-on");'
+          'var b=r.querySelector(".xhy-bub"),s=b.getAttribute("data-t");if(R){b.textContent=s;return}'
+          'var n=r.querySelectorAll(".xhy-lv").length;setTimeout(function(){b.classList.add("xhy-go");var i=0;(function t(){b.textContent=s.slice(0,++i);if(i<s.length)setTimeout(t,16)})()},500+Math.min(n,22)*28)})},{threshold:.6});'
+          'document.querySelectorAll(".xhy-pr").forEach(function(r){io.observe(r)})})()</script>')
     return ('<section class="xhy-dk"><div class="xcx-fl t"></div><div class="w xhy-dki"><div class="xhy-dkh"><p class="ak-dk">One opening, one month</p><h2>Forty-seven applied.<br>You talked to six.</h2>'
-            '<p class="xwz-dks">Everyone was asked your questions. Nobody was left wondering. Example business, sample data.</p></div>'
-            '<div class="xhy-fn xjz-anim">%s</div></div><div class="xcx-fl b"></div></section>' % out)
+            '<p class="xwz-dks">Every person got your questions, and every person heard back. Here is what each group was sent.</p></div>%s</div><div class="xcx-fl b"></div></section>%s' % (win, js))
 def _xhy_board():
     return ('<section class="xhy-bb"><div class="w xhy-bbi"><div class="xhy-bbh">%s</div><div class="xhy-bbw">%s</div></div></section>'
             % (ak_h('Nobody sits in a pile.', 'Everyone hears back, the same day.', cls='c'), _xhr_board()))
