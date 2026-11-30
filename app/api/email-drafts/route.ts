@@ -27,7 +27,7 @@ export async function POST(req: Request) {
       FROM public.crm_email_drafts d JOIN public.crm_email_due v USING(owner_id,contact_id,step)
       WHERE owner_id=${owner} AND NOT dismissed ORDER BY (d.step='intro'),lower(v.company),d.contact_id LIMIT 50 OFFSET ${Math.min(100000, Math.max(0, Math.floor(Number(data.offset)) || 0))}`;
     const [settings] = await sql`SELECT enabled, per_day FROM public.autopilot WHERE owner_id=${owner}`;
-    return Response.json({ rows, automation: {enabled: !!settings?.enabled, perDay: settings?.per_day ?? 10} });
+    return Response.json({ rows, automation: {enabled: !!settings?.enabled, perDay: settings?.per_day ?? 40} });
   }
   if (
     !["save", "dismiss"].includes(data.action) ||

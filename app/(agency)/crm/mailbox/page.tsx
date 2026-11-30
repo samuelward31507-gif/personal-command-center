@@ -186,10 +186,13 @@ export default function DraftInbox() {
         <div>
           <h1>Email drafts</h1>
           <p>
-            Introductions and follow-ups share a limit of 10 outreach emails per day across all inboxes.
+            Your introductions and due follow-ups are prepared automatically.
           </p>
         </div>
-        <Link href="/crm/email#automation">Sending settings ↗</Link>
+        <div className="mb-tools">
+          <a href="/api/gmail/connect">Add Gmail inbox</a>
+          <Link href="/crm/email#automation">Sending settings ↗</Link>
+        </div>
       </header>
       {confirmation && <p className="mb-confirm" role="status">{confirmation}</p>}
       <div className="mb-window">
