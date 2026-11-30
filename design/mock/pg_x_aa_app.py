@@ -1,14 +1,17 @@
 # Shared app window: the real Cinder app's sidebar and top bar around a product screen, so every panel shows the product itself. Prefix aw-.
 _AW_NAV = [('Today', 'home'), ('Inbox', 'msg'), ('Jobs', 'tool'), ('Quotes', 'doc'), ('Calendar', 'cal'), ('Money', 'cash'), ('Numbers', 'chart')]
 _AW_REC = [('Customers', 'user'), ('Service plans', 'repeat'), ('Campaigns', 'mail')]
-def aw(active, crumb, body, actions='', badge=None):
+def aw(active, crumb, body, actions='', badge=None, frame='bleed'):
     def item(n, ic):
         b = ('<em>%s</em>' % badge[1]) if badge and badge[0] == n else ''
         return '<li class="%s">%s<span>%s</span>%s</li>' % ('on' if n == active else '', ak_ic(ic, ''), n, b)
     side = ('<aside class="aw-sd"><div class="aw-ws"><i>R</i><b>Ridgeline Services</b></div><div class="aw-sr">Search<kbd>/</kbd></div>'
             '<ul>%s</ul><p class="aw-sl">Records</p><ul>%s</ul></aside>' % (''.join(item(*x) for x in _AW_NAV), ''.join(item(*x) for x in _AW_REC)))
     top = '<div class="aw-tb"><p class="aw-cr">%s</p><div class="aw-ac">%s</div></div>' % (crumb, actions)
-    return '<div class="aw"><div class="aw-w">%s<main class="aw-m">%s<div class="aw-b">%s</div></main></div></div>' % (side, top, body)
+    inner = '<div class="aw-w">%s<div class="aw-m">%s<div class="aw-b">%s</div></div></div>' % (side, top, body)
+    if frame == 'win':
+        return ak_win(inner, who=active, cls='aw-win')
+    return '<div class="aw">%s</div>' % inner
 def aw_btn(t, primary=False):
     return '<u class="aw-bt%s">%s</u>' % (' p' if primary else '', t)
 def aw_chip(t, c=''):
