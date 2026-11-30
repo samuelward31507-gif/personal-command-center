@@ -1,0 +1,45 @@
+.xrv-hero .ak-hst h1,.xrv-pattern h2,.xrv-case h2,.xrv-coach h2{text-wrap:balance}
+.xrv-hero .ak-hsv{min-width:0}
+.xrv-queue,.xrv-transcript{padding:clamp(12px,2.3vw,32px)}
+.xrv-queue h2,.xrv-transcript h3{margin:0;font-size:clamp(18px,2vw,26px);letter-spacing:-.025em}
+.xrv-queue p,.xrv-transcript header p{margin:6px 0 18px;color:#535b69;font-size:13px}
+.xrv-queue table{border-collapse:collapse;width:100%;font-size:13px;text-align:left}
+.xrv-queue th,.xrv-queue td{padding:10px 6px;border-bottom:1px solid #e2e4e9}
+.xrv-queue tbody th span{display:block;color:#535b69;font-weight:400}
+.xrv-queue thead th{color:#535b69;font-weight:500}
+.xrv-pattern,.xrv-case,.xrv-statement,.xrv-coach{padding-block:clamp(64px,8vw,112px);border-block:1px solid #dce0e7}
+.xrv-pattern{background:#151619;color:#e9ebee;border-color:#2c2e34}
+.xrv-pattern h2{color:#fff}
+.xrv-pattern h2 span,.xrv-pattern p{color:#b7bfcc}
+.xrv-pattern-grid,.xrv-coach-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;gap:clamp(24px,7vw,100px)}
+.xrv-pattern p,.xrv-coach p,.xrv-intro{font-size:17px;line-height:1.6}
+.xrv-chart{margin:0;border:1px solid #3b3d44;border-radius:10px;background:#1e2025;padding:clamp(16px,3vw,32px)}
+.xrv-chart figcaption span{display:block;color:#b7bfcc;font-size:13px;margin-top:6px}
+.xrv-chart dl{margin:24px 0 0;display:grid;gap:13px}
+.xrv-chart dl>div{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;gap:10px;font-size:14px}
+.xrv-chart dd{margin:0;display:grid;grid-template-columns:minmax(0,1fr) 1.25em;gap:8px;align-items:center}
+.xrv-chart meter{width:100%;height:12px;transform-origin:left}
+.xrv-chart meter::-webkit-meter-bar{background:#343741;border:0}
+.xrv-chart meter::-webkit-meter-optimum-value{background:#aabaf8}
+@media(prefers-reduced-motion:no-preference){.xrv-chart.xrv-seen meter{animation:xrv-grow .65s ease-out both}}
+@keyframes xrv-grow{from{transform:scaleX(.35)}to{transform:scaleX(1)}}
+.xrv-case{background:#f6f7f9;text-align:center}
+.xrv-intro{max-width:58ch;margin:14px auto 35px;color:#444b57}
+.xrv-player{max-width:855px;margin:auto;text-align:left}
+.xrv-transcript ol{padding:0;margin:0;list-style:none}
+.xrv-transcript li{display:grid;grid-template-columns:44px minmax(0,1fr);gap:10px;padding:12px;border-top:1px solid #e2e4e9;font-size:14px}
+.xrv-transcript time{color:#535b69;font-variant-numeric:tabular-nums}
+.xrv-transcript li p{margin:3px 0 0}
+.xrv-note{margin:12px 0 0;padding:11px 12px;background:#f1f3f8;border-radius:6px;font-size:14px}
+.xrv-transcript .xrv-mark{background:#e5ecff}
+.xrv-statement{text-align:center;background:#fff radial-gradient(#dce0e7 1px,transparent 1px) 0 0/16px 16px}
+.xrv-coach{background:#edf1fc}
+.xrv-coach-flow{margin:0;color:#3f589a}
+.xrv-coach-flow svg{display:block;width:100%}
+.xrv-coach-flow figcaption{display:flex;justify-content:space-between;gap:8px;color:#303f60;font-size:14px}
+@media(max-width:720px){
+  .xrv-pattern-grid,.xrv-coach-grid{grid-template-columns:1fr}
+  .xrv-pattern-grid>figure{order:1}
+  .xrv-queue th,.xrv-queue td{padding:8px 3px}
+}
+.xrv-queue tbody th{color:#343c49;font-size:13px}

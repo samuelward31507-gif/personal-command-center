@@ -2,7 +2,7 @@
 AKNEW.add('data')
 def _xy_map():
     prov = [('Hosting', 'globe'), ('Database', 'chart'), ('Text delivery', 'msg'), ('Email delivery', 'mail'), ('Scheduling', 'flag')]
-    nodes = ''.join('<div class="xy-p p%d">%s<b>%s</b></div>' % (k, ak_ic(i), t) for k, (t, i) in enumerate(prov))
+    nodes = ''.join('<div class="xy-p xy-provider-%d">%s<b>%s</b></div>' % (k, ak_ic(i), t) for k, (t, i) in enumerate(prov))
     return ('<div class="xy-m" aria-hidden="true"><svg class="xy-ln" viewBox="0 0 600 300" preserveAspectRatio="none">%s</svg>'
             '<div class="xy-you ak-card"><span>%s</span><b>Your business</b><em>Your leads and customers</em></div>'
             '<div class="xy-ps">%s</div><div class="xy-no"><svg viewBox="0 0 120 10" preserveAspectRatio="none"><path d="M0 5H120"/></svg><div><p>Never shared with</p><s>Advertisers</s><s>Data brokers</s></div></div></div>'
@@ -13,6 +13,7 @@ DATA = (ak_hero_center('Your data', 'Your customers stay yours.', 'What happens 
             ('Selling', ak_ic('flag', 'o'), 'Never sold', 'We do not sell personal information, and we never use your customers for our own marketing.'),
             ('Sharing', ak_ic('repeat', 'p'), 'Only to do the work', 'Shared only with the services that run it, like hosting, the database and text delivery.'),
             ('Control', ak_ic('check', 'g'), 'Ask and it is done', 'Ask to see, correct or delete what we hold, by email.')])
+        + '''<section class="xy-statement"><div class="w"><p class="xcx-se">We share data only with the services that run your system.</p></div></section>'''
         + ak_steps('Texts are handled carefully.', 'The rules every number we run follows.', [
             ('Consent first', 'Texts go to people who gave their number and agreed to hear from you.'),
             ('STOP works', 'Anyone can reply STOP to opt out, and HELP for help.'),

@@ -10,3 +10,9 @@
 .xk-c>span .bz-ic{width:40px!important;height:40px!important;border-radius:11px}.xk-c>span .bz-ic svg{width:20px;height:20px}
 @media(max-width:860px){.xk-g{grid-template-columns:minmax(0,1fr)}.xk-hi{padding:64px 20px 36px}}
 .xk-c button.btn{border:0;line-height:1}
+.xk-h h1,.xk-audit h2{text-wrap:balance}
+.xk-audit{padding-block:clamp(58px,8vw,110px);background:#eff3f9;border-block:1px solid #dce0e7}
+.xk-audit>.w{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:center}
+.xk-audit p{max-width:55ch;font-size:17px;line-height:1.6;margin:0}
+.xk-statement{padding-block:clamp(58px,8vw,110px);text-align:center;background:#fff radial-gradient(#dce0e7 1px,transparent 1px) 0 0/16px 16px;border-bottom:1px solid #dce0e7}
+@media(max-width:760px){.xk-audit>.w{grid-template-columns:1fr}}

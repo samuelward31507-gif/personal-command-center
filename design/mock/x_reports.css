@@ -63,3 +63,4 @@
   .xrm-panels{grid-template-columns:1fr}
 }
 .xrm-hero .ak-hci{min-height:0;padding-block:clamp(48px,7vw,94px) clamp(36px,4vw,62px)}
+.xrm-panels tbody th{color:#343c49;font-size:13px}

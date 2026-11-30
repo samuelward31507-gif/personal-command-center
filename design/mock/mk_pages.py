@@ -5144,7 +5144,7 @@ CSS_FA = r"""
 .pl8-g{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:1px solid var(--ln);text-align:left}
 .pl8-g a{position:relative;display:grid;gap:10px;padding:clamp(18px,1.6vw,28px) clamp(18px,1.8vw,32px) clamp(26px,2.4vw,44px);border-right:1px solid var(--ln);border-bottom:1px solid var(--ln);color:var(--ink);transition:background .2s}
 .pl8-g a:nth-child(4n){border-right:0}.pl8-g a:hover{background:#fff}.pl8-g a.on{background:var(--g)}
-.pl8-g span{font:500 11px/1 "Geist Mono",monospace;letter-spacing:.05em;color:var(--t3)}.pl8-g b{margin-top:clamp(14px,1.6vw,30px);font-size:clamp(16px,1.15vw,20px);font-weight:560;letter-spacing:-.015em}
+.pl8-g span{font:500 11px/1 "Geist Mono",monospace;letter-spacing:.05em;color:#636b79}.pl8-g b{margin-top:clamp(14px,1.6vw,30px);font-size:clamp(16px,1.15vw,20px);font-weight:560;letter-spacing:-.015em}
 .pl8-g em{font-style:normal;font-size:13.5px;color:var(--g2)}
 @media(max-width:860px){.v3-g,.acd-g{grid-template-columns:minmax(0,1fr)}.v3-g>div{border-right:0;border-bottom:1px solid var(--ln)}.v3-g>div:last-child{border-bottom:0}.acd-p{border-left:0;border-top:1px solid var(--ln)}
 .pl8-g{grid-template-columns:repeat(2,minmax(0,1fr))}.pl8-g a:nth-child(2n){border-right:0}}
@@ -7377,7 +7377,7 @@ PAGES = [
     ('field-notes', 'Field notes', 'The crew records a voice note at the job. It comes back as clean notes, a materials list and next steps on the job record.', FIELD_NOTES),
     ('reports', 'Reports', 'One short report each week: leads in, jobs booked, quotes open, money owed and what needs you.', REPORTS),
     ('call-review', 'Call review', 'Calls are transcribed and summarised. The ones where a job was lost, or a customer was unhappy, are flagged for you.', CALL_REVIEW),
-    ('custom-agents', 'Custom agents', 'An AI agent built to do one job in your business the way you do it, with your rules and your tools.', CUSTOM_AGENTS),
+    ('custom-agents', 'Custom agents', 'One recurring task handled the way you do it, with your rules and your tools.', CUSTOM_AGENTS),
     ('integrations', 'Integrations', 'Cinder plugs into your calendar, your books and the places your leads come from, so nothing gets copied over by hand.', INTEGRATIONS),
     ('custom-builds', 'Custom builds', 'If your business has a job that eats your week and is not on the list, tell us. If it does not need a person, we can build it.', CUSTOM_BUILDS),
     ('software', 'The app', 'Every lead, estimate, quote and invoice in one place, with what needs you at the top. On your phone or your desk.', SOFTWARE),
@@ -7386,6 +7386,7 @@ PAGES = [
     ('about', 'About', 'Cinder Revenue Company audits service businesses, then fixes what is costing them jobs. One founder, a few clients at a time.', ABOUT),
     ('questions', 'Questions', 'The questions owners ask before they book a free audit, answered plainly.', QUESTIONS),
     ('whats-new', 'What is new', 'What we have shipped to the app lately. Every client gets every update.', WHATSNEW),
+    ('guides', 'Guides', 'Practical checks for missed calls, open quotes and the numbers from your week.', GUIDES),
     ('audit', 'Check your site', 'A free check of your website: what a homeowner runs into, what slow replies likely cost you each month, and what to fix first.', CHECKPAGE),
     ('privacy', 'Privacy policy', 'How Cinder Revenue Company collects and uses information through this website.', legal('privacy')),
     ('terms', 'Terms of use', 'The terms that apply to your use of the Cinder Revenue Company website.', legal('terms')),

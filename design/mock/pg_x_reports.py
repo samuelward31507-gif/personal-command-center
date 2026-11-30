@@ -73,20 +73,6 @@ REPORTS = (
         ('Where does the data come from?', 'The tools you already use, connected during setup.'),
         ('Is this part of a package?', 'No. There are no packages. We build what your audit calls for and nothing else.'),
     ], cls='xrm-faq')
-    + '''<script>(() => {
-        if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
-            document.querySelector('.xrm-player').classList.remove('ak-pl');
-            return;
-        }
-        if (!('IntersectionObserver' in window)) return;
-        const observer = new IntersectionObserver(entries => {
-            entries.forEach(({target, isIntersecting}) => {
-                if (!isIntersecting) return;
-                target.classList.add('xjz-seen');
-                observer.unobserve(target);
-            });
-        }, {threshold: .35});
-        document.querySelectorAll('.xrm-chart, .xrm-flow').forEach(element => observer.observe(element));
-    })();</script>'''
+    + ak_motion('.xrm-player', '.xrm-chart, .xrm-flow')
     + CL + ak_js()
 )
