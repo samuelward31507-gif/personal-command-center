@@ -13,7 +13,7 @@ def _xcp_hero():
             '<p class="xcq-lb">Message</p><div class="xcp-msg"><p class="xcp-tx"></p><em>Text, then email &middot; one reply to stop</em></div></div>' % (chips, ppl))
     right = ('<div class="xch-r"><div class="xcp-st"><div><b class="xcp-sent">0</b><span>Sent</span></div><div><b class="xcp-rn">0</b><span>Replies</span></div><div><b class="xcp-bk">0</b><span>Booked</span></div></div>'
              '<p class="xcq-lb">Replies</p><div class="xch-rs">%s<p class="xch-wt">Waiting for replies</p></div></div>' % reps)
-    inner = aw('Campaigns', 'Campaigns <span>/</span> <b>Service due</b>', '<div class="xch-g">%s%s</div>' % (left, right), aw_btn('Preview') + '<u class="aw-bt p xcp-go">Send</u>', frame='win')
+    inner = aw('Campaigns', 'Campaigns <span>/</span> <b>Service due</b>', '<div class="xch-g">%s%s</div>' % (left, right), aw_btn('Preview') + '<u class="cxa-bt p xcp-go">Send</u>', frame='win')
     steps = [['wait', 500], ['add', '.c0', 'on', 300], ['text', '.xcp-n', '612', 400], ['add', '.c1', 'on', 300], ['text', '.xcp-n', '188', 400], ['add', '.c2', 'on', 300], ['text', '.xcp-n', '64', 600],
              ['type', '.xcp-tx', 'Hi Dana, it’s Cinder Revenue. Your yearly service is about due. We have Tue and Thu open next week. Reply with a day and we’ll hold it.', 16],
              ['move', '.xcp-go', 700], ['click', '.xcp-go'], ['text', '.xcp-go', 'Sent', 0], ['add', '.xcp-go', 'ok', 0], ['text', '.xcp-sent', '64', 700], ['add', '.xch-rs', 'go', 0],

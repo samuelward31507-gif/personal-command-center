@@ -36,7 +36,7 @@ def _xwz_hero():
               '<p class="xwz-l">What do you need?</p><div class="xwz-op"><u class="o0">New install</u><u class="o1">Repair</u><u class="o2">Not sure yet</u></div>'
               '<p class="xwz-l">Zip code</p><p class="xwz-in"><span class="xwz-z"></span></p><p class="xwz-l">Open this week</p><div class="xwz-ts">%s</div>'
               '<u class="xwz-bk">Book Wed, 2:00 PM</u><div class="xwz-ok"><i></i><b>You&rsquo;re booked</b><span>Wednesday at 2:00 PM. A reminder comes the night before.</span></div></div>' % times)
-    browser = '<div class="ak-win aw-win xwz-br"><div class="zz-bar aw-bar"><i></i><i></i><i></i><u>%s</u></div><div class="xwz-bv">%s%s</div></div>' % (_EX, _xwz_site(), drawer)
+    browser = '<div class="ak-win cxa-win xwz-br"><div class="zz-bar cxa-bar"><i></i><i></i><i></i><u>%s</u></div><div class="xwz-bv">%s%s</div></div>' % (_EX, _xwz_site(), drawer)
     card = ('<div class="xwz-pop ak-h"><div class="xwz-ph">%s<b>Cinder Revenue</b><span>now</span></div><b>New estimate booked from your site</b>'
             '<p>Wed 2:00 PM &middot; New install &middot; 80920</p><div class="xwz-pc">%s%s</div></div>' % (_MK, aw_chip('On your calendar', 'g'), aw_chip('Reminder set', 'b')))
     steps = [['wait', 800], ['move', '.xwz-cta', 900], ['click', '.xwz-cta'], ['add', '.xwz-bv', 'open', 800], ['move', '.xwz-op .o0', 600], ['click', '.xwz-op .o0'], ['add', '.xwz-op .o0', 'k', 300],
