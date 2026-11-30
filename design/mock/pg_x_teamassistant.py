@@ -2,6 +2,7 @@
 # Hero: a crew question by text is answered from the owner's playbook, with the page it came from; one it cannot answer goes to the owner.
 # Then: where the week goes (McKinsey), a normal Tuesday of interruptions, binder to answer (split scroll), the serif beat with a hub,
 # a new hire's first week, who sees what, what changes, searchable questions.
+import re
 AKNEW.add('team-assistant')
 
 _XTA_DOCS = [('doc', 'Price book 2026', '48 pages'), ('tool', 'How we do the work', 'Procedures, 31 pages'), ('check', 'Warranty terms', '4 pages'),
@@ -117,22 +118,23 @@ def _xta_access():
 def _xta_change():
     rows = [('Every question comes to you.', 'Most get answered first.'), ('New hires guess.', 'New hires ask.'), ('The procedures sit in a binder.', 'The procedures answer back.'), ('Work stops when you cannot be reached.', 'The crew keeps going.')]
     body = ''.join('<div class="xrz-chr" style="--d:%dms"><p class="b">%s</p><i></i><p class="a">%s</p></div>' % (k * 120, a, b) for k, (a, b) in enumerate(rows))
-    return ('<section class="xrz-cm"><div class="w xrz-cmi"><div class="xrz-cmh">%s<p class="xrz-cmd xta-cmd">What you do: hand over what you have, such as price sheets, procedures, warranty terms, even photos of binder pages. '
+    return ('<section class="xrz-cm"><div class="w xrz-cmi"><div class="xrz-cmh">%s<p class="xrz-cmd xta-cmd">What you do: hand over what you have, such as price sheets, specs, procedures, warranty terms, even photos of binder pages. '
             'Then answer the few questions it sends you. Each answer is kept, so the same question never reaches you twice.</p></div>'
             '<div class="xrz-cmt xjz-anim"><div class="xrz-chr h"><p class="b">Before</p><i></i><p class="a xta-ah">With your playbook</p></div>%s</div></div></section>'
             % (ak_h('What changes.', 'And what you do.'), body))
 
-_XTA_Q = [('Where does it get the answers?', 'Only from what you give it: your price book, procedures, warranty terms, supplier lists and past jobs. It does not make up company policy.'),
+_XTA_Q = [('Where does it get the answers?', 'Only from what you give it: your price book, specs, procedures, warranty terms, supplier lists and past jobs. It does not make up company policy.'),
           ('What if it does not know?', 'It says so, and sends the question to you by text. Your answer goes back to the crew member and is kept for next time.'),
           ('How does the crew ask?', 'By text, in plain words, from wherever they are. No new app to learn.'),
           ('Who can use it?', 'Whoever you add. You choose what each person can see, so prices can stay with the office.'),
           ('Does it show where the answer came from?', 'Yes. Every answer names the document and the page, so anyone can check it.'),
           ('What if my documents are out of date?', 'Send the new version and it answers from that one. Until then, it answers from what it has and shows the source.'),
           ('What do I need to hand over?', 'Whatever you already have. PDFs, spreadsheets, photos of binder pages and old texts where you explained something all work.'),
+          ('Who else can see my documents?', 'Only the people you add, and only the parts you allow. They are shared only with the services that run it and never sold. More on the <a href="/data">Your data</a> page.'),
           ('Is this part of a package?', 'No. There are no packages. We build what your audit calls for and nothing else.')]
 
 def _xta_faq():
-    items = ''.join('<div class="xta-fq" data-q="%s"><b>%s</b><p>%s</p></div>' % ((q + ' ' + a).lower().replace('"', ''), q, a) for q, a in _XTA_Q)
+    items = ''.join('<div class="xta-fq" data-q="%s"><b>%s</b><p>%s</p></div>' % (re.sub(r'<[^>]+>', '', q + ' ' + a).lower().replace('"', ''), q, a) for q, a in _XTA_Q)
     js = ('<script>(function(){var i=document.querySelector(".xta-fi"),Q=[].slice.call(document.querySelectorAll(".xta-fq")),e=document.querySelector(".xta-fe");if(!i)return;'
           'i.addEventListener("input",function(){var v=i.value.toLowerCase().trim(),n=0;Q.forEach(function(q){var s=!v||q.getAttribute("data-q").indexOf(v)>-1;q.hidden=!s;if(s)n++});e.hidden=n>0})})()</script>')
     return ('<section class="xta-fqs"><div class="w xta-fqi"><div class="xta-fqh"><h2 class="ak-t">Questions.</h2><p>Search them, the same way your crew would.</p>'
@@ -141,13 +143,13 @@ def _xta_faq():
             '<div class="xta-fl">%s<p class="xta-fe" hidden>Nothing here on that. Ask the assistant, or ask Sam on the free audit call.</p></div></div></section>%s' % (ak_ic('search', ''), items, js))
 
 TEAM_ASSISTANT = (ak_hero_center('Team assistant', 'Your crew asks.<br>Your playbook answers.', 'Your price book, procedures and past jobs become something the crew can text a question to, and get your answer back. When it does not know, it asks you.', below=_xta_hero(), cls='xta-h')
-                  + _xta_week() + _xta_day()
+                  + _xta_week() + _xta_serif() + _xta_day()
                   + ak_story('From your binder to an answer.', 'In the time it takes to text.', [
-                      ('You hand over what you have.', 'Price book, procedures, warranty terms, suppliers and past jobs. Messy is fine.'),
+                      ('You hand over what you have.', 'Price book, specs, procedures, warranty terms, suppliers and past jobs. Messy is fine.'),
                       ('The crew texts a question.', 'From the job site, in plain words, like they would text you.'),
                       ('It finds your answer.', 'From your own documents, not from the internet.'),
                       ('It replies, and shows where from.', 'The document and the page, so anyone can check it.'),
                       ('When it does not know, it asks you.', 'Your answer goes back to the crew and is kept for next time.')], _xta_story_vis(), cls='xta-so')
-                  + _xta_serif() + _xta_newhire() + _xta_access() + _xta_change() + _xta_faq()
+                  + _xta_newhire() + _xta_access() + _xta_change() + _xta_faq()
                   + '<script>(function(){var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add("xjz-seen");io.unobserve(e.target)}})},{threshold:.35});document.querySelectorAll(".xjz-anim").forEach(function(e){io.observe(e)})})();</script>'
                   + CL + ak_js())
