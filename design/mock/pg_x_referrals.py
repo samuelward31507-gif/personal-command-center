@@ -100,14 +100,22 @@ def _xrz_neighbour():
             % (ak_h('Easy to pass on.', 'A word from a friend, and a time that works.', cls='c'), fwd, card, ak_play(page, steps, cls='xrz-bpl')))
 
 def _xrz_cases():
-    cs = [('star', 'A customer loves the work', 'Asked once, a few hours later.', 'Asked'),
-          ('home', 'A neighbour asks them who did it', 'They forward your link, or hand over the card.', 'Link sent'),
-          ('msg', 'They say not now', 'Never asked again for a year.', 'Remembered'),
-          ('cal', 'Their referral books', 'The lead shows who sent it. The thank-you goes out the same day.', 'Thanked'),
-          ('repeat', 'The same person sends three', 'Thanked every time, and top of your list.', 'Top referrer'),
-          ('bell', 'A complaint, not a review', 'No ask. It comes to you to sort out first.', 'Sent to you')]
-    cells = ''.join('<div class="xrz-cs"><p class="xrz-csw">%s<span>When</span></p><b>%s</b><i class="xrz-csl"></i><p class="xrz-cst">%s</p>%s</div>' % (ak_ic(ic, ''), t, x, aw_chip(c, 'g' if k != 5 else 'o')) for k, (ic, t, x, c) in enumerate(cs))
-    return ('<section class="xrz-ca"><div class="w xrz-cai"><div class="xrz-cah">%s</div><div class="xrz-cg">%s</div></div></section>'
+    av = lambda n, k: aw_av(n, k)
+    snip = [
+        '<div class="xrz-sp"><p class="xrz-sr">%s<b>Owen B.</b><span class="xrz-stars">&#9733;&#9733;&#9733;&#9733;&#9733;</span></p><p class="xrz-sb o">If a neighbour ever needs the same work, we would love to help.</p></div>' % av('Owen Brooks', 0),
+        '<div class="xrz-sp"><p class="xrz-sb i">Who did your work? Looks great.</p><p class="xrz-sb o xrz-sbl">Booking link for Priya</p></div>',
+        '<div class="xrz-sp"><p class="xrz-sb i">Not right now, thanks.</p><p class="xrz-sn2">Will not ask again until next year</p></div>',
+        '<div class="xrz-sp"><p class="xrz-sr">%s<b>Priya Shah</b><em>Thu 10:00</em></p><p class="xrz-sk">Referred by Owen Brooks</p></div>' % av('Priya Shah', 4),
+        '<div class="xrz-sp"><p class="xrz-sr">%s<b>Owen Brooks</b><em class="xrz-sg3">3 referrals</em></p><p class="xrz-dots3"><i></i><i></i><i></i></p></div>' % av('Owen Brooks', 0),
+        '<div class="xrz-sp"><p class="xrz-sr">%s<b>Ava Lund</b><em class="xrz-so3">Complaint</em></p><p class="xrz-sk o">Ask held. Sent to you.</p></div>' % av('Ava Lund', 4)]
+    cs = [('A customer loves the work', 'Asked once, a few hours later.'),
+          ('A neighbour asks them who did it', 'They forward your link, or hand over the card.'),
+          ('They say not now', 'Never asked again for a year.'),
+          ('Their referral books', 'The lead shows who sent it. The thank-you goes out the same day.'),
+          ('The same person sends three', 'Thanked every time, and top of your list.'),
+          ('A complaint, not a review', 'No ask. It comes to you to sort out first.')]
+    cells = ''.join('<div class="xrz-cs">%s<b>%s</b><i class="xrz-csl"></i><p class="xrz-cst">%s</p></div>' % (s, t, x) for s, (t, x) in zip(snip, cs))
+    return ('<section class="xrz-ca"><div class="w xrz-cai"><div class="xrz-cah">%s</div><div class="xrz-cg">%s</div><p class="xrz-cex">Example business, sample data</p></div></section>'
             % (ak_h('Every situation, handled the same way.', 'You never have to remember who to ask or who to thank.'), cells))
 
 def _xrz_change():
@@ -165,7 +173,7 @@ _XRZ_Q = [('Do I have to offer a reward?', 'No. A personal thank-you is enough f
 
 def _xrz_faq():
     items = ''.join('<details class="xrz-q"%s><summary>%s<i></i></summary><p>%s</p></details>' % (' open' if k == 0 else '', q, a) for k, (q, a) in enumerate(_XRZ_Q))
-    return ('<section class="xrz-fq"><div class="w xrz-fqi"><div class="xrz-fqh"><h2 class="ak-t">Questions.</h2><p>Anything else, ask on the free audit call.</p></div><div class="xrz-qs">%s</div></div></section>' % items)
+    return ('<section class="xrz-fq"><div class="w xrz-fqi"><div class="xrz-fqh"><h2 class="ak-t">Questions.</h2><p>Something else on your mind?</p><button type="button" class="btn" onclick="window.cinderChatOpen&amp;&amp;window.cinderChatOpen()">Ask the assistant</button></div><div class="xrz-qs">%s</div></div></section>' % items)
 
 REFERRALS = (ak_hero_center('Referrals', 'Happy customers send <br>you their neighbours.', 'Right after a good job, the customer is asked who else needs the same work. Every lead shows who sent it, and every sender is thanked.', below=_xrz_hero(), cls='xrz-h')
              + _xrz_trust() + _xrz_when()
