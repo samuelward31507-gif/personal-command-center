@@ -42,6 +42,8 @@ export async function sendColdEmail(sql: Sql, o: string, ws: WorkspaceSettings, 
   if (!isEmail(c.email)) return fail("This contact has no valid email address.", 400);
   if (c.suppressed || c.stop) return fail("This contact asked not to be contacted. Nothing was sent.", 409);
   if (c.engaged) return fail("They booked a meeting, aren't a fit, or are a customer. Nothing was sent.", 409);
+  const [reply] = await sql`SELECT 1 FROM public.contact_activities WHERE owner_id=${o} AND contact_id=${c.id}::uuid AND outreach_channel IS NOT NULL AND outcome IN ('reply_received','meeting_booked') LIMIT 1`;
+  if (reply) return fail("A reply or meeting was logged for this person. Continue the conversation directly.",409);
   if (c.wrote_in) return fail("They already emailed you. Answer them from the inbox instead.", 409);
   const [dup] = await sql`SELECT 1 FROM public.contact_activities WHERE owner_id = ${o} AND contact_id = ${c.id}::uuid AND notes LIKE ${`Email sent: ${m.step}%`} LIMIT 1`;
   if (dup) return fail("This email already went to them.", 409);
@@ -97,9 +99,14 @@ export async function sendColdEmail(sql: Sql, o: string, ws: WorkspaceSettings, 
   }
   try {
     const raw = buildRaw({ from: t.email, fromName: `${ws.ownerFirstName} at ${ws.businessName}`.trim(), to: c.email, subject: m.subject, body: `${m.body}\n\n${complianceFooter(ws.businessName, ws.address.trim())}`, inReplyTo: inThread ? messageId : undefined });
+    const claim = await sql`INSERT INTO public.crm_send_claims(owner_id,contact_id,step) VALUES (${o},${c.id}::uuid,${m.step}) ON CONFLICT DO NOTHING RETURNING step`;
+    if (!claim.length) return fail("This send was already attempted. Check the sent folder before taking further action.",409);
     const sent = await fetch("https://gmail.googleapis.com/gmail/v1/users/me/messages/send", { method: "POST", headers: { Authorization: `Bearer ${t.token}`, "Content-Type": "application/json" },
       body: JSON.stringify(inThread && threadId ? { raw, threadId } : { raw }) });
     const sj = await sent.json().catch(() => ({}));
+    if (!sent.ok && sent.status >= 400 && sent.status < 500) {
+      await sql`DELETE FROM public.crm_send_claims WHERE owner_id=${o} AND contact_id=${c.id}::uuid AND step=${m.step}`;
+    }
     if (!sent.ok) return fail(sj?.error?.message ? `Gmail said: ${sj.error.message}` : "Gmail didn't accept the email.", 502);
     let mid = "";
     try {

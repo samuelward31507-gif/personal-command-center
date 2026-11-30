@@ -1,9 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
-import { channels, goals, type Channel } from "@/lib/outreach-desk";
-import { INBOX_URL } from "@/lib/inbox-links";
+import { useEffect, useRef, useState } from "react";
+import { channels, goals, outcomes, type Channel } from "@/lib/outreach-desk";
+
 import { copyText } from "@/lib/copy";
 import "./desk.css";
 
@@ -34,6 +34,9 @@ function Composer({ record, onDirty }: { record: Context; onDirty: (dirty: boole
   const [busy, setBusy] = useState(false);
   const [taskTitle, setTaskTitle] = useState("");
   const [due, setDue] = useState("");
+  const [result,setResult] = useState<keyof typeof outcomes>("completed");
+  const [optedOut,setOptedOut] = useState(record.doNotContact);
+  const eventId = useRef("");
   const [outcome, setOutcome] = useState("");
   const [activity, setActivity] = useState(record.activity);
   const [nextTasks, setNextTasks] = useState(record.openTasks);
@@ -46,7 +49,7 @@ function Composer({ record, onDirty }: { record: Context; onDirty: (dirty: boole
     return () => abort.abort();
   }, [record.id]);
   useEffect(() => { onDirty(!!draft && draft !== savedText); }, [draft, savedText, onDirty]);
-  const blocked = record.doNotContact ? "Outreach is stopped for this contact." : channel === "sms" && !record.smsConsent ? "SMS consent is required for this contact." : "";
+  const blocked = optedOut ? "Outreach is stopped for this contact." : channel === "sms" && !record.smsConsent ? "SMS consent is required for this contact." : "";
   function changeFormat(apply: () => void) {
     if (draft && draft !== savedText && !window.confirm("Discard this unsaved draft and change the format?")) return;
     setDraft(""); setSavedText(""); setNotice(""); apply();
@@ -67,21 +70,17 @@ function Composer({ record, onDirty }: { record: Context; onDirty: (dirty: boole
       setSaved(prev => [{id: d.id, title, content: draft}, ...prev]); setSavedText(draft); setNotice("Saved to Research.");
     } catch(e) { setNotice(message(e)); } finally { setBusy(false); }
   }
-  const destinations: Partial<Record<Channel, [string, string]>> = {
-    call: ["Call mode", `/crm/call?contact=${record.id}`],
-    voicemail: ["Call mode", `/crm/call?contact=${record.id}`],
-    email: ["Email workspace", "/crm/email"], linkedin: ["LinkedIn queue", "/crm/linkedin"],
-    sms: ["Text queue", "/crm/outbound"], partner: ["Partner workspace", "/crm/partners"],
-    instagram: ["Instagram inbox", INBOX_URL.instagram], facebook: ["Messenger inbox", INBOX_URL.facebook],
-  };
-  const destination = destinations[channel];
+  const activeDraft=saved.find(d=>d.content===draft && d.title.startsWith(channels[channel][0]+" · "));
+  useEffect(()=>{const initial=new URLSearchParams(location.search).get("channel");if(initial&&Object.hasOwn(channels,initial))setChannel(initial as Channel);},[]);
   async function logOutcome() {
-    if (!outcome.trim()) return;
+    if (result==="do_not_contact" && !window.confirm("Stop outreach to this contact and record their opt-out?")) return;
     setBusy(true); setNotice("");
-    const notes = channels[channel][0] + " · " + outcome.trim();
+    eventId.current ||= crypto.randomUUID();
     try {
-      await read("/api/call-logs", post({ contactId: record.id, channel: "note", action: "note", outcome: "other", notes }));
-      setActivity(prev => [{ at: new Date().toISOString(), channel: "note", outcome: "other", notes }, ...prev]);
+      const saved = await read<{at:string}>("/api/outreach-desk/outcome",post({id:record.id,eventId:eventId.current,channel,result,notes:outcome.trim()}));
+      setActivity(prev=>[{at:saved.at,channel,outcome:result,notes:outcome.trim()},...prev]);
+      if(result==="do_not_contact")setOptedOut(true);
+      eventId.current="";
       setOutcome(""); setNotice("Outcome saved to contact history.");
     } catch (e) { setNotice(message(e)); } finally { setBusy(false); }
   }
@@ -104,11 +103,11 @@ function Composer({ record, onDirty }: { record: Context; onDirty: (dirty: boole
       <button className="od-primary" onClick={generate} disabled={!!blocked || busy}>{busy ? "Working…" : "Generate draft"}</button>
       <label>Draft<textarea rows={6} maxLength={20000} value={draft} disabled={busy || !!blocked} onChange={e=>setDraft(e.target.value)} placeholder="Generate a draft or write your own." /></label>
       <div className="od-actions"><button onClick={save} disabled={!!blocked || busy || !draft.trim() || draft === savedText}>Save draft</button>
-      <button disabled={!!blocked || !draft.trim()} onClick={async()=>setNotice(await copyText(draft) ? "Copied." : "Select and copy the draft manually.")}>Copy</button>{destination && !blocked && <a href={destination[1]} target="_blank" rel="noreferrer">{destination[0]} ↗</a>}<Link href="/crm/preparation">Research ↗</Link></div>
+      <button disabled={!!blocked || !draft.trim()} onClick={async()=>setNotice(await copyText(draft) ? "Copied." : "Select and copy the draft manually.")}>Copy</button>{activeDraft && !blocked && <Link href={`/crm/outreach-desk/handoff?contact=${record.id}&draft=${activeDraft.id}&channel=${channel}`}>Review delivery →</Link>}<Link href="/crm/preparation">Research ↗</Link></div>
       {notice && <p role="status">{notice}</p>}
     </section>
-    <section className="od-next"><h3>After the conversation</h3><label>Outcome<input value={outcome} maxLength={2500} onChange={e=>setOutcome(e.target.value)} placeholder="What happened?" /></label>
-      <button type="button" disabled={busy || !outcome.trim()} onClick={logOutcome}>Log outcome</button></section>
+    <section className="od-next"><h3>After the conversation</h3><label>Result<select value={result} disabled={busy} onChange={e=>setResult(e.target.value as keyof typeof outcomes)}>{Object.entries(outcomes).map(([k,v])=><option key={k} value={k}>{v}</option>)}</select></label><label>Notes<input value={outcome} maxLength={2500} onChange={e=>setOutcome(e.target.value)} placeholder="What happened?" /></label>
+      <button type="button" disabled={busy} onClick={logOutcome}>Log outcome</button></section>
     <section className="od-next"><h3>Next follow-up</h3><div className="od-fields">
       <label>Action<input value={taskTitle} onChange={e=>setTaskTitle(e.target.value)} maxLength={240} placeholder="Review proposal feedback" /></label>
       <label>Due locally<input type="datetime-local" value={due} onChange={e=>setDue(e.target.value)} /></label></div>
@@ -117,9 +116,9 @@ function Composer({ record, onDirty }: { record: Context; onDirty: (dirty: boole
       {record.latestAudit?.verdict && <p>{record.latestAudit.verdict}</p>}
       {record.deals.map(d=><p key={d.id}><Link href={`/crm/deals/${d.id}`}>{d.title}</Link> · {d.stage}</p>)}
       {nextTasks.slice(0,3).map(t=><p key={t.id}><Link href="/crm/tasks">{t.title}</Link></p>)}
-      {activity.slice(0,3).map((a,i)=><p key={i}><small>{new Date(a.at).toLocaleDateString()} · {a.channel}</small><br/>{a.notes || a.outcome}</p>)}
+      {activity.slice(0,3).map((a,i)=><p key={i}><small>{new Date(a.at).toLocaleDateString()} · {a.channel}</small><br/>{a.notes || a.outcome.replaceAll("_"," ")}</p>)}
       {!record.notes && !record.latestAudit && !record.deals.length && !activity.length && !nextTasks.length && <p>No recorded activity yet.</p>}</section>
-      <section><h3>Saved drafts</h3>{historyError && <p role="alert">{historyError}</p>}{!saved.length && !historyError && <p>No drafts saved for this contact yet.</p>}{saved.map(d=><details key={d.id}><summary>{d.title}</summary><p className="od-pre">{d.content}</p></details>)}</section></div>
+      <section><h3>Saved drafts</h3>{historyError && <p role="alert">{historyError}</p>}{!saved.length && !historyError && <p>No drafts saved for this contact yet.</p>}{saved.map(d=><details key={d.id}><summary>{d.title}</summary><p className="od-pre">{d.content}</p>{Object.entries(channels).filter(([,v])=>d.title.startsWith(v[0]+" · ")).map(([k])=><Link key={k} href={`/crm/outreach-desk/handoff?contact=${record.id}&draft=${d.id}&channel=${k}`}>Review delivery →</Link>)}</details>)}</section></div>
   </div>;
 }
 
@@ -129,10 +128,10 @@ export default function OutreachDesk() {
   const [loading,setLoading]=useState(true), [retry,setRetry]=useState(0), [dirty,setDirty]=useState(false);
   useEffect(()=>{
     const abort=new AbortController();
-
+    const linked = new URLSearchParams(location.search).get("contact");
     const timer=setTimeout(()=>{
       read<{contacts: Contact[]}>(`/api/outreach-desk?q=${encodeURIComponent(query)}`,{signal:abort.signal})
-        .then(d=>{if(!abort.signal.aborted){setContacts(d.contacts);setId(prev=>prev || d.contacts[0]?.id || "");}})
+        .then(d=>{if(!abort.signal.aborted){setContacts(d.contacts);setId(prev=>prev || linked || d.contacts[0]?.id || "");}})
         .catch(e=>{if(!abort.signal.aborted){setListError(message(e));setContacts([]);}})
         .finally(()=>{if(!abort.signal.aborted)setLoading(false);});
     },180);

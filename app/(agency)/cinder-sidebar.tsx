@@ -17,7 +17,7 @@ type Props = {
 
 // The Nov 24 design: three groups named for the job. Each tab has one job and one main action.
 const groups: [string, (readonly [string, string, string, string])[]][] = [
-  ["Sell", [["needs-you", "Today", "sun", "/crm/needs-you"], ["call", "Call", "phone", "/crm/call"], ["outbound", "Outbound", "send", "/crm/outbound"], ["outreach-desk", "Outreach desk", "doc", "/crm/outreach-desk"], ["contacts", "Prospects", "users", "/crm"], ["pipeline", "Deals", "dollar", "/crm/pipeline"]]],
+  ["Sell", [["needs-you", "Today", "sun", "/crm/needs-you"], ["call", "Call", "phone", "/crm/call"], ["outbound", "Outbound", "send", "/crm/outbound"], ["outreach-desk", "Outreach desk", "doc", "/crm/outreach-desk"], ["contacts", "Prospects", "users", "/crm"], ["relationships", "Relationships", "users", "/crm/relationships"], ["pipeline", "Deals", "dollar", "/crm/pipeline"]]],
   ["Clients", [["client-success", "Clients", "check", "/crm/client-success"], ["finance", "Money", "money", "/crm/finance"]]],
   ["Get better", [["content", "Content", "megaphone", "/crm/content"], ["practice", "Practice", "mic", "/crm/practice"], ["funnel", "Numbers", "chart", "/crm/funnel"]]],
 ];
@@ -108,7 +108,7 @@ export default function CinderSidebar({ activeKey, mode, pathname = "/", onNavig
   };
   const isActive = (key: string, href: string) => {
     if (key === "contacts") return pathname === "/crm";
-    if (key === "outbound") return pathname !== "/crm/outreach-desk" && ["/crm/outbound", "/crm/email", "/crm/linkedin", "/crm/outreach"].some(p => pathname.startsWith(p));
+    if (key === "outbound") return !pathname.startsWith("/crm/outreach-desk") && ["/crm/outbound", "/crm/email", "/crm/linkedin", "/crm/outreach"].some(p => pathname.startsWith(p));
     if (key === "client-success") return ["/crm/client-success", "/crm/projects", "/crm/reports"].some(p => pathname.startsWith(p));
     if (key === "content") return pathname.startsWith("/crm/content") || pathname.startsWith("/crm/groups");
     if (key === "funnel") return pathname.startsWith("/crm/funnel") || pathname.startsWith("/crm/scoreboard");

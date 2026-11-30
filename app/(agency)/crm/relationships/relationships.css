@@ -1,0 +1,136 @@
+.rel-page {
+  max-width: 1440px;
+  margin: auto;
+  color: var(--desk-ink);
+  font: 14px/1.5 var(--k-ff);
+}
+.rel-page h1,
+.rel-page h2,
+.rel-page h3 {
+  font-weight: 600;
+  letter-spacing: -0.025em;
+  margin: 0;
+}
+.rel-page h2 {
+  font-size: 21px;
+  margin: 26px 0 12px;
+}
+.rel-page h3 {
+  font-size: 16px;
+}
+.rel-page p,
+.rel-page small {
+  color: var(--desk-muted);
+}
+.rel-page nav,
+.rel-actions,
+.rel-actions form,
+.rel-search,
+.rel-meta,
+.rel-page footer {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.rel-page nav {
+  border-bottom: 1px solid var(--desk-rule);
+  padding: 14px 0;
+}
+.rel-page nav a,
+.rel-page button,
+.rel-search input {
+  padding: 6px 10px;
+  border-radius: 6px;
+}
+.rel-page [aria-current="page"] {
+  color: var(--desk-blue);
+  background: var(--desk-selected);
+}
+.rel-page button,
+.rel-search input {
+  border: 1px solid var(--desk-edge);
+  background: white;
+  font: inherit;
+}
+.rel-search input {
+  width: min(330px, 100%);
+}
+.rel-page article {
+  display: flex;
+  gap: 16px;
+  justify-content: space-between;
+  padding: 16px 0;
+  border-bottom: 1px solid var(--desk-rule);
+}
+.rel-page article > div {
+  min-width: 0;
+}
+.rel-page details p {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.rel-page summary,
+.rel-page button {
+  cursor: pointer;
+}
+.rel-actions,
+.rel-meta {
+  font-size: 13px;
+}
+.rel-actions a,
+.rel-meta a,
+.rel-page td a,
+.rel-page th a,
+.rel-page footer a {
+  color: var(--desk-blue);
+}
+.rel-page footer {
+  margin-top: 20px;
+}
+.rel-scroll {
+  overflow: auto;
+}
+.rel-page table {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+.rel-page th,
+.rel-page td {
+  padding: 10px;
+  text-align: right;
+  border-bottom: 1px solid var(--desk-rule);
+  white-space: nowrap;
+}
+.rel-page th:first-child {
+  text-align: left;
+}
+@media (max-width: 700px) {
+  .rel-page article {
+    flex-direction: column;
+  }
+  .rel-page nav {
+    gap: 2px;
+  }
+}
+.rel-review form {
+  display: grid;
+  gap: 9px;
+  max-width: 480px;
+  margin: 12px 0;
+}
+.rel-review label {
+  display: grid;
+  gap: 3px;
+}
+.rel-review input:not([type="checkbox"]),
+.rel-review textarea {
+  padding: 7px;
+  border: 1px solid var(--desk-edge);
+  border-radius: 6px;
+}
+.rel-review blockquote {
+  padding-left: 12px;
+  border-left: 2px solid var(--desk-edge);
+}

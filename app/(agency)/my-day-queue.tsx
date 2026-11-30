@@ -139,7 +139,8 @@ export default function MyDayQueue({ showFilters = false, title = "Today’s que
               {item.contact && (item.group === "revenue" || item.group === "prospects" || item.group === "deals") && <button type="button" style={BTN} onClick={() => setOpen(open === item.id ? null : item.id)} aria-expanded={open === item.id}>Log outcome</button>}
               {quickActions(item.id).done && <button type="button" style={BTN} disabled={busy !== null} onClick={() => void quick(item, "done")}>{busy === item.id + "done" ? "Saving…" : "Done"}</button>}
               {quickActions(item.id).snooze && <button type="button" style={BTN} disabled={busy !== null} onClick={() => void quick(item, "snooze")} title="Push to tomorrow 9 AM">{busy === item.id + "snooze" ? "Saving…" : "Tomorrow"}</button>}
-              <a style={{ ...BTN, textDecoration: "none" }} href={item.href}>Open</a>
+              <a style={{ ...BTN, textDecoration: "none" }} href={item.href}>Open source</a>
+              {item.contact&&<a style={BTN} href={"/crm/relationships?view=history&contact="+item.contact.id}>Contact history</a>}
             </div>
           </div>
           {open === item.id && item.contact && <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill,minmax(130px,1fr))", gap: 6, marginTop: 12, paddingTop: 12, borderTop: "1px solid #e7e7e4" }}>

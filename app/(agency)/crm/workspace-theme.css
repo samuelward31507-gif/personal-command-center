@@ -52,3 +52,11 @@ html body .crm-app-shell :focus-visible { outline-color: var(--desk-blue); }
 .crm-app-shell .od-warning { color: var(--desk-attention); border-left: 2px solid #cf9558; padding-left: 10px; }
 .crm-app-shell .od-shell [role=alert] { color: #a33940; }
 .crm-app-shell :is(time, td, .od-evidence) { font-variant-numeric: tabular-nums; }
+html body .crm-app-shell .crm-shell-main { background:var(--desk-paper); }
+html body .crm-app-shell :is(.u-page .u-card,.u-page .u-fig,.pb-col,.pb-deal,.u-block) { border-color:var(--desk-rule);border-radius:9px; }
+html body .crm-app-shell .u-btn { border-radius:7px; }
+html body .crm-app-shell .u-page table.u-table th {background:var(--desk-rail);color:var(--desk-muted);font:500 12px/18px var(--k-ff);text-transform:none;letter-spacing:0}
+html body .crm-app-shell .u-page table.u-table tbody tr.is-on td {background:var(--desk-selected)}
+html body .crm-app-shell .crm-shell-main :is(input,textarea,select):focus-visible {outline:2px solid var(--desk-blue);outline-offset:2px}
+html body .crm-app-shell :is(.pb-deal,.rel-actions a,.u-btn,.od-person,.rel-page nav a){transition:background-color 120ms ease,border-color 120ms ease,color 120ms ease}
+@media(prefers-reduced-motion:reduce){html body .crm-app-shell *,html body .crm-app-shell *::before,html body .crm-app-shell *::after{scroll-behavior:auto;transition-duration:0s;animation-duration:.01ms;animation-iteration-count:1}}

@@ -15,3 +15,8 @@ export const channels = {
 } as const;
 export type Channel = keyof typeof channels;
 export const goals = ["Start a conversation", "Follow up", "Book a discovery call", "Move a proposal forward", "Check in with a client", "Request an introduction"] as const;
+
+export const outcomes = {
+  completed: "Outreach completed", reply_received: "Reply received", no_answer: "No answer",
+  callback_requested: "Callback requested", meeting_booked: "Meeting booked", do_not_contact: "Opted out",
+} as const;

@@ -24,7 +24,7 @@ export function auditVerdict(content: unknown): string {
 export async function readContactContext(sql: Sql, owner: string, id: string) {
   const [c, acts, deals, tasks, events, audit, sup] = await Promise.all([
     sql`SELECT * FROM public.contacts WHERE id = ${id}::uuid AND owner_id = ${owner}`,
-    sql`SELECT channel, action, outcome, notes, occurred_at FROM public.contact_activities WHERE owner_id = ${owner} AND contact_id = ${id}::uuid ORDER BY occurred_at DESC LIMIT 10`,
+    sql`SELECT coalesce(outreach_channel,channel) as channel, action, outcome, notes, occurred_at FROM public.contact_activities WHERE owner_id = ${owner} AND contact_id = ${id}::uuid ORDER BY occurred_at DESC LIMIT 10`,
     sql`SELECT id, title, stage, setup_fee, monthly_fee, expected_close_date, lost_reason FROM public.deals WHERE owner_id = ${owner} AND contact_id = ${id}::uuid ORDER BY updated_at DESC LIMIT 10`,
     sql`SELECT id, title, priority, status, due_at FROM public.tasks WHERE owner_id = ${owner} AND contact_id = ${id}::uuid AND status NOT IN ('done','cancelled') LIMIT 10`,
     sql`SELECT id, title, starts_at, event_type FROM public.calendar_events WHERE owner_id = ${owner} AND contact_id = ${id}::uuid AND status = 'scheduled' AND starts_at > now() - interval '1 day' ORDER BY starts_at LIMIT 5`,

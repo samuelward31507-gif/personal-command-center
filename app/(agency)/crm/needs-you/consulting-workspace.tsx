@@ -28,6 +28,6 @@ export default function ConsultingWorkspace() {
   return <section className="od-launch" aria-label="Consulting workspace">
     <div className="od-launchbar"><div className="od-tabs" role="group" aria-label="Work area">{(Object.keys(views) as (keyof typeof views)[]).map(key=><button key={key} type="button" aria-pressed={key===name} onClick={()=>setName(key)}>{key}</button>)}</div>
       <Link href={`/crm/ask?q=${encodeURIComponent(view.question)}`}>{view.ask} ↗</Link></div>
-    <div className="od-shortcuts">{view.links.map(([title,desc,href])=><Link key={href} href={href}><b>{title} <span aria-hidden="true">↗</span></b><small>{desc}</small></Link>)}</div>
+    <div className="od-launchbar"><Link href="/crm/relationships">Relationships and follow-ups →</Link><Link href="/crm/relationships?view=revenue">Source performance →</Link></div><div className="od-shortcuts">{view.links.map(([title,desc,href])=><Link key={href} href={href}><b>{title} <span aria-hidden="true">↗</span></b><small>{desc}</small></Link>)}</div>
   </section>;
 }
