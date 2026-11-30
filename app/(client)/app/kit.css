@@ -348,14 +348,15 @@ button.k-prop-v:hover { background: var(--k-hover); }
 @media (min-width: 900px) { .k-seg > button { height: 26px; padding: 0 10px; font-size: 12.5px; border-radius: 6px; } }
 
 /* ---------- List pages: toolbar, table, record beside it ---------- */
-.k-split { display: flex; flex: 1; min-height: 0; min-width: 0; }
+.k-split { --k-inspector-width: 384px; position: relative; display: flex; flex: 1; min-height: 0; min-width: 0; }
 .k-split-main { display: flex; flex-direction: column; flex: 1; min-width: 0; min-height: 0; }
 .k-insp { display: none; }
 @media (min-width: 900px) {
-  .shell .main > .page:has(.k-split) { height: 100dvh; overflow: hidden; }
+  .shell .main > .page:not(.has-open):has(.k-split) { height: 100dvh; overflow: hidden; }
   .k-page:has(.k-split) { height: 100%; min-height: 0; }
   .k-split-main { overflow: auto; }
-  .k-insp { display: flex; flex-direction: column; flex: none; width: 440px; border-left: 1px solid var(--k-line); overflow-y: auto; background: #fff; animation: k-side var(--k-mid) var(--k-ease) both; }
+  .k-insp { display: flex; flex-direction: column; flex: none; width: var(--k-inspector-width); border-left: 1px solid var(--k-line); overflow-y: auto; background: #fff; animation: k-side var(--k-mid) var(--k-ease) both; }
+  .k-split.insp-overlay .k-insp { position: absolute; z-index: 12; inset: 0 0 0 auto; box-shadow: -8px 0 24px rgb(32 34 38 / 9%); }
 }
 .k-bar { position: sticky; top: 0; z-index: 3; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 10px 16px; background: #fff; border-bottom: 1px solid var(--k-line); }
 .k-find { display: flex; align-items: center; gap: 8px; flex: 1 1 220px; max-width: 320px; height: 44px; padding: 0 10px; border-radius: 9px; background: #fff; box-shadow: var(--k-ring); color: var(--k-t3); }
@@ -387,7 +388,7 @@ button.k-prop-v:hover { background: var(--k-hover); }
 .k-tbl tbody tr.sel td { background: var(--k-blue-bg); }
 .k-tbl tbody tr:focus-visible { outline: 0; } .k-tbl tbody tr:focus-visible td { background: var(--k-hover); box-shadow: inset 0 1px 0 var(--k-t1), inset 0 -1px 0 var(--k-t1); }
 .k-tbl .r { text-align: right; }
-.k-tbl .ck { width: 44px; padding: 0; text-align: center; }
+.k-tbl .ck { display: table-cell; width: 44px; padding: 0; text-align: center; }
 .k-tbl .ck input { width: 14px; height: 14px; accent-color: var(--k-t1); cursor: pointer; vertical-align: middle; }
 .k-tbl td.act { padding: 0 8px; text-align: right; }
 .k-tbl td.act .k-btn.ghost { opacity: 0; } .k-tbl tr:hover td.act .k-btn.ghost, .k-tbl tr.sel td.act .k-btn.ghost { opacity: 1; }
@@ -513,30 +514,45 @@ button.k-prop-v:hover { background: var(--k-hover); }
 .shell .k-cal .cal-ev b { font: 500 12.5px/1.3 var(--k-f); } .shell .k-cal .cal-ev small { font: 400 11.5px/1.3 var(--k-f); color: var(--k-t2); }
 .shell .k-cal .cal-chip.install { border-left-color: var(--k-violet); } .shell .k-cal .cal-chip.estimate { border-left-color: var(--k-blue); }
 
-/* ---------- Record page (the kit header and details over the existing three columns) ---------- */
+/* ---------- Record page ---------- */
+.k-rec-context { display: flex; align-items: center; min-height: 38px; padding-inline: 12px; border-bottom: 1px solid var(--k-line); }
+.shell .k-rec-context .k-btn { height: 36px; padding-inline: 6px; font-size: 13px; }
+.k-rec .rec-side { min-width: 0; }
+.k-rec .rec-act { gap: 0; }
+@media (min-width: 900px) {
+  .k-rec-context { padding-inline: 18px; }
+  .k-rec .rec-side { flex-basis: clamp(252px, 23vw, 328px); }
+  .k-rec .rec-act { padding-inline: clamp(16px, 2vw, 28px); }
+}
 .k-rec-head .k-head-t { gap: 10px; }
 .k-rec-who { display: flex; flex-direction: column; min-width: 0; }
 .k-rec-who small { font: 400 12.5px/1.35 var(--k-f); color: var(--k-t2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .k-rec-head .k-tag { margin-left: 2px; }
 @media (min-width: 900px) {
-  .shell .k-rec-head .k-head-row { display: grid; justify-items: start; gap: 8px; padding-block: 12px; }
-  .shell .k-rec-head .k-head-t { width: 100%; }
+  .shell .k-rec-head .k-head-row { flex-wrap: wrap; gap: 12px; padding-block: 14px; }
+  .shell .k-rec-head .k-head-t { flex: 1 1 300px; }
+  .shell .k-rec-head .k-inline-ask { margin-left: auto; }
   .shell .k-rec-head .k-title { font-size: 20px; }
-  .shell .k-rec-head .k-rec-acts { width: 100%; margin: 0; }
+  .shell .k-rec-head .k-rec-acts { flex-wrap: wrap; max-width: 100%; }
   .shell .k-rec-head .k-rec-acts .k-btn:not(.pri) { box-shadow: var(--k-ring); }
   .shell .k-rec-head .k-rec-acts .k-btn.pri:last-child { margin-left: auto; }
 }
 .shell.v5 .k-rec .rec-side > .k-rec-sec { padding: 16px 20px !important; }
-.shell.v5 .k-rec .rail-mobile { gap: 0; }
-.shell.v5 .k-rec .rail-mobile > section {
-  margin: 0;
-  padding: 16px 20px;
+.k-record-tools:not([hidden]) {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+  gap: 12px;
+  align-items: start;
+  padding-block: 12px 24px;
+}
+.shell .k-record-tools > section {
   min-width: 0;
-  border: 0;
-  border-bottom: 1px solid var(--k-line);
-  border-radius: 0;
+  margin: 0;
+  padding: 14px 16px;
+  border: 1px solid var(--k-line);
+  border-radius: var(--c-card);
+  background: var(--k-bg);
   box-shadow: none;
-  background: #fff;
 }
 .k-rec-sec > h3 { display: flex; align-items: center; justify-content: space-between; margin: 0 0 6px; font: 600 13px/1.3 var(--k-f); color: var(--k-t1); }
 .k-rec-tabs { padding: 0 8px !important; border-bottom: 1px solid var(--k-line); margin-bottom: 8px; }
@@ -551,8 +567,6 @@ button.k-prop-v:hover { background: var(--k-hover); }
 .shell .k-insp .insp-h { flex-wrap: wrap; row-gap: 10px; padding: 16px 18px; }
 .shell .k-insp .insp-h .t { flex: 1; min-width: 0; }
 .shell .k-insp .insp-h .acts { order: 3; width: 100%; margin: 0; padding-left: 0; }
-.k-split.has-insp .k-tbl col:nth-child(4), .k-split.has-insp .k-tbl th:nth-child(4), .k-split.has-insp .k-tbl td:nth-child(4) { display: none; }
-.k-split.has-insp .k-tbl col:nth-child(4) { visibility: collapse; }
 @media (max-width: 899px) { .shell .k-page :is(.btn, .btn.sm) { min-height: 44px; } }
 .k-select { height: 44px; padding: 0 28px 0 10px; border: 0; border-radius: 9px; background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%238a8d93' stroke-width='1.5'/%3E%3C/svg%3E") no-repeat right 10px center; box-shadow: var(--k-ring); font: 500 13.5px/1 var(--k-f); color: var(--k-t1); -webkit-appearance: none; appearance: none; cursor: pointer; flex: none; }
 @media (min-width: 900px) { .k-select { height: 30px; font-size: 13px; border-radius: 8px; } }
@@ -650,12 +664,12 @@ button.k-prop-v:hover { background: var(--k-hover); }
 @media (min-width: 900px) { .shell .k-split.has-insp ~ * .k-bulk, .k-split.has-insp .k-bulk { left: calc(50% - 220px + 116px); } .k-bulk { left: calc(50% + 116px); } }
 .k-view svg { color: var(--k-t3); flex: none; } .k-view.on svg, .k-view[aria-current="page"] svg { color: var(--k-t1); }
 .k-view em { display: inline-grid; place-items: center; min-width: 18px; height: 17px; padding: 0 4px; border-radius: 5px; background: var(--k-sel); }
-/* Record highlights: Attio's small cards above the activity. */
+/* Record highlights share a single grid above the activity. */
 .k-highlights { margin: 4px 0 16px; }
 .k-highlights h2 { margin: 0 0 8px; font: 600 13.5px/1.3 var(--k-f); }
-.k-hl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.k-hl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1px; overflow: hidden; border: 1px solid var(--k-line); border-radius: var(--c-card); background: var(--k-line); }
 @media (min-width: 1200px) { .k-hl { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-.k-hl-c { display: flex; flex-direction: column; gap: 6px; min-width: 0; min-height: 72px; padding: 10px 12px; border: 0; border-radius: 10px; background: #fff; box-shadow: inset 0 0 0 1px var(--k-line); text-align: left; font: inherit; color: inherit; }
+.k-hl-c { display: flex; flex-direction: column; gap: 4px; min-width: 0; min-height: 58px; padding: 9px 12px; border: 0; border-radius: 0; background: var(--k-bg); text-align: left; font: inherit; color: inherit; }
 button.k-hl-c { cursor: pointer; transition: background var(--k-fast) var(--k-ease); } button.k-hl-c:hover { background: var(--k-hover); }
 .k-hl-l { display: flex; align-items: center; justify-content: space-between; gap: 6px; font: 500 12px/1.2 var(--k-f); color: var(--k-t3); }
 .k-hl-l svg { color: var(--k-t3); }
@@ -743,7 +757,7 @@ button.k-hl-c { cursor: pointer; transition: background var(--k-fast) var(--k-ea
 .shell .k-insp .path button.on { background: #fff; color: var(--k-t1); box-shadow: 0 0 0 1px var(--k-line), 0 1px 2px rgba(0,0,0,.06); }
 .shell .k-insp .path-row .amt { font: 600 15px/1 var(--k-f); font-variant-numeric: tabular-nums; color: var(--k-t1); }
 /* Ask Cinder stays out of the way while a side panel is open: it moves above the panel's text box. */
-.shell:has(.k-split.has-insp) .k-ask-fab { right: calc(440px + 24px); bottom: 64px; }
+.shell:has(.page:not(.has-open) .k-split.has-insp) .k-ask-fab { right: 408px; bottom: 64px; }
 
 /* Automations: the "In plan" switch on each group (modules). */
 .k-plan { display: inline-flex; align-items: center; gap: 8px; font: 500 12.5px/1 var(--k-f); color: var(--k-t3); cursor: pointer; }
@@ -758,15 +772,15 @@ button.k-hl-c { cursor: pointer; transition: background var(--k-fast) var(--k-ea
   .shell .k-rec { animation-name: k-fade; }
   .shell .k-rec-head .k-head-t {
     display: grid;
-    grid-template-columns: auto auto minmax(0, 1fr) auto;
+    grid-template-columns: auto minmax(0, 1fr) auto;
     gap: 6px 8px;
   }
   .shell .k-rec-head .k-head-t > .k-tag {
-    grid-area: 2 / 3 / auto / -1;
+    grid-area: 2 / 2 / auto / -1;
     justify-self: start;
     margin: 0;
   }
-  .shell .k-rec-head .k-inline-ask { grid-area: 1 / 4; }
+  .shell .k-rec-head .k-inline-ask { grid-area: 1 / 3; }
   .shell .k-rec-head .k-title { font-size: 18px; }
   .shell .k-rec-head .k-rec-who small { font-size: 12px; }
   .shell .k-rec-acts { display: none; }

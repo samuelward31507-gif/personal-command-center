@@ -1,7 +1,7 @@
 "use client";
 
 // One customer, everything about them. Inspector: the record beside the list (header, Activity | Job, composer).
-// RecordPage: the same record taking the whole page, with details on the left and money on the right.
+// RecordPage: customer properties alongside activity and job tabs.
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ReplyKit, SnippetEditor, suggestReply, tabTakes, useSnippets } from "./replies";
 import { draftItems, jobFields, jobProfit, jobProgress, jobSteps, rangeText, STAGE_LABEL, STAGES, type Card, type CardInvoice, type Costs, type Details, type Stage } from "@/lib/crm";
@@ -152,15 +152,17 @@ export function Inspector({ id, d, biz, project, api, toast, reload, go, onClose
   </>;
 }
 
-/** The record as the whole page: details left, activity centre, money right. */
-export function RecordPage({ id, ask: ask0, view: view0, draft: draft0, d, biz, project, api, toast, reload, go, onBack, onAsk }: { id: string; ask?: "quoted" | "won"; view?: "activity" | "job"; draft?: string; d: Data; biz: Biz; project: string; api: Api; toast: Toast; reload: () => Promise<void>; go: Go; onBack: () => void; onAsk?: () => void }) {
+/** The full record with customer properties and a workspace for job activity and tools. */
+export function RecordPage({ id, ask: ask0, view: view0, draft: draft0, d, biz, project, api, toast, reload, go, onBack, onAsk, backLabel }: { id: string; ask?: "quoted" | "won"; view?: "activity" | "job"; draft?: string; d: Data; biz: Biz; project: string; api: Api; toast: Toast; reload: () => Promise<void>; go: Go; onBack: () => void; onAsk?: () => void; backLabel?: string }) {
   const r = useRecord(id, d, project, api, toast, reload);
-  const [tab, setTab] = useState<"activity" | "job">(view0 ?? (ask0 ? "job" : "activity"));
+  const [tab, setTab] = useState<"activity" | "job" | "tools">(view0 ?? (ask0 ? "job" : "activity"));
   const [ask, setAsk] = useState<Stage | null>(ask0 ?? null);
   const [losing, setLosing] = useState(false), [reminding, setReminding] = useState(false), [portal, setPortal] = useState(false);
-  const [wideRail, setWideRail] = useState(false);
-  useEffect(() => { const m = matchMedia("(min-width: 1280px)"); const h = () => setWideRail(m.matches); h(); m.addEventListener("change", h); return () => m.removeEventListener("change", h); }, []);
   const ta = useRef<HTMLTextAreaElement>(null);
+  const focusReply = () => {
+    setTab("activity");
+    requestAnimationFrame(() => ta.current?.focus());
+  };
   const canText = biz.number && r.status !== "opted_out" && !noPhone(r.phone);
   const next = r.card ? nextUp(r.card) : null;
   const { card, cust, name, phone, address, source, since, price, inv, invoices, paid, owed, status } = r;
@@ -192,14 +194,14 @@ export function RecordPage({ id, ask: ask0, view: view0, draft: draft0, d, biz, 
   const needs = next && (next.tone === "red" || next.tone === "amber") && card ? <section className="card warn"><div className="hd"><h2>Needs you</h2></div>
     <p style={{ fontWeight: 500 }}>{next.text}</p>
     <div className="acts-row" style={{ marginTop: 8 }}>
-      {next.icon === "chat" && <button type="button" className="btn ink sm" onClick={() => { setTab("activity"); ta.current?.focus(); }}>Reply</button>}
+      {next.icon === "chat" && <button type="button" className="btn ink sm" onClick={focusReply}>Reply</button>}
       {next.icon === "quote" && <button type="button" className="btn ink sm" onClick={() => go.quote(card.id)}>{card.quote && !card.quote.linked ? "Send the quote" : "Write the quote"}</button>}
       {next.icon === "invoice" && inv && <button type="button" className="btn ink sm" onClick={() => go.invoice(inv.id)}>Open invoice</button>}
       {next.icon === "invoice" && !inv && <button type="button" className="btn ink sm" onClick={() => setTab("job")}>Create invoice</button>}
       {next.icon === "cal" && <button type="button" className="btn ink sm" onClick={() => setTab("job")}>Open the job</button>}
       {noPhone(phone) ? null : biz.canCall ? <button type="button" className="btn sm" disabled={!!r.busy} onClick={() => void r.act("call", { action: "call" }, "Calling your cell now.")}>Call {first(name)}</button> : <a className="btn sm" href={`tel:${phone}`}>Call {first(name)}</a>}
     </div></section> : null;
-  const rail = <>{!biz.crew && needs}{!biz.crew && money}{!biz.crew && card && card.stage === "won" && !card.pastCustomer && <CostBox card={card} busy={r.busy} save={c => void r.act("costs", { action: "jobcosts", costs: c }, "Costs saved.")} />}{card && (/fence/i.test(biz.trade) || !!d.setup?.fence_types) && !card.pastCustomer && <MeasureBox ctx={{ d, project, api, toast, reload }} card={card} canEdit={!biz.crew} />}{card && /fence/i.test(biz.trade) && (card.stage === "won" || card.stage === "quoted") && !card.pastCustomer && <PaperworkBox ctx={{ d, project, api, toast, reload }} card={card} canEdit={!biz.crew} />}{card && <EquipmentBox ctx={{ d, project, api, toast, reload }} thread={card.id} />}{card && <FilesBox ctx={{ d, project, api, toast, reload }} thread={card.id} />}{card && (card.stage === "won" || card.stage === "quoted") && !card.pastCustomer && <JobExpensesSlot d={d} thread={card.id} project={project} api={api} toast={toast} reload={reload} materials={card.costs.materials} onUse={biz.crew ? undefined : amt => void r.act("costs", { action: "jobcosts", costs: { ...card.costs, materials: amt } }, "Materials cost updated.")} />}{card && !biz.crew && (card.stage === "won" || card.stage === "quoted") && !card.pastCustomer && <OrdersBox ctx={{ d, project, api, toast, reload }} card={card} />}
+  const tools = <>{!biz.crew && needs}{!biz.crew && money}{!biz.crew && card && card.stage === "won" && !card.pastCustomer && <CostBox card={card} busy={r.busy} save={c => void r.act("costs", { action: "jobcosts", costs: c }, "Costs saved.")} />}{card && (/fence/i.test(biz.trade) || !!d.setup?.fence_types) && !card.pastCustomer && <MeasureBox ctx={{ d, project, api, toast, reload }} card={card} canEdit={!biz.crew} />}{card && /fence/i.test(biz.trade) && (card.stage === "won" || card.stage === "quoted") && !card.pastCustomer && <PaperworkBox ctx={{ d, project, api, toast, reload }} card={card} canEdit={!biz.crew} />}{card && <EquipmentBox ctx={{ d, project, api, toast, reload }} thread={card.id} />}{card && <FilesBox ctx={{ d, project, api, toast, reload }} thread={card.id} />}{card && (card.stage === "won" || card.stage === "quoted") && !card.pastCustomer && <JobExpensesSlot d={d} thread={card.id} project={project} api={api} toast={toast} reload={reload} materials={card.costs.materials} onUse={biz.crew ? undefined : amt => void r.act("costs", { action: "jobcosts", costs: { ...card.costs, materials: amt } }, "Materials cost updated.")} />}{card && !biz.crew && (card.stage === "won" || card.stage === "quoted") && !card.pastCustomer && <OrdersBox ctx={{ d, project, api, toast, reload }} card={card} />}
     {card && card.stage === "won" && !card.pastCustomer && <ChecklistBox d={d} card={card} trade={biz.trade} act={r.act} busy={r.busy} canPick={!biz.crew} onPhoto={async (label, f) => { try { await r.act("photo", { action: "photo", kind: "during", caption: label, data: await shrink(f) }, "Photo added."); } catch { r.toast("That photo didn't work.", true); } }} />}
     {card && card.stage === "won" && !card.pastCustomer && <SignoffBox d={d} card={card} trade={biz.trade} save={async input => !!(await r.act("signoff", { action: "signoff", input }, "Signed off. Install and walk-through ticked."))} />}
     {!biz.crew && card && card.stage === "won" && !card.pastCustomer && <HoursBox d={d} card={card} act={r.act} busy={r.busy} />}
@@ -224,9 +226,11 @@ export function RecordPage({ id, ask: ask0, view: view0, draft: draft0, d, biz, 
   return <div className="rec k-page k-rec">
     {noPhone(phone) && <AddPhone r={r} />}
     <header className="k-head k-rec-head">
+      <div className="k-rec-context">
+        <button type="button" className="k-btn ghost sm" onClick={onBack} aria-label="Back" title="Back (esc)"><Icon name="back" size={14} />{backLabel || "Back"}</button>
+      </div>
       <div className="k-head-row">
         <div className="k-head-t">
-          <button type="button" className="k-btn ghost ic k-back" onClick={onBack} aria-label="Back" title="Back (esc)"><Icon name="back" size={16} /></button>
           <Av name={name} size="lg" />
           <div className="k-rec-who"><h1 className="k-title">{name}</h1><small>{[fmtPhone(phone), address, since ? `Customer since ${since}` : sourceLabel(source)].filter(Boolean).join(" · ")}</small></div>
           {card && <Tag tone={card.pastCustomer ? "green" : stTone[card.stage]}>{`${card.pastCustomer ? "Past customer" : STAGE_LABEL[card.stage]}${price && !biz.crew ? ` · ${dollars(price)}` : ""}`}</Tag>}
@@ -234,7 +238,7 @@ export function RecordPage({ id, ask: ask0, view: view0, draft: draft0, d, biz, 
         </div>
         <div className="k-head-acts k-rec-acts">
           {noPhone(phone) ? null : biz.canCall ? <button type="button" className="k-btn" disabled={!!r.busy} onClick={() => void r.act("call", { action: "call" }, "Calling your cell now.")}><Icon name="phone" size={14} />Call</button> : <a className="k-btn" href={`tel:${phone}`}><Icon name="phone" size={14} />Call</a>}
-          <button type="button" className="k-btn" onClick={() => { setTab("activity"); setTimeout(() => ta.current?.focus(), 50); }}><Icon name="chat" size={14} />Text</button>
+          <button type="button" className="k-btn" onClick={focusReply}><Icon name="chat" size={14} />Text</button>
           {address && <a className="k-btn ic" href={`https://maps.google.com/?q=${encodeURIComponent(address)}`} target="_blank" rel="noreferrer" aria-label="Directions" title="Directions"><Icon name="pin" size={14} /></a>}
           {card?.email && <a className="k-btn ic" href={`mailto:${card.email}`} aria-label="Email" title={card.email}><Icon name="send" size={14} /></a>}
           {!biz.crew && (card || cust) && <button type="button" className="k-btn" onClick={() => setPortal(true)} title={`${first(name)}'s page for quotes, invoices and visits`}><Icon name="user" size={14} />Customer portal</button>}
@@ -246,7 +250,7 @@ export function RecordPage({ id, ask: ask0, view: view0, draft: draft0, d, biz, 
     {/* On a phone: the three things you do with a customer, under your thumb. */}
     <div className="rec-bar" role="toolbar" aria-label={`With ${first(name)}`}>
       {noPhone(phone) ? null : biz.canCall ? <button type="button" className="btn" disabled={!!r.busy} onClick={() => void r.act("call", { action: "call" }, "Calling your cell now.")}><Icon name="phone" size={16} />Call</button> : <a className="btn" href={`tel:${phone}`}><Icon name="phone" size={16} />Call</a>}
-      {!noPhone(phone) && <button type="button" className="btn" onClick={() => { setTab("activity"); setTimeout(() => ta.current?.focus(), 50); }}><Icon name="chat" size={16} />Text</button>}
+      {!noPhone(phone) && <button type="button" className="btn" onClick={focusReply}><Icon name="chat" size={16} />Text</button>}
       {!biz.crew && primary}
     </div>
     {card?.stage === "quoted" && card.quote?.linked && (card.quote.views ?? 0) > 0 && !biz.crew && <div className="chase-banner"><Icon name="eye" size={14} /><span>Quote viewed {card.quote.views} {card.quote.views === 1 ? "time" : "times"}, not approved.</span>
@@ -278,12 +282,12 @@ export function RecordPage({ id, ask: ask0, view: view0, draft: draft0, d, biz, 
         {card && <Photos thread={card.id} photos={card.photos ?? []} stage={card.stage} project={project} api={api} toast={toast} reload={reload} />}
         {card?.crew && <section><p className="sec">Crew notes</p><p style={{ lineHeight: 1.55, whiteSpace: "pre-wrap" }}>{card.crew}</p></section>}
         {!card && cust?.line && <section><p className="sec">Notes</p><p style={{ lineHeight: 1.55, whiteSpace: "pre-wrap" }}>{cust.line}</p></section>}
-        {!wideRail && <div className="rail-mobile">{rail}</div>}
       </aside>
-      <section className="rec-act" aria-label="Activity">
-        <nav className="k-views k-rec-tabs" role="tablist">
+      <section className="rec-act" aria-label="Record workspace">
+        <nav className="k-views k-rec-tabs" role="tablist" aria-label="Record views">
           <button type="button" role="tab" aria-selected={tab === "activity"} className={"k-view" + (tab === "activity" ? " on" : "")} onClick={() => setTab("activity")}><Icon name="chat" size={14} />Activity{r.texts?.length ? <em>{r.texts.length}</em> : null}</button>
-          <button type="button" role="tab" aria-selected={tab === "job"} className={"k-view" + (tab === "job" ? " on" : "")} onClick={() => setTab("job")}><Icon name={card?.stage === "won" ? "invoice" : card?.stage === "quoted" ? "quote" : "ruler"} size={14} />{card ? (card.stage === "won" ? "Job, invoice, review" : card.stage === "quoted" ? "The quote" : "Job details") : "Details"}</button>
+          <button type="button" role="tab" aria-selected={tab === "job"} aria-label={card?.stage === "won" ? "Job, invoice, review" : card?.stage === "quoted" ? "The quote" : card ? "Job details" : "Details"} className={"k-view" + (tab === "job" ? " on" : "")} onClick={() => setTab("job")}><Icon name={card?.stage === "won" ? "invoice" : card?.stage === "quoted" ? "quote" : "ruler"} size={14} />{card ? "Job" : "Details"}</button>
+          <button type="button" role="tab" aria-selected={tab === "tools"} className={"k-view" + (tab === "tools" ? " on" : "")} onClick={() => setTab("tools")}><Icon name="jobs" size={14} />{biz.crew ? "Tools & files" : "Money & tools"}</button>
         </nav>
         {card && tab === "activity" && !biz.crew && (() => { const nx = nextUp(card);
           const cells: { l: string; ic: string; v: React.ReactNode; s?: string; go?: () => void }[] = [
@@ -296,9 +300,9 @@ export function RecordPage({ id, ask: ask0, view: view0, draft: draft0, d, biz, 
           ];
           return <section className="k-highlights" aria-label="Highlights"><h2>Highlights</h2><div className="k-hl">{cells.map(c => { const inner = <><span className="k-hl-l">{c.l}<Icon name={c.ic} size={13} /></span><b>{c.v}</b>{c.s && <small>{c.s}</small>}</>;
             return c.go ? <button key={c.l} type="button" className="k-hl-c" onClick={c.go}>{inner}</button> : <div key={c.l} className="k-hl-c">{inner}</div>; })}</div></section>; })()}
-        {tab === "activity" ? <Activity r={r} canText={!!canText} ta={ta} draft0={draft0} /> : <div className="job" style={{ display: "flex", flexDirection: "column", paddingTop: 8 }}><JobPanel r={r} biz={biz} ask={ask} setAsk={setAsk} go={go} canText={!!canText} /></div>}
+        {tab === "activity" ? <Activity r={r} canText={!!canText} ta={ta} draft0={draft0} /> : tab === "job" ? <div className="job" style={{ display: "flex", flexDirection: "column", paddingTop: 8 }}><JobPanel r={r} biz={biz} ask={ask} setAsk={setAsk} go={go} canText={!!canText} /></div> : null}
+        <div className="k-record-tools" hidden={tab !== "tools"}>{tools}</div>
       </section>
-      {wideRail && <aside className="rec-rail" aria-label="Money and next steps">{rail}</aside>}
     </div>
     {lostSheet}
     {remindSheet}

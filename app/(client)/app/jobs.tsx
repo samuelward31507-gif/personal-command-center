@@ -114,7 +114,7 @@ export function JobsScreen({ d, biz, project, api, toast, reload, go, wide, view
     const extra: Card[] = (d.customers ?? []).filter(c => !seen.has(c.id)).map(c => ({ id: c.id, name: c.name, phone: c.phone, source: c.source, status: c.status, stage: (c.stage as Stage) || "won", details: (c.address ? { address: c.address } : {}) as Card["details"], line: c.line, value: c.spent || null, ballpark: null, notes: "", next: null, at: c.last, quote: null, install: null, installTime: null, installDays: 1, onCalendar: false, reviewAuto: false, reviewSent: null, pastCustomer: true, invoice: null, job: {}, costs: { materials: 0, labor: 0, other: 0 } }));
     return [...cards, ...extra];
   }, [cards, d.customers]);
-  const [mode, setMode] = useState<"table" | "board">(view === "all" ? "table" : "board");
+  const [mode, setMode] = useState<"table" | "board">("table");
   const [q, setQ] = useState(""), [src, setSrc] = useState("any"), [lane, setLane] = useState<"all" | Lane>("all");
   const [sel, setSel] = useState<string | null>(null);
   // Saved views, after Attio's "All Companies ▾": a named search + filters + columns, shared by everyone in the business.
@@ -128,7 +128,7 @@ export function JobsScreen({ d, biz, project, api, toast, reload, go, wide, view
   const extraCols = (open: boolean) => cols === "more" || (cols === "auto" && vw >= 1600 && !open);
   const extra = extraCols(!!sel);
   // The table docks beside the record on a wide screen. The board never does: the record floats over it, so lanes keep their width.
-  const slim = !!sel && vw >= 1280 && mode === "table";
+  const slim = !!sel && vw >= 1400 && mode === "table";
   useEffect(() => { const h = () => setVw(innerWidth); h(); addEventListener("resize", h); return () => removeEventListener("resize", h); }, []);
   const setCols = (v: "auto" | "more" | "core") => { setColsRaw(v); try { localStorage.setItem("cinder-job-cols", v); } catch { /* private mode */ } };
   const saveViews = async (list: Saved[], msg: string) => {
@@ -164,7 +164,8 @@ export function JobsScreen({ d, biz, project, api, toast, reload, go, wide, view
   // Open: every job still in motion, won jobs too until they are paid.
   const active = (c: Card) => isOpen(c) || (c.stage === "won" && !c.pastCustomer && moveOf(c, today).who !== "closed");
   // Small lists: worked out on every render, no memo to keep in sync.
-  const base = view === "open" ? cards.filter(active) : view === "won" ? everyone.filter(c => c.stage === "won") : everyone;
+  const activeJobs = cards.filter(active);
+  const base = view === "open" ? activeJobs : view === "won" ? everyone.filter(c => c.stage === "won") : everyone;
   const sources = (() => { const m = new Map<string, number>(); for (const c of base) m.set(c.source, (m.get(c.source) ?? 0) + 1); return [{ key: "any", label: "All" }, ...[...m.entries()].sort((a, b) => b[1] - a[1]).map(([k, n]) => ({ key: k, label: sourceLabel(k), count: n }))]; })();
   const qt = q.trim().toLowerCase(), digits = qt.replace(/\D/g, "");
   const shown = base.filter(c => lane === "all" || laneOf(c) === lane).filter(c => src === "any" || c.source === src).filter(c => who === "all" || moveOf(c, today).who === who)
@@ -177,8 +178,8 @@ export function JobsScreen({ d, biz, project, api, toast, reload, go, wide, view
     for (const c of shown) { const w = moveOf(c, today).who; m.set(w, [...(m.get(w) ?? []), c]); }
     return WHO_ORDER.filter(w => m.has(w)).map(w => { const list = m.get(w)!.sort((a, b) => daysIn(b) - daysIn(a)); return { who: w, cards: list, value: list.reduce((a, c) => a + (c.value ?? c.quote?.amount ?? 0), 0) }; });
   })();
-  const counts = { open: cards.filter(isOpen).length, won: everyone.filter(c => c.stage === "won").length, all: everyone.length };
-  const pipeline = cards.filter(isOpen).reduce((a, c) => a + (c.value ?? c.ballpark?.high ?? 0), 0);
+  const counts = { open: activeJobs.length, won: everyone.filter(c => c.stage === "won").length, all: everyone.length };
+  const pipeline = activeJobs.reduce((a, c) => a + (c.value ?? c.ballpark?.high ?? 0), 0);
 
   useEffect(() => {
     const h = (e: KeyboardEvent) => {
@@ -188,7 +189,7 @@ export function JobsScreen({ d, biz, project, api, toast, reload, go, wide, view
         const idx = shown.findIndex(c => c.id === sel), dir = e.key === "j" || e.key === "ArrowDown" ? 1 : -1;
         const next = shown[Math.max(0, Math.min(shown.length - 1, idx < 0 ? 0 : idx + dir))];
         setSel(next.id); document.querySelector(`[data-row="${next.id}"]`)?.scrollIntoView({ block: "nearest" });
-      } else if (e.key === "Enter" && sel) { e.preventDefault(); go.record(sel); }
+      } else if (e.key === "Enter" && sel && e.target === document.body) { e.preventDefault(); go.record(sel); }
       else if (e.key === "Escape") setSel(null);
       else if (e.key === "c") { e.preventDefault(); go.addLead(); }
       else if (e.key === "b") setMode("board"); else if (e.key === "t") setMode("table");
@@ -224,7 +225,7 @@ export function JobsScreen({ d, biz, project, api, toast, reload, go, wide, view
       {wide && <button type="button" className="k-btn" onClick={go.importCustomers}>Import</button>}
       <button type="button" className="k-btn pri" onClick={go.addLead} title="Add lead (c)"><Icon name="plus" size={14} />New lead</button>
     </>} />
-    <div className={"k-split" + (sel && wide ? " has-insp" : "")}>
+    <div className={"k-split" + (sel && wide ? (slim ? " has-insp" : " has-insp insp-overlay") : "")}>
       <div className="k-split-main">
         {everyone.length > 0 && <div className="k-bar">
           <label className="k-find"><Icon name="search" size={14} /><span className="sr">Search jobs</span><input value={q} onChange={e => setQ(e.target.value)} placeholder="Search name, address, phone" /></label>
@@ -248,15 +249,15 @@ export function JobsScreen({ d, biz, project, api, toast, reload, go, wide, view
         : wide && mode === "board" ? <Board cards={view === "open" ? everyone.filter(c => src === "any" || c.source === src) : shown} sel={sel} drag={drag} over={over} setDrag={setDrag} setOver={setOver} move={move} open={open} who={cell => crewName(d, cell)} />
         : wide ? <>
           <div className="k-tbl-wrap"><table className={"k-tbl" + (sel ? " compact" : "")}>
-            <colgroup><col style={{ width: 44 }} /><col style={{ width: 230 }} /><col style={{ width: 230 }} /><col /><col style={{ width: 110 }} />{extra && <col style={{ width: 110 }} />}<col style={{ width: 132 }} /><col style={{ width: 80 }} />{extra && <col style={{ width: 120 }} />}<col style={{ width: 128 }} /></colgroup>
-            <thead><tr><th className="ck"><input type="checkbox" aria-label="Select all" checked={!!shown.length && shown.every(c => ticked.has(c.id))} onChange={e => setTicked(e.target.checked ? new Set(shown.map(c => c.id)) : new Set())} /></th><th><Icon name="user" size={13} />Customer</th><th><Icon name="bolt" size={13} />Next step</th><th><Icon name="ruler" size={13} />Job</th><th className="r"><Icon name="dollar" size={13} />Value</th>{extra && <th className="r" title="Price minus the costs you logged on the job">Profit</th>}<th><Icon name="table" size={13} />Stage</th><th className="r" title="Days since the last change"><Icon name="clock" size={13} />Age</th>{extra && <th>Came from</th>}<th><span className="sr">Action</span></th></tr></thead>
+            <colgroup><col style={{ width: 44 }} /><col style={{ width: "21%" }} /><col style={{ width: "19%" }} />{!slim && <col />}<col style={{ width: 110 }} />{extra && <col style={{ width: 110 }} />}<col style={{ width: 132 }} /><col style={{ width: 64 }} />{extra && <col style={{ width: 120 }} />}<col style={{ width: 112 }} /></colgroup>
+            <thead><tr><th className="ck"><input type="checkbox" aria-label="Select all" checked={!!shown.length && shown.every(c => ticked.has(c.id))} onChange={e => setTicked(e.target.checked ? new Set(shown.map(c => c.id)) : new Set())} /></th><th><Icon name="user" size={13} />Customer</th><th><Icon name="bolt" size={13} />Next step</th>{!slim && <th><Icon name="ruler" size={13} />Job</th>}<th className="r"><Icon name="dollar" size={13} />Value</th>{extra && <th className="r" title="Price minus the costs you logged on the job">Profit</th>}<th><Icon name="table" size={13} />Stage</th><th className="r" title="Days since the last change">Age</th>{extra && <th>Came from</th>}<th className="r">Action</th></tr></thead>
             <tbody>{groups.map(g => <Fragment key={g.who}>
-              {grouped && <tr className="k-grp"><td colSpan={extra ? 10 : 8}><b>{WHO_LABEL[g.who]}</b><span>{g.cards.length}{g.value ? ` · ${usd(g.value)}` : ""}</span></td></tr>}
-              {g.cards.map(c => { const n = nextUp(c, today), m = moveOf(c, today), name = c.name || fmtPhone(c.phone), town = city(c), l = laneOf(c), days = daysIn(c); return <tr key={c.id} data-row={c.id} tabIndex={0} className={sel === c.id ? "sel" : ""} aria-selected={sel === c.id} onClick={() => open(c.id)} onDoubleClick={() => go.record(c.id)} onKeyDown={e => { if (e.key === "Enter") go.record(c.id); }}>
+              {grouped && <tr className="k-grp"><td colSpan={(extra ? 10 : 8) - (slim ? 1 : 0)}><b>{WHO_LABEL[g.who]}</b><span>{g.cards.length}{g.value ? ` · ${usd(g.value)}` : ""}</span></td></tr>}
+              {g.cards.map(c => { const n = nextUp(c, today), m = moveOf(c, today), name = c.name || fmtPhone(c.phone), town = city(c), l = laneOf(c), days = daysIn(c); return <tr key={c.id} data-row={c.id} tabIndex={0} className={sel === c.id ? "sel" : ""} aria-selected={sel === c.id} onClick={() => open(c.id)} onDoubleClick={() => go.record(c.id)} onKeyDown={e => { if (e.target === e.currentTarget && e.key === "Enter") go.record(c.id); }}>
                 <td className="ck" onClick={e => e.stopPropagation()}><input type="checkbox" aria-label={`Select ${name}`} checked={ticked.has(c.id)} onChange={() => tick(c.id)} /></td>
                 <td title={town ? `${name}, ${town}` : name}><span className="k-cell-name"><Av name={name} size="sm" /><b>{name}</b>{c.crewMember && <span className="k-tag line" title={`${crewName(d, c.crewMember)} is on this job`}>{crewTag(d, c.crewMember)}</span>}</span></td>
                 <td><span className={"k-next " + nextCls(n)}>{n.text}</span></td>
-                <td className={c.line ? "k-mut" : "k-faint"}>{line(c) || (c.notes ? c.notes.slice(0, 48) : "No details yet")}</td>
+                {!slim && <td className={c.line ? "k-mut" : "k-faint"}>{line(c) || (c.notes ? c.notes.slice(0, 48) : "No details yet")}</td>}
                 <td className={"r k-num" + (c.value ? "" : " k-faint")}>{c.value ? usd(c.value) : c.ballpark ? `~${short(c.ballpark.low)}–${short(c.ballpark.high).replace("$", "")}` : "–"}</td>
                 {(() => { const pf = c.stage === "won" ? jobProfit(jobPrice(c), c.costs) : null; return !extra ? null : <td className={"r k-num" + (pf ? "" : " k-faint")} title={pf ? `${usd(pf.cost)} in costs` : c.stage === "won" ? "Log costs on the job to see profit" : undefined}>{pf ? <><span className={pf.profit < 0 ? "k-red-t" : ""}>{usd(pf.profit)}</span> <small className="k-faint">{pf.margin}%</small></> : "–"}</td>; })()}
                 <td><Tag tone={LANE_TONE[l]}>{l === "booked" ? "Booked" : LANE_LABEL[l]}</Tag></td>
@@ -267,7 +268,7 @@ export function JobsScreen({ d, biz, project, api, toast, reload, go, wide, view
             </Fragment>)}</tbody>
             {ticked.size > 0 && (() => { const list = shown.filter(c => ticked.has(c.id)), sum = list.reduce((a, c) => a + (c.value ?? c.quote?.amount ?? 0), 0);
               const prof = list.reduce((a, c) => { const p = c.stage === "won" ? jobProfit(jobPrice(c), c.costs) : null; return a + (p?.profit ?? 0); }, 0);
-              return <tfoot><tr><td /><td><b>{list.length}</b> selected</td><td /><td /><td className="r"><b>{usd(sum)}</b></td>{extra && <td className="r">{prof ? <b>{usd(prof)}</b> : null}</td>}<td /><td />{extra && <td />}<td /></tr></tfoot>; })()}
+              return <tfoot><tr><td /><td><b>{list.length}</b> selected</td><td />{!slim && <td />}<td className="r"><b>{usd(sum)}</b></td>{extra && <td className="r">{prof ? <b>{usd(prof)}</b> : null}</td>}<td /><td />{extra && <td />}<td /></tr></tfoot>; })()}
           </table></div>
           {ticked.size > 0 ? <div className="k-foot k-bulk" role="toolbar" aria-label="With the selected jobs">
             <b>{ticked.size} selected</b>

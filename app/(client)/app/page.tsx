@@ -5,7 +5,7 @@
 // ⌘K finds anyone. Installs to the home screen like an app (/app.webmanifest).
 import { readModules } from "@/lib/automation-catalog";
 import { parseTeam } from "@/lib/crm";
-import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import React, { Activity, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import "./app.css";
 import "./v5.css";
 import "./v6.css";
@@ -350,16 +350,19 @@ export default function CinderApp() {
       { k: "help", l: "Help", on: tab === "help", go: () => goTab("help") }]
     : undefined;
   const shellCtx = { views, onMore: wide ? undefined : () => goTab(crew ? "system" : "more"), me: d.owner || bizName || "Me" };
-  const askInHeader = !wide && !crew && (open?.kind === "thread" || open?.kind === "record");
+  const askInHeader = !crew && (open?.kind === "record" || (!wide && open?.kind === "thread"));
   const openAsk = askInHeader ? () => setAssistOpen(true) : undefined;
+  const recordsPage = tab === "jobs" || tab === "customers"
+    ? <JobsScreen key={project + ":" + tab} d={d} biz={biz} project={project} api={api} toast={toast} reload={reload} go={go} wide={wide} view={tab === "customers" ? "all" : jobsView} setView={v => { setJobsView(v); setTab("jobs"); }} onWinback={() => setSheet("winback")} />
+    : null;
   let page: React.ReactNode;
   if (open?.kind === "thread") page = <ThreadView onAsk={openAsk} id={open.id} project={project} canCall={d.canCall} api={api} toast={toast} onBack={() => { setOpen(null); void reload(); }} onChange={() => void reload()} onRecord={() => setOpen({ kind: "record", id: open.id })} />;
   else if (open?.kind === "quote") page = <QuoteEditor key={open.id} id={open.id} d={d} biz={biz} project={project} api={api} toast={toast} reload={reload} go={go} onBack={() => setOpen(null)} />;
-  else if (open?.kind === "record") page = <RecordPage onAsk={openAsk} key={open.id + (open.draft ? ":d" : "")} id={open.id} ask={open.ask} view={open.view} draft={open.draft} d={d} biz={biz} project={project} api={api} toast={toast} reload={reload} go={go} onBack={() => { setOpen(null); void reload(); }} />;
+  else if (open?.kind === "record") page = <RecordPage backLabel={SECTIONS.find(section => section.k === tab)?.l} onAsk={openAsk} key={open.id + (open.draft ? ":d" : "")} id={open.id} ask={open.ask} view={open.view} draft={open.draft} d={d} biz={biz} project={project} api={api} toast={toast} reload={reload} go={go} onBack={() => { setOpen(null); void reload(); }} />;
   else if (screen === "today" && crew) page = <MyDay d={d} biz={biz} project={project} api={api} toast={toast} reload={reload} go={go} />;
   else if (screen === "today") page = <TodayScreen reload={reload} d={d} biz={biz} go={go} wide={wide} api={api} project={project} ask={askQ} toast={toast} demo={demo} resumeSetup={needsSetup ? go.setup : undefined} />;
   else if (tab === "inbox") page = <InboxScreen d={d} project={project} api={api} toast={toast} reload={reload} go={go} wide={wide} push={push} onPush={() => void enablePush()} />;
-  else if (tab === "jobs" || tab === "customers") page = <JobsScreen d={d} biz={biz} project={project} api={api} toast={toast} reload={reload} go={go} wide={wide} view={tab === "customers" ? "all" : jobsView} setView={v => { setJobsView(v); setTab("jobs"); }} onWinback={() => setSheet("winback")} />;
+  else if (recordsPage) page = null;
   else if (tab === "switch") page = <SwitchScreen d={d} project={project} api={api} toast={toast} reload={reload} go={go} />;
   else if (tab === "from") page = <ComingFromScreen go={go} from={/housecall/i.test(d.setup?.software ?? "") ? "housecall" : "jobber"} />;
   else if (screen === "growth") page = <GrowthScreen key={project} d={d} project={project} api={api} go={go} view={growthView} setView={setGrowthView} />;
@@ -420,7 +423,10 @@ export default function CinderApp() {
       {!demo && (d.failed?.length ?? 0) > 0 && <div className="offline-bar" role="alert"><span>Your {d.failed!.length > 1 ? `${d.failed!.slice(0, -1).join(", ")} and ${d.failed!.at(-1)}` : d.failed![0]} didn&rsquo;t load. Nothing is lost.</span>
         <button type="button" className="btn sm" onClick={() => void reload()}>Try again</button></div>}
       {!demo && (!online || pending > 0) && <div className={"offline-bar" + (online ? " syncing" : "")} role="status"><span>{online ? `Saving ${pending} ${pending === 1 ? "change" : "changes"} from while you were offline` : `Offline. You're seeing what was saved on this phone${pending ? `; ${pending} ${pending === 1 ? "change waits" : "changes wait"} to send` : ""}. Checklists, photos, notes and the clock still work.`}</span></div>}
-      <div className={"page" + (open ? " has-open" : "")} role="main"><ShellCtx.Provider value={shellCtx}>{page}</ShellCtx.Provider></div>
+      <div className={"page" + (open ? " has-open" : "")} role="main"><ShellCtx.Provider value={shellCtx}>
+        {recordsPage && <Activity mode={open ? "hidden" : "visible"}>{recordsPage}</Activity>}
+        {page}
+      </ShellCtx.Provider></div>
     </div>
     {!crew && <Assist api={api} project={project} toast={toast} owner={d.owner || ""} open={assistOpen} setOpen={setAssistOpen} showTrigger={!askInHeader} />}
     <nav className="k-tabs" aria-label="Places">
