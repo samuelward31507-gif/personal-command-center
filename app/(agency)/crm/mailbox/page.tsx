@@ -1,6 +1,6 @@
 "use client";
 import Link from "next/link";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import "./mailbox.css";
 import "../outreach-surface.css";
 import OutreachIllustration from "../outreach-illustration";
@@ -156,6 +156,32 @@ export default function DraftInbox() {
     [loading, L] = useState(true),
     [error, E] = useState("");
   const [step, setStep] = useState("");
+  const [reading, setReading] = useState(false);
+  const trigger = useRef<HTMLButtonElement | null>(null);
+  const back = useRef<HTMLButtonElement | null>(null);
+  useEffect(() => {
+    function sync() {
+      const id = location.hash.match(/^#draft-([a-z0-9-]+)$/i)?.[1];
+      if (id) select(id);
+      setReading(!!id);
+      if (!id) requestAnimationFrame(() => trigger.current?.focus());
+    }
+    sync();
+    window.addEventListener("hashchange", sync);
+    return () => window.removeEventListener("hashchange", sync);
+  }, []);
+  useEffect(() => {
+    if (reading && !loading) back.current?.focus();
+  }, [reading, loading]);
+  function closeDraft() {
+    if (trigger.current && location.hash.startsWith("#draft-")) {
+      history.back();
+      return;
+    }
+    history.replaceState(history.state, "", location.pathname + location.search);
+    setReading(false);
+    requestAnimationFrame(() => trigger.current?.focus());
+  }
   const [edits, setEdits] = useState<Record<string, Edit>>({});
   const [automation, setAutomation] = useState<Automation | null>(null);
   const [confirmation, setConfirmation] = useState("");
@@ -168,7 +194,7 @@ export default function DraftInbox() {
         if (active) {
           setRows(d.rows);
           setAutomation(d.automation);
-          select("");
+          if (!location.hash.startsWith("#draft-")) select("");
           if (!d.rows.length && offset) setOffset(0);
         }
       })
@@ -182,9 +208,9 @@ export default function DraftInbox() {
       active = false;
     };
   }, [offset, rev, step]);
-  const draft = rows.find((r) => r.id === selected) || rows[0];
+  const draft = rows.find((r) => r.id === selected) || (reading ? undefined : rows[0]);
   return (
-    <main className="mb-page">
+    <main className="mb-page" data-reading={reading && !!draft && !loading && !error}>
       <header className="mb-head">
         <div>
           <h1>Email drafts</h1>
@@ -199,6 +225,7 @@ export default function DraftInbox() {
         </div>
       </header>
       {confirmation && <p className="mb-confirm" role="status">{confirmation}</p>}
+      <button className="mb-back" ref={back} onClick={closeDraft}>← Draft queue</button>
       <div className="mb-window">
         <aside>
           <h2>
@@ -215,7 +242,13 @@ export default function DraftInbox() {
                 className="mb-row"
                 key={r.id}
                 aria-pressed={draft?.id === r.id}
-                onClick={() => select(r.id)}
+                onClick={event => {
+                  select(r.id);
+                  if (window.matchMedia("(max-width: 740px)").matches) {
+                    trigger.current = event.currentTarget;
+                    location.hash = "draft-" + r.id;
+                  }
+                }}
               >
                 <i data-tone={r.company.charCodeAt(0) % 5}>
                   {(r.company || r.email).slice(0, 1).toUpperCase()}
@@ -267,10 +300,11 @@ export default function DraftInbox() {
             onSave={(next) =>
               setRows((old) => old.map((r) => (r.id === next.id ? next : r)))
             }
-            refresh={notice => { setConfirmation(notice); reload(n => n + 1); }}
+            refresh={notice => { if (reading) closeDraft(); setConfirmation(notice); reload(n => n + 1); }}
           />
         ) : (
           <div className="mb-empty">
+            {reading && <button onClick={closeDraft}>Return to draft queue</button>}
             <h2>{step ? "No drafts at this stage" : "You’re caught up"}</h2>
             <p>
               New prospects with email addresses and follow-ups that become due

@@ -349,7 +349,7 @@ export default function EmailPage() {
       const recent = heard.filter(h => h.kind === "reply" && Date.now() - Date.parse(h.at) < 14 * 86400000);
       if (!recent.length) return null;
       const byId = new Map<string, Contact>((contacts ?? []).map(c => [c.id, c] as [string, Contact]));
-      return <section className="u-sheet em-replies" aria-label="Replies">
+      return <section id="replies" className="u-sheet em-replies" aria-label="Replies">
         <div className="u-h2-row"><h2 className="u-h2">Replies <span className="u-quiet">{recent.length}</span></h2><span className="u-note">Answer these first. Their follow-ups stopped.</span></div>
         <div className="u-rows">{recent.slice(0, 8).map(h => { const c = byId.get(h.contactId); return <div key={h.contactId + h.at} className="u-row em-reply">
           <div className="u-row-main"><strong>{c ? c.company || c.name : "Contact"}</strong><span>{h.preview || h.from}</span></div>

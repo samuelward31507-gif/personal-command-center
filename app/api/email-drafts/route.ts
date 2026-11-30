@@ -17,7 +17,15 @@ export async function GET() {
     FROM public.crm_email_due v
     LEFT JOIN public.crm_email_drafts d USING(owner_id,contact_id,step)
     WHERE v.owner_id=${owner} AND NOT coalesce(d.dismissed,false)`;
-  return Response.json(result, {headers: {"Cache-Control": "private, no-store"}});
+  const bookings = await sql`SELECT e.contact_id AS "contactId", e.starts_at AS "startsAt",
+      coalesce(nullif(trim(c.company),''), nullif(trim(concat_ws(' ',c.first_name,c.last_name)),''),'Contact') AS company
+    FROM public.calendar_events e JOIN public.contacts c ON c.id=e.contact_id AND c.owner_id=e.owner_id
+    WHERE e.owner_id=${owner} AND e.provider='cal_ai' AND e.status IN ('scheduled','completed')
+      AND e.title ~* '(^|[^a-z])audit([^a-z]|$)' AND e.created_at > now()-interval '7 days'
+      AND EXISTS (SELECT 1 FROM public.contact_activities a WHERE a.owner_id=e.owner_id
+        AND a.contact_id=e.contact_id AND a.notes LIKE 'Email sent: %via Gmail%' AND a.occurred_at <= e.created_at)
+    ORDER BY e.created_at DESC`;
+  return Response.json({ ...result, bookings }, {headers: {"Cache-Control": "private, no-store"}});
 }
 export async function POST(req: Request) {
   const s = (await getAllowedSession())?.data;
