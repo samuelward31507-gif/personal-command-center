@@ -33,6 +33,16 @@ export async function GET(request: Request) {
     const rows = contactId
       ? await sql`SELECT id, contact_id, channel, action, outcome, notes, sequence_step, occurred_at FROM public.contact_activities WHERE owner_id = ${user.id} AND contact_id = ${contactId}::uuid ORDER BY occurred_at DESC LIMIT 100`
       : await sql`SELECT id, contact_id, channel, action, outcome, notes, sequence_step, occurred_at FROM public.contact_activities WHERE owner_id = ${user.id} ORDER BY occurred_at DESC LIMIT 250`;
+    if (contactId && searchParams.get("brief") === "1") {
+      const [brief] = await sql`SELECT
+        (SELECT json_build_object('title',title,'starts_at',starts_at) FROM public.calendar_events
+         WHERE owner_id=${user.id} AND contact_id=${contactId}::uuid AND status='scheduled'
+           AND event_type IN ('meeting','call') AND starts_at>=now() ORDER BY starts_at LIMIT 1) AS meeting,
+        (SELECT json_build_object('notes',notes,'occurred_at',occurred_at) FROM public.contact_activities
+         WHERE owner_id=${user.id} AND contact_id=${contactId}::uuid AND notes LIKE 'Email reply:%'
+         ORDER BY occurred_at DESC LIMIT 1) AS reply`;
+      return Response.json({ activities: rows, brief }, { headers: { "Cache-Control": "private, no-store" } });
+    }
     return Response.json({ activities: rows });
   } catch (error) {
     console.error("CRM call log GET failed", error);

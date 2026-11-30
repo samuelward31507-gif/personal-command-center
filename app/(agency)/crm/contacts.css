@@ -21,3 +21,29 @@
 .ct-drawer .ct-legacy :is(input, textarea, select):not([type="checkbox"]):not([type="radio"]) { width: 100%; }
 .ct-drawer .ct-legacy :is(.fo, .pr-card, .cd-deals, .fo-chip, .pr-block) { background: transparent; box-shadow: none; }
 @media (max-width: 700px) { .ct-page .ct-form { grid-template-columns: 1fr; } }
+.ct-drawer .record-brief {margin:14px 0 4px;border:1px solid #dadde6;border-radius:12px;overflow:hidden;flex:none}
+.record-appointment {display:flex;gap:14px;align-items:center;padding:15px;background:linear-gradient(110deg,#edf6f0,#fafcfb);color:#263d32}
+.record-appointment time {display:grid;min-width:44px;text-align:center;border:1px solid #aabfaf;border-radius:8px;overflow:hidden;background:white}
+.record-appointment time small {background:#d2e5d8;color:#315641;text-transform:uppercase;font-size:10px}
+.record-appointment time b {font-size:21px}
+.record-appointment h3 {font:600 16px/1.35 var(--k-ff);margin:1px 0;overflow-wrap:anywhere}
+.record-appointment span,.record-appointment small,.record-reply small,.record-reply time {font-size:12px}
+.record-reply {padding:13px 15px;background:#f7f6fc}
+.record-reply strong {font-size:13px}
+.record-reply time {float:right;color:#696374}
+.record-reply small,.record-history time {display:block;color:#696374}
+.record-reply p,.record-history li p {font-size:13px;line-height:1.5;margin:5px 0 0;white-space:pre-line;overflow-wrap:anywhere}
+.record-section-head,.record-prep {display:flex;align-items:center;justify-content:space-between}
+.record-section-head span {color:#686574;font-size:12px}
+.ct-drawer .record-prep {margin:12px 0 0;padding:9px 12px;border-radius:7px;background:#eeeafa;color:#504372;border:1px solid #ddd6ed;font:550 13px var(--k-ff);cursor:pointer}
+.record-filters {display:flex;gap:4px;margin:8px 0}
+.record-filters button {background:none;border:0;border-radius:5px;padding:5px 9px;color:#635d6b;font:500 12px var(--k-ff);cursor:pointer}
+.record-filters button[aria-pressed=true] {background:#eeebf7;color:#524577}
+.record-history ol {list-style:none;padding:0;margin:0;max-height:340px;overflow:auto}
+.record-history li {display:grid;grid-template-columns:26px minmax(0,1fr);gap:10px;padding:10px 0;position:relative}
+.record-history li:not(:last-child)::before {content:"";position:absolute;top:35px;bottom:-9px;left:12px;border-left:1px solid #dedce5}
+.record-history li i {width:26px;height:26px;display:grid;place-items:center;border-radius:8px;background:#f1f0f3;font-style:normal}
+.record-history li i[data-group=Email] {background:#eee9fa;color:#605193}
+.record-history li i[data-group=Calls] {background:#e0eef6;color:#375e78}
+.record-history li strong {font-size:13px}
+.record-history time {font-size:11px}

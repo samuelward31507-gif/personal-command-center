@@ -3,6 +3,7 @@ import { Logo, Pill, toneForStatus } from "../ui/logo";
 import { DomainChip, FavButton, Nudge, daysSince } from "../ui/parts";
 import AuditCard from "../ui/audit-card";
 import { ThIcon } from "../ui/th-icons";
+import { ConversationHistory, RecordSummary, type RecordBrief } from "./contact-conversation";
 import ContactDeals from "./contact-deals";
 import ProspectReportCard from "./prospect-report-card";
 import Link from "next/link";
@@ -31,6 +32,8 @@ export default function ContactsPage(){
  const [contacts,setContacts]=useState<Contact[]>([]),[loaded,setLoaded]=useState(false),[query,setQuery]=useState(""),[filter,setFilter]=useState("Not called today"),[show,setShow]=useState(false),[selected,setSelected]=useState<string|null>(null),[editing,setEditing]=useState<string|null>(null),[draft,setDraft]=useState(blank),[saved,setSaved]=useState(true),[activities,setActivities]=useState<Activity[]>([]),[activityLoading,setActivityLoading]=useState(false),[showImport,setShowImport]=useState(false),[sheet,setSheet]=useState(false),[sortBy,setSortBy]=useState<"list"|"followup"|"name">("list");
  useEffect(()=>{const p=new URLSearchParams(window.location.search);const q=p.get("q");if(q)setQuery(q.slice(0,200));const c=p.get("contact");if(c&&/^[0-9a-f-]{36}$/i.test(c)){setSelected(c);setSheet(true)}if(p.get("new")==="1"){setDraft(blank);setEditing(null);setShow(true)}},[]);
  useEffect(()=>{let active=true;fetch("/api/contacts",{cache:"no-store"}).then(async r=>{if(!r.ok)throw new Error("Could not load contacts");return r.json()}).then(data=>{if(active)setContacts(Array.isArray(data.contacts)?data.contacts:[]);if(active)setSaved(true)}).catch(()=>{if(active)setSaved(false)}).finally(()=>{if(active)setLoaded(true)});return()=>{active=false}},[]);
+ const [brief,setBrief]=useState<(RecordBrief & {contactId:string})|null>(null);
+ const [historyFailed,setHistoryFailed]=useState(false);
  const [tab,setTab]=useState<"activity"|"fields"|"work">("activity");
  const [outcomeNote,setOutcomeNote]=useState(""),[outcomeBusy,setOutcomeBusy]=useState<CallOutcome|null>(null),[outcomeResult,setOutcomeResult]=useState<{ok:boolean;text:string;deal?:SuggestedDealData|null;textCtx?:TextContext|null;contactId?:string;who?:string}|null>(null),[callFor,setCallFor]=useState<string|null>(null);
  useEffect(()=>{setOutcomeNote("");setOutcomeResult(null)},[selected]);
@@ -54,7 +57,7 @@ export default function ContactsPage(){
  }
  const [latestAudit,setLatestAudit]=useState<{id:string;title:string;content:string;confidence:string;createdAt:string}|null>(null),[auditLoading,setAuditLoading]=useState(false);
  useEffect(()=>{if(!selected){setLatestAudit(null);return}let active=true;setAuditLoading(true);fetch("/api/research-artifacts?type=audit_prep&contactId="+encodeURIComponent(selected),{cache:"no-store"}).then(async r=>{if(!r.ok)throw new Error("Could not load audits");return r.json()}).then(data=>{const list=Array.isArray(data.artifacts)?data.artifacts.filter((a:{status:string})=>a.status!=="archived"):[];list.sort((a:{createdAt:string},b:{createdAt:string})=>String(b.createdAt).localeCompare(String(a.createdAt)));if(active)setLatestAudit(list[0]??null)}).catch(()=>{if(active)setLatestAudit(null)}).finally(()=>{if(active)setAuditLoading(false)});return()=>{active=false}},[selected]);
- useEffect(()=>{if(!selected){setActivities([]);return}let active=true;setActivityLoading(true);fetch("/api/call-logs?contactId="+encodeURIComponent(selected),{cache:"no-store"}).then(async r=>{if(!r.ok)throw new Error("Could not load activity");return r.json()}).then(data=>{if(active)setActivities(Array.isArray(data.activities)?data.activities:[])}).catch(()=>{if(active)setActivities([])}).finally(()=>{if(active)setActivityLoading(false)});return()=>{active=false}},[selected]);
+ useEffect(()=>{if(!selected){setActivities([]);return}let active=true;setActivityLoading(true);setHistoryFailed(false);fetch("/api/call-logs?brief=1&contactId="+encodeURIComponent(selected),{cache:"no-store"}).then(async r=>{if(!r.ok)throw new Error("Could not load activity");return r.json()}).then(data=>{if(active){setActivities(Array.isArray(data.activities)?data.activities:[]);setBrief({...data.brief,contactId:selected})}}).catch(()=>{if(active){setActivities([]);setHistoryFailed(true);setBrief(null)}}).finally(()=>{if(active)setActivityLoading(false)});return()=>{active=false}},[selected]);
  async function logActivity(contact:Contact){try{const response=await fetch("/api/call-logs",{method:"POST",keepalive:true,headers:{"Content-Type":"application/json"},body:JSON.stringify({contactId:contact.id,channel:"call",action:"outbound_call",outcome:"initiated",notes:"Call launched from Cinder CRM."})});if(!response.ok)return;const data=await response.json();if(selected===contact.id&&data.activity)setActivities(old=>[data.activity,...old].slice(0,100))}catch{/* Call launch should not be blocked by activity logging. */}}
  function callContact(contact:Contact){if(!contact.phone)return;if(touchedToday(contact)&&!confirm("You already called "+contact.name+" today at "+timeText(contact.lastTouchAt||"")+" ("+outcomeText(contact.lastTouchOutcome).toLowerCase()+"). Call again?"))return;void logActivity(contact);setSelected(contact.id);setCallFor(contact.id);window.location.href="tel:"+contact.phone.replace(/[^+\d]/g,"")}
  const visible=useMemo(()=>contacts.filter(c=>(filter==="All contacts"||c.status===filter||(filter==="Not called today"&&(!touchedToday(c)||c.id===selected))||(filter==="Called today"&&touchedToday(c))||(filter==="Missing phone & email"&&!c.phone&&!c.email))&&[c.name,c.company,c.role,c.email,c.phone,c.notes].join(" ").toLowerCase().includes(query.toLowerCase().trim())).sort((a,b)=>sortBy==="followup"?((a.nextFollowUp||"9999").localeCompare(b.nextFollowUp||"9999")||a.createdAt.localeCompare(b.createdAt)):sortBy==="name"?a.name.localeCompare(b.name):(a.createdAt.localeCompare(b.createdAt)||a.id.localeCompare(b.id))),[contacts,filter,query,sortBy,selected]);
@@ -151,14 +154,16 @@ export default function ContactsPage(){
      {current.email&&<a className="u-btn" href={"mailto:"+current.email}>Email</a>}
      <button type="button" className="u-btn" onClick={()=>edit(current)}>Edit</button>
     </div>
+    {brief?.contactId===current.id && <RecordSummary brief={brief}/>}
     {touchedToday(current)?<p className="u-flash" role="status" style={{marginTop:16}}>Called today at {timeText(current.lastTouchAt||"")}, {outcomeText(current.lastTouchOutcome).toLowerCase()}. Don&apos;t call again unless they asked.</p>:null}
-    {(()=>{const facts=[current.niche?current.niche+" business":"",current.location?"in "+current.location:""].filter(Boolean).join(" ");const last=current.lastNote||current.notes?.split("\n")[0]||"";const s=[facts?facts.charAt(0).toUpperCase()+facts.slice(1)+".":"",last?"Last note: "+last.slice(0,140)+(last.length>140?"…":""):""].filter(Boolean).join(" ");return s?<p className="rp-sum">{s}</p>:null})()}
-    {!touchedToday(current)&&(()=>{const d=daysSince(current.lastTouchAt);if(d===null)return <Nudge action={current.phone?"Call":undefined} onAction={()=>callContact(current)}>You haven&apos;t talked yet.</Nudge>;if(current.nextFollowUp&&current.nextFollowUp<=today())return <Nudge tone="warn" action={current.phone?"Call":undefined} onAction={()=>callContact(current)}>Follow-up is due{current.nextFollowUp<today()?" since "+dateLabel(current.nextFollowUp).replace(/, \d{4}$/,""):" today"}.</Nudge>;return d>=7?<Nudge tone="warn" action={current.phone?"Call":undefined} onAction={()=>callContact(current)}>{d} days since you last talked.</Nudge>:null})()}
-    {!auditLoading&&<AuditCard content={latestAudit?.content} auditId={latestAudit?.id} contactId={current.id} compact/>}
+    {(()=>{const facts=[current.niche?current.niche+" business":"",current.location?"in "+current.location:""].filter(Boolean).join(" ");const last=(/^Email (?:sent:|reply|bounced:|undeliverable:)/.test(current.lastNote || "") ? "" : current.lastNote)||current.notes?.split("\n")[0]||"";const s=[facts?facts.charAt(0).toUpperCase()+facts.slice(1)+".":"",last?"Last note: "+last.slice(0,140)+(last.length>140?"…":""):""].filter(Boolean).join(" ");return s?<p className="rp-sum">{s}</p>:null})()}
+    {!(brief?.contactId===current.id && (brief.meeting || brief.reply))&&!touchedToday(current)&&(()=>{const d=daysSince(current.lastTouchAt);if(d===null)return <Nudge action={current.phone?"Call":undefined} onAction={()=>callContact(current)}>You haven&apos;t talked yet.</Nudge>;if(current.nextFollowUp&&current.nextFollowUp<=today())return <Nudge tone="warn" action={current.phone?"Call":undefined} onAction={()=>callContact(current)}>Follow-up is due{current.nextFollowUp<today()?" since "+dateLabel(current.nextFollowUp).replace(/, \d{4}$/,""):" today"}.</Nudge>;return d>=7?<Nudge tone="warn" action={current.phone?"Call":undefined} onAction={()=>callContact(current)}>{d} days since you last talked.</Nudge>:null})()}
     <div className="rp-tabs" role="tablist" aria-label="Record">
      {([["activity","Activity",activities.length],["fields","Details",null],["work","Deals & research",null]] as const).map(([k,l,n])=><button key={k} type="button" role="tab" aria-selected={tab===k} className={tab===k?"is-on":""} onClick={()=>setTab(k)}>{l}{n?<span>{n}</span>:null}</button>)}
     </div>
     {tab==="activity"&&<>
+    {brief?.contactId===current.id && brief.meeting && <button type="button" className="record-prep" onClick={()=>setTab("work")}>Prepare for this meeting <span aria-hidden="true">→</span></button>}
+    {activityLoading ? <p className="u-note">Loading conversation history…</p> : historyFailed ? <p role="alert">Conversation history could not be loaded.</p> : <ConversationHistory key={current.id} activities={activities.filter(a=>a.contact_id===current.id)}/>}
 
     <div className="ct-sec">
      <h3 className="u-h2">{callFor===current.id?"How did the call go?":"Log a call"}</h3>
@@ -170,10 +175,7 @@ export default function ContactsPage(){
      {outcomeResult?.ok&&nextContact&&<button type="button" className="u-btn" style={{marginTop:10}} onClick={()=>go(nextContact)}>Next: {nextContact.company||nextContact.name}</button>}
     </div>
 
-    <div className="ct-sec">
-     <h3 className="u-h2">Activity</h3>
-     {activityLoading?<p className="u-note">Loading…</p>:activities.length?<ol className="ct-log">{activities.map(a=><li key={a.id}><span className="ct-log-t">{new Date(a.occurred_at).toLocaleString(undefined,{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"})}</span><div><strong>{a.action==="outbound_call"?"Call":a.action==="outbound_text"?"Text sent":a.action==="inbound_text"?"They replied":"Note"}<span className="u-quiet">, {a.outcome.replaceAll("_"," ")}</span></strong>{a.notes&&<p>{a.notes}</p>}</div></li>)}</ol>:<p className="u-note">Nothing logged yet.</p>}
-    </div>
+
     </>}
     {tab==="fields"&&<>
     <dl className="ct-facts">
@@ -190,6 +192,7 @@ export default function ContactsPage(){
     {current.notes&&<div className="ct-sec"><h3 className="u-h2">Notes</h3><p className="ct-notes">{current.notes}</p></div>}
     </>}
     {tab==="work"&&<>
+    {!auditLoading&&<AuditCard content={latestAudit?.content} auditId={latestAudit?.id} contactId={current.id} compact/>}
     <div className="ct-sec ct-legacy">
      {(()=>{if(auditLoading)return <><h3 className="u-h2">Research</h3><p className="u-note">Loading…</p></>;if(!latestAudit)return <><h3 className="u-h2">Research</h3><p className="u-note">No research yet. <Link href={`/crm/audit?contact=${current.id}`} style={{textDecoration:"underline"}}>Research this business</Link></p></>;const plain=(t:string)=>t.replace(/\*\*/g,"").replace(/^[-*•]\s+/gm,"- ").trim();const verdict=plain(reportSection(latestAudit.content,"Verdict")).replace(/^- /,""),next=plain(reportSection(latestAudit.content,"Next CRM action")).replace(/^- /,"");return <><div className="u-h2-row"><h3 className="u-h2">Research</h3><Link className="u-note" href={`/crm/audits/${latestAudit.id}`} style={{textDecoration:"underline"}}>Full report</Link></div>{verdict&&<p className="ct-notes">{verdict}</p>}{next&&<p className="ct-notes" style={{marginTop:8}}><span className="u-quiet">Next step: </span>{next}</p>}<p className="u-note" style={{marginTop:8}}>{new Date(latestAudit.createdAt).toLocaleDateString(undefined,{month:"short",day:"numeric"})}, {latestAudit.confidence} confidence. Written by AI, verify before quoting.</p></>})()}
     </div>
