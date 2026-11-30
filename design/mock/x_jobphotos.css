@@ -135,3 +135,27 @@
 .xjz-gt em{position:absolute;left:8px;bottom:8px;padding:2px 8px;border-radius:6px;background:rgba(255,255,255,.92);font-style:normal;font-size:11px;font-weight:600;transition:opacity .3s}
 .xjz-gn{opacity:0;color:#15803d}.xjz-gt.xjz-f .xjz-go{opacity:0}.xjz-gt.xjz-f .xjz-gn{opacity:1}
 @media(max-width:760px){.xjz-gt .xjz-ph{height:84px}.xjz-gg{gap:6px}.xjz-gw2{padding:14px}}
+/* photos: soft out-of-focus tones instead of drawn houses */
+.xjz-ph .xjz-sky,.xjz-ph .xjz-gr,.xjz-ph .xjz-bd{display:none}
+.xjz-ph{background:
+ radial-gradient(60% 50% at 30% 30%,rgba(255,255,255,.55),transparent 70%),
+ radial-gradient(55% 45% at 72% 62%,#8a9a7c,transparent 72%),
+ radial-gradient(70% 60% at 20% 85%,#6f7d63,transparent 70%),
+ radial-gradient(80% 60% at 80% 15%,#c9d6e3,transparent 70%),
+ linear-gradient(180deg,#b9c7d3,#93a184)}
+.xjz-ph.v1{background:
+ radial-gradient(55% 45% at 65% 30%,rgba(255,250,240,.6),transparent 70%),
+ radial-gradient(60% 50% at 30% 65%,#a88f74,transparent 72%),
+ radial-gradient(70% 55% at 85% 85%,#7c6a58,transparent 70%),
+ linear-gradient(180deg,#d9cfc2,#ab9a84)}
+.xjz-ph.v2{background:
+ radial-gradient(50% 45% at 25% 40%,rgba(255,255,255,.5),transparent 70%),
+ radial-gradient(65% 55% at 70% 70%,#5f6e5c,transparent 72%),
+ radial-gradient(60% 50% at 15% 90%,#8b8f7a,transparent 70%),
+ linear-gradient(180deg,#c3ccd2,#7d8a74)}
+.xjz-ph.v3{background:
+ radial-gradient(55% 50% at 70% 35%,rgba(255,255,255,.5),transparent 70%),
+ radial-gradient(60% 55% at 35% 70%,#7e7a86,transparent 72%),
+ radial-gradient(70% 55% at 85% 90%,#5d6170,transparent 70%),
+ linear-gradient(180deg,#d3d2da,#8d8c97)}
+.xjz-q.blur .xjz-ph{filter:blur(4px)}
