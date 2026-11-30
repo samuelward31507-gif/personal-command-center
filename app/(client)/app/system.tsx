@@ -13,7 +13,7 @@ import { HelpScreen } from "./help";
 import { ActivityLog, DaysOffEditor, FieldLabelsEditor } from "./records";
 import { FollowUps } from "./automations";
 import { Automations } from "./autos";
-import { WebsiteLinks } from "./website-links";
+import { testIntake, WebsiteLinks } from "./website-links";
 import { FenceTypesEditor } from "./measure";
 
 export type View = "connections" | "automations" | "tools" | "agent" | "account" | "help";
@@ -103,10 +103,8 @@ function Connections({ d, toast, api, project, demo, reload, go }: { d: Data; bi
       const body = src.key === "google ads"
         ? { google_key: key, is_test: true, user_column_data: [{ column_id: "FULL_NAME", string_value: "Test Lead" }, { column_id: "PHONE_NUMBER", string_value: "7205550199" }] }
         : { name: "Test Lead", phone: "7205550199", message: "Test from the Cinder app, " + src.name };
-      const r = await fetch(intake(src.src) + "&test=1", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
-      const j = await r.json().catch(() => ({})) as { ok?: boolean; error?: string; lead?: { name: string; phone: string; source: string } };
-      if (!r.ok || !j.ok) throw new Error(j.error || "The address answered " + r.status + ".");
-      toast("Test lead received from " + sourceLabel(j.lead?.source || src.key) + ": " + (j.lead?.name || "") + ", " + fmtPhone(j.lead?.phone || "") + ". Nothing was saved.");
+      const lead = await testIntake(intake(src.src), body);
+      toast("Test lead received from " + sourceLabel(lead?.source || src.key) + ": " + (lead?.name || "") + ", " + fmtPhone(lead?.phone || "") + ". Nothing was saved.");
     } catch (e) { toast(e instanceof Error ? e.message : "The test didn't go through.", true); } finally { setBusy(null); }
   };
   const lastText = (last: string) => last ? ago(last) : "";

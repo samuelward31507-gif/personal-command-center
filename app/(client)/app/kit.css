@@ -981,5 +981,8 @@ button.k-hl-c { cursor: pointer; transition: background var(--k-fast) var(--k-ea
 .ob-review dd { margin: 0; }
 .ob-review dt { color: var(--c-muted); }
 .ob-panel p { margin-bottom: 10px; }
+.ob-form-connect summary { cursor: pointer; }
+.ob-form-connect .website-link-actions { margin-top: 10px; }
+.ob-form-connect .fine { margin: 10px 0 0; }
 .ob-practice-toggle { align-self: flex-start; }
 .ob-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }

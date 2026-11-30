@@ -30,7 +30,7 @@ export function Onboarding({ project, initial, api, demo, origin, websiteKey, re
   onDone: () => void; onClose: (next: Exit, patch?: Setup) => void;
 }) {
   const [s, setS] = useState<Setup>(() => ({ ...initial, trade: initial.trade || "", share_ballpark: initial.share_ballpark || "yes" }));
-  const firstRun = useRef(!initial.onboarded_at).current;
+  const [firstRun] = useState(() => !initial.onboarded_at);
   const saved = useRef(initial);
   const [practice, setPractice] = useState(false);
   const [step, setStep] = useState(() => firstRun ? Math.max(0, STEPS.findIndex(k => k === initial.setup_step)) : 0), [busy, setBusy] = useState(false), [err, setErr] = useState(""), [done, setDone] = useState(false);
@@ -180,8 +180,8 @@ export function Onboarding({ project, initial, api, demo, origin, websiteKey, re
       </>}
       {key === "connect" && <>
         <h1>Connect your website and customer portal</h1>
-        <p className="sub">Add these links to your website. New quote requests and estimate bookings land in this workspace.</p>
-        <WebsiteLinks project={project} origin={origin} websiteKey={websiteKey} demo={demo} bookingEnabled={s.booking_page !== "no"} api={api} />
+        <p className="sub">Use Cinder&rsquo;s links or connect the form you already have. New inquiries land in this workspace.</p>
+        <WebsiteLinks project={project} origin={origin} websiteKey={websiteKey} demo={demo} bookingEnabled={s.booking_page !== "no"} api={api} showFormSetup />
         <div className="ob-panel"><b>Customer portal</b><p>Open a job or customer record to share their private page for quotes, invoices, visits and completed work.</p><a className="btn sm" href="/p/example" target="_blank" rel="noreferrer">Preview a customer portal</a></div>
         <label className="field"><span>Invoice payment link <em>optional</em></span><input inputMode="url" value={s.pay_link || ""} onChange={e => set("pay_link", e.target.value)} placeholder="Your checkout link" /></label>
         <div className="ob-fields">
