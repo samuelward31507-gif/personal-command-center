@@ -13,16 +13,18 @@ def _xrz_hero():
               '<p class="xrz-m i xrz-m2">My neighbour Priya asked who did it, actually.</p>'
               '<p class="xrz-m o xrz-m3">Here is a link for her. She can pick a time and we will take it from there.<u>Booking link for Priya</u></p>'
               '<p class="xrz-m o xrz-m4">Priya booked for Thursday. Thank you, Owen. It means a lot.</p></div>' % aw_av('Owen Brooks', 0))
+    prev = ''.join('<div class="xrz-pr">%s<div><b>%s</b><span>%s</span></div>%s</div>' % (aw_av(n, k), n, t, aw_chip(c, cc)) for n, k, t, c, cc in
+                   [('Sam Torres', 2, 'From Lena Kim', 'Booked', 'g'), ('Ben Hart', 3, 'From Dana Reyes', 'Done', ''), ('Mia Cole', 1, 'From Chris Moore', 'Done', '')])
     side = ('<div class="xrz-sd"><p class="xcq-lb">Referred this year</p><p class="xrz-big"><b class="xrz-cnt">14</b><span>jobs</span></p>'
-            '<p class="xcq-lb">New lead</p><div class="xrz-ld"><div class="xrz-ldh">%s<div><b>Priya Shah</b><span>Referred by Owen Brooks</span></div></div>'
-            '<p class="xrz-ldr"><span>Booked</span><b>Thu 10:00 AM</b></p><p class="xrz-ldr"><span>Source</span><b>Owen&rsquo;s link</b></p>%s</div>'
-            '<p class="xrz-wt">Waiting for a referral</p></div>' % (aw_av('Priya Shah', 4), aw_chip('Booked', 'g')))
+            '<p class="xcq-lb">Latest referrals</p><div class="xrz-ld"><div class="xrz-ldh">%s<div><b>Priya Shah</b><span>Referred by Owen Brooks</span></div></div>'
+            '<p class="xrz-ldr"><span>Booked</span><b>Thu 10:00 AM</b></p><p class="xrz-ldr"><span>Source</span><b>Owen&rsquo;s link</b></p>%s</div>%s</div>'
+            % (aw_av('Priya Shah', 4), aw_chip('New', 'g'), prev))
     body = ('<div class="xrz-hg"><div class="xrz-l"><p class="xcq-lb">Ready to ask</p>%s</div><div class="xrz-c">%s</div>%s</div>' % (lst, thread, side))
     inner = aw('Customers', 'Customers <span>/</span> <b>Referrals</b>', body, aw_chip('Asking on', 'g') + aw_btn('Settings'), frame='win')
     steps = [['wait', 700], ['add', '.xrz-rw.xrz-new', 'xrz-on', 600], ['add', '.xrz-th', 'xrz-on', 500], ['add', '.xrz-m1', 'xrz-on', 200],
              ['type', '.xrz-t1', 'Thanks for the kind words, Owen. If a neighbour ever needs the same work, we would love to help them too.', 16],
              ['text', '.xrz-new .xrz-rs', 'Asked &middot; just now', 1300], ['add', '.xrz-m2', 'xrz-on', 1100], ['add', '.xrz-m3', 'xrz-on', 1300],
-             ['add', '.xrz-sd', 'xrz-on', 0], ['add', '.xrz-ld', 'xrz-on', 0], ['text', '.xrz-cnt', '15', 1300], ['add', '.xrz-m4', 'xrz-on', 0],
+             ['add', '.xrz-ld', 'xrz-on', 0], ['text', '.xrz-cnt', '15', 1300], ['add', '.xrz-m4', 'xrz-on', 0],
              ['text', '.xrz-new .xrz-rs', 'Referred Priya &middot; thanked', 4200]]
     return ak_play(inner, steps, cls='xrz-pl')
 
@@ -51,7 +53,10 @@ def _xrz_street():
            '<path class="xrz-cl" d="M0 180 H560"/><text class="xrz-sn" x="548" y="172">Hill St</text>%s%s'
            '<circle class="xrz-pu" cx="70" cy="94" r="44"/></svg>' % (houses, paths))
     count = '<div class="xrz-ct"><b><span class="c0">1</span><span class="c1">1</span><span class="c2">2</span><span class="c3">3</span><span class="c4">7</span></b><p>jobs on Hill St<br><span>from one first customer</span></p></div>'
-    return '<div class="xrz-sm">%s<div class="xrz-mw">%s%s</div><p class="xrz-ex">Example business, sample data</p></div>' % (count, svg, tags)
+    feed = ''.join('<p class="xrz-fd %s">%s<b>%s</b><span>%s</span><em>%s</em></p>' % (c, aw_av(n, k), n, t, w) for c, n, k, t, w in [
+        ('xrz-f0', 'Owen Brooks', 0, 'Left five stars', 'Mon'), ('xrz-f1', 'Owen Brooks', 0, 'Asked, the same afternoon', 'Mon'), ('xrz-f2', 'Priya Shah', 4, 'Booked from Owen&rsquo;s link', 'Wed'),
+        ('xrz-f3', 'Marco Diaz', 1, 'Booked from Priya&rsquo;s link', 'Week 3'), ('xrz-f4', 'Jen Park', 2, 'And three more on Hill St', 'Week 7')])
+    return '<div class="xrz-sm">%s<div class="xrz-mw">%s%s</div><div class="xrz-fds">%s</div><p class="xrz-ex">Example business, sample data</p></div>' % (count, svg, tags, feed)
 
 def _xrz_when():
     svg = ('<svg class="xrz-wc xjz-anim" viewBox="0 0 640 220"><g class="xrz-wa"><path d="M40 190 H610"/><path d="M40 20 V190"/></g>'
@@ -61,11 +66,28 @@ def _xrz_when():
            '<text class="xrz-wy" x="34" y="14">How pleased they are</text></svg>')
     labels = ('<div class="xrz-wt2"><p class="a"><b>Asked here.</b> The work is fresh and they are telling people about it anyway.</p>'
               '<p class="b"><b>Not here.</b> By now they have moved on, and so has the neighbour who asked.</p></div>')
-    return ('<section class="xrz-dt"><div class="w xrz-dti"><p class="xcx-se">A happy customer will send someone your way. <span>If they are asked while they are still happy.</span></p>'
+    return ('<section class="xrz-dt"><div class="w xrz-dti"><p class="xcx-se">Happy customers would send a neighbour. <span>Almost none are asked. The moment passes while you are loading the truck.</span></p>'
             '<div class="xrz-ww">%s%s<p class="xrz-il">Illustration</p></div></div></section>' % (svg, labels))
 
+def _xrz_qr():
+    import random
+    r = random.Random(7); out = ''
+    def finder(x, y):
+        return '<rect x="%d" y="%d" width="21" height="21" class="o"/><rect x="%d" y="%d" width="9" height="9"/>' % (x * 3 + 1.5, y * 3 + 1.5, x * 3 + 6, y * 3 + 6)
+    for y in range(21):
+        for x in range(21):
+            if (x < 8 and y < 8) or (x > 12 and y < 8) or (x < 8 and y > 12):
+                continue
+            if r.random() < .45:
+                out += '<rect x="%d" y="%d" width="3" height="3"/>' % (x * 3, y * 3)
+    return out + finder(0, 0) + finder(14, 0) + finder(0, 14)
+
 def _xrz_neighbour():
-    fwd = ('<div class="xrz-ph"><p class="xrz-pn">Owen &rarr; Priya</p><p class="xrz-pb">Here is who did ours. They were great, honestly.</p>'
+    card = ('<div class="xrz-cdw"><p class="xrz-cap">Or a card left after the job</p><svg class="xrz-cd" viewBox="0 0 300 170"><rect x="4" y="4" width="292" height="162" rx="10"/>'
+            '<text class="t1" x="22" y="40">Thanks for having us.</text><text class="t2" x="22" y="62">Know someone who needs the same work?</text><text class="t2" x="22" y="78">Scan to book. They get looked after.</text>'
+            '<text class="t3" x="22" y="140">Owen&rsquo;s code</text><text class="t4" x="22" y="156">OWEN-HILL</text>'
+            '<g class="qr" transform="translate(222 92)">%s</g></svg></div>' % _xrz_qr())
+    fwd = ('<div class="xrz-ph"><p class="xrz-cap">A link they forward</p><p class="xrz-pn">Owen &rarr; Priya</p><p class="xrz-pb">Here is who did ours. They were great, honestly.</p>'
            '<div class="xrz-lk"><i>%s</i><div><b>Book a free estimate</b><span>Sent by Owen Brooks</span></div></div><p class="xrz-pt">Delivered 6:42 PM</p></div>' % ak_ic('home', ''))
     slots = ''.join('<u class="xrz-sl xrz-q%d">%s</u>' % (k, t) for k, t in enumerate(['Wed 2:00 PM', 'Thu 10:00 AM', 'Thu 1:30 PM', 'Fri 9:00 AM']))
     page = ('<div class="ak-win xrz-bw"><div class="xrz-bb"><i></i><i></i><i></i><span class="xrz-url">example-business.com/book</span></div>'
@@ -74,8 +96,27 @@ def _xrz_neighbour():
             '<u class="xrz-go">Book Thursday 10:00 AM</u><p class="xrz-ok">%s Booked. Owen gets a thank-you.</p></div></div>' % (aw_av('Owen Brooks', 0), slots, ak_ic('check', 'g')))
     steps = [['wait', 900], ['move', '.xrz-sl.xrz-q1', 800], ['click', '.xrz-sl.xrz-q1'], ['add', '.xrz-sl.xrz-q1', 'xrz-on', 500], ['type', '.xrz-nm', 'Priya Shah', 50],
              ['type', '.xrz-mb', '(719) 555-0148', 40], ['move', '.xrz-go', 700], ['click', '.xrz-go'], ['add', '.xrz-bp', 'xrz-dn2', 3600]]
-    return ('<section class="xrz-nb"><div class="w xrz-nbi"><div class="xrz-nbh">%s</div><div class="xrz-nbg">%s%s</div></div></section>'
-            % (ak_h('What the neighbour gets.', 'A word from a friend, and a time that works.', cls='c'), fwd, ak_play(page, steps, cls='xrz-bpl')))
+    return ('<section class="xrz-nb"><div class="w xrz-nbi"><div class="xrz-nbh">%s</div><div class="xrz-nbg"><div class="xrz-nbl">%s%s</div>%s</div></div></section>'
+            % (ak_h('Easy to pass on.', 'A word from a friend, and a time that works.', cls='c'), fwd, card, ak_play(page, steps, cls='xrz-bpl')))
+
+def _xrz_cases():
+    cs = [('star', 'A customer loves the work', 'Asked once, a few hours later.', 'Asked'),
+          ('home', 'A neighbour asks them who did it', 'They forward your link, or hand over the card.', 'Link sent'),
+          ('msg', 'They say not now', 'Never asked again for a year.', 'Remembered'),
+          ('cal', 'Their referral books', 'The lead shows who sent it. The thank-you goes out the same day.', 'Thanked'),
+          ('repeat', 'The same person sends three', 'Thanked every time, and top of your list.', 'Top referrer'),
+          ('bell', 'A complaint, not a review', 'No ask. It comes to you to sort out first.', 'Sent to you')]
+    cells = ''.join('<div class="xrz-cs"><p class="xrz-csw">%s<span>When</span></p><b>%s</b><i class="xrz-csl"></i><p class="xrz-cst">%s</p>%s</div>' % (ak_ic(ic, ''), t, x, aw_chip(c, 'g' if k != 5 else 'o')) for k, (ic, t, x, c) in enumerate(cs))
+    return ('<section class="xrz-ca"><div class="w xrz-cai"><div class="xrz-cah">%s</div><div class="xrz-cg">%s</div></div></section>'
+            % (ak_h('Every situation, handled the same way.', 'You never have to remember who to ask or who to thank.'), cells))
+
+def _xrz_change():
+    rows = [('Referrals happen by luck.', 'Every happy customer is asked.'), ('No easy way to pass you on.', 'A link to forward, or a card left behind.'),
+            ('You do not know who sent them.', 'It is on the lead.'), ('The thank-you gets forgotten.', 'It goes out the same day.')]
+    body = ''.join('<div class="xrz-chr" style="--d:%dms"><p class="b">%s</p><i></i><p class="a">%s</p></div>' % (k * 120, a, b) for k, (a, b) in enumerate(rows))
+    return ('<section class="xrz-cm"><div class="w xrz-cmi"><div class="xrz-cmh">%s<p class="xrz-cmd">What you do: approve the wording once and choose the thank-you. After that it runs on its own, and you see every referral in the app.</p></div>'
+            '<div class="xrz-cmt xjz-anim"><div class="xrz-chr h"><p class="b">Before</p><i></i><p class="a">With it running</p></div>%s</div></div></section>'
+            % (ak_h('What changes.', 'And what you do.'), body))
 
 def _xrz_who():
     months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
@@ -117,20 +158,23 @@ _XRZ_Q = [('Do I have to offer a reward?', 'No. A personal thank-you is enough f
           ('How do I know who referred whom?', 'Each referral comes in through that customer&rsquo;s own link, so the new lead shows who sent it.'),
           ('Will customers feel pestered?', 'They are asked once. If they say not now, they are not asked again for a year.'),
           ('What if the neighbour calls instead of using the link?', 'Ask who sent them, add the name to the lead, and the thank-you still goes out.'),
-          ('Does it work with Reviews?', 'Yes. The ask goes out a few hours after a good review comes in.')]
+          ('Does it work with Reviews?', 'Yes. The ask goes out a few hours after a good review comes in.'),
+          ('Can I change what the message says?', 'Yes. You approve the wording before anything goes out, and you can change it any time.'),
+          ('What do I have to do day to day?', 'Nothing. Referrals land in the app as new leads, already marked with who sent them.'),
+          ('Is this part of a package?', 'No. There are no packages. We build what your audit calls for and nothing else.')]
 
 def _xrz_faq():
     items = ''.join('<details class="xrz-q"%s><summary>%s<i></i></summary><p>%s</p></details>' % (' open' if k == 0 else '', q, a) for k, (q, a) in enumerate(_XRZ_Q))
     return ('<section class="xrz-fq"><div class="w xrz-fqi"><div class="xrz-fqh"><h2 class="ak-t">Questions.</h2><p>Anything else, ask on the free audit call.</p></div><div class="xrz-qs">%s</div></div></section>' % items)
 
 REFERRALS = (ak_hero_center('Referrals', 'Happy customers send <br>you their neighbours.', 'Right after a good job, the customer is asked who else needs the same work. Every lead shows who sent it, and every sender is thanked.', below=_xrz_hero(), cls='xrz-h')
-             + _xrz_trust()
+             + _xrz_trust() + _xrz_when()
              + ak_story('One customer becomes a street.', 'Each new customer is asked too.', [
                  ('The job is done.', 'Owen leaves five stars. He is pleased and he says so.'),
                  ('He is asked, the same day.', 'A short, personal text while the work is still fresh.'),
                  ('His neighbour books.', 'Priya books from the link Owen forwarded. The lead shows he sent her.'),
                  ('Then she is asked too.', 'Her job goes well, so the same thing happens again across the road.'),
                  ('A street of your work.', 'Seven jobs on one street, all traced back to the first one.')], _xrz_street(), cls='xrz-so')
-             + _xrz_when() + _xrz_neighbour() + _xrz_who() + _xrz_rules() + _xrz_faq()
+             + _xrz_neighbour() + _xrz_cases() + _xrz_who() + _xrz_rules() + _xrz_change() + _xrz_faq()
              + '<script>(function(){var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add("xjz-seen");io.unobserve(e.target)}})},{threshold:.35});document.querySelectorAll(".xjz-anim").forEach(function(e){io.observe(e)})})();</script>'
              + CL + ak_js())
