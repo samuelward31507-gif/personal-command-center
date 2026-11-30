@@ -46,20 +46,20 @@ def _xhy_stat():
             '<a href="https://www.livecareer.com/resources/careers/ghosting-consequences" rel="nofollow noopener" target="_blank">Source</a></p></div><div class="xhy-sg xjz-anim">%s</div></div></section>'
             % (ak_h('Leave an applicant hanging and the whole town hears.', 'In a small market, the next good hire is their friend.'), cells))
 def _xhy_funnel():
-    stages = [('Applied', 47), ('Answered the questions', 31), ('Fit your bar', 9), ('Call booked', 6), ('Hired', 2)]
-    W, H, top = 1000, 360, 40
-    xs = [60 + k * 220 for k in range(5)]
-    paths = ''
-    for k in range(4):
-        n0, n1 = stages[k][1], stages[k + 1][1]
-        for j in range(n1):
-            y0 = 180 + (j - n1 / 2) * 4.2; y1 = 180 + (j - n1 / 2) * 4.2 * (n1 / max(n1, 1)) * .9
-            paths += '<path d="M%d,%.1f C%d,%.1f %d,%.1f %d,%.1f"/>' % (xs[k] + 20, 180 + (j - n0 / 2) * 4.2 if j < n0 else y0, xs[k] + 120, 180 + (j - n0 / 2) * 4.2, xs[k + 1] - 100, y1, xs[k + 1] - 20, y1)
-    bars = ''.join('<g class="xhy-node"><line x1="%d" x2="%d" y1="%.1f" y2="%.1f"/><text class="n" x="%d" y="%d">%d</text><text class="t" x="%d" y="%d">%s</text></g>' % (x, x, 180 - n * 2.1 - 6, 180 + n * 2.1 + 6, x, 60, n, x, 330, t) for x, (t, n) in zip(xs, stages))
-    told = ''.join('<text class="xhy-told" x="%d" y="%d">%d told why</text>' % ((xs[k] + xs[k + 1]) // 2, 300, stages[k][1] - stages[k + 1][1]) for k in range(3))
-    svg = '<svg class="xhy-fsv" viewBox="0 0 %d %d"><g class="xhy-st2">%s</g>%s%s</svg>' % (W + 40, H, paths, bars, told)
+    rows = [('Applied', 47, None, ''), ('Answered the questions', 31, 16, 'never answered, after two reminders'),
+            ('Fit your bar', 9, 22, 'not a fit, each told why the same day'), ('Call booked', 6, 3, 'kept on file for spring'),
+            ('Hired', 2, 4, 'thanked and told the outcome')]
+    prev = 47; out = ''
+    for k, (t, n, gone, why) in enumerate(rows):
+        keep = n / 47 * 100; lost = (prev - n) / 47 * 100
+        drop = ('<span class="xhy-fgo" style="width:%.2f%%"></span>' % lost) if gone else ''
+        note = ('<p class="xhy-fnt"><b>%d</b> %s</p>' % (gone, why)) if gone else '<p class="xhy-fnt">Every applicant got the same questions</p>'
+        out += ('<div class="xhy-fr" style="--d:%dms"><div class="xhy-fl"><b>%d</b><span>%s</span></div>'
+                '<div class="xhy-ftk"><span class="xhy-fin" style="width:%.2f%%"></span>%s</div>%s</div>' % (k * 160, n, t, keep, drop, note))
+        prev = n
     return ('<section class="xhy-dk"><div class="xcx-fl t"></div><div class="w xhy-dki"><div class="xhy-dkh"><p class="ak-dk">One opening, one month</p><h2>Forty-seven applied.<br>You talked to six.</h2>'
-            '<p class="xwz-dks">Everyone was asked your questions. The ones who did not fit were told, politely, the same day. Example business, sample data.</p></div>%s</div><div class="xcx-fl b"></div></section>' % svg)
+            '<p class="xwz-dks">Everyone was asked your questions. Nobody was left wondering. Example business, sample data.</p></div>'
+            '<div class="xhy-fn xjz-anim">%s</div></div><div class="xcx-fl b"></div></section>' % out)
 def _xhy_board():
     return ('<section class="xhy-bb"><div class="w xhy-bbi"><div class="xhy-bbh">%s</div><div class="xhy-bbw">%s</div></div></section>'
             % (ak_h('Nobody sits in a pile.', 'Everyone hears back, the same day.', cls='c'), _xhr_board()))
