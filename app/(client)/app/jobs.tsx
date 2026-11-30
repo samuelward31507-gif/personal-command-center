@@ -114,6 +114,10 @@ export function JobsScreen({ d, biz, project, api, toast, reload, go, wide, view
   const [mode, setMode] = useState<"table" | "board">(view === "all" ? "table" : "board");
   const [q, setQ] = useState(""), [src, setSrc] = useState("any"), [lane, setLane] = useState<"all" | Lane>("all");
   const [sel, setSel] = useState<string | null>(null);
+  // Saved views, after Attio's "All Companies ▾": a named search + filters + columns, shared by everyone in the business.
+  type Saved = { name: string; q: string; src: string; lane: string; who: string; cols: string };
+  const saved: Saved[] = useMemo(() => { try { const v = JSON.parse(String(d.setup?.views ?? "[]")); return Array.isArray(v) ? v : []; } catch { return []; } }, [d.setup?.views]);
+  const [viewName, setViewName] = useState("all");
   const [who, setWho] = useState<"all" | Who>("all");
   const [drag, setDrag] = useState<string | null>(null), [over, setOver] = useState<Lane | null>(null);
   const [cols, setColsRaw] = useState<"auto" | "more" | "core">(() => { try { const v = localStorage.getItem("cinder-job-cols"); return v === "more" || v === "core" ? v : "auto"; } catch { return "auto"; } });
@@ -124,6 +128,23 @@ export function JobsScreen({ d, biz, project, api, toast, reload, go, wide, view
   const slim = !!sel && vw >= 1280 && mode === "table";
   useEffect(() => { const h = () => setVw(innerWidth); h(); addEventListener("resize", h); return () => removeEventListener("resize", h); }, []);
   const setCols = (v: "auto" | "more" | "core") => { setColsRaw(v); try { localStorage.setItem("cinder-job-cols", v); } catch { /* private mode */ } };
+  const saveViews = async (list: Saved[], msg: string) => {
+    try { await api("/api/app/act", { p: project, action: "setup", setup: { views: JSON.stringify(list) } }); toast(msg); await reload(); }
+    catch (e) { toast(e instanceof Error ? e.message : "Didn't save.", true); }
+  };
+  const pickView = async (k: string) => {
+    if (k === "all") { setViewName("all"); setQ(""); setSrc("any"); setLane("all"); setWho("all"); return; }
+    if (k === "+save") {
+      const name = (prompt("Name this view, like \"Booked this week\" or \"Luis's jobs\"") ?? "").trim().slice(0, 40);
+      if (!name) return;
+      const next = [...saved.filter(v => v.name !== name), { name, q, src, lane, who, cols }];
+      setViewName("v:" + name); await saveViews(next, `Saved "${name}". Everyone in the business sees it.`); return;
+    }
+    if (k === "-del") { const name = viewName.slice(2); setViewName("all"); await saveViews(saved.filter(v => v.name !== name), `Deleted "${name}".`); return; }
+    const v = saved.find(x => "v:" + x.name === k); if (!v) return;
+    setViewName(k); setQ(v.q); setSrc(v.src); setLane(v.lane as "all" | Lane); setWho(v.who as "all" | Who);
+    if (v.cols === "auto" || v.cols === "more" || v.cols === "core") setCols(v.cols);
+  };
   const [losing, setLosing] = useState<Card | null>(null), [busy, setBusy] = useState(false), [ticked, setTicked] = useState<Set<string>>(new Set());
   const [bulkBusy, setBulkBusy] = useState(false);
   const crewList = teamOf(d);
@@ -203,6 +224,7 @@ export function JobsScreen({ d, biz, project, api, toast, reload, go, wide, view
     <div className={"k-split" + (sel && wide ? " has-insp" : "")}>
       <div className="k-split-main">
         {everyone.length > 0 && <div className="k-bar">
+          <Menu label="View" value={viewName} options={[{ key: "all", label: "Everything" }, ...saved.map(v => ({ key: "v:" + v.name, label: v.name })), { key: "+save", label: "Save this view…" }, ...(viewName.startsWith("v:") ? [{ key: "-del", label: `Delete "${viewName.slice(2)}"` }] : [])]} onPick={k => void pickView(k)} />
           <label className="k-find"><Icon name="search" size={14} /><span className="sr">Search jobs</span><input value={q} onChange={e => setQ(e.target.value)} placeholder="Search name, address, phone" /></label>
           {(wide || mode === "table") && <Menu label="Stage" value={lane} options={laneOptions} onPick={setLane} />}
           <Menu label="Source" value={src} options={sources} onPick={setSrc} />

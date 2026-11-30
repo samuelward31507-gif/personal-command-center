@@ -241,6 +241,14 @@ export function cleanOwnerSetup(input: unknown): Record<string, string> {
   pick("hours", undefined, 120); pick("rules", undefined, 400); pick("questions", undefined, 400); pick("prices", undefined, 400); pick("tone", undefined, 300); pick("avoid", undefined, 300); pick("financing", undefined, 200); pick("handoff", undefined, 300);
   pick("lang", ["", "en", "es", "both"]);
   // Which of the automations in Settings the owner turned off (keys from lib/automation-catalog).
+  if (typeof r.views === "string" && r.views.length <= 6000) {
+    try {
+      const v = JSON.parse(r.views || "[]");
+      if (Array.isArray(v)) out.views = JSON.stringify(v.slice(0, 20).filter(x => x && typeof x.name === "string" && x.name.trim()).map(x => ({
+        name: String(x.name).trim().slice(0, 40), q: String(x.q ?? "").slice(0, 80), src: String(x.src ?? "any").slice(0, 40),
+        lane: String(x.lane ?? "all").slice(0, 20), who: String(x.who ?? "all").slice(0, 60), cols: String(x.cols ?? "auto").slice(0, 10) })));
+    } catch { /* not JSON: ignored */ }
+  }
   if (typeof r.auto_on === "string") out.auto_on = [...new Set(r.auto_on.split(",").map(k => k.trim()).filter(k => /^[a-z_]{2,30}$/.test(k)))].slice(0, 60).join(",");
   if (typeof r.auto_off === "string") out.auto_off = [...new Set(r.auto_off.split(",").map(k => k.trim()).filter(k => /^[a-z_]{2,30}$/.test(k)))].slice(0, 60).join(",");
   const int = (k: string, lo: number, hi: number) => { if (r[k] === undefined) return; const n = Math.round(Number(String(r[k]).replace(/[^\d.]/g, ""))); out[k] = Number.isFinite(n) && n >= lo && n <= hi ? String(n) : ""; };
