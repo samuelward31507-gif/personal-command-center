@@ -219,8 +219,17 @@ export function ownerSetupView(setup: Record<string, string>) {
 /** Each place leads come from, what it did lately, and the last time it failed. Plus the last texts that didn't go out and the consent log. */
 export async function connectionsReport(sql: Sql, c: Client): Promise<{ sources: { source: string; leads: number; last: string | null; last30: number }[]; failures: { id: string; at: string; body: string; name: string; phone: string; thread: string; source: string }[]; log: { at: string; event: string; source: string; phone: string; evidence: string }[] }> {
   const [src, fails, log] = await Promise.all([
-    sql`SELECT source, count(*)::int AS leads, count(*) FILTER (WHERE created_at > now() - interval '30 days')::int AS last30, max(created_at) AS last
-      FROM public.client_threads WHERE project_id = ${c.projectId}::uuid AND source <> 'import' GROUP BY 1 ORDER BY 4 DESC`.catch(() => []) as Promise<Record<string, unknown>[]>,
+    sql`WITH intakes AS (
+      SELECT id, source, created_at AS received_at FROM public.client_threads
+        WHERE project_id = ${c.projectId}::uuid AND source <> 'import'
+      UNION ALL
+      SELECT coalesce(thread_id, id), source, received_at FROM public.client_lead_mail
+        WHERE project_id = ${c.projectId}::uuid AND message_id LIKE 'form:%'
+    ), leads AS (
+      -- When the office adds a phone, count the linked record once and keep the original receipt time.
+      SELECT id, source, min(received_at) AS received_at FROM intakes GROUP BY id, source
+    ) SELECT source, count(*)::int AS leads, count(*) FILTER (WHERE received_at > now() - interval '30 days')::int AS last30, max(received_at) AS last
+      FROM leads GROUP BY source ORDER BY last DESC` as Promise<Record<string, unknown>[]>,
     sql`SELECT x.id, x.at, x.body, t.customer_name, t.customer_phone, t.source, t.id AS thread FROM public.client_texts x JOIN public.client_threads t ON t.id = x.thread_id
       WHERE t.project_id = ${c.projectId}::uuid AND x.direction = 'out' AND NOT x.ok ORDER BY x.at DESC LIMIT 30`.catch(() => []) as Promise<Record<string, unknown>[]>,
     sql`SELECT at, event, source, phone, evidence FROM public.client_consent WHERE project_id = ${c.projectId}::uuid ORDER BY at DESC LIMIT 60`.catch(() => []) as Promise<Record<string, unknown>[]>,

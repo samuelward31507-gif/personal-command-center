@@ -26,8 +26,8 @@ type Src = { key: string; name: string; what: string; steps: string[]; match: st
 const SOURCES: Src[] = [
   { key: "number", name: "Missed-call text-back", via: "number", match: ["missed_call"], what: "A call you can't take gets a text back from your business number in seconds, and the conversation starts there.",
     steps: ["Forward your main line to the Cinder number when busy or unanswered (your carrier's *72, or the call-forwarding setting in your phone).", "Or put the Cinder number on your site, Google profile and trucks.", "To check it: call your business line from another phone, let it ring out and hang up. The text comes back in seconds and this row turns Connected."] },
-  { key: "web form", name: "Website form", via: "intake", match: ["web form", "zapier"], what: "Any contact form, landing page or form tool posts here. When Answering is on, each submission gets a text back. A form with only an email waits in your Inbox.",
-    steps: ["Copy the address.", "In your form tool, add a webhook (also called an integration or notification URL) and paste it. JSON or a normal form post both work.", "Send a test here, then submit your real form once."] },
+  { key: "web form", name: "Website form", via: "intake", match: ["web form", "zapier"], what: "Contact and quote requests come in here. When Answering is on, Cinder can text back a lead who left a phone number. Email-only requests wait in Inbox.",
+    steps: ["Copy the address.", "In your form tool, add a webhook (also called an integration or notification URL) and paste it. JSON or a normal form post both work.", "Test the address here, then submit the form on your website. Check Inbox for the lead and look for Receiving leads here."] },
   { key: "web chat", name: "Website chat", via: "snippet", match: ["web chat"], what: "A small chat bubble on your site. The visitor leaves a name, cell and question, and the reply comes by text.",
     steps: ["Copy the snippet.", "Paste it once on your site, before the closing body tag, or in your site builder's custom code box.", "Load your site and send a message through the bubble."] },
   { key: "facebook", name: "Facebook and Instagram ads", via: "intake", src: "facebook", match: ["facebook"], what: "Leads from your Facebook and Instagram lead ads, texted back in seconds. Facebook's field data is read as is.",
@@ -85,6 +85,12 @@ function Connections({ d, toast, api, project, demo, reload, go }: { d: Data; bi
     const last = rows.map(r => r.last || "").filter(Boolean).sort().pop() || "";
     const n30 = rows.reduce((a, r) => a + r.last30, 0);
     const failed = w.failures.some(f => src.match.includes(f.source) && Date.parse(f.at) > week);
+    if (src.key === "web form") {
+      if (d.failed?.includes("connections")) return { state: "bad", st: "Couldn't check lead activity", last, n30 };
+      if (failed) return { state: "bad", st: "Lead received, a text failed", last, n30 };
+      if (last) return { state: "on", st: "Receiving leads", last, n30 };
+      return { state: "todo", st: key ? "Waiting for the first lead" : "Needs setup", last, n30 };
+    }
     if (src.via === "number") {
       if (!d.number) return { state: "todo", st: "Waiting on your texting number", last, n30 };
       if (failed) return { state: "bad", st: "A text back didn't send this week", last, n30 };
@@ -93,7 +99,7 @@ function Connections({ d, toast, api, project, demo, reload, go }: { d: Data; bi
     if (rows.length) return failed ? { state: "bad", st: "A text back didn't send this week", last, n30 } : { state: "on", st: "Connected", last, n30 };
     if (src.via === "mail") return mailAddr ? { state: chosen.includes(src.key) ? "todo" : "off", st: chosen.includes(src.key) ? "Needs setup" : "Not connected", last, n30 } : { state: "todo", st: "Needs your lead email address", last, n30 };
     if (!key) return { state: "todo", st: "Needs setup", last, n30 };
-    const wanted = src.key === "web form" || src.key === "web chat" || chosen.includes(src.key) || (src.key === "facebook" && chosen.includes("meta"));
+    const wanted = src.key === "web chat" || chosen.includes(src.key) || (src.key === "facebook" && chosen.includes("meta"));
     return { state: wanted ? "todo" : "off", st: wanted ? "Needs setup" : "Not connected", last, n30 };
   };
   const test = async (src: Src) => {

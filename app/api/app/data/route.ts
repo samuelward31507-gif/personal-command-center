@@ -84,7 +84,7 @@ export async function GET(req: Request) {
       winbackAudience(sql, c).catch(() => ({ past: 0, eligible: [] })),
       loadCustomers(sql, c).catch(e => { miss("customers", e); return []; }),
       loadInvoices(sql, c).catch(e => { miss("invoices", e); return []; }),
-      connectionsReport(sql, c).catch(e => { miss("connections", e); return { sources: [], failures: [], log: [] }; }),
+      s.role === "crew" ? undefined : connectionsReport(sql, c).catch(e => { miss("connections", e); return { sources: [], failures: [], log: [] }; }),
       loadPayments(sql, c).catch(e => { miss("payments", e); return []; }),
       loadPlans(sql, c).catch(e => { miss("service plans", e); return []; }),
       loadVisits(sql, c).catch(e => { miss("plan visits", e); return []; }),
