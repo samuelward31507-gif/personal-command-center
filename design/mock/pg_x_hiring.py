@@ -47,28 +47,31 @@ def _xhy_stat():
             % (ak_h('Leave an applicant hanging and the whole town hears.', 'In a small market, the next good hire is their friend.'), cells))
 def _xhy_funnel():
     st = [('Applied', 47, 'Sent to all 47, within a minute', 'Thanks for applying. A few quick questions about the job.'),
-          ('Answered', 31, '16 never answered, after two reminders', 'Still interested? Three quick questions and you are in the running.'),
-          ('Fit your bar', 9, '22 not a fit, each told why the same day', 'Thanks for your time. We need a license for this one, so we will not move ahead. Good luck out there.'),
-          ('Call booked', 6, '3 kept on file for spring', 'Strong fit, nothing open this month. Can we reach out in spring?'),
-          ('Hired', 2, '4 told the outcome after their call', 'Thanks for coming in. We went with someone else this time and kept your details.')]
-    tabs = ''.join('<button type="button" class="xhy-tb%s" data-k="%d"><b>%d</b><span>%s</span><em></em></button>' % (' xhy-act' if k == 0 else '', k, n, t) for k, (t, n, _, _) in enumerate(st))
+          ('Answered', 31, 'Sent to 16, after two reminders', 'Still interested? Three quick questions and you are in the running.'),
+          ('Fit your bar', 9, 'Sent to 22, the same day', 'Thanks for your time. We need a license for this one, so we will not move ahead. Good luck out there.'),
+          ('Call booked', 6, 'Sent to 3, kept on file', 'Strong fit, nothing open this month. Can we reach out in spring?'),
+          ('Hired', 2, 'Sent to 4, after their call', 'Thanks for coming in. We went with someone else this time and kept your details.')]
+    beats = [('Forty-seven applied.', 'Every one of them got your questions by text within a minute, day or night.'),
+             ('Thirty-one answered.', 'The rest got two friendly reminders. Sixteen never replied, which tells you something too.'),
+             ('Nine fit your bar.', 'Twenty-two were missing something you need. Each was told why the same day, so nobody sits waiting.'),
+             ('Six calls booked.', 'The strongest picked a time on your calendar. Three good people you could not use yet were kept for spring.'),
+             ('Two hired.', 'Everyone else heard the outcome. You spent your time on six conversations, not forty-seven.')]
+    steps = ''.join('<span class="xhy-tb%s"><b>%d</b><span>%s</span><em></em></span>' % (' xhy-act' if k == 0 else '', n, t) for k, (t, n, _, _) in enumerate(st))
     dots = ''.join('<i style="--j:%d"></i>' % j for j in range(47))
     data = '|'.join('%d~%s~%s' % (n, h, m) for _, n, h, m in st)
-    win = ('<div class="xhy-pw" data-st="%s"><div class="xhy-pbar"><i></i><i></i><i></i><span>XMKX Hiring / Installer / <b>Pipeline</b></span><u>Example business, sample data</u></div>'
-           '<div class="xhy-tbs">%s</div><div class="xhy-pg"><div class="xhy-dots"><div class="xhy-dg">%s</div>'
+    vis = ('<div class="xhy-pw" data-st="%s"><div class="xhy-pbar"><i></i><i></i><i></i><span>XMKX Hiring / Installer / <b>Pipeline</b></span></div>'
+           '<div class="xhy-tbs">%s</div><div class="xhy-dots"><div class="xhy-dg">%s</div>'
            '<p class="xhy-lg"><span><i class="a"></i><b class="xhy-in">47</b> still in</span><span><i class="b"></i><b class="xhy-out">0</b> heard back</span></p></div>'
-           '<div class="xhy-th"><p class="xhy-mh"></p><p class="xhy-bub"></p><p class="xhy-ft">Sent by text, from your business number</p></div></div></div>' % (data, tabs, dots)).replace('XMKX', _MK)
-    js = r"""<script>(function(){var W=document.querySelector('.xhy-pw');if(!W)return;var S=W.getAttribute('data-st').split('|').map(function(x){x=x.split('~');return{n:+x[0],h:x[1],m:x[2]}});
+           '<div class="xhy-th"><p class="xhy-mh"></p><p class="xhy-bub"></p></div><p class="xhy-ex">Example business, sample data</p></div>' % (data, steps, dots)).replace('XMKX', _MK)
+    js = r"""<script>(function(){var W=document.querySelector('.xhy-pw'),SEC=W&&W.closest('.ak-so');if(!SEC)return;var S=W.getAttribute('data-st').split('|').map(function(x){x=x.split('~');return{n:+x[0],h:x[1],m:x[2]}});
 var T=[].slice.call(W.querySelectorAll('.xhy-tb')),D=[].slice.call(W.querySelectorAll('.xhy-dg i')),H=W.querySelector('.xhy-mh'),B=W.querySelector('.xhy-bub'),I=W.querySelector('.xhy-in'),O=W.querySelector('.xhy-out');
-var R=matchMedia('(prefers-reduced-motion: reduce)').matches,k=0,tm=null,ty=null,auto=true,vis=false;
-function go(i){k=i;var n=S[i].n;T.forEach(function(t,j){t.classList.toggle('xhy-act',j==i);t.classList.toggle('xhy-done',j<i)});
+var R=matchMedia('(prefers-reduced-motion: reduce)').matches,k=-1,ty=null;
+function go(i){if(i==k)return;k=i;var n=S[i].n;T.forEach(function(t,j){t.classList.toggle('xhy-act',j==i);t.classList.toggle('xhy-done',j<i)});
 D.forEach(function(d,j){d.className=j<n?(i==4?'w':''):'o'});I.textContent=n;O.textContent=47-n;H.textContent=S[i].h;
-clearTimeout(ty);B.classList.remove('xhy-go');void B.offsetWidth;B.classList.add('xhy-go');if(R){B.textContent=S[i].m}else{var c=0,s=S[i].m;B.textContent='';(function t(){B.textContent=s.slice(0,++c);if(c<s.length)ty=setTimeout(t,14)})()}
-W.classList.toggle('xhy-auto',auto&&vis&&!R);clearTimeout(tm);if(auto&&vis&&!R)tm=setTimeout(function(){go((k+1)%5)},4200)}
-T.forEach(function(t,j){t.addEventListener('click',function(){auto=false;W.classList.remove('xhy-auto');go(j)})});
-new IntersectionObserver(function(e){vis=e[0].isIntersecting;if(vis)go(k);else clearTimeout(tm)},{threshold:.45}).observe(W);go(0)})()</script>"""
-    return ('<section class="xhy-dk"><div class="xcx-fl t"></div><div class="w xhy-dki"><div class="xhy-dkh"><p class="ak-dk">One opening, one month</p><h2>Forty-seven applied.<br>You talked to six.</h2>'
-            '<p class="xwz-dks">Every person got your questions, and every person heard back.</p></div>%s</div><div class="xcx-fl b"></div></section>%s' % (win, js))
+clearTimeout(ty);B.classList.remove('xhy-go');void B.offsetWidth;B.classList.add('xhy-go');if(R){B.textContent=S[i].m}else{var c=0,s=S[i].m;B.textContent='';(function t(){B.textContent=s.slice(0,++c);if(c<s.length)ty=setTimeout(t,14)})()}}
+function f(){var a=0;for(var j=0;j<5;j++)if(SEC.classList.contains('sk'+j))a=j;go(a)}
+new MutationObserver(f).observe(SEC,{attributes:true,attributeFilter:['class']});f()})()</script>"""
+    return ak_story('Forty-seven applied. You talked to six.', 'Every person heard back.', beats, vis, cls='xhy-sto') + js
 def _xhy_board():
     return ('<section class="xhy-bb"><div class="w xhy-bbi"><div class="xhy-bbh">%s</div><div class="xhy-bbw">%s</div></div></section>'
             % (ak_h('Nobody sits in a pile.', 'Everyone hears back, the same day.', cls='c'), _xhr_board()))

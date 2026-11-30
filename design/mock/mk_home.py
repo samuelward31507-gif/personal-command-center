@@ -1055,7 +1055,8 @@ em.g,.tg-g{background:#e7f6ec;color:#1c7a43}em.r{background:#fdeaea;color:#c23b3
 /* ---- the clock: the page turns dark through the dial ---- */
 :root{--dk:#101010;--dl:rgba(255,255,255,.1)}
 .top{transition:background .3s,border-color .3s}.top .nav b,.top .nav ul,.top .mk,.top .btn{transition:color .3s,background .3s}
-.top.dk{background:rgba(16,16,16,.9);border-color:var(--dl)}.top.dk .nav b,.top.dk .nav ul,.top.dk .mk{color:#fff}.top.dk .btn{background:#fff;color:var(--ink)}
+.top.dk{background:rgba(16,16,16,.9);border-color:var(--dl)}.top.dk .nav b,.top.dk .nav ul,.top.dk .mk{color:#fff}
+.top.dk .dd-p,.top.dk .dd-p b{color:#17181a}.top.dk .nav-si{color:#fff}.top.dk .dd-p span,.top.dk .dd-p small{color:#6b6f76}.top.dk .btn{background:#fff;color:var(--ink)}
 .ck{position:relative;border-top:1px solid var(--ln)}
 .ck-top{text-align:center;padding:clamp(88px,7.2vw,136px) 24px clamp(40px,3vw,56px)}
 .ck-top .st-t{margin-left:auto;margin-right:auto;max-width:21em;font-size:clamp(26px,1.9vw,36px);text-wrap:balance}
