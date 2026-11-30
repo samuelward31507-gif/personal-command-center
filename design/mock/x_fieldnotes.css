@@ -196,3 +196,6 @@
 .xfn-ofi,.xfn-chg{grid-template-columns:1fr;gap:28px}.xfn-chg{padding-top:64px;padding-bottom:64px}}
 .xfn-hg2 .xfn-vn{padding:16px;background:#fafbfc;border-right:1px solid #eceef1}
 .xfn-sw2 button{padding:7px 0;text-align:center}.xfn-sw2 .b0{width:68px}.xfn-sw2 .b1{width:124px}.xfn-sw2>i{width:68px}.xfn-after .xfn-sw2>i{left:71px;width:124px}
+.xfn-pt text{text-anchor:start}
+.xfn-cw .xfn-big{position:static;flex-direction:row;align-items:baseline;justify-content:flex-start;text-align:left;gap:14px;margin:0 0 18px;padding-bottom:16px;border-bottom:1px solid #f0f1f3}
+.xfn-cw .xfn-big b{font-size:48px}.xfn-cw .xfn-big span{font-size:14px;max-width:none}

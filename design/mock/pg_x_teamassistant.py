@@ -109,7 +109,7 @@ def _xta_hub():
     lines = ''.join('<path class="xta-hl1" d="M%d %d L310 150"/>' % c for c in crew)
     nodes = ''.join('<g class="xta-cr"><circle cx="%d" cy="%d" r="15"/><text x="%d" y="%d">%s</text></g>' % (x, y, x, y + 4, t) for (x, y), t in zip(crew, ['MT', 'JR', 'KN', 'DP', 'AL', 'BH']))
     return ('<svg class="xta-hub xjz-anim" viewBox="0 0 620 300"><g class="xta-hlines">%s</g>%s'
-            '<g class="xta-ctr"><rect class="xta-cbg" x="250" y="122" width="120" height="56" rx="12"/><text class="t1" x="310" y="155">You</text><text class="t2" x="310" y="148">Your</text><text class="t2" x="310" y="166">playbook</text></g>'
+            '<g class="xta-ctr"><rect class="xta-cbg" x="250" y="122" width="120" height="56" rx="12"/><text class="t2" x="310" y="148">Your</text><text class="t2" x="310" y="166">playbook</text></g>'
             '<g class="xta-side"><path class="xta-hl2" d="M370 150 C 430 150, 440 150, 470 150"/><circle cx="492" cy="150" r="22"/><text x="492" y="155">You</text></g></svg>' % (lines, nodes))
 
 def _xta_serif():

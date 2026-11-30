@@ -39,7 +39,7 @@ def _xfn_curve():
     Y = lambda v: 20 + (100 - v) / 100 * 200
     xy = [(X(h), Y(v)) for h, v in pts]
     d = 'M%.1f,%.1f' % xy[0] + ''.join(' L%.1f,%.1f' % p for p in xy[1:])
-    dots = ''.join('<g class="xfn-pt" style="--d:%dms"><circle cx="%.1f" cy="%.1f" r="4"/><text x="%.1f" y="%.1f">%d%%</text></g>' % (k * 160, x, y, x, y - 12, round(v)) for k, ((x, y), (h, v)) in enumerate(zip(xy, pts)) if k)
+    dots = ''.join('<g class="xfn-pt" style="--d:%dms"><circle cx="%.1f" cy="%.1f" r="4"/><text x="%.1f" y="%.1f">%d%%</text></g>' % (k * 160, x, y, x + 10, y - 10, round(v)) for k, ((x, y), (h, v)) in enumerate(zip(xy, pts)) if k)
     ticks = ''.join('<text class="xfn-tk" x="%.1f" y="248">%s</text>' % (X(h), t) for h, t in [(0, 'Learned'), (1, '1 hour'), (9, '9 hours'), (24, '1 day'), (48, '2 days'), (144, '6 days')])
     grid = ''.join('<line x1="50" x2="610" y1="%.1f" y2="%.1f"/><text class="xfn-yl" x="40" y="%.1f">%d%%</text>' % (Y(v), Y(v), Y(v) + 4, v) for v in (0, 25, 50, 75, 100))
     fri = X(96)
