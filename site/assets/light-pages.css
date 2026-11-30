@@ -7219,6 +7219,13 @@ span.bz-ic>svg{display:block;margin:auto}
 .xjz-qi{display:grid;place-items:center;width:40px;height:40px;border-radius:10px;background:#f3f4f6}.xjz-qi .bz-ic{width:18px;height:18px;background:none!important;box-shadow:none!important;padding:0}
 .xjz-q.blur .xjz-qi{background:#fdf2e3}.xjz-q.blur .xjz-qi svg{stroke:#a35f00}.xjz-q.crop .xjz-qi{background:#ebf1fe}.xjz-q.crop .xjz-qi svg{stroke:#1f55c4}.xjz-q.xjz-done .xjz-qi{background:#e7f6ec}.xjz-q.xjz-done .xjz-qi svg{stroke:#15803d}
 @media(max-width:760px){.xjz-ag text{font-size:16px}.xjz-ax{font-size:16px}.xjz-agw{padding:14px}.xjz-q{grid-template-columns:40px minmax(0,1fr)}}
+.xjz-det{padding:12px;border-radius:12px;box-shadow:inset 0 0 0 1px #eeeff1;background:#fbfbfc}
+.xjz-dh{display:flex;gap:10px;align-items:center;margin-bottom:10px}.xjz-dh b{display:block;font-size:12.5px;font-family:ui-monospace,Menlo,monospace}.xjz-dh span{font-size:11px;color:#68717f}
+.xjz-dg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px}.xjz-dg p{margin:0;padding:7px 9px;border-radius:8px;background:#fff;box-shadow:inset 0 0 0 1px #eeeff1}.xjz-dg span{display:block;font-size:10.5px;color:#8a8f98}.xjz-dg b{font-size:12px}
+.xjz-cks{display:flex;flex-wrap:wrap;gap:6px}
+.xjz-ck{display:flex;gap:6px;align-items:center;margin:0;padding:4px 9px 4px 5px;border-radius:999px;font-size:11.5px;color:#9a9da2;box-shadow:inset 0 0 0 1px #e6e7ea;transition:color .3s,box-shadow .3s}
+.xjz-ck i{width:14px;height:14px;border-radius:50%;box-shadow:inset 0 0 0 1.5px #c9ced6;position:relative;transition:background .3s}
+.xjz-ck.xjz-on{color:#15803d;box-shadow:inset 0 0 0 1px #cdeed8}.xjz-ck.xjz-on i{background:#1a9f4f;box-shadow:none}.xjz-ck.xjz-on i:after{content:"";position:absolute;left:5px;top:2.5px;width:3px;height:6px;border:solid #fff;border-width:0 1.6px 1.6px 0;transform:rotate(45deg)}
 /* ===== Job updates on Attio's Architecture layout (xj) ===== */
 .xj{position:relative}
 .xj-s{position:relative;background:#fff;border-bottom:1px solid var(--ln);overflow:clip}

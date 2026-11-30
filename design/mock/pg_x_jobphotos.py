@@ -18,18 +18,21 @@ def _xjp_gallery():
 def _xjz_ph(k, cap='', cls=''):
     return '<div class="xjz-ph v%d %s"><i class="xjz-sky"></i><i class="xjz-gr"></i><i class="xjz-bd"></i>%s</div>' % (k % 4, cls, ('<span>%s</span>' % cap) if cap else '')
 def _xjz_hero():
-    inbox = ''.join('<div class="xjz-in%s"><i class="xjz-ii">%s</i><div><b>%s</b><span>%s</span></div><em>%s</em></div>' % (' xjz-new' if k == 0 else '', ak_ic('cam', ''), t, x, d) for k, (t, x, d) in enumerate(
+    inbox = ''.join('<div class="xjz-in%s"><i class="xjz-ii">%s</i><div><b>%s</b><span class="xjz-sub">%s</span></div><em>%s</em></div>' % (' xjz-new' if k == 0 else '', ak_ic('cam', ''), t, x, d) for k, (t, x, d) in enumerate(
         [('Full install, Monument', 'From Mike T.', '4:12 PM'), ('Repair, Fountain', 'Posted to 3 places', 'Tue'), ('Install, Black Forest', 'Posted to 3 places', 'Mon')]))
     dests = ''.join('<div class="xjz-ds d%d"><i>%s</i><div><b>%s</b><span>%s</span></div><em class="xjz-st">Ready</em></div>' % (k, ak_ic(ic, ''), t, x) for k, (ic, t, x) in enumerate(
         [('pin', 'Google listing', 'Photo and a short post'), ('globe', 'Your website gallery', 'Added to Recent work'), ('heart', 'Facebook and Instagram', 'Post with the caption')]))
-    main = ('<div class="xjz-mn"><div class="xjz-big">%s<div class="xjz-meta"><b>Full install</b><span>Monument &middot; town only, never the street</span></div></div>'
-            '<p class="xcq-lb">Caption</p><div class="xjz-cap"><span class="xjz-ct"></span></div><p class="xcq-lb">Posting to</p>%s</div>' % (_xjz_ph(0, cls='xjz-hp'), dests))
+    chk = ''.join('<p class="xjz-ck c%d"><i></i>%s</p>' % (k, t) for k, t in enumerate(['Sharp, not blurry', 'Job looks finished', 'No house numbers or faces']))
+    det = ('<div class="xjz-big xjz-det"><div class="xjz-dh"><i class="xjz-ii">%s</i><div><b>IMG_4821.jpg</b><span>Taken 4:12 PM by Mike T.</span></div></div>'
+           '<div class="xjz-dg"><p><span>Job</span><b>Full install</b></p><p><span>Town</span><b>Monument</b></p><p><span>Street</span><b>Hidden</b></p></div><div class="xjz-cks">%s</div></div>' % (ak_ic('cam', ''), chk))
+    main = ('<div class="xjz-mn">%s'
+            '<p class="xcq-lb">Caption</p><div class="xjz-cap"><span class="xjz-ct"></span></div><p class="xcq-lb">Posting to</p>%s</div>' % (det, dests))
     body = '<div class="xjz-hg"><div class="xjz-il"><p class="xcq-lb">From the crew</p>%s</div>%s</div>' % (inbox, main)
     inner = aw('Job photos', 'Job photos <span>/</span> <b>Full install, Monument</b>', body, aw_chip('Auto-post on', 'g') + aw_btn('Hold for my OK'), frame='win')
-    steps = [['wait', 700], ['add', '.xjz-in.xjz-new', 'xjz-on', 700], ['add', '.xjz-hp', 'xjz-on', 900],
+    steps = [['wait', 700], ['add', '.xjz-in.xjz-new', 'xjz-on', 700], ['add', '.xjz-ck.c0', 'xjz-on', 450], ['add', '.xjz-ck.c1', 'xjz-on', 450], ['add', '.xjz-ck.c2', 'xjz-on', 700],
              ['type', '.xjz-ct', 'Another one done. New install in Monument this week, clean lines and a gate on the side.', 18],
              ['add', '.xjz-ds.d0', 'xjz-on', 0], ['text', '.xjz-ds.d0 .xjz-st', 'Posted', 600], ['add', '.xjz-ds.d1', 'xjz-on', 0], ['text', '.xjz-ds.d1 .xjz-st', 'Posted', 600],
-             ['add', '.xjz-ds.d2', 'xjz-on', 0], ['text', '.xjz-ds.d2 .xjz-st', 'Posted', 0], ['text', '.xjz-in.xjz-new span', 'Posted to 3 places', 3800]]
+             ['add', '.xjz-ds.d2', 'xjz-on', 0], ['text', '.xjz-ds.d2 .xjz-st', 'Posted', 0], ['text', '.xjz-in.xjz-new .xjz-sub', 'Posted to 3 places', 3800]]
     return ak_play(inner, steps, cls='xjz-pl')
 _XJZ_EYE = ('<svg class="xjz-dr" viewBox="0 0 240 130"><g class="xjz-ln">'
             '<rect x="18" y="14" width="118" height="92" rx="8"/><rect x="28" y="24" width="30" height="22" rx="3"/><rect x="62" y="24" width="30" height="22" rx="3"/><rect x="96" y="24" width="30" height="22" rx="3"/>'
