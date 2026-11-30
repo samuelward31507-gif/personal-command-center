@@ -34,7 +34,7 @@ export default function AutopilotPanel({ room, onRan }: { room: number; onRan?: 
     </div>
     <p className="u-note">Four times every weekday it checks every inbox for replies, writes a personal first line from each business's website, and sends new intros across your inboxes until it reaches today's goal or your inboxes are full. Follow-ups go out each morning. It never emails anyone you've talked to, anyone who replied, booked or asked to stop, or anyone parked.</p>
     <div className="u-row em-auto-row">
-      <label>Intros per day <input type="number" min={5} max={200} step={5} value={s.perDay} disabled={!!busy} onChange={e => setS({ ...s, perDay: Number(e.target.value) })} onBlur={() => void save({ perDay: s.perDay })} /></label>
+      <label>Intros per day (10 total outreach emails per day) <input type="number" min={5} max={10} step={5} value={s.perDay} disabled={!!busy} onChange={e => setS({ ...s, perDay: Number(e.target.value) })} onBlur={() => void save({ perDay: s.perDay })} /></label>
       <button type="button" className="u-btn u-btn-light" disabled={!!busy || room === 0} onClick={() => void run()}>{busy === "run" ? "Running…" : "Run now"}</button>
     </div>
     {err && <p className="u-note" role="alert">{err}</p>}

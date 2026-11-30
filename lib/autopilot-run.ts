@@ -16,7 +16,7 @@ export type RunSummary = { at: string; sent: { company: string; email: string; p
 
 export async function autopilotSettings(sql: Sql, o: string): Promise<{ enabled: boolean; perDay: number; lastRun: RunSummary | null }> {
   const [a] = await sql`SELECT enabled, per_day, last_run FROM public.autopilot WHERE owner_id = ${o}` as { enabled: boolean; per_day: number; last_run: RunSummary | null }[];
-  return { enabled: !!a?.enabled, perDay: a?.per_day ?? 40, lastRun: a?.last_run ?? null };
+  return { enabled: !!a?.enabled, perDay: a?.per_day ?? 10, lastRun: a?.last_run ?? null };
 }
 
 export async function runAutopilot(sql: Sql, o: string, ws: WorkspaceSettings, opts: { budgetMs: number; force?: boolean }): Promise<RunSummary> {

@@ -13,7 +13,7 @@ async function owner() { const r = await getAllowedSession(); return r?.data?.se
 export async function GET() {
   const o = await owner();
   if (!o) return Response.json({ error: "Unauthorized" }, { status: 401 });
-  if (!process.env.DATABASE_URL) return Response.json({ enabled: false, perDay: 40, lastRun: null });
+  if (!process.env.DATABASE_URL) return Response.json({ enabled: false, perDay: 10, lastRun: null });
   return Response.json(await autopilotSettings(neon(process.env.DATABASE_URL), o), { headers: { "Cache-Control": "no-store" } });
 }
 
@@ -25,7 +25,7 @@ export async function POST(req: Request) {
   const sql = neon(process.env.DATABASE_URL);
   const b = await req.json().catch(() => ({}));
   if (b.run) return Response.json(await runAutopilot(sql, o, await loadWorkspace(o), { budgetMs: 240_000, force: true }));
-  const perDay = Math.max(5, Math.min(200, Math.round(Number(b.perDay) || 40)));
+  const perDay = Math.max(5, Math.min(10, Math.round(Number(b.perDay) || 10)));
   await sql`INSERT INTO public.autopilot (owner_id, enabled, per_day) VALUES (${o}, ${!!b.enabled}, ${perDay})
     ON CONFLICT (owner_id) DO UPDATE SET enabled = EXCLUDED.enabled, per_day = EXCLUDED.per_day, updated_at = now()`;
   return Response.json(await autopilotSettings(sql, o));

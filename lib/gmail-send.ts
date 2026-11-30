@@ -110,7 +110,11 @@ export async function sendColdEmail(sql: Sql, o: string, ws: WorkspaceSettings, 
       body: JSON.stringify(inThread && threadId ? { raw, threadId } : { raw }) });
     const sj = await sent.json().catch(() => ({}));
     if (!sent.ok && sent.status >= 400 && sent.status < 500) {
-      await sql`DELETE FROM public.crm_send_claims WHERE owner_id=${o} AND contact_id=${c.id}::uuid AND step=${m.step}`;
+      await sql`WITH rejected AS (
+        DELETE FROM public.crm_send_claims WHERE owner_id=${o} AND contact_id=${c.id}::uuid AND step=${m.step}
+        RETURNING owner_id,(created_at AT TIME ZONE 'America/Denver')::date AS send_day
+      ) UPDATE public.crm_daily_outreach q SET used=greatest(0,q.used-1) FROM rejected r
+        WHERE q.owner_id=r.owner_id AND q.send_day=r.send_day`;
     }
     if (!sent.ok) return fail(sj?.error?.message ? `Gmail said: ${sj.error.message}` : "Gmail didn't accept the email.", 502);
     let mid = "";
@@ -129,6 +133,7 @@ export async function sendColdEmail(sql: Sql, o: string, ws: WorkspaceSettings, 
     await sql`UPDATE public.contacts SET updated_at = now() WHERE id = ${c.id}::uuid AND owner_id = ${o}`.catch(() => {});
     return { ok: true, from: t.email };
   } catch (e) {
+    if (e && typeof e === "object" && "code" in e && e.code === "P1010") return fail("Daily limit of 10 outreach emails reached. Sending resumes tomorrow (Mountain time).", 429);
     console.error("Gmail send failed", e instanceof Error ? e.message : e);
     return fail("Couldn't send through Gmail.", 502);
   }

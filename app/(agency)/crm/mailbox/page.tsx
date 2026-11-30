@@ -186,7 +186,7 @@ export default function DraftInbox() {
         <div>
           <h1>Email drafts</h1>
           <p>
-            Your introductions and due follow-ups are prepared automatically.
+            Introductions and follow-ups share a limit of 10 outreach emails per day across all inboxes.
           </p>
         </div>
         <Link href="/crm/email#automation">Sending settings ↗</Link>
