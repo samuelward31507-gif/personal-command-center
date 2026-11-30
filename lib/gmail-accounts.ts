@@ -42,20 +42,9 @@ export async function sendsToday(sql: Sql, o: string, inboxes: Inbox[]): Promise
   return countSends(rows.map(r => r.notes), inboxes);
 }
 
-// ---------- Sending health: pause an inbox before Gmail does ----------
-/** Bounces at or above this share of the last 14 days' sends (with at least 25 sent) rest the inbox. Vendors advise under 2%. */
-export const BOUNCE_LIMIT = 0.03;
-export const HEALTH_MIN_SENDS = 25;
-/** Clean sends in a row, after the last bounce, that prove a list was fixed and lift the rest early. */
-export const RECOVERY_SENDS = 40;
-export type Health = { sent: number; bounced: number; cleanSince?: number };
-export function resting(stat: Health | undefined): boolean {
-  if (!stat || stat.sent < HEALTH_MIN_SENDS || stat.bounced / stat.sent < BOUNCE_LIMIT) return false;
-  // A bad list that was cleaned up shouldn't lock the inbox for two weeks: 40 straight clean sends lift it.
-  return (stat.cleanSince ?? 0) < RECOVERY_SENDS;
-}
+export type Health = { sent: number; bounced: number };
 /** Per inbox over 14 days: cold sends, bounces traced to the inbox that sent the contact's last email,
- *  and how many sends have gone out since that inbox's most recent bounce. */
+ *  attributed to the sending inbox. */
 export async function inboxHealth(sql: Sql, o: string, inboxes: Inbox[]): Promise<Map<string, Health>> {
   const main = mainOf(inboxes)?.email.toLowerCase() ?? "";
   const rows = await sql`SELECT a.notes,
@@ -65,12 +54,12 @@ export async function inboxHealth(sql: Sql, o: string, inboxes: Inbox[]): Promis
   return tally(rows, main, inboxes);
 }
 export function tally(rows: { notes: string; sent_by: string | null }[], main: string, inboxes: { email: string }[]): Map<string, Health> {
-  const m = new Map<string, Health>(inboxes.map(i => [i.email.toLowerCase(), { sent: 0, bounced: 0, cleanSince: 0 }]));
+  const m = new Map<string, Health>(inboxes.map(i => [i.email.toLowerCase(), { sent: 0, bounced: 0 }]));
   for (const r of rows) {
     const bounced = r.notes.startsWith("Email bounced");
     const e = (bounced ? (r.sent_by ? senderOf(r.sent_by) : null) : senderOf(r.notes)) ?? main;
     const s = m.get(e); if (!s) continue;
-    if (bounced) { s.bounced++; s.cleanSince = 0; } else { s.sent++; s.cleanSince = (s.cleanSince ?? 0) + 1; }
+    if (bounced) s.bounced++; else s.sent++;
   }
   return m;
 }

@@ -1,7 +1,7 @@
 // Sending through the owner's connected Gmail. Shared by the Email page, the morning auto follow-ups and inbox replies.
 import type { NeonQueryFunction } from "@neondatabase/serverless";
 import { accessToken, buildRaw, classifyThread, complianceFooter, decryptToken, isEmail, type ThreadMessage } from "@/lib/gmail";
-import { PER_INBOX_CAP, inboxHealth, loadInboxes, mainOf, pickInbox, resting, senderOf, sendsToday, type Inbox } from "@/lib/gmail-accounts";
+import { PER_INBOX_CAP, loadInboxes, mainOf, pickInbox, senderOf, sendsToday, type Inbox } from "@/lib/gmail-accounts";
 import { recordVerdict } from "@/lib/gmail-sync";
 import { domainTakesMail } from "@/lib/mx-check";
 import type { WorkspaceSettings } from "@/lib/workspace";
@@ -77,13 +77,8 @@ export async function sendColdEmail(sql: Sql, o: string, ws: WorkspaceSettings, 
         VALUES (${o}, ${c.id}::uuid, 'note', 'note', 'other', ${`Email undeliverable: ${c.email.split("@")[1]} has no mail server, so nothing was sent.`}, now())`.catch(() => {});
       return fail("That email's domain doesn't accept mail. Nothing was sent. Check the address.", 422);
     }
-    // New cold threads skip any inbox whose bounces are climbing, so one bad list can't burn the inbox.
-    // An info email is different: they asked for it on the phone, so it always goes.
-    const health = await inboxHealth(sql, o, inboxes).catch(() => new Map());
-    const healthy = m.step === "info" ? inboxes : inboxes.filter(i => !resting(health.get(i.email.toLowerCase())));
-    if (!healthy.length) return fail("New cold emails are paused: too many bounces in the last 14 days. Follow-ups and info emails still send. It lifts after 40 clean sends in a row, or drop bad addresses with Find emails.", 429);
-    acc = pickInbox(healthy, sent);
-    if (!acc) return fail(`All ${healthy.length} inbox${healthy.length === 1 ? "" : "es"} hit today's limit${healthy.length < inboxes.length ? " (some are resting after bounces)" : ""}. The rest can go tomorrow.`, 429);
+    acc = pickInbox(inboxes, sent);
+    if (!acc) return fail("All connected inboxes have reached their rolling 24-hour send limit.", 429);
   }
   const t = await tokenFor(sql, o, acc);
   if ("ok" in t) return t;
