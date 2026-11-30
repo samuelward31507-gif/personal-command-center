@@ -2,7 +2,7 @@
 import random
 AKNEW.add('campaigns')
 _XCQ_PPL = [('Dana Reyes', 'Monument', 'Yearly service', 'Nov 2025', '$1,240'), ('Owen Brooks', 'Palmer Lake', 'Gate repair', 'Oct 2025', '$380'), ('Lena Kim', 'Monument', 'Yearly service', 'Nov 2025', '$1,180'),
-            ('Chris Moore', 'Black Forest', 'Seasonal service', 'Sep 2025', '$2,100'), ('Priya Shah', 'Monument', 'Yearly service', 'Dec 2025', '$960'), ('Sam Torres', 'Woodmoor', 'Yearly service', 'Oct 2025', '$1,410'),
+            ('Chris Moore', 'Black Forest', 'Stain and seal', 'Sep 2025', '$2,100'), ('Priya Shah', 'Monument', 'Yearly service', 'Dec 2025', '$960'), ('Sam Torres', 'Woodmoor', 'Yearly service', 'Oct 2025', '$1,410'),
             ('Ava Lund', 'Palmer Lake', 'Post repair', 'Aug 2025', '$520'), ('Ben Hart', 'Monument', 'Yearly service', 'Nov 2025', '$1,050')]
 def _xcp_hero():
     chips = ''.join('<u class="xcp-ch c%d">%s</u>' % (k, t) for k, t in enumerate(['Had service work', 'Within 10 miles', 'Last visit 1+ year ago']))

@@ -43,7 +43,7 @@ def _xe_tabs():
             ('Repair', 'A repair priced before you leave the driveway.', 'Parts and time come from your price list. Your notes become the line descriptions.',
              draft(('Price the repair from my notes', 'Elm Ave &middot; Repair'), [('Parts, as noted', '$214'), ('Labour, 2.5 hours', '$310'), ('Call-out', '$89')], '$613')),
             ('New install', 'Measurements in, quantities out.', 'It works out the materials from what you measured and adds your markup, the way you would.',
-             draft(('Quote the new installation', 'Pine Rd &middot; New install'), [('Materials and supplies', '$2,944'), ('Labour', '$1,850'), ('Removal and haul-away', '$420')], '$5,214')),
+             draft(('Quote the new install, 64 ft run', 'Pine Rd &middot; New install'), [('Materials, 64 ft', '$2,944'), ('Labour', '$1,850'), ('Removal and haul-away', '$420')], '$5,214')),
             ('Service plan', 'Turn one visit into a yearly plan.', 'A second option offers the same work as a plan, so the next visit is already agreed.',
              draft(('Add a yearly plan option', 'Birch Ct &middot; Service'), [('One visit', '$189'), ('Yearly plan, two visits', '$329'), ('Plan, paid monthly', '$29/mo')], 'Two options')),
             ('Follow-up', 'Changes sent back in minutes.', 'They ask for a change, you say what, and the revised estimate goes back while they still remember you.',

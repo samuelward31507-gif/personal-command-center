@@ -6,13 +6,13 @@ _XU_ROWS = [('job - dave?? 2023, call back', 'Dave M.', 'Install, 2023', 'Servic
 def _xu_hero():
     rows = ''.join('<div class="xu-r w%d"><s>%s</s><div class="xu-cl"><b>%s</b><span>%s</span><em class="ak-chip %s">%s</em></div></div>' % (k, raw, n, j, c, t) for k, (raw, n, j, t, c) in enumerate(_XU_ROWS))
     phone = ('<div class="xu-ph ak-h"><p class="xu-m">Hi, it&rsquo;s Cinder Revenue. It&rsquo;s been a year since we finished your job on Split Rail Dr. Anything need a look?</p>'
-             '<p class="xu-m in ak-h">Actually, something is sticking. Can you come by?</p><em class="ak-chip g ak-h xu-bk">Visit booked, Thu 9 AM</em></div>')
+             '<p class="xu-m in ak-h">Actually, the gate is sticking. Can you come by?</p><em class="ak-chip g ak-h xu-bk">Visit booked, Thu 9 AM</em></div>')
     inner = ak_win('<div class="xu-hw"><div class="xu-ls"><div class="xu-lh"><b>Your old list</b><em class="ak-chip xu-ct">Messy</em></div>%s</div>%s</div>' % (rows, phone), who='Win-backs')
     steps = [['wait', 800], ['add', '.w0', 'xu-dn', 600], ['add', '.w1', 'xu-dn', 600], ['add', '.w2', 'xu-dn', 500], ['add', '.xu-ct', 'g', 0], ['text', '.xu-ct', 'Cleaned up', 700],
              ['add', '.w2', 'xu-pk', 500], ['add', '.xu-ph', 'on', 1300], ['add', '.xu-ph .in', 'on', 900], ['add', '.xu-bk', 'on', 3400]]
     return ak_play(inner, steps, cls='xu-pl')
 def _xu_stop():
-    return ('<div class="xu-sp"><p class="xu-m">Would you like to schedule your seasonal check this fall?</p><p class="xu-m in">STOP</p>'
+    return ('<div class="xu-sp"><p class="xu-m">Before the ground freezes: want your fence checked this fall?</p><p class="xu-m in">STOP</p>'
             '<div class="xu-off ak-card">%s<div><b>Off the list</b><span>One reply and they never hear from it again.</span></div></div></div>' % ak_ic('check', 'g'))
 
 def _xu_story_vis():

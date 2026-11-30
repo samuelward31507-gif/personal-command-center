@@ -160,27 +160,6 @@ def ak_story(a, b, beats, vis, cls=''):
             % (cls, ak_h(a, b), bs, vis))
 
 
-def ak_motion(player, reveal, visible='xjz-seen'):
-    """Keep sample screens static for reduced motion and reveal diagrams once in view."""
-    import json
-    selectors = json.dumps([player, reveal, visible])
-    return '''<script>(([player, reveal, visible]) => {
-        if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
-            document.querySelectorAll(player).forEach(element => element.classList.remove('ak-pl'));
-            return;
-        }
-        if (!('IntersectionObserver' in window)) return;
-        const observer = new IntersectionObserver(entries => {
-            entries.forEach(({target, isIntersecting}) => {
-                if (!isIntersecting) return;
-                target.classList.add(visible);
-                observer.unobserve(target);
-            });
-        }, {threshold: .3});
-        document.querySelectorAll(reveal).forEach(element => observer.observe(element));
-    })(%s);</script>''' % selectors
-
-
 def ak_js():
     # tabs cycle on their own until someone clicks; chapter list follows the scroll; counters run once in view
     return ('<script>(function(){'

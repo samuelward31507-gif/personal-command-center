@@ -39,7 +39,7 @@ def _xs_chapters():
     c1 = pw('<div class="xs-p1"><div class="xs-race"><div><span>Your reply</span><i class="a" style="--w:.06"></i><b>8 sec</b></div><div><span>Typical business</span><i style="--w:1"></i><b>11 h 54 m</b></div></div>'
             '<div class="xs-rl"><p>First replies today</p>%s</div><p class="xs-pc">Typical figure from Workato&rsquo;s study of 114 companies.</p></div>'
             % ''.join('<div>%s<b>%s</b><span class="ak-chip g">%s</span></div>' % (_xs_dot(c), n, t) for c, n, t in rows), 'Response times')
-    c2 = pw('<div class="xs-p2"><div class="xs-cht"><p class="o">Which town is the job in?</p><p class="i">Arvada</p><p class="o">What kind of job is it?</p><p class="i">A repair at the side entrance</p>'
+    c2 = pw('<div class="xs-p2"><div class="xs-cht"><p class="o">Which town is the job in?</p><p class="i">Arvada</p><p class="o">What kind of job is it?</p><p class="i">A repair on the side gate</p>'
             '<p class="o">Could you send a photo or two?</p><div class="xs-ph"><i></i><i></i></div></div>'
             '<div class="xs-ld"><p>Lead details</p>%s</div></div>' % ''.join('<div><span>%s</span><b>%s</b></div>' % x for x in [('Name', 'Maya L.'), ('Town', 'Arvada'), ('Job', 'Gate repair'), ('Photos', '2'), ('Fit', '<em class="ak-chip g">Good fit</em>')]), 'Maya L.')
     days = ['Thu', 'Fri', 'Sat', 'Mon']

@@ -2,9 +2,9 @@
 """Builds design/mock/home-light.html: approved hero + tools grid + problem statement + first leak block."""
 import json, math, random, re, sys
 
+ROOT = '/home/claude/personal-command-center'  # repo root
 import os
 HERE = os.path.dirname(os.path.abspath(__file__))
-ROOT = os.path.dirname(os.path.dirname(HERE))
 tools = json.load(open(HERE + '/tools.json'))
 fav = open(ROOT + '/site/assets/favicon.svg').read()
 mark = re.sub(r'<style>.*?</style>', '', fav, flags=re.S).replace('class="m"', 'fill="currentColor"').replace('<svg ', '<svg class="mk" aria-hidden="true" ')
@@ -543,7 +543,7 @@ FQ = ('<section class="fq"><div class="w fq-i"><blockquote>&ldquo;I build and wa
 FT = ('<footer class="fo"><div class="w fo-g"><div class="fo-b"><a href="/" class="nav-b"><b>%s Cinder Revenue</b></a><p>We audit service businesses, then build what fixes them.</p></div>'
       '<div><h4>The audit</h4><a href="/free-audit">How it works</a><a href="/audit">Check your site</a><a %s>Book your free audit</a></div>'
       '<div><h4>What we build</h4><a href="/everything">Everything we build</a><a href="/websites">Websites</a><a href="/booking">Booking</a><a href="/estimates">Quotes</a><a href="/invoicing">Invoices</a><a href="/custom-builds">Custom builds</a></div>'
-      '<div><h4>Resources</h4><a href="/pricing">How pricing works</a><a href="/questions">Questions</a><a href="/guides">Guides</a><a href="/day">One day with it running</a><a href="/whats-new">What&rsquo;s new</a><a href="/software">The app</a></div>'
+      '<div><h4>Resources</h4><a href="/pricing">How pricing works</a><a href="/questions">Questions</a><a href="/day">One day with it running</a><a href="/whats-new">What&rsquo;s new</a><a href="/software">The app</a></div>'
       '<div><h4>Company</h4><a href="/story">Our story</a><a href="/who-its-for">Who it&rsquo;s for</a><a href="/contact">Contact</a><a href="/data">Your data</a><a href="mailto:sam.cinderrevenue@gmail.com">Email Sam</a></div></div>'
       '<div class="w fo-l"><span>&copy; 2026 Cinder Revenue Company, Colorado</span><span>Pictures show an example business with sample data.</span>'
       '<span><a href="/privacy">Privacy</a><a href="/terms" style="margin-left:22px">Terms</a></span></div></footer>' % (mark, CAL))
@@ -698,9 +698,9 @@ CSS = r'''
 @keyframes hmup{from{opacity:0;transform:translateY(34px)}}@keyframes hmin{from{opacity:0;transform:translateY(8px)}}@keyframes hmwipe{from{clip-path:inset(-14px 100% -14px -14px)}to{clip-path:inset(-14px -14px -14px -14px)}}@keyframes hmfade{from{opacity:0}}
 .hm-b{display:flex;align-items:center;gap:8px;height:46px;padding:0 18px;border-bottom:1px solid var(--ln);background:#fafafa;font-size:13.5px}
 .hm-b i{width:11px;height:11px;border-radius:50%;background:#ff5f57}.hm-b i:nth-child(2){background:#febc2e}.hm-b i:nth-child(3){background:#28c840}.hm-b i:nth-child(3){margin-right:10px}.hm-b b{font-weight:600;white-space:nowrap}.hm-b .mk{width:17px;height:17px;flex:none}.hm-b span{color:var(--g2)}
-.hm-b em{margin-left:auto;font:500 11px/1 "Geist Mono",monospace;font-style:normal;color:#515966}
+.hm-b em{margin-left:auto;font:500 11px/1 "Geist Mono",monospace;font-style:normal;color:var(--g2)}
 .hm-g{display:grid;grid-template-columns:clamp(230px,18vw,280px) minmax(0,1fr) clamp(270px,22vw,340px)}
-.hm-l{padding:22px 12px;border-right:1px solid var(--ln);background:#fafafa}.hm-l p,.hm-r>p{margin:0 10px 12px;font:500 10.5px/1 "Geist Mono",monospace;letter-spacing:.06em;text-transform:uppercase;color:#515966}
+.hm-l{padding:22px 12px;border-right:1px solid var(--ln);background:#fafafa}.hm-l p,.hm-r>p{margin:0 10px 12px;font:500 10.5px/1 "Geist Mono",monospace;letter-spacing:.06em;text-transform:uppercase;color:var(--g2)}
 .hm-l div{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:10px 10px;border-radius:8px;font-size:14.5px;animation:hmin .5s calc(.5s + var(--k)*.07s) both}
 .hm-l div.on{background:#fff;box-shadow:0 0 0 1px var(--ln)}.hm-l b{font-weight:500;font-size:13px;white-space:nowrap}.hm-l b.f{color:var(--g3);font-weight:400}
 .hm-m{padding:26px clamp(22px,2.4vw,40px) 30px;min-width:0}
@@ -833,13 +833,13 @@ transform:matrix(calc(1 - .296*var(--t)),calc(.278*var(--t)),calc(-.704*var(--t)
 .mg:hover .mg-p,.mg:focus-within .mg-p{opacity:1;visibility:visible;transform:none;transition:opacity .18s,transform .18s}
 .mg-g{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:0;width:min(1390px,calc(100vw - 200px));margin:0 auto;border-left:1px solid var(--ln)}
 .mg-g div{padding:26px 18px 28px;border-right:1px solid var(--ln)}
-.mg-g p{margin:0 0 14px;font:500 10.5px/1 "Geist Mono",monospace;letter-spacing:.06em;text-transform:uppercase;color:#626872}
+.mg-g p{margin:0 0 14px;font:500 10.5px/1 "Geist Mono",monospace;letter-spacing:.06em;text-transform:uppercase;color:var(--g2)}
 .mg-g a{display:block;padding:6px 0;font-size:14.5px;font-weight:500;letter-spacing:-.01em;color:var(--ink)}.mg-g a:hover{color:var(--g2)}
 .mg-f{display:flex;gap:28px;width:min(1390px,calc(100vw - 200px));margin:0 auto;padding:16px 18px;box-sizing:border-box;border-top:1px solid var(--ln);border-left:1px solid var(--ln);border-right:1px solid var(--ln);font-size:14px;color:var(--g2)}
 .mg-f a:first-child{color:var(--ink);font-weight:540}.mg-f a:hover{color:var(--ink)}
 .mm-b{border-bottom:1px solid var(--ln)}.mm-b summary{display:flex;align-items:center;height:50px;font-size:17px;font-weight:520;letter-spacing:-.012em;cursor:pointer;list-style:none}.mm-b summary::-webkit-details-marker{display:none}
 .mm-b summary::after{content:"";margin-left:auto;width:7px;height:7px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:rotate(45deg)}.mm-b[open] summary::after{transform:rotate(225deg)}
-.mm-b div{padding:4px 0 10px}.mm-b p{margin:10px 0 2px;font:500 10.5px/1 "Geist Mono",monospace;letter-spacing:.06em;text-transform:uppercase;color:#626872}
+.mm-b div{padding:4px 0 10px}.mm-b p{margin:10px 0 2px;font:500 10.5px/1 "Geist Mono",monospace;letter-spacing:.06em;text-transform:uppercase;color:var(--g2)}
 .mm-p .mm-b a{height:40px;font-size:15.5px;font-weight:480;border-bottom:0}
 .mm-p{max-height:calc(100vh - 70px);overflow:auto}
 @media(max-width:1180px){.mg-p{display:none}}
@@ -932,7 +932,7 @@ h1{font-size:clamp(40px,3.334vw,60px)}.sub{font-size:clamp(16px,1.05vw,19px)}
 .lk-g{display:grid;grid-template-columns:24.9% minmax(0,1fr);border-left:1px solid var(--ln);border-right:1px solid var(--ln)}
 .lk-n{border-right:1px solid var(--ln)}
 .lk-n ul{position:sticky;top:clamp(150px,11vw,210px);list-style:none;margin:clamp(84px,5.9vw,112px) 0 clamp(84px,5.9vw,112px);padding:0}
-.lk-n li{position:relative;padding:0 var(--pad);height:clamp(31px,2vw,38px);display:flex;align-items:center;font-size:clamp(15px,.95vw,18px);font-weight:500;letter-spacing:-.012em;color:#626872}
+.lk-n li{position:relative;padding:0 var(--pad);height:clamp(31px,2vw,38px);display:flex;align-items:center;font-size:clamp(15px,.95vw,18px);font-weight:500;letter-spacing:-.012em;color:var(--g3)}
 .lk-n li.on{color:var(--ink)}
 .lk-s{padding:clamp(84px,5.9vw,112px) var(--pad) clamp(70px,4.9vw,94px)}
 .bs{margin:0;max-width:20.5em;font-size:clamp(19px,1.265vw,24px);line-height:1.16;letter-spacing:-.02em;font-weight:500;color:var(--ink);text-wrap:pretty}
@@ -978,7 +978,7 @@ h1{font-size:clamp(40px,3.334vw,60px)}.sub{font-size:clamp(16px,1.05vw,19px)}
 .lk-2>div+div{border-left:1px solid var(--ln)}
 .lk-2>div{position:relative}.lk-2>div::after{content:"Sample data";position:absolute;left:clamp(24px,1.6vw,30px);bottom:clamp(20px,1.6vw,30px);font:500 11px/1 "Geist Mono",monospace;color:var(--t3)}
 .lk-2 h3{margin:0;font-size:clamp(15.5px,.95vw,18px);font-weight:500;letter-spacing:-.012em}
-.lk-2 p{margin:4px 0 0;max-width:23em;font-size:clamp(15px,.9vw,17px);line-height:1.3;color:#626872}
+.lk-2 p{margin:4px 0 0;max-width:23em;font-size:clamp(15px,.9vw,17px);line-height:1.3;color:#8a8c92}
 .lg,.sm{margin:clamp(32px,2.6vw,50px) auto 0;width:392px;max-width:100%}
 .lg-h{display:flex;justify-content:space-between;align-items:center;height:42px;padding:0 15px;border-bottom:1px solid var(--line);font-size:13px}.lg-h b{font-weight:600}.lg-h span{color:var(--t3);font-size:12.5px}
 .lg-r{display:grid;grid-template-columns:28px 1fr auto;align-items:center;gap:11px;padding:0 15px;height:52px;border-bottom:1px solid var(--line)}.lg-r:last-child{border-bottom:0}
@@ -990,12 +990,12 @@ h1{font-size:clamp(40px,3.334vw,60px)}.sub{font-size:clamp(16px,1.05vw,19px)}
 .sm-r{display:flex;justify-content:space-between;align-items:center;height:46px;border-bottom:1px solid var(--line);font-size:13.5px;color:var(--t2)}
 .sm-r i{font-style:normal;display:inline-block;width:18px;color:var(--t3)}
 .sm-r b{font-weight:560;color:var(--ink);font-variant-numeric:tabular-nums}
-.sm-r.t{border-bottom:0;height:54px;color:var(--ink);font-weight:560}.sm-r.t b{font-size:19px;letter-spacing:-.02em;color:#ad3238;font-weight:600}
+.sm-r.t{border-bottom:0;height:54px;color:var(--ink);font-weight:560}.sm-r.t b{font-size:19px;letter-spacing:-.02em;color:var(--red);font-weight:600}
 
 /* ---- pieces shared by the leak pictures ---- */
 html{scroll-behavior:smooth}@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 .lk-b{scroll-margin-top:clamp(60px,3.6vw,68px)}.lk-b+.lk-b{border-top:1px solid var(--ln)}
-.lk-n li a{display:flex;align-items:center;height:100%;transition:color .2s}.lk-n li:not(.on) a:hover{color:#404650}
+.lk-n li a{display:flex;align-items:center;height:100%;transition:color .2s}.lk-n li:not(.on) a:hover{color:#8a8d93}
 .lk-n li{transition:color .25s}.lk-n li::before{content:"";position:absolute;left:-1px;top:3px;bottom:3px;width:2px;background:var(--blue);opacity:0;transition:opacity .25s}.lk-n li.on::before{opacity:1}
 .ta-b .y,.ta-s .y{background:var(--amber)}.ta-b .x{background:#d9dbe0}.ta-b .l,.ta-s .l{background:#a9c3f9}.ta-s .a{background:var(--blue)}.ta-s .x{background:#d9dbe0}
 .ta-s{display:flex;gap:3px;margin-top:12px}.ta-s i{height:18px;border-radius:3px}
@@ -1040,7 +1040,7 @@ em.g,.tg-g{background:#e7f6ec;color:#1c7a43}em.r{background:#fdeaea;color:#c23b3
 .iv-c{height:196px;display:flex;align-items:flex-end;border-radius:9px;background:#f6f7f9}
 .iv-c u{position:relative;display:block;width:100%;border-radius:9px;text-decoration:none}
 .iv-c u.x{background:repeating-linear-gradient(135deg,#dfe2e8 0 2px,#eef0f4 2px 6px)}.iv-c u.a{background:var(--blue)}.iv-c u.y{background:var(--amber)}.iv-c u.m{background:var(--red)}
-.iv-c u b{position:absolute;left:11px;top:10px;font-size:15px;font-weight:600;letter-spacing:-.02em;color:#fff;font-variant-numeric:tabular-nums}.iv-c u.x b,.iv-c u.y b{color:var(--ink)}.iv-c u.m b{color:#260b0c}
+.iv-c u b{position:absolute;left:11px;top:10px;font-size:15px;font-weight:600;letter-spacing:-.02em;color:#fff;font-variant-numeric:tabular-nums}.iv-c u.x b{color:var(--ink)}
 .iv-b span{display:block;margin-top:10px;font-size:12.5px;line-height:1.3;color:var(--ink);font-weight:520}.iv-b em{display:block;font-style:normal;font-size:12px;color:var(--t3)}
 /* 5: finished jobs and reviews */
 .ch-k .v{background:var(--blue)}.ch-k .k{background:#fff;box-shadow:inset 0 0 0 1.6px var(--blue)}.ch-k .n{background:#e3e5ea}
@@ -1278,7 +1278,7 @@ td i.h{background:var(--amber)}td.n.h{color:#a86a00}td.n{white-space:nowrap}
 .fq{border-bottom:1px solid var(--ln);background:#fff}
 .fq-i{border-left:1px solid var(--ln);border-right:1px solid var(--ln);padding:clamp(104px,9vw,172px) 24px clamp(100px,8.6vw,164px);text-align:center}
 .fq blockquote{margin:0 auto;max-width:21em;font:400 clamp(27px,2.35vw,45px)/1.2 Georgia,"Times New Roman",serif;letter-spacing:-.018em;color:var(--ink);text-wrap:balance}
-.fq blockquote.fill span{color:#626872;transition:color .25s}.fq blockquote.fill span.on{color:var(--ink)}
+.fq blockquote.fill span{color:#c9cbd0;transition:color .25s}.fq blockquote.fill span.on{color:var(--ink)}
 .fq p{margin:clamp(26px,2.2vw,42px) 0 0;font-size:clamp(13.5px,.82vw,15.5px);color:var(--t3)}.fq p b{display:block;color:var(--ink);font-weight:560}
 .fo{background:var(--dk);color:#8f9197;border-top:1px solid var(--dl);font-size:clamp(13.5px,.82vw,15.5px)}
 .fo-g{display:grid;grid-template-columns:minmax(0,1.5fr) repeat(4,minmax(0,1fr));gap:32px;border-left:1px solid var(--dl);border-right:1px solid var(--dl);padding:clamp(40px,3.2vw,60px) var(--pad) clamp(40px,3.4vw,64px)}
@@ -1438,9 +1438,6 @@ exec(_bs, _bn)
 _BY = {p['slug']: p for p in _bn['ALL']}
 MEGA = ''.join('<div><p>%s</p>%s</div>' % (gname, ''.join('<a href="/%s">%s</a>' % (sl, _BY[sl]['name']) for sl in _bn['ORDER'][g])) for g, gname in _bn['GROUPS'])
 RES = [('/pricing', 'How pricing works', 'No packages. A quote for what you need', '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5V5a1 1 0 0 1 1-1h7.5L20 11.5 12.5 19z"/><circle cx="8.5" cy="8.5" r="1.3"/></svg>'), ('/questions', 'Questions', 'Straight answers before you book', '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.3a2.5 2.5 0 0 1 4.8.9c0 1.7-2.4 2.2-2.4 3.6"/><path d="M12 17h.01"/></svg>'), ('/audit', 'Check your site', 'A free look at your website in a minute', '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg>'), ('/day', 'One day with it running', 'A full day at an example business', '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>'), ('/whats-new', 'What&rsquo;s new', 'What we have shipped lately', '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/></svg>')]
-RES.insert(1, ('/guides', 'Guides', 'Check missed calls, open quotes and last week’s numbers',
-               '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h11l3 3v13H5zM8 10h8m-8 4h8"/></svg>'))
-
 COM = [('/story', 'Our story', 'Why Cinder exists and who runs it', '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h11l3 3v13H5z"/><path d="M9 10h6M9 14h6"/></svg>'), ('/who-its-for', 'Who it&rsquo;s for', 'Owner-run service businesses', '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 19a5.5 5.5 0 0 1 11 0"/><path d="M16 5.5a3 3 0 0 1 0 5.5M17.5 14.5a5 5 0 0 1 3 4.5"/></svg>'), ('/contact', 'Contact', 'Talk to Sam, the founder', '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5.5" width="17" height="13" rx="2"/><path d="m4.5 7 7.5 5.5L19.5 7"/></svg>'), ('/data', 'Your data', 'Your customers stay yours', '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z"/><path d="m9 12 2 2 4-4"/></svg>')]
 def _dd(name, items):
     return ('<li class="dd"><a href="%s" aria-haspopup="true">%s<i></i></a><div class="dd-p">%s</div></li>'
@@ -1586,57 +1583,7 @@ JS += r"""
 if(!('IntersectionObserver' in window))return;new IntersectionObserver(function(x,o){if(!x[0].isIntersecting||done)return;done=true;o.disconnect();var t0=performance.now();
 (function f(t){var k=Math.min(1,(t-t0)/1100);k=1-Math.pow(1-k,3);e.textContent=pre+Math.round(to*k).toLocaleString('en-US')+suf;if(k<1)requestAnimationFrame(f)})(t0)},{threshold:.6}).observe(e)});
 """
-NEWSREADER_CSS = r"""
-@font-face {
-  font-family: 'Newsreader';
-  font-style: italic;
-  font-weight: 400;
-  font-display: swap;
-  src: url(/assets/fonts/Newsreader-italic-vietnamese.woff2) format('woff2');
-  unicode-range: U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB;
-}
-@font-face {
-  font-family: 'Newsreader';
-  font-style: italic;
-  font-weight: 400;
-  font-display: swap;
-  src: url(/assets/fonts/Newsreader-italic-latin-ext.woff2) format('woff2');
-  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
-}
-@font-face {
-  font-family: 'Newsreader';
-  font-style: italic;
-  font-weight: 400;
-  font-display: swap;
-  src: url(/assets/fonts/Newsreader-italic-latin.woff2) format('woff2');
-  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
-}
-@font-face {
-  font-family: 'Newsreader';
-  font-style: normal;
-  font-weight: 400;
-  font-display: swap;
-  src: url(/assets/fonts/Newsreader-normal-vietnamese.woff2) format('woff2');
-  unicode-range: U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB;
-}
-@font-face {
-  font-family: 'Newsreader';
-  font-style: normal;
-  font-weight: 400;
-  font-display: swap;
-  src: url(/assets/fonts/Newsreader-normal-latin-ext.woff2) format('woff2');
-  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
-}
-@font-face {
-  font-family: 'Newsreader';
-  font-style: normal;
-  font-weight: 400;
-  font-display: swap;
-  src: url(/assets/fonts/Newsreader-normal-latin.woff2) format('woff2');
-  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
-}
-"""
-ALLCSS = mono(NEWSREADER_CSS + hero_css + CSS)
+ALLCSS = mono(hero_css + CSS)
 VER = hashlib.sha1((ALLCSS + JS).encode()).hexdigest()[:8]
 open(ROOT + '/site/assets/light.css', 'w').write(re.sub(r'(?<![\w"])Georgia', '"Newsreader",Georgia', ALLCSS).strip() + '\n')
 open(ROOT + '/site/assets/light.js', 'w').write(JS.strip() + '\n')
@@ -1699,7 +1646,7 @@ _DT_LEFT = re.compile(r"fenc|\bgates?\b|cedar|vinyl|chain.link|picket|\broof|hva
 def detrade(doc, path=''):
     for a, b in _DT:
         doc = doc.replace(a, b)
-    left = set(t.strip()[:90] for t in re.findall(r'>([^<>]{2,})<', re.sub(r'<script.*?</script>|<nav.*?</nav>|<footer.*?</footer>', '', doc, flags=re.S)) if _DT_LEFT.search(re.sub(r'\bCedar (?:Ln|Lane)\b', '', t, flags=re.I)))
+    left = set(t.strip()[:90] for t in re.findall(r'>([^<>]{2,})<', re.sub(r'<script.*?</script>|<nav.*?</nav>|<footer.*?</footer>', '', doc, flags=re.S)) if _DT_LEFT.search(t))
     if left:
         print('TRADE WORDS LEFT', path, sorted(left)[:8])
     return doc
@@ -1713,6 +1660,7 @@ def _page(title, desc, path, body, index=True, css=''):
     """One page of the light site: the shared head, nav, footer, stylesheet and script around its own sections."""
     url = 'https://cinderrevenue.com' + path
     return ('<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">'
+            '<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;1,6..72,400&amp;display=swap">'
             '<title>%(t)s | Cinder Revenue Company</title><meta name="description" content="%(d)s">%(robots)s<meta name="theme-color" content="#ffffff">'
             '<link rel="canonical" href="%(u)s"><meta property="og:title" content="%(t)s | Cinder Revenue Company"><meta property="og:description" content="%(d)s">'
             '<meta property="og:type" content="website"><meta property="og:url" content="%(u)s"><meta property="og:image" content="https://cinderrevenue.com/og.jpg">'
