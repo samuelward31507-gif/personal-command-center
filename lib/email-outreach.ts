@@ -19,7 +19,7 @@ If two quotes went quiet last month, would chasing them be worth more than bring
 
 I offer a free audit for businesses like {company}. In 15 minutes, we walk through how a call becomes a paid job. Using your average job value and close rate, I’ll send you a short report showing where time or money may be slipping away and what I’d fix first.
 
-Want me to send a couple of times?
+Want me to send my calendar?
 
 {my_name}
 {business}
@@ -31,7 +31,7 @@ Want me to send a couple of times?
 
 One thing I’d look at with you is the last estimate you sent that never got an answer. Who followed up, and what would that job have been worth? That gives us a real number to work from.
 
-That’s part of my free audit. You get the findings in writing, ranked by what’s worth fixing first. If you’d like to do it for {company}, reply with a day that works for a 15-minute call.
+That’s part of my free audit. You get the findings in writing, ranked by what’s worth fixing first. If you’d like to do it for {company}, you can pick a time here: {booking_link}
 
 {my_name}`,
   },
@@ -58,7 +58,7 @@ Saw {company} is hiring a ${r.toLowerCase()}. Before someone new takes over the 
 
 I offer a free 15-minute audit. We walk through a typical week, and I send you a short report on where the desk spends time and which handoff I’d fix first. You can put it straight into the new hire’s training.
 
-Would you like me to send a couple of times?
+Would you like me to send my calendar?
 
 {my_name}
 {business}
@@ -81,7 +81,7 @@ When you’ve got an empty bay on Thursday, is it worth paying for a new booking
 
 I offer a free audit for shops like {company}. On a 15-minute call we look at how customers book, what a detail is worth and how often people return. I’ll send you a short report with the numbers and the first change I’d make to fill those openings.
 
-Would you like a couple of times to choose from?
+Want me to send my calendar?
 
 {my_name}
 {business}
@@ -93,7 +93,7 @@ Would you like a couple of times to choose from?
 
 One question I’d bring to the free audit: of the customers who had an interior detail last season, how many booked another one? Even a rough count and your usual ticket price help put a dollar figure on repeat work.
 
-I’ll write up what I find and where I’d start. If that would help with planning the next slow week at {company}, reply with a day that works for 15 minutes.
+I’ll write up what I find and where I’d start. If that would help with planning the next slow week at {company}, pick a time for the free audit here: {booking_link}
 
 {my_name}`,
   },
@@ -124,7 +124,7 @@ export const AFTER_CALL_TEMPLATES: Record<Track, EmailTemplate> = {
 
 I just tried calling {company} about a free audit I do for contractors. We spend 15 minutes tracing an estimate request from the first call through payment. I use your numbers to show which missed calls, open estimates or late invoices are worth tackling first.
 
-You keep the written plan. Would you like me to send a couple of times?
+You keep the written plan. Would you like me to send my calendar?
 
 {my_name}
 {business}
@@ -136,7 +136,7 @@ You keep the written plan. Would you like me to send a couple of times?
 
 I just tried calling about a free audit for {company}. We look at where bookings come from, how customers rebook and how much time the shop spends filling openings by hand.
 
-After a 15-minute call, I send you a short report with the first change I’d make and what it could be worth. Interested? Reply here and I’ll send a couple of times.
+After a 15-minute call, I send you a short report with the first change I’d make and what it could be worth. Interested? Reply here and I’ll send my calendar.
 
 {my_name}
 {business}

@@ -1,6 +1,7 @@
 // Autopilot run: check replies, then send today's personal intros across the rotating inboxes.
 // Shared by the weekday crons and the "Run now" button on the Email page.
 import type { NeonQueryFunction } from "@neondatabase/serverless";
+import { inviteAuditReplies } from "@/lib/audit-invite-run";
 import { auditLinkFor, withAuditLine } from "@/lib/auto-audit";
 import { claudeText } from "@/lib/ai-text";
 import { syncReplies } from "@/lib/gmail-sync";
@@ -13,7 +14,7 @@ import { insertLine, parseLines, personalPrompt, PERSONAL_SYSTEM, runAllowance }
 import type { WorkspaceSettings } from "@/lib/workspace";
 
 type Sql = NeonQueryFunction<false, false>;
-export type RunSummary = { at: string; sent: { company: string; email: string; personal: boolean }[]; skipped: number; stopped?: string; replies?: number; note?: string };
+export type RunSummary = { at: string; sent: { company: string; email: string; personal: boolean }[]; skipped: number; stopped?: string; replies?: number; bookingInvites?: number; note?: string };
 
 export async function autopilotSettings(sql: Sql, o: string): Promise<{ enabled: boolean; perDay: number; lastRun: RunSummary | null }> {
   const [a] = await sql`SELECT enabled, per_day, last_run FROM public.autopilot WHERE owner_id = ${o}` as { enabled: boolean; per_day: number; last_run: RunSummary | null }[];
@@ -34,6 +35,8 @@ export async function runAutopilot(sql: Sql, o: string, ws: WorkspaceSettings, o
   if (!sync || sync.error || sync.connected === false) { out.stopped = sync?.error ?? "Couldn't check Gmail for replies, so nothing was sent."; return save(); }
   out.replies = (sync.replies ?? 0);
   await sortNewMail(sql, o).catch(() => null);
+
+  out.bookingInvites = await inviteAuditReplies(sql, o, ws);
 
   // Send due replies on their original threads before using capacity for new introductions.
   const due = await sql`SELECT v.*, c.website FROM public.crm_email_due v

@@ -130,11 +130,11 @@ export async function sendColdEmail(sql: Sql, o: string, ws: WorkspaceSettings, 
 }
 
 /** A reply in an existing inbox thread (answering someone who wrote in). No footer: it's a conversation, not outreach. */
-export async function sendThreadReply(sql: Sql, o: string, ws: WorkspaceSettings, m: { gmailMessageId: string; threadId: string; to: string; subject: string; body: string; contactId?: string | null; account?: string | null }): Promise<SendResult> {
+export async function sendThreadReply(sql: Sql, o: string, ws: WorkspaceSettings, m: { automaticInvite?: boolean; gmailMessageId: string; threadId: string; to: string; subject: string; body: string; contactId?: string | null; account?: string | null }): Promise<SendResult> {
   if (!isEmail(m.to)) return fail("No valid address to reply to.", 400);
   // Reply from the inbox the email arrived in (older inbox rows don't say: the main inbox).
   const inboxes = await loadInboxes(sql, o);
-  const acc = inboxes.find(i => m.account && i.email.toLowerCase() === m.account.toLowerCase()) ?? mainOf(inboxes);
+  const acc = inboxes.find(i => m.account && i.email.toLowerCase() === m.account.toLowerCase()) ?? (m.automaticInvite ? undefined : mainOf(inboxes));
   const t = await tokenFor(sql, o, acc);
   if ("ok" in t) return t;
   try {
@@ -145,8 +145,20 @@ export async function sendThreadReply(sql: Sql, o: string, ws: WorkspaceSettings
     } catch { /* Gmail still threads by thread id */ }
     const subject = /^re:/i.test(m.subject) ? m.subject : `Re: ${m.subject}`;
     const raw = buildRaw({ from: t.email, fromName: `${ws.ownerFirstName} at ${ws.businessName}`.trim(), to: m.to, subject, body: m.body, inReplyTo: inReplyTo || undefined });
+    if (m.automaticInvite) {
+      const thread = await fetch(`https://gmail.googleapis.com/gmail/v1/users/me/threads/${encodeURIComponent(m.threadId)}?format=metadata`, { headers: { Authorization: `Bearer ${t.token}` } });
+      if (!thread.ok) return fail("Could not verify the latest thread message.", 503);
+      const last = (await thread.json()).messages?.at(-1);
+      if (last?.id !== m.gmailMessageId || last.labelIds?.includes("SENT")) return fail("Thread already moved on.", 409);
+      const claim = await sql`INSERT INTO public.crm_send_claims(owner_id,contact_id,step) VALUES (${o},${m.contactId}::uuid,'audit_invite')
+        ON CONFLICT DO NOTHING RETURNING step`;
+      if (!claim.length) return fail("Booking invitation already attempted.", 409);
+    }
     const sent = await fetch("https://gmail.googleapis.com/gmail/v1/users/me/messages/send", { method: "POST", headers: { Authorization: `Bearer ${t.token}`, "Content-Type": "application/json" }, body: JSON.stringify({ raw, threadId: m.threadId }) });
     const sj = await sent.json().catch(() => ({}));
+    if (m.automaticInvite && sent.status >= 400 && sent.status < 500) {
+      await sql`DELETE FROM public.crm_send_claims WHERE owner_id=${o} AND contact_id=${m.contactId}::uuid AND step='audit_invite'`;
+    }
     if (!sent.ok) return fail(sj?.error?.message ? `Gmail said: ${sj.error.message}` : "Gmail didn't accept the reply.", 502);
     if (m.contactId) await sql`INSERT INTO public.contact_activities (owner_id, contact_id, channel, action, outcome, notes)
       VALUES (${o}, ${m.contactId}::uuid, 'note', 'note', 'other', ${`Email reply sent via Gmail\nSubject: ${subject}\n${m.body.slice(0, 1500)}`})`;
