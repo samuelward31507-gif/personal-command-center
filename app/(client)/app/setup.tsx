@@ -26,15 +26,16 @@ const FENCE_RATES = ["Wood privacy", "Vinyl", "Chain link", "Aluminum"];
 const blankRows = (trade: string): Rate[] => (trade === "Fence" ? FENCE_RATES : isGeneratorTrade(trade) ? ["Standby generator installation", "Generator maintenance", "Generator repair"] : ["Typical job"]).map(name => ({ name, low: 0, high: 0 }));
 
 const STEP_LABEL = { business: "Business", priority: "Goals", connect: "Connections", watch: "Review" };
-const GOAL_STYLE = {
-  speed: { name: "Reply to leads faster", icon: "bolt" },
-  quotes: { name: "Win more quotes", icon: "quote" },
-  organized: { name: "Keep jobs organized", icon: "jobs" },
-  calendar: { name: "Book more estimates", icon: "cal" },
+const STEP_INTRO = {
+  business: { title: "Set up your workspace", description: "Enter the details you use on estimates and invoices." },
+  priority: { title: "What would you like to do first?", description: "Your goal determines which tools we suggest connecting first." },
+  connect: { title: "Connect your tools", description: "Connect what you use today. You can finish the rest in Settings." },
+  watch: { title: "Review your setup", description: "Check your business details and connection status before you finish." },
 };
+const GOAL_LABEL = { speed: "Reply to leads faster", quotes: "Win more quotes", organized: "Keep jobs organized", calendar: "Book more estimates" };
 
-function SetupFrame({ step, action, children, mainRef }: {
-  step: number; action?: ReactNode; children: ReactNode; mainRef?: Ref<HTMLElement>;
+function SetupFrame({ step, intro, action, children, mainRef }: {
+  step: number; intro: { title: string; description: string }; action?: ReactNode; children: ReactNode; mainRef?: Ref<HTMLElement>;
 }) {
   return <div className="ob ob-walkthrough">
     <header className="ob-top">
@@ -44,19 +45,25 @@ function SetupFrame({ step, action, children, mainRef }: {
     <main className="ob-main" ref={mainRef}>
       {step < STEPS.length && <ol className="ob-steps" aria-label="Setup progress">
         {STEPS.map((key, i) => <li key={key} aria-current={i === step ? "step" : undefined} className={i < step ? "complete" : undefined}>
-          <span className="ob-step-marker" aria-hidden="true">{i < step ? <Icon name="check" size={12} /> : i + 1}</span>
+          {i < step && <Icon name="check" size={13} />}
           <span>{STEP_LABEL[key]}</span>
         </li>)}
       </ol>}
+      <div className="ob-stage">
+        <div className="ob-intro">
+          {step === STEPS.length && <div className="ob-done-icon"><Icon name="check" size={22} /></div>}
+          <h1 tabIndex={-1}>{intro.title}</h1>
+          <p>{intro.description}</p>
+        </div>
       <div className="ob-in">{children}</div>
+      </div>
     </main>
   </div>;
 }
 
-function Chips({ options, value, onPick, multi }: { options: readonly string[]; value: string; onPick: (v: string) => void; multi?: boolean }) {
-  const on = (o: string) => multi ? value.split(",").map(s => s.trim()).includes(o) : value === o;
-  return <div className="chips" role={multi ? "group" : "radiogroup"}>{options.map(o =>
-    <button key={o} type="button" role={multi ? undefined : "radio"} aria-checked={multi ? undefined : on(o)} aria-pressed={multi ? on(o) : undefined} className={on(o) ? "on" : ""} onClick={() => onPick(o)}>{o}{on(o) && multi && <Icon name="check" size={13} />}</button>)}</div>;
+function Chips({ options, value, onPick }: { options: readonly string[]; value: string; onPick: (v: string) => void }) {
+  return <div className="chips" role="radiogroup">{options.map(option =>
+    <button key={option} type="button" role="radio" aria-checked={value === option} className={value === option ? "on" : ""} onClick={() => onPick(option)}>{option}</button>)}</div>;
 }
 
 export function Onboarding({ project, initial, api, demo, data, onDone, onClose }: {
@@ -121,31 +128,29 @@ export function Onboarding({ project, initial, api, demo, data, onDone, onClose 
   const first = (s.owner_name || "").trim().split(" ")[0];
   const connectionStatus = key === "watch" ? setupConnectionStatus(data, s) : null;
 
-  if (done) return <SetupFrame step={STEPS.length} mainRef={mainRef}>
-    <div className="ob-done-icon"><Icon name="check" size={25} /></div>
-    <h1 tabIndex={-1}>{firstRun ? <>Your workspace is ready{first ? `, ${first}` : ""}.</> : "Your settings are saved."}</h1>
-    <p className="sub">Start with your jobs. You can finish connecting tools from Settings at any time.</p>
+  if (done) return <SetupFrame step={STEPS.length} mainRef={mainRef} intro={{
+    title: firstRun ? `Your workspace is ready${first ? `, ${first}` : ""}.` : "Your settings are saved.",
+    description: "Start with your jobs. Your connections are available in Settings.",
+  }}>
     <div className="website-link-actions">
       <button type="button" className="btn ink ob-primary" onClick={() => onClose("jobs", saved.current)}>Go to my jobs</button>
       <button type="button" className="btn" onClick={() => onClose("connections", saved.current)}>Open connections</button>
     </div>
   </SetupFrame>;
 
-  return <SetupFrame step={step} mainRef={mainRef} action={firstRun
+  return <SetupFrame step={step} intro={STEP_INTRO[key]} mainRef={mainRef} action={firstRun
     ? <button type="button" className="btn ghost" disabled={busy} onClick={() => void save(false, "saved")}>Save and exit</button>
     : <button type="button" className="btn ghost" disabled={busy} onClick={() => onClose("jobs", saved.current)}>Close setup</button>}>
       {key === "business" && <>
-        <h1 tabIndex={-1}>Set up your workspace</h1>
-        <p className="sub">Start with the name and trade your customers know.</p>
         <div className="ob-fields ob-profile-fields">
           <label className="field"><span>Business name</span><input value={s.display_name || ""} onChange={e => set("display_name", e.target.value)} placeholder="Front Range Fence" autoComplete="organization" required /></label>
           <label className="field"><span>Your first name</span><input value={s.owner_name || ""} onChange={e => set("owner_name", e.target.value)} placeholder="Casey" autoComplete="given-name" required /></label>
         </div>
-        <div className="q"><b>What do you do?</b><Chips options={TRADES} value={s.trade || ""} onPick={trade => {
-          if (trade === s.trade) return;
+        <label className="field"><span id="setup-trade-label">Trade</span><select aria-labelledby="setup-trade-label" className="input" value={s.trade} required onChange={e => {
+          const trade = e.target.value;
           if (!book0 && !priceEdited) setRows(blankRows(trade));
           set("trade", trade);
-        }} /></div>
+        }}><option value="" disabled>Choose your trade</option>{TRADES.map(trade => <option key={trade}>{trade}</option>)}</select></label>
         <details className="ob-optional">
           <summary>Website and service area <span>Optional</span><Icon name="down" size={15} /></summary>
           <div className="ob-optional-body ob-fields">
@@ -155,26 +160,23 @@ export function Onboarding({ project, initial, api, demo, data, onDone, onClose 
         </details>
       </>}
       {key === "priority" && <>
-        <h1 tabIndex={-1}>What would you like to do first?</h1>
-        <p className="sub">We&rsquo;ll use your goal to suggest the right connections.</p>
-        <div className="pri ob-goals" role="radiogroup" aria-label="First goal">{PRIORITIES.map(({ key: goal }) => <button key={goal} type="button" role="radio" aria-checked={s.priority === goal} className={s.priority === goal ? "on" : ""} onClick={() => set("priority", goal)}>
-          <span className="ob-connection-icon"><Icon name={GOAL_STYLE[goal].icon} size={17} /></span>{GOAL_STYLE[goal].name}
-        </button>)}</div>
-        <div className="q"><b>Where do your leads come from? <em className="ob-muted">Optional</em></b><Chips multi options={LEAD_SOURCES} value={s.lead_sources || ""} onPick={v => toggle("lead_sources", v)} /></div>
+        <div className="ob-goals" role="radiogroup" aria-label="First goal">{PRIORITIES.map(({ key: goal }) => <label key={goal}>
+          <input type="radio" name="setup-goal" checked={s.priority === goal} onChange={() => set("priority", goal)} />{GOAL_LABEL[goal]}
+        </label>)}</div>
+        <fieldset className="ob-sources">
+          <legend>Where do your leads come from? <em className="ob-muted">Optional</em></legend>
+          <div>{LEAD_SOURCES.map(source => <label key={source}><input type="checkbox" checked={(s.lead_sources || "").split(",").some(value => value.trim() === source)} onChange={() => toggle("lead_sources", source)} />{source}</label>)}</div>
+        </fieldset>
         <details className="ob-optional">
           <summary>Current software <span>Optional</span><Icon name="down" size={15} /></summary>
           <div className="ob-optional-body"><Chips options={SOFTWARE} value={s.software || ""} onPick={v => set("software", v)} /></div>
         </details>
       </>}
       {key === "connect" && <>
-        <h1 tabIndex={-1}>Connect your tools</h1>
-        <p className="sub">Set up what you use today. You can come back to any connection in Settings.</p>
         <SetupConnections data={data} setup={s} project={project} demo={demo} api={api} busy={busy}
           onSetting={destination => void save(false, destination)} onChange={set} />
       </>}
       {key === "watch" && <>
-        <h1 tabIndex={-1}>Review your setup</h1>
-        <p className="sub">Check your details and see what&rsquo;s ready before opening your workspace.</p>
         <dl className="ob-review"><div><dt>Business</dt><dd>{s.display_name || "Not set"}</dd></div><div><dt>Trade</dt><dd>{s.trade || "Not set"}</dd></div><div><dt>Service area</dt><dd>{s.service_area || "Not set"}</dd></div><div><dt>Estimate hours</dt><dd>{s.hours || "Not set"}</dd></div><div><dt>Lead sources</dt><dd>{s.lead_sources || "Not selected"}</dd></div><div><dt>Price ranges</dt><dd>{book ? `${book.rates.length} saved` : "Add later"}</dd></div></dl>
         {connectionStatus && <dl className="ob-review" aria-label="Connection status">
           <div><dt>Website leads</dt><dd>{connectionStatus.website.label}</dd></div>
