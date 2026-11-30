@@ -215,7 +215,7 @@ export function JobsScreen({ d, biz, project, api, toast, reload, go, wide, view
   const laneOptions: { key: "all" | Lane; label: string; count?: number }[] = [{ key: "all", label: "All", count: base.length }, ...LANES.map(l => ({ key: l as "all" | Lane, label: LANE_LABEL[l], count: base.filter(c => laneOf(c) === l).length })).filter(o => o.count)];
 
   const sub = view === "open" ? `${counts.open} open, ${usd(pipeline)} in play` : view === "won" ? `${counts.won} won` : `${counts.all} people · ${d.live.leads} leads in the last 30 days, ${d.live.booked} booked an estimate`;
-  return <div className="k-page">
+  return <div className="k-page k-jobs">
     <Head title={view === "all" ? "Customers" : "Jobs"} icon={view === "all" ? "users" : "jobs"} color={view === "all" ? "#266df0" : "#f2780c"} sub={sub} actions={<>
       {wide && view !== "all" && <div className="k-seg" role="tablist" aria-label="Layout">
         <button type="button" role="tab" aria-selected={mode === "board"} onClick={() => setMode("board")} title="Board (b)">Board</button>
@@ -227,8 +227,8 @@ export function JobsScreen({ d, biz, project, api, toast, reload, go, wide, view
     <div className={"k-split" + (sel && wide ? " has-insp" : "")}>
       <div className="k-split-main">
         {everyone.length > 0 && <div className="k-bar">
-          <Menu label="View" value={viewName} options={[{ key: "all", label: "Everything" }, ...saved.map(v => ({ key: "v:" + v.name, label: v.name })), { key: "+save", label: "Save this view…" }, ...(viewName.startsWith("v:") ? [{ key: "-del", label: `Delete "${viewName.slice(2)}"` }] : [])]} onPick={k => void pickView(k)} />
           <label className="k-find"><Icon name="search" size={14} /><span className="sr">Search jobs</span><input value={q} onChange={e => setQ(e.target.value)} placeholder="Search name, address, phone" /></label>
+          <Menu label="View" value={viewName} options={[{ key: "all", label: "Everything" }, ...saved.map(v => ({ key: "v:" + v.name, label: v.name })), { key: "+save", label: "Save this view…" }, ...(viewName.startsWith("v:") ? [{ key: "-del", label: `Delete "${viewName.slice(2)}"` }] : [])]} onPick={k => void pickView(k)} />
           {(wide || mode === "table") && <Menu label="Stage" value={lane} options={laneOptions} onPick={setLane} />}
           <Menu label="Source" value={src} options={sources} onPick={setSrc} />
           {wide && mode === "table" && <Menu label="Columns" value={cols} options={[{ key: "auto", label: "Fit to width" }, { key: "more", label: "Show profit and source" }, { key: "core", label: "Core columns only" }] as const} onPick={setCols} />}

@@ -1,12 +1,11 @@
-/* Warm workspace neutrals. State colors are reserved for connection outcomes. */
 .ob.ob-walkthrough {
-  --ob-page: #faf9f6;
-  --ob-paper: #fdfcf9;
-  --ob-ink: #272823;
-  --ob-muted: #626159;
-  --ob-rule: #dedbd2;
-  --ob-control: #bdbab0;
-  --ob-hover: #efede6;
+  --ob-page: var(--c-canvas);
+  --ob-paper: var(--c-white);
+  --ob-ink: var(--c-ink);
+  --ob-muted: var(--c-muted);
+  --ob-rule: var(--c-line);
+  --ob-control: var(--c-line-strong);
+  --ob-hover: var(--c-hover);
   display: block;
   min-height: 100dvh;
   background: var(--ob-page);
@@ -145,7 +144,7 @@
   color: white;
   font-weight: 600;
 }
-.ob-walkthrough .btn.ob-primary:hover:not(:disabled) { background: #44443b; }
+.ob-walkthrough .btn.ob-primary:hover:not(:disabled) { background: #373b43; }
 .ob-walkthrough .btn.ob-primary:disabled { border-color: var(--ob-rule); background: var(--ob-hover); color: var(--ob-muted); opacity: 1; }
 .ob-walkthrough :is(button, a, summary, input, select, textarea):focus-visible { outline: 2px solid var(--ob-ink); outline-offset: 3px; }
 

@@ -340,8 +340,6 @@ export function TodayScreen({ d, biz, go, wide, api, project, ask, toast, reload
         <p>{actions.length ? <><b>{actions.length} {actions.length === 1 ? "thing needs" : "things need"} you</b>.</> : "Nothing is waiting for you right now."}{evText ? " " + evText : ""}</p>
       </div>
 
-      <Stats items={stats} />
-
       <Section title="Needs you" sub={actions.length ? `${actions.length} · most urgent first` : undefined}
         aside={actions.length > 6 ? <button type="button" className="k-btn ghost sm" onClick={() => setAll(x => !x)}>{all ? "Show fewer" : `Show all ${actions.length}`}</button> : undefined}>
         {actions.length === 0 ? <Blank icon="check" title="You're all caught up" text="New leads get answered for you. They land here the moment it's your turn." />
@@ -353,6 +351,10 @@ export function TodayScreen({ d, biz, go, wide, api, project, ask, toast, reload
             </div>; })}
             {!all && actions.length > rows.length && <button type="button" className="k-more" onClick={() => setAll(true)}>{actions.length - rows.length} more<Icon name="down" size={14} /></button>}
           </div>}
+      </Section>
+
+      <Section title="Business snapshot" boxed={false}>
+        <Stats items={stats} />
       </Section>
 
       <ActivityLog events={d.automationActivity} go={go} />

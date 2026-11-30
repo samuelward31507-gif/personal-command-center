@@ -1,26 +1,30 @@
 /* The kit: one system for the whole client app, after Attio. Every rebuilt screen uses only these k- classes,
    so nothing in app.css, v5.css or v6.css reaches them. Loaded last. Phone first; desk from 900px. */
 
-.shell {
-  --c-white: #fffdfa;
-  --c-rail: #f4f1eb;
-  --c-canvas: #f9f7f2;
-  --c-line: #e6e0d6;
-  --c-line-strong: #ccc4b5;
-  --c-ink: #292923;
-  --c-muted: #54534b;
-  --c-quiet: #67655a;
-  --c-hover: #f3efe8;
-  --c-blue: #4d5544;
-  --c-blue-dark: #363e2f;
-  --c-blue-soft: #edf0e8;
+/* Shared by the CRM and its first-run walkthrough. */
+.shell, .ob.ob-walkthrough {
+  --c-white: #fff;
+  --c-rail: #f8f9fa;
+  --c-canvas: #f5f6f7;
+  --c-line: #e6e8eb;
+  --c-line-strong: #c9cdd3;
+  --c-ink: #202226;
+  --c-muted: #4c5159;
+  --c-quiet: #646a74;
+  --c-hover: #f1f2f4;
+  --c-blue: #3d67ad;
+  --c-blue-dark: #284e91;
+  --c-blue-soft: #ebf1fb;
   --c-control: 6px;
   --c-card: 8px;
+}
+
+.shell {
   --k-f: "Inter", var(--font-ui), -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
   --k-m: "Geist Mono", var(--font-mono), ui-monospace, "SF Mono", Menlo, monospace;
   --k-bg: var(--c-white); --k-side: var(--c-rail); --k-sunk: var(--c-canvas);
-  --k-line: var(--c-line); --k-line2: var(--c-line-strong); --k-hover: var(--c-hover); --k-sel: #eeeae1; --k-press: #e8e2d6;
-  --k-t1: var(--c-ink); --k-t2: var(--c-muted); --k-t3: var(--c-quiet); --k-t4: #979287;
+  --k-line: var(--c-line); --k-line2: var(--c-line-strong); --k-hover: var(--c-hover); --k-sel: #ebedf0; --k-press: #e2e5e9;
+  --k-t1: var(--c-ink); --k-t2: var(--c-muted); --k-t3: var(--c-quiet); --k-t4: #727984;
   --k-acc: var(--ember, var(--c-blue)); --k-acc-ink: color-mix(in srgb, var(--k-acc) 78%, #000); --k-acc-bg: color-mix(in srgb, var(--k-acc) 10%, #fff);
   --k-red: #e5484d; --k-red-ink: #c23b3f; --k-red-bg: #fdeaea;
   --k-amber: #f0a000; --k-amber-ink: #a86a00; --k-amber-bg: #fff4d6;
@@ -94,7 +98,7 @@
 .k-btn:active { transform: scale(.98); }
 .k-btn svg { flex: none; color: var(--k-t2); }
 .k-btn.pri { background: var(--k-t1); color: #fff; box-shadow: none; }
-.k-btn.pri:not(:disabled):hover { background: #45453c; }
+.k-btn.pri:not(:disabled):hover { background: #373b43; }
 .k-btn.pri:disabled { background: var(--k-sel); color: var(--k-t3); }
 .k-btn.pri svg { color: currentColor; }
 .k-btn.ghost { background: transparent; box-shadow: none; color: var(--k-t2); }
@@ -374,20 +378,20 @@ button.k-prop-v:hover { background: var(--k-hover); }
 
 .k-tbl-wrap { min-width: 0; }
 .k-tbl { width: 100%; border-collapse: separate; border-spacing: 0; table-layout: fixed; font: 400 13.5px/1.3 var(--k-f); color: var(--k-t1); }
-.k-tbl th { position: sticky; top: 46px; z-index: 2; height: 34px; padding: 0 12px; background: var(--k-sunk); border-bottom: 1px solid var(--k-line); border-right: 1px solid var(--k-line); text-align: left; font: 500 12.5px/1 var(--k-f); color: var(--k-t2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.k-tbl th { position: sticky; top: 46px; z-index: 2; height: 32px; padding: 0 12px; background: var(--k-sunk); border-bottom: 1px solid var(--k-line); border-right: 1px solid var(--k-line); text-align: left; font: 500 12.5px/1 var(--k-f); color: var(--k-t2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .k-tbl th svg { display: inline-block; vertical-align: -2px; margin-right: 6px; color: var(--k-t3); }
 .k-tbl th:last-child, .k-tbl td:last-child { border-right: 0; }
-.k-tbl td { height: 40px; padding: 0 12px; border-bottom: 1px solid var(--k-line); border-right: 1px solid var(--k-line); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; background: #fff; transition: background var(--k-fast) var(--k-ease); }
+.k-tbl td { height: 38px; padding: 0 12px; border-bottom: 1px solid var(--k-line); border-right: 1px solid var(--k-line); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; background: #fff; transition: background var(--k-fast) var(--k-ease); }
 .k-tbl tbody tr { cursor: pointer; }
-.k-tbl tbody tr:hover td { background: var(--k-hover); }
-.k-tbl tbody tr.sel td { background: var(--k-acc-bg); }
+.k-tbl tbody tr:not(.k-grp):hover td { background: var(--k-hover); }
+.k-tbl tbody tr.sel td { background: var(--k-blue-bg); }
 .k-tbl tbody tr:focus-visible { outline: 0; } .k-tbl tbody tr:focus-visible td { background: var(--k-hover); box-shadow: inset 0 1px 0 var(--k-t1), inset 0 -1px 0 var(--k-t1); }
 .k-tbl .r { text-align: right; }
 .k-tbl .ck { width: 44px; padding: 0; text-align: center; }
 .k-tbl .ck input { width: 14px; height: 14px; accent-color: var(--k-t1); cursor: pointer; vertical-align: middle; }
 .k-tbl td.act { padding: 0 8px; text-align: right; }
 .k-tbl td.act .k-btn.ghost { opacity: 0; } .k-tbl tr:hover td.act .k-btn.ghost, .k-tbl tr.sel td.act .k-btn.ghost { opacity: 1; }
-.k-tbl tr.k-grp td { height: 34px; background: var(--k-sunk) !important; border-right: 0; cursor: default; font: 500 12.5px/1 var(--k-f); color: var(--k-t2); }
+.k-tbl tr.k-grp td { height: 34px; background: var(--k-sunk); border-right: 0; cursor: default; font: 500 12.5px/1 var(--k-f); color: var(--k-t2); }
 .k-tbl tr.k-grp b { color: var(--k-t1); font-weight: 600; margin-right: 8px; }
 .k-tbl tfoot td { position: sticky; bottom: 44px; height: 38px; background: var(--k-sunk); border-top: 1px solid var(--k-line); font-size: 12.5px; color: var(--k-t2); }
 .k-tbl tfoot b { color: var(--k-t1); font-weight: 600; }
@@ -629,7 +633,7 @@ button.k-prop-v:hover { background: var(--k-hover); }
 .shell .k-cmp textarea:focus-visible, .shell .k-cmp textarea:focus { outline: none !important; box-shadow: none !important; border: 0 !important; }
 .shell .k-cmp textarea { box-shadow: none !important; border: 0 !important; background: transparent !important; }
 
-/* ---------- From Attio's own app: white rail, coloured record icons, plain board lanes, floating bulk bar ---------- */
+/* ---------- Workspace refinements ---------- */
 .k-rail-lbl { display: flex; align-items: center; margin: 16px 8px 4px; font: 500 12px/1.3 var(--k-f); color: var(--k-t3); }
 .k-ri { font-size: 14px; }
 .k-head-ic.k-obj-ic { color: #fff; }
@@ -641,7 +645,6 @@ button.k-prop-v:hover { background: var(--k-hover); }
 .k-cards { padding: 0; gap: 8px; }
 .k-lane.over { background: var(--k-acc-bg); box-shadow: inset 0 0 0 1.5px var(--k-acc); border-radius: 12px; }
 .k-lane-none { margin: 0; padding: 18px 12px; border-radius: 10px; border: 1px dashed var(--k-line2); text-align: center; }
-.k-tbl tbody tr.sel td { background: #f2f6ff; }
 .k-bulk { position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%); z-index: 30; width: auto; min-height: 44px; padding: 6px 8px 6px 10px; gap: 6px; margin: 0; border: 0; border-radius: 12px; background: #fff; box-shadow: var(--k-pop); animation: k-in var(--k-mid) var(--k-ease) both; }
 .k-bulk > b { display: inline-flex; align-items: center; gap: 6px; padding-right: 6px; margin-right: 2px; border-right: 1px solid var(--k-line); font-weight: 500; color: var(--k-t2); }
 @media (min-width: 900px) { .shell .k-split.has-insp ~ * .k-bulk, .k-split.has-insp .k-bulk { left: calc(50% - 220px + 116px); } .k-bulk { left: calc(50% + 116px); } }
@@ -709,7 +712,7 @@ button.k-hl-c { cursor: pointer; transition: background var(--k-fast) var(--k-ea
 
 /* Tables, Attio pass: group rows read as quiet labels, not grey bands; row actions appear on hover (the Next step
    column already says what to do); names a touch lighter. Touch screens keep the buttons visible. */
-.shell .k-tbl tr.k-grp td { height: 26px; background: #fff !important; border-bottom: 1px solid var(--k-line); padding-block: 0; vertical-align: middle; font: 500 12px/1 var(--k-f); color: var(--k-t3); }
+.shell .k-tbl tr.k-grp td { height: 28px; background: var(--k-sunk); border-bottom: 1px solid var(--k-line); padding-block: 0; vertical-align: middle; font: 500 12px/1 var(--k-f); color: var(--k-t3); }
 .k-tbl tr.k-grp b { font-weight: 550; color: var(--k-t2); }
 @media (hover: hover) { .k-tbl td.act .k-btn { opacity: 0; transition: opacity .12s; } .k-tbl tr:hover td.act .k-btn, .k-tbl tr.sel td.act .k-btn, .k-tbl tr:focus-within td.act .k-btn { opacity: 1; } }
 .k-tbl td.act .k-btn { height: 26px; padding: 0 10px; font-size: 12.5px; }
@@ -807,12 +810,11 @@ button.k-hl-c { cursor: pointer; transition: background var(--k-fast) var(--k-ea
   box-shadow: inset 2px 0 var(--k-blue);
 }
 
-.shell .k-today > .k-narrow { max-width: 1000px; }
+.shell .k-today > .k-narrow { max-width: 1024px; gap: 22px; }
 .shell .k-today .k-workspace-summary { gap: 6px; padding: 4px 0 2px; }
 .shell .k-today .k-workspace-summary h2 {
-  font-family: var(--ff-tight, var(--k-f));
-  font-size: clamp(28px, 4vw, 36px);
-  letter-spacing: -.04em;
+  font-size: clamp(23px, 2.6vw, 28px);
+  letter-spacing: -.028em;
 }
 
 .shell.v5 .set-body:has(> .k-automation-settings) { padding: 0; }
@@ -949,22 +951,26 @@ button.k-hl-c { cursor: pointer; transition: background var(--k-fast) var(--k-ea
   --blue: var(--c-blue);
   --blue-bg: var(--c-blue-soft);
 }
-.shell .k-title { font-family: var(--ff-tight, var(--k-f)); letter-spacing: -.033em; }
-.shell .k-view[aria-current="page"]::after { background: var(--c-blue); }
-.shell .k-ri.on { box-shadow: inset 2px 0 var(--k-t2); font-weight: 600; }
+.shell .k-view[aria-current="page"]::after { background: var(--k-t1); }
+.shell .k-ri.on { font-weight: 600; }
 .shell .k-rail-group + .k-rail-group { margin-top: 5px; }
-.shell .k-rail-group .k-rail-lbl { margin: 9px 8px 4px; font-weight: 600; }
+.shell .k-rail-group .k-rail-lbl { margin: 12px 8px 4px; font-weight: 500; }
 .shell .k-btn { border-radius: var(--c-control); }
 .shell .k-box, .shell .k-stats { border-radius: var(--c-card); }
 .shell .k-today .k-stats { border-inline: 0; border-radius: 0; background: transparent; }
 .shell .k-today .k-stat { border-radius: 0; }
+
+@media (max-width: 899px) {
+  .k-jobs .k-bar .chip { border-radius: var(--c-control); }
+  .k-jobs .k-find { border-radius: var(--c-control); }
+}
 @media (min-width: 900px) {
   .shell .k-rail { padding: 12px 10px 10px; }
   .shell .k-ws { margin-bottom: 9px; }
   .shell .k-search { margin: 0 2px 6px; min-height: 33px; }
   .shell .k-ri { min-height: 32px; }
-  .shell .k-head-row { min-height: 58px; }
-  .shell .k-title { font-size: 17px; }
+  .shell .k-head-row { min-height: 52px; }
+  .shell .k-rec-head .k-title { font-size: 20px; }
 }
 
 .k-setup-resume { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; padding: 14px 16px; }
