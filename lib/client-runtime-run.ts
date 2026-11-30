@@ -95,21 +95,35 @@ export async function sendToCustomer(sql: Sql, c: Client, threadId: string, phon
  * customer gets one text with the new time. The old time's reminder is forgotten so the new one goes out.
  */
 const fname = (s: string) => (s || "").trim().split(" ")[0] || "there";
-export async function rescheduleAppointment(sql: Sql, c: Client, appointmentId: string, startIso: string): Promise<{ ok: boolean; error?: string; texted?: boolean; when?: string }> {
+export async function rescheduleAppointment(sql: Sql, c: Client, appointmentId: string, startIso: string): Promise<{ ok: boolean; error?: string; texted?: boolean; when?: string; unchanged?: boolean }> {
   const start = new Date(startIso);
   if (!Number.isFinite(start.getTime())) return { ok: false, error: "Pick a time." };
   if (start.getTime() < Date.now() - 3600000) return { ok: false, error: "That time has passed." };
   const [a] = await sql`SELECT a.id, a.thread_id, a.starts_at, a.ends_at, a.event_id, t.customer_name, t.customer_phone, t.status, t.lang, t.details FROM public.client_appointments a JOIN public.client_threads t ON t.id = a.thread_id
     WHERE a.id = ${appointmentId}::uuid AND a.project_id = ${c.projectId}::uuid AND a.status = 'booked'` as { id: string; thread_id: string; starts_at: string; ends_at: string; event_id: string; customer_name: string; customer_phone: string; status: string; lang: Lang; details: unknown }[];
   if (!a) return { ok: false, error: "That estimate isn't open." };
-  const len = Math.max(1800000, Date.parse(a.ends_at) - Date.parse(a.starts_at));
+  const label = slotLabel(start.toISOString(), tzOf(c), a.lang === "es" ? "es" : "en");
+  const previous = new Date(a.starts_at);
+  if (start.getTime() === previous.getTime()) return { ok: true, unchanged: true, when: label };
+  const len = Math.max(1800000, new Date(a.ends_at).getTime() - previous.getTime());
   const end = new Date(start.getTime() + len);
   const who = a.customer_name || a.customer_phone;
   let eventId = a.event_id;
   const cal = await clientCalendar(sql, c.projectId).catch(() => null);
-  if (cal) { try { eventId = await moveEvent(cal, a.event_id, { start: start.toISOString(), end: end.toISOString(), tz: tzOf(c), title: `Estimate: ${who}`, details: `${detailLine(c.setup.trade, cleanDetails(c.setup.trade, a.details))}\nPhone: ${a.customer_phone}\nMoved by ${c.setup.owner_name || "the owner"} in the Cinder app.` }); } catch (e) { console.error("Move failed", e instanceof Error ? e.message : e); } }
-  await sql`UPDATE public.client_appointments SET starts_at = ${start.toISOString()}::timestamptz, ends_at = ${end.toISOString()}::timestamptz, event_id = ${eventId}, reminded_at = NULL WHERE id = ${a.id}::uuid`;
-  const label = slotLabel(start.toISOString(), tzOf(c), a.lang === "es" ? "es" : "en");
+  if (a.event_id && !cal) return { ok: false, error: "Reconnect Google Calendar before moving this linked estimate." };
+  if (cal) {
+    try {
+      eventId = await moveEvent(cal, a.event_id, { start: start.toISOString(), end: end.toISOString(), tz: tzOf(c), title: `Estimate: ${who}`, details: `${detailLine(c.setup.trade, cleanDetails(c.setup.trade, a.details))}\nPhone: ${a.customer_phone}\nMoved by ${c.setup.owner_name || "the owner"} in the Cinder app.` });
+      if (!eventId) throw new Error("Google Calendar didn't return an event ID.");
+    } catch (e) {
+      console.error("Move failed", e instanceof Error ? e.message : e);
+      return { ok: false, error: "Google Calendar couldn't move the estimate. Try again or reconnect Google Calendar." };
+    }
+  }
+  const [moved] = await sql`UPDATE public.client_appointments SET starts_at = ${start.toISOString()}::timestamptz,
+      ends_at = ${end.toISOString()}::timestamptz, event_id = ${eventId}, reminded_at = NULL
+    WHERE id = ${a.id}::uuid AND project_id = ${c.projectId}::uuid AND status = 'booked' AND starts_at = ${previous.toISOString()}::timestamptz RETURNING id`;
+  if (!moved) return { ok: false, error: "That estimate changed. Close this form and check the calendar before trying again." };
   await log(sql, c, a.thread_id, "out", "system", `Estimate moved to ${label}.`);
   let texted = false;
   if (a.status !== "opted_out") {
@@ -138,6 +152,24 @@ export async function alertOwner(c: Client, text: string, threadId?: string, sql
   ]);
 }
 
+const answeringOn = (c: Client) => c.setup.agent_paused !== "yes" && autoOn(c.setup, "answering");
+
+async function handOffLead(sql: Sql, c: Client, id: string, name: string, reason: string) {
+  await sql`WITH prior AS (
+    SELECT t.id, t.status = 'paused' AND t.handoff_at IS NOT NULL AND NOT EXISTS (
+      SELECT 1 FROM public.client_texts x WHERE x.thread_id = t.id AND x.at >= t.handoff_at
+        AND x.direction = 'out' AND x.ok AND x.status NOT IN ('failed','undelivered')
+        AND (x.author = 'owner' OR (x.author = 'system' AND x.body = 'You called them back'))
+    ) AS waiting
+    FROM public.client_threads t WHERE t.id = ${id}::uuid AND t.project_id = ${c.projectId}::uuid
+  ) UPDATE public.client_threads t SET status = 'paused',
+    handoff_at = CASE WHEN prior.waiting THEN t.handoff_at ELSE now() END,
+    handoff_nudged_at = CASE WHEN prior.waiting THEN t.handoff_nudged_at END,
+    handoff_held_at = CASE WHEN prior.waiting THEN t.handoff_held_at END, updated_at = now()
+    FROM prior WHERE t.id = prior.id AND t.status <> 'opted_out'`;
+  await alertOwner(c, ownerAlert("handoff", name, reason), id, sql);
+}
+
 /** A call to the client's number went unanswered: text the caller back right away and tell the owner. */
 export async function clientMissedCall(sql: Sql, c: Client, caller: string): Promise<void> {
   const t = await thread(sql, c, caller, "missed_call");
@@ -149,8 +181,13 @@ export async function clientMissedCall(sql: Sql, c: Client, caller: string): Pro
   const body = fill(open ? say(c, "missed_call", FALLBACK.missed_call, lang) : lang === "es" ? ES.after_hours_call : wording(c.messages, "after_hours", EN.after_hours_call), varsFor(c));
   await log(sql, c, t.id, "in", "system", open ? "Missed call" : "Missed call (after hours)");
   await sql`UPDATE public.client_threads SET contact_at = now() WHERE id = ${t.id}::uuid`;
-  await sendToCustomer(sql, c, t.id, caller, body, "template");
-  await alertOwner(c, ownerAlert("missed", e164(caller), "They got your text back. Replies are handled for you."), t.id, sql);
+  if (!answeringOn(c)) {
+    await handOffLead(sql, c, t.id, e164(caller), "Missed call. Automatic answering is off.");
+  } else if (await sendToCustomer(sql, c, t.id, caller, body, "template")) {
+    await alertOwner(c, ownerAlert("missed", e164(caller), "We sent a text back."), t.id, sql);
+  } else {
+    await handOffLead(sql, c, t.id, e164(caller), "Missed call. The reply did not send.");
+  }
   void emitEvent(c.setup, c.projectId, "lead.new", { customer: { id: t.id, name: "", phone: e164(caller) }, source: "missed_call" });
 }
 
@@ -489,7 +526,10 @@ export async function clientInboundText(sql: Sql, c: Client, from: string, body:
     await recordConsent(sql, c, e164(from), "opt_in", "keyword", body.slice(0, 60));
     return;
   }
-  if (t.status === "paused" || t.status === "closed" || c.setup.agent_paused === "yes" || !autoOn(c.setup, "answering")) { await alertOwner(c, ownerAlert("handoff", t.customer_name || e164(from), `They texted: "${body.slice(0, 160)}"`), t.id, sql); return; }
+  if (t.status === "paused" || t.status === "closed" || !answeringOn(c)) {
+    await handOffLead(sql, c, t.id, t.customer_name || e164(from), `They texted: "${body.slice(0, 160)}"`);
+    return;
+  }
   const slots = autoOn(c.setup, "booking") ? await openSlots(sql, c, lang) : null;
   // Already booked? The reply engine needs to know, so "can we do Friday instead?" moves the estimate, not doubles it.
   const [current] = await sql`SELECT id, starts_at, event_id FROM public.client_appointments WHERE thread_id = ${t.id}::uuid AND status = 'booked' AND starts_at > now() ORDER BY starts_at LIMIT 1` as { id: string; starts_at: string; event_id: string }[];
@@ -676,8 +716,11 @@ export async function webLead(sql: Sql, c: Client, lead: Lead | { name: string; 
   const via = lead.via || "";
   const afterHours = lang === "en" && !isOpen(parseHours(c.setup.hours, tzOf(c))) && c.messages.some(m => m.key === "after_hours" && m.status === "approved");
   const text = afterHours ? wording(c.messages, "after_hours", EN.web_lead) : paid ? say(c, "paid_lead", EN.paid_lead, lang).split("{via}").join(via) : say(c, "web_lead", EN.web_lead, lang);
-  const ok = await sendToCustomer(sql, c, t.id, lead.phone, fill(text, varsFor(c, lead.name.split(" ")[0])), "template");
-  await alertOwner(c, ownerAlert("new", lead.name || lead.phone, `${paid ? via : lead.source}${lead.message ? `: ${lead.message.slice(0, 120)}` : ""}. Texted back.`), t.id, sql);
+  const detail = `${(paid && via) || lead.source}${lead.message ? `: ${lead.message.slice(0, 120)}` : ""}.`;
+  const answering = answeringOn(c);
+  const ok = answering && await sendToCustomer(sql, c, t.id, lead.phone, fill(text, varsFor(c, lead.name.split(" ")[0])), "template");
+  if (ok) await alertOwner(c, ownerAlert("new", lead.name || lead.phone, detail + " We sent a text back."), t.id, sql);
+  else await handOffLead(sql, c, t.id, lead.name || lead.phone, detail + (answering ? " The reply did not send." : " Automatic answering is off."));
   void emitEvent(c.setup, c.projectId, "lead.new", { customer: { id: t.id, name: lead.name, phone: e164(lead.phone), email: lead.email }, source: lead.source, message: lead.message.slice(0, 1000) });
   return { ok, threadId: t.id };
 }
@@ -744,7 +787,7 @@ export async function runHandoffChecks(sql: Sql, now = new Date(), limit = 80): 
       if (!claimed) continue;
       await alertOwner(c, ownerAlert("waiting", who, "They're still waiting for you. Reply or call them back from the Cinder app."), r.id, sql);
       reminded++;
-    } else if (act === "hold") {
+    } else if (act === "hold" && answeringOn(c)) {
       const [claimed] = await sql`UPDATE public.client_threads SET handoff_held_at = now(), handoff_nudged_at = coalesce(handoff_nudged_at, now()) WHERE id = ${r.id}::uuid AND handoff_held_at IS NULL RETURNING id`;
       if (!claimed) continue;
       if (!(await roomFor(sql, r.id))) continue;
@@ -775,7 +818,7 @@ export async function runDueTexts(sql: Sql, now = new Date(), limit = 120): Prom
     const key = r.owner_id + r.project_id;
     if (!clients.has(key)) clients.set(key, await clientById(sql, r.owner_id, r.project_id));
     const c = clients.get(key);
-    if (!c?.setup.texting_number || c.setup.agent_paused === "yes" || !inTextingHours(tzOf(c), now)) { skipped++; continue; }
+    if (!c?.setup.texting_number || c.setup.agent_paused === "yes" || !autoOn(c.setup, "service_reminders") || !inTextingHours(tzOf(c), now)) { skipped++; continue; }
     if (r.next_due > now.toLocaleDateString("en-CA", { timeZone: tzOf(c) })) continue;   // due tomorrow in their zone, not yet
     const [t0] = await sql`SELECT id, status FROM public.client_threads WHERE project_id = ${c.projectId}::uuid AND right(regexp_replace(customer_phone, '[^0-9]', '', 'g'), 10) = ${digits10(r.customer_phone)} LIMIT 1` as { id: string; status: string }[];
     if (t0?.status === "opted_out") { await sql`UPDATE public.client_customers SET status = 'opted_out' WHERE id = ${r.id}::uuid`; continue; }
@@ -793,7 +836,7 @@ export async function runDueTexts(sql: Sql, now = new Date(), limit = 120): Prom
       status = CASE WHEN status IN ('closed', 'booked') THEN 'auto' ELSE status END, updated_at = now() WHERE id = ${t.id}::uuid`;
     const lang: Lang = t.lang === "es" ? "es" : "en";
     let slots = "";
-    if (r.due_steps === 0) {
+    if (r.due_steps === 0 && autoOn(c.setup, "booking")) {
       if (!slotsFor.has(key)) slotsFor.set(key, await openSlots(sql, c, lang));
       const open = (slotsFor.get(key) ?? []).slice(0, 2);
       if (open.length === 2) slots = lang === "es" ? ` Tengo ${open[0].label} o ${open[1].label}.` : ` I have ${open[0].label} or ${open[1].label} open.`;

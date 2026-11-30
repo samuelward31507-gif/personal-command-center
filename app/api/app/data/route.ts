@@ -1,3 +1,6 @@
+import { loadGrowth } from "@/lib/client-growth";
+import { readModules } from "@/lib/automation-catalog";
+import { loadAutomationActivity } from "@/lib/client-automation-activity";
 import { appSession, clientFor, db, json } from "@/lib/client-app-run";
 import { liveFor } from "@/lib/client-live";
 import { calState, clientCalendar, listEvents, type CalEvent } from "@/lib/client-calendar";
@@ -31,6 +34,10 @@ export async function GET(req: Request) {
     const sql = db();
     const c = await clientFor(sql, s, q.get("p"));
     if (!c) return json({ error: "Sign in" }, 401);
+    if (q.get("growth") === "1") {
+      if (s.role === "crew" || !readModules(c.setup).has("after")) return json({ error: "Growth is unavailable for this workspace." }, 403);
+      return json({ growth: await loadGrowth(sql, c.projectId) });
+    }
     // Reports for the period the owner picked: its own request, so the rest of the app stays quick.
     if (q.get("report")) {
       if (s.role === "crew") return json({ error: "Only the owner sees reports." }, 403);
@@ -53,12 +60,12 @@ export async function GET(req: Request) {
     // A part of the screen that fails to load is logged and named to the owner, never shown as an empty list.
     const failed: string[] = [];
     const miss = (what: string, e: unknown) => { console.error(`Load failed: ${what}`, e instanceof Error ? e.message : e); if (!failed.includes(what)) failed.push(what); };
-    const [live, biz, appts, unread, msgs, quotes, calRow, jobberRow, keyRow, wonJobs, board, past, customers, invoices, wires, payments, plans, visits, time, qboRow] = await Promise.all([
+    const [live, biz, appts, unread, msgs, quotes, calRow, jobberRow, keyRow, wonJobs, board, past, customers, invoices, wires, payments, plans, visits, time, qboRow, automationActivity] = await Promise.all([
       liveFor(sql, c.projectId, 80, c.setup.timezone || "America/Denver"),
       sql`SELECT o.project_id, coalesce(o.setup->>'display_name', p.client_name, p.name) AS name, o.portal_token FROM public.client_ops o JOIN public.projects p ON p.id = o.project_id WHERE o.project_id = ANY(${s.projects}::uuid[])`,
       // Booked estimates still waiting on an outcome (up to two weeks back) and everything coming up.
-      sql`SELECT a.id, a.starts_at, a.status, a.event_id, a.crew_member, t.id AS thread_id, t.customer_name, t.customer_phone FROM public.client_appointments a JOIN public.client_threads t ON t.id = a.thread_id
-        WHERE a.project_id = ${c.projectId}::uuid AND a.status = 'booked' AND a.starts_at > now() - interval '14 days' ORDER BY a.starts_at LIMIT 60`.catch(() => []),
+      sql`SELECT a.id, a.starts_at, a.ends_at, a.status, a.event_id, a.crew_member, t.id AS thread_id, t.customer_name, t.customer_phone FROM public.client_appointments a JOIN public.client_threads t ON t.id = a.thread_id
+        WHERE a.project_id = ${c.projectId}::uuid AND a.status = 'booked' AND a.starts_at > now() - interval '14 days' ORDER BY a.starts_at LIMIT 60`.catch(e => { miss("estimates", e); return []; }),
       sql`SELECT count(*)::int AS n FROM public.client_messages WHERE project_id = ${c.projectId}::uuid AND author = 'owner' AND read_at IS NULL`.catch(() => [{ n: 0 }]),
       sql`SELECT author, body, created_at FROM public.client_messages WHERE project_id = ${c.projectId}::uuid ORDER BY created_at DESC LIMIT 60`.catch(() => []),
       sql`SELECT id, customer_name, customer_phone, amount::float AS amount, sent_on::text AS sent_on, steps_sent, status FROM public.client_quotes
@@ -83,6 +90,7 @@ export async function GET(req: Request) {
       // The owner sees everyone's hours; a crew member sees their own.
       loadTime(sql, c, s.role === "crew" ? crewMe : null).catch(e => { miss("hours", e); return []; }),
       sql`SELECT company_name, last_error, last_push_at FROM public.client_qbo WHERE project_id = ${c.projectId}::uuid`.catch(() => []),
+      s.role === "crew" ? undefined : loadAutomationActivity(sql, c.projectId).catch(e => { miss("automation activity", e); return undefined; }),
     ]);
     const mailRows = s.role === "crew" ? [] : await loadMail(sql, c).catch(e => { miss("lead emails", e); return []; });
     const autoSent = s.role !== "owner" ? [] : await sql`SELECT rule_id, count(*) FILTER (WHERE ok)::int AS n, max(sent_at) AS last FROM public.client_auto_sends WHERE project_id = ${c.projectId}::uuid GROUP BY 1`.catch(() => []) as { rule_id: string; n: number; last: Date | string }[];
@@ -122,7 +130,7 @@ export async function GET(req: Request) {
       setup: crew ? { display_name: c.setup.display_name || "", owner_name: c.setup.owner_name || "", trade: c.setup.trade || "", checklists: c.setup.checklists || "", crew_prices: c.setup.crew_prices || "", brand_color: c.setup.brand_color || "", brand_logo: c.setup.brand_logo || "" } : { ...ownerSetupView(c.setup), has_calendar: (calRow as unknown[]).length ? "yes" : "", team: c.setup.team || "[]", monthly_report: c.setup.monthly_report || "" },
       customers: crew ? [] : customers, invoices: crew ? [] : invoices, payments: crew ? [] : payments, failed, expenses, orders, autoSent: Object.fromEntries(autoSent.map(a => [a.rule_id, { n: Number(a.n) || 0, last: a.last instanceof Date ? a.last.toISOString() : String(a.last) }])), tasks, activity: activity.map(a => ({ at: a.at instanceof Date ? a.at.toISOString() : String(a.at), who: String(a.who ?? ""), role: String(a.role ?? ""), action: String(a.action), detail: String(a.detail ?? ""), thread: a.thread_id ? String(a.thread_id) : null, customer: a.customer_name ? String(a.customer_name) : "" })), ratings: rt ? { avg: rt.avg, n: rt.n, low: rt.low } : undefined,
       equipment: crewOnlyMine ? equipment0.filter(e => mine.has(e.thread_id)) : equipment0, files: crewOnlyMine ? files0.filter(f => mine.has(f.thread_id)) : files0,
-      key: String((keyRow as { chat_key?: string }[])[0]?.chat_key ?? ""), origin, wires,
+      key: String((keyRow as { chat_key?: string }[])[0]?.chat_key ?? ""), origin, wires, automationActivity,
       mail: crew ? undefined : { address: leadMailAddressFor(String((keyRow as { chat_key?: string }[])[0]?.chat_key ?? "")), recent: mailRows },
       jobber: (() => { const j = (jobberRow as { account_name?: string; last_error?: string; last_push_at?: unknown; connected_at?: unknown }[])[0];
         return { available: jobberConfigured(), connected: !!j, account: String(j?.account_name ?? ""), error: String(j?.last_error ?? ""), lastPush: j?.last_push_at ? new Date(String(j.last_push_at)).toISOString() : null,

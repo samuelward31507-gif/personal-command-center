@@ -5,7 +5,8 @@
 // Done is a won job that's been paid. Lost asks why. j/k move, Enter opens, Esc closes, c adds a lead.
 import { Fragment, useEffect, useMemo, useState } from "react";
 import { jobPrice } from "@/lib/service";
-import { LOST_REASONS, STAGE_LABEL, jobProfit, type Card, type Stage } from "@/lib/crm";
+import { addDays } from "@/lib/client-runtime";
+import { LOST_REASONS, STAGE_LABEL, jobCompleted, jobProfit, type Card, type Stage } from "@/lib/crm";
 import { crewName, crewTag, teamOf } from "./crew";
 import { Avatar, Empty, Icon, Menu, Sheet, Spinner, ago, dateLabel, fmtPhone, short, todayIso, usd, when, type Api, type Toast } from "./parts";
 import { Chip, FieldIcon, Stg } from "./sources";
@@ -38,8 +39,9 @@ export function nextUp(c: Card, today = todayIso()): { text: string; tone: Tone;
     if (c.invoice && c.invoice.status === "sent" && c.invoice.due_on && c.invoice.due_on < today) return { text: `Invoice ${Math.max(1, Math.round((Date.parse(today + "T12:00:00") - Date.parse(c.invoice.due_on + "T12:00:00")) / 86400000))} days late`, tone: "red", icon: "invoice" , late: true };
     if (c.invoice?.status === "paid") return { text: c.reviewSent ? "Paid, review asked" : "Paid, ask for a review", tone: "green", icon: "check" };
     if (c.invoice && c.invoice.status === "sent") return { text: `Invoice #${c.invoice.number} out`, tone: "", icon: "invoice" };
-    if (c.install && c.install >= today) return { text: `Install ${dateLabel(c.install)}${c.installDays > 1 ? `, ${c.installDays} days` : ""}`, tone: "blue", icon: "cal" };
-    if (c.install && c.install < today) return { text: c.invoice ? "Send the invoice" : "Needs an invoice", tone: "amber", icon: "invoice" };
+    if (jobCompleted(c)) return { text: c.invoice ? "Send the invoice" : "Needs an invoice", tone: "amber", icon: "invoice" };
+    if (c.install && addDays(c.install, Math.max(1, c.installDays || 1) - 1) >= today) return { text: `Install ${dateLabel(c.install)}${c.installDays > 1 ? `, ${c.installDays} days` : ""}`, tone: "blue", icon: "cal" };
+    if (c.install) return { text: c.invoice ? "Send the invoice" : "Confirm completion", tone: "amber", icon: c.invoice ? "invoice" : "check" };
     return { text: "Schedule the install", tone: "amber", icon: "cal" };
   }
   if (c.stage === "lost") return { text: c.status === "opted_out" ? "Opted out" : c.lostReason || (c.notes ? c.notes.slice(0, 40) : "Lost"), tone: "", icon: "x" };
@@ -69,8 +71,9 @@ export function moveOf(c: Card, today = todayIso()): { who: Who; verb: string; r
     if (inv?.status === "paid") return { who: "closed", ...none };
     if (inv?.status === "sent") return inv.due_on && inv.due_on < today ? { who: "you", verb: "Follow up", run: go => go.invoice(inv.id) } : { who: "customer", ...none };
     if (inv?.status === "draft") return { who: "you", verb: "Send invoice", run: go => go.invoice(inv.id) };
-    if (c.install && c.install >= today) return { who: "scheduled", ...none };
-    if (c.install) return { who: "you", verb: "Invoice", run: job };
+    if (jobCompleted(c)) return { who: "you", verb: "Invoice", run: job };
+    if (c.install && addDays(c.install, Math.max(1, c.installDays || 1) - 1) >= today) return { who: "scheduled", ...none };
+    if (c.install) return { who: "you", verb: "Confirm", run: job };
     return { who: "you", verb: "Schedule", run: job };
   }
   if (c.stage === "quoted" && c.quote) {

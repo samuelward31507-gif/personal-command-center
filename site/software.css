@@ -3,20 +3,20 @@
    small screens beside each section. Same tokens as the app: ink #1c1d1f, ink-2 #5d6674, hairline #eeeff1, orange
    only for the count and a new lead, green for good news. */
 
-.sw { --a-ink: #1c1d1f; --a-2: #5d6674; --a-3: #8a919c; --a-line: #eeeff1; --a-hover: #f4f5f6; --a-urg: #b3461c; --a-ok: #15803d; --a-ember: #e0602f;
+.sw { --a-ink: var(--c-ink); --a-2: var(--c-muted); --a-3: var(--c-quiet); --a-line: var(--c-line); --a-hover: var(--c-hover); --a-urg: #b3461c; --a-ok: #15803d; --a-ember: #e0602f;
   font-family: "Cinder Text", Inter, system-ui, sans-serif; color: var(--a-ink); letter-spacing: -.006em; }
 .sw b, .sw strong { font-weight: 500; }
 
 /* ---------- The app window (hero) ---------- */
 .sw-app { display: grid; grid-template-columns: 188px minmax(0, 1fr); min-height: 520px; background: #fff; }
-.sw-rail { background: #fafafb; border-right: 1px solid var(--a-line); padding: 12px 8px; display: flex; flex-direction: column; gap: 1px; font-size: 13px; }
+.sw-rail { background: var(--c-rail); border-right: 1px solid var(--a-line); padding: 12px 8px; display: flex; flex-direction: column; gap: 1px; font-size: 13px; }
 .sw-ws { display: flex; align-items: center; gap: 8px; height: 34px; padding: 0 8px; font-weight: 600; }
 .sw-ws-init { display: grid; place-items: center; flex: 0 0 18px; width: 18px; height: 18px; border-radius: 5px; background: #1c1d1f; color: #fff; font: 600 10.5px/1 var(--font-ui, inherit); font-style: normal; }
 .sw-search { display: flex; align-items: center; gap: 8px; height: 28px; margin: 4px 0 10px; padding: 0 8px; border-radius: 7px; background: #fff; box-shadow: inset 0 0 0 1px #d3d8df; color: var(--a-2); }
 .sw-search kbd { margin-left: auto; font: 500 10px/1 ui-monospace, monospace; padding: 3px 5px; border-radius: 5px; background: var(--a-hover); color: var(--a-2); }
 .sw-ri { display: flex; align-items: center; gap: 9px; height: 28px; padding: 0 8px; border-radius: 7px; color: var(--a-2); font-weight: 500; }
 .sw-ri svg { width: 14px; height: 14px; flex: 0 0 14px; }
-.sw-ri.on { background: #eeeff1; color: var(--a-ink); }
+.sw-ri.on { background: var(--c-blue-soft); color: var(--c-blue-dark); box-shadow: inset 2px 0 var(--c-blue); }
 .sw-ri em { margin-left: auto; font-style: normal; font-size: 11px; color: var(--a-2); }
 .sw-gap { height: 12px; }
 .sw-main { padding: 22px 26px 18px; min-width: 0; }
@@ -28,7 +28,7 @@
 .sw-hot { color: var(--a-ember); font-weight: 600; }
 .sw-btns { display: flex; gap: 6px; }
 .sw-btn { display: inline-flex; align-items: center; height: 26px; padding: 0 10px; border-radius: 7px; font-size: 12px; font-weight: 500; box-shadow: inset 0 0 0 1px #d3d8df; background: #fff; }
-.sw-btn.ink { background: var(--a-ink); color: #fff; box-shadow: none; }
+.sw-btn.ink { background: var(--c-blue); color: #fff; box-shadow: none; }
 .sw-live { display: inline-flex; align-items: center; gap: 8px; max-width: 100%; margin-top: 10px; height: 24px; padding: 0 10px 0 8px; border-radius: 999px; background: #fafafb; box-shadow: inset 0 0 0 1px var(--a-line); font-size: 11.5px; color: var(--a-2); white-space: nowrap; overflow: hidden; }
 .sw-live i { position: relative; flex: 0 0 7px; width: 7px; height: 7px; border-radius: 50%; background: var(--a-ok); }
 .sw-live i::after { content: ""; position: absolute; inset: 0; border-radius: 50%; background: var(--a-ok); animation: swping 2s cubic-bezier(0, 0, .2, 1) infinite; }

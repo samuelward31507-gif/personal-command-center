@@ -1,11 +1,15 @@
 // CRM checks: trade fields, the owner's price book, the ballpark, stages and the owner's own setup.
 import assert from "node:assert/strict";
-import { jobFields, cleanDetails, detailLine, parsePriceBook, ballpark, matchRate, stageFor, cleanOwnerSetup, rangeText, previewFirstText, sourceReport, quoteText, reviewDue, cleanDate, winbackDraft, cleanWinback, QUOTE_TOKEN, jobSteps, cleanJob, jobProgress, cleanCosts, jobProfit } from "./lib/crm.ts";
+import { jobFields, isGeneratorTrade, cleanDetails, detailLine, parsePriceBook, ballpark, matchRate, stageFor, cleanOwnerSetup, rangeText, previewFirstText, sourceReport, quoteText, reviewDue, cleanDate, winbackDraft, cleanWinback, QUOTE_TOKEN, jobSteps, cleanJob, jobCompleted, jobProgress, cleanCosts, jobProfit } from "./lib/crm.ts";
 
 let n = 0; const ok = fn => { fn(); n++; };
 
 // Trade fields
 ok(() => assert.deepEqual(jobFields("Fence").map(f => f.key), ["length_ft", "material", "height", "gates", "hoa", "address"]));
+ok(() => assert.deepEqual(jobFields("Generator").map(f => f.key), ["job", "size", "fuel", "address"]));
+ok(() => assert.equal(isGeneratorTrade("Standby generator dealer"), true));
+ok(() => assert.equal(jobSteps("Generator", {}).find(s => s.key === "walk").label, "Customer handover done"));
+ok(() => assert.deepEqual(cleanOwnerSetup({ trade: "Generator", closeout_photo: "no" }), { trade: "Generator", closeout_photo: "no" }));
 ok(() => assert.deepEqual(jobFields("Pool").map(f => f.key), ["job", "size", "address"]));
 ok(() => assert.deepEqual(cleanDetails("Fence", { length_ft: "150 ft", material: " cedar ", height: "6", gates: "2", hoa: "yes", junk: "x" }),
   { length_ft: 150, material: "cedar", height: "6 ft", gates: 2, hoa: "Yes" }));
@@ -85,6 +89,10 @@ ok(() => assert.deepEqual(jobSteps("fence", { hoa: "No" }).map(s => s.key), ["de
 ok(() => assert.ok(jobSteps("fence", { hoa: "Yes" }).some(s => s.key === "hoa")));
 ok(() => assert.deepEqual(jobSteps("roofing", {}).map(s => s.key), ["deposit", "materials", "installed", "walk"]));
 ok(() => assert.deepEqual(cleanJob({ deposit: "2026-11-10", bogus: "2026-11-10", permit: "soon" }), { deposit: "2026-11-10" }));
+ok(() => assert.equal(jobCompleted({ job: { materials: "2026-11-10" } }), false));
+ok(() => assert.equal(jobCompleted({ job: { installed: "2026-11-10" } }), true));
+ok(() => assert.equal(jobCompleted({ job: { walk: "2026-11-10" } }), true));
+ok(() => assert.equal(jobCompleted({ job: {}, signoff: { at: "2026-11-10T18:30:00Z" } }), true));
 ok(() => assert.deepEqual(jobProgress("fence", { details: {}, job: { deposit: "2026-11-10" }, invoice: null }), { done: 1, total: 8, next: "Permit sorted" }));
 ok(() => assert.equal(jobProgress("fence", { details: {}, job: { deposit: "a", permit: "a", locate: "a", materials: "a", installed: "a", walk: "a" }, invoice: { status: "sent" } }).next, "Paid"));
 ok(() => assert.equal(jobProgress("x", { details: {}, job: { deposit: "a", materials: "a", installed: "a", walk: "a" }, invoice: { status: "paid" } }).next, null));

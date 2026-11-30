@@ -111,6 +111,7 @@ export function CalendarScreen({ d, biz, project, api, toast, reload, go, wide }
   const [amt, setAmt] = useState(""), [review, setReview] = useState(false), [busy, setBusy] = useState(""), [arm, setArm] = useArm();
   // Dragging an estimate on the week grid: the block follows the pointer, snapped to the quarter hour; letting go asks before anything moves.
   const [drag, setDrag] = useState<Drag | null>(null), [move, setMove] = useState<Move | null>(null);
+  const [moveError, setMoveError] = useState("");
   const body = useRef<HTMLDivElement>(null);
   const { due } = useMemo(() => splitAppointments(d.appointments), [d.appointments]);
   const cal = d.calendar ?? { connected: false, email: "", events: [], error: "", connectUrl: "" };
@@ -150,7 +151,25 @@ export function CalendarScreen({ d, biz, project, api, toast, reload, go, wide }
     catch (e) { toast(e instanceof Error ? e.message : "That didn't work.", true); }
     finally { setBusy(""); }
   }
-  const askMove = (b: Block, start?: number) => b.apptId && b.thread && setMove({ apptId: b.apptId, thread: b.thread, name: b.name || b.title, from: b.start, start: localIso(start ?? b.start) });
+  const askMove = (b: Block, start?: number) => {
+    if (!b.apptId || !b.thread) return;
+    setMoveError("");
+    setMove({ apptId: b.apptId, thread: b.thread, name: b.name || b.title, from: b.start, start: localIso(start ?? b.start) });
+  };
+  async function saveMove() {
+    if (!move || busy) return;
+    const t = Date.parse(move.start);
+    if (!Number.isFinite(t)) { setMoveError("Pick a time."); return; }
+    setMoveError(""); setBusy("move");
+    try {
+      const r = await api<{ when?: string; texted?: boolean; unchanged?: boolean }>("/api/app/act", { p: project, action: "reschedule", appt: move.apptId, start: new Date(t).toISOString() });
+      const who = first(move.name);
+      toast(r.unchanged ? "The estimate is already at that time." : `Moved to ${r.when || "the new time"}.${r.texted ? ` Texted ${who}.` : ` ${who} wasn’t texted. Contact them with the new time.`}`, !r.unchanged && !r.texted);
+      await reload();
+      setMove(null);
+    } catch (e) { setMoveError(e instanceof Error ? e.message : "Couldn’t move the estimate. Try again."); }
+    finally { setBusy(""); }
+  }
   const where = (e: React.PointerEvent) => { const el = body.current; if (!el) return null; const r = el.getBoundingClientRect(), gutter = 56, colW = (r.width - gutter) / 7;
     const col = Math.max(0, Math.min(6, Math.floor((e.clientX - r.left - gutter) / colW))), min = Math.max(H0 * 60, Math.min(H1 * 60 - 60, Math.round(((e.clientY - r.top) / ROW * 60 + H0 * 60) / 15) * 15));
     return { day: days[col], min }; };
@@ -159,11 +178,11 @@ export function CalendarScreen({ d, biz, project, api, toast, reload, go, wide }
   const onUp = (b: Block) => (e: React.PointerEvent<HTMLButtonElement>) => { if (!drag) return; e.currentTarget.releasePointerCapture(e.pointerId); const d = drag; setDrag(null);
     if (!d.moved) { open(b); return; }
     const t = Date.parse(d.day + "T00:00:00") + d.min * 60000; if (t !== b.start) askMove(b, t); };
-  const moveSheet = move && <Sheet title={`Move ${first(move.name)}'s estimate`} sub={`Now ${dayName(new Date(move.from).toISOString())} ${clock(new Date(move.from).toISOString())}`} onClose={() => setMove(null)}
-    foot={<><button type="button" className="btn" onClick={() => setMove(null)}>Cancel</button><button type="button" className="btn ink" disabled={busy === "move"} onClick={() => { const t = Date.parse(move.start); if (!Number.isFinite(t)) return toast("Pick a time.", true);
-      void act("move", { action: "reschedule", appt: move.apptId, start: new Date(t).toISOString() }, r => `Moved to ${(r as { when?: string }).when || "the new time"}.${(r as { texted?: boolean }).texted ? ` Texted ${first(move.name)}.` : ""}`).then(() => setMove(null)); }}>{busy === "move" ? <Spinner /> : "Move and text them"}</button></>}>
-    <label className="field"><span>New time</span><input type="datetime-local" value={move.start} step={900} onChange={e => setMove({ ...move, start: e.target.value })} /></label>
-    <p className="fine">Your Google Calendar moves with it, and {first(move.name)} gets one text with the new time. If it doesn&rsquo;t work for them, their reply comes to you.</p>
+  const moveSheet = move && <Sheet title={`Move ${first(move.name)}'s estimate`} sub={`Now ${dayName(new Date(move.from).toISOString())} ${clock(new Date(move.from).toISOString())}`} onClose={() => { if (busy !== "move") setMove(null); }}
+    foot={<><button type="button" className="btn" disabled={busy === "move"} onClick={() => setMove(null)}>Cancel</button><button type="button" className="btn ink" disabled={busy === "move"} onClick={() => void saveMove()}>{busy === "move" ? <Spinner /> : "Move and text them"}</button></>}>
+    <label className="field"><span>New time</span><input type="datetime-local" value={move.start} step={900} disabled={busy === "move"} onChange={e => { setMove({ ...move, start: e.target.value }); setMoveError(""); }} /></label>
+    <p className="fine">Cinder updates the connected calendar and texts {first(move.name)} if they can receive texts.</p>
+    {moveError && <p className="err" role="alert">{moveError} {/Google Calendar/.test(moveError) && cal.connectUrl && <a className="link" href={cal.connectUrl} target="_blank" rel="noreferrer">Reconnect</a>}</p>}
   </Sheet>;
   const open = (b: Block) => { if (b.thread) { if (wide) setSel(s => s === b.thread ? null : b.thread!); else go.record(b.thread); } else if (b.link) window.open(b.link, "_blank", "noreferrer"); };
   const range = `${new Date(days[0] + "T12:00:00").toLocaleDateString("en-US", { month: "short", day: "numeric" })} to ${new Date(days[6] + "T12:00:00").toLocaleDateString("en-US", { month: "short", day: "numeric" })}`;
@@ -190,13 +209,13 @@ export function CalendarScreen({ d, biz, project, api, toast, reload, go, wide }
   if (!wide) {
     const list = blocks.filter(b => b.day === day).sort((a, b) => Number(b.allDay) - Number(a.allDay) || a.start - b.start);
     const strip = Array.from({ length: 14 }, (_, k) => { const x = new Date(Date.parse(today + "T12:00:00") + k * 86400000); return iso(x); });
-    return <div className="k-page">
+    return <div className="k-page k-agenda">
       <Head title="Calendar" icon="cal" sub={`${estWeek} ${estWeek === 1 ? "estimate" : "estimates"} this week`} actions={<>{crewPick}{route(day) && <a className="k-btn" href={route(day)!} target="_blank" rel="noreferrer"><Icon name="pin" size={14} />Route</a>}</>} />
       <div className="k-strip">{strip.map(dd => { const x = new Date(dd + "T12:00:00"); const n = blocks.filter(b => b.day === dd).length; return <button key={dd} type="button" className={"k-strip-d" + (dd === day ? " on" : "") + (dd === today ? " today" : "")} aria-pressed={dd === day} onClick={() => setDay(dd)}><small>{x.toLocaleDateString("en-US", { weekday: "short" })}</small><b>{x.getDate()}</b><i style={{ opacity: n ? 1 : 0 }} /></button>; })}</div>
       <div className="k-body" style={{ paddingTop: 12, gap: 16 }}>
         {outcomes}
         <Section title={day === today ? "Today" : new Date(day + "T12:00:00").toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric" })} sub={(() => { const n = list.length; return n ? `${n} ${n === 1 ? "visit" : "visits"}` : undefined; })()}>
-        {list.length ? <div className="k-list">{list.map(b => <div key={b.key} role="button" tabIndex={0} className="k-row" onClick={() => open(b)} onKeyDown={e => { if (e.key === "Enter") open(b); }}>
+        {list.length ? <div className="k-list">{list.map(b => <div key={b.key} role="button" tabIndex={0} className="k-row k-visit" onClick={() => open(b)} onKeyDown={e => { if (e.key === "Enter") open(b); }}>
           <span className="k-time">{b.allDay ? "All day" : clock(new Date(b.start).toISOString())}</span>
           <span className="k-row-m"><span className="k-row-t"><b>{b.title}</b><Tag tone={b.kind === "estimate" ? "blue" : b.kind === "install" ? "violet" : ""}>{b.kind === "estimate" ? "Estimate" : b.kind === "install" ? "Install" : b.kind === "visit" ? "Service visit" : "Your calendar"}</Tag></span><span className="k-row-s">{b.sub}</span></span>
           <span className="k-row-r">{b.kind === "estimate" && b.apptId && Date.parse(b.day + "T23:59:00") > Date.now() && <>{omw(b)}<button type="button" className="k-btn ic" aria-label="Move" title="Move" onClick={e => { e.stopPropagation(); askMove(b); }}><Icon name="clock" size={15} /></button></>}{b.kind === "install" && b.addr && <a className="k-btn ic" href={maps(b.addr)} target="_blank" rel="noreferrer" aria-label="Directions" title={b.addr} onClick={e => e.stopPropagation()}><Icon name="pin" size={15} /></a>}</span></div>)}</div>

@@ -8,10 +8,10 @@ import { Icon, Spinner, type Api, type Toast } from "./parts";
 type Msg = { who: "me" | "cinder"; text: string; sam?: boolean };
 const TRIES = ["How do I send a quote?", "Who owes me money?", "How do estimates get booked?", "What's waiting on me?"];
 
-export function Assist({ api, project, toast, owner }: { api: Api; project: string; toast: Toast; owner: string }) {
-  const [open, setOpen] = useState(false), [q, setQ] = useState(""), [msgs, setMsgs] = useState<Msg[]>([]), [busy, setBusy] = useState(false);
+export function Assist({ api, project, toast, owner, open, setOpen, showTrigger }: { api: Api; project: string; toast: Toast; owner: string; open: boolean; setOpen: React.Dispatch<React.SetStateAction<boolean>>; showTrigger: boolean }) {
+  const [q, setQ] = useState(""), [msgs, setMsgs] = useState<Msg[]>([]), [busy, setBusy] = useState(false);
   const list = useRef<HTMLDivElement>(null), input = useRef<HTMLTextAreaElement>(null);
-  useEffect(() => { const k = (e: KeyboardEvent) => { if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "j") { e.preventDefault(); setOpen(o => !o); } else if (e.key === "Escape") setOpen(false); }; addEventListener("keydown", k); return () => removeEventListener("keydown", k); }, []);
+  useEffect(() => { const k = (e: KeyboardEvent) => { if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "j") { e.preventDefault(); setOpen(o => !o); } else if (e.key === "Escape") setOpen(false); }; addEventListener("keydown", k); return () => removeEventListener("keydown", k); }, [setOpen]);
   useEffect(() => { if (open) setTimeout(() => input.current?.focus(), 60); }, [open]);
   useEffect(() => { list.current?.scrollTo({ top: list.current.scrollHeight, behavior: "smooth" }); }, [msgs, busy]);
   const ask = async (text: string) => {
@@ -39,7 +39,7 @@ export function Assist({ api, project, toast, owner }: { api: Api; project: stri
       <button type="submit" className="k-cmp-send" disabled={!q.trim() || busy} aria-label="Send"><Icon name="send" size={16} /></button></div>
   </form>;
   return <>
-    {!open && <button type="button" className="k-ask-fab" onClick={() => setOpen(true)} aria-label="Ask Cinder" title="Ask Cinder (⌘J)"><span className="k-ask-glyph" aria-hidden="true"><Icon name="bolt" size={13} /></span><span>Ask Cinder</span></button>}
+    {!open && showTrigger && <button type="button" className="k-ask-fab" onClick={() => setOpen(true)} aria-label="Ask Cinder" title="Ask Cinder (⌘J)"><span className="k-ask-glyph" aria-hidden="true"><Icon name="bolt" size={13} /></span><span>Ask Cinder</span></button>}
     {open && <><div className="k-ask-scrim" onClick={() => setOpen(false)} />
     <div className={"k-ask" + (msgs.length ? "" : " k-ask-empty")} role="dialog" aria-label="Ask Cinder">
       <header className="k-ask-h"><span className="k-ask-mark" aria-hidden="true"><Icon name="bolt" size={13} /></span><b>Ask Cinder</b>

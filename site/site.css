@@ -2,6 +2,8 @@
    True black, neutral greys, Geist throughout, quiet medium-weight headlines.
    One accent: the ember from the logo, used only for live moments and money. Never for decoration alone. */
 
+@import url("/design-tokens.css");
+
 @font-face { font-family: "Cinder Display"; src: url("/fonts/InterDisplay-SemiBold.woff") format("woff"); font-weight: 500 600; font-display: swap; }
 @font-face { font-family: "Cinder Display"; src: url("/fonts/InterDisplay-Bold.woff") format("woff"); font-weight: 700 800; font-display: swap; }
 @font-face { font-family: "Cinder Text"; src: url("/fonts/Inter-Regular.woff") format("woff"); font-weight: 300 400; font-display: swap; }
@@ -968,8 +970,5 @@ body { background: var(--night); color: var(--fog); }
 .watch .brand svg path[fill="#ededed"] { fill: #ededed; }
 /* The demo clip already shows a phone, so no second frame around it. */
 .demo-phone { border: 0 !important; border-radius: 20px !important; box-shadow: none !important; background: #f6f7f9 !important; aspect-ratio: 9 / 16; width: min(380px, 100%); }
-/* /watch is a dark full-screen film: keep its original dark tokens. */
-body.watch { --night: #131211; --night-2: #1a1917; --night-3: #221f1d; --line: #262321; --line-2: #33302c; --concrete: #8f8881; --fog: #b2aba3; --paper: #f3efe9; background: #131211; color: #b2aba3; }
-
 .cal-direct { margin: 12px 0 0; text-align: center; font-size: 14px; color: #6b6b6b; }
 .cal-direct a { color: inherit; text-decoration: underline; text-underline-offset: 3px; }

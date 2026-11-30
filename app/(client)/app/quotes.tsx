@@ -55,7 +55,7 @@ export function QuotesScreen({ d, go, wide, biz }: { d: Data; go: Go; wide: bool
   const cand = board.filter(c => (c.stage === "new" || c.stage === "booked") && !c.pastCustomer);
   const current = board.find(c => c.id === sel) ?? waiting.sort((a, b) => (b.quote?.views ?? 0) - (a.quote?.views ?? 0))[0] ?? drafts[0] ?? approved[0] ?? null;
   if (table) return <><QuotesList d={d} go={go} wide={wide} biz={biz} /><div style={{ padding: "0 36px 24px" }}><button type="button" className="btn ghost" onClick={() => setTable(false)}>Back to the quote view</button></div></>;
-  const Row = ({ c, right, tag }: { c: Card; right: React.ReactNode; tag?: React.ReactNode }) => <button type="button" className={"k-row" + (wide && current?.id === c.id ? " sel" : "")} onClick={() => wide ? setSel(c.id) : go.quote(c.id)}>
+  const Row = ({ c, right, tag }: { c: Card; right: React.ReactNode; tag?: React.ReactNode }) => <button type="button" className={"k-row" + (wide && current?.id === c.id ? " sel" : "")} aria-pressed={wide ? current?.id === c.id : undefined} onClick={() => wide ? setSel(c.id) : go.quote(c.id)}>
     <Av name={c.name || c.phone} />
     <span className="k-row-m"><span className="k-row-t"><b>{c.name || fmtPhone(c.phone)}</b>{tag}</span><span className="k-row-s">{line(c) || "No details yet"}</span></span>
     <span className="k-row-r" style={{ flexDirection: "column", alignItems: "flex-end", gap: 3 }}>{right}</span></button>;
@@ -116,7 +116,7 @@ function QuoteDetail({ c, d, go }: { c: Card; d: Data; go: Go }) {
       {q?.views ? <Tag tone="amber">Opened {q.views}×</Tag> : q?.linked ? <Tag>Not opened yet</Tag> : q ? <Tag tone="amber">Draft</Tag> : null}
       <button type="button" className="k-btn sm" onClick={() => go.quote(c.id)}>Open quote</button></div>
     <div className="k-qd-b">
-      <div className="k-opts">{(opts.length ? opts : [{ t: "Total", total: amountOf(c) }]).map((o, i) => <div key={o.t} className={"k-opt" + (i === 0 ? " on" : "")}><span>{o.t}</span><b>{usd(o.total)}</b>
+      <div className="k-opts">{(opts.length ? opts : [{ t: "Total", total: amountOf(c) }]).map(o => <div key={o.t} className="k-opt"><span>{o.t}</span><b>{usd(o.total)}</b>
         {opts.length > 0 && <small>{chosen(items, { tier: o.t, addons: [] }).filter(x => !x.name.match(/^Walk gate|Tear-out/)).map(x => x.name).join(", ").slice(0, 70)}</small>}</div>)}</div>
       {q?.deposit ? <div className="k-prop" style={{ marginTop: 8 }}><span className="k-prop-l"><Icon name="dollar" size={14} />Deposit</span><span className="k-prop-v">{usd(q.deposit)} to hold the date, paid by card when they approve</span></div> : null}
       {timeline.length > 0 && <div className="k-steps"><h3>Follow-ups <small>stop the moment they answer</small></h3>

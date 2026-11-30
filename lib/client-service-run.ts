@@ -4,7 +4,8 @@ import { autoOn } from "./automation-catalog";
 import { randomBytes } from "node:crypto";
 import type { NeonQueryFunction } from "@neondatabase/serverless";
 import { cleanItems, totals, dollars, type Item } from "@/lib/billing";
-import { inTextingHours } from "@/lib/client-runtime";
+import { digits10, inTextingHours } from "@/lib/client-runtime";
+import { parseTeam } from "@/lib/crm";
 import { alertOwner, appOrigin, clientById, sendToCustomer, type Client } from "@/lib/client-runtime-run";
 import { sendInvoice } from "@/lib/client-billing-run";
 import { qboSyncInvoice } from "@/lib/qbo";
@@ -48,6 +49,16 @@ export async function loadPlans(sql: Sql, c: Client): Promise<Plan[]> {
     FROM public.client_plans p JOIN public.client_threads t ON t.id = p.thread_id
     WHERE p.project_id = ${c.projectId}::uuid ORDER BY (p.status = 'active') DESC, p.next_on NULLS LAST, p.created_at DESC LIMIT 300` as Record<string, unknown>[];
   return rows.map(asPlan);
+}
+
+export async function assignPlanCrew(sql: Sql, c: Client, plan: string, thread: string, member: string, expected: { member: string; day: string; time: string | null }) {
+  const person = parseTeam(c.setup.team).find(m => digits10(m.cell) === digits10(member));
+  if (!person) return { ok: false, error: "That person isn't on your team." };
+  const changed = await sql`UPDATE public.client_plans SET crew_member = ${person.cell}, updated_at = now()
+    WHERE id = ${plan}::uuid AND thread_id = ${thread}::uuid AND project_id = ${c.projectId}::uuid AND status = 'active'
+      AND crew_member = ${expected.member} AND next_on = ${expected.day}::date AND visit_time IS NOT DISTINCT FROM ${expected.time}::text
+    RETURNING id`;
+  return changed.length ? { ok: true } : { ok: false, stale: true, error: "The assignment or visit changed. Reopen it to review the latest schedule." };
 }
 /** A new plan for a customer, or changes to one. Changing the first visit day moves the next visit. */
 export async function savePlan(sql: Sql, c: Client, threadId: string, planId: string | undefined, input: unknown): Promise<{ ok: boolean; id?: string; error?: string }> {

@@ -23,8 +23,8 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600;700&family=Inter:wght@400;500;600&display=swap">
 <link rel="stylesheet" href="/site.css">
 <style>
-html, body { margin: 0; height: 100%; background: #131211; overflow: hidden; }
-body.watch { font-family: var(--sans); -webkit-font-smoothing: antialiased; color: var(--paper); }
+html, body { margin: 0; height: 100%; background: var(--c-canvas); overflow: clip; }
+body.watch { position: fixed; inset: 0; contain: layout paint; font-family: var(--sans); -webkit-font-smoothing: antialiased; color: var(--paper); }
 .wstage { position: absolute; left: 0; top: 0; transform-origin: 0 0; overflow: hidden; background: #131211; visibility: hidden; } /* shown once scaled to fit: no layout shift */
 /* Vertical: social safe zones. Nothing in the bottom 380px or the right 140px. */
 .wstage[data-l="v"] { width: 1080px; height: 1920px; --l: 90px; --r: 140px; --top: 92px; --bot: 380px; }
@@ -112,10 +112,10 @@ body.watch { font-family: var(--sans); -webkit-font-smoothing: antialiased; colo
 /* ---------- 2026-11: the new look, same as the homepage ----------
    Off-white page, near-black type, Inter Tight headlines with a grey second voice, a near-black pill button.
    The phone stays the one dark object; inside it, Messages is light, like a real iPhone. */
-html, body { background: #f6f7f9; }
-body.watch { --night: #f6f7f9; --night-2: #fff; --night-3: #eef0f3; --line: rgba(18,20,23,.08); --line-2: rgba(18,20,23,.15);
-  --concrete: #80858d; --fog: #4a4f57; --paper: #121417; --spark: #121417; background: #f6f7f9; color: #4a4f57; }
-.wstage { background: #f6f7f9; }
+html, body { background: var(--c-canvas); }
+body.watch { --night: var(--c-canvas); --night-2: var(--c-white); --night-3: var(--c-rail); --line: var(--c-line); --line-2: var(--c-line-strong);
+  --concrete: var(--c-quiet); --fog: var(--c-muted); --paper: var(--c-ink); --spark: var(--c-blue); background: var(--night); color: var(--fog); }
+.wstage { background: var(--c-canvas); }
 .w-top { color: #80858d; }
 .w-top .logo svg path { fill: #1c1d1f; }
 .lbl { gap: 12px; color: #666c76; font-weight: 500; text-transform: none; letter-spacing: -.005em; }
@@ -126,7 +126,7 @@ body.watch { --night: #f6f7f9; --night-2: #fff; --night-3: #eef0f3; --line: rgba
 .big { font-family: "Inter Tight", "Inter Display", Inter, sans-serif; font-stretch: normal; font-weight: 600; letter-spacing: -.035em; line-height: 1.04; color: #121417; }
 .big .two { color: #80858d; }
 .sub { color: #4a4f57; font-weight: 400; }
-.w-cta { border-radius: 999px; background: #121417; color: #fff; font-weight: 500; }
+.w-cta { border-radius: var(--c-control); background: var(--c-ink); color: var(--c-white); font-weight: 500; }
 .w-social { border-color: rgba(18,20,23,.12); background: #fff; color: #121417; box-shadow: 0 1px 2px rgba(18,20,23,.04), 0 20px 40px -28px rgba(18,20,23,.25); }
 .w-social b { color: #121417; }
 .w-url2, .w-src { color: #666c76; }

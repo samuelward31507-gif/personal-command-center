@@ -9,7 +9,7 @@ export type AutoGroup = { key: string; name: string; items: AutoItem[] };
 
 export const AUTOMATIONS: AutoGroup[] = [
   { key: "front", name: "Front desk", items: [
-    { key: "answering", name: "Answering", does: "Every call and message gets a reply in seconds.", needs: "number" },
+    { key: "answering", name: "Answering", does: "Cinder replies to missed calls, texts and new form leads.", needs: "number" },
     { key: "phone_agent", name: "Phone agent", does: "A voice assistant picks up when you can't.", needs: "sam" },
     { key: "web_chat", name: "Website chat", does: "Visitors get an answer while they're still on the page." },
     { key: "dms", name: "Messages and DMs", does: "Facebook, Instagram and Google messages, answered.", needs: "sam" },
@@ -25,18 +25,18 @@ export const AUTOMATIONS: AutoGroup[] = [
   { key: "quotes", name: "Quotes", items: [
     { key: "estimates", name: "Estimates", does: "The estimate goes out the same day." },
     { key: "proposals", name: "Proposals", does: "A proposal that looks like you spent an hour on it." },
-    { key: "follow_up", name: "Follow-up", does: "Every quote and invoice gets chased until it's settled.", needs: "number" },
+    { key: "follow_up", name: "Follow-up", does: "Cinder follows up on quiet leads, open quotes and overdue invoices.", needs: "number" },
   ] },
   { key: "money", name: "Money", items: [
-    { key: "invoices", name: "Invoices", does: "Invoices go out and get chased.", needs: "payLink" },
+    { key: "invoices", name: "Invoices", does: "Cinder applies late fees when you have them set up." },
     { key: "bookkeeping", name: "Bookkeeping prep", does: "Receipts sorted before your accountant asks.", needs: "quickbooks" },
   ] },
   { key: "after", name: "After the job", items: [
     { key: "reviews", name: "Reviews", does: "Every happy customer gets asked for a review.", needs: "reviewLink" },
     { key: "review_replies", name: "Review replies", does: "Every review gets a reply.", needs: "sam" },
-    { key: "winbacks", name: "Win-backs", does: "About a year after their job, past customers who agreed to offers get a check-in text from you. Starts off; turn it on when you want it." },
-    { key: "service_reminders", name: "Service reminders", does: "Customers get reminded when it's time again." },
-    { key: "referrals", name: "Referrals", does: "Ten days after a job, customers who agreed to offers get one text asking who else could use you. Starts off; turn it on when you want it." },
+    { key: "winbacks", name: "Win-backs", does: "About a year after their job, past customers who agreed to offers get a check-in text from you. Starts off. Turn it on when you want it.", needs: "number" },
+    { key: "service_reminders", name: "Service reminders", does: "Cinder reminds customers about service-plan visits and repeat service.", needs: "number" },
+    { key: "referrals", name: "Referrals", does: "Ten days after you record a job as done, customers who agreed to offers get one text asking who else could use you. Starts off. Turn it on when you want it.", needs: "number" },
     { key: "campaigns", name: "Email and text campaigns", does: "Your own list, put to work." },
   ] },
   { key: "found", name: "Getting found", items: [

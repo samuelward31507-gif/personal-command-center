@@ -4,7 +4,8 @@ import { sendSms } from "@/lib/twilio";
 import { sendCustomerEmail } from "@/lib/client-email";
 import { quoteUrl } from "@/lib/client-runtime-run";
 import { invoiceUrl } from "@/lib/client-billing-run";
-import { cleanOwnerSetup } from "@/lib/crm";
+import { cleanDate, cleanOwnerSetup } from "@/lib/crm";
+import { readModules } from "@/lib/automation-catalog";
 import { parseAmount } from "@/lib/client-schedule";
 import { digits10 } from "@/lib/client-runtime";
 import { sendAlert } from "@/lib/notify";
@@ -18,10 +19,10 @@ import { deleteOrder, saveOrder, setOrderStatus } from "@/lib/client-orders-run"
 import { measureOrder, measureQuote, saveFenceTypes, saveMeasure } from "@/lib/client-measure-run";
 import { savePaperwork } from "@/lib/client-records-run";
 import { addFile, removeEquipment, removeFile, saveEquipment, saveTask, serviceEquipment, setTask } from "@/lib/client-records-run";
-import { setPhone, addLead, addPhoto, assignCrew, importCustomers, moveStage, removePhoto, saveCard, saveOwnerSetup, setJobCosts, setJobStep, setReminder } from "@/lib/client-crm-run";
+import { setPhone, addLead, addPhoto, assignCrew, importCustomers, moveStage, removePhoto, saveCard, saveOwnerSetup, setJobCosts, setJobStep, setReminder, type CrewAssignmentSnapshot } from "@/lib/client-crm-run";
 import { reviewNow, sendQuoteLink, sendWinback } from "@/lib/client-close-run";
-import { createInvoice, deletePayment, deleteRefund, recordDeposit, recordPayment, recordRefund, undoDeposit, saveInvoice, saveQuoteLines, scheduleInstall, sendInvoice, setInvoice } from "@/lib/client-billing-run";
-import { clockIn, clockOut, editTime, planVisit, saveChangeOrder, savePlan, sendChangeOrder, setChangeOrder, setPlan } from "@/lib/client-service-run";
+import { closeOutJob, createInvoice, deletePayment, deleteRefund, recordDeposit, recordPayment, recordRefund, undoDeposit, saveInvoice, saveQuoteLines, scheduleInstall, sendInvoice, setInvoice } from "@/lib/client-billing-run";
+import { assignPlanCrew, clockIn, clockOut, editTime, planVisit, saveChangeOrder, savePlan, sendChangeOrder, setChangeOrder, setPlan } from "@/lib/client-service-run";
 import { portalLink, saveSignoff } from "@/lib/client-portal-run";
 import { saveProperty, setChecklist, tickChecklist } from "@/lib/client-parity-run";
 import { qboSyncAll } from "@/lib/qbo";
@@ -59,7 +60,8 @@ async function handle(req: Request) {
     link?: boolean; note?: string; install?: string | null; send?: boolean;
     items?: unknown; tax?: unknown; time?: string | null; days?: number; invoice?: string; what?: string; due?: string | null; step?: string; done?: boolean; on?: string; costs?: unknown;
     rows?: unknown; as?: unknown; consent?: unknown; from?: unknown; reason?: string; message?: string; deposit?: unknown; crew?: string; start?: string; question?: string; email?: string; at?: string | null; method?: string; payment?: string; data?: string; kind?: string; caption?: string; photo?: string; member?: string;
-    plan?: string; input?: unknown; skip?: boolean; tags?: unknown; referredBy?: unknown; tag?: string; custom?: unknown; percent?: number; rest?: boolean; statement?: boolean; co?: string; entry?: string; end?: string | null; remove?: boolean };
+    plan?: string; input?: unknown; skip?: boolean; tags?: unknown; referredBy?: unknown; tag?: string; custom?: unknown; percent?: number; rest?: boolean; statement?: boolean; co?: string; entry?: string; end?: string | null; remove?: boolean;
+    expected?: { member?: unknown; day?: unknown; time?: unknown; days?: unknown; startsAt?: unknown; appointmentMember?: unknown } };
   try {
     const sql = db();
     const c = await clientFor(sql, s, b.p);
@@ -90,12 +92,8 @@ async function handle(req: Request) {
       if (!b.thread || !UUID.test(b.thread)) return json({ error: "Which job?" }, 400);
       const r = await saveSignoff(sql, c, b.thread, b.input, member);
       if (!r.ok) return json({ error: r.error }, 400);
-      // The owner's choice at sign-off: the Google review ask now, and the invoice texted now (the job's done).
-      const o = (b.input && typeof b.input === "object" ? b.input : {}) as { review?: boolean; invoice?: boolean };
-      let review = "", invoice = "";
-      if (o.review) { const rv = await reviewNow(sql, c, b.thread); review = rv.ok ? "sent" : rv.error ?? ""; }
-      if (o.invoice && s.role !== "crew") { const inv = await createInvoice(sql, c, b.thread); if (inv.ok && inv.invoice) { const sent = await sendInvoice(sql, c, inv.invoice.id); invoice = sent.sent ? "sent" : sent.warn ?? sent.error ?? ""; } else invoice = inv.error ?? ""; }
-      return json({ ok: true, id: r.id, review, invoice });
+      const closeout = await closeOutJob(sql, c, b.thread).catch(() => ({ invoice: "needs_attention" }));
+      return json({ ok: true, id: r.id, closeout });
     }
     // The job's checklist: picked by the owner, ticked on the job by whoever's there.
     if (b.action === "checktick") {
@@ -173,7 +171,10 @@ async function handle(req: Request) {
     if (b.action === "invoicesave" || b.action === "invoicesend" || b.action === "invoiceset") {
       if (!b.invoice || !UUID.test(b.invoice)) return json({ error: "Which invoice?" }, 400);
       if (b.action === "invoicesave") { const r = await saveInvoice(sql, c, b.invoice, { items: b.items, tax: b.tax, note: b.note, due: b.due }); return r.ok ? json({ ok: true }) : json({ error: r.error }, 409); }
-      if (b.action === "invoicesend") { const r = await sendInvoice(sql, c, b.invoice); return r.ok ? json({ ok: true, sent: r.sent, link: r.url ?? "", warn: r.warn ?? "" }) : json({ error: r.error }, 409); }
+      if (b.action === "invoicesend") {
+        const r = await sendInvoice(sql, c, b.invoice, b.send !== false);
+        return r.ok || r.url ? json({ ok: true, sent: r.sent, link: r.url ?? "", warn: r.warn ?? r.error ?? "" }) : json({ error: r.error }, 409);
+      }
       const what = String(b.what);
       if (!["paid", "unpaid", "void", "pause", "resume"].includes(what)) return json({ error: "Unknown change." }, 400);
       const r = await setInvoice(sql, c, b.invoice, what as "paid");
@@ -187,7 +188,9 @@ async function handle(req: Request) {
       // "Deposit in" records the quote's deposit as money in, so Paid and the job's invoice come out right.
       let deposit: number | null = null;
       if (b.step === "deposit" && s.role !== "crew") { if (b.done) deposit = (await recordDeposit(sql, c, b.thread, b.on))?.amount ?? null; else await undoDeposit(sql, c, b.thread); }
-      return json({ ok: true, job: r.job, deposit });
+      const closeout = b.done && (b.step === "installed" || b.step === "walk")
+        ? await closeOutJob(sql, c, b.thread).catch(() => ({ invoice: "needs_attention" })) : undefined;
+      return json({ ok: true, job: r.job, deposit, closeout });
     }
     // Service plans: a visit every N weeks or months, reminded the day before and invoiced after each visit.
     if (b.action === "plan") {
@@ -356,6 +359,31 @@ async function handle(req: Request) {
       const r = await assignCrew(sql, c, b.thread, b.member ?? "", (to, body) => sendSms(to, c.setup.texting_number || "", body));
       return r.ok ? json({ ok: true, texted: r.texted }) : json({ error: r.error }, 400);
     }
+    if (b.action === "dispatchassign") {
+      const modules = readModules(c.setup);
+      if (!modules.has("team") || (b.plan && !modules.has("after"))) return json({ error: "Dispatch is unavailable for this workspace." }, 403);
+      const expected = b.expected;
+      if (typeof b.member !== "string" || digits10(b.member).length !== 10 || typeof expected?.member !== "string") return json({ error: "Pick a team member." }, 400);
+      const day = cleanDate(expected.day);
+      const time = typeof expected.time === "string" ? expected.time : null;
+      if (!b.thread || !UUID.test(b.thread)) return json({ error: "Which job?" }, 400);
+      if (b.plan) {
+        if (!UUID.test(b.plan) || !day) return json({ error: "Which service plan?" }, 400);
+        const r = await assignPlanCrew(sql, c, b.plan, b.thread, b.member, { member: expected.member, day, time });
+        return r.ok ? json({ ok: true }) : json({ error: r.error }, r.stale ? 409 : 400);
+      }
+      const snapshot: CrewAssignmentSnapshot = { member: expected.member };
+      if (b.appt) {
+        if (!modules.has("calendar") || !UUID.test(b.appt) || typeof expected.startsAt !== "string" || !Number.isFinite(Date.parse(expected.startsAt)) || typeof expected.appointmentMember !== "string") return json({ error: "Which estimate?" }, 400);
+        snapshot.estimate = { id: b.appt, start: new Date(expected.startsAt).toISOString(), member: expected.appointmentMember };
+      } else {
+        if (!day || typeof expected.days !== "number" || !Number.isInteger(expected.days) || expected.days < 1 || expected.days > 14) return json({ error: "Which install?" }, 400);
+        snapshot.install = { day, time, days: expected.days };
+      }
+      const notify = b.send === true ? (to: string, body: string) => sendSms(to, c.setup.texting_number || "", body) : null;
+      const r = await assignCrew(sql, c, b.thread, b.member, notify, snapshot);
+      return r.ok ? json({ ok: true, texted: r.texted }) : json({ error: r.error }, r.stale ? 409 : 400);
+    }
     if (b.action === "emailquote" || b.action === "emailinvoice") {
       const quote = b.action === "emailquote";
       const [row] = quote
@@ -421,7 +449,7 @@ async function handle(req: Request) {
     if (b.action === "reschedule") {
       if (!b.appt || !UUID.test(b.appt)) return json({ error: "Which estimate?" }, 400);
       const r = await rescheduleAppointment(sql, c, b.appt, String(b.start ?? ""));
-      return r.ok ? json({ ok: true, texted: r.texted, when: r.when }) : json({ error: r.error }, 409);
+      return r.ok ? json({ ok: true, texted: r.texted, when: r.when, unchanged: r.unchanged }) : json({ error: r.error }, 409);
     }
     if (b.action === "preview") {
       // The owner tries the agent with unsaved settings. Nothing is stored and nobody is texted.
@@ -528,7 +556,7 @@ async function handle(req: Request) {
 export async function POST(req: Request) {
   const body = await req.clone().json().catch(() => ({})) as Record<string, unknown>;
   const res = await handle(req);
-  const action = String(body.action ?? "");
+  const action = body.action === "invoicesend" && body.send === false ? "invoicelink" : String(body.action ?? "");
   if (res.ok && LOGGED[action]) {
     try {
       const s = appSession(req);

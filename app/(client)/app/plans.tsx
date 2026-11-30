@@ -1,8 +1,10 @@
 "use client";
 
+import { isGeneratorTrade } from "@/lib/crm";
+
 // Service plans: repeat work on a schedule (pool service every week, a seal every spring, gutters twice a year).
 // The app reminds the customer the day before, and "Visit done" logs it and texts the invoice for that visit.
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { dollars, totals, type Item } from "@/lib/billing";
 import { everyLabel, monthlyValue, PLAN_PRESETS, visitDays, type Plan, type PlanUnit } from "@/lib/service";
 import { Kpis, PageHead, Guide } from "./charts";
@@ -27,7 +29,7 @@ const visitDone = (p: Plan) => (r: { sent?: boolean; warn?: string; next?: strin
   `${first(p.customer)}'s visit is logged.${r.invoice ? r.sent ? ` Invoice for ${dollars(p.total)} texted.` : ` Invoice drafted${r.warn ? `: ${r.warn}` : "."}` : ""}${r.next ? ` Next visit ${dateLabel(r.next)}.` : " That was the last visit."}`;
 
 /** Jobs, Service plans: every plan, what it brings in a month, and the visits coming up. */
-export function PlansScreen({ d, project, api, toast, reload, go }: { d: Data; project: string; api: Api; toast: Toast; reload: () => Promise<void>; go: Go }) {
+export function PlansScreen({ d, project, api, toast, reload, go, focusPlan }: { d: Data; project: string; api: Api; toast: Toast; reload: () => Promise<void>; go: Go; focusPlan?: string }) {
   const plans = d.plans ?? [], today = todayIso(), weekEnd = addDays(today, 6);
   const active = plans.filter(p => p.status === "active");
   const mrr = active.reduce((a, p) => a + monthlyValue(p), 0);
@@ -37,11 +39,25 @@ export function PlansScreen({ d, project, api, toast, reload, go }: { d: Data; p
   const [arm, setArm] = useArm();
   const { busy, act } = useAct(project, api, toast, reload);
   const crew = d.role === "crew";
+  const selected = plans.find(p => p.id === focusPlan);
+  const selectedHeading = useRef<HTMLHeadingElement>(null);
+  useEffect(() => { if (focusPlan) selectedHeading.current?.focus(); }, [focusPlan]);
+  const canLogVisit = (p: Plan) => p.status === "active" && !!p.next_on && p.next_on <= weekEnd;
+  const visitActions = (p: Plan) => canLogVisit(p) ? <span className="acts-row k-plan-actions">
+    <button type="button" className="btn sm ghost" disabled={!!busy} onClick={() => void act("skip" + p.id, { action: "visit", plan: p.id, skip: true }, "Skipped. Next visit moves on.")}>Skip</button>
+    <button type="button" className={"btn sm" + (arm === p.id ? " ink" : "")} disabled={!!busy} onClick={() => { if (arm === p.id) void act("v" + p.id, { action: "visit", plan: p.id }, visitDone(p)); else setArm(p.id); }}>{busy === "v" + p.id ? <Spinner /> : arm === p.id ? (p.invoice ? "Tap: done, invoice it" : "Tap again") : "Visit done"}</button>
+  </span> : !crew && <button type="button" className="btn sm ghost" onClick={() => setSheet({ thread: p.thread_id, plan: p })}>Edit</button>;
   return <div className="k-page k-legacy">
     <PageHead icon="clock" color="#0fa3a3" title="Service plans" sub={active.length ? `${active.length} active, ${usd(mrr)} a month coming back.` : "Repeat work on a schedule, reminded and invoiced for you."}
       actions={!crew ? <button type="button" className="btn ink" onClick={() => setSheet({})}><Icon name="plus" size={14} />New plan</button> : undefined} />
     <div className="dash">
-      {plans.length ? <>
+      {selected ? <section className="panel flat k-team-selected" aria-label="Selected service plan">
+        <div className="panel-h"><h2 ref={selectedHeading} tabIndex={-1}>{selected.name}</h2></div>
+        <div className="panel-b"><p>{selected.customer || fmtPhone(selected.phone)}{selected.next_on ? ` · ${dateLabel(selected.next_on)}` : ""}</p>
+          <div className="acts-row">{visitActions(selected)}
+            {!crew && canLogVisit(selected) && <button type="button" className="btn sm" onClick={() => setSheet({ thread: selected.thread_id, plan: selected })}>Edit plan</button>}
+            <button type="button" className="btn sm" onClick={() => go.tab("team")}>Back to Team</button></div></div>
+      </section> : plans.length ? <>
         <Kpis quiet items={[
           { label: "Visits this week", value: String(week), sub: week ? "reminded the day before" : "none booked" },
           { label: "Due now", value: String(due.length), sub: due.length ? "mark done or skip" : "nothing waiting", tone: due.length ? "warn" : "" },
@@ -63,7 +79,7 @@ export function PlansScreen({ d, project, api, toast, reload, go }: { d: Data; p
           <div className="panel-h"><h2>Every plan</h2><small>next visit first</small></div>
           <div className="panel-b flush">
             <table className="tbl plans-tbl"><colgroup><col style={{ width: 200 }} /><col /><col style={{ width: 132 }} /><col style={{ width: 140 }} /><col style={{ width: 92 }} /><col style={{ width: 84 }} /><col style={{ width: 236 }} /></colgroup><thead><tr><th>Customer</th><th>Plan</th><th>How often</th><th>Next visit</th><th className="right">Per visit</th><th className="right">A month</th><th /></tr></thead>
-              <tbody>{plans.map(p => { const late = p.status === "active" && !!p.next_on && p.next_on < today, now = p.status === "active" && !!p.next_on && p.next_on <= weekEnd;
+              <tbody>{plans.map(p => { const late = p.status === "active" && !!p.next_on && p.next_on < today;
                 return <tr key={p.id} onClick={() => go.record(p.thread_id)}>
                   <td><span className="name"><Avatar name={p.customer || fmtPhone(p.phone)} size="sm" /><b>{p.customer || fmtPhone(p.phone)}</b></span></td>
                   <td><span className="t2"><b>{p.name}</b><small>{[p.crew_member ? crewName(d, p.crew_member) : "", p.remind ? "reminder text" : "", p.invoice ? "invoice each visit" : ""].filter(Boolean).join(", ")}</small></span></td>
@@ -71,10 +87,7 @@ export function PlansScreen({ d, project, api, toast, reload, go }: { d: Data; p
                   <td>{p.status !== "active" ? <span className="mut">{p.status === "paused" ? "Paused" : "Ended"}</span> : <span className={late ? "bad" : ""}>{p.next_on ? `${dateLabel(p.next_on)}${p.time ? ", " + clock12(p.time) : ""}` : "–"}{late ? <small className="bad"> late</small> : null}</span>}</td>
                   <td className="num">{crew ? "–" : dollars(p.total)}</td>
                   <td className="num mut">{crew ? "–" : usd(monthlyValue(p))}</td>
-                  <td className="acts" onClick={e => e.stopPropagation()}>{now && <span className="acts-row" style={{ flexWrap: "nowrap", justifyContent: "flex-end" }}>
-                    <button type="button" className="btn sm ghost" disabled={!!busy} onClick={() => void act("skip" + p.id, { action: "visit", plan: p.id, skip: true }, `Skipped. Next visit moves on.`)}>Skip</button>
-                    <button type="button" className={"btn sm" + (arm === p.id ? " ink" : "")} disabled={!!busy} onClick={() => { if (arm === p.id) void act("v" + p.id, { action: "visit", plan: p.id }, visitDone(p)); else setArm(p.id); }}>{busy === "v" + p.id ? <Spinner /> : arm === p.id ? (p.invoice ? "Tap: done, invoice it" : "Tap again") : "Visit done"}</button>
-                  </span>}{!crew && !now && <button type="button" className="btn sm ghost" onClick={() => setSheet({ thread: p.thread_id, plan: p })}>Edit</button>}</td>
+                  <td className="acts" onClick={e => e.stopPropagation()}>{visitActions(p)}</td>
                 </tr>; })}</tbody></table>
           </div>
         </section>
@@ -94,9 +107,11 @@ const clock12 = (t: string) => { const [h, m] = t.split(":").map(Number); return
 export function PlanSheet({ d, thread: thread0, plan, project, api, toast, reload, onClose }: { d: Data; thread?: string; plan?: Plan; project: string; api: Api; toast: Toast; reload: () => Promise<void>; onClose: () => void }) {
   const people = (() => { const m = new Map<string, string>(); for (const c of d.board ?? []) m.set(c.id, c.name || fmtPhone(c.phone)); for (const c of d.customers ?? []) if (!m.has(c.id)) m.set(c.id, c.name || fmtPhone(c.phone)); return [...m.entries()].sort((a, b) => a[1].localeCompare(b[1])); })();
   const [thread, setThread] = useState(thread0 ?? "");
-  const [name, setName] = useState(plan?.name ?? ""), [items, setItemsRaw] = useState<Item[]>(plan?.items.length ? plan.items : [{ name: "Service visit", qty: 1, unit: "", price: 0 }]);
+  const generator = isGeneratorTrade(d.setup?.trade);
+  const planName = generator ? "Annual generator maintenance" : "";
+  const [name, setName] = useState(plan?.name ?? planName), [items, setItemsRaw] = useState<Item[]>(plan?.items.length ? plan.items : [{ name: generator ? "Generator maintenance visit" : "Service visit", qty: 1, unit: "", price: 0 }]);
   const [tax, setTax] = useState<number>(plan ? plan.tax_rate : Number(d.setup?.tax_rate) || 0);
-  const [every, setEvery] = useState(String(plan?.every ?? 1)), [unit, setUnit] = useState<PlanUnit>(plan?.unit ?? "month");
+  const [every, setEvery] = useState(String(plan?.every ?? (generator ? 12 : 1))), [unit, setUnit] = useState<PlanUnit>(plan?.unit ?? "month");
   const [next, setNext] = useState(plan?.next_on ?? addDays(todayIso(), 7)), [time, setTime] = useState(plan?.time ?? ""), [ends, setEnds] = useState(plan?.ends_on ?? "");
   const [remind, setRemind] = useState(plan?.remind ?? true), [invoice, setInvoice] = useState(plan?.invoice ?? true), [member, setMember] = useState(plan?.crew_member ?? "");
   const [busy, setBusy] = useState(""), [arm, setArm] = useArm();

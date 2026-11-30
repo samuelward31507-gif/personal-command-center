@@ -88,6 +88,8 @@ export const LOGGED: Record<string, string> = {
   setup: "Changed settings", winback: "Sent a group text", import: "Imported customers", timeedit: "Fixed a time entry", outcome: "Logged an estimate's outcome",
   reschedule: "Moved an estimate", setphone: "Added a phone number", mailadd: "Added a lead from email", portallink: "Sent a customer their page", photoreport: "Sent a photo report",
   reviewnow: "Asked for a review", changeorder: "Saved a change order", plan: "Saved a service plan", task: "Added a to-do",
+  dispatchassign: "Assigned crew from Dispatch",
+  invoicelink: "Issued an invoice link",
 };
 /** The short detail kept with a log line: the stage, the status, which settings changed. Never message text or money details. */
 export function activityDetail(action: string, b: Record<string, unknown>): string {
@@ -95,6 +97,7 @@ export function activityDetail(action: string, b: Record<string, unknown>): stri
   if (action === "status") return String(b.status ?? "");
   if (action === "invoiceset") return String(b.what ?? "");
   if (action === "orderstatus") return String(b.status ?? "");
+  if (action === "dispatchassign") return b.plan ? "Service plan" : b.appt ? "Estimate" : "Install";
   if (action === "setup" && b.setup && typeof b.setup === "object") return Object.keys(b.setup as object).filter(k => !/link|token|cell|phone/i.test(k)).slice(0, 8).join(", ");
   if (action === "winback") return b.tag ? `tag: ${String(b.tag).slice(0, 30)}` : "past customers";
   return "";

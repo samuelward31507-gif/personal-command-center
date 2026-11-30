@@ -2,7 +2,9 @@
 // and a ballpark worked out from the owner's own prices (never invented by the AI).
 // Pure functions only: the app, the server routes and the texting engine all share them.
 
-export const TRADES = ["Fence", "Pool", "Contractor", "Auto detailing", "Carpet cleaning", "Exterior cleaning", "Other"] as const;
+export const TRADES = ["Fence", "Generator", "Pool", "Contractor", "Auto detailing", "Carpet cleaning", "Exterior cleaning", "Other"] as const;
+
+export const isGeneratorTrade = (trade?: string) => /generat|standby/i.test(trade ?? "");
 
 export type JobField = { key: string; label: string; kind: "number" | "text" | "choice"; unit?: string; options?: readonly string[]; ask: string };
 const ADDRESS: JobField = { key: "address", label: "Address", kind: "text", ask: "the address or neighborhood" };
@@ -16,6 +18,12 @@ export function jobFields(trade?: string): JobField[] {
     { key: "height", label: "Height", kind: "choice", options: ["4 ft", "5 ft", "6 ft", "8 ft"], ask: "the height" },
     { key: "gates", label: "Gates", kind: "number", ask: "how many gates" },
     { key: "hoa", label: "HOA", kind: "choice", options: ["Yes", "No"], ask: "whether they're in an HOA" },
+    ADDRESS,
+  ];
+  if (isGeneratorTrade(t)) return [
+    { key: "job", label: "Work needed", kind: "text", ask: "whether they need a new generator, a repair, or routine maintenance" },
+    { key: "size", label: "System size", kind: "text", ask: "the generator size or how much of the property needs backup power" },
+    { key: "fuel", label: "Fuel", kind: "text", ask: "whether the generator uses natural gas, propane, or another fuel" },
     ADDRESS,
   ];
   if (t === "auto detailing") return [
@@ -258,6 +266,7 @@ export function cleanOwnerSetup(input: unknown): Record<string, string> {
   if (r.nudge_hours !== undefined) out.nudge_hours = parseDayList(r.nudge_hours, 3, 168).join(",");
   if (r.dnt !== undefined) out.dnt = parseDnt(r.dnt).join(",");
   if (r.team !== undefined) out.team = JSON.stringify(parseTeam(r.team));
+  for (const key of ["closeout_invoice", "closeout_photo", "closeout_signoff"]) pick(key, ["yes", "no"]);
   pick("monthly_report", ["", "yes", "no"]); pick("booking_page", ["", "yes", "no"]); pick("review_on_paid", ["", "yes", "no"]); pick("evening_text", ["", "yes", "no"]); pick("crew_prices", ["", "yes", "no"]);
   if (r.checklists !== undefined) { let arr: unknown = r.checklists; if (typeof arr === "string") { try { arr = JSON.parse(arr); } catch { arr = []; } }
     out.checklists = JSON.stringify((Array.isArray(arr) ? arr : []).slice(0, 20).map(x => { const o = (x && typeof x === "object" ? x : {}) as Record<string, unknown>;
@@ -344,6 +353,11 @@ export type Card = { id: string; name: string; phone: string; source: string; st
   /** The job's checklist, filled in on the crew's phone. */
   checklist?: { name: string; items: { label: string; done: boolean; at?: string; by?: string }[] } | null };
 export const cleanEmail = (v: unknown) => { const s = String(v ?? "").trim().toLowerCase().slice(0, 120); return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(s) ? s : ""; };
+/** Completion is recorded by the crew checklist or customer sign-off. Install dates are scheduling data. */
+export function jobCompleted(c: Pick<Card, "job" | "signoff">): boolean {
+  return Boolean(c.job.installed || c.job.walk || c.signoff?.at);
+}
+
 export type CardInvoice = { id: string; number: number; status: string; items: { name: string; qty: number; unit: string; price: number }[]; tax_rate: number; total: number; note: string;
   due_on: string | null; sent_at: string | null; viewed_at: string | null; paid_at: string | null; paid_claimed_at: string | null; reminders: number; reminders_paused: boolean; url: string | null;
   /** What has come in so far, from recorded payments. Balance is total minus this. */
@@ -461,6 +475,12 @@ const BASIC_STEPS: JobStep[] = [
 ];
 /** The steps between "won" and "paid" for this trade and this job. HOA only shows when the customer is in one. */
 export function jobSteps(trade: string | undefined, d: Details): JobStep[] {
+  if (isGeneratorTrade(trade)) return [
+    BASIC_STEPS[0],
+    { key: "materials", label: "Equipment and parts ready", hint: "" },
+    { key: "installed", label: "Work completed", hint: "Record the work completed and any follow-up needed." },
+    { key: "walk", label: "Customer handover done", hint: "Review the system and service schedule with the customer." },
+  ];
   if (!/fenc/i.test(trade ?? "")) return BASIC_STEPS;
   return FENCE_STEPS.filter(s => s.key !== "hoa" || d.hoa === "Yes");
 }

@@ -25,7 +25,7 @@ type Src = { key: string; name: string; what: string; steps: string[]; match: st
 const SOURCES: Src[] = [
   { key: "number", name: "Missed-call text-back", via: "number", match: ["missed_call"], what: "A call you can't take gets a text back from your business number in seconds, and the conversation starts there.",
     steps: ["Forward your main line to the Cinder number when busy or unanswered (your carrier's *72, or the call-forwarding setting in your phone).", "Or put the Cinder number on your site, Google profile and trucks.", "To check it: call your business line from another phone, let it ring out and hang up. The text comes back in seconds and this row turns Connected."] },
-  { key: "web form", name: "Website form", via: "intake", match: ["web form", "zapier"], what: "Any contact form, landing page or form tool posts here. Each submission gets a text back right away. A form with only an email waits in your Inbox.",
+  { key: "web form", name: "Website form", via: "intake", match: ["web form", "zapier"], what: "Any contact form, landing page or form tool posts here. When Answering is on, each submission gets a text back. A form with only an email waits in your Inbox.",
     steps: ["Copy the address.", "In your form tool, add a webhook (also called an integration or notification URL) and paste it. JSON or a normal form post both work.", "Send a test here, then submit your real form once."] },
   { key: "web chat", name: "Website chat", via: "snippet", match: ["web chat"], what: "A small chat bubble on your site. The visitor leaves a name, cell and question, and the reply comes by text.",
     steps: ["Copy the snippet.", "Paste it once on your site, before the closing body tag, or in your site builder's custom code box.", "Load your site and send a message through the bubble."] },
@@ -201,7 +201,7 @@ function AgentRow({ d, api, project, toast, reload, open, onToggle }: { d: Data;
   const sec = d.live?.replySecWeek;
   const set = async (paused: boolean) => {
     setBusy(true);
-    try { await api("/api/app/act", { p: project, action: "setup", setup: { agent_paused: paused ? "yes" : "" } }); toast(paused ? "Paused. New leads still get the first text; every reply comes to you." : "Cinder is answering again."); await reload(); }
+    try { await api("/api/app/act", { p: project, action: "setup", setup: { agent_paused: paused ? "yes" : "" } }); toast(paused ? "Paused. New leads and replies come to you." : "Cinder is answering again."); await reload(); }
     catch (e) { toast(e instanceof Error ? e.message : "Couldn't change it.", true); } finally { setBusy(false); }
   };
   const n30 = (d.wires?.sources ?? []).filter(x => x.source !== "import" && x.source !== "owner").reduce((a, x) => a + x.last30, 0);
@@ -439,10 +439,10 @@ function Account({ d, biz, go, push, onPush, demo, onSignOut, api, project, relo
 
 export function SystemScreen(p: { d: Data; biz: Biz; go: Go; push: string; onPush: () => void; toast: Toast; api: Api; project: string; reload: () => Promise<void>; demo: boolean; onSignOut: () => void; view?: View; onView?: (v: View) => void }) {
   const view: View = p.view ?? "connections";
-  const sub = view === "automations" ? "Everything that runs on its own. One switch each." : view === "connections" ? "Every place leads come from, and whether it's working." : view === "tools" ? "Where things go out: your texting number, calendar, books and alerts." : view === "help" ? "Short answers, and the screen that does each thing. Sam set up your account and answers himself, usually the same day." : view === "agent" ? "What Cinder says and does, in your words." : "The business, your team and this device.";
+  const sub = view === "automations" ? "Automatic work and services in your plan." : view === "connections" ? "Every place leads come from, and whether it's working." : view === "tools" ? "Where things go out: your texting number, calendar, books and alerts." : view === "help" ? "Short answers, and the screen that does each thing. Sam set up your account and answers himself, usually the same day." : view === "agent" ? "What Cinder says and does, in your words." : "The business, your team and this device.";
   return <div className="k-page k-legacy">
     <PageHead title={view === "help" ? "Help" : "Settings"} icon={view === "help" ? "search" : "gear"} sub={sub} />
-    <div className="set-body">{view === "automations" ? <Automations d={p.d} api={p.api} project={p.project} toast={p.toast} reload={p.reload} onConnect={() => p.onView?.("connections")} /> : view === "help" ? <div className="set-help"><HelpScreen go={p.go} /></div> : view === "connections" ? <Connections {...p} /> : view === "tools" ? <Tools {...p} /> : view === "agent" ? <Agent {...p} /> : <Account {...p} />}</div>
+    <div className="set-body">{view === "automations" ? <Automations d={p.d} go={p.go} api={p.api} project={p.project} toast={p.toast} reload={p.reload} onConnect={() => p.onView?.("tools")} /> : view === "help" ? <div className="set-help"><HelpScreen go={p.go} /></div> : view === "connections" ? <Connections {...p} /> : view === "tools" ? <Tools {...p} /> : view === "agent" ? <Agent {...p} /> : <Account {...p} />}</div>
   </div>;
 }
 

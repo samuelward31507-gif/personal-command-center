@@ -46,13 +46,13 @@ export async function GET(request: Request) {
     texts.evening = await runEveningTexts(sql, started).catch(e => { console.error("Evening texts failed", e); return null; });
     if (hour >= 9 && hour < 19) {
       texts.reminders = await sendReminders(sql).catch(e => { console.error("Reminders failed", e); return null; });
-      // The day after an install the owner marked won: the Google review ask (each client's own hours are checked too).
+      // The day after recorded completion: the Google review ask (each client's own hours are checked too).
       texts.reviews = await runAutoReviews(sql).catch(e => { console.error("Review asks failed", e); return null; });
       // Paid in full a couple of hours ago: the review ask, once per customer.
       texts.paidReviews = await runPaidReviews(sql).catch(e => { console.error("Paid review asks failed", e); return null; });
       // Win-backs, for owners who turned the switch on: past customers about a year after their job.
       texts.winbacks = await runAutoWinbacks(sql).catch(e => { console.error("Win-backs failed", e); return null; });
-      // Referrals, for owners who turned the switch on: one ask, ten days after the job.
+      // Referrals, for owners who turned the switch on: one ask, ten days after recorded completion.
       texts.referrals = await runReferralAsks(sql).catch(e => { console.error("Referral asks failed", e); return null; });
       // Service plans: the day-before reminder for tomorrow's visits.
       texts.planReminders = await runPlanReminders(sql).catch(e => { console.error("Plan reminders failed", e); return null; });

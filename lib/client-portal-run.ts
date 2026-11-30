@@ -89,14 +89,21 @@ export async function saveSignoff(sql: Sql, c: Client, threadId: string, input: 
   const v = cleanSignoff(input);
   if (!v.ok) return { ok: false, error: v.error };
   const day = todayIn(c);
-  const [t] = await sql`UPDATE public.client_threads SET job_steps = job_steps || jsonb_build_object('installed', coalesce(job_steps->>'installed', ${day}::text), 'walk', coalesce(job_steps->>'walk', ${day}::text)), updated_at = now()
-    WHERE id = ${threadId}::uuid AND project_id = ${c.projectId}::uuid RETURNING id` as { id: string }[];
-  if (!t) return { ok: false, error: "Not found." };
-  const [r] = await sql`INSERT INTO public.client_signoffs (owner_id, project_id, thread_id, signed_by, signature, checklist, note, member)
-    VALUES (${c.owner}, ${c.projectId}::uuid, ${t.id}::uuid, ${v.signedBy}, ${v.signature}, ${JSON.stringify(v.checklist)}::jsonb, ${v.note}, ${member}) RETURNING id` as { id: string }[];
   const open = v.checklist.filter(x => !x.done).length;
-  await sql`INSERT INTO public.client_texts (owner_id, thread_id, direction, author, body) VALUES (${c.owner}, ${t.id}::uuid, 'in', 'system',
-    ${`Job signed off by ${v.signedBy}${v.checklist.length ? `, ${v.checklist.length - open} of ${v.checklist.length} checks done` : ""}${v.note ? `. Note: ${v.note.slice(0, 200)}` : ""}`})`;
+  const activity = `Job signed off by ${v.signedBy}${v.checklist.length ? `, ${v.checklist.length - open} of ${v.checklist.length} checks done` : ""}${v.note ? `. Note: ${v.note.slice(0, 200)}` : ""}`;
+  const [r] = await sql`WITH job AS (
+    UPDATE public.client_threads SET job_steps = job_steps || jsonb_build_object(
+      'installed', coalesce(job_steps->>'installed', ${day}::text), 'walk', coalesce(job_steps->>'walk', ${day}::text)), updated_at = now()
+    WHERE id = ${threadId}::uuid AND project_id = ${c.projectId}::uuid RETURNING id
+  ), signoff AS (
+    INSERT INTO public.client_signoffs (owner_id, project_id, thread_id, signed_by, signature, checklist, note, member)
+    SELECT ${c.owner}, ${c.projectId}::uuid, job.id, ${v.signedBy}, ${v.signature}, ${JSON.stringify(v.checklist)}::jsonb, ${v.note}, ${member}
+    FROM job RETURNING id, thread_id
+  ), activity AS (
+    INSERT INTO public.client_texts (owner_id, thread_id, direction, author, body)
+    SELECT ${c.owner}, thread_id, 'in', 'system', ${activity} FROM signoff
+  ) SELECT id FROM signoff` as { id: string }[];
+  if (!r) return { ok: false, error: "Not found." };
   return { ok: true, id: r.id };
 }
 export async function signoffsByThread(sql: Sql, c: Client): Promise<Record<string, Signoff>> {

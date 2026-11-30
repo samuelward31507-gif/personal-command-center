@@ -167,7 +167,7 @@ function LeadCard({ d, conv, go }: { d: Data; conv: Conv; go: Go }) {
 }
 
 /** One conversation: a log of who said what, with the composer under it. */
-export function ThreadView({ id, project, canCall, api, toast, onBack, onChange, onRecord, embedded, conv }: { id: string; project: string; canCall: boolean; api: Api; toast: Toast; onBack?: () => void; onChange: () => void; onRecord?: () => void; embedded?: boolean; conv?: Conv }) {
+export function ThreadView({ id, project, canCall, api, toast, onBack, onChange, onRecord, onAsk, embedded, conv }: { id: string; project: string; canCall: boolean; api: Api; toast: Toast; onBack?: () => void; onChange: () => void; onRecord?: () => void; onAsk?: () => void; embedded?: boolean; conv?: Conv }) {
   const [t, setT] = useState<Thread | null>(null), [texts, setTexts] = useState<Text[] | null>(null);
   const [draft, setDraft] = useState(""), [busy, setBusy] = useState("");
   const end = useRef<HTMLDivElement>(null), ta = useRef<HTMLTextAreaElement>(null);
@@ -189,11 +189,12 @@ export function ThreadView({ id, project, canCall, api, toast, onBack, onChange,
   let lastDay = "", lastWho = "";
   const lastOut = texts ? [...texts].reverse().find(x => x.direction === "out" && x.author !== "system")?.id : undefined;
   const dlv = (x: Text) => x.status === "undelivered" || x.status === "failed" ? "Not delivered" : x.id === lastOut ? (x.status === "delivered" ? "Delivered" : x.status === "sent" || x.status === "queued" ? "Sent" : "") : "";
-  return <section className="thread">
+  return <section className="thread k-thread">
     <header className="th">
       {onBack && <button type="button" className="btn ghost ic" onClick={onBack} aria-label="Back"><Icon name="back" size={16} /></button>}
-      {t && <Avatar name={name} size="lg" />}
+      {t && <Av name={name} size="lg" />}
       <div className="who"><b>{name || "Loading"}</b><small>{t ? <>{fmtPhone(t.customer_phone)}, {sourceLabel(t.source)}{st ? <>, <span className={st[1] === "needs" ? "ember-t" : ""}>{st[0]}</span></> : null}</> : " "}</small></div>
+      {onAsk && <button type="button" className="k-btn ghost ic k-inline-ask" aria-label="Ask Cinder" title="Ask Cinder" onClick={onAsk}><Icon name="bolt" size={17} /></button>}
       {t && <div className="acts-row" style={{ flexWrap: "nowrap" }}>
         {t.status !== "opted_out" && t.status !== "booked" && !["booked", "quoted", "won", "lost"].includes(stage ?? "") && <button type="button" className="btn sm" disabled={!!busy} onClick={() => void act("status", { status: "booked" }, "Marked booked.")}>Mark booked</button>}
         {canCall ? <button type="button" className="btn sm" disabled={!!busy} onClick={() => void act("call", {}, "Calling your cell. Pick up and we'll connect them.")}><Icon name="phone" size={13} />Call</button>
@@ -234,7 +235,7 @@ export function ThreadView({ id, project, canCall, api, toast, onBack, onChange,
         <div className="tools">
           <button type="button" className={"who" + (mine ? " on" : "")} disabled={!!busy || (!mine && t.status === "booked")} title={mine ? "Turn auto-reply back on" : "Take over this conversation"} onClick={() => void (mine ? act("status", { status: "auto" }, "Auto-reply is back on.") : act("status", { status: "paused" }, "Auto-reply is off for this one. You've got it."))}>
             <i aria-hidden="true" />{mine ? "You're replying" : "Replying for you"}</button>
-                    <button type="submit" className="btn send msg-send" disabled={!!busy || !draft.trim()} title="Send (Enter)">{busy === "reply" ? <Spinner /> : <Icon name="send" size={14} />}</button>
+                    <button type="submit" className="btn send msg-send" disabled={!!busy || !draft.trim()} aria-label="Send" title="Send (Enter)">{busy === "reply" ? <Spinner /> : <Icon name="send" size={14} />}</button>
         </div>
       </form>
     </div>}

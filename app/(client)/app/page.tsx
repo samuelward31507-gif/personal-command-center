@@ -4,10 +4,12 @@
 // a rail on a desk, a tab bar on a phone, the same screens on both. Home, Inbox, Jobs, Calendar, Money, Settings.
 // ⌘K finds anyone. Installs to the home screen like an app (/app.webmanifest).
 import { readModules } from "@/lib/automation-catalog";
+import { parseTeam } from "@/lib/crm";
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import "./app.css";
 import "./v5.css";
 import "./v6.css";
+import "../../../site/design-tokens.css";
 import "./kit.css";
 import { Av, Head, ShellCtx, type View } from "./kit";
 import { Assist } from "./assist";
@@ -20,6 +22,8 @@ import { splitAppointments } from "@/lib/client-schedule";
 import { TodayScreen } from "./today";
 import { JobsScreen, type JobsView } from "./jobs";
 import { PlansScreen } from "./plans";
+import type { GrowthView } from "./growth";
+import type { TeamView } from "./team";
 import { CatalogContext, PriceListSheet, catalogFrom } from "./catalog";
 import { RecordPage } from "./record";
 import { InboxScreen, ThreadView } from "./inbox";
@@ -32,6 +36,8 @@ import dynamic from "next/dynamic";
 const Wait = () => <div className="page-wait" role="status" aria-label="Loading"><i className="skel" /><i className="skel" /><i className="skel" /></div>;
 const CalendarScreen = dynamic(() => import("./calendar").then(m => m.CalendarScreen), { ssr: false, loading: Wait });
 const ReportsScreen = dynamic(() => import("./numbers").then(m => m.ReportsScreen), { ssr: false, loading: Wait });
+const GrowthScreen = dynamic(() => import("./growth").then(m => m.GrowthScreen), { ssr: false, loading: Wait });
+const TeamScreen = dynamic(() => import("./team").then(m => m.TeamScreen), { ssr: false, loading: Wait });
 const SystemScreen = dynamic(() => import("./system").then(m => m.SystemScreen), { ssr: false, loading: Wait });
 import type { View as SysView } from "./system";
 const SwitchScreen = dynamic(() => import("./switch").then(m => m.SwitchScreen), { ssr: false, loading: Wait });
@@ -60,7 +66,7 @@ const DEMO_KEY = "cinder-demo";
 // Read once when the module loads, so a reload (or a dev hot-reload) of the example business stays in it.
 let demoOn = (() => { try { return typeof window !== "undefined" && sessionStorage.getItem(DEMO_KEY) === "1"; } catch { return false; } })();
 const demoStart = () => { demoOn = true; try { sessionStorage.setItem(DEMO_KEY, "1"); } catch { /* private mode */ } };
-const demoStop = () => { demoOn = false; try { sessionStorage.removeItem(DEMO_KEY); } catch { /* private mode */ } };
+const demoStop = () => { demoOn = false; try { sessionStorage.removeItem(DEMO_KEY); sessionStorage.removeItem("cinder-demo-mode"); sessionStorage.removeItem("cinder-demo-empty"); sessionStorage.removeItem("cinder-demo-crew"); } catch { /* private mode */ } };
 
 // Work done on the job without signal: these actions wait on the phone and go out, in order, when it's back.
 const QUEUE_KEY = "cinder-queue", QUEUEABLE = new Set(["jobstep", "checktick", "clockin", "clockout", "card", "photo", "signoff", "expense"]);
@@ -171,7 +177,8 @@ type Open = { kind: "record"; id: string; ask?: "quoted" | "won"; view?: "activi
 // Five places. Everything else is a view inside one of them: Quotes and Customers under Jobs, Plans and Numbers under Money,
 // Sam, Help and moving in under Settings. Quick search (⌘K) reaches all of it.
 const SECTIONS: { k: Tab; l: string; ic: string; c?: string }[] = [{ k: "today", l: "Today", ic: "home" }, { k: "inbox", l: "Inbox", ic: "chat" }, { k: "calendar", l: "Calendar", ic: "cal" }, { k: "numbers", l: "Numbers", ic: "bars" },
-  { k: "jobs", l: "Jobs", ic: "jobs", c: "#f2780c" }, { k: "quotes", l: "Quotes", ic: "quote", c: "#e5a400" }, { k: "customers", l: "Customers", ic: "users", c: "#266df0" }, { k: "invoices", l: "Money", ic: "dollar", c: "#22a35a" }, { k: "plans", l: "Service plans", ic: "clock", c: "#0fa3a3" }];
+  { k: "jobs", l: "Jobs", ic: "jobs", c: "#f2780c" }, { k: "quotes", l: "Quotes", ic: "quote", c: "#e5a400" }, { k: "customers", l: "Customers", ic: "users", c: "#266df0" }, { k: "invoices", l: "Money", ic: "dollar", c: "#22a35a" }, { k: "plans", l: "Service plans", ic: "clock", c: "#0fa3a3" }, { k: "growth", l: "Growth", ic: "star", c: "#7453cc" }, { k: "team", l: "Team", ic: "users", c: "#376f74" }];
+const MOD_OF: Partial<Record<Tab, string>> = { inbox: "front", calendar: "calendar", quotes: "quotes", invoices: "money", plans: "after", growth: "after", team: "team" };
 export const PLACE_COLOR: Partial<Record<Tab, string>> = Object.fromEntries(SECTIONS.filter(s => s.c).map(s => [s.k, s.c!]));
 // The phone has room for five; the rest are one tap away under More.
 const PHONE_TABS: Tab[] = ["today", "inbox", "jobs", "calendar", "invoices"];
@@ -184,6 +191,9 @@ export default function CinderApp() {
   const [tab, setTab] = useState<Tab>("today");
   const [open, setOpen] = useState<Open>(null);
   const [jobsView, setJobsView] = useState<JobsView>("open");
+  const [growthView, setGrowthView] = useState<GrowthView>("overview");
+  const [teamView, setTeamView] = useState<TeamView>({ tab: "schedule", member: "all" });
+  const [focusPlan, setFocusPlan] = useState<string>();
   const [sysView, setSysView] = useState<SysView>("connections");
   const [wide, setWide] = useState(false);
   useEffect(() => { const m = matchMedia("(min-width: 900px)"); const f = () => setWide(m.matches); f(); m.addEventListener("change", f); return () => m.removeEventListener("change", f); }, []);
@@ -205,6 +215,7 @@ export default function CinderApp() {
   const [push, setPush] = useState<PushState>("unsupported");
   const [demo, setDemo] = useState(false);
   const [sheet, setSheet] = useState<"add" | "import" | "billing" | "winback" | "cmd" | "pricelist" | null>(null);
+  const [assistOpen, setAssistOpen] = useState(false);
   const [askQ, setAskQ] = useState<{ q: string; n: number } | undefined>(undefined);
   const [inv, setInv] = useState<string | null>(null);
   const [setupOpen, setSetupOpen] = useState(false), [setupDone, setSetupDone] = useState(false);
@@ -230,13 +241,18 @@ export default function CinderApp() {
     const q = new URLSearchParams(location.search), t = q.get("t");
     (async () => {
       let wasDemo = false; try { wasDemo = sessionStorage.getItem(DEMO_KEY) === "1"; } catch { /* private mode */ }
-      if (q.get("demo")) { try { if (q.get("demo") === "empty") sessionStorage.setItem("cinder-demo-empty", "1"); else sessionStorage.removeItem("cinder-demo-empty"); if (q.get("demo") === "crew") sessionStorage.setItem("cinder-demo-crew", "1"); else sessionStorage.removeItem("cinder-demo-crew"); } catch { /* private mode */ } }
-      if (q.get("demo") === "1" || q.get("demo") === "empty" || (wasDemo && !t)) { demoStart(); setDemo(true); } else if (t) demoStop();
+      const mode = q.get("demo");
+      const example = mode === "1" || mode === "empty" || mode === "crew" || mode === "office";
+      if (example || (wasDemo && !t)) {
+        if (example) try { sessionStorage.setItem("cinder-demo-mode", mode); } catch { /* private mode */ }
+        demoStart(); setDemo(true);
+      } else if (t) demoStop();
       if (t) await api("/api/app/auth", { action: "link", token: t }).catch(() => null);
       const th = q.get("thread"), tb = q.get("tab");
       if (th && /^[0-9a-f-]{36}$/i.test(th)) setOpen({ kind: "thread", id: th });
-      const map: Record<string, Tab> = { sam: "sam", estimates: "calendar", calendar: "calendar", numbers: "numbers", jobs: "jobs", leads: "inbox", inbox: "inbox", today: "today", home: "today", invoices: "invoices", money: "invoices", customers: "customers", system: "system", quotes: "quotes", plans: "plans", switch: "switch", move: "switch", from: "from", "coming-from": "from", jobber: "from", housecall: "from" };
+      const map: Record<string, Tab> = { sam: "sam", estimates: "calendar", calendar: "calendar", numbers: "numbers", jobs: "jobs", leads: "inbox", inbox: "inbox", today: "today", home: "today", invoices: "invoices", money: "invoices", customers: "customers", system: "system", quotes: "quotes", plans: "plans", growth: "growth", team: "team", switch: "switch", move: "switch", from: "from", "coming-from": "from", jobber: "from", housecall: "from" };
       if (tb && map[tb]) setTab(map[tb]);
+      if (tb === "team" && q.get("view") === "dispatch") setTeamView({ tab: "dispatch", member: "all" });
       if (location.search) try { history.replaceState(null, "", "/app"); } catch { /* keep the URL */ }
       await load("", tb && map[tb] ? map[tb] : "today");
     })();
@@ -244,7 +260,13 @@ export default function CinderApp() {
   }, []);
   useEffect(() => { if (state !== "in") return; const i = setInterval(() => void load(), 20000); return () => clearInterval(i); }, [state, load]);
 
-  const goTab = useCallback((t: Tab) => { setTab(t); setOpen(null); window.scrollTo(0, 0); if (t === "sam" || t === "calendar") void load(project, t); }, [load, project]);
+  const office = d?.role === "office";
+  const canChangeSettings = !office && d?.role !== "crew";
+  const goTab = useCallback((t: Tab) => { if (office && t === "system") return; setTab(t); setOpen(null); setFocusPlan(undefined); window.scrollTo(0, 0); if (t === "sam" || t === "calendar") void load(project, t); }, [load, project, office]);
+  const ownerSettings = useCallback((openPanel: () => void) => {
+    if (!canChangeSettings) toast("Only the owner can change settings.", true);
+    else openPanel();
+  }, [canChangeSettings, toast]);
   const go: Go = useMemo(() => ({
     tab: goTab,
     // Writing a quote always happens in the quote editor, wherever the button was.
@@ -252,10 +274,14 @@ export default function CinderApp() {
     quote: id => { setOpen({ kind: "quote", id }); window.scrollTo(0, 0); },
     thread: id => { setOpen(wide ? { kind: "record", id, view: "activity" } : { kind: "thread", id }); window.scrollTo(0, 0); },
     invoice: id => setInv(id),
-    addLead: () => setSheet("add"), importCustomers: () => setSheet("import"), billing: () => setSheet("billing"),
-    setup: () => { setSetupOpen(true); window.scrollTo(0, 0); },
+    addLead: () => setSheet("add"), importCustomers: () => setSheet("import"), billing: () => ownerSettings(() => setSheet("billing")),
+    setup: () => ownerSettings(() => { setSetupOpen(true); window.scrollTo(0, 0); }),
     find: () => setSheet("cmd"),
-  }), [goTab, wide]);
+    connections: () => { setSysView("tools"); goTab("system"); },
+    automations: () => { setSysView("automations"); goTab("system"); },
+    teamSettings: () => { setSysView("account"); goTab("system"); },
+    plan: id => { goTab("plans"); setFocusPlan(id); },
+  }), [goTab, ownerSettings, wide]);
 
   // Global keys: ⌘K for the command bar, ⌘1 to ⌘6 for sections, Esc to leave a record.
   useEffect(() => {
@@ -279,6 +305,7 @@ export default function CinderApp() {
 
   const L = d.live;
   const bizName = d.business || d.businesses.find(b => b.project_id === project)?.name || "";
+  const memberName = office ? parseTeam(d.setup?.team).find(member => member.cell === d.me)?.name || "You" : d.owner || "You";
   const biz: Biz = { crew: d.role === "crew", reviewLink: d.setup?.has_review_link === "yes" || !!d.hasReviewLink, number: d.setup?.has_number === "yes" || !!d.number, owner: d.owner, business: bizName,
     priceBook: d.setup?.price_book || "", taxRate: d.setup?.tax_rate || "", payLink: !!d.setup?.pay_link, calendar: d.setup?.has_calendar === "yes" || !!d.calendar?.connected, trade: d.setup?.trade || "", canCall: d.canCall };
   const owed = (d.invoices ?? []).filter(i => i.status === "sent").length;
@@ -292,48 +319,54 @@ export default function CinderApp() {
   const cards = d.board ?? [];
   const jobCounts = { open: cards.filter(c => c.stage === "new" || c.stage === "booked" || c.stage === "quoted").length, won: (d.customers ?? []).filter(c => c.stage === "won" || c.jobs > 0).length, all: d.customers?.length ?? cards.length };
 
-  if ((setupOpen || (!demo && !setupDone && d.setup && !d.setup.onboarded_at)) && !open) return <Onboarding project={project} initial={d.setup ?? {}} api={api}
+  if (canChangeSettings && (setupOpen || (!demo && !setupDone && d.setup && !d.setup.onboarded_at)) && !open) return <Onboarding project={project} initial={d.setup ?? {}} api={api}
     onDone={() => setSetupDone(true)} onClose={() => { setSetupOpen(false); setSetupDone(true); setTab("jobs"); window.scrollTo(0, 0); void load(project, "jobs"); }} />;
 
   const mailN = crew ? 0 : mailWaiting(d).length;
   const counts: Partial<Record<Tab, number>> = { inbox: L.needs + mailN, calendar: due.length, invoices: owed, quotes: cards.filter(c => c.stage === "quoted" && c.quote && !c.pastCustomer).length };
-  // The place you're in: a quote is Jobs, a conversation is Inbox, a record is Jobs.
-  const here: Tab = !open ? (PLACE[tab] ?? tab) : open.kind === "thread" ? "inbox" : open.kind === "quote" ? "quotes" : tab === "customers" ? "customers" : "jobs";
   // Modules: a place belongs to what the client bought (Today, Jobs, Customers and Numbers always show).
-  const mods = readModules(d.setup), MOD_OF: Partial<Record<Tab, string>> = { inbox: "front", calendar: "calendar", quotes: "quotes", invoices: "money", plans: "after" };
+  const mods = readModules(d.setup);
+  const unavailable = (office && tab === "system") || ((tab === "growth" || tab === "team") && (crew || !mods.has(MOD_OF[tab]!)));
+  const screen = unavailable ? "today" : tab;
+  // The place you're in: a quote is Jobs, a conversation is Inbox, a record is Jobs.
+  const here: Tab = !open ? (PLACE[screen] ?? screen) : open.kind === "thread" ? "inbox" : open.kind === "quote" ? "quotes" : tab === "customers" ? "customers" : "jobs";
   const places = (crew ? SECTIONS.filter(s => s.k === "inbox" || s.k === "jobs" || s.k === "calendar") : SECTIONS).filter(s => !MOD_OF[s.k] || mods.has(MOD_OF[s.k]!));
     const views: View[] | undefined = open || crew ? undefined
     : here === "jobs" ? [
       { k: "open", l: "Open", n: jobCounts.open, on: jobsView === "open", go: () => setJobsView("open") },
       { k: "won", l: "Won", n: jobCounts.won, on: jobsView === "won", go: () => setJobsView("won") }]
     : here === "system" ? [
-      ...(["connections", "automations", "tools", "agent", "account"] as SysView[]).map(v => ({ k: v, l: v === "connections" ? "Connections" : v === "automations" ? "Automations" : v === "tools" ? "Tools" : v === "agent" ? "Agent" : "Account", on: tab === "system" && sysView === v, go: () => { setSysView(v); goTab("system"); } })),
+      ...(office ? [] : ["connections", "automations", "tools", "agent", "account"] as SysView[]).map(v => ({ k: v, l: v === "connections" ? "Connections" : v === "automations" ? "Automations" : v === "tools" ? "Tools" : v === "agent" ? "Agent" : "Account", on: tab === "system" && sysView === v, go: () => { setSysView(v); goTab("system"); } })),
       { k: "sam", l: "Sam", n: d.unreadFromSam, on: tab === "sam", go: () => goTab("sam") },
       { k: "switch", l: "Move in", on: tab === "switch" || tab === "from", go: () => goTab("switch") },
       { k: "help", l: "Help", on: tab === "help", go: () => goTab("help") }]
     : undefined;
   const shellCtx = { views, onMore: wide ? undefined : () => goTab(crew ? "system" : "more"), me: d.owner || bizName || "Me" };
+  const askInHeader = !wide && !crew && (open?.kind === "thread" || open?.kind === "record");
+  const openAsk = askInHeader ? () => setAssistOpen(true) : undefined;
   let page: React.ReactNode;
-  if (open?.kind === "thread") page = <ThreadView id={open.id} project={project} canCall={d.canCall} api={api} toast={toast} onBack={() => { setOpen(null); void reload(); }} onChange={() => void reload()} onRecord={() => setOpen({ kind: "record", id: open.id })} />;
+  if (open?.kind === "thread") page = <ThreadView onAsk={openAsk} id={open.id} project={project} canCall={d.canCall} api={api} toast={toast} onBack={() => { setOpen(null); void reload(); }} onChange={() => void reload()} onRecord={() => setOpen({ kind: "record", id: open.id })} />;
   else if (open?.kind === "quote") page = <QuoteEditor key={open.id} id={open.id} d={d} biz={biz} project={project} api={api} toast={toast} reload={reload} go={go} onBack={() => setOpen(null)} />;
-  else if (open?.kind === "record") page = <RecordPage key={open.id + (open.draft ? ":d" : "")} id={open.id} ask={open.ask} view={open.view} draft={open.draft} d={d} biz={biz} project={project} api={api} toast={toast} reload={reload} go={go} onBack={() => { setOpen(null); void reload(); }} />;
-  else if (tab === "today" && crew) page = <MyDay d={d} biz={biz} project={project} api={api} toast={toast} reload={reload} go={go} />;
-  else if (tab === "today") page = <TodayScreen reload={reload} d={d} biz={biz} go={go} wide={wide} api={api} project={project} ask={askQ} toast={toast} demo={demo} />;
+  else if (open?.kind === "record") page = <RecordPage onAsk={openAsk} key={open.id + (open.draft ? ":d" : "")} id={open.id} ask={open.ask} view={open.view} draft={open.draft} d={d} biz={biz} project={project} api={api} toast={toast} reload={reload} go={go} onBack={() => { setOpen(null); void reload(); }} />;
+  else if (screen === "today" && crew) page = <MyDay d={d} biz={biz} project={project} api={api} toast={toast} reload={reload} go={go} />;
+  else if (screen === "today") page = <TodayScreen reload={reload} d={d} biz={biz} go={go} wide={wide} api={api} project={project} ask={askQ} toast={toast} demo={demo} />;
   else if (tab === "inbox") page = <InboxScreen d={d} project={project} api={api} toast={toast} reload={reload} go={go} wide={wide} push={push} onPush={() => void enablePush()} />;
   else if (tab === "jobs" || tab === "customers") page = <JobsScreen d={d} biz={biz} project={project} api={api} toast={toast} reload={reload} go={go} wide={wide} view={tab === "customers" ? "all" : jobsView} setView={v => { setJobsView(v); setTab("jobs"); }} onWinback={() => setSheet("winback")} />;
   else if (tab === "switch") page = <SwitchScreen d={d} project={project} api={api} toast={toast} reload={reload} go={go} />;
   else if (tab === "from") page = <ComingFromScreen go={go} from={/housecall/i.test(d.setup?.software ?? "") ? "housecall" : "jobber"} />;
-  else if (tab === "plans") page = <PlansScreen d={d} project={project} api={api} toast={toast} reload={reload} go={go} />;
+  else if (screen === "growth") page = <GrowthScreen key={project} d={d} project={project} api={api} go={go} view={growthView} setView={setGrowthView} />;
+  else if (screen === "team") page = <TeamScreen key={d.project} d={d} go={go} view={teamView} setView={setTeamView} reload={reload} api={api} toast={toast} />;
+  else if (tab === "plans") page = <PlansScreen d={d} project={project} api={api} toast={toast} reload={reload} go={go} focusPlan={focusPlan} />;
   else if (tab === "quotes") page = <QuotesScreen d={d} go={go} wide={wide} biz={biz} />;
   else if (tab === "calendar") page = <CalendarScreen d={d} biz={biz} project={project} api={api} toast={toast} reload={reload} go={go} wide={wide} />;
   else if (tab === "invoices") page = <MoneyScreen d={d} go={go} wide={wide} biz={biz} project={project} api={api} toast={toast} reload={reload} />;
   else if (tab === "numbers") page = <ReportsScreen d={d} biz={biz} go={go} project={project} api={api} toast={toast} reload={reload} onWinback={() => setSheet("winback")} />;
   else if (tab === "system") page = <SystemScreen view={sysView} onView={setSysView} d={d} biz={biz} go={go} push={push} onPush={() => void enablePush()} toast={toast} api={api} project={project} reload={reload} demo={demo} onSignOut={signOut} />;
-  else if (tab === "more") page = <MoreScreen d={d} go={go} owed={owed} />;
+  else if (tab === "more") page = <MoreScreen d={d} go={go} owed={owed} modules={mods} onSignOut={signOut} />;
   else if (tab === "help") page = <SystemScreen key="help" view="help" d={d} biz={biz} go={go} push={push} onPush={() => void enablePush()} toast={toast} api={api} project={project} reload={reload} demo={demo} onSignOut={signOut} />;
   else page = <SamScreen d={d} project={project} api={api} toast={toast} reload={reload} go={go} />;
 
-  const catalog = { items: catalogFrom(d.setup), edit: () => setSheet("pricelist") };
+  const catalog = { items: catalogFrom(d.setup), edit: () => ownerSettings(() => setSheet("pricelist")) };
   // The business's own color is the one accent everywhere; its logo sits top left. "Cinder" shows only if they opt in.
   const brand = d.setup?.brand_color && /^#[0-9a-f]{6}$/i.test(d.setup.brand_color) ? d.setup.brand_color : "";
   const tint = (a: number) => brand ? `rgba(${parseInt(brand.slice(1, 3), 16)}, ${parseInt(brand.slice(3, 5), 16)}, ${parseInt(brand.slice(5, 7), 16)}, ${a})` : "";
@@ -349,17 +382,24 @@ export default function CinderApp() {
       {(() => { const item = (s: typeof SECTIONS[number]) => { const on = here === s.k, n = counts[s.k];
           return <button key={s.k} type="button" className={"k-ri" + (on ? " on" : "")} aria-current={on ? "page" : undefined} onClick={() => goTab(s.k)}>
             {s.c ? <span className="k-obj" style={{ background: s.c }} aria-hidden="true"><Icon name={s.ic} size={11} /></span> : <Icon name={s.ic} size={16} />}<span>{s.l}</span>{n ? <em className={s.k === "inbox" ? "hot" : ""}>{n}</em> : null}</button>; };
-        const top = places.filter(s => !s.c), recs = places.filter(s => s.c);
-        return <><div className="k-nav">{top.map(item)}</div>{recs.length > 0 && <><div className="k-rail-lbl">Records</div><div className="k-nav">{recs.map(item)}</div></>}</>; })()}
+        const groups = [
+          { title: "Workspace", items: places.filter(s => ["today", "inbox", "calendar", "numbers"].includes(s.k)) },
+          { title: "Records", items: places.filter(s => ["jobs", "quotes", "customers", "invoices"].includes(s.k)) },
+          { title: "Operations", items: places.filter(s => ["plans", "growth", "team"].includes(s.k)) },
+        ];
+        return groups.filter(group => group.items.length).map(group => <div className="k-rail-group" key={group.title}>
+          <div className="k-rail-lbl">{group.title}</div><div className="k-nav">{group.items.map(item)}</div>
+        </div>); })()}
       <div className="k-rail-sp" />
-      {!crew && d.role !== "office" && <div className="k-nav">
+      {!crew && !office && <div className="k-nav">
         <button type="button" className={"k-ri" + (here === "system" ? " on" : "")} aria-current={here === "system" ? "page" : undefined} onClick={() => goTab("system")}><Icon name="gear" size={16} /><span>Settings</span>{d.unreadFromSam ? <em className="hot">{d.unreadFromSam}</em> : null}</button>
       </div>}
       {d.setup?.show_powered === "yes" && <a className="k-powered" href="https://cinderrevenue.com" target="_blank" rel="noreferrer">Powered by Cinder</a>}
       <div className="k-rail-me">
         {crew ? <button type="button" className="k-who" onClick={() => void signOut()}><Av name="Crew" /><span><b>Crew</b><small>Sign out</small></span></button>
-          : <><button type="button" className="k-who" onClick={() => goTab("sam")}><Av name={d.owner || bizName || "Me"} /><span><b>{(d.owner || "You").split(" ")[0]}</b><small>{demo ? "Example business" : "Owner"}</small></span></button>
-            <button type="button" className="k-btn ghost ic sm" aria-label="Help" title="Help" onClick={() => goTab("help")}><kbd>?</kbd></button></>}
+          : <><button type="button" className="k-who" onClick={() => goTab("sam")}><Av name={memberName} /><span><b>{memberName.split(" ")[0]}</b><small>{office ? "Office" : demo ? "Example business" : "Owner"}</small></span></button>
+            <button type="button" className="k-btn ghost ic sm" aria-label="Help" title="Help" onClick={() => goTab("help")}><kbd>?</kbd></button>
+            {office && <button type="button" className="k-btn ghost ic sm" aria-label="Sign out" title="Sign out" onClick={() => void signOut()}><Icon name="exit" size={15} /></button>}</>}
       </div>
     </nav>
     <div className="main">
@@ -369,7 +409,7 @@ export default function CinderApp() {
       {!demo && (!online || pending > 0) && <div className={"offline-bar" + (online ? " syncing" : "")} role="status"><span>{online ? `Saving ${pending} ${pending === 1 ? "change" : "changes"} from while you were offline` : `Offline. You're seeing what was saved on this phone${pending ? `; ${pending} ${pending === 1 ? "change waits" : "changes wait"} to send` : ""}. Checklists, photos, notes and the clock still work.`}</span></div>}
       <div className={"page" + (open ? " has-open" : "")} role="main"><ShellCtx.Provider value={shellCtx}>{page}</ShellCtx.Provider></div>
     </div>
-    {!crew && <Assist api={api} project={project} toast={toast} owner={d.owner || ""} />}
+    {!crew && <Assist api={api} project={project} toast={toast} owner={d.owner || ""} open={assistOpen} setOpen={setAssistOpen} showTrigger={!askInHeader} />}
     <nav className="k-tabs" aria-label="Places">
       {places.filter(t => crew || PHONE_TABS.includes(t.k)).map(t => { const on = here === t.k, n = t.k === "inbox" ? counts.inbox : undefined;
         return <button key={t.k} type="button" className={on ? "on" : ""} aria-current={on ? "page" : undefined} onClick={() => goTab(t.k)}>
@@ -381,17 +421,19 @@ export default function CinderApp() {
     {sheet === "pricelist" && <PriceListSheet items={catalog.items} project={project} api={api} toast={toast} reload={reload} onClose={() => setSheet(null)} />}
     {sheet === "billing" && <BillingSettings setup={d.setup ?? {}} project={project} api={api} toast={toast} reload={reload} onClose={() => setSheet(null)} />}
     {sheet === "winback" && d.winback && <WinbackSheet w={d.winback} biz={biz} project={project} api={api} toast={toast} reload={reload} onClose={() => setSheet(null)} tags={[...new Set((d.board ?? []).flatMap(c => c.tags ?? []))].sort()} />}
-    {invNow && <InvoiceSheet key={invNow.id + invNow.status + (invNow.paid_amount ?? 0)} inv={invNow} payments={d.payments} customer={invNow.customer || fmtPhone(invNow.phone)} email={(d.board ?? []).find(b => b.id === invNow.thread_id)?.email} emailReady={d.emailReady} project={project} api={api} toast={toast} reload={reload} payLink={biz.payLink} onClose={() => setInv(null)} onSetup={() => { setInv(null); setSheet("billing"); }} />}
+    {invNow && <InvoiceSheet key={invNow.id + invNow.status + (invNow.paid_amount ?? 0)} inv={invNow} payments={d.payments} customer={invNow.customer || fmtPhone(invNow.phone)} email={(d.board ?? []).find(b => b.id === invNow.thread_id)?.email} emailReady={d.emailReady} project={project} api={api} toast={toast} reload={reload} payLink={biz.payLink} onClose={() => setInv(null)} onSetup={() => ownerSettings(() => { setInv(null); setSheet("billing"); })} />}
     {toastNode}
   </div></CatalogContext.Provider>;
 }
 
 // ---------- More (phone): everything that isn't one of the five tabs ----------
-function MoreScreen({ d, go, owed }: { d: Data; go: Go; owed: number }) {
+function MoreScreen({ d, go, owed, modules, onSignOut }: { d: Data; go: Go; owed: number; modules: ReturnType<typeof readModules>; onSignOut: () => Promise<void> }) {
   const items: { k: Tab; l: string; s: string; ic: string; n?: number }[] = [
     { k: "quotes", l: "Quotes", s: "Every quote out, and who's looking", ic: "quote" },
     { k: "customers", l: "Customers", s: `${d.customers?.length ?? 0} people`, ic: "users" },
     { k: "plans", l: "Service plans", s: (d.plans ?? []).some(p => p.status === "active") ? `${(d.plans ?? []).filter(p => p.status === "active").length} active` : "Repeat work on a schedule", ic: "clock" },
+    { k: "growth", l: "Growth", s: "Win-backs, referrals, and reviews", ic: "star" },
+    { k: "team", l: "Team", s: "Assignments, overdue visits, and closeout", ic: "users" },
     { k: "numbers", l: "Numbers", s: owed ? `What came in and what it made. ${owed} invoices out` : "What came in and what it made", ic: "bars" },
     { k: "system", l: "Settings", s: "How leads come in, prices, notifications", ic: "gear" },
     { k: "sam", l: "Sam", s: d.unreadFromSam ? `${d.unreadFromSam} new` : "Your account rep", ic: "user", n: d.unreadFromSam },
@@ -401,10 +443,15 @@ function MoreScreen({ d, go, owed }: { d: Data; go: Go; owed: number }) {
   ];
   return <div className="k-page">
     <Head title="More" noViews />
-    <div className="k-body"><div className="k-box k-list">{items.map(it => <button key={it.k} type="button" className="k-row" onClick={() => go.tab(it.k)}>
+    <div className="k-body"><div className="k-box k-list">{items.filter(it => it.k !== "system" || d.role !== "office").filter(it => !MOD_OF[it.k] || modules.has(MOD_OF[it.k]!)).map(it => <button key={it.k} type="button" className="k-row" onClick={() => go.tab(it.k)}>
       <span className="k-head-ic" style={{ display: "grid", width: 32, height: 32, borderRadius: 8 }} aria-hidden="true"><Icon name={it.ic} size={16} /></span>
       <span className="k-row-m"><span className="k-row-t"><b>{it.l}</b></span><span className="k-row-s">{it.s}</span></span>
-      <span className="k-row-r">{it.n ? <span className="k-count hot">{it.n}</span> : <Icon name="fwd" size={14} className="k-faint" />}</span></button>)}</div></div>
+      <span className="k-row-r">{it.n ? <span className="k-count hot">{it.n}</span> : <Icon name="fwd" size={14} className="k-faint" />}</span></button>)}
+      {d.role === "office" && <button type="button" className="k-row" onClick={() => void onSignOut()}>
+        <span className="k-head-ic" aria-hidden="true"><Icon name="exit" size={16} /></span>
+        <span className="k-row-m"><b>Sign out</b></span>
+      </button>}
+    </div></div>
   </div>;
 }
 

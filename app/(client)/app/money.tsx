@@ -4,7 +4,7 @@
 // here as the right-hand pane. The invoice sheet is where lines are edited, texted and marked paid.
 import { useId, useState } from "react";
 import { chosen, dollars, lineTotal, overdue, tiersOf, totals, type Item } from "@/lib/billing";
-import { PAY_METHODS, type CardInvoice, type Payment } from "@/lib/crm";
+import { PAY_METHODS, jobCompleted, type CardInvoice, type Payment } from "@/lib/crm";
 import { DEPOSIT_NOTE } from "@/lib/billing";
 import { AreaChart, C } from "./v5-charts";
 import { Avatar, Icon, Sheet, Spinner, ago, dateLabel, fmtPhone, short, todayIso, useArm, usd, type Api, type Toast, inDemo } from "./parts";
@@ -103,19 +103,24 @@ export function InvoiceSheet({ inv, customer, email, emailReady, payments = [], 
   const dirty = JSON.stringify(items) !== JSON.stringify(inv.items) || tax !== inv.tax_rate || note !== inv.note || due !== (inv.due_on ?? "");
   const st = invoiceState(inv);
   const first = customer.split(" ")[0] || "them";
-  async function act(key: string, body: Record<string, unknown>, done: string | ((r: { sent?: boolean; warn?: string; link?: string }) => string), close = false) {
+  async function act(key: string, body: Record<string, unknown>, done: string | ((r: { sent?: boolean; warn?: string; link?: string; balance?: number }) => string), close = false) {
     setBusy(key);
-    try { const r = await api<{ sent?: boolean; warn?: string; link?: string }>("/api/app/act", { p: project, invoice: inv.id, ...body }); toast(typeof done === "string" ? done : done(r), !!r.warn && !r.sent); await reload(); if (close) onClose(); return r; }
+    try { const r = await api<{ sent?: boolean; warn?: string; link?: string; balance?: number }>("/api/app/act", { p: project, invoice: inv.id, ...body }); toast(typeof done === "string" ? done : done(r), !!r.warn && !r.sent); await reload(); if (close) onClose(); return r; }
     catch (e) { toast(e instanceof Error ? e.message : "That didn't work.", true); return null; }
     finally { setBusy(""); setArm(""); }
   }
   async function save() { return act("save", { action: "invoicesave", items, tax, note, due: due || null }, "Saved."); }
   async function send() { if (dirty && !(await save())) return; await act("send", { action: "invoicesend" }, r => r.sent ? `Invoice texted to ${first}.` : r.warn || "Ready."); }
   async function copy() {
+    if (dirty && !(await save())) return;
     let url = inv.url;
-    if (!url) { const r = await act("send", { action: "invoicesend" }, r2 => r2.sent ? `Invoice texted to ${first}.` : "Link ready."); url = r?.link ?? null; }
+    const issuing = inv.status === "draft";
+    if (!url || issuing) {
+      const r = await act("link", { action: "invoicesend", send: false }, issuing ? "Link ready. Invoice reminders are paused." : "Link ready.");
+      url = r?.link ?? null;
+    }
     if (!url) return;
-    try { await navigator.clipboard.writeText(url); toast("Invoice link copied."); } catch { prompt("Copy the invoice link:", url); }
+    try { await navigator.clipboard.writeText(url); toast(issuing ? "Invoice link copied. Reminders are paused." : "Invoice link copied."); } catch { prompt("Copy the invoice link:", url); }
   }
   return <Sheet onClose={onClose} title={`Invoice #${inv.number}`} sub={<>{customer}, <span className={"dot " + dotFor(st.tone)} style={{ display: "inline-flex" }}>{st.text}</span></>}
     foot={<>
@@ -125,7 +130,7 @@ export function InvoiceSheet({ inv, customer, email, emailReady, payments = [], 
         {more && <div className="menu pop up" role="menu" onMouseLeave={() => setMore(false)}>
           {inv.status !== "void" && canRefund > 0 && !refunding && !paying && <button type="button" role="menuitem" onClick={() => { setMore(false); setPAmt(String(canRefund)); setPMethod("card"); setPNote(""); setRefunding(true); }}>Refund</button>}
           {inv.status === "sent" && <button type="button" role="menuitem" onClick={() => { setMore(false); void act("pause", { action: "invoiceset", what: inv.reminders_paused ? "resume" : "pause" }, inv.reminders_paused ? "Reminders back on." : "Reminders paused."); }}>{inv.reminders_paused ? "Resume reminders" : "Pause reminders"}</button>}
-          {!locked && <button type="button" role="menuitem" onClick={() => { setMore(false); void copy(); }}>Copy link</button>}
+          {!locked && <button type="button" role="menuitem" onClick={() => { setMore(false); void copy(); }}>{inv.status === "draft" ? "Issue and copy link" : "Copy link"}</button>}
           {!locked && inv.url && <button type="button" role="menuitem" title={email ? `Email it to ${email}` : "Add their email on the customer first"} onClick={async () => { setMore(false); setBusy("email"); await emailDoc({ ready: emailReady, api, project, toast, reload, kind: "invoice", invoice: inv.id, to: email, name: customer, mailto: `mailto:${email ?? ""}?subject=${encodeURIComponent(`Invoice #${inv.number}`)}&body=${encodeURIComponent(`Hi ${first}, here's your invoice for ${dollars(bal)}${inv.due_on ? `, due ${dateLabel(inv.due_on)}` : ""}. You can see it and pay here: ${inv.url}`)}` }); setBusy(""); }}>Email it</button>}
           {!locked && <><hr /><button type="button" role="menuitem" className="danger" onClick={() => { if (arm === "void") { setMore(false); void act("void", { action: "invoiceset", what: "void" }, "Invoice voided.", true); } else setArm("void"); }}>{arm === "void" ? "Tap again to void this invoice" : "Void invoice"}</button></>}
         </div>}
@@ -134,7 +139,7 @@ export function InvoiceSheet({ inv, customer, email, emailReady, payments = [], 
       {!locked && dirty && <button type="button" className="btn" disabled={!!busy} onClick={() => void save()}>{busy === "save" ? <Spinner /> : "Save"}</button>}
       {inv.status === "paid" ? <button type="button" className="btn" disabled={!!busy} onClick={() => void act("unpaid", { action: "invoiceset", what: "unpaid" }, "Marked unpaid.")}>Mark unpaid</button>
         : !locked && !paying && <button type="button" className="btn" disabled={!!busy} onClick={() => { setPAmt(String(bal)); setPaying(true); }}>Record payment</button>}
-      {!locked && <button type="button" className="btn ink" disabled={!!busy} onClick={() => void send()}>{busy === "send" || busy === "email" ? <Spinner /> : inv.status === "sent" ? "Text it again" : `Text ${first}`}</button>}
+      {!locked && <button type="button" className="btn ink" disabled={!!busy} onClick={() => void send()}>{busy === "send" || busy === "email" ? <Spinner /> : inv.status === "sent" ? "Text invoice" : `Text ${first}`}</button>}
     </>}>
     {!payLink && !locked && <div className="card box"><b className="t-em">No pay link yet</b><p className="fine" style={{ marginTop: 2 }}>Add your Square, Stripe or PayPal link so customers can pay from the invoice.</p>
       <button type="button" className="btn sm" style={{ marginTop: 8 }} onClick={onSetup}>Add pay link</button></div>}
@@ -160,7 +165,7 @@ export function InvoiceSheet({ inv, customer, email, emailReady, payments = [], 
         <div className="acts-row end" style={{ gridColumn: "1 / -1" }}><button type="button" className="btn ghost" onClick={() => setRefunding(false)}>Cancel</button><button type="submit" className="btn ink" disabled={!!busy || !(Number(pAmt) > 0) || Number(pAmt) > canRefund + 0.005}>{busy === "refund" ? <Spinner /> : "Record refund"}</button></div>
       </form>}
       <div className="lrow2 bal"><span>Balance</span><span /><b style={bal > 0 && st.tone === "red" ? { color: "var(--bad)" } : undefined}>{dollars(bal)}</b><span /></div>
-      {paying && <form className="payform" onSubmit={e => { e.preventDefault(); void act("pay", { action: "payment", amount: pAmt, method: pMethod, on: pOn, note: pNote }, Number(pAmt) >= bal ? `Paid in full. ${dollars(Number(pAmt))} recorded.` : `${dollars(Number(pAmt) || 0)} recorded. ${dollars(Math.max(0, bal - (Number(pAmt) || 0)))} still owed.`).then(r => { if (r) setPaying(false); }); }}>
+      {paying && <form className="payform" onSubmit={e => { e.preventDefault(); void act("pay", { action: "payment", amount: pAmt, method: pMethod, on: pOn, note: pNote }, r => r.balance === 0 ? `Paid in full. ${dollars(Number(pAmt))} recorded.` : `${dollars(Number(pAmt))} recorded.${r.balance == null ? "" : ` ${dollars(r.balance)} still owed.`}`).then(r => { if (r) setPaying(false); }); }}>
         <label className="field"><span>Amount</span><span className="inwrap"><i>$</i><input inputMode="decimal" autoFocus value={pAmt} onChange={e => setPAmt(e.target.value.replace(/[^\d.]/g, ""))} /></span></label>
         <label className="field"><span>How</span><select value={pMethod} onChange={e => setPMethod(e.target.value)}>{PAY_METHODS.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select></label>
         <label className="field"><span>Date</span><input type="date" value={pOn} onChange={e => setPOn(e.target.value)} /></label>
@@ -214,9 +219,9 @@ export function BillingSettings({ setup, project, api, toast, reload, onClose }:
 
 /** Money: what's owed and how late, what came in, every invoice with its balance, every payment. Quotes have their own tab. */
 export function MoneyScreen({ d, go, wide, biz, project, api, toast, reload }: { d: Data; go: Go; wide: boolean; biz: Biz; project: string; api: Api; toast: Toast; reload: () => Promise<void> }) {
-  // Batch: won jobs with a price and no invoice, and drafts waiting to go.
+  // Batch: completed jobs with a price and no invoice, and drafts waiting to go.
   const [batch, setBatch] = useState<"" | "bill" | "send">(""), [armSend, setArmSend] = useState(false);
-  const toBill = (d.board ?? []).filter(c => c.stage === "won" && !c.pastCustomer && !c.invoice && (c.value ?? c.quote?.amount ?? 0) > 0);
+  const toBill = (d.board ?? []).filter(c => c.stage === "won" && !c.pastCustomer && !c.invoice && jobCompleted(c) && (c.value ?? c.quote?.amount ?? 0) > 0);
   const drafts = (d.invoices ?? []).filter(i => i.status === "draft" && i.total > 0);
   const billAll = async () => {
     // Drafts only: nothing goes to a customer until they're sent, so no confirm step.
@@ -274,7 +279,7 @@ export function MoneyScreen({ d, go, wide, biz, project, api, toast, reload }: {
   const owers = (() => { const by = new Map<string, { name: string; owed: number; late: boolean; id: string }>(); for (const i of open) { const k = i.customer || i.phone; const e = by.get(k) ?? { name: i.customer || fmtPhone(i.phone), owed: 0, late: false, id: i.id }; e.owed += balanceOf(i); e.late ||= overdue(i.status, i.due_on, today); by.set(k, e); } return [...by.values()].sort((a, b) => b.owed - a.owed); })();
   const AGE_C = ["var(--k-t4)", "var(--k-amber)", "var(--k-red)", "var(--k-red-ink)", "#8f2226"];
   const method = (m: string) => PAY_METHODS.find(x => x[0] === m)?.[1].split(",")[0] ?? "";
-  return <div className="k-page">
+  return <div className="k-page k-money">
     <Head title="Money" icon="dollar" color="#22a35a" sub={fresh ? "No invoices yet" : outstanding ? `${usd(outstanding)} owed to you${late.length ? `, ${usd(lateAmt)} past due` : ", none late"}` : "Nothing owed. Everything is paid"} actions={<>
       <div className="k-menu-wrap"><button type="button" className="k-btn" aria-expanded={exp} onClick={() => setExp(x => !x)}><Icon name="upload" size={13} />Export</button>
         {exp && <div className="k-pop" role="menu" onMouseLeave={() => setExp(false)}>
@@ -284,7 +289,7 @@ export function MoneyScreen({ d, go, wide, biz, project, api, toast, reload }: {
           <small>Opens in Excel, Google Sheets or QuickBooks.</small></div>}</div>
       <PriceListButton />
       <button type="button" className="k-btn" onClick={go.billing}>Pay link and tax</button>
-      {toBill.length > 0 && <button type="button" className="k-btn" disabled={!!batch} onClick={() => void billAll()} title="A draft for each won job that has a price and no invoice yet">{batch === "bill" ? <Spinner /> : null}Bill {toBill.length} finished {toBill.length === 1 ? "job" : "jobs"}</button>}
+      {toBill.length > 0 && <button type="button" className="k-btn" disabled={!!batch} onClick={() => void billAll()} title="A draft for each completed job with a price and no invoice yet">{batch === "bill" ? <Spinner /> : null}Bill {toBill.length} finished {toBill.length === 1 ? "job" : "jobs"}</button>}
       {drafts.length > 1 && <button type="button" className={"k-btn" + (armSend ? " pri" : "")} disabled={!!batch} onClick={() => void sendAll()}>{batch === "send" ? <Spinner /> : null}{armSend ? `Tap again to text ${drafts.length} customers` : `Send ${drafts.length} drafts`}</button>}
       <button type="button" className="k-btn pri" onClick={() => setPicking(true)}><Icon name="plus" size={14} />New invoice</button>
     </>} />

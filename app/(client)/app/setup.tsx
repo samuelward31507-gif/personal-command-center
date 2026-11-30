@@ -3,7 +3,7 @@
 // Setup: five short steps that tailor Cinder to the owner's trade, with a live preview of how Cinder will text
 // their leads. Shown once; reopened from settings to change prices or details.
 import { useEffect, useMemo, useRef, useState } from "react";
-import { ballpark, LEAD_SOURCES, LEADS_MONTH, parsePriceBook, parseTeam, previewFirstText, PRIORITIES, rangeText, SOFTWARE, TEAM_SIZES, TRADES, YEARS, type PriceBook, type Rate } from "@/lib/crm";
+import { ballpark, isGeneratorTrade, LEAD_SOURCES, LEADS_MONTH, parsePriceBook, parseTeam, previewFirstText, PRIORITIES, rangeText, SOFTWARE, TEAM_SIZES, TRADES, YEARS, type PriceBook, type Rate } from "@/lib/crm";
 import { Wordmark } from "../brand";
 import { Icon, Spinner, type Api } from "./parts";
 
@@ -13,7 +13,7 @@ const HOURS = ["Mon-Fri 7:00-17:00", "Mon-Fri 7:00-18:00, Sat 8:00-12:00", "Mon-
 const COLORS = ["#c2410c", "#2f6b4f", "#1d4ed8", "#7c3aed", "#b91c1c", "#334155"];
 type Crew = { name: string; cell: string };
 const FENCE_RATES = ["Wood privacy", "Vinyl", "Chain link", "Aluminum"];
-const blankRows = (trade: string): Rate[] => (trade === "Fence" ? FENCE_RATES : ["Typical job"]).map(name => ({ name, low: 0, high: 0 }));
+const blankRows = (trade: string): Rate[] => (trade === "Fence" ? FENCE_RATES : isGeneratorTrade(trade) ? ["Standby generator installation", "Generator maintenance", "Generator repair"] : ["Typical job"]).map(name => ({ name, low: 0, high: 0 }));
 
 function Chips({ options, value, onPick, multi }: { options: readonly string[]; value: string; onPick: (v: string) => void; multi?: boolean }) {
   const on = (o: string) => multi ? value.split(",").map(s => s.trim()).includes(o) : value === o;
@@ -27,7 +27,7 @@ export function Onboarding({ project, initial, api, onDone, onClose }: { project
   const book0 = parsePriceBook(initial.price_book);
   const [rows, setRows] = useState<Rate[]>(() => book0?.rates.length ? book0.rates : blankRows(initial.trade || "Fence"));
   const [gate, setGate] = useState<[string, string]>(() => book0?.gate ? [String(book0.gate[0]), String(book0.gate[1])] : ["", ""]);
-  const fence = s.trade === "Fence";
+  const fence = s.trade === "Fence", generator = isGeneratorTrade(s.trade);
   const [crew, setCrew] = useState<Crew[]>(() => { const t = parseTeam(initial.team).filter(m => m.role === "crew").map(m => ({ name: m.name, cell: m.cell.replace(/^\+1/, "") })); return t.length ? t : [{ name: "", cell: "" }]; });
   const set = (k: string, v: string) => { setS(x => ({ ...x, [k]: v })); setErr(""); };
   const toggle = (k: string, v: string) => { const list = (s[k] || "").split(",").map(x => x.trim()).filter(Boolean); set(k, (list.includes(v) ? list.filter(x => x !== v) : [...list, v]).join(", ")); };
@@ -55,7 +55,7 @@ export function Onboarding({ project, initial, api, onDone, onClose }: { project
   const preview = <aside className="ob-side" aria-hidden="true"><div className="prev">
     <p className="k">{key === "prices" ? "What a new lead hears about price" : key === "priority" ? "What Cinder does for you" : key === "day" ? "Your quotes and booking page" : "How Cinder answers your next lead"}</p>
     {key === "day" ? <div className="ob-brand" style={{ ["--b" as string]: s.brand_color || "#c2410c" }}>
-      <b>{s.display_name || "Your business"}</b><span>Quote for 150 ft cedar privacy</span><i>Approve the quote</i><small>{s.hours ? `Open ${s.hours}` : "Your hours here"}</small>
+      <b>{s.display_name || "Your business"}</b><span>{fence ? "Quote for 150 ft cedar privacy" : generator ? "Quote for standby generator installation" : "Quote for your service"}</span><i>Approve the quote</i><small>{s.hours ? `Open ${s.hours}` : "Your hours here"}</small>
     </div> : key === "priority" ? <ul>
       <li><b>Every lead texted back</b><span>Calls you miss, forms, Angi and Facebook, in seconds.</span></li>
       <li><b>Estimate-ready jobs</b><span>{fence ? "Feet, material, gates and HOA" : "The job, size and address"}, before you call.</span></li>
@@ -93,6 +93,9 @@ export function Onboarding({ project, initial, api, onDone, onClose }: { project
         <label className="field"><span>Your first name</span><input value={s.owner_name || ""} onChange={e => set("owner_name", e.target.value)} placeholder="Mike" /></label>
         <label className="field"><span>Website <em>optional</em></span><input inputMode="url" value={s.website || ""} onChange={e => set("website", e.target.value)} placeholder="frontrangefence.com" /></label>
         <div className="q"><b>What do you do?</b><Chips options={TRADES} value={s.trade || ""} onPick={v => set("trade", v)} /></div>
+        {(fence || generator) && <p className="fine">{fence
+          ? "Your jobs start with fence measurements, permit and locate steps, and install and repair checklists."
+          : "Your jobs start with generator intake fields, installation and maintenance checklists, and an annual service plan template."}</p>}
       </>}
       {key === "glance" && <>
         <h1>Your business at a glance</h1>

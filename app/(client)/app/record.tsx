@@ -39,7 +39,7 @@ import { nextUp, LostPicker } from "./jobs";
 import { sourceLabel, type Biz, type Data, type Go, type Text, type Thread } from "./types";
 import { Av, Prop, Tag, type Tone as KTone } from "./kit";
 
-type R = { sent?: boolean; warn?: string; link?: string; calendar?: string; invoice?: CardInvoice; review?: string };
+type R = { closeout?: { invoice: string }; sent?: boolean; warn?: string; link?: string; calendar?: string; invoice?: CardInvoice; review?: string };
 type Act = (k: string, b: Record<string, unknown>, done: string | ((r: R) => string)) => Promise<R | null>;
 const asStrings = (d: Details) => Object.fromEntries(Object.entries(d).map(([k, v]) => [k, String(v)]));
 
@@ -56,7 +56,10 @@ function useRecord(id: string, d: Data, project: string, api: Api, toast: Toast,
     setBusy(key);
     try {
       const r = await api<R>("/api/app/act", { p: project, thread: id, ...body });
-      toast(typeof done === "string" ? done : done(r), (!!r.warn && !r.sent) || r.calendar === "failed");
+      const message = typeof done === "string" ? done : done(r);
+      const closeoutNeedsAttention = d.role !== "crew" && r.closeout?.invoice === "needs_attention";
+      toast(closeoutNeedsAttention ? message + " Check the invoice on this job." : message,
+        closeoutNeedsAttention || (!!r.warn && !r.sent) || r.calendar === "failed");
       await Promise.all([reload(), load()]); return r;
     } catch (e) { toast(e instanceof Error ? e.message : "That didn't work.", true); return null; }
     finally { setBusy(""); setArm(""); }
@@ -141,7 +144,7 @@ export function Inspector({ id, d, biz, project, api, toast, reload, go, onClose
             onUse={amt => void r.act("costs", { action: "jobcosts", costs: { ...r.card!.costs, materials: amt } }, "Materials cost updated.")} />}
           {r.card && !biz.crew && (r.card.stage === "won" || r.card.stage === "quoted") && !r.card.pastCustomer && <OrdersBox ctx={{ d, project, api, toast, reload }} card={r.card} />}
           {r.card && r.card.stage === "won" && !r.card.pastCustomer && <ChecklistBox d={d} card={r.card} trade={biz.trade} act={r.act} busy={r.busy} canPick={!biz.crew} onPhoto={async (label, f) => { try { await r.act("photo", { action: "photo", kind: "during", caption: label, data: await shrink(f) }, "Photo added."); } catch { r.toast("That photo didn't work.", true); } }} />}
-          {r.card && r.card.stage === "won" && !r.card.pastCustomer && <SignoffBox owner={!biz.crew} d={d} card={r.card} trade={biz.trade} save={async input => !!(await r.act("signoff", { action: "signoff", input }, "Signed off. Install and walk-through ticked."))} />}
+          {r.card && r.card.stage === "won" && !r.card.pastCustomer && <SignoffBox d={d} card={r.card} trade={biz.trade} save={async input => !!(await r.act("signoff", { action: "signoff", input }, "Signed off. Install and walk-through ticked."))} />}
           {r.card && r.card.stage === "won" && !r.card.pastCustomer && !biz.crew && <HoursBox d={d} card={r.card} act={r.act} busy={r.busy} />}
         </div>}
     </div>
@@ -150,13 +153,13 @@ export function Inspector({ id, d, biz, project, api, toast, reload, go, onClose
 }
 
 /** The record as the whole page: details left, activity centre, money right. */
-export function RecordPage({ id, ask: ask0, view: view0, draft: draft0, d, biz, project, api, toast, reload, go, onBack }: { id: string; ask?: "quoted" | "won"; view?: "activity" | "job"; draft?: string; d: Data; biz: Biz; project: string; api: Api; toast: Toast; reload: () => Promise<void>; go: Go; onBack: () => void }) {
+export function RecordPage({ id, ask: ask0, view: view0, draft: draft0, d, biz, project, api, toast, reload, go, onBack, onAsk }: { id: string; ask?: "quoted" | "won"; view?: "activity" | "job"; draft?: string; d: Data; biz: Biz; project: string; api: Api; toast: Toast; reload: () => Promise<void>; go: Go; onBack: () => void; onAsk?: () => void }) {
   const r = useRecord(id, d, project, api, toast, reload);
   const [tab, setTab] = useState<"activity" | "job">(view0 ?? (ask0 ? "job" : "activity"));
   const [ask, setAsk] = useState<Stage | null>(ask0 ?? null);
   const [losing, setLosing] = useState(false), [reminding, setReminding] = useState(false), [portal, setPortal] = useState(false);
-  const [wide, setWide] = useState(false);
-  useEffect(() => { const m = matchMedia("(min-width: 900px)"); const h = () => setWide(m.matches); h(); m.addEventListener("change", h); return () => m.removeEventListener("change", h); }, []);
+  const [wideRail, setWideRail] = useState(false);
+  useEffect(() => { const m = matchMedia("(min-width: 1280px)"); const h = () => setWideRail(m.matches); h(); m.addEventListener("change", h); return () => m.removeEventListener("change", h); }, []);
   const ta = useRef<HTMLTextAreaElement>(null);
   const canText = biz.number && r.status !== "opted_out" && !noPhone(r.phone);
   const next = r.card ? nextUp(r.card) : null;
@@ -198,7 +201,7 @@ export function RecordPage({ id, ask: ask0, view: view0, draft: draft0, d, biz, 
     </div></section> : null;
   const rail = <>{!biz.crew && needs}{!biz.crew && money}{!biz.crew && card && card.stage === "won" && !card.pastCustomer && <CostBox card={card} busy={r.busy} save={c => void r.act("costs", { action: "jobcosts", costs: c }, "Costs saved.")} />}{card && (/fence/i.test(biz.trade) || !!d.setup?.fence_types) && !card.pastCustomer && <MeasureBox ctx={{ d, project, api, toast, reload }} card={card} canEdit={!biz.crew} />}{card && /fence/i.test(biz.trade) && (card.stage === "won" || card.stage === "quoted") && !card.pastCustomer && <PaperworkBox ctx={{ d, project, api, toast, reload }} card={card} canEdit={!biz.crew} />}{card && <EquipmentBox ctx={{ d, project, api, toast, reload }} thread={card.id} />}{card && <FilesBox ctx={{ d, project, api, toast, reload }} thread={card.id} />}{card && (card.stage === "won" || card.stage === "quoted") && !card.pastCustomer && <JobExpensesSlot d={d} thread={card.id} project={project} api={api} toast={toast} reload={reload} materials={card.costs.materials} onUse={biz.crew ? undefined : amt => void r.act("costs", { action: "jobcosts", costs: { ...card.costs, materials: amt } }, "Materials cost updated.")} />}{card && !biz.crew && (card.stage === "won" || card.stage === "quoted") && !card.pastCustomer && <OrdersBox ctx={{ d, project, api, toast, reload }} card={card} />}
     {card && card.stage === "won" && !card.pastCustomer && <ChecklistBox d={d} card={card} trade={biz.trade} act={r.act} busy={r.busy} canPick={!biz.crew} onPhoto={async (label, f) => { try { await r.act("photo", { action: "photo", kind: "during", caption: label, data: await shrink(f) }, "Photo added."); } catch { r.toast("That photo didn't work.", true); } }} />}
-    {card && card.stage === "won" && !card.pastCustomer && <SignoffBox owner={!biz.crew} d={d} card={card} trade={biz.trade} save={async input => !!(await r.act("signoff", { action: "signoff", input }, "Signed off. Install and walk-through ticked."))} />}
+    {card && card.stage === "won" && !card.pastCustomer && <SignoffBox d={d} card={card} trade={biz.trade} save={async input => !!(await r.act("signoff", { action: "signoff", input }, "Signed off. Install and walk-through ticked."))} />}
     {!biz.crew && card && card.stage === "won" && !card.pastCustomer && <HoursBox d={d} card={card} act={r.act} busy={r.busy} />}
     {!biz.crew && (card ? card.stage === "won" || card.pastCustomer : !!cust) && <PlanBox d={d} thread={id} project={project} api={api} toast={toast} reload={reload} />}
     {card && <PropertiesBox card={card} act={r.act} busy={r.busy} canEdit={!biz.crew} />}
@@ -225,8 +228,9 @@ export function RecordPage({ id, ask: ask0, view: view0, draft: draft0, d, biz, 
         <div className="k-head-t">
           <button type="button" className="k-btn ghost ic k-back" onClick={onBack} aria-label="Back" title="Back (esc)"><Icon name="back" size={16} /></button>
           <Av name={name} size="lg" />
-          <span className="k-rec-who"><h1 className="k-title">{name}</h1><small>{[fmtPhone(phone), address, since ? `Customer since ${since}` : sourceLabel(source)].filter(Boolean).join(" · ")}</small></span>
+          <div className="k-rec-who"><h1 className="k-title">{name}</h1><small>{[fmtPhone(phone), address, since ? `Customer since ${since}` : sourceLabel(source)].filter(Boolean).join(" · ")}</small></div>
           {card && <Tag tone={card.pastCustomer ? "green" : stTone[card.stage]}>{`${card.pastCustomer ? "Past customer" : STAGE_LABEL[card.stage]}${price && !biz.crew ? ` · ${dollars(price)}` : ""}`}</Tag>}
+          {onAsk && <button type="button" className="k-btn ghost ic k-inline-ask" aria-label="Ask Cinder" title="Ask Cinder" onClick={onAsk}><Icon name="bolt" size={17} /></button>}
         </div>
         <div className="k-head-acts k-rec-acts">
           {noPhone(phone) ? null : biz.canCall ? <button type="button" className="k-btn" disabled={!!r.busy} onClick={() => void r.act("call", { action: "call" }, "Calling your cell now.")}><Icon name="phone" size={14} />Call</button> : <a className="k-btn" href={`tel:${phone}`}><Icon name="phone" size={14} />Call</a>}
@@ -274,7 +278,7 @@ export function RecordPage({ id, ask: ask0, view: view0, draft: draft0, d, biz, 
         {card && <Photos thread={card.id} photos={card.photos ?? []} stage={card.stage} project={project} api={api} toast={toast} reload={reload} />}
         {card?.crew && <section><p className="sec">Crew notes</p><p style={{ lineHeight: 1.55, whiteSpace: "pre-wrap" }}>{card.crew}</p></section>}
         {!card && cust?.line && <section><p className="sec">Notes</p><p style={{ lineHeight: 1.55, whiteSpace: "pre-wrap" }}>{cust.line}</p></section>}
-        {!wide && <div className="rail-mobile">{rail}</div>}
+        {!wideRail && <div className="rail-mobile">{rail}</div>}
       </aside>
       <section className="rec-act" aria-label="Activity">
         <nav className="k-views k-rec-tabs" role="tablist">
@@ -290,11 +294,11 @@ export function RecordPage({ id, ask: ask0, view: view0, draft: draft0, d, biz, 
             { l: "Invoice", ic: "invoice", v: inv ? (inv.status === "paid" ? "Paid" : `#${inv.number}, ${inv.status}`) : "None yet", go: inv ? () => go.invoice(inv.id) : undefined },
             { l: "Came from", ic: "link", v: sourceLabel(source) },
           ];
-          return <div className="k-hl">{cells.map(c => { const inner = <><span className="k-hl-l">{c.l}<Icon name={c.ic} size={13} /></span><b>{c.v}</b>{c.s && <small>{c.s}</small>}</>;
-            return c.go ? <button key={c.l} type="button" className="k-hl-c" onClick={c.go}>{inner}</button> : <div key={c.l} className="k-hl-c">{inner}</div>; })}</div>; })()}
+          return <section className="k-highlights" aria-label="Highlights"><h2>Highlights</h2><div className="k-hl">{cells.map(c => { const inner = <><span className="k-hl-l">{c.l}<Icon name={c.ic} size={13} /></span><b>{c.v}</b>{c.s && <small>{c.s}</small>}</>;
+            return c.go ? <button key={c.l} type="button" className="k-hl-c" onClick={c.go}>{inner}</button> : <div key={c.l} className="k-hl-c">{inner}</div>; })}</div></section>; })()}
         {tab === "activity" ? <Activity r={r} canText={!!canText} ta={ta} draft0={draft0} /> : <div className="job" style={{ display: "flex", flexDirection: "column", paddingTop: 8 }}><JobPanel r={r} biz={biz} ask={ask} setAsk={setAsk} go={go} canText={!!canText} /></div>}
       </section>
-      {wide && <aside className="rec-rail" aria-label="Money and next steps">{rail}</aside>}
+      {wideRail && <aside className="rec-rail" aria-label="Money and next steps">{rail}</aside>}
     </div>
     {lostSheet}
     {remindSheet}
@@ -436,11 +440,11 @@ function JobPanel({ r, biz, ask, setAsk, go, canText }: { r: Rec; biz: Biz; ask:
         <button type="button" className="btn ink" disabled={!!busy || !canText || quoteTotal <= 0} onClick={() => void act("stage", { action: "stage", stage: "quoted", amount: String(quoteTotal), items, tax, note: incl, deposit: depN || null, link: true }, res => res.sent ? `Quote texted to ${firstName}: ${dollars(quoteTotal)}.` : res.warn || "Saved.")}>{busy === "stage" ? <Spinner /> : `Text ${firstName} ${dollars(quoteTotal)}`}</button>
       </div>
     </>)}
-    {ask === "won" && sec("Mark won", <button type="button" className="link" onClick={() => setAsk(null)}>Cancel</button>, <form style={{ display: "flex", flexDirection: "column", gap: 10 }} onSubmit={e => { e.preventDefault(); void act("stage", { action: "stage", stage: "won", amount: amt, install: install || null, time: itime || null, days: Number(idays), review: review && biz.reviewLink }, res => `Marked won.${calMsg(res.calendar)}${review && biz.reviewLink && install ? " Review ask goes out the morning after." : ""}`); }}>
+    {ask === "won" && sec("Mark won", <button type="button" className="link" onClick={() => setAsk(null)}>Cancel</button>, <form style={{ display: "flex", flexDirection: "column", gap: 10 }} onSubmit={e => { e.preventDefault(); void act("stage", { action: "stage", stage: "won", amount: amt, install: install || null, time: itime || null, days: Number(idays), review: review && biz.reviewLink }, res => `Marked won.${calMsg(res.calendar)}${review && biz.reviewLink ? " Review request scheduled after you record completion." : ""}`).then(saved => { if (saved) setAsk(null); }); }}>
       <label className="field"><span>Job amount</span><span className="inwrap"><i>$</i><input inputMode="decimal" autoFocus placeholder="7,400" value={amt} onChange={e => setAmt(e.target.value.replace(/[^\d.,kK]/g, ""))} /></span></label>
       {installFields}
       {!biz.calendar && <p className="fine">Connect Google Calendar to add installs to it.</p>}
-      <label className={"toggle" + (biz.reviewLink ? "" : " off")}><input type="checkbox" checked={review && biz.reviewLink} disabled={!biz.reviewLink} onChange={e => setReview(e.target.checked)} /><i /><span><b>Ask for a Google review</b><small>{!biz.reviewLink ? "Needs your Google review link (Settings, Account)." : install ? "The morning after the install." : "Set an install day first."}</small></span></label>
+      <label className={"toggle" + (biz.reviewLink ? "" : " off")}><input type="checkbox" checked={review && biz.reviewLink} disabled={!biz.reviewLink} onChange={e => setReview(e.target.checked)} /><i /><span><b>Ask for a Google review</b><small>{!biz.reviewLink ? "Needs your Google review link (Settings, Account)." : "After the job is marked complete."}</small></span></label>
       <div className="acts-row end"><button type="submit" className="btn ink" disabled={!!busy}>{busy ? <Spinner /> : "Mark won"}</button></div>
     </form>)}
 
@@ -488,7 +492,7 @@ function JobPanel({ r, biz, ask, setAsk, go, canText }: { r: Rec; biz: Biz; ask:
       </>)}
       {sec("Review", card.reviewSent ? <span className="dot good" style={{ marginLeft: "auto" }}>Asked {ago(card.reviewSent)}</span> : card.reviewAfter ? <span className="dot ink" style={{ marginLeft: "auto" }}>Queued</span> : null, <>
         {card.reviewAfter && !card.reviewSent && <div className="money"><span>Paid in full, so the ask goes out {Date.parse(card.reviewAfter) - Date.now() > 3600000 * 20 ? dateLabel(card.reviewAfter) : `about ${clock(card.reviewAfter)}`}</span><button type="button" className="link" disabled={!!busy} onClick={() => void act("rvc", { action: "reviewcancel" }, "Review ask cancelled.")}>Don&rsquo;t ask</button></div>}
-        {!card.reviewSent && <label className={"toggle" + (biz.reviewLink ? "" : " off")}><input type="checkbox" checked={review && biz.reviewLink} disabled={!biz.reviewLink} onChange={e => setReview(e.target.checked)} /><i /><span><b>Ask for a Google review</b><small>{!biz.reviewLink ? "Needs your Google review link (Settings, Account)." : card.install ? `Goes out ${dateLabel(new Date(Date.parse(card.install + "T12:00:00") + 86400000).toLocaleDateString("en-CA"))}.` : "Set an install day."}</small></span></label>}
+        {!card.reviewSent && <label className={"toggle" + (biz.reviewLink ? "" : " off")}><input type="checkbox" checked={review && biz.reviewLink} disabled={!biz.reviewLink} onChange={e => setReview(e.target.checked)} /><i /><span><b>Ask for a Google review</b><small>{!biz.reviewLink ? "Needs your Google review link (Settings, Account)." : "After the job is marked complete."}</small></span></label>}
         {card.reviewSent ? <p className="fine">Sent by text with your Google review link.</p> : biz.reviewLink && <div className="acts-row end">
           <button type="button" className="btn" disabled={!!busy || !canText} onClick={() => arm === "rv" ? void act("review", { action: "reviewnow" }, `Review request sent to ${firstName}.`) : setArm("rv")}>{busy === "review" ? <Spinner /> : arm === "rv" ? "Tap again to send it now" : "Job done, ask now"}</button></div>}
       </>)}

@@ -2,7 +2,11 @@
 
 // Home: the dashboard. Four figures, what needs the owner, the pipeline by stage, today's visits, the week as a
 // strip of days, what Cinder did, and the latest activity. Everything is a tap from here.
-import { jobSteps } from "@/lib/crm";
+import { autoOn } from "@/lib/automation-catalog";
+import { ActivityLog } from "./automation-activity";
+import { jobCompleted, jobSteps } from "@/lib/crm";
+import { addDays } from "@/lib/client-runtime";
+import { missingCloseout } from "@/lib/client-closeout";
 import type { Report } from "@/lib/client-reports";
 import { overdue } from "@/lib/billing";
 import { useEffect, useRef, useState } from "react";
@@ -75,7 +79,8 @@ export function GoalBox({ d, cards, api, project, toast, reload }: { d: Data; ca
 export function TodayScreen({ d, biz, go, wide, api, project, ask, toast, reload, demo = false }: { d: Data; biz: Biz; go: Go; wide: boolean; api: Api; project: string; ask?: { q: string; n: number }; toast?: (t: string, bad?: boolean) => void; reload?: () => Promise<void>; demo?: boolean }) {
   const today = todayIso(), L = d.live, cards = d.board ?? [], invoices = d.invoices ?? [];
   const byThread = new Map(cards.map(c => [c.id, c]));
-  const asks = L.conversations.filter(c => c.status === "paused");
+  const waiting = new Map((d.automationActivity ?? []).filter(e => e.kind === "handoff").map(e => [e.thread, e.needsAttention]));
+  const asks = L.conversations.filter(c => c.status === "paused" && (waiting.get(c.id) || c.lastDir !== "out"));
 
   const actions: Action[] = [];
   for (const t of taskOrder(d.tasks ?? [], today).filter(t => t.due_on && t.due_on <= today)) actions.push({ key: "k" + t.id, kind: "remind", title: t.title, sub: t.due_on! < today ? `To-do, was due ${dateLabel(t.due_on!)}` : "To-do, due today", go: () => { if (t.thread) go.record(t.thread); }, cta: t.thread ? "Open" : "See below", money: 0 });
@@ -87,6 +92,26 @@ export function TodayScreen({ d, biz, go, wide, api, project, ask, toast, reload
   }
   for (const m of mailWaiting(d)) actions.push({ key: "m" + m.id, kind: "reply", title: `${m.name || m.email || sourceLabel(m.source)} emailed, no phone`, sub: `${sourceLabel(m.source || "email")} by email${m.message ? `: ${m.message.slice(0, 90)}` : ""}`, go: () => go.tab("inbox"), cta: "Add phone", money: 0 });
   for (const a of asks) actions.push({ key: "r" + a.id, kind: "reply", title: `Reply to ${a.name}`, sub: a.ask || a.last, go: () => go.thread(a.id), cta: "Reply", primary: true, money: worth(byThread.get(a.id)) });
+  const failedThreads = new Set<string>();
+  for (const e of d.automationActivity ?? []) {
+    if (!e.needsAttention || e.status !== "failed" || failedThreads.has(e.thread)) continue;
+    failedThreads.add(e.thread);
+    const reply = actions.find(a => a.key === "r" + e.thread);
+    if (reply) { reply.sub = "The last text didn't go through. Check the conversation."; reply.urgent = true; continue; }
+    actions.push({ key: "tx" + e.id, kind: "reply", title: e.customer, sub: "The last text didn't go through.",
+      go: () => go.thread(e.thread), cta: "Open", money: worth(byThread.get(e.thread)), urgent: true });
+  }
+  for (const e of d.automationActivity ?? []) {
+    if (e.kind !== "handoff" || !e.needsAttention || failedThreads.has(e.thread) || asks.some(a => a.id === e.thread)) continue;
+    actions.push({ key: "r" + e.thread, kind: "reply", title: `Reply to ${e.customer}`, sub: "Waiting for your team to respond.",
+      go: () => go.thread(e.thread), cta: "Reply", money: worth(byThread.get(e.thread)) });
+  }
+  if (!biz.crew && autoOn(d.setup, "booking") && !d.calendar.connected) {
+    const owner = d.role !== "office";
+    actions.push({ key: "cx-calendar", kind: "install", title: "Calendar connection",
+      sub: d.calendar.error ? "Check your Google Calendar connection." : "Connect Google Calendar to book automatically.",
+      go: owner && go.connections ? go.connections : () => go.tab("calendar"), cta: owner ? "Connect" : "Open", money: 0 });
+  }
   for (const c of cards) if (c.stage === "quoted" && c.quote?.status === "replied") actions.push({ key: "qr" + c.id, kind: "reply", title: `${c.name} answered the quote`, sub: c.quote.amount ? `${usd(c.quote.amount)} quote` : "", go: () => go.thread(c.id), cta: "Read", money: c.quote.amount ?? 0 });
   for (const i of invoices) {
     if (i.status === "sent" && i.paid_claimed_at) actions.push({ key: "pc" + i.id, kind: "money", title: `${i.customer} says they paid`, sub: `${usd(i.total)}, invoice #${i.number}`, go: () => go.invoice(i.id), cta: "Check", money: i.total });
@@ -109,13 +134,21 @@ export function TodayScreen({ d, biz, go, wide, api, project, ask, toast, reload
   }
   for (const c of cards) {
     if (c.stage !== "won" || c.pastCustomer) continue;
-    if (!c.install && !c.invoice) actions.push({ key: "in" + c.id, kind: "install", title: `Schedule ${first(c.name)}'s install`, sub: `${c.value ? usd(c.value) + " job" : "Won"}${c.line ? `, ${line(c)}` : ""}`, go: () => go.record(c.id, { view: "job" }), cta: "Schedule", money: worth(c) });
-    else if (c.install && c.install >= today) {
+    const completed = jobCompleted(c);
+    const completionDay = [c.job.installed, c.job.walk, c.signoff?.at.slice(0, 10)].filter(Boolean).sort().at(-1);
+    if (completed && completionDay && completionDay >= addDays(today, -30)) {
+      const missing = missingCloseout(c, d.setup);
+      if (missing.length) actions.push({ key: "cf" + c.id, kind: "install", title: c.name,
+        sub: `Still needs ${missing.join(" and ")}.`, go: () => go.record(c.id, { view: "job" }), cta: "Open job", money: 0 });
+    }
+    if (completed && !c.invoice) actions.push({ key: "iv" + c.id, kind: "invoice", title: `Invoice ${c.name}`, sub: worth(c) ? "Completion recorded" : "Add a price before drafting the invoice.", go: () => go.record(c.id, { view: "job" }), cta: "Invoice", money: worth(c) });
+    else if (!c.install && !c.invoice) actions.push({ key: "in" + c.id, kind: "install", title: `Schedule ${first(c.name)}'s install`, sub: `${c.value ? usd(c.value) + " job" : "Won"}${c.line ? `, ${line(c)}` : ""}`, go: () => go.record(c.id, { view: "job" }), cta: "Schedule", money: worth(c) });
+    else if (!completed && c.install && c.install >= today) {
       const days = Math.round((Date.parse(c.install + "T12:00:00") - Date.parse(today + "T12:00:00")) / 86400000);
       const step = jobSteps(biz.trade, c.details).find(s => !c.job[s.key]);
       if (days <= 2 && step && step.key !== "installed" && step.key !== "walk") actions.push({ key: "js" + c.id, kind: "install", title: `${c.name}, ${step.label.toLowerCase()}?`, sub: `Install ${days === 0 ? "today" : days === 1 ? "tomorrow" : `in ${days} days`}${c.line ? `, ${line(c)}` : ""}`, go: () => go.record(c.id, { view: "job" }), cta: "Open job", money: worth(c) });
     }
-    else if (c.install && c.install < today && !c.invoice) actions.push({ key: "iv" + c.id, kind: "invoice", title: `Invoice ${c.name}`, sub: `Installed ${dateLabel(c.install)}${c.value ? `, ${usd(c.value)}` : ""}`, go: () => go.record(c.id, { view: "job" }), cta: "Invoice", money: worth(c) });
+    else if (!c.invoice && c.install && addDays(c.install, Math.max(1, c.installDays || 1) - 1) < today) actions.push({ key: "jc" + c.id, kind: "install", title: c.name, sub: `Scheduled for ${dateLabel(c.install)}. Mark it done or reschedule.`, go: () => go.record(c.id, { view: "job" }), cta: "Open job", money: worth(c) });
     else if (c.install && c.install < today && c.invoice?.status === "paid" && !c.reviewSent && biz.reviewLink) actions.push({ key: "rv" + c.id, kind: "review", title: `${c.name}, ask for the review`, sub: `Installed ${dateLabel(c.install)}, paid in full`, go: () => go.record(c.id, { view: "job" }), cta: "Open", money: worth(c) });
   }
   for (const c of cards) if (c.remind && Date.parse(c.remind.at) <= Date.now() + 3600000) actions.push({ key: "rm" + c.id, kind: "remind", title: c.remind.note ? `${first(c.name)}: ${c.remind.note}` : `Check in with ${c.name}`, sub: `Reminder${Date.parse(c.remind.at) < Date.now() - 3600000 ? ` from ${ago(c.remind.at)}` : ""}${c.line ? `, ${line(c)}` : ""}`, go: () => go.record(c.id), cta: "Open", primary: true, money: worth(c) });
@@ -123,14 +156,13 @@ export function TodayScreen({ d, biz, go, wide, api, project, ask, toast, reload
   // Most money at stake first. A waiting reply with nothing priced yet still beats a zero.
   // A brand-new lead nobody has answered yet goes first: speed wins the job. Then the most money.
   actions.sort((a, b) => Number(!!b.urgent) - Number(!!a.urgent) || (b.money || (b.kind === "reply" ? 1 : 0)) - (a.money || (a.kind === "reply" ? 1 : 0)));
-  const atStake = actions.reduce((a, x) => a + x.money, 0);
 
   // Visits: estimates Cinder booked and installs the owner set, for today and the week strip.
   type Visit = { key: string; at: number; day: string; time: string; who: string; what: "estimate" | "install"; sub: string; go: () => void; phone?: string; addr?: string; id?: string };
   const visits: Visit[] = [
     ...d.appointments.filter(a => Date.parse(a.starts_at) > Date.now() - 12 * 3600000).map(a => { const c = byThread.get(a.thread_id); return { key: "a" + a.id, at: Date.parse(a.starts_at), day: iso(new Date(a.starts_at)), time: clock(a.starts_at), who: a.customer_name || fmtPhone(a.customer_phone), what: "estimate" as const, sub: [c ? line(c) : "", String(c?.details.address ?? "")].filter(Boolean).join(", ") || "Booked automatically", go: () => c ? go.record(c.id) : go.thread(a.thread_id), phone: a.customer_phone || c?.phone || "", addr: String(c?.details.address ?? ""), id: c?.id ?? a.thread_id }; }),
-    ...cards.filter(c => c.stage === "won" && c.install && c.install >= today).flatMap(c => Array.from({ length: c.installDays || 1 }, (_, k) => { const dd = new Date(Date.parse(c.install! + "T12:00:00") + k * 86400000); return { key: `i${c.id}${k}`, at: Date.parse(`${iso(dd)}T${c.installTime || "07:00"}`), day: iso(dd), time: c.installTime ? hhmm(c.installTime) : "All day", who: c.name, what: "install" as const, sub: [line(c), String(c.details.address ?? "")].filter(Boolean).join(", ") || (c.installDays > 1 ? `Day ${k + 1} of ${c.installDays}` : ""), go: () => go.record(c.id, { view: "job" }), phone: c.phone, addr: String(c.details.address ?? ""), id: c.id }; })),
-  ].sort((a, b) => a.at - b.at);
+    ...cards.filter(c => c.stage === "won" && c.install && !jobCompleted(c) && addDays(c.install, Math.max(1, c.installDays || 1) - 1) >= today).flatMap(c => Array.from({ length: c.installDays || 1 }, (_, k) => { const day = addDays(c.install!, k); return { key: `i${c.id}${k}`, at: Date.parse(`${day}T${c.installTime || "07:00"}`), day, time: c.installTime ? hhmm(c.installTime) : "All day", who: c.name, what: "install" as const, sub: [line(c), String(c.details.address ?? "")].filter(Boolean).join(", ") || (c.installDays > 1 ? `Day ${k + 1} of ${c.installDays}` : ""), go: () => go.record(c.id, { view: "job" }), phone: c.phone, addr: String(c.details.address ?? ""), id: c.id }; })),
+  ].filter(v => v.what !== "install" || v.day >= today).sort((a, b) => a.at - b.at);
   const todayList = visits.filter(v => v.day === today);
   const days = Array.from({ length: 7 }, (_, k) => { const dd = new Date(Date.parse(today + "T12:00:00") + k * 86400000); const key = iso(dd); return { key, dow: dd.toLocaleDateString("en-US", { weekday: "short" }), num: dd.getDate(), items: visits.filter(v => v.day === key) }; });
   const nextVisit = visits.find(v => v.day > today);
@@ -285,11 +317,10 @@ export function TodayScreen({ d, biz, go, wide, api, project, ask, toast, reload
     return list.find(([day]) => day >= today && noon(day) - noon(today) <= 8 * DAY) ?? null; })();
   const sentQ = qCards.filter(c => c.quote!.linked);
   const greeting = `Good ${part}${ownerFirst ? ", " + ownerFirst : ""}`;
-  const subline = actions.length ? `${actions.length} ${actions.length === 1 ? "thing needs" : "things need"} you. Everything else is handled.` : "Nothing needs you. Everything else is handled.";
   const eyebrowDate = new Date(noon(today)).toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric", year: "numeric" }).replace(",", " ·").toUpperCase();
 
   const toneOf = (a: Action): Tone => { const st = STATUS_OF(a), p = a.key;
-    return p.startsWith("od") || p.startsWith("pm") ? "red" : st.tone === "good" ? "green" : p.startsWith("r") && !p.startsWith("rm") && !p.startsWith("rv") || p.startsWith("m") ? "acc" : st.tone === "urgent" ? "amber" : ""; };
+    return p.startsWith("od") || p.startsWith("pm") || p.startsWith("tx") ? "red" : st.tone === "good" ? "green" : p.startsWith("r") && !p.startsWith("rm") && !p.startsWith("rv") || p.startsWith("m") ? "acc" : st.tone === "urgent" ? "amber" : ""; };
   const stats: Stat[] = [
     { label: "Won, last 30 days", value: usd(wonV), delta, sub: `${wonN} ${wonN === 1 ? "job" : "jobs"} · ${usd(collected)} collected`, spark: wonRun, go: () => go.tab("numbers") },
     { label: "Owed to you", value: usd(owed), sub: lateSum > 0 ? `${usd(lateSum)} past due` : sent.length ? `${sent.length} ${sent.length === 1 ? "invoice" : "invoices"} out, none late` : "Nothing out", red: lateSum > 0, go: () => go.tab("invoices") },
@@ -303,9 +334,9 @@ export function TodayScreen({ d, biz, go, wide, api, project, ask, toast, reload
     <Head title="Today" icon="home" sub={dateLong} noViews actions={<><button type="button" className="k-btn" onClick={go.addLead}><Icon name="plus" size={14} />New lead</button>{startBtn}</>} />
     {ask && ask.q && <div className="k-body k-narrow" style={{ paddingBottom: 0 }}><AskBox api={api} project={project} ask={ask} d={d} go={go} /></div>}
     <div className="k-body k-narrow">
-      <div className="k-hello">
+      <div className="k-hello k-workspace-summary">
         <h2>{greeting}</h2>
-        <p>{actions.length ? <><b>{actions.length} {actions.length === 1 ? "thing needs" : "things need"} you</b>{atStake ? `, ${usd(atStake)} riding on them` : ""}. Everything else is handled.</> : "Nothing needs you. Everything else is handled."}{evText ? " " + evText : ""}</p>
+        <p>{actions.length ? <><b>{actions.length} {actions.length === 1 ? "thing needs" : "things need"} you</b>.</> : "Nothing is waiting for you right now."}{evText ? " " + evText : ""}</p>
       </div>
 
       <Stats items={stats} />
@@ -322,6 +353,8 @@ export function TodayScreen({ d, biz, go, wide, api, project, ask, toast, reload
             {!all && actions.length > rows.length && <button type="button" className="k-more" onClick={() => setAll(true)}>{actions.length - rows.length} more<Icon name="down" size={14} /></button>}
           </div>}
       </Section>
+
+      <ActivityLog events={d.automationActivity} go={go} />
 
       <Section title="Coming up" sub={todayList.length ? `${todayList.length} today` : undefined} aside={<button type="button" className="k-btn ghost sm" onClick={() => go.tab("calendar")}>Calendar<Icon name="fwd" size={13} /></button>}>
         {upcoming.length === 0 && !holiday ? <Blank icon="cal" title="Nothing booked yet" text="Estimates land here the moment a lead books one." />
@@ -364,9 +397,9 @@ export function TodayScreen({ d, biz, go, wide, api, project, ask, toast, reload
 
 /** Each row's status, as a word: orange when it's on the owner now, green when it went well. New leads get a dot. */
 function STATUS_OF(a: Action): { text: string; tone: "urgent" | "good" | ""; isNew?: boolean } {
-  const p = ["sam", "qr", "qs", "nq", "pc", "pm", "od", "dr", "in", "js", "iv", "rv", "rm", "r", "m", "q", "k", "w"].find(x => a.key.startsWith(x)) ?? "";
-  const map: Record<string, [string, "urgent" | "good" | ""]> = { r: ["Needs a reply", "urgent"], m: ["No phone yet", "urgent"], qr: ["Answered", "urgent"], pc: ["Says they paid", "good"], od: ["Late", "urgent"], dr: ["Draft", ""],
-    q: ["Estimate done", "urgent"], qs: ["Not sent", "urgent"], nq: ["Follow up today", "urgent"], in: ["Not scheduled", ""], js: ["Install soon", ""], iv: ["Not invoiced", "urgent"], rv: ["Paid", "good"], rm: ["Reminder", ""], k: ["To-do", ""], w: ["Warranty", ""], pm: ["Thin margin", "urgent"], sam: ["New", ""] };
+  const p = ["tx", "cx", "sam", "qr", "qs", "nq", "pc", "pm", "od", "dr", "in", "js", "jc", "cf", "iv", "rv", "rm", "r", "m", "q", "k", "w"].find(x => a.key.startsWith(x)) ?? "";
+  const map: Record<string, [string, "urgent" | "good" | ""]>  = { tx: ["Text failed", "urgent"], cx: ["Needs setup", "urgent"], r: ["Needs a reply", "urgent"], m: ["No phone yet", "urgent"], qr: ["Answered", "urgent"], pc: ["Says they paid", "good"], od: ["Late", "urgent"], dr: ["Draft", ""],
+    q: ["Estimate done", "urgent"], qs: ["Not sent", "urgent"], nq: ["Follow up today", "urgent"], in: ["Not scheduled", ""], js: ["Install soon", ""], jc: ["Confirm completion", "urgent"], cf: ["Finish paperwork", "urgent"], iv: ["Not invoiced", "urgent"], rv: ["Paid", "good"], rm: ["Reminder", ""], k: ["To-do", ""], w: ["Warranty", ""], pm: ["Thin margin", "urgent"], sam: ["New", ""] };
   const [text, tone] = map[p] ?? ["", ""];
   return { text, tone, isNew: p === "r" || p === "m" };
 }
