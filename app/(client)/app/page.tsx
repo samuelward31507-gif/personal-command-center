@@ -3,6 +3,7 @@
 // The Cinder app for client owners. Sign in with a text code (or straight from the portal link), then one shell:
 // a rail on a desk, a tab bar on a phone, the same screens on both. Home, Inbox, Jobs, Calendar, Money, Settings.
 // ⌘K finds anyone. Installs to the home screen like an app (/app.webmanifest).
+import { readModules } from "@/lib/automation-catalog";
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import "./app.css";
 import "./v5.css";
@@ -298,7 +299,9 @@ export default function CinderApp() {
   const counts: Partial<Record<Tab, number>> = { inbox: L.needs + mailN, calendar: due.length, invoices: owed, quotes: cards.filter(c => c.stage === "quoted" && c.quote && !c.pastCustomer).length };
   // The place you're in: a quote is Jobs, a conversation is Inbox, a record is Jobs.
   const here: Tab = !open ? (PLACE[tab] ?? tab) : open.kind === "thread" ? "inbox" : open.kind === "quote" ? "quotes" : tab === "customers" ? "customers" : "jobs";
-  const places = crew ? SECTIONS.filter(s => s.k === "inbox" || s.k === "jobs" || s.k === "calendar") : SECTIONS;
+  // Modules: a place belongs to what the client bought (Today, Jobs, Customers and Numbers always show).
+  const mods = readModules(d.setup), MOD_OF: Partial<Record<Tab, string>> = { inbox: "front", calendar: "calendar", quotes: "quotes", invoices: "money", plans: "after" };
+  const places = (crew ? SECTIONS.filter(s => s.k === "inbox" || s.k === "jobs" || s.k === "calendar") : SECTIONS).filter(s => !MOD_OF[s.k] || mods.has(MOD_OF[s.k]!));
     const views: View[] | undefined = open || crew ? undefined
     : here === "jobs" ? [
       { k: "open", l: "Open", n: jobCounts.open, on: jobsView === "open", go: () => setJobsView("open") },

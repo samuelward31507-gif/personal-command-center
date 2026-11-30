@@ -704,3 +704,7 @@ button.k-hl-c { cursor: pointer; transition: background var(--k-fast) var(--k-ea
 .shell .k-insp .path-row .amt { font: 600 15px/1 var(--k-f); font-variant-numeric: tabular-nums; color: var(--k-t1); }
 /* Ask Cinder stays out of the way while a side panel is open: it moves above the panel's text box. */
 .shell:has(.k-split.has-insp) .k-ask-fab { right: calc(440px + 24px); bottom: 64px; }
+
+/* Automations: the "In plan" switch on each group (modules). */
+.k-plan { display: inline-flex; align-items: center; gap: 8px; font: 500 12.5px/1 var(--k-f); color: var(--k-t3); cursor: pointer; }
+.k-sec:has(.k-plan .k-switch:not(.on)) .k-sec-h h2 { color: var(--k-t3); }

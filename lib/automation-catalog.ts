@@ -64,10 +64,25 @@ export const AUTO_KEYS: string[] = AUTOMATIONS.flatMap(g => g.items.map(i => i.k
 export function readAutoOff(v: unknown): Set<string> {
   return new Set(String(v ?? "").split(",").map(s => s.trim()).filter(k => AUTO_KEYS.includes(k)));
 }
+/** Whether the module an automation belongs to is part of this client's plan. */
+export function inModule(setup: Record<string, unknown> | null | undefined, key: string): boolean {
+  const g = AUTOMATIONS.find(g => g.items.some(i => i.key === key));
+  return !g || readModules(setup).has(g.key);
+}
 /** Switches that start off: they text people who didn't just ask for something (past customers), so the owner turns them on. */
 export const OPT_IN = ["winbacks", "referrals"];
 export function readAutoOn(v: unknown): Set<string> {
   return new Set(String(v ?? "").split(",").map(s => s.trim()).filter(k => OPT_IN.includes(k)));
 }
 export const autoOn = (setup: Record<string, unknown> | null | undefined, key: string) =>
-  OPT_IN.includes(key) ? readAutoOn(setup?.auto_on).has(key) : !readAutoOff(setup?.auto_off).has(key);
+  !inModule(setup, key) ? false : OPT_IN.includes(key) ? readAutoOn(setup?.auto_on).has(key) : !readAutoOff(setup?.auto_off).has(key);
+
+/**
+ * Modules: what this client bought, one per group above. Empty means everything (every business made before modules).
+ * A module that's off hides its places in the sidebar and its automations stop counting as running.
+ */
+export const MODULES = ["front", "calendar", "quotes", "money", "after", "found", "team", "custom"] as const;
+export function readModules(setup: Record<string, unknown> | null | undefined): Set<string> {
+  const v = String(setup?.modules ?? "").split(",").map(s => s.trim()).filter(k => (MODULES as readonly string[]).includes(k));
+  return new Set(v.length ? v : MODULES);
+}
