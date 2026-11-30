@@ -15,37 +15,33 @@ export const DEFAULT_TEMPLATES: Record<EmailStep, EmailTemplate> = {
     subject: "missed calls at {company}",
     body: `Hi {first_name},
 
-When you're out on a job and a homeowner calls, what happens to that call?
+If a homeowner calls for an estimate while you're on a job, can they get on the calendar before you call back?
 
-Most owners I talk to say voicemail, and most homeowners don't leave one. They call the next company on the list.
+I set up a text that goes out when you miss the call. It asks what work they need and offers a time for an estimate. You get the job details before you pick up the phone.
 
-I set contractors up so every missed call and web form gets a text back in about 10 seconds, the homeowner's questions get answered, and the estimate books itself on your calendar. Every quote gets followed up until it's a yes or a no.
-
-No contract, and you don't pay monthly until the first appointment is booked. If it doesn't book 5 appointments in your first 30 days, your next month is free.
-
-Open to a quick look? Just reply "yes" and I'll send a couple of times.
+Would you like to see the text I'd use for {company}?
 
 {my_name}
 {business}
 {website}`,
   },
   follow_up: {
-    subject: "Re: missed calls at {company}",
+    subject: "missed calls at {company}",
     body: `Hi {first_name},
 
-Following up on my note below. Here's a 30-second look at what your customer gets when you can't pick up: {demo_link}
+Here's the first text I'd try: “Sorry I missed you. What work did you have in mind, and what town is the job in?”
 
-Worth 15 minutes to see it set up for {company}? Grab a time here: {booking_link}, or just reply with a morning or afternoon that works.
+That gives you something to work with when you call back. If you'd like to see how the customer picks an estimate time, here's the walkthrough:
+
+{demo_link}
 
 {my_name}`,
   },
   breakup: {
-    subject: "Re: missed calls at {company}",
+    subject: "missed calls at {company}",
     body: `Hi {first_name},
 
-I'll leave it here so I'm not cluttering your inbox.
-
-If missed calls or quotes that go quiet ever start costing {company} jobs, reply "show me" and I'll walk you through it in 15 minutes.
+I'll leave this with you. If you decide to change how {company} handles estimate calls after hours, I'd be happy to sketch out the first couple of texts.
 
 {my_name}`,
   },
@@ -58,11 +54,11 @@ export function hiringIntro(m: Merge, role: string): EmailTemplate {
     subject: fillTemplate(`your ${r.toLowerCase()} opening`, m),
     body: fillTemplate(`Hi {first_name},
 
-Saw {company} is hiring a ${r.toLowerCase()}. Before you fill it: who handles the calls at 6pm, on Saturdays, or when they're already on the other line?
+Saw {company} is hiring a ${r.toLowerCase()}. One part of the handoff I can help with is the call that comes in after the front desk closes.
 
-That's where most jobs slip. I give contractors a front desk that never clocks out. Every caller you can't get to hears back in seconds, gets their questions answered, and gets the estimate booked on your calendar. Nights, weekends, lunch breaks, all of it, for a fraction of a salary. It works alongside whoever you hire, or covers you until you do.
+I set up a text that asks the caller what they need. Whoever opens the next morning has a name, a number and a job to call back about.
 
-Worth a quick look? Just reply "yes" and I'll send a couple of times.
+Would an example be useful while you're hiring?
 
 {my_name}
 {business}
@@ -81,37 +77,33 @@ export const DETAILING_TEMPLATES: Record<EmailStep, EmailTemplate> = {
     subject: "past customers at {company}",
     body: `Hi {first_name},
 
-How many customers has {company} detailed who haven't been back in 3 months or more?
+When a regular's car is due for another detail, does someone at {company} reach out, or do you wait for them to book again?
 
-For most shops it's a few hundred. They liked the work. Nobody reminded them.
+I help shops use the last service date to send a personal reminder to customers who've opted in. They can pick a time from the text.
 
-I set detailers up so past customers get a text when they're due and book themselves back in, anyone who calls while you're mid-detail gets a text back in seconds, and every happy customer gets asked for a Google review.
-
-We start with one campaign to your past customers. If it doesn't book at least 3 times what you pay for it, it's free.
-
-Open to a quick look? Just reply "yes" and I'll send a couple of times.
+Want me to send an example for an interior detail?
 
 {my_name}
 {business}
 {website}`,
   },
   follow_up: {
-    subject: "Re: past customers at {company}",
+    subject: "past customers at {company}",
     body: `Hi {first_name},
 
-Following up on my note below. Here's a quick look at how past customers get booked back in: {demo_link}
+For someone who's already had an interior detail, I'd keep the reminder simple: “How's the interior holding up? If it's ready for another clean, I can send over a few times.”
 
-Worth 15 minutes to see it for {company}? Grab a time here: {booking_link}, or just reply with a morning or afternoon that works.
+Here's how booking from that text works:
+
+{demo_link}
 
 {my_name}`,
   },
   breakup: {
-    subject: "Re: past customers at {company}",
+    subject: "past customers at {company}",
     body: `Hi {first_name},
 
-I'll leave it here so I'm not cluttering your inbox.
-
-If you ever want to fill slow weeks from your own customer list, reply "show me" and I'll walk you through it in 15 minutes.
+I'll leave the reminder idea here. If you try it at {company}, I'd start with repeat customers who already book the same service. Their last visit gives you a reason to reach out.
 
 {my_name}`,
   },
@@ -130,13 +122,9 @@ export const AFTER_CALL_TEMPLATES: Record<Track, EmailTemplate> = {
     subject: "missed calls at {company}",
     body: `Hi {first_name},
 
-Just tried calling {company}. Probably caught you on a job, which is exactly why I was calling.
+I just tried calling {company}. I wanted to ask how you handle estimate requests when everyone's out on a job.
 
-When a homeowner calls and you can't pick up, most don't leave a voicemail. They call the next company. I set contractors up so every missed call gets a text back in about 10 seconds and the estimate books itself on your calendar.
-
-No contract, monthly doesn't start until the first appointment is booked, and if it doesn't book 5 in your first 30 days, your next month is free.
-
-Worth a quick call? Just reply with a morning or afternoon that works.
+I set up a text that asks missed callers for the job details, so your callback can start with the work they need. Would it help if I sent an example?
 
 {my_name}
 {business}
@@ -146,13 +134,9 @@ Worth a quick call? Just reply with a morning or afternoon that works.
     subject: "past customers at {company}",
     body: `Hi {first_name},
 
-Just tried calling {company}. Probably caught you mid-detail.
+I just tried calling {company} about repeat bookings. I help detailers send a reminder when a past customer is due for the same service again.
 
-Short version: how many past customers haven't rebooked in the last 3 months? I set detailers up so those customers get a text when they're due and book themselves back in, and anyone who calls while you're working gets a text back in seconds.
-
-We start with one campaign to your past customers. If it doesn't book at least 3 times what you pay for it, it's free.
-
-Worth a quick call? Just reply with a morning or afternoon that works.
+Would you like to see what that looks like from the customer's phone?
 
 {my_name}
 {business}

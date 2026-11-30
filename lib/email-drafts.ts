@@ -19,6 +19,20 @@ type Candidate = {
   notes: string;
   step: EmailStep;
 };
+export function renderEmailDraft(c: Candidate, ws: WorkspaceSettings) {
+  const m = mergeFor(c, ws),
+    role = hiringRole(c.notes || "");
+  const tpl =
+    c.step === "intro" && role
+      ? hiringIntro(m, role)
+      : TEMPLATE_SETS[trackOf(c.niche)][c.step];
+  return {
+    id: c.contact_id,
+    step: c.step,
+    subject: fillTemplate(tpl.subject, m),
+    body: fillTemplate(tpl.body, m),
+  };
+}
 export async function prepareEmailDrafts(
   sql: NeonQueryFunction<false, false>,
   owner: string,
@@ -29,20 +43,7 @@ export async function prepareEmailDrafts(
     AND NOT EXISTS(SELECT 1 FROM public.crm_email_drafts d WHERE d.owner_id=v.owner_id AND d.contact_id=v.contact_id AND d.step=v.step)
     ORDER BY (v.step='intro'), v.contact_id LIMIT 1000`) as Candidate[];
   if (!contacts.length) return;
-  const drafts = contacts.map((c) => {
-    const m = mergeFor(c, ws),
-      role = hiringRole(c.notes || "");
-    const tpl =
-      c.step === "intro" && role
-        ? hiringIntro(m, role)
-        : TEMPLATE_SETS[trackOf(c.niche)][c.step];
-    return {
-      id: c.contact_id,
-      step: c.step,
-      subject: fillTemplate(tpl.subject, m),
-      body: fillTemplate(tpl.body, m),
-    };
-  });
+  const drafts = contacts.map(c => renderEmailDraft(c, ws));
   await sql`INSERT INTO public.crm_email_drafts(owner_id,contact_id,step,subject,body)
     SELECT ${owner},id,step,subject,body FROM jsonb_to_recordset(${JSON.stringify(drafts)}::jsonb) AS d(id uuid, step text,subject text,body text)
     ON CONFLICT DO NOTHING`;

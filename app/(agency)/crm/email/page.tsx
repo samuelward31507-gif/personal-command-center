@@ -21,21 +21,47 @@ type Mail = { id: string; threadId: string; from: string; addr: string; subject:
 const DAILY = 25;
 const STEPS: { key: EmailStep; label: string }[] = [{ key: "intro", label: "First email" }, { key: "follow_up", label: "Follow-up" }, { key: "breakup", label: "Last try" }];
 const STOP = new Set(["do_not_contact", "not_interested", "not_a_fit", "meeting_booked", "wrong_contact"]);
-const KEY = "cinder.email.templates.v6";
+const KEY = "cinder.email.templates.v7";
 const sleep = (ms: number) => new Promise(r => setTimeout(r, ms));
 /** Seconds to wait between bulk sends. A steady trickle looks like a person; a burst looks like a blast. */
 const GAP = [15, 30] as const;
 const localDay = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 
 type Sets = Record<Track, Record<EmailStep, EmailTemplate>>;
-function loadTemplates(): Sets {
+// v6 stored all six templates even when only one field had been edited.
+const previousBodies = {
+  "trades": {
+    "intro": "52372da8240906cc74fa7562e8daabf2d9cc056288247e4e84d00899f6f50ae3",
+    "follow_up": "771461587301e9616563388ef357cdbc2e22fbf17a963212a86ebb23dafc9fd7",
+    "breakup": "b7c6bac269c0ffdae35549507f7eaa8ea3076a06245da85fde30926dc5d432d9"
+  },
+  "detailing": {
+    "intro": "cd56da2bd67afac61c221f8a9a686b75bcad2130638afbd3bb4703a7d4e3bbda",
+    "follow_up": "026b799b6cdd0d1d601e631faf61369baf074aafda99ef0838549d503cfe82c3",
+    "breakup": "69cef0633e4b85373f743b2209afa16e46b87d9727c5e0d9ce5c05a03183fded"
+  }
+};
+async function loadTemplates(): Promise<Sets> {
   try {
     const raw = localStorage.getItem(KEY);
-    if (raw) { const j = JSON.parse(raw); return { trades: { ...TEMPLATE_SETS.trades, ...j.trades }, detailing: { ...TEMPLATE_SETS.detailing, ...j.detailing } }; }
-  } catch { /* storage unavailable */ }
-  return TEMPLATE_SETS;
+    if (raw) return JSON.parse(raw);
+    const previous = JSON.parse(localStorage.getItem("cinder.email.templates.v6") || "null");
+    if (!previous) return TEMPLATE_SETS;
+    const next = structuredClone(TEMPLATE_SETS);
+    for (const track of Object.keys(next) as Track[]) {
+      for (const { key } of STEPS) {
+        const saved = previous[track]?.[key];
+        if (typeof saved?.subject === "string") next[track][key].subject = saved.subject.replace(/^(?:re:\s*)+/i, "");
+        if (typeof saved?.body !== "string") continue;
+        const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(saved.body));
+        const hex = Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, "0")).join("");
+        if (hex !== previousBodies[track][key]) next[track][key].body = saved.body;
+      }
+    }
+    localStorage.setItem(KEY, JSON.stringify(next));
+    return next;
+  } catch { return TEMPLATE_SETS; }
 }
-
 /** Cold email: a merge-filled script per prospect, sent one at a time or in a selected batch. Cinder logs each send and lines up the follow-up. */
 export default function EmailPage() {
   const ws = useWorkspace();
@@ -61,7 +87,7 @@ export default function EmailPage() {
   const [run, setRun] = useState<{ done: number; total: number; failed: string[]; wait: number } | null>(null);
   const stopRef = useRef(false);
 
-  useEffect(() => { setTemplates(loadTemplates()); }, []);
+  useEffect(() => { void loadTemplates().then(setTemplates); }, []);
   const load = useCallback(async () => {
     try {
       const [c, s] = await Promise.all([fetch("/api/contacts", { cache: "no-store" }), fetch("/api/email-outreach", { cache: "no-store" })]);
