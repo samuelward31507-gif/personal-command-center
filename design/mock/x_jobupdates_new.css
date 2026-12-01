@@ -24,3 +24,6 @@
 @media(max-width:1000px){.xju-rl{grid-template-columns:1fr 1fr 1fr}.xju-rl:before{display:none}}
 @media(max-width:760px){.xju-pi{grid-template-columns:1fr;gap:40px;padding:80px 0}.xju-rl{grid-template-columns:1fr 1fr}}
 .xju-ph p.xju-ex{font-size:11px!important;margin:6px 0 0!important;color:#a3a6ab!important}
+@media(max-width:600px){.xj-tabs{display:none!important}
+.xjd-ph{width:250px;height:500px;zoom:.66}
+}
