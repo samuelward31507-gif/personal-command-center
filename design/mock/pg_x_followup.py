@@ -28,13 +28,7 @@ def _xf_story_vis():
     return ('<div class="xfs"><div class="xfs-rail">%s</div><div class="xfs-th"><div class="xfs-hd"><b>Jordan P.</b><span>Full install quote</span><em class="ak-chip xfs-st"><span class="xfs-o">Open</span><span class="xfs-w">Won</span></em></div>%s'
             '<div class="xfs-won ak-card">%s<div><b>Won</b><span>The check-ins stopped on their own.</span></div></div></div></div>' % (rail, msgs, ak_ic('check', 'g')))
 FOLLOW_UP = (ak_hero_center('Follow-up', 'Every quote gets chased.<br>Until it is a yes or a no.', 'Most people do not say no. They get busy, then book whoever checked in. This checks in for you.', below=_xf_hero(), cls='xf-h')
-            + ak_vgrid('The schedule.', 'Days 2, 5 and 10. Then monthly. It stops the moment there is a yes, a no, or paid.', [
- (mc('Quote #1042', 'Sent', 'From you', mc_doc('New install, 14 Oak St', [90, 70, 50]), 'b'), 'Sent', 'The quote goes out from you.'),
- (mc('Day 2', 'Text', 'Questions?', mc_chat([('o', 'Hi Jordan, any questions on the quote?')]), 'b'), 'Day 2', 'Any questions on the quote?'),
- (mc('Day 5', 'Text', 'Hold the date', mc_chat([('o', 'Still happy to hold Thursday for you.')]), 'p'), 'Day 5', 'Still happy to hold your date.'),
- (mc('Day 10', 'Last check', 'Before quiet', mc_chat([('o', 'One last check before I close this out.'), ('i', 'Yes, go ahead.')]), 'o'), 'Day 10', 'One last check before it goes quiet.'),
- (mc('Monthly', 'Light', 'Until they answer', mc_steps([('Dec', 'Check-in', 1), ('Jan', 'Check-in', 1), ('Feb', 'Stopped: yes', 1)], 'g'), 'g'), 'Monthly', 'A light check-in until they answer.'),
- (mc('Stops', 'Automatically', 'On an answer', mc_toggles([('Yes', 1), ('No', 1), ('Paid', 1)]), 'r'), 'It stops', 'The moment there is a yes, a no, or paid.')], 3, dark=True)
+            + sig_followup()
             + ak_story('One quote, start to finish.', 'Usually it just needed asking.', [
                 ('Monday: the quote goes out', 'Sent from you, in your words.'), ('Day 2: a light check-in', 'Any questions? Nothing pushy.'),
                 ('Day 5: still holding the date', 'A reason to answer, not a reminder they owe you.'), ('Day 6: they answer', 'Jordan was never saying no. Just busy.'),

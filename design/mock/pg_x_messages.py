@@ -66,11 +66,5 @@ SOCIAL = (_xs_hero()
                         ('5 min', 'Reach them here and you are 21 times more likely to qualify them than at 30 minutes.', 'mit'),
                         ('1 hour', 'Past an hour, the odds fall sevenfold compared with a reply inside it.', 'hbr')])), cls='xs-st')
           + _xs_chapters()
-          + ak_vgrid('Runs on', 'every channel.', [
- (mc('Facebook', 'Replied', '6 sec', mc_chat([('i', 'Do you do repairs?'), ('o', 'We do. Want a time this week?')]), 'b'), 'Facebook.', 'Messages to your page.'),
- (mc('Instagram', 'Replied', '9 sec', mc_chat([('i', 'How much for a repair?'), ('o', 'Depends on size. Can I get a photo?')]), 'p'), 'Instagram.', 'Direct messages.'),
- (mc('Google', 'Replied', '7 sec', mc_chat([('i', 'Are you open Saturday?'), ('o', 'Yes, 8 to 2. Book a slot?')]), 'g'), 'Google.', 'Enquiries from your profile.'),
- (mc('Text', 'Replied', '5 sec', mc_chat([('i', 'Can someone come out Thursday?'), ('o', 'Thu 2 PM or 4 PM?')]), 'o'), 'Text.', 'Your business number.'),
- (mc('Email', 'Replied', '1 min', mc_doc('Re: Quote request', [92, 80, 46]), 'r'), 'Email.', 'Your enquiries inbox.'),
- (mc('All channels', 'One inbox', '5 threads', mc_rows([('Facebook', '2', 40, 'b'), ('Google', '2', 40, 'g'), ('Text', '1', 20, 'o')]), 'g'), 'One inbox.', 'Every thread in one place.')], 3, dark=True)
+          + sig_messages()
           + CL + ak_js())

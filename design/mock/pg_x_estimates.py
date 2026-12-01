@@ -89,13 +89,7 @@ def _xe_starters():
 
 
 ESTIMATES = (_xe_hero() + ak_band('Built from your price list. Checked by you. Sent the same day.', cls='xe-bd') + _xe_tabs()
-             + ak_vgrid('Built from', 'your price list.', [
- (mc('Price list', 'Yours', '142 items', mc_list([('Standard item', '$34'), ('Premium item', '$89'), ('Add-on kit', '$140')]), 'b'), 'Your prices.', 'Every line priced from your list.'),
- (mc('Materials', 'Measured', 'Measured', mc_rows([('Main material', '15', 100, 'g'), ('Fittings', '16', 100, 'g'), ('Add-ons', '1', 10, 'g')]), 'g'), 'Your materials.', 'Quantities from what you measured.'),
- (mc('Labour', 'Your rate', '14 hours', mc_bars([6, 8], 'p', ['Day 1', 'Day 2']), 'p'), 'Your labour rates.', 'Hours times your rate.'),
- (mc('Markup', 'Your way', 'Applied', mc_flow('Cost', '+ your markup', 'o'), 'o'), 'Your markup.', 'Applied the way you do it.'),
- (mc('Wording', 'Yours', 'In plain words', mc_doc('Remove the old one, haul away', [94, 70, 52]), 'r'), 'Your wording.', 'Descriptions in your words.'),
- (mc('Estimate #1042', 'Ready', 'For your check', mc_doc('New install, 14 Oak St', [88, 72, 60], 'READY', 'g'), 'g'), 'Ready for your check.', 'Nothing goes out until you have looked.')], 3, dark=True)
+             + sig_estimates()
              + _xe_home() + _xe_trio()
              + ak_quote('87% of homeowners say they want a choice when they&rsquo;re shown an estimate.', 'One price is a yes or a no. Three is a which one.',
                         'Housecall Pro', 'Survey of 400+ homeowners', _SRC['hcpc'][1])
