@@ -139,7 +139,7 @@ export function ReportsScreen({ d, biz, go, project, api, toast, reload, onWinba
               <div className="panel-h"><h2>Profit on won jobs</h2><small>{n!.costed ? `${n!.costed} of ${n!.won} won ${n!.won === 1 ? "job" : "jobs"} with costs logged` : rg.phrase}</small></div>
               <div className="panel-b profit2">{n!.costed ? <>
                 <div className="profit-fig">
-                  <Donut size={124} total={margin == null ? "–" : `${margin}%`} label="margin" parts={[{ label: "Profit", value: Math.max(0, profit), color: "var(--good)" }, { label: "Costs", value: n!.costs, color: "var(--g3)" }]} />
+                  <Donut size={124} total={margin == null ? "–" : `${margin}%`} label="margin" parts={[{ label: "Profit", value: Math.max(0, profit), color: "#266df0" }, { label: "Costs", value: n!.costs, color: "#e86ba3" }]} />
                   <div>
                     <div className="money"><span>Sold, on costed jobs</span><b>{usd(n!.costedValue)}</b></div>
                     <div className="money"><span>Materials, labor and other</span><b>{usd(n!.costs)}</b></div>

@@ -1019,3 +1019,13 @@ button.k-hl-c { cursor: pointer; transition: background var(--k-fast) var(--k-ea
 .k-btn.pri:disabled { background: var(--k-sel); color: var(--k-t3); box-shadow: none; }
 .k-ri .k-obj { width: 18px; height: 18px; border-radius: 5px; display: inline-grid; place-items: center; color: #fff; flex: none; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .06); }
 .shell .k-ri .k-obj, .shell .k-ri .k-obj svg { color: #fff !important; } .k-ri .k-obj svg { width: 11px; height: 11px; }
+
+/* Charts in Attio's report colours: blue for the main series, purple for the second, pink and yellow after. */
+.shell { --k-ch1: #266df0; --k-ch2: #9a6bf2; --k-ch3: #e86ba3; --k-ch4: #f5c33b; --k-ch5: #cfe85a; }
+.shell .bc-bar.a, .shell .bc-legend .a { background: var(--k-ch2) !important; }
+.shell .bc-bar.b, .shell .bc-legend .b { background: var(--k-ch1) !important; }
+.shell .bc-bar { border-radius: 4px 4px 0 0; }
+.shell .spark, .shell .spark.ink, .shell .spark.good { color: var(--k-ch1) !important; }
+.shell .k-bar-t i { background: var(--k-ch1); }
+/* Charts ignore the business's brand colour and use Attio's palette, like Attio's reports. */
+.shell .v5-chart, .shell .v5-units, .shell .n5-fn, .shell .n5-kpis, .shell .bars-chart, .shell .k-chart { --acc: var(--k-ch1); --ember: var(--k-ch1); }
