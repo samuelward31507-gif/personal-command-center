@@ -1056,3 +1056,11 @@ button.k-hl-c { cursor: pointer; transition: background var(--k-fast) var(--k-ea
   .shell .k-rec-head .k-rec-acts .k-btn:not(.pri) { box-shadow: none !important; background: transparent !important; color: var(--k-t2) !important; }
   .shell .k-rec-head .k-rec-acts .k-btn:not(.pri):hover { background: var(--k-hover) !important; color: var(--k-t1) !important; }
 }
+
+/* Inbox, Attio pass: quiet group labels in the list, quiet actions over the conversation, the contact line wraps. */
+.shell .k-ib-grp { background: #fff !important; border-top: 0 !important; padding: 14px 20px 6px !important; font: 500 12px/1 var(--k-f) !important; color: var(--k-t3) !important; }
+@media (min-width: 900px) {
+  .shell .k-ib-conv header.th .acts-row .btn.sm:not(.pri) { box-shadow: none !important; border-color: transparent !important; background: transparent !important; color: var(--k-t2) !important; }
+  .shell .k-ib-conv header.th .acts-row .btn.sm:not(.pri):hover { background: var(--k-hover) !important; color: var(--k-t1) !important; }
+}
+.shell .k-ib-conv header.th .who small { white-space: normal !important; overflow: visible !important; text-overflow: clip !important; }
