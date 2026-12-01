@@ -1123,3 +1123,9 @@ button.k-hl-c { cursor: pointer; transition: background var(--k-fast) var(--k-ea
 .shell .k-rep-pill em { font-style: normal; font-size: 10.5px; padding: 2px 6px; border-radius: 5px; background: var(--k-blue-soft, #eaf0ff); color: var(--k-blue); }
 @media (min-width: 900px) { .shell .k-rep.wide { grid-column: span 2; } }
 .shell .k-rep-fun { height: 150px; }
+.shell .k-rep-key { list-style: none; margin: -4px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px 14px; font: 400 12px/1 var(--k-f); color: var(--k-t2); }
+.shell .k-rep-key i { display: inline-block; width: 8px; height: 8px; border-radius: 2px; margin-right: 6px; }
+.shell .k-rep-bars.stacked { min-height: 170px; gap: 18px; padding: 0 8px; }
+.shell .k-rep-stack { width: 100%; display: flex; flex-direction: column-reverse; border-radius: 3px 3px 0 0; overflow: hidden; }
+.shell .k-rep-stack i { display: block; min-height: 2px; border-radius: 0 !important; }
+@media (min-width: 900px) { .shell .k-reps > .k-rep:last-child { grid-column: 1 / -1; } }
