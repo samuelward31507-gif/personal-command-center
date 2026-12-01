@@ -48,7 +48,7 @@ export function PlansScreen({ d, project, api, toast, reload, go, focusPlan }: {
     <button type="button" className={"btn sm" + (arm === p.id ? " ink" : "")} disabled={!!busy} onClick={() => { if (arm === p.id) void act("v" + p.id, { action: "visit", plan: p.id }, visitDone(p)); else setArm(p.id); }}>{busy === "v" + p.id ? <Spinner /> : arm === p.id ? (p.invoice ? "Tap: done, invoice it" : "Tap again") : "Visit done"}</button>
   </span> : !crew && <button type="button" className="btn sm ghost" onClick={() => setSheet({ thread: p.thread_id, plan: p })}>Edit</button>;
   return <div className="k-page k-legacy">
-    <PageHead icon="clock" color="#0fa3a3" title="Service plans" sub={active.length ? `${active.length} active, ${usd(mrr)} a month coming back.` : "Repeat work on a schedule, reminded and invoiced for you."}
+    <PageHead icon="clock" color="#e0447c" title="Service plans" sub={active.length ? `${active.length} active, ${usd(mrr)} a month coming back.` : "Repeat work on a schedule, reminded and invoiced for you."}
       actions={!crew ? <button type="button" className="btn ink" onClick={() => setSheet({})}><Icon name="plus" size={14} />New plan</button> : undefined} />
     <div className="dash">
       {selected ? <section className="panel flat k-team-selected" aria-label="Selected service plan">

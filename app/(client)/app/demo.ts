@@ -333,7 +333,7 @@ function data() {
     })];
   });
   return {
-    project: "demo", business: "Ridgeline Fence Co. (example)", number: "+17205550100", canCall: true, role: "owner" as const, me: "", emailReady: true,
+    project: "demo", replyProvider: "anthropic", business: "Ridgeline Fence Co. (example)", number: "+17205550100", canCall: true, role: "owner" as const, me: "", emailReady: true,
     businesses: [{ project_id: "demo", name: "Ridgeline Fence Co. (example)" }], unreadFromSam: 0,
     evening: { since: ago(1440), leads: 6, afterHours: 4, replySec: 8, booked: 2, quotesBack: 1, quotesBackValue: 3400, paid: 2500, reviews: 1 },
     live: { replySecWeek: 8, leadsWeek: 11, leadsToday: conversations.filter(c => Date.parse(c.created) > Date.now() - 86400000).length, leads: 41, needs: conversations.filter(c => c.status === "paused").length, answered: 41, booked: 14, replySec: 9,

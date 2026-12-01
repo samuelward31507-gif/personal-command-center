@@ -118,7 +118,7 @@ function QuoteDetail({ c, d, go }: { c: Card; d: Data; go: Go }) {
     <div className="k-qd-b">
       <div className="k-opts">{(opts.length ? opts : [{ t: "Total", total: amountOf(c) }]).map(o => <div key={o.t} className="k-opt"><span>{o.t}</span><b>{usd(o.total)}</b>
         {opts.length > 0 && <small>{chosen(items, { tier: o.t, addons: [] }).filter(x => !x.name.match(/^Walk gate|Tear-out/)).map(x => x.name).join(", ").slice(0, 70)}</small>}</div>)}</div>
-      {q?.deposit ? <div className="k-prop" style={{ marginTop: 8 }}><span className="k-prop-l"><Icon name="dollar" size={14} />Deposit</span><span className="k-prop-v">{usd(q.deposit)} to hold the date, paid by card when they approve</span></div> : null}
+      {q?.deposit ? <div className="k-prop" style={{ marginTop: 8 }}><span className="k-prop-l"><Icon name="dollar" size={14} />Deposit</span><span className="k-prop-v">{usd(q.deposit)} to hold the date, paid through your pay link when they approve</span></div> : null}
       {timeline.length > 0 && <div className="k-steps"><h3>Follow-ups <small>stop the moment they answer</small></h3>
         <ol>{timeline.map(x => <li key={x.label} className={x.done ? "k-s-done" : x === next ? "k-s-next" : ""}><i aria-hidden="true" /><b>{x.label}</b><span>{dayLong(x.day)}{x === next ? " · next, 9:00 AM" : x.done && x.label !== "Sent" ? " · sent" : ""}</span></li>)}</ol>
       </div>}

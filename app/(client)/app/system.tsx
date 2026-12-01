@@ -182,9 +182,8 @@ function Tools({ d, biz, go, push, onPush, toast, api, project, reload }: { d: D
   const a2pWord = a2p === "Approved" ? "Registered" : a2p === "Submitted" ? "Registration pending" + (s.a2p_submitted ? ", sent " + s.a2p_submitted : "") : a2p === "Rejected" ? "Registration rejected, Sam is on it" : "Registration not started";
   return <div className="pad cx-page">
     {d.role !== "crew" && d.role !== "office" && <section className="k-box k-website-box" aria-labelledby="integration-heading">
-      <h2 id="integration-heading">AI and integrations</h2>
-      <p className="fine">Reply provider {d.replyProvider === "external" ? "configured through an external endpoint" : d.replyProvider === "anthropic" ? "configured through Anthropic" : "not configured"}. CRM events {s.has_webhook === "yes" ? "have a webhook destination" : "have no webhook destination configured"}.</p>
-      <p className="fine">The CRM works with manual replies while a provider is unconfigured. Use the reply connection for conversation suggestions and the workspace webhook for events such as new leads and approved jobs.</p>
+      <h2 id="integration-heading">Automatic replies</h2>
+      <p className="fine">{d.replyProvider && d.replyProvider !== "unconfigured" ? "On. Cinder writes the replies to your leads and texts them for you." : "Off for now. Until Sam turns them on, you answer leads yourself from the Inbox."}{s.has_webhook === "yes" ? " New leads and approved jobs are also sent to your other tools." : ""}</p>
     </section>}
     <div className="cx-table" role="table" aria-label="Tools">
       <Row state={d.number ? (a2p === "Rejected" ? "bad" : a2p === "Approved" ? "on" : "todo") : "todo"} name="Texting number" st={d.number ? fmtPhone(d.number) + ", " + a2pWord : "Sam is connecting it"}
