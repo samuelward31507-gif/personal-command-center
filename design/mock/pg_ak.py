@@ -237,3 +237,39 @@ def mc_cal(off_cols=(0,), booked=()):
         cls = 'off' if c in off_cols else ('bk' if k in booked else '')
         cells += '<rect class="%s" x="%d" y="%d" width="24" height="14" rx="3"/>' % (cls, 2 + c * 28, 16 + r * 19)
     return ('<svg class="ak-mck2" viewBox="0 0 196 92"><defs><pattern id="akh" width="4" height="4" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="2" height="4" fill="#e3e6ea"/></pattern></defs>%s%s</svg>' % (head, cells))
+
+
+# ---- visual grid (Dec 1): the Invoices "every angle" grid as a kit part. Every cell is a real product card on a dotted panel.
+def ak_vgrid(a, b, cells, cols=4, cls='', dark=False):
+    # cells: (visual_html, title, text)
+    c = ''.join('<div class="ak-vgc"><div class="ak-vgv">%s</div><b>%s</b><p>%s</p></div>' % x for x in cells)
+    return ('<section class="ak-vg %s%s"><div class="w ak-vgh">%s</div><div class="w ak-vgg ak-vg%d">%s</div>'
+            '<p class="w ak-vgx">Example business, sample data</p></section>' % (cls, ' dk' if dark else '', ak_h(a, b), cols, c))
+
+
+def mc_chat(msgs):
+    # (side 'i'|'o', text)
+    return '<div class="ak-mct">%s</div>' % ''.join('<span class="ak-mcb%s">%s</span>' % (' o' if s == 'o' else '', t) for s, t in msgs)
+
+
+def mc_steps(items, c='b'):
+    # (time, text, done)
+    col = _MC_COL.get(c, c)
+    return '<div class="ak-mst">%s</div>' % ''.join('<p class="ak-msr"><span class="ak-msd" style="%s"></span><span class="ak-mstm">%s</span><span class="ak-mstx">%s</span></p>'
+                                                    % (('background:%s;border-color:%s' % (col, col)) if d else '', t, x) for t, x, d in items)
+
+
+def mc_toggles(items):
+    # (label, on)
+    return '<div class="ak-mtg">%s</div>' % ''.join('<p class="ak-mtr"><span>%s</span><span class="ak-mts%s"></span></p>' % (l, ' on' if o else '') for l, o in items)
+
+
+def mc_flow(a, b, c='b'):
+    col = _MC_COL.get(c, c)
+    return ('<div class="ak-mfl"><span class="ak-mfa">%s</span><span class="ak-mfx" style="--c:%s"><i></i></span><span class="ak-mfb" style="border-color:%s;color:%s">%s</span></div>' % (a, col, col, col, b))
+
+
+def mc_doc(title, lines, stamp='', c='g'):
+    col = _MC_COL.get(c, c)
+    return ('<div class="ak-mdc"><span class="ak-mdt">%s</span>%s%s</div>' % (title, ''.join('<span class="ak-mdl" style="width:%d%%"></span>' % w for w in lines),
+            ('<span class="ak-mds" style="color:%s;border-color:%s">%s</span>' % (col, col, stamp)) if stamp else ''))

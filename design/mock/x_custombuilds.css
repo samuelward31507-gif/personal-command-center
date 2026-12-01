@@ -50,3 +50,4 @@
 .xcb-dp{padding:22px;border-radius:18px;background:#fff;box-shadow:0 0 0 1px #e6e8eb,0 40px 80px -50px rgba(60,40,140,.45)}.xcb-dp>b{display:block;padding-bottom:12px;border-bottom:1px solid #f2f3f5;font-size:15px}
 .xcb-dl{display:flex;align-items:center;gap:10px;padding:13px 0;border-bottom:1px solid #f2f3f5;font-size:14px}.xcb-dp>p{margin:14px 0 0;font-size:12.5px;color:#8a8d93}
 @media(max-width:860px){.xcb-st,.xcb-di,.xcb-deci,.xcb-nds{grid-template-columns:1fr;gap:30px}.xcb-qi{padding:70px 0}.xcb-sgs{grid-template-columns:1fr}.xcb-di,.xcb-deci{padding:70px 0}.xcb-cg{grid-template-columns:1fr 1fr}.xcb-row{grid-template-columns:1fr;gap:3px}}
+.xcb-noW{padding:0 0 90px}.xcb-vg{border-bottom:0}

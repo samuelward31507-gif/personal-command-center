@@ -6,16 +6,31 @@ _XIN_T = [('Google Calendar', 'cal', 'b'), ('Jobber', 'tool', 'g'), ('QuickBooks
 
 
 def _xin_hub():
-    import math
-    n = len(_XIN_T)
-    nodes, lines = '', ''
-    for k, (t, ic, c) in enumerate(_XIN_T):
-        a = -math.pi / 2 + k * 2 * math.pi / n
-        x, y = 50 + 40 * math.cos(a), 50 + 38 * math.sin(a)
-        nodes += '<div class="xin-n xin-k%d" style="left:%.1f%%;top:%.1f%%">%s<span>%s</span></div>' % (k, x, y, ak_ic(ic, c), t)
-        lines += '<path pathLength="1" d="M500 300 L %.0f %.0f"/><circle r="3.5" class="xin-dot"><animateMotion dur="%.1fs" repeatCount="indefinite" path="M%.0f %.0f L500 300"/></circle>' % (x * 10, y * 6, 2.2 + k * .17, x * 10, y * 6)
-    return ('<div class="xin-hub xjz-anim"><svg viewBox="0 0 1000 600" preserveAspectRatio="none" aria-hidden="true">%s</svg>%s'
-            '<div class="xin-c"><b>Cinder</b><span>One app</span></div></div>' % (lines, nodes))
+    # fixed 1120 x 600 canvas, drawn in the same pixels as the tiles so every line meets its tile and the centre
+    W, H = 1120, 540
+    cx, cy, cw, ch = W / 2, H / 2 - 20, 340, 290
+    tiles = [('Google Calendar', 'cal', 'b', 'Estimate added, Wed 2 PM', 30, 70, 'l'), ('Your website form', 'globe', 'p', 'New lead, Dana R.', 30, 250, 'l'),
+             ('Missed calls', 'phone', 'r', 'Texted back in 8 sec', 30, 430, 'l'), ('Jobber', 'tool', 'g', 'Request on Dana&rsquo;s record', 830, 70, 'r'),
+             ('QuickBooks Online', 'cash', 'g', 'Invoice #2041 synced', 830, 250, 'r'), ('Your own pay link', 'cash', 'b', 'Deposit paid', 830, 430, 'r')]
+    tw, th = 260, 74
+    lines, nodes = '', ''
+    for k, (t, ic, c, ev, x, y, side) in enumerate(tiles):
+        if side == 'l':
+            x1, y1, x2, y2 = x + tw, y + th / 2, cx - cw / 2, cy - 60 + (k % 3) * 60
+        else:
+            x1, y1, x2, y2 = x, y + th / 2, cx + cw / 2, cy - 60 + (k % 3) * 60
+        mx = (x1 + x2) / 2
+        d = 'M%.0f %.0f C %.0f %.0f, %.0f %.0f, %.0f %.0f' % (x1, y1, mx, y1, mx, y2, x2, y2)
+        lines += '<path pathLength="1" d="%s"/><circle class="xin-dot" r="3.5"><animateMotion dur="%.1fs" begin="%.1fs" repeatCount="indefinite" path="%s"/></circle>' % (d, 2.4 + k * .2, k * .35, d)
+        nodes += ('<div class="xin-n xin-k%d" style="left:%dpx;top:%dpx;width:%dpx;height:%dpx"><i>%s</i><div><b>%s</b><span>%s</span></div><em></em></div>'
+                  % (k, x, y, tw, th, ak_ic(ic, c), t, ev))
+    feed = [('Dana R.', 'Lead from your website form', 'Just now', 'p'), ('Estimate booked', 'Wed 2:00 PM, on Google Calendar', '1 min', 'b'),
+            ('Request created', 'On Dana&rsquo;s record in Jobber', '1 min', 'g'), ('Invoice #2041', 'Synced to QuickBooks Online', '3 days', 'g')]
+    fd = ''.join('<div class="xin-fr"><i class="%s"></i><div><b>%s</b><span>%s</span></div><em>%s</em></div>' % (c, a, b, t) for a, b, t, c in feed)
+    centre = ('<div class="xin-c" style="left:%dpx;top:%dpx;width:%dpx;height:%dpx"><div class="xin-ch">XMKX<b>Cinder</b><span class="ak-chip g">All synced</span></div>%s</div>'
+              % (cx - cw / 2, cy - ch / 2, cw, ch, fd))
+    return ('<div class="xin-hubw"><div class="xin-hub xjz-anim" style="width:%dpx;height:%dpx"><svg viewBox="0 0 %d %d" width="%d" height="%d" aria-hidden="true">%s</svg>%s%s</div>'
+            '<p class="xin-hx">Example business, sample data</p></div>' % (W, H, W, H, W, H, lines, nodes, centre))
 
 
 def _xin_hero():
@@ -97,4 +112,4 @@ INTEGRATIONS = (_xin_hero() + _xin_serif() + _xin_lead() + _xin_both() + _xin_in
                     ('What if a tool changes or breaks?', 'We fix the connection. You don&rsquo;t need to do anything.'),
                     ('Do you hold my money?', 'No. Payments go through the pay link you already use.')])
                 + CL + ak_js()
-                + '<script>(function(){var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add("xjz-seen");io.unobserve(e.target)}})},{threshold:.25});document.querySelectorAll(".xin-hub,.xil-r,.xag-lv").forEach(function(e){io.observe(e)})})();</script>')
+                + '<script>(function(){var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add("xjz-seen");io.unobserve(e.target)}})},{threshold:.25});document.querySelectorAll(".xin-hub,.xil-r,.xag-lv").forEach(function(e){io.observe(e)})})();</script>').replace('XMKX', '<span class="xin-lg">%s</span>' % _MK)

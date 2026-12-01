@@ -26,16 +26,29 @@ def _xrp_line(vals, vals2, w=520, h=170, cls=''):
             '<polyline class="l2" pathLength="1" points="%s"/><g class="dt">%s</g>%s</svg>' % (cls, w, h, grid, area, a, pts(vals2), dots, lab))
 
 
+def _xrp_spark(v, c):
+    mx, mn = max(v), min(v)
+    pts = ' '.join('%.1f,%.1f' % (k * 120 / (len(v) - 1), 30 - (x - mn) * 26 / ((mx - mn) or 1)) for k, x in enumerate(v))
+    return '<svg class="xrh-sp" viewBox="0 0 120 32"><polyline points="%s" style="stroke:%s"/></svg>' % (pts, c)
+
+
 def _xrp_hero():
-    rows = [('Leads in', '14', ''), ('Jobs booked', '9', ''), ('Quotes open', '6', ''), ('Money owed', '$14,600', ''), ('Needs you', '2', 'r')]
-    rr = ''.join('<div class="xrp-pr"><span>%s</span><b class="%s">%s</b></div>' % (a, c, b) for a, b, c in rows)
-    phone = ('<div class="xrp-ph"><div class="xrp-pt"><b>Monday report</b><span>7:00 AM</span></div>%s'
-             '<div class="xrp-pn">Two things need you: a quote asking about price, and an invoice 30 days past due.</div></div>' % rr)
-    c1 = '<div class="xrp-fc a ak-card"><p>Leads in, last 8 weeks</p>%s</div>' % _xrp_line(_XRP_W, _XRP_B, 260, 110, 'sm')
-    c2 = ('<div class="xrp-fc b ak-card"><p>Where leads came from</p>%s</div>'
-          % mc_rows([('Google', '6', 90, 'b'), ('Referrals', '4', 60, 'g'), ('Facebook', '3', 45, 'p'), ('Angi', '1', 15, 'o')]))
-    vis = '<div class="xrp-hv">%s%s%s<p class="xrp-ex">Example business, sample data</p></div>' % (phone, c1, c2)
-    return ak_hero_split('Reports', 'Your numbers, every Monday.', 'One short report each week: leads in, jobs booked, quotes open, money owed and what needs you. Read it in two minutes.', vis, cls='xrp-h')
+    k = [('Leads in', '14', '+2', 'g', [9, 11, 10, 13, 12, 15, 12, 14], '#266df1'), ('Jobs booked', '9', '+1', 'g', [5, 6, 6, 8, 7, 9, 8, 9], '#1a9f4f'),
+         ('Quotes open', '6', '3 quiet', 'o', [4, 5, 7, 6, 5, 6, 7, 6], '#e8833a'), ('Money owed', '$14,600', '2 late', 'o', [9, 11, 12, 10, 13, 12, 15, 14.6], '#8b5cf6'),
+         ('Needs you', '2', 'Today', 'r', [1, 3, 2, 2, 4, 1, 3, 2], '#e5484e')]
+    kp = ''.join('<div class="xrh-k"><span>%s</span><b>%s</b><em class="%s">%s</em>%s</div>' % (a, b_, c, d, _xrp_spark(v, col)) for a, b_, d, c, v, col in k)
+    rep = ('<div class="xrh xjz-anim"><div class="xrh-top"><div class="xrh-from">XMKX<div><b>Your Monday report</b><span>Week 47 &middot; sent 7:00 AM to Sam</span></div></div>'
+           '<div class="xrh-via"><u class="on">Text</u><u>Email</u><u>App</u></div></div>'
+           '<p class="xrh-lede">A good week. <span>14 leads came in, 9 jobs booked. Google brought the most. Three quotes have gone quiet, and one invoice is 30 days late.</span></p>'
+           '<div class="xrh-ks">%s</div>'
+           '<div class="xrh-bot"><div class="xrh-ch"><p>Leads in, last 8 weeks <span><i class="a"></i>Leads <i class="b"></i>Booked</span></p>%s</div>'
+           '<div class="xrh-nd"><p>Two things need you</p><div class="xrh-n">%s<div><b>Quote asking about price</b><span>Priya S. &middot; sent 9 days ago</span></div><u>Reply</u></div>'
+           '<div class="xrh-n">%s<div><b>Invoice 30 days past due</b><span>Elm Ave &middot; $613</span></div><u>Call</u></div>'
+           '<div class="xrh-fx"><b>The one thing to fix</b><span>Answer price questions on the first call.</span></div></div></div>'
+           '<p class="xrh-ex">Example business, sample data</p></div>'
+           % (kp, _xrp_line(_XRP_W, _XRP_B, 560, 170), ak_ic('doc', 'o'), ak_ic('cash', 'r')))
+    return ak_hero_center('Reports', 'Your numbers, every Monday.', 'One short report each week: leads in, jobs booked, quotes open, money owed and what needs you. Read it in two minutes.',
+                          below=rep, cls='xrp-h2')
 
 
 def _xrp_serif():
@@ -134,4 +147,4 @@ REPORTS = (_xrp_hero() + _xrp_serif() + _xrp_app() + _xrp_story() + _xrp_change(
                ('What if the numbers look wrong?', 'Ask, and you&rsquo;ll be shown exactly where they came from.'),
                ('Is this part of a package?', 'No. There are no packages. We build what your audit calls for and nothing else.')])
            + CL + ak_js()
-           + '<script>(function(){var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add("xjz-seen");io.unobserve(e.target)}})},{threshold:.25});document.querySelectorAll(".xrp-awv,.xrp-hv").forEach(function(e){io.observe(e)})})();</script>')
+           + '<script>(function(){var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add("xjz-seen");io.unobserve(e.target)}})},{threshold:.25});document.querySelectorAll(".xrp-awv,.xrh").forEach(function(e){io.observe(e)})})();</script>').replace('XMKX', '<span class="xrh-lg">%s</span>' % _MK)

@@ -54,14 +54,25 @@ def _xcb_story():
 
 
 def _xcb_cases():
-    it = [('tool', 'b', 'A process unique to your business', 'Built around how you already work.'), ('doc', 'p', 'A form or tool you wish existed', 'Built.'),
-          ('chart', 'o', 'A report nobody makes', 'Made, on a schedule.'), ('user', 'g', 'A customer portal', 'Built so customers can see their jobs and invoices.'),
-          ('repeat', 'b', 'A connection between two tools', 'Made.'), ('check', 'g', 'A job that&rsquo;s half done by hand', 'Finished off.'),
-          ('flag', 'o', 'Something that turns out not to be worth it', 'We tell you before you pay for it.'), ('star', 'p', 'Something that grows', 'Extended as you do.')]
-    c = ''.join('<div class="xcb-cc"><i>%s</i><p class="xcb-if">If</p><b>%s</b><p>%s</p></div>' % (ak_ic(a, b), x, y) for a, b, x, y in it)
-    return ('<section class="xcb-cs"><div class="w">%s<div class="xcb-cg">%s</div>'
-            '<div class="xcb-no">%s<div><b>The one thing we do not do</b><p>Run ads. Everything here works on leads and customers you already have.</p></div></div></div></section>'
-            % (ak_h('Every situation,', 'and what happens.'), c, ak_ic('off', 'r')))
+    cells = [
+        (mc('Your process', 'Built around it', 'Bill matching', mc_steps([('Fri 4:00', 'Bills read', 1), ('Fri 4:01', 'Matched to jobs', 1), ('Fri 4:02', 'Unclear ones to you', 0)], 'p'), 'p'),
+         'A process unique to your business', 'Built around how you already work.'),
+        (mc('New form', 'Built', 'Site visit checklist', mc_toggles([('Photos taken', 1), ('Measurements in', 1), ('Customer signed', 0)]), 'b'),
+         'A form or tool you wish existed', 'Built.'),
+        (mc('Margin by job type', 'Every Monday', 'Repairs lead', mc_bars([62, 48, 71, 39, 55], 'o', ['Rep', 'Ins', 'Rpl', 'Gate', 'Misc'], 2), 'o'),
+         'A report nobody makes', 'Made, on a schedule.'),
+        (mc('Customer portal', 'Live', 'Dana R.', mc_list([('Next visit', 'Thu 2:00 PM'), ('Invoice #2041', 'Paid'), ('Photos', '6 added')]), 'g'),
+         'A customer portal', 'Built so customers can see their jobs and invoices.'),
+        (mc('Connection', 'Made', 'Form to calendar', mc_flow('Retyped', 'Synced', 'b'), 'b'),
+         'A connection between two tools', 'Made.'),
+        (mc('Supplier bills', 'Finished off', '12 of 12 filed', mc_rows([('Job 221', '4', 100, 'g'), ('Job 219', '5', 100, 'g'), ('Job 214', '3', 100, 'g')]), 'g'),
+         'A job that&rsquo;s half done by hand', 'Finished off.'),
+        (mc('Scope check', 'Told you first', 'Not worth it', mc_doc('Write-up: invoice reprint tool', [92, 74, 58], 'SKIPPED', 'o'), 'o'),
+         'Something that turns out not to be worth it', 'We tell you before you pay for it.'),
+        (mc('Bill matching', 'Extended', '3 crews now', mc_line([3, 4, 4, 6, 7, 9, 12], 'p'), 'p'),
+         'Something that grows', 'Extended as you do.')]
+    no = ('<div class="w xcb-noW"><div class="xcb-no">%s<div><b>The one thing we do not do</b><p>Run ads. Everything here works on leads and customers you already have.</p></div></div></div>' % ak_ic('off', 'r'))
+    return ak_vgrid('Every situation,', 'and what happens.', cells, 4, cls='xcb-vg') + no
 
 
 def _xcb_decide():
