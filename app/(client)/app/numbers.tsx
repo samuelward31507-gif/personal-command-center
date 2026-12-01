@@ -102,8 +102,20 @@ export function ReportsScreen({ d, biz, go, project, api, toast, reload, onWinba
                   : <p className="v5-dim" style={{ padding: "30px 0", fontSize: 13 }}>The chart fills in as the weeks go by.</p>}</div></section>
               <section className="v5-card n5-funnel" aria-label="From lead to won"><div className="v5-ch"><span className="v5-ct">From lead to won<small>{rg.phrase}</small></span></div>
                 <div style={{ padding: "8px 18px 16px" }}>{([["Leads", n!.leads, ""], ["Booked an estimate", n!.booked, R!.book != null ? `${R!.book}% of leads` : ""], ["Quoted", n!.quoted, R!.quote != null ? `${R!.quote}% of booked` : ""], ["Won", n!.won, R!.close != null ? `${R!.close}% of quoted · ${lostN} lost, ${waitN} waiting` : ""]] as const).map(([k, v, s], i) =>
-                  <div key={k} className="n5-fn"><div className="n5-fn-t"><span>{k}</span><b className="num">{v}</b></div><span className="n5-fn-bar"><i style={{ width: `${n!.leads ? Math.max(2, (v / n!.leads) * 100) : 0}%`, background: i === 3 ? C.accent : i === 0 ? C.grey : "#8b9098" }} /></span>{s && <small className="v5-dim">{s}</small>}</div>)}</div></section>
+                  <div key={k} className="n5-fn"><div className="n5-fn-t"><span>{k}</span><b className="num">{v}</b></div><span className="n5-fn-bar"><i style={{ width: `${n!.leads ? Math.max(2, (v / n!.leads) * 100) : 0}%`, background: i === 3 ? C.accent : i === 0 ? C.grey : i === 1 ? "var(--k-ch3, #8b9098)" : "var(--k-ch4, #8b9098)" }} /></span>{s && <small className="v5-dim">{s}</small>}</div>)}</div></section>
             </div>
+            {srcRows.length > 1 && (() => {
+              const PAL = ["#266df0", "#9a6bf2", "#e86ba3", "#f5c33b", "#cfe85a", "#c9ccd1"];
+              const top = srcRows.slice(0, 5), rest = srcRows.slice(5);
+              const parts = (k: "leads" | "wonValue") => [...top.map((s, i) => ({ label: sourceLabel(s.source), value: s[k], color: PAL[i] })), ...(rest.length ? [{ label: "Other", value: rest.reduce((a, s) => a + s[k], 0), color: PAL[5] }] : [])];
+              const leads = parts("leads"), won = parts("wonValue");
+              return <section className="v5-card n5-pies" aria-label="Leads and wins by source"><div className="v5-ch"><span className="v5-ct">Leads and wins by source<small>{rg.phrase}</small></span></div>
+                <div className="n5-pies-b">
+                  <div className="n5-pie"><Donut size={150} total={String(leads.reduce((a, p) => a + p.value, 0))} label="leads" parts={leads} /><p>Leads</p></div>
+                  <div className="n5-pie"><Donut size={150} total={usd(won.reduce((a, p) => a + p.value, 0))} label="won" parts={won} /><p>Won</p></div>
+                  <ul className="n5-legend">{leads.map(p => <li key={p.label}><i style={{ background: p.color }} />{p.label}</li>)}</ul>
+                </div></section>;
+            })()}
             <section className="v5-card n5-src" aria-label="Where the work came from"><div className="v5-ch"><span className="v5-ct">Where the work came from<small>{rg.phrase}</small></span></div>
               <div className="n5-tw"><table className="n5-tbl"><thead><tr><th>Source</th><th className="r">Leads</th><th className="r">Booked</th><th className="r">Book rate</th><th className="r">Close rate</th><th className="r">Lead to won</th><th className="r">Won</th></tr></thead>
                 <tbody>{srcRows.map(s => <tr key={s.source}><td>{sourceLabel(s.source)}</td><td className="r">{s.leads}</td><td className="r">{s.booked}</td><td className="r">{frac(s.booked, s.leads)}</td><td className="r">{frac(s.won, s.quoted)}</td><td className="r">{frac(s.won, s.leads)}</td><td className="r">{s.wonValue ? usd(s.wonValue) : <span className="v5-dim">–</span>}</td></tr>)}</tbody>
