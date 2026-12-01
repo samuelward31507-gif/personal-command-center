@@ -45,9 +45,23 @@ export function buildDraft(kind: DraftKind, i: DraftInput): { subject?: string; 
     case "info_dm":
       return { body: `Hey${name}, ${i.me} from the call earlier, sending this so you have my info.${pain} Quick version: ${what}. 40-sec video of how it'd look for ${co}: ${video}\n\n15 min to see it live? Morning or afternoon tomorrow, or grab a time here: ${i.bookingLink}` };
     case "info_email":
-      return { subject: `More booked jobs for ${displayCompany(co) || co}`, body: `Hey${name},\n\nThanks for taking my call.${pain} Here's the short version of what I was talking about.\n\nMost owners I talk to aren't short on leads, they lose them: calls that come in while you're on a job, forms nobody answers until morning, quotes nobody follows up on.\n\nWhat we'd set up for ${displayCompany(co) || co}:\n- Every call you miss, plus every website form and Facebook lead, gets a text back in about 10 seconds, day or night.\n- It gives your price range and books the estimate on your calendar.\n- Every quote you send gets followed up until it's a yes or a no, without you chasing anyone.\n- You keep your number and your software.\n\nThe terms:\n- 5 booked appointments in your first 30 days, or your next month is free.\n- No contract, and you don't pay monthly until your first booked appointment lands.\n\nHere's a 40-second video of what your customers would see: ${video}\n\nWorth 15 minutes? Reply with a morning or afternoon that works, or grab a time here: ${i.bookingLink}\n\n${i.me}\nCinder Revenue Company\ncinderrevenue.com` };
+      return { subject: `The estimate request we discussed`, body: `Hi${name},
+
+Thanks for the call.${pain} I’d like to offer ${displayCompany(co) || co} a free audit. We’ll spend 15 minutes looking at how many requests turn into estimates, how many estimates turn into jobs and where follow-up might pay off.
+
+I’ll send you a short report with the estimated dollar impact and the first fix I’d make. You can book the audit here: ${i.bookingLink}
+
+${i.me}
+Cinder Revenue Company` };
     case "info_email_time":
-      return { subject: `Getting your evenings back at ${displayCompany(co) || co}`, body: `Hey${name},\n\nThanks for taking my call.${pain} Here's the short version of what I was talking about.\n\nWhen you're busy, the problem usually isn't finding work. It's everything around the work that eats your day:\n- Picking up calls on the job, or calling people back at night.\n- Texting back and forth to find a time for an estimate.\n- Driving out to estimates for people who were never going to pay your price.\n- Chasing quotes that went quiet.\n- Answering "when are you starting?" and "are you on the way?"\n\nFor most owners I talk to, that adds up to an hour or two a day, a lot of it after the crew goes home.\n\nHere's what we'd take off your plate:\n- Every call, form and Facebook message gets answered for you in seconds, in your business name.\n- People get your price range before anything is booked, so you only drive out to serious jobs.\n- Estimates land on your calendar with reminders, so you're not texting to set times.\n- Quotes get followed up until it's a yes or a no, without you chasing anyone.\n- Start dates, "crew on the way" and "job done" go out with one tap.\n\nYou still make the calls that matter: pricing and anything unusual come straight to you. Everything else is handled.\n\nSame crew, same number, same software. No contract, and you don't pay monthly until your first booked appointment lands.\n\n40-second demo: ${video}\n\nWorth 15 minutes? Reply with a morning or afternoon that works, or grab a time here: ${i.bookingLink}\n\n${i.me}\nCinder Revenue Company\ncinderrevenue.com` };
+      return { subject: "After-hours calls", body: `Hi${name},
+
+Thanks for talking today.${pain} My free audit would start with the work that follows you home: returning calls, finding estimate times and chasing payments.
+
+In 15 minutes we can walk through a typical week. I’ll send you a written plan showing what takes the most time and what I’d change first. Pick a time for the audit here: ${i.bookingLink}
+
+${i.me}
+Cinder Revenue Company` };
     case "followup_text":
       return { body: `Hey${name}, Sam with Cinder. Here's a quick 35-second video on why the first company to call back usually gets the job: ${FIRST_CALL_VIDEO}\n\nWant me to show you how it'd work for ${displayCompany(co) || co}? Morning or afternoon tomorrow?` };
     case "stay_in_touch":

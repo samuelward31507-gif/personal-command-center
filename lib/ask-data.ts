@@ -21,6 +21,30 @@ export function auditVerdict(content: unknown): string {
   return section.replace(/\*\*/g, "").replace(/^[-*•]\s+/gm, "").replace(/\s+/g, " ").trim().slice(0, 240);
 }
 
+export async function readContactContext(sql: Sql, owner: string, id: string) {
+  const [c, acts, deals, tasks, events, audit, sup] = await Promise.all([
+    sql`SELECT * FROM public.contacts WHERE id = ${id}::uuid AND owner_id = ${owner}`,
+    sql`SELECT coalesce(outreach_channel,channel) as channel, action, outcome, notes, occurred_at FROM public.contact_activities WHERE owner_id = ${owner} AND contact_id = ${id}::uuid ORDER BY occurred_at DESC LIMIT 10`,
+    sql`SELECT id, title, stage, setup_fee, monthly_fee, expected_close_date, lost_reason FROM public.deals WHERE owner_id = ${owner} AND contact_id = ${id}::uuid ORDER BY updated_at DESC LIMIT 10`,
+    sql`SELECT id, title, priority, status, due_at FROM public.tasks WHERE owner_id = ${owner} AND contact_id = ${id}::uuid AND status NOT IN ('done','cancelled') LIMIT 10`,
+    sql`SELECT id, title, starts_at, event_type FROM public.calendar_events WHERE owner_id = ${owner} AND contact_id = ${id}::uuid AND status = 'scheduled' AND starts_at > now() - interval '1 day' ORDER BY starts_at LIMIT 5`,
+    sql`SELECT id, title, content, created_at FROM public.research_artifacts WHERE owner_id = ${owner} AND contact_id = ${id}::uuid AND artifact_type = 'audit_prep' AND status <> 'archived' ORDER BY created_at DESC LIMIT 1`,
+    sql`SELECT 1 FROM public.contact_suppressions WHERE owner_id = ${owner} AND contact_id = ${id}::uuid LIMIT 1`,
+  ]);
+  if (!c.length) return { error: "Contact not found." };
+  const r = c[0];
+  return {
+    id: r.id, company: r.company, name: name(r), role: r.role, status: r.status, phone: r.phone, email: r.email, website: r.website,
+    instagram: r.instagram, facebook: r.facebook, location: r.location, source: r.source, notes: s(r.notes, 1500), followUp: d10(r.follow_up_at),
+    smsConsent: r.sms_consent === true, doNotContact: sup.length > 0 || r.status === "do_not_contact", addedOn: d10(r.created_at),
+    activity: acts.map(a => ({ at: iso(a.occurred_at), channel: a.channel, outcome: a.outcome, notes: s(a.notes, 200) })),
+    deals: deals.map(d => ({ id: d.id, title: d.title, stage: d.stage, setupFee: Number(d.setup_fee), monthlyFee: Number(d.monthly_fee), expectedClose: d10(d.expected_close_date), lostReason: d.lost_reason || undefined })),
+    openTasks: tasks.map(t => ({ id: t.id, title: t.title, priority: t.priority, status: t.status, due: d10(t.due_at) })),
+    upcomingEvents: events.map(e => ({ id: e.id, title: e.title, startsAt: iso(e.starts_at), type: e.event_type })),
+    latestAudit: audit[0] ? { id: audit[0].id, title: audit[0].title, date: d10(audit[0].created_at), verdict: auditVerdict(audit[0].content) } : null,
+  };
+}
+
 /** Runs one read tool for one owner. Returns a JSON-serialisable result. Never writes. */
 export async function runAskTool(sql: Sql, owner: string, ctx: AskRequestContext, tool: string, input: Record<string, unknown>): Promise<unknown> {
   switch (tool) {
@@ -65,27 +89,7 @@ export async function runAskTool(sql: Sql, owner: string, ctx: AskRequestContext
     case "get_contact": {
       if (typeof input.id !== "string" || !UUID.test(input.id)) return { error: "Invalid contact id." };
       const id = input.id;
-      const [c, acts, deals, tasks, events, audit, sup] = await Promise.all([
-        sql`SELECT * FROM public.contacts WHERE id = ${id}::uuid AND owner_id = ${owner}`,
-        sql`SELECT channel, action, outcome, notes, occurred_at FROM public.contact_activities WHERE owner_id = ${owner} AND contact_id = ${id}::uuid ORDER BY occurred_at DESC LIMIT 10`,
-        sql`SELECT id, title, stage, setup_fee, monthly_fee, expected_close_date, lost_reason FROM public.deals WHERE owner_id = ${owner} AND contact_id = ${id}::uuid ORDER BY updated_at DESC LIMIT 10`,
-        sql`SELECT id, title, priority, status, due_at FROM public.tasks WHERE owner_id = ${owner} AND contact_id = ${id}::uuid AND status NOT IN ('done','cancelled') LIMIT 10`,
-        sql`SELECT id, title, starts_at, event_type FROM public.calendar_events WHERE owner_id = ${owner} AND contact_id = ${id}::uuid AND status = 'scheduled' AND starts_at > now() - interval '1 day' ORDER BY starts_at LIMIT 5`,
-        sql`SELECT id, title, content, created_at FROM public.research_artifacts WHERE owner_id = ${owner} AND contact_id = ${id}::uuid AND artifact_type = 'audit_prep' AND status <> 'archived' ORDER BY created_at DESC LIMIT 1`,
-        sql`SELECT 1 FROM public.contact_suppressions WHERE owner_id = ${owner} AND contact_id = ${id}::uuid LIMIT 1`,
-      ]);
-      if (!c.length) return { error: "Contact not found." };
-      const r = c[0];
-      return {
-        id: r.id, company: r.company, name: name(r), role: r.role, status: r.status, phone: r.phone, email: r.email, website: r.website,
-        instagram: r.instagram, facebook: r.facebook, location: r.location, source: r.source, notes: s(r.notes, 1500), followUp: d10(r.follow_up_at),
-        doNotContact: sup.length > 0, addedOn: d10(r.created_at),
-        activity: acts.map(a => ({ at: iso(a.occurred_at), channel: a.channel, outcome: a.outcome, notes: s(a.notes, 200) })),
-        deals: deals.map(d => ({ id: d.id, title: d.title, stage: d.stage, setupFee: Number(d.setup_fee), monthlyFee: Number(d.monthly_fee), expectedClose: d10(d.expected_close_date), lostReason: d.lost_reason || undefined })),
-        openTasks: tasks.map(t => ({ id: t.id, title: t.title, priority: t.priority, status: t.status, due: d10(t.due_at) })),
-        upcomingEvents: events.map(e => ({ id: e.id, title: e.title, startsAt: iso(e.starts_at), type: e.event_type })),
-        latestAudit: audit[0] ? { id: audit[0].id, title: audit[0].title, date: d10(audit[0].created_at), verdict: auditVerdict(audit[0].content) } : null,
-      };
+      return readContactContext(sql, owner, id);
     }
     case "list_deals": {
       const stage = typeof input.stage === "string" ? input.stage : null, text = like(input.text);

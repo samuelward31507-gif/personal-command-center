@@ -1,14 +1,14 @@
 import { timingSafeEqual } from "node:crypto";
 import { neon } from "@neondatabase/serverless";
 import { getAllowedSession } from "@/lib/auth/server";
-import { emailFromIdToken, encryptToken, exchangeCode, gmailConfigured } from "@/lib/gmail";
+import { emailFromIdToken, encryptToken, exchangeCode, gmailConfigured, gmailOrigin } from "@/lib/gmail";
 import { readCalState } from "@/lib/client-calendar";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 const back = (req: Request, status: string) => new Response(null, { status: 302, headers: {
-  Location: new URL(`/crm/email?gmail=${status}`, req.url).toString(),
+  Location: new URL(`/crm/email?gmail=${status}`, gmailOrigin(new URL(req.url).origin)).toString(),
   "Set-Cookie": "cinder_gmail_state=; Path=/api/gmail; HttpOnly; Secure; SameSite=Lax; Max-Age=0",
 } });
 

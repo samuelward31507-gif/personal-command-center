@@ -21,21 +21,59 @@ type Mail = { id: string; threadId: string; from: string; addr: string; subject:
 const DAILY = 25;
 const STEPS: { key: EmailStep; label: string }[] = [{ key: "intro", label: "First email" }, { key: "follow_up", label: "Follow-up" }, { key: "breakup", label: "Last try" }];
 const STOP = new Set(["do_not_contact", "not_interested", "not_a_fit", "meeting_booked", "wrong_contact"]);
-const KEY = "cinder.email.templates.v6";
+const KEY = "cinder.email.templates.v8";
 const sleep = (ms: number) => new Promise(r => setTimeout(r, ms));
 /** Seconds to wait between bulk sends. A steady trickle looks like a person; a burst looks like a blast. */
 const GAP = [15, 30] as const;
 const localDay = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 
 type Sets = Record<Track, Record<EmailStep, EmailTemplate>>;
-function loadTemplates(): Sets {
+// v6 stored all six templates even when only one field had been edited.
+const previousBodies = {
+  "trades": {
+    "intro": "52372da8240906cc74fa7562e8daabf2d9cc056288247e4e84d00899f6f50ae3",
+    "follow_up": "771461587301e9616563388ef357cdbc2e22fbf17a963212a86ebb23dafc9fd7",
+    "breakup": "b7c6bac269c0ffdae35549507f7eaa8ea3076a06245da85fde30926dc5d432d9"
+  },
+  "detailing": {
+    "intro": "cd56da2bd67afac61c221f8a9a686b75bcad2130638afbd3bb4703a7d4e3bbda",
+    "follow_up": "026b799b6cdd0d1d601e631faf61369baf074aafda99ef0838549d503cfe82c3",
+    "breakup": "69cef0633e4b85373f743b2209afa16e46b87d9727c5e0d9ce5c05a03183fded"
+  }
+};
+const v7Bodies = {
+  "trades": {
+    "intro": "3c4706c7d841e8fb616f5f9ed499f64d3d980fb49aa1ef997ef4935d33d706ac",
+    "follow_up": "55270612db8e1aa60861254c0ea321e3574dab1f1de813d20b5d53948a9881b6",
+    "breakup": "4281eb6dabfd0f4db0552599cb2bdc0eae7902c16a65695fe03fec1a0b859412"
+  },
+  "detailing": {
+    "intro": "0a8e9f3cd6fb32dead430dc0238b803a83735978b6a541a196605fa53e59b97d",
+    "follow_up": "7dac70dddb8ea42a46931ced5b22deb30192b4954ec53e6abc6ac0e8c0ee7d87",
+    "breakup": "990b852f455941f67866651c8401f05262d7538376706bc5da8c047d3f97be26"
+  }
+};
+async function loadTemplates(): Promise<Sets> {
   try {
     const raw = localStorage.getItem(KEY);
-    if (raw) { const j = JSON.parse(raw); return { trades: { ...TEMPLATE_SETS.trades, ...j.trades }, detailing: { ...TEMPLATE_SETS.detailing, ...j.detailing } }; }
-  } catch { /* storage unavailable */ }
-  return TEMPLATE_SETS;
+    if (raw) return JSON.parse(raw);
+    const previous = JSON.parse(localStorage.getItem("cinder.email.templates.v7") || localStorage.getItem("cinder.email.templates.v6") || "null");
+    if (!previous) return TEMPLATE_SETS;
+    const next = structuredClone(TEMPLATE_SETS);
+    for (const track of Object.keys(next) as Track[]) {
+      for (const { key } of STEPS) {
+        const saved = previous[track]?.[key];
+        if (typeof saved?.subject === "string") next[track][key].subject = saved.subject.replace(/^(?:re:\s*)+/i, "");
+        if (typeof saved?.body !== "string") continue;
+        const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(saved.body));
+        const hex = Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, "0")).join("");
+        if (hex !== previousBodies[track][key] && hex !== v7Bodies[track][key]) next[track][key].body = saved.body;
+      }
+    }
+    localStorage.setItem(KEY, JSON.stringify(next));
+    return next;
+  } catch { return TEMPLATE_SETS; }
 }
-
 /** Cold email: a merge-filled script per prospect, sent one at a time or in a selected batch. Cinder logs each send and lines up the follow-up. */
 export default function EmailPage() {
   const ws = useWorkspace();
@@ -61,7 +99,7 @@ export default function EmailPage() {
   const [run, setRun] = useState<{ done: number; total: number; failed: string[]; wait: number } | null>(null);
   const stopRef = useRef(false);
 
-  useEffect(() => { setTemplates(loadTemplates()); }, []);
+  useEffect(() => { void loadTemplates().then(setTemplates); }, []);
   const load = useCallback(async () => {
     try {
       const [c, s] = await Promise.all([fetch("/api/contacts", { cache: "no-store" }), fetch("/api/email-outreach", { cache: "no-store" })]);
@@ -245,7 +283,7 @@ export default function EmailPage() {
       ? `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(current.email)}&su=${encodeURIComponent(filled.subject)}&body=${encodeURIComponent(filled.body)}`
       : mailtoLink(current.email, filled.subject, filled.body);
     window.open(url, kind === "gmail" ? "_blank" : "_self");
-    void markSent(current, filled.subject);
+    setNotice("Finish sending in your email app, then choose Already sent here.");
   }
 
   return <div className="u-page em-page" role="region" aria-label="Email">
@@ -263,16 +301,17 @@ export default function EmailPage() {
       <a className="u-btn u-btn-light" href="/api/gmail/connect">Reconnect Gmail</a>
     </div>}
 
+    <div id="automation"><Link href="/crm/mailbox">← Email drafts</Link></div>
     <FindEmails onDone={() => void load()} />
     {gmail?.connected && <AutopilotPanel room={room} onRan={() => { void load(); void loadGmail(); }} />}
     {gmail?.connected && <section className="u-sheet em-inboxes" aria-label="Sending inboxes">
       <div className="u-h2-row"><h2 className="u-h2">Sending inboxes <span className="u-quiet">{gmail.sentLast24h} of {gmail.cap} in the last 24 hours</span></h2><a className="u-btn u-btn-light" href="/api/gmail/connect">Connect another inbox</a></div>
       <ul className="em-inbox-list">{(gmail.inboxes ?? []).map(i => <li key={i.email}>
         <b>{i.email}</b>{i.main && <span className="u-quiet"> main</span>}
-        <span className="u-note">{i.sent} of {i.cap} sent{i.warming ? ", warming up" : ""}{i.resting ? ` · resting: ${i.bounces14d} bounces of ${i.sent14d} in 14 days` : ""}</span>
+        <span className="u-note">{i.sent} of {i.cap} sent{i.warming ? ", warming up" : ""}{i.bounces14d ? ` · ${i.bounces14d} bounces of ${i.sent14d} in 14 days` : ""}</span>
         <button type="button" className="em-disc" onClick={() => { if (confirm(`Disconnect ${i.email}? Follow-ups on threads it started can't go out until it's connected again.`)) void fetch(`/api/gmail?email=${encodeURIComponent(i.email)}`, { method: "DELETE" }).then(() => loadGmail()); }}>Disconnect</button>
       </li>)}</ul>
-      <p className="u-note">{gmail.freesAt && gmail.sentLast24h > 0 && <>The limit rolls: each email frees its slot 24 hours after it went out. Next slots open {new Date(gmail.freesAt).toLocaleString(undefined, { weekday: "short", hour: "numeric", minute: "2-digit" })}. </>}New emails go out from whichever inbox has the most room. Follow-ups stay in the inbox that sent the first email. New inboxes start at 10 a day and add 10 each week, up to 40.</p>
+      <p className="u-note">{gmail.freesAt && gmail.sentLast24h > 0 && <>The limit rolls: each email frees its slot 24 hours after it went out. Next slots open {new Date(gmail.freesAt).toLocaleString(undefined, { weekday: "short", hour: "numeric", minute: "2-digit" })}. </>}New emails go out from whichever inbox has the most room. Follow-ups stay in the inbox that sent the first email. Each connected inbox can send up to 40 outreach emails per rolling 24 hours.</p>
     </section>}
     {contacts && <InfoSend contacts={contacts} connected={!!gmail?.connected} onSent={(id, email) => setContacts(cs => cs && cs.map(c => c.id === id ? { ...c, email } : c))} />}
     {gmail?.connected && !reconnect && <section className="u-sheet em-replies em-inbox" aria-label="Inbox">
@@ -310,7 +349,7 @@ export default function EmailPage() {
       const recent = heard.filter(h => h.kind === "reply" && Date.now() - Date.parse(h.at) < 14 * 86400000);
       if (!recent.length) return null;
       const byId = new Map<string, Contact>((contacts ?? []).map(c => [c.id, c] as [string, Contact]));
-      return <section className="u-sheet em-replies" aria-label="Replies">
+      return <section id="replies" className="u-sheet em-replies" aria-label="Replies">
         <div className="u-h2-row"><h2 className="u-h2">Replies <span className="u-quiet">{recent.length}</span></h2><span className="u-note">Answer these first. Their follow-ups stopped.</span></div>
         <div className="u-rows">{recent.slice(0, 8).map(h => { const c = byId.get(h.contactId); return <div key={h.contactId + h.at} className="u-row em-reply">
           <div className="u-row-main"><strong>{c ? c.company || c.name : "Contact"}</strong><span>{h.preview || h.from}</span></div>
@@ -390,7 +429,7 @@ export default function EmailPage() {
         </div>
         <p className="u-note" style={{ marginTop: 10 }}>{gmail?.connected
           ? (!ws.address ? <>Add your mailing address in <Link href="/crm/settings" style={{ textDecoration: "underline" }}>Settings</Link> to send. The law requires it on cold email.</> : <>Sends from {(gmail.inboxes?.length ?? 1) > 1 ? "the inbox with the most room left" : gmail.email} and moves to the next person. {gmail.sentLast24h} of {gmail.cap} sent in the last 24 hours.</>)
-          : "Opening it logs it as sent and moves to the next person. You hit send in your own inbox."}</p>
+          : "After sending in your email app, choose Already sent to schedule the follow-up."}</p>
       </div>}
     </div>}
   </div>;

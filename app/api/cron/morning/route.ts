@@ -6,22 +6,16 @@ import { logRun } from "@/lib/pre-audit";
 import { bearerMatches } from "@/lib/bearer";
 import { syncReplies } from "@/lib/gmail-sync";
 import { sortNewMail } from "@/lib/gmail-inbox";
-import { sendColdEmail } from "@/lib/gmail-send";
-import { dueContacts, fillTemplate, mergeFor, TEMPLATE_SETS, trackOf } from "@/lib/email-outreach";
 import { USEFUL } from "@/lib/inbox-sort";
-import { auditLinkFor, withAuditLine } from "@/lib/auto-audit";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 export const maxDuration = 60;
 
-/** Auto follow-ups per morning. Small on purpose: a new inbox that sends a burst looks like a spammer. */
-export const AUTO_FOLLOW_UPS_PER_DAY = 15;
 
 /**
  * GET /api/cron/morning (Vercel Cron, ~6am Denver). In order:
  *  1. check cold-email threads for replies and bounces (so nobody who replied gets a follow-up)
- *  2. weekdays: send the email follow-ups and last tries that are due, from Gmail, in-thread
  *  3. sort new inbox mail
  *  4. email the morning brief: what went out, what needs you, what's on today
  */
@@ -36,10 +30,7 @@ export async function GET(request: Request) {
   if (!o || !sql) return Response.json({ error: "Not configured" }, { status: 503 });
   const ws = await loadWorkspace(o);
   const tz = ws.timezone || "America/Denver";
-  const weekday = new Intl.DateTimeFormat("en-US", { timeZone: tz, weekday: "short" }).format(started);
-  const isWeekend = weekday === "Sat" || weekday === "Sun";
   const result: Record<string, unknown> = {};
-  const sentTo: string[] = [];
   const problems: string[] = [];
 
   // 1. Replies and bounces first.
@@ -49,36 +40,7 @@ export async function GET(request: Request) {
   else if (sync?.error) problems.push(`${sync.error} No follow-ups went out.`);
   else if (!sync) problems.push("Couldn't check Gmail for replies, so no follow-ups went out.");
 
-  // 2. Due follow-ups, weekdays only, only when Gmail is connected and replies were checked.
-  const [acc] = await sql`SELECT email FROM public.gmail_accounts WHERE owner_id = ${o}` as { email: string }[];
-  if (acc && !isWeekend && sync && !sync.error) {
-    const rows = await sql`SELECT contact_id, notes, occurred_at FROM public.contact_activities WHERE owner_id = ${o}
-      AND (notes LIKE 'Email sent: %' OR notes LIKE 'Email reply:%' OR notes LIKE 'Email bounced:%') ORDER BY occurred_at DESC LIMIT 6000`;
-    const sent = rows.filter(r => String(r.notes).startsWith("Email sent: ")).map(r => ({ contactId: String(r.contact_id), step: String(r.notes).slice(12).split(/\s|\n/)[0], at: new Date(r.occurred_at as string).toISOString() }));
-    const heard = rows.filter(r => !String(r.notes).startsWith("Email sent: ")).map(r => ({ contactId: String(r.contact_id) }));
-    // The job runs once each morning, so count gaps in calendar days: an intro sent any time 3 days ago is due today,
-    // not tomorrow because it went out in the afternoon. Contacts that can't be sent (suppressed, booked, already
-    // replied) don't use up the daily allowance, or they would sit at the front of the queue and block everyone forever.
-    const due = dueContacts(sent, heard, started.getTime() + 18 * 3600000);
-    for (const d of due) {
-      if (sentTo.length >= AUTO_FOLLOW_UPS_PER_DAY || Date.now() - started.getTime() > 35_000) break;
-      const [c] = await sql`SELECT id, trim(concat_ws(' ', first_name, last_name)) AS name, company, location, niche, website FROM public.contacts WHERE id = ${d.contactId}::uuid AND owner_id = ${o}` as { id: string; name: string; company: string; location: string; niche: string; website: string | null }[];
-      if (!c) continue;
-      const t = TEMPLATE_SETS[trackOf(c.niche)][d.step], m = mergeFor(c, ws);
-      // The follow-up carries a free audit of their site when there's something real to show.
-      const audit = d.step === "follow_up" ? await auditLinkFor(sql, o, c).catch(() => null) : null;
-      const body = audit ? withAuditLine(fillTemplate(t.body, m), m.company, audit) : fillTemplate(t.body, m);
-      const r = await sendColdEmail(sql, o, ws, { contactId: c.id, step: d.step, subject: fillTemplate(t.subject, m), body });
-      if (r.ok) sentTo.push(`${c.company || c.name} (${d.step === "breakup" ? "last try" : "follow-up"})`);
-      else if (r.status === 401) { problems.push(r.error); continue; } // one inbox lost access: the others keep sending
-      else if (r.status === 429 || r.status === 500 || /mailing address|Connect Gmail first/i.test(r.error)) { problems.push(r.error); break; }
-      else continue;
-      await new Promise(res => setTimeout(res, 1200));
-    }
-  }
-  result.autoSent = sentTo.length;
-
-
+  const [acc] = await sql`SELECT 1 FROM public.gmail_accounts WHERE owner_id = ${o} LIMIT 1`;
   // 3. Sort new inbox mail.
   // Skip it when the sends ran long, so the brief still goes out inside the 60 second limit (the Email page sorts on open).
   const sort = acc && Date.now() - started.getTime() < 15_000 ? await sortNewMail(sql, o).catch(() => null) : null;
@@ -115,7 +77,6 @@ export async function GET(request: Request) {
   if (counts.texts_due) lines.push(`${counts.texts_due} follow-up text${counts.texts_due === 1 ? "" : "s"} due today (on Today).`);
   if (mail.length) lines.push(`Emails that need you: ${mail.map(m => `${m.from_name || m.from_addr}${m.summary ? ` (${m.summary})` : ""}`).join("; ")}.`);
   if (counts.dms) lines.push(`${counts.dms} unread Instagram/Facebook DM${counts.dms === 1 ? "" : "s"}.`);
-  if (sentTo.length) lines.push(`Sent for you this morning: ${sentTo.length} email follow-up${sentTo.length === 1 ? "" : "s"} (${sentTo.slice(0, 8).join(", ")}${sentTo.length > 8 ? "…" : ""}).`);
   if (sync && sync.replies) lines.push(`New email replies found: ${sync.replies}. Their follow-ups stopped.`);
   // Every live client's system: failed texts, unanswered customers, silence (usually broken call forwarding).
   const health = await clientHealth(sql, o).catch(e => { console.error("Client health failed", e); return [] as Health[]; });

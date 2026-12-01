@@ -1,0 +1,34 @@
+import { prepareEmailDrafts } from "@/lib/email-drafts";
+import { neon } from "@neondatabase/serverless";
+import { loadWorkspace } from "@/lib/workspace-data";
+import { logRun } from "@/lib/pre-audit";
+import { createRemoteJWKSet, jwtVerify } from "jose";
+import { runAutopilot } from "@/lib/autopilot-run";
+const keys = createRemoteJWKSet(new URL("https://token.actions.githubusercontent.com/.well-known/jwks"));
+async function authorized(request: Request) {
+  const token = request.headers.get("authorization")?.match(/^Bearer (.+)$/i)?.[1];
+  if (!token) return false;
+  try {
+    const { payload } = await jwtVerify(token, keys, { algorithms: ["RS256"], issuer: "https://token.actions.githubusercontent.com", audience: "cinder-crm-hourly-outreach" });
+    return payload.repository_id === "1406121021" && payload.ref === "refs/heads/main"
+      && payload.workflow_ref === "samuelward31507-gif/personal-command-center/.github/workflows/crm-hourly-outreach.yml@refs/heads/main"
+      && (payload.event_name === "schedule" || payload.event_name === "workflow_dispatch");
+  } catch { return false; }
+}
+
+export const runtime = "nodejs";
+export const dynamic = "force-dynamic";
+export const maxDuration = 300;
+
+export async function GET(request: Request) {
+  const started = new Date();
+  const sql = process.env.DATABASE_URL ? neon(process.env.DATABASE_URL) : null;
+  if (!await authorized(request)) return Response.json({ error: "Unauthorized" }, { status: 401 });
+  const o = process.env.CINDER_OWNER_ID?.trim();
+  if (!o || !sql) return Response.json({ error: "Not configured" }, { status: 503 });
+  const ws = await loadWorkspace(o);
+  await prepareEmailDrafts(sql,o,ws).catch(() => console.error("Email draft preparation failed"));
+  const r = await runAutopilot(sql, o, ws, { budgetMs: 240_000 });
+  await logRun(sql, "autopilot", "cron", r.stopped === "Autopilot is off." ? "off" : r.stopped && !r.sent.length ? "error" : "ok", r as unknown as Record<string, unknown>, started).catch(() => {});
+  return Response.json({ ok: true, sent: r.sent.length });
+}

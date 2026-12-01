@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 import CinderSidebar from "../cinder-sidebar";
 import BookingAlerts from "./booking-alerts";
+import "./workspace-theme.css";
 
 function pageTitle(pathname: string, view: string) {
   if (pathname.startsWith("/crm/leads")) return "Lead finder";
@@ -15,6 +16,7 @@ function pageTitle(pathname: string, view: string) {
   if (pathname.startsWith("/crm/needs-you")) return "Today";
   if (pathname.startsWith("/crm/call")) return "Call";
   if (pathname.startsWith("/crm/outbound")) return "Outbound";
+  if (pathname.startsWith("/crm/mailbox")) return "Email drafts";
   if (pathname.startsWith("/crm/email")) return "Email";
   if (pathname.startsWith("/crm/linkedin")) return "LinkedIn";
   if (pathname.startsWith("/crm/content")) return "Content";
@@ -27,6 +29,8 @@ function pageTitle(pathname: string, view: string) {
   if (pathname.startsWith("/crm/finance")) return "Money";
   if (pathname.startsWith("/crm/pipeline")) return "Deals";
   if (pathname.startsWith("/crm/deals")) return "Deal";
+  if (pathname.startsWith("/crm/relationships")) return "Relationships";
+  if (pathname === "/crm/outreach-desk") return "Outreach desk";
   if (pathname.startsWith("/crm/outreach")) return "Outreach";
   if (pathname.startsWith("/crm/preparation")) return "Research";
   if (pathname.startsWith("/crm/workforce") || view === "workforce") return "AI team";

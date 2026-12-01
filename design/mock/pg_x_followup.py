@@ -1,0 +1,48 @@
+# Follow-up, rebuilt on the kit. Signature: open quotes on a day counter; check-ins tick off on days 2 and 5, one says yes, one asks about price and comes to you. Prefix xf-.
+AKNEW.add('follow-up')
+_XF_Q = [('Jordan P.', 'Full install', 'y'), ('Dana R.', 'Repair', 'n'), ('Owen B.', 'Replacement', 'p'), ('Priya S.', 'Large install', 'w')]
+def _xf_hero():
+    rows = ''.join('<div class="xf-r q%d"><div class="xf-who"><i>%s</i><div><b>%s</b><span>%s</span></div></div><div class="xf-dots">%s</div><em class="ak-chip xf-st">Waiting</em></div>'
+                   % (k, n[0], n, j, ''.join('<u class="d%d"></u>' % d for d in range(4))) for k, (n, j, s) in enumerate(_XF_Q))
+    msgs = ('<div class="xf-ms"><p class="xf-m ak-h a1"><b>To Jordan &middot; Day 2</b>Any questions on the quote? Happy to walk you through it.</p>'
+            '<p class="xf-m in ak-h a2"><b>Jordan</b>Let&rsquo;s do it.</p>'
+            '<p class="xf-m in ak-h a3"><b>Owen &middot; Day 5</b>Bit more than we hoped to spend.</p>'
+            '<p class="xf-m ak-h a4"><b>To Owen</b>No problem. Here is a smaller option, and financing if that helps.</p></div>')
+    inner = ak_win('<div class="xf-hw"><div class="xf-l"><div class="xf-hd"><b>Open quotes</b><div class="xf-day">Day <span class="xf-n">0</span></div></div>%s'
+                   '<div class="xf-ax"><span>Sent</span><span>Day 2</span><span>Day 5</span><span>Day 10</span></div></div>%s</div>' % (rows, msgs), who='Follow-up')
+    st = lambda k, cls, txt: [['add', '.q%d .xf-st' % k, cls, 0], ['text', '.q%d .xf-st' % k, txt, 0]]
+    steps = [['wait', 600], ['add', '.d0', 'on', 700], ['text', '.xf-n', '2', 0], ['add', '.q0 .d1', 'on', 120], ['add', '.q1 .d1', 'on', 120], ['add', '.q2 .d1', 'on', 120], ['add', '.q3 .d1', 'on', 300],
+             ['add', '.a1', 'on', 1100], ['add', '.a2', 'on', 500]] + st(0, 'g', 'Accepted') + [['add', '.q0', 'done', 1100],
+             ['text', '.xf-n', '5', 0], ['add', '.q1 .d2', 'on', 120], ['add', '.q2 .d2', 'on', 120], ['add', '.q3 .d2', 'on', 600],
+             ['add', '.a3', 'on', 500]] + st(2, 'o', 'Needs you') + [['add', '.a4', 'on', 1200], ['text', '.xf-n', '10', 0], ['add', '.q1 .d3', 'on', 120], ['add', '.q3 .d3', 'on', 500]] + st(1, '', 'Said no') + [['add', '.q1', 'done', 3200]]
+    return ak_play(inner, steps, cls='xf-pl')
+def _xf_price():
+    return ('<div class="xf-pv"><p class="xf-m in"><b>Customer</b>That&rsquo;s more than I wanted to spend.</p>'
+            '<div class="xf-split"><div class="ak-card"><b>Answered for you</b><span>A smaller option, or your financing</span></div><div class="ak-card k"><b>Comes to you</b><span>Real price negotiation, with the thread so far</span></div></div></div>')
+
+def _xf_story_vis():
+    it = [('xfs-out', 'Mon', 'Here is your quote from Ridgeline Services for the full install.'), ('xfs-out', 'Day 2', 'Any questions on the quote? Happy to walk you through it.'),
+          ('xfs-out', 'Day 5', 'Still happy to hold your date if you want it.'), ('xfs-in', 'Day 6', 'Sorry, crazy week. Let&rsquo;s do it.')]
+    msgs = ''.join('<div class="xfs-m %s xfs-s%d"><em>%s</em><p>%s</p></div>' % (d, k, w, t) for k, (d, w, t) in enumerate(it))
+    rail = ''.join('<i class="r%d"><span>%s</span></i>' % (k, w) for k, w in enumerate(['Sent', 'Day 2', 'Day 5', 'Answer']))
+    return ('<div class="xfs"><div class="xfs-rail">%s</div><div class="xfs-th"><div class="xfs-hd"><b>Jordan P.</b><span>Full install quote</span><em class="ak-chip xfs-st"><span class="xfs-o">Open</span><span class="xfs-w">Won</span></em></div>%s'
+            '<div class="xfs-won ak-card">%s<div><b>Won</b><span>The check-ins stopped on their own.</span></div></div></div></div>' % (rail, msgs, ak_ic('check', 'g')))
+FOLLOW_UP = (ak_hero_center('Follow-up', 'Every quote gets chased.<br>Until it is a yes or a no.', 'Most people do not say no. They get busy, then book whoever checked in. This checks in for you.', below=_xf_hero(), cls='xf-h')
+            + ak_dark('The schedule', 'Days 2, 5 and 10. Then monthly.', [
+                ('mail', 'Sent', 'The quote goes out from you.'), ('msg', 'Day 2', 'Any questions on the quote?'), ('clock', 'Day 5', 'Still happy to hold your date.'),
+                ('repeat', 'Day 10', 'One last check before it goes quiet.'), ('cal', 'Monthly', 'A light check-in until they answer.')], art='curtain', sub='It stops the moment there is a yes, a no, or paid.')
+            + ak_story('One quote, start to finish.', 'Usually it just needed asking.', [
+                ('Monday: the quote goes out', 'Sent from you, in your words.'), ('Day 2: a light check-in', 'Any questions? Nothing pushy.'),
+                ('Day 5: still holding the date', 'A reason to answer, not a reminder they owe you.'), ('Day 6: they answer', 'Jordan was never saying no. Just busy.'),
+                ('Won, and it stops', 'The check-ins end the moment there is an answer.')], _xf_story_vis())
+            + ak_bigsplit('Price talk comes to you.', 'Everything else is handled.', [
+                ('Too expensive', 'They get your smaller option or your financing, if you offer it.'), ('Real negotiation', 'Comes to you with the whole thread, so you can step in.')], _xf_price())
+            + ak_grid4('Invoices too.', 'The same chasing, for money owed.', [
+                ('Sent', ak_ic('doc', 'b'), 'Sent when the job is done', 'The invoice goes out the same day.'), ('Link', ak_ic('cash', 'g'), 'Your own pay link', 'Paid to you, never to us.'),
+                ('Reminders', ak_ic('bell', 'o'), 'Reminded until paid', 'Polite, on a schedule, and it stops when it is paid.'), ('List', ak_ic('chart', 'p'), 'One list of what is owed', 'Nothing open without someone checking in.')])
+            + ak_faq('Questions.', [
+                ('Will it annoy my customers?', 'No. Three check-ins over ten days, then once a month, and it stops the moment they answer.'),
+                ('Does it sound like me?', 'Yes. It uses your words and your name.'),
+                ('Can I stop it for one customer?', 'Yes. Mark it won, lost or paused and the check-ins stop.'),
+                ('Does it work with my quoting software?', 'Usually. We connect it to what you already use during the build.')])
+            + CL + ak_js())

@@ -1,7 +1,7 @@
 // Sending through the owner's connected Gmail. Shared by the Email page, the morning auto follow-ups and inbox replies.
 import type { NeonQueryFunction } from "@neondatabase/serverless";
 import { accessToken, buildRaw, classifyThread, complianceFooter, decryptToken, isEmail, type ThreadMessage } from "@/lib/gmail";
-import { inboxCap, inboxHealth, loadInboxes, mainOf, pickInbox, resting, senderOf, sendsToday, type Inbox } from "@/lib/gmail-accounts";
+import { PER_INBOX_CAP, loadInboxes, mainOf, pickInbox, senderOf, sendsToday, type Inbox } from "@/lib/gmail-accounts";
 import { recordVerdict } from "@/lib/gmail-sync";
 import { domainTakesMail } from "@/lib/mx-check";
 import type { WorkspaceSettings } from "@/lib/workspace";
@@ -25,7 +25,7 @@ async function tokenFor(sql: Sql, o: string, acc: Pick<Inbox, "email" | "refresh
 }
 
 /** One cold email (intro, follow-up or last try) to a contact, with every safety check, threaded and logged. */
-export async function sendColdEmail(sql: Sql, o: string, ws: WorkspaceSettings, m: { contactId: string; step: "intro" | "follow_up" | "breakup" | "info"; subject: string; body: string }): Promise<SendResult> {
+export async function sendColdEmail(sql: Sql, o: string, ws: WorkspaceSettings, m: { scheduled?: boolean; contactId: string; step: "intro" | "follow_up" | "breakup" | "info"; subject: string; body: string }): Promise<SendResult> {
   // Follow-ups and last tries reply in the first email's thread; an intro or an info email starts its own.
   const inThread = m.step === "follow_up" || m.step === "breakup";
   if (!ws.address.trim()) return fail("Add your business mailing address in Settings first. Every cold email has to include it.", 400);
@@ -42,7 +42,14 @@ export async function sendColdEmail(sql: Sql, o: string, ws: WorkspaceSettings, 
   if (!isEmail(c.email)) return fail("This contact has no valid email address.", 400);
   if (c.suppressed || c.stop) return fail("This contact asked not to be contacted. Nothing was sent.", 409);
   if (c.engaged) return fail("They booked a meeting, aren't a fit, or are a customer. Nothing was sent.", 409);
+  const [reply] = await sql`SELECT 1 FROM public.contact_activities WHERE owner_id=${o} AND contact_id=${c.id}::uuid AND outreach_channel IS NOT NULL AND outcome IN ('reply_received','meeting_booked') LIMIT 1`;
+  if (reply) return fail("A reply or meeting was logged for this person. Continue the conversation directly.",409);
   if (c.wrote_in) return fail("They already emailed you. Answer them from the inbox instead.", 409);
+  if (m.scheduled) {
+    const [draft] = await sql`SELECT subject,body,dismissed,version FROM public.crm_email_drafts WHERE owner_id=${o} AND contact_id=${c.id}::uuid AND step=${m.step}`;
+    if (draft?.dismissed) return fail("This draft was dismissed.", 409);
+    if (draft && draft.version > 1) m = { ...m, subject: draft.subject, body: draft.body };
+  }
   const [dup] = await sql`SELECT 1 FROM public.contact_activities WHERE owner_id = ${o} AND contact_id = ${c.id}::uuid AND notes LIKE ${`Email sent: ${m.step}%`} LIMIT 1`;
   if (dup) return fail("This email already went to them.", 409);
   const [heard] = await sql`SELECT notes FROM public.contact_activities WHERE owner_id = ${o} AND contact_id = ${c.id}::uuid AND (notes LIKE 'Email reply:%' OR notes LIKE 'Email bounced:%' OR notes LIKE 'Email undeliverable:%') LIMIT 1` as { notes: string }[];
@@ -62,7 +69,7 @@ export async function sendColdEmail(sql: Sql, o: string, ws: WorkspaceSettings, 
     const from = senderOf(prev.notes) ?? mainOf(inboxes)?.email.toLowerCase();
     acc = inboxes.find(i => i.email.toLowerCase() === from);
     if (!acc) return fail(`This thread started from ${from}, which isn't connected anymore. Connect it again on the Email page to send the follow-up.`, 409);
-    if ((sent.get(acc.email.toLowerCase()) ?? 0) >= inboxCap(acc)) return fail(`${acc.email} hit today's limit of ${inboxCap(acc)}. This follow-up goes tomorrow from the same inbox.`, 409);
+    if ((sent.get(acc.email.toLowerCase()) ?? 0) >= PER_INBOX_CAP) return fail(`${acc.email} hit today's limit of ${PER_INBOX_CAP}. This follow-up goes tomorrow from the same inbox.`, 409);
   } else {
     // A domain with no mail server is a certain bounce: never send, and note it so it isn't picked again.
     if (!(await domainTakesMail(c.email))) {
@@ -70,13 +77,8 @@ export async function sendColdEmail(sql: Sql, o: string, ws: WorkspaceSettings, 
         VALUES (${o}, ${c.id}::uuid, 'note', 'note', 'other', ${`Email undeliverable: ${c.email.split("@")[1]} has no mail server, so nothing was sent.`}, now())`.catch(() => {});
       return fail("That email's domain doesn't accept mail. Nothing was sent. Check the address.", 422);
     }
-    // New cold threads skip any inbox whose bounces are climbing, so one bad list can't burn the inbox.
-    // An info email is different: they asked for it on the phone, so it always goes.
-    const health = await inboxHealth(sql, o, inboxes).catch(() => new Map());
-    const healthy = m.step === "info" ? inboxes : inboxes.filter(i => !resting(health.get(i.email.toLowerCase())));
-    if (!healthy.length) return fail("New cold emails are paused: too many bounces in the last 14 days. Follow-ups and info emails still send. It lifts after 40 clean sends in a row, or drop bad addresses with Find emails.", 429);
-    acc = pickInbox(healthy, sent);
-    if (!acc) return fail(`All ${healthy.length} inbox${healthy.length === 1 ? "" : "es"} hit today's limit${healthy.length < inboxes.length ? " (some are resting after bounces)" : ""}. The rest can go tomorrow.`, 429);
+    acc = pickInbox(inboxes, sent);
+    if (!acc) return fail("All connected inboxes have reached their rolling 24-hour send limit.", 429);
   }
   const t = await tokenFor(sql, o, acc);
   if ("ok" in t) return t;
@@ -97,9 +99,14 @@ export async function sendColdEmail(sql: Sql, o: string, ws: WorkspaceSettings, 
   }
   try {
     const raw = buildRaw({ from: t.email, fromName: `${ws.ownerFirstName} at ${ws.businessName}`.trim(), to: c.email, subject: m.subject, body: `${m.body}\n\n${complianceFooter(ws.businessName, ws.address.trim())}`, inReplyTo: inThread ? messageId : undefined });
+    const claim = await sql`INSERT INTO public.crm_send_claims(owner_id,contact_id,step) VALUES (${o},${c.id}::uuid,${m.step}) ON CONFLICT DO NOTHING RETURNING step`;
+    if (!claim.length) return fail("This send was already attempted. Check the sent folder before taking further action.",409);
     const sent = await fetch("https://gmail.googleapis.com/gmail/v1/users/me/messages/send", { method: "POST", headers: { Authorization: `Bearer ${t.token}`, "Content-Type": "application/json" },
       body: JSON.stringify(inThread && threadId ? { raw, threadId } : { raw }) });
     const sj = await sent.json().catch(() => ({}));
+    if (!sent.ok && sent.status >= 400 && sent.status < 500) {
+      await sql`DELETE FROM public.crm_send_claims WHERE owner_id=${o} AND contact_id=${c.id}::uuid AND step=${m.step}`;
+    }
     if (!sent.ok) return fail(sj?.error?.message ? `Gmail said: ${sj.error.message}` : "Gmail didn't accept the email.", 502);
     let mid = "";
     try {
@@ -123,11 +130,11 @@ export async function sendColdEmail(sql: Sql, o: string, ws: WorkspaceSettings, 
 }
 
 /** A reply in an existing inbox thread (answering someone who wrote in). No footer: it's a conversation, not outreach. */
-export async function sendThreadReply(sql: Sql, o: string, ws: WorkspaceSettings, m: { gmailMessageId: string; threadId: string; to: string; subject: string; body: string; contactId?: string | null; account?: string | null }): Promise<SendResult> {
+export async function sendThreadReply(sql: Sql, o: string, ws: WorkspaceSettings, m: { automaticInvite?: boolean; gmailMessageId: string; threadId: string; to: string; subject: string; body: string; contactId?: string | null; account?: string | null }): Promise<SendResult> {
   if (!isEmail(m.to)) return fail("No valid address to reply to.", 400);
   // Reply from the inbox the email arrived in (older inbox rows don't say: the main inbox).
   const inboxes = await loadInboxes(sql, o);
-  const acc = inboxes.find(i => m.account && i.email.toLowerCase() === m.account.toLowerCase()) ?? mainOf(inboxes);
+  const acc = inboxes.find(i => m.account && i.email.toLowerCase() === m.account.toLowerCase()) ?? (m.automaticInvite ? undefined : mainOf(inboxes));
   const t = await tokenFor(sql, o, acc);
   if ("ok" in t) return t;
   try {
@@ -138,8 +145,20 @@ export async function sendThreadReply(sql: Sql, o: string, ws: WorkspaceSettings
     } catch { /* Gmail still threads by thread id */ }
     const subject = /^re:/i.test(m.subject) ? m.subject : `Re: ${m.subject}`;
     const raw = buildRaw({ from: t.email, fromName: `${ws.ownerFirstName} at ${ws.businessName}`.trim(), to: m.to, subject, body: m.body, inReplyTo: inReplyTo || undefined });
+    if (m.automaticInvite) {
+      const thread = await fetch(`https://gmail.googleapis.com/gmail/v1/users/me/threads/${encodeURIComponent(m.threadId)}?format=metadata`, { headers: { Authorization: `Bearer ${t.token}` } });
+      if (!thread.ok) return fail("Could not verify the latest thread message.", 503);
+      const last = (await thread.json()).messages?.at(-1);
+      if (last?.id !== m.gmailMessageId || last.labelIds?.includes("SENT")) return fail("Thread already moved on.", 409);
+      const claim = await sql`INSERT INTO public.crm_send_claims(owner_id,contact_id,step) VALUES (${o},${m.contactId}::uuid,'audit_invite')
+        ON CONFLICT DO NOTHING RETURNING step`;
+      if (!claim.length) return fail("Booking invitation already attempted.", 409);
+    }
     const sent = await fetch("https://gmail.googleapis.com/gmail/v1/users/me/messages/send", { method: "POST", headers: { Authorization: `Bearer ${t.token}`, "Content-Type": "application/json" }, body: JSON.stringify({ raw, threadId: m.threadId }) });
     const sj = await sent.json().catch(() => ({}));
+    if (m.automaticInvite && sent.status >= 400 && sent.status < 500) {
+      await sql`DELETE FROM public.crm_send_claims WHERE owner_id=${o} AND contact_id=${m.contactId}::uuid AND step='audit_invite'`;
+    }
     if (!sent.ok) return fail(sj?.error?.message ? `Gmail said: ${sj.error.message}` : "Gmail didn't accept the reply.", 502);
     if (m.contactId) await sql`INSERT INTO public.contact_activities (owner_id, contact_id, channel, action, outcome, notes)
       VALUES (${o}, ${m.contactId}::uuid, 'note', 'note', 'other', ${`Email reply sent via Gmail\nSubject: ${subject}\n${m.body.slice(0, 1500)}`})`;

@@ -15,37 +15,33 @@ export const DEFAULT_TEMPLATES: Record<EmailStep, EmailTemplate> = {
     subject: "missed calls at {company}",
     body: `Hi {first_name},
 
-When you're out on a job and a homeowner calls, what happens to that call?
+If two quotes went quiet last month, would chasing them be worth more than bringing in two new leads?
 
-Most owners I talk to say voicemail, and most homeowners don't leave one. They call the next company on the list.
+I offer a free audit for businesses like {company}. In 15 minutes, we walk through how a call becomes a paid job. Using your average job value and close rate, I’ll send you a short report showing where time or money may be slipping away and what I’d fix first.
 
-I set contractors up so every missed call and web form gets a text back in about 10 seconds, the homeowner's questions get answered, and the estimate books itself on your calendar. Every quote gets followed up until it's a yes or a no.
-
-No contract, and you don't pay monthly until the first appointment is booked. If it doesn't book 5 appointments in your first 30 days, your next month is free.
-
-Open to a quick look? Just reply "yes" and I'll send a couple of times.
+Want me to send my calendar?
 
 {my_name}
 {business}
 {website}`,
   },
   follow_up: {
-    subject: "Re: missed calls at {company}",
+    subject: "missed calls at {company}",
     body: `Hi {first_name},
 
-Following up on my note below. Here's a 30-second look at what your customer gets when you can't pick up: {demo_link}
+One thing I’d look at with you is the last estimate you sent that never got an answer. Who followed up, and what would that job have been worth? That gives us a real number to work from.
 
-Worth 15 minutes to see it set up for {company}? Grab a time here: {booking_link}, or just reply with a morning or afternoon that works.
+That’s part of my free audit. You get the findings in writing, ranked by what’s worth fixing first. If you’d like to do it for {company}, you can pick a time here: {booking_link}
 
 {my_name}`,
   },
   breakup: {
-    subject: "Re: missed calls at {company}",
+    subject: "missed calls at {company}",
     body: `Hi {first_name},
 
-I'll leave it here so I'm not cluttering your inbox.
+I’ll leave the free audit offer here. If you ever need to decide whether to spend more on leads or follow up on the ones you’ve already paid for, I can walk through your numbers and give you my recommendation in writing.
 
-If missed calls or quotes that go quiet ever start costing {company} jobs, reply "show me" and I'll walk you through it in 15 minutes.
+Reply here if that decision comes up. The plan is yours to use.
 
 {my_name}`,
   },
@@ -58,11 +54,11 @@ export function hiringIntro(m: Merge, role: string): EmailTemplate {
     subject: fillTemplate(`your ${r.toLowerCase()} opening`, m),
     body: fillTemplate(`Hi {first_name},
 
-Saw {company} is hiring a ${r.toLowerCase()}. Before you fill it: who handles the calls at 6pm, on Saturdays, or when they're already on the other line?
+Saw {company} is hiring a ${r.toLowerCase()}. Before someone new takes over the phones, it can help to know which calls need a person and which callbacks keep piling up.
 
-That's where most jobs slip. I give contractors a front desk that never clocks out. Every caller you can't get to hears back in seconds, gets their questions answered, and gets the estimate booked on your calendar. Nights, weekends, lunch breaks, all of it, for a fraction of a salary. It works alongside whoever you hire, or covers you until you do.
+I offer a free 15-minute audit. We walk through a typical week, and I send you a short report on where the desk spends time and which handoff I’d fix first. You can put it straight into the new hire’s training.
 
-Worth a quick look? Just reply "yes" and I'll send a couple of times.
+Would you like me to send my calendar?
 
 {my_name}
 {business}
@@ -81,37 +77,33 @@ export const DETAILING_TEMPLATES: Record<EmailStep, EmailTemplate> = {
     subject: "past customers at {company}",
     body: `Hi {first_name},
 
-How many customers has {company} detailed who haven't been back in 3 months or more?
+When you’ve got an empty bay on Thursday, is it worth paying for a new booking or reaching out to customers who are due back?
 
-For most shops it's a few hundred. They liked the work. Nobody reminded them.
+I offer a free audit for shops like {company}. On a 15-minute call we look at how customers book, what a detail is worth and how often people return. I’ll send you a short report with the numbers and the first change I’d make to fill those openings.
 
-I set detailers up so past customers get a text when they're due and book themselves back in, anyone who calls while you're mid-detail gets a text back in seconds, and every happy customer gets asked for a Google review.
-
-We start with one campaign to your past customers. If it doesn't book at least 3 times what you pay for it, it's free.
-
-Open to a quick look? Just reply "yes" and I'll send a couple of times.
+Want me to send my calendar?
 
 {my_name}
 {business}
 {website}`,
   },
   follow_up: {
-    subject: "Re: past customers at {company}",
+    subject: "past customers at {company}",
     body: `Hi {first_name},
 
-Following up on my note below. Here's a quick look at how past customers get booked back in: {demo_link}
+One question I’d bring to the free audit: of the customers who had an interior detail last season, how many booked another one? Even a rough count and your usual ticket price help put a dollar figure on repeat work.
 
-Worth 15 minutes to see it for {company}? Grab a time here: {booking_link}, or just reply with a morning or afternoon that works.
+I’ll write up what I find and where I’d start. If that would help with planning the next slow week at {company}, pick a time for the free audit here: {booking_link}
 
 {my_name}`,
   },
   breakup: {
-    subject: "Re: past customers at {company}",
+    subject: "past customers at {company}",
     body: `Hi {first_name},
 
-I'll leave it here so I'm not cluttering your inbox.
+I’ll leave the free audit offer with you. If you’re weighing a promotion to fill the bays, I can help you compare it with inviting past customers back. You’ll have a written recommendation based on your own bookings.
 
-If you ever want to fill slow weeks from your own customer list, reply "show me" and I'll walk you through it in 15 minutes.
+Reply here if you’d like to work through it together.
 
 {my_name}`,
   },
@@ -130,13 +122,9 @@ export const AFTER_CALL_TEMPLATES: Record<Track, EmailTemplate> = {
     subject: "missed calls at {company}",
     body: `Hi {first_name},
 
-Just tried calling {company}. Probably caught you on a job, which is exactly why I was calling.
+I just tried calling {company} about a free audit I do for contractors. We spend 15 minutes tracing an estimate request from the first call through payment. I use your numbers to show which missed calls, open estimates or late invoices are worth tackling first.
 
-When a homeowner calls and you can't pick up, most don't leave a voicemail. They call the next company. I set contractors up so every missed call gets a text back in about 10 seconds and the estimate books itself on your calendar.
-
-No contract, monthly doesn't start until the first appointment is booked, and if it doesn't book 5 in your first 30 days, your next month is free.
-
-Worth a quick call? Just reply with a morning or afternoon that works.
+You keep the written plan. Would you like me to send my calendar?
 
 {my_name}
 {business}
@@ -146,13 +134,9 @@ Worth a quick call? Just reply with a morning or afternoon that works.
     subject: "past customers at {company}",
     body: `Hi {first_name},
 
-Just tried calling {company}. Probably caught you mid-detail.
+I just tried calling about a free audit for {company}. We look at where bookings come from, how customers rebook and how much time the shop spends filling openings by hand.
 
-Short version: how many past customers haven't rebooked in the last 3 months? I set detailers up so those customers get a text when they're due and book themselves back in, and anyone who calls while you're working gets a text back in seconds.
-
-We start with one campaign to your past customers. If it doesn't book at least 3 times what you pay for it, it's free.
-
-Worth a quick call? Just reply with a morning or afternoon that works.
+After a 15-minute call, I send you a short report with the first change I’d make and what it could be worth. Interested? Reply here and I’ll send my calendar.
 
 {my_name}
 {business}

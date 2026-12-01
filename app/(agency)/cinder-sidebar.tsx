@@ -15,16 +15,19 @@ type Props = {
   onNavigate?: (key: string) => void;
 };
 
-// Dec 1, after Attio: daily tools with line icons first, then Records (colored tiles, the only color in the sidebar),
-// then Grow. Calendar and Ask Cinder move up from More because they are daily tools.
-const daily = [["needs-you", "Today", "sun", "/crm/needs-you"], ["call", "Call", "phone", "/crm/call"], ["outbound", "Outbound", "send", "/crm/outbound"],
+// Dec 1, after Attio: daily tools with line icons first, then Records (colored tiles), then Grow.
+// Calendar and Ask Cinder move up from More because they are daily tools; Email drafts and Relationships come from production.
+const daily = [["needs-you", "Today", "sun", "/crm/needs-you"], ["call", "Call", "phone", "/crm/call"], ["mailbox", "Email drafts", "send", "/crm/mailbox"],
   ["calendar", "Calendar", "calendar", "/crm/calendar"], ["ask", "Ask Cinder", "spark", "/crm/ask"]] as const;
 // Records: [key, label, tile glyph, href, tile color]
-const records = [["contacts", "Prospects", "person", "/crm", "var(--k-blue)"], ["pipeline", "Deals", "dollar", "/crm/pipeline", "var(--k-series-8)"],
-  ["client-success", "Clients", "check", "/crm/client-success", "var(--k-series-4)"], ["finance", "Money", "cash", "/crm/finance", "var(--k-green)"]] as const;
+const records = [["contacts", "Prospects", "person", "/crm", "var(--k-blue)"], ["relationships", "Relationships", "people", "/crm/relationships", "var(--k-series-3)"],
+  ["pipeline", "Deals", "dollar", "/crm/pipeline", "var(--k-series-8)"], ["client-success", "Clients", "check", "/crm/client-success", "var(--k-series-4)"],
+  ["finance", "Money", "cash", "/crm/finance", "var(--k-green)"]] as const;
 const grow = [["funnel", "Numbers", "chart", "/crm/funnel"], ["content", "Content", "megaphone", "/crm/content"], ["practice", "Practice", "mic", "/crm/practice"]] as const;
 // Still reachable under More until each tab carries them inside.
 const secondary = [
+  ["outbound", "Outreach channels", "send", "/crm/outbound"],
+  ["outreach-desk", "Write a personal message", "doc", "/crm/outreach-desk"],
   ["leads", "Lead finder", "search", "/crm/leads"],
   ["preparation", "Research", "search", "/crm/preparation"],
   ["projects", "Delivery", "delivery", "/crm/projects"],
@@ -36,6 +39,7 @@ const SECONDARY_PATHS = ["/crm/leads", "/crm/groups", "/crm/partners", "/crm/tas
 function ObjIcon({ name }: { name: string }) {
   const p: Record<string, React.ReactNode> = {
     person: <><circle cx="12" cy="9" r="3.4" fill="#fff" /><path d="M5.5 19c.6-3.4 3.1-5.2 6.5-5.2s5.9 1.8 6.5 5.2Z" fill="#fff" /></>,
+    people: <><circle cx="9" cy="9.5" r="2.8" fill="#fff" /><circle cx="15.5" cy="9" r="2.4" fill="#fff" opacity=".8" /><path d="M3.8 18.5c.5-2.9 2.6-4.5 5.2-4.5s4.7 1.6 5.2 4.5Z" fill="#fff" /><path d="M14.6 13.9c2.4-.2 4.4 1.3 5 4.6h-4.2" fill="#fff" opacity=".8" /></>,
     dollar: <path d="M12 5v14M15.5 8.2c-.6-.9-1.8-1.5-3.4-1.5-2 0-3.4 1-3.4 2.5s1.3 2.1 3.4 2.6 3.5 1.1 3.5 2.7-1.4 2.7-3.5 2.7c-1.7 0-3-.6-3.7-1.6" fill="none" stroke="#fff" strokeWidth="2.3" strokeLinecap="round" />,
     check: <path d="m6 12.5 4 4 8-9" fill="none" stroke="#fff" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" />,
     cash: <><rect x="4" y="7" width="16" height="11" rx="2" fill="none" stroke="#fff" strokeWidth="2.2" /><circle cx="12" cy="12.5" r="2" fill="#fff" /></>,
@@ -108,7 +112,7 @@ export default function CinderSidebar({ activeKey, mode, pathname = "/", onNavig
   };
   const isActive = (key: string, href: string) => {
     if (key === "contacts") return pathname === "/crm";
-    if (key === "outbound") return ["/crm/outbound", "/crm/email", "/crm/linkedin", "/crm/outreach"].some(p => pathname.startsWith(p));
+    if (key === "outbound") return !pathname.startsWith("/crm/outreach-desk") && ["/crm/outbound", "/crm/email", "/crm/linkedin", "/crm/outreach"].some(p => pathname.startsWith(p));
     if (key === "client-success") return ["/crm/client-success", "/crm/projects", "/crm/reports"].some(p => pathname.startsWith(p));
     if (key === "content") return pathname.startsWith("/crm/content") || pathname.startsWith("/crm/groups");
     if (key === "funnel") return pathname.startsWith("/crm/funnel") || pathname.startsWith("/crm/scoreboard");

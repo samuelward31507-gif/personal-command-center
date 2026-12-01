@@ -24,7 +24,9 @@ export function decryptToken(enc: string): string {
 export function gmailConfigured(): boolean {
   return !!(process.env.GOOGLE_CLIENT_ID?.trim() && process.env.GOOGLE_CLIENT_SECRET?.trim() && (process.env.CINDER_TOKEN_KEY?.trim().length ?? 0) >= 32);
 }
-export const redirectUri = (origin: string) => `${origin.replace(/\/$/, "")}/api/gmail/callback`;
+export const gmailOrigin = (origin: string) =>
+  process.env.VERCEL_ENV === "production" ? "https://app.cinderrevenue.com" : new URL(origin).origin;
+export const redirectUri = (origin: string) => `${gmailOrigin(origin)}/api/gmail/callback`;
 
 export function authUrl(origin: string, state: string): string {
   const p = new URLSearchParams({ client_id: process.env.GOOGLE_CLIENT_ID!.trim(), redirect_uri: redirectUri(origin), response_type: "code",

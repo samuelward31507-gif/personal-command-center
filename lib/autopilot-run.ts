@@ -1,6 +1,8 @@
 // Autopilot run: check replies, then send today's personal intros across the rotating inboxes.
 // Shared by the weekday crons and the "Run now" button on the Email page.
 import type { NeonQueryFunction } from "@neondatabase/serverless";
+import { inviteAuditReplies } from "@/lib/audit-invite-run";
+import { auditLinkFor, withAuditLine } from "@/lib/auto-audit";
 import { claudeText } from "@/lib/ai-text";
 import { syncReplies } from "@/lib/gmail-sync";
 import { sortNewMail } from "@/lib/gmail-inbox";
@@ -12,7 +14,7 @@ import { insertLine, parseLines, personalPrompt, PERSONAL_SYSTEM, runAllowance }
 import type { WorkspaceSettings } from "@/lib/workspace";
 
 type Sql = NeonQueryFunction<false, false>;
-export type RunSummary = { at: string; sent: { company: string; email: string; personal: boolean }[]; skipped: number; stopped?: string; replies?: number; note?: string };
+export type RunSummary = { at: string; sent: { company: string; email: string; personal: boolean }[]; skipped: number; stopped?: string; replies?: number; bookingInvites?: number; note?: string };
 
 export async function autopilotSettings(sql: Sql, o: string): Promise<{ enabled: boolean; perDay: number; lastRun: RunSummary | null }> {
   const [a] = await sql`SELECT enabled, per_day, last_run FROM public.autopilot WHERE owner_id = ${o}` as { enabled: boolean; per_day: number; last_run: RunSummary | null }[];
@@ -30,10 +32,32 @@ export async function runAutopilot(sql: Sql, o: string, ws: WorkspaceSettings, o
 
   // 1. Replies first, so nobody who answered gets another email.
   const sync = await syncReplies(sql, o).catch(() => null);
-  if (!sync || sync.error) { out.stopped = sync?.error ?? "Couldn't check Gmail for replies, so nothing was sent."; return save(); }
+  if (!sync || sync.error || sync.connected === false) { out.stopped = sync?.error ?? "Couldn't check Gmail for replies, so nothing was sent."; return save(); }
   out.replies = (sync.replies ?? 0);
   await sortNewMail(sql, o).catch(() => null);
 
+  out.bookingInvites = await inviteAuditReplies(sql, o, ws);
+
+  // Send due replies on their original threads before using capacity for new introductions.
+  const due = await sql`SELECT v.*, c.website FROM public.crm_email_due v
+    JOIN public.contacts c ON c.id=v.contact_id AND c.owner_id=v.owner_id
+    LEFT JOIN public.crm_email_drafts d ON d.owner_id=v.owner_id AND d.contact_id=v.contact_id AND d.step=v.step
+    WHERE v.owner_id=${o} AND v.step IN ('follow_up','breakup') AND NOT coalesce(d.dismissed,false)
+    ORDER BY v.contact_id`;
+  for (const row of due) {
+    if (Date.now() - started >= opts.budgetMs * 0.4) break;
+    const step = row.step as "follow_up" | "breakup";
+    const contact = { id: row.contact_id, company: row.company, name: row.name, website: row.website, location: row.location, niche: row.niche };
+    const template = TEMPLATE_SETS[trackOf(row.niche)][step];
+    const merge = mergeFor(contact, ws);
+    const link = step === "follow_up" ? await auditLinkFor(sql, o, contact).catch(() => null) : null;
+    const body = fillTemplate(template.body, merge);
+    const result = await sendColdEmail(sql, o, ws, { scheduled: true, contactId: contact.id, step,
+      subject: fillTemplate(template.subject, merge), body: link ? withAuditLine(body, contact.company, link) : body });
+    if (result.ok) out.sent.push({ company: contact.company, email: row.email, personal: false });
+    else if (result.status >= 500) { out.stopped = result.error; return save(); }
+    else out.skipped++;
+  }
   // 2. How many intros today.
   const [{ n }] = await sql`SELECT count(*)::int AS n FROM public.contact_activities WHERE owner_id = ${o} AND notes LIKE 'Email sent: intro%' AND occurred_at > now() - interval '24 hours'` as { n: number }[];
   let allowance = runAllowance(s.perDay, n);
@@ -44,15 +68,10 @@ export async function runAutopilot(sql: Sql, o: string, ws: WorkspaceSettings, o
 
   // 3. Who: a valid email, never emailed, never spoken to (anyone you've talked to is yours to follow up), not parked or suppressed.
   const rows = await sql`SELECT c.id, trim(concat_ws(' ', c.first_name, c.last_name)) AS name, c.company, c.location, c.niche, c.email, c.website, coalesce(c.notes, '') AS notes
-    FROM public.contacts c
-    WHERE c.owner_id = ${o} AND c.email ~* '^[^@\\s]+@[^@\\s]+\\.[a-z]{2,}$'
-      AND lower(coalesce(c.status, '')) NOT IN ('customer', 'duplicate')
-      AND NOT EXISTS (SELECT 1 FROM public.contact_activities a WHERE a.owner_id = c.owner_id AND a.contact_id = c.id AND (a.notes LIKE 'Email sent: %' OR a.notes LIKE 'Email reply:%' OR a.notes LIKE 'Email bounced:%' OR a.notes LIKE 'Email undeliverable:%'))
-      AND NOT EXISTS (SELECT 1 FROM public.contact_activities a WHERE a.owner_id = c.owner_id AND a.contact_id = c.id AND a.channel = 'call'
-        AND a.outcome IN ('answered','connected','interested','meeting_booked','not_a_fit','not_interested','send_info','callback_requested','do_not_contact','wrong_contact','wrong_number'))
-      AND NOT EXISTS (SELECT 1 FROM public.contact_suppressions x WHERE x.owner_id = c.owner_id AND (x.contact_id = c.id OR x.email_normalized = lower(c.email)))
-      AND NOT EXISTS (SELECT 1 FROM public.contact_outreach co WHERE co.owner_id = c.owner_id AND co.contact_id = c.id AND co.status = 'parked')
-      AND NOT EXISTS (SELECT 1 FROM public.gmail_inbox g WHERE g.owner_id = c.owner_id AND g.contact_id = c.id)
+    FROM public.crm_email_due v
+    JOIN public.contacts c ON c.id=v.contact_id AND c.owner_id=v.owner_id
+    WHERE v.owner_id = ${o} AND v.step='intro'
+      AND NOT EXISTS (SELECT 1 FROM public.crm_email_drafts d WHERE d.owner_id=v.owner_id AND d.contact_id=v.contact_id AND d.step=v.step AND d.dismissed)
     ORDER BY (coalesce(c.notes, '') LIKE '%Hiring:%') DESC, (coalesce(c.website, '') <> '') DESC, c.created_at DESC LIMIT ${Math.min(allowance, 60)}` as { id: string; name: string; company: string; location: string; niche: string; email: string; website: string | null; notes: string }[];
   if (!rows.length) { out.note = "Nobody new to email. Run Find emails, or import more contacts."; return save(); }
 
@@ -77,7 +96,7 @@ export async function runAutopilot(sql: Sql, o: string, ws: WorkspaceSettings, o
     // Companies hiring for the phones get the job-post pitch (no AI first line: the job post is the personal part).
     const t = role ? hiringIntro(m, role) : TEMPLATE_SETS[trackOf(c.niche)].intro;
     const line = role ? "" : lines.get(c.id) ?? "";
-    const r = await sendColdEmail(sql, o, ws, { contactId: c.id, step: "intro", subject: fillTemplate(t.subject, m), body: insertLine(fillTemplate(t.body, m), line) });
+    const r = await sendColdEmail(sql, o, ws, { scheduled: true, contactId: c.id, step: "intro", subject: fillTemplate(t.subject, m), body: insertLine(fillTemplate(t.body, m), line) });
     if (r.ok) { out.sent.push({ company: c.company || c.name, email: c.email, personal: !!line }); allowance--; }
     else if (r.status === 429) { out.stopped = r.error; break; }
     else if (r.status === 400 || r.status >= 500) { out.stopped = r.error; break; }

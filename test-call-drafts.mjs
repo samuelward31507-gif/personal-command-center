@@ -8,8 +8,8 @@ ok(() => assert.match(buildDraft("info_text", { ...base, pain: "You miss calls o
 ok(() => assert.doesNotMatch(buildDraft("info_text", base).body, /Like you said|  /), "no pain → sentence dropped cleanly");
 ok(() => assert.match(buildDraft("info_text", base).body, /in under 10 seconds/));
 ok(() => assert.match(buildDraft("info_text", { ...base, company: "Blue Haven Pools" }).body, /books a design consult/));
-ok(() => assert.equal(buildDraft("info_email", base).subject, "More booked jobs for Tripp Fence Company"));
-ok(() => assert.equal(buildDraft("info_email_time", base).subject, "Getting your evenings back at Tripp Fence Company"));
+ok(() => assert.equal(buildDraft("info_email", base).subject, "The estimate request we discussed"));
+ok(() => assert.equal(buildDraft("info_email_time", base).subject, "After-hours calls"));
 ok(() => assert.match(buildDraft("info_dm", base).body, /^Hey Mike, Samuel from the call earlier/));
 ok(() => assert.match(buildDraft("stay_in_touch", { ...base, firstName: "" }).body, /^Appreciate you taking the call\. /));
 ok(() => assert.equal(isPool("Swim Inc."), true));
@@ -37,7 +37,8 @@ ok(() => assert.equal(watchLink("Ana", "Peak Air, LLC"), "https://cinderrevenue.
 ok(() => assert.equal(displayCompany("Summit Roofing Inc."), "Summit Roofing"));
 ok(() => assert.equal(displayCompany("Co-op Builders"), "Co-op Builders"), "only strips a trailing entity suffix");
 ok(() => assert.match(watchLink("Jo", "A&B <Plumbing>"), /b=A%26B\+%3CPlumbing%3E$/), "special characters are URL-encoded");
-for (const d of ["info_text", "info_dm", "info_email", "info_email_time"]) ok(() => assert.match(buildDraft(d, base).body, /https:\/\/cinderrevenue\.com\/watch\?n=Mike&b=Tripp\+Fence\+Company/), d + " includes the personal video link");
+for (const d of ["info_email", "info_email_time"]) ok(() => assert.match(buildDraft(d, base).body, /free audit/i));
+for (const d of ["info_text", "info_dm"]) ok(() => assert.match(buildDraft(d, base).body, /https:\/\/cinderrevenue\.com\/watch\?n=Mike&b=Tripp\+Fence\+Company/), d + " includes the personal video link");
 for (const d of ["info_text", "info_dm", "info_email", "info_email_time"]) ok(() => assert.match(buildDraft(d, base).body, /cal\.com\/x\/15min/), d + " still includes the booking link");
 ok(() => assert.doesNotMatch(buildDraft("stay_in_touch", base).body, /watch/), "stay-in-touch stays short");
 { const f = buildDraft("followup_text", { firstName: "Mark", company: "JC Fence Company, LLC", me: "Sam", bookingLink: "x" });

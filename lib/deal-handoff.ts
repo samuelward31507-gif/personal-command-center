@@ -73,6 +73,7 @@ export class HandoffNotReady extends Error {}
 export async function runDealHandoff(sql: NeonQueryFunction<false, false>, ownerId: string, dealId: string) {
   const deals = await sql`
     SELECT d.id, d.contact_id, d.title, d.service_type, d.stage, d.setup_fee, d.monthly_fee,
+      d.notes,d.next_step,(SELECT signed_content FROM public.signing_requests sr WHERE sr.owner_id=d.owner_id AND sr.deal_id=d.id AND sr.status='signed' ORDER BY sr.signed_at DESC LIMIT 1) AS signed_scope,
       d.agreement_status, d.signed_at, d.effective_at, d.conversion_completed_at,
       trim(concat_ws(' ', c.first_name, c.last_name)) AS contact_name, c.company
     FROM public.deals d
@@ -93,7 +94,7 @@ export async function runDealHandoff(sql: NeonQueryFunction<false, false>, owner
        ${deal.service_type}, 'onboarding', COALESCE(${deal.effective_at}::date, CURRENT_DATE),
        COALESCE(${deal.effective_at}::date, CURRENT_DATE) + ${LAUNCH_TARGET_DAYS}::int,
        ${Number(deal.monthly_fee)}, ${Number(deal.setup_fee)},
-       'Created from signed deal handoff. Confirm scope, access, milestones, and launch criteria.')
+       ${[deal.signed_scope && "Signed scope\n"+deal.signed_scope,deal.notes && "Deal notes\n"+deal.notes,deal.next_step && "Agreed next step\n"+deal.next_step].filter(Boolean).join("\n\n") || "Confirm scope, access, milestones, and launch criteria."})
     ON CONFLICT (owner_id, deal_id) WHERE deal_id IS NOT NULL
     DO UPDATE SET target_date = COALESCE(public.projects.target_date, EXCLUDED.target_date), updated_at = now()
     RETURNING id, (xmax = 0) AS inserted`;

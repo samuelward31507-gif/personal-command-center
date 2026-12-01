@@ -84,6 +84,10 @@
       "destination": "https://personal-command-center-ten-ruby.vercel.app/api/site-audit"
     },
     {
+      "source": "/api/site-chat",
+      "destination": "https://personal-command-center-ten-ruby.vercel.app/api/site-chat"
+    },
+    {
       "source": "/testimonial/:token",
       "destination": "https://personal-command-center-ten-ruby.vercel.app/testimonial/:token"
     },
@@ -271,8 +275,23 @@
   ],
   "redirects": [
     {
+      "source": "/book",
+      "destination": "/free-audit#book",
+      "permanent": false
+    },
+    {
+      "source": "/how-it-works",
+      "destination": "/free-audit",
+      "permanent": false
+    },
+    {
+      "source": "/product",
+      "destination": "/software",
+      "permanent": false
+    },
+    {
       "source": "/try",
-      "destination": "/demo#try",
+      "destination": "/audit",
       "permanent": false
     },
     {
@@ -292,12 +311,27 @@
     },
     {
       "source": "/fence-demo",
-      "destination": "/demo",
+      "destination": "/day",
       "permanent": false
     },
     {
       "source": "/pool-demo",
-      "destination": "/demo",
+      "destination": "/day",
+      "permanent": false
+    },
+    {
+      "source": "/watch",
+      "destination": "/software",
+      "permanent": false
+    },
+    {
+      "source": "/generators",
+      "destination": "/who-its-for",
+      "permanent": false
+    },
+    {
+      "source": "/trades",
+      "destination": "/who-its-for",
       "permanent": false
     }
   ]

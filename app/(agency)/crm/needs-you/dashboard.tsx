@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import ConsultingWorkspace from "./consulting-workspace";
 import { STAGE_LABELS, type DealStage } from "@/lib/offers";
 import { MOVE_OUT_MRR, WEEKLY_MEETING_TARGET, DAILY_EMAIL_TARGET, DAILY_LINKEDIN_TARGET } from "@/lib/scoreboard";
 import { Logo } from "../../ui/logo";
@@ -405,6 +406,7 @@ export default function Dashboard() {
         <Link className="b5 pri" href="/crm/call">Start calling</Link>
       </div>
     </header>
+    <ConsultingWorkspace />
     <div className="v5 s5-figs">
       <Link href="/crm/finance" className="v5-card s5-hero">
         <span className="v5-lab">Monthly recurring</span>
@@ -424,7 +426,7 @@ export default function Dashboard() {
         </Link>; })()}
       {(() => { // Open deals by stage
         const rows = (b?.pipeline ?? []).filter(p => p.deals > 0), setup = rows.reduce((a, p) => a + p.setup, 0), n = rows.reduce((a, p) => a + p.deals, 0);
-        const shade = ["#c4c8cf", "#8b9098", "#f9a48f", "#f2431d", "#b3461c", "#121417"];
+        const shade = ["#c6cfdf", "#a6b8da", "#7b9bd5", "#587bc0", "#365da7", "#243e70"];
         return <Link href="/crm/pipeline" className="v5-card s5-deals">
           <span className="v5-lab">Open deals</span>
           <span className="s5-hv"><span className="v5-kv">{usd(pipeTotal)}</span><span className="v5-muted">/mo + {usd(setup)} setup</span></span>

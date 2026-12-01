@@ -1,7 +1,11 @@
 import assert from "node:assert/strict";
 process.env.CINDER_TOKEN_KEY = "x".repeat(40);
-const { encryptToken, decryptToken, buildRaw, complianceFooter, emailFromIdToken, isEmail, classifyThread, GMAIL_SCOPES } = await import("./lib/gmail.ts");
+const { redirectUri, encryptToken, decryptToken, buildRaw, complianceFooter, emailFromIdToken, isEmail, classifyThread, GMAIL_SCOPES } = await import("./lib/gmail.ts");
 let n = 0; const ok = f => { f(); n++; };
+process.env.VERCEL_ENV = "production";
+ok(() => assert.equal(redirectUri("https://deployment.vercel.app"), "https://app.cinderrevenue.com/api/gmail/callback"));
+process.env.VERCEL_ENV = "preview";
+ok(() => assert.equal(redirectUri("https://preview.vercel.app"), "https://preview.vercel.app/api/gmail/callback"));
 const enc = encryptToken("1//refresh-token");
 ok(() => assert.notEqual(enc, "1//refresh-token"));
 ok(() => assert.equal(decryptToken(enc), "1//refresh-token", "round trip"));
