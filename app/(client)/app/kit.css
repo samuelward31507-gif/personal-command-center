@@ -12,9 +12,9 @@
   --c-muted: #4c5159;
   --c-quiet: #646a74;
   --c-hover: #f1f2f4;
-  --c-blue: #3d67ad;
-  --c-blue-dark: #284e91;
-  --c-blue-soft: #ebf1fb;
+  --c-blue: #266df0;
+  --c-blue-dark: #1f4fbf;
+  --c-blue-soft: #eaf0ff;
   --c-control: 6px;
   --c-card: 8px;
 }
@@ -1012,3 +1012,10 @@ button.k-hl-c { cursor: pointer; transition: background var(--k-fast) var(--k-ea
 .ob-form-connect .fine { margin: 10px 0 0; }
 .ob-practice-toggle { align-self: flex-start; }
 .ob-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+
+/* Attio colours, restored (Dec 1): Attio's blue, a blue main action, and coloured record icons in the sidebar. */
+.k-btn.pri { background: var(--k-blue); color: #fff; box-shadow: 0 0 0 1px #1f5fd6, 0 1px 2px rgba(38, 109, 240, .25), inset 0 1px 0 rgba(255, 255, 255, .14); }
+.k-btn.pri:not(:disabled):hover { background: #1f5fd6; }
+.k-btn.pri:disabled { background: var(--k-sel); color: var(--k-t3); box-shadow: none; }
+.k-ri .k-obj { width: 18px; height: 18px; border-radius: 5px; display: inline-grid; place-items: center; color: #fff; flex: none; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .06); }
+.shell .k-ri .k-obj, .shell .k-ri .k-obj svg { color: #fff !important; } .k-ri .k-obj svg { width: 11px; height: 11px; }
