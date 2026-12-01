@@ -289,6 +289,7 @@ html body .crm-shell-main, html body .main-panel { background: var(--k-bg); }
 html body .crm-shell-main > .topbar { display: none; }
 html body .u-page > .u-head { padding: 18px 24px 14px; border-bottom: 1px solid var(--k-line); background: transparent; align-items: center; }
 html body .ct-page.u-page > .ct-bar { margin-top: 0 !important; }
+@media (max-width: 767px) { html body .u-page > .u-head { padding: 64px 16px 16px; } html body .u-page h1.u-title { font-size: 20px; line-height: 26px; } }
 html body .u-page h1.u-title { font: 600 20px/1.2 var(--k-ff); letter-spacing: -.015em; color: var(--k-ink); }
 html body .u-page h1.u-title .u-dim, html body .u-page .u-sub { font: 400 14px/1.45 var(--k-ff); color: var(--k-g2); }
 html body .u-btn { height: 30px; border-radius: 7px; padding: 0 11px; font: 500 13.5px/1 var(--k-ff); box-shadow: none; }
