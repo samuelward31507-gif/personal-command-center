@@ -388,9 +388,9 @@ export default function CallModePage() {
     <div className="dl-top">
       <div className="dl-score" aria-label="Today's numbers">
         <div><span className="u-fig-k">Dials today</span><b className="u-num">{stats?.dials ?? 0}<small> / {target}</small></b><div className="u-meter"><i style={{ width: Math.min(100, ((stats?.dials ?? 0) / target) * 100) + "%" }} /></div></div>
-        <div><span className="u-fig-k">Conversations</span><b className="u-num">{stats?.conversations ?? 0}</b></div>
-        <div><span className="u-fig-k">Meetings</span><b className="u-num" >{stats?.meetings ?? 0}</b></div>
-        <div><span className="u-fig-k">Left in list</span><b className="u-num">{queue.length}</b></div>
+        <div><span className="u-fig-k">Conversations</span><b className="u-num">{stats?.conversations ?? 0}</b><span className="dl-sub">{stats?.dials ? `${Math.round((stats.conversations / stats.dials) * 100)}% of dials` : "of today's dials"}</span></div>
+        <div><span className="u-fig-k">Meetings</span><b className="u-num" >{stats?.meetings ?? 0}</b><span className="dl-sub">{stats?.conversations ? `from ${stats.conversations} conversation${stats.conversations === 1 ? "" : "s"}` : "booked today"}</span></div>
+        <div><span className="u-fig-k">Left in list</span><b className="u-num">{queue.length}</b><span className="dl-sub">{Math.max(0, target - (stats?.dials ?? 0))} dials to the target</span></div>
         {session && (() => { const mins = Math.max(1, Math.round((clock.getTime() - session.start) / 60000)); return <div><span className="u-fig-k">This session</span><b className="u-num">{session.dials}<small> in {mins < 60 ? `${mins}m` : `${Math.floor(mins / 60)}h ${mins % 60}m`}</small></b><span className="dl-pace">{mins >= 10 ? `${Math.round(session.dials / (mins / 60))}/hr pace` : "pace after 10 min"}</span></div>; })()}
       </div>
       <div className="u-head-actions">
@@ -449,7 +449,7 @@ export default function CallModePage() {
         <div className="dl-list">
           {queue.map((q, i) => <button type="button" key={q.id} className={"dl-q" + (i === index && !picked ? " is-on" : "")} onClick={() => { setPicked(null); setIndex(i); }}>
             <Logo name={q.contact?.company || q.contact?.name || ""} website={q.contact?.website} size={26} />
-            <span className="dl-q-main"><b>{q.contact?.company || q.contact?.name}</b><small>{q.group === "prospects" ? "New" : q.status === "overdue" ? "Overdue follow-up" : "Follow-up"}{/Audit:/.test(q.why) ? " · researched" : ""}</small></span>
+            <span className="dl-q-main"><b>{q.contact?.company || q.contact?.name}</b><small><i className={"dl-q-dot " + (q.group === "prospects" ? "is-new" : q.status === "overdue" ? "is-late" : "is-due")} aria-hidden="true" />{q.group === "prospects" ? "New" : q.status === "overdue" ? "Overdue follow-up" : "Follow-up"}{/Audit:/.test(q.why) ? " · researched" : ""}</small></span>
           </button>)}
           {queue.length === 0 && <p className="u-note" style={{ padding: "8px 4px" }}>Today&apos;s list is done.</p>}
           {(queue.length === 0 || index >= queue.length - 1) && <button type="button" className="u-btn" style={{ margin: "8px 4px" }} onClick={addMore}>Add 20 more</button>}
