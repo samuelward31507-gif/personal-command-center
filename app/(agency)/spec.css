@@ -107,15 +107,22 @@ html body .u-fig-sub b { color: var(--kx-1c1d1f); font-weight: 500; }
 html body .u-meter { height: 2px; background: var(--kx-eeeff1); }
 html body .u-meter > i { background: var(--kx-1c1d1f); }
 
-/* Tables: 36px header, 44px rows, horizontal lines only */
-html body .u-page .u-tablewrap { border-radius: 0; box-shadow: none; background: transparent; border-top: 1px solid var(--kx-eeeff1); }
-html body .u-page table.u-table th, html body .td-tbl th { height: 36px; padding: 0 12px; border-right: 0; border-bottom: 1px solid var(--kx-eeeff1); background: var(--kx-ffffff); font: 500 12px/16px var(--k-ff); letter-spacing: 0; color: var(--kx-5d6674); }
-html body .u-page table.u-table th .th-ic, html body .th-ic { display: none; }
-html body .u-page table.u-table td, html body .td-tbl td { height: 44px; padding: 0 12px; border-right: 0; border-bottom: 1px solid var(--kx-eeeff1); font: 400 14px/20px var(--k-ff); letter-spacing: -.006em; color: var(--kx-1c1d1f); }
+/* Tables, Dec 1 (Attio): 34px header with its type icon, 36px rows, hairlines between rows and columns */
+html body .u-page .u-tablewrap { border-radius: 0; box-shadow: none; background: transparent; border-top: 1px solid var(--k-line); }
+html body .u-page table.u-table th, html body .td-tbl th { height: 34px; padding: 0 10px; border-right: 1px solid var(--k-line); border-bottom: 1px solid var(--k-line); background: var(--k-card); font: 500 13px/16px var(--k-ff); letter-spacing: 0; color: var(--k-g1); }
+html body .u-page table.u-table th .th-ic, html body .th-ic { display: inline-block; color: var(--k-g3); }
+html body .u-page table.u-table td, html body .td-tbl td { height: 36px; padding: 0 10px; border-right: 1px solid var(--k-line); border-bottom: 1px solid var(--k-line); font: 400 13.5px/20px var(--k-ff); letter-spacing: -.006em; color: var(--k-ink); }
+html body .u-page table.u-table :is(th, td):last-child, html body .td-tbl :is(th, td):last-child { border-right: 0; }
+/* Prospects: one line per row like Attio's Companies. Business first, the contact after it in grey, an 18px logo. */
+html body .ct-page table.u-table td { height: 36px; }
+html body .ct-page .ct-who-row { gap: 8px; }
+html body .ct-page .ct-who-row :is(.lg-logo, .lg-mono) { width: 18px !important; height: 18px !important; border-radius: 5px; font-size: 8px !important; }
+html body .ct-page .ct-who { flex-direction: row; align-items: baseline; gap: 8px; }
+html body .ct-page .ct-who span { font-size: 13px; line-height: 20px; color: var(--k-g3); }
 html body .u-page table.u-table td:first-child, html body .u-page table.u-table td.is-strong { font-weight: 500; }
-html body .u-page table.u-table tbody tr:last-child td { border-bottom: 1px solid var(--kx-eeeff1); }
-html body .u-page table.u-table tbody tr:hover td, html body .td-tbl tbody tr:hover td { background: var(--kx-f4f5f6); }
-html body .u-page table.u-table tbody tr.is-on td { background: var(--kx-eeeff1); }
+html body .u-page table.u-table tbody tr:last-child td { border-bottom: 1px solid var(--k-line); }
+html body .u-page table.u-table tbody tr:hover td, html body .td-tbl tbody tr:hover td { background: var(--k-wash); }
+html body .u-page table.u-table tbody tr.is-on td { background: var(--k-blue-tint); }
 html body .crm-shell-main main :where(th) { font: 500 12px/16px var(--k-ff); color: var(--kx-5d6674); }
 
 /* ---------- Buttons ---------- */
@@ -155,10 +162,13 @@ html body .crm-shell-main main :where(input[type="checkbox"], input[type="radio"
 html body .u-page .u-mark, html body :is(.task-priority, .task-chip, .overdue), html body .task-meta > span,
 html body :is(.crm-import-pill, .date-chip, .schedule-category), html body .pt-domain {
   height: auto; padding: 0; background: transparent !important; box-shadow: none !important; border-radius: 0; font: 500 13px/18px var(--k-ff); letter-spacing: 0; color: var(--kx-5d6674) !important; }
-html body .u-page .u-mark.is-good { color: var(--kx-15803d) !important; }
-html body .u-page .u-mark.is-ember,
+/* Dec 1 (Attio): a status is a colored dot and a plain ink word. */
+html body .u-page .u-mark { display: inline-flex; align-items: center; gap: 7px; color: var(--k-ink) !important; }
+html body .u-page .u-mark::before { content: ""; width: 8px; height: 8px; border-radius: 50%; flex: 0 0 8px; background: var(--k-stage-lost); }
+html body .u-page .u-mark.is-good::before { background: var(--k-stage-won); }
+html body .u-page .u-mark.is-wait::before { background: var(--k-stage-new); }
+html body .u-page .u-mark:is(.is-bad, .is-ember)::before { background: var(--k-red); }
 html body :is(.task-priority.priority-urgent, .task-priority.priority-high, .overdue) { color: var(--kx-b3461c) !important; }
-html body .u-page .u-mark.is-bad { color: var(--kx-c81e1e) !important; }
 html body .pt-domain:hover { color: var(--kx-1c1d1f) !important; text-decoration: underline; text-underline-offset: 3px; }
 html body .u-dot { width: 6px; height: 6px; background: var(--kx-8a919c); }
 html body .u-dot.is-ember { background: var(--k-red); } html body .u-dot.is-good { background: var(--kx-15803d); } html body .u-dot.is-bad { background: var(--kx-c81e1e); }

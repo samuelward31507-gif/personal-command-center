@@ -150,7 +150,7 @@ export default function MoneyPage() {
         {f && <div style={{ marginTop: 22, paddingTop: 18, borderTop: "1px solid var(--u-line)" }}>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", gap: 12 }}>
             <span style={{ fontSize: 13.5 }}>{usd(f.goal)} by {dayLabel(f.goalBy)}</span>
-            <span className={"u-mark " + (f.onTrack ? "is-good" : "")}>{f.onTrack ? "On track" : "Behind"}</span>
+            <span className={"u-mark " + (f.onTrack ? "is-good" : "is-wait")}>{f.onTrack ? "On track" : "Behind"}</span>
           </div>
           <div className="u-meter" style={{ height: 4 }}><i style={{ width: f.pct + "%" }} /></div>
           <p className="u-note" style={{ marginTop: 10, lineHeight: 1.55 }}>{usd(f.collected)} collected this year{f.gap > 0 && f.months > 0 ? `. You need ${usd(f.perMonthNeeded)} a month for the next ${f.months} month${f.months === 1 ? "" : "s"}.` : "."}</p>
@@ -202,7 +202,7 @@ export default function MoneyPage() {
             {revSorted.slice(0, all ? undefined : 12).map(r => <tr key={r.id}>
               <td className="is-strong">{r.title}</td><td>{TYPE[r.revenue_type] || r.revenue_type}</td><td>{r.contact_name || r.project_name || "—"}</td>
               <td>{r.status === "paid" ? dayLabel(r.paid_at) : dayLabel(r.due_date)}</td>
-              <td><span className={"u-mark" + (r.status === "paid" ? " is-good" : r.status === "overdue" ? " is-bad" : "")}>{cap(r.status)}</span></td>
+              <td><span className={"u-mark" + (r.status === "paid" ? " is-good" : r.status === "overdue" ? " is-bad" : r.status === "expected" ? " is-wait" : "")}>{cap(r.status)}</span></td>
               <td className="is-num is-strong">{usdc(r.amount)}</td>
               <td style={{ textAlign: "right", whiteSpace: "nowrap" }}><button className="u-btn u-btn-bare" onClick={() => void togglePaid(r)}>{r.status === "paid" ? "Undo paid" : "Mark paid"}</button><button className="u-btn u-btn-bare" onClick={() => void remove("revenue", r.id)}>Delete</button></td>
             </tr>)}</tbody></table></div>
