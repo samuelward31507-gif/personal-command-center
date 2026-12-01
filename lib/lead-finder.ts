@@ -44,13 +44,12 @@ const COLD = new Set(["AK","CO","CT","DE","IA","ID","IL","IN","KS","MA","MD","ME
 export const inWinterLull = (state: string, month: number) => COLD.has(state) && (month === 11 || month <= 1);
 
 /**
- * The ICP (sales playbook, "Who we call"): companies that lose real money to slow replies. That takes four things at
- * once: enough leads (an established shop, not a 2-person crew), leads they compete for (homeowners get 3 quotes;
- * shared leads go to up to 5 pros), nobody free to answer fast (crews in the field, closed weekends), and a big
- * ticket. Google can't see lead volume or ads, so this keeps the companies worth checking and ranks them;
- * Lister marks the ones paying for leads as A, and the call itself confirms volume.
- * Signals that earned their place from Sam's own calls: closed a weekend day (41% interested vs 22%).
- * Hard rules: real phone, open, not a franchise or supply yard, 4.0+, 40–600 reviews (generators 25–600).
+ * The ICP (Dec 2026): small and mid-size shops where the owner still picks up. Cinder sells a free audit that finds where
+ * a business loses jobs, then builds the fix, so a shop with few reviews, a thin website or a page-4 Google ranking is a
+ * better call than a big one: the gaps are bigger and there is no receptionist between Sam and the owner (bigger shops
+ * kept putting him through to a front desk). Ranking: fewer reviews and no real website score higher, a front-desk-size
+ * shop (over 300 reviews) is skipped. Kept from Sam's calls: closed a weekend day (41% interested vs 22%).
+ * Hard rules: real phone, open, not a franchise or supply yard, at most 300 reviews, rating 3.5+ when it has 5+ reviews.
  */
 export function scorePlace(p: Place, trade = "", now = new Date()): { score: number; why: string } {
   const phone = digits10(p.nationalPhoneNumber || p.internationalPhoneNumber || "");
@@ -60,19 +59,20 @@ export function scorePlace(p: Place, trade = "", now = new Date()): { score: num
   if (BIG.test(name)) return { score: 0, why: "franchise or national chain" };
   if (NOT_INSTALLER.test(name)) return { score: 0, why: "supply yard or rental, not an installer" };
   const n = p.userRatingCount ?? 0, r = p.rating ?? 0, niche = nicheOf(trade);
-  const min = niche === "Standby generators" ? 25 : 40;
-  if (n < min) return { score: 0, why: `only ${n} reviews, too small for steady leads` };
-  if (n > 600) return { score: 0, why: `${n} reviews, too big (has a front desk)` };
-  if (r < 4.0) return { score: 0, why: `${r}★, under 4.0` };
-  let s = 45; const why: string[] = [];
-  if (n <= 300) { s += 25; why.push(`${n} reviews, established but owner-run`); } else { s += 10; why.push(`${n} reviews, may have an office`); }
-  if (r >= 4.6) s += 5;
-  why.push(`${r}★`);
+  if (n > 300) return { score: 0, why: `${n} reviews, too big (likely a front desk)` };
+  if (n >= 5 && r < 3.5) return { score: 0, why: `${r}★, under 3.5` };
+  let s = 50; const why: string[] = [];
+  if (n < 15) { s += 25; why.push(n ? `only ${n} reviews, owner likely answers` : "no reviews yet, owner likely answers"); }
+  else if (n <= 80) { s += 25; why.push(`${n} reviews, small owner-run shop`); }
+  else if (n <= 150) { s += 15; why.push(`${n} reviews, owner-run`); }
+  else { s += 0; why.push(`${n} reviews, may have an office`); }
+  if (n && r) why.push(`${r}★`);
+  if (n < 15 || (r && r < 4.2)) { s += 5; why.push("reviews to build"); }
   const days = openDays(p);
-  if (days && (!days.has(6) || !days.has(0))) { s += 15; why.push(!days.has(6) ? "closed Saturdays" : "closed Sundays"); }
-  if (p.websiteUri && !SOCIAL.test(p.websiteUri)) s += 10; else why.push("no real website");
+  if (days && (!days.has(6) || !days.has(0))) { s += 10; why.push(!days.has(6) ? "closed Saturdays" : "closed Sundays"); }
+  if (!p.websiteUri || SOCIAL.test(p.websiteUri)) { s += 10; why.push("no real website"); }
   const state = /,\s*([A-Z]{2})\s+\d{5}/.exec(p.formattedAddress || "")?.[1] ?? "";
-  if (niche === "Fence" && inWinterLull(state, now.getMonth())) { s -= 20; why.push("winter lull in " + state); }
+  if (niche === "Fence" && inWinterLull(state, now.getMonth())) { s -= 10; why.push("winter lull in " + state); }
   return { score: Math.max(0, Math.min(100, s)), why: why.join(", ") };
 }
 
