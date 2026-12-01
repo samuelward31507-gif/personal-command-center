@@ -37,9 +37,9 @@ TOOLS = ('<section class="tl" aria-label="Works alongside the tools you already 
 
 # ---------- problem statement ----------
 WHAT = ('<section class="st"><div class="w st-i"><span class="lb">What we do</span>'
-        '<p class="st-t">We take your business apart and fix what&rsquo;s costing you. '
-        '<span>Not one product, and not a template. We look at how you run, find where the jobs and the hours go, '
-        'and build systems made for the way you work. If a task repeats, AI should be doing it.</span></p></div></section>')
+        '<p class="st-t">Then we fix what&rsquo;s costing you. '
+        '<span>Not one product, and not a template. We build around the way you already work, so the calls get answered, '
+        'the quotes get followed up and the invoices go out, without you doing it by hand.</span></p></div></section>')
 PROB = ('<section class="st st2"><div class="w st-i"><span class="lb">What an audit finds</span>'
         '<p class="st-t">The jobs and hours you lose, you never hear about. '
         '<span>The caller who got voicemail doesn&rsquo;t ring back. The quote that went quiet doesn&rsquo;t remind you. '
@@ -499,7 +499,7 @@ _HM_FIND = [('Quotes', '13 quotes never followed up', '$3,100 a month', 'Check-i
             ('Calendar', 'Scheduling and reminders by hand', '11 hours a week', 'Booking that runs itself')]
 HERO = ('<section class="hm"><div class="w hm-t"><a class="hm-p" href="/free-audit">The free audit takes fifteen minutes<i></i></a>'
         '<h1>Find out what your business is losing.</h1>'
-        '<p class="sub">We take your business apart, put a number on what&rsquo;s costing you jobs and hours, and build systems made for it.</p>'
+        '<p class="sub">A free 15-minute call. We show you where your business loses jobs and hours, and what each one costs you. Then we build what fixes it.</p>'
         '<div class="cta"><a class="btn q" href="/free-audit">See what we check</a><a class="btn" %s>Book your free audit</a></div></div>'
         '<div class="hm-x" data-sp data-live="9,7,7,7,7" data-from="2,2"><div class="hm-y"><div class="w hm-s"><div class="hm-w"><div class="hm-b"><i></i><i></i><i></i>@@MARK@@<b>Cinder Revenue</b><em>Example business, sample data</em></div>'
         '<div class="hm-g"><div class="hm-l"><p>Seven parts of the business</p>%s</div>'
