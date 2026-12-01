@@ -65,3 +65,31 @@ html body .u-page > .u-head.s5-top { padding: 26px 40px 20px; border-bottom: 1px
 .s5-stack { display: flex; gap: 2px; height: 8px; border-radius: 5px; overflow: hidden; margin-top: 6px; } .s5-stack i { border-radius: 5px; }
 .s5-leg { display: flex; flex-wrap: wrap; gap: 6px 12px; }
 @media (max-width: 1100px) { .s5-figs { grid-template-columns: 1fr; } }
+
+/* Dec 1 (Attio): Today's header, primary, funnel and pipeline */
+html body .db-page .v5 h1.v5-h1, html body .db-page h1.v5-h1 { font: 600 24px/1.2 var(--k-display, var(--k-ff)); letter-spacing: -.02em; color: var(--k-ink); }
+html body .db-page .v5-sub { font: 400 14px/1.45 var(--k-ff); color: var(--k-g2); }
+html body .db-page .v5 .b5 { height: 30px; border-radius: 7px; font: 500 13.5px/1 var(--k-ff); }
+html body .db-page .v5 .b5.pri { background: var(--k-blue); border-color: var(--k-blue); color: #fff; }
+html body .db-page .v5 .b5.pri:hover { background: var(--k-blue-ink); }
+html body .db-page .db-fn { margin: 6px 0 0; }
+html body .db-page .db-fn .nd-funnel { margin-top: 0; }
+html body .db-page .db-pipe .u-row-main { display: grid; grid-template-columns: minmax(120px, 160px) minmax(0, 1fr); align-items: center; gap: 12px; }
+html body .db-page .db-pipe-k { display: inline-flex; align-items: center; gap: 8px; font-size: 13.5px; color: var(--k-ink); }
+html body .db-page .db-pipe-k i { width: 8px; height: 8px; border-radius: 50%; flex: none; }
+html body .db-page .db-pipe-bar { height: 8px; border-radius: 4px; background: var(--k-wash); overflow: hidden; }
+html body .db-page .db-pipe-bar i { display: block; height: 100%; border-radius: 4px; }
+html body .db-page .db-goalbar .is-paid { background: var(--k-series-1); }
+html body .db-page .td-tbl td.td-due { color: var(--k-red-ink); font-weight: 500; }
+/* The one to call first: a quiet grey row with a blue edge instead of the old warm gradient */
+html body .db-page .td-tbl tbody tr:first-child td { background: var(--k-wash); }
+html body .db-page .td-tbl tbody tr:first-child td:first-child { box-shadow: inset 2px 0 0 var(--k-blue); }
+html body .db-page .td-numbers { margin-top: 24px !important; }
+html body .db-page .td-numbers > .u-block, html body .db-page .td-numbers > .u-split { margin-top: 14px; }
+@media (max-width: 700px) { html body .db-page .db-pipe .u-row-main { grid-template-columns: 1fr; gap: 6px; } }
+html body .db-page .s5-figs .v5-lab { font: 600 13.5px/1.3 var(--k-ff); letter-spacing: -.01em; text-transform: none; color: var(--k-ink); }
+html body .db-page .s5-figs :is(.v5-hero, .v5-kv) { font: 600 28px/1 var(--k-ff); letter-spacing: -.02em; color: var(--k-ink); font-variant-numeric: tabular-nums; }
+html body .db-page .s5-figs .v5-muted { font: 400 13px/1.4 var(--k-ff); color: var(--k-g2); }
+html body .db-page .s5-figs > a { border: 1px solid var(--k-line2); border-radius: 10px; background: var(--k-card); box-shadow: 0 1px 2px rgba(23, 24, 26, .04); }
+html body .db-page .db-pipe .u-row-end { min-width: 64px; text-align: right; }
+@media (max-width: 767px) { html body .u-page > .u-head.s5-top { padding: 64px 16px 16px; align-items: flex-start; } }

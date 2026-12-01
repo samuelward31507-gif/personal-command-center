@@ -14,6 +14,8 @@ import { timeZoneFor, timeZoneForPhone } from "@/lib/local-time";
 import { auditText, bookedText, tryDemoLink, prepLink, prepText, confirmText, joinLink, lateText, meetingNudge, meetingWhen, reminderText, type MeetingStep, resolveTimeZone, smsHref, infoText, infoFollowUpText, pickDemoLink, nicheFor, loomText, loomPoints, referralText, hiringText } from "@/lib/sms-templates";
 import { useWorkspace } from "../../use-workspace";
 import "./dashboard.css";
+import { Funnel } from "../funnel/charts";
+import "../funnel/funnel.css";
 import "../../../(client)/app/v5.css";
 
 type Board = {
@@ -421,17 +423,17 @@ export default function Dashboard() {
         return <Link href="/crm/scoreboard" className="v5-card s5-dials">
           <span className="v5-lab">Dials · last 5 weekdays</span>
           <span className="s5-hv"><span className="v5-kv">{sum}</span><span className="v5-muted">of {target * 5}</span></span>
-          <span className="s5-bars" role="img" aria-label={days.map(x => `${x.date}: ${x.calls}`).join(", ")}>{days.map(x => <span key={x.date} className="s5-bar"><i style={{ height: `${(x.calls / max) * 100}%`, background: x.calls >= target ? "var(--acc)" : "var(--kx-c4c8cf)" }} /><small>{new Date(x.date + "T12:00:00").toLocaleDateString("en-US", { weekday: "short" }).charAt(0)}</small></span>)}<u style={{ bottom: `${(target / max) * 100}%` }} /></span>
+          <span className="s5-bars" role="img" aria-label={days.map(x => `${x.date}: ${x.calls}`).join(", ")}>{days.map(x => <span key={x.date} className="s5-bar"><i style={{ height: `${(x.calls / max) * 100}%`, background: x.calls >= target ? "var(--k-series-1)" : "var(--k-line3)" }} /><small>{new Date(x.date + "T12:00:00").toLocaleDateString("en-US", { weekday: "short" }).charAt(0)}</small></span>)}<u style={{ bottom: `${(target / max) * 100}%` }} /></span>
           <span className="v5-muted">today {b?.today.calls ?? 0} of {target}{b?.streak ? ` · ${b.streak}-day streak` : ""}</span>
         </Link>; })()}
       {(() => { // Open deals by stage
         const rows = (b?.pipeline ?? []).filter(p => p.deals > 0), setup = rows.reduce((a, p) => a + p.setup, 0), n = rows.reduce((a, p) => a + p.deals, 0);
-        const shade = ["#c6cfdf", "#a6b8da", "#7b9bd5", "#587bc0", "#365da7", "#243e70"];
+        const shadeOf = (st: string) => `var(--k-stage-${st.replace("_", "-")}, var(--k-g4))`;
         return <Link href="/crm/pipeline" className="v5-card s5-deals">
           <span className="v5-lab">Open deals</span>
           <span className="s5-hv"><span className="v5-kv">{usd(pipeTotal)}</span><span className="v5-muted">/mo + {usd(setup)} setup</span></span>
-          <span className="s5-stack">{rows.map((p, i) => <i key={p.stage} style={{ flex: Math.max(1, p.deals), background: shade[i % shade.length] }} />)}</span>
-          <span className="s5-leg">{rows.map((p, i) => <span key={p.stage} className="v5-leg"><i className="sq" style={{ background: shade[i % shade.length] }} />{({ interested: "Interested", meeting_booked: "Meeting booked", meeting_held: "Demo held", proposal_sent: "Proposal sent" } as Record<string, string>)[p.stage] ?? STAGE_LABELS[p.stage as DealStage] ?? p.stage} {p.deals}</span>)}{!rows.length && <span className="v5-muted">No open deals yet.</span>}</span>
+          <span className="s5-stack">{rows.map(p => <i key={p.stage} style={{ flex: Math.max(1, p.deals), background: shadeOf(p.stage) }} />)}</span>
+          <span className="s5-leg">{rows.map(p => <span key={p.stage} className="v5-leg"><i className="sq" style={{ background: shadeOf(p.stage) }} />{({ interested: "Interested", meeting_booked: "Meeting booked", meeting_held: "Demo held", proposal_sent: "Proposal sent" } as Record<string, string>)[p.stage] ?? STAGE_LABELS[p.stage as DealStage] ?? p.stage} {p.deals}</span>)}{!rows.length && <span className="v5-muted">No open deals yet.</span>}</span>
           <span className="v5-dim" style={{ fontSize: 12 }}>{n} {n === 1 ? "deal" : "deals"}</span>
         </Link>; })()}
     </div>
@@ -517,11 +519,12 @@ export default function Dashboard() {
 
     <section className="u-block">
       <div className="u-h2-row"><h2 className="u-h2">Funnel, last 30 days</h2><span className="u-note">All-time close rate {pct(b?.allTime.closeRate ?? null)}</span></div>
-      <div className="db-funnel">{steps.map((st, i) => <div key={st.k} className="db-step">
+      {b && steps[0]?.n ? <div className="fn-page db-fn"><Funnel steps={steps.map(st => ({ label: st.k, n: st.n }))} /></div>
+        : <div className="db-funnel">{steps.map((st, i) => <div key={st.k} className="db-step">
         <span className="u-fig-k">{st.k}</span>
         <b className="db-step-n">{b ? st.n.toLocaleString("en-US") : "—"}</b>
         <span className="db-step-r">{i === 0 ? "" : st.r != null ? `${st.r}% ${st.of}` : ""}</span>
-      </div>)}</div>
+      </div>)}</div>}
     </section>
 
     {b?.working && b.working.trades.length > 0 && <section className="u-block">
@@ -537,8 +540,9 @@ export default function Dashboard() {
     <div className="u-split u-split-even u-block">
       <section>
         <div className="u-h2-row"><h2 className="u-h2">Open pipeline</h2><Link className="u-note" href="/crm/pipeline" style={{ textDecoration: "underline", textUnderlineOffset: 3 }}>{usd(openMrr)}/mo if it all closes</Link></div>
-        {!b ? null : b.pipeline.length === 0 ? <p className="u-note">No open deals yet. Booked meetings become deals.</p> : <div className="u-rows">{b.pipeline.map(p => <Link key={p.stage} href="/crm/pipeline" className="u-row" style={{ minHeight: 46 }}>
-          <div className="u-row-main"><span style={{ color: "var(--u-soft)", fontSize: 13.5 }}>{STAGE_LABELS[p.stage as DealStage] ?? p.stage}</span></div>
+        {!b ? null : b.pipeline.length === 0 ? <p className="u-note">No open deals yet. Booked meetings become deals.</p> : <div className="u-rows">{b.pipeline.map(p => <Link key={p.stage} href="/crm/pipeline" className="u-row db-pipe" style={{ minHeight: 40 }}>
+          <div className="u-row-main"><span className="db-pipe-k"><i style={{ background: `var(--k-stage-${p.stage.replace("_", "-")}, var(--k-g4))` }} />{STAGE_LABELS[p.stage as DealStage] ?? p.stage}</span>
+            <span className="db-pipe-bar"><i style={{ width: `${(p.monthly / Math.max(1, ...b.pipeline.map(x => x.monthly))) * 100}%`, background: `var(--k-stage-${p.stage.replace("_", "-")}, var(--k-g4))` }} /></span></div>
           <span className="u-row-end">{p.deals} deal{p.deals === 1 ? "" : "s"}</span>
           <span className="u-row-end u-num" style={{ minWidth: 90, color: "var(--u-text)" }}>{usd(p.monthly)}/mo</span>
         </Link>)}</div>}
@@ -546,7 +550,7 @@ export default function Dashboard() {
       <section className="db-goal">{!g ? null : g.gapAfterExpected <= 0 ? <><div className="u-h2-row"><h2 className="u-h2">Goal</h2></div><p className="db-goal-need">Collected plus expected covers {g ? usd(g.goal) : ""}. Keep billing on time.</p></> : <>
       <div className="u-h2-row"><h2 className="u-h2">What closes the gap to {usd(g.goal)} by {byLabel}</h2></div>
       <div className="db-goalbar" aria-label={`${g.progressPct}% collected`}><i className="is-paid" style={{ width: g.progressPct + "%" }} /><i className="is-exp" style={{ left: g.progressPct + "%", width: Math.max(0, g.withExpectedPct - g.progressPct) + "%" }} /></div>
-      <div className="u-legend" style={{ marginTop: 12 }}><span><i style={{ background: "var(--kx-292c32)" }} />Collected {usd(g.collected)}</span><span><i className="is-2" />Expected {usd(g.expected)}</span><span>Gap {usd(g.gapAfterExpected)}</span></div>
+      <div className="u-legend" style={{ marginTop: 12 }}><span><i style={{ background: "var(--k-series-1)" }} />Collected {usd(g.collected)}</span><span><i className="is-2" />Expected {usd(g.expected)}</span><span>Gap {usd(g.gapAfterExpected)}</span></div>
       <p className="db-goal-need">{g.perDeal.filter(p => p.dealsNeeded).map((p, i) => <span key={p.label}>{i > 0 && " or "}<b>{p.dealsNeeded} {p.label.split(" · ")[0]} deal{p.dealsNeeded === 1 ? "" : "s"}</b></span>)} signed soon.</p>
     </>}</section>
     </div>

@@ -121,9 +121,10 @@ export function Pie({ items }: { items: { name: string; value: number }[] }) {
 
 /** Attio's funnel: % kept from the step before in a pill above each step, one solid blue band that narrows. */
 export function Funnel({ steps }: { steps: { label: string; n: number }[] }) {
-  const FW = 1200, FH = 250, top = 70, maxH = 170, minH = 14, w = FW / Math.max(1, steps.length);
+  const FW = 1200, FH = 250, top = 70, maxH = 170, minH = 22, w = FW / Math.max(1, steps.length);
   const first = Math.max(1, steps[0]?.n ?? 1);
-  const hOf = (n: number) => Math.max(minH, Math.sqrt(n / first) * maxH);
+  // Log scale: a cold-call funnel drops 100x from dials to clients, so every later step would flatten into a line on a linear one.
+  const hOf = (n: number) => Math.max(minH, (Math.log10(Math.max(0, n) + 1) / Math.log10(first + 1)) * maxH);
   const mid = top + maxH / 2;
   return <div className="nd-scroll"><svg className="nd-svg nd-funnel" viewBox={`0 0 ${FW} ${FH}`} role="img" aria-label={steps.map(s => `${s.label} ${s.n}`).join(", ")}>
     {steps.map((s, i) => {
