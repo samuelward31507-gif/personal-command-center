@@ -5763,9 +5763,14 @@ def plug(name, body):
     if name not in BY:
         return body
     g0 = BY[name]['group']
-    grid = ('<section class="pl8"><div class="w pl8-i"><h2>It works with the rest.</h2><p>Every build runs in the one app, alongside the others.</p><div class="pl8-g">%s</div></div></section>'
-            % ''.join('<a href="/%s" class="%s"><span>[%02d]</span><b>%s</b><em>%d builds</em></a>' % (ORDER[g][0] if g != g0 else next((x for x in ORDER[g] if x != name), ORDER[g][0]), 'on' if g == g0 else '', k + 1, gn, len(ORDER[g]))
-                      for k, (g, gn) in enumerate(GROUPS)))
+    cols = ['b', 'p', 'o', 'g', 'r', 'b', 'p', 'o']
+    cards = ''
+    for k, (g, gn) in enumerate(GROUPS):
+        chips = ''.join('<a href="/%s"%s>%s</a>' % (x, ' class="on"' if x == name else '', BY[x]['name']) for x in ORDER[g] if x in BY)
+        cards += '<div class="pl9-c %s%s"><p><b>%s</b><em>%d</em></p><div>%s</div></div>' % (cols[k], ' cur' if g == g0 else '', gn, len(ORDER[g]), chips)
+    grid = ('<section class="pl9"><div class="w"><div class="pl9-h"><h2 class="ak-t">It works with the rest. <span>Every build runs in the one app, alongside the others.</span></h2>'
+            '<p class="pl9-you"><i></i>You are here: <b>%s</b></p></div><div class="pl9-app"><span>One app</span></div><div class="pl9-ln"></div><div class="pl9-g">%s</div></div></section>'
+            % (BY[name]['name'], cards))
     body, n = re.subn(r'<section class="nx">(?:(?!</section>).)*Works with the rest\.(?:(?!</section>).)*</section>', lambda m: grid, body, flags=re.S)
     if not n and 'class="pl8"' not in body:
         i = body.rfind('<section class="cl'); body = body[:i] + grid + body[i:]
