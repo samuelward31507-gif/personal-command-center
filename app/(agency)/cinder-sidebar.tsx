@@ -15,26 +15,20 @@ type Props = {
   onNavigate?: (key: string) => void;
 };
 
-// Dec 1, after Attio: daily tools with line icons first, then Records (colored tiles), then Grow.
-// Calendar and Ask Cinder move up from More because they are daily tools; Email drafts and Relationships come from production.
-const daily = [["needs-you", "Today", "sun", "/crm/needs-you"], ["call", "Call", "phone", "/crm/call"], ["mailbox", "Email drafts", "send", "/crm/mailbox"],
-  ["calendar", "Calendar", "calendar", "/crm/calendar"], ["ask", "Ask Cinder", "spark", "/crm/ask"]] as const;
+// Dec 1 (simplified): nine places. Pages that belong together sit as tabs at the top of their parent (see
+// crm/section-tabs.tsx), so Email drafts, Channels, Write a message and Follow-ups are all "Outreach"; Lead finder and
+// Research live under Prospects; Delivery and Reports under Clients; Content under Numbers. Ask Cinder is Quick actions.
+const daily = [["needs-you", "Today", "sun", "/crm/needs-you"], ["call", "Call", "phone", "/crm/call"], ["outreach", "Outreach", "send", "/crm/mailbox"],
+  ["calendar", "Calendar", "calendar", "/crm/calendar"], ["funnel", "Numbers", "chart", "/crm/funnel"]] as const;
 // Records: [key, label, tile glyph, href, tile color]
-const records = [["contacts", "Prospects", "person", "/crm", "var(--k-blue)"], ["relationships", "Relationships", "people", "/crm/relationships", "var(--k-series-3)"],
-  ["pipeline", "Deals", "dollar", "/crm/pipeline", "var(--k-series-8)"], ["client-success", "Clients", "check", "/crm/client-success", "var(--k-series-4)"],
-  ["finance", "Money", "cash", "/crm/finance", "var(--k-green)"]] as const;
-const grow = [["funnel", "Numbers", "chart", "/crm/funnel"], ["content", "Content", "megaphone", "/crm/content"], ["practice", "Practice", "mic", "/crm/practice"]] as const;
-// Still reachable under More until each tab carries them inside.
+const records = [["contacts", "Prospects", "person", "/crm", "var(--k-blue)"], ["pipeline", "Deals", "dollar", "/crm/pipeline", "var(--k-series-8)"],
+  ["client-success", "Clients", "check", "/crm/client-success", "var(--k-series-4)"], ["finance", "Money", "cash", "/crm/finance", "var(--k-green)"]] as const;
+// Less frequent; also reachable from Quick actions (⌘K).
 const secondary = [
-  ["outbound", "Outreach channels", "send", "/crm/outbound"],
-  ["outreach-desk", "Write a personal message", "doc", "/crm/outreach-desk"],
-  ["leads", "Lead finder", "search", "/crm/leads"],
-  ["preparation", "Research", "search", "/crm/preparation"],
-  ["projects", "Delivery", "delivery", "/crm/projects"],
-  ["reports", "Client reports", "doc", "/crm/reports"],
-  ["groups", "Groups", "groups", "/crm/groups"],
+  ["practice", "Practice", "mic", "/crm/practice"],
+  ["ask", "Ask Cinder", "spark", "/crm/ask"],
 ] as const;
-const SECONDARY_PATHS = ["/crm/leads", "/crm/groups", "/crm/partners", "/crm/tasks", "/crm/projects", "/crm/preparation", "/crm/audit", "/crm/reports", "/crm/operations", "/crm/workforce", "/crm/intelligence", "/crm/strategy"];
+const SECONDARY_PATHS = ["/crm/practice", "/crm/ask", "/crm/partners", "/crm/tasks", "/crm/operations", "/crm/workforce", "/crm/intelligence", "/crm/strategy"];
 
 function ObjIcon({ name }: { name: string }) {
   const p: Record<string, React.ReactNode> = {
@@ -111,11 +105,10 @@ export default function CinderSidebar({ activeKey, mode, pathname = "/", onNavig
     if (mode === "home" && onNavigate && (key === "home" || key === "schedule")) { e.preventDefault(); onNavigate(key); }
   };
   const isActive = (key: string, href: string) => {
-    if (key === "contacts") return pathname === "/crm";
-    if (key === "outbound") return !pathname.startsWith("/crm/outreach-desk") && ["/crm/outbound", "/crm/email", "/crm/linkedin", "/crm/outreach"].some(p => pathname.startsWith(p));
+    if (key === "contacts") return pathname === "/crm" || ["/crm/leads", "/crm/preparation", "/crm/audit"].some(p => pathname.startsWith(p));
+    if (key === "outreach") return ["/crm/mailbox", "/crm/outbound", "/crm/outreach", "/crm/email", "/crm/linkedin", "/crm/relationships"].some(p => pathname.startsWith(p));
     if (key === "client-success") return ["/crm/client-success", "/crm/projects", "/crm/reports"].some(p => pathname.startsWith(p));
-    if (key === "content") return pathname.startsWith("/crm/content") || pathname.startsWith("/crm/groups");
-    if (key === "funnel") return pathname.startsWith("/crm/funnel") || pathname.startsWith("/crm/scoreboard");
+    if (key === "funnel") return ["/crm/funnel", "/crm/scoreboard", "/crm/content", "/crm/groups"].some(p => pathname.startsWith(p));
     if (key === "pipeline") return pathname.startsWith("/crm/pipeline") || pathname.startsWith("/crm/deals");
     if (key === "preparation") return pathname.startsWith("/crm/preparation") || pathname.startsWith("/crm/audit");
     if (href === "/crm") return false;
@@ -164,8 +157,6 @@ export default function CinderSidebar({ activeKey, mode, pathname = "/", onNavig
       <nav className="cx-nav" aria-label="Daily">{daily.map(([key, label, icon, href]) => link(key, label, href, <Icon name={icon} />))}</nav>
       <div className="cx-group">Records</div>
       <nav className="cx-nav" aria-label="Records">{records.map(([key, label, glyph, href, color]) => link(key, label, href, <span className="cx-obj" style={{ background: color }}><ObjIcon name={glyph} /></span>))}</nav>
-      <div className="cx-group">Grow</div>
-      <nav className="cx-nav" aria-label="Grow">{grow.map(([key, label, icon, href]) => link(key, label, href, <Icon name={icon} />))}</nav>
 
       {!collapsed && <>
         <div className="cx-group">Favorites</div>

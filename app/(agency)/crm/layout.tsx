@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 import CinderSidebar from "../cinder-sidebar";
 import BookingAlerts from "./booking-alerts";
+import SectionTabs from "./section-tabs";
 import "./workspace-theme.css";
 
 function pageTitle(pathname: string, view: string) {
@@ -57,6 +58,7 @@ function CrmLayoutContent({ children }: { children: React.ReactNode }) {
           <div className="breadcrumbs"><strong>{title}</strong></div>
           
         </header>
+        <SectionTabs pathname={pathname} />
         {children}
       </section>
       <BookingAlerts />
