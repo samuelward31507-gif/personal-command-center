@@ -38,8 +38,8 @@ FOLLOW_UP = (ak_hero_center('Follow-up', 'Every quote gets chased.<br>Until it i
             + ak_bigsplit('Price talk comes to you.', 'Everything else is handled.', [
                 ('Too expensive', 'They get your smaller option or your financing, if you offer it.'), ('Real negotiation', 'Comes to you with the whole thread, so you can step in.')], _xf_price())
             + ak_grid4('Invoices too.', 'The same chasing, for money owed.', [
-                ('Sent', ak_ic('doc', 'b'), 'Sent when the job is done', 'The invoice goes out the same day.'), ('Link', ak_ic('cash', 'g'), 'Your own pay link', 'Paid to you, never to us.'),
-                ('Reminders', ak_ic('bell', 'o'), 'Reminded until paid', 'Polite, on a schedule, and it stops when it is paid.'), ('List', ak_ic('chart', 'p'), 'One list of what is owed', 'Nothing open without someone checking in.')])
+                ('Sent', mc('Invoice #2041', 'Sent', '$1,850', mc_list([('Job marked done', '4:12 PM'), ('Invoice sent', '4:12 PM')]), 'b'), 'Sent when the job is done', 'The invoice goes out the same day.'), ('Link', mc('Pay link', 'Your account', '$1,850', mc_list([('Card or bank', 'Either'), ('Paid to', 'Example business')]) + '<u class="ak-mcbtn">Pay $1,850</u>', 'g'), 'Your own pay link', 'Paid to you, never to us.'),
+                ('Reminders', mc('Reminders sent', 'Mon&ndash;Fri', '23 this week', mc_bars([8, 14, 9, 16, 12], 'o', ['M', 'T', 'W', 'T', 'F'], 3), 'o'), 'Reminded until paid', 'Polite, on a schedule, and it stops when it is paid.'), ('List', mc('Still owed', '2 invoices', '$1,240', mc_rows([('Elm Ave', '12 days', 90, 'r'), ('Oak St', '5 days', 38, 'o')]), 'r'), 'One list of what is owed', 'Nothing open without someone checking in.')])
             + ak_faq('Questions.', [
                 ('Will it annoy my customers?', 'No. Three check-ins over ten days, then once a month, and it stops the moment they answer.'),
                 ('Does it sound like me?', 'Yes. It uses your words and your name.'),

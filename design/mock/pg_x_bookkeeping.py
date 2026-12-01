@@ -38,8 +38,8 @@ BOOKKEEPING = (ak_hero_split('Bookkeeping prep', 'Receipts sorted before your ac
                    ('Money moves', 'Card spends, receipts and supplier bills.'), ('Sorted', 'By category and by job.'),
                    ('Matched', 'Snap a photo or forward the email. It finds the job.'), ('Questions to you', 'Only the ones it cannot sort.'), ('Handed over', 'A tidy file for your bookkeeper.')])
                + ak_grid4('What your bookkeeper gets.', 'A file, not a shoebox.', [
-                   ('Receipts', ak_ic('cam', 'b'), 'Every receipt, readable', 'Photographed, read and kept against the job.'), ('Bills', ak_ic('mail', 'p'), 'Supplier bills from email', 'Pulled in without forwarding anything.'),
-                   ('Jobs', ak_ic('tool', 'o'), 'Costs by job', 'What each job cost, in one list.'), ('Month', ak_ic('chart', 'g'), 'A month-end summary', 'Where the money went, ready before anyone asks.')])
+                   ('Receipts', mc('Receipts this week', 'Read', '38', mc_list([('Supply store, $214', 'Job 221'), ('Fuel, $68', 'Truck 2')]), 'b'), 'Every receipt, readable', 'Photographed, read and kept against the job.'), ('Bills', mc('Supplier bills', 'From email', '6 new', mc_list([('Supplier invoice #882', '$1,140'), ('Equipment rental', '$260')]), 'p'), 'Supplier bills from email', 'Pulled in without forwarding anything.'),
+                   ('Jobs', mc('Cost by job', 'October', '$9,480', mc_rows([('Job 221', '$2,310', 80, 'o'), ('Job 219', '$1,640', 57, 'o'), ('Job 214', '$980', 34, 'o')]), 'o'), 'Costs by job', 'What each job cost, in one list.'), ('Month', mc('October summary', 'Ready', '$31,200', mc_bars([22, 26, 24, 29, 27, 31], 'g', ['May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct']), 'g'), 'A month-end summary', 'Where the money went, ready before anyone asks.')])
                + ak_faq('Questions.', [
                    ('Does it replace my bookkeeper?', 'No. It does the sorting so your bookkeeper starts from a clean file.'),
                    ('Does it work with my books software?', 'Usually. We connect it to what you already use during the build.'),

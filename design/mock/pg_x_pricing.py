@@ -20,10 +20,10 @@ PRICING = (ak_hero_center('How pricing works', 'No packages.<br>A plan for your 
                ('Quote for that plan', 'Priced for those builds only. Nothing you do not need.'),
                ('You decide', 'Say yes, change it, or keep the plan and do it yourself.')])
            + ak_grid4('What sets the price.', 'Four things, all visible in your plan.', [
-               ('Scope', ak_ic('tool', 'b'), 'How many builds', 'One fix costs less than a full front desk. The plan lists each one.'),
-               ('Tools', ak_ic('repeat', 'p'), 'What it connects to', 'Your calendar, your CRM, your phone line. More connections take more work.'),
-               ('Volume', ak_ic('chart', 'g'), 'How much it handles', 'A few leads a week is not the same as hundreds of texts a day.'),
-               ('Custom', ak_ic('spark', 'o'), 'How custom it is', 'Something nobody has built before takes longer than a proven build.')])
+               ('Scope', mc('Builds in the plan', 'Listed', '3 builds', mc_list([('Missed-call text back', 'Build 1'), ('Quote follow-up', 'Build 2'), ('Invoice reminders', 'Build 3')]), 'b'), 'How many builds', 'One fix costs less than a full front desk. The plan lists each one.'),
+               ('Tools', mc('Connections', 'In the plan', '4 tools', mc_chips(['Google Calendar', 'Jobber', 'Gmail', 'Your phone line']), 'p'), 'What it connects to', 'Your calendar, your CRM, your phone line. More connections take more work.'),
+               ('Volume', mc('Texts handled', 'Per week', 'About 120', mc_bars([80, 95, 110, 104, 120], 'g', ['W1', 'W2', 'W3', 'W4', 'W5']), 'g'), 'How much it handles', 'A few leads a week is not the same as hundreds of texts a day.'),
+               ('Custom', mc('Build type', '', 'Proven or new', mc_rows([('Proven build', 'Shorter', 35, 'g'), ('From scratch', 'Longer', 90, 'o')]), 'o'), 'How custom it is', 'Something nobody has built before takes longer than a proven build.')])
            + ak_faq('Questions about price.', [
                ('Why are there no prices on the site?', 'Every business needs something different. A price list would mean selling you a package, and we would rather build what the audit shows you need.'),
                ('Is the audit really free?', 'Yes. Fifteen minutes, and you keep what we find whether or not you work with us.'),

@@ -64,8 +64,8 @@ BOOKING = (ak_hero_center('Booking', 'Booked on your calendar.<br>Without the ph
                ('pin', 'b', 'Far from your other jobs', 'Steered to a day you are already in that area.'), ('lock', 'p', 'A job that needs you', 'Only booked into your own calendar.'),
                ('moon', 'o', 'Weekends and holidays', 'Only booked if you have opened them.'), ('clock', 'g', 'A time you do not have', 'It offers the closest ones instead.')])
            + ak_grid4('Runs on your rules.', 'Set once, changed any time.', [
-               ('Hours', ak_ic('clock', 'b'), 'Your hours', 'Only the times you work.'), ('Drive', ak_ic('truck', 'o'), 'Your drive time', 'Room between jobs, by area.'),
-               ('Length', ak_ic('tool', 'p'), 'Your job lengths', 'Each kind of job gets its own time.'), ('Off', ak_ic('moon', 'g'), 'Your days off', 'Blocked means blocked.')])
+               ('Hours', mc('Your hours', 'Mon&ndash;Sat', '7 AM &ndash; 5 PM', mc_bars([10, 10, 10, 10, 10, 6, 1], 'b', ['M', 'T', 'W', 'T', 'F', 'S', 'S'], 0), 'b'), 'Your hours', 'Only the times you work.'), ('Drive', mc('Between jobs', 'By area', '20&ndash;45 min', mc_rows([('Same area', '20 min', 44, 'o'), ('Across town', '45 min', 100, 'o')]), 'o'), 'Your drive time', 'Room between jobs, by area.'),
+               ('Length', mc('Job lengths', '3 kinds', '1&ndash;6 hours', mc_rows([('Estimate', '1 hr', 17, 'p'), ('Repair', '2 hrs', 33, 'p'), ('Full job', '6 hrs', 100, 'p')]), 'p'), 'Your job lengths', 'Each kind of job gets its own time.'), ('Off', mc('This month', 'Sundays off', '8 booked', mc_cal((0,), (2, 4, 10, 12, 16, 19, 23, 25)), 'g'), 'Your days off', 'Blocked means blocked.')])
            + ak_faq('Questions.', [
                ('Does it use my calendar?', 'Yes. It reads the calendar you already use and books into it, so there is one calendar for you and the crew.'),
                ('Can I approve bookings first?', 'Yes. Hold every booking for your yes, or let it book on its own.'),

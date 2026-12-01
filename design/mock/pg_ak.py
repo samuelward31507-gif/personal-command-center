@@ -200,3 +200,40 @@ def ak_js():
             'var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add("in");io.unobserve(e.target)}})},{threshold:.25});'
             'document.querySelectorAll(".ak-in").forEach(function(e){io.observe(e)})'
             '})()</script>')
+
+
+# ---------- mini product cards for the four-box grids, in the style of the Invoices hero ----------
+_MC_COL = {'b': '#266df1', 'g': '#1a9f4f', 'o': '#e8833a', 'p': '#6e56cf', 'r': '#e5484e'}
+def mc(head, chip, val, body, c='b'):
+    return ('<div class="ak-mc"><p class="ak-mch"><span class="ak-mht">%s</span>%s</p><span class="ak-mcv">%s</span>%s</div>'
+            % (head, ('<span class="ak-mcc %s">%s</span>' % (c, chip)) if chip else '', val, body))
+def mc_bars(vals, c='b', labels=None, hi=-1):
+    col = _MC_COL.get(c, c); mx = max(vals) or 1
+    bars = ''.join('<span class="ak-mbi" style="height:%d%%;background:%s;opacity:%s"></span>' % (max(4, v * 100 / mx), col, '1' if (k == hi or hi < 0 and k == len(vals) - 1) else '.45') for k, v in enumerate(vals))
+    lab = ('<p class="ak-mcl">%s</p>' % ''.join('<span class="ak-mll">%s</span>' % l for l in labels)) if labels else ''
+    return '<div class="ak-mcb">%s</div>%s' % (bars, lab)
+def mc_line(vals, c='b', labels=None):
+    col = _MC_COL.get(c, c); mx, mn = max(vals), min(vals); n = len(vals) - 1
+    pts = ' '.join('%.1f,%.1f' % (k * 200 / n, 44 - (v - mn) * 38 / ((mx - mn) or 1)) for k, v in enumerate(vals))
+    lx, ly = pts.split(' ')[-1].split(',')
+    lab = ('<p class="ak-mcl">%s</p>' % ''.join('<span>%s</span>' % l for l in labels)) if labels else ''
+    return ('<svg class="ak-mcs" viewBox="0 0 200 48" preserveAspectRatio="none"><polyline points="%s" fill="none" stroke="%s" stroke-width="2" vector-effect="non-scaling-stroke"/>'
+            '<circle cx="%s" cy="%s" r="3.5" fill="#fff" stroke="%s" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>%s' % (pts, col, lx, ly, col, lab))
+def mc_rows(rows):
+    # (label, right, percent, colour)
+    return '<div class="ak-mcr">%s</div>' % ''.join('<p class="ak-mrr"><span class="ak-mrl">%s</span><span class="ak-mrt"><span class="ak-mrf" style="width:%d%%;background:%s"></span></span><span class="ak-mrv" style="color:%s">%s</span></p>' % (l, p, _MC_COL.get(c, c), _MC_COL.get(c, c), r) for l, r, p, c in rows)
+def mc_list(items):
+    # (left, right)
+    return '<div class="ak-mci">%s</div>' % ''.join('<p class="ak-mir"><span class="ak-mil">%s</span><span class="ak-miv">%s</span></p>' % it for it in items)
+def mc_chips(items, c='b'):
+    return '<div class="ak-mcp">%s</div>' % ''.join('<span class="ak-mpc">%s</span>' % t for t in items)
+def mc_cal(off_cols=(0,), booked=()):
+    # a month as a small drawing: Sundays hatched off, booked days filled
+    days = 'SMTWTFS'
+    head = ''.join('<text x="%d" y="9" text-anchor="middle">%s</text>' % (14 + c * 28, d) for c, d in enumerate(days))
+    cells = ''
+    for k in range(28):
+        c, r = k % 7, k // 7
+        cls = 'off' if c in off_cols else ('bk' if k in booked else '')
+        cells += '<rect class="%s" x="%d" y="%d" width="24" height="14" rx="3"/>' % (cls, 2 + c * 28, 16 + r * 19)
+    return ('<svg class="ak-mck2" viewBox="0 0 196 92"><defs><pattern id="akh" width="4" height="4" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="2" height="4" fill="#e3e6ea"/></pattern></defs>%s%s</svg>' % (head, cells))

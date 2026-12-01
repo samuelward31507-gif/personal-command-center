@@ -9,10 +9,10 @@ def _xy_map():
             % (''.join('<path pathLength="1" d="M300 150 C 300 %d, %d 230, %d 268"/>' % (200, x, x) for x in (60, 180, 300, 420, 540)), ak_ic('home'), nodes))
 DATA = (ak_hero_center('Your data', 'Your customers stay yours.', 'What happens to the leads, customers and messages that run through what we build, in plain words.', below=_xy_map(), cls='xy-h')
         + ak_grid4('The short version.', 'Taken from our privacy policy.', [
-            ('Ownership', ak_ic('heart', 'b'), 'Yours, not ours', 'The leads and conversations your system handles belong to your business. We use them only to run it.'),
-            ('Selling', ak_ic('flag', 'o'), 'Never sold', 'We do not sell personal information, and we never use your customers for our own marketing.'),
-            ('Sharing', ak_ic('repeat', 'p'), 'Only to do the work', 'Shared only with the services that run it, like hosting, the database and text delivery.'),
-            ('Control', ak_ic('check', 'g'), 'Ask and it is done', 'Ask to see, correct or delete what we hold, by email.')])
+            ('Ownership', mc('Owner', '', 'Your business', mc_list([('Leads', 'Yours'), ('Conversations', 'Yours'), ('Customer list', 'Yours')]), 'b'), 'Yours, not ours', 'The leads and conversations your system handles belong to your business. We use them only to run it.'),
+            ('Selling', mc('Sold to anyone', 'Never', '0 times', mc_list([('Used for our marketing', 'No'), ('Sold or rented', 'No')]), 'o'), 'Never sold', 'We do not sell personal information, and we never use your customers for our own marketing.'),
+            ('Sharing', mc('Shared with', 'Only to run it', '3 services', mc_chips(['Hosting', 'Database', 'Text delivery']), 'p'), 'Only to do the work', 'Shared only with the services that run it, like hosting, the database and text delivery.'),
+            ('Control', mc('Your request', 'Done', 'Delete my data', mc_list([('Request received', 'By email'), ('Deleted', 'Confirmed to you')]), 'g'), 'Ask and it is done', 'Ask to see, correct or delete what we hold, by email.')])
         + ak_steps('Texts are handled carefully.', 'The rules every number we run follows.', [
             ('Consent first', 'Texts go to people who gave their number and agreed to hear from you.'),
             ('STOP works', 'Anyone can reply STOP to opt out, and HELP for help.'),
