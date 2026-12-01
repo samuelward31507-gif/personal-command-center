@@ -2,6 +2,7 @@
 
 // Money: every invoice, what's owed and late, the quotes still out, and what Cinder brought in. Numbers lives
 // here as the right-hand pane. The invoice sheet is where lines are edited, texted and marked paid.
+import { Donut } from "./charts";
 import { useId, useState } from "react";
 import { chosen, dollars, lineTotal, overdue, tiersOf, totals, type Item } from "@/lib/billing";
 import { PAY_METHODS, jobCompleted, type CardInvoice, type Payment } from "@/lib/crm";
@@ -345,6 +346,8 @@ export function MoneyScreen({ d, go, wide, biz, project, api, toast, reload }: {
         </div>
       </section>
 
+      {!fresh && <Section title="Reports" sub="from your payments and invoices"><MoneyReports pays={pays} list={list} today={today} /></Section>}
+
       <div className="k-grid2">
         <Section title="Money in, last 30 days" sub="running total">
           <div className="k-chart" style={{ borderTop: 0 }}><AreaChart labels={days.map(dd => new Date(dd + "T12:00:00").toLocaleDateString("en-US", { month: "short", day: "numeric" }))} series={[{ key: "in", label: "So far", values: run, color: C.accent, fill: true }]}
@@ -385,3 +388,29 @@ export function MoneyScreen({ d, go, wide, biz, project, api, toast, reload }: {
 }
 
 function PriceListButton() { const { items, edit } = useCatalog(); return <button type="button" className="k-btn" onClick={edit}>Price list{items.length ? <span className="k-count">{items.length}</span> : null}</button>; }
+
+/** Money reports, after Attio's dashboards: cards with a title and a small record tag, one chart each, Attio's palette. */
+const PAL = ["#266df0", "#9a6bf2", "#e86ba3", "#f5c33b", "#cfe85a", "#c9ccd1"];
+function MoneyReports({ pays, list, today }: { pays: Payment[]; list: InvoiceRow[]; today: string }) {
+  const year = today.slice(0, 4), ytd = pays.filter(p => p.paid_on.startsWith(year)).reduce((a, p) => a + p.amount, 0);
+  const months = Array.from({ length: 6 }, (_, k) => { const d = new Date(Date.parse(today.slice(0, 7) + "-15T12:00:00")); d.setMonth(d.getMonth() - (5 - k)); return d.toLocaleDateString("en-CA").slice(0, 7); });
+  const byMonth = months.map(m => pays.filter(p => p.paid_on.startsWith(m)).reduce((a, p) => a + p.amount, 0)), mMax = Math.max(1, ...byMonth);
+  const weeks = Array.from({ length: 10 }, (_, k) => { const end = Date.parse(today + "T12:00:00") - (9 - k) * 7 * 86400000, start = end - 7 * 86400000; return pays.filter(p => { const t = Date.parse(p.paid_on + "T12:00:00"); return t > start && t <= end; }).reduce((a, p) => a + p.amount, 0); });
+  const wMax = Math.max(1, ...weeks), W = 300, H = 120, pts = weeks.map((v, i) => [10 + i * ((W - 20) / 9), H - 10 - (v / wMax) * (H - 24)]);
+  const byMethod = new Map<string, number>(); for (const p of pays) { const m = PAY_METHODS.find(x => x[0] === p.method)?.[1].split(",")[0] ?? "Other"; byMethod.set(m, (byMethod.get(m) ?? 0) + p.amount); }
+  const parts = [...byMethod].sort((a, b) => b[1] - a[1]).slice(0, 6).map(([label, value], i) => ({ label, value, color: PAL[i] }));
+  const made = list.length, sent = list.filter(i => i.status !== "draft").length, paid = list.filter(i => i.status === "paid").length;
+  const steps = [["Created", made], ["Sent", sent], ["Paid", paid]] as const;
+  const Card = ({ t, tag, wide, children }: { t: string; tag: string; wide?: boolean; children: React.ReactNode }) =>
+    <section className={"k-rep" + (wide ? " wide" : "")}><header><b>{t}</b><span className="k-rep-tag"><i />{tag}</span></header>{children}</section>;
+  return <div className="k-reps">
+    <Card t="Collected this year" tag="Payments"><div className="k-rep-big"><small>Single number · sum</small><strong>{usd(ytd)}</strong><span>{year}</span></div></Card>
+    <Card t="Paid by month" tag="Payments"><div className="k-rep-bars">{byMonth.map((v, i) => <div key={months[i]}><i style={{ height: `${Math.max(2, (v / mMax) * 100)}%` }} title={usd(v)} /><span>{new Date(months[i] + "-15T12:00:00").toLocaleDateString("en-US", { month: "short" })}</span></div>)}</div></Card>
+    <Card t="Money in by week" tag="Payments"><svg className="k-rep-line" viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Money in by week, last 10 weeks">
+      {[0.25, 0.5, 0.75].map(f => <line key={f} x1="0" x2={W} y1={H - 10 - f * (H - 24)} y2={H - 10 - f * (H - 24)} />)}
+      <polyline points={pts.map(p => p.join(",")).join(" ")} />{pts.map((p, i) => <circle key={i} cx={p[0]} cy={p[1]} r="2.6" />)}</svg></Card>
+    <Card t="How customers paid" tag="Payments">{parts.length ? <div className="k-rep-pie"><Donut size={132} total={String(pays.length)} label="payments" parts={parts} /><ul>{parts.map(p => <li key={p.label}><i style={{ background: p.color }} />{p.label}</li>)}</ul></div> : <p className="k-faint">No payments yet.</p>}</Card>
+    <Card t="Invoice funnel" tag="Invoices" wide><div className="k-rep-fun">{steps.map(([l, v], i) => <div key={l} style={{ ["--h" as string]: `${made ? Math.max(18, (v / made) * 100) : 0}%`, ["--h2" as string]: `${made ? Math.max(18, ((steps[i + 1]?.[1] ?? v) / made) * 100) : 0}%` }}>
+      <span className="k-rep-pill"><em>{made ? Math.round((v / made) * 100) : 0}%</em>{l} · {v}</span><i /></div>)}</div></Card>
+  </div>;
+}

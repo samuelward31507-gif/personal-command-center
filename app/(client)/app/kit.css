@@ -1090,3 +1090,36 @@ button.k-hl-c { cursor: pointer; transition: background var(--k-fast) var(--k-ea
 .shell .k-steps li.k-s-done + li::before, .shell .k-steps li.k-s-done::after { background: var(--k-blue); }
 .shell svg.k-spark path:first-of-type { fill: color-mix(in srgb, var(--k-blue) 12%, transparent) !important; }
 .shell svg.k-spark path:last-of-type, .shell svg.k-spark polyline { stroke: var(--k-blue) !important; }
+
+/* Money reports, after Attio's Revenue Dashboard. */
+.shell .k-reps { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 12px; }
+.shell .k-rep { background: #fff; border-radius: 10px; box-shadow: 0 0 0 1px var(--k-line); padding: 14px 16px 16px; display: flex; flex-direction: column; gap: 12px; min-height: 210px; }
+.shell .k-rep.wide { grid-column: 1 / -1; min-height: 0; }
+.shell .k-rep header { display: flex; align-items: center; gap: 8px; }
+.shell .k-rep header b { font: 500 13px/1.2 var(--k-f); color: var(--k-t1); }
+.shell .k-rep-tag { display: inline-flex; align-items: center; gap: 5px; padding: 3px 7px; border-radius: 6px; background: var(--k-sunk); box-shadow: inset 0 0 0 1px var(--k-line); font: 500 11.5px/1 var(--k-f); color: var(--k-t2); }
+.shell .k-rep-tag i { width: 8px; height: 8px; border-radius: 2px; background: #22a35a; }
+.shell .k-rep-big { flex: 1; display: grid; place-content: center; text-align: center; gap: 4px; }
+.shell .k-rep-big small { font: 400 11.5px/1 var(--k-f); color: var(--k-t3); }
+.shell .k-rep-big strong { font: 600 30px/1.1 var(--k-f); letter-spacing: -.02em; color: var(--k-t1); font-variant-numeric: tabular-nums; }
+.shell .k-rep-big span { font: 400 12.5px/1 var(--k-f); color: var(--k-t3); }
+.shell .k-rep-bars { flex: 1; display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 10px; align-items: end; min-height: 140px; border-bottom: 1px solid var(--k-line); padding-bottom: 0; }
+.shell .k-rep-bars > div { height: 100%; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; position: relative; }
+.shell .k-rep-bars i { width: 100%; background: var(--k-blue); border-radius: 3px 3px 0 0; }
+.shell .k-rep-bars span { position: absolute; bottom: -20px; font: 400 11.5px/1 var(--k-f); color: var(--k-t3); }
+.shell .k-rep:has(.k-rep-bars) { padding-bottom: 30px; }
+.shell .k-rep-line { width: 100%; height: auto; flex: 1; }
+.shell .k-rep-line line { stroke: var(--k-line); stroke-dasharray: 2 3; }
+.shell .k-rep-line polyline { fill: none; stroke: var(--k-blue); stroke-width: 1.6; stroke-linejoin: round; }
+.shell .k-rep-line circle { fill: #fff; stroke: var(--k-blue); stroke-width: 1.4; }
+.shell .k-rep-pie { flex: 1; display: flex; align-items: center; justify-content: center; gap: 22px; }
+.shell .k-rep-pie ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; font: 400 12.5px/1 var(--k-f); color: var(--k-t2); }
+.shell .k-rep-pie li i { display: inline-block; width: 8px; height: 8px; border-radius: 2px; margin-right: 7px; }
+/* Attio's stepped funnel: blue blocks that taper from one stage to the next. */
+.shell .k-rep-fun { display: grid; grid-template-columns: repeat(3, 1fr); gap: 3px; height: 190px; align-items: center; padding-top: 34px; position: relative; }
+.shell .k-rep-fun > div { position: relative; height: 100%; display: flex; align-items: center; }
+.shell .k-rep-fun > div i { width: 100%; height: 100%; background: var(--k-blue); clip-path: polygon(0 calc(50% - var(--h) / 2), 100% calc(50% - var(--h2) / 2), 100% calc(50% + var(--h2) / 2), 0 calc(50% + var(--h) / 2)); }
+.shell .k-rep-pill { position: absolute; top: -30px; left: 50%; transform: translateX(-50%); display: inline-flex; flex-direction: column; align-items: center; gap: 3px; font: 500 12px/1 var(--k-f); color: var(--k-t2); white-space: nowrap; }
+.shell .k-rep-pill em { font-style: normal; font-size: 10.5px; padding: 2px 6px; border-radius: 5px; background: var(--k-blue-soft, #eaf0ff); color: var(--k-blue); }
+@media (min-width: 900px) { .shell .k-rep.wide { grid-column: span 2; } }
+.shell .k-rep-fun { height: 150px; }
