@@ -55,3 +55,66 @@ PROPOSALS = (ak_hero_split('Proposals', 'A proposal that looks like you spent an
                  ('What do you need from me?', 'Your price book or a few recent quotes, how you scope a job, and a final check on everything that goes out.'),
                  ('Is this part of a package?', 'No. There are no packages. We build what your audit calls for.')])
              + CL + ak_js())
+
+
+# ---- v2 sections (Dec 1)
+def _xo_serif():
+    return ('<section class="xo-se"><div class="w xo-sei"><p class="xo-st">One number is a yes or a no. '
+            '<span>Three options turn it into which one.</span></p></div></section>')
+
+
+def _xo_builder():
+    # the proposal being built from an approved estimate: line items on the left, the three options decided by ticks
+    items = [('Remove and haul away the old one', 1, 1, 1), ('Standard materials', 1, 0, 0), ('Upgraded materials', 0, 1, 0), ('Premium materials', 0, 0, 1),
+             ('Add-on: gate hardware', 1, 1, 1), ('Add-on: post caps', 0, 1, 1), ('Add-on: stain and seal', 0, 0, 1), ('Two-year workmanship cover', 0, 1, 1)]
+    tick = lambda v: '<i class="y">&#10003;</i>' if v else '<i class="n">&ndash;</i>'
+    rows = ''.join('<div class="xob-r"><span>%s</span>%s%s%s</div>' % (t, tick(a), tick(b), tick(c)) for t, a, b, c in items)
+    body = ('<div class="xob"><div class="xob-l"><div class="xob-hd"><div><p>From estimate #1042</p><b>New install &middot; 14 Oak St</b><span>Jordan P. &middot; approved by you today</span></div>'
+            '<em class="ak-chip g">Ready to send</em></div><div class="xob-th"><span>What is included</span><b>Good</b><b class="k">Better</b><b>Best</b></div>%s'
+            '<div class="xob-ft"><span>Photos from the visit</span><div class="xob-ph"><i></i><i></i><i></i><i></i></div></div></div>'
+            '<div class="xob-rt"><p>Customer sees</p><div class="xob-pv"><b>Cinder Revenue</b><span>Proposal for Jordan P.</span><div class="xob-o"><u>Good</u><u class="k">Better</u><u>Best</u></div>'
+            '<div class="xob-ln"><i></i><i></i><i class="s"></i></div><div class="xob-btn">Accept Better</div></div>'
+            '<div class="xob-ck">%s<span>Your terms and logo added</span></div><div class="xob-ck">%s<span>Scope in plain words</span></div><div class="xob-ck">%s<span>You check it before it goes</span></div></div></div>'
+            % (rows, ak_ic('check', 'g'), ak_ic('check', 'g'), ak_ic('check', 'g')))
+    win = aw('Quotes', 'Quotes &nbsp;/&nbsp; <b>Proposal for Jordan P.</b>', body, aw_btn('Preview') + aw_btn('Send proposal', True), frame='win')
+    return ('<section class="xo-bw"><div class="w xo-bwh">%s</div><div class="w xo-bwv">%s</div></section>'
+            % (ak_h('Built from the estimate you already approved.', 'Your items, your photos, three ways to say yes.', cls='c'), win))
+
+
+def _xo_track():
+    # after it is sent: a timeline drawn as a line with the moments on it
+    ev = [('Tue 4:10 PM', 'Sent', 'Proposal sent by text and email', 'b', 4), ('Tue 8:12 PM', 'Opened', 'Jordan opened it on a phone', 'b', 18),
+          ('Tue 8:15 PM', 'Better, viewed', 'Looked at Better for 3 minutes', 'p', 33), ('Wed 7:40 AM', 'Opened again', 'Forwarded to a partner, opened on a laptop', 'b', 52),
+          ('Wed 12:02 PM', 'Signed', 'Better, signed from a phone', 'g', 74), ('Wed 12:03 PM', 'Deposit and booking', 'Deposit requested, job on Thursday', 'g', 94)]
+    dots = ''.join('<div class="xot-d %s" style="left:%d%%"><i></i><em>%s</em><b>%s</b><span>%s</span></div>' % (c, x, t, a, b) for t, a, b, c, x in ev)
+    return ('<section class="xot"><div class="w xot-i"><div class="xot-h"><p class="xot-k">After you send it</p><h2>You see every step it takes.</h2>'
+            '<p>Opened, which option they lingered on, who else looked, and the moment it is signed. So any follow-up is timed, not guessed.</p></div>'
+            '<div class="xot-tl xjz-anim"><div class="xot-ln"><i></i></div>%s</div><p class="xot-ex">Example business, sample data</p></div></section>' % dots)
+
+
+PROPOSALS = (ak_hero_split('Proposals', 'A proposal that looks like you spent an hour on it.', 'An approved estimate becomes a clean proposal with scope, options and a way to say yes from a phone.', _xo_phone(), cls='xo-h')
+             + _xo_serif()
+             + ak_bigsplit('Two contractors, the same price.', 'The clearer proposal wins.', [
+                 ('Scope in plain words', 'What is included, what is not, and when.'), ('Options side by side', 'Good, better and best, so the choice is which, not whether.'),
+                 ('You see when it is opened', 'So the follow-up is timed, not guessed.')], _xo_vs())
+             + _xo_builder()
+             + ak_story('From three options to a signed job.', 'Scroll through one proposal.', [
+                 ('Three ways to say yes', 'Good, better and best, side by side, so the question is which, not whether.'),
+                 ('They pick one', 'They tap the one that fits, and it is marked as their pick.'),
+                 ('The scope is spelled out', 'What is included, what is not, and when. Nothing for them to wonder about.'),
+                 ('Signed from a phone', 'No printing, no scanning, no second visit.'),
+                 ('Straight onto the calendar', 'The deposit is requested and the job is booked.')], _xo_story_vis(), cls='xo-so')
+             + _xo_track()
+             + ak_cards('What it does when things are not simple.', 'Real situations owners ask about.', [
+                 ('search', 'b', 'Comparing three companies', 'A clearer proposal that makes the choice easy.'), ('chart', 'p', 'A job with phases', 'Each phase priced and timed.'),
+                 ('cash', 'o', 'They want to finance it', 'The monthly amount beside the total, if you offer financing.'), ('user', 'g', 'A partner who missed the visit', 'Everything they need to say yes without a second visit.'),
+                 ('msg', 'b', 'A question about scope', 'Answered in the proposal or passed to you.'), ('repeat', 'p', 'A change before signing', 'A new version, with the change shown.'),
+                 ('clock', 'o', 'Opened, no reply', 'A follow-up while it is fresh.'), ('check', 'g', 'Signed', 'Booked, with the deposit requested.')])
+             + ak_faq('Questions.', [
+                 ('Can it use my branding?', 'Yes. Your logo, your colours and your terms.'),
+                 ('Does it chase the proposal?', 'That is the Follow-up build. They work together.'),
+                 ('Can I change it before it goes out?', 'Yes. Nothing is sent until you have checked it, unless you tell us otherwise.'),
+                 ('What do you need from me?', 'Your price book or a few recent quotes, how you scope a job, and a final check on everything that goes out.'),
+                 ('Is this part of a package?', 'No. There are no packages. We build what your audit calls for.')])
+             + CL + ak_js()
+             + '<script>(function(){var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add("xjz-seen");io.unobserve(e.target)}})},{threshold:.35});document.querySelectorAll(".xot .xjz-anim").forEach(function(e){io.observe(e)})})();</script>')
