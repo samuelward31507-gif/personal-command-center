@@ -321,3 +321,14 @@ html body .pb-deal.is-late .pb-foot-k { color: var(--k-red-ink); }
 .cl-ob-card:focus-visible{outline:2px solid var(--k-blue);outline-offset:2px}
 .cl-wk-text{margin:0;white-space:pre-wrap;font:inherit;font-size:13px;line-height:1.5;color:var(--kx-4a4f57);background:var(--kx-f6f7f9);border-radius:10px;padding:10px 12px;max-height:180px;overflow:auto}
 .cl-ob-card .u-btn{align-self:flex-start}
+
+/* Dec 1 (Attio): prospect record drawer: blue Meeting booked, activity as a timeline */
+html body .ct-drawer .ct-out.is-win { background: var(--k-blue); color: #fff; box-shadow: none; }
+html body .ct-drawer .ct-out.is-win:hover { background: var(--k-blue-ink); }
+html body .ct-drawer .ct-log { position: relative; }
+html body .ct-drawer .ct-log::before { content: ""; position: absolute; left: 4px; top: 16px; bottom: 16px; width: 1px; background: var(--k-line2); }
+html body .ct-drawer .ct-log li { position: relative; padding: 10px 0 10px 22px; border-bottom: 0; }
+html body .ct-drawer .ct-log li::before { content: ""; position: absolute; left: 0; top: 15px; width: 9px; height: 9px; border-radius: 50%; background: var(--k-series-1); box-shadow: 0 0 0 3px var(--k-card); }
+html body .ct-drawer .ct-log li strong { font-weight: 500; }
+html body .ct-drawer .ct-log li strong .u-quiet { color: var(--k-g3); font-weight: 400; }
+html body .ct-drawer .ct-log li p { color: var(--k-ink2); }
