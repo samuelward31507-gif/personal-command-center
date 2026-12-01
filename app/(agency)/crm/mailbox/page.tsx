@@ -3,7 +3,6 @@ import Link from "next/link";
 import { useState, useEffect, useRef } from "react";
 import "./mailbox.css";
 import "../outreach-surface.css";
-import OutreachIllustration from "../outreach-illustration";
 
 type Draft = {
   id: string;
@@ -218,7 +217,6 @@ export default function DraftInbox() {
             Review the next email, edit the wording, or let Autopilot send it.
           </p>
         </div>
-        <OutreachIllustration/>
         <div className="mb-tools">
           <a href="/api/gmail/connect">Add Gmail inbox</a>
           <Link href="/crm/email#autopilot">Sending settings ↗</Link>

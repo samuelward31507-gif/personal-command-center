@@ -207,3 +207,5 @@ html body .mb-message .mb-tools button:first-child:hover:not(:disabled) { backgr
 html body .mb-delivery { border-left: 2px solid var(--k-blue); background: var(--k-blue-tint); border-radius: 0 6px 6px 0; padding: 7px 12px; color: var(--k-blue-ink); }
 html body .mb-window aside { background: var(--k-side); }
 html body .mb-window aside h2 span { background: var(--k-wash); color: var(--k-g2); }
+/* margin:auto in the flex column centred the page vertically; keep it horizontal only */
+html body .mb-page { margin: 0 auto; width: 100%; }

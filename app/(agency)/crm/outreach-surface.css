@@ -58,3 +58,11 @@
  .ow-stages a {padding:13px 8px}
  .ow-stages small {font-size:10px}
 }
+/* Dec 1 (Attio): Email drafts header is a plain page header, no gradient or illustration */
+html body .mb-page .mb-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap; padding: 0 0 16px; border: 0; border-bottom: 1px solid var(--k-line); border-radius: 0; background: none; margin-bottom: 18px; }
+html body .mb-page .mb-head h1 { margin: 0 0 4px; font: 600 20px/26px var(--k-ff); letter-spacing: -.02em; color: var(--k-ink); }
+html body .mb-page .mb-head p { margin: 0; font-size: 14px; color: var(--k-g2); }
+html body .mb-head .mb-tools { display: flex; gap: 8px; margin: 0; }
+html body .mb-head .mb-tools a { display: inline-flex; align-items: center; height: 30px; padding: 0 10px; border: 1px solid var(--k-line2); border-radius: 7px; background: var(--k-card); color: var(--k-ink); font: 500 13px/1 var(--k-ff); }
+html body .mb-head .mb-tools a:first-child { background: var(--k-blue); border-color: var(--k-blue); color: #fff; }
+html body .mb-page .mb-window { box-shadow: none; }

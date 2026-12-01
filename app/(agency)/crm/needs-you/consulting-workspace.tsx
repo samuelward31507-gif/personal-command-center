@@ -3,8 +3,8 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import "../outreach-desk/desk.css";
-import OutreachIllustration from "../outreach-illustration";
 import "../outreach-surface.css";
+import "./email-outreach.css";
 
 const views = {
   Sales: {
@@ -25,7 +25,6 @@ const views = {
 } as const;
 
 export default function ConsultingWorkspace() {
-  const [name, setName] = useState<keyof typeof views>("Sales");
   const [stats, setStats] = useState<{ total: number; sent: number; replies: number; inboxes: number; enabled: boolean; bookings: { contactId: string; startsAt: string; company: string }[] } | null>(null);
   const due = stats?.total ?? null;
   useEffect(() => {
@@ -36,31 +35,41 @@ export default function ConsultingWorkspace() {
       .catch(() => {});
     return () => controller.abort();
   }, []);
-  const view = views[name];
-  return <section className="od-launch" aria-label="Consulting workspace">
-    <div className="ow-summary">
-      <div className="ow-intro"><Link className="ow-state" href="/crm/email#autopilot"><i data-on={stats?.enabled && !!stats.inboxes}/>{stats ? stats.enabled ? stats.inboxes ? "Autopilot enabled" : "Connect an inbox" : "Autopilot off" : "Autopilot settings"} ↗</Link>
-        <h2>Email outreach</h2>
-        <p className="ow-connections">{stats ? `${stats.inboxes} connected inbox${stats.inboxes === 1 ? "" : "es"}` : "Loading outreach activity…"}</p>
-      </div><OutreachIllustration/>
-    </div>
-    <div className="ow-stages">
-      <Link href="/crm/email"><span><i aria-hidden="true">↗</i>Emails sent</span><strong>{stats?.sent ?? "—"}</strong><small>Last 24 hours</small></Link>
-      <Link href="/crm/email#replies"><span><i aria-hidden="true">↩</i>Replies received</span><strong>{stats?.replies ?? "—"}</strong><small>Last 24 hours</small></Link>
-      <Link href="/crm/calendar"><span><i aria-hidden="true">✓</i>Audits booked</span><strong>{stats?.bookings.length ?? "—"}</strong><small>Last 7 days</small></Link>
-    </div>
-    {stats && <div className="ow-bookings">
-      <div><h3>Booked after email outreach</h3><small>Cal.com audit bookings from contacts you emailed before they booked.</small></div>
-      {stats.bookings.length ? <ul>{stats.bookings.slice(0,3).map((booking,index)=><li key={booking.contactId + booking.startsAt + index}><Link href={`/crm?contact=${booking.contactId}`}>{booking.company} ↗</Link><time dateTime={booking.startsAt}>{new Date(booking.startsAt).toLocaleString(undefined,{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"})}</time></li>)}</ul> :
-        <p>No matching bookings this week.</p>}
-      {stats.replies > 0 && <Link className="ow-review" href="/crm/email#replies">Review recent replies →</Link>}
+  const sent = stats?.sent ?? 0, replies = stats?.replies ?? 0, booked = stats?.bookings.length ?? 0;
+  const pct = (a: number, b: number) => (b ? Math.round((a / b) * 100) : 0);
+  const steps = [
+    { k: "Emails sent", n: sent, sub: "Last 24 hours", href: "/crm/email", rate: "" },
+    { k: "Replies", n: replies, sub: "Last 24 hours", href: "/crm/email#replies", rate: sent ? `${pct(replies, sent)}% of sent` : "" },
+    { k: "Audits booked", n: booked, sub: "Last 7 days", href: "/crm/calendar", rate: replies ? `${pct(booked, replies)}% of replies` : "" },
+  ];
+  const top = Math.max(1, sent, replies, booked);
+  const status = stats ? stats.enabled ? stats.inboxes ? `Autopilot on · ${stats.inboxes} inbox${stats.inboxes === 1 ? "" : "es"}` : "Autopilot on · no inbox connected" : "Autopilot off" : "Loading…";
+  return <section className="eo" aria-label="Email outreach">
+    <header className="eo-head">
+      <div className="eo-title"><h2>Email outreach</h2><Link className="eo-chip" href="/crm/email#autopilot"><i data-on={!!stats?.enabled && !!stats?.inboxes} aria-hidden="true" />{status}</Link></div>
+      <div className="eo-actions">
+        <Link className="u-btn" href="/crm/email#autopilot">Sending settings</Link>
+        <Link className="u-btn u-btn-light" href="/crm/mailbox">{due ? `Review ${due} draft${due === 1 ? "" : "s"}` : "Email drafts"}</Link>
+      </div>
+    </header>
+    <div className="eo-figs">{steps.map(st => <Link key={st.k} href={st.href} className="eo-fig">
+      <span className="eo-k">{st.k}</span>
+      <strong className="eo-v">{stats ? st.n.toLocaleString("en-US") : "—"}</strong>
+      <span className="eo-bar" aria-hidden="true"><i style={{ width: `${(st.n / top) * 100}%` }} /></span>
+      <small>{st.rate ? `${st.rate} · ${st.sub.toLowerCase()}` : st.sub}</small>
+    </Link>)}</div>
+    {stats && <div className="eo-booked">
+      <div className="eo-sub"><h3>Booked after email outreach</h3><small>Cal.com audit bookings from contacts you emailed first</small></div>
+      {stats.bookings.length ? <ul>{stats.bookings.slice(0, 3).map((b, i) => <li key={b.contactId + b.startsAt + i}><Link href={`/crm?contact=${b.contactId}`}>{b.company}</Link><time dateTime={b.startsAt}>{new Date(b.startsAt).toLocaleString(undefined, { weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" })}</time></li>)}</ul>
+        : <p className="eo-empty">No bookings from email this week.</p>}
     </div>}
-    <div className="od-launchbar"><div className="od-tabs" role="group" aria-label="Work area">{(Object.keys(views) as (keyof typeof views)[]).map(key=><button key={key} type="button" aria-pressed={key===name} onClick={()=>setName(key)}>{key}</button>)}</div>
-      <Link href={`/crm/ask?q=${encodeURIComponent(view.question)}`}>{view.ask} ↗</Link></div>
-    <div className="od-shortcuts">{view.links.map(([title, desc, href]) =>
-      <Link key={href} href={href}><b>{title} <span aria-hidden="true">↗</span></b>
-        <small>{href === "/crm/mailbox" && due !== null ? (due ? `${due} ready for review` : "All caught up") : desc}</small>
-      </Link>)}</div>
-    <div className="od-launchbar od-foot"><Link href="/crm/relationships">Relationships and follow-ups →</Link><Link href="/crm/relationships?view=revenue">Source performance →</Link></div>
+    <footer className="eo-foot">
+      <span className="eo-foot-k">Ask Cinder</span>
+      {(Object.keys(views) as (keyof typeof views)[]).map(key => <Link key={key} href={`/crm/ask?q=${encodeURIComponent(views[key].question)}`}>{views[key].ask}</Link>)}
+      <span className="eo-foot-sp" />
+      <Link href="/crm/outbound">Other channels</Link>
+      <Link href="/crm/relationships">Follow-ups</Link>
+      <Link href="/crm/relationships?view=revenue">Source performance</Link>
+    </footer>
   </section>;
 }
