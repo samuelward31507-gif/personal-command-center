@@ -11,6 +11,8 @@ const TRIES = ["How do I send a quote?", "Who owes me money?", "How do estimates
 export function Assist({ api, project, toast, owner, open, setOpen, showTrigger }: { api: Api; project: string; toast: Toast; owner: string; open: boolean; setOpen: React.Dispatch<React.SetStateAction<boolean>>; showTrigger: boolean }) {
   const [q, setQ] = useState(""), [msgs, setMsgs] = useState<Msg[]>([]), [busy, setBusy] = useState(false);
   const list = useRef<HTMLDivElement>(null), input = useRef<HTMLTextAreaElement>(null);
+  // The sidebar's Ask Cinder entry opens the chat too.
+  useEffect(() => { const o = () => setOpen(true); window.addEventListener("cinder-ask", o); return () => window.removeEventListener("cinder-ask", o); }, []);
   useEffect(() => { const k = (e: KeyboardEvent) => { if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "j") { e.preventDefault(); setOpen(o => !o); } else if (e.key === "Escape") setOpen(false); }; addEventListener("keydown", k); return () => removeEventListener("keydown", k); }, [setOpen]);
   useEffect(() => { if (open) setTimeout(() => input.current?.focus(), 60); }, [open]);
   useEffect(() => { list.current?.scrollTo({ top: list.current.scrollHeight, behavior: "smooth" }); }, [msgs, busy]);

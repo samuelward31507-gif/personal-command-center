@@ -1139,3 +1139,14 @@ button.k-hl-c { cursor: pointer; transition: background var(--k-fast) var(--k-ea
 .shell .cal-now::before { background: #e5484d !important; }
 .shell .btn.ink:not(.k-btn) { background: var(--k-blue) !important; border-color: var(--k-blue) !important; color: #fff !important; }
 .shell .btn.ink:not(.k-btn):hover { background: #1f5fd6 !important; }
+
+/* Ask Cinder lives in the sidebar on desktop, like Attio's "Ask Attio": nothing floats over the page. Phones keep the button. */
+.shell .k-ask-side { margin-top: 6px; }
+.shell .k-ask-side svg { color: var(--k-blue); }
+@media (min-width: 900px) { .shell .k-ask-fab { display: none !important; } }
+@media (max-width: 899px) { .shell .k-ask-side { display: none; } }
+
+/* Settings > Account team rows: everything on one line, Remove quiet until hovered. */
+.shell li > .acts-row:has(.tm-rm) { align-items: center !important; }
+.shell .acts-row .tm-rm { box-shadow: none !important; border-color: transparent !important; background: transparent !important; color: var(--k-t3) !important; }
+.shell .acts-row .tm-rm:hover { color: var(--k-red, #e5484d) !important; background: color-mix(in srgb, #e5484d 8%, #fff) !important; }

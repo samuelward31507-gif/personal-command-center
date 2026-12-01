@@ -399,6 +399,7 @@ export default function CinderApp() {
         {d.businesses.length > 1 && <select value={project} aria-label="Business" onChange={e => { setProject(e.target.value); void load(e.target.value); }}>{d.businesses.map(b => <option key={b.project_id} value={b.project_id}>{b.name}</option>)}</select>}
       </div>
       <button type="button" className="k-search" onClick={() => setSheet("cmd")}><Icon name="search" size={14} /><span>Search</span><kbd>⌘K</kbd></button>
+      {!crew && <button type="button" className="k-search k-ask-side" onClick={() => window.dispatchEvent(new Event("cinder-ask"))}><Icon name="bolt" size={14} /><span>Ask Cinder</span><kbd>⌘J</kbd></button>}
       {(() => { const item = (s: typeof SECTIONS[number]) => { const on = here === s.k, n = counts[s.k];
           return <button key={s.k} type="button" className={"k-ri" + (on ? " on" : "")} aria-current={on ? "page" : undefined} onClick={() => goTab(s.k)}>
             {s.c ? <span className="k-obj" style={{ background: s.c }}><Icon name={s.ic} size={11} /></span> : <Icon name={s.ic} size={16} />}<span>{s.l}</span>{n ? <em className={s.k === "inbox" ? "hot" : ""}>{n}</em> : null}</button>; };
