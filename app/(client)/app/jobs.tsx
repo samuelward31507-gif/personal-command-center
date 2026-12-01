@@ -135,6 +135,12 @@ export function JobsScreen({ d, biz, project, api, toast, reload, go, wide, view
     try { await api("/api/app/act", { p: project, action: "setup", setup: { views: JSON.stringify(list) } }); toast(msg); await reload(); }
     catch (e) { toast(e instanceof Error ? e.message : "Didn't save.", true); }
   };
+  // A list picked in the sidebar opens here with its view applied.
+  useEffect(() => {
+    const open = () => { let n: string | null = null; try { n = sessionStorage.getItem("cinder-open-view"); sessionStorage.removeItem("cinder-open-view"); } catch { /* private */ }
+      if (n && saved.some(v => v.name === n)) void pickView("v:" + n); };
+    open(); window.addEventListener("cinder-open-view", open); return () => window.removeEventListener("cinder-open-view", open);
+  }, [saved]); // eslint-disable-line react-hooks/exhaustive-deps
   const pickView = async (k: string) => {
     if (k === "all") { setViewName("all"); setQ(""); setSrc("any"); setLane("all"); setWho("all"); return; }
     if (k === "+save") {

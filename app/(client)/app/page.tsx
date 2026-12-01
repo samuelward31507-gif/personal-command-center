@@ -409,7 +409,12 @@ export default function CinderApp() {
         ];
         return groups.filter(group => group.items.length).map(group => <div className="k-rail-group" key={group.title}>
           <div className="k-rail-lbl">{group.title}</div><div className="k-nav">{group.items.map(item)}</div>
-        </div>); })()}
+        </div>).concat((() => { // Lists, after Attio's: the business's saved views, one click opens Jobs filtered.
+          let lists: { name: string }[] = []; try { const v = JSON.parse(String(d.setup?.views ?? "[]")); if (Array.isArray(v)) lists = v; } catch { /* none */ }
+          return lists.length && !crew ? [<div className="k-rail-group" key="lists"><div className="k-rail-lbl">Lists</div><div className="k-nav">{lists.slice(0, 8).map(l =>
+            <button key={l.name} type="button" className="k-ri" onClick={() => { try { sessionStorage.setItem("cinder-open-view", l.name); } catch { /* private */ } goTab("jobs"); window.dispatchEvent(new Event("cinder-open-view")); }}>
+              <Icon name="table" size={15} /><span>{l.name}</span></button>)}</div></div>] : [];
+        })()); })()}
       <div className="k-rail-sp" />
       {!crew && !office && <div className="k-nav">
         <button type="button" className={"k-ri" + (here === "system" ? " on" : "")} aria-current={here === "system" ? "page" : undefined} onClick={() => goTab("system")}><Icon name="gear" size={16} /><span>Settings</span>{d.unreadFromSam ? <em className="hot">{d.unreadFromSam}</em> : null}</button>
