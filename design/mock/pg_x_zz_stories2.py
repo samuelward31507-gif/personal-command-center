@@ -16,10 +16,34 @@ ST_ANSWERING = ak_story('A missed call, start to finish.', 'You never touch your
 
 # ---- After hours: one night
 def _xhs_vis():
-    ev = [('9:41 PM', 'Jordan P. booked Thu 2 PM', 'g', 1), ('11:40 PM', 'Dana R. water leak, passed to you', 'o', 2), ('1:22 AM', 'Sales call screened out', '', 2), ('5:58 AM', 'Owen B. moved to Tuesday', 'b', 3)]
-    rows = ''.join('<div class="xhs-e w%d"><em>%s</em><span class="%s">%s</span></div>' % (w, t, c, x) for t, x, c, w in ev)
-    return ('<div class="xhs"><div class="xhs-sky"></div><div class="xhs-moon"></div><div class="xhs-sun"></div><p class="xhs-t"><span class="a">6:00 PM &middot; closed</span><span class="b">7:00 AM &middot; open</span></p>'
-            '<div class="xhs-ev">%s</div><div class="xhs-sum"><b>While you slept</b><span>2 booked &middot; 1 urgent passed to you &middot; 1 screened out</span><em>Example business, sample data</em></div></div>' % rows)
+    # a night sky with a moon travelling an arc, a big clock that follows the scroll, and the night's events arriving as notifications
+    ev = [('9:41 PM', 'msg', 'b', 'Jordan P.', 'Missed call, texted back', 'Booked Thu 2 PM', 'g', 1),
+          ('11:40 PM', 'bolt', 'o', 'Dana R.', 'Water through the ceiling', 'Passed to you', 'o', 2),
+          ('1:22 AM', 'phone', '', 'Unknown caller', 'Sales call', 'Screened out', '', 2),
+          ('5:58 AM', 'cal', 'g', 'Owen B.', 'Asked to move Monday', 'Moved to Tue', 'b', 3)]
+    cards = ''.join('<div class="xhn-n w%d"><i class="xhn-ic">%s</i><div><p><b>%s</b><em>%s</em></p><span>%s</span></div><u class="ak-chip %s">%s</u></div>'
+                    % (w, ak_ic(ic, c), n, t, x, cc, r) for t, ic, c, n, x, r, cc, w in ev)
+    clock = ''.join('<b class="t%d">%s</b>' % (k, t) for k, t in enumerate(['6:00 PM', '9:41 PM', '11:40 PM', '5:58 AM', '7:00 AM']))
+    stars = ''.join('<i style="left:%d%%;top:%d%%;animation-delay:%.1fs"></i>' % (x, y, d) for x, y, d in [(8,12,0),(22,30,.7),(35,8,1.4),(52,22,.3),(64,10,1.1),(78,28,.5),(90,14,1.8),(14,44,.9),(70,40,1.6),(44,36,.2)])
+    pins = ''.join('<i class="xhn-pin p%d" style="left:%.1f%%"></i>' % (k, x) for k, x in enumerate([28.5, 43.8, 56.9, 91.6]))
+    return ('<div class="xhn"><div class="xhn-sky"></div><div class="xhn-day"></div><div class="xhn-st">%s</div>'
+            '<div class="xhn-top"><p class="xhn-l"><span class="a">Closed</span><span class="b">Open</span></p><div class="xhn-clk">%s</div>'
+            '<div class="xhn-k"><span><b class="kb">2</b>booked</span><span><b>1</b>urgent</span><span><b>0</b>missed</span></div></div>'
+            '<div class="xhn-arc"><svg viewBox="0 0 400 90" preserveAspectRatio="none"><path d="M4 86 Q200 -40 396 86"/></svg><i class="xhn-moon"></i><i class="xhn-sun"></i>%s'
+            '<p class="xhn-ax"><span>6 PM</span><span>12 AM</span><span>7 AM</span></p></div>'
+            '<div class="xhn-ns">%s</div>%s'
+            '<div class="xhn-sum">%s<div><b>Good morning. Last night, handled.</b><span>2 booked &middot; 1 urgent passed to you &middot; 1 screened out</span></div></div>'
+            '<p class="xhn-ex">Example business, sample data</p></div>' % (stars, clock, pins, cards, _xhn_bars(), ak_ic('msg', 'b')))
+
+
+def _xhn_bars():
+    # messages per hour, 6 PM to 7 AM; each bar shows once the night reaches it
+    v = [5, 7, 6, 8, 4, 3, 2, 1, 1, 1, 2, 3, 6]
+    st = [1, 1, 1, 1, 2, 2, 2, 2, 3, 3, 3, 3, 3]
+    bars = ''.join('<i class="b%d" style="--v:%.2f"></i>' % (s_, x / 8.0) for x, s_ in zip(v, st))
+    return '<div class="xhn-bc"><p><b>Messages tonight</b><span>by hour</span></p><div class="xhn-bs">%s</div></div>' % bars
+
+
 ST_AFTER = ak_story('One night, while you sleep.', 'Scroll from close to open.', [
     ('6 PM: you close', 'The phone, the website and your messages keep coming in.'), ('9:41 PM', 'A missed call gets a text back and books Thursday.'),
     ('11:40 PM', 'Something urgent reaches you. Everything else waits for morning.'), ('5:58 AM', 'A customer moves their visit without calling you.'),

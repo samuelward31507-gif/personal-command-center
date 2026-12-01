@@ -69,6 +69,22 @@ def _xj_floor():
     return '<svg class="xj-floor" viewBox="0 0 1200 200" preserveAspectRatio="none" aria-hidden="true">%s%s</svg>' % (o, sq)
 
 
+def _xj_devs():
+    # the crew's phone taps a status; the customer's phone gets the text. data-a on .xj-iso is 2,1,0 as the chapters pass
+    btn = lambda k, t, ic: '<div class="xjd-b xjdk%d">%s<span>%s</span><em>Tap</em></div>' % (k, ak_ic(ic, 'b'), t)
+    crew = ('<div class="xjd-ph xjd-cr"><div class="xjd-sb"><span>9:12</span><span>Crew app</span></div><div class="xjd-job"><p>Today &middot; 2 of 4</p><b>14 Oak St</b><span>Fence repair &middot; Jordan P.</span>'
+            '<div class="xjd-map"><i class="r"></i><i class="t"></i><i class="h"></i></div></div>'
+            + btn(0, 'On the way', 'truck') + btn(1, 'Arrived, starting', 'tool') + btn(2, 'Job done', 'check')
+            + '<div class="xjd-cam">%s<span>3 photos added</span></div></div>' % ak_ic('cam', 'p'))
+    m = lambda k, t, x, extra='': '<div class="xjd-m xjdm%d"><p>%s</p>%s<em>%s</em></div>' % (k, x, extra, t)
+    cust = ('<div class="xjd-ph xjd-cu"><div class="xjd-sb"><span>9:12</span><span>Messages</span></div><div class="xjd-who"><i>C</i><b>Cinder Revenue</b></div>'
+            + m(0, '9:12 AM', 'Hi Jordan, Sam is on the way. About 20 minutes.', '<div class="xjd-eta"><i></i><span>Sam &middot; 20 min away</span></div>')
+            + m(1, '9:34 AM', 'Sam has arrived and is starting on your fence now.')
+            + m(2, '12:05 PM', 'All done. Photos of the finished work and your invoice are below.', '<div class="xjd-ph3"><i></i><i></i><i></i></div><div class="xjd-inv"><span>Invoice #2041</span><b>Pay $1,850</b></div>')
+            + '<div class="xjd-rp">Great, thank you</div></div>')
+    return '<div class="xj-iso xjd" data-a="2">%s<div class="xjd-arr"><i></i></div>%s<p class="xjd-ex">Example business, sample data</p></div>' % (crew, cust)
+
+
 def _xj_page():
     words = ['On the way', 'Arrived', 'Started', 'Photos', 'Done', 'Paid']
     giant = ''.join('<span class="xj-gw" data-k="%d">%s<sup>[%02d]</sup></span>' % (k, w, k + 1) for k, w in enumerate(words))
@@ -106,7 +122,7 @@ def _xj_page():
         '<section class="xj-s xj-end" data-tab="2"><div class="w xj-in"><h2 class="xj-serif">Every job, told as it happens<i class="xj-u">_</i></h2>%s</div>%s</section>'
         '<nav class="xj-tabs" aria-label="Story"><a href="#" data-t="0">STORY <em>[01]</em></a><a href="#" data-t="1">UPDATES <em>[02]</em></a><a href="#" data-t="2">RESULT <em>[03]</em></a></nav>'
         '</div>'
-        % (_xj_route(), ak_cta(), globe, giant, ch, _xj_stack(), _SRC['hcp'][1], squares, ak_cta(), _xj_floor()))
+        % (_xj_route(), ak_cta(), globe, giant, ch, _xj_devs(), _SRC['hcp'][1], squares, ak_cta(), _xj_floor()))
 
 
 def _xj_js():
