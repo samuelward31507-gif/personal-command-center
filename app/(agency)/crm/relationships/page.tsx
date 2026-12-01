@@ -36,6 +36,17 @@ const destinations: Record<string, [string, string]> = {
   meeting: ["Open calendar", "/crm/calendar"],
   task: ["Open tasks", "/crm/tasks"],
 };
+const KIND: Record<string, string> = { invoice: "Invoice", revenue: "Payment", deal: "Deal", renewal: "Renewal", task: "Task", approval: "Approval", milestone: "Milestone", project: "Project", meeting: "Meeting", activity: "Activity", email: "Email" };
+/** "Overdue 13 days", "Due today", "Due in 9 days" against today's date. */
+function dueLabel(due: string | null): [string, string] {
+  if (!due) return ["", ""];
+  const t = new Date(); t.setHours(0, 0, 0, 0);
+  const d = Math.round((Date.parse(due + "T00:00:00") - t.getTime()) / 86400000);
+  if (Number.isNaN(d)) return ["", ""];
+  if (d < 0) return [`Overdue ${-d} day${d === -1 ? "" : "s"}`, "is-late"];
+  if (d === 0) return ["Due today", "is-today"];
+  return [`Due in ${d} day${d === 1 ? "" : "s"}`, d <= 7 ? "is-soon" : ""];
+}
 export default async function Relationships({
   searchParams,
 }: {
@@ -138,6 +149,25 @@ export default async function Relationships({
             Signed setup fees exclude recurring retainers. Invoiced totals use
             numbered invoices. Collections include recorded payments.
           </p>
+          {groups.length > 0 && (() => {
+            const top = Math.max(1, ...groups.map((g) => Number(g.invoiced) || 0), ...groups.map((g) => Number(g.collected) || 0));
+            return (
+              <div className="rel-chart" aria-label="Invoiced and collected by source">
+                <div className="rel-legend"><span><i className="is-inv" />Invoiced</span><span><i className="is-col" />Collected</span><span>Meetings per reply</span></div>
+                {groups.map((g) => (
+                  <div key={g.source + g.channel} className="rel-bars">
+                    <span className="rel-src">{g.source}<small>{g.channel}</small></span>
+                    <span className="rel-track">
+                      <i className="is-inv" style={{ width: `${((Number(g.invoiced) || 0) / top) * 100}%` }} />
+                      <i className="is-col" style={{ width: `${((Number(g.collected) || 0) / top) * 100}%` }} />
+                    </span>
+                    <span className="rel-v">{money(g.collected)}</span>
+                    <span className="rel-rate">{Number(g.replies) ? `${Math.round((Number(g.meetings) / Number(g.replies)) * 100)}%` : "—"}</span>
+                  </div>
+                ))}
+              </div>
+            );
+          })()}
           <div className="rel-scroll">
             <table>
               <thead>
@@ -193,6 +223,15 @@ export default async function Relationships({
                   </tr>
                 ))}
               </tbody>
+              {groups.length > 1 && (
+                <tfoot>
+                  <tr>
+                    <th>Total</th>
+                    {(["replies", "meetings", "wins"] as const).map((k) => <td key={k}>{groups.reduce((a, g) => a + (Number(g[k]) || 0), 0)}</td>)}
+                    {(["setup", "invoiced", "collected"] as const).map((k) => <td key={k}>{money(groups.reduce((a, g) => a + (Number(g[k]) || 0), 0))}</td>)}
+                  </tr>
+                </tfoot>
+              )}
             </table>
           </div>
           {!groups.length && (
@@ -231,15 +270,15 @@ export default async function Relationships({
             <p>{[p.source, p.channel, p.metric].filter(Boolean).join(" · ")}</p>
           )}
           {p.company && <p>Company · {p.company}</p>}
-          {rows.slice(0, 40).map((r) => (
-            <article key={r.kind + r.id}>
-              <div>
-                <small>
-                  {r.display_date} · {r.kind} · {r.state.replaceAll("_", " ")}
-                  {r.due ? " · Due " + r.due_date : ""}
-                </small>
+          {rows.slice(0, 40).map((r) => {
+            const [due, dueTone] = dueLabel(r.due ? r.due_date : null);
+            return (
+            <article key={r.kind + r.id} className={"rel-row is-" + r.kind}>
+              <span className="rel-kind"><i aria-hidden="true" />{KIND[r.kind] ?? r.kind}</span>
+              <div className="rel-body">
                 <h3>{r.title}</h3>
                 <div className="rel-meta">
+                  <span className="rel-state">{r.state.replaceAll("_", " ")}</span>
                   {r.person && (
                     <Link
                       href={href({ view: "history", contact: r.contact_id })}
@@ -252,9 +291,7 @@ export default async function Relationships({
                       {r.company}
                     </Link>
                   )}
-                  {["invoice", "revenue", "renewal", "deal"].includes(
-                    r.kind,
-                  ) && <b>{money(r.amount)}</b>}
+                  <small>Logged {r.display_date}</small>
                 </div>
                 {r.detail && (
                   <details>
@@ -271,9 +308,11 @@ export default async function Relationships({
                     />
                   )}{" "}
                 {r.kind === "deal" && !r.detail && (
-                  <p>No next step recorded.</p>
+                  <p className="rel-missing">No next step recorded.</p>
                 )}
               </div>
+              <span className={"rel-due " + dueTone}>{due}</span>
+              <b className="rel-amt">{["invoice", "revenue", "renewal", "deal"].includes(r.kind) ? money(r.amount) : ""}</b>
               <div className="rel-actions">
                 {destinations[r.kind] && (
                   <Link href={destinations[r.kind][1]}>
@@ -314,7 +353,8 @@ export default async function Relationships({
                 )}
               </div>
             </article>
-          ))}
+            );
+          })}
           {!rows.length && <p>No matching records in this view.</p>}
           <footer>
             {page > 0 && (

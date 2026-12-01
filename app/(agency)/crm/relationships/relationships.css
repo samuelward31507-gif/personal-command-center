@@ -134,3 +134,84 @@
   padding-left: 12px;
   border-left: 2px solid var(--desk-edge);
 }
+
+/* Dec 1 (Attio): typed record rows with relative due dates, underline tabs, source chart with totals */
+/* margin:auto in a flex column centred short views vertically; keep it horizontal only */
+html body .rel-page { margin: 0 auto; padding: 18px 24px 40px; color: var(--k-ink); }
+html body .crm-shell-main > main.rel-page h1, html body .rel-page h1 { margin: 0; font-size: 20px; line-height: 26px; letter-spacing: -.02em; }
+html body .rel-page > header p { margin: 4px 0 0; font-size: 14px; color: var(--k-g2); }
+html body .rel-page nav { gap: 2px; padding: 0; margin-top: 14px; border-bottom: 1px solid var(--k-line); }
+html body .rel-page nav a { padding: 9px 10px; border-radius: 0; color: var(--k-g2); text-decoration: none; font-weight: 500; font-size: 13.5px; box-shadow: inset 0 -2px 0 transparent; }
+html body .rel-page nav a:hover { color: var(--k-ink); background: transparent; }
+html body .rel-page nav a[aria-current="page"] { color: var(--k-ink); background: transparent; box-shadow: inset 0 -2px 0 var(--k-ink); }
+html body .rel-page .rel-review { margin-top: 10px; font-size: 13px; color: var(--k-g2); }
+html body .rel-page h2 { font-size: 15px; line-height: 20px; margin: 18px 0 10px; }
+html body .rel-search input { height: 32px; border-color: var(--k-line2); border-radius: 7px; }
+html body .rel-search button { height: 32px; border-color: var(--k-line2); border-radius: 7px; }
+html body .rel-page article.rel-row { display: grid; grid-template-columns: 104px minmax(0, 1fr) 124px 92px minmax(0, 400px); align-items: start; gap: 14px; padding: 12px 8px; border-bottom: 1px solid var(--k-line); }
+html body .rel-page article.rel-row:first-of-type { border-top: 1px solid var(--k-line); }
+html body .rel-page article.rel-row:hover { background: var(--k-side); }
+html body .rel-kind { display: inline-flex; align-items: center; gap: 7px; justify-self: start; margin-top: 1px; padding: 1px 8px; border: 1px solid var(--k-line2); border-radius: 999px; font: 500 12px/18px var(--k-ff); color: var(--k-ink2); white-space: nowrap; }
+html body .rel-kind i { width: 7px; height: 7px; border-radius: 50%; background: var(--k-g4, #c9cbd0); }
+html body .is-invoice .rel-kind i, html body .is-revenue .rel-kind i { background: var(--k-green); }
+html body .is-deal .rel-kind i { background: var(--k-series-8); }
+html body .is-renewal .rel-kind i { background: var(--k-series-4); }
+html body .is-task .rel-kind i { background: var(--k-series-1); }
+html body .is-approval .rel-kind i { background: var(--k-series-2); }
+html body .is-milestone .rel-kind i, html body .is-project .rel-kind i { background: var(--k-series-6); }
+html body .is-meeting .rel-kind i { background: var(--k-stage-meeting-booked); }
+html body .rel-page .rel-body h3 { font: 500 14px/20px var(--k-ff); letter-spacing: -.005em; }
+html body .rel-page .rel-meta { margin-top: 3px; gap: 4px 10px; font-size: 12.5px; }
+html body .rel-page .rel-meta a { color: var(--k-ink2); text-decoration: underline; text-decoration-color: var(--k-line2); text-underline-offset: 3px; }
+html body .rel-page .rel-meta small { color: var(--k-g3); }
+html body .rel-state { padding: 0 6px; border-radius: 4px; background: var(--k-wash); color: var(--k-g2); font-size: 12px; line-height: 18px; text-transform: capitalize; }
+html body .is-invoice .rel-state, html body .is-milestone .rel-state { text-transform: capitalize; }
+html body .rel-page .rel-body details { margin-top: 6px; font-size: 13px; color: var(--k-g2); }
+html body .rel-page .rel-missing { margin: 6px 0 0; font-size: 12.5px; color: var(--k-red-ink); }
+html body .rel-due { font: 500 13px/20px var(--k-ff); color: var(--k-g2); white-space: nowrap; }
+html body .rel-due.is-late { color: var(--k-red-ink); }
+html body .rel-due.is-today { color: var(--k-ink); }
+html body .rel-due.is-soon { color: #8a5a00; }
+html body .rel-amt { font: 500 13.5px/20px var(--k-ff); text-align: right; font-variant-numeric: tabular-nums; color: var(--k-ink); }
+html body .rel-page .rel-actions { justify-content: flex-end; gap: 6px; }
+html body .rel-page .rel-actions a { display: inline-flex; align-items: center; height: 28px; padding: 0 9px; border: 1px solid var(--k-line2); border-radius: 7px; color: var(--k-ink); text-decoration: none; font-weight: 500; font-size: 12.5px; background: var(--k-card); }
+html body .rel-page .rel-actions a:hover { background: var(--k-wash); }
+html body .rel-page .rel-actions button { height: 28px; padding: 0 9px; border: 0; border-radius: 7px; background: transparent; color: var(--k-g2); font-size: 12.5px; font-weight: 500; }
+html body .rel-page .rel-actions button:hover { background: var(--k-wash); color: var(--k-ink); }
+html body .rel-chart { margin: 14px 0 22px; padding: 16px 18px; border: 1px solid var(--k-line2); border-radius: 10px; background: var(--k-card); }
+html body .rel-legend { display: flex; gap: 16px; margin-bottom: 10px; font-size: 12.5px; color: var(--k-g2); }
+html body .rel-legend span { display: inline-flex; align-items: center; gap: 6px; }
+html body .rel-legend span:last-child { margin-left: auto; }
+html body .rel-legend i { width: 10px; height: 10px; border-radius: 2px; }
+html body .rel-bars { display: grid; grid-template-columns: 150px minmax(0, 1fr) 96px 64px; align-items: center; gap: 12px; padding: 7px 0; }
+html body .rel-src { font: 500 13.5px/18px var(--k-ff); color: var(--k-ink); }
+html body .rel-src small { margin-left: 6px; font-weight: 400; color: var(--k-g3); }
+html body .rel-track { position: relative; height: 14px; border-radius: 3px; background: var(--k-wash); }
+html body .rel-track i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 3px; }
+html body .rel-track i.is-inv, html body .rel-legend .is-inv { background: #c9d8fb; }
+html body .rel-track i.is-col, html body .rel-legend .is-col { background: var(--k-series-1); }
+html body .rel-track i.is-col { top: 3px; bottom: 3px; }
+html body .rel-v, html body .rel-rate { font: 500 13px/18px var(--k-ff); text-align: right; font-variant-numeric: tabular-nums; }
+html body .rel-rate { color: var(--k-g2); }
+html body .rel-page table th, html body .rel-page table td { height: 36px; padding: 0 10px; border-bottom-color: var(--k-line); font-size: 13.5px; }
+html body .rel-page thead th { font-weight: 500; font-size: 13px; color: var(--k-g2); }
+html body .rel-page td a, html body .rel-page tbody th a { color: var(--k-ink); text-decoration: none; }
+html body .rel-page td a:hover, html body .rel-page tbody th a:hover { color: var(--k-blue); text-decoration: underline; }
+html body .rel-page tfoot :is(th, td) { font-weight: 600; border-bottom: 0; border-top: 1px solid var(--k-line2); }
+@media (max-width: 1000px) {
+  html body .rel-page article.rel-row { grid-template-columns: minmax(0, 1fr) auto; gap: 6px 12px; }
+  html body .rel-kind { grid-column: 1 / -1; }
+  html body .rel-body { grid-column: 1 / -1; }
+  html body .rel-actions { grid-column: 1 / -1; justify-content: flex-start; }
+  html body .rel-amt { text-align: right; }
+  html body .rel-bars { grid-template-columns: 110px minmax(0, 1fr) 80px; }
+  html body .rel-rate, html body .rel-legend span:last-child { display: none; }
+}
+@media (max-width: 767px) { html body .rel-page { padding: 64px 16px 32px; } }
+@media (max-width: 767px) {
+  html body .rel-page nav { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+  html body .rel-page nav a { white-space: nowrap; flex: none; }
+  html body .rel-search { flex-wrap: nowrap; }
+  html body .rel-search input { flex: 1; width: auto; }
+  html body .rel-page .rel-actions, html body .rel-page .rel-actions form { justify-content: flex-start; }
+}

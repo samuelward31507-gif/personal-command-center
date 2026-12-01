@@ -95,3 +95,18 @@ html body .ob-toast { position: fixed; left: 50%; bottom: 24px; z-index: 60; tra
 }
 @media (prefers-reduced-motion: reduce) { html body .ob-r, html body .ob-b, html body .ob-loop a { transition: none; } }
 @media (max-width: 767px) { html body .ob-page .td8-live { max-width: 100%; overflow: hidden; } html body .ob-page .td8-live-t { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; } }
+
+/* Dec 1 (Attio): loop carry-through rates, colored step numbers, reply chips by kind, blue primary */
+html body .ob-loop .r { display: block; margin-top: 4px; font: 400 12px/16px var(--k-ff); color: var(--k-g3); font-variant-numeric: tabular-nums; }
+html body .ob-loop li:nth-child(1) .k i { background: var(--k-stage-new); color: #fff; }
+html body .ob-loop li:nth-child(2) .k i { background: var(--k-stage-qualified); color: var(--k-ink); }
+html body .ob-loop li:nth-child(3) .k i { background: var(--k-stage-contacted); color: #fff; }
+html body .ob-loop li:nth-child(4) .k i { background: var(--k-stage-interested); color: #fff; }
+html body .ob-loop li:nth-child(5) .k i { background: var(--k-stage-meeting-booked); color: #fff; }
+html body .ob-tag.is-interested, html body .ob-tag.is-meeting, html body .ob-tag.is-referral { background: var(--k-green-tint, #e7f7ef); color: var(--k-green-ink, #0b7a52) !important; }
+html body .ob-tag.is-question { background: #fff4dc; color: #8a5a00 !important; }
+html body .ob-tag.is-not_interested, html body .ob-tag.is-not_now { background: var(--k-wash); color: var(--k-g2) !important; }
+html body .ob-b.p { background: var(--k-blue); }
+html body .ob-b.p:hover { background: var(--k-blue-ink); }
+@media (max-width: 767px) { html body .ob-loop .r { display: none; } }
+html body .ob-cap i { background: var(--k-series-1); }

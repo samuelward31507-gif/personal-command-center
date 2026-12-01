@@ -23,3 +23,43 @@
 .od-shortcuts{display:grid;grid-template-columns:repeat(3,1fr)}.od-shortcuts a{padding:14px 16px}.od-shortcuts a+a{border-left:1px solid var(--line,#e2e5e9)}.od-shortcuts b,.od-shortcuts small{display:block}.od-shortcuts b{font-size:15px}.od-shortcuts b span{color:#87909b}.od-shortcuts small{margin-top:4px;color:var(--muted,#626b76)}
 @media(max-width:750px){.od-work{grid-template-columns:1fr}.od-work>aside{max-height:225px;border-right:0;border-bottom:1px solid #e2e5e9}.od-head{align-items:start;flex-direction:column}.od-fields,.od-evidence{grid-template-columns:1fr}.od-shortcuts{grid-template-columns:1fr}.od-shortcuts a+a{border-left:0;border-top:1px solid var(--line,#e2e5e9)}}
 .od-next{padding:20px clamp(18px,3vw,32px);border-top:1px solid var(--line,#e2e5e9)}.od-next button{margin-top:12px;border:1px solid #c5cbd3;border-radius:6px;background:white;color:#222831;padding:8px 12px;font-size:14px}
+/* Dec 1 (Attio): record layout with a context side panel, timeline, grey selection with a blue edge, blue primary */
+html body .od-head h1{font:600 24px/1.2 var(--k-display,var(--k-ff));letter-spacing:-.02em;margin:0 0 4px}
+html body .od-head p{font-size:14px;color:var(--k-g2)}
+html body .od-work{border-color:var(--k-line2);border-radius:10px;align-items:stretch}
+html body .od-work>aside{background:var(--k-side);border-right-color:var(--k-line);max-height:none}
+html body .od-person{padding:8px 9px;gap:10px;border-radius:7px}
+html body .od-person b{font:500 13.5px/18px var(--k-ff);color:var(--k-ink)}
+html body .od-person small{font:400 12px/16px var(--k-ff);color:var(--k-g3)}
+html body .od-person:hover{background:var(--k-wash)}
+html body .od-person[aria-pressed=true]{background:var(--k-wash);box-shadow:inset 2px 0 0 var(--k-blue)}
+html body .od-person[aria-pressed=true] b{color:var(--k-ink)}
+html body .od-avatar{border-radius:7px;background:var(--k-blue-tint);color:var(--k-blue-ink);border:0;font:600 12px/1 var(--k-ff)}
+html body .od-detail{display:grid;grid-template-columns:minmax(0,1fr) minmax(260px,340px);align-content:start}
+html body .od-recordhead{grid-column:1/-1;background:var(--k-card);padding:20px 28px}
+html body .crm-app-shell .od-recordhead h2,html body .od-recordhead h2{font-size:20px;line-height:1.25;letter-spacing:-.015em;margin:2px 0}
+html body .od-compose{grid-column:1;padding:22px 28px}
+html body .od-next{grid-column:1;padding:20px 28px;border-top-color:var(--k-line)}
+html body .od-evidence{grid-column:2;grid-row:2/span 3;display:block;border-top:0;border-left:1px solid var(--k-line);background:var(--k-side);padding:22px 22px}
+html body .od-evidence>section+section{margin-top:26px;padding-top:20px;border-top:1px solid var(--k-line)}
+html body .od-shell h3{font:600 14px/20px var(--k-ff);letter-spacing:-.01em;margin:0 0 12px;color:var(--k-ink)}
+html body .od-facts{display:grid;grid-template-columns:86px minmax(0,1fr);gap:10px 12px;margin:0}
+html body .od-facts dt{font:400 12.5px/19px var(--k-ff);color:var(--k-g3)}
+html body .od-facts dd{margin:0;font:400 13.5px/19px var(--k-ff);color:var(--k-ink);overflow-wrap:anywhere}
+html body .od-deal{display:flex;align-items:center;justify-content:space-between;gap:8px}
+html body .od-stage{display:inline-flex;align-items:center;gap:6px;padding:1px 8px;border:1px solid var(--k-line2);border-radius:999px;background:var(--k-card);font:500 12px/18px var(--k-ff);color:var(--k-ink2);text-transform:capitalize;white-space:nowrap}
+html body .od-stage i{width:7px;height:7px;border-radius:50%}
+html body .od-task{display:block;text-decoration:underline;text-decoration-color:var(--k-line2);text-underline-offset:3px}
+html body .od-sub{margin:20px 0 10px;font:500 12.5px/16px var(--k-ff);color:var(--k-g2)}
+html body .od-timeline{list-style:none;margin:0;padding:0;position:relative}
+html body .od-timeline:before{content:"";position:absolute;left:4px;top:8px;bottom:8px;width:1px;background:var(--k-line2)}
+html body .od-timeline li{position:relative;display:grid;gap:2px;padding:0 0 14px 20px}
+html body .od-timeline li:last-child{padding-bottom:0}
+html body .od-timeline small{font:400 12px/16px var(--k-ff);color:var(--k-g3)}
+html body .od-timeline span{font:400 13.5px/19px var(--k-ff);color:var(--k-ink);text-transform:none}
+html body .od-dot{position:absolute;left:0;top:4px;width:9px;height:9px;border-radius:50%;background:var(--k-g4,#c9cbd0);box-shadow:0 0 0 3px var(--k-side)}
+html body .od-dot.is-email{background:var(--k-series-1)}html body .od-dot.is-call{background:var(--k-series-5)}html body .od-dot.is-sms,html body .od-dot.is-text{background:var(--k-series-2)}html body .od-dot.is-linkedin{background:var(--k-series-6)}
+html body .od-shell .od-primary{background:var(--k-blue);border-color:var(--k-blue);color:#fff;height:32px;padding:0 12px;border-radius:7px}
+html body .od-shell .od-primary:hover:not(:disabled){background:var(--k-blue-ink)}
+@media(max-width:1100px){html body .od-detail{grid-template-columns:1fr}html body .od-evidence{grid-column:1;grid-row:auto;border-left:0;border-top:1px solid var(--k-line)}}
+@media(max-width:767px){html body .od-shell{padding:64px 16px 24px}html body .od-recordhead,html body .od-compose,html body .od-next,html body .od-evidence{padding-left:16px;padding-right:16px}}

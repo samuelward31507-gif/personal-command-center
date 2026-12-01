@@ -112,11 +112,14 @@ function Composer({ record, onDirty }: { record: Context; onDirty: (dirty: boole
       <label>Action<input value={taskTitle} onChange={e=>setTaskTitle(e.target.value)} maxLength={240} placeholder="Review proposal feedback" /></label>
       <label>Due locally<input type="datetime-local" value={due} onChange={e=>setDue(e.target.value)} /></label></div>
       <button type="button" onClick={schedule} disabled={busy || !taskTitle.trim() || !due}>Create linked task</button></section>
-    <div className="od-evidence"><section><h3>Record context</h3>{record.notes && <p>{record.notes}</p>}
-      {record.latestAudit?.verdict && <p>{record.latestAudit.verdict}</p>}
-      {record.deals.map(d=><p key={d.id}><Link href={`/crm/deals/${d.id}`}>{d.title}</Link> · {d.stage}</p>)}
-      {nextTasks.slice(0,3).map(t=><p key={t.id}><Link href="/crm/tasks">{t.title}</Link></p>)}
-      {activity.slice(0,3).map((a,i)=><p key={i}><small>{new Date(a.at).toLocaleDateString()} · {a.channel}</small><br/>{a.notes || a.outcome.replaceAll("_"," ")}</p>)}
+    <div className="od-evidence"><section><h3>Record context</h3>
+      <dl className="od-facts">
+        {record.notes && <><dt>Notes</dt><dd>{record.notes}</dd></>}
+        {record.latestAudit?.verdict && <><dt>Research</dt><dd>{record.latestAudit.verdict}</dd></>}
+        {record.deals.length > 0 && <><dt>{record.deals.length === 1 ? "Deal" : "Deals"}</dt><dd>{record.deals.map(d=><span key={d.id} className="od-deal"><Link href={`/crm/deals/${d.id}`}>{d.title}</Link><span className="od-stage"><i style={{background:`var(--k-stage-${d.stage.replace("_","-")}, var(--k-g4))`}}/>{d.stage.replaceAll("_"," ")}</span></span>)}</dd></>}
+        {nextTasks.length > 0 && <><dt>Open tasks</dt><dd>{nextTasks.slice(0,3).map(t=><Link key={t.id} href="/crm/tasks" className="od-task">{t.title}</Link>)}</dd></>}
+      </dl>
+      {activity.length > 0 && <><h4 className="od-sub">Recent activity</h4><ol className="od-timeline">{activity.slice(0,3).map((a,i)=><li key={i}><i className={"od-dot is-"+a.channel} aria-hidden="true"/><small>{new Date(a.at).toLocaleDateString(undefined,{month:"short",day:"numeric"})} · {a.channel}</small><span>{a.notes || a.outcome.replaceAll("_"," ")}</span></li>)}</ol></>}
       {!record.notes && !record.latestAudit && !record.deals.length && !activity.length && !nextTasks.length && <p>No recorded activity yet.</p>}</section>
       <section><h3>Saved drafts</h3>{historyError && <p role="alert">{historyError}</p>}{!saved.length && !historyError && <p>No drafts saved for this contact yet.</p>}{saved.map(d=><details key={d.id}><summary>{d.title}</summary><p className="od-pre">{d.content}</p>{Object.entries(channels).filter(([,v])=>d.title.startsWith(v[0]+" · ")).map(([k])=><Link key={k} href={`/crm/outreach-desk/handoff?contact=${record.id}&draft=${d.id}&channel=${k}`}>Review delivery →</Link>)}</details>)}</section></div>
   </div>;

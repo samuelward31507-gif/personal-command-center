@@ -194,7 +194,10 @@ export default function OutboundPage() {
         ["Reply", d?.loop.replies, d && d.loop.interested ? `${d.loop.interested} interested` : d?.loop.replies === 1 ? "reply" : "replies", null],
         ["Book", d?.loop.booked, d?.loop.booked === 1 ? "meeting" : "meetings", "/crm/calendar"],
       ].map(([k, v, cap, href], i) => {
-        const inner = <><span className="k"><i>{i + 1}</i>{k}</span><span className="v">{v ?? "—"}<small>{cap}</small></span></>;
+        // How much of the step before carried through: graded out of found, replies out of touches, meetings out of replies.
+        const l = d?.loop, pct = (a: number, b: number) => b ? `${Math.round((a / b) * 100)}%` : "—";
+        const rate = !l ? "" : i === 1 ? `${pct(l.gradeA, l.found)} of found` : i === 3 ? `${pct(l.replies, l.touches)} of touches` : i === 4 ? `${pct(l.booked, l.replies)} of replies` : i === 2 ? `${l.gradeA ? (l.touches / l.gradeA).toFixed(1) : "—"} per grade A` : "from the lead finder";
+        const inner = <><span className="k"><i>{i + 1}</i>{k}</span><span className="v">{v ?? "—"}<small>{cap}</small></span><span className="r">{rate}</span></>;
         return <li key={String(k)} className={i === 2 ? "on" : ""}>{href ? <Link href={String(href)}>{inner}</Link> : <div>{inner}</div>}</li>;
       })}
     </ol>
@@ -270,7 +273,7 @@ export default function OutboundPage() {
           {replies.slice(0, 5).map(m => {
             const key = "m" + m.id, on = sel?.col === "mail" && sel.id === m.id, cat = CATEGORY[m.category] ?? CATEGORY.other, draft = drafts[key];
             return <div key={key} className={`ob-r${on ? " sel" : ""}`} onClick={() => !on && setSel({ col: "mail", id: m.id })}>
-              <div className="rt"><b>{m.from}</b><span className={`ob-tag${cat.hot ? " hot" : ""}`}>{cat.label}</span></div>
+              <div className="rt"><b>{m.from}</b><span className={`ob-tag${cat.hot ? " hot" : ""} is-${m.category in CATEGORY ? m.category : "other"}`}>{cat.label}</span></div>
               <div className="rs">{m.summary || m.subject}</div>
               {on && <>
                 <div className="ob-quote">{m.snippet}</div>
@@ -288,7 +291,7 @@ export default function OutboundPage() {
           })}
           {gmail?.connected && <>
             <div className="ob-lab"><span>In the sequence</span><span>{seq.total} {seq.total === 1 ? "person" : "people"}</span></div>
-            <div className="ob-seq" aria-hidden="true">{(["intro", "follow_up", "breakup"] as const).map((k, i) => <i key={k} style={{ flexGrow: Math.max(seq[k], seq.total ? 0 : 1), background: ["var(--kx-1c1d1f)", "var(--kx-8a919c)", "var(--kx-d3d8df)"][i] }} />)}</div>
+            <div className="ob-seq" aria-hidden="true">{(["intro", "follow_up", "breakup"] as const).map((k, i) => <i key={k} style={{ flexGrow: Math.max(seq[k], seq.total ? 0 : 1), background: ["var(--k-series-1)", "var(--k-series-2)", "var(--k-series-4)"][i] }} />)}</div>
             <div className="ob-seqk"><span>First · {seq.intro}</span><span>Follow-up · {seq.follow_up}</span><span>Last · {seq.breakup}</span></div>
             {seq.due > 0 && <p className="ob-due">{seq.due} follow-up{seq.due === 1 ? "" : "s"} due. {autopilot?.enabled ? "Autopilot sends them on its next run." : <Link href="/crm/email">Send them on the Email page</Link>}</p>}
           </>}

@@ -198,3 +198,12 @@
 
 .mb-delivery { margin-top: 12px; border-left: 3px solid #b4a4eb; padding: 5px 10px; color: #544575; font-size: 13px; line-height: 1.5; }
 .mb-confirm { color: #236651; background: #ecf7f1; border-radius: 7px; padding: 10px 14px; overflow-wrap: anywhere; }
+
+/* Dec 1 (Attio): grey selected row with a blue edge, blue send, neutral Autopilot note */
+html body .mb-row[aria-pressed="true"] { background: var(--k-wash); box-shadow: inset 2px 0 var(--k-blue); }
+html body .mb-row:hover:not([aria-pressed="true"]) { background: var(--k-side); }
+html body .mb-message .mb-tools button:first-child { background: var(--k-blue); border-color: var(--k-blue); color: #fff; }
+html body .mb-message .mb-tools button:first-child:hover:not(:disabled) { background: var(--k-blue-ink); border-color: var(--k-blue-ink); }
+html body .mb-delivery { border-left: 2px solid var(--k-blue); background: var(--k-blue-tint); border-radius: 0 6px 6px 0; padding: 7px 12px; color: var(--k-blue-ink); }
+html body .mb-window aside { background: var(--k-side); }
+html body .mb-window aside h2 span { background: var(--k-wash); color: var(--k-g2); }
