@@ -216,3 +216,11 @@ html body .dl-call .dl-dock { border-radius: 12px; border-color: var(--k-line2);
   html body .dl-call .dl-score > div:nth-child(4) { display: block; }
   html body .dl-call .dl-score .u-meter { width: 100%; max-width: 140px; }
 }
+/* Phones: thumb-size tap targets, and the answer panel lands below the floating menu button when scrolled to. */
+@media (max-width: 900px) {
+  html body .dl-call .dl-say { scroll-margin-top: 72px; }
+  html body .dl-call .dl-ifs button, html body .dl-call .dl-if { min-height: 38px; padding: 0 12px; font-size: 14px; }
+  html body .dl-call .dl-more { min-height: 32px; display: inline-flex; align-items: center; }
+  html body .dl-call .dl-say-x { min-height: 40px; }
+  html body .dl-call .dl-fork-btn { min-height: 44px; }
+}

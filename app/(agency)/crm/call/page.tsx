@@ -144,6 +144,11 @@ export default function CallModePage() {
   const play = SCRIPTS[track];
   const playFirst = contact ? firstName(contact.name ?? "", contact.company ?? "") : "";
   useEffect(() => { setSay(null); setSide(null); }, [contact?.id]);
+  // On a phone the answer replaces the script far above the button you tapped: bring it into view so the tap visibly works.
+  useEffect(() => {
+    if (!say || typeof window === "undefined" || window.innerWidth > 900) return;
+    requestAnimationFrame(() => document.querySelector(".dl-call .dl-say")?.scrollIntoView({ block: "start", behavior: "smooth" }));
+  }, [say]);
   const matches = useMemo(() => {
     const t = search.trim().toLowerCase();
     if (t.length < 2) return [];
