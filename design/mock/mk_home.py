@@ -322,8 +322,9 @@ def _pv_stack():
     def dots_ring(cx, cy, r, n, rr=1.3):
         return ''.join('<circle class="dt" cx="%.1f" cy="%.1f" r="%.1f"/>' % (cx + r * _m.cos(2 * _m.pi * i / n), cy + r * _m.sin(2 * _m.pi * i / n), rr) for i in range(n))
     def inner(k):
-        if k == 0:   # getting found: a search radar, dotted rings
-            return ''.join('<circle class="dr" r="%d"/>' % r for r in (22, 40, 58, 76, 94)) + '<rect class="q" x="-5" y="-5" width="10" height="10"/>'
+        if k == 0:   # getting found: three search results on the plate, yours at the top
+            return (''.join('<rect class="%s" x="-84" y="%d" width="168" height="34" rx="6"/><path d="M-70 %d H%d M-70 %d H%d"/>' % ('ds' if i else 'q2', -78 + i * 50, -66 + i * 50, 20 - i * 14, -54 + i * 50, 50 - i * 10) for i in range(3))
+                    + '<rect class="q" x="-5" y="-66" width="10" height="10"/>')
         if k == 1:   # front desk: three lines in, one point answered
             return ('<rect class="fg" x="-100" y="-100" width="200" height="200"/>'
                     + ''.join('<path class="ln" d="M%d %d C%d %d %d %d 30 -10"/>' % (x, y, x / 2, y, 30, y / 2) for x, y in ((-104, -70), (-104, 30), (-40, 104)))
@@ -340,15 +341,15 @@ def _pv_stack():
             return '<path d="M-90 86 H90"/>' + ''.join('<rect class="%s" x="%d" y="%d" width="16" height="%d"/>' % ('q' if i == 6 else '', -84 + i * 25, 86 - h, h) for i, h in enumerate((30, 52, 40, 76, 62, 96, 130)))
         return ('<path d="M-60 -50 L40 -66 L58 44 L-44 62 Z"/><path class="ds" d="M-60 -50 L58 44 M40 -66 L-44 62"/>'
                 + ''.join('<circle class="nb" cx="%d" cy="%d" r="9"/><circle class="q" cx="%d" cy="%d" r="2.4"/>' % (x, y, x, y) for x, y in ((-60, -50), (40, -66), (58, 44), (-44, 62))))
-    pin = [(0, 0), (30, -10), (14, -35), (70, -4), (25, 15), (-30, 30), (78, -44), (40, -66)]
-    chip = ['SEARCH', 'REPLY &middot; 0:04', 'BOOKED', 'FOLLOWED UP', 'PAID', 'REVIEW', 'REPORT', 'YOURS']
+    pin = [(-60, -60), (30, -10), (14, -35), (70, -4), (25, 15), (-30, 30), (78, -44), (40, -66)]
+    chip = ['TOP OF THE SEARCH', 'REPLY &middot; 0:04', 'BOOKED', 'FOLLOWED UP', 'PAID', 'REVIEW', 'REPORT', 'YOURS']
     ys = [476 - k * 52 for k in range(8)]
     # the outline box draws itself around the finished stack at the very end, on Custom: four edges and two lids
     top, bot = ys[-1] - 46, ys[0] + 24
     rh = lambda y: 'M260 %d L412 %d L260 %d L108 %d Z' % (y - 60, y, y + 60, y)
     guides = ('<g class="bx"><path pathLength="1" d="%s"/><path pathLength="1" d="%s"/>%s</g>'
               % (rh(bot), rh(top), ''.join('<path pathLength="1" d="M%d %d V%d"/>' % (x, yb, yt) for x, yb, yt in ((108, bot, top), (412, bot, top), (260, bot + 60, top + 60), (260, bot - 60, top - 60)))))
-    grid = '<g class="gp">%s</g>' % ''.join('<path d="M%d -108 V108 M-108 %d H108"/>' % (v, v) for v in range(-72, 73, 36))
+    grid = '<g class="gp" clip-path="url(#pvc)">%s</g>' % ''.join('<path d="M%d -108 V108 M-108 %d H108"/>' % (v, v) for v in range(-72, 73, 36))
     plates = ''.join('<g class="pt8" style="--i:%d;--y:%d"><rect class="ed" x="-93.6" y="-93.6" width="216" height="216"/><rect class="pl" x="-108" y="-108" width="216" height="216"/>%s<g class="pin" clip-path="url(#pvc)">%s</g></g>' % (k, y, grid, inner(k)) for k, y in enumerate(ys))
     # raised blocks standing up out of each slab, so the things on it pop out in 3D like Attio's drawing
     def cube(lx, ly, y, sz, h):
@@ -358,7 +359,7 @@ def _pv_stack():
         poly = lambda *q: ' '.join('%.1f,%.1f' % t for t in q)
         return ('<polygon class="cl" points="%s"/><polygon class="cr2" points="%s"/><polygon class="ct" points="%s"/>'
                 % (poly(p4, p3, up(p3), up(p4)), poly(p3, p2, up(p2), up(p3)), poly(up(p1), up(p2), up(p3), up(p4))))
-    blocks = [[(0, 0, 7, 34)], [(30, -10, 6, 24), (-62, 40, 5, 12)], [(-64, -32, 9, 16), (-15, -3, 9, 26), (45, -62, 9, 20)],
+    blocks = [[(-60, -60, 7, 30)], [(30, -10, 6, 24), (-62, 40, 5, 12)], [(-64, -32, 9, 16), (-15, -3, 9, 26), (45, -62, 9, 20)],
               [(70, -4, 6, 22), (-60, -62, 4, 10)], [(25, 15, 15, 30), (-50, -40, 5, 12)], [(-30, 30, 6, 28), (40, -50, 4, 12)],
               [(74, 30, 7, 44), (49, 50, 7, 30), (24, 66, 7, 20)], [(-60, -50, 5, 18), (40, -66, 5, 26), (58, 44, 5, 14), (-44, 62, 5, 22)]]
     cubes = ''
@@ -784,7 +785,7 @@ transform:matrix(calc(1 - .296*var(--t)),calc(.278*var(--t)),calc(-.704*var(--t)
 .pv-d .pt8 .pin{opacity:calc(.32 + .68*var(--n))}.pv-d .cb8{--c:calc(var(--p,1) - var(--i)*.126 + .03);--q:clamp(0,calc(var(--c)*13),1);--n:clamp(0,calc(1 - max(var(--c) - .06,.06 - var(--c))*9),1);opacity:calc(var(--q)*(.18 + .82*var(--n)));transform:translateY(calc(-1px*((1 - var(--q))*90 + var(--n)*16)))}.pv-d .cb8 polygon{stroke:#fff;stroke-width:1;stroke-linejoin:round}.pv-d .cb8 .ct{fill:#2a2b2f}.pv-d .cb8 .cl{fill:#141416}.pv-d .cb8 .cr2{fill:#1d1e21}.pv-d .cb8:first-of-type{--q:1}.pv-d .pt8 .gp path{stroke-opacity:calc(.05 + .13*var(--n))}.pv-d .th{stroke:#4a4b50;stroke-dasharray:2 4}
 .pv-d .pt8:first-of-type{--q:1}.pv-d .cb8:first-of-type{--q:1}.pv-d .bx{--e:clamp(0,calc((var(--p,0) - .925)*15),1)}.pv-d .bx path{stroke:#fff;stroke-opacity:.34;vector-effect:none;stroke-width:.85;stroke-dasharray:1 1;stroke-dashoffset:calc(1 - var(--e));opacity:clamp(0,calc(var(--e)*6),1)}.pv-d .stk{transform:translateY(calc((var(--p,0) - 1)*175px));transition:transform .2s linear}.pv-d .pt8 .pin{opacity:calc(.32 + .68*max(var(--n),clamp(0,calc((var(--p,0) - .95)*20),1)*.75))}
 .pv-d .pt8>*{stroke-opacity:.7}.pv-d .pl{fill:rgba(16,16,16,calc(.55 + .4*var(--n)));stroke-opacity:calc(.34 + var(--n)*.66)}
-.pv-d .dt{fill:#fff;stroke:none}.pv-d .fg{fill:url(#pvg);stroke:none}.pv-d .fd{fill:url(#pvd);stroke:none}.pv-d .q{fill:#fff;stroke:none}.pv-d .ds{stroke-dasharray:2 5}.pv-d .nb{fill:#101010}.pv-d .ln{stroke-dasharray:3 4}.pv-d .dr{stroke-dasharray:0 7;stroke-linecap:round;stroke-width:2.2}.pv-d .pt8{will-change:transform,opacity}.pv-d .ed{fill:#0b0b0b;stroke-opacity:calc(.12 + var(--n)*.3)!important}.pv-d .chp{--c:calc(var(--p,1) - var(--i)*.126 + .03);opacity:clamp(0,calc(1 - max(var(--c) - .07,.05 - var(--c))*16),1);transform:translateY(calc((1 - clamp(0,calc(1 - max(var(--c) - .07,.05 - var(--c))*16),1))*8px))}.pv-d .chp path{stroke-opacity:.6}.pv-d .chp .cd{fill:#fff;stroke:none}.pv-d .chp .cr{fill:#101010;stroke:#fff;stroke-opacity:.75}.pv-d .chp text{opacity:1;fill:#fff;font:500 9.5px "Geist Mono",monospace;letter-spacing:.06em}
+.pv-d .dt{fill:#fff;stroke:none}.pv-d .fg{fill:url(#pvg);stroke:none}.pv-d .fd{fill:url(#pvd);stroke:none}.pv-d .q{fill:#fff;stroke:none}.pv-d .ds{stroke-dasharray:2 5}.pv-d .nb{fill:#101010}.pv-d .ln{stroke-dasharray:3 4}.pv-d .dr{stroke-dasharray:0 7;stroke-linecap:round;stroke-width:2.2}.pv-d .pt8{will-change:transform,opacity}.pv-d .q2{fill:rgba(255,255,255,.1);stroke:#fff;stroke-opacity:.9!important}.pv-d .ed{fill:#0b0b0b;stroke-opacity:calc(.12 + var(--n)*.3)!important}.pv-d .chp{--c:calc(var(--p,1) - var(--i)*.126 + .03);opacity:clamp(0,calc(1 - max(var(--c) - .07,.05 - var(--c))*16),1);transform:translateY(calc((1 - clamp(0,calc(1 - max(var(--c) - .07,.05 - var(--c))*16),1))*8px))}.pv-d .chp path{stroke-opacity:.6}.pv-d .chp .cd{fill:#fff;stroke:none}.pv-d .chp .cr{fill:#101010;stroke:#fff;stroke-opacity:.75}.pv-d .chp text{opacity:1;fill:#fff;font:500 9.5px "Geist Mono",monospace;letter-spacing:.06em}
 .pv-d text{--c:calc(var(--p,1) - var(--i)*.126 + .03);fill:#fff;stroke:none;font:500 9.5px "Geist Mono",monospace;letter-spacing:.06em;opacity:clamp(0,calc(1 - max(var(--c) - .06,.06 - var(--c))*14),1)}
 .pv-d text:first-of-type{opacity:calc(clamp(0,calc(var(--p,1)*16 - .6),1)*clamp(0,calc(1 - max(var(--c) - .06,.06 - var(--c))*14),1))}
 .pv-e{display:flex;align-items:center;justify-content:space-between;gap:24px;flex-wrap:wrap;padding:clamp(56px,6vw,110px) var(--pad) clamp(90px,9vw,170px);box-sizing:border-box}.pv-e p{margin:0;font-size:14.5px;color:#7f8187}
