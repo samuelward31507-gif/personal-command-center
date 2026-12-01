@@ -13,12 +13,26 @@ def _xq_quote():
     steps = [['wait', 700]] + sum([[['add', '.r%d' % k, 'on', 650]] for k in range(4)], []) + [
         ['move', '.xq-ok', 900], ['click', '.xq-ok'], ['add', '.xq-q', 'ok', 0], ['text', '.xq-qh .ak-chip', 'Approved', 0], ['text', '.xq-ok', 'Approved', 2600]]
     return ak_play(inner, steps, cls='xq-pl')
+
+def _xq_serif():
+    return ('<section class="xq-se"><div class="w xq-sei"><p class="xq-st">A package asks you to fit it. '
+            '<span>A plan is built to fit you, so the quote only covers what your business needs.</span></p></div></section>')
+
+
+def _xq_vs():
+    names = ['Missed-call text back', 'Website chat', 'Booking', 'Reminders', 'Estimates', 'Proposals', 'Follow-up', 'Invoices', 'Reviews', 'Campaigns', 'Local search', 'Reports']
+    pick = {0, 6, 8}
+    pk = ''.join('<div class="xqv-t%s"><span>%s</span><em>%s</em></div>' % (' on' if k in pick else '', n, 'Used' if k in pick else 'Paid for, unused') for k, n in enumerate(names))
+    pl = ''.join('<div class="xqv-p"><i>%s</i><span>%s</span><em>From your audit</em></div>' % (ak_ic('check', 'g'), names[k]) for k in sorted(pick))
+    return ('<section class="xqv"><div class="w xqv-i"><div class="xqv-h"><p class="xqv-k">Why there is no package</p><h2>You pay for what the audit found.</h2>'
+            '<p>A bundle prices in the things you will never switch on. Your plan lists only what your audit found, and the quote covers only that.</p></div>'
+            '<div class="xqv-g"><div class="xqv-c"><p class="xqv-l">A typical package</p><div class="xqv-ts">%s</div></div>'
+            '<div class="xqv-c on"><p class="xqv-l g">Your plan</p><div class="xqv-ps">%s</div><div class="xqv-q"><b>Quote</b><span>Priced for these builds only</span></div></div></div>'
+            '<p class="xqv-ex">Illustration, example business</p></div></section>' % (pk, pl))
+
+
 PRICING = (ak_hero_center('How pricing works', 'No packages.<br>A plan for your business.', 'There are no prices on this site because there is no package to buy. The audit finds what is costing you, and the quote covers only that.', below=_xq_quote(), cls='xq-h')
-           + ak_steps('From audit to quote.', 'Nothing starts until you say yes.', [
-               ('Free audit', 'Fifteen minutes with Sam. We look at how leads, quotes and jobs move through your business.'),
-               ('Written plan', 'You get the list of what we would build and why, in plain words.'),
-               ('Quote for that plan', 'Priced for those builds only. Nothing you do not need.'),
-               ('You decide', 'Say yes, change it, or keep the plan and do it yourself.')])
+           + _xq_serif() + _xq_vs()
            + ak_grid4('What sets the price.', 'Four things, all visible in your plan.', [
                ('Scope', mc('Builds in the plan', 'Listed', '3 builds', mc_list([('Missed-call text back', 'Build 1'), ('Quote follow-up', 'Build 2'), ('Invoice reminders', 'Build 3')]), 'b'), 'How many builds', 'One fix costs less than a full front desk. The plan lists each one.'),
                ('Tools', mc('Connections', 'In the plan', '4 tools', mc_chips(['Google Calendar', 'Jobber', 'Gmail', 'Your phone line']), 'p'), 'What it connects to', 'Your calendar, your CRM, your phone line. More connections take more work.'),
