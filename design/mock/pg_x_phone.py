@@ -98,8 +98,13 @@ PHONE_AGENT = (_xp_hero()
                          _SRC['invoca'][0], _SRC['invoca'][1],
                          left='<p class="xp-src">Also: <a href="%s" rel="nofollow noopener" target="_blank">%s</a> &middot; <a href="%s" rel="nofollow noopener" target="_blank">%s</a></p>' % (_SRC['sd'][1], _SRC['sd'][0], _SRC['pmmag'][1], _SRC['pmmag'][0]), cls='xp-st')
                + _xp_trio() + _xp_tracks()
-               + ak_dark('Runs on', 'Your answers.', [('clock', 'Your hours.', 'When it picks up, and when it doesn&rsquo;t.'), ('tool', 'Your services.', 'What you do, and what you don&rsquo;t.'),
-                                                    ('pin', 'Your area.', 'The towns you cover.'), ('cal', 'Your calendar.', 'Real times, booked straight in.'), ('bolt', 'Your rules.', 'What counts as urgent.')], art='arc')
+               + ak_vgrid('Runs on', 'your answers.', [
+ (mc('Hours', 'Set by you', 'Mon to Sat', mc_bars([0, 9, 9, 9, 9, 9, 5], 'b', ['S', 'M', 'T', 'W', 'T', 'F', 'S']), 'b'), 'Your hours.', 'When it picks up, and when it doesn&rsquo;t.'),
+ (mc('Services', 'Yours', '3 of 5 on', mc_toggles([('Repairs', 1), ('New installs', 1), ('Small jobs', 0)]), 'g'), 'Your services.', 'What you do, and what you don&rsquo;t.'),
+ (mc('Area', 'Covered', 'Golden', mc_chips(['Golden', 'Arvada', 'Lakewood']), 'p'), 'Your area.', 'The towns you cover.'),
+ (mc('Calendar', 'Booked in', 'Wed 2:00 PM', mc_cal((0,), (9, 15, 16)), 'o'), 'Your calendar.', 'Real times, booked straight in.'),
+ (mc('Urgent', 'Passed to you', 'Water leak', mc_flow('Call', 'Your phone', 'r'), 'r'), 'Your rules.', 'What counts as urgent.'),
+ (mc('Your words', 'Yours', 'Sounds like you', mc_chat([('i', 'Do you come out on weekends?'), ('o', 'Saturdays, yes. Want this one?')]), 'b'), 'Your words.', 'Answers in the way you talk to customers.')], 3, dark=True)
                + _xp_tabs() + _xp_follow()
                + ak_faq('Questions.', [('Does it pretend to be a person?', 'No. It says it&rsquo;s an assistant for your business at the start of every call.'),
                                        ('Can someone reach me instead?', 'Yes. Ask for a person and it puts the call through, or books a call back if you can&rsquo;t take it.'),

@@ -88,13 +88,15 @@ def _xcr_change():
 
 
 def _xcr_cases():
-    it = [('phone', 'r', 'A call that should have booked', 'Flagged with where it slipped.'), ('cash', 'o', 'A price question handled badly', 'Shown, with a better answer.'),
-          ('repeat', 'p', 'The same objection every week', 'Named, with a way to answer it.'), ('star', 'g', 'A great call', 'Saved as an example for the team.'),
-          ('clock', 'b', 'A missed follow-up', 'Caught and sent to follow-up.'), ('flag', 'r', 'A rude or rushed call', 'Flagged to you privately.'),
-          ('user', 'p', 'A new hire&rsquo;s first calls', 'Reviewed more closely.'), ('chart', 'o', 'A lead source that sends poor calls', 'Shown, so you can change it.')]
-    c = ''.join('<div class="xcr-cc"><i>%s</i><b>%s</b><p>%s</p></div>' % (ak_ic(a, b), x, y) for a, b, x, y in it)
-    return ('<section class="xcr-cs"><div class="w">%s<div class="xcr-cg">%s</div></div></section>'
-            % (ak_h('What it does when things are not simple.', 'Real situations owners ask about.'), c))
+    return ak_vgrid('What it does when things are not simple.', 'Real situations owners ask about.', [
+        (mc('Tue 11:05', 'Flagged', 'Slipped at 1:42', mc_steps([('1:20', 'Price asked', 1), ('1:42', 'Financing asked', 1), ('1:55', 'Caller left', 0)], 'r'), 'r'), 'A call that should have booked', 'Flagged with where it slipped.'),
+        (mc('Price question', 'Better answer', 'Shown', mc_chat([('i', 'How much would it cost?'), ('o', 'Most run $400 to $900. Want a free look?')]), 'o'), 'A price question handled badly', 'Shown, with a better answer.'),
+        (mc('Objection', 'Every week', '&ldquo;Too expensive&rdquo;', mc_bars([3, 4, 3, 5], 'p', ['W1', 'W2', 'W3', 'W4']), 'p'), 'The same objection every week', 'Named, with a way to answer it.'),
+        (mc('Mon 9:14', 'Saved', 'Great call', mc_list([('Booked', 'Yes'), ('Price handled', 'Yes'), ('Shared with team', 'Yes')]), 'g'), 'A great call', 'Saved as an example for the team.'),
+        (mc('Thu 3:10', 'Caught', 'No callback', mc_flow('Missed', 'Follow-up', 'b'), 'b'), 'A missed follow-up', 'Caught and sent to follow-up.'),
+        (mc('Wed 4:50', 'Private', 'Rushed call', mc_doc('Note for you only', [88, 64, 40], 'PRIVATE', 'r'), 'r'), 'A rude or rushed call', 'Flagged to you privately.'),
+        (mc('New hire', 'Closer look', 'First 20 calls', mc_line([4, 5, 6, 6, 7, 8, 8], 'g'), 'g'), 'A new hire&rsquo;s first calls', 'Reviewed more closely.'),
+        (mc('Lead sources', 'Call quality', 'By source', mc_rows([('Google', 'Good', 85, 'g'), ('Referrals', 'Good', 90, 'g'), ('Lead site', 'Poor', 30, 'r')]), 'o'), 'A lead source that sends poor calls', 'Shown, so you can change it.')], 4)
 
 
 def _xcr_decide():

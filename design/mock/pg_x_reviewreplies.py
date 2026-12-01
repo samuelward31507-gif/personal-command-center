@@ -36,11 +36,15 @@ REVIEW_REPLIES = (ak_hero_center('Review replies', 'Every review gets a reply.<b
                       ('Before', 'Good reviews with no reply look ignored. A bad one with no reply looks true.'), ('The good ones, answered', 'A real thank-you under each, mentioning the job.'),
                       ('The hard one comes to you', 'A two-star goes to your phone with a draft before anything is posted.'), ('You approve, it posts', 'Calm, public, and in your words.'),
                       ('Every review answered', 'Including last year&rsquo;s.')], _xt_story_vis())
-                  + ak_cards('Every situation, and what happens.', 'Each handled the same way every time.', [
-                      ('star', 'g', 'A five-star review', 'A thank-you that mentions the actual job.'), ('msg', 'b', 'A review with no words', 'A short thanks.'),
-                      ('bell', 'o', 'A complaint', 'A calm public reply, and it comes to you first.'), ('search', 'p', 'Not a customer', 'Flagged to you, with how to report it.'),
-                      ('clock', 'b', 'Old reviews with no reply', 'Answered too, including last year&rsquo;s.'), ('globe', 'g', 'More than one site', 'Google first, others if they matter in your trade.'),
-                      ('user', 'o', 'A customer names a crew member', 'The reply thanks them by name.'), ('repeat', 'p', 'A review is edited', 'The reply is updated to match.')])
+                  + ak_vgrid('Every situation, and what happens.', 'Each handled the same way every time.', [
+ (mc('&#9733;&#9733;&#9733;&#9733;&#9733; Jordan P.', 'Replied', 'Thank-you', mc_chat([('i', 'Job looks great, crew was quick.'), ('o', 'Thanks Jordan, glad the new install works for you.')]), 'g'), 'A five-star review', 'A thank-you that mentions the actual job.'),
+ (mc('&#9733;&#9733;&#9733;&#9733;&#9733; No words', 'Replied', 'Short thanks', mc_chat([('o', 'Thank you, Kim. We appreciate it.')]), 'b'), 'A review with no words', 'A short thanks.'),
+ (mc('&#9733;&#9733; Mike T.', 'To you first', 'Complaint', mc_steps([('9:02', 'Review in', 1), ('9:03', 'Sent to you', 1), ('9:20', 'Calm reply posted', 1)], 'o'), 'o'), 'A complaint', 'A calm public reply, and it comes to you first.'),
+ (mc('&#9733; Unknown name', 'Flagged', 'Not a customer', mc_list([('In your records', 'No'), ('Jobs found', '0'), ('Next step', 'Report it')]), 'p'), 'Not a customer', 'Flagged to you, with how to report it.'),
+ (mc('Old reviews', 'Answered', '23 caught up', mc_bars([8, 6, 5, 4], 'b', ['2023', '2024', '2025', '2026']), 'b'), 'Old reviews with no reply', 'Answered too, including last year&rsquo;s.'),
+ (mc('Sites', 'Google first', '3 watched', mc_rows([('Google', '41', 100, 'b'), ('Facebook', '12', 30, 'p'), ('Yelp', '6', 15, 'o')]), 'g'), 'More than one site', 'Google first, others if they matter in your trade.'),
+ (mc('&#9733;&#9733;&#9733;&#9733;&#9733; Ana G.', 'Replied', 'Names Luis', mc_chat([('i', 'Luis was so careful in our home.'), ('o', 'Thank you Ana, we will pass that on to Luis.')]), 'o'), 'A customer names a crew member', 'The reply thanks them by name.'),
+ (mc('Edited review', 'Updated', '3 to 5 stars', mc_flow('3 stars', '5 stars', 'g'), 'p'), 'A review is edited', 'The reply is updated to match.')], 4)
                   + ak_faq('Questions.', [
                       ('Does anything post without me?', 'Only if you say so. You can approve every reply, or let good reviews post on their own and see the bad ones first.'),
                       ('Will replies sound like a robot?', 'No. They are written in your words and mention the job.'),

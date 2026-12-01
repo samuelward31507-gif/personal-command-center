@@ -2,7 +2,7 @@
 AKNEW.add('booking')
 _XB_DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri']
 _XB_JOBS = [(0, 1, 3, 'Pine Rd', 'Install', 'b'), (1, 0, 2, 'Elm Ave', 'Repair', 'o'), (1, 4, 2, 'Ash St', 'Estimate', 'p'),
-            (2, 2, 2, 'Cedar Ln', 'Repair', 'o'), (3, 0, 3, 'Maple Dr', 'Install', 'b'), (4, 1, 2, 'Hill St', 'Estimate', 'p'), (4, 4, 2, 'Lake Rd', 'Repair', 'o')]
+            (2, 2, 2, 'Birch Ln', 'Repair', 'o'), (3, 0, 3, 'Maple Dr', 'Install', 'b'), (4, 1, 2, 'Hill St', 'Estimate', 'p'), (4, 4, 2, 'Lake Rd', 'Repair', 'o')]
 _XB_OFFER = [(2, 5, 'Wed 1 PM'), (3, 6, 'Thu 2 PM'), (4, 6, 'Fri 2 PM')]
 def _xb_week(live=True):
     hours = ''.join('<i style="top:%.2f%%">%s</i>' % (k * 100 / 9, h) for k, h in enumerate(['8', '9', '10', '11', '12', '1', '2', '3', '4']))
@@ -37,7 +37,7 @@ def _xb_panel(kind):
 
 def _xb_story_vis():
     days = ''.join('<span>%s</span>' % d for d in _XB_DAYS)
-    base = [(0, 1, 3, 'Pine Rd', 'Install', 'b'), (2, 2, 2, 'Cedar Ln', 'Repair', 'o'), (4, 4, 2, 'Lake Rd', 'Repair', 'o')]
+    base = [(0, 1, 3, 'Pine Rd', 'Install', 'b'), (2, 2, 2, 'Birch Ln', 'Repair', 'o'), (4, 4, 2, 'Lake Rd', 'Repair', 'o')]
     new = [(1, 0, 2, 'Jordan P.', 'Estimate', 1), (3, 5, 2, 'Dana R.', 'Estimate', 1), (1, 4, 2, 'Owen B.', 'Estimate', 2), (3, 1, 2, 'Lena K.', 'Estimate', 2), (0, 5, 2, 'Chris M.', 'Estimate', 3), (4, 0, 2, 'Priya S.', 'Estimate', 3)]
     blk = lambda d, st, n, a, t, c, extra='': '<b class="xb-j %s %s" style="left:%.2f%%;top:%.2f%%;height:%.2f%%">%s<span>%s</span></b>' % (c, extra, d * 20, st * 100 / 9, n * 100 / 9 - 1.4, a, t)
     out = ''.join(blk(*b) for b in base)
@@ -58,11 +58,15 @@ BOOKING = (ak_hero_center('Booking', 'Booked on your calendar.<br>Without the ph
                ('Reminders go out', 'The night before, every booking gets a reminder they confirm with one letter.'),
                ('A full week', 'Drive time kept between jobs, and not one round of phone tag.')], _xb_story_vis(), cls='xbs-so')
            + ak_quote('56% of homeowners want a reminder the day before their appointment, and 69% want a confirmation the moment they book.', 'A booking is not done when they pick a time.', 'Housecall Pro', 'Homeowner survey', 'https://www.housecallpro.com/wp-content/uploads/2022/09/2020-consumer-survey-ebook.pdf')
-           + ak_cards('Built for the messy weeks.', 'The normal days and the awkward ones, each handled the same way every time.', [
-               ('repeat', 'b', 'A slot just opened', 'It is offered to the next lead who needs one.'), ('cal', 'p', 'They need to move it', 'They reply to the text and pick a new time.'),
-               ('user', 'o', 'Two people, one slot', 'The first to confirm gets it. The other gets the next.'), ('check', 'g', 'A job needing two visits', 'Both are booked together, in order.'),
-               ('pin', 'b', 'Far from your other jobs', 'Steered to a day you are already in that area.'), ('lock', 'p', 'A job that needs you', 'Only booked into your own calendar.'),
-               ('moon', 'o', 'Weekends and holidays', 'Only booked if you have opened them.'), ('clock', 'g', 'A time you do not have', 'It offers the closest ones instead.')])
+           + ak_vgrid('Built for the messy weeks.', 'The normal days and the awkward ones, each handled the same way every time.', [
+ (mc('Thu 2:00 PM', 'Refilled', 'Slot opened', mc_flow('Cancelled', 'Dana R.', 'g'), 'b'), 'A slot just opened', 'It is offered to the next lead who needs one.'),
+ (mc('Owen B.', 'Moved', 'Wed to Fri', mc_chat([('i', 'Can we move it to Friday?'), ('o', 'Fri 9:00 or 1:00?')]), 'p'), 'They need to move it', 'They reply to the text and pick a new time.'),
+ (mc('Fri 9:00 AM', 'First to confirm', 'Two people', mc_list([('Kim L.', 'Booked'), ('Ana G.', 'Offered Fri 1:00')]), 'o'), 'Two people, one slot', 'The first to confirm gets it. The other gets the next.'),
+ (mc('Install', 'In order', 'Two visits', mc_steps([('Tue', 'Measure', 1), ('Thu', 'Install', 1)], 'g'), 'g'), 'A job needing two visits', 'Both are booked together, in order.'),
+ (mc('Arvada', 'Clustered', 'Tuesday', mc_bars([1, 4, 0, 1, 0], 'b', ['M', 'T', 'W', 'T', 'F'], 1), 'b'), 'Far from your other jobs', 'Steered to a day you are already in that area.'),
+ (mc('Your calendar', 'Only you', 'Big install', mc_toggles([('Crew calendars', 0), ('Your calendar', 1)]), 'p'), 'A job that needs you', 'Only booked into your own calendar.'),
+ (mc('Weekends', 'Closed', 'Only if opened', mc_cal((0, 6), (3, 10, 17)), 'o'), 'Weekends and holidays', 'Only booked if you have opened them.'),
+ (mc('Asked for Mon 7 AM', 'Nearest offered', 'Mon 8:00 AM', mc_chips(['Mon 8:00', 'Mon 10:00', 'Tue 7:30']), 'g'), 'A time you do not have', 'It offers the closest ones instead.')], 4)
            + ak_grid4('Runs on your rules.', 'Set once, changed any time.', [
                ('Hours', mc('Your hours', 'Mon&ndash;Sat', '7 AM &ndash; 5 PM', mc_bars([10, 10, 10, 10, 10, 6, 1], 'b', ['M', 'T', 'W', 'T', 'F', 'S', 'S'], 0), 'b'), 'Your hours', 'Only the times you work.'), ('Drive', mc('Between jobs', 'By area', '20&ndash;45 min', mc_rows([('Same area', '20 min', 44, 'o'), ('Across town', '45 min', 100, 'o')]), 'o'), 'Your drive time', 'Room between jobs, by area.'),
                ('Length', mc('Job lengths', '3 kinds', '1&ndash;6 hours', mc_rows([('Estimate', '1 hr', 17, 'p'), ('Repair', '2 hrs', 33, 'p'), ('Full job', '6 hrs', 100, 'p')]), 'p'), 'Your job lengths', 'Each kind of job gets its own time.'), ('Off', mc('This month', 'Sundays off', '8 booked', mc_cal((0,), (2, 4, 10, 12, 16, 19, 23, 25)), 'g'), 'Your days off', 'Blocked means blocked.')])

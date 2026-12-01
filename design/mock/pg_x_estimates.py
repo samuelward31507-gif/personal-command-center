@@ -43,7 +43,7 @@ def _xe_tabs():
             ('Repair', 'A repair priced before you leave the driveway.', 'Parts and time come from your price list. Your notes become the line descriptions.',
              draft(('Price the repair from my notes', 'Elm Ave &middot; Repair'), [('Parts, as noted', '$214'), ('Labour, 2.5 hours', '$310'), ('Call-out', '$89')], '$613')),
             ('New install', 'Measurements in, quantities out.', 'It works out the materials from what you measured and adds your markup, the way you would.',
-             draft(('Quote the new install, 64 ft run', 'Pine Rd &middot; New install'), [('Materials, 64 ft', '$2,944'), ('Labour', '$1,850'), ('Removal and haul-away', '$420')], '$5,214')),
+             draft(('Quote the new install, as measured', 'Pine Rd &middot; New install'), [('Materials, as measured', '$2,944'), ('Labour', '$1,850'), ('Removal and haul-away', '$420')], '$5,214')),
             ('Service plan', 'Turn one visit into a yearly plan.', 'A second option offers the same work as a plan, so the next visit is already agreed.',
              draft(('Add a yearly plan option', 'Birch Ct &middot; Service'), [('One visit', '$189'), ('Yearly plan, two visits', '$329'), ('Plan, paid monthly', '$29/mo')], 'Two options')),
             ('Follow-up', 'Changes sent back in minutes.', 'They ask for a change, you say what, and the revised estimate goes back while they still remember you.',
@@ -89,9 +89,13 @@ def _xe_starters():
 
 
 ESTIMATES = (_xe_hero() + ak_band('Built from your price list. Checked by you. Sent the same day.', cls='xe-bd') + _xe_tabs()
-             + ak_dark('Built from', 'Your price list.', [('cash', 'Your prices.', 'Every line priced from your list.'), ('tool', 'Your materials.', 'Quantities from what you measured.'),
-                                                       ('clock', 'Your labour rates.', 'Hours times your rate.'), ('chart', 'Your markup.', 'Applied the way you do it.'),
-                                                       ('msg', 'Your wording.', 'Descriptions in your words.')], art='arc')
+             + ak_vgrid('Built from', 'your price list.', [
+ (mc('Price list', 'Yours', '142 items', mc_list([('Standard item', '$34'), ('Premium item', '$89'), ('Add-on kit', '$140')]), 'b'), 'Your prices.', 'Every line priced from your list.'),
+ (mc('Materials', 'Measured', 'Measured', mc_rows([('Main material', '15', 100, 'g'), ('Fittings', '16', 100, 'g'), ('Add-ons', '1', 10, 'g')]), 'g'), 'Your materials.', 'Quantities from what you measured.'),
+ (mc('Labour', 'Your rate', '14 hours', mc_bars([6, 8], 'p', ['Day 1', 'Day 2']), 'p'), 'Your labour rates.', 'Hours times your rate.'),
+ (mc('Markup', 'Your way', 'Applied', mc_flow('Cost', '+ your markup', 'o'), 'o'), 'Your markup.', 'Applied the way you do it.'),
+ (mc('Wording', 'Yours', 'In plain words', mc_doc('Remove the old one, haul away', [94, 70, 52]), 'r'), 'Your wording.', 'Descriptions in your words.'),
+ (mc('Estimate #1042', 'Ready', 'For your check', mc_doc('New install, 14 Oak St', [88, 72, 60], 'READY', 'g'), 'g'), 'Ready for your check.', 'Nothing goes out until you have looked.')], 3, dark=True)
              + _xe_home() + _xe_trio()
              + ak_quote('87% of homeowners say they want a choice when they&rsquo;re shown an estimate.', 'One price is a yes or a no. Three is a which one.',
                         'Housecall Pro', 'Survey of 400+ homeowners', _SRC['hcpc'][1])

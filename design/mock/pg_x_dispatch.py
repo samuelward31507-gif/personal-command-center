@@ -15,7 +15,7 @@ def _xd_obj(cls, ic, c, name, fields):
 
 def _xd_board(hl=None):
     crews = [('Sam', 'p', [(0, 2, 'Oak St &middot; Estimate', 'b'), (2.5, 3, 'Pine Rd &middot; Install', 'p'), (6, 1.5, 'Elm Ave &middot; Repair', 'o')]),
-             ('Alex', 'o', [(0.5, 1.5, 'Birch Ct &middot; Service', 'g'), (2.5, 2, 'Cedar Ln &middot; Repair', 'o'), (5, 2.5, 'Lake Rd &middot; Install', 'p')]),
+             ('Alex', 'o', [(0.5, 1.5, 'Birch Ct &middot; Service', 'g'), (2.5, 2, 'Birch Ln &middot; Repair', 'o'), (5, 2.5, 'Lake Rd &middot; Install', 'p')]),
              ('Jo', 'g', [(1, 3.5, 'Hill St &middot; Install', 'p'), (5, 1.5, 'Ash St &middot; Estimate', 'b')]),
              ('Truck 2', 'b', [(0, 1, 'Supply run', 'k'), (1.5, 5, 'Maple Dr &middot; Two-day job', 'p')])]
     hrs = ''.join('<span>%s</span>' % h for h in ['7 AM', '8', '9', '10', '11', '12', '1 PM', '2', '3'])

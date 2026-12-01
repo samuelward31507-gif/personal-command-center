@@ -66,7 +66,7 @@ def _xo_serif():
 def _xo_builder():
     # the proposal being built from an approved estimate: line items on the left, the three options decided by ticks
     items = [('Remove and haul away the old one', 1, 1, 1), ('Standard materials', 1, 0, 0), ('Upgraded materials', 0, 1, 0), ('Premium materials', 0, 0, 1),
-             ('Add-on: gate hardware', 1, 1, 1), ('Add-on: post caps', 0, 1, 1), ('Add-on: stain and seal', 0, 0, 1), ('Two-year workmanship cover', 0, 1, 1)]
+             ('Add-on: hardware', 1, 1, 1), ('Add-on: post caps', 0, 1, 1), ('Add-on: finish coat', 0, 0, 1), ('Two-year workmanship cover', 0, 1, 1)]
     tick = lambda v: '<i class="y">&#10003;</i>' if v else '<i class="n">&ndash;</i>'
     rows = ''.join('<div class="xob-r"><span>%s</span>%s%s%s</div>' % (t, tick(a), tick(b), tick(c)) for t, a, b, c in items)
     body = ('<div class="xob"><div class="xob-l"><div class="xob-hd"><div><p>From estimate #1042</p><b>New install &middot; 14 Oak St</b><span>Jordan P. &middot; approved by you today</span></div>'
@@ -105,11 +105,15 @@ PROPOSALS = (ak_hero_split('Proposals', 'A proposal that looks like you spent an
                  ('Signed from a phone', 'No printing, no scanning, no second visit.'),
                  ('Straight onto the calendar', 'The deposit is requested and the job is booked.')], _xo_story_vis(), cls='xo-so')
              + _xo_track()
-             + ak_cards('What it does when things are not simple.', 'Real situations owners ask about.', [
-                 ('search', 'b', 'Comparing three companies', 'A clearer proposal that makes the choice easy.'), ('chart', 'p', 'A job with phases', 'Each phase priced and timed.'),
-                 ('cash', 'o', 'They want to finance it', 'The monthly amount beside the total, if you offer financing.'), ('user', 'g', 'A partner who missed the visit', 'Everything they need to say yes without a second visit.'),
-                 ('msg', 'b', 'A question about scope', 'Answered in the proposal or passed to you.'), ('repeat', 'p', 'A change before signing', 'A new version, with the change shown.'),
-                 ('clock', 'o', 'Opened, no reply', 'A follow-up while it is fresh.'), ('check', 'g', 'Signed', 'Booked, with the deposit requested.')])
+             + ak_vgrid('What it does when things are not simple.', 'Real situations owners ask about.', [
+ (mc('Jordan P.', 'Chose you', 'Easy to compare', mc_rows([('Yours', 'Clear', 100, 'g'), ('Company B', 'One price', 45, 'o'), ('Company C', 'PDF', 30, 'o')]), 'g'), 'Comparing three companies', 'A clearer proposal that makes the choice easy.'),
+ (mc('Phases', 'Priced and timed', '3 phases', mc_steps([('Wk 1', 'Prep', 1), ('Wk 2', 'Main work', 1), ('Wk 3', 'Finish', 0)], 'p'), 'p'), 'A job with phases', 'Each phase priced and timed.'),
+ (mc('Financing', 'If you offer it', '$148 / month', mc_list([('Total', '$5,320'), ('Over', '36 months')]), 'o'), 'They want to finance it', 'The monthly amount beside the total, if you offer financing.'),
+ (mc('Forwarded', 'Opened by partner', 'Laptop, 7:40 AM', mc_flow('Jordan', 'Partner', 'b'), 'b'), 'A partner who missed the visit', 'Everything they need to say yes without a second visit.'),
+ (mc('Question', 'Answered', 'Scope', mc_chat([('i', 'Does this include haul away?'), ('o', 'Yes, it is in Included, line 1.')]), 'b'), 'A question about scope', 'Answered in the proposal or passed to you.'),
+ (mc('Version 2', 'Change shown', 'Add-on removed', mc_flow('Version 1', 'Version 2', 'p'), 'p'), 'A change before signing', 'A new version, with the change shown.'),
+ (mc('Opened 3 times', 'No reply', 'Follow-up sent', mc_steps([('Tue', 'Opened', 1), ('Wed', 'Opened', 1), ('Thu', 'Nudge sent', 1)], 'o'), 'o'), 'Opened, no reply', 'A follow-up while it is fresh.'),
+ (mc('Signed', 'Booked', 'Thu, deposit asked', mc_doc('Proposal, Better', [90, 70, 52], 'SIGNED', 'g'), 'g'), 'Signed', 'Booked, with the deposit requested.')], 4)
              + ak_faq('Questions.', [
                  ('Can it use my branding?', 'Yes. Your logo, your colours and your terms.'),
                  ('Does it chase the proposal?', 'That is the Follow-up build. They work together.'),

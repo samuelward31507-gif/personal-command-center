@@ -55,7 +55,7 @@ def _xi_hero():
     cards = [('tl', 'Days to get paid', '4.2', '<em class="ak-chip g">&darr; 9.8 days</em>', _xi_chart('line', [14, 13, 11.5, 12, 9.4, 8.1, 7, 5.6, 4.2], '#266df0', lab), '#266df0'),
              ('tc', 'Paid this month', '$18,420', '<em class="ak-chip g">+12%</em>', _xi_chart('bar', [9.1, 10.4, 11.2, 12.6, 13.9, 16.4, 18.4], '#6e56cf', [(0, 'Apr'), (3, 'Jul'), (6, 'Oct')]), '#6e56cf'),
              ('tr', 'Reminders sent', '23 this week', '<em class="ak-chip">Mon&ndash;Fri</em>', _xi_chart('bar', [3, 5, 4, 6, 5], '#e8833a', [(0, 'M'), (1, 'T'), (2, 'W'), (3, 'T'), (4, 'F')]), '#e8833a'),
-             ('bl', 'Overdue', '2 invoices', '<em class="ak-chip r">$1,240</em>', '<div class="xi-od"><div><span>Elm Ave</span><i style="--w:.85"></i><b>12 days</b></div><div><span>Cedar Ln</span><i style="--w:.35"></i><b>5 days</b></div></div>', '#e5487d'),
+             ('bl', 'Overdue', '2 invoices', '<em class="ak-chip r">$1,240</em>', '<div class="xi-od"><div><span>Elm Ave</span><i style="--w:.85"></i><b>12 days</b></div><div><span>Birch Ln</span><i style="--w:.35"></i><b>5 days</b></div></div>', '#e5487d'),
              ('br', 'Deposits collected', '$9,600', '<em class="ak-chip g">9 of 11 jobs</em>', _xi_chart('line', [2, 2.4, 2.2, 3.4, 3.1, 4.6, 4.2, 5.8, 6.4], '#1a9f4f', lab, area=True), '#1a9f4f')]
     fl = ''.join('<div class="xi-fc ak-card %s" aria-hidden="true"><div class="xi-fh"><p>%s</p>%s</div><b>%s</b>%s<i class="xi-dot" style="background:%s"></i></div>' % (c[0], c[1], c[3], c[2], c[4], c[5]) for c in cards)
     return ak_hero_center('Invoices', 'Invoices go out.<br>Money comes in.',

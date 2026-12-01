@@ -52,7 +52,7 @@ def _xh_chart():
 
 def _xh_trio():
     v1 = ('<div class="xh-v1"><div class="ak-card">%s<b>Missed call</b><span>9:41 PM</span></div><div class="ak-card k">%s<b>Texted back</b><span>9:41 PM</span></div></div>' % (ak_ic('phone', 'o'), ak_ic('msg', 'b')))
-    v2 = ('<div class="xh-v2 ak-card"><p>Tomorrow</p>%s</div>' % ''.join('<div class="%s"><em>%s</em><span>%s</span></div>' % x for x in [('', '8 AM', 'Cedar Ln &middot; repair'), ('k', '10 AM', 'Jordan P. &middot; booked last night'), ('', '1 PM', 'Pine Rd &middot; install')]))
+    v2 = ('<div class="xh-v2 ak-card"><p>Tomorrow</p>%s</div>' % ''.join('<div class="%s"><em>%s</em><span>%s</span></div>' % x for x in [('', '8 AM', 'Birch Ln &middot; repair'), ('k', '10 AM', 'Jordan P. &middot; booked last night'), ('', '1 PM', 'Pine Rd &middot; install')]))
     v3 = ('<div class="xh-v3 ak-card"><p>%s Text to Sam &middot; 11:40 PM</p><b>Urgent: Dana R., 22 Elm Ave</b><span>Water coming through the ceiling. Wants a call now.</span></div>' % ak_ic('bolt', 'o'))
     return ak_feature('Every night, handled.', 'Answers, bookings, and the calls that can&rsquo;t wait.',
                       [(v1, 'Answered in seconds.', 'Every call and message after you close gets a reply, in your words.'),

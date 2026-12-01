@@ -59,7 +59,7 @@ def _xcb_cases():
          'A process unique to your business', 'Built around how you already work.'),
         (mc('New form', 'Built', 'Site visit checklist', mc_toggles([('Photos taken', 1), ('Measurements in', 1), ('Customer signed', 0)]), 'b'),
          'A form or tool you wish existed', 'Built.'),
-        (mc('Margin by job type', 'Every Monday', 'Repairs lead', mc_bars([62, 48, 71, 39, 55], 'o', ['Rep', 'Ins', 'Rpl', 'Gate', 'Misc'], 2), 'o'),
+        (mc('Margin by job type', 'Every Monday', 'Repairs lead', mc_bars([62, 48, 71, 39, 55], 'o', ['Rep', 'Ins', 'Rpl', 'Svc', 'Misc'], 2), 'o'),
          'A report nobody makes', 'Made, on a schedule.'),
         (mc('Customer portal', 'Live', 'Dana R.', mc_list([('Next visit', 'Thu 2:00 PM'), ('Invoice #2041', 'Paid'), ('Photos', '6 added')]), 'g'),
          'A customer portal', 'Built so customers can see their jobs and invoices.'),

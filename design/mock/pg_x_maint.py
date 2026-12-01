@@ -31,10 +31,13 @@ MAINT = (ak_hero_center('Service reminders', 'Reminded when it is time.<br>Booke
          + ak_steps('From a finished job to the next visit.', 'Set once per type of work.', [
              ('Job finished', 'The next service date is set by the type of work.'), ('Due', 'A reminder goes out in your words.'),
              ('Times offered', 'Real open times from your calendar.'), ('Booked', 'The visit lands on your calendar the same week.')])
-         + ak_cards('Every situation, and what happens.', 'Handled the same way every time.', [
-             ('repeat', 'b', 'They do not answer', 'One more reminder, then it waits for next season.'), ('home', 'g', 'They moved house', 'The reminder stops, and the new owner can be asked.'),
-             ('cal', 'p', 'Not ready yet', 'Pushed to the month they pick.'), ('tool', 'o', 'A plan customer', 'Visits book themselves on the plan dates.'),
-             ('moon', 'b', 'Seasonal work', 'Sent before the season, not during it.'), ('user', 'g', 'A different crew member', 'The visit goes to whoever covers that area.')])
+         + ak_vgrid('Every situation, and what happens.', 'Handled the same way every time.', [
+ (mc('Owen B.', 'No answer', 'Next season', mc_steps([('Mar 2', 'Reminder sent', 1), ('Mar 9', 'One more', 1), ('Oct 1', 'Waits for fall', 0)], 'b'), 'b'), 'They do not answer', 'One more reminder, then it waits for next season.'),
+ (mc('14 Oak St', 'Moved', 'New owner', mc_flow('Jordan P.', 'Ask new owner', 'g'), 'g'), 'They moved house', 'The reminder stops, and the new owner can be asked.'),
+ (mc('Priya S.', 'Pushed', 'May', mc_chat([('i', 'Not yet, maybe May?'), ('o', 'Done, we will ask in May.')]), 'p'), 'Not ready yet', 'Pushed to the month they pick.'),
+ (mc('Service plan', 'Auto-booked', '2 visits a year', mc_cal((0,), (8, 22)), 'o'), 'A plan customer', 'Visits book themselves on the plan dates.'),
+ (mc('Before the season', 'On time', 'Sent Sept 15', mc_bars([2, 3, 9, 14, 6, 2], 'b', ['Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'], 2), 'b'), 'Seasonal work', 'Sent before the season, not during it.'),
+ (mc('Visit', 'Routed', 'Crew B', mc_list([('Area', 'Golden'), ('Covered by', 'Crew B'), ('Booked', 'Tue 9:00 AM')]), 'g'), 'A different crew member', 'The visit goes to whoever covers that area.')], 3)
          + ak_faq('Questions.', [
              ('How does it know when something is due?', 'You tell us how often each kind of work needs doing. The date is set when the job is finished.'),
              ('Can I offer a service plan?', 'Yes, if you sell them. Renewals and visits then run on their own.'),

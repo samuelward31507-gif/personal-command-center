@@ -39,7 +39,7 @@ def _xs_chapters():
     c1 = pw('<div class="xs-p1"><div class="xs-race"><div><span>Your reply</span><i class="a" style="--w:.06"></i><b>8 sec</b></div><div><span>Typical business</span><i style="--w:1"></i><b>11 h 54 m</b></div></div>'
             '<div class="xs-rl"><p>First replies today</p>%s</div><p class="xs-pc">Typical figure from Workato&rsquo;s study of 114 companies.</p></div>'
             % ''.join('<div>%s<b>%s</b><span class="ak-chip g">%s</span></div>' % (_xs_dot(c), n, t) for c, n, t in rows), 'Response times')
-    c2 = pw('<div class="xs-p2"><div class="xs-cht"><p class="o">Which town is the job in?</p><p class="i">Arvada</p><p class="o">What kind of job is it?</p><p class="i">A repair on the side gate</p>'
+    c2 = pw('<div class="xs-p2"><div class="xs-cht"><p class="o">Which town is the job in?</p><p class="i">Arvada</p><p class="o">What kind of job is it?</p><p class="i">A repair round the side</p>'
             '<p class="o">Could you send a photo or two?</p><div class="xs-ph"><i></i><i></i></div></div>'
             '<div class="xs-ld"><p>Lead details</p>%s</div></div>' % ''.join('<div><span>%s</span><b>%s</b></div>' % x for x in [('Name', 'Maya L.'), ('Town', 'Arvada'), ('Job', 'Gate repair'), ('Photos', '2'), ('Fit', '<em class="ak-chip g">Good fit</em>')]), 'Maya L.')
     days = ['Thu', 'Fri', 'Sat', 'Mon']
@@ -66,6 +66,11 @@ SOCIAL = (_xs_hero()
                         ('5 min', 'Reach them here and you are 21 times more likely to qualify them than at 30 minutes.', 'mit'),
                         ('1 hour', 'Past an hour, the odds fall sevenfold compared with a reply inside it.', 'hbr')])), cls='xs-st')
           + _xs_chapters()
-          + ak_dark('Runs on', 'Every channel.', [('msg', 'Facebook.', 'Messages to your page.'), ('cam', 'Instagram.', 'Direct messages.'), ('pin', 'Google.', 'Enquiries from your profile.'),
-                                                  ('phone', 'Text.', 'Your business number.'), ('mail', 'Email.', 'Your enquiries inbox.')], art='curtain')
+          + ak_vgrid('Runs on', 'every channel.', [
+ (mc('Facebook', 'Replied', '6 sec', mc_chat([('i', 'Do you do repairs?'), ('o', 'We do. Want a time this week?')]), 'b'), 'Facebook.', 'Messages to your page.'),
+ (mc('Instagram', 'Replied', '9 sec', mc_chat([('i', 'How much for a repair?'), ('o', 'Depends on size. Can I get a photo?')]), 'p'), 'Instagram.', 'Direct messages.'),
+ (mc('Google', 'Replied', '7 sec', mc_chat([('i', 'Are you open Saturday?'), ('o', 'Yes, 8 to 2. Book a slot?')]), 'g'), 'Google.', 'Enquiries from your profile.'),
+ (mc('Text', 'Replied', '5 sec', mc_chat([('i', 'Can someone come out Thursday?'), ('o', 'Thu 2 PM or 4 PM?')]), 'o'), 'Text.', 'Your business number.'),
+ (mc('Email', 'Replied', '1 min', mc_doc('Re: Quote request', [92, 80, 46]), 'r'), 'Email.', 'Your enquiries inbox.'),
+ (mc('All channels', 'One inbox', '5 threads', mc_rows([('Facebook', '2', 40, 'b'), ('Google', '2', 40, 'g'), ('Text', '1', 20, 'o')]), 'g'), 'One inbox.', 'Every thread in one place.')], 3, dark=True)
           + CL + ak_js())

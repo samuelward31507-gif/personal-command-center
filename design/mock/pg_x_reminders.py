@@ -11,7 +11,7 @@ AKNEW.add('reminders')
 def _xm_board():
     cols = [('Booked', 'b', [('Jordan P.', 'Thu 2:00 PM', '14 Oak St'), ('Priya S.', 'Fri 8:00 AM', '9 Birch Ct')]),
             ('Confirmed', 'p', [('Dana R.', 'Wed 1:00 PM', 'Elm Ave'), ('Marcus T.', 'Wed 3:30 PM', 'Pine Rd'), ('Lena K.', 'Thu 9:00 AM', 'Maple Dr')]),
-            ('Reminded', 'o', [('Owen B.', 'Tomorrow 8:00 AM', 'Cedar Ln'), ('Chris M.', 'Tomorrow 11:00 AM', 'Ash St')]),
+            ('Reminded', 'o', [('Owen B.', 'Tomorrow 8:00 AM', 'Birch Ln'), ('Chris M.', 'Tomorrow 11:00 AM', 'Ash St')]),
             ('Done', 'g', [('Sam W.', 'Today 10:00 AM', 'Lake Rd'), ('Ava L.', 'Today 1:30 PM', 'Hill St')])]
     tag = {'b': 'Confirmation sent', 'p': 'Confirmed', 'o': 'Reminder sent', 'g': 'Showed up'}
     out = ''

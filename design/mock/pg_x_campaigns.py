@@ -2,7 +2,7 @@
 import random
 AKNEW.add('campaigns')
 _XCQ_PPL = [('Dana Reyes', 'Monument', 'Yearly service', 'Nov 2025', '$1,240'), ('Owen Brooks', 'Palmer Lake', 'Gate repair', 'Oct 2025', '$380'), ('Lena Kim', 'Monument', 'Yearly service', 'Nov 2025', '$1,180'),
-            ('Chris Moore', 'Black Forest', 'Stain and seal', 'Sep 2025', '$2,100'), ('Priya Shah', 'Monument', 'Yearly service', 'Dec 2025', '$960'), ('Sam Torres', 'Woodmoor', 'Yearly service', 'Oct 2025', '$1,410'),
+            ('Chris Moore', 'Black Forest', 'Finish coat', 'Sep 2025', '$2,100'), ('Priya Shah', 'Monument', 'Yearly service', 'Dec 2025', '$960'), ('Sam Torres', 'Woodmoor', 'Yearly service', 'Oct 2025', '$1,410'),
             ('Ava Lund', 'Palmer Lake', 'Post repair', 'Aug 2025', '$520'), ('Ben Hart', 'Monument', 'Yearly service', 'Nov 2025', '$1,050')]
 def _xcp_hero():
     chips = ''.join('<u class="xcp-ch c%d">%s</u>' % (k, t) for k, t in enumerate(['Had service work', 'Within 10 miles', 'Last visit 1+ year ago']))
@@ -21,7 +21,7 @@ def _xcp_hero():
     return ak_play(inner, steps, cls='xcp-pl')
 def _xcp_week():
     days = ['Mon 8', 'Tue 9', 'Wed 10', 'Thu 11', 'Fri 12']
-    base = {0: [('Install', 'Pine Rd', 'b', 0, 3), ('Estimate', 'Elm Ave', 'p', 4, 1)], 1: [('Repair', 'Hill St', 'o', 4, 2)], 2: [('Repair', 'Cedar Ln', 'o', 1, 2)],
+    base = {0: [('Install', 'Pine Rd', 'b', 0, 3), ('Estimate', 'Elm Ave', 'p', 4, 1)], 1: [('Repair', 'Hill St', 'o', 4, 2)], 2: [('Repair', 'Birch Ln', 'o', 1, 2)],
             3: [('Estimate', 'Ash St', 'p', 4, 1)], 4: [('Install', 'Lake Rd', 'b', 0, 4)]}
     add = {1: [('Dana R.', 1, 2)], 2: [('Lena K.', 4, 2)], 3: [('Owen B.', 0, 2), ('Chris M.', 2, 2)]}
     hrs = ''.join('<i style="top:%.2f%%">%s</i>' % (k * 100 / 6, h) for k, h in enumerate(['8 AM', '9', '10', '11', '12 PM', '1']))

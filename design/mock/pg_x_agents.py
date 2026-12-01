@@ -56,12 +56,15 @@ def _xag_change():
 
 
 def _xag_cases():
-    it = [('repeat', 'b', 'A task you do every day by hand', 'Done for you, the same way every time.'), ('user', 'p', 'A task with judgement calls', 'Rules for the clear cases, and you get the rest.'),
-          ('tool', 'o', 'A task across several tools', 'It works across them.'), ('search', 'b', 'Something it isn&rsquo;t sure about', 'It asks instead of guessing.'),
-          ('flag', 'r', 'A mistake', 'Logged, fixed, and the rule changed.'), ('doc', 'p', 'A change in how you work', 'The rules are updated.'),
-          ('chart', 'g', 'Busy weeks', 'It doesn&rsquo;t slow down.'), ('off', 'o', 'You want it off', 'One switch.')]
-    c = ''.join('<div class="xag-cc"><i>%s</i><p class="xag-if">If</p><b>%s</b><p>%s</p></div>' % (ak_ic(a, b), x, y) for a, b, x, y in it)
-    return ('<section class="xag-d"><div class="w xag-di"><p class="xag-k">Every situation</p><h2>The normal days and the awkward ones.</h2><div class="xag-dg">%s</div></div></section>' % c)
+    return ak_vgrid('The normal days', 'and the awkward ones.', [
+        (mc('Every morning', 'Done', 'Materials order', mc_steps([('7:02', 'Read jobs', 1), ('7:03', 'Priced', 1), ('7:03', 'Ordered', 1)], 'b'), 'b'), 'A task you do every day by hand', 'Done for you, the same way every time.'),
+        (mc('Judgement call', 'To you', '1 of 9 orders', mc_rows([('Clear rules', '8', 89, 'g'), ('Sent to you', '1', 11, 'o')]), 'p'), 'A task with judgement calls', 'Rules for the clear cases, and you get the rest.'),
+        (mc('Across tools', 'Connected', '3 tools', mc_chips(['Inbox', 'Job software', 'Supplier list']), 'o'), 'A task across several tools', 'It works across them.'),
+        (mc('Unsure', 'Asked', 'Not guessed', mc_chat([('o', 'Two items match this job. Which one?'), ('i', 'The second.')]), 'b'), 'Something it isn&rsquo;t sure about', 'It asks instead of guessing.'),
+        (mc('Mistake', 'Rule changed', 'Logged', mc_steps([('Mon', 'Wrong supplier', 1), ('Mon', 'Fixed', 1), ('Mon', 'Rule updated', 1)], 'r'), 'r'), 'A mistake', 'Logged, fixed, and the rule changed.'),
+        (mc('Rules', 'Updated', 'Version 3', mc_flow('Old rule', 'New rule', 'p'), 'p'), 'A change in how you work', 'The rules are updated.'),
+        (mc('Orders handled', 'Busy week', '31 this week', mc_bars([4, 5, 7, 8, 7], 'g', ['M', 'T', 'W', 'T', 'F']), 'g'), 'Busy weeks', 'It doesn&rsquo;t slow down.'),
+        (mc('Materials agent', 'Off', 'One switch', mc_toggles([('Running', 0)]), 'o'), 'You want it off', 'One switch.')], 4, dark=True)
 
 
 def _xag_decide():
