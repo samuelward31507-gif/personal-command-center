@@ -4,8 +4,8 @@
 .fn-label { display: flex; flex-direction: column; gap: 2px; }
 .fn-label span { font-size: 13px; color: var(--c-soft, var(--kx-59616d)); }
 .fn-bar { height: 14px; border-radius: 7px; background: rgba(18,20,23,.054); overflow: hidden; }
-.fn-bar i { display: block; height: 100%; background: var(--kx-383d45); border-radius: 7px; }
-.fn-steps li:last-child .fn-bar i { background: var(--kx-30b175); }
+.fn-bar i { display: block; height: 100%; background: var(--k-series-1); border-radius: 7px; }
+.fn-steps li:last-child .fn-bar i { background: var(--k-stage-won); }
 .fn-n { text-align: right; font-variant-numeric: tabular-nums; font-weight: 600; }
 .fn-facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; margin-bottom: 12px; }
 .fn-facts div { border: 1px solid var(--c-line, var(--kx-e6e7ea)); border-radius: 12px; padding: 12px 14px; display: flex; flex-direction: column; gap: 4px; }
@@ -16,7 +16,7 @@
 .fn-web .fn-facts span + span { font-size: 12px; }
 .fn-days { display: flex; align-items: flex-end; gap: 4px; height: 90px; margin: 6px 0 22px; }
 .fn-days div { flex: 1; height: 100%; display: flex; align-items: flex-end; }
-.fn-days i { display: block; width: 100%; min-height: 2px; background: var(--kx-383d45); border-radius: 3px 3px 0 0; }
+.fn-days i { display: block; width: 100%; min-height: 2px; background: var(--k-series-1); border-radius: 3px 3px 0 0; }
 .fn-two { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 18px; }
 .fn-two h3, .fn-h3 { font-size: 15px; margin: 0 0 8px; }
 .fn-h3 { margin-top: 24px; }

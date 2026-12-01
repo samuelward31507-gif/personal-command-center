@@ -79,7 +79,7 @@ export default function PipelinePage(){
   </div>
  </div>;
  const STAGE_SHORT:Record<string,string>={new:"New",meeting_booked:"Booked",meeting_held:"Held",negotiation:"Negotiation"};
- const stageTone:Record<string,string>={new:"#9aa3b0",qualified:"#3b82f6",contacted:"#0ea5e9",interested:"#e3a008",meeting_booked:"#8b5cf6",meeting_held:"#d946ef",proposal:"#f2752b",negotiation:"#ec4899",won:"#16a34a",lost:"#9aa3b0",nurture:"#14b8a6"};
+ const stageTone:Record<string,string>=Object.fromEntries(DEAL_STAGES.map(st=>[st,"var(--k-stage-"+st.replace("_","-")+")"]));
  return <div className="u-page pb-page" role="region" aria-label="Deals">
   <div className="u-head">
    <h1 className="u-title">Deals{(()=>{const n=deals.filter(d=>!["won","lost","nurture"].includes(d.stage)).length;return deals.length?<span className="u-dim"> {n} open {n===1?"deal":"deals"}</span>:null})()}</h1>

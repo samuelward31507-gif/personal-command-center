@@ -28,6 +28,13 @@
   --k-tag-yellow-bg: #f6e9c3; --k-tag-yellow-fg: #765e1d; --k-tag-green-bg: #e3f1d3; --k-tag-green-fg: #376f11;
   --k-tag-blue-bg: #dbe8fc; --k-tag-blue-fg: #1d5aa6; --k-tag-purple-bg: #efdaf6; --k-tag-purple-fg: #922bae;
   --k-tag-pink-bg: #fadcec; --k-tag-pink-fg: #ab246a; --k-tag-grey-bg: #ecebf0; --k-tag-grey-fg: #55535c;
+  /* Stage dots, sampled from Attio's Deals board and mapped onto Cinder's stages. One colour per stage everywhere. */
+  --k-stage-new: #f0ac00; --k-stage-qualified: #c8da0b; --k-stage-contacted: #f44774; --k-stage-interested: #fc7e2a;
+  --k-stage-meeting-booked: #11b1da; --k-stage-meeting-held: #1e5aea; --k-stage-proposal: #7157fc; --k-stage-negotiation: #f67296;
+  --k-stage-won: #0cb478; --k-stage-lost: #cecece; --k-stage-nurture: #fcc630;
+  /* Chart series, sampled from Attio's reports, in their order: blue first. */
+  --k-series-1: #1e5aea; --k-series-2: #fcc630; --k-series-3: #f67296; --k-series-4: #966cf6; --k-series-5: #48cc7e;
+  --k-series-6: #12a2cc; --k-series-7: #fc4e48; --k-series-8: #fc7e2a; --k-series-9: #d8ea5a; --k-series-10: #d1d3d8;
   /* Dark surfaces, used rarely */
   --k-dark: #101010; --k-dark-card: #17181a; --k-dark-line: rgba(255, 255, 255, .1);
   --k-ff: "Inter", "Inter Variable", var(--font-geist-sans), -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
