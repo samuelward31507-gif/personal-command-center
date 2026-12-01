@@ -5099,10 +5099,21 @@ FAWALK = ('<section class="faw"><div class="w faw-i"><div class="faw-h"><span cl
               ('How you get paid.', 'When invoices go out, how long they wait, and who reminds anyone.'),
               ('What happens after the job.', 'Finished jobs with no review request, no referral ask and no repeat work.'),
               ('What&rsquo;s done by hand.', 'Every task someone repeats each week that could run on its own.')))))
+XFA_STEPS = ('<section class="xfa"><div class="w"><h2 class="ak-t">Fifteen minutes, then it&rsquo;s yours. <span>No slides and no pitch deck. One call about how your business runs, and a short report you keep whether or not you work with us.</span></h2><div class="xfa-g">'
+    '<div class="xfa-c"><p>Step 1</p><b>Book a time.</b><span>Pick a slot. Bring rough numbers: leads a month, your average job, how many quotes you close.</span>'
+    '<div class="xfa-v"><div class="xfa-cal">%s</div></div></div>'
+    '<div class="xfa-c"><p>Step 2</p><b>We walk your business.</b><span>Calls, forms, texts, estimates, quotes, invoices, reviews and the work done by hand, including after hours.</span>'
+    '<div class="xfa-v"><div class="xfa-wk">%s</div></div></div>'
+    '<div class="xfa-c"><p>Step 3</p><b>You keep the plan.</b><span>What it&rsquo;s costing you, a number on each finding, and what to fix first.</span>'
+    '<div class="xfa-v"><div class="xfa-pl">%s<em>Fix first</em></div></div></div>'
+    '</div><p class="xfa-ex">Example business, sample data</p></div></section>') % (
+    ''.join('<u%s>%s</u>' % (' class="on"' if t == '12:00' else '', t) for t in ['9:00', '10:30', '12:00', '2:00', '3:30', '4:30']),
+    ''.join('<i class="%s"><s></s>%s</i>' % (c, t) for t, c in [('First call', 'ok'), ('Quote sent', 'ok'), ('Follow-up', 'no'), ('Invoice', 'ok'), ('Review ask', 'no')]),
+    ''.join('<p><span>%s</span><b>%s</b></p>' % x for x in [('Calls missed after hours', '$2,400/mo'), ('Quotes never followed up', '$3,100/mo'), ('Invoicing by hand', '6 hrs/wk')]))
 FAUDIT = (H.inner_hero('The free audit', 'A full audit of your business, free.',
                        'We walk your business from the first call to the last invoice and show you what it&rsquo;s costing you, in dollars a month and hours a week, and what to fix first.',
                        H.BOOK + '<a class="btn q" href="/audit">Check your site in 60 seconds</a>', H.MAP)
-          + FA3 + FAREP + FAWALK
+          + XFA_STEPS + FAREP + FAWALK
           + H.split('What to bring', 'Rough numbers are fine.', 'You don&rsquo;t need a spreadsheet. If you know roughly these four things, we can do the rest on the call.',
                     H.facts('Bring these', 'Rough is fine', [('Leads a month', 'About 100', ''), ('Your average job', 'About $2,400', ''), ('Quotes you close', 'About 1 in 3', ''), ('Where leads come from', 'Google, Facebook, referrals', '')])
                     + '<p class="sd-n">Sample answers</p>')
