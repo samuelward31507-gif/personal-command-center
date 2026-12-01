@@ -9,6 +9,7 @@ import { alertOwner, appOrigin, clientById, quoteUrl, type Client } from "@/lib/
 import { invoiceUrl } from "@/lib/client-billing-run";
 import { changeOrderUrl } from "@/lib/client-service-run";
 import { cleanSignoff, visitDays, type Signoff } from "@/lib/service";
+import { cleanJob } from "@/lib/crm";
 
 type Sql = NeonQueryFunction<false, false>;
 export const PORTAL_TOKEN = /^[A-Za-z0-9_-]{24}$/;
@@ -42,7 +43,7 @@ export type PublicPortal = {
 };
 export async function publicPortal(sql: Sql, token: string): Promise<{ portal: PublicPortal; threadId: string; projectId: string } | null> {
   if (!PORTAL_TOKEN.test(token)) return null;
-  const [t] = await sql`SELECT id, owner_id, project_id, customer_name, customer_phone, details, install_on::text AS install_on, install_time, install_days FROM public.client_threads WHERE portal_token = ${token} LIMIT 1` as Record<string, unknown>[];
+  const [t] = await sql`SELECT id, owner_id, project_id, customer_name, customer_phone, details, job_steps, install_on::text AS install_on, install_time, install_days FROM public.client_threads WHERE portal_token = ${token} LIMIT 1` as Record<string, unknown>[];
   if (!t) return null;
   const c = await clientById(sql, String(t.owner_id), String(t.project_id));
   if (!c) return null;
@@ -61,7 +62,12 @@ export async function publicPortal(sql: Sql, token: string): Promise<{ portal: P
   const tz = c.setup.timezone || "America/Denver", today = todayIn(c), horizon = new Date(Date.parse(today + "T12:00:00Z") + 120 * 86400000).toISOString().slice(0, 10);
   const coming: PublicPortal["coming"] = [];
   for (const a of appts) { const d = new Date(a.starts_at); coming.push({ kind: "estimate", date: d.toLocaleDateString("en-CA", { timeZone: tz }), time: d.toLocaleTimeString("en-GB", { timeZone: tz, hour: "2-digit", minute: "2-digit" }), what: "Estimate visit" }); }
-  if (t.install_on && String(t.install_on) >= today) coming.push({ kind: "install", date: String(t.install_on), time: t.install_time ? String(t.install_time) : null, what: Number(t.install_days) > 1 ? `Install, ${t.install_days} days` : "Install day" });
+  const install = String(t.install_on ?? "");
+  const job = cleanJob(t.job_steps);
+  const signedOn = so ? new Date(so.created_at).toLocaleDateString("en-CA", { timeZone: tz }) : "";
+  // Earlier work can share this customer's record with a newly scheduled install.
+  const installComplete = [job.installed, job.walk, signedOn].some(day => day && day >= install);
+  if (install >= today && !installComplete) coming.push({ kind: "install", date: install, time: t.install_time ? String(t.install_time) : null, what: Number(t.install_days) > 1 ? `Install, ${t.install_days} days` : "Install day" });
   for (const p of plans) for (const day of visitDays({ next_on: p.next_on ? String(p.next_on) : null, every: Number(p.every_n), unit: p.every_unit === "week" ? "week" : "month", ends_on: p.ends_on ? String(p.ends_on) : null, status: "active" }, today, horizon, 3))
     coming.push({ kind: "visit", date: day, time: p.visit_time ? String(p.visit_time) : null, what: String(p.name) });
   coming.sort((a, b) => (a.date + (a.time ?? "")).localeCompare(b.date + (b.time ?? "")));
@@ -89,14 +95,21 @@ export async function saveSignoff(sql: Sql, c: Client, threadId: string, input: 
   const v = cleanSignoff(input);
   if (!v.ok) return { ok: false, error: v.error };
   const day = todayIn(c);
-  const [t] = await sql`UPDATE public.client_threads SET job_steps = job_steps || jsonb_build_object('installed', coalesce(job_steps->>'installed', ${day}::text), 'walk', coalesce(job_steps->>'walk', ${day}::text)), updated_at = now()
-    WHERE id = ${threadId}::uuid AND project_id = ${c.projectId}::uuid RETURNING id` as { id: string }[];
-  if (!t) return { ok: false, error: "Not found." };
-  const [r] = await sql`INSERT INTO public.client_signoffs (owner_id, project_id, thread_id, signed_by, signature, checklist, note, member)
-    VALUES (${c.owner}, ${c.projectId}::uuid, ${t.id}::uuid, ${v.signedBy}, ${v.signature}, ${JSON.stringify(v.checklist)}::jsonb, ${v.note}, ${member}) RETURNING id` as { id: string }[];
   const open = v.checklist.filter(x => !x.done).length;
-  await sql`INSERT INTO public.client_texts (owner_id, thread_id, direction, author, body) VALUES (${c.owner}, ${t.id}::uuid, 'in', 'system',
-    ${`Job signed off by ${v.signedBy}${v.checklist.length ? `, ${v.checklist.length - open} of ${v.checklist.length} checks done` : ""}${v.note ? `. Note: ${v.note.slice(0, 200)}` : ""}`})`;
+  const activity = `Job signed off by ${v.signedBy}${v.checklist.length ? `, ${v.checklist.length - open} of ${v.checklist.length} checks done` : ""}${v.note ? `. Note: ${v.note.slice(0, 200)}` : ""}`;
+  const [r] = await sql`WITH job AS (
+    UPDATE public.client_threads SET job_steps = job_steps || jsonb_build_object(
+      'installed', coalesce(job_steps->>'installed', ${day}::text), 'walk', coalesce(job_steps->>'walk', ${day}::text)), updated_at = now()
+    WHERE id = ${threadId}::uuid AND project_id = ${c.projectId}::uuid RETURNING id
+  ), signoff AS (
+    INSERT INTO public.client_signoffs (owner_id, project_id, thread_id, signed_by, signature, checklist, note, member)
+    SELECT ${c.owner}, ${c.projectId}::uuid, job.id, ${v.signedBy}, ${v.signature}, ${JSON.stringify(v.checklist)}::jsonb, ${v.note}, ${member}
+    FROM job RETURNING id, thread_id
+  ), activity AS (
+    INSERT INTO public.client_texts (owner_id, thread_id, direction, author, body)
+    SELECT ${c.owner}, thread_id, 'in', 'system', ${activity} FROM signoff
+  ) SELECT id FROM signoff` as { id: string }[];
+  if (!r) return { ok: false, error: "Not found." };
   return { ok: true, id: r.id };
 }
 export async function signoffsByThread(sql: Sql, c: Client): Promise<Record<string, Signoff>> {

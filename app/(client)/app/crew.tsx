@@ -135,7 +135,7 @@ export function MyDay({ d, biz, project, api, toast, reload, go }: { d: Data; bi
     </section>
     {later.length > 0 && <section className="panel"><div className="panel-h"><h2>This week</h2></div><div className="panel-b"><div className="stops">{later.map(s => stop(s, false))}</div></div></section>}
     </div>
-    {signing && <SignoffSheet card={signing} trade={biz.trade} owner={d.role !== "crew"} onClose={() => setSigning(null)} save={async input => {
+    {signing && <SignoffSheet card={signing} trade={biz.trade} onClose={() => setSigning(null)} save={async input => {
       try { await api("/api/app/act", { p: project, action: "signoff", thread: signing.id, input }); toast(`${first(signing.name)} signed off the job.`); await reload(); return true; }
       catch (e) { toast(e instanceof Error ? e.message : "That didn't save.", true); return false; } }} />}
   </>;

@@ -2,7 +2,11 @@
 
 // Home: the dashboard. Four figures, what needs the owner, the pipeline by stage, today's visits, the week as a
 // strip of days, what Cinder did, and the latest activity. Everything is a tap from here.
-import { jobSteps } from "@/lib/crm";
+import { autoOn } from "@/lib/automation-catalog";
+import { ActivityLog } from "./automation-activity";
+import { jobCompleted, jobSteps } from "@/lib/crm";
+import { addDays } from "@/lib/client-runtime";
+import { missingCloseout } from "@/lib/client-closeout";
 import type { Report } from "@/lib/client-reports";
 import { overdue } from "@/lib/billing";
 import { useEffect, useRef, useState } from "react";
@@ -20,6 +24,7 @@ import { taskOrder, warrantyEndingSoon } from "@/lib/records";
 import { AreaChart, StackBar, Sparkline, C } from "./v5-charts";
 import { todayFigures } from "@/lib/today-figures";
 import "./v5.css";
+import { Av, Blank, Head, Section, Stats, Tag, type Stat, type Tone } from "./kit";
 
 type Kind = "reply" | "money" | "quote" | "install" | "invoice" | "review" | "sam" | "remind";
 type Action = { key: string; kind: Kind; title: string; sub: string; go: () => void; cta: string; primary?: boolean; draft?: string; money: number; urgent?: boolean };
@@ -71,10 +76,11 @@ export function GoalBox({ d, cards, api, project, toast, reload }: { d: Data; ca
   </section>;
 }
 
-export function TodayScreen({ d, biz, go, wide, api, project, ask, toast, reload, demo = false }: { d: Data; biz: Biz; go: Go; wide: boolean; api: Api; project: string; ask?: { q: string; n: number }; toast?: (t: string, bad?: boolean) => void; reload?: () => Promise<void>; demo?: boolean }) {
+export function TodayScreen({ d, biz, go, wide, api, project, ask, toast, reload, demo = false, resumeSetup }: { d: Data; biz: Biz; go: Go; wide: boolean; api: Api; project: string; ask?: { q: string; n: number }; toast?: (t: string, bad?: boolean) => void; reload?: () => Promise<void>; demo?: boolean; resumeSetup?: () => void }) {
   const today = todayIso(), L = d.live, cards = d.board ?? [], invoices = d.invoices ?? [];
   const byThread = new Map(cards.map(c => [c.id, c]));
-  const asks = L.conversations.filter(c => c.status === "paused");
+  const waiting = new Map((d.automationActivity ?? []).filter(e => e.kind === "handoff").map(e => [e.thread, e.needsAttention]));
+  const asks = L.conversations.filter(c => c.status === "paused" && (waiting.get(c.id) || c.lastDir !== "out"));
 
   const actions: Action[] = [];
   for (const t of taskOrder(d.tasks ?? [], today).filter(t => t.due_on && t.due_on <= today)) actions.push({ key: "k" + t.id, kind: "remind", title: t.title, sub: t.due_on! < today ? `To-do, was due ${dateLabel(t.due_on!)}` : "To-do, due today", go: () => { if (t.thread) go.record(t.thread); }, cta: t.thread ? "Open" : "See below", money: 0 });
@@ -86,6 +92,26 @@ export function TodayScreen({ d, biz, go, wide, api, project, ask, toast, reload
   }
   for (const m of mailWaiting(d)) actions.push({ key: "m" + m.id, kind: "reply", title: `${m.name || m.email || sourceLabel(m.source)} emailed, no phone`, sub: `${sourceLabel(m.source || "email")} by email${m.message ? `: ${m.message.slice(0, 90)}` : ""}`, go: () => go.tab("inbox"), cta: "Add phone", money: 0 });
   for (const a of asks) actions.push({ key: "r" + a.id, kind: "reply", title: `Reply to ${a.name}`, sub: a.ask || a.last, go: () => go.thread(a.id), cta: "Reply", primary: true, money: worth(byThread.get(a.id)) });
+  const failedThreads = new Set<string>();
+  for (const e of d.automationActivity ?? []) {
+    if (!e.needsAttention || e.status !== "failed" || failedThreads.has(e.thread)) continue;
+    failedThreads.add(e.thread);
+    const reply = actions.find(a => a.key === "r" + e.thread);
+    if (reply) { reply.sub = "The last text didn't go through. Check the conversation."; reply.urgent = true; continue; }
+    actions.push({ key: "tx" + e.id, kind: "reply", title: e.customer, sub: "The last text didn't go through.",
+      go: () => go.thread(e.thread), cta: "Open", money: worth(byThread.get(e.thread)), urgent: true });
+  }
+  for (const e of d.automationActivity ?? []) {
+    if (e.kind !== "handoff" || !e.needsAttention || failedThreads.has(e.thread) || asks.some(a => a.id === e.thread)) continue;
+    actions.push({ key: "r" + e.thread, kind: "reply", title: `Reply to ${e.customer}`, sub: "Waiting for your team to respond.",
+      go: () => go.thread(e.thread), cta: "Reply", money: worth(byThread.get(e.thread)) });
+  }
+  if (!biz.crew && autoOn(d.setup, "booking") && !d.calendar.connected) {
+    const owner = d.role !== "office";
+    actions.push({ key: "cx-calendar", kind: "install", title: "Calendar connection",
+      sub: d.calendar.error ? "Check your Google Calendar connection." : "Connect Google Calendar to book automatically.",
+      go: owner && go.connections ? go.connections : () => go.tab("calendar"), cta: owner ? "Connect" : "Open", money: 0 });
+  }
   for (const c of cards) if (c.stage === "quoted" && c.quote?.status === "replied") actions.push({ key: "qr" + c.id, kind: "reply", title: `${c.name} answered the quote`, sub: c.quote.amount ? `${usd(c.quote.amount)} quote` : "", go: () => go.thread(c.id), cta: "Read", money: c.quote.amount ?? 0 });
   for (const i of invoices) {
     if (i.status === "sent" && i.paid_claimed_at) actions.push({ key: "pc" + i.id, kind: "money", title: `${i.customer} says they paid`, sub: `${usd(i.total)}, invoice #${i.number}`, go: () => go.invoice(i.id), cta: "Check", money: i.total });
@@ -108,13 +134,21 @@ export function TodayScreen({ d, biz, go, wide, api, project, ask, toast, reload
   }
   for (const c of cards) {
     if (c.stage !== "won" || c.pastCustomer) continue;
-    if (!c.install && !c.invoice) actions.push({ key: "in" + c.id, kind: "install", title: `Schedule ${first(c.name)}'s install`, sub: `${c.value ? usd(c.value) + " job" : "Won"}${c.line ? `, ${line(c)}` : ""}`, go: () => go.record(c.id, { view: "job" }), cta: "Schedule", money: worth(c) });
-    else if (c.install && c.install >= today) {
+    const completed = jobCompleted(c);
+    const completionDay = [c.job.installed, c.job.walk, c.signoff?.at.slice(0, 10)].filter(Boolean).sort().at(-1);
+    if (completed && completionDay && completionDay >= addDays(today, -30)) {
+      const missing = missingCloseout(c, d.setup);
+      if (missing.length) actions.push({ key: "cf" + c.id, kind: "install", title: c.name,
+        sub: `Still needs ${missing.join(" and ")}.`, go: () => go.record(c.id, { view: "job" }), cta: "Open job", money: 0 });
+    }
+    if (completed && !c.invoice) actions.push({ key: "iv" + c.id, kind: "invoice", title: `Invoice ${c.name}`, sub: worth(c) ? "Completion recorded" : "Add a price before drafting the invoice.", go: () => go.record(c.id, { view: "job" }), cta: "Invoice", money: worth(c) });
+    else if (!c.install && !c.invoice) actions.push({ key: "in" + c.id, kind: "install", title: `Schedule ${first(c.name)}'s install`, sub: `${c.value ? usd(c.value) + " job" : "Won"}${c.line ? `, ${line(c)}` : ""}`, go: () => go.record(c.id, { view: "job" }), cta: "Schedule", money: worth(c) });
+    else if (!completed && c.install && c.install >= today) {
       const days = Math.round((Date.parse(c.install + "T12:00:00") - Date.parse(today + "T12:00:00")) / 86400000);
       const step = jobSteps(biz.trade, c.details).find(s => !c.job[s.key]);
       if (days <= 2 && step && step.key !== "installed" && step.key !== "walk") actions.push({ key: "js" + c.id, kind: "install", title: `${c.name}, ${step.label.toLowerCase()}?`, sub: `Install ${days === 0 ? "today" : days === 1 ? "tomorrow" : `in ${days} days`}${c.line ? `, ${line(c)}` : ""}`, go: () => go.record(c.id, { view: "job" }), cta: "Open job", money: worth(c) });
     }
-    else if (c.install && c.install < today && !c.invoice) actions.push({ key: "iv" + c.id, kind: "invoice", title: `Invoice ${c.name}`, sub: `Installed ${dateLabel(c.install)}${c.value ? `, ${usd(c.value)}` : ""}`, go: () => go.record(c.id, { view: "job" }), cta: "Invoice", money: worth(c) });
+    else if (!c.invoice && c.install && addDays(c.install, Math.max(1, c.installDays || 1) - 1) < today) actions.push({ key: "jc" + c.id, kind: "install", title: c.name, sub: `Scheduled for ${dateLabel(c.install)}. Mark it done or reschedule.`, go: () => go.record(c.id, { view: "job" }), cta: "Open job", money: worth(c) });
     else if (c.install && c.install < today && c.invoice?.status === "paid" && !c.reviewSent && biz.reviewLink) actions.push({ key: "rv" + c.id, kind: "review", title: `${c.name}, ask for the review`, sub: `Installed ${dateLabel(c.install)}, paid in full`, go: () => go.record(c.id, { view: "job" }), cta: "Open", money: worth(c) });
   }
   for (const c of cards) if (c.remind && Date.parse(c.remind.at) <= Date.now() + 3600000) actions.push({ key: "rm" + c.id, kind: "remind", title: c.remind.note ? `${first(c.name)}: ${c.remind.note}` : `Check in with ${c.name}`, sub: `Reminder${Date.parse(c.remind.at) < Date.now() - 3600000 ? ` from ${ago(c.remind.at)}` : ""}${c.line ? `, ${line(c)}` : ""}`, go: () => go.record(c.id), cta: "Open", primary: true, money: worth(c) });
@@ -122,14 +156,13 @@ export function TodayScreen({ d, biz, go, wide, api, project, ask, toast, reload
   // Most money at stake first. A waiting reply with nothing priced yet still beats a zero.
   // A brand-new lead nobody has answered yet goes first: speed wins the job. Then the most money.
   actions.sort((a, b) => Number(!!b.urgent) - Number(!!a.urgent) || (b.money || (b.kind === "reply" ? 1 : 0)) - (a.money || (a.kind === "reply" ? 1 : 0)));
-  const atStake = actions.reduce((a, x) => a + x.money, 0);
 
   // Visits: estimates Cinder booked and installs the owner set, for today and the week strip.
   type Visit = { key: string; at: number; day: string; time: string; who: string; what: "estimate" | "install"; sub: string; go: () => void; phone?: string; addr?: string; id?: string };
   const visits: Visit[] = [
     ...d.appointments.filter(a => Date.parse(a.starts_at) > Date.now() - 12 * 3600000).map(a => { const c = byThread.get(a.thread_id); return { key: "a" + a.id, at: Date.parse(a.starts_at), day: iso(new Date(a.starts_at)), time: clock(a.starts_at), who: a.customer_name || fmtPhone(a.customer_phone), what: "estimate" as const, sub: [c ? line(c) : "", String(c?.details.address ?? "")].filter(Boolean).join(", ") || "Booked automatically", go: () => c ? go.record(c.id) : go.thread(a.thread_id), phone: a.customer_phone || c?.phone || "", addr: String(c?.details.address ?? ""), id: c?.id ?? a.thread_id }; }),
-    ...cards.filter(c => c.stage === "won" && c.install && c.install >= today).flatMap(c => Array.from({ length: c.installDays || 1 }, (_, k) => { const dd = new Date(Date.parse(c.install! + "T12:00:00") + k * 86400000); return { key: `i${c.id}${k}`, at: Date.parse(`${iso(dd)}T${c.installTime || "07:00"}`), day: iso(dd), time: c.installTime ? hhmm(c.installTime) : "All day", who: c.name, what: "install" as const, sub: [line(c), String(c.details.address ?? "")].filter(Boolean).join(", ") || (c.installDays > 1 ? `Day ${k + 1} of ${c.installDays}` : ""), go: () => go.record(c.id, { view: "job" }), phone: c.phone, addr: String(c.details.address ?? ""), id: c.id }; })),
-  ].sort((a, b) => a.at - b.at);
+    ...cards.filter(c => c.stage === "won" && c.install && !jobCompleted(c) && addDays(c.install, Math.max(1, c.installDays || 1) - 1) >= today).flatMap(c => Array.from({ length: c.installDays || 1 }, (_, k) => { const day = addDays(c.install!, k); return { key: `i${c.id}${k}`, at: Date.parse(`${day}T${c.installTime || "07:00"}`), day, time: c.installTime ? hhmm(c.installTime) : "All day", who: c.name, what: "install" as const, sub: [line(c), String(c.details.address ?? "")].filter(Boolean).join(", ") || (c.installDays > 1 ? `Day ${k + 1} of ${c.installDays}` : ""), go: () => go.record(c.id, { view: "job" }), phone: c.phone, addr: String(c.details.address ?? ""), id: c.id }; })),
+  ].filter(v => v.what !== "install" || v.day >= today).sort((a, b) => a.at - b.at);
   const todayList = visits.filter(v => v.day === today);
   const days = Array.from({ length: 7 }, (_, k) => { const dd = new Date(Date.parse(today + "T12:00:00") + k * 86400000); const key = iso(dd); return { key, dow: dd.toLocaleDateString("en-US", { weekday: "short" }), num: dd.getDate(), items: visits.filter(v => v.day === key) }; });
   const nextVisit = visits.find(v => v.day > today);
@@ -284,100 +317,92 @@ export function TodayScreen({ d, biz, go, wide, api, project, ask, toast, reload
     return list.find(([day]) => day >= today && noon(day) - noon(today) <= 8 * DAY) ?? null; })();
   const sentQ = qCards.filter(c => c.quote!.linked);
   const greeting = `Good ${part}${ownerFirst ? ", " + ownerFirst : ""}`;
-  const subline = actions.length ? `${actions.length} ${actions.length === 1 ? "thing needs" : "things need"} you. Everything else is handled.` : "Nothing needs you. Everything else is handled.";
   const eyebrowDate = new Date(noon(today)).toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric", year: "numeric" }).replace(",", " ·").toUpperCase();
 
-  return <div className="v5 v5-today">
-    <header className="v5-top">
-      <div>
-        <div className="v5-eyebrow"><span className="v5-lab" style={{ color: "var(--t2)" }}>{eyebrowDate}</span>{demo && <span className="v5-ex">Example business, sample data</span>}</div>
-        <h1 className="v5-h1">{greeting}</h1>
-        <p className="v5-sub">{subline}</p>
-      </div>
-      <div className="v5-acts">
-        {lead ? <><button type="button" className="b5" onClick={go.addLead}>New lead</button><button type="button" className="b5 pri" onClick={lead.go}>Start with {first(whoOf(lead)) || "the first one"}</button></>
-          : <button type="button" className="b5 pri" onClick={go.addLead}>New lead</button>}
-      </div>
-    </header>
-    {ask && ask.q && <section className="t7-ask" style={{ margin: "16px 36px 0" }}><AskBox api={api} project={project} ask={ask} d={d} go={go} /></section>}
+  const toneOf = (a: Action): Tone => { const st = STATUS_OF(a), p = a.key;
+    return p.startsWith("od") || p.startsWith("pm") || p.startsWith("tx") ? "red" : st.tone === "good" ? "green" : p.startsWith("r") && !p.startsWith("rm") && !p.startsWith("rv") || p.startsWith("m") ? "acc" : st.tone === "urgent" ? "amber" : ""; };
+  const stats: Stat[] = [
+    { label: "Won, last 30 days", value: usd(wonV), delta, sub: `${wonN} ${wonN === 1 ? "job" : "jobs"} · ${usd(collected)} collected`, spark: wonRun, go: () => go.tab("numbers") },
+    { label: "Owed to you", value: usd(owed), sub: lateSum > 0 ? `${usd(lateSum)} past due` : sent.length ? `${sent.length} ${sent.length === 1 ? "invoice" : "invoices"} out, none late` : "Nothing out", red: lateSum > 0, go: () => go.tab("invoices") },
+    { label: "Quotes out", value: usd(qTotal), sub: qCards.length ? `${qCards.length} waiting on a yes` : "None out", go: () => go.tab("quotes") },
+    { label: "First reply", value: secs(sec), sub: `${answered30} of ${leads30} leads answered`, go: () => go.tab("numbers") },
+  ];
+  const dateLong = new Date(noon(today)).toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric" });
+  const startBtn = lead ? <button type="button" className="k-btn pri" onClick={lead.go}>Start with {first(whoOf(lead)) || "the first one"}</button> : null;
 
-    <div className="v5-body grid-mobile">
-      <div className="row1">
-        <section className="v5-card hero-card" aria-label="Won in the last 30 days">
-          <div className="hero-top">
-            <div>
-              <div className="v5-lab">Won · last 30 days</div>
-              <div style={{ display: "flex", alignItems: "baseline", gap: 12, marginTop: 10, flexWrap: "wrap" }}>
-                <span className="v5-hero">{usd(wonV)}</span>
-                {delta != null && <span className={"v5-delta " + (delta > 0 ? "up" : "flat")}>{delta > 0 ? "+" : ""}{delta}%</span>}
-                {delta != null && <span className="v5-dim" style={{ fontSize: 12 }}>vs prior 30 days</span>}
-              </div>
-              <p className="v5-muted" style={{ marginTop: 8 }}>{wonN} {wonN === 1 ? "job" : "jobs"}{wonN ? `, ${usd(Math.round(wonV / wonN))} average` : ""} · {usd(collected)} collected{sentQ.length ? ` · ${usd(sentQ.reduce((a, c) => a + qv(c), 0))} waiting on ${sentQ.length} ${sentQ.length === 1 ? "quote" : "quotes"}` : ""}</p>
-            </div>
-            <div className="hero-legend" style={{ display: "flex", gap: 14, marginTop: 4 }}><span className="v5-leg"><i style={{ background: C.accent }} />Won</span><span className="v5-leg"><i style={{ background: C.grey }} />Collected</span></div>
-          </div>
-          <div className="m-spark" style={{ display: "none" }}><Sparkline values={wonRun} width={320} height={40} /></div>
-          <div style={{ marginTop: 12 }}>
-            <AreaChart labels={days30.map(shortDay)} initial={wonN ? lastWonIdx : undefined}
-              series={[{ key: "won", label: "Won", values: wonRun, color: C.accent, fill: true }, { key: "col", label: "Collected", values: colRun, color: C.grey }]}
-              note={i => { const c = wonIn.find(x => wonDay(x) === days30[i]); return c ? { text: `${c.name} approved`, value: usd(jobPrice(c) ?? 0) } : null; }}
-              summary={`Won ${usd(wonV)} and collected ${usd(collected)} in the last 30 days.`} />
-          </div>
-        </section>
-        <div className="side">
-          <button type="button" className="v5-card" style={{ textAlign: "left", cursor: "pointer" }} onClick={() => go.tab("invoices")}>
-            <div style={{ display: "flex", justifyContent: "space-between", gap: 8 }}><span className="v5-lab">Owed to you</span>{lateSum > 0 && <span className="v5-st bad"><i />{usd(lateSum)} past due</span>}</div>
-            <div className="v5-kv" style={{ margin: "10px 0 12px" }}>{usd(owed)}</div>
-            <StackBar label={`${usd(notDue)} not yet due, ${usd(lateSum)} late`} parts={[{ key: "due", value: notDue, color: C.grey }, { key: "late", value: lateSum, color: C.accent }]} />
-            <div style={{ display: "flex", justifyContent: "space-between", marginTop: 8, gap: 8, flexWrap: "wrap" }}><span className="v5-leg"><i className="sq" style={{ background: C.grey }} />Not yet due {usd(notDue)}</span><span className="v5-leg"><i className="sq" style={{ background: C.accent }} />Late {usd(lateSum)}</span></div>
-          </button>
-          <section className="v5-card" aria-label="First reply">
-            <div style={{ display: "flex", justifyContent: "space-between", gap: 8 }}><span className="v5-lab">First reply</span><span className="v5-dim" style={{ fontSize: 12 }}>median, nights too</span></div>
-            <div style={{ display: "flex", alignItems: "baseline", gap: 10, margin: "10px 0 12px", flexWrap: "wrap" }}><span className="v5-kv">{secs(sec)}</span><span className="v5-muted">{answered30} of {leads30} leads answered</span></div>
-            <StackBar label={`${answered30} of ${leads30} leads answered`} parts={[{ key: "a", value: answered30, color: C.accent }, { key: "m", value: Math.max(0, leads30 - answered30), color: C.grey }]} />
-          </section>
+  return <div className="k-page k-today">
+    <Head title="Today" icon="home" sub={dateLong} noViews actions={<><button type="button" className="k-btn" onClick={go.addLead}><Icon name="plus" size={14} />New lead</button>{startBtn}</>} />
+    {ask && ask.q && <div className="k-body k-narrow" style={{ paddingBottom: 0 }}><AskBox api={api} project={project} ask={ask} d={d} go={go} /></div>}
+    <div className="k-body k-narrow">
+      {resumeSetup && <div className="k-box k-setup-resume"><div><b>Finish setting up your workspace</b><p>Your business details, website links and customer portal.</p></div><button type="button" className="k-btn pri" onClick={resumeSetup}>Resume setup</button></div>}
+      <div className="k-hello k-workspace-summary">
+        <h2>{greeting}</h2>
+        <p>{actions.length ? <><b>{actions.length} {actions.length === 1 ? "thing needs" : "things need"} you</b>.</> : "Nothing is waiting for you right now."}{evText ? " " + evText : ""}</p>
+      </div>
+
+      <Section title="Needs you" sub={actions.length ? `${actions.length} · most urgent first` : undefined}
+        aside={actions.length > 6 ? <button type="button" className="k-btn ghost sm" onClick={() => setAll(x => !x)}>{all ? "Show fewer" : `Show all ${actions.length}`}</button> : undefined}>
+        {actions.length === 0 ? <Blank icon="check" title="You're all caught up" text="New leads get answered for you. They land here the moment it's your turn." />
+          : <div className="k-list">{rows.map((a, i) => { const st = STATUS_OF(a), who = whoOf(a) || a.title;
+            return <div key={a.key} role="button" tabIndex={0} className={"k-row" + (i === sel ? " kbd-sel" : "")} onClick={a.go} onKeyDown={e => { if (e.key === "Enter") a.go(); }} onMouseEnter={() => sel >= 0 && setSel(i)}>
+              <Av name={who} />
+              <span className="k-row-m"><span className="k-row-t"><b>{who}</b>{st.text && <Tag tone={toneOf(a)} dot={toneOf(a) === "acc"}>{st.text}</Tag>}</span><span className="k-row-s">{a.sub}</span></span>
+              <span className="k-row-r"><button type="button" className="k-btn sm k-row-act" onClick={e => { e.stopPropagation(); a.go(); }}>{a.cta}</button><span className="k-row-v">{a.money ? usd(a.money) : ""}</span></span>
+            </div>; })}
+            {!all && actions.length > rows.length && <button type="button" className="k-more" onClick={() => setAll(true)}>{actions.length - rows.length} more<Icon name="down" size={14} /></button>}
+          </div>}
+      </Section>
+
+      <Section title="Business snapshot" boxed={false}>
+        <Stats items={stats} />
+      </Section>
+
+      <ActivityLog events={d.automationActivity} go={go} />
+
+      <Section title="Coming up" sub={todayList.length ? `${todayList.length} today` : undefined} aside={<button type="button" className="k-btn ghost sm" onClick={() => go.tab("calendar")}>Calendar<Icon name="fwd" size={13} /></button>}>
+        {upcoming.length === 0 && !holiday ? <Blank icon="cal" title="Nothing booked yet" text="Estimates land here the moment a lead books one." />
+          : <div className="k-list">
+            {upcoming.map(v => { const dd = new Date(v.at), isT = v.day === today;
+              return <button type="button" key={v.key} className="k-row" onClick={v.go}>
+                <span className={"k-day" + (isT ? " today" : "")} aria-hidden="true"><small>{isT ? "Today" : dd.toLocaleDateString("en-US", { weekday: "short" })}</small><b>{dd.getDate()}</b></span>
+                <span className="k-row-m"><span className="k-row-t"><b>{v.who}</b><Tag tone={v.what === "estimate" ? "blue" : "violet"}>{v.what === "estimate" ? "Estimate" : "Install"}</Tag></span><span className="k-row-s">{[v.time, v.addr || v.sub].filter(Boolean).join(" · ")}</span></span>
+                <span className="k-row-r"><Icon name="fwd" size={14} className="k-faint" /></span>
+              </button>; })}
+            {holiday && <div className="k-row" style={{ cursor: "default" }}>
+              <span className="k-day off" aria-hidden="true"><small>{new Date(noon(holiday[0])).toLocaleDateString("en-US", { weekday: "short" })}</small><b>{new Date(noon(holiday[0])).getDate()}</b></span>
+              <span className="k-row-m"><span className="k-row-t"><b>{holiday[1]}</b><Tag>Closed</Tag></span><span className="k-row-s">{longDay(holiday[0])}</span></span><span />
+            </div>}
+          </div>}
+      </Section>
+
+      {isOwner && L.leads > 0 && <Section title="What Cinder did for you" sub="last 30 days">
+        <div className="k-did">
+          <div><b>{L.answered}</b><span>of {L.leads} leads answered{L.replySec != null ? `, first reply in ${secs(L.replySec)}` : ""}</span></div>
+          <div><b>{L.booked}</b><span>estimates booked without you</span></div>
+          {L.afterHours && L.afterHours.leads > 0 && <div><b>{L.afterHours.leads}</b><span>leads caught after hours{L.afterHours.wonValue ? `, ${usd(L.afterHours.wonValue)} of it won` : ""}</span></div>}
+          <div><b>{L.chasing}</b><span>quotes being chased{L.chasingValue ? `, ${usd(L.chasingValue)} open` : ""}</span></div>
+          {L.revived > 0 && <div><b>{L.revived}</b><span>cold leads brought back</span></div>}
+          {L.reviews > 0 && <div><b>{L.reviews}</b><span>review requests sent</span></div>}
+          <div className="k-did-total"><span>Won from work Cinder answered</span><b>{usd(L.wonValue)}</b></div>
         </div>
-      </div>
+      </Section>}
 
-      <div className="row2">
-        <section className="v5-card needs" aria-label="Needs you">
-          <div className="v5-ch"><span className="v5-ct">Needs you<small>{actions.length} {actions.length === 1 ? "thing" : "things"}{atStake ? ` · ${usd(atStake)} riding on them` : ""} · most urgent first</small></span>
-            {actions.length > 6 && <button type="button" className="b5 ghost sm" onClick={() => setAll(x => !x)}>{all ? "Show fewer" : `Show all ${actions.length}`}</button>}</div>
-          {actions.length === 0 ? <div className="v5-empty">Nothing needs you right now. New leads get answered for you and show up here when it&apos;s your turn.</div>
-            : rows.map((a, i) => { const st = STATUS_OF(a), who = whoOf(a);
-              return <div key={a.key} role="button" tabIndex={0} className={"v5-row" + (i === sel ? " sel" : "")} onClick={a.go} onKeyDown={e => { if (e.key === "Enter") a.go(); }} onMouseEnter={() => sel >= 0 && setSel(i)}>
-                <span className="v5-av" aria-hidden="true">{ini(who)}</span>
-                <span className="who"><b>{who || a.title}</b><small>{a.sub}{st.text ? ` · ${st.text}` : ""}</small></span>
-                <span className="amt">{a.money ? usd(a.money) : "–"}</span>
-                <span className="act"><button type="button" className="b5 sm" onClick={e => { e.stopPropagation(); a.go(); }}>{a.cta}</button></span>
-              </div>; })}
-        </section>
-        <section className="v5-card cal" aria-label="Next on the calendar">
-          <div className="v5-ch"><span className="v5-ct">Next on the calendar</span><button type="button" className="b5 ghost sm" onClick={() => go.tab("calendar")}>Calendar</button></div>
-          {upcoming.length === 0 && !holiday ? <div className="v5-empty">Nothing booked yet. Estimates land here the moment a lead books one.</div> : <>
-            {upcoming.map(v => <button type="button" key={v.key} className="v5-cal-row" style={{ width: "100%", border: 0, borderBottom: "1px solid var(--line)", background: "transparent", textAlign: "left", cursor: "pointer" }} onClick={v.go}>
-              <span className="d">{new Date(v.at).toLocaleDateString("en-US", { weekday: "short" })} {new Date(v.at).getDate()}</span>
-              <span style={{ minWidth: 0 }}><b>{v.who}</b><small>{v.what === "estimate" ? "Estimate" : "Install"}{v.addr ? ` · ${v.addr}` : ""}</small></span>
-              <span className="t">{v.time}</span></button>)}
-            {holiday && <div className="v5-cal-row closed"><span className="d">{longDay(holiday[0]).split(",")[0]}</span><span>{longDay(holiday[0])} · {holiday[1]}, closed</span><span /></div>}
-          </>}
-        </section>
-      </div>
-
-      {isOwner && (nextSetup || openTasks > 0) && <div className="t8-next" style={{ marginTop: 16 }}>
-        {openTasks > 0 && <button type="button" className="t7-line" aria-expanded={showTasks} onClick={() => setShowTasks(x => !x)}><span className="t7-k">To-dos</span><span className="t7-v">{openTasks} open</span><span className="t7-arr" aria-hidden="true">{showTasks ? "↑" : "→"}</span></button>}
-        {showTasks && <div className="t7-tasks"><TasksSection ctx={{ d, project, api, toast: toast ?? (() => {}), reload: reload ?? (async () => {}) }} go={go} /></div>}
-        {nextSetup && <button type="button" className="t7-line" onClick={() => go.tab("system")}><span className="t7-k">Setup</span><span className="t7-v">{setupLeft} {setupLeft === 1 ? "step" : "steps"} left · {nextSetup.title}</span><span className="t7-arr" aria-hidden="true">→</span></button>}
-      </div>}
+      {isOwner && (nextSetup || openTasks > 0) && <Section title="Also">
+        <div className="k-list">
+          {openTasks > 0 && <button type="button" className="k-line" aria-expanded={showTasks} onClick={() => setShowTasks(x => !x)}><Icon name="check" size={15} /><b>To-dos</b><span>{openTasks} open</span><Icon name={showTasks ? "up" : "down"} size={14} /></button>}
+          {showTasks && <div style={{ padding: "4px 14px 12px", borderTop: "1px solid var(--k-line)" }}><TasksSection ctx={{ d, project, api, toast: toast ?? (() => {}), reload: reload ?? (async () => {}) }} go={go} /></div>}
+          {nextSetup && <button type="button" className="k-line" onClick={() => go.tab("system")}><Icon name="gear" size={15} /><b>Setup</b><span>{setupLeft} {setupLeft === 1 ? "step" : "steps"} left · {nextSetup.title}</span><Icon name="fwd" size={14} /></button>}
+        </div>
+      </Section>}
     </div>
   </div>;
 }
 
 /** Each row's status, as a word: orange when it's on the owner now, green when it went well. New leads get a dot. */
 function STATUS_OF(a: Action): { text: string; tone: "urgent" | "good" | ""; isNew?: boolean } {
-  const p = ["sam", "qr", "qs", "nq", "pc", "pm", "od", "dr", "in", "js", "iv", "rv", "rm", "r", "m", "q", "k", "w"].find(x => a.key.startsWith(x)) ?? "";
-  const map: Record<string, [string, "urgent" | "good" | ""]> = { r: ["Needs a reply", "urgent"], m: ["No phone yet", "urgent"], qr: ["Answered", "urgent"], pc: ["Says they paid", "good"], od: ["Late", "urgent"], dr: ["Draft", ""],
-    q: ["Estimate done", "urgent"], qs: ["Not sent", "urgent"], nq: ["Follow up today", "urgent"], in: ["Not scheduled", ""], js: ["Install soon", ""], iv: ["Not invoiced", "urgent"], rv: ["Paid", "good"], rm: ["Reminder", ""], k: ["To-do", ""], w: ["Warranty", ""], pm: ["Thin margin", "urgent"], sam: ["New", ""] };
+  const p = ["tx", "cx", "sam", "qr", "qs", "nq", "pc", "pm", "od", "dr", "in", "js", "jc", "cf", "iv", "rv", "rm", "r", "m", "q", "k", "w"].find(x => a.key.startsWith(x)) ?? "";
+  const map: Record<string, [string, "urgent" | "good" | ""]>  = { tx: ["Text failed", "urgent"], cx: ["Needs setup", "urgent"], r: ["Needs a reply", "urgent"], m: ["No phone yet", "urgent"], qr: ["Answered", "urgent"], pc: ["Says they paid", "good"], od: ["Late", "urgent"], dr: ["Draft", ""],
+    q: ["Estimate done", "urgent"], qs: ["Not sent", "urgent"], nq: ["Follow up today", "urgent"], in: ["Not scheduled", ""], js: ["Install soon", ""], jc: ["Confirm completion", "urgent"], cf: ["Finish paperwork", "urgent"], iv: ["Not invoiced", "urgent"], rv: ["Paid", "good"], rm: ["Reminder", ""], k: ["To-do", ""], w: ["Warranty", ""], pm: ["Thin margin", "urgent"], sam: ["New", ""] };
   const [text, tone] = map[p] ?? ["", ""];
   return { text, tone, isNew: p === "r" || p === "m" };
 }

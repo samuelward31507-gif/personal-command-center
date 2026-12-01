@@ -45,6 +45,23 @@ export function afterDialTwiml(missed: boolean, business: string): string {
   return `<?xml version="1.0" encoding="UTF-8"?><Response><Say voice="Polly.Joanna">Thanks for calling ${xml(name)}. Sorry we missed you. We just sent you a text, so reply there and we'll get right back to you.</Say><Hangup/></Response>`;
 }
 
+/**
+ * A client's missed call: say a text is on its way, then take a short message. Twilio writes it down and posts the
+ * words to `transcribeUrl`, where they land in that customer's conversation. Silence or a hang-up records nothing.
+ */
+export function voicemailTwiml(business: string, transcribeUrl: string): string {
+  const name = business.trim() || "us";
+  return `<?xml version="1.0" encoding="UTF-8"?><Response><Say voice="Polly.Joanna">Thanks for calling ${xml(name)}. Sorry we missed you. We just sent you a text. Or leave a short message after the tone and we'll get back to you.</Say><Record maxLength="90" timeout="5" playBeep="true" trim="trim-silence" transcribe="true" transcribeCallback="${xml(transcribeUrl)}"/><Hangup/></Response>`;
+}
+
+/** Where Twilio posts a client's voicemail words, carrying the trial ?key= like the other webhooks. */
+export function voicemailUrl(request: Request): string {
+  const u = new URL(request.url), key = u.searchParams.get("key");
+  const host = request.headers.get("x-forwarded-host") || request.headers.get("host") || u.host;
+  const base = process.env.CINDER_APP_URL?.trim().replace(/\/$/, "") || `https://${host}`;
+  return `${base}/api/twilio/voicemail` + (key ? `?key=${encodeURIComponent(key)}` : "");
+}
+
 export const EMPTY_TWIML = `<?xml version="1.0" encoding="UTF-8"?><Response></Response>`;
 
 /** Was the forwarded call missed? `direct` = there was no forward number, so every call counts as missed. */

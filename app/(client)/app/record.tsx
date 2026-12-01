@@ -1,7 +1,7 @@
 "use client";
 
 // One customer, everything about them. Inspector: the record beside the list (header, Activity | Job, composer).
-// RecordPage: the same record taking the whole page, with details on the left and money on the right.
+// RecordPage: customer properties alongside activity and job tabs.
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ReplyKit, SnippetEditor, suggestReply, tabTakes, useSnippets } from "./replies";
 import { draftItems, jobFields, jobProfit, jobProgress, jobSteps, rangeText, STAGE_LABEL, STAGES, type Card, type CardInvoice, type Costs, type Details, type Stage } from "@/lib/crm";
@@ -37,8 +37,9 @@ import { LineEditor, invoiceState } from "./money";
 import { Photos, shrink } from "./photos";
 import { nextUp, LostPicker } from "./jobs";
 import { sourceLabel, type Biz, type Data, type Go, type Text, type Thread } from "./types";
+import { Av, Prop, Tag, type Tone as KTone } from "./kit";
 
-type R = { sent?: boolean; warn?: string; link?: string; calendar?: string; invoice?: CardInvoice; review?: string };
+type R = { closeout?: { invoice: string }; sent?: boolean; warn?: string; link?: string; calendar?: string; invoice?: CardInvoice; review?: string };
 type Act = (k: string, b: Record<string, unknown>, done: string | ((r: R) => string)) => Promise<R | null>;
 const asStrings = (d: Details) => Object.fromEntries(Object.entries(d).map(([k, v]) => [k, String(v)]));
 
@@ -55,7 +56,10 @@ function useRecord(id: string, d: Data, project: string, api: Api, toast: Toast,
     setBusy(key);
     try {
       const r = await api<R>("/api/app/act", { p: project, thread: id, ...body });
-      toast(typeof done === "string" ? done : done(r), (!!r.warn && !r.sent) || r.calendar === "failed");
+      const message = typeof done === "string" ? done : done(r);
+      const closeoutNeedsAttention = d.role !== "crew" && r.closeout?.invoice === "needs_attention";
+      toast(closeoutNeedsAttention ? message + " Check the invoice on this job." : message,
+        closeoutNeedsAttention || (!!r.warn && !r.sent) || r.calendar === "failed");
       await Promise.all([reload(), load()]); return r;
     } catch (e) { toast(e instanceof Error ? e.message : "That didn't work.", true); return null; }
     finally { setBusy(""); setArm(""); }
@@ -110,7 +114,7 @@ export function Inspector({ id, d, biz, project, api, toast, reload, go, onClose
         : <span>{r.card?.pastCustomer ? "Past customer" : sourceLabel(r.source)}</span>}
       {r.price ? <b className="amt">{dollars(r.price)}</b> : null}
     </div>
-    {next && (next.tone === "red" || next.tone === "amber") && <div className="insp-sub" style={{ color: next.tone === "red" ? "var(--bad)" : "var(--ink)" }}><Icon name={next.icon} size={13} /><span>{next.text}</span></div>}
+    {next && (next.tone === "red" || next.tone === "amber") && <div className="insp-sub" style={{ color: next.tone === "red" && next.late ? "var(--bad)" : "var(--ink)" }}><Icon name={next.icon} size={13} /><span>{next.text}</span></div>}
     {noPhone(r.phone) && <AddPhone r={r} />}
     <div className="insp-tabs" role="tablist">
       <button type="button" role="tab" aria-selected={tab === "activity"} className={tab === "activity" ? "on" : ""} onClick={() => setTab("activity")}>Activity{r.texts ? <em>{r.texts.length}</em> : null}</button>
@@ -140,7 +144,7 @@ export function Inspector({ id, d, biz, project, api, toast, reload, go, onClose
             onUse={amt => void r.act("costs", { action: "jobcosts", costs: { ...r.card!.costs, materials: amt } }, "Materials cost updated.")} />}
           {r.card && !biz.crew && (r.card.stage === "won" || r.card.stage === "quoted") && !r.card.pastCustomer && <OrdersBox ctx={{ d, project, api, toast, reload }} card={r.card} />}
           {r.card && r.card.stage === "won" && !r.card.pastCustomer && <ChecklistBox d={d} card={r.card} trade={biz.trade} act={r.act} busy={r.busy} canPick={!biz.crew} onPhoto={async (label, f) => { try { await r.act("photo", { action: "photo", kind: "during", caption: label, data: await shrink(f) }, "Photo added."); } catch { r.toast("That photo didn't work.", true); } }} />}
-          {r.card && r.card.stage === "won" && !r.card.pastCustomer && <SignoffBox owner={!biz.crew} d={d} card={r.card} trade={biz.trade} save={async input => !!(await r.act("signoff", { action: "signoff", input }, "Signed off. Install and walk-through ticked."))} />}
+          {r.card && r.card.stage === "won" && !r.card.pastCustomer && <SignoffBox d={d} card={r.card} trade={biz.trade} save={async input => !!(await r.act("signoff", { action: "signoff", input }, "Signed off. Install and walk-through ticked."))} />}
           {r.card && r.card.stage === "won" && !r.card.pastCustomer && !biz.crew && <HoursBox d={d} card={r.card} act={r.act} busy={r.busy} />}
         </div>}
     </div>
@@ -148,15 +152,17 @@ export function Inspector({ id, d, biz, project, api, toast, reload, go, onClose
   </>;
 }
 
-/** The record as the whole page: details left, activity centre, money right. */
-export function RecordPage({ id, ask: ask0, view: view0, draft: draft0, d, biz, project, api, toast, reload, go, onBack }: { id: string; ask?: "quoted" | "won"; view?: "activity" | "job"; draft?: string; d: Data; biz: Biz; project: string; api: Api; toast: Toast; reload: () => Promise<void>; go: Go; onBack: () => void }) {
+/** The full record with customer properties and a workspace for job activity and tools. */
+export function RecordPage({ id, ask: ask0, view: view0, draft: draft0, d, biz, project, api, toast, reload, go, onBack, onAsk, backLabel }: { id: string; ask?: "quoted" | "won"; view?: "activity" | "job"; draft?: string; d: Data; biz: Biz; project: string; api: Api; toast: Toast; reload: () => Promise<void>; go: Go; onBack: () => void; onAsk?: () => void; backLabel?: string }) {
   const r = useRecord(id, d, project, api, toast, reload);
-  const [tab, setTab] = useState<"activity" | "job">(view0 ?? (ask0 ? "job" : "activity"));
+  const [tab, setTab] = useState<"activity" | "job" | "tools">(view0 ?? (ask0 ? "job" : "activity"));
   const [ask, setAsk] = useState<Stage | null>(ask0 ?? null);
   const [losing, setLosing] = useState(false), [reminding, setReminding] = useState(false), [portal, setPortal] = useState(false);
-  const [wide, setWide] = useState(false);
-  useEffect(() => { const m = matchMedia("(min-width: 900px)"); const h = () => setWide(m.matches); h(); m.addEventListener("change", h); return () => m.removeEventListener("change", h); }, []);
   const ta = useRef<HTMLTextAreaElement>(null);
+  const focusReply = () => {
+    setTab("activity");
+    requestAnimationFrame(() => ta.current?.focus());
+  };
   const canText = biz.number && r.status !== "opted_out" && !noPhone(r.phone);
   const next = r.card ? nextUp(r.card) : null;
   const { card, cust, name, phone, address, source, since, price, inv, invoices, paid, owed, status } = r;
@@ -173,11 +179,11 @@ export function RecordPage({ id, ask: ask0, view: view0, draft: draft0, d, biz, 
   const lostSheet = losing && <LostPicker name={r.name} busy={!!r.busy} onClose={() => setLosing(false)} onPick={why => { void r.act("stage", { action: "stage", stage: "lost", reason: why }, `Marked lost, ${why.toLowerCase()}. Follow-ups stopped.`); setLosing(false); }} />;
   const primary = (() => {
     if (!card) return null;
-    if (card.stage === "won" && inv) return <button type="button" className="btn ink" onClick={() => go.invoice(inv.id)}>Open invoice</button>;
-    if (card.stage === "won") return <button type="button" className="btn ink" onClick={() => setTab("job")}>Create invoice</button>;
-    if (card.stage === "quoted" && card.quote && !card.quote.linked) return <button type="button" className="btn ink" onClick={() => go.quote(card.id)}>Send the quote</button>;
-    if (card.stage === "quoted") return <button type="button" className="btn ink" onClick={() => pick("won")}>Mark won</button>;
-    return <button type="button" className="btn ink" onClick={() => pick("quoted")}>Write quote</button>;
+    if (card.stage === "won" && inv) return <button type="button" className="k-btn pri" onClick={() => go.invoice(inv.id)}>Open invoice</button>;
+    if (card.stage === "won") return <button type="button" className="k-btn pri" onClick={() => setTab("job")}>Create invoice</button>;
+    if (card.stage === "quoted" && card.quote && !card.quote.linked) return <button type="button" className="k-btn pri" onClick={() => go.quote(card.id)}>Send the quote</button>;
+    if (card.stage === "quoted") return <button type="button" className="k-btn pri" onClick={() => pick("won")}>Mark won</button>;
+    return <button type="button" className="k-btn pri" onClick={() => pick("quoted")}>Write quote</button>;
   })();
   const money = <section className="card"><div className="hd"><h2>Money</h2></div>
     <div className="money"><span>Quote</span><b className={card?.quote?.amount || card?.value ? "" : "mut"}>{card?.quote?.amount ? dollars(card.quote.amount) : card?.value ? dollars(card.value) : card?.ballpark ? `~${rangeText(card.ballpark)}` : "–"}</b></div>
@@ -188,16 +194,16 @@ export function RecordPage({ id, ask: ask0, view: view0, draft: draft0, d, biz, 
   const needs = next && (next.tone === "red" || next.tone === "amber") && card ? <section className="card warn"><div className="hd"><h2>Needs you</h2></div>
     <p style={{ fontWeight: 500 }}>{next.text}</p>
     <div className="acts-row" style={{ marginTop: 8 }}>
-      {next.icon === "chat" && <button type="button" className="btn ink sm" onClick={() => { setTab("activity"); ta.current?.focus(); }}>Reply</button>}
+      {next.icon === "chat" && <button type="button" className="btn ink sm" onClick={focusReply}>Reply</button>}
       {next.icon === "quote" && <button type="button" className="btn ink sm" onClick={() => go.quote(card.id)}>{card.quote && !card.quote.linked ? "Send the quote" : "Write the quote"}</button>}
       {next.icon === "invoice" && inv && <button type="button" className="btn ink sm" onClick={() => go.invoice(inv.id)}>Open invoice</button>}
       {next.icon === "invoice" && !inv && <button type="button" className="btn ink sm" onClick={() => setTab("job")}>Create invoice</button>}
       {next.icon === "cal" && <button type="button" className="btn ink sm" onClick={() => setTab("job")}>Open the job</button>}
       {noPhone(phone) ? null : biz.canCall ? <button type="button" className="btn sm" disabled={!!r.busy} onClick={() => void r.act("call", { action: "call" }, "Calling your cell now.")}>Call {first(name)}</button> : <a className="btn sm" href={`tel:${phone}`}>Call {first(name)}</a>}
     </div></section> : null;
-  const rail = <>{!biz.crew && needs}{!biz.crew && money}{!biz.crew && card && card.stage === "won" && !card.pastCustomer && <CostBox card={card} busy={r.busy} save={c => void r.act("costs", { action: "jobcosts", costs: c }, "Costs saved.")} />}{card && (/fence/i.test(biz.trade) || !!d.setup?.fence_types) && !card.pastCustomer && <MeasureBox ctx={{ d, project, api, toast, reload }} card={card} canEdit={!biz.crew} />}{card && /fence/i.test(biz.trade) && (card.stage === "won" || card.stage === "quoted") && !card.pastCustomer && <PaperworkBox ctx={{ d, project, api, toast, reload }} card={card} canEdit={!biz.crew} />}{card && <EquipmentBox ctx={{ d, project, api, toast, reload }} thread={card.id} />}{card && <FilesBox ctx={{ d, project, api, toast, reload }} thread={card.id} />}{card && (card.stage === "won" || card.stage === "quoted") && !card.pastCustomer && <JobExpensesSlot d={d} thread={card.id} project={project} api={api} toast={toast} reload={reload} materials={card.costs.materials} onUse={biz.crew ? undefined : amt => void r.act("costs", { action: "jobcosts", costs: { ...card.costs, materials: amt } }, "Materials cost updated.")} />}{card && !biz.crew && (card.stage === "won" || card.stage === "quoted") && !card.pastCustomer && <OrdersBox ctx={{ d, project, api, toast, reload }} card={card} />}
+  const tools = <>{!biz.crew && needs}{!biz.crew && money}{!biz.crew && card && card.stage === "won" && !card.pastCustomer && <CostBox card={card} busy={r.busy} save={c => void r.act("costs", { action: "jobcosts", costs: c }, "Costs saved.")} />}{card && (/fence/i.test(biz.trade) || !!d.setup?.fence_types) && !card.pastCustomer && <MeasureBox ctx={{ d, project, api, toast, reload }} card={card} canEdit={!biz.crew} />}{card && /fence/i.test(biz.trade) && (card.stage === "won" || card.stage === "quoted") && !card.pastCustomer && <PaperworkBox ctx={{ d, project, api, toast, reload }} card={card} canEdit={!biz.crew} />}{card && <EquipmentBox ctx={{ d, project, api, toast, reload }} thread={card.id} />}{card && <FilesBox ctx={{ d, project, api, toast, reload }} thread={card.id} />}{card && (card.stage === "won" || card.stage === "quoted") && !card.pastCustomer && <JobExpensesSlot d={d} thread={card.id} project={project} api={api} toast={toast} reload={reload} materials={card.costs.materials} onUse={biz.crew ? undefined : amt => void r.act("costs", { action: "jobcosts", costs: { ...card.costs, materials: amt } }, "Materials cost updated.")} />}{card && !biz.crew && (card.stage === "won" || card.stage === "quoted") && !card.pastCustomer && <OrdersBox ctx={{ d, project, api, toast, reload }} card={card} />}
     {card && card.stage === "won" && !card.pastCustomer && <ChecklistBox d={d} card={card} trade={biz.trade} act={r.act} busy={r.busy} canPick={!biz.crew} onPhoto={async (label, f) => { try { await r.act("photo", { action: "photo", kind: "during", caption: label, data: await shrink(f) }, "Photo added."); } catch { r.toast("That photo didn't work.", true); } }} />}
-    {card && card.stage === "won" && !card.pastCustomer && <SignoffBox owner={!biz.crew} d={d} card={card} trade={biz.trade} save={async input => !!(await r.act("signoff", { action: "signoff", input }, "Signed off. Install and walk-through ticked."))} />}
+    {card && card.stage === "won" && !card.pastCustomer && <SignoffBox d={d} card={card} trade={biz.trade} save={async input => !!(await r.act("signoff", { action: "signoff", input }, "Signed off. Install and walk-through ticked."))} />}
     {!biz.crew && card && card.stage === "won" && !card.pastCustomer && <HoursBox d={d} card={card} act={r.act} busy={r.busy} />}
     {!biz.crew && (card ? card.stage === "won" || card.pastCustomer : !!cust) && <PlanBox d={d} thread={id} project={project} api={api} toast={toast} reload={reload} />}
     {card && <PropertiesBox card={card} act={r.act} busy={r.busy} canEdit={!biz.crew} />}
@@ -213,67 +219,90 @@ export function RecordPage({ id, ask: ask0, view: view0, draft: draft0, d, biz, 
       {card?.install && <div className="money"><span>Install</span><b>{dateLabel(card.install)}{card.installDays > 1 ? `, ${card.installDays} days` : ""}{card.onCalendar ? ", on calendar" : ""}</b></div>}
     </section></>;
 
-  return <div className="rec">
+  const stTone = ({ new: "", booked: "blue", quoted: "amber", won: "violet", lost: "red" } as Record<string, KTone>);
+  const saveCard = (k: string, body: Record<string, unknown>) => r.act("prop:" + k, { action: "card", ...body }, "Saved.").then(() => undefined);
+  const saveDetail = (k: string, v: string) => card ? saveCard(k, { details: { ...asStrings(card.details), [k]: v } }) : undefined;
+  const canEdit = !biz.crew && !!card;
+  return <div className="rec k-page k-rec">
     {noPhone(phone) && <AddPhone r={r} />}
-    <header className="rec-h">
-      <button type="button" className="btn ghost ic" onClick={onBack} aria-label="Back" title="Back (esc)"><Icon name="back" size={16} /></button>
-      <Avatar name={name} size="xl" /><div className="t"><h1>{name}</h1><span>{[fmtPhone(phone), address, since ? `Customer since ${since}` : sourceLabel(source)].filter(Boolean).join(", ")}</span></div>
-      {card && <Stg stage={card.pastCustomer ? "won" : card.stage}>{`${card.pastCustomer ? "Past customer" : STAGE_LABEL[card.stage]}${price && !biz.crew ? `, ${dollars(price)}` : ""}`}</Stg>}
-      <div className="acts">
-        {noPhone(phone) ? null : biz.canCall ? <button type="button" className="btn" disabled={!!r.busy} onClick={() => void r.act("call", { action: "call" }, "Calling your cell now.")}><Icon name="phone" size={14} />Call</button> : <a className="btn" href={`tel:${phone}`}><Icon name="phone" size={14} />Call</a>}
-        <button type="button" className="btn" onClick={() => { setTab("activity"); setTimeout(() => ta.current?.focus(), 50); }}><Icon name="chat" size={14} />Text</button>
-        {address && <a className="btn ic" href={`https://maps.google.com/?q=${encodeURIComponent(address)}`} target="_blank" rel="noreferrer" aria-label="Directions" title="Directions"><Icon name="pin" size={14} /></a>}
-        {card?.email && <a className="btn ic" href={`mailto:${card.email}`} aria-label="Email" title={card.email}><Icon name="send" size={14} /></a>}
-        {!biz.crew && (card || cust) && <button type="button" className="btn ic" onClick={() => setPortal(true)} aria-label="Customer page" title={`${first(name)}'s page: quotes, invoices, visits`}><Icon name="user" size={14} /></button>}
-        {card && !biz.crew && <button type="button" className={"btn ic" + (card.remind && !card.remind.sent ? " on" : "")} onClick={() => setReminding(true)} aria-label="Remind me" title={card.remind && !card.remind.sent ? `Reminder ${dateLabel(card.remind.at)}` : "Remind me"}><Icon name="clock" size={14} /></button>}
-        {!biz.crew && primary}
+    <header className="k-head k-rec-head">
+      <div className="k-rec-context">
+        <button type="button" className="k-btn ghost sm" onClick={onBack} aria-label="Back" title="Back (esc)"><Icon name="back" size={14} />{backLabel || "Back"}</button>
+      </div>
+      <div className="k-head-row">
+        <div className="k-head-t">
+          <Av name={name} size="lg" />
+          <div className="k-rec-who"><h1 className="k-title">{name}</h1><small>{[fmtPhone(phone), address, since ? `Customer since ${since}` : sourceLabel(source)].filter(Boolean).join(" · ")}</small></div>
+          {card && <Tag tone={card.pastCustomer ? "green" : stTone[card.stage]}>{`${card.pastCustomer ? "Past customer" : STAGE_LABEL[card.stage]}${price && !biz.crew ? ` · ${dollars(price)}` : ""}`}</Tag>}
+          {onAsk && <button type="button" className="k-btn ghost ic k-inline-ask" aria-label="Ask Cinder" title="Ask Cinder" onClick={onAsk}><Icon name="bolt" size={17} /></button>}
+        </div>
+        <div className="k-head-acts k-rec-acts">
+          {noPhone(phone) ? null : biz.canCall ? <button type="button" className="k-btn" disabled={!!r.busy} onClick={() => void r.act("call", { action: "call" }, "Calling your cell now.")}><Icon name="phone" size={14} />Call</button> : <a className="k-btn" href={`tel:${phone}`}><Icon name="phone" size={14} />Call</a>}
+          <button type="button" className="k-btn" onClick={focusReply}><Icon name="chat" size={14} />Text</button>
+          {address && <a className="k-btn ic" href={`https://maps.google.com/?q=${encodeURIComponent(address)}`} target="_blank" rel="noreferrer" aria-label="Directions" title="Directions"><Icon name="pin" size={14} /></a>}
+          {card?.email && <a className="k-btn ic" href={`mailto:${card.email}`} aria-label="Email" title={card.email}><Icon name="send" size={14} /></a>}
+          {!biz.crew && (card || cust) && <button type="button" className="k-btn" onClick={() => setPortal(true)} title={`${first(name)}'s page for quotes, invoices and visits`}><Icon name="user" size={14} />Customer portal</button>}
+          {card && !biz.crew && <button type="button" className={"k-btn ic" + (card.remind && !card.remind.sent ? " pri" : "")} onClick={() => setReminding(true)} aria-label="Remind me" title={card.remind && !card.remind.sent ? `Reminder ${dateLabel(card.remind.at)}` : "Remind me"}><Icon name="clock" size={14} /></button>}
+          {!biz.crew && primary}
+        </div>
       </div>
     </header>
     {/* On a phone: the three things you do with a customer, under your thumb. */}
     <div className="rec-bar" role="toolbar" aria-label={`With ${first(name)}`}>
       {noPhone(phone) ? null : biz.canCall ? <button type="button" className="btn" disabled={!!r.busy} onClick={() => void r.act("call", { action: "call" }, "Calling your cell now.")}><Icon name="phone" size={16} />Call</button> : <a className="btn" href={`tel:${phone}`}><Icon name="phone" size={16} />Call</a>}
-      {!noPhone(phone) && <button type="button" className="btn" onClick={() => { setTab("activity"); setTimeout(() => ta.current?.focus(), 50); }}><Icon name="chat" size={16} />Text</button>}
+      {!noPhone(phone) && <button type="button" className="btn" onClick={focusReply}><Icon name="chat" size={16} />Text</button>}
       {!biz.crew && primary}
     </div>
     {card?.stage === "quoted" && card.quote?.linked && (card.quote.views ?? 0) > 0 && !biz.crew && <div className="chase-banner"><Icon name="eye" size={14} /><span>Quote viewed {card.quote.views} {card.quote.views === 1 ? "time" : "times"}, not approved.</span>
       <button type="button" className="btn sm" disabled={!!r.busy || !canText} onClick={() => void r.act("nudge", { action: "quotenudge" }, `Texted ${first(name)} about the quote.`)}>{r.busy === "nudge" ? <Spinner /> : "Nudge"}</button></div>}
     <div className="rec-body">
       <aside className="rec-side" aria-label="Details">
-        <section>
-          <p className="sec">The job{card && <button type="button" className="link" onClick={() => setTab("job")}>Edit</button>}</p>
-          {card ? <dl>
-            {jobFields(biz.trade).filter(f => f.key !== "address" && card.details[f.key] != null && card.details[f.key] !== "").map(f => <div key={f.key} className="kv"><dt><FieldIcon name={fieldIconFor(f.label)} />{f.label}</dt><dd>{String(card.details[f.key])}{f.unit ? ` ${f.unit}` : ""}</dd></div>)}
-            {address && <div className="kv"><dt><FieldIcon name="pin" />Address</dt><dd title={address}>{address}</dd></div>}
-            <div className="kv"><dt><FieldIcon name="link" />Source</dt><dd>{sourceLabel(source)}</dd></div>
-            <div className="kv"><dt><FieldIcon name="dollar" />Job value</dt><dd className={card.value ? "" : "mut"}>{card.value ? dollars(card.value) : card.ballpark ? `~${rangeText(card.ballpark)}` : "Not set"}</dd></div>
-            {card.next && <div className="kv"><dt><FieldIcon name="cal" />Estimate</dt><dd>{new Date(card.next).toLocaleString("en-US", { weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" })}</dd></div>}
-            {card.install && <div className="kv"><dt><FieldIcon name="cal" />Install</dt><dd>{dateLabel(card.install)}{card.installDays > 1 ? `, ${card.installDays} days` : ""}</dd></div>}
-            {!card.line && !address && <p className="fine">Nothing yet. These fill in as the customer answers.</p>}
-          </dl> : <>
-            <dl>{address && <div className="kv"><dt>Address</dt><dd title={address}>{address}</dd></div>}<div className="kv"><dt>Source</dt><dd>{sourceLabel(source)}</dd></div>{cust && cust.spent > 0 && <div className="kv"><dt>Billed</dt><dd>{dollars(cust.spent)}, {cust.jobs} {cust.jobs === 1 ? "job" : "jobs"}</dd></div>}</dl>
-            <p className="fine" style={{ marginTop: 8 }}>No job on the board for {first(name)} right now.</p>
-            <button type="button" className="btn sm" style={{ marginTop: 8 }} disabled={!!r.busy} onClick={() => void r.act("stage", { action: "stage", stage: "new" }, "Added to New.")}><Icon name="plus" size={13} />Start a job</button>
+        <section className="k-rec-sec">
+          <h3>Details{card && !biz.crew && <button type="button" className="k-btn ghost sm" onClick={() => setTab("job")}>All fields</button>}</h3>
+          {card ? <div className="k-props">
+            {!biz.crew && <Prop label="Stage" icon="jobs" value={card.stage} shown={<Tag tone={stTone[card.stage]}>{STAGE_LABEL[card.stage]}</Tag>} options={STAGES.map(st => ({ v: st, l: STAGE_LABEL[st] }))} onSave={v => { pick(v as Stage); }} />}
+            {jobFields(biz.trade).filter(f => f.key !== "address").map(f => { const v = card.details[f.key] != null ? String(card.details[f.key]) : "";
+              return <Prop key={f.key} label={f.label} icon={fieldIconFor(f.label)} value={v} shown={v ? `${v}${f.unit ? ` ${f.unit}` : ""}` : undefined} type={f.kind === "number" ? "number" : "text"} placeholder="Add" readOnly={!canEdit} onSave={v2 => saveDetail(f.key, v2)} />; })}
+            <Prop label="Address" icon="pin" value={address} readOnly={!canEdit} onSave={v => saveDetail("address", v)} />
+            <Prop label="Job value" icon="dollar" value={card.value ? String(card.value) : ""} shown={card.value ? dollars(card.value) : undefined} placeholder={card.ballpark ? `~${rangeText(card.ballpark)}` : "Add"} type="number" readOnly={!canEdit} onSave={v => saveCard("value", { value: v || null })} />
+            <Prop label="Email" icon="send" value={card.email ?? ""} type="email" readOnly={!canEdit} onSave={v => saveCard("email", { email: v })} />
+            <Prop label="Source" icon="link" value={sourceLabel(source)} />
+            {card.next && <Prop label="Estimate" icon="cal" value={new Date(card.next).toLocaleString("en-US", { weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" })} />}
+            {card.install && <Prop label="Install" icon="cal" value={`${dateLabel(card.install)}${card.installDays > 1 ? `, ${card.installDays} days` : ""}`} />}
+            <Prop label="Notes" icon="edit" value={card.notes ?? ""} multiline readOnly={!canEdit} onSave={v => saveCard("notes", { notes: v })} />
+          </div> : <>
+            <div className="k-props">{address && <Prop label="Address" icon="pin" value={address} />}<Prop label="Source" icon="link" value={sourceLabel(source)} />{cust && cust.spent > 0 && <Prop label="Billed" icon="dollar" value={`${dollars(cust.spent)}, ${cust.jobs} ${cust.jobs === 1 ? "job" : "jobs"}`} />}</div>
+            <p className="k-mut" style={{ margin: "8px 0", font: "400 13px/1.5 var(--k-f)" }}>No job on the board for {first(name)} right now.</p>
+            <button type="button" className="k-btn sm" disabled={!!r.busy} onClick={() => void r.act("stage", { action: "stage", stage: "new" }, "Added to New.")}><Icon name="plus" size={13} />Start a job</button>
           </>}
+          {card?.ballpark && (card.stage === "new" || card.stage === "booked") && <p className="k-faint" style={{ margin: "6px 0 0", font: "400 12.5px/1.4 var(--k-f)" }}>Ballpark from your prices: <b className="k-mut">{rangeText(card.ballpark)}</b></p>}
         </section>
-        {card && <section><p className="sec">Stage</p>
-          <div className="stages" role="radiogroup" aria-label="Stage">{STAGES.map(s => <button key={s} type="button" role="radio" aria-checked={card.stage === s} className={card.stage === s ? "on" : ""} disabled={!!r.busy} onClick={() => pick(s)}>{STAGE_LABEL[s]}</button>)}</div>
-          {card.ballpark && (card.stage === "new" || card.stage === "booked") && <p className="fine" style={{ marginTop: 6 }}>Ballpark from your prices: <b className="t-em">{rangeText(card.ballpark)}</b></p>}
-        </section>}
         {card && card.stage === "won" && !card.pastCustomer && <Steps card={card} trade={biz.trade} busy={r.busy} tick={(step, done) => void r.act("step:" + step, { action: "jobstep", step, done }, done ? "Done." : "Unticked.")} />}
         {card && (card.stage === "new" || card.stage === "booked") && <Brief card={card} name={name} phone={phone} address={address} texts={r.texts} trade={biz.trade} toast={toast} />}
         {card && <Photos thread={card.id} photos={card.photos ?? []} stage={card.stage} project={project} api={api} toast={toast} reload={reload} />}
         {card?.crew && <section><p className="sec">Crew notes</p><p style={{ lineHeight: 1.55, whiteSpace: "pre-wrap" }}>{card.crew}</p></section>}
-        {(card?.notes || cust?.line) && <section><p className="sec">Notes</p><p style={{ lineHeight: 1.55, whiteSpace: "pre-wrap" }}>{card?.notes || cust?.line}</p></section>}
-        {!wide && <div className="rail-mobile">{rail}</div>}
+        {!card && cust?.line && <section><p className="sec">Notes</p><p style={{ lineHeight: 1.55, whiteSpace: "pre-wrap" }}>{cust.line}</p></section>}
       </aside>
-      <section className="rec-act" aria-label="Activity">
-        <div className="insp-tabs" role="tablist" style={{ padding: "0" }}>
-          <button type="button" role="tab" aria-selected={tab === "activity"} className={tab === "activity" ? "on" : ""} onClick={() => setTab("activity")}>Activity</button>
-          <button type="button" role="tab" aria-selected={tab === "job"} className={tab === "job" ? "on" : ""} onClick={() => setTab("job")}>{card ? (card.stage === "won" ? "Job, invoice, review" : card.stage === "quoted" ? "The quote" : "Job details") : "Details"}</button>
-        </div>
-        {tab === "activity" ? <Activity r={r} canText={!!canText} ta={ta} draft0={draft0} /> : <div className="job" style={{ display: "flex", flexDirection: "column", paddingTop: 8 }}><JobPanel r={r} biz={biz} ask={ask} setAsk={setAsk} go={go} canText={!!canText} /></div>}
+      <section className="rec-act" aria-label="Record workspace">
+        <nav className="k-views k-rec-tabs" role="tablist" aria-label="Record views">
+          <button type="button" role="tab" aria-selected={tab === "activity"} className={"k-view" + (tab === "activity" ? " on" : "")} onClick={() => setTab("activity")}><Icon name="chat" size={14} />Activity{r.texts?.length ? <em>{r.texts.length}</em> : null}</button>
+          <button type="button" role="tab" aria-selected={tab === "job"} aria-label={card?.stage === "won" ? "Job, invoice, review" : card?.stage === "quoted" ? "The quote" : card ? "Job details" : "Details"} className={"k-view" + (tab === "job" ? " on" : "")} onClick={() => setTab("job")}><Icon name={card?.stage === "won" ? "invoice" : card?.stage === "quoted" ? "quote" : "ruler"} size={14} />{card ? "Job" : "Details"}</button>
+          <button type="button" role="tab" aria-selected={tab === "tools"} className={"k-view" + (tab === "tools" ? " on" : "")} onClick={() => setTab("tools")}><Icon name="jobs" size={14} />{biz.crew ? "Tools & files" : "Money & tools"}</button>
+        </nav>
+        {card && tab === "activity" && !biz.crew && (() => { const nx = nextUp(card);
+          const cells: { l: string; ic: string; v: React.ReactNode; s?: string; go?: () => void }[] = [
+            { l: "Job value", ic: "dollar", v: price ? dollars(price) : card.ballpark ? `~${rangeText(card.ballpark)}` : "Not priced", s: card.ballpark && !price ? "Ballpark from your prices" : undefined },
+            { l: "Next step", ic: "bolt", v: nx.text, go: () => setTab("job") },
+            { l: card.install ? "Install" : "Estimate", ic: "cal", v: card.install ? dateLabel(card.install) : card.next ? new Date(card.next).toLocaleString("en-US", { weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }) : "Not booked" },
+            { l: "Quote", ic: "quote", v: card.quote?.amount ? dollars(card.quote.amount) : "None yet", s: card.quote?.viewed ? `Opened ${card.quote.views ?? 1}×` : card.quote?.linked ? "Sent, not opened" : undefined, go: card.quote ? () => go.quote(card.id) : undefined },
+            { l: "Invoice", ic: "invoice", v: inv ? (inv.status === "paid" ? "Paid" : `#${inv.number}, ${inv.status}`) : "None yet", go: inv ? () => go.invoice(inv.id) : undefined },
+            { l: "Came from", ic: "link", v: sourceLabel(source) },
+          ];
+          return <section className="k-highlights" aria-label="Highlights"><h2>Highlights</h2><div className="k-hl">{cells.map(c => { const inner = <><span className="k-hl-l">{c.l}<Icon name={c.ic} size={13} /></span><b>{c.v}</b>{c.s && <small>{c.s}</small>}</>;
+            return c.go ? <button key={c.l} type="button" className="k-hl-c" onClick={c.go}>{inner}</button> : <div key={c.l} className="k-hl-c">{inner}</div>; })}</div></section>; })()}
+        {tab === "activity" ? <Activity r={r} canText={!!canText} ta={ta} draft0={draft0} /> : tab === "job" ? <div className="job" style={{ display: "flex", flexDirection: "column", paddingTop: 8 }}><JobPanel r={r} biz={biz} ask={ask} setAsk={setAsk} go={go} canText={!!canText} /></div> : null}
+        <div className="k-record-tools" hidden={tab !== "tools"}>{tools}</div>
       </section>
-      {wide && <aside className="rec-rail" aria-label="Money and next steps">{rail}</aside>}
     </div>
     {lostSheet}
     {remindSheet}
@@ -415,11 +444,11 @@ function JobPanel({ r, biz, ask, setAsk, go, canText }: { r: Rec; biz: Biz; ask:
         <button type="button" className="btn ink" disabled={!!busy || !canText || quoteTotal <= 0} onClick={() => void act("stage", { action: "stage", stage: "quoted", amount: String(quoteTotal), items, tax, note: incl, deposit: depN || null, link: true }, res => res.sent ? `Quote texted to ${firstName}: ${dollars(quoteTotal)}.` : res.warn || "Saved.")}>{busy === "stage" ? <Spinner /> : `Text ${firstName} ${dollars(quoteTotal)}`}</button>
       </div>
     </>)}
-    {ask === "won" && sec("Mark won", <button type="button" className="link" onClick={() => setAsk(null)}>Cancel</button>, <form style={{ display: "flex", flexDirection: "column", gap: 10 }} onSubmit={e => { e.preventDefault(); void act("stage", { action: "stage", stage: "won", amount: amt, install: install || null, time: itime || null, days: Number(idays), review: review && biz.reviewLink }, res => `Marked won.${calMsg(res.calendar)}${review && biz.reviewLink && install ? " Review ask goes out the morning after." : ""}`); }}>
+    {ask === "won" && sec("Mark won", <button type="button" className="link" onClick={() => setAsk(null)}>Cancel</button>, <form style={{ display: "flex", flexDirection: "column", gap: 10 }} onSubmit={e => { e.preventDefault(); void act("stage", { action: "stage", stage: "won", amount: amt, install: install || null, time: itime || null, days: Number(idays), review: review && biz.reviewLink }, res => `Marked won.${calMsg(res.calendar)}${review && biz.reviewLink ? " Review request scheduled after you record completion." : ""}`).then(saved => { if (saved) setAsk(null); }); }}>
       <label className="field"><span>Job amount</span><span className="inwrap"><i>$</i><input inputMode="decimal" autoFocus placeholder="7,400" value={amt} onChange={e => setAmt(e.target.value.replace(/[^\d.,kK]/g, ""))} /></span></label>
       {installFields}
       {!biz.calendar && <p className="fine">Connect Google Calendar to add installs to it.</p>}
-      <label className={"toggle" + (biz.reviewLink ? "" : " off")}><input type="checkbox" checked={review && biz.reviewLink} disabled={!biz.reviewLink} onChange={e => setReview(e.target.checked)} /><i /><span><b>Ask for a Google review</b><small>{!biz.reviewLink ? "Needs your Google review link (Settings, Account)." : install ? "The morning after the install." : "Set an install day first."}</small></span></label>
+      <label className={"toggle" + (biz.reviewLink ? "" : " off")}><input type="checkbox" checked={review && biz.reviewLink} disabled={!biz.reviewLink} onChange={e => setReview(e.target.checked)} /><i /><span><b>Ask for a Google review</b><small>{!biz.reviewLink ? "Needs your Google review link (Settings, Account)." : "After the job is marked complete."}</small></span></label>
       <div className="acts-row end"><button type="submit" className="btn ink" disabled={!!busy}>{busy ? <Spinner /> : "Mark won"}</button></div>
     </form>)}
 
@@ -467,7 +496,7 @@ function JobPanel({ r, biz, ask, setAsk, go, canText }: { r: Rec; biz: Biz; ask:
       </>)}
       {sec("Review", card.reviewSent ? <span className="dot good" style={{ marginLeft: "auto" }}>Asked {ago(card.reviewSent)}</span> : card.reviewAfter ? <span className="dot ink" style={{ marginLeft: "auto" }}>Queued</span> : null, <>
         {card.reviewAfter && !card.reviewSent && <div className="money"><span>Paid in full, so the ask goes out {Date.parse(card.reviewAfter) - Date.now() > 3600000 * 20 ? dateLabel(card.reviewAfter) : `about ${clock(card.reviewAfter)}`}</span><button type="button" className="link" disabled={!!busy} onClick={() => void act("rvc", { action: "reviewcancel" }, "Review ask cancelled.")}>Don&rsquo;t ask</button></div>}
-        {!card.reviewSent && <label className={"toggle" + (biz.reviewLink ? "" : " off")}><input type="checkbox" checked={review && biz.reviewLink} disabled={!biz.reviewLink} onChange={e => setReview(e.target.checked)} /><i /><span><b>Ask for a Google review</b><small>{!biz.reviewLink ? "Needs your Google review link (Settings, Account)." : card.install ? `Goes out ${dateLabel(new Date(Date.parse(card.install + "T12:00:00") + 86400000).toLocaleDateString("en-CA"))}.` : "Set an install day."}</small></span></label>}
+        {!card.reviewSent && <label className={"toggle" + (biz.reviewLink ? "" : " off")}><input type="checkbox" checked={review && biz.reviewLink} disabled={!biz.reviewLink} onChange={e => setReview(e.target.checked)} /><i /><span><b>Ask for a Google review</b><small>{!biz.reviewLink ? "Needs your Google review link (Settings, Account)." : "After the job is marked complete."}</small></span></label>}
         {card.reviewSent ? <p className="fine">Sent by text with your Google review link.</p> : biz.reviewLink && <div className="acts-row end">
           <button type="button" className="btn" disabled={!!busy || !canText} onClick={() => arm === "rv" ? void act("review", { action: "reviewnow" }, `Review request sent to ${firstName}.`) : setArm("rv")}>{busy === "review" ? <Spinner /> : arm === "rv" ? "Tap again to send it now" : "Job done, ask now"}</button></div>}
       </>)}

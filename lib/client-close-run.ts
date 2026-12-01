@@ -1,13 +1,14 @@
-// Closing jobs, on the server: quotes the customer approves from a link, the Google review ask the day after the
-// install, and win-back texts to past customers who agreed to offers. Every send goes through the same rules as
+// Closing jobs, on the server: quotes the customer approves from a link, the Google review ask after recorded
+// completion, and win-back texts to past customers who agreed to offers. Every send goes through the same rules as
 // the rest of Cinder: the client's number, texting hours, opt-outs, and everything logged on the conversation.
+import { autoOn } from "./automation-catalog";
 import { randomBytes } from "node:crypto";
 import type { NeonQueryFunction } from "@neondatabase/serverless";
-import { chosen, cleanChoice, cleanItems, totals } from "@/lib/billing";
-import { cleanWinback, detailLine, cleanDetails, money, quoteText, reviewDue, QUOTE_TOKEN } from "@/lib/crm";
+import { chosen, cleanChoice, cleanItems, DEPOSIT_NOTE, totals } from "@/lib/billing";
+import { cleanWinback, referralAsk, winbackDraft, detailLine, cleanDetails, money, quoteText, reviewDue, QUOTE_TOKEN } from "@/lib/crm";
 import { quoteExpired, quoteGoodThrough, quoteValidDays } from "@/lib/service";
 import { cleanDrawing, measureOf, staticMapUrl } from "@/lib/fence";
-import { digits10, fill, inTextingHours } from "@/lib/client-runtime";
+import { addDays, digits10, fill, inTextingHours } from "@/lib/client-runtime";
 import { alertOwner, clientById, quoteUrl, sendReviewRequest, sendToCustomer, type Client } from "@/lib/client-runtime-run";
 import { emitEvent } from "@/lib/client-webhook";
 
@@ -107,12 +108,13 @@ export async function answerQuote(sql: Sql, token: string, answer: "approve" | "
     if (e && quoteExpired(e.valid_until, new Date().toLocaleDateString("en-CA", { timeZone: e.tz || "America/Denver" }))) return { ok: false, state: "expired", error: "This quote's prices have expired. Text the business for an updated one." };
   }
   // With options, the customer's pick becomes the quote: the chosen lines and their total, the full offer kept aside.
+  let selection: { items: string; amount: number; choice: string } | null = null;
   if (answer === "approve" && QUOTE_TOKEN.test(token)) {
     const [o] = await sql`SELECT id, items, tax_rate::float AS tax_rate FROM public.client_quotes WHERE token = ${token} AND approved_at IS NULL AND declined_at IS NULL` as { id: string; items: unknown; tax_rate: number }[];
     const items = o ? cleanItems(o.items) : [];
     if (o && items.some(i => i.tier || i.opt)) {
       const ch = cleanChoice(choiceIn, items), pick = chosen(items, ch), t = totals(pick, Number(o.tax_rate) || 0).total;
-      await sql`UPDATE public.client_quotes SET items_offered = items, items = ${JSON.stringify(pick)}::jsonb, amount = ${t}, choice = ${JSON.stringify(ch)}::jsonb WHERE id = ${o.id}::uuid`;
+      selection = { items: JSON.stringify(pick), amount: t, choice: JSON.stringify(ch) };
     }
   }
   if (!QUOTE_TOKEN.test(token)) return { ok: false, error: "This quote link isn't valid." };
@@ -121,6 +123,9 @@ export async function answerQuote(sql: Sql, token: string, answer: "approve" | "
   const sig = approve && /^data:image\/png;base64,[A-Za-z0-9+/=]+$/.test(signatureIn) && signatureIn.length <= 300_000 ? signatureIn : null;
   const signedName = approve ? signedBy.replace(/[\u0000-\u001f\u007f]/g, " ").trim().slice(0, 80) || null : null;
   const [q] = await sql`UPDATE public.client_quotes SET status = ${approve ? "won" : "lost"}, last_step_at = now(),
+      items_offered = CASE WHEN ${!!selection}::boolean THEN items ELSE items_offered END,
+      items = coalesce(${selection?.items ?? null}::jsonb, items), amount = coalesce(${selection?.amount ?? null}::numeric, amount),
+      choice = coalesce(${selection?.choice ?? null}::jsonb, choice),
       signed_name = CASE WHEN ${approve}::boolean THEN ${signedName} ELSE signed_name END, signature = CASE WHEN ${approve}::boolean THEN ${sig} ELSE signature END,
       approved_at = CASE WHEN ${approve}::boolean THEN now() ELSE approved_at END, declined_at = CASE WHEN ${approve}::boolean THEN declined_at ELSE now() END
     WHERE token = ${token} AND approved_at IS NULL AND declined_at IS NULL AND status <> 'won'
@@ -145,12 +150,16 @@ export async function answerQuote(sql: Sql, token: string, answer: "approve" | "
 }
 
 /**
- * Morning job: the Google review ask, the day after the install, for every won job the owner said to ask for.
+ * Morning job: the Google review ask, after confirmed completion, for every won job the owner said to ask for.
  * Once per customer, ever (sendReviewRequest checks). A job that can't be asked yet stays queued; one that never can is dropped.
  */
 export async function runAutoReviews(sql: Sql, limit = 60): Promise<{ sent: number; skipped: number }> {
-  const rows = await sql`SELECT t.id, t.owner_id, t.project_id, t.customer_phone, t.customer_name, t.install_on::text AS install_on FROM public.client_threads t
-    WHERE t.review_auto AND t.install_on IS NOT NULL AND t.install_on < current_date + 1 AND t.status <> 'opted_out' ORDER BY t.install_on LIMIT 400` as { id: string; owner_id: string; project_id: string; customer_phone: string; customer_name: string; install_on: string }[];
+  const rows = await sql`SELECT t.id, t.owner_id, t.project_id, t.customer_phone, t.customer_name, completed.on_day
+    FROM public.client_threads t
+    CROSS JOIN LATERAL (SELECT greatest(coalesce(t.job_steps->>'installed', ''), coalesce(t.job_steps->>'walk', '')) AS on_day) completed
+    WHERE t.review_auto AND t.stage = 'won' AND t.hidden_at IS NULL AND t.status <> 'opted_out'
+      AND completed.on_day <> '' AND completed.on_day < current_date::text
+    ORDER BY completed.on_day LIMIT 400` as { id: string; owner_id: string; project_id: string; customer_phone: string; customer_name: string; on_day: string }[];
   const clients = new Map<string, Client | null>();
   let sent = 0, skipped = 0;
   for (const r of rows) {
@@ -158,11 +167,18 @@ export async function runAutoReviews(sql: Sql, limit = 60): Promise<{ sent: numb
     const key = r.owner_id + r.project_id;
     if (!clients.has(key)) clients.set(key, await clientById(sql, r.owner_id, r.project_id));
     const c = clients.get(key);
-    if (!c || !reviewDue(r.install_on, todayIn(c))) continue;
+    if (!c || !reviewDue(r.on_day, todayIn(c)) || !autoOn(c.setup, "reviews")) continue;
     if (!inTextingHours(tz(c))) { skipped++; continue; }
+    const [claim] = await sql`UPDATE public.client_threads SET review_after = now() + interval '5 minutes'
+      WHERE id = ${r.id}::uuid AND review_auto AND hidden_at IS NULL AND stage = 'won' AND status <> 'opted_out'
+        AND (review_after IS NULL OR review_after <= now())
+        AND greatest(coalesce(job_steps->>'installed', ''), coalesce(job_steps->>'walk', '')) = ${r.on_day}
+      RETURNING id`;
+    if (!claim) continue;
     const res = await sendReviewRequest(sql, c, r.customer_phone, r.customer_name);
-    // Sent, already asked, or no review link / opted out: either way this one is done. A failed send tries again next run.
-    if (res.ok || !/didn't send/.test(res.error ?? "")) await sql`UPDATE public.client_threads SET review_auto = false WHERE id = ${r.id}::uuid`;
+    if (res.ok || !/didn't send/.test(res.error ?? "")) {
+      await sql`UPDATE public.client_threads SET review_auto = false, review_after = NULL WHERE id = ${r.id}::uuid`;
+    }
     if (res.ok) sent++; else skipped++;
   }
   return { sent, skipped };
@@ -171,7 +187,15 @@ export async function runAutoReviews(sql: Sql, limit = 60): Promise<{ sent: numb
 /** Invoices paid in full a couple of hours ago: the Google review ask (queued by queueReview). Once per customer, ever. */
 export async function runPaidReviews(sql: Sql, limit = 60): Promise<{ sent: number; skipped: number }> {
   const rows = await sql`SELECT t.id, t.owner_id, t.project_id, t.customer_phone, t.customer_name FROM public.client_threads t
-    WHERE t.review_after IS NOT NULL AND t.review_after < now() AND t.status <> 'opted_out' ORDER BY t.review_after LIMIT 400` as { id: string; owner_id: string; project_id: string; customer_phone: string; customer_name: string }[];
+    WHERE t.review_after IS NOT NULL AND t.review_after < now() AND t.status <> 'opted_out' AND t.hidden_at IS NULL
+      AND ((t.stage = 'won' AND (coalesce(t.job_steps->>'installed', '') <> '' OR coalesce(t.job_steps->>'walk', '') <> '')
+        AND EXISTS (SELECT 1 FROM public.client_invoices i WHERE i.thread_id = t.id AND i.status = 'paid'
+          AND i.plan_id IS NULL AND i.total > 0 AND i.note IS DISTINCT FROM ${DEPOSIT_NOTE})
+        AND NOT EXISTS (SELECT 1 FROM public.client_invoices i WHERE i.thread_id = t.id AND i.plan_id IS NULL AND i.status IN ('draft','sent'))
+        AND coalesce(t.value, 0) <= (SELECT coalesce(sum(i.total), 0) FROM public.client_invoices i
+          WHERE i.thread_id = t.id AND i.plan_id IS NULL AND i.status = 'paid'))
+        OR EXISTS (SELECT 1 FROM public.client_visits v JOIN public.client_invoices i ON i.id = v.invoice_id
+          WHERE v.thread_id = t.id AND v.status = 'done' AND i.status = 'paid' AND i.total > 0)) ORDER BY t.review_after LIMIT 400` as { id: string; owner_id: string; project_id: string; customer_phone: string; customer_name: string }[];
   const clients = new Map<string, Client | null>();
   let sent = 0, skipped = 0;
   for (const r of rows) {
@@ -179,8 +203,11 @@ export async function runPaidReviews(sql: Sql, limit = 60): Promise<{ sent: numb
     const key = r.owner_id + r.project_id;
     if (!clients.has(key)) clients.set(key, await clientById(sql, r.owner_id, r.project_id));
     const c = clients.get(key);
-    if (!c) continue;
+    if (!c || c.setup.review_on_paid === "no" || !autoOn(c.setup, "reviews")) continue;
     if (!inTextingHours(tz(c))) { skipped++; continue; }
+    const [claim] = await sql`UPDATE public.client_threads SET review_after = now() + interval '5 minutes'
+      WHERE id = ${r.id}::uuid AND review_after <= now() AND hidden_at IS NULL AND status <> 'opted_out' RETURNING id`;
+    if (!claim) continue;
     const res = await sendReviewRequest(sql, c, r.customer_phone, r.customer_name);
     if (res.ok || !/didn't send/.test(res.error ?? "")) await sql`UPDATE public.client_threads SET review_after = NULL, review_auto = false WHERE id = ${r.id}::uuid`;
     if (res.ok) sent++; else skipped++;
@@ -236,6 +263,72 @@ export async function sendWinback(sql: Sql, c: Client, body: unknown, limit = 15
     if (ok) sent++;
   }
   return { ok: true, sent, left: Math.max(0, eligible.length - limit) };
+}
+
+/**
+ * The Win-backs switch (off until the owner turns it on): a past customer whose job was won about a year ago gets the
+ * owner's win-back text, once a year at most. Same rules as the manual send: agreed to offers, not opted out, texting hours.
+ */
+export async function runAutoWinbacks(sql: Sql, perClient = 25): Promise<{ sent: number; skipped: number }> {
+  const rows = await sql`SELECT t.id, t.owner_id, t.project_id, t.customer_phone, t.customer_name FROM public.client_threads t
+    WHERE t.stage = 'won' AND t.stage_at < now() - interval '330 days' AND t.status <> 'opted_out' AND t.hidden_at IS NULL
+      AND t.customer_phone NOT LIKE 'nophone:%' AND (t.winback_at IS NULL OR t.winback_at < now() - interval '365 days')
+      AND EXISTS (SELECT 1 FROM public.client_consent k WHERE k.project_id = t.project_id AND k.evidence ILIKE '%opted in to promo texts%'
+        AND right(regexp_replace(k.phone, '[^0-9]', '', 'g'), 10) = right(regexp_replace(t.customer_phone, '[^0-9]', '', 'g'), 10))
+    ORDER BY t.stage_at LIMIT 2000` as { id: string; owner_id: string; project_id: string; customer_phone: string; customer_name: string }[];
+  const clients = new Map<string, Client | null>(), count = new Map<string, number>();
+  let sent = 0, skipped = 0;
+  for (const r of rows) {
+    const key = r.owner_id + r.project_id;
+    if (!clients.has(key)) clients.set(key, await clientById(sql, r.owner_id, r.project_id));
+    const c = clients.get(key);
+    if (!c || !autoOn(c.setup, "winbacks") || !c.setup.texting_number) continue;
+    if ((count.get(key) ?? 0) >= perClient) continue;
+    if (!inTextingHours(tz(c))) { skipped++; continue; }
+    const [claimed] = await sql`UPDATE public.client_threads SET winback_at = now(), status = 'auto', updated_at = now()
+      WHERE id = ${r.id}::uuid AND (winback_at IS NULL OR winback_at < now() - interval '365 days') AND status <> 'opted_out' RETURNING id`;
+    if (!claimed) continue;
+    const text = winbackDraft(c.setup.trade, c.setup.owner_name || "", c.setup.display_name || "");
+    const ok = await sendToCustomer(sql, c, r.id, r.customer_phone, fill(text, { first: first(r.customer_name), business: c.setup.display_name, owner: c.setup.owner_name }), "auto");
+    count.set(key, (count.get(key) ?? 0) + 1);
+    if (ok) sent++; else skipped++;
+  }
+  return { sent, skipped };
+}
+
+/**
+ * The Referrals switch (off until the owner turns it on): ten days after recorded completion, a customer who agreed to offers gets
+ * one referral ask, ever. Never to anyone who opted out.
+ */
+export async function runReferralAsks(sql: Sql, perClient = 25): Promise<{ sent: number; skipped: number }> {
+  const rows = await sql`SELECT t.id, t.owner_id, t.project_id, t.customer_phone, t.customer_name, completed.on_day
+    FROM public.client_threads t
+    CROSS JOIN LATERAL (SELECT greatest(coalesce(t.job_steps->>'installed', ''), coalesce(t.job_steps->>'walk', '')) AS on_day) completed
+    WHERE t.stage = 'won' AND completed.on_day <= (current_date - 9)::text AND completed.on_day > (current_date - 46)::text
+      AND t.referral_asked_at IS NULL AND t.status <> 'opted_out' AND t.hidden_at IS NULL AND t.customer_phone NOT LIKE 'nophone:%'
+      AND EXISTS (SELECT 1 FROM public.client_consent k WHERE k.project_id = t.project_id AND k.evidence ILIKE '%opted in to promo texts%'
+        AND right(regexp_replace(k.phone, '[^0-9]', '', 'g'), 10) = right(regexp_replace(t.customer_phone, '[^0-9]', '', 'g'), 10))
+    ORDER BY completed.on_day LIMIT 1000` as { id: string; owner_id: string; project_id: string; customer_phone: string; customer_name: string; on_day: string }[];
+  const clients = new Map<string, Client | null>(), count = new Map<string, number>();
+  let sent = 0, skipped = 0;
+  for (const r of rows) {
+    const key = r.owner_id + r.project_id;
+    if (!clients.has(key)) clients.set(key, await clientById(sql, r.owner_id, r.project_id));
+    const c = clients.get(key);
+    if (!c || !autoOn(c.setup, "referrals") || !c.setup.texting_number) continue;
+    const today = todayIn(c);
+    if (r.on_day > addDays(today, -10) || r.on_day <= addDays(today, -45)) continue;
+    if ((count.get(key) ?? 0) >= perClient) continue;
+    if (!inTextingHours(tz(c))) { skipped++; continue; }
+    const [claimed] = await sql`UPDATE public.client_threads SET referral_asked_at = now() WHERE id = ${r.id}::uuid AND referral_asked_at IS NULL AND status <> 'opted_out' AND stage = 'won' AND hidden_at IS NULL
+      AND greatest(coalesce(job_steps->>'installed', ''), coalesce(job_steps->>'walk', '')) = ${r.on_day} RETURNING id`;
+    if (!claimed) continue;
+    const text = referralAsk(c.setup.owner_name || "", c.setup.display_name || "");
+    const ok = await sendToCustomer(sql, c, r.id, r.customer_phone, fill(text, { first: first(r.customer_name), business: c.setup.display_name, owner: c.setup.owner_name }), "auto");
+    count.set(key, (count.get(key) ?? 0) + 1);
+    if (ok) sent++; else skipped++;
+  }
+  return { sent, skipped };
 }
 
 /** The signature a customer drew approving a quote, for the owner's own businesses only. */

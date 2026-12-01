@@ -2,18 +2,20 @@
 
 // Money: every invoice, what's owed and late, the quotes still out, and what Cinder brought in. Numbers lives
 // here as the right-hand pane. The invoice sheet is where lines are edited, texted and marked paid.
+import { Donut } from "./charts";
 import { useId, useState } from "react";
 import { chosen, dollars, lineTotal, overdue, tiersOf, totals, type Item } from "@/lib/billing";
-import { PAY_METHODS, type CardInvoice, type Payment } from "@/lib/crm";
+import { PAY_METHODS, jobCompleted, type CardInvoice, type Payment } from "@/lib/crm";
 import { DEPOSIT_NOTE } from "@/lib/billing";
 import { AreaChart, C } from "./v5-charts";
 import { Avatar, Icon, Sheet, Spinner, ago, dateLabel, fmtPhone, short, todayIso, useArm, usd, type Api, type Toast, inDemo } from "./parts";
 import { Guide, Kpis, MiniDoc, PageHead } from "./charts";
-import type { Biz, Data, Go, InvoiceRow } from "./types";
+import { sourceLabel, type Biz, type Data, type Go, type InvoiceRow } from "./types";
 import { emailDoc } from "./crew";
 import { CatalogPicker, asLine, useCatalog } from "./catalog";
 import { ExpensesView } from "./expenses";
 import { FieldIcon } from "./sources";
+import { Av, Blank, Head, Section, Stats, Tag } from "./kit";
 
 /**
  * Editable quote or invoice lines: what, how many, the unit price. Totals are worked out, never typed. On a quote (options)
@@ -102,19 +104,24 @@ export function InvoiceSheet({ inv, customer, email, emailReady, payments = [], 
   const dirty = JSON.stringify(items) !== JSON.stringify(inv.items) || tax !== inv.tax_rate || note !== inv.note || due !== (inv.due_on ?? "");
   const st = invoiceState(inv);
   const first = customer.split(" ")[0] || "them";
-  async function act(key: string, body: Record<string, unknown>, done: string | ((r: { sent?: boolean; warn?: string; link?: string }) => string), close = false) {
+  async function act(key: string, body: Record<string, unknown>, done: string | ((r: { sent?: boolean; warn?: string; link?: string; balance?: number }) => string), close = false) {
     setBusy(key);
-    try { const r = await api<{ sent?: boolean; warn?: string; link?: string }>("/api/app/act", { p: project, invoice: inv.id, ...body }); toast(typeof done === "string" ? done : done(r), !!r.warn && !r.sent); await reload(); if (close) onClose(); return r; }
+    try { const r = await api<{ sent?: boolean; warn?: string; link?: string; balance?: number }>("/api/app/act", { p: project, invoice: inv.id, ...body }); toast(typeof done === "string" ? done : done(r), !!r.warn && !r.sent); await reload(); if (close) onClose(); return r; }
     catch (e) { toast(e instanceof Error ? e.message : "That didn't work.", true); return null; }
     finally { setBusy(""); setArm(""); }
   }
   async function save() { return act("save", { action: "invoicesave", items, tax, note, due: due || null }, "Saved."); }
   async function send() { if (dirty && !(await save())) return; await act("send", { action: "invoicesend" }, r => r.sent ? `Invoice texted to ${first}.` : r.warn || "Ready."); }
   async function copy() {
+    if (dirty && !(await save())) return;
     let url = inv.url;
-    if (!url) { const r = await act("send", { action: "invoicesend" }, r2 => r2.sent ? `Invoice texted to ${first}.` : "Link ready."); url = r?.link ?? null; }
+    const issuing = inv.status === "draft";
+    if (!url || issuing) {
+      const r = await act("link", { action: "invoicesend", send: false }, issuing ? "Link ready. Invoice reminders are paused." : "Link ready.");
+      url = r?.link ?? null;
+    }
     if (!url) return;
-    try { await navigator.clipboard.writeText(url); toast("Invoice link copied."); } catch { prompt("Copy the invoice link:", url); }
+    try { await navigator.clipboard.writeText(url); toast(issuing ? "Invoice link copied. Reminders are paused." : "Invoice link copied."); } catch { prompt("Copy the invoice link:", url); }
   }
   return <Sheet onClose={onClose} title={`Invoice #${inv.number}`} sub={<>{customer}, <span className={"dot " + dotFor(st.tone)} style={{ display: "inline-flex" }}>{st.text}</span></>}
     foot={<>
@@ -124,7 +131,7 @@ export function InvoiceSheet({ inv, customer, email, emailReady, payments = [], 
         {more && <div className="menu pop up" role="menu" onMouseLeave={() => setMore(false)}>
           {inv.status !== "void" && canRefund > 0 && !refunding && !paying && <button type="button" role="menuitem" onClick={() => { setMore(false); setPAmt(String(canRefund)); setPMethod("card"); setPNote(""); setRefunding(true); }}>Refund</button>}
           {inv.status === "sent" && <button type="button" role="menuitem" onClick={() => { setMore(false); void act("pause", { action: "invoiceset", what: inv.reminders_paused ? "resume" : "pause" }, inv.reminders_paused ? "Reminders back on." : "Reminders paused."); }}>{inv.reminders_paused ? "Resume reminders" : "Pause reminders"}</button>}
-          {!locked && <button type="button" role="menuitem" onClick={() => { setMore(false); void copy(); }}>Copy link</button>}
+          {!locked && <button type="button" role="menuitem" onClick={() => { setMore(false); void copy(); }}>{inv.status === "draft" ? "Issue and copy link" : "Copy link"}</button>}
           {!locked && inv.url && <button type="button" role="menuitem" title={email ? `Email it to ${email}` : "Add their email on the customer first"} onClick={async () => { setMore(false); setBusy("email"); await emailDoc({ ready: emailReady, api, project, toast, reload, kind: "invoice", invoice: inv.id, to: email, name: customer, mailto: `mailto:${email ?? ""}?subject=${encodeURIComponent(`Invoice #${inv.number}`)}&body=${encodeURIComponent(`Hi ${first}, here's your invoice for ${dollars(bal)}${inv.due_on ? `, due ${dateLabel(inv.due_on)}` : ""}. You can see it and pay here: ${inv.url}`)}` }); setBusy(""); }}>Email it</button>}
           {!locked && <><hr /><button type="button" role="menuitem" className="danger" onClick={() => { if (arm === "void") { setMore(false); void act("void", { action: "invoiceset", what: "void" }, "Invoice voided.", true); } else setArm("void"); }}>{arm === "void" ? "Tap again to void this invoice" : "Void invoice"}</button></>}
         </div>}
@@ -133,7 +140,7 @@ export function InvoiceSheet({ inv, customer, email, emailReady, payments = [], 
       {!locked && dirty && <button type="button" className="btn" disabled={!!busy} onClick={() => void save()}>{busy === "save" ? <Spinner /> : "Save"}</button>}
       {inv.status === "paid" ? <button type="button" className="btn" disabled={!!busy} onClick={() => void act("unpaid", { action: "invoiceset", what: "unpaid" }, "Marked unpaid.")}>Mark unpaid</button>
         : !locked && !paying && <button type="button" className="btn" disabled={!!busy} onClick={() => { setPAmt(String(bal)); setPaying(true); }}>Record payment</button>}
-      {!locked && <button type="button" className="btn ink" disabled={!!busy} onClick={() => void send()}>{busy === "send" || busy === "email" ? <Spinner /> : inv.status === "sent" ? "Text it again" : `Text ${first}`}</button>}
+      {!locked && <button type="button" className="btn ink" disabled={!!busy} onClick={() => void send()}>{busy === "send" || busy === "email" ? <Spinner /> : inv.status === "sent" ? "Text invoice" : `Text ${first}`}</button>}
     </>}>
     {!payLink && !locked && <div className="card box"><b className="t-em">No pay link yet</b><p className="fine" style={{ marginTop: 2 }}>Add your Square, Stripe or PayPal link so customers can pay from the invoice.</p>
       <button type="button" className="btn sm" style={{ marginTop: 8 }} onClick={onSetup}>Add pay link</button></div>}
@@ -159,7 +166,7 @@ export function InvoiceSheet({ inv, customer, email, emailReady, payments = [], 
         <div className="acts-row end" style={{ gridColumn: "1 / -1" }}><button type="button" className="btn ghost" onClick={() => setRefunding(false)}>Cancel</button><button type="submit" className="btn ink" disabled={!!busy || !(Number(pAmt) > 0) || Number(pAmt) > canRefund + 0.005}>{busy === "refund" ? <Spinner /> : "Record refund"}</button></div>
       </form>}
       <div className="lrow2 bal"><span>Balance</span><span /><b style={bal > 0 && st.tone === "red" ? { color: "var(--bad)" } : undefined}>{dollars(bal)}</b><span /></div>
-      {paying && <form className="payform" onSubmit={e => { e.preventDefault(); void act("pay", { action: "payment", amount: pAmt, method: pMethod, on: pOn, note: pNote }, Number(pAmt) >= bal ? `Paid in full. ${dollars(Number(pAmt))} recorded.` : `${dollars(Number(pAmt) || 0)} recorded. ${dollars(Math.max(0, bal - (Number(pAmt) || 0)))} still owed.`).then(r => { if (r) setPaying(false); }); }}>
+      {paying && <form className="payform" onSubmit={e => { e.preventDefault(); void act("pay", { action: "payment", amount: pAmt, method: pMethod, on: pOn, note: pNote }, r => r.balance === 0 ? `Paid in full. ${dollars(Number(pAmt))} recorded.` : `${dollars(Number(pAmt))} recorded.${r.balance == null ? "" : ` ${dollars(r.balance)} still owed.`}`).then(r => { if (r) setPaying(false); }); }}>
         <label className="field"><span>Amount</span><span className="inwrap"><i>$</i><input inputMode="decimal" autoFocus value={pAmt} onChange={e => setPAmt(e.target.value.replace(/[^\d.]/g, ""))} /></span></label>
         <label className="field"><span>How</span><select value={pMethod} onChange={e => setPMethod(e.target.value)}>{PAY_METHODS.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select></label>
         <label className="field"><span>Date</span><input type="date" value={pOn} onChange={e => setPOn(e.target.value)} /></label>
@@ -213,9 +220,9 @@ export function BillingSettings({ setup, project, api, toast, reload, onClose }:
 
 /** Money: what's owed and how late, what came in, every invoice with its balance, every payment. Quotes have their own tab. */
 export function MoneyScreen({ d, go, wide, biz, project, api, toast, reload }: { d: Data; go: Go; wide: boolean; biz: Biz; project: string; api: Api; toast: Toast; reload: () => Promise<void> }) {
-  // Batch: won jobs with a price and no invoice, and drafts waiting to go.
+  // Batch: completed jobs with a price and no invoice, and drafts waiting to go.
   const [batch, setBatch] = useState<"" | "bill" | "send">(""), [armSend, setArmSend] = useState(false);
-  const toBill = (d.board ?? []).filter(c => c.stage === "won" && !c.pastCustomer && !c.invoice && (c.value ?? c.quote?.amount ?? 0) > 0);
+  const toBill = (d.board ?? []).filter(c => c.stage === "won" && !c.pastCustomer && !c.invoice && jobCompleted(c) && (c.value ?? c.quote?.amount ?? 0) > 0);
   const drafts = (d.invoices ?? []).filter(i => i.status === "draft" && i.total > 0);
   const billAll = async () => {
     // Drafts only: nothing goes to a customer until they're sent, so no confirm step.
@@ -260,59 +267,34 @@ export function MoneyScreen({ d, go, wide, biz, project, api, toast, reload }: {
   const aging = buckets.map(([l, t]) => ({ l, v: open.filter(i => t(daysLate(i))).reduce((a, i) => a + balanceOf(i), 0) }));
   const shown = f === "open" ? list.filter(i => i.status === "sent") : f === "draft" ? list.filter(i => i.status === "draft") : f === "paid" ? list.filter(i => i.status === "paid") : list;
   const counts = { open: open.length, draft: list.filter(i => i.status === "draft").length, paid: list.filter(i => i.status === "paid").length, all: list.length };
-  return <>
-    <header className="v5-top v5">
-      <div>
-        <div className="v5-eyebrow"><span className="v5-lab" style={{ color: "var(--t2)" }}>{new Date().toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric", year: "numeric" }).replace(",", " ·").toUpperCase()}</span>{d.project === "demo" && <span className="v5-ex">Example business, sample data</span>}</div>
-        <h1 className="v5-h1">Money</h1>
-        <p className="v5-sub">{fresh ? "No invoices yet. Here's how money flows." : outstanding ? `${usd(outstanding)} owed to you${late.length ? `, ${usd(lateAmt)} of it past due.` : ", none of it late."} Reminders go out on their own.` : "Nothing owed. Everything is paid."}</p>
-      </div>
-      <div className="v5-acts">
-        <div className="menu-wrap"><button type="button" className="b5" aria-expanded={exp} onClick={() => setExp(x => !x)}><Icon name="upload" size={13} />Export</button>
-          {exp && <div className="menu pop" role="menu" onMouseLeave={() => setExp(false)}>
-            <a role="menuitem" onClick={e => { if (inDemo()) { e.preventDefault(); toast("The example business has nothing to export. Your own export downloads a real file."); } }} href={`/api/app/export?p=${encodeURIComponent(project)}&what=invoices`}>Invoices, as CSV</a>
-            <a role="menuitem" onClick={e => { if (inDemo()) { e.preventDefault(); toast("The example business has nothing to export. Your own export downloads a real file."); } }} href={`/api/app/export?p=${encodeURIComponent(project)}&what=payments`}>Payments, as CSV</a>
-            <a role="menuitem" onClick={e => { if (inDemo()) { e.preventDefault(); toast("The example business has nothing to export. Your own export downloads a real file."); } }} href={`/api/app/export?p=${encodeURIComponent(project)}`}>Customers, as CSV</a>
-            <small>Opens in Excel, Google Sheets or QuickBooks.</small></div>}</div>
-        <PriceListButton />
-        <button type="button" className="b5" onClick={go.billing}>Pay link and tax</button>
-        {toBill.length > 0 && <button type="button" className="btn" disabled={!!batch} onClick={() => void billAll()} title="A draft for each won job that has a price and no invoice yet">{batch === "bill" ? <Spinner /> : null}Bill {toBill.length} finished {toBill.length === 1 ? "job" : "jobs"}</button>}
-        {drafts.length > 1 && <button type="button" className={"btn" + (armSend ? " ink" : "")} disabled={!!batch} onClick={() => void sendAll()}>{batch === "send" ? <Spinner /> : null}{armSend ? `Tap again to text ${drafts.length} customers` : `Send ${drafts.length} drafts`}</button>}
-        <button type="button" className="b5 pri" onClick={() => setPicking(true)}>New invoice</button>
-      </div>
-    </header>
-    {!fresh && (() => { // The four figures, money in over 30 days, and what was spent
-      const D = 86400000, days = Array.from({ length: 30 }, (_, k) => new Date(Date.parse(today + "T12:00:00") - (29 - k) * D).toLocaleDateString("en-CA"));
-      const in30 = pays.filter(p => p.paid_on >= days[0] && p.paid_on <= today), prev = pays.filter(p => p.paid_on < days[0] && p.paid_on >= new Date(Date.parse(days[0] + "T12:00:00") - 30 * D).toLocaleDateString("en-CA"));
-      const col = in30.reduce((a, p) => a + p.amount, 0), colPrev = prev.reduce((a, p) => a + p.amount, 0), run = days.map(dd => in30.filter(p => p.paid_on <= dd).reduce((a, p) => a + p.amount, 0));
-      const deps = list.filter(i => i.status === "paid" && i.note === DEPOSIT_NOTE && (board.find(c => c.id === i.thread_id)?.invoice == null));
-      const depSum = deps.reduce((a, i) => a + i.total, 0);
-      const exps = (d.expenses ?? []).filter(x => x.spent_on >= monthStart && x.spent_on <= today), spent = Math.round(exps.reduce((a, x) => a + x.amount, 0) * 100) / 100;
-      const cats = new Map<string, number>(); for (const x of exps) cats.set(x.category, Math.round(((cats.get(x.category) ?? 0) + x.amount) * 100) / 100);
-      const CAT: Record<string, string> = { materials: "Materials", dump: "Dump and disposal", fuel: "Fuel", vehicle: "Vehicle", tools: "Tools", subs: "Subcontractors", other: "Other" };
-      const catRows = [...cats].sort((a, b) => b[1] - a[1]), catMax = Math.max(1, ...catRows.map(c => c[1]));
-      const lastPay = [...in30].sort((a, b) => a.paid_on.localeCompare(b.paid_on)).at(-1);
-      const cents = (v: number) => dollars(v);
-      return <div className="v5 m5">
-        <div className="m5-kpis">
-          <div className="v5-card m5-k"><span className="v5-lab">Owed to you</span><span className="v5-kv">{usd(outstanding)}</span><small className="v5-muted">{lateAmt ? <span className="v5-st bad"><i />{usd(lateAmt)} past due</span> : "None of it late"}</small></div>
-          <div className="v5-card m5-k"><span className="v5-lab">Collected · 30 days</span><span className="m5-v"><span className="v5-kv">{usd(col)}</span>{colPrev > 0 && <span className={"v5-delta " + (col > colPrev ? "up" : "flat")}>{col > colPrev ? "+" : ""}{Math.round(((col - colPrev) / colPrev) * 100)}%</span>}</span><small className="v5-muted">{in30.length} {in30.length === 1 ? "payment" : "payments"}, deposits included</small></div>
-          <div className="v5-card m5-k"><span className="v5-lab">Deposits held</span><span className="v5-kv">{usd(depSum)}</span><small className="v5-muted">{deps.length ? deps.map(i => `${i.customer.split(" ")[0]} ${usd(i.total)}`).join(", ") : "None right now"}</small></div>
-          <div className="v5-card m5-k"><span className="v5-lab">Spent this month</span><span className="v5-kv">{cents(spent)}</span><small className="v5-muted">{exps.length} {exps.length === 1 ? "expense" : "expenses"}</small></div>
-        </div>
-        <div className="m5-row">
-          <section className="v5-card m5-chart" aria-label="Money in, last 30 days"><div className="v5-ch"><span className="v5-ct">Money in, last 30 days<small>running total</small></span><span className="v5-leg"><i style={{ background: C.accent }} />Collected</span></div>
-            <div style={{ padding: "12px 18px 10px" }}><AreaChart labels={days.map(dd => new Date(dd + "T12:00:00").toLocaleDateString("en-US", { month: "short", day: "numeric" }))} series={[{ key: "in", label: "So far", values: run, color: C.accent, fill: true }]}
-              initial={lastPay ? days.indexOf(lastPay.paid_on) : undefined} note={i => { const p = in30.find(x => x.paid_on === days[i]); return p ? { text: `${p.customer}, ${PAY_METHODS.find(m => m[0] === p.method)?.[1].split(",")[0].toLowerCase()}`, value: usd(p.amount) } : null; }}
-              summary={`${usd(col)} collected in the last 30 days.`} /></div></section>
-          <section className="v5-card m5-exp" aria-label="Spent this month"><div className="v5-ch"><span className="v5-ct">Expenses this month</span><span className="v5-dim num">{cents(spent)}</span></div>
-            <div style={{ padding: "8px 18px 14px" }}>{catRows.length ? catRows.map(([k, v]) => <div key={k} className="m5-cat"><span>{CAT[k] ?? k}</span><span className="m5-bar"><i style={{ width: `${(v / catMax) * 100}%` }} /></span><b className="num">{cents(v)}</b></div>)
-              : <p className="v5-dim" style={{ fontSize: 12.5 }}>Nothing logged this month.</p>}
-              <div className="m5-cat tot"><span>Total</span><span /><b className="num">{cents(spent)}</b></div></div></section>
-        </div>
-      </div>; })()}
-    <div className="dash money2">
-
+  const D = 86400000, days = Array.from({ length: 30 }, (_, k) => new Date(Date.parse(today + "T12:00:00") - (29 - k) * D).toLocaleDateString("en-CA"));
+  const in30 = pays.filter(p => p.paid_on >= days[0] && p.paid_on <= today), prev = pays.filter(p => p.paid_on < days[0] && p.paid_on >= new Date(Date.parse(days[0] + "T12:00:00") - 30 * D).toLocaleDateString("en-CA"));
+  const col = in30.reduce((a, p) => a + p.amount, 0), colPrev = prev.reduce((a, p) => a + p.amount, 0), run = days.map(dd => in30.filter(p => p.paid_on <= dd).reduce((a, p) => a + p.amount, 0));
+  const deps = list.filter(i => i.status === "paid" && i.note === DEPOSIT_NOTE && (board.find(c => c.id === i.thread_id)?.invoice == null));
+  const depSum = deps.reduce((a, i) => a + i.total, 0);
+  const exps = (d.expenses ?? []).filter(x => x.spent_on >= monthStart && x.spent_on <= today), spent = Math.round(exps.reduce((a, x) => a + x.amount, 0) * 100) / 100;
+  const cats = new Map<string, number>(); for (const x of exps) cats.set(x.category, Math.round(((cats.get(x.category) ?? 0) + x.amount) * 100) / 100);
+  const CAT: Record<string, string> = { materials: "Materials", dump: "Dump and disposal", fuel: "Fuel", vehicle: "Vehicle", tools: "Tools", subs: "Subcontractors", other: "Other" };
+  const catRows = [...cats].sort((a, b) => b[1] - a[1]), catMax = Math.max(1, ...catRows.map(c => c[1]));
+  const lastPay = [...in30].sort((a, b) => a.paid_on.localeCompare(b.paid_on)).at(-1);
+  const owers = (() => { const by = new Map<string, { name: string; owed: number; late: boolean; id: string }>(); for (const i of open) { const k = i.customer || i.phone; const e = by.get(k) ?? { name: i.customer || fmtPhone(i.phone), owed: 0, late: false, id: i.id }; e.owed += balanceOf(i); e.late ||= overdue(i.status, i.due_on, today); by.set(k, e); } return [...by.values()].sort((a, b) => b.owed - a.owed); })();
+  const AGE_C = ["var(--k-blue)", "var(--k-amber)", "var(--k-red)", "var(--k-red-ink)", "#8f2226"];
+  const method = (m: string) => PAY_METHODS.find(x => x[0] === m)?.[1].split(",")[0] ?? "";
+  return <div className="k-page k-money">
+    <Head title="Money" icon="dollar" color="#266df0" sub={fresh ? "No invoices yet" : outstanding ? `${usd(outstanding)} owed to you${late.length ? `, ${usd(lateAmt)} past due` : ", none late"}` : "Nothing owed. Everything is paid"} actions={<>
+      <div className="k-menu-wrap"><button type="button" className="k-btn" aria-expanded={exp} onClick={() => setExp(x => !x)}><Icon name="upload" size={13} />Export</button>
+        {exp && <div className="k-pop" role="menu" onMouseLeave={() => setExp(false)}>
+          <a role="menuitem" onClick={e => { if (inDemo()) { e.preventDefault(); toast("The example business has nothing to export. Your own export downloads a real file."); } }} href={`/api/app/export?p=${encodeURIComponent(project)}&what=invoices`}>Invoices, as CSV</a>
+          <a role="menuitem" onClick={e => { if (inDemo()) { e.preventDefault(); toast("The example business has nothing to export. Your own export downloads a real file."); } }} href={`/api/app/export?p=${encodeURIComponent(project)}&what=payments`}>Payments, as CSV</a>
+          <a role="menuitem" onClick={e => { if (inDemo()) { e.preventDefault(); toast("The example business has nothing to export. Your own export downloads a real file."); } }} href={`/api/app/export?p=${encodeURIComponent(project)}`}>Customers, as CSV</a>
+          <small>Opens in Excel, Google Sheets or QuickBooks.</small></div>}</div>
+      <PriceListButton />
+      <button type="button" className="k-btn" onClick={go.billing}>Pay link and tax</button>
+      {toBill.length > 0 && <button type="button" className="k-btn" disabled={!!batch} onClick={() => void billAll()} title="A draft for each completed job with a price and no invoice yet">{batch === "bill" ? <Spinner /> : null}Bill {toBill.length} finished {toBill.length === 1 ? "job" : "jobs"}</button>}
+      {drafts.length > 1 && <button type="button" className={"k-btn" + (armSend ? " pri" : "")} disabled={!!batch} onClick={() => void sendAll()}>{batch === "send" ? <Spinner /> : null}{armSend ? `Tap again to text ${drafts.length} customers` : `Send ${drafts.length} drafts`}</button>}
+      <button type="button" className="k-btn pri" onClick={() => setPicking(true)}><Icon name="plus" size={14} />New invoice</button>
+    </>} />
+    <div className="k-body">
       {fresh && <Guide title="Get paid faster" sub="Invoices go out by text with a Pay button that opens your own payment page. Reminders follow up on their own until the balance is zero. The money never passes through this app."
         steps={[
           { title: "Add your pay link", text: "Square, Stripe, PayPal or your own checkout page. It sits behind every Pay button.", done: biz.payLink, action: <button type="button" className="btn sm" onClick={go.billing}>Add pay link</button> },
@@ -322,54 +304,77 @@ export function MoneyScreen({ d, go, wide, biz, project, api, toast, reload }: {
         ]}
         side={<MiniDoc kind="invoice" business={biz.business} href="/i/example" />} />}
       {!fresh && <>
-      <section className="panel">
-      {outstanding > 0 && <div className="aging panel-b" aria-label="Owed, by how late"><div className="aging-t"><b>Receivables</b><small>by days past due</small></div>
-        <div className="aging-bar">{aging.map((a, k) => a.v > 0 ? <i key={a.l} className={"b" + k} style={{ flexGrow: a.v }} title={`${a.l}: ${usd(a.v)}`} /> : null)}</div>
-        <dl>{aging.map((a, k) => <div key={a.l}><dt><i className={"b" + k} />{a.l}</dt><dd className={a.v ? "" : "faint"}>{usd(a.v)}</dd></div>)}</dl>
-      </div>}
-      <div className="list-tools panel-tools">
-        <div className="seg" role="tablist" aria-label="Show"><button type="button" role="tab" aria-selected={view === "invoices"} className={view === "invoices" ? "on" : ""} onClick={() => setView("invoices")}>Invoices</button><button type="button" role="tab" aria-selected={view === "payments"} className={view === "payments" ? "on" : ""} onClick={() => setView("payments")}>Payments</button><button type="button" role="tab" aria-selected={view === "expenses"} className={view === "expenses" ? "on" : ""} onClick={() => setView("expenses")}>Expenses</button></div>
-        {view === "invoices" && <div className="views" role="tablist" aria-label="Filter">{([["open", "Awaiting payment"], ["draft", "Drafts"], ["paid", "Paid"], ["all", "All"]] as const).map(([k, l]) =>
-          <button key={k} type="button" role="tab" aria-selected={f === k} className={f === k ? "on" : ""} onClick={() => setF(k)}>{l}{counts[k] ? <em>{counts[k]}</em> : null}</button>)}</div>}
-      </div>
-      {view === "expenses" ? <ExpensesView d={d} project={project} api={api} toast={toast} reload={reload} go={go} />
-      : view === "payments" ? (!pays.length ? <p className="fine" style={{ padding: "10px 0" }}>Payments you record on an invoice show here: card, cash, check, deposits.</p>
-        : <table className="tbl"><colgroup><col style={{ width: 110 }} /><col /><col style={{ width: 100 }} /><col style={{ width: 200 }} /><col style={{ width: 120 }} /></colgroup>
-          <thead><tr><th>Date</th><th>Customer</th><th>Invoice</th><th>How</th><th className="right">Amount</th></tr></thead>
-          <tbody>{pays.map(p => <tr key={p.id} tabIndex={0} onClick={() => go.invoice(p.invoice_id)} onKeyDown={e => { if (e.key === "Enter") go.invoice(p.invoice_id); }}>
-            <td className="mut">{dateLabel(p.paid_on)}</td><td><b>{p.customer}</b></td><td className="mut">#{p.number}</td><td className="mut">{p.refund ? "Refund, " : ""}{PAY_METHODS.find(m => m[0] === p.method)?.[1].split(",")[0]}{p.note ? `, ${p.note}` : ""}</td><td className="num"><b>{p.refund ? `−${dollars(-p.amount)}` : dollars(p.amount)}</b></td></tr>)}</tbody></table>)
-      : !shown.length ? <p className="fine" style={{ padding: "10px 0" }}>{f === "open" ? "Nothing outstanding. Invoices start from a won job and pull the lines from the quote." : "No invoices here."}</p>
-      : wide ? <table className="tbl inv-tbl">
-        <colgroup><col style={{ width: 40 }} /><col style={{ width: 76 }} /><col style={{ width: 190 }} /><col /><col style={{ width: 92 }} /><col style={{ width: 92 }} /><col style={{ width: 170 }} /><col style={{ width: 110 }} /><col style={{ width: 110 }} /></colgroup>
-        <thead><tr><th className="ck-col"><input type="checkbox" aria-label="Select all" checked={!!shown.length && shown.every(i => ticked.has(i.id))} onChange={e => setTicked(e.target.checked ? new Set(shown.map(i => i.id)) : new Set())} /></th>
-          <th>Invoice</th><th>Customer</th><th>For</th><th>Issued</th><th>Due</th><th>Status</th><th className="right">Total</th><th className="right">Balance</th></tr></thead>
-        <tbody>{shown.map(i => { const st = invoiceState(i), bal = balanceOf(i); return <tr key={i.id} tabIndex={0} onClick={() => go.invoice(i.id)} onKeyDown={e => { if (e.key === "Enter") go.invoice(i.id); }}>
-          <td className="ck-col" onClick={e => e.stopPropagation()}><input type="checkbox" aria-label={`Select invoice ${i.number}`} checked={ticked.has(i.id)} onChange={() => setTicked(t => { const n = new Set(t); if (n.has(i.id)) n.delete(i.id); else n.add(i.id); return n; })} /></td>
-          <td className="mut num-l">#{i.number}</td><td><b>{i.customer || fmtPhone(i.phone)}</b></td><td className="mut">{i.items[0]?.name || ""}</td>
-          <td className="mut">{i.sent_at ? dateLabel(i.sent_at) : "–"}</td><td className={st.tone === "red" ? "bad-t" : "mut"}>{i.due_on ? dateLabel(i.due_on) : "–"}</td>
-          <td><span className={"chipx " + chipFor(st.tone)}>{st.text}</span></td><td className="num mut">{dollars(i.total)}</td><td className="num"><b>{i.status === "void" ? "–" : dollars(bal)}</b></td>
-        </tr>; })}</tbody>
-        {ticked.size > 0 && (() => { const list = shown.filter(i => ticked.has(i.id)), tot = list.filter(i => i.status !== "void").reduce((a, i) => a + i.total, 0), bal = list.reduce((a, i) => a + balanceOf(i), 0);
-          return <tfoot><tr><td /><td colSpan={2}><b>{list.length}</b>selected</td><td /><td /><td /><td /><td className="num"><b>{dollars(tot)}</b>sum</td><td className="num"><b>{dollars(bal)}</b>owed</td></tr></tfoot>; })()}</table>
-      : shown.map(i => { const st = invoiceState(i); return <button key={i.id} type="button" className="jrow" onClick={() => go.invoice(i.id)}>
-          <span style={{ minWidth: 0 }}><b>{i.customer || fmtPhone(i.phone)}</b><small>#{i.number}{i.due_on ? `, due ${dateLabel(i.due_on)}` : ""}</small></span>
-          <span className="r"><b>{dollars(balanceOf(i) || i.total)}</b><em className={st.tone === "red" ? "red" : st.tone === "green" ? "green" : ""}>{st.text}</em></span></button>; })}
+      <Stats items={[
+        { label: "Owed to you", value: usd(outstanding), sub: lateAmt ? `${usd(lateAmt)} past due` : "None of it late", red: lateAmt > 0, go: () => setF("open") },
+        { label: "Collected, 30 days", value: usd(col), delta: colPrev > 0 ? Math.round(((col - colPrev) / colPrev) * 100) : null, sub: `${in30.length} ${in30.length === 1 ? "payment" : "payments"}, deposits included`, spark: run },
+        { label: "Deposits held", value: usd(depSum), sub: deps.length ? deps.map(i => `${i.customer.split(" ")[0]} ${usd(i.total)}`).join(", ") : "None right now" },
+        { label: "Spent this month", value: dollars(spent), sub: `${exps.length} ${exps.length === 1 ? "expense" : "expenses"}`, go: () => setView("expenses") },
+      ]} />
+
+      <section className="k-sec" aria-label="Invoices">
+        <div className="k-sec-h"><div className="k-seg" role="tablist" aria-label="Show">{(["invoices", "payments", "expenses"] as const).map(k => <button key={k} type="button" role="tab" aria-selected={view === k} onClick={() => setView(k)}>{k === "invoices" ? "Invoices" : k === "payments" ? "Payments" : "Expenses"}</button>)}</div>
+          {view === "invoices" && <div className="k-sec-a k-chips" role="tablist" aria-label="Filter">{([["open", "Awaiting payment"], ["draft", "Drafts"], ["paid", "Paid"], ["all", "All"]] as const).map(([k, l]) =>
+            <button key={k} type="button" role="tab" aria-selected={f === k} className={"k-chip" + (f === k ? " on" : "")} onClick={() => setF(k)}>{l}{counts[k] ? <em>{counts[k]}</em> : null}</button>)}</div>}</div>
+        <div className="k-box">
+        {view === "invoices" && outstanding > 0 && <div className="k-aging" aria-label="Owed, by how late">
+          <div className="k-aging-bar">{aging.map((a, k) => a.v > 0 ? <i key={a.l} style={{ flexGrow: a.v, background: AGE_C[k] }} title={`${a.l}: ${usd(a.v)}`} /> : null)}</div>
+          <dl>{aging.map((a, k) => <div key={a.l}><dt><i style={{ background: AGE_C[k] }} />{a.l}</dt><dd className={a.v ? "" : "k-faint"}>{usd(a.v)}</dd></div>)}</dl>
+        </div>}
+        {view === "expenses" ? <div style={{ padding: "4px 16px 12px" }}><ExpensesView d={d} project={project} api={api} toast={toast} reload={reload} go={go} /></div>
+        : view === "payments" ? (!pays.length ? <Blank icon="check" title="No payments yet" text="Payments you record on an invoice show here: card, cash, check, deposits." />
+          : <div className="k-tbl-wrap"><table className="k-tbl flat"><colgroup><col style={{ width: 110 }} /><col /><col style={{ width: 100 }} /><col style={{ width: 220 }} /><col style={{ width: 120 }} /></colgroup>
+            <thead><tr><th>Date</th><th>Customer</th><th>Invoice</th><th>How</th><th className="r">Amount</th></tr></thead>
+            <tbody>{pays.map(p => <tr key={p.id} tabIndex={0} onClick={() => go.invoice(p.invoice_id)} onKeyDown={e => { if (e.key === "Enter") go.invoice(p.invoice_id); }}>
+              <td className="k-mut">{dateLabel(p.paid_on)}</td><td><span className="k-cell-name"><Av name={p.customer || "?"} size="sm" /><b>{p.customer}</b></span></td><td className="k-mut">#{p.number}</td><td className="k-mut">{p.refund ? "Refund, " : ""}{method(p.method)}{p.note ? `, ${p.note}` : ""}</td><td className="r k-num"><b>{p.refund ? `−${dollars(-p.amount)}` : dollars(p.amount)}</b></td></tr>)}</tbody></table></div>)
+        : !shown.length ? <Blank icon="invoice" title={f === "open" ? "Nothing outstanding" : "No invoices here"} text={f === "open" ? "Invoices start from a won job and pull the lines from the quote." : undefined} />
+        : wide ? <div className="k-tbl-wrap"><table className="k-tbl flat">
+          <colgroup><col style={{ width: 44 }} /><col style={{ width: 80 }} /><col style={{ width: 200 }} /><col /><col style={{ width: 92 }} /><col style={{ width: 92 }} /><col style={{ width: 170 }} /><col style={{ width: 110 }} /><col style={{ width: 110 }} /></colgroup>
+          <thead><tr><th className="ck"><input type="checkbox" aria-label="Select all" checked={!!shown.length && shown.every(i => ticked.has(i.id))} onChange={e => setTicked(e.target.checked ? new Set(shown.map(i => i.id)) : new Set())} /></th>
+            <th>Invoice</th><th>Customer</th><th>For</th><th>Issued</th><th>Due</th><th>Status</th><th className="r">Total</th><th className="r">Balance</th></tr></thead>
+          <tbody>{shown.map(i => { const st = invoiceState(i), bal = balanceOf(i); return <tr key={i.id} tabIndex={0} onClick={() => go.invoice(i.id)} onKeyDown={e => { if (e.key === "Enter") go.invoice(i.id); }}>
+            <td className="ck" onClick={e => e.stopPropagation()}><input type="checkbox" aria-label={`Select invoice ${i.number}`} checked={ticked.has(i.id)} onChange={() => setTicked(t => { const n = new Set(t); if (n.has(i.id)) n.delete(i.id); else n.add(i.id); return n; })} /></td>
+            <td className="k-mut k-num">#{i.number}</td><td><span className="k-cell-name"><Av name={i.customer || "?"} size="sm" /><b>{i.customer || fmtPhone(i.phone)}</b></span></td><td className="k-mut">{i.items[0]?.name || ""}</td>
+            <td className="k-mut">{i.sent_at ? dateLabel(i.sent_at) : "–"}</td><td className={st.tone === "red" ? "k-red-t" : "k-mut"}>{i.due_on ? dateLabel(i.due_on) : "–"}</td>
+            <td><Tag tone={st.tone}>{st.text}</Tag></td><td className="r k-num k-mut">{dollars(i.total)}</td><td className="r k-num"><b>{i.status === "void" ? "–" : dollars(bal)}</b></td>
+          </tr>; })}</tbody>
+          {ticked.size > 0 && (() => { const sel = shown.filter(i => ticked.has(i.id)), tot = sel.filter(i => i.status !== "void").reduce((a, i) => a + i.total, 0), bal = sel.reduce((a, i) => a + balanceOf(i), 0);
+            return <tfoot><tr><td /><td colSpan={2}><b>{sel.length}</b> selected</td><td /><td /><td /><td /><td className="r"><b>{dollars(tot)}</b></td><td className="r"><b>{dollars(bal)}</b></td></tr></tfoot>; })()}</table></div>
+        : <div className="k-list">{shown.map(i => { const st = invoiceState(i); return <button key={i.id} type="button" className="k-row" onClick={() => go.invoice(i.id)}>
+            <Av name={i.customer || "?"} />
+            <span className="k-row-m"><span className="k-row-t"><b>{i.customer || fmtPhone(i.phone)}</b></span><span className="k-row-s">#{i.number}{i.due_on ? `, due ${dateLabel(i.due_on)}` : ""}</span></span>
+            <span className="k-row-r" style={{ flexDirection: "column", alignItems: "flex-end", gap: 5 }}><span className="k-row-v">{dollars(balanceOf(i) || i.total)}</span><Tag tone={st.tone}>{st.text}</Tag></span></button>; })}</div>}
+        </div>
       </section>
-      <div className="grid12">
-        <section className={"panel " + (new Set(open.map(i => i.customer || i.phone)).size > 1 ? "s7" : "s12")}>
-          <div className="panel-h"><h2>Latest payments</h2><small>{pays.length ? `${usd(pays.slice(0, 6).reduce((a, p) => a + p.amount, 0))} across the last ${Math.min(6, pays.length)}` : ""}</small><div className="r"><button type="button" className="link" onClick={() => setView("payments")}>All payments</button></div></div>
-          <div className="panel-b flush">{pays.length ? pays.slice(0, 6).map(p => <button key={p.id} type="button" className="lv pay" onClick={() => go.invoice(p.invoice_id)}>
-            <span className={"ti" + (p.refund ? "" : " ok")}><Icon name={p.refund ? "back" : "check"} size={14} /></span><span className="lv-n"><b>{p.customer}</b><small>{p.refund ? "Refund on invoice" : "Invoice"} #{p.number}</small></span>
-            <span className="lv-m">{PAY_METHODS.find(m => m[0] === p.method)?.[1].split(",")[0]}{p.note ? `, ${p.note}` : ""}</span><b className="num">{dollars(p.amount)}</b><time>{dateLabel(p.paid_on)}</time></button>)
-            : <p className="empty-line" style={{ margin: "0 18px" }}>Record a payment on any invoice and it lands here: card, cash, check or a deposit.</p>}</div>
-        </section>
-        {new Set(open.map(i => i.customer || i.phone)).size > 1 && <section className="panel s5">
-          <div className="panel-h"><h2>Who owes you</h2><small>by customer</small></div>
-          <div className="panel-b">{(() => { const by = new Map<string, { name: string; owed: number; late: boolean; id: string }>(); for (const i of open) { const k = i.customer || i.phone; const e = by.get(k) ?? { name: i.customer || fmtPhone(i.phone), owed: 0, late: false, id: i.id }; e.owed += balanceOf(i); e.late ||= overdue(i.status, i.due_on, today); by.set(k, e); }
-            const rows = [...by.values()].sort((a, b) => b.owed - a.owed), top = rows[0]?.owed || 1;
-            return rows.length ? rows.slice(0, 6).map(r => <button key={r.id} type="button" className="pr" onClick={() => go.invoice(r.id)}><span className="pl">{r.name}</span><span className="pn">{r.late ? <span className="say bad">Late</span> : ""}</span><b>{usd(r.owed)}</b><i className={"pbar " + (r.late ? "late" : "quoted")}><span style={{ width: `${(r.owed / top) * 100}%` }} /></i></button>)
-              : <div className="empty-art"><span><Icon name="check" size={18} /></span><b>Nobody owes you.</b><small>Every invoice is paid.</small></div>; })()}</div>
-        </section>}
+
+      {!fresh && <Section title="Reports" sub="from your payments and invoices"><MoneyReports pays={pays} list={list} today={today} board={board} /></Section>}
+
+      <div className="k-grid2">
+        <Section title="Money in, last 30 days" sub="running total">
+          <div className="k-chart" style={{ borderTop: 0 }}><AreaChart labels={days.map(dd => new Date(dd + "T12:00:00").toLocaleDateString("en-US", { month: "short", day: "numeric" }))} series={[{ key: "in", label: "So far", values: run, color: C.accent, fill: true }]}
+            initial={lastPay ? days.indexOf(lastPay.paid_on) : undefined} note={i => { const p = in30.find(x => x.paid_on === days[i]); return p ? { text: `${p.customer}, ${method(p.method).toLowerCase()}`, value: usd(p.amount) } : null; }}
+            summary={`${usd(col)} collected in the last 30 days.`} /></div>
+        </Section>
+        <Section title="Expenses this month" aside={<span className="k-row-v">{dollars(spent)}</span>}>
+          {catRows.length ? <div className="k-bars">{catRows.map(([k, v]) => <div key={k} className="k-bar-row"><span>{CAT[k] ?? k}</span><span className="k-bar-t"><i style={{ width: `${(v / catMax) * 100}%` }} /></span><b className="k-num">{dollars(v)}</b></div>)}</div>
+            : <Blank icon="invoice" title="Nothing logged this month" text="Log materials, fuel and dump fees on a job and they add up here." />}
+        </Section>
+      </div>
+
+      <div className="k-grid2">
+        <Section title="Latest payments" sub={pays.length ? `${usd(pays.slice(0, 6).reduce((a, p) => a + p.amount, 0))} across the last ${Math.min(6, pays.length)}` : undefined} aside={pays.length > 0 ? <button type="button" className="k-btn ghost sm" onClick={() => setView("payments")}>All payments</button> : undefined}>
+          {pays.length ? <div className="k-list">{pays.slice(0, 6).map(p => <button key={p.id} type="button" className="k-row" onClick={() => go.invoice(p.invoice_id)}>
+            <Av name={p.customer || "?"} />
+            <span className="k-row-m"><span className="k-row-t"><b>{p.customer}</b>{p.refund && <Tag>Refund</Tag>}</span><span className="k-row-s">#{p.number} · {method(p.method)}{p.note ? `, ${p.note}` : ""} · {dateLabel(p.paid_on)}</span></span>
+            <span className="k-row-r"><span className={"k-row-v" + (p.refund ? "" : " k-green-t")}>{p.refund ? "" : "+"}{dollars(p.amount)}</span></span></button>)}</div>
+            : <Blank icon="check" title="No payments yet" text="Record a payment on any invoice and it lands here: card, cash, check or a deposit." />}
+        </Section>
+        <Section title="Who owes you" sub="by customer">
+          {owers.length ? <div className="k-list">{owers.slice(0, 6).map(r => <button key={r.id} type="button" className="k-row" onClick={() => go.invoice(r.id)}>
+            <Av name={r.name} />
+            <span className="k-row-m"><span className="k-row-t"><b>{r.name}</b>{r.late && <Tag tone="red">Late</Tag>}</span><span className="k-bar-t" style={{ marginTop: 4 }}><i style={{ width: `${(r.owed / (owers[0]?.owed || 1)) * 100}%`, background: r.late ? "var(--k-red)" : "var(--k-t4)" }} /></span></span>
+            <span className="k-row-r"><span className="k-row-v">{usd(r.owed)}</span></span></button>)}</div>
+            : <Blank icon="check" title="Nobody owes you" text="Every invoice is paid." />}
+        </Section>
       </div>
       </>}
     </div>
@@ -379,7 +384,42 @@ export function MoneyScreen({ d, go, wide, biz, project, api, toast, reload }: {
         <Avatar name={o.name} size="sm" /><span style={{ minWidth: 0 }}><b>{o.name}</b><small>{o.sub}</small></span>{making === o.id ? <Spinner /> : o.won ? <span className="chipx good">Ready to bill</span> : <Icon name="fwd" size={13} className="faint" />}</button>)}</div>
         : <p className="fine">No customers yet. Add one from Jobs, or import your list.</p>}
     </Sheet>}
-  </>;
+  </div>;
 }
 
-function PriceListButton() { const { items, edit } = useCatalog(); return <button type="button" className="btn" onClick={edit}>Price list{items.length ? <em className="cnt">{items.length}</em> : null}</button>; }
+function PriceListButton() { const { items, edit } = useCatalog(); return <button type="button" className="k-btn" onClick={edit}>Price list{items.length ? <span className="k-count">{items.length}</span> : null}</button>; }
+
+/** Money reports, after Attio's dashboards: cards with a title and a small record tag, one chart each, Attio's palette. */
+const PAL = ["#266df0", "#9a6bf2", "#e86ba3", "#f5c33b", "#cfe85a", "#c9ccd1"];
+function MoneyReports({ pays, list, today, board }: { pays: Payment[]; list: InvoiceRow[]; today: string; board: { id: string; source: string }[] }) {
+  const year = today.slice(0, 4), ytd = pays.filter(p => p.paid_on.startsWith(year)).reduce((a, p) => a + p.amount, 0);
+  const months = Array.from({ length: 6 }, (_, k) => { const d = new Date(Date.parse(today.slice(0, 7) + "-15T12:00:00")); d.setMonth(d.getMonth() - (5 - k)); return d.toLocaleDateString("en-CA").slice(0, 7); });
+  const byMonth = months.map(m => pays.filter(p => p.paid_on.startsWith(m)).reduce((a, p) => a + p.amount, 0)), mMax = Math.max(1, ...byMonth);
+  const weeks = Array.from({ length: 10 }, (_, k) => { const end = Date.parse(today + "T12:00:00") - (9 - k) * 7 * 86400000, start = end - 7 * 86400000; return pays.filter(p => { const t = Date.parse(p.paid_on + "T12:00:00"); return t > start && t <= end; }).reduce((a, p) => a + p.amount, 0); });
+  const wMax = Math.max(1, ...weeks), W = 300, H = 120, pts = weeks.map((v, i) => [10 + i * ((W - 20) / 9), H - 10 - (v / wMax) * (H - 24)]);
+  const byMethod = new Map<string, number>(); for (const p of pays) { const m = PAY_METHODS.find(x => x[0] === p.method)?.[1].split(",")[0] ?? "Other"; byMethod.set(m, (byMethod.get(m) ?? 0) + p.amount); }
+  const parts = [...byMethod].sort((a, b) => b[1] - a[1]).slice(0, 6).map(([label, value], i) => ({ label, value, color: PAL[i] }));
+  const made = list.length, sent = list.filter(i => i.status !== "draft").length, paid = list.filter(i => i.status === "paid").length;
+  const steps = [["Created", made], ["Sent", sent], ["Paid", paid]] as const;
+  // Stacked: paid invoices by month, split by the lead source of their job (Attio's stacked bars).
+  const srcOf = (i: InvoiceRow) => sourceLabel(board.find(c => c.id === i.thread_id)?.source ?? "other");
+  const paidInv = list.filter(i => i.status === "paid" && i.paid_at);
+  const srcTot = new Map<string, number>(); for (const i of paidInv) srcTot.set(srcOf(i), (srcTot.get(srcOf(i)) ?? 0) + i.total);
+  const srcKeys = [...srcTot].sort((a, b) => b[1] - a[1]).map(x => x[0]).slice(0, 6);
+  const stack = months.map(m => srcKeys.map(k => paidInv.filter(i => i.paid_at!.startsWith(m) && srcOf(i) === k).reduce((a, i) => a + i.total, 0)));
+  const sMax = Math.max(1, ...stack.map(r => r.reduce((a, v) => a + v, 0)));
+  const Card = ({ t, tag, wide, children }: { t: string; tag: string; wide?: boolean; children: React.ReactNode }) =>
+    <section className={"k-rep" + (wide ? " wide" : "")}><header><b>{t}</b><span className="k-rep-tag"><i />{tag}</span></header>{children}</section>;
+  return <div className="k-reps">
+    <Card t="Collected this year" tag="Payments"><div className="k-rep-big"><small>Single number · sum</small><strong>{usd(ytd)}</strong><span>{year}</span></div></Card>
+    <Card t="Paid by month" tag="Payments"><div className="k-rep-bars">{byMonth.map((v, i) => <div key={months[i]}><i style={{ height: `${Math.max(2, (v / mMax) * 100)}%` }} title={usd(v)} /><span>{new Date(months[i] + "-15T12:00:00").toLocaleDateString("en-US", { month: "short" })}</span></div>)}</div></Card>
+    <Card t="Money in by week" tag="Payments"><svg className="k-rep-line" viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Money in by week, last 10 weeks">
+      {[0.25, 0.5, 0.75].map(f => <line key={f} x1="0" x2={W} y1={H - 10 - f * (H - 24)} y2={H - 10 - f * (H - 24)} />)}
+      <polyline points={pts.map(p => p.join(",")).join(" ")} />{pts.map((p, i) => <circle key={i} cx={p[0]} cy={p[1]} r="2.6" />)}</svg></Card>
+    <Card t="How customers paid" tag="Payments">{parts.length ? <div className="k-rep-pie"><Donut size={132} total={String(pays.length)} label="payments" parts={parts} /><ul>{parts.map(p => <li key={p.label}><i style={{ background: p.color }} />{p.label}</li>)}</ul></div> : <p className="k-faint">No payments yet.</p>}</Card>
+    {srcKeys.length > 0 && <Card t="Money in by month, by lead source" tag="Invoices" wide><ul className="k-rep-key">{srcKeys.map((k, i) => <li key={k}><i style={{ background: PAL[i] }} />{k}</li>)}</ul>
+      <div className="k-rep-bars stacked">{stack.map((row, mi) => <div key={months[mi]}><div className="k-rep-stack" style={{ height: `${Math.max(2, (row.reduce((a, v) => a + v, 0) / sMax) * 100)}%` }}>{row.map((v, i) => v > 0 ? <i key={i} style={{ flexGrow: v, background: PAL[i] }} title={`${srcKeys[i]}: ${usd(v)}`} /> : null)}</div><span>{new Date(months[mi] + "-15T12:00:00").toLocaleDateString("en-US", { month: "short" })}</span></div>)}</div></Card>}
+    <Card t="Invoice funnel" tag="Invoices" wide><div className="k-rep-fun">{steps.map(([l, v], i) => <div key={l} style={{ ["--h" as string]: `${made ? Math.max(18, (v / made) * 100) : 0}%`, ["--h2" as string]: `${made ? Math.max(18, ((steps[i + 1]?.[1] ?? v) / made) * 100) : 0}%` }}>
+      <span className="k-rep-pill"><em>{made ? Math.round((v / made) * 100) : 0}%</em>{l} · {v}</span><i /></div>)}</div></Card>
+  </div>;
+}

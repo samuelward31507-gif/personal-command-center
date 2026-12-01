@@ -1,11 +1,15 @@
+import type { AutomationActivity } from "@/lib/client-automation-activity";
+import type { GrowthEvent, GrowthReport } from "@/lib/client-growth";
+import { inModule, readModules } from "@/lib/automation-catalog";
 // The example business behind /app?demo=1: the real app over an in-memory copy of its API,
 // so Sam (and prospects on a call) can click through exactly what a client sees. Nothing leaves the browser.
-import { ballpark, cleanDate, cleanDetails, cleanOwnerSetup, rangeText, cleanWinback, detailLine, parsePriceBook, stageFor, STAGES, winbackDraft, type Card, type CardInvoice, type Details , cleanPayMethod, type Payment, type Photo } from "@/lib/crm";
+import { ARTICLES } from "@/lib/help-articles";
+import { ballpark, cleanDate, cleanDetails, cleanOwnerSetup, rangeText, cleanWinback, detailLine, parsePriceBook, parseTeam, stageFor, STAGES, winbackDraft, type Card, type CardInvoice, type Details , cleanPayMethod, type Payment, type Photo } from "@/lib/crm";
 import type { Report, ReportNumbers } from "@/lib/client-reports";
-import { cleanItems, cleanTax, DEPOSIT_NOTE, totals, type Item } from "@/lib/billing";
+import { chosen, cleanItems, cleanTax, DEPOSIT_NOTE, totals, type Item } from "@/lib/billing";
 import { cleanImportRows, importAs } from "@/lib/customer-import";
 import { demoSwitch } from "./demo-switch";
-import { sourceLabel, type LeadMail } from "./types";
+import { sourceLabel, type Appt, type LeadMail } from "./types";
 import { cleanExpense, mileageRate, type Expense } from "@/lib/expenses";
 import { cleanEquipment, cleanFile, cleanTags, cleanTask, type Equipment, type Task } from "@/lib/records";
 import type { FileRow } from "@/lib/client-records-run";
@@ -22,7 +26,7 @@ const GC = "https://calendar.google.com/calendar/r/week";
 const bd = (n: number, hour: number, min = 0) => { const d = new Date(), step = n < 0 ? -1 : 1; let k = Math.abs(n); while (k > 0) { d.setDate(d.getDate() + step); if (d.getDay() % 6) k--; } d.setHours(hour, min, 0, 0); return d.toISOString(); };
 const wd = (iso: string) => new Date(iso).toLocaleDateString("en-US", { weekday: "long" });
 
-type T = { id: string; direction: "in" | "out"; author: string; body: string; at: string };
+type T = { id: string; direction: "in" | "out"; author: string; body: string; at: string; status?: string };
 type Th = { id: string; customer_name: string; customer_phone: string; source: string; status: string };
 let n = 0;
 const tx = (direction: "in" | "out", author: string, body: string, m: number): T => ({ id: "d" + ++n, direction, author, body, at: ago(m) });
@@ -51,7 +55,7 @@ function seed() {
       tx("out", "ai", `Vinyl usually runs $40–55 a foot. I can measure ${wd(A2)} at 3.`, 130)] },
     t4: { thread: { id: "t4", customer_name: "Priya Shah", customer_phone: "+17205550163", source: "google", status: "auto" }, texts: [
       tx("in", "system", "Quote sent: $6,200 horizontal cedar. Follow-up started.", 60 * 74),
-      tx("out", "template", "Hi Priya, Mike here. Happy to walk through the quote.", 60 * 26)] },
+      { ...tx("out", "template", "Hi Priya, Mike here. Happy to walk through the quote.", 60 * 26), status: "undelivered" }] },
     t5: { thread: { id: "t5", customer_name: "", customer_phone: "+13035550199", source: "text", status: "closed" }, texts: [
       tx("in", "customer", "Do you do gates?", 60 * 52),
       tx("out", "ai", "We do. Single walk gates start around $450 installed. Want me to set up a time to measure?", 60 * 51),
@@ -88,7 +92,7 @@ function seed() {
     t1: { value: 9400, details: { length_ft: 140, material: "cedar", height: "6 ft", gates: 1, address: "2210 Aspen Ct, Littleton" },
       measure: { runs: [{ id: "r1", kind: "new", points: [{ lat: 39.6133, lng: -105.0166 }, { lat: 39.6135471, lng: -105.0166 }, { lat: 39.6135471, lng: -105.0164226 }] }],
         gates: [{ id: "g1", run: "r1", at: { lat: 39.6135471, lng: -105.0166 }, type: "single", width: 4 }], center: { lat: 39.61342, lng: -105.01652 }, zoom: 20 }, notes: "Asked about financing. Call him.", email: "tom.becker@example.com" },
-    t2: { tags: ["hoa"], value: 4000, details: { length_ft: 80, material: "Wood privacy", height: "6 ft", gates: 1, hoa: "No", address: "77 Aspen Ct, Englewood" }, notes: "Replacing chain link.", crewMember: "+17205550188", crew: "Side gate is unlocked. Measure the back line from the shed." },
+    t2: { tags: ["hoa"], referredBy: "w5", value: 4000, details: { length_ft: 80, material: "Wood privacy", height: "6 ft", gates: 1, hoa: "No", address: "77 Aspen Ct, Englewood" }, notes: "Replacing chain link.", crewMember: "+17205550188", crew: "Side gate is unlocked. Measure the back line from the shed." },
     t3: { details: { material: "Vinyl" }, notes: "" },
     t4: { stage: "booked", details: { length_ft: 120, material: "Horizontal cedar", gates: 2, hoa: "Yes" }, notes: "HOA needs drawings before install.", value: 6200 },
     t5: { stage: "lost", stageAt: ago(60 * 24 * 52), lostReason: "Went with someone else", details: {}, notes: "Went with someone else." },
@@ -104,6 +108,10 @@ function seed() {
     l3: { stage: "lost", stageAt: ex("2026-11-13"), details: { length_ft: 80, material: "Wood privacy", height: "5 ft", address: "19 Iris Way, Denver" }, value: 3800, notes: "", lostReason: "Went with someone else" },
   };
   const setup: Record<string, string> = { display_name: "Ridgeline Fence Co.", owner_name: "Mike", trade: "Fence",
+    days_off: JSON.stringify([
+      { from: exd("2026-11-27"), to: exd("2026-11-27"), who: "+17205550188", note: "Training" },
+      { from: new Date(A2).toLocaleDateString("en-CA"), who: "+17205550155", note: "Personal time" },
+    ]),
     fence_types: JSON.stringify([
       { id: "pt", name: "Pressure-treated privacy", height: 6, infill: "Pickets", postSpacing: 8, railsPerSection: 3, picketsPerFoot: 2.2, concretePerPost: 2,
         cost: { post: 14, gatePost: 26, rail: 6, picket: 1.9, concrete: 6.5, gateSingle: 110, gateDouble: 210, laborPerFoot: 10 }, price: { perFoot: 36, gateSingle: 450, gateDouble: 850, tearoutPerFoot: 4 } },
@@ -132,7 +140,7 @@ function seed() {
       { id: "a0", starts_at: A0, thread_id: "t4", customer_name: "Priya Shah", customer_phone: "+17205550163", event_id: "g0", link: GC },
       { id: "a1", starts_at: A1, thread_id: "t2", customer_name: "Dana Ruiz", customer_phone: "+17205550148", event_id: "g1", link: GC },
       { id: "a2", starts_at: A2, thread_id: "t3", customer_name: "Marcus Hill", customer_phone: "+13035550112", event_id: "g2", link: GC },
-      { id: "a3", starts_at: A3, thread_id: "t1", customer_name: "Tom Becker", customer_phone: "+17205550177", event_id: "g3", link: GC }],
+      { id: "a3", starts_at: A3, thread_id: "t1", customer_name: "Tom Becker", customer_phone: "+17205550177", event_id: "g3", link: GC }] as Appt[],
     events: [
       { id: "e1", title: "Gate repair, 1180 Elm St", start: at(1, 9, 30), end: at(1, 16), allDay: false, link: GC },
       { id: "e2", title: "Material pickup", start: at(2, 7), end: at(2, 8), allDay: false, link: GC },
@@ -170,6 +178,8 @@ function seed() {
       { id: "pl1", thread_id: "w1", name: "Seasonal fence wash", items: [{ name: "Soft wash, both sides, 220 ft", qty: 1, unit: "", price: 240 }], tax_rate: 0, total: 240, every: 3, unit: "month", next_on: at(0, 12).slice(0, 10), time: "09:00", ends_on: null, status: "active", remind: true, invoice: true, crew_member: "+17205550188", visits_done: 2, last_on: at(-92, 12).slice(0, 10), created_at: at(-200, 12) },
       { id: "pl2", thread_id: "w3", name: "Stain and seal", items: [{ name: "Stain and seal, 260 ft", qty: 1, unit: "", price: 1350 }, { name: "Gate hardware check", qty: 2, unit: "", price: 50 }], tax_rate: 0, total: 1450, every: 12, unit: "month", next_on: at(24, 12).slice(0, 10), time: null, ends_on: null, status: "active", remind: true, invoice: true, crew_member: "", visits_done: 0, last_on: null, created_at: at(-10, 12) },
       { id: "pl3", thread_id: "q2", name: "Ranch rail inspection", items: [{ name: "Walk the line, tighten and replace rails", qty: 1, unit: "", price: 180 }], tax_rate: 0, total: 180, every: 6, unit: "month", next_on: at(3, 12).slice(0, 10), time: "08:00", ends_on: null, status: "paused", remind: true, invoice: true, crew_member: "", visits_done: 1, last_on: at(-180, 12).slice(0, 10), created_at: at(-300, 12) },
+      { id: "pl4", thread_id: "p1", name: "Gate maintenance", items: [{ name: "Inspect and adjust gate hardware", qty: 1, unit: "", price: 120 }], tax_rate: 0, total: 120, every: 3, unit: "month", next_on: at(-3, 12).slice(0, 10), time: null, ends_on: null, status: "active", remind: true, invoice: false, crew_member: "+17205550155", visits_done: 1, last_on: at(-95, 12).slice(0, 10), created_at: at(-98, 12) },
+      { id: "pl5", thread_id: "w3", name: "Gate and hinge inspection", items: [{ name: "Inspect hinges and latch", qty: 1, unit: "", price: 95 }], tax_rate: 0, total: 95, every: 6, unit: "month", next_on: new Date(A1).toLocaleDateString("en-CA"), time: "08:00", ends_on: null, status: "active", remind: true, invoice: false, crew_member: "+17205550188", visits_done: 1, last_on: at(-180, 12).slice(0, 10), created_at: at(-190, 12) },
     ] as Omit<Plan, "customer" | "phone">[],
     // Carla's job: a second gate, texted this morning and opened.
     cos: [
@@ -265,26 +275,40 @@ function demoReport(days: 30 | 90 | 365): Report {
 }
 const money = (v: unknown) => Number(String(v ?? "").replace(/[$,\s]/g, "").replace(/k$/i, "000")) || null;
 
-/** /app?demo=empty: a business on day one, to see (and show) what a fresh account looks like. */
-const emptyDemo = () => { try { return sessionStorage.getItem("cinder-demo-empty") === "1"; } catch { return false; } };
-/** /app?demo=crew: the same business seen by Luis, a crew member: his day, the jobs, no money or settings. */
-const crewDemo = () => { try { return sessionStorage.getItem("cinder-demo-crew") === "1"; } catch { return false; } };
+function demoMode() {
+  try {
+    const mode = sessionStorage.getItem("cinder-demo-mode");
+    if (mode) return mode;
+    if (sessionStorage.getItem("cinder-demo-crew") === "1") return "crew";
+    if (sessionStorage.getItem("cinder-demo-empty") === "1") return "empty";
+  } catch { /* private mode */ }
+  return "1";
+}
+const setupDemo = () => demoMode() === "setup";
+const emptyDemo = () => demoMode() === "empty" || setupDemo();
+function demoOnboarding() {
+  try { return JSON.parse(sessionStorage.getItem("cinder-demo-onboarding") || "{}") as Record<string, string>; }
+  catch { return {}; }
+}
+const crewDemo = () => demoMode() === "crew";
+const officeDemo = () => demoMode() === "office";
 function asCrew<T extends Record<string, unknown>>(x: T): T {
   const setup = x.setup as Record<string, string>;
   const me = "+17205550188";
-  return { ...x, role: "crew", me, invoices: [], payments: [], customers: [], quotes: [], wonJobs: [], winback: undefined, setup: { display_name: setup.display_name, owner_name: setup.owner_name, trade: setup.trade },
+  return { ...x, automationActivity: undefined, role: "crew", me, invoices: [], payments: [], customers: [], quotes: [], wonJobs: [], winback: undefined, setup: { display_name: setup.display_name, owner_name: setup.owner_name, trade: setup.trade },
     plans: ((x.plans ?? []) as Plan[]).map(p => ({ ...p, items: [], total: 0 })), time: ((x.time ?? []) as TimeEntry[]).filter(e => e.member === me),
     board: ((x.board ?? []) as Card[]).map(b => ({ ...b, value: null, quote: null, invoice: null, changeOrders: (b.changeOrders ?? []).map(c => ({ ...c, items: [], total: 0, url: null })) })) };
 }
 function blank<T extends Record<string, unknown>>(x: T): T {
   const live = { ...(x.live as Record<string, unknown>), leads: 0, needs: 0, answered: 0, booked: 0, replySec: null, chasing: 0, chasingValue: 0, won: 0, wonValue: 0, revived: 0, reviews: 0, weeks: [], conversations: [], afterHours: { leads: 0, won: 0, wonValue: 0 , paid: Math.round((0 ) * 0.8)} };
   const setup = { ...(x.setup as Record<string, string>), price_book: "", pay_link: "", has_review_link: "", has_calendar: "" };
-  return { ...x, live: { ...live, leadsToday: 0, replySecWeek: null }, setup, evening: null, tasks: [], activity: [], equipment: [], files: [], orders: [], expenses: [], board: [], invoices: [], payments: [], customers: [], appointments: [], quotes: [], wonJobs: [], plans: [], time: [], visits: [], hasReviewLink: false, calendar: { connected: false, email: "", events: [], error: "", connectUrl: "#" }, wires: { sources: [], failures: [], log: [] }, mail: { address: "example-key-ridgeline-0000@leads.cinder.example", recent: [] }, winback: { past: 0, eligible: 0, names: [], draft: "" } };
+  return { ...x, automationActivity: [], live: { ...live, leadsToday: 0, replySecWeek: null }, setup, evening: null, tasks: [], activity: [], equipment: [], files: [], orders: [], expenses: [], board: [], invoices: [], payments: [], customers: [], appointments: [], quotes: [], wonJobs: [], plans: [], time: [], visits: [], hasReviewLink: false, calendar: { connected: false, email: "", events: [], error: "", connectUrl: "#" }, wires: { sources: [], failures: [], log: [] }, mail: { address: "example-key-ridgeline-0000@leads.cinder.example", recent: [] }, winback: { past: 0, eligible: 0, names: [], draft: "" } };
 }
 const EXAMPLE_CO = (typeof location !== "undefined" ? location.origin : "") + "/c/example";
 function plansOut() { const s = st(); return s.plans.map(p => ({ ...p, customer: s.threads[p.thread_id]?.thread.customer_name ?? "", phone: s.threads[p.thread_id]?.thread.customer_phone ?? "" })); }
 function data() {
   const s = st();
+  const openQuotes = s.quotes.filter(q => q.status === "open" || q.status === "replied");
   const conversations = Object.values(s.threads).filter(t => t.texts.length).map(({ thread, texts }) => {
     const last = texts.filter(x => x.author !== "system").at(-1) ?? texts.at(-1)!;
     const ask = texts.filter(x => x.direction === "in" && x.author !== "system").at(-1)?.body ?? "";
@@ -293,16 +317,31 @@ function data() {
     return { id: thread.id, name: thread.customer_name || "(303) 555-0199", source: thread.source, status: thread.status, at: last.at, last: last.body, ask,
       created: (firstIn ?? texts[0]).at, replySec: thread.source === "import" ? null : [6, 9, 4, 11, 7, 5, 8, 12, 6, 10][Object.keys(s.threads).indexOf(thread.id) % 10], lastDir: lastSpoke?.direction ?? "", stage };
   }).sort((a, b) => b.at.localeCompare(a.at));
+  const automationActivity: AutomationActivity[] = Object.values(s.threads).flatMap(({ thread, texts }) => {
+    const customer = thread.customer_name || "Customer";
+    const last = texts.filter(x => x.author !== "system").at(-1);
+    const handoff: AutomationActivity[] = thread.status === "paused" && last?.author !== "owner"
+      ? [{ id: "handoff-" + thread.id, thread: thread.id, customer, at: texts.at(-1)?.at ?? ago(0), kind: "handoff", status: "recorded", needsAttention: true }] : [];
+    return [...handoff, ...texts.flatMap((x): AutomationActivity[] => {
+      if (Date.parse(x.at) < Date.now() - 7 * 86400000) return [];
+      if (x.author === "system" && x.body === "Cinder drafted the final invoice") {
+        return [{ id: x.id, thread: thread.id, customer, at: x.at, kind: "invoice", status: "recorded", needsAttention: false }];
+      }
+      if (x.direction !== "out" || !["template", "ai", "auto"].includes(x.author)) return [];
+      const failed = x.status === "undelivered";
+      return [{ id: x.id, thread: thread.id, customer, at: x.at, kind: "text", status: failed ? "failed" : "delivered", needsAttention: failed && last?.id === x.id }];
+    })];
+  });
   return {
-    project: "demo", business: "Ridgeline Fence Co. (example)", number: "+17205550100", canCall: true, role: "owner" as const, me: "", emailReady: true,
+    project: "demo", replyProvider: "anthropic", business: "Ridgeline Fence Co. (example)", number: "+17205550100", canCall: true, role: "owner" as const, me: "", emailReady: true,
     businesses: [{ project_id: "demo", name: "Ridgeline Fence Co. (example)" }], unreadFromSam: 0,
     evening: { since: ago(1440), leads: 6, afterHours: 4, replySec: 8, booked: 2, quotesBack: 1, quotesBackValue: 3400, paid: 2500, reviews: 1 },
     live: { replySecWeek: 8, leadsWeek: 11, leadsToday: conversations.filter(c => Date.parse(c.created) > Date.now() - 86400000).length, leads: 41, needs: conversations.filter(c => c.status === "paused").length, answered: 41, booked: 14, replySec: 9,
-      afterHours: { leads: 14, won: 5, wonValue: 31400 , paid: Math.round((31400 ) * 0.8)}, chasing: s.quotes.length, chasingValue: s.quotes.reduce((t, q) => t + (q.amount || 0), 0), won: s.won, wonValue: s.wonValue, revived: 4, reviews: 11,
+      afterHours: { leads: 14, won: 5, wonValue: 31400 , paid: Math.round((31400 ) * 0.8)}, chasing: openQuotes.length, chasingValue: openQuotes.reduce((t, q) => t + (q.amount || 0), 0), won: s.won, wonValue: s.wonValue, revived: 4, reviews: 11,
       weeks: [{ week: "a", leads: 8, booked: 3 }, { week: "b", leads: 11, booked: 4 }, { week: "c", leads: 9, booked: 3 }, { week: "d", leads: 13, booked: 4 }], conversations },
-    owner: "Mike", appointments: s.appts, quotes: s.quotes, quoteSteps: 4, wonJobs: s.wonJobs, hasReviewLink: true,
+    owner: "Mike", appointments: s.appts.map(a => ({ ...a, ends_at: new Date(Date.parse(a.starts_at) + 3600_000).toISOString() })), quotes: openQuotes, quoteSteps: 4, wonJobs: s.wonJobs, hasReviewLink: true,
     calendar: { connected: true, email: "mike@ridgelinefence.com", events: s.events, error: "", connectUrl: "#" },
-    messages: s.messages, board: board(), setup: { ...s.setup, has_review_link: "yes", has_number: "yes", has_calendar: "yes", has_cell: "yes", has_booking_link: "yes" },
+    automationActivity, messages: s.messages, board: board(), setup: { ...s.setup, has_review_link: "yes", has_number: "yes", has_calendar: "yes", has_cell: "yes", has_booking_link: "yes" },
     key: "example-key-ridgeline-0000", origin: typeof location !== "undefined" ? location.origin : "",
     mail: { address: "example-key-ridgeline-0000@leads.cinder.example", recent: s.mail }, expenses: s.expenses, equipment: s.equipment, files: s.files, tasks: s.tasks,
     jobber: { available: false, connected: false, account: "", error: "", lastPush: null, connectUrl: "" },
@@ -359,21 +398,60 @@ export async function demoApi(path: string, b: Record<string, unknown> = {}): Pr
   const s = st();
   const fail = (msg: string, status = 400) => { const e = new Error(msg) as Error & { status?: number }; e.status = status; throw e; };
   const now = new Date().toISOString();
+  const today = new Date(now).toLocaleDateString("en-CA", { timeZone: s.setup.timezone || "America/Denver" });
+  const closeout = async (id: string) => {
+    if (s.setup.closeout_invoice === "no" || !inModule(s.setup, "invoices") || s.crm[id]?.stage !== "won") return;
+    if (s.invoices.some(i => i.thread_id === id && (i.status === "draft" || i.status === "sent") && !(i as { plan_id?: string }).plan_id)) return;
+    try { await demoApi("/api/app/act", { action: "invoice", thread: id, autoCloseout: true }); }
+    catch { /* The job remains complete and Today still shows invoice follow-up. */ }
+  };
   if (path.startsWith("/api/app/data")) {
-    const rp = new URL(path, "https://x").searchParams.get("report");
+    const params = new URL(path, "https://x").searchParams;
+    if (params.get("growth") === "1") {
+      if (crewDemo() || !inModule(s.setup, "referrals")) fail("Not available", 403);
+      const growth: GrowthReport = { totals: { winback: 0, referral: 0, referredLead: 0, review: 0 }, winbackReplies: 0, referralHistoryAvailable: true, events: [] };
+      if (emptyDemo()) return { growth };
+      const eventFor = (kind: GrowthEvent["kind"], thread: string, at: string, replied = false): GrowthEvent => ({
+        id: kind + "-" + thread, kind, thread, customer: s.threads[thread]?.thread.customer_name || "Customer", at, replied,
+      });
+      const events = [eventFor("winback", "p1", ago(1440 * 4), true), eventFor("referral", "w5", ago(1440 * 6)), eventFor("winback", "w1", ago(1440 * 9))];
+      for (const [thread, c] of Object.entries(s.crm)) {
+        if (c.reviewSent) events.push(eventFor("review", thread, c.reviewSent));
+        const t = s.threads[thread];
+        if (t && (c.referredBy || t.thread.source === "referral")) events.push(eventFor("referredLead", thread, t.texts[0]?.at ?? now));
+      }
+      growth.events = events.filter(event => Date.parse(event.at) >= Date.now() - 30 * 86400000)
+        .sort((a, b) => Date.parse(b.at) - Date.parse(a.at));
+      for (const event of growth.events) {
+        growth.totals[event.kind]++;
+        if (event.replied) growth.winbackReplies++;
+      }
+      return { growth };
+    }
+    const rp = params.get("report");
     if (rp) { const r = demoReport(Number(rp) === 90 ? 90 : Number(rp) === 365 ? 365 : 30);
       // Quotes out: counted from the example's own board, the same way the Quotes page counts them, so the two always agree.
       if (!emptyDemo()) { const out = (data().board ?? []).filter(c => c.stage === "quoted" && c.quote); return { report: { ...r, openQuotes: { n: out.length, value: Math.round(out.reduce((a, c) => a + (c.quote?.amount ?? c.value ?? 0), 0)) } } }; }
       const z = { ...r.now, leads: 0, booked: 0, quoted: 0, won: 0, wonValue: 0, lost: 0, replySec: null, afterHoursLeads: 0, afterHoursWon: 0, afterHoursValue: 0, cycleDays: null, payDays: null, collected: 0, invoiced: 0, appts: 0, noShows: 0, reviews: 0 };
       return { report: { ...r, now: z, before: z, sources: [], lostReasons: [], openQuotes: { n: 0, value: 0 }, series: [] } }; }
-    const th = new URL(path, "https://x").searchParams.get("thread");
+    const th = params.get("thread");
     if (th) { const t = s.threads[th] ?? fail("Not found", 404); return { thread: t!.thread, texts: t!.texts.map(x => ({ ...x, status: x.direction === "out" && x.author !== "system" ? "delivered" : "" })) }; }
-    return emptyDemo() ? blank(data()) : crewDemo() ? asCrew(data()) : data();
+    const workspace = data();
+    if (setupDemo()) {
+      const setup = demoOnboarding();
+      const business = setup.display_name || "Example business";
+      return { ...blank(workspace), project: "demo-setup", business, owner: setup.owner_name || "", number: "", canCall: false, setup, businesses: [{ project_id: "demo-setup", name: business }] };
+    }
+    if (emptyDemo()) return blank(workspace);
+    if (crewDemo()) return asCrew(workspace);
+    if (officeDemo()) return { ...workspace, role: "office", me: "+17205550166", activity: [] };
+    return workspace;
   }
   if (path.startsWith("/api/app/switch")) return demoSwitch(path, b,
     list => { for (const c of list) { const id = "mv:" + c.ref; s.threads[id] = { thread: { id, customer_name: c.name, customer_phone: c.phone, source: "import", status: "closed" }, texts: [] }; s.crm[id] = { stage: "won", details: c.address ? { address: c.address } : {}, notes: "Moved in from Jobber.", email: c.email, stageAt: c.since ? c.since + "T12:00:00Z" : undefined }; } },
     () => { for (const k of Object.keys(s.threads)) if (k.startsWith("mv:")) { delete s.threads[k]; delete s.crm[k]; } });
   if (path.startsWith("/api/app/act")) {
+    if (officeDemo() && b.action === "setup") fail("Only the owner can change settings.", 403);
     const t = typeof b.thread === "string" ? s.threads[b.thread] : undefined;
     if (b.action === "outcome") {
       const a = s.appts.find(x => x.id === b.appt) ?? fail("That estimate was already updated.", 409);
@@ -394,6 +472,13 @@ export async function demoApi(path: string, b: Record<string, unknown> = {}): Pr
       return { ok: true };
     }
     if (b.action === "review") { s.wonJobs = s.wonJobs.filter(j => j.id !== b.quote); return { ok: true }; }
+    if (b.action === "setup" && setupDemo()) {
+      const setup = { ...demoOnboarding(), ...cleanOwnerSetup(b.setup) };
+      const color = (b.setup as Record<string, unknown> | undefined)?.brand_color;
+      if (color !== undefined) { const h = hexOk(color); setup.brand_color = h ? readableAccent(h) : ""; }
+      try { sessionStorage.setItem("cinder-demo-onboarding", JSON.stringify(setup)); } catch { /* private mode */ }
+      return { ok: true, setup };
+    }
     if (b.action === "setup") { Object.assign(s.setup, cleanOwnerSetup(b.setup)); const o = (b.setup ?? {}) as Record<string, unknown>; if (o.brand_color !== undefined) { const h = hexOk(o.brand_color); s.setup.brand_color = h ? readableAccent(h) : ""; } if (o.brand_logo !== undefined) s.setup.brand_logo = cleanLogo(o.brand_logo); if (o.show_powered !== undefined) s.setup.show_powered = o.show_powered === "yes" ? "yes" : "no"; return { ok: true }; }
     if (b.action === "testtext") return { ok: true };
     if (b.action === "expense") {
@@ -429,7 +514,32 @@ export async function demoApi(path: string, b: Record<string, unknown> = {}): Pr
       m!.status = "added"; m!.phone = "+1" + digits; m!.thread = id;
       return { ok: true, id };
     }
-    if (b.action === "assign") { const c = (s.crm[String(b.thread)] ??= { details: {}, notes: "" }); c.crewMember = String(b.member ?? ""); return { ok: true, texted: !!c.crewMember }; }
+    if (b.action === "assign" || b.action === "dispatchassign") {
+      const thread = String(b.thread), member = String(b.member ?? ""), dispatch = b.action === "dispatchassign";
+      if (dispatch) {
+        const modules = readModules(s.setup);
+        if (crewDemo() || !modules.has("team") || (b.plan && !modules.has("after"))) fail("Dispatch is unavailable for this workspace.", 403);
+        if (!parseTeam(s.setup.team).some(person => person.cell === member)) fail("Pick a team member.");
+        const expected = b.expected as Record<string, unknown> | undefined;
+        const stale = () => fail("The assignment or booking changed. Reopen it to review the latest schedule.", 409);
+        if (b.plan) {
+          const p = s.plans.find(plan => plan.id === b.plan && plan.thread_id === thread && plan.status === "active");
+          if (!p || p.crew_member !== expected?.member || p.next_on !== expected?.day || p.time !== expected?.time) return stale();
+          p.crew_member = member;
+          return { ok: true };
+        }
+        const c = s.crm[thread];
+        if (!c || (c.crewMember ?? "") !== expected?.member) return stale();
+        if (b.appt) {
+          const appt = s.appts.find(a => a.id === b.appt && a.thread_id === thread);
+          if (!appt || appt.starts_at !== expected?.startsAt || (appt.crew_member ?? "") !== expected?.appointmentMember) return stale();
+        } else if (c.install !== expected?.day || (c.installTime ?? null) !== (expected?.time ?? null) || (c.installDays || 1) !== expected?.days) return stale();
+      }
+      const c = (s.crm[thread] ??= { details: {}, notes: "" });
+      c.crewMember = member;
+      for (const a of s.appts) if (a.thread_id === thread && Date.parse(a.starts_at) > Date.now() - 7200_000) a.crew_member = member;
+      return { ok: true, texted: !!member && (!dispatch || b.send === true) };
+    }
     if (b.action === "emailquote" || b.action === "emailinvoice") {
       const id = b.action === "emailquote" ? String(b.thread) : s.invoices.find(i => i.id === b.invoice)?.thread_id ?? "";
       if (!s.crm[id]?.email) fail("Add their email on the customer first.");
@@ -457,9 +567,13 @@ export async function demoApi(path: string, b: Record<string, unknown> = {}): Pr
     if (b.action === "ask") {
       await new Promise(r => setTimeout(r, 700));
       const q = String(b.question ?? "").toLowerCase(), bd = board();
+      const words = q.replace(/[^a-z0-9 ]/g, " ").split(/\s+/).filter(w => w.length > 3);
+      const best = ARTICLES.map(x => ({ x, n: words.filter(w => (x.q + " " + x.a.join(" ")).toLowerCase().includes(w)).length })).sort((a, z) => z.n - a.n)[0];
+      if (/how|where|can i|what happens|set up|change/.test(q) && best && best.n >= 2) return { ok: true, answer: best.x.a.join(" ") + (best.x.to ? ` It's under ${best.x.to.label.replace(/^Open /, "")}.` : "") };
+      if (/how|where|can i|set up|change/.test(q)) return { ok: true, answer: "That one isn't in my notes yet. Sam can sort it out for you. [SAM]" };
       const quoted = bd.filter(c => c.stage === "quoted"), paused = Object.values(s.threads).filter(t => t.thread.status === "paused");
       if (/quote/.test(q)) return { ok: true, answer: `${quoted.length} quotes are out: ${quoted.map(c => `${c.name.split(" ")[0]} (${c.quote?.amount ? "$" + c.quote.amount.toLocaleString("en-US") : "no amount"}${c.quote?.viewed ? ", opened" : ", not opened"})`).join(", ")}. Cinder follows up on its own; open Jobs to nudge one yourself.` };
-      if (/owe|money|paid|invoice/.test(q)) { const owed = s.invoices.filter(i => i.status === "sent"); return { ok: true, answer: owed.length ? `${owed.length} invoices are out for ${owed.reduce((a, i) => a + i.total, 0).toLocaleString("en-US")}: ${owed.map(i => `${s.threads[i.thread_id]?.thread.customer_name.split(" ")[0]} ${i.total.toLocaleString("en-US")}`).join(", ")}. Reminders go out on their own; Money has the details.` : "Nothing is owed right now." }; }
+      if (/owe|money|paid|invoice/.test(q)) { const owed = s.invoices.filter(i => i.status === "sent"); return { ok: true, answer: owed.length ? `${owed.length} invoices are out for $${owed.reduce((a, i) => a + i.total, 0).toLocaleString("en-US")}: ${owed.map(i => `${s.threads[i.thread_id]?.thread.customer_name.split(" ")[0]} $${i.total.toLocaleString("en-US")}`).join(", ")}. Reminders go out on their own; Money has the details.` : "Nothing is owed right now." }; }
       if (/book|week|calendar|estimate|schedule/.test(q)) return { ok: true, answer: `${s.appts.length} estimates are on the calendar: ${s.appts.map(a => `${a.customer_name.split(" ")[0]} ${new Date(a.starts_at).toLocaleString("en-US", { weekday: "short", hour: "numeric", minute: "2-digit" })}`).join(", ")}. Carla Mendez's install is today.` };
       if (/reply|waiting|answer|needs/.test(q)) return { ok: true, answer: paused.length ? `${paused.length} waiting on you: ${paused.map(t => t.thread.customer_name).join(", ")}. Open Inbox to reply.` : "Nothing is waiting on you." };
       return { ok: true, answer: `Last 30 days: 41 leads, all answered, 14 estimates booked, ${s.wonValue.toLocaleString("en-US")} won. ${paused.length} conversation${paused.length === 1 ? "" : "s"} waiting on you and ${quoted.length} quotes out. Ask about quotes, money, the week, or who's waiting.` };
@@ -467,6 +581,7 @@ export async function demoApi(path: string, b: Record<string, unknown> = {}): Pr
     if (b.action === "reschedule") {
       const a = s.appts.find(x => x.id === b.appt); if (!a) fail("That estimate isn't open.", 409);
       const when = new Date(String(b.start)); if (!Number.isFinite(when.getTime())) fail("Pick a time.");
+      if (Date.parse(a!.starts_at) === when.getTime()) return { ok: true, unchanged: true };
       a!.starts_at = when.toISOString();
       const th = s.threads[a!.thread_id]; const label = when.toLocaleString("en-US", { weekday: "long", hour: "numeric", minute: "2-digit" });
       th?.texts.push({ id: "d" + ++n, direction: "out", author: "system", body: `Estimate moved to ${label}.`, at: now }, { id: "d" + ++n, direction: "out", author: "owner", body: `Hi ${th.thread.customer_name.split(" ")[0]}, Ridgeline Fence Co. here. We've moved your estimate to ${label}. If that doesn't work, reply and we'll find another time.`, at: now });
@@ -539,23 +654,21 @@ export async function demoApi(path: string, b: Record<string, unknown> = {}): Pr
       const stage = String(b.stage);
       if (!(STAGES as readonly string[]).includes(stage)) fail("Unknown stage.");
       const amt = money(b.amount), d10 = th!.thread.customer_phone.replace(/\D/g, "").slice(-10);
-      const q = s.quotes.find(x => x.customer_phone.replace(/\D/g, "").slice(-10) === d10);
+      let q = s.quotes.find(x => x.customer_phone.replace(/\D/g, "").slice(-10) === d10);
       if (stage === "quoted") {
-        if (q) Object.assign(q, { amount: amt ?? q.amount, steps_sent: 0, sent_on: now.slice(0, 10), status: "open" });
-        if (q && typeof b.note === "string") q.note = b.note.trim().slice(0, 600);
-        if (q && b.deposit !== undefined) q.deposit = money(b.deposit);
-        const qq = s.quotes.find(x => x.customer_phone.replace(/\D/g, "").slice(-10) === d10);
-        if (qq && b.items !== undefined) { qq.items = cleanItems(b.items, { photos: "any" }); qq.tax_rate = cleanTax(b.tax); qq.amount = totals(qq.items, qq.tax_rate).total; c.value = qq.amount; }
-        if (q && b.link) { q.linked = true; th!.texts.push({ id: "d" + ++n, direction: "out", author: "owner", body: quoteSms(th!.thread.customer_name, q.amount, th!.thread.id), at: now }); }
-        else s.quotes.unshift({ id: "q" + Date.now(), customer_name: th!.thread.customer_name, customer_phone: th!.thread.customer_phone, amount: amt, sent_on: now.slice(0, 10), steps_sent: 0, status: "open", linked: false, viewed: null, note: "", items: [], tax_rate: 0 });
-        const nq = s.quotes.find(x => x.customer_phone.replace(/\D/g, "").slice(-10) === d10)!;
-        if (typeof b.note === "string") nq.note = b.note.trim().slice(0, 600);
-        if (b.link) { nq.linked = true; th!.texts.push({ id: "d" + ++n, direction: "out", author: "owner", body: quoteSms(th!.thread.customer_name, nq.amount, th!.thread.id), at: now }); }
-        th!.texts.push({ id: "d" + ++n, direction: "out", author: "system", body: `Quote sent${amt ? `: $${amt.toLocaleString()}` : ""}. Cinder follows up until they answer.`, at: now });
+        if (!q) {
+          q = { id: "q" + Date.now(), customer_name: th!.thread.customer_name, customer_phone: th!.thread.customer_phone, amount: amt, sent_on: now.slice(0, 10), steps_sent: 0, status: "open", linked: false, viewed: null, note: "", items: [], tax_rate: 0 };
+          s.quotes.unshift(q);
+        }
+        Object.assign(q, { amount: amt ?? q.amount, steps_sent: 0, sent_on: now.slice(0, 10), status: "open" });
+        if (typeof b.note === "string") q.note = b.note.trim().slice(0, 600);
+        if (b.deposit !== undefined) q.deposit = money(b.deposit);
+        if (b.items !== undefined) { q.items = cleanItems(b.items, { photos: "any" }); q.tax_rate = cleanTax(b.tax); q.amount = totals(chosen(q.items, null), q.tax_rate).total; }
+        if (b.link) { q.linked = true; th!.texts.push({ id: "d" + ++n, direction: "out", author: "owner", body: quoteSms(th!.thread.customer_name, q.amount, th!.thread.id), at: now }); }
       }
       if (stage === "won" || stage === "lost") {
-        if (q) s.quotes = s.quotes.filter(x => x !== q);
-        if (stage === "won") { s.won++; s.wonValue += amt ?? q?.amount ?? 0; }
+        if (q) q.status = stage;
+        if (stage === "won" && c.stage !== "won") { s.won++; s.wonValue += amt ?? q?.amount ?? 0; }
         th!.thread.status = "closed";
         th!.texts.push({ id: "d" + ++n, direction: "out", author: "system", body: stage === "won" ? `Job won${amt ? `: ${amt.toLocaleString()}` : ""}` : typeof b.reason === "string" && b.reason ? `Marked lost: ${b.reason}. Follow-ups stopped.` : "Marked lost. Follow-ups stopped.", at: now });
       }
@@ -568,7 +681,7 @@ export async function demoApi(path: string, b: Record<string, unknown> = {}): Pr
       if (!th) fail("Not found", 404);
       if (b.action === "reviewnow") { (s.crm[th!.thread.id] ??= { details: {}, notes: "" }).reviewSent = now; th!.texts.push({ id: "d" + ++n, direction: "out", author: "template", body: "Hi, thanks again for choosing Ridgeline Fence Co. Would you leave us a quick Google review? It really helps a small business: https://g.page/r/example", at: now }); return { ok: true }; }
       const d10 = th!.thread.customer_phone.replace(/\D/g, "").slice(-10);
-      const q = s.quotes.find(x => x.customer_phone.replace(/\D/g, "").slice(-10) === d10) ?? fail("Move them to Quoted first.", 409);
+      const q = s.quotes.find(x => x.status === "open" && x.customer_phone.replace(/\D/g, "").slice(-10) === d10) ?? fail("Move them to Quoted first.", 409);
       if (b.send === false) return { ok: true, link: quoteLink(th!.thread.id), sent: false };
       if (typeof b.note === "string" && b.note) q.note = b.note.trim().slice(0, 600);
       q.linked = true; th!.texts.push({ id: "d" + ++n, direction: "out", author: "owner", body: quoteSms(th!.thread.customer_name, q.amount, th!.thread.id), at: now });
@@ -577,7 +690,7 @@ export async function demoApi(path: string, b: Record<string, unknown> = {}): Pr
     if (b.action === "jobstep" || b.action === "jobcosts") {
       const c = (s.crm[String(b.thread)] ??= { details: {}, notes: "" });
       if (b.action === "jobcosts") { const o = (b.costs ?? {}) as Record<string, unknown>; const v = (x: unknown) => Math.max(0, Math.round(Number(String(x ?? "").replace(/[$,]/g, "")) || 0)); c.costs = { materials: v(o.materials), labor: v(o.labor), other: v(o.other) }; return { ok: true }; }
-      const job = (c.job ??= {}); if (b.done) job[String(b.step)] = now.slice(0, 10); else delete job[String(b.step)];
+      const job = (c.job ??= {}); if (b.done) job[String(b.step)] = today; else delete job[String(b.step)];
       // "Deposit in": the quote's deposit is recorded as money in, like the server does.
       let deposit: number | null = null;
       if (b.step === "deposit") {
@@ -591,6 +704,7 @@ export async function demoApi(path: string, b: Record<string, unknown> = {}): Pr
         }
         if (!b.done && mine.length && mine.every(i => i.note === DEPOSIT_NOTE)) for (const i of mine) { i.status = "void"; s.payments = s.payments.filter(p => p.invoice_id !== i.id); }
       }
+      if (b.done && (b.step === "installed" || b.step === "walk")) await closeout(String(b.thread));
       return { ok: true, job, deposit };
     }
     if (b.action === "quotelines" || b.action === "install" || b.action === "invoice") {
@@ -602,7 +716,7 @@ export async function demoApi(path: string, b: Record<string, unknown> = {}): Pr
       if (b.action === "quotelines") {
         if (!q) fail("Move them to Quoted first.", 409);
         const items = cleanItems(b.items, { photos: "any" }); if (!items.length) fail("Add at least one line with a price.");
-        q!.items = items; q!.tax_rate = cleanTax(b.tax); q!.amount = totals(items, q!.tax_rate).total; c.value = q!.amount;
+        q!.items = items; q!.tax_rate = cleanTax(b.tax); q!.amount = totals(chosen(items, null), q!.tax_rate).total; c.value = q!.amount;
         if (typeof b.note === "string") q!.note = b.note;
         if (b.deposit !== undefined) q!.deposit = money(b.deposit);
         if (b.send) { q!.linked = true; th!.texts.push({ id: "d" + ++n, direction: "out", author: "owner", body: quoteSms(th!.thread.customer_name, q!.amount, th!.thread.id), at: now }); return { ok: true, sent: true, link: quoteLink(th!.thread.id) }; }
@@ -611,7 +725,7 @@ export async function demoApi(path: string, b: Record<string, unknown> = {}): Pr
       if (b.action === "install") { c.install = cleanDate(b.install); c.installTime = typeof b.time === "string" ? b.time : null; c.installDays = Number(b.days) || 1; c.onCalendar = !!c.install; return { ok: true, calendar: c.install ? "added" : "removed" }; }
       const open = s.invoices.find(i => i.thread_id === th!.thread.id && (i.status === "draft" || i.status === "sent") && !(i as { plan_id?: string }).plan_id);
       if (open) return { ok: true, invoice: open };
-      let items: Item[] = q?.items?.length ? [...q.items] : [{ name: `${detailLine("Fence", cleanDetails("Fence", c.details)) || "Job"}, installed`, qty: 1, unit: "", price: c.value ?? q?.amount ?? 0 }];
+      let items: Item[] = q?.items?.length ? chosen(q.items, null) : [{ name: `${detailLine(s.setup.trade, c.details) || "Job"}, installed`, qty: 1, unit: "", price: c.value ?? q?.amount ?? 0 }];
       for (const co of s.cos.filter(x => x.thread_id === th!.thread.id && x.status === "approved" && !x.invoiced)) { items.push(...changeOrderLines(co)); co.invoiced = true; }
       // A deposit or progress bill is already on the job: this invoice is the rest, like the server.
       const billed = s.invoices.filter(i => i.thread_id === th!.thread.id && i.status !== "void" && !(i as { plan_id?: string }).plan_id).reduce((a, i) => a + i.total, 0);
@@ -621,13 +735,20 @@ export async function demoApi(path: string, b: Record<string, unknown> = {}): Pr
       const tax = billed > 0 ? 0 : q?.tax_rate ?? 0;
       const inv = { id: "iv" + Date.now(), thread_id: th!.thread.id, number: Math.max(1040, ...s.invoices.map(i => i.number)) + 1, status: "draft", items, tax_rate: tax, total: totals(items, tax).total, note: "",
         due_on: at(7, 12).slice(0, 10), sent_at: null, viewed_at: null, paid_at: null, paid_claimed_at: null, reminders: 0, reminders_paused: false, url: null } as CardInvoice & { thread_id: string };
+      if (b.autoCloseout && inv.total <= 0) fail("Set the job price first.");
       s.invoices.push(inv);
+      if (b.autoCloseout) th!.texts.push({ id: "d" + ++n, direction: "out", author: "system", body: "Cinder drafted the final invoice", at: now });
       return { ok: true, invoice: inv };
     }
     if (b.action === "invoicesave" || b.action === "invoicesend" || b.action === "invoiceset") {
       const inv = s.invoices.find(i => i.id === b.invoice) ?? fail("Which invoice?", 404);
       if (b.action === "invoicesave") { if (b.items !== undefined) inv.items = cleanItems(b.items); if (b.tax !== undefined) inv.tax_rate = cleanTax(b.tax); if (typeof b.note === "string") inv.note = b.note; if (b.due !== undefined) inv.due_on = cleanDate(b.due); inv.total = totals(inv.items, inv.tax_rate).total; return { ok: true }; }
-      if (b.action === "invoicesend") { inv.status = "sent"; inv.sent_at ??= now; inv.url = EXAMPLE_INVOICE; const th = s.threads[inv.thread_id];
+      if (b.action === "invoicesend") {
+        if (inv.total <= 0) fail("The invoice total is $0. Add a price first.", 409);
+        if (b.send === false && inv.status === "draft") inv.reminders_paused = true;
+        inv.status = "sent"; inv.sent_at ??= now; inv.url = EXAMPLE_INVOICE;
+        if (b.send === false) return { ok: true, sent: false, link: EXAMPLE_INVOICE };
+        const th = s.threads[inv.thread_id];
         th?.texts.push({ id: "d" + ++n, direction: "out", author: "owner", body: `Hi ${(th.thread.customer_name || "").split(" ")[0]}, here's invoice #${inv.number} from Ridgeline Fence Co for $${inv.total.toLocaleString("en-US")}. You can see it and pay here: https://app.cinderrevenue.com/i/example`, at: now });
         return { ok: true, sent: true, link: EXAMPLE_INVOICE }; }
       const what = String(b.what);
@@ -695,8 +816,9 @@ export async function demoApi(path: string, b: Record<string, unknown> = {}): Pr
       const v = cleanSignoff(b.input); if (!v.ok) fail(v.error);
       const x = v as Extract<ReturnType<typeof cleanSignoff>, { ok: true }>, id = String(b.thread);
       s.signoffs[id] = { id: x.signature, thread_id: id, signed_by: x.signedBy, at: now, note: x.note, checklist: x.checklist, member: crewDemo() ? "+17205550188" : "" };
-      const c = (s.crm[id] ??= { details: {}, notes: "" }), job = (c.job ??= {}); job.installed ??= now.slice(0, 10); job.walk ??= now.slice(0, 10);
+      const c = (s.crm[id] ??= { details: {}, notes: "" }), job = (c.job ??= {}); job.installed ??= today; job.walk ??= today;
       s.threads[id]?.texts.push({ id: "d" + ++n, direction: "in", author: "system", body: `Job signed off by ${x.signedBy}`, at: now });
+      await closeout(id);
       return { ok: true };
     }
     if (b.action === "reviewcancel") { const c = s.crm[String(b.thread)]; if (c) c.reviewAfter = null; return { ok: true }; }

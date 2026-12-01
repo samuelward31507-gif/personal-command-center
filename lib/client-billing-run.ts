@@ -1,6 +1,7 @@
 // Jobber's core, on the server, without the bloat: quote lines the owner checks and sends himself, installs on his
 // Google Calendar, invoices paid through his own pay link (Cinder never holds money), payment reminders, and one
 // list of every customer. Every write is scoped to the signed-in owner's business; every text is logged.
+import { autoOn, inModule } from "./automation-catalog";
 import { randomBytes } from "node:crypto";
 import type { NeonQueryFunction } from "@neondatabase/serverless";
 import { reminderChannels, reminderEmail } from "@/lib/billing";
@@ -104,8 +105,17 @@ const round2 = (n: number) => Math.round(n * 100) / 100;
  * once per customer ever. The owner can turn this off (review_on_paid = no) or cancel one from the record.
  */
 export async function queueReview(sql: Sql, c: Client, threadId: string) {
-  if (!c.setup.review_link || c.setup.review_on_paid === "no") return;
-  await sql`UPDATE public.client_threads t SET review_after = now() + interval '2 hours' WHERE t.id = ${threadId}::uuid AND t.review_after IS NULL AND t.status <> 'opted_out'
+  if (!c.setup.review_link || c.setup.review_on_paid === "no" || !autoOn(c.setup, "reviews")) return;
+  await sql`UPDATE public.client_threads t SET review_after = now() + interval '2 hours' WHERE t.id = ${threadId}::uuid AND t.project_id = ${c.projectId}::uuid AND t.review_after IS NULL AND t.status <> 'opted_out'
+    AND t.hidden_at IS NULL
+    AND ((t.stage = 'won' AND (coalesce(t.job_steps->>'installed', '') <> '' OR coalesce(t.job_steps->>'walk', '') <> '')
+      AND EXISTS (SELECT 1 FROM public.client_invoices i WHERE i.thread_id = t.id AND i.status = 'paid'
+        AND i.plan_id IS NULL AND i.total > 0 AND i.note IS DISTINCT FROM ${DEPOSIT_NOTE})
+      AND NOT EXISTS (SELECT 1 FROM public.client_invoices i WHERE i.thread_id = t.id AND i.plan_id IS NULL AND i.status IN ('draft','sent'))
+      AND coalesce(t.value, 0) <= (SELECT coalesce(sum(i.total), 0) FROM public.client_invoices i
+        WHERE i.thread_id = t.id AND i.plan_id IS NULL AND i.status = 'paid'))
+      OR EXISTS (SELECT 1 FROM public.client_visits v JOIN public.client_invoices i ON i.id = v.invoice_id
+        WHERE v.thread_id = t.id AND v.status = 'done' AND i.status = 'paid' AND i.total > 0))
     AND NOT EXISTS (SELECT 1 FROM public.client_reviews r WHERE r.project_id = t.project_id AND right(regexp_replace(r.customer_phone, '[^0-9]', '', 'g'), 10) = right(regexp_replace(t.customer_phone, '[^0-9]', '', 'g'), 10))`;
 }
 /** Adds up what came in on an invoice and settles its status: paid in full, or back to sent when a payment is removed. */
@@ -134,10 +144,26 @@ export async function recordPayment(sql: Sql, c: Client, invoiceId: string, inpu
   const on = cleanDate(input.on) ?? new Date().toLocaleDateString("en-CA", { timeZone: c.setup.timezone || "America/Denver" });
   const method = cleanPayMethod(input.method);
   const note = String(input.note ?? "").replace(/[\u0000-\u001f\u007f]/g, " ").trim().slice(0, 200);
-  const [ins] = await sql`INSERT INTO public.client_payments (owner_id, project_id, invoice_id, thread_id, amount, method, paid_on, note) VALUES (${c.owner}, ${c.projectId}::uuid, ${inv.id}::uuid, ${inv.thread_id}::uuid, ${amount}, ${method}, ${on}::date, ${note}) RETURNING id` as { id: string }[];
-  const s = await settle(sql, c, inv.id);
+  // Claim the balance and write the ledger entry together. Two staff recording the full balance can’t both succeed.
+  const [ins] = await sql`
+    WITH updated AS (
+      UPDATE public.client_invoices SET paid_amount = paid_amount + ${amount}::numeric,
+        status = CASE WHEN paid_amount + ${amount}::numeric >= total THEN 'paid' ELSE status END,
+        paid_at = CASE WHEN paid_amount + ${amount}::numeric >= total THEN now() ELSE paid_at END,
+        reminders_paused = reminders_paused OR paid_amount + ${amount}::numeric >= total
+      WHERE id = ${inv.id}::uuid AND project_id = ${c.projectId}::uuid AND status IN ('draft', 'sent')
+        AND paid_amount + ${amount}::numeric <= total
+      RETURNING id, thread_id, (total - paid_amount)::float AS balance
+    ), payment AS (
+      INSERT INTO public.client_payments (owner_id, project_id, invoice_id, thread_id, amount, method, paid_on, note)
+        SELECT ${c.owner}, ${c.projectId}::uuid, updated.id, updated.thread_id, ${amount}, ${method}, ${on}::date, ${note} FROM updated
+        RETURNING id
+    )
+    SELECT payment.id, updated.balance FROM payment CROSS JOIN updated` as { id: string; balance: number }[];
+  if (!ins) return { ok: false, error: "The invoice balance changed. Reopen it to check what’s still owed." };
+  const left = round2(ins.balance);
+  if (left <= 0) await queueReview(sql, c, inv.thread_id);
   await qboSyncPayment(sql, c.projectId, ins.id);
-  const left = s ? round2(s.total - s.paid) : 0;
   await sql`INSERT INTO public.client_texts (owner_id, thread_id, direction, author, body) VALUES (${c.owner}, ${inv.thread_id}::uuid, 'out', 'system',
     ${left > 0 ? `Payment of ${dollars(amount)} recorded on invoice #${inv.number}. ${dollars(left)} still owed.` : `Invoice #${inv.number} paid in full: ${dollars(amount)} came in.`})`;
   if (left <= 0) void emitEvent(c.setup, c.projectId, "invoice.paid", { customer: { id: inv.thread_id }, number: inv.number, total: inv.total });
@@ -198,18 +224,23 @@ export async function loadPayments(sql: Sql, c: Client, limit = 200): Promise<Pa
  * The job's invoice, pulled from the quote. With `part`, a progress invoice instead: a percentage of the job, or the rest
  * of it, as one line against the job's total (change orders included), never more than what's left to bill.
  */
-export async function createInvoice(sql: Sql, c: Client, threadId: string, part?: { percent?: unknown; rest?: unknown }): Promise<{ ok: boolean; invoice?: Invoice; error?: string }> {
+export async function createInvoice(sql: Sql, c: Client, threadId: string, part?: { percent?: unknown; rest?: unknown }, mode: "manual" | "closeout" = "manual"): Promise<{ ok: boolean; invoice?: Invoice; error?: string }> {
   const t = await threadOf(sql, c, threadId);
   if (!t) return { ok: false, error: "Not found." };
-  let progress = !!part && (part.rest === true || Number(part.percent) > 0);
+  const automatic = mode === "closeout";
+  const explicitProgress = !!part && (part.rest === true || Number(part.percent) > 0);
+  let progress = explicitProgress;
+  let billed = 0;
   const [open] = progress ? [] : await sql`SELECT * FROM public.client_invoices WHERE thread_id = ${t.id}::uuid AND status IN ('draft', 'sent') AND plan_id IS NULL ORDER BY created_at DESC LIMIT 1` as Record<string, unknown>[];
   if (open) return { ok: true, invoice: asInvoice(open) };
   // A deposit or a progress bill is already on this job: the job's invoice is the rest, never the whole job again.
   if (!progress) {
     const [pb] = await sql`SELECT coalesce(sum(total), 0)::float AS billed FROM public.client_invoices WHERE thread_id = ${t.id}::uuid AND plan_id IS NULL AND status <> 'void'` as { billed: number }[];
-    if ((pb?.billed ?? 0) > 0) { part = { rest: true }; progress = true; }
+    billed = pb?.billed ?? 0;
+    if (billed > 0) { part = { rest: true }; progress = true; }
   }
   const [q] = await sql`SELECT items, tax_rate::float AS tax_rate, amount::float AS amount FROM public.client_quotes WHERE project_id = ${c.projectId}::uuid AND kind = 'quote'
+    AND (NOT ${automatic} OR status = 'won')
     AND right(regexp_replace(customer_phone, '[^0-9]', '', 'g'), 10) = ${phoneMatch(t.customer_phone)} ORDER BY (status = 'won') DESC, created_at DESC LIMIT 1` as { items: unknown; tax_rate: number; amount: number | null }[];
   let items = chosen(cleanItems(q?.items), null);
   const taxRate = items.length ? Number(q?.tax_rate ?? 0) : 0;
@@ -224,7 +255,8 @@ export async function createInvoice(sql: Sql, c: Client, threadId: string, part?
   if (progress) {
     const full = totals(items, taxRate).total;
     const [b] = await sql`SELECT coalesce(sum(total), 0)::float AS billed FROM public.client_invoices WHERE thread_id = ${t.id}::uuid AND plan_id IS NULL AND status <> 'void'` as { billed: number }[];
-    const left = Math.round((full - (b?.billed ?? 0)) * 100) / 100;
+    billed = b?.billed ?? 0;
+    const left = Math.round((full - billed) * 100) / 100;
     if (!(full > 0)) return { ok: false, error: "Set the job's price first (on the quote or the job)." };
     if (left <= 0.005) return { ok: false, error: "Everything on this job is already billed." };
     const pct = Math.min(100, Math.max(1, Math.round(Number(part!.percent) || 0)));
@@ -237,17 +269,56 @@ export async function createInvoice(sql: Sql, c: Client, threadId: string, part?
   const days = Number(c.setup.invoice_days ?? 7) || 0;
   const due = new Date(Date.parse(todayIn(c) + "T12:00:00Z") + days * 86400000).toISOString().slice(0, 10);
   const { total } = totals(items, progressTax);
+  if (automatic && total <= 0) return { ok: false, error: "Set the job's price before drafting an invoice." };
   // Numbers start at 1001 per business; a clash (two taps at once) retries once with the next number.
   for (let attempt = 0; attempt < 2; attempt++) {
     try {
-      const [r] = await sql`INSERT INTO public.client_invoices (owner_id, project_id, thread_id, number, items, tax_rate, total, due_on)
-        VALUES (${c.owner}, ${c.projectId}::uuid, ${t.id}::uuid, (SELECT coalesce(max(number), 1000) + 1 FROM public.client_invoices WHERE project_id = ${c.projectId}::uuid),
-          ${JSON.stringify(items)}::jsonb, ${progressTax}, ${total}, ${due}::date) RETURNING *` as Record<string, unknown>[];
-      if (cos.length && !progress) await sql`UPDATE public.client_change_orders SET invoice_id = ${String(r.id)}::uuid WHERE id = ANY(${cos.map(x => x.id)}::uuid[])`;
-      return { ok: true, invoice: asInvoice(r) };
+      const [r] = await sql`
+        WITH draft AS (
+          INSERT INTO public.client_invoices (owner_id, project_id, thread_id, number, items, tax_rate, total, due_on)
+          SELECT ${c.owner}, t.project_id, t.id,
+            (SELECT coalesce(max(number), 1000) + 1 FROM public.client_invoices WHERE project_id = t.project_id),
+            ${JSON.stringify(items)}::jsonb, ${progressTax}, ${total}, ${due}::date
+          FROM public.client_threads t
+          WHERE t.id = ${t.id}::uuid AND t.project_id = ${c.projectId}::uuid
+            AND (NOT ${automatic} OR (t.stage = 'won' AND t.hidden_at IS NULL
+              AND (coalesce(t.job_steps->>'installed', '') <> '' OR coalesce(t.job_steps->>'walk', '') <> '')))
+            AND (${explicitProgress} OR NOT EXISTS (SELECT 1 FROM public.client_invoices i
+              WHERE i.thread_id = t.id AND i.plan_id IS NULL AND i.status IN ('draft','sent')))
+            AND (SELECT coalesce(sum(i.total), 0) FROM public.client_invoices i
+              WHERE i.thread_id = t.id AND i.plan_id IS NULL AND i.status <> 'void') = ${billed}::numeric
+          RETURNING *
+        ), changes AS (
+          UPDATE public.client_change_orders AS co SET invoice_id = draft.id FROM draft
+          WHERE co.id = ANY(${!progress || automatic ? cos.map(x => x.id) : []}::uuid[])
+            AND co.invoice_id IS NULL AND co.status = 'approved'
+        ), activity AS (
+          INSERT INTO public.client_texts (owner_id, thread_id, direction, author, body)
+          SELECT draft.owner_id, draft.thread_id, 'out', 'system', 'Cinder drafted the final invoice'
+          FROM draft WHERE ${automatic}
+        )
+        SELECT * FROM draft
+      ` as Record<string, unknown>[];
+      if (r) return { ok: true, invoice: asInvoice(r) };
+      if (!explicitProgress) {
+        const [existing] = await sql`SELECT * FROM public.client_invoices WHERE thread_id = ${t.id}::uuid AND plan_id IS NULL
+          AND status IN ('draft','sent') ORDER BY created_at DESC LIMIT 1` as Record<string, unknown>[];
+        if (existing) return { ok: true, invoice: asInvoice(existing) };
+      }
+      return { ok: false, error: "Billing changed. Check the job and try again." };
     } catch (e) { if (attempt) { console.error("Invoice create failed", e instanceof Error ? e.message : e); return { ok: false, error: "Couldn't make the invoice. Try again." }; } }
   }
   return { ok: false, error: "Couldn't make the invoice." };
+}
+
+/** Runs after a completion is stored, including calls from the crew and offline replays. */
+export async function closeOutJob(sql: Sql, c: Client, threadId: string) {
+  if (c.setup.closeout_invoice !== "no" && inModule(c.setup, "invoices")) {
+    const result = await createInvoice(sql, c, threadId, undefined, "closeout");
+    if (!result.ok && result.error !== "Everything on this job is already billed.") return { invoice: "needs_attention" };
+  }
+  await queueReview(sql, c, threadId);
+  return { invoice: "checked" };
 }
 
 /** Change the lines, tax, note or due date. A paid or voided invoice is final. */
@@ -266,16 +337,20 @@ export async function saveInvoice(sql: Sql, c: Client, invoiceId: string, input:
   return { ok: true };
 }
 
-/** Text the customer the invoice. Owner-initiated, inside texting hours; outside them it's saved for the morning. */
-export async function sendInvoice(sql: Sql, c: Client, invoiceId: string): Promise<{ ok: boolean; sent: boolean; url?: string; warn?: string; error?: string }> {
+/** Issue a payable link. The owner can copy it for manual sharing or text it now. */
+export async function sendInvoice(sql: Sql, c: Client, invoiceId: string, send = true): Promise<{ ok: boolean; sent: boolean; url?: string; warn?: string; error?: string }> {
   const [r] = await sql`SELECT i.*, t.customer_phone, t.customer_name, t.status AS thread_status FROM public.client_invoices i JOIN public.client_threads t ON t.id = i.thread_id
     WHERE i.id = ${invoiceId}::uuid AND i.project_id = ${c.projectId}::uuid AND i.status IN ('draft', 'sent')` as Record<string, unknown>[];
   if (!r) return { ok: false, sent: false, error: "That invoice can't be sent." };
   if (!(Number(r.total) > 0)) return { ok: false, sent: false, error: "The invoice total is $0. Add a price first." };
-  let token = r.token ? String(r.token) : "";
-  if (!token) { token = randomBytes(18).toString("base64url"); await sql`UPDATE public.client_invoices SET token = ${token} WHERE id = ${invoiceId}::uuid AND token IS NULL`; }
-  const url = invoiceUrl(token);
-  await sql`UPDATE public.client_invoices SET status = 'sent', sent_at = coalesce(sent_at, now()) WHERE id = ${invoiceId}::uuid`;
+  const [issued] = await sql`UPDATE public.client_invoices SET token = coalesce(nullif(token, ''), ${randomBytes(18).toString("base64url")}),
+      status = 'sent', sent_at = coalesce(sent_at, now()),
+      reminders_paused = CASE WHEN NOT ${send}::boolean AND status = 'draft' THEN true ELSE reminders_paused END
+    WHERE id = ${invoiceId}::uuid AND project_id = ${c.projectId}::uuid AND status IN ('draft', 'sent') AND total > 0
+    RETURNING token` as { token: string }[];
+  if (!issued) return { ok: false, sent: false, error: "That invoice changed. Reopen it and try again." };
+  const url = invoiceUrl(issued.token);
+  if (!send) return { ok: true, sent: false, url };
   await qboSyncInvoice(sql, c.projectId, invoiceId);
   if (r.thread_status === "opted_out") return { ok: true, sent: false, url, warn: "They opted out of texts. Copy the link and email it instead." };
   if (!c.setup.texting_number) return { ok: true, sent: false, url, warn: "Your texting number isn't connected yet. Copy the link and send it yourself." };
@@ -351,6 +426,7 @@ export async function runLateFees(sql: Sql, limit = 200): Promise<{ added: numbe
   let added = 0;
   for (const r of rows) {
     const setup = (r.setup ?? {}) as Record<string, string>;
+    if (!autoOn(setup, "invoices")) continue;
     const days = Math.max(1, Math.min(90, Number(setup.late_fee_days) || 15));
     if (Date.parse(String(r.due_on) + "T12:00:00Z") + days * 86400000 > Date.now()) continue;
     const fee = lateFeeOn(setup.late_fee, Number(r.balance));
@@ -383,6 +459,7 @@ export async function runInvoiceReminders(sql: Sql, limit = 60): Promise<{ sent:
     if (!clients.has(key)) clients.set(key, await clientById(sql, String(r.owner_id), String(r.project_id)));
     const c = clients.get(key);
     if (!c || !r.token) { skipped++; continue; }
+    if (!autoOn(c.setup, "follow_up")) { skipped++; continue; }
     const via = reminderChannels({ textingNumber: !!c.setup.texting_number, phone: String(r.customer_phone ?? ""), optedOut: r.thread_status === "opted_out", email: String(r.customer_email ?? ""), emailed: r.emailed === true });
     if (!via.text && !via.email) { skipped++; continue; }
     // They texted back since the last reminder: a person should answer, so reminders wait for the owner.

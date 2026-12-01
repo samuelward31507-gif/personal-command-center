@@ -1,5 +1,6 @@
 // The client CRM on the server: the board, moving a customer between stages, editing a card, adding a lead by hand,
 // and the owner's own setup. Every write is scoped to the signed-in owner's business.
+import { randomBytes } from "node:crypto";
 import type { NeonQueryFunction } from "@neondatabase/serverless";
 import { AGENT_KEYS, parseTeam, ballpark, cleanDetails, cleanEmail, cleanOwnerSetup, detailLine, parsePriceBook, stageFor, STAGES, cleanJob, cleanCosts, cleanLostReason, jobSteps, type Card, type Stage } from "@/lib/crm";
 import { digits10 } from "@/lib/client-runtime";
@@ -74,6 +75,16 @@ export async function loadBoard(sql: Sql, c: Client): Promise<Card[]> {
       lostReason: typeof r.lost_note === "string" ? (r.lost_note.match(/^Marked lost: (.+?)\. Follow-ups stopped\.$/)?.[1] ?? "") : "",
     };
   });
+}
+
+/** The stable public key shared by website forms, chat and booking. */
+export async function ensureWebsiteKey(sql: Sql, c: Client): Promise<string> {
+  const [current] = await sql`SELECT chat_key FROM public.client_ops WHERE project_id = ${c.projectId}::uuid AND owner_id = ${c.owner}` as { chat_key: string | null }[];
+  if (!current) return "";
+  if (current.chat_key) return current.chat_key;
+  const [row] = await sql`UPDATE public.client_ops SET chat_key = coalesce(nullif(chat_key, ''), ${randomBytes(18).toString("base64url")})
+    WHERE project_id = ${c.projectId}::uuid AND owner_id = ${c.owner} RETURNING chat_key` as { chat_key: string }[];
+  return row?.chat_key ?? "";
 }
 
 /** The owner's answers from the setup flow, merged into their setup. Sam's fields are never touched. */
@@ -196,7 +207,7 @@ export async function addLead(sql: Sql, c: Client, input: { name?: string; phone
 
 /** For the setup flow: what the owner already told us (or Sam filled in), so nothing is asked twice. */
 export function ownerSetupView(setup: Record<string, string>) {
-  const k = ["display_name", "owner_name", "website", "trade", "service_area", "team_size", "years", "leads_month", "lead_sources", "software", "price_book", "share_ballpark", "priority", "onboarded_at", "quote_terms", "warranty", "financing_note", "financing_link", "review_on_paid", "labor_rate", "catalog", "evening_text", "golive", "golive_start", "software", "checklists", "crew_prices", "brand_color", "brand_logo", "show_powered", "agent_paused", "review_link", "crew_scope", "mileage_rate", "late_fee", "late_fee_days", "monthly_goal", "custom_fields", "quote_templates", "automations", "quote_valid_days", "days_off", "fence_types"];
+  const k = ["display_name", "owner_name", "website", "trade", "service_area", "team_size", "years", "leads_month", "lead_sources", "software", "price_book", "share_ballpark", "priority", "onboarded_at", "setup_step", "quote_terms", "warranty", "financing_note", "financing_link", "review_on_paid", "closeout_invoice", "closeout_photo", "closeout_signoff", "labor_rate", "catalog", "evening_text", "golive", "golive_start", "software", "checklists", "crew_prices", "brand_color", "brand_logo", "show_powered", "agent_paused", "review_link", "crew_scope", "mileage_rate", "late_fee", "late_fee_days", "monthly_goal", "custom_fields", "quote_templates", "automations", "auto_off", "auto_on", "modules", "views", "quote_valid_days", "days_off", "fence_types"];
   return { ...Object.fromEntries([...k, "pay_link", "tax_rate", "invoice_days"].map(x => [x, setup[x] ?? ""])), has_calendar: "", has_review_link: setup.review_link ? "yes" : "", has_number: setup.texting_number ? "yes" : "",
     // Read-only for the System screen: what Sam has wired. Values that could identify a person stay out.
     has_cell: setup.owner_cell ? "yes" : "", has_booking_link: setup.booking_link ? "yes" : "", hours: setup.hours ?? "",
@@ -208,8 +219,17 @@ export function ownerSetupView(setup: Record<string, string>) {
 /** Each place leads come from, what it did lately, and the last time it failed. Plus the last texts that didn't go out and the consent log. */
 export async function connectionsReport(sql: Sql, c: Client): Promise<{ sources: { source: string; leads: number; last: string | null; last30: number }[]; failures: { id: string; at: string; body: string; name: string; phone: string; thread: string; source: string }[]; log: { at: string; event: string; source: string; phone: string; evidence: string }[] }> {
   const [src, fails, log] = await Promise.all([
-    sql`SELECT source, count(*)::int AS leads, count(*) FILTER (WHERE created_at > now() - interval '30 days')::int AS last30, max(created_at) AS last
-      FROM public.client_threads WHERE project_id = ${c.projectId}::uuid AND source <> 'import' GROUP BY 1 ORDER BY 4 DESC`.catch(() => []) as Promise<Record<string, unknown>[]>,
+    sql`WITH intakes AS (
+      SELECT id, source, created_at AS received_at FROM public.client_threads
+        WHERE project_id = ${c.projectId}::uuid AND source <> 'import'
+      UNION ALL
+      SELECT coalesce(thread_id, id), source, received_at FROM public.client_lead_mail
+        WHERE project_id = ${c.projectId}::uuid AND message_id LIKE 'form:%'
+    ), leads AS (
+      -- When the office adds a phone, count the linked record once and keep the original receipt time.
+      SELECT id, source, min(received_at) AS received_at FROM intakes GROUP BY id, source
+    ) SELECT source, count(*)::int AS leads, count(*) FILTER (WHERE received_at > now() - interval '30 days')::int AS last30, max(received_at) AS last
+      FROM leads GROUP BY source ORDER BY last DESC` as Promise<Record<string, unknown>[]>,
     sql`SELECT x.id, x.at, x.body, t.customer_name, t.customer_phone, t.source, t.id AS thread FROM public.client_texts x JOIN public.client_threads t ON t.id = x.thread_id
       WHERE t.project_id = ${c.projectId}::uuid AND x.direction = 'out' AND NOT x.ok ORDER BY x.at DESC LIMIT 30`.catch(() => []) as Promise<Record<string, unknown>[]>,
     sql`SELECT at, event, source, phone, evidence FROM public.client_consent WHERE project_id = ${c.projectId}::uuid ORDER BY at DESC LIMIT 60`.catch(() => []) as Promise<Record<string, unknown>[]>,
@@ -253,22 +273,46 @@ export async function photosByThread(sql: Sql, c: Client): Promise<Record<string
  * Put a team member on a job (its install) and on the job's upcoming estimate, or take them off ("" = the owner).
  * They get one text with the day, the address and the link to their day in the app.
  */
-export async function assignCrew(sql: Sql, c: Client, threadId: string, member: unknown, notify: (to: string, body: string) => Promise<boolean>): Promise<{ ok: boolean; error?: string; texted?: boolean }> {
+export type CrewAssignmentSnapshot = { member: string; install?: { day: string; time: string | null; days: number }; estimate?: { id: string; start: string; member: string } };
+
+export async function assignCrew(sql: Sql, c: Client, threadId: string, member: unknown, notify: ((to: string, body: string) => Promise<boolean>) | null, expected?: CrewAssignmentSnapshot): Promise<{ ok: boolean; error?: string; texted?: boolean; stale?: boolean }> {
   const t = await threadOf(sql, c, threadId);
   if (!t) return { ok: false, error: "Not found." };
   const team = parseTeam(c.setup.team);
   const m = typeof member === "string" && member ? team.find(x => digits10(x.cell) === digits10(member)) : null;
   if (member && !m) return { ok: false, error: "That person isn't on your team. Add them in Settings, Account." };
   const cell = m?.cell ?? "";
-  const [row] = await sql`UPDATE public.client_threads SET crew_member = ${cell}, updated_at = now() WHERE id = ${t.id}::uuid RETURNING customer_name, details, install_on::text AS install_on, install_time` as { customer_name: string; details: unknown; install_on: string | null; install_time: string | null }[];
-  const [ap] = await sql`UPDATE public.client_appointments SET crew_member = ${cell} WHERE thread_id = ${t.id}::uuid AND status = 'booked' AND starts_at > now() - interval '2 hours' RETURNING starts_at` as { starts_at: string }[];
-  if (!m || !c.setup.texting_number) return { ok: true, texted: false };
+  // Browser timestamps round-trip through Date and carry milliseconds only.
+  const [row] = await sql`
+    WITH job AS (
+      UPDATE public.client_threads SET crew_member = ${cell}, updated_at = now()
+      WHERE id = ${t.id}::uuid AND project_id = ${c.projectId}::uuid
+        AND (${expected?.member ?? null}::text IS NULL OR crew_member = ${expected?.member ?? null})
+        AND (${expected?.install?.day ?? null}::date IS NULL OR ((stage = 'won' OR stage IS NULL) AND hidden_at IS NULL
+          AND install_on = ${expected?.install?.day ?? null}::date AND install_days = ${expected?.install?.days ?? null}::int
+          AND install_time IS NOT DISTINCT FROM ${expected?.install?.time ?? null}::text))
+        AND (${expected?.estimate?.id ?? null}::uuid IS NULL OR EXISTS (
+          SELECT 1 FROM public.client_appointments a WHERE a.id = ${expected?.estimate?.id ?? null}::uuid
+            AND a.thread_id = ${t.id}::uuid AND a.project_id = ${c.projectId}::uuid AND a.status = 'booked'
+            AND date_trunc('milliseconds', a.starts_at) = ${expected?.estimate?.start ?? null}::timestamptz
+            AND a.crew_member = ${expected?.estimate?.member ?? null}
+            AND a.starts_at > now() - interval '2 hours'))
+      RETURNING id, customer_name, details, install_on::text AS install_on, install_time
+    ), estimates AS (
+      UPDATE public.client_appointments a SET crew_member = ${cell} FROM job
+      WHERE a.thread_id = job.id AND a.project_id = ${c.projectId}::uuid AND a.status = 'booked' AND a.starts_at > now() - interval '2 hours'
+      RETURNING a.id, a.starts_at
+    )
+    SELECT job.*, (SELECT starts_at FROM estimates ORDER BY (id = ${expected?.estimate?.id ?? null}::uuid) DESC, starts_at LIMIT 1) AS estimate_at FROM job
+  ` as { customer_name: string; details: unknown; install_on: string | null; install_time: string | null; estimate_at: string | null }[];
+  if (!row) return { ok: false, stale: true, error: "The assignment or booking changed. Reopen it to review the latest schedule." };
+  if (!m || !c.setup.texting_number || !notify) return { ok: true, texted: false };
   const addr = String((row?.details as Record<string, unknown> | null)?.address ?? "");
-  const when = row?.install_on ? `install ${new Date(row.install_on + "T12:00:00").toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" })}${row.install_time ? " at " + row.install_time : ""}`
-    : ap ? `estimate ${new Date(ap.starts_at).toLocaleString("en-US", { timeZone: c.setup.timezone || "America/Denver", weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" })}` : "the job";
+  const when = row.install_on && !expected?.estimate ? `install ${new Date(row.install_on + "T12:00:00").toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" })}${row.install_time ? " at " + row.install_time : ""}`
+    : row.estimate_at ? `estimate ${new Date(row.estimate_at).toLocaleString("en-US", { timeZone: c.setup.timezone || "America/Denver", weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" })}` : "the job";
   const app = (process.env.CINDER_APP_URL?.trim() || "").replace(/\/$/, "");
-  const texted = await notify(m.cell, `${c.setup.display_name || "Cinder"}: you're on ${row?.customer_name || "a job"}, ${when}${addr ? `, ${addr}` : ""}.${app ? ` Your day: ${app}/app` : ""}`);
-  await sql`INSERT INTO public.client_texts (owner_id, thread_id, direction, author, body) VALUES (${c.owner}, ${t.id}::uuid, 'out', 'system', ${`${m.name || "Crew"} put on this job${texted ? " and texted" : ""}.`})`;
+  const texted = await notify(m.cell, `${c.setup.display_name || "Cinder"}: you're on ${row.customer_name || "a job"}, ${when}${addr ? `, ${addr}` : ""}.${app ? ` Your day: ${app}/app` : ""}`).catch(() => false);
+  await sql`INSERT INTO public.client_texts (owner_id, thread_id, direction, author, body) VALUES (${c.owner}, ${t.id}::uuid, 'out', 'system', ${`${m.name || "Crew"} put on this job${texted ? " and texted" : ""}.`})`.catch(e => console.error("Crew assignment log failed", e instanceof Error ? e.message : e));
   return { ok: true, texted };
 }
 

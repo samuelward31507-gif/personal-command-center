@@ -2,7 +2,9 @@
 // and a ballpark worked out from the owner's own prices (never invented by the AI).
 // Pure functions only: the app, the server routes and the texting engine all share them.
 
-export const TRADES = ["Fence", "Pool", "Contractor", "Auto detailing", "Carpet cleaning", "Exterior cleaning", "Other"] as const;
+export const TRADES = ["Fence", "Generator", "Pool", "Contractor", "Auto detailing", "Carpet cleaning", "Exterior cleaning", "Other"] as const;
+
+export const isGeneratorTrade = (trade?: string) => /generat|standby/i.test(trade ?? "");
 
 export type JobField = { key: string; label: string; kind: "number" | "text" | "choice"; unit?: string; options?: readonly string[]; ask: string };
 const ADDRESS: JobField = { key: "address", label: "Address", kind: "text", ask: "the address or neighborhood" };
@@ -16,6 +18,12 @@ export function jobFields(trade?: string): JobField[] {
     { key: "height", label: "Height", kind: "choice", options: ["4 ft", "5 ft", "6 ft", "8 ft"], ask: "the height" },
     { key: "gates", label: "Gates", kind: "number", ask: "how many gates" },
     { key: "hoa", label: "HOA", kind: "choice", options: ["Yes", "No"], ask: "whether they're in an HOA" },
+    ADDRESS,
+  ];
+  if (isGeneratorTrade(t)) return [
+    { key: "job", label: "Work needed", kind: "text", ask: "whether they need a new generator, a repair, or routine maintenance" },
+    { key: "size", label: "System size", kind: "text", ask: "the generator size or how much of the property needs backup power" },
+    { key: "fuel", label: "Fuel", kind: "text", ask: "whether the generator uses natural gas, propane, or another fuel" },
     ADDRESS,
   ];
   if (t === "auto detailing") return [
@@ -154,7 +162,8 @@ export const PRIORITIES = [
 ] as const;
 
 /** The setup keys an owner may change from the app. Everything else (texting number, alerts, links) stays Sam's. */
-export const OWNER_KEYS = ["display_name", "owner_name", "website", "trade", "service_area", "team_size", "years", "leads_month", "lead_sources", "software", "price_book", "share_ballpark", "priority", "onboarded_at", "pay_link", "tax_rate", "invoice_days"] as const;
+export const SETUP_STEPS = ["business", "glance", "leads", "prices", "day", "priority", "connect", "watch"] as const;
+export const OWNER_KEYS = ["display_name", "owner_name", "website", "trade", "service_area", "team_size", "years", "leads_month", "lead_sources", "software", "price_book", "share_ballpark", "priority", "onboarded_at", "setup_step", "pay_link", "tax_rate", "invoice_days"] as const;
 /** The agent's own settings, in plain words, that the owner may change from the app. Each one changes what the texts say or do. */
 export const AGENT_KEYS = ["hours", "service_area", "rules", "questions", "prices", "tone", "avoid", "financing", "handoff", "lang", "book_lead_hours", "book_per_day", "book_buffer_min", "quote_days", "nudge_hours", "dnt"] as const;
 /** "2, 5, 10, 21" to [2, 5, 10, 21]: whole numbers, ascending, at most `max` of them, each at most `top`. */
@@ -228,7 +237,7 @@ export function cleanOwnerSetup(input: unknown): Record<string, string> {
   };
   pick("display_name", undefined, 80); pick("owner_name", undefined, 40); pick("website", undefined, 200); pick("service_area", undefined, 300);
   pick("trade", TRADES); pick("team_size", TEAM_SIZES); pick("years", YEARS); pick("leads_month", LEADS_MONTH); pick("software", SOFTWARE);
-  pick("priority", PRIORITIES.map(p => p.key)); pick("share_ballpark", ["yes", "no"]);
+  pick("priority", PRIORITIES.map(p => p.key)); pick("setup_step", SETUP_STEPS); pick("share_ballpark", ["yes", "no"]);
   if (typeof r.lead_sources === "string") out.lead_sources = r.lead_sources.split(",").map(s => s.trim()).filter(s => (LEAD_SOURCES as readonly string[]).includes(s)).join(", ");
   if (typeof r.price_book === "string") { const b = parsePriceBook(r.price_book); out.price_book = b ? serializePriceBook(b) : ""; }
   if (typeof r.onboarded_at === "string" && /^\d{4}-\d{2}-\d{2}T/.test(r.onboarded_at)) out.onboarded_at = r.onboarded_at.slice(0, 30);
@@ -238,14 +247,31 @@ export function cleanOwnerSetup(input: unknown): Record<string, string> {
   if (r.tax_rate !== undefined) { const n = Number(String(r.tax_rate).replace(/[%\s]/g, "")); out.tax_rate = n >= 0 && n <= 20 ? String(Math.round(n * 100) / 100) : "0"; }
   if (r.invoice_days !== undefined) out.invoice_days = ["0", "7", "14", "30"].includes(String(r.invoice_days)) ? String(r.invoice_days) : "7";
   // The agent's settings. Free text stays short; numbers stay in the ranges the engine can honour.
+  if (typeof r.timezone === "string" && r.timezone.length <= 80) {
+    try { if (r.timezone) { new Intl.DateTimeFormat("en-US", { timeZone: r.timezone }); out.timezone = r.timezone; } else out.timezone = ""; }
+    catch { /* Keep the existing time zone if the supplied value is invalid. */ }
+  }
   pick("hours", undefined, 120); pick("rules", undefined, 400); pick("questions", undefined, 400); pick("prices", undefined, 400); pick("tone", undefined, 300); pick("avoid", undefined, 300); pick("financing", undefined, 200); pick("handoff", undefined, 300);
   pick("lang", ["", "en", "es", "both"]);
+  // Which of the automations in Settings the owner turned off (keys from lib/automation-catalog).
+  if (typeof r.views === "string" && r.views.length <= 6000) {
+    try {
+      const v = JSON.parse(r.views || "[]");
+      if (Array.isArray(v)) out.views = JSON.stringify(v.slice(0, 20).filter(x => x && typeof x.name === "string" && x.name.trim()).map(x => ({
+        name: String(x.name).trim().slice(0, 40), q: String(x.q ?? "").slice(0, 80), src: String(x.src ?? "any").slice(0, 40),
+        lane: String(x.lane ?? "all").slice(0, 20), who: String(x.who ?? "all").slice(0, 60), cols: String(x.cols ?? "auto").slice(0, 10) })));
+    } catch { /* not JSON: ignored */ }
+  }
+  if (typeof r.modules === "string") out.modules = [...new Set(r.modules.split(",").map(k => k.trim()).filter(k => /^[a-z]{2,20}$/.test(k)))].slice(0, 12).join(",");
+  if (typeof r.auto_on === "string") out.auto_on = [...new Set(r.auto_on.split(",").map(k => k.trim()).filter(k => /^[a-z_]{2,30}$/.test(k)))].slice(0, 60).join(",");
+  if (typeof r.auto_off === "string") out.auto_off = [...new Set(r.auto_off.split(",").map(k => k.trim()).filter(k => /^[a-z_]{2,30}$/.test(k)))].slice(0, 60).join(",");
   const int = (k: string, lo: number, hi: number) => { if (r[k] === undefined) return; const n = Math.round(Number(String(r[k]).replace(/[^\d.]/g, ""))); out[k] = Number.isFinite(n) && n >= lo && n <= hi ? String(n) : ""; };
   int("book_lead_hours", 1, 72); int("book_per_day", 1, 8); int("book_buffer_min", 0, 120);
   if (r.quote_days !== undefined) out.quote_days = parseDayList(r.quote_days, 6, 60).join(",");
   if (r.nudge_hours !== undefined) out.nudge_hours = parseDayList(r.nudge_hours, 3, 168).join(",");
   if (r.dnt !== undefined) out.dnt = parseDnt(r.dnt).join(",");
   if (r.team !== undefined) out.team = JSON.stringify(parseTeam(r.team));
+  for (const key of ["closeout_invoice", "closeout_photo", "closeout_signoff"]) pick(key, ["yes", "no"]);
   pick("monthly_report", ["", "yes", "no"]); pick("booking_page", ["", "yes", "no"]); pick("review_on_paid", ["", "yes", "no"]); pick("evening_text", ["", "yes", "no"]); pick("crew_prices", ["", "yes", "no"]);
   if (r.checklists !== undefined) { let arr: unknown = r.checklists; if (typeof arr === "string") { try { arr = JSON.parse(arr); } catch { arr = []; } }
     out.checklists = JSON.stringify((Array.isArray(arr) ? arr : []).slice(0, 20).map(x => { const o = (x && typeof x === "object" ? x : {}) as Record<string, unknown>;
@@ -332,6 +358,11 @@ export type Card = { id: string; name: string; phone: string; source: string; st
   /** The job's checklist, filled in on the crew's phone. */
   checklist?: { name: string; items: { label: string; done: boolean; at?: string; by?: string }[] } | null };
 export const cleanEmail = (v: unknown) => { const s = String(v ?? "").trim().toLowerCase().slice(0, 120); return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(s) ? s : ""; };
+/** Completion is recorded by the crew checklist or customer sign-off. Install dates are scheduling data. */
+export function jobCompleted(c: Pick<Card, "job" | "signoff">): boolean {
+  return Boolean(c.job.installed || c.job.walk || c.signoff?.at);
+}
+
 export type CardInvoice = { id: string; number: number; status: string; items: { name: string; qty: number; unit: string; price: number }[]; tax_rate: number; total: number; note: string;
   due_on: string | null; sent_at: string | null; viewed_at: string | null; paid_at: string | null; paid_claimed_at: string | null; reminders: number; reminders_paused: boolean; url: string | null;
   /** What has come in so far, from recorded payments. Balance is total minus this. */
@@ -389,6 +420,11 @@ export function winbackDraft(trade: string | undefined, owner: string, business:
     : "Checking in on the work we did for you.";
   return `Hi {first}, ${intro}. ${ask} Want us to come take a look? Just reply YES.`;
 }
+/** The one referral ask, ten days after the job. */
+export function referralAsk(owner: string, business: string): string {
+  const first = owner.trim().split(" ")[0], biz = business.trim().replace(/\.+$/, "") || "us";
+  return `Hi {first}, ${first ? `it's ${first} with ${biz}` : `it's ${biz}`}. Thanks again for having us out. If you know anyone who needs the same kind of work, we'd love the intro. Just reply with their name and number.`;
+}
 /** Owner-edited win-back wording: plain text, the business named, a real ask, one message long. */
 export function cleanWinback(body: unknown, business: string): { ok: true; text: string } | { ok: false; error: string } {
   const s = String(body ?? "").replace(/[\u0000-\u0009\u000b-\u001f\u007f]/g, " ").replace(/[ \t]+/g, " ").trim();
@@ -444,6 +480,12 @@ const BASIC_STEPS: JobStep[] = [
 ];
 /** The steps between "won" and "paid" for this trade and this job. HOA only shows when the customer is in one. */
 export function jobSteps(trade: string | undefined, d: Details): JobStep[] {
+  if (isGeneratorTrade(trade)) return [
+    BASIC_STEPS[0],
+    { key: "materials", label: "Equipment and parts ready", hint: "" },
+    { key: "installed", label: "Work completed", hint: "Record the work completed and any follow-up needed." },
+    { key: "walk", label: "Customer handover done", hint: "Review the system and service schedule with the customer." },
+  ];
   if (!/fenc/i.test(trade ?? "")) return BASIC_STEPS;
   return FENCE_STEPS.filter(s => s.key !== "hoa" || d.hoa === "Yes");
 }
