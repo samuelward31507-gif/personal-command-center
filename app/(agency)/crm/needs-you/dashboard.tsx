@@ -2,7 +2,6 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import ConsultingWorkspace from "./consulting-workspace";
 import { STAGE_LABELS, type DealStage } from "@/lib/offers";
 import { MOVE_OUT_MRR, WEEKLY_MEETING_TARGET, DAILY_EMAIL_TARGET, DAILY_LINKEDIN_TARGET } from "@/lib/scoreboard";
 import { Logo } from "../../ui/logo";
@@ -14,8 +13,6 @@ import { timeZoneFor, timeZoneForPhone } from "@/lib/local-time";
 import { auditText, bookedText, tryDemoLink, prepLink, prepText, confirmText, joinLink, lateText, meetingNudge, meetingWhen, reminderText, type MeetingStep, resolveTimeZone, smsHref, infoText, infoFollowUpText, pickDemoLink, nicheFor, loomText, loomPoints, referralText, hiringText } from "@/lib/sms-templates";
 import { useWorkspace } from "../../use-workspace";
 import "./dashboard.css";
-import { Funnel } from "../funnel/charts";
-import "../funnel/funnel.css";
 import "../../../(client)/app/v5.css";
 
 type Board = {
@@ -41,7 +38,6 @@ type Todo = { key: string; title: string; why: string; overdue: boolean; href: s
 type Alert = { level: "urgent" | "soon" | "info"; kind: string; text: string; href: string };
 
 const usd = (n: number) => "$" + Math.round(n || 0).toLocaleString("en-US");
-const pct = (n: number | null) => (n == null ? "—" : n + "%");
 const localDay = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 
 /** Dashboard: where you stand against your targets, what's next today, and how the funnel converts. Read-only. */
@@ -301,17 +297,7 @@ export default function Dashboard() {
   useEffect(() => { const t = setInterval(() => setLi(i => i + 1), 5000); return () => clearInterval(t); }, []);
   if (err) return <div className="u-page db-page" role="region" aria-label="Dashboard"><div className="u-void"><h2>{err}</h2></div></div>;
 
-  const g = b?.goal;
-  const steps = b ? [
-    { k: "Dials", n: b.month.calls, r: null as number | null, of: "" },
-    { k: "Conversations", n: b.month.connects, r: b.rates.connectRate, of: "of dials" },
-    { k: "Meetings booked", n: b.month.meetingsBooked, r: b.rates.meetingRate, of: "of conversations" },
-    { k: "Meetings held", n: b.month.meetingsHeld, r: b.rates.showRate, of: "showed up" },
-    { k: "Proposals", n: b.month.proposalsSent, r: null, of: "" },
-    { k: "Won", n: b.month.won, r: b.rates.closeRate, of: "close rate" },
-  ] : [];
   const openMrr = b?.pipeline.reduce((s, p) => s + p.monthly, 0) ?? 0;
-  const byLabel = g?.by ? new Date(g.by + "T12:00:00Z").toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" }) : "";
 
   const left = Math.max(0, target - (b?.today.calls ?? 0));
   const next = upcoming[0];
@@ -408,7 +394,6 @@ export default function Dashboard() {
         <Link className="b5 pri" href="/crm/call">Start calling</Link>
       </div>
     </header>
-    <ConsultingWorkspace />
     <div className="v5 s5-figs">
       <Link href="/crm/finance" className="v5-card s5-hero">
         <span className="v5-lab">Monthly recurring</span>
@@ -506,63 +491,6 @@ export default function Dashboard() {
       </aside>
     </div>
 
-    <div className="td-numbers">
-    <section className="u-block cp-month-wrap">
-      <div className="u-h2-row"><h2 className="u-h2">This month</h2></div>
-    <div className="u-figs cp-month">
-      <Link href="/crm/scoreboard" className="u-fig"><span className="u-fig-k">Dials this week</span><div className="u-fig-v">{b ? b.week.calls : "—"}<small>/ {target * 5}</small></div><div className="u-meter"><i style={{ width: Math.min(100, ((b?.week.calls ?? 0) / Math.max(1, target * 5)) * 100) + "%" }} /></div><div className="u-fig-sub">{b ? <><b>{b.week.connects}</b> conversations, <b>{b.week.meetings}</b> meeting{b.week.meetings === 1 ? "" : "s"}</> : ""}</div></Link>
-      <Link href="/crm/finance" className="u-fig"><span className="u-fig-k">Monthly recurring</span><div className="u-fig-v">{b ? usd(b.recurring.mrr) : "—"}<small>/mo</small></div><div className="u-meter"><i style={{ width: Math.min(100, ((b?.recurring.mrr ?? 0) / MOVE_OUT_MRR) * 100) + "%" }} /></div><div className="u-fig-sub">{b ? <><b>{usd(Math.max(0, MOVE_OUT_MRR - b.recurring.mrr))}</b> short of {usd(MOVE_OUT_MRR)}, {b.recurring.clients} client{b.recurring.clients === 1 ? "" : "s"}</> : ""}</div></Link>
-      <Link href="/crm/finance" className="u-fig"><span className="u-fig-k">{b?.targets?.goalLabel ?? "Revenue goal"}</span><div className="u-fig-v">{g ? usd(g.collected) : "—"}</div><div className="u-meter"><i style={{ width: (g?.progressPct ?? 0) + "%" }} /></div><div className="u-fig-sub">{g ? <><b>{g.daysLeft}</b> days left, {usd(g.goal)} goal</> : ""}</div></Link>
-    </div>
-
-    </section>
-
-    <section className="u-block">
-      <div className="u-h2-row"><h2 className="u-h2">Funnel, last 30 days</h2><span className="u-note">All-time close rate {pct(b?.allTime.closeRate ?? null)}</span></div>
-      {b && steps[0]?.n ? <div className="fn-page db-fn"><Funnel steps={steps.map(st => ({ label: st.k, n: st.n }))} /></div>
-        : <div className="db-funnel">{steps.map((st, i) => <div key={st.k} className="db-step">
-        <span className="u-fig-k">{st.k}</span>
-        <b className="db-step-n">{b ? st.n.toLocaleString("en-US") : "—"}</b>
-        <span className="db-step-r">{i === 0 ? "" : st.r != null ? `${st.r}% ${st.of}` : ""}</span>
-      </div>)}</div>}
-    </section>
-
-    {b?.working && b.working.trades.length > 0 && <section className="u-block">
-      <div className="u-h2-row"><h2 className="u-h2">What&apos;s working</h2><span className="u-note">Last 30 days. Meetings per 100 dials is the number to compare.</span></div>
-      <div className="u-split u-split-even">{(["trades", "cities"] as const).map(k => <div key={k} className="u-tablewrap">
-        <table className="u-table">
-          <thead><tr><th>{k === "trades" ? "Trade" : "City"}</th><th className="u-num">Dials</th><th className="u-num">Talked</th><th className="u-num">Meetings</th><th className="u-num" title="Meetings per 100 dials">Per 100</th></tr></thead>
-          <tbody>{b.working![k].map(r => <tr key={r.label}><td>{r.label}</td><td className="u-num">{r.dials}</td><td className="u-num">{r.convos}</td><td className="u-num">{r.meetings}</td><td className="u-num">{r.dials >= 20 ? (r.meetings / r.dials * 100).toFixed(1) : <span className="u-quiet" title="Needs 20+ dials to mean anything">—</span>}</td></tr>)}</tbody>
-        </table>
-      </div>)}</div>
-    </section>}
-
-    <div className="u-split u-split-even u-block">
-      <section>
-        <div className="u-h2-row"><h2 className="u-h2">Open pipeline</h2><Link className="u-note" href="/crm/pipeline" style={{ textDecoration: "underline", textUnderlineOffset: 3 }}>{usd(openMrr)}/mo if it all closes</Link></div>
-        {!b ? null : b.pipeline.length === 0 ? <p className="u-note">No open deals yet. Booked meetings become deals.</p> : <div className="u-rows">{b.pipeline.map(p => <Link key={p.stage} href="/crm/pipeline" className="u-row db-pipe" style={{ minHeight: 40 }}>
-          <div className="u-row-main"><span className="db-pipe-k"><i style={{ background: `var(--k-stage-${p.stage.replace("_", "-")}, var(--k-g4))` }} />{STAGE_LABELS[p.stage as DealStage] ?? p.stage}</span>
-            <span className="db-pipe-bar"><i style={{ width: `${(p.monthly / Math.max(1, ...b.pipeline.map(x => x.monthly))) * 100}%`, background: `var(--k-stage-${p.stage.replace("_", "-")}, var(--k-g4))` }} /></span></div>
-          <span className="u-row-end">{p.deals} deal{p.deals === 1 ? "" : "s"}</span>
-          <span className="u-row-end u-num" style={{ minWidth: 90, color: "var(--u-text)" }}>{usd(p.monthly)}/mo</span>
-        </Link>)}</div>}
-      </section>
-      <section className="db-goal">{!g ? null : g.gapAfterExpected <= 0 ? <><div className="u-h2-row"><h2 className="u-h2">Goal</h2></div><p className="db-goal-need">Collected plus expected covers {g ? usd(g.goal) : ""}. Keep billing on time.</p></> : <>
-      <div className="u-h2-row"><h2 className="u-h2">What closes the gap to {usd(g.goal)} by {byLabel}</h2></div>
-      <div className="db-goalbar" aria-label={`${g.progressPct}% collected`}><i className="is-paid" style={{ width: g.progressPct + "%" }} /><i className="is-exp" style={{ left: g.progressPct + "%", width: Math.max(0, g.withExpectedPct - g.progressPct) + "%" }} /></div>
-      <div className="u-legend" style={{ marginTop: 12 }}><span><i style={{ background: "var(--k-series-1)" }} />Collected {usd(g.collected)}</span><span><i className="is-2" />Expected {usd(g.expected)}</span><span>Gap {usd(g.gapAfterExpected)}</span></div>
-      <p className="db-goal-need">{g.perDeal.filter(p => p.dealsNeeded).map((p, i) => <span key={p.label}>{i > 0 && " or "}<b>{p.dealsNeeded} {p.label.split(" · ")[0]} deal{p.dealsNeeded === 1 ? "" : "s"}</b></span>)} signed soon.</p>
-    </>}</section>
-    </div>
-
-    {b?.sources && b.sources.rows.length > 0 && <section className="u-block">
-      <div className="u-h2-row"><h2 className="u-h2">Where deals come from</h2><span className="u-note">Last 180 days</span></div>
-      <div className="u-tablewrap"><table className="u-table"><thead><tr><th>Channel</th><th className="is-num">Deals</th><th className="is-num">Meetings</th><th className="is-num">Won</th><th className="is-num">Won monthly</th><th className="is-num">Close rate</th></tr></thead><tbody>
-        {b.sources.rows.map(r => <tr key={r.channel}><td className="is-strong">{r.label}</td><td className="is-num">{r.deals}</td><td className="is-num">{r.meetings}</td><td className="is-num">{r.won}</td><td className="is-num">{usd(r.wonMonthly)}</td><td className="is-num">{pct(r.closeRate)}</td></tr>)}
-      </tbody></table></div>
-      {b.sources.best && <p className="u-note" style={{ marginTop: 12 }}>{b.sources.best.label} books the most meetings per deal ({b.sources.best.meetingRate}%). Spend more time there.</p>}
-    </section>}
-    </div>
     {loom && <div className="u-scrim" role="dialog" aria-modal="true" aria-label="Send a Loom" onMouseDown={e => { if (e.target === e.currentTarget) setLoom(null); }}>
       <div className="u-dialog" style={{ width: "min(560px, 100%)" }}>
         <h3>Loom for {loom.w.company || loom.w.firstName}</h3>

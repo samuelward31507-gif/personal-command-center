@@ -12,6 +12,8 @@ import { useWorkspace } from "../../use-workspace";
 type Step = { key: string; label: string; n: number; rate: number | null; rateLabel: string };
 type Data = { days: number; counts: { noShow: number; cash: number; held: number }; unmarked: number; steps: Step[]; leak: string };
 
+type WorkRow = { label: string; dials: number; convos: number; meetings: number };
+
 export default function FunnelPage() {
   const [days, setDays] = useState(30);
   const [d, setD] = useState<Data | null>(null);
@@ -22,7 +24,8 @@ export default function FunnelPage() {
   }, [days]);
   // The brief's four rates and the channel table, from the same scoreboard Today uses.
   type Board = { month: { meetingsBooked: number; meetingsHeld: number; proposalsSent: number; won: number }; rates: { showRate: number | null };
-    sources?: { rows: { channel: string; label: string; deals: number; meetings: number; won: number; wonMonthly: number; meetingRate: number | null; closeRate: number | null }[] } };
+    sources?: { rows: { channel: string; label: string; deals: number; meetings: number; won: number; wonMonthly: number; meetingRate: number | null; closeRate: number | null }[] };
+    working?: { trades: WorkRow[]; cities: WorkRow[] } };
   const [b, setB] = useState<Board | null>(null);
   useEffect(() => { const n = new Date(); fetch(`/api/scoreboard?today=${n.toLocaleDateString("en-CA")}&tz=${n.getTimezoneOffset()}`, { cache: "no-store" }).then(r => r.ok ? r.json() : null).then(setB).catch(() => {}); }, []);
   const pc = (a: number, z: number) => (z ? Math.round((a / z) * 100) : null);
@@ -80,6 +83,16 @@ export default function FunnelPage() {
       <div className="u-tablewrap"><table className="u-table"><thead><tr><th>Channel</th><th className="is-num">Deals</th><th className="is-num">Meetings</th><th className="is-num">Meeting rate</th><th className="is-num">Won</th><th className="is-num">Close rate</th><th className="is-num">Won /mo</th></tr></thead>
         <tbody>{b.sources.rows.map(r => <tr key={r.channel}><td className="is-strong">{r.label}</td><td className="is-num">{r.deals}</td><td className="is-num">{r.meetings}</td><td className="is-num">{r.meetingRate == null ? "–" : `${r.meetingRate}%`}</td><td className="is-num">{r.won}</td><td className="is-num">{r.closeRate == null ? "–" : `${r.closeRate}%`}</td><td className="is-num">{r.wonMonthly ? "$" + Math.round(r.wonMonthly).toLocaleString("en-US") : "–"}</td></tr>)}</tbody>
         <tfoot><tr><td className="is-strong">All</td><td className="is-num">{b.sources.rows.reduce((a, r) => a + r.deals, 0)}</td><td className="is-num">{b.sources.rows.reduce((a, r) => a + r.meetings, 0)}</td><td /><td className="is-num">{b.sources.rows.reduce((a, r) => a + r.won, 0)}</td><td /><td className="is-num">${Math.round(b.sources.rows.reduce((a, r) => a + r.wonMonthly, 0)).toLocaleString("en-US")}</td></tr></tfoot></table></div>
+    </section>}
+    {b?.working && b.working.trades.length > 0 && <section className="u-block">
+      <div className="u-h2-row"><h2 className="u-h2">What&apos;s working on calls</h2><span className="u-note">Last 30 days. Meetings per 100 dials is the number to compare; it needs 20+ dials to mean anything.</span></div>
+      <div className="u-split u-split-even">{(["trades", "cities"] as const).map(k => { const rows = b.working![k]; const top = Math.max(1, ...rows.map(r => r.dials >= 20 ? r.meetings / r.dials * 100 : 0));
+        return <div key={k} className="u-tablewrap"><table className="u-table nd-work">
+          <thead><tr><th>{k === "trades" ? "Trade" : "City"}</th><th className="is-num">Dials</th><th className="is-num">Meetings</th><th className="is-num" title="Meetings per 100 dials">Per 100 dials</th></tr></thead>
+          <tbody>{rows.map(r => { const per = r.dials >= 20 ? r.meetings / r.dials * 100 : null;
+            return <tr key={r.label}><td className="is-strong">{r.label}</td><td className="is-num">{r.dials}</td><td className="is-num">{r.meetings}</td>
+              <td className="is-num">{per == null ? <span className="u-quiet">—</span> : <span className="nd-per"><b>{per.toFixed(1)}</b><span className="nd-per-t"><i style={{ width: `${(per / top) * 100}%` }} /></span></span>}</td></tr>; })}</tbody>
+        </table></div>; })}</div>
     </section>}
     {d && <>
       <div className="fn-facts">

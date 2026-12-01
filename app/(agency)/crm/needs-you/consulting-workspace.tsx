@@ -24,7 +24,7 @@ const views = {
   },
 } as const;
 
-export default function ConsultingWorkspace() {
+export default function ConsultingWorkspace({ onDraftsPage = false }: { onDraftsPage?: boolean }) {
   const [stats, setStats] = useState<{ total: number; sent: number; replies: number; inboxes: number; enabled: boolean; bookings: { contactId: string; startsAt: string; company: string }[] } | null>(null);
   const due = stats?.total ?? null;
   useEffect(() => {
@@ -49,7 +49,7 @@ export default function ConsultingWorkspace() {
       <div className="eo-title"><h2>Email outreach</h2><Link className="eo-chip" href="/crm/email#autopilot"><i data-on={!!stats?.enabled && !!stats?.inboxes} aria-hidden="true" />{status}</Link></div>
       <div className="eo-actions">
         <Link className="u-btn" href="/crm/email#autopilot">Sending settings</Link>
-        <Link className="u-btn u-btn-light" href="/crm/mailbox">{due ? `Review ${due} draft${due === 1 ? "" : "s"}` : "Email drafts"}</Link>
+        {!onDraftsPage && <Link className="u-btn u-btn-light" href="/crm/mailbox">{due ? `Review ${due} draft${due === 1 ? "" : "s"}` : "Email drafts"}</Link>}
       </div>
     </header>
     <div className="eo-figs">{steps.map(st => <Link key={st.k} href={st.href} className="eo-fig">

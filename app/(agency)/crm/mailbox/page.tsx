@@ -3,6 +3,7 @@ import Link from "next/link";
 import { useState, useEffect, useRef } from "react";
 import "./mailbox.css";
 import "../outreach-surface.css";
+import ConsultingWorkspace from "../needs-you/consulting-workspace";
 
 type Draft = {
   id: string;
@@ -219,9 +220,9 @@ export default function DraftInbox() {
         </div>
         <div className="mb-tools">
           <a href="/api/gmail/connect">Add Gmail inbox</a>
-          <Link href="/crm/email#autopilot">Sending settings ↗</Link>
         </div>
       </header>
+      <ConsultingWorkspace onDraftsPage />
       {confirmation && <p className="mb-confirm" role="status">{confirmation}</p>}
       <button className="mb-back" ref={back} onClick={closeDraft}>← Draft queue</button>
       <div className="mb-window">

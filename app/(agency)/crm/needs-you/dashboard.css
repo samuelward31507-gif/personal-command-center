@@ -93,3 +93,8 @@ html body .db-page .s5-figs .v5-muted { font: 400 13px/1.4 var(--k-ff); color: v
 html body .db-page .s5-figs > a { border: 1px solid var(--k-line2); border-radius: 10px; background: var(--k-card); box-shadow: 0 1px 2px rgba(23, 24, 26, .04); }
 html body .db-page .db-pipe .u-row-end { min-width: 64px; text-align: right; }
 @media (max-width: 767px) { html body .u-page > .u-head.s5-top { padding: 64px 16px 16px; align-items: flex-start; } }
+/* Today is just the work now: tighter rhythm, both columns start level under the figures. */
+html body .db-page .td-shell { padding-top: 24px; padding-bottom: 32px; gap: 28px; }
+@media (min-width: 1000px) { html body .db-page .td-shell { padding-left: 40px; padding-right: 40px; } }
+html body .db-page .td-shell .td-sec { margin-top: 28px; }
+html body .db-page .td-shell :is(.td-main, .td-side) > .td-sec:first-child { margin-top: 0; }

@@ -60,3 +60,10 @@
 .fn-page .nd-tile .fn-leak { margin: 8px 0 0; font-size: 14px; color: var(--k-g1); }
 @media (max-width: 1100px) { .fn-page .nd-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .fn-page .nd-span2 { grid-column: 1 / -1; } }
 @media (max-width: 700px) { .fn-page .nd-grid { grid-template-columns: 1fr; } .fn-page .nd-span2, .fn-page .nd-span3 { grid-column: auto; } }
+
+/* What's working on calls: meetings per 100 dials as a bar in the table */
+html body .nd-work .nd-per { display: inline-flex; align-items: center; justify-content: flex-end; gap: 8px; width: 100%; }
+html body .nd-work .nd-per b { font-weight: 500; font-variant-numeric: tabular-nums; }
+html body .nd-work .nd-per-t { width: 40px; height: 6px; border-radius: 3px; background: var(--k-wash); overflow: hidden; flex: none; }
+html body .nd-work .nd-per-t i { display: block; height: 100%; border-radius: 3px; background: var(--k-series-1); }
+html body .u-page table.u-table.nd-work { min-width: 0; width: 100%; }
