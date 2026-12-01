@@ -14,10 +14,10 @@ ok(() => assert.ok(fillLine(SCRIPTS.trades.open, "trades", "Mark").startsWith("H
 ok(() => assert.ok(fillLine(SCRIPTS.trades.open, "trades", "").startsWith("Hey, it's Sam")));
 ok(() => assert.ok(fillLine(VOICEMAIL.trades, "trades", null).startsWith("Hey, Sam")));
 ok(() => assert.ok(fillLine(GATEKEEPER, "trades", "").includes("who should I ask for?")));
-ok(() => assert.ok(fillLine("{price} x", "trades").includes("$1,997")));
+ok(() => assert.ok(fillLine("{price} x", "trades").includes("no set price"), "no fixed prices on calls"));
 ok(() => assert.match(SCRIPTS.generator.pitch, /outage rush/));
 ok(() => assert.ok(!/day 1, day 3/.test(SCRIPTS.trades.pitch + SCRIPTS.generator.pitch), "follow-up days match the offer"));
-ok(() => assert.ok(fillLine("{price} x", "detailing").includes("$997")));
+ok(() => assert.ok(!/\$\d/.test(fillLine("{price} x", "detailing")), "no dollar amounts quoted"));
 ok(() => assert.ok(!/\{/.test(fillLine(CLOSE, "trades", "A"))));
 for (const t of ["trades", "generator", "detailing"]) ok(() => assert.match(SCRIPTS[t].open, /30 seconds/, "permission-based opener"));
 ok(() => assert.match(SCRIPTS.trades.close, /tomorrow or Friday/, "trades close books a time"));
@@ -25,7 +25,7 @@ ok(() => assert.doesNotMatch(CLOSE, /interested|open to/i, "soft ask only"));
 ok(() => assert.match(CLOSE, /morning or afternoon/));
 ok(() => assert.ok(SCRIPTS.trades.objections.some(o => o.key === "w" && /booked out/.test(o.label))));
 ok(() => assert.ok(SCRIPTS.detailing.objections.some(o => o.key === "w" && /booked out/.test(o.label))));
-ok(() => assert.match(fillLine(SCRIPTS.trades.close, "trades", "Mark", { company: "Ridge Fence" }), /set up as Ridge Fence\./));
+ok(() => assert.match(fillLine(SCRIPTS.trades.close, "trades", "Mark", { company: "Ridge Fence" }), /free 15-minute audit\. I go through how Ridge Fence/));
 ok(() => assert.match(SCRIPTS.trades.open, /I'll be honest, this is a cold call/));
 console.log(`Call playbook checks passed (${n} assertions).`);
 
@@ -39,7 +39,7 @@ for (const t of ["trades", "generator"]) {
     ok(() => assert.ok(sd.probe.length && sd.fix && /\{company\}/.test(sd.close), `${t}/${sd.id} complete`));
     ok(() => assert.ok(!SCRIPTS[t].objections.some(o => o.key === sd.key), `${t}/${sd.id} key is free`));
   }
-  ok(() => assert.equal(sides[1].tier, "Book & Close"));
-  ok(() => assert.match(sides[1].fix, /days 2, 5 and 10, then monthly/));
+  ok(() => assert.equal(sides[1].tier, "the free audit"));
+  ok(() => assert.match(sides[1].close, /free 15-minute audit/));
 }
 ok(() => assert.equal(SCRIPTS.detailing.sides, undefined));

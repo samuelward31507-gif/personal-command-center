@@ -59,9 +59,8 @@ ok(() => assert.equal(goalLabel({ ...DEFAULT_WORKSPACE, goalAmount: 12500, goalB
 
 // Consumers use settings when given, old values when not.
 const custom = offersFrom(v.ok);
-ok(() => assert.equal(suggestOffer("Ridgeline Fence", null, custom).setupFee, custom.tier2.setupFee, "Book & Close is the default plan"));
-ok(() => assert.equal(suggestOffer("Ridgeline Fence", null).setupFee, 1997));
-ok(() => assert.equal(suggestDeal({ name: "", company: "Blue Pools" }, null, "interested", custom).monthlyFee, custom.tier2.monthlyFee));
+ok(() => assert.equal(suggestOffer("Ridgeline Fence", null, custom).label, "Free audit", "new deals start as a free audit, priced after the call"));
+ok(() => assert.equal(suggestDeal({ name: "", company: "Blue Pools" }, null, "interested", custom).monthlyFee, 0));
 const g = goalMath({ today: "2026-11-01", collected: 30000, expectedByGoal: 0, offers: Object.values(custom), goal: { amount: 120000, by: "2027-06-30" } });
 ok(() => assert.equal(g.goal, 120000));
 ok(() => assert.equal(g.progressPct, 25));
@@ -81,7 +80,7 @@ const ctx = { today: "2026-11-01", now: "Sun, 7:00 AM", timeZone: "America/Denve
 ok(() => assert.match(buildSystemPrompt(ctx), /Sam runs Cinder Revenue Company/));
 ok(() => assert.match(buildSystemPrompt(ctx), /Never Miss a Lead \$997 setup \+ \$697\/mo; Book & Close \$1,997 setup \+ \$1,497\/mo/));
 const p2 = buildSystemPrompt(ctx, { owner: "Jordan", name: "Acme", niche: "roofers", offers: [{ label: "Starter", setupFee: 2000, monthlyFee: 1200 }] });
-ok(() => assert.match(p2, /Jordan runs Acme, helping roofers book more jobs .*\. Offers: Starter \$2,000 setup \+ \$1,200\/mo\./));
+ok(() => assert.match(p2, /Jordan runs Acme, helping roofers book more jobs .*free 15-minute audit.*Older reference plans, only if he asks about them: Starter \$2,000 setup \+ \$1,200\/mo\./));
 ok(() => assert.ok(!p2.includes("Samuel")));
 
 const empty = { week: { calls: 0, conversations: 0, meetings: 0, proposals: 0, won: 0, wonValue: 0 }, pipeline: [], money: { paidThisWeek: 0, expectedNext14: 0, overdue: 0 }, agreementsWaiting: [], proposalsWaiting: [], overdueMoney: [], lateSteps: [], lateMilestones: [], overdueTasks: 0 };

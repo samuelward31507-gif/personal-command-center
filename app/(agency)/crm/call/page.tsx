@@ -524,11 +524,11 @@ export default function CallModePage() {
                     {sd.probe.map((q, i) => <p key={i}>{i > 0 && <em className="dl-pause">Let them talk.</em>}{f(q)}</p>)}
                     <p><em className="dl-pause">Let them talk.</em>{f(sd.mirror)}</p>
                     <p>{f(sd.fix)}</p>
-                    <p className="dl-fork-tier">This is in {sd.tier}.</p>
+                    <p className="dl-fork-tier">Covered in {sd.tier}.</p>
                   </div>;
                 })()}
               </div></div>}
-              <div><span>Ask</span><p>{f(play.sides?.find(x => x.id === side)?.close ?? play.close ?? CLOSE)} <button type="button" className="dl-more" onClick={() => setSay("close")}>Guarantee</button></p></div>
+              <div><span>Ask</span><p>{f(play.sides?.find(x => x.id === side)?.close ?? play.close ?? CLOSE)} <button type="button" className="dl-more" onClick={() => setSay("close")}>What they get</button></p></div>
               <div><span>After they book</span><p className="dl-dig">{play.dig.map((q, i) => <span key={i}><i>{i + 1}</i>{f(q)} </span>)}</p></div>
             </> : <div className="dl-say" role="status">
               <span>{ob ? "Say" : say === "close" ? "Close" : say === "voicemail" ? "Voicemail" : "Gatekeeper"}</span>
@@ -539,7 +539,7 @@ export default function CallModePage() {
                 {ob.then && !/^then the close\.?$/i.test(ob.then.trim()) && <p className="dl-then">{f(ob.then)}</p>}
                 {ob.then && /the close/i.test(ob.then) && <p className="dl-then"><b>Then close:</b> {f(play.close ?? CLOSE)}</p>}
               </> : say === "close" ? <>
-                <p className="dl-then"><b>Guarantee:</b> {f(play.guarantee)}</p>
+                <p className="dl-then"><b>What they get:</b> {f(play.guarantee)}</p>
                 <p>{f(play.close ?? CLOSE)}</p>
               </> : say === "voicemail" ? <p>{f(VOICEMAIL[track])}</p> : say === "gatekeeper" ? <p>{f(GATEKEEPER)}</p> : null}
               <button type="button" className="dl-say-x" onClick={() => setSay(null)}>Back to script <kbd>Esc</kbd></button>
@@ -565,7 +565,7 @@ export default function CallModePage() {
               {brief.flags && <Block title="Watch out for" text={brief.flags} />}
             </div>
             <div className="dl-brief-foot">
-              <span>Start from <b>{offer.label}</b>. Price the build from their monthly revenue and what the audit found; it can go above or below the reference. Reference: {offers.tier1.label} ${offers.tier1.setupFee.toLocaleString()} setup + ${offers.tier1.monthlyFee.toLocaleString()}/mo. {offers.tier2.label} ${offers.tier2.setupFee.toLocaleString()} + ${offers.tier2.monthlyFee.toLocaleString()}/mo.</span>
+              <span>Book the <b>{offer.label}</b> first. After the call, price the build from their monthly revenue and what the audit found; it can go above or below the old plan prices. For reference: {offers.tier1.label} ${offers.tier1.setupFee.toLocaleString()} setup + ${offers.tier1.monthlyFee.toLocaleString()}/mo. {offers.tier2.label} ${offers.tier2.setupFee.toLocaleString()} + ${offers.tier2.monthlyFee.toLocaleString()}/mo.</span>
               <span title="Written by AI from public web research. Check anything important before you rely on it.">Research, check before quoting</span>
               <Link href={`/crm/audits/${audit!.id}`} style={{ textDecoration: "underline", textUnderlineOffset: 3 }}>Full report</Link>
             </div>

@@ -38,18 +38,17 @@ export const OFFERS = {
 } satisfies Record<string, Offer>;
 
 /**
- * Pick the starting offer for a new deal: the tier the audit recommended, else the
- * Book & Close (the featured plan). Full Front Office is quoted by hand
- * and never suggested. Prices come from Workspace settings (passed in); the built-in list is the fallback.
+ * Every new deal starts as a free audit with no price: the call finds where the business loses jobs, and the build is
+ * quoted after it, priced to that business. The two plans stay in Settings only as reference prices, and Goal math still
+ * counts them (a $0 audit can't be a unit of revenue). custom_ai_implementation is an allowed service type everywhere.
  */
+export const AUDIT_OFFER: Offer = { serviceType: "custom_ai_implementation", label: "Free audit", setupFee: 0, monthlyFee: 0 };
+
 export type OfferCatalog = { tier1: Offer; tier2: Offer };
 
-export function suggestOffer(company: string, auditVerdict: string | null, offers: OfferCatalog = OFFERS): Offer {
-  const v = auditVerdict ?? "";
-  if (/\btier\s*2\b/i.test(v)) return offers.tier2;
-  if (/\btier\s*1\b/i.test(v)) return offers.tier1;
-  // Book & Close is the featured plan; Never Miss a Lead is the step down when price is the objection.
-  return offers.tier2;
+/** The starting offer for a new deal. The arguments stay so callers don't change; the answer is always the free audit. */
+export function suggestOffer(_company: string, _auditVerdict: string | null, _offers: OfferCatalog = OFFERS): Offer {
+  return AUDIT_OFFER;
 }
 
 export function suggestDeal(contact: { name: string; company: string }, auditVerdict: string | null, outcome: "interested" | "meeting_booked", offers: OfferCatalog = OFFERS) {

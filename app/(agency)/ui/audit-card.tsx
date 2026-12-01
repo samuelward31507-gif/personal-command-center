@@ -4,7 +4,7 @@ import Link from "next/link";
 import { parseAuditCard, type Grade } from "@/lib/audit-card";
 
 const tone = (g: Grade) => (g === "A" || g === "B" ? "green" : g === "C" ? "amber" : g === "D" || g === "F" ? "red" : "grey");
-const pitchTone: Record<string, string> = { "Speed to lead": "blue", "Website + speed to lead": "violet", "Reviews + speed to lead": "orange", "Walk away": "grey" };
+const pitchTone: Record<string, string> = { "Lead follow-up": "blue", "Website": "violet", "Reviews": "orange", "Walk away": "grey" };
 
 /**
  * The 30-second read before a call: four grades, the Google rating, and what to pitch.
@@ -15,7 +15,7 @@ export default function AuditCard({ content, auditId, contactId, compact }: { co
   if (!card) {
     return <div className="ac ac-empty">
       <span className="ac-k">Before you call</span>
-      <span className="ac-none">No research on this business yet. A one-minute audit grades their website, reviews and lead capture, and picks what to pitch.</span>
+      <span className="ac-none">No research on this business yet. A one-minute audit grades their website, reviews and lead capture, and picks the leak to open the audit call with.</span>
       <Link className="u-btn" href={`/crm/audit?contact=${contactId}`}>Audit now</Link>
     </div>;
   }

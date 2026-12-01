@@ -6,7 +6,8 @@
 
 export type Grade = "A" | "B" | "C" | "D" | "F" | "?";
 export type CardArea = { key: "website" | "capture" | "reviews" | "presence"; label: string; grade: Grade; note: string };
-export type Pitch = "Speed to lead" | "Website + speed to lead" | "Reviews + speed to lead" | "Walk away";
+/** The leak to open the free audit call with. Older audits said "Speed to lead", "Website + speed to lead" or "Reviews + speed to lead"; those still parse. */
+export type Pitch = "Lead follow-up" | "Website" | "Reviews" | "Walk away";
 export type AuditCard = {
   areas: CardArea[];
   rating: number | null;
@@ -69,23 +70,26 @@ export function parseAuditCard(content: string): AuditCard | null {
 
   // The model's own Pitch line wins when the audit has one.
   const pitchLine = strip(section(content, "Pitch"));
-  const PITCHES: Pitch[] = ["Website + speed to lead", "Reviews + speed to lead", "Walk away", "Speed to lead"];
-  const said = PITCHES.find(p => pitchLine.toLowerCase().startsWith(p.toLowerCase()));
+  // Longest first so "Website + speed to lead" isn't read as "Website". Old labels map to the new ones.
+  const PITCHES: [string, Pitch][] = [["Website + speed to lead", "Website"], ["Reviews + speed to lead", "Reviews"], ["Speed to lead", "Lead follow-up"],
+    ["Lead follow-up", "Lead follow-up"], ["Walk away", "Walk away"], ["Website", "Website"], ["Reviews", "Reviews"]];
+  const hit = PITCHES.find(([p]) => pitchLine.toLowerCase().startsWith(p.toLowerCase()));
+  const said = hit?.[0];
   let pitch: Pitch;
   let pitchWhy: string;
-  if (said) {
-    pitch = said;
+  if (hit && said) {
+    pitch = hit[1];
     pitchWhy = noUrls(pitchLine.slice(said.length).replace(/^\s*[—–:-]\s*/, "")).slice(0, 180);
   } else if (/^\s*no fit/i.test(verdict)) {
     pitch = "Walk away"; pitchWhy = noUrls(verdict.replace(/^no fit\s*[—–:,.-]?\s*/i, "")).slice(0, 180);
   } else if (noWebsite || weak(website.grade)) {
-    pitch = "Website + speed to lead"; pitchWhy = noWebsite ? "No website found, so leads have nowhere to land." : website.note;
+    pitch = "Website"; pitchWhy = noWebsite ? "No website found, so leads have nowhere to land. Open the audit there." : website.note;
   } else if (weak(reviews.grade) || (rating !== null && rating < 4.2) || (reviewCount !== null && reviewCount < 15)) {
-    pitch = "Reviews + speed to lead";
+    pitch = "Reviews";
     pitchWhy = rating !== null ? `${rating}★ from ${reviewCount ?? "few"} reviews. Review requests after every job fix that.` : reviews.note;
   } else {
-    // Nothing solid stands out: lead with speed to lead, the core offer.
-    pitch = "Speed to lead"; pitchWhy = "Nothing broken stands out publicly. Lead with how fast they answer new leads.";
+    // Nothing broken in public: the leak is usually in follow-up, which only the call can show.
+    pitch = "Lead follow-up"; pitchWhy = "Nothing broken stands out publicly. Book the free audit and check how fast leads and quotes get followed up.";
   }
 
   const plan = section(content, "Call plan");

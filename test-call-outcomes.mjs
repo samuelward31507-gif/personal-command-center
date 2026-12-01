@@ -3,7 +3,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { CALL_OUTCOMES, isCallOutcome, followUpDate, sequenceStatusFor, dealChangeFor } from "./lib/call-outcomes.ts";
-import { suggestOffer, suggestDeal, DEAL_STAGES, OFFERS } from "./lib/offers.ts";
+import { suggestOffer, suggestDeal, DEAL_STAGES, OFFERS, AUDIT_OFFER } from "./lib/offers.ts";
 
 let n = 0;
 const ok = fn => { fn(); n++; };
@@ -81,15 +81,14 @@ ok(() => assert.match(migration, /'not_a_fit','wrong_contact'/, "DB constraint a
 
 // Offers and deal suggestions
 ok(() => assert.deepEqual([...DEAL_STAGES], ["new", "qualified", "contacted", "interested", "meeting_booked", "meeting_held", "proposal", "negotiation", "won", "lost", "nurture"]));
-ok(() => assert.equal(suggestOffer("Acme Fence", "Conditional fit. Tier 2 (Revenue System)"), OFFERS.tier2, "audit tier wins over niche"));
-ok(() => assert.equal(suggestOffer("Blue Pools", "Conditional fit — Tier 1"), OFFERS.tier1));
-ok(() => assert.equal(suggestOffer("Blue Pools LLC", null), OFFERS.tier2, "Book & Close is the default plan"));
-ok(() => assert.equal(suggestOffer("Peak Fence", null), OFFERS.tier2, "any trade defaults to Book & Close"));
-ok(() => assert.equal(suggestOffer("Random Co", "Tier 3 front office"), OFFERS.tier2, "Full Front Office is quoted by hand, never auto-suggested"));
+// Dec 2026: every new deal starts as a free audit, unpriced; the build is quoted after the call.
+ok(() => assert.equal(suggestOffer("Acme Fence", "Conditional fit. Tier 2 (Revenue System)"), AUDIT_OFFER, "audit text no longer picks a plan"));
+ok(() => assert.equal(suggestOffer("Peak Fence", null), AUDIT_OFFER, "any trade starts as a free audit"));
+ok(() => assert.equal(AUDIT_OFFER.serviceType, "custom_ai_implementation", "an allowed deal and project service type"));
 ok(() => {
   const d = suggestDeal({ name: "Sabrina", company: "Sabrina Layne Pools" }, "Conditional fit. Tier 2", "meeting_booked");
-  assert.equal(d.title, "Sabrina Layne Pools — Book & Close");
-  assert.equal(d.setupFee, 1997); assert.equal(d.monthlyFee, 1497); assert.equal(d.stage, "meeting_booked");
+  assert.equal(d.title, "Sabrina Layne Pools — Free audit");
+  assert.equal(d.setupFee, 0); assert.equal(d.monthlyFee, 0); assert.equal(d.stage, "meeting_booked");
 });
 ok(() => assert.equal(suggestDeal({ name: "Bob", company: "" }, null, "interested").stage, "interested"));
 ok(() => assert.match(route, /outcome === "interested" \|\| outcome === "meeting_booked"\) && openDeals\.length === 0/, "deal suggested only when no open deal exists"));

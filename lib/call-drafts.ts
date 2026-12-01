@@ -36,14 +36,11 @@ export function buildDraft(kind: DraftKind, i: DraftInput): { subject?: string; 
   const name = i.firstName ? ` ${i.firstName}` : "";
   const co = i.company || "your business";
   const pain = sentence(i.pain);
-  const books = isPool(i.company) ? "books a design consult" : "books the estimate";
-  const what = `anyone who calls while you're busy, or fills out your form, gets a text back in under 10 seconds and ${books} themselves`;
-  const video = watchLink(i.firstName, i.company);
   switch (kind) {
     case "info_text":
-      return { body: `Hey${name}, it's ${i.me}, we just talked.${pain} That's what I fix: ${what}. Here's 40 seconds of what it'd look like for ${co}: ${video}\n\nEasiest is I show you live in 15 min. Tomorrow morning or afternoon? Or grab a time here: ${i.bookingLink}` };
+      return { body: `Hey${name}, it's ${i.me}, we just talked.${pain} On a free 15-min audit I'll find where ${co} is losing jobs and what I'd fix first, and you keep the list either way. Tomorrow morning or afternoon? Or grab a time here: ${i.bookingLink}` };
     case "info_dm":
-      return { body: `Hey${name}, ${i.me} from the call earlier, sending this so you have my info.${pain} Quick version: ${what}. 40-sec video of how it'd look for ${co}: ${video}\n\n15 min to see it live? Morning or afternoon tomorrow, or grab a time here: ${i.bookingLink}` };
+      return { body: `Hey${name}, ${i.me} from the call earlier, sending this so you have my info.${pain} Quick version: a free 15-min audit of where ${co} is losing jobs, and you keep the findings either way. Morning or afternoon tomorrow, or grab a time here: ${i.bookingLink}` };
     case "info_email":
       return { subject: `The estimate request we discussed`, body: `Hi${name},
 
@@ -63,7 +60,7 @@ In 15 minutes we can walk through a typical week. I’ll send you a written plan
 ${i.me}
 Cinder Revenue Company` };
     case "followup_text":
-      return { body: `Hey${name}, Sam with Cinder. Here's a quick 35-second video on why the first company to call back usually gets the job: ${FIRST_CALL_VIDEO}\n\nWant me to show you how it'd work for ${displayCompany(co) || co}? Morning or afternoon tomorrow?` };
+      return { body: `Hey${name}, Sam with Cinder. Still happy to do that free 15-min audit for ${displayCompany(co) || co}: where leads and quotes slip, and what I'd fix first. Morning or afternoon tomorrow?` };
     case "stay_in_touch":
       return { body: `Appreciate you taking the call${name ? "," + name : ""}. If you ever need help with anything tech, like your website, Google reviews or getting back to leads faster, just text me. ${i.me}, Cinder` };
   }
