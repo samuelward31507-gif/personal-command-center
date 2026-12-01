@@ -7,7 +7,6 @@ import { CALL_MODE_GROUPS, CONVERSATIONS, OUTCOME_LABELS, ATTEMPT_LIMIT, type Ca
 import { buildDraft, contactFirstName, INFO_EMAIL_STYLES } from "@/lib/call-drafts";
 import { localCallInfo } from "@/lib/local-time";
 import { cityOf } from "@/lib/call-script";
-import { demoText, smsHref, nicheFor } from "@/lib/sms-templates";
 import { openerFor } from "@/lib/openers";
 import { SCRIPTS, CLOSE, VOICEMAIL, GATEKEEPER, fillLine, type Track } from "@/lib/call-playbook";
 import { reportSection } from "@/lib/business-audit";
@@ -56,6 +55,8 @@ export default function CallModePage() {
   // Browsers block a call that starts without a click or key press, so auto-dial lines up the next call and one key places it.
   const [ready, setReady] = useState(false);
   // Info email straight from Call mode: type the address the receptionist gave, pick More work or Time back, send.
+  const [tools, setTools] = useState(false);
+  const [mailOpen, setMailOpen] = useState(false);
   const [mail, setMail] = useState<{ to: string; style: "info_email" | "info_email_time"; busy: boolean; msg: { ok: boolean; text: string } | null }>({ to: "", style: "info_email", busy: false, msg: null });
   const readyLink = useRef<HTMLAnchorElement | null>(null);
   useEffect(() => { if (ready) readyLink.current?.focus(); }, [ready]);
@@ -143,7 +144,7 @@ export default function CallModePage() {
   const track: Track = !contact ? "trades" : openerFor(contact.niche, contact.company, contact.notes).trade === "detailing" ? "detailing" : /generator/i.test(contact.niche ?? "") ? "generator" : "trades";
   const play = SCRIPTS[track];
   const playFirst = contact ? firstName(contact.name ?? "", contact.company ?? "") : "";
-  useEffect(() => { setSay(null); setSide(null); }, [contact?.id]);
+  useEffect(() => { setSay(null); setSide(null); setTools(false); setMailOpen(false); }, [contact?.id]);
   // On a phone the answer replaces the script far above the button you tapped: bring it into view so the tap visibly works.
   useEffect(() => {
     if (!say || typeof window === "undefined" || window.innerWidth > 900) return;
@@ -479,18 +480,18 @@ export default function CallModePage() {
               {lt && <span className={"dl-local is-" + lt.window} title={lt.window === "good" ? "Good time: owners are usually off the job" : lt.window === "late" ? "Too early or too late to call" : "During the work day"}><i aria-hidden="true" />{lt.time} their time</span>}
               {contact.website && <a href={/^https?:/.test(contact.website) ? contact.website : "https://" + contact.website} target="_blank" rel="noreferrer">Website</a>}
               <Link href={`/crm?contact=${contact.id}`}>Open record</Link>
+              <button type="button" className="dl-linkbtn" aria-expanded={tools} onClick={() => setTools(t => !t)}>{tools ? "Hide speed test" : "Speed test"}</button>
             </div>
           </div>
           <div className="dl-dial">
             <span className="dl-phone u-num">{contact.phone}</span>
             <a className="u-btn u-btn-go u-btn-lg dl-call-link" href={"tel:" + (contact.phone || "").replace(/[^+\d]/g, "")} onClick={() => noteLaunch()}>Call <kbd>C</kbd></a>
-            {contact.phone && <a className="u-btn u-btn-light dl-demo-text" href={smsHref(contact.phone, demoText({ firstName: playFirst, company: contact.company, niche: track === "detailing" ? "detailing" : nicheFor(contact.company, contact.notes, contact.niche), settingsLink: wsp.demoLink }).body)} title="Opens Messages with the demo clip filled in" onClick={e => { const body = decodeURIComponent((e.currentTarget.getAttribute("href") ?? "").split("body=")[1] ?? ""); void fetch("/api/contacts/texts", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ contactId: contact.id, direction: "outbound", body }) }).catch(() => {}); }}>Text the demo <kbd>D</kbd></a>}
           </div>
         </div>
 
         {scout && <ScoutBrief content={scout.content} updatedAt={scout.updatedAt} />}
         {audit !== undefined && <AuditCard content={audit?.content} auditId={audit?.id} contactId={contact.id} />}
-        <SpeedLoom contact={contact} firstName={playFirst} auditContent={audit?.content ?? null} bookingLink={wsp.bookingLink || null} />
+        {tools && <SpeedLoom contact={contact} firstName={playFirst} auditContent={audit?.content ?? null} bookingLink={wsp.bookingLink || null} />}
 
         <div className="dl-history">
           <span><b>Last touch</b>{last}</span>
@@ -564,6 +565,7 @@ export default function CallModePage() {
         <div className="dl-brief">
           {audit === undefined ? <p className="u-note">Loading research…</p> : brief ? <>
             {brief.verdict && <p className="dl-verdict">{clean(brief.verdict)}</p>}
+            <details className="dl-research"><summary>How to run the call, where they&apos;re losing jobs, what to watch for</summary>
             <div className="dl-cols">
               {brief.plan && <Block title="How to run the call" text={brief.plan} />}
               {brief.opps && <Block title="Where they're losing jobs" text={brief.opps} />}
@@ -574,6 +576,7 @@ export default function CallModePage() {
               <span title="Written by AI from public web research. Check anything important before you rely on it.">Research, check before quoting</span>
               <Link href={`/crm/audits/${audit!.id}`} style={{ textDecoration: "underline", textUnderlineOffset: 3 }}>Full report</Link>
             </div>
+            </details>
           </> : <div className="dl-noaudit">
             <p>No research on {who} yet. Know their gaps before you dial.</p>
             <Link className="u-btn" href={`/crm/audit?contact=${contact.id}`}>Research {who}</Link>
@@ -591,7 +594,7 @@ export default function CallModePage() {
                 onClick={() => pickOutcome(o)}>{OUTCOME_LABELS[o]}{KEYS[o] && <kbd>{KEYS[o]}</kbd>}</button>)}
             </div>)}
           </div>
-          <form className="dl-mail" onSubmit={e => { e.preventDefault(); void sendInfoMail(); }}>
+          {mailOpen && <form className="dl-mail" onSubmit={e => { e.preventDefault(); void sendInfoMail(); }}>
             <label className="u-note" htmlFor="dl-mail-to">Got their email? Send the info email from your Gmail:</label>
             <div className="dl-mail-row">
               <input id="dl-mail-to" className="u-field" type="email" placeholder="owner@theircompany.com" value={mail.to} onChange={e => setMail({ ...mail, to: e.target.value, msg: null })} />
@@ -601,9 +604,10 @@ export default function CallModePage() {
               <button type="submit" className="u-btn u-btn-light" disabled={mail.busy || !mail.to.trim()}>{mail.busy ? "Sending…" : "Send email"}</button>
             </div>
             {mail.msg && <p className={"u-flash" + (mail.msg.ok ? "" : " is-bad")} role="status">{mail.msg.text}</p>}
-          </form>
+          </form>}
           <div className="dl-nav">
             <span className="u-note">Keys: <kbd>C</kbd> call, <kbd>1</kbd>–<kbd>0</kbd> outcome, <kbd>←</kbd> <kbd>→</kbd> move</span>
+            <button type="button" className="dl-linkbtn" aria-expanded={mailOpen} onClick={() => setMailOpen(o => !o)}>{mailOpen ? "Hide email" : "Email them"}</button>
             <div style={{ display: "flex", gap: 6 }}>
               <button type="button" className="u-btn u-btn-bare" disabled={busy} onClick={() => void log("do_not_contact")}>Do not contact</button>
               <button type="button" className="u-btn u-btn-bare" disabled={index === 0 || !!picked} onClick={() => setIndex(i => Math.max(0, i - 1))}>Previous</button>
