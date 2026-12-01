@@ -165,3 +165,43 @@
 }
 
 .dw-line small.dw-late { color: var(--kx-c2410c); }
+
+/* Dec 1 (Attio): stage colors, deal facts panel, activity timeline, blue primary, flat card headers */
+html body .dw-page .u-sheet.dw-boxhead { border: 0; box-shadow: none; background: none; padding: 0; border-radius: 0; }
+html body .dw-page .dw-stage-chip { display: inline-flex; align-items: center; gap: 6px; height: 22px; padding: 0 9px; border: 1px solid var(--k-line2); border-radius: 999px; background: var(--k-card); font: 500 12.5px/1 var(--k-ff); color: var(--k-ink); white-space: nowrap; vertical-align: middle; }
+html body .dw-page .dw-stage-chip i { width: 7px; height: 7px; border-radius: 50%; background: var(--st); }
+html body .dw-page button.dw-stage.is-past .dw-tick { stroke: var(--st); }
+html body .dw-page button.dw-stage.is-on { box-shadow: 0 0 0 1px var(--k-line2), var(--k-sh-btn), inset 0 -2px 0 var(--st); }
+html body .dw-page button.dw-stage.is-on::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--st); }
+html body .dw-page .dw-pct i, html body .dw-page .dw-fact-pct i { background: var(--k-series-1); }
+html body .dw-page :is(button, a).dw-btn.dw-primary { background: var(--k-blue); }
+html body .dw-page :is(button, a).dw-btn.dw-primary:hover:not(:disabled) { background: var(--k-blue-ink); }
+html body .dw-page .dw-facts dl { margin: 0; display: grid; }
+html body .dw-page .dw-facts dl > div { display: grid; grid-template-columns: 116px minmax(0, 1fr); gap: 10px; padding: 7px 0; border-top: 1px solid var(--k-line); }
+html body .dw-page .dw-facts dl > div:first-child { border-top: 0; padding-top: 0; }
+html body .dw-page .dw-facts dt { font: 400 13px/20px var(--k-ff); color: var(--k-g3); }
+html body .dw-page .dw-facts dd { margin: 0; font: 400 13.5px/20px var(--k-ff); color: var(--k-ink); min-width: 0; overflow-wrap: anywhere; }
+html body .dw-page .dw-facts dd small { color: var(--k-g3); font-size: 12.5px; }
+html body .dw-page .dw-facts dd b { font-weight: 600; }
+html body .dw-page .dw-facts .dw-late { color: var(--k-red-ink); }
+html body .dw-page .dw-fact-pct { display: inline-flex; align-items: center; gap: 8px; }
+html body .dw-page .dw-fact-pct b { display: inline-block; width: 90px; height: 4px; border-radius: 2px; background: var(--k-line2); overflow: hidden; }
+html body .dw-page .dw-fact-pct i { display: block; height: 100%; }
+html body .dw-page .dw-line-act { position: relative; padding-left: 20px; border-top: 0; }
+html body .dw-page .dw-line-act::before { content: ""; position: absolute; left: 4px; top: 0; bottom: 0; width: 1px; background: var(--k-line2); }
+html body .dw-page .dw-box h2 + .dw-line-act::before { top: 6px; }
+html body .dw-page .dw-line-act:last-child::before { bottom: calc(100% - 14px); }
+html body .dw-page .dw-dot { position: absolute; left: 0; top: 13px; width: 9px; height: 9px; border-radius: 50%; background: var(--k-g4, #c9cbd0); box-shadow: 0 0 0 3px var(--k-card); }
+html body .dw-page .dw-box h2 + .dw-line-act .dw-dot { top: 5px; }
+html body .dw-page .is-email .dw-dot { background: var(--k-series-1); }
+html body .dw-page .is-call .dw-dot { background: var(--k-series-5); }
+html body .dw-page .is-meeting .dw-dot { background: var(--k-stage-meeting-booked); }
+html body .dw-page :is(.is-text, .is-sms) .dw-dot { background: var(--k-series-2); }
+/* On a phone the facts come first, then the work area, then the rest of the side panel. */
+@media (max-width: 900px) {
+  html body .dw-page .dw-grid { display: flex; flex-direction: column; }
+  html body .dw-page .dw-side { display: contents; }
+  html body .dw-page .dw-side > * { order: 2; }
+  html body .dw-page .dw-side > .dw-facts { order: 0; }
+  html body .dw-page .dw-grid > .dw-col:not(.dw-side) { order: 1; }
+}

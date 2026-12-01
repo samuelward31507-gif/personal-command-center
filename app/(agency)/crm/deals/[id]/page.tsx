@@ -1,7 +1,7 @@
 "use client";
 
 import { copyText } from "@/lib/copy";
-import { useCallback, useEffect, useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import { agreementDoc, docNumber, proposalDoc } from "@/lib/print-doc";
 import { DocFrame } from "../../../doc-frame";
 import Link from "next/link";
@@ -327,7 +327,7 @@ export default function DealWorkspacePage() {
       <div className="dw-id">
         <LogoOrAvatar name={contact?.company || deal.title} website={(contact as { website?: string | null } | null)?.website ?? null} size={44} />
         <div className="dw-id-text">
-          <div className="dw-title-row"><h2 className="dw-title">{contact?.company || deal.title}</h2><span className="lg-pill" data-tone={deal.stage === "won" ? "green" : deal.stage === "lost" ? "red" : "blue"}>{STAGE_LABELS[deal.stage as keyof typeof STAGE_LABELS] ?? deal.stage}</span></div>
+          <div className="dw-title-row"><h2 className="dw-title">{contact?.company || deal.title}</h2><span className="dw-stage-chip" style={{ ["--st" as string]: `var(--k-stage-${deal.stage.replace("_", "-")}, var(--k-g4))` }}><i aria-hidden="true" />{STAGE_LABELS[deal.stage as keyof typeof STAGE_LABELS] ?? deal.stage}</span></div>
           <div className="dw-meta">
             <span className="dw-meta-plan">{offer?.label ?? "Custom plan"}</span>
             {contact?.name && <span>{contact.name}</span>}
@@ -362,6 +362,7 @@ export default function DealWorkspacePage() {
         const state = s === deal.stage ? "is-on" : deal.stage !== "lost" && order < cur && s !== "lost" ? "is-past" : "";
         const exit = s === "lost" || s === "nurture";
         return <button data-variant="primary" key={s} className={"dw-stage " + state + (exit ? " is-exit" : "") + (s === "lost" && si > 0 ? " is-first-exit" : "")} disabled={!!saving || s === deal.stage}
+          style={{ ["--st" as string]: `var(--k-stage-${s.replace("_", "-")}, var(--k-g4))` }}
           onClick={() => {
             if (s === "won" && !confirm("Mark Won? Onboarding starts and payments are booked as expected, not paid.")) return;
             if (s === "lost") { const reason = prompt("Why was it lost?"); if (!reason) return; void patch({ stage: s, lostReason: reason }, "stage", "Moved to Lost."); return; }
@@ -522,6 +523,24 @@ export default function DealWorkspacePage() {
       </div>
 
       <div className="dw-col dw-side">
+        {(() => {
+          const close = deal.expectedCloseDate;
+          const closeIn = close ? Math.round((Date.parse(close.slice(0, 10) + "T12:00:00") - new Date().setHours(12, 0, 0, 0)) / 86400000) : null;
+          const sentAgo = deal.proposalSentAt ? Math.max(0, Math.round((Date.now() - Date.parse(deal.proposalSentAt)) / 86400000)) : null;
+          const lastTouch = ws.activity[0];
+          const rows: [string, React.ReactNode][] = [
+            ["Stage", <span key="s" className="dw-stage-chip" style={{ ["--st" as string]: `var(--k-stage-${deal.stage.replace("_", "-")}, var(--k-g4))` }}><i aria-hidden="true" />{STAGE_LABELS[deal.stage as keyof typeof STAGE_LABELS] ?? deal.stage}</span>],
+            ["Plan", offer?.label ?? "Custom plan"],
+            ["First-year value", <span key="v"><b className="u-num">{money(deal.setupFee + deal.monthlyFee * 12)}</b><small> {money(deal.setupFee)} + 12 × {money(deal.monthlyFee)}</small></span>],
+            ["Expected close", close ? <span key="c" className={closeIn != null && closeIn < 0 && !closed ? "dw-late" : undefined}>{dateLabel(close)}{closeIn != null && !closed ? <small> {closeIn < 0 ? `${-closeIn}d late` : closeIn === 0 ? "today" : `in ${closeIn}d`}</small> : null}</span> : <span className="dw-muted-i">Not set</span>],
+            ["Next step", deal.nextStep ? <span key="n">{deal.nextStep}{deal.nextStepAt ? <small> · {dateLabel(deal.nextStepAt)}</small> : null}</span> : <span className="dw-late">None set</span>],
+            ["Proposal", <span key="p">{PROPOSAL_COPY[deal.proposalStatus]}{sentAgo != null && deal.proposalStatus === "sent" ? <small> · {sentAgo === 0 ? "today" : `${sentAgo}d ago`}</small> : null}</span>],
+            ["Agreement", CONTRACT_COPY[deal.contractStatus]],
+            ["Discovery", <span key="d" className="dw-fact-pct"><b><i style={{ width: pct + "%" }} /></b>{pct}%</span>],
+            ["Last touch", lastTouch ? <span key="l">{dateLabel(lastTouch.at)}<small> · {lastTouch.channel}</small></span> : <span className="dw-muted-i">None yet</span>],
+          ];
+          return <section className="u-sheet dw-box dw-facts"><h2>Deal facts</h2><dl>{rows.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl></section>;
+        })()}
         {ws.project && <section className="u-sheet dw-box dw-win"><h2>Onboarding</h2><p><Link href="/crm/projects">{ws.project.name}</Link> · {ws.project.status.replace(/_/g, " ")}{ws.project.targetDate ? ` · launch ${dateLabel(ws.project.targetDate)}` : ""}</p></section>}
         {ws.contact && deal.stage !== "won" && <section className="u-sheet dw-box"><h2>Speed test &amp; Loom</h2><SpeedLoom contact={ws.contact} firstName={(ws.contact.name || "").trim().split(/\s+/)[0] || null} bookingLink={wsp.bookingLink || null} /></section>}
         {ws.audit && <section className="u-sheet dw-box"><div className="u-sheet dw-boxhead"><h2>Audit</h2><Link href={`/crm/audits/${ws.audit.id}`} className="dw-mini-link">Full report</Link></div><div className="dw-small dw-md"><Markdown text={ws.audit.verdict.replace(/^HYPOTHESIS:\s*/gim, "").slice(0, 700)} /></div>{ws.audit.upsells && deal.stage !== "won" && <><div className="dw-label">Later upsells</div><p className="dw-small">{ws.audit.upsells.replace(/\*\*/g, "").split("\n").slice(0, 3).join(" · ")}</p></>}</section>}
@@ -534,7 +553,7 @@ export default function DealWorkspacePage() {
         </section>}
         <section className="u-sheet dw-box"><h2>Meetings</h2>{ws.events.length ? ws.events.map(e => <div key={e.id} className="dw-line"><span>{e.title}</span><small>{new Date(e.startsAt).toLocaleString("en-US", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" })}</small></div>) : <p className="dw-muted">None yet.</p>}</section>
         <section className="u-sheet dw-box"><h2>Open tasks</h2>{ws.tasks.length ? ws.tasks.map(t => <div key={t.id} className="dw-line"><span title={t.title}>{t.title}</span><small className={t.due && new Date(t.due).getTime() < new Date().setHours(0, 0, 0, 0) ? "dw-late" : undefined}>{t.due ? dateLabel(t.due) : t.priority}</small></div>) : <p className="dw-muted">None.</p>}</section>
-        <section className="u-sheet dw-box"><h2>Call history</h2>{ws.activity.length ? ws.activity.map((a, i) => <div key={i} className="dw-line dw-line-act"><span><b>{a.outcome === "other" ? "Note" : a.outcome === "completed" ? (a.channel === "text" ? "Text sent" : "Done") : OUTCOME_LABELS[a.outcome as CallOutcome] ?? (a.outcome.charAt(0).toUpperCase() + a.outcome.slice(1).replace(/_/g, " "))}</b>{a.notes ? <em title={a.notes}>{a.notes.slice(0, 220)}</em> : null}</span><small>{dateLabel(a.at)}</small></div>) : <p className="dw-muted">No calls logged.</p>}</section>
+        <section className="u-sheet dw-box"><h2>Call history</h2>{ws.activity.length ? ws.activity.map((a, i) => <div key={i} className={"dw-line dw-line-act is-" + a.channel}><i className="dw-dot" aria-hidden="true" /><span><b>{a.outcome === "other" ? "Note" : a.outcome === "completed" ? (a.channel === "text" ? "Text sent" : "Done") : OUTCOME_LABELS[a.outcome as CallOutcome] ?? (a.outcome.charAt(0).toUpperCase() + a.outcome.slice(1).replace(/_/g, " "))}</b>{a.notes ? <em title={a.notes}>{a.notes.slice(0, 220)}</em> : null}</span><small>{dateLabel(a.at)}</small></div>) : <p className="dw-muted">No calls logged.</p>}</section>
       </div>
     </div>
   </div>;
