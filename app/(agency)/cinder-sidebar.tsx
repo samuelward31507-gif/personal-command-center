@@ -15,23 +15,23 @@ type Props = {
   onNavigate?: (key: string) => void;
 };
 
-// The Nov 24 design: three groups named for the job. Each tab has one job and one main action.
-const groups: [string, (readonly [string, string, string, string])[]][] = [
-  ["Sell", [["needs-you", "Today", "sun", "/crm/needs-you"], ["call", "Call", "phone", "/crm/call"], ["outbound", "Outbound", "send", "/crm/outbound"], ["contacts", "Prospects", "users", "/crm"], ["pipeline", "Deals", "dollar", "/crm/pipeline"]]],
-  ["Clients", [["client-success", "Clients", "check", "/crm/client-success"], ["finance", "Money", "money", "/crm/finance"]]],
-  ["Get better", [["content", "Content", "megaphone", "/crm/content"], ["practice", "Practice", "mic", "/crm/practice"], ["funnel", "Numbers", "chart", "/crm/funnel"]]],
-];
-// Folded into the tabs above (brief Part 4). Still reachable here until each tab carries them inside.
+// Dec 1, after Attio: daily tools with line icons first, then Records (colored tiles, the only color in the sidebar),
+// then Grow. Calendar and Ask Cinder move up from More because they are daily tools.
+const daily = [["needs-you", "Today", "sun", "/crm/needs-you"], ["call", "Call", "phone", "/crm/call"], ["outbound", "Outbound", "send", "/crm/outbound"],
+  ["calendar", "Calendar", "calendar", "/crm/calendar"], ["ask", "Ask Cinder", "spark", "/crm/ask"]] as const;
+// Records: [key, label, tile glyph, href, tile color]
+const records = [["contacts", "Prospects", "person", "/crm", "var(--k-blue)"], ["pipeline", "Deals", "dollar", "/crm/pipeline", "var(--k-series-8)"],
+  ["client-success", "Clients", "check", "/crm/client-success", "var(--k-series-4)"], ["finance", "Money", "cash", "/crm/finance", "var(--k-green)"]] as const;
+const grow = [["funnel", "Numbers", "chart", "/crm/funnel"], ["content", "Content", "megaphone", "/crm/content"], ["practice", "Practice", "mic", "/crm/practice"]] as const;
+// Still reachable under More until each tab carries them inside.
 const secondary = [
-  ["calendar", "Calendar", "calendar", "/crm/calendar"],
-  ["ask", "Ask Cinder", "spark", "/crm/ask"],
   ["leads", "Lead finder", "search", "/crm/leads"],
   ["preparation", "Research", "search", "/crm/preparation"],
   ["projects", "Delivery", "delivery", "/crm/projects"],
   ["reports", "Client reports", "doc", "/crm/reports"],
   ["groups", "Groups", "groups", "/crm/groups"],
 ] as const;
-const SECONDARY_PATHS = ["/crm/calendar", "/crm/ask", "/crm/leads", "/crm/groups", "/crm/partners", "/crm/tasks", "/crm/projects", "/crm/preparation", "/crm/audit", "/crm/reports", "/crm/operations", "/crm/workforce", "/crm/intelligence", "/crm/strategy"];
+const SECONDARY_PATHS = ["/crm/leads", "/crm/groups", "/crm/partners", "/crm/tasks", "/crm/projects", "/crm/preparation", "/crm/audit", "/crm/reports", "/crm/operations", "/crm/workforce", "/crm/intelligence", "/crm/strategy"];
 
 function ObjIcon({ name }: { name: string }) {
   const p: Record<string, React.ReactNode> = {
@@ -157,10 +157,11 @@ export default function CinderSidebar({ activeKey, mode, pathname = "/", onNavig
         </button>
       </div>
 
-      {groups.map(([g, items]) => <div key={g}>
-        <div className="cx-group">{g}</div>
-        <nav className="cx-nav" aria-label={g}>{items.map(([key, label, icon, href]) => link(key, label, href, <Icon name={icon} />))}</nav>
-      </div>)}
+      <nav className="cx-nav" aria-label="Daily">{daily.map(([key, label, icon, href]) => link(key, label, href, <Icon name={icon} />))}</nav>
+      <div className="cx-group">Records</div>
+      <nav className="cx-nav" aria-label="Records">{records.map(([key, label, glyph, href, color]) => link(key, label, href, <span className="cx-obj" style={{ background: color }}><ObjIcon name={glyph} /></span>))}</nav>
+      <div className="cx-group">Grow</div>
+      <nav className="cx-nav" aria-label="Grow">{grow.map(([key, label, icon, href]) => link(key, label, href, <Icon name={icon} />))}</nav>
 
       {!collapsed && <>
         <div className="cx-group">Favorites</div>

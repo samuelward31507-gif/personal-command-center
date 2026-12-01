@@ -38,13 +38,9 @@ html body .cx-item:active { background: var(--kx-eeeff1); }
 html body .cx-item.is-active { background: var(--kx-eeeff1); color: var(--kx-1c1d1f); }
 html body .cx-item.is-active .cx-icon { color: var(--kx-1c1d1f); }
 html body .cx-item:focus-visible { outline-offset: -2px; }
-/* Record icons drop their color tiles and read like every other icon */
-html body .cx-obj { background: transparent !important; box-shadow: none; margin-left: -1px; }
-html body .cx-obj svg { width: 16px; height: 16px; }
-html body .cx-obj svg [fill="#fff"] { fill: var(--kx-5d6674); }
-html body .cx-obj svg [stroke="#fff"] { stroke: var(--kx-5d6674); }
-html body .cx-item.is-active .cx-obj svg [fill="#fff"] { fill: var(--kx-1c1d1f); }
-html body .cx-item.is-active .cx-obj svg [stroke="#fff"] { stroke: var(--kx-1c1d1f); }
+/* Records keep Attio's colored tiles with a white glyph: the only color in the sidebar */
+html body .cx-obj { width: 16px; height: 16px; flex: 0 0 16px; border-radius: 4px; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .06); margin-left: 0; }
+html body .cx-obj svg { width: 11px; height: 11px; }
 html body .cx-group { height: 32px; margin-top: 16px; padding: 0 10px; font: 500 12px/16px var(--k-ff); letter-spacing: 0; color: var(--kx-5d6674); }
 html body .cx-fav-hint { margin: 2px 10px 0; font: 400 13px/18px var(--k-ff); color: var(--kx-5d6674); }
 html body .cx-more-nav { margin-top: 16px; }
@@ -259,13 +255,22 @@ html body .cx-side.is-collapsed .cx-count { display: none; }
    Nov 24 design (build brief Part 2) for Sam's CRM: 224px sidebar on the page grey, groups in mono caps,
    30px rows, counts in mono. Page tokens are the same as the client CRM (app/(client)/app/v5.css).
    ===================================================================================================== */
-html body .cx-side { --cx-w: 224px; padding: 18px 12px 14px; background: var(--kx-f6f7f9); border-right: 1px solid rgba(18,20,23,.08); }
-html body .cx-group { margin: 12px 8px 5px; padding: 0; height: auto; font: 500 10.5px/1.4 var(--k-mono, ui-monospace, "SF Mono", Menlo, monospace); letter-spacing: .08em; text-transform: uppercase; color: var(--kx-666c76); }
-html body .cx-item { height: 30px; color: var(--kx-4a4f57); font-size: 13px; }
-html body .cx-item:hover { background: var(--kx-f4f5f6); color: var(--kx-121417); }
-html body .cx-item.is-active { background: var(--kx-eef0f3); color: var(--kx-121417); }
-html body .cx-qa-btn { height: 32px; border-radius: 9px; background: transparent; box-shadow: inset 0 0 0 1px rgba(18,20,23,.08); color: var(--kx-666c76); font-size: 12.5px; }
-html body .cx-foot { border-top: 1px solid rgba(18,20,23,.08); padding-top: 10px; }
+/* Dec 1: Attio's sidebar. Daily tools with line icons, then Records with colored tiles, then Grow; sentence-case
+   group labels with a chevron, 30px rows in 14px, one white Quick actions box. */
+html body .cx-side { --cx-w: 240px; padding: 10px 10px 12px; background: var(--k-side); border-right: 1px solid var(--k-line); }
+html body .cx-group { display: flex; align-items: center; gap: 6px; margin: 14px 0 4px; padding: 0 8px; height: 24px; font: 500 12.5px/1 var(--k-ff); letter-spacing: 0; text-transform: none; color: var(--k-g3); }
+html body .cx-group::before { content: ""; width: 6px; height: 6px; margin: 0 2px 2px 1px; border-right: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor; transform: rotate(45deg); opacity: .8; }
+html body .cx-item { height: 30px; padding: 0 8px; gap: 10px; border-radius: 6px; color: var(--k-g1); font: 500 14px/1 var(--k-ff); letter-spacing: -.01em; }
+html body .cx-item .cx-icon { color: var(--k-g3); }
+html body .cx-item:hover { background: var(--k-hover); color: var(--k-ink); }
+html body .cx-item.is-active { background: var(--k-sel); color: var(--k-ink); }
+html body .cx-item.is-active .cx-icon { color: var(--k-ink); }
+html body .cx-qa { margin: 2px 0 10px; }
+html body .cx-qa-btn { height: 30px; padding: 0 8px; border-radius: 7px; background: var(--k-card); box-shadow: inset 0 0 0 1px var(--k-line2); color: var(--k-g1); font: 500 13.5px/1 var(--k-ff); }
+html body .cx-kbd { padding: 1px 4px; border-radius: 4px; background: var(--k-wash); box-shadow: inset 0 0 0 1px var(--k-line2); font: 500 11px/1.3 var(--k-ff); color: var(--k-g3); }
+html body .cx-count { font: 500 12.5px/1 var(--k-ff); color: var(--k-g3); }
+html body .cx-count.cx-count-hot { color: var(--k-red-ink); }
+html body .cx-foot { border-top: 1px solid var(--k-line); padding-top: 10px; }
 
 /* Nov 24 design, every sales screen: the page sits on the grey, the header is the brief's (30px title, one plain sentence,
    a hairline under it), buttons are pills with one ink primary, sections and tables sit on white cards. */
