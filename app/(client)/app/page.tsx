@@ -13,6 +13,8 @@ import "../../../site/design-tokens.css";
 import "./kit.css";
 import "./setup.css";
 import { Av, Head, ShellCtx, type View } from "./kit";
+import { ActivityLog as RecordActivity, TasksSection } from "./records";
+import { ActivityLog as CinderActivity } from "./automation-activity";
 import { Assist } from "./assist";
 import { Wordmark } from "../brand";
 import { QuotesScreen, QuoteEditor } from "./quotes";
@@ -177,7 +179,7 @@ function SignIn({ onIn, onDemo }: { onIn: () => void; onDemo: () => void }) {
 type Open = { kind: "record"; id: string; ask?: "quoted" | "won"; view?: "activity" | "job"; draft?: string } | { kind: "thread"; id: string } | { kind: "quote"; id: string } | null;
 // Five places. Everything else is a view inside one of them: Quotes and Customers under Jobs, Plans and Numbers under Money,
 // Sam, Help and moving in under Settings. Quick search (⌘K) reaches all of it.
-const SECTIONS: { k: Tab; l: string; ic: string; c?: string }[] = [{ k: "today", l: "Today", ic: "home" }, { k: "inbox", l: "Inbox", ic: "chat" }, { k: "calendar", l: "Calendar", ic: "cal" }, { k: "numbers", l: "Numbers", ic: "bars" },
+const SECTIONS: { k: Tab; l: string; ic: string; c?: string }[] = [{ k: "today", l: "Today", ic: "home" }, { k: "inbox", l: "Inbox", ic: "chat" }, { k: "calendar", l: "Calendar", ic: "cal" }, { k: "numbers", l: "Numbers", ic: "bars" }, { k: "tasks", l: "Tasks", ic: "check" }, { k: "activity", l: "Activity", ic: "bell" },
   { k: "jobs", l: "Jobs", ic: "jobs", c: "#f2780c" }, { k: "quotes", l: "Quotes", ic: "quote", c: "#e5a400" }, { k: "customers", l: "Customers", ic: "users", c: "#266df0" }, { k: "invoices", l: "Money", ic: "dollar", c: "#22a35a" }, { k: "plans", l: "Service plans", ic: "clock", c: "#e0447c" }, { k: "growth", l: "Growth", ic: "star", c: "#7453cc" }, { k: "team", l: "Team", ic: "users", c: "#e5484d" }];
 const MOD_OF: Partial<Record<Tab, string>> = { inbox: "front", calendar: "calendar", quotes: "quotes", invoices: "money", plans: "after", growth: "after", team: "team" };
 export const PLACE_COLOR: Partial<Record<Tab, string>> = Object.fromEntries(SECTIONS.filter(s => s.c).map(s => [s.k, s.c!]));
@@ -371,6 +373,8 @@ export default function CinderApp() {
   else if (tab === "quotes") page = <QuotesScreen d={d} go={go} wide={wide} biz={biz} />;
   else if (tab === "calendar") page = <CalendarScreen d={d} biz={biz} project={project} api={api} toast={toast} reload={reload} go={go} wide={wide} />;
   else if (tab === "invoices") page = <MoneyScreen d={d} go={go} wide={wide} biz={biz} project={project} api={api} toast={toast} reload={reload} />;
+  else if (tab === "tasks") page = <div className="k-page"><Head title="Tasks" icon="check" sub="The office's to-dos, across every job" /><div className="k-body"><TasksSection ctx={{ d, project, api, toast, reload }} go={go} /></div></div>;
+  else if (tab === "activity") page = <div className="k-page"><Head title="Activity" icon="bell" sub="Everything that happened in the business, newest first" /><div className="k-body"><CinderActivity events={d.automationActivity} go={go} /><RecordActivity ctx={{ d, project, api, toast, reload }} go={go} /></div></div>;
   else if (tab === "numbers") page = <ReportsScreen d={d} biz={biz} go={go} project={project} api={api} toast={toast} reload={reload} onWinback={() => setSheet("winback")} />;
   else if (tab === "system") page = <>
     {needsSetup && <div className="pad"><div className="k-setup-resume k-box">
@@ -399,7 +403,7 @@ export default function CinderApp() {
           return <button key={s.k} type="button" className={"k-ri" + (on ? " on" : "")} aria-current={on ? "page" : undefined} onClick={() => goTab(s.k)}>
             {s.c ? <span className="k-obj" style={{ background: s.c }}><Icon name={s.ic} size={11} /></span> : <Icon name={s.ic} size={16} />}<span>{s.l}</span>{n ? <em className={s.k === "inbox" ? "hot" : ""}>{n}</em> : null}</button>; };
         const groups = [
-          { title: "Workspace", items: places.filter(s => ["today", "inbox", "calendar", "numbers"].includes(s.k)) },
+          { title: "Workspace", items: places.filter(s => ["today", "inbox", "calendar", "numbers", "tasks", "activity"].includes(s.k)) },
           { title: "Records", items: places.filter(s => ["jobs", "quotes", "customers", "invoices"].includes(s.k)) },
           { title: "Operations", items: places.filter(s => ["plans", "growth", "team"].includes(s.k)) },
         ];
