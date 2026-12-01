@@ -1,0 +1,70 @@
+/* ============ /custom-agents (prefix xag, xgs) ============ */
+.xag-hv .cxa-win{box-shadow:0 40px 90px -50px rgba(23,24,26,.4)}
+.xag-hb{display:grid;grid-template-columns:minmax(0,1fr) 170px;gap:12px;padding:2px}
+.xag-run{border:1px solid #eceef1;border-radius:10px;background:#fff;padding:14px}
+.xag-rh{display:flex;justify-content:space-between;align-items:flex-start;padding-bottom:12px;border-bottom:1px solid #f2f3f5}.xag-rh p{margin:0;font-size:11px;color:#8a8d93}.xag-rh b{font-size:14px}
+.xag-sts{position:relative;padding:6px 0}.xag-sts:before{content:"";position:absolute;left:58px;top:20px;bottom:20px;width:1px;background:#e6e8eb}
+.xag-st{position:relative;display:grid;grid-template-columns:40px 28px 1fr;gap:8px;align-items:start;padding:9px 0}
+.xag-st em{font-style:normal;font:500 11px "Geist Mono",monospace;color:#a3a6ab;padding-top:6px}.xag-st i{display:grid;place-items:center;width:28px;height:28px;border-radius:8px;background:#fff;box-shadow:0 0 0 1px #e6e8eb}
+.xag-st b{display:block;font-size:13px}.xag-st span{font-size:12px;color:#55585e}
+.xag-st.w i{background:#fdf2e6;box-shadow:0 0 0 1px #f6dcb8;animation:xagP 1.6s ease-in-out infinite}@keyframes xagP{50%{box-shadow:0 0 0 5px rgba(240,160,1,.18)}}
+.xag-ap{margin-top:6px;padding:12px;border-radius:10px;background:#17181a;color:#fff}.xag-ap p{margin:0 0 10px;font-size:12.5px;color:rgba(255,255,255,.7)}
+.xag-ap div{display:flex;gap:6px}.xag-ap u{text-decoration:none;padding:7px 11px;border-radius:7px;background:rgba(255,255,255,.1);font-size:12px}.xag-ap u.y{background:#1a9f4f;font-weight:600}
+.xag-meta{display:flex;flex-direction:column;gap:8px}.xag-meta div{padding:11px;border-radius:10px;border:1px solid #eceef1;background:#fff}.xag-meta span{display:block;font-size:11px;color:#8a8d93}.xag-meta b{font-size:12.5px;font-weight:500}
+.xag-se{border-top:1px solid var(--ln);border-bottom:1px solid var(--ln);background-color:#fff;background-image:radial-gradient(#d9dce1 1px,transparent 1.2px);background-size:18px 18px}
+.xag-sei{padding:120px 0;text-align:center}.xag-stt{max-width:900px;margin:0 auto;font:400 clamp(28px,3.3vw,44px)/1.18 "Instrument Serif",Georgia,serif;color:#17181a}.xag-stt span{color:#9a9ea5}
+.xag-tags{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:30px}.xag-tags u{text-decoration:none;padding:7px 12px;border-radius:999px;background:#fff;box-shadow:0 0 0 1px #e6e8eb;font-size:13px;color:#55585e}
+.xag-k{margin:0 0 14px;font:500 12px "Geist Mono",monospace;color:rgba(255,255,255,.45)}
+.xag-l{background:#0f1012;color:#fff}.xag-li{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:60px;align-items:center;padding:110px 0}
+.xag-lt h2{margin:0;font-size:clamp(30px,3.2vw,44px);line-height:1.08;letter-spacing:-.03em;font-weight:600}.xag-lt>p:last-child{margin:14px 0 0;font-size:16px;line-height:1.55;color:rgba(255,255,255,.58)}
+.xag-lv{display:grid;grid-template-columns:1fr 1fr;gap:26px;align-items:center}
+.xag-ring{position:relative;aspect-ratio:1;border-radius:50%;border:1.5px dashed #1a9f4f;display:flex;flex-direction:column;justify-content:center;gap:8px;padding:0 34px;background:radial-gradient(circle,rgba(26,159,79,.1),transparent 70%)}
+.xag-ring>p{margin:0 0 4px;text-align:center;font:500 11.5px "Geist Mono",monospace;color:#8fe3ae}
+.xag-in{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:9px;background:#16181c;box-shadow:inset 0 0 0 1px rgba(255,255,255,.08);font-size:13px;opacity:0;transform:scale(.95);transition:opacity .4s,transform .4s}
+.xag-lv.xjz-seen .xag-in{opacity:1;transform:none}.xag-lv.xjz-seen .i1{transition-delay:.15s}.xag-lv.xjz-seen .i2{transition-delay:.3s}.xag-lv.xjz-seen .i3{transition-delay:.45s}
+.xag-outs{display:flex;flex-direction:column;gap:14px}
+.xag-out{position:relative;display:grid;grid-template-columns:34px 1fr;gap:4px 10px;align-items:center;padding:14px;border-radius:14px;background:#16181c;box-shadow:inset 0 0 0 1px rgba(240,160,1,.3);opacity:0;transform:translateX(10px);transition:opacity .5s .7s,transform .5s .7s}
+.xag-out:before{content:"";position:absolute;right:100%;top:50%;width:26px;border-top:1.5px dashed rgba(240,160,1,.6)}
+.xag-lv.xjz-seen .xag-out{opacity:1;transform:none}
+.xag-gate{grid-row:span 2;display:grid;place-items:center;width:34px;height:34px;border-radius:10px;background:rgba(240,160,1,.15)}
+.xag-out span{font-size:14px;font-weight:500}.xag-out em{font-style:normal;font-size:12px;color:#ffd27a}
+.xag-so .ak-sop{background:#f6f7f8;display:flex;flex-direction:column;justify-content:center;padding:28px}
+.xgs{display:flex;flex-direction:column;gap:10px}
+.xgs-c{padding:14px 16px;border-radius:14px;background:#fff;box-shadow:0 0 0 1px #eceef1;opacity:.2;transform:translateY(6px);transition:opacity .5s,transform .5s}
+.sk0 .xgs-k0,.sk1 .xgs-k1,.sk2 .xgs-k2,.sk3 .xgs-k3,.sk4 .xgs-k4{opacity:1;transform:none}
+.xgs-c>p{margin:0 0 8px;font-size:11.5px;color:#8a8d93}.xgs-c>b{display:block;font:400 18px/1.35 "Instrument Serif",Georgia,serif}
+.xgs-rl{display:flex;gap:10px;align-items:center;padding:6px 0;border-top:1px solid #f2f3f5;font-size:13px}.xgs-rl span{width:50px;padding:2px 0;border-radius:6px;text-align:center;font-size:11px;font-weight:500}
+.xgs-rl .y{background:#e8f6ec;color:#1a7f37}.xgs-rl .n{background:#fdecec;color:#b3262c}.xgs-rl .a{background:#fdf2e6;color:#a06500}
+.xgs-tl{display:flex;flex-wrap:wrap;gap:6px}.xgs-tl u{text-decoration:none;padding:5px 10px;border-radius:7px;background:#eef3fe;color:#1b4fb8;font-size:12px}
+.xgs-ts{display:flex;justify-content:space-between;padding:6px 0;border-top:1px solid #f2f3f5;font-size:13px}.xgs-ts em{font-style:normal;font-size:11px;padding:2px 8px;border-radius:6px;background:#e8f6ec;color:#1a7f37}
+.xgs-dk{background:#17181a!important;color:#fff}.xgs-dk>p{color:#8fe3ae!important}.xgs-dk>span{display:block;margin-top:6px;font-size:12.5px;color:rgba(255,255,255,.6)}
+.xgs-sw{display:flex;justify-content:space-between;align-items:center}.xgs-sw b{font-size:14px}.xgs-sw i,.xag-tg{position:relative;width:30px;height:17px;border-radius:9px;background:#d9dce1}.xgs-sw i:after,.xag-tg:after{content:"";position:absolute;left:2px;top:2px;width:13px;height:13px;border-radius:50%;background:#fff}
+.xgs-sw i.on,.xag-tg.on{background:#1a9f4f}.xgs-sw i.on:after,.xag-tg.on:after{left:15px}
+.xgs-ex{margin:2px 0 0;font-size:11px;color:#a3a6ab}
+.xag-ch{border-bottom:1px solid var(--ln)}.xag-chi{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:60px;padding:110px 0}
+.xag-chp{margin:18px 0 0;max-width:360px;font:400 22px/1.3 "Instrument Serif",Georgia,serif;color:#55585e}
+.xag-cr{display:grid;grid-template-columns:1fr 30px 1fr;gap:14px;align-items:center;padding:18px 0;border-bottom:1px solid var(--ln);font-size:15px}
+.xag-cr span{color:#8a8d93;text-decoration:line-through;text-decoration-color:#d9dce1}.xag-cr i{font-style:normal;color:#266df1}.xag-cr b{font-weight:500}
+.xag-chd{font:500 11.5px "Geist Mono",monospace}.xag-chd span{text-decoration:none}.xag-chd b{color:#1a7f37;font-weight:500}
+.xag-d{background:#0f1012;color:#fff}.xag-di{padding:110px 0}
+.xag-di h2{margin:0;font-size:clamp(30px,3.2vw,44px);line-height:1.08;letter-spacing:-.03em;font-weight:600}
+.xag-dg{display:grid;grid-template-columns:repeat(4,1fr);margin-top:44px;border-top:1px solid rgba(255,255,255,.1);border-left:1px solid rgba(255,255,255,.1)}
+.xag-cc{padding:24px;border-right:1px solid rgba(255,255,255,.1);border-bottom:1px solid rgba(255,255,255,.1)}
+.xag-cc i{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:10px;background:rgba(255,255,255,.06)}
+.xag-if{margin:18px 0 2px;font:500 11px "Geist Mono",monospace;color:rgba(255,255,255,.35)}.xag-cc b{display:block;font-size:15px}.xag-cc p:last-child{margin:6px 0 0;font-size:13.5px;line-height:1.5;color:rgba(255,255,255,.55)}
+.xag-dec{border-bottom:1px solid var(--ln);background:linear-gradient(180deg,#fff 0,#f3efff 70%,#fff 100%)}
+.xag-deci{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:56px;align-items:start;padding:110px 0}
+.xag-nds{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:36px}
+.xag-nd{padding:20px;border-radius:14px;background:#fff;box-shadow:0 0 0 1px #eceef1}.xag-nd.k{background:#17181a;color:#fff;box-shadow:none}
+.xag-nd b{display:block;margin-bottom:10px;font-size:15px}.xag-nd p{margin:0;padding:8px 0;border-top:1px solid #f2f3f5;font-size:13.5px;color:#55585e}.xag-nd.k p{border-color:rgba(255,255,255,.1);color:rgba(255,255,255,.7)}
+.xag-set{padding:20px;border-radius:18px;background:#fff;box-shadow:0 0 0 1px #e6e8eb,0 40px 80px -50px rgba(60,40,140,.45)}
+.xag-sh{display:flex;justify-content:space-between;align-items:center;padding-bottom:12px;border-bottom:1px solid #f2f3f5}.xag-sh b{font-size:15px}
+.xag-sl{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:14px 0;border-bottom:1px solid #f2f3f5;font-size:13px}.xag-sl>span{color:#55585e;white-space:nowrap}.xag-sl em{font-style:normal;font-weight:500;text-align:right}
+.xag-chips,.xag-ppl{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:5px}.xag-chips u{text-decoration:none;padding:5px 9px;border-radius:7px;box-shadow:inset 0 0 0 1px #e6e8eb;font-size:12px;color:#8a8d93}
+.xag-chips u.on{background:#f3efff;color:#5b45b8;box-shadow:inset 0 0 0 1px #d9d1fb}
+.xag-sn{margin:14px 0 0;font-size:12.5px;color:#8a8d93}
+@media(max-width:860px){.xag-hb,.xag-li,.xag-lv,.xag-chi,.xag-deci,.xag-nds{grid-template-columns:1fr}.xag-meta{display:none}.xag-sei{padding:70px 0}
+.xag-li,.xag-chi,.xag-deci{gap:30px;padding:70px 0}.xag-out:before{display:none}.xag-dg{grid-template-columns:1fr 1fr}.xag-ring{max-width:320px;margin:0 auto}}
+.xag-h .ak-hsi{grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr)}
+.xag-hb{grid-template-columns:1fr}.xag-meta{flex-direction:row}.xag-meta div{flex:1}
+.xag-meta{display:none}.xag-run{overflow:hidden}
