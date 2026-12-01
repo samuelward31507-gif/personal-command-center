@@ -126,7 +126,7 @@ export default function PipelinePage(){
       {d.stage==="won"&&d.agreementStatus==="active"&&<button className="u-btn u-btn-bare" onClick={()=>void endAgreement(d)}>End agreement</button>}
      </td>
     </tr>)}
-   </tbody></table></div>}
+   </tbody><tfoot className="u-tfoot"><tr><td><b>{listRows.length}</b> {listRows.length===1?"deal":"deals"}</td><td/><td/><td/><td className="is-num">Sum <b>{money(listRows.reduce((a,d)=>a+d.monthlyFee,0))}</b></td><td className="is-num">Sum <b>{money(listRows.reduce((a,d)=>a+d.setupFee,0))}</b></td><td/></tr></tfoot></table></div>}
   </>}
 
   {show&&<div className="u-scrim" role="presentation" onMouseDown={e=>{if(e.target===e.currentTarget)setShow(false)}}>

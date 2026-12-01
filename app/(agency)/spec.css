@@ -289,6 +289,10 @@ html body .crm-shell-main, html body .main-panel { background: var(--k-bg); }
 html body .crm-shell-main > .topbar { display: none; }
 html body .u-page > .u-head { padding: 18px 24px 14px; border-bottom: 1px solid var(--k-line); background: transparent; align-items: center; }
 html body .ct-page.u-page > .ct-bar { margin-top: 0 !important; }
+/* Attio's calculation row under a table: count on the left, sums under the money columns */
+html body .u-page table.u-table tfoot.u-tfoot td { height: 34px; padding: 0 10px; border-right: 1px solid var(--k-line); border-bottom: 0; font: 400 12.5px/1 var(--k-ff); color: var(--k-g3); background: var(--k-card); }
+html body .u-page table.u-table tfoot.u-tfoot td:last-child { border-right: 0; }
+html body .u-page table.u-table tfoot.u-tfoot b { font-weight: 500; color: var(--k-ink); font-variant-numeric: tabular-nums; }
 @media (max-width: 767px) { html body .u-page > .u-head { padding: 64px 16px 16px; } html body .u-page h1.u-title { font-size: 20px; line-height: 26px; } }
 html body .u-page h1.u-title { font: 600 20px/1.2 var(--k-ff); letter-spacing: -.015em; color: var(--k-ink); }
 html body .u-page h1.u-title .u-dim, html body .u-page .u-sub { font: 400 14px/1.45 var(--k-ff); color: var(--k-g2); }
