@@ -277,7 +277,7 @@ export function MoneyScreen({ d, go, wide, biz, project, api, toast, reload }: {
   const catRows = [...cats].sort((a, b) => b[1] - a[1]), catMax = Math.max(1, ...catRows.map(c => c[1]));
   const lastPay = [...in30].sort((a, b) => a.paid_on.localeCompare(b.paid_on)).at(-1);
   const owers = (() => { const by = new Map<string, { name: string; owed: number; late: boolean; id: string }>(); for (const i of open) { const k = i.customer || i.phone; const e = by.get(k) ?? { name: i.customer || fmtPhone(i.phone), owed: 0, late: false, id: i.id }; e.owed += balanceOf(i); e.late ||= overdue(i.status, i.due_on, today); by.set(k, e); } return [...by.values()].sort((a, b) => b.owed - a.owed); })();
-  const AGE_C = ["var(--k-t4)", "var(--k-amber)", "var(--k-red)", "var(--k-red-ink)", "#8f2226"];
+  const AGE_C = ["var(--k-blue)", "var(--k-amber)", "var(--k-red)", "var(--k-red-ink)", "#8f2226"];
   const method = (m: string) => PAY_METHODS.find(x => x[0] === m)?.[1].split(",")[0] ?? "";
   return <div className="k-page k-money">
     <Head title="Money" icon="dollar" color="#266df0" sub={fresh ? "No invoices yet" : outstanding ? `${usd(outstanding)} owed to you${late.length ? `, ${usd(lateAmt)} past due` : ", none late"}` : "Nothing owed. Everything is paid"} actions={<>
