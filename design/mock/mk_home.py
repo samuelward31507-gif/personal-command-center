@@ -504,10 +504,11 @@ HERO = ('<section class="hm"><div class="w hm-t"><a class="hm-p" href="/free-aud
         '<div class="hm-g"><div class="hm-l"><p>Seven parts of the business</p>%s</div>'
         '<div class="hm-m"><div class="hm-v on" data-sc="0" data-s="-1" data-f="-1"><div class="hm-h"><div><h2>Where the jobs went</h2><p>100 leads in the last 30 days. 34 became paid jobs.</p></div><span>[Audit complete]</span></div>%s</div>@@VIEWS@@</div>'
         '<div class="hm-r"><p>Fix first</p>%s</div></div>'
-        '</div></div>@@SAT@@</div></div></section>'
+        '@@CB@@</div></div>@@SAT@@</div></div></section>'
         % (CAL, ''.join('<div class="%s" style="--k:%d"><span>%s</span><b class="%s">%s</b></div>' % ('on' if on else '', k, a, 'f' if b == 'Fine' else '', b) for k, (a, b, on) in enumerate(_HM_SIDE)),
            _hm_chart(), ''.join('<div style="--k:%d"><span>%s</span><b>%s</b><em>%s</em><u>%s</u></div>' % (k, a, c, b, d) for k, (a, b, c, d) in enumerate(_HM_FIND))))
 HERO = HERO.replace('@@SAT@@', '')
+HERO = HERO.replace('@@CB@@', '<div class="hm-cb"><button type="button" class="hm-pp" aria-label="Pause the walkthrough"><i></i></button>%s<span class="hm-cbx">Example business, sample data</span></div>' % ''.join('<button type="button" class="hm-ch" data-k="%d"><span>%s</span><u><i></i></u></button>' % (k, t) for k, t in enumerate(['The audit', 'Front desk', 'Calendar', 'Quotes', 'Money'])))
 HERO = HERO.replace('@@MARK@@', mark)
 # the window walks through the fixes on its own: each screen shows the leak the audit found, then the system handling it, step by step
 def _hm_view(n, side, find, tag, title, figure, body, fix):
@@ -803,6 +804,9 @@ transform:matrix(calc(1 - .296*var(--t)),calc(.278*var(--t)),calc(-.704*var(--t)
 .hm{overflow:visible;overflow-x:clip}.hm-x .hm-s{width:min(1640px,calc(100vw - 64px))}
 .hm-q{display:none}
 .hm-x.sp-live{height:132vh}.hm-x.sp-live .hm-y{position:sticky;top:0;height:100vh;display:flex;align-items:flex-start;justify-content:center;padding-top:clamp(84px,12vh,130px);box-sizing:border-box}
+.hm-y{pointer-events:none}.hm-y .hm-w{pointer-events:auto}
+.hm-cb{display:flex;align-items:center;gap:6px;padding:10px 16px;border-top:1px solid rgba(23,24,26,.08);background:#fafbfc}.hm-pp{flex:none;width:28px;height:28px;border:0;border-radius:50%;background:#17181a;cursor:pointer;display:grid;place-items:center;margin-right:8px}.hm-pp i{display:block;width:8px;height:10px;border-left:2.5px solid #fff;border-right:2.5px solid #fff;box-sizing:border-box}.hm-pp.off i{width:0;height:0;border:0;border-left:9px solid #fff;border-top:5.5px solid transparent;border-bottom:5.5px solid transparent;margin-left:2px}.hm-ch{flex:1;appearance:none;border:0;background:none;padding:4px 6px;text-align:left;font:inherit;cursor:pointer;color:#8a8f98}.hm-ch span{display:block;font-size:12px;font-weight:500;margin-bottom:6px;transition:color .3s}.hm-ch.on span{color:#17181a}.hm-ch:hover span{color:#17181a}.hm-ch u{display:block;height:3px;border-radius:2px;background:rgba(23,24,26,.1);overflow:hidden}.hm-ch u i{display:block;height:100%;background:#17181a;transform-origin:left;transform:scaleX(var(--f,0));transition:transform 1.05s linear}.hm-ch:focus-visible,.hm-pp:focus-visible{outline:2px solid #266df0;outline-offset:2px}.hm-cbx{flex:none;margin-left:10px;font:10.5px/1 ui-monospace,Menlo,monospace;color:#a2a7af}@media (max-width:860px){.hm-ch span{display:none}.hm-cbx{display:none}}
+.hm-t .cta .btn{padding:15px 26px;font-size:16px;border-radius:12px}.hm-t .cta .btn:not(.q){box-shadow:0 10px 24px -10px rgba(23,24,26,.55)}.hm-t .cta .btn:not(.q):hover{transform:translateY(-1px)}
 .hm-x.sp-live .hm-s{padding-bottom:0}.hm-x.sp-live .hm-w{transform:scale(calc(1 - min(var(--p,0)*2,1)*.2));transform-origin:50% 45%}
 .hm-x.sp-live .hm-q{--e:clamp(0,calc((var(--p,0) - var(--s))*5),1);display:block;position:absolute;z-index:3;width:clamp(230px,17.5vw,300px);border-radius:4px;background:#fff;box-shadow:0 0 0 1px var(--ink);opacity:var(--e);font-size:13px}
 .hm-q.q1{--s:.04;left:max(24px,calc(50% - 800px));top:15vh;transform:translate(calc((1 - var(--e))*140px),calc((1 - var(--e))*40px))}
@@ -1563,20 +1567,25 @@ def mono(text):
 JS += r"""
 [].forEach.call(document.querySelectorAll('.hm-x,[data-live]'),function(x){
 var gr=[].slice.call(x.querySelectorAll('[data-sc]')),at=[].slice.call(x.querySelectorAll('[data-at],[data-hd]'));if(!at.length)return;
+var cbs=[].slice.call(x.querySelectorAll('.hm-ch')),pp=x.querySelector('.hm-pp'),paused=false;
 var vs=[].slice.call(x.querySelectorAll('.hm-v')),sd=[].slice.call(x.querySelectorAll('.hm-l div')),fr=[].slice.call(x.querySelectorAll('.hm-r div')),sc=0,st=0,vis=true,n=1;
 var len=(x.getAttribute('data-live')||'4,7,7,7,7').split(',').map(Number);
 gr.forEach(function(g){n=Math.max(n,+g.getAttribute('data-sc')+1)});
 at.forEach(function(e){var g=e.closest('[data-sc]');e._s=g?+g.getAttribute('data-sc'):-1;e._a=+(e.getAttribute('data-at')||e.getAttribute('data-hd'));e._z=e.hasAttribute('data-to')?+e.getAttribute('data-to'):99});
 function type(el){var t=el.getAttribute('data-ty'),k=0;clearTimeout(el._t);el.textContent='';(function f(){k+=2;el.textContent=t.slice(0,k);if(k<t.length)el._t=setTimeout(f,22)})()}
-function draw(fresh){gr.forEach(function(g){g.classList.toggle('on',+g.getAttribute('data-sc')===sc)});
+function upd(){cbs.forEach(function(b,j){var L=len[j]||len[len.length-1];b.classList.toggle('on',j===sc);b.style.setProperty('--f',j<sc?1:j>sc?0:Math.min(1,st/L))})}
+function draw(fresh){upd();gr.forEach(function(g){g.classList.toggle('on',+g.getAttribute('data-sc')===sc)});
 at.forEach(function(e){var on=(e._s<0||e._s===sc)&&st>=e._a&&st<e._z,was=e.classList.contains('in');e.classList.toggle('in',on);if(on&&!was){var t=e.hasAttribute('data-ty')?e:e.querySelector('[data-ty]');if(t)type(t)}});
 if(fresh&&vs.length){var v=vs[sc],s=+v.getAttribute('data-s'),f=+v.getAttribute('data-f');sd.forEach(function(d,j){d.classList.toggle('on',j===s)});fr.forEach(function(d,j){d.classList.toggle('hi',j===f)});
 var h=v.querySelector('h2[data-ty]');if(h)type(h)}}
 x.classList.add('live');
 var q=/[?&]view=(\d)(?:&step=(\d))?/.exec(location.search);if(q){sc=Math.min(+q[1],n-1);st=q[2]?+q[2]:9;draw(true);return}
 var fm=(x.getAttribute('data-from')||'0,0').split(',').map(Number);st=fm[0];
-draw(true);if('IntersectionObserver' in window)new IntersectionObserver(function(e){vis=e[0].isIntersecting}).observe(x);
-setInterval(function(){if(!vis||document.hidden)return;st++;if(st>(len[sc]||len[len.length-1])){sc=(sc+1)%n;st=fm[1]||0;draw(true)}else draw(false)},1050)});
+draw(true);cbs.forEach(function(b,j){b.addEventListener('click',function(){sc=j;st=fm[1]||0;draw(true)})});
+if(pp)pp.addEventListener('click',function(){paused=!paused;pp.classList.toggle('off',paused);pp.setAttribute('aria-label',paused?'Play the walkthrough':'Pause the walkthrough')});
+if(matchMedia('(prefers-reduced-motion: reduce)').matches){paused=true;if(pp)pp.classList.add('off')}
+if('IntersectionObserver' in window)new IntersectionObserver(function(e){vis=e[0].isIntersecting}).observe(x);
+setInterval(function(){if(!vis||document.hidden||paused)return;st++;if(st>(len[sc]||len[len.length-1])){sc=(sc+1)%n;st=fm[1]||0;draw(true)}else draw(false)},1050)});
 """
 JS += r"""
 [].forEach.call(document.querySelectorAll('[data-count]'),function(e){var to=+e.getAttribute('data-count'),pre=e.getAttribute('data-pre')||'',suf=e.getAttribute('data-suf')||'',done=false;
