@@ -1,0 +1,122 @@
+/* The public site uses warm paper, ink and the Cinder mark. Product screenshots keep their own colors. */
+.marketing {
+  --bg: #faf8f3;
+  --bg-2: #f1eee6;
+  --card: #fffdf9;
+  --text: #23251f;
+  --text-2: #494a41;
+  --text-3: #535449;
+  --text-4: #616155;
+  --head-2: var(--text-2);
+  --line: #ded9ce;
+  --line-2: #c9c3b6;
+  --blue: #713e2c;
+  --shadow: none;
+  --shadow-lg: none;
+  background: var(--bg);
+}
+.marketing ::selection { background: #e8d6c7; }
+.marketing .nav,
+.marketing .nav.is-scrolled { background: var(--bg); border-bottom-color: var(--line); backdrop-filter: none; }
+.marketing .nav-in { height: 71px; }
+.marketing .brand { gap: 8px; color: var(--text); }
+.marketing .brand::after { content: "Cinder"; font: 700 22px/.95 var(--head); letter-spacing: -.042em; }
+.marketing .brand .brand-mark { height: 27px; }
+.marketing .nav-links a { padding-inline: clamp(7px, 1vw, 13px); }
+.marketing .nav-links [aria-current="page"] { color: var(--text); font-weight: 600; text-decoration: underline; text-underline-offset: 5px; }
+.marketing .nav-menu, .marketing .nav-sheet, .marketing .btn { border-radius: 6px; box-shadow: none; }
+.marketing .btn-go:hover { background: #45463b; }
+.marketing .btn-ghost, .marketing .btn-line { background: transparent; }
+.marketing .btn-ghost:hover, .marketing .btn-line:hover { background: var(--bg-2); }
+.marketing .nav-progress { display: none; }
+.marketing .sec-tint { background: var(--bg-2); }
+.marketing .head-c h2, .marketing .field-lead h2 { color: var(--text); }
+.marketing .book-cal { border-radius: 8px; box-shadow: none; }
+.marketing .field-hero { padding: clamp(120px, 12vw, 163px) 0 clamp(45px, 6.5vw, 90px); border-bottom: 1px solid var(--line); }
+.field-hero-grid, .field-split, .field-book-grid {
+  display: grid;
+  grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr);
+  gap: clamp(32px, 5vw, 72px);
+  align-items: center;
+}
+.marketing .field-hero-grid { grid-template-columns: minmax(0, .82fr) minmax(0, 1.18fr); }
+.marketing .field-hero h1,
+.marketing .field-book h1 {
+  max-width: 15ch;
+  font-size: clamp(43px, 5vw, 71px);
+  line-height: .99;
+  letter-spacing: -.048em;
+  text-wrap: initial;
+}
+.field-label { margin: 0 0 18px; color: #74402e; font-weight: 600; font-size: 14px; }
+.marketing .field-lead .lede, .field-split .lede {
+  margin: 22px 0 0;
+  max-width: 47ch;
+  text-align: left;
+  color: var(--text-3);
+  font-size: clamp(16px, 1.45vw, 19px);
+  line-height: 1.6;
+}
+.field-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 23px; margin-top: 25px; }
+.field-link { color: #74402e; font-size: 15px; font-weight: 600; text-underline-offset: 4px; text-decoration-thickness: 1px; }
+.field-link:hover { color: var(--text); }
+.field-note { margin-top: 19px; color: var(--text-4); font-size: 14px; line-height: 1.5; }
+.field-note a { overflow-wrap: anywhere; }
+.field-product { min-width: 0; margin: 0; }
+.field-product-frame { padding: clamp(8px, 1.25vw, 16px); background: var(--bg-2); border: 1px solid var(--line); border-radius: 9px; }
+.field-product img { display: block; width: 100%; height: auto; border: 1px solid var(--line); border-radius: 4px; }
+.field-product figcaption { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 12px; margin: 11px 0 0; color: var(--text-4); font-size: 13px; }
+.field-product figcaption b { color: var(--text); font-size: 13px; font-weight: 600; }
+.field-integrations { border-bottom: 1px solid var(--line); }
+.field-integrations-in { display: flex; flex-wrap: wrap; align-items: baseline; gap: 15px 38px; padding-block: 23px; }
+.field-integrations h2 { max-width: none; font: 500 14px/1.35 var(--sans); color: var(--text-4); letter-spacing: 0; }
+.field-integrations ul { display: flex; flex-wrap: wrap; gap: 7px 25px; list-style: none; margin: 0; padding: 0; font-size: 14px; font-weight: 600; }
+.marketing-home .sec { padding-block: clamp(43px, 7.4vw, 100px); }
+.field-split { align-items: start; }
+.field-split h2, .field-callout h2 { text-wrap: initial; max-width: 20ch; }
+.field-split .field-link { display: inline-block; margin-top: 18px; }
+.field-split .field-actions .field-link { margin-top: 0; }
+.field-workflow { display: grid; margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--line-2); }
+.field-workflow li { padding: 20px 0; border-bottom: 1px solid var(--line); }
+.field-workflow li h3 { margin-bottom: 4px; font-size: 23px; }
+.field-workflow li p, .field-offer p, .field-callout p { color: var(--text-3); font-size: 16px; line-height: 1.6; }
+.field-product-section, .field-plain { background: var(--bg-2); border-block: 1px solid var(--line); }
+.field-split-media { align-items: center; }
+.field-product-section .field-product-frame { background: #e9e5da; }
+.field-callout { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 25px; }
+.field-callout h2 { max-width: 24ch; }
+.field-callout p { margin-top: 10px; }
+.field-offer { border-top: 1px solid var(--line-2); padding-top: 19px; }
+.field-offer h3 { margin-bottom: 7px; font-size: 24px; }
+.field-offer > .btn { margin-top: 17px; }
+.field-offer #founder { display: flex; flex-wrap: wrap; gap: 5px 17px; border-top: 1px solid var(--line-2); margin-top: 29px; padding-top: 16px; font-size: 14px; }
+.field-offer #founder span { color: var(--text-3); }
+.marketing .field-final { background: #272920; color: #faf8f3; }
+.marketing .field-final h2 { color: inherit; }
+.marketing .field-final p { color: #e1ddcf; }
+.marketing .field-final .btn-go { background: #faf8f3; color: #26271f; }
+.marketing .field-final .btn-go:hover { background: #e7e0d2; }
+.marketing .field-book { padding-top: clamp(120px, 13vw, 168px); }
+.field-book-grid { grid-template-columns: minmax(0, .7fr) minmax(0, 1.3fr); align-items: start; }
+.field-book-list { display: grid; gap: 9px; padding-left: 19px; margin: 23px 0 0; color: var(--text-3); }
+.marketing .field-book .book-cal { margin: 0; width: 100%; }
+.marketing .foot { border-top: 1px solid var(--line); }
+.marketing-software .sw-jump { background: var(--bg); border-color: var(--line); }
+.marketing-software .prow-k > span { display: none; }
+
+@media (max-width: 900px) {
+  .marketing .field-hero-grid, .field-split, .field-book-grid { grid-template-columns: 1fr; }
+  .marketing .field-hero h1, .marketing .field-book h1 { max-width: 18ch; }
+}
+@media (max-width: 550px) {
+  .marketing .wrap { width: calc(100% - 36px); }
+  .marketing .nav-in { height: 64px; gap: 8px; }
+  .marketing .brand::after { font-size: 20px; }
+  .marketing .brand .brand-mark { height: 22px; }
+  .marketing .field-hero, .marketing .field-book { padding-top: 96px; }
+  .marketing .field-hero h1, .marketing .field-book h1 { font-size: clamp(40px, 10.5vw, 55px); }
+  .field-hero-grid, .field-split, .field-book-grid { gap: 29px; }
+  .field-integrations-in { gap: 9px; padding-block: 17px; }
+  .field-integrations ul { gap: 6px 16px; }
+  .field-callout { gap: 18px; }
+}

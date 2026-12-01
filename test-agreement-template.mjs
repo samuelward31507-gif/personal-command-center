@@ -1,0 +1,40 @@
+// Agreement template checks: the CRM fills Samuel's reviewed template; it never drafts terms itself.
+import assert from "node:assert/strict";
+import { fillAgreement, agreementTier, AGREEMENT_TEMPLATE } from "./lib/agreement-template.ts";
+let n = 0; const ok = f => { f(); n++; };
+const blanks = s => s.match(/\[[^\]\n]{1,80}\]/g) ?? [];
+const base = { date: "November 3, 2026", providerEmail: "sam.cinderrevenue@gmail.com", company: "Ridgeline Fence", ownerName: "Mike Torres", email: "mike@ridgeline.com", phone: "(719) 555-0182", location: "Denver, CO" };
+const t1 = fillAgreement({ ...base, tier: "tier1", setupFee: 1500, monthlyFee: 997 });
+const t2 = fillAgreement({ ...base, tier: "tier2", setupFee: 3000, monthlyFee: 1500 });
+ok(() => assert.equal(agreementTier("tier1_speed_to_lead"), "tier1"));
+ok(() => assert.equal(agreementTier("tier2_revenue_system"), "tier2"));
+ok(() => assert.equal(agreementTier("ai_voice_agent"), null, "only Tier 1 and 2 have a template"));
+for (const doc of [t1, t2]) {
+  ok(() => assert.ok(!doc.includes("{{"), "every merge field is filled"));
+  ok(() => assert.ok(!/<!--|\|---\||^---$/m.test(doc), "no notes block, tables or rules the signing page can't render"));
+  ok(() => assert.match(doc, /Samuel Ward, doing business as Cinder Revenue Company/));
+  ok(() => assert.match(doc, /21 business days/));
+  ok(() => assert.match(doc, /There is no minimum term/));
+  ok(() => assert.doesNotMatch(doc, /minimum term starting|monthly fees for the rest of the minimum term/, "no contract, matching the website"));
+  ok(() => assert.match(doc, /starts on the day the first Booked Appointment/, "monthly starts after the first booked appointment, matching the website"));
+  ok(() => assert.match(doc, /5 Booked Appointments/));
+  ok(() => assert.match(doc, /\$30 per additional 1,000 texts/));
+  ok(() => assert.match(doc, /Electronic signatures count as originals/));
+  ok(() => assert.match(doc, /Mike Torres, Owner/));
+  ok(() => assert.match(doc, /mike@ridgeline\.com/));
+}
+ok(() => assert.match(t1, /Never Miss a Lead/));
+  ok(() => assert.match(t1, /Voice AI answering .* when Cinder releases it/, "voice AI is not promised before it exists"));
+ok(() => assert.match(t1, /up to \*\*2,000 texts per month\*\*/));
+ok(() => assert.match(t1, /Setup fee: \*\*\$1,500\*\*/));
+ok(() => assert.match(t1, /Monthly fee: \*\*\$997\*\*/));
+ok(() => assert.ok(!t1.includes("days 2, 5 and 10, then monthly"), "Never Miss a Lead doesn't get the Book & Close schedule"));
+ok(() => assert.match(t2, /up to \*\*5,000 texts per month\*\*/));
+ok(() => assert.match(t2, /Setup \$3,000, then \$1,500\/month/));
+ok(() => assert.match(t2, /days 2, 5 and 10, then monthly/));
+ok(() => assert.deepEqual(blanks(t1), ["[Your business address]", "[State and entity type, e.g. a Florida corporation]", "[Street address]"], "only unknowns stay blank"));
+const bare = fillAgreement({ tier: "tier1", date: "d", company: "", setupFee: 1500, monthlyFee: 997 });
+ok(() => assert.ok(blanks(bare).includes("[Client legal business name]") && blanks(bare).includes("[Owner name]") && blanks(bare).includes("[Client email]"), "missing client details become blanks, never guesses"));
+ok(() => assert.ok(fillAgreement({ ...base, tier: "tier1", setupFee: 1500, monthlyFee: 997, providerAddress: "123 Main St, Denver, CO" }).includes("123 Main St"), "provider address from env fills in"));
+ok(() => assert.ok(!AGREEMENT_TEMPLATE.includes("billed at cost each month with the invoice"), "no leftover AI-draft wording"));
+console.log(`Agreement template checks passed (${n} assertions).`);
