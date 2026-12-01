@@ -8573,6 +8573,41 @@ u.ak-chip{text-decoration:none}
 .xm-e.e3.ak-h{max-height:0;padding-top:0;padding-bottom:0;overflow:hidden;transition:max-height .5s,padding .5s,opacity .5s}.xm-e.e3.on{max-height:160px;padding:14px 16px;overflow:visible}
 .xm-e{transition:box-shadow .3s}.xm-e.k{box-shadow:0 0 0 1.5px #6e56cf,0 20px 40px -24px rgba(110,86,207,.45)}.xm-e.k b{box-shadow:inset 0 0 0 1.5px #266df0}
 .xm-e:not(.k) b{box-shadow:inset 0 0 0 1px #e3e5e8!important}.xm-e:not(.k) em{display:none}
+/* v2: dark week */
+.xmw{background:#0f1012;color:#fff}
+.xmw-i{padding:110px 0}
+.xmw-h{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:50px;align-items:end}
+.xmw-k{margin:0 0 14px;font:500 12px "Geist Mono",monospace;color:rgba(255,255,255,.45)}
+.xmw-h h2{margin:0;font-size:clamp(30px,3.2vw,44px);letter-spacing:-.03em;font-weight:600;line-height:1.08}
+.xmw-s{max-width:520px;margin:14px 0 0;font-size:16px;line-height:1.55;color:rgba(255,255,255,.58)}
+.xmw-ch{padding:18px 20px;border-radius:14px;background:#16181c;box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)}
+.xmw-ch p{margin:0 0 12px;font-size:12px;color:rgba(255,255,255,.55)}
+.xmw-br{display:grid;grid-template-columns:120px 1fr 32px;gap:10px;align-items:center;padding:6px 0;font-size:13px;color:rgba(255,255,255,.7)}
+.xmw-br i{height:10px;border-radius:5px;background:rgba(255,255,255,.06);position:relative}.xmw-br i:after{content:"";position:absolute;inset:0;width:calc(var(--v)*100%);border-radius:5px;background:#aab6cc}
+.xmw-br.g i:after{background:#1a9f4f}.xmw-br b{text-align:right}
+.xmw-ch a{display:block;margin-top:10px;font-size:11px;color:rgba(255,255,255,.4)}
+.xmw-tl{position:relative;height:330px;margin-top:64px}
+.xmw-ds{display:grid;grid-template-columns:repeat(5,1fr);border-left:1px solid rgba(255,255,255,.08);height:100%}
+.xmw-dy{border-right:1px solid rgba(255,255,255,.08);padding:0 12px}.xmw-dy b{font:500 12px "Geist Mono",monospace;color:rgba(255,255,255,.45)}
+.xmw-ln{position:absolute;left:0;right:0;top:60px;height:2px;background:rgba(255,255,255,.08)}
+.xmw-ln i{position:absolute;left:0;top:0;bottom:0;width:74%;background:linear-gradient(90deg,#7fa8f7,#8b5cf6 55%,#e8833a 88%,#1a9f4f);transform:scaleX(0);transform-origin:left;transition:transform 2.2s cubic-bezier(.3,.7,.2,1)}
+.xmw-tl.xjz-seen .xmw-ln i{transform:none}
+.xmw-e{position:absolute;top:44px;width:230px;opacity:0;transform:translateY(8px);transition:opacity .5s,transform .5s}
+.xmw-e>i{position:absolute;left:-7px;top:9px;width:14px;height:14px;border-radius:50%;background:#0f1012;box-shadow:inset 0 0 0 3px #7fa8f7}
+.xmw-e.p>i{box-shadow:inset 0 0 0 3px #8b5cf6}.xmw-e.o>i{box-shadow:inset 0 0 0 3px #e8833a}.xmw-e.g>i{background:#1a9f4f;box-shadow:0 0 0 5px rgba(26,159,79,.2)}
+.xmw-e>em{position:absolute;left:12px;top:-20px;font-style:normal;font:500 11px "Geist Mono",monospace;color:rgba(255,255,255,.45);white-space:nowrap}
+.xmw-b{margin:40px 0 0 -7px;padding:12px 14px;border-radius:14px;background:#fff;color:#17181a;box-shadow:0 20px 40px -24px rgba(0,0,0,.7)}
+.xmw-b b{display:block;font-size:12px;color:#8a8d93;font-weight:500}.xmw-b p{margin:4px 0 0;font-size:13px;line-height:1.4}
+.xmw-b span{display:inline-block;margin-top:8px;padding:2px 8px;border-radius:6px;background:#e8f6ec;color:#1a7f37;font-size:11px;font-weight:500}
+.xmw-e.e2 .xmw-b{margin-top:150px}.xmw-e.e3{width:200px}.xmw-e.e3 .xmw-b{background:#1a9f4f;color:#fff;margin-top:40px;margin-left:30px}.xmw-e.e3 .xmw-b b{color:rgba(255,255,255,.75)}
+.xmw-e.e3>em{top:-38px}
+.xmw-tl.xjz-seen .xmw-e{opacity:1;transform:none}
+.xmw-tl.xjz-seen .e1{transition-delay:.9s}.xmw-tl.xjz-seen .e2{transition-delay:1.5s}.xmw-tl.xjz-seen .e3{transition-delay:1.9s}
+.xmw-ex{margin:18px 0 0;font-size:11px;color:rgba(255,255,255,.35)}
+@media(max-width:860px){.xmw-i{padding:70px 0}.xmw-h{grid-template-columns:1fr;gap:28px}
+.xmw-tl{height:auto;margin-top:40px}.xmw-ds{display:none}.xmw-ln{left:7px;right:auto;top:0;bottom:0;width:2px;height:auto}.xmw-ln i{width:auto;height:100%}
+.xmw-e{position:relative;left:0!important;top:0;width:auto;margin:0 0 20px;padding-left:28px}.xmw-e>i{left:0}.xmw-e>em{position:static;display:block}.xmw-b,.xmw-e.e2 .xmw-b,.xmw-e.e3 .xmw-b{margin:8px 0 0}}
+.xmw-e.e3>em{display:none}
 .xt-h .ak-hcb{padding-bottom:clamp(60px,6vw,100px)}
 .xt-pl{width:min(1080px,100%);margin:0 auto}
 .xt-hw{position:relative;display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:0;min-height:440px;text-align:left}

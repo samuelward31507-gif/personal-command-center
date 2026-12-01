@@ -74,3 +74,38 @@ REMINDERS = (ak_hero_center('Reminders', 'Every appointment, confirmed.', 'A con
                         [('Confirm on booking.', 'They know it&rsquo;s real the moment they book.'), ('Remind the day before.', 'Early evening, when it&rsquo;s still easy to move.'),
                          ('Text when you&rsquo;re on the way.', 'No more waiting at the window.'), ('Move it themselves.', 'A new time from your free slots, by reply.')], cls='xm-sp n4')
              + CL + ak_js())
+
+
+def _xm_week():
+    # one appointment across a week: each message lands on its day, drawn as a line that fills on view
+    days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri']
+    dl = ''.join('<div class="xmw-dy"><b>%s</b></div>' % d for d in days)
+    ev = [(5, 'Mon 2:10 PM', 'Confirmation', 'Thanks Jordan, you&rsquo;re booked for Thu at 2 PM. Reply C to confirm.', 'b', 'Confirmed'),
+          (50, 'Wed 5:30 PM', 'The day before', 'See you tomorrow at 2 PM. Need a different time? Reply M.', 'p', 'Replied C'),
+          (68, 'Thu 1:40 PM', 'On the way', 'Sam is on the way, about 20 minutes out.', 'o', 'Seen'),
+          (74, '', 'Thu 2:00 PM', 'Showed up. Slot kept.', 'g', '')]
+    pts = ''.join('<div class="xmw-e %s e%d" style="left:%d%%"><i></i><em>%s</em><div class="xmw-b"><b>%s</b><p>%s</p>%s</div></div>'
+                  % (c, k, x, t, a, m, ('<span>%s</span>' % r) if r else '') for k, (x, t, a, m, c, r) in enumerate(ev))
+    chart = ('<div class="xmw-ch"><p>Missed appointments, relative</p><div class="xmw-br"><span>No reminder</span><i style="--v:1"></i><b>100</b></div>'
+             '<div class="xmw-br g"><span>One text reminder</span><i style="--v:.62"></i><b>62</b></div>'
+             '<a href="%s" target="_blank" rel="noopener">BMC Ophthalmology, SMS reminder study</a></div>' % _SRC['bmc'][1])
+    return ('<section class="xmw"><div class="w xmw-i"><div class="xmw-h"><div><p class="xmw-k">From booked to done</p><h2>One appointment, one week.</h2>'
+            '<p class="xmw-s">Every message lands when it is still useful, and nobody in your office sends any of them.</p></div>%s</div>'
+            '<div class="xmw-tl xjz-anim"><div class="xmw-ds">%s</div><div class="xmw-ln"><i></i></div>%s</div><p class="xmw-ex">Example business, sample data</p></div></section>'
+            % (chart, dl, pts))
+
+
+REMINDERS = (ak_hero_center('Reminders', 'Every appointment, confirmed.', 'A confirmation when they book, a reminder the day before and a heads-up when you&rsquo;re on the way. They move it by reply, not by calling you.',
+                            below=_xm_board(), cls='xm-h')
+             + _xm_three() + _xm_table() + _xm_spin()
+             + ak_quote('In one clinical study, a single text reminder cut missed appointments by 38%.', 'A reminder costs nothing. A no-show costs the morning.',
+                        'BMC Ophthalmology', 'SMS reminder study', _SRC['bmc'][1])
+             + _xm_week()
+             + ak_faq('Questions about reminders.', [
+                 ('Can I change the wording?', 'Yes. Your words, your timing and your sign-off.'),
+                 ('What if they reply with something else?', 'It lands in your inbox with the appointment attached, so you can answer.'),
+                 ('Can they move it without calling?', 'Yes. They reply and pick a new time from your free slots.'),
+                 ('What happens to a cancelled slot?', 'It is offered to the next person who wanted to come in sooner.'),
+                 ('Do people have to agree to texts?', 'Yes. Only people who gave their number and agreed get them, and STOP always works.')])
+             + CL + ak_js()
+             + '<script>(function(){var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add("xjz-seen");io.unobserve(e.target)}})},{threshold:.3});document.querySelectorAll(".xmw .xjz-anim").forEach(function(e){io.observe(e)})})();</script>')
