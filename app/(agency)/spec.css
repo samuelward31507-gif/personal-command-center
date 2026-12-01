@@ -132,10 +132,11 @@ html body :is(.u-btn, .crm-btn, .quiet-button, .pt-nudge-btn) {
 html body :is(.u-btn, .crm-btn, .quiet-button, .pt-nudge-btn):hover:not(:disabled) { background: var(--kx-f4f5f6); box-shadow: inset 0 0 0 1px var(--kx-d3d8df); }
 html body :is(.u-btn, .crm-btn, .quiet-button, .pt-nudge-btn):active:not(:disabled) { background: var(--kx-eeeff1); }
 html body .u-btn:disabled { opacity: 1; background: var(--kx-ffffff); color: var(--kx-8a919c); box-shadow: inset 0 0 0 1px var(--kx-eeeff1); }
+/* Primary actions are Attio's one blue button (".u-btn-light" is the historical name of the primary) */
 html body :is(.u-btn-light, .u-btn-go, .crm-btn-primary, .pipeline-primary, .task-primary, .outreach-primary, .ow-btn.primary, .ws-save:not(:disabled))
-  { background: var(--kx-1c1d1f); color: var(--kx-ffffff); box-shadow: none; border-color: transparent; }
-html body :is(.u-btn-light, .u-btn-go, .crm-btn-primary, .pipeline-primary, .task-primary, .outreach-primary, .ow-btn.primary):hover:not(:disabled) { background: var(--kx-2e3238); box-shadow: none; }
-html body :is(.u-btn-light, .u-btn-go, .crm-btn-primary, .pipeline-primary, .task-primary, .outreach-primary, .ow-btn.primary):active:not(:disabled) { background: var(--kx-000000); }
+  { background: var(--k-blue); color: var(--kx-ffffff); box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .08); border-color: transparent; }
+html body :is(.u-btn-light, .u-btn-go, .crm-btn-primary, .pipeline-primary, .task-primary, .outreach-primary, .ow-btn.primary):hover:not(:disabled) { background: var(--k-blue-ink); box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .08); }
+html body :is(.u-btn-light, .u-btn-go, .crm-btn-primary, .pipeline-primary, .task-primary, .outreach-primary, .ow-btn.primary):active:not(:disabled) { background: var(--k-blue-ink); }
 html body :is(.u-btn-light, .u-btn-go):disabled { background: var(--kx-eeeff1); color: var(--kx-8a919c); box-shadow: none; }
 html body :is(.u-btn-bare, .text-action) { background: transparent; box-shadow: none; color: var(--kx-5d6674); padding: 0 8px; }
 html body :is(.u-btn-bare, .text-action):hover:not(:disabled) { background: var(--kx-f4f5f6); box-shadow: none; color: var(--kx-1c1d1f); }
@@ -282,32 +283,31 @@ html body .cx-count { font: 500 12.5px/1 var(--k-ff); color: var(--k-g3); }
 html body .cx-count.cx-count-hot { color: var(--k-red-ink); }
 html body .cx-foot { border-top: 1px solid var(--k-line); padding-top: 10px; }
 
-/* Nov 24 design, every sales screen: the page sits on the grey, the header is the brief's (30px title, one plain sentence,
-   a hairline under it), buttons are pills with one ink primary, sections and tables sit on white cards. */
-html body .crm-shell-main, html body .main-panel { background: var(--kx-f6f7f9); }
+/* Dec 1 (Attio), every sales screen: a white canvas, a compact header with a hairline under it, 7px buttons with
+   one blue primary. Sections and figures sit on white cards with a hairline. */
+html body .crm-shell-main, html body .main-panel { background: var(--k-bg); }
 html body .crm-shell-main > .topbar { display: none; }
-html body .u-page > .u-head { padding: 26px 40px 20px; border-bottom: 1px solid rgba(18,20,23,.08); background: transparent; align-items: flex-end; }
-html body .u-page h1.u-title { font: 500 30px/1.1 var(--k-ff); letter-spacing: -.025em; color: var(--kx-121417); }
-html body .u-page h1.u-title .u-dim, html body .u-page .u-sub { font: 400 14px/1.45 var(--k-ff); color: var(--kx-4a4f57); }
-html body .u-btn { height: 34px; border-radius: 999px; padding: 0 15px; font: 500 13px/1 var(--k-ff); box-shadow: none; }
-html body .u-btn-light { background: var(--kx-ffffff); border: 1px solid rgba(18,20,23,.14); color: var(--kx-121417); }
-html body .u-btn-dark, html body .u-btn-primary, html body .u-btn.is-primary { background: var(--kx-121417); border-color: var(--kx-121417); color: var(--kx-ffffff); }
-html body .u-page .u-block, html body .u-page .td-card, html body .u-page .u-card { background: var(--kx-ffffff); border: 1px solid rgba(18,20,23,.08); border-radius: 14px; }
+html body .u-page > .u-head { padding: 18px 24px 14px; border-bottom: 1px solid var(--k-line); background: transparent; align-items: center; }
+html body .ct-page.u-page > .ct-bar { margin-top: 0 !important; }
+html body .u-page h1.u-title { font: 600 20px/1.2 var(--k-ff); letter-spacing: -.015em; color: var(--k-ink); }
+html body .u-page h1.u-title .u-dim, html body .u-page .u-sub { font: 400 14px/1.45 var(--k-ff); color: var(--k-g2); }
+html body .u-btn { height: 30px; border-radius: 7px; padding: 0 11px; font: 500 13.5px/1 var(--k-ff); box-shadow: none; }
+html body .u-btn-dark, html body .u-btn-primary, html body .u-btn.is-primary { background: var(--k-blue); border: 1px solid var(--k-blue); color: var(--kx-ffffff); }
+html body .u-page .u-block, html body .u-page .td-card, html body .u-page .u-card { background: var(--k-card); border: 1px solid var(--k-line2); border-radius: 10px; }
 html body .u-page .u-block { padding: 16px 18px; margin-top: 16px; }
 html body .u-page .u-h2, html body .u-page .td-sh { font: 500 13.5px/1.3 var(--k-ff); letter-spacing: -.01em; }
-html body .u-page th { font: 500 10px/1 var(--k-mono, ui-monospace, monospace); letter-spacing: .08em; text-transform: uppercase; color: var(--kx-666c76); }
+html body .u-page th { font: 500 13px/16px var(--k-ff); letter-spacing: 0; text-transform: none; color: var(--k-g1); }
 html body .u-page td { font-variant-numeric: tabular-nums; }
 /* KPI figures as cards (every sales screen) */
 html body .u-page .u-figs { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; border: 0; margin-top: 24px; }
-html body .u-page .u-fig { background: var(--kx-ffffff); border: 1px solid rgba(18,20,23,.08); border-radius: 14px; padding: 16px 18px; }
-html body .u-page .u-fig-k { font: 500 10.5px/1.4 var(--k-mono, ui-monospace, monospace); letter-spacing: .08em; text-transform: uppercase; color: var(--kx-666c76); }
-html body .u-page .u-fig-v { margin-top: 10px; font: 450 30px/1 var(--k-ff); letter-spacing: -.035em; color: var(--kx-121417); font-variant-numeric: tabular-nums; }
-html body .u-page .u-fig-sub { margin-top: 8px; font: 400 12.5px/1.4 var(--k-ff); color: var(--kx-4a4f57); }
-/* Deals board: one accent, stage dots grey, columns on white cards */
-html body .pb-col { background: var(--kx-ffffff); border: 1px solid rgba(18,20,23,.08); border-radius: 14px; }
-html body .pb-col-name::before, html body .pb-stop-k i { background: var(--kx-8b9098) !important; }
-html body .pb-deal { border: 1px solid rgba(18,20,23,.08); border-radius: 10px; box-shadow: none; }
-html body .pb-deal.is-late .pb-foot-k { color: var(--kx-b3461c); }
+html body .u-page .u-fig { background: var(--k-card); border: 1px solid var(--k-line2); border-radius: 10px; padding: 14px 16px; }
+html body .u-page .u-fig-k { font: 600 13.5px/1.3 var(--k-ff); letter-spacing: -.01em; text-transform: none; color: var(--k-ink); }
+html body .u-page .u-fig-v { margin-top: 12px; font: 600 28px/1 var(--k-ff); letter-spacing: -.02em; color: var(--k-ink); font-variant-numeric: tabular-nums; }
+html body .u-page .u-fig-sub { margin-top: 6px; font: 400 13px/1.4 var(--k-ff); color: var(--k-g2); }
+/* Deals board (Attio): bare columns on the white canvas, each stage keeps its own dot color, hairline cards */
+html body .pb-col { background: transparent; border: 0; border-radius: 10px; }
+html body .pb-deal { border: 0; border-radius: 9px; }
+html body .pb-deal.is-late .pb-foot-k { color: var(--k-red-ink); }
 
 /* Clients: onboarding cards */
 .cl-ob{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px;margin-top:12px}
