@@ -16,3 +16,25 @@ body .cl-page .cl-late { color: var(--u-bad) !important; }
 body .cl-page .cl-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 body .cl-page .cl-grid .cl-full { grid-column: 1 / -1; }
 @media (max-width: 700px) { body .cl-page .cl-grid { grid-template-columns: 1fr; } }
+
+/* Dec 1 (Attio): blue progress, green health, recurring-by-client bar, aligned cards, roomier rows */
+html body .cl-page .cl-prog-bar i { background: var(--k-series-1); }
+html body .cl-page .cl-health i { width: 12px; height: 6px; }
+html body .cl-page .cl-health i.is-on { background: var(--k-green); }
+html body .cl-page .cl-health i.is-bad { background: var(--k-series-7); }
+html body .cl-page .cl-ob { align-items: stretch; }
+html body .cl-page .cl-ob > .u-block { margin: 0; }
+html body .cl-page .cl-table td { padding-top: 7px; padding-bottom: 7px; height: auto; }
+html body .cl-page .cl-who span { font-size: 12.5px; color: var(--k-g3); }
+html body .cl-page .cl-ok { color: var(--k-green-ink); font-weight: 600; }
+html body .cl-page .cl-ob-card .cl-late, html body .cl-page .cl-ob-card .cl-ok { font-weight: 600; }
+html body .cl-page .cl-mix { margin-top: 24px; padding: 16px 18px; }
+html body .cl-page .cl-mix-bar { display: flex; gap: 2px; height: 14px; margin: 12px 0 12px; border-radius: 4px; overflow: hidden; }
+html body .cl-page .cl-mix-bar i { min-width: 3px; }
+html body .cl-page .cl-mix-leg { display: flex; flex-wrap: wrap; gap: 8px 22px; font-size: 13px; color: var(--k-ink2); }
+html body .cl-page .cl-mix-leg span { display: inline-flex; align-items: center; gap: 7px; }
+html body .cl-page .cl-mix-leg i { width: 9px; height: 9px; border-radius: 2px; }
+html body .cl-page .cl-mix-leg b { font-weight: 600; color: var(--k-ink); font-variant-numeric: tabular-nums; }
+html body .cl-page .cl-mix-leg small { color: var(--k-g3); }
+html body .cl-page .cl-mix-leg em { font-style: normal; font-size: 12px; padding: 0 6px; border-radius: 4px; background: #fdecec; color: var(--k-red-ink); }
+html body .cl-page .u-tablewrap { margin-top: 24px; }

@@ -35,3 +35,8 @@ body .dv-page .dv-foot { display: flex; justify-content: space-between; margin-t
 body .dv-page .dv-form { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 body .dv-page .dv-form .dv-full { grid-column: 1 / -1; }
 @media (max-width: 700px) { body .dv-page .dv-form { grid-template-columns: 1fr; } body .dv-page .dv-plan { position: static; padding: 18px; } body .dv-page .dv-del { opacity: 1; } }
+
+/* Dec 1 (Attio): blue progress and checks, grey selection with a blue edge */
+html body .dv-page .dv-proj.is-on { background: var(--k-wash) !important; box-shadow: inset 2px 0 0 var(--k-blue); }
+html body .dv-page .dv-prog i { background: var(--k-series-1); }
+html body .dv-page .dv-check[aria-pressed="true"] { background: var(--k-blue) !important; border-color: var(--k-blue) !important; }

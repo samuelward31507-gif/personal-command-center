@@ -16,6 +16,9 @@ const usd = (n: number) => "$" + Math.round(n || 0).toLocaleString("en-US");
 const day = (d: string | null) => d ? new Date(String(d).slice(0, 10) + "T12:00:00").toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" }) : "—";
 const daysUntil = (d: string | null) => d ? Math.round((Date.parse(String(d).slice(0, 10) + "T12:00:00") - Date.now()) / 86400000) : null;
 const open = (t: Ticket) => !["resolved", "closed"].includes(t.status);
+/** 410 → "6m 50s", 38 → "38s". */
+const secs = (n: number | null) => n == null ? "–" : n < 60 ? `${n}s` : `${Math.floor(n / 60)}m${n % 60 ? ` ${n % 60}s` : ""}`;
+const SERIES = ["var(--k-series-1)", "var(--k-series-2)", "var(--k-series-3)", "var(--k-series-4)", "var(--k-series-5)", "var(--k-series-6)", "var(--k-series-7)", "var(--k-series-8)"];
 
 function Health({ n }: { n: number }) {
   return <span className="cl-health" aria-label={`Health ${n} of 5`} title={`Health ${n} of 5`}>{[1, 2, 3, 4, 5].map(i => <i key={i} className={i <= n ? (n <= 2 ? "is-bad" : "is-on") : ""} />)}</span>;
@@ -93,6 +96,15 @@ export default function ClientsPage() {
       <div className="u-fig"><span className="u-fig-k">Next renewal</span><div className="u-fig-v" style={{ fontSize: 30 }}>{nextRenewal ? `${daysUntil(nextRenewal.renewal_date)} days` : "—"}</div><div className="u-fig-sub">{nextRenewal ? <><b>{nextRenewal.client_name}</b>, {day(nextRenewal.renewal_date)}</> : "No renewal dates set"}</div></div>
     </div>
 
+    {(() => { // Where the recurring money comes from: one bar split by client, so a client worth a big share stands out.
+      const parts = live.map(r => ({ key: r.key, name: r.name, v: Number(r.acc?.monthly_value ?? r.project?.monthlyValue ?? 0), h: r.acc?.health_score ?? null })).filter(x => x.v > 0).sort((a, b) => b.v - a.v);
+      if (parts.length < 2 || !mrr) return null;
+      return <section className="u-block cl-mix" aria-label="Recurring by client">
+        <div className="u-h2-row"><h2 className="u-h2">Recurring by client</h2><span className="u-note">Biggest client is {Math.round(parts[0].v / mrr * 100)}% of the total</span></div>
+        <div className="cl-mix-bar">{parts.map((x, i) => <i key={x.key} title={`${x.name}: ${usd(x.v)}/mo`} style={{ flexGrow: x.v, background: SERIES[i % SERIES.length] }} />)}</div>
+        <div className="cl-mix-leg">{parts.map((x, i) => <span key={x.key}><i style={{ background: SERIES[i % SERIES.length] }} />{x.name}<b>{usd(x.v)}</b><small>{Math.round(x.v / mrr * 100)}%</small>{x.h != null && x.h <= 2 && <em>at risk</em>}</span>)}</div>
+      </section>; })()}
+
     {(() => { // Onboarding cards: clients whose checklist isn't finished yet
       const ob = rows.filter(r => r.project && r.project.milestoneCount > 0 && r.project.doneMilestones < r.project.milestoneCount && r.project.status !== "completed");
       if (!ob.length) return null;
@@ -133,7 +145,7 @@ export default function ClientsPage() {
       <div className="u-h2-row"><h2 className="u-h2">This week&apos;s check-ins</h2><span className="u-note">{weekly.week}. Copy each one and send it from your own phone or email. Nothing goes out on its own.</span></div>
       <div className="cl-ob">{weekly.clients.map(w => <div key={w.projectId} className="u-block cl-ob-card">
         <strong>{w.name}</strong>
-        <span className="u-note">{w.estimates} {w.estimates === 1 ? "estimate" : "estimates"} booked · {w.reply.leads ? `${w.reply.leads} leads, typical reply ${w.reply.medianSec ?? "–"} sec` : "no new leads"}</span>
+        <span className="u-note">{w.estimates} {w.estimates === 1 ? "estimate" : "estimates"} booked · {w.reply.leads ? `${w.reply.leads} leads, typical reply ` : "no new leads"}{w.reply.leads ? <b className={w.reply.met ? "cl-ok" : "cl-late"}>{secs(w.reply.medianSec)}</b> : null}</span>
         <pre className="cl-wk-text">{w.text}</pre>
         <button type="button" className="u-btn" onClick={() => { void navigator.clipboard?.writeText(w.text).then(() => { setCopied(w.projectId); setTimeout(() => setCopied(""), 1800); }); }}>{copied === w.projectId ? "Copied" : "Copy check-in"}</button>
       </div>)}</div>

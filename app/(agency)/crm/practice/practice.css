@@ -36,3 +36,8 @@ html body .pr-page .pr-end.pr-end { border: 1px solid var(--mc-line-2) !importan
 .pr-card ul { margin: 0; padding-left: 18px; display: grid; gap: 6px; font-size: 14px; color: var(--kx-31353b); }
 .pr-better { margin: 0; font-size: 14.5px; color: var(--kx-121417) !important; }
 .pr-ai { margin-top: 16px; font-size: 12px; color: var(--kx-828890); }
+
+/* Dec 1 (Attio): blue primary, grey selection with a blue edge */
+html body .pr-start { height: 36px; border-radius: 8px; background: var(--k-blue); color: #fff; }
+html body .pr-start:hover:not(:disabled) { background: var(--k-blue-ink); }
+html body .pr-persona.is-on { background: var(--k-wash) !important; border-color: var(--k-line2) !important; box-shadow: inset 2px 0 0 var(--k-blue); }

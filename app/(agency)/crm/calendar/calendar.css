@@ -358,3 +358,10 @@ html body .calendar-page .cr-today li.is-event::before { background: var(--kx-2f
   html body .calendar-page .cal-top-left, html body .calendar-page .cal-top-right { flex-wrap: wrap; min-width: 0; }
   html body .calendar-page .cal-title { font-size: 20px; line-height: 26px; }
 }
+
+/* Dec 1 (Attio): blue for today and the primary button, a quiet today column instead of a dark outline */
+html body .calendar-page { --c-today: var(--k-blue) !important; }
+html body .calendar-page .cal-tg-dayhead.is-today, html body .calendar-page .cal-tg-col.is-today, html body .calendar-page .cal-cell.is-today { box-shadow: none !important; }
+html body .calendar-page .cal-tg-col.is-today { background: rgba(38, 109, 240, .025) !important; }
+html body .calendar-page .cal-tg-dayhead.is-today .cal-tg-dow { color: var(--k-blue) !important; }
+html body .calendar-page :is(.cal-btn-primary, .calendar-primary):hover { background: var(--k-blue-ink); border-color: var(--k-blue-ink); }

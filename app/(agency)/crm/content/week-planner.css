@@ -97,3 +97,11 @@ body .ct-page .ct-lib-h { margin-top: 8px; }
   body .ct-page > .u-head { position: static; }
   body .ct-page > .u-head .u-title-sub { font-size: 14px; line-height: 20px; }
 }
+
+/* Dec 1 (Attio): today's day card gets a blue edge instead of a black one */
+html body .ct-page .cw-day.is-on { border-color: var(--k-blue) !important; box-shadow: 0 0 0 1px var(--k-blue); }
+html body .ct-page section.cw { margin-top: 24px; }
+html body .ct-page .cw-title { font: 600 15px/20px var(--k-ff); letter-spacing: -.01em; }
+/* What's working: the topic bars read as a chart in the series blue */
+html body .ct-page .cw-topics li { background: var(--k-side); border: 1px solid var(--k-line); }
+html body .ct-page .cw-topics li i { background: rgba(38, 109, 240, .12); }
