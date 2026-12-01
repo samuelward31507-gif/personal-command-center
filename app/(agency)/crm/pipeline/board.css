@@ -11,32 +11,35 @@
 .pb-page .pb-stop.has .pb-stop-n { color: var(--k-g2); }
 .pb-page .pb-rail.is-dragging .pb-stop { box-shadow: inset 0 0 0 1px dashed var(--k-line3); }
 .pb-page .pb-rail .pb-stop.is-over { background: var(--kx-f5f8ff); box-shadow: 0 0 0 2px var(--k-blue); color: var(--k-ink); }
-.pb-page .pb-board { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(280px, 300px); gap: 12px; align-items: start; overflow-x: auto; padding-bottom: 8px; }
-.pb-page .pb-col { display: flex; flex-direction: column; min-width: 0; border-radius: 12px; background: var(--k-side); box-shadow: inset 0 0 0 1px var(--k-line); padding: 8px; }
-.pb-page .pb-col.is-over { box-shadow: inset 0 0 0 2px var(--k-blue); background: var(--kx-f5f8ff); }
+.pb-page .pb-board { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(262px, 280px); gap: 12px; align-items: start; overflow-x: auto; padding-bottom: 8px; }
+.pb-page .pb-col { display: flex; flex-direction: column; min-width: 0; border-radius: 10px; padding: 0 0 8px; }
+.pb-page .pb-col.is-over { box-shadow: inset 0 0 0 2px var(--k-blue); background: var(--k-blue-tint); }
 .pb-page .pb-col-h { display: flex; align-items: center; gap: 8px; height: 32px; padding: 0 6px; }
-.pb-page .pb-col-name { display: inline-flex; align-items: center; gap: 6px; height: 22px; padding: 0 8px; border-radius: 6px; font-size: 13px; font-weight: 500; color: var(--k-ink2);
-  background: color-mix(in srgb, var(--st) 12%, var(--kx-ffffff)); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--st) 26%, var(--kx-ffffff)); }
-.pb-page .pb-col-name::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--st); }
+.pb-page .pb-col-name { display: inline-flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 600; letter-spacing: -.01em; color: var(--k-ink); }
+.pb-page .pb-col-name::before { content: ""; width: 10px; height: 10px; border-radius: 50%; background: var(--st); }
 .pb-page .pb-col-h > i { font-style: normal; color: var(--k-g3); font-size: 13px; font-variant-numeric: tabular-nums; }
 .pb-page .pb-col-h > b { margin-left: auto; font: 500 13px/1 var(--k-mono); letter-spacing: 0; color: var(--k-g2); }
 .pb-page .pb-col-body { display: flex; flex-direction: column; gap: 8px; margin-top: 6px; }
-.pb-page .pb-deal { display: flex; flex-direction: column; border-radius: 10px; background: var(--kx-ffffff); box-shadow: 0 0 0 1px var(--k-line2), 0 1px 2px rgba(0, 22, 62, .05); cursor: grab; overflow: hidden; transition: box-shadow .12s; }
+.pb-page .pb-col-new { height: 34px; border: 0; border-radius: 8px; background: var(--k-wash); color: var(--k-g3); font: 500 13.5px/1 var(--k-ff); cursor: pointer; }
+.pb-page .pb-col-new:hover { background: var(--k-hover); color: var(--k-ink); }
+.pb-page .pb-col-sum { margin-top: 10px; padding: 0 6px; font-size: 12.5px; color: var(--k-g3); }
+.pb-page .pb-col-sum b { font-weight: 500; color: var(--k-ink); }
+.pb-page .pb-deal { display: flex; flex-direction: column; border-radius: 9px; background: var(--k-card); box-shadow: 0 0 0 1px var(--k-line2), 0 1px 2px rgba(23, 24, 26, .04); cursor: grab; overflow: hidden; transition: box-shadow .12s; }
 .pb-page .pb-deal:hover { box-shadow: 0 0 0 1px var(--k-line3), 0 4px 12px -2px rgba(0, 22, 62, .08); }
 .pb-page .pb-deal.is-drag { opacity: .4; }
-.pb-page .pb-deal-top { display: flex; align-items: center; gap: 9px; padding: 12px 12px 4px; }
-.pb-page .pb-deal-top .lg-logo, .pb-page .pb-deal-top .lg-mono { width: 20px !important; height: 20px !important; border-radius: 5px; font-size: 8px !important; }
+.pb-page .pb-deal-top { display: flex; align-items: center; gap: 9px; padding: 10px 10px 2px; }
+.pb-page .pb-deal-top .lg-logo, .pb-page .pb-deal-top .lg-mono { width: 16px !important; height: 16px !important; border-radius: 5px; font-size: 8px !important; }
 .pb-page .pb-deal-co { font-weight: 600; letter-spacing: -.22px; color: var(--k-ink) !important; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .pb-page .pb-deal-co:hover { text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--k-line3); }
-.pb-page .pb-deal-rows { display: flex; flex-direction: column; gap: 2px; padding: 4px 12px 10px; }
-.pb-page .pb-deal-row { display: flex; align-items: center; gap: 8px; min-height: 26px; color: var(--k-ink2); font-size: 13.5px; font-weight: 400; overflow: hidden; white-space: nowrap; }
-.pb-page .pb-deal-row svg { width: 14px; height: 14px; flex: 0 0 14px; fill: none; stroke: var(--k-g3); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
-.pb-page .pb-deal-row b { font: 500 13.5px/1 var(--k-mono); letter-spacing: -.2px; color: var(--k-ink); }
+.pb-page .pb-deal-rows { display: flex; flex-direction: column; gap: 0; padding: 2px 10px 6px; }
+.pb-page .pb-deal-row { display: flex; align-items: center; gap: 9px; min-height: 28px; color: var(--k-ink2); font-size: 13.5px; font-weight: 400; overflow: hidden; white-space: nowrap; }
+.pb-page .pb-deal-row svg { width: 15px; height: 15px; flex: 0 0 15px; fill: none; stroke: var(--k-g4); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.pb-page .pb-deal-row b { font: 500 13.5px/1 var(--k-ff); font-variant-numeric: tabular-nums; letter-spacing: -.1px; color: var(--k-ink); }
 .pb-page .pb-deal-row em { font-style: normal; color: var(--k-g3); font-size: 12.5px; }
-.pb-page .pb-deal-foot { display: flex; align-items: center; gap: 7px; height: 32px; padding: 0 12px; background: var(--k-wash); border-top: 1px solid var(--k-line); font-size: 12.5px; color: var(--k-g1); }
-.pb-page .pb-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--kx-e3a008); flex: 0 0 auto; }
+.pb-page .pb-deal-foot { display: flex; align-items: center; gap: 7px; height: 30px; padding: 0 10px; background: var(--k-card); border-top: 1px solid var(--k-line); font-size: 12.5px; color: var(--k-g2); }
+.pb-page .pb-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--k-line3); flex: 0 0 auto; }
 .pb-page .pb-deal.is-late .pb-dot { background: var(--k-bad); }
-.pb-page .pb-deal.is-late .pb-foot-k { color: var(--kx-b42318); font-weight: 500; }
+.pb-page .pb-deal.is-late .pb-foot-k { color: var(--k-red-ink); font-weight: 500; }
 .pb-page .pb-foot-v { margin-left: auto; color: var(--k-g2); }
 .pb-page .pb-foot-v i { font-style: normal; color: var(--k-g3); }
 .pb-page td.pb-late { color: var(--kx-b42318); }
