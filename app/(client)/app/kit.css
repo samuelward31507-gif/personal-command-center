@@ -1129,3 +1129,13 @@ button.k-hl-c { cursor: pointer; transition: background var(--k-fast) var(--k-ea
 .shell .k-rep-stack { width: 100%; display: flex; flex-direction: column-reverse; border-radius: 3px 3px 0 0; overflow: hidden; }
 .shell .k-rep-stack i { display: block; min-height: 2px; border-radius: 0 !important; }
 @media (min-width: 900px) { .shell .k-reps > .k-rep:last-child { grid-column: 1 / -1; } }
+
+/* Calendar and legacy buttons, Attio pass: the main action is blue, today's column barely tinted, the time line red. */
+.shell .btn.pri:not(.k-btn) { background: var(--k-blue) !important; border-color: var(--k-blue) !important; color: #fff !important; }
+.shell .btn.pri:not(.k-btn):hover { background: #1f5fd6 !important; }
+.shell .cal-col.today { background: color-mix(in srgb, var(--k-blue) 3.5%, #fff) !important; }
+.shell .cal-head .today, .shell .cal-dh.today { background: transparent !important; }
+.shell .cal-now { background: #e5484d !important; height: 2px !important; }
+.shell .cal-now::before { background: #e5484d !important; }
+.shell .btn.ink:not(.k-btn) { background: var(--k-blue) !important; border-color: var(--k-blue) !important; color: #fff !important; }
+.shell .btn.ink:not(.k-btn):hover { background: #1f5fd6 !important; }
