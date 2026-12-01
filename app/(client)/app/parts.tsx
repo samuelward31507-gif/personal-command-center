@@ -2,7 +2,7 @@
 
 // The small parts every screen of the owner's app is built from, and the helpers they share.
 // One icon set, one button, one sheet, one avatar: the same on the phone and on a desk.
-import React, { useCallback, useEffect, useRef, useState } from "react";
+import React, { useCallback, useEffect, useId, useRef, useState } from "react";
 import { STAGE_LABEL, type Stage } from "@/lib/crm";
 
 export type Api = <T>(path: string, body?: unknown) => Promise<T>;
@@ -52,9 +52,11 @@ const P: Record<string, React.ReactNode> = {
   star: <path d="m12 4 2.4 4.9 5.4.8-3.9 3.8.9 5.4L12 16.4l-4.8 2.5.9-5.4-3.9-3.8 5.4-.8z" />,
   check: <path d="M5 12.5l4.5 4.5L19 7.5" />,
   x: <path d="M6 6l12 12M18 6 6 18" />,
+  copy: <><rect x="9" y="9" width="11" height="11" rx="2" /><path d="M5 15V6a2 2 0 0 1 2-2h9" /></>,
   back: <path d="M15 5l-7 7 7 7" />,
   fwd: <path d="M9 5l7 7-7 7" />,
   down: <path d="m6 9 6 6 6-6" />,
+  up: <path d="m6 15 6-6 6 6" />,
   plus: <path d="M12 5v14M5 12h14" />,
   search: <><circle cx="11" cy="11" r="6.5" /><path d="m20 20-4-4" /></>,
   upload: <><path d="M12 16V4M6 10l6-6 6 6" /><path d="M4 20h16" /></>,
@@ -75,6 +77,7 @@ const P: Record<string, React.ReactNode> = {
   edit: <path d="M4 20h4l10.5-10.5a2 2 0 0 0 0-2.8l-1.2-1.2a2 2 0 0 0-2.8 0L4 16z" />,
   panel: <><rect x="3.5" y="4.5" width="17" height="15" rx="3" /><path d="M9.5 4.5v15" /></>,
   sort: <path d="M7 4v16M7 20l-3-3M7 20l3-3M17 20V4M17 4l-3 3M17 4l3 3" />,
+  exit: <path d="M10 20H5V4h5m5 4 4 4-4 4m4-4H9" />,
   expand: <path d="M14 4h6v6M20 4l-7 7M10 20H4v-6M4 20l7-7" />,
   updown: <path d="m7 9 5-5 5 5M7 15l5 5 5-5" />,
 };
@@ -108,15 +111,16 @@ export function useToast() {
 
 // ---------- Sheet: a dialog from the bottom on a phone, centred on a desk ----------
 export function Sheet({ title, sub, avatar, onClose, children, foot, wide }: { title: React.ReactNode; sub?: React.ReactNode; avatar?: string; onClose: () => void; children: React.ReactNode; foot?: React.ReactNode; wide?: boolean }) {
+  const titleId = useId();
   useEffect(() => {
     const k = (e: KeyboardEvent) => { if (e.key === "Escape") onClose(); };
     addEventListener("keydown", k); const prev = document.body.style.overflow; document.body.style.overflow = "hidden";
     return () => { removeEventListener("keydown", k); document.body.style.overflow = prev; };
   }, [onClose]);
   return <div className="scrim" onClick={onClose}>
-    <div className="sheet" role="dialog" aria-modal="true" style={wide ? { maxWidth: 720 } : undefined} onClick={e => e.stopPropagation()}>
+    <div className="sheet" role="dialog" aria-modal="true" aria-labelledby={titleId} style={wide ? { maxWidth: 720 } : undefined} onClick={e => e.stopPropagation()}>
       <div className="hd">
-        <div className="who">{avatar !== undefined && <Avatar name={avatar} size="lg" />}<span style={{ minWidth: 0 }}><b>{title}</b>{sub && <small>{sub}</small>}</span></div>
+        <div className="who">{avatar !== undefined && <Avatar name={avatar} size="lg" />}<span style={{ minWidth: 0 }}><b id={titleId}>{title}</b>{sub && <small>{sub}</small>}</span></div>
         <button type="button" className="btn ghost ic" onClick={onClose} aria-label="Close"><Icon name="x" size={18} /></button>
       </div>
       <div className="bd">{children}</div>

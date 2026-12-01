@@ -7,13 +7,13 @@ export type Conv = { id: string; name: string; source: string; status: string; a
   /** When the lead came in, how many seconds until the first reply, who spoke last ("in" means the customer), and the job's stage. */
   created?: string | null; replySec?: number | null; lastDir?: string; stage?: string };
 export type Live = { replySecWeek?: number | null; leadsWeek?: number; leadsToday?: number; afterHours?: { leads: number; won: number; wonValue: number }; leads: number; needs: number; answered: number; booked: number; replySec: number | null; chasing: number; chasingValue: number; won: number; wonValue: number; revived: number; reviews: number; weeks: { week: string; leads: number; booked: number }[]; conversations: Conv[] };
-export type Appt = { id: string; starts_at: string; thread_id: string; customer_name: string; customer_phone: string; event_id?: string; link?: string; crew_member?: string };
+export type Appt = { id: string; starts_at: string; ends_at?: string; thread_id: string; customer_name: string; customer_phone: string; event_id?: string; link?: string; crew_member?: string };
 export type Quote = { id: string; customer_name: string; customer_phone: string; amount: number | null; sent_on: string; steps_sent: number; status: string };
-export type Cal = { connected: boolean; email: string; events: CalEvent[]; error: string; connectUrl: string };
+export type Cal = { connected: boolean; available?: boolean; email: string; events: CalEvent[]; error: string; connectUrl: string };
 export type Customer = { id: string; name: string; phone: string; email?: string; address: string; source: string; status: string; stage: string | null; since: string; last: string; jobs: number; spent: number; owed: number; open_quote: number | null; line: string };
 export type InvoiceRow = CardInvoice & { thread_id: string; customer: string; phone: string };
 export type Winback = { past: number; eligible: number; names: string[]; draft: string };
-export type Data = { /** The owner, or a crew member who sees the schedule and the jobs but no money or settings. */ role?: "owner" | "office" | "crew"; /** The signed-in phone, +1, so a crew member sees their own jobs. */ me?: string; /** Whether Cinder can email customers itself (a verified sending domain). */ emailReady?: boolean; project: string; business: string; number: string; canCall: boolean; businesses: { project_id: string; name: string }[]; live: Live; owner: string; appointments: Appt[]; quotes: Quote[]; quoteSteps: number;
+export type Data = { replyProvider?: "external" | "anthropic" | "unconfigured"; /** The owner, or a crew member who sees the schedule and the jobs but no money or settings. */ role?: "owner" | "office" | "crew"; /** The signed-in phone, +1, so a crew member sees their own jobs. */ me?: string; /** Whether Cinder can email customers itself (a verified sending domain). */ emailReady?: boolean; project: string; business: string; number: string; canCall: boolean; businesses: { project_id: string; name: string }[]; live: Live; owner: string; appointments: Appt[]; quotes: Quote[]; quoteSteps: number;
   wonJobs?: { id: string; customer_name: string; customer_phone: string; amount: number | null; won_at: string }[]; hasReviewLink?: boolean; repeat?: boolean; calendar: Cal;
   messages: { author: string; body: string; created_at: string }[]; unreadFromSam: number; board?: Card[]; setup?: Record<string, string>; winback?: Winback; customers?: Customer[]; invoices?: InvoiceRow[];
   /** The website key (chat bubble and intake webhook) and the app's public origin, for the System screen. */
@@ -46,6 +46,7 @@ export type Data = { /** The owner, or a crew member who sees the schedule and t
   /** Leads by email: the forwarding address ("" until it's set up on Cinder's side) and the last emails it received. */
   mail?: { address: string; recent: LeadMail[] };
   /** Connections: each lead source's activity, texts that didn't send, the consent log. */
+  automationActivity?: import("@/lib/client-automation-activity").AutomationActivity[];
   wires?: { sources: { source: string; leads: number; last: string | null; last30: number }[]; failures: { id: string; at: string; body: string; name: string; phone: string; thread: string; source: string }[]; log: { at: string; event: string; source: string; phone: string; evidence: string }[] } };
 export type LeadMail = { id: string; at: string; from: string; subject: string; source: string; status: string; name: string; phone: string; email: string; message: string; code: string; link: string; thread: string; why: string };
 /** Lead emails that came without a phone (or couldn't be added on their own): waiting on the owner. */
@@ -56,7 +57,7 @@ export type Text = { id: string; direction: string; author: string; body: string
 export type Thread = { id: string; customer_name: string; customer_phone: string; source: string; status: string };
 export type { Card, CardInvoice, Payment, Stage };
 
-export type Tab = "today" | "inbox" | "jobs" | "quotes" | "calendar" | "customers" | "invoices" | "numbers" | "system" | "sam" | "more" | "plans" | "switch" | "from" | "help";
+export type Tab = "today" | "inbox" | "jobs" | "quotes" | "calendar" | "customers" | "invoices" | "numbers" | "system" | "sam" | "more" | "plans" | "growth" | "team" | "switch" | "from" | "help" | "tasks" | "activity";
 /** Where a screen can send the owner. The shell owns the state; screens just ask. */
 export type Go = {
   tab: (t: Tab) => void;
@@ -71,6 +72,10 @@ export type Go = {
   importCustomers: () => void;
   setup: () => void;
   billing: () => void;
+  connections?: () => void;
+  automations?: () => void;
+  teamSettings?: () => void;
+  plan?: (id: string) => void;
 };
 /** What the business has set up, so screens can show the right button or the right nudge. */
 export type Biz = { crew: boolean; reviewLink: boolean; number: boolean; owner: string; business: string; priceBook: string; taxRate: string; payLink: boolean; calendar: boolean; trade: string; canCall: boolean };

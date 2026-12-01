@@ -1,5 +1,6 @@
 // What owners expect from the tool they're leaving, on the server: more than one property per customer, reusable job
 // checklists filled in on the crew's phone, and the day-before reminder for installs.
+import { autoOn } from "./automation-catalog";
 import type { NeonQueryFunction } from "@neondatabase/serverless";
 import { inTextingHours } from "@/lib/client-runtime";
 import { clientById, sendToCustomer, type Client } from "@/lib/client-runtime-run";
@@ -73,7 +74,7 @@ export async function runInstallReminders(sql: Sql, limit = 80): Promise<{ sent:
     const key = String(r.owner_id) + r.project_id;
     if (!clients.has(key)) clients.set(key, await clientById(sql, String(r.owner_id), String(r.project_id)));
     const c = clients.get(key);
-    if (!c?.setup.texting_number) { skipped++; continue; }
+    if (!c?.setup.texting_number || !autoOn(c.setup, "job_updates")) { skipped++; continue; }
     const tomorrow = new Date(Date.now() + 86400000).toLocaleDateString("en-CA", { timeZone: tz(c) });
     if (String(r.install_on) !== tomorrow) continue;
     if (!inTextingHours(tz(c))) { skipped++; continue; }

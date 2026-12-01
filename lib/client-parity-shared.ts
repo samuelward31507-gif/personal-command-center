@@ -10,6 +10,9 @@ export function cleanChecklists(v: unknown): { name: string; items: string[] }[]
 export const DEFAULT_CHECKLISTS = (trade: string): { name: string; items: string[] }[] => /fenc/i.test(trade)
   ? [{ name: "Fence install", items: ["811 locate marks checked", "Property line and HOA approval confirmed", "Posts set and plumb", "Panels or pickets hung, level", "Gates hung, swing and latch", "Debris hauled, yard raked", "Final walk with the customer"] },
      { name: "Fence repair", items: ["Damage photographed before", "Posts checked for rot", "Boards or panels replaced", "Gate adjusted", "After photo"] }]
+  : /generat|standby/i.test(trade)
+  ? [{ name: "Generator installation", items: ["Equipment and serial recorded", "Installation checks recorded", "Warranty and manuals on file", "After photos added", "Customer handover complete"] },
+     { name: "Generator maintenance", items: ["Equipment and running hours recorded", "Service performed recorded", "Any follow-up findings noted", "Next service scheduled"] }]
   : [{ name: "Job", items: ["Before photo", "Work matches the quote", "Site cleaned up", "After photo", "Walked it with the customer"] }];
 
 

@@ -1,7 +1,10 @@
 // Client runtime, I/O: what happens when a client's customer calls or texts their Cinder number,
 // plus quote follow-ups and review requests. Every send is logged on the customer's thread.
+import { autoOn } from "./automation-catalog";
+import { helpText } from "./help-articles";
 import type { NeonQueryFunction } from "@neondatabase/serverless";
 import { claudeText } from "@/lib/ai-text";
+import { clientReplyProvider, clientReplyText } from "@/lib/client-reply-provider";
 import { sendSms, sendSmsDetailed } from "@/lib/twilio";
 import { recordConsent } from "@/lib/client-consent";
 import { PAID, type Lead } from "@/lib/lead-sources";
@@ -93,21 +96,36 @@ export async function sendToCustomer(sql: Sql, c: Client, threadId: string, phon
  * customer gets one text with the new time. The old time's reminder is forgotten so the new one goes out.
  */
 const fname = (s: string) => (s || "").trim().split(" ")[0] || "there";
-export async function rescheduleAppointment(sql: Sql, c: Client, appointmentId: string, startIso: string): Promise<{ ok: boolean; error?: string; texted?: boolean; when?: string }> {
+export async function rescheduleAppointment(sql: Sql, c: Client, appointmentId: string, startIso: string): Promise<{ ok: boolean; error?: string; texted?: boolean; when?: string; unchanged?: boolean }> {
   const start = new Date(startIso);
   if (!Number.isFinite(start.getTime())) return { ok: false, error: "Pick a time." };
   if (start.getTime() < Date.now() - 3600000) return { ok: false, error: "That time has passed." };
-  const [a] = await sql`SELECT a.id, a.thread_id, a.starts_at, a.ends_at, a.event_id, t.customer_name, t.customer_phone, t.status, t.lang, t.details FROM public.client_appointments a JOIN public.client_threads t ON t.id = a.thread_id
-    WHERE a.id = ${appointmentId}::uuid AND a.project_id = ${c.projectId}::uuid AND a.status = 'booked'` as { id: string; thread_id: string; starts_at: string; ends_at: string; event_id: string; customer_name: string; customer_phone: string; status: string; lang: Lang; details: unknown }[];
+  // Keep the exact database timestamp for the concurrent-update check after calendar I/O.
+  const [a] = await sql`SELECT a.id, a.thread_id, a.starts_at, a.starts_at::text AS starts_at_exact, a.ends_at, a.event_id, t.customer_name, t.customer_phone, t.status, t.lang, t.details FROM public.client_appointments a JOIN public.client_threads t ON t.id = a.thread_id
+    WHERE a.id = ${appointmentId}::uuid AND a.project_id = ${c.projectId}::uuid AND a.status = 'booked'` as { id: string; thread_id: string; starts_at: string; starts_at_exact: string; ends_at: string; event_id: string; customer_name: string; customer_phone: string; status: string; lang: Lang; details: unknown }[];
   if (!a) return { ok: false, error: "That estimate isn't open." };
-  const len = Math.max(1800000, Date.parse(a.ends_at) - Date.parse(a.starts_at));
+  const label = slotLabel(start.toISOString(), tzOf(c), a.lang === "es" ? "es" : "en");
+  const previous = new Date(a.starts_at);
+  if (start.getTime() === previous.getTime()) return { ok: true, unchanged: true, when: label };
+  const len = Math.max(1800000, new Date(a.ends_at).getTime() - previous.getTime());
   const end = new Date(start.getTime() + len);
   const who = a.customer_name || a.customer_phone;
   let eventId = a.event_id;
   const cal = await clientCalendar(sql, c.projectId).catch(() => null);
-  if (cal) { try { eventId = await moveEvent(cal, a.event_id, { start: start.toISOString(), end: end.toISOString(), tz: tzOf(c), title: `Estimate: ${who}`, details: `${detailLine(c.setup.trade, cleanDetails(c.setup.trade, a.details))}\nPhone: ${a.customer_phone}\nMoved by ${c.setup.owner_name || "the owner"} in the Cinder app.` }); } catch (e) { console.error("Move failed", e instanceof Error ? e.message : e); } }
-  await sql`UPDATE public.client_appointments SET starts_at = ${start.toISOString()}::timestamptz, ends_at = ${end.toISOString()}::timestamptz, event_id = ${eventId}, reminded_at = NULL WHERE id = ${a.id}::uuid`;
-  const label = slotLabel(start.toISOString(), tzOf(c), a.lang === "es" ? "es" : "en");
+  if (a.event_id && !cal) return { ok: false, error: "Reconnect Google Calendar before moving this linked estimate." };
+  if (cal) {
+    try {
+      eventId = await moveEvent(cal, a.event_id, { start: start.toISOString(), end: end.toISOString(), tz: tzOf(c), title: `Estimate: ${who}`, details: `${detailLine(c.setup.trade, cleanDetails(c.setup.trade, a.details))}\nPhone: ${a.customer_phone}\nMoved by ${c.setup.owner_name || "the owner"} in the Cinder app.` });
+      if (!eventId) throw new Error("Google Calendar didn't return an event ID.");
+    } catch (e) {
+      console.error("Move failed", e instanceof Error ? e.message : e);
+      return { ok: false, error: "Google Calendar couldn't move the estimate. Try again or reconnect Google Calendar." };
+    }
+  }
+  const [moved] = await sql`UPDATE public.client_appointments SET starts_at = ${start.toISOString()}::timestamptz,
+      ends_at = ${end.toISOString()}::timestamptz, event_id = ${eventId}, reminded_at = NULL
+    WHERE id = ${a.id}::uuid AND project_id = ${c.projectId}::uuid AND status = 'booked' AND starts_at = ${a.starts_at_exact}::timestamptz RETURNING id`;
+  if (!moved) return { ok: false, error: "That estimate changed. Close this form and check the calendar before trying again." };
   await log(sql, c, a.thread_id, "out", "system", `Estimate moved to ${label}.`);
   let texted = false;
   if (a.status !== "opted_out") {
@@ -136,6 +154,24 @@ export async function alertOwner(c: Client, text: string, threadId?: string, sql
   ]);
 }
 
+const answeringOn = (c: Client) => c.setup.agent_paused !== "yes" && autoOn(c.setup, "answering");
+
+async function handOffLead(sql: Sql, c: Client, id: string, name: string, reason: string) {
+  await sql`WITH prior AS (
+    SELECT t.id, t.status = 'paused' AND t.handoff_at IS NOT NULL AND NOT EXISTS (
+      SELECT 1 FROM public.client_texts x WHERE x.thread_id = t.id AND x.at >= t.handoff_at
+        AND x.direction = 'out' AND x.ok AND x.status NOT IN ('failed','undelivered')
+        AND (x.author = 'owner' OR (x.author = 'system' AND x.body = 'You called them back'))
+    ) AS waiting
+    FROM public.client_threads t WHERE t.id = ${id}::uuid AND t.project_id = ${c.projectId}::uuid
+  ) UPDATE public.client_threads t SET status = 'paused',
+    handoff_at = CASE WHEN prior.waiting THEN t.handoff_at ELSE now() END,
+    handoff_nudged_at = CASE WHEN prior.waiting THEN t.handoff_nudged_at END,
+    handoff_held_at = CASE WHEN prior.waiting THEN t.handoff_held_at END, updated_at = now()
+    FROM prior WHERE t.id = prior.id AND t.status <> 'opted_out'`;
+  await alertOwner(c, ownerAlert("handoff", name, reason), id, sql);
+}
+
 /** A call to the client's number went unanswered: text the caller back right away and tell the owner. */
 export async function clientMissedCall(sql: Sql, c: Client, caller: string): Promise<void> {
   const t = await thread(sql, c, caller, "missed_call");
@@ -147,9 +183,24 @@ export async function clientMissedCall(sql: Sql, c: Client, caller: string): Pro
   const body = fill(open ? say(c, "missed_call", FALLBACK.missed_call, lang) : lang === "es" ? ES.after_hours_call : wording(c.messages, "after_hours", EN.after_hours_call), varsFor(c));
   await log(sql, c, t.id, "in", "system", open ? "Missed call" : "Missed call (after hours)");
   await sql`UPDATE public.client_threads SET contact_at = now() WHERE id = ${t.id}::uuid`;
-  await sendToCustomer(sql, c, t.id, caller, body, "template");
-  await alertOwner(c, ownerAlert("missed", e164(caller), "They got your text back. Replies are handled for you."), t.id, sql);
+  if (!answeringOn(c)) {
+    await handOffLead(sql, c, t.id, e164(caller), "Missed call. Automatic answering is off.");
+  } else if (await sendToCustomer(sql, c, t.id, caller, body, "template")) {
+    await alertOwner(c, ownerAlert("missed", e164(caller), "We sent a text back."), t.id, sql);
+  } else {
+    await handOffLead(sql, c, t.id, e164(caller), "Missed call. The reply did not send.");
+  }
   void emitEvent(c.setup, c.projectId, "lead.new", { customer: { id: t.id, name: "", phone: e164(caller) }, source: "missed_call" });
+}
+
+/** A missed caller's voicemail, written down by Twilio: it goes in their conversation and the owner hears about it. */
+export async function clientVoicemail(sql: Sql, c: Client, caller: string, words: string): Promise<boolean> {
+  const text = words.replace(/\s+/g, " ").trim().slice(0, 1200);
+  if (!text) return false;
+  const t = await thread(sql, c, caller, "missed_call");
+  await log(sql, c, t.id, "in", "system", `Voicemail: "${text}"`);
+  await alertOwner(c, ownerAlert("missed", e164(caller), `They left a voicemail: "${text.slice(0, 220)}"`), t.id, sql);
+  return true;
 }
 
 /** Open estimate times on the client's calendar, or null when it isn't connected (then the booking link is used). */
@@ -208,15 +259,14 @@ export async function bookingPageLead(sql: Sql, c: Client, b: { name: string; ph
 /** The reply engine's next text, or null when it should hand off. Never throws. */
 export async function draftReply(sql: Sql, c: Client, threadId: string, customerName: string, slots: Slot[] | null = null, extra = "") {
   const history = await sql`SELECT direction, body FROM public.client_texts WHERE thread_id = ${threadId}::uuid ORDER BY at DESC LIMIT 20` as { direction: string; body: string }[];
-  const key = process.env.ANTHROPIC_API_KEY;
-  if (!key) return null;
+  if (clientReplyProvider() === "unconfigured") return null;
   try {
     // Estimate-ready intake: what's known about the job, what to ask next, and a ballpark from the owner's own prices.
     const [row] = await sql`SELECT details FROM public.client_threads WHERE id = ${threadId}::uuid`.catch(() => []) as { details?: unknown }[];
     const known = cleanDetails(c.setup.trade, row?.details);
     const bp = c.setup.share_ballpark === "no" ? null : ballpark(parsePriceBook(c.setup.price_book), known);
     const system = replySystem(c.setup, c.messages) + intakeRules(c.setup.trade, known, bp) + (slots ? bookingRules(slots) : "") + extra;
-    const text = await claudeText({ apiKey: key, system, user: replyUser(history.reverse(), customerName), label: "Client reply", model: process.env.CINDER_REPLY_MODEL?.trim() || "claude-haiku-5-5", maxTokens: 600, timeoutMs: 20000 });
+    const text = await clientReplyText({ system, user: replyUser(history.reverse(), customerName), label: "Client reply", maxTokens: 600 });
     const d = parseDecision(text);
     if (d?.job) {
       const learned = cleanDetails(c.setup.trade, d.job);
@@ -231,13 +281,12 @@ export async function draftReply(sql: Sql, c: Client, threadId: string, customer
  * nobody is texted. `overrides` are unsaved settings from the form, already cleaned, so he can preview before saving.
  */
 export async function previewReply(c: Client, message: string, overrides: Record<string, string> = {}): Promise<{ reply: string; handoff: boolean } | null> {
-  const key = process.env.ANTHROPIC_API_KEY;
-  if (!key) return null;
+  if (clientReplyProvider() === "unconfigured") return null;
   const setup = { ...c.setup, ...overrides };
   const bp = setup.share_ballpark === "no" ? null : ballpark(parsePriceBook(setup.price_book), {});
   const system = replySystem(setup, c.messages) + intakeRules(setup.trade, {}, bp);
   try {
-    const text = await claudeText({ apiKey: key, system, user: replyUser([{ direction: "in", body: message.slice(0, 500) }], "Lead"), label: "Client reply preview", model: process.env.CINDER_REPLY_MODEL?.trim() || "claude-haiku-5-5", maxTokens: 400, timeoutMs: 20000 });
+    const text = await clientReplyText({ system, user: replyUser([{ direction: "in", body: message.slice(0, 500) }], "Lead"), label: "Client reply preview", maxTokens: 400 });
     const d = parseDecision(text);
     return d ? { reply: d.reply ?? "", handoff: !!d.handoff } : null;
   } catch (e) { console.error("Preview failed", e instanceof Error ? e.message : e); return null; }
@@ -308,7 +357,7 @@ export async function sendMonthlyReports(sql: Sql, origin: string, today: string
  * Ask Cinder: the owner's question answered from his own board, calendar and numbers. Short, names people, says
  * which screen to open when there's something to do. Nothing is stored and nobody is texted.
  */
-export async function askCinder(sql: Sql, c: Client, question: string): Promise<string | null> {
+export async function askCinder(sql: Sql, c: Client, question: string, history: { who: string; text: string }[] = []): Promise<string | null> {
   const key = process.env.ANTHROPIC_API_KEY;
   if (!key) return null;
   const tz = tzOf(c);
@@ -334,9 +383,20 @@ export async function askCinder(sql: Sql, c: Client, question: string): Promise<
     "Estimates:", ...appts.map(a => `- ${a.name}: ${when(a.starts_at)}, ${a.status}`),
     "Invoices:", ...inv.map(i => `- #${i.number} ${i.name}: ${Math.round(Number(i.total))}, ${i.status}${i.due_on ? `, due ${i.due_on}` : ""}`),
   ].filter(Boolean).join("\n").slice(0, 12000);
-  const system = `You are Cinder, the assistant inside a contractor's CRM. Answer the owner's question from the data below only. Two to four short sentences, plain words, name the people and the dollar amounts. If the data can't answer, say what isn't tracked. When something should be done, say which screen (Inbox, Jobs, Calendar, Money, Reports, Settings). Never invent a customer or a number.\n\n${lines}`;
+  const system = `You are Cinder, the helper inside a service business's app. The owner may be older and not technical: plain words, short sentences, no jargon.
+Two kinds of question:
+1. About their business (jobs, customers, money, the week): answer from the business data below only. Name the people and the dollar amounts. Never invent a customer or a number. If the data can't answer, say what isn't tracked.
+2. How to do something in the app: answer from "How the app works" below. Give the steps in order and name the screen (Today, Inbox, Jobs, Quotes, Calendar, Money, Customers, Service plans, Numbers, Settings).
+Keep it to two to five short sentences. If neither section covers it, or they want something changed in their setup, say Sam can help and end your answer with the exact tag [SAM].
+
+How the app works:
+${helpText()}
+
+Business data:
+${lines}`;
+  const past = history.slice(-8).map(h => `${h.who === "me" ? "Owner" : "Cinder"}: ${String(h.text).slice(0, 600)}`).join("\n");
   try {
-    return (await claudeText({ apiKey: key, system, user: question.slice(0, 500), label: "Ask Cinder", model: process.env.CINDER_ASK_MODEL?.trim() || "claude-sonnet-5-5", maxTokens: 400, timeoutMs: 25000 })).trim().slice(0, 1200);
+    return (await claudeText({ apiKey: key, system, user: (past ? `Earlier in this chat:\n${past}\n\nNow: ` : "") + question.slice(0, 500), label: "Ask Cinder", model: process.env.CINDER_ASK_MODEL?.trim() || "claude-sonnet-5-5", maxTokens: 500, timeoutMs: 25000 })).trim().slice(0, 1200);
   } catch (e) { console.error("Ask failed", e instanceof Error ? e.message : e); return null; }
 }
 
@@ -466,8 +526,11 @@ export async function clientInboundText(sql: Sql, c: Client, from: string, body:
     await recordConsent(sql, c, e164(from), "opt_in", "keyword", body.slice(0, 60));
     return;
   }
-  if (t.status === "paused" || t.status === "closed" || c.setup.agent_paused === "yes") { await alertOwner(c, ownerAlert("handoff", t.customer_name || e164(from), `They texted: "${body.slice(0, 160)}"`), t.id, sql); return; }
-  const slots = await openSlots(sql, c, lang);
+  if (t.status === "paused" || t.status === "closed" || !answeringOn(c)) {
+    await handOffLead(sql, c, t.id, t.customer_name || e164(from), `They texted: "${body.slice(0, 160)}"`);
+    return;
+  }
+  const slots = autoOn(c.setup, "booking") ? await openSlots(sql, c, lang) : null;
   // Already booked? The reply engine needs to know, so "can we do Friday instead?" moves the estimate, not doubles it.
   const [current] = await sql`SELECT id, starts_at, event_id FROM public.client_appointments WHERE thread_id = ${t.id}::uuid AND status = 'booked' AND starts_at > now() ORDER BY starts_at LIMIT 1` as { id: string; starts_at: string; event_id: string }[];
   const d = await draftReply(sql, c, t.id, t.customer_name, slots, current ? existingBookingRules(slotLabel(new Date(current.starts_at).toISOString(), tzOf(c), lang)) : "");
@@ -533,6 +596,7 @@ export async function runLeadNudges(sql: Sql, now = new Date(), limit = 80): Pro
     const step = nudgeStep({ anchor: anchorMs, lastOut: ms(r.last_out), nudgeAnchor: ms(r.nudge_anchor), nudgesSent: r.nudges_sent, now: now.getTime(), hours: nudgeHoursFor(clients.get(key)?.setup) });
     if (step === null) continue;
     const c = clients.get(key);
+    if (c && !autoOn(c.setup, "follow_up")) { skipped++; continue; }
     if (!c?.setup.texting_number || c.setup.agent_paused === "yes" || !inTextingHours(tzOf(c), now)) { skipped++; continue; }
     if (!(await roomFor(sql, r.id))) { skipped++; continue; }
     // Claim the step first, so two overlapping runs can never send the same nudge twice.
@@ -567,6 +631,7 @@ export async function runQuoteFollowUps(sql: Sql, today: string, limit = 60): Pr
     const key = q.owner_id + q.project_id;
     if (!clients.has(key)) clients.set(key, await clientById(sql, q.owner_id, q.project_id));
     const c = clients.get(key);
+    if (c && !autoOn(c.setup, "follow_up")) { skipped++; continue; }
     // Old leads for contractors; past customers for repeat-service trades (they bought before, so the wording differs).
     const seqKey = q.kind === "rehash" ? (isRepeatTrade(c?.setup.trade) ? "reactivate" : "rehash") : "quote";
     const seq = SEQUENCES[seqKey];
@@ -614,6 +679,7 @@ export async function sendReminders(sql: Sql, limit = 80): Promise<{ sent: numbe
   for (const r of rows) {
     if (r.status === "opted_out") continue;
     const c = await clientById(sql, r.owner_id, r.project_id);
+    if (c && !autoOn(c.setup, "reminders")) continue;
     if (!c?.setup.texting_number || !inTextingHours(tzOf(c))) continue; // a later run the same day sends it
     const tz = tzOf(c), start = new Date(r.starts_at);
     const tomorrow = new Intl.DateTimeFormat("en-CA", { timeZone: tz }).format(new Date(Date.now() + 86400000));
@@ -650,8 +716,11 @@ export async function webLead(sql: Sql, c: Client, lead: Lead | { name: string; 
   const via = lead.via || "";
   const afterHours = lang === "en" && !isOpen(parseHours(c.setup.hours, tzOf(c))) && c.messages.some(m => m.key === "after_hours" && m.status === "approved");
   const text = afterHours ? wording(c.messages, "after_hours", EN.web_lead) : paid ? say(c, "paid_lead", EN.paid_lead, lang).split("{via}").join(via) : say(c, "web_lead", EN.web_lead, lang);
-  const ok = await sendToCustomer(sql, c, t.id, lead.phone, fill(text, varsFor(c, lead.name.split(" ")[0])), "template");
-  await alertOwner(c, ownerAlert("new", lead.name || lead.phone, `${paid ? via : lead.source}${lead.message ? `: ${lead.message.slice(0, 120)}` : ""}. Texted back.`), t.id, sql);
+  const detail = `${(paid && via) || lead.source}${lead.message ? `: ${lead.message.slice(0, 120)}` : ""}.`;
+  const answering = answeringOn(c);
+  const ok = answering && await sendToCustomer(sql, c, t.id, lead.phone, fill(text, varsFor(c, lead.name.split(" ")[0])), "template");
+  if (ok) await alertOwner(c, ownerAlert("new", lead.name || lead.phone, detail + " We sent a text back."), t.id, sql);
+  else await handOffLead(sql, c, t.id, lead.name || lead.phone, detail + (answering ? " The reply did not send." : " Automatic answering is off."));
   void emitEvent(c.setup, c.projectId, "lead.new", { customer: { id: t.id, name: lead.name, phone: e164(lead.phone), email: lead.email }, source: lead.source, message: lead.message.slice(0, 1000) });
   return { ok, threadId: t.id };
 }
@@ -718,7 +787,7 @@ export async function runHandoffChecks(sql: Sql, now = new Date(), limit = 80): 
       if (!claimed) continue;
       await alertOwner(c, ownerAlert("waiting", who, "They're still waiting for you. Reply or call them back from the Cinder app."), r.id, sql);
       reminded++;
-    } else if (act === "hold") {
+    } else if (act === "hold" && answeringOn(c)) {
       const [claimed] = await sql`UPDATE public.client_threads SET handoff_held_at = now(), handoff_nudged_at = coalesce(handoff_nudged_at, now()) WHERE id = ${r.id}::uuid AND handoff_held_at IS NULL RETURNING id`;
       if (!claimed) continue;
       if (!(await roomFor(sql, r.id))) continue;
@@ -749,7 +818,7 @@ export async function runDueTexts(sql: Sql, now = new Date(), limit = 120): Prom
     const key = r.owner_id + r.project_id;
     if (!clients.has(key)) clients.set(key, await clientById(sql, r.owner_id, r.project_id));
     const c = clients.get(key);
-    if (!c?.setup.texting_number || c.setup.agent_paused === "yes" || !inTextingHours(tzOf(c), now)) { skipped++; continue; }
+    if (!c?.setup.texting_number || c.setup.agent_paused === "yes" || !autoOn(c.setup, "service_reminders") || !inTextingHours(tzOf(c), now)) { skipped++; continue; }
     if (r.next_due > now.toLocaleDateString("en-CA", { timeZone: tzOf(c) })) continue;   // due tomorrow in their zone, not yet
     const [t0] = await sql`SELECT id, status FROM public.client_threads WHERE project_id = ${c.projectId}::uuid AND right(regexp_replace(customer_phone, '[^0-9]', '', 'g'), 10) = ${digits10(r.customer_phone)} LIMIT 1` as { id: string; status: string }[];
     if (t0?.status === "opted_out") { await sql`UPDATE public.client_customers SET status = 'opted_out' WHERE id = ${r.id}::uuid`; continue; }
@@ -767,7 +836,7 @@ export async function runDueTexts(sql: Sql, now = new Date(), limit = 120): Prom
       status = CASE WHEN status IN ('closed', 'booked') THEN 'auto' ELSE status END, updated_at = now() WHERE id = ${t.id}::uuid`;
     const lang: Lang = t.lang === "es" ? "es" : "en";
     let slots = "";
-    if (r.due_steps === 0) {
+    if (r.due_steps === 0 && autoOn(c.setup, "booking")) {
       if (!slotsFor.has(key)) slotsFor.set(key, await openSlots(sql, c, lang));
       const open = (slotsFor.get(key) ?? []).slice(0, 2);
       if (open.length === 2) slots = lang === "es" ? ` Tengo ${open[0].label} o ${open[1].label}.` : ` I have ${open[0].label} or ${open[1].label} open.`;
@@ -787,8 +856,7 @@ export async function runDueTexts(sql: Sql, now = new Date(), limit = 120): Prom
  */
 export async function rehearseReply(sql: Sql, c: Client, history: { direction: string; body: string }[], knownIn: unknown):
   Promise<{ reply: string; stage: string; handoff: boolean; booked: string | null; known: Record<string, unknown> } | null> {
-  const key = process.env.ANTHROPIC_API_KEY;
-  if (!key) return null;
+  if (clientReplyProvider() === "unconfigured") return null;
   const now = new Date();
   const slots = (await bookingSlots(sql, c, 8).catch(() => null))
     ?? freeSlots([], withBookingPrefs(parseHours(c.setup.hours, tzOf(c), 60), c.setup), now, { days: 14, max: 8, lang: "en" });
@@ -797,7 +865,7 @@ export async function rehearseReply(sql: Sql, c: Client, history: { direction: s
   const system = replySystem(c.setup, c.messages) + intakeRules(c.setup.trade, known, bp) + bookingRules(slots);
   try {
     const clean = history.slice(-12).map(h => ({ direction: h.direction === "out" ? "out" : "in", body: String(h.body ?? "").slice(0, 500) }));
-    const text = await claudeText({ apiKey: key, system, user: replyUser(clean, "Practice Lead"), label: "Client reply practice", model: process.env.CINDER_REPLY_MODEL?.trim() || "claude-haiku-5-5", maxTokens: 600, timeoutMs: 20000 });
+    const text = await clientReplyText({ system, user: replyUser(clean, "Practice Lead"), label: "Client reply practice", maxTokens: 600 });
     const d = parseDecision(text);
     if (!d) return null;
     const slot = pickedSlot(d.book, slots);

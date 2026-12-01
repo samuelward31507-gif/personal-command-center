@@ -37,14 +37,15 @@ export async function POST(req: Request) {
   const lead = parseLead(body, url.searchParams.get("source"));
   const back = url.searchParams.get("next");
   const done = (status: number, payload: Record<string, unknown>) =>
-    back && /^https:\/\//.test(back) && !type.includes("json") ? Response.redirect(back, 303) : Response.json(payload, { status, headers: CORS });
+    status < 400 && back && /^https:\/\//.test(back) && !type.includes("json") ? Response.redirect(back, 303) : Response.json(payload, { status, headers: CORS });
   if (!lead) {
     // No phone, but an email: keep it for the owner (Inbox, "no phone") instead of losing it.
     const f = flatten(body), base = leadFields(f), source = sourceOf(url.searchParams.get("source") || f.source || f.leadsource || "");
     if (!base.email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(base.email)) return done(400, { error: "A 10-digit phone number or an email is needed." });
     if (url.searchParams.get("test") === "1") return done(200, { ok: true, test: true, lead: { name: base.name, phone: "", email: base.email, source, message: base.message.slice(0, 200) } });
     if (!(await allowEvent("intake", clientIp(req), 20, 60))) return done(429, { error: "Too many submissions." });
-    await queueWithoutPhone(neon(process.env.DATABASE_URL!), c, { ...base, email: base.email.toLowerCase(), source, via: SOURCE_LABEL[source] }).catch(e => console.error("Intake queue failed", e instanceof Error ? e.message : e));
+    try { await queueWithoutPhone(neon(process.env.DATABASE_URL!), c, { ...base, email: base.email.toLowerCase(), source, via: SOURCE_LABEL[source] }); }
+    catch (e) { console.error("Intake queue failed", e instanceof Error ? e.message : e); return done(503, { error: "The request couldn't be saved. Try again." }); }
     return done(200, { ok: true, texted: false });
   }
   // A dry run from the Connections screen: the lead is parsed and answered but nothing is saved and nobody is texted.
@@ -52,10 +53,11 @@ export async function POST(req: Request) {
   if (!(await allowEvent("intake", clientIp(req), 20, 60))) return done(429, { error: "Too many submissions." });
   // Before the business number is live the lead is still saved and the owner alerted; nobody is texted.
   if (!c.setup.texting_number) {
-    await leadFromMail(neon(process.env.DATABASE_URL!), c, { name: lead.name, phone: lead.phone, email: lead.email, message: lead.message, source: lead.source, via: lead.via, smsConsent: lead.smsConsent ?? null }, false, "New lead")
-      .catch(e => console.error("Intake save failed", e instanceof Error ? e.message : e));
+    try {
+      await leadFromMail(neon(process.env.DATABASE_URL!), c, { name: lead.name, phone: lead.phone, email: lead.email, message: lead.message, source: lead.source, via: lead.via, smsConsent: lead.smsConsent ?? null }, false, "New lead");
+    } catch (e) { console.error("Intake save failed", e instanceof Error ? e.message : e); return done(503, { error: "The request couldn't be saved. Try again." }); }
     return done(200, { ok: true, texted: false });
   }
   const r = await webLead(neon(process.env.DATABASE_URL!), c, lead, url.searchParams.get("source") ? "" : clientIp(req)).catch(e => { console.error("Intake failed", e); return { ok: false, threadId: "" }; });
-  return done(200, { ok: true, texted: r.ok });
+  return r.threadId ? done(200, { ok: true, texted: r.ok }) : done(503, { error: "The request couldn't be saved. Try again." });
 }

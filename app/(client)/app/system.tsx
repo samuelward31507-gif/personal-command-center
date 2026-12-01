@@ -12,9 +12,11 @@ import { PageHead } from "./charts";
 import { HelpScreen } from "./help";
 import { ActivityLog, DaysOffEditor, FieldLabelsEditor } from "./records";
 import { FollowUps } from "./automations";
+import { Automations } from "./autos";
+import { testIntake, WebsiteLinks } from "./website-links";
 import { FenceTypesEditor } from "./measure";
 
-export type View = "connections" | "tools" | "agent" | "account" | "help";
+export type View = "connections" | "automations" | "tools" | "agent" | "account" | "help";
 type State = "on" | "todo" | "off" | "bad";
 
 // ---------- Connections ----------
@@ -24,8 +26,8 @@ type Src = { key: string; name: string; what: string; steps: string[]; match: st
 const SOURCES: Src[] = [
   { key: "number", name: "Missed-call text-back", via: "number", match: ["missed_call"], what: "A call you can't take gets a text back from your business number in seconds, and the conversation starts there.",
     steps: ["Forward your main line to the Cinder number when busy or unanswered (your carrier's *72, or the call-forwarding setting in your phone).", "Or put the Cinder number on your site, Google profile and trucks.", "To check it: call your business line from another phone, let it ring out and hang up. The text comes back in seconds and this row turns Connected."] },
-  { key: "web form", name: "Website form", via: "intake", match: ["web form", "zapier"], what: "Any contact form, landing page or form tool posts here. Each submission gets a text back right away. A form with only an email waits in your Inbox.",
-    steps: ["Copy the address.", "In your form tool, add a webhook (also called an integration or notification URL) and paste it. JSON or a normal form post both work.", "Send a test here, then submit your real form once."] },
+  { key: "web form", name: "Website form", via: "intake", match: ["web form", "zapier"], what: "Contact and quote requests come in here. When Answering is on, Cinder can text back a lead who left a phone number. Email-only requests wait in Inbox.",
+    steps: ["Copy the address.", "In your form tool, add a webhook (also called an integration or notification URL) and paste it. JSON or a normal form post both work.", "Test the address here, then submit the form on your website. Check Inbox for the lead and look for Receiving leads here."] },
   { key: "web chat", name: "Website chat", via: "snippet", match: ["web chat"], what: "A small chat bubble on your site. The visitor leaves a name, cell and question, and the reply comes by text.",
     steps: ["Copy the snippet.", "Paste it once on your site, before the closing body tag, or in your site builder's custom code box.", "Load your site and send a message through the bubble."] },
   { key: "facebook", name: "Facebook and Instagram ads", via: "intake", src: "facebook", match: ["facebook"], what: "Leads from your Facebook and Instagram lead ads, texted back in seconds. Facebook's field data is read as is.",
@@ -83,6 +85,12 @@ function Connections({ d, toast, api, project, demo, reload, go }: { d: Data; bi
     const last = rows.map(r => r.last || "").filter(Boolean).sort().pop() || "";
     const n30 = rows.reduce((a, r) => a + r.last30, 0);
     const failed = w.failures.some(f => src.match.includes(f.source) && Date.parse(f.at) > week);
+    if (src.key === "web form") {
+      if (d.failed?.includes("connections")) return { state: "bad", st: "Couldn't check lead activity", last, n30 };
+      if (failed) return { state: "bad", st: "Lead received, a text failed", last, n30 };
+      if (last) return { state: "on", st: "Receiving leads", last, n30 };
+      return { state: "todo", st: key ? "Waiting for the first lead" : "Needs setup", last, n30 };
+    }
     if (src.via === "number") {
       if (!d.number) return { state: "todo", st: "Waiting on your texting number", last, n30 };
       if (failed) return { state: "bad", st: "A text back didn't send this week", last, n30 };
@@ -91,7 +99,7 @@ function Connections({ d, toast, api, project, demo, reload, go }: { d: Data; bi
     if (rows.length) return failed ? { state: "bad", st: "A text back didn't send this week", last, n30 } : { state: "on", st: "Connected", last, n30 };
     if (src.via === "mail") return mailAddr ? { state: chosen.includes(src.key) ? "todo" : "off", st: chosen.includes(src.key) ? "Needs setup" : "Not connected", last, n30 } : { state: "todo", st: "Needs your lead email address", last, n30 };
     if (!key) return { state: "todo", st: "Needs setup", last, n30 };
-    const wanted = src.key === "web form" || src.key === "web chat" || chosen.includes(src.key) || (src.key === "facebook" && chosen.includes("meta"));
+    const wanted = src.key === "web chat" || chosen.includes(src.key) || (src.key === "facebook" && chosen.includes("meta"));
     return { state: wanted ? "todo" : "off", st: wanted ? "Needs setup" : "Not connected", last, n30 };
   };
   const test = async (src: Src) => {
@@ -101,10 +109,8 @@ function Connections({ d, toast, api, project, demo, reload, go }: { d: Data; bi
       const body = src.key === "google ads"
         ? { google_key: key, is_test: true, user_column_data: [{ column_id: "FULL_NAME", string_value: "Test Lead" }, { column_id: "PHONE_NUMBER", string_value: "7205550199" }] }
         : { name: "Test Lead", phone: "7205550199", message: "Test from the Cinder app, " + src.name };
-      const r = await fetch(intake(src.src) + "&test=1", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
-      const j = await r.json().catch(() => ({})) as { ok?: boolean; error?: string; lead?: { name: string; phone: string; source: string } };
-      if (!r.ok || !j.ok) throw new Error(j.error || "The address answered " + r.status + ".");
-      toast("Test lead received from " + sourceLabel(j.lead?.source || src.key) + ": " + (j.lead?.name || "") + ", " + fmtPhone(j.lead?.phone || "") + ". Nothing was saved.");
+      const lead = await testIntake(intake(src.src), body);
+      toast("Test lead received from " + sourceLabel(lead?.source || src.key) + ": " + (lead?.name || "") + ", " + fmtPhone(lead?.phone || "") + ". Nothing was saved.");
     } catch (e) { toast(e instanceof Error ? e.message : "The test didn't go through.", true); } finally { setBusy(null); }
   };
   const lastText = (last: string) => last ? ago(last) : "";
@@ -122,6 +128,10 @@ function Connections({ d, toast, api, project, demo, reload, go }: { d: Data; bi
   const shown = more ? log : log.slice(0, 12);
 
   return <div className="pad cx-page">
+    <section className="k-box k-website-box" aria-labelledby="website-links-heading">
+      <h2 id="website-links-heading">Website links</h2><p className="fine">Use these links for buttons on your website, or connect an existing form below.</p>
+      <WebsiteLinks key={project} project={project} origin={origin} websiteKey={key} demo={demo} bookingEnabled={s.booking_page !== "no"} api={api} onEnabled={() => void reload()} />
+    </section>
     <p className="cx-sum"><b>{live} of {total} connected.</b>{sec != null ? " Every connected source got a first reply in " + (sec < 60 ? sec + " seconds" : Math.round(sec / 60) + " minutes") + " this week, median." : ""}</p>
     <div className="cx-table" role="table" aria-label="Lead sources">
       <div className="cx-head" role="row"><span /><span>Source</span><span>Status</span><span className="n30">30 days</span><span className="last">Last lead</span><span /></div>
@@ -171,6 +181,10 @@ function Tools({ d, biz, go, push, onPush, toast, api, project, reload }: { d: D
   const [open, setOpen] = useState<string | null>(null), [busy, setBusy] = useState(false);
   const a2pWord = a2p === "Approved" ? "Registered" : a2p === "Submitted" ? "Registration pending" + (s.a2p_submitted ? ", sent " + s.a2p_submitted : "") : a2p === "Rejected" ? "Registration rejected, Sam is on it" : "Registration not started";
   return <div className="pad cx-page">
+    {d.role !== "crew" && d.role !== "office" && <section className="k-box k-website-box" aria-labelledby="integration-heading">
+      <h2 id="integration-heading">Automatic replies</h2>
+      <p className="fine">{d.replyProvider && d.replyProvider !== "unconfigured" ? "On. Cinder writes the replies to your leads and texts them for you." : "Off for now. Until Sam turns them on, you answer leads yourself from the Inbox."}{s.has_webhook === "yes" ? " New leads and approved jobs are also sent to your other tools." : ""}</p>
+    </section>}
     <div className="cx-table" role="table" aria-label="Tools">
       <Row state={d.number ? (a2p === "Rejected" ? "bad" : a2p === "Approved" ? "on" : "todo") : "todo"} name="Texting number" st={d.number ? fmtPhone(d.number) + ", " + a2pWord : "Sam is connecting it"}
         open={open === "num"} onToggle={() => setOpen(open === "num" ? null : "num")}
@@ -200,7 +214,7 @@ function AgentRow({ d, api, project, toast, reload, open, onToggle }: { d: Data;
   const sec = d.live?.replySecWeek;
   const set = async (paused: boolean) => {
     setBusy(true);
-    try { await api("/api/app/act", { p: project, action: "setup", setup: { agent_paused: paused ? "yes" : "" } }); toast(paused ? "Paused. New leads still get the first text; every reply comes to you." : "Cinder is answering again."); await reload(); }
+    try { await api("/api/app/act", { p: project, action: "setup", setup: { agent_paused: paused ? "yes" : "" } }); toast(paused ? "Paused. New leads and replies come to you." : "Cinder is answering again."); await reload(); }
     catch (e) { toast(e instanceof Error ? e.message : "Couldn't change it.", true); } finally { setBusy(false); }
   };
   const n30 = (d.wires?.sources ?? []).filter(x => x.source !== "import" && x.source !== "owner").reduce((a, x) => a + x.last30, 0);
@@ -436,14 +450,13 @@ function Account({ d, biz, go, push, onPush, demo, onSignOut, api, project, relo
   </div>;
 }
 
-export function SystemScreen(p: { d: Data; biz: Biz; go: Go; push: string; onPush: () => void; toast: Toast; api: Api; project: string; reload: () => Promise<void>; demo: boolean; onSignOut: () => void; view?: View }) {
-  const [view, setView] = useState<View>(p.view ?? "connections");
-  const sub = view === "connections" ? "Every place leads come from, and whether it's working." : view === "tools" ? "Where things go out: your texting number, calendar, books and alerts." : view === "help" ? "Short answers, and the screen that does each thing. Sam set up your account and answers himself, usually the same day." : view === "agent" ? "What Cinder says and does, in your words." : "The business, your team and this device.";
-  return <>
-    <PageHead title="Settings" sub={sub}
-      actions={<div className="seg" role="tablist">{(["connections", "tools", "agent", "account", "help"] as View[]).map(v => <button key={v} type="button" role="tab" aria-selected={view === v} className={view === v ? "on" : ""} onClick={() => setView(v)}>{v === "connections" ? "Connections" : v === "tools" ? "Tools" : v === "agent" ? "Agent" : v === "account" ? "Account" : "Help"}</button>)}</div>} />
-    <div className="set-body">{view === "help" ? <div className="set-help"><HelpScreen go={p.go} /></div> : view === "connections" ? <Connections {...p} /> : view === "tools" ? <Tools {...p} /> : view === "agent" ? <Agent {...p} /> : <Account {...p} />}</div>
-  </>;
+export function SystemScreen(p: { d: Data; biz: Biz; go: Go; push: string; onPush: () => void; toast: Toast; api: Api; project: string; reload: () => Promise<void>; demo: boolean; onSignOut: () => void; view?: View; onView?: (v: View) => void }) {
+  const view: View = p.view ?? "connections";
+  const sub = view === "automations" ? "Automatic work and services in your plan." : view === "connections" ? "Every place leads come from, and whether it's working." : view === "tools" ? "Where things go out: your texting number, calendar, books and alerts." : view === "help" ? "Short answers, and the screen that does each thing. Sam set up your account and answers himself, usually the same day." : view === "agent" ? "What Cinder says and does, in your words." : "The business, your team and this device.";
+  return <div className="k-page k-legacy">
+    <PageHead title={view === "help" ? "Help" : "Settings"} icon={view === "help" ? "search" : "gear"} sub={sub} />
+    <div className="set-body">{view === "automations" ? <Automations d={p.d} go={p.go} api={p.api} project={p.project} toast={p.toast} reload={p.reload} onConnect={() => p.onView?.("tools")} /> : view === "help" ? <div className="set-help"><HelpScreen go={p.go} /></div> : view === "connections" ? <Connections {...p} /> : view === "tools" ? <Tools {...p} /> : view === "agent" ? <Agent {...p} /> : <Account {...p} />}</div>
+  </div>;
 }
 
 /** QuickBooks Online: connect once, then invoices and payments land in the books. Sync now catches up anything missed. */

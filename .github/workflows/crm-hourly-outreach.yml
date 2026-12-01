@@ -1,0 +1,22 @@
+name: CRM hourly outreach
+on:
+  schedule:
+    - cron: '27 * * * *'
+  workflow_dispatch:
+permissions:
+  id-token: write
+concurrency:
+  group: crm-hourly-outreach
+  cancel-in-progress: false
+jobs:
+  outreach:
+    runs-on: ubuntu-latest
+    timeout-minutes: 7
+    steps:
+      - name: Run CRM Autopilot
+        shell: bash
+        run: |
+          set -euo pipefail
+          token=$(curl --fail --silent --show-error -H "Authorization: Bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=cinder-crm-hourly-outreach" | jq -er .value)
+          echo "::add-mask::$token"
+          curl --fail --silent --show-error --max-time 320 --output /dev/null -H "Authorization: Bearer $token" https://app.cinderrevenue.com/api/cron/hourly-outreach
