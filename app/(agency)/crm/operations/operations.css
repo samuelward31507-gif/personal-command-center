@@ -36,3 +36,7 @@ html body main .ops-tabs.ops-tabs.ops-tabs button { background: transparent !imp
 html body main .ops-tabs.ops-tabs.ops-tabs button[aria-pressed=true] { background: var(--mc-hover) !important; color: var(--kx-121417) !important; }
 @media (max-width: 1180px) { .ops-add { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr) auto; } .ops-add > input:first-child { grid-column: 1 / -1; } }
 @media (max-width: 760px) { .ops-add { grid-template-columns: 1fr 1fr; } .ops-add > button { grid-column: 1 / -1; } }
+/* Dec 1 (Attio): line up with the other pages: left aligned, 20px title */
+html body .ops-page { max-width: none; margin: 0; padding: 18px 24px 64px; }
+html body .ops-page h1 { margin: 0 0 4px; font-size: 20px; line-height: 26px; }
+@media (max-width: 767px) { html body .ops-page { padding: 64px 16px 40px; } }

@@ -199,7 +199,7 @@ html body .td-brief b { color: var(--kx-1c1d1f); font-weight: 500; }
 html body .td-men { box-shadow: inset 0 0 0 1px var(--kx-eeeff1); }
 html body :is(.td-brief, .td-ask, .td-sugg, .td-sec) { animation: none; }
 html body :is(.td-ask, .ask-root .ask-composer) { box-shadow: inset 0 0 0 1px var(--kx-d3d8df); border-radius: 12px; }
-html body :is(.td-ask, .ask-root .ask-composer):focus-within { box-shadow: inset 0 0 0 1px var(--kx-1c1d1f); outline: 2px solid var(--kx-1c1d1f); outline-offset: 1px; }
+html body :is(.td-ask, .ask-root .ask-composer):focus-within { box-shadow: inset 0 0 0 1px var(--k-blue); outline: 3px solid rgba(38, 109, 240, .16); outline-offset: 0; }
 html body :is(.td-ask-send, .ask-root .ask-send) { background: var(--kx-1c1d1f); box-shadow: none; }
 html body :is(.td-ask-send, .ask-root .ask-send):disabled { background: var(--kx-eeeff1); color: var(--kx-8a919c); }
 html body :is(.td-sugg a, .ask-root .ask-pill) { box-shadow: inset 0 0 0 1px var(--kx-d3d8df); color: var(--kx-1c1d1f); }
@@ -332,3 +332,14 @@ html body .ct-drawer .ct-log li::before { content: ""; position: absolute; left:
 html body .ct-drawer .ct-log li strong { font-weight: 500; }
 html body .ct-drawer .ct-log li strong .u-quiet { color: var(--k-g3); font-weight: 400; }
 html body .ct-drawer .ct-log li p { color: var(--k-ink2); }
+
+/* Dec 1 (Attio): one primary color everywhere. Every screen's own "primary" button class is the blue, and the
+   single-value meters and progress bars use the series blue instead of ink. */
+html body :is(.crm-btn-primary, .pipeline-primary, .task-primary, .outreach-primary, .fo-btn.primary, .rp-primary, .ops-primary, .ws-save:not(:disabled), .ow-btn.primary, .sd-btn.p, .sb-cta, .ask-btn-primary, .crm-step-btn.crm-step-next, .td-ask-send, .ask-send:not(.is-stop)) {
+  background: var(--k-blue) !important; border-color: var(--k-blue) !important; color: #fff !important; box-shadow: none !important;
+}
+html body :is(.crm-btn-primary, .pipeline-primary, .task-primary, .outreach-primary, .fo-btn.primary, .rp-primary, .ops-primary, .ws-save:not(:disabled), .ow-btn.primary, .sd-btn.p, .sb-cta, .ask-btn-primary, .crm-step-btn.crm-step-next, .td-ask-send, .ask-send:not(.is-stop)):hover:not(:disabled) {
+  background: var(--k-blue-ink) !important; border-color: var(--k-blue-ink) !important;
+}
+html body :is(.u-meter > i, .td8-meter i, .td8-sq i.on, .td8-split i, .hn-thumb .hn-bar i, .sb-mini-bar i, .outreach-progress span.done) { background: var(--k-series-1); }
+html body .u-legend i { background: var(--k-series-1); } html body .u-legend i.is-2 { background: #c9d8fb; }

@@ -1,0 +1,23 @@
+/* AI team: the shared page system (u-head, figures, rows) instead of inline styles. */
+html body .wf-page .wf-sub { margin: 4px 0 0; font-size: 14px; color: var(--k-g2); }
+html body .wf-page .wf-figs { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+html body .wf-page button.wf-fig { text-align: left; cursor: pointer; font: inherit; color: inherit; }
+html body .wf-page button.wf-fig:hover { border-color: var(--k-line3); }
+html body .wf-page button.wf-fig.is-on { border-color: var(--k-blue); box-shadow: 0 0 0 1px var(--k-blue); }
+html body .wf-page .wf-form { margin-top: 20px; padding: 18px; display: grid; gap: 12px; justify-items: start; }
+html body .wf-page .wf-fields { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; width: 100%; }
+html body .wf-page .wf-wide { grid-column: 1 / -1; }
+html body .wf-page .wf-list { margin-top: 20px; border-top: 1px solid var(--k-line); }
+html body .wf-page .wf-row { display: flex; align-items: center; gap: 14px; padding: 12px 8px; border-bottom: 1px solid var(--k-line); }
+html body .wf-page .wf-row:hover { background: var(--k-side); }
+html body .wf-page .wf-main { flex: 1; min-width: 0; display: grid; gap: 2px; }
+html body .wf-page .wf-main b { font: 500 14px/20px var(--k-ff); color: var(--k-ink); }
+html body .wf-page .wf-main small { font-size: 12.5px; color: var(--k-g3); text-transform: none; }
+html body .wf-page .wf-main p { margin: 4px 0 0; font-size: 13.5px; color: var(--k-ink2); white-space: pre-wrap; }
+html body .wf-page .u-mark { text-transform: capitalize; }
+html body .wf-page .wf-sel { width: 120px; height: 30px; }
+html body .wf-page .wf-cost { font: 500 13px/1 var(--k-ff); color: var(--k-g2); font-variant-numeric: tabular-nums; }
+html body .wf-page .wf-acts { display: inline-flex; gap: 6px; }
+html body .wf-page .wf-empty { padding: 22px 8px; }
+@media (max-width: 767px) { html body .wf-page .wf-figs { grid-template-columns: 1fr 1fr; } html body .wf-page .wf-fields { grid-template-columns: 1fr; } }
+html body .wf-page .wf-sel.is-good { border-color: rgba(47,158,95,.4); } html body .wf-page .wf-sel.is-wait { border-color: rgba(240,172,0,.5); }

@@ -19,3 +19,4 @@ body .lf-page .lf-table td b { display: block; font-weight: 550; text-transform:
 body .lf-page .lf-table td small { color: var(--u-muted); font-size: 12.5px; }
 body .lf-page .lf-acts { display: flex; gap: 6px; justify-content: flex-end; }
 @media (max-width: 900px) { body .lf-page .lf-grid { grid-template-columns: 1fr; } body .lf-page .lf-table th:nth-child(2), body .lf-page .lf-table td:nth-child(2) { display: none; } }
+html body .lf-page .lf-chip.is-on { background: var(--k-blue-tint) !important; border-color: rgba(38,109,240,.35) !important; color: var(--k-blue-ink) !important; }
