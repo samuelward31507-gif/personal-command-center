@@ -189,6 +189,10 @@ export function linkedinProfile(v: unknown): string {
 /** The grade Lister wrote first in the notes ("Lead grade: A"), if any. */
 export const gradeOf = (notes: string): "A" | "B" | "C" | "" => (/Lead grade:\s*([ABC])\b/i.exec(notes)?.[1]?.toUpperCase() ?? "") as "A" | "B" | "C" | "";
 export const MAX_PROSPECTS_PER_CALL = 50;
+/** Above this many Google reviews a shop usually has a front desk; the call list and add_prospects skip it. */
+export const MAX_CALL_REVIEWS = 60;
+/** The Google review count written in lead notes ("4.8★ from 87 reviews", "12 Google reviews"), or null. */
+export const reviewCount = (notes: string): number | null => { const m = /(\d+)\s+(?:Google\s+)?reviews?\b/i.exec(notes); return m ? Number(m[1]) : null; };
 
 /** Prospects found on public pages. A US phone is required (the call list needs one); duplicates in the batch are dropped. */
 /**
@@ -218,6 +222,9 @@ export function parseProspects(body: unknown): { prospects: NewProspect[]; rejec
     const ten = digits.length === 11 && digits.startsWith("1") ? digits.slice(1) : digits;
     if (!business || ten.length !== 10 || seen.has(ten)) { rejected++; continue; }
     seen.add(ten);
+    // Owners, not receptionists: a shop with more than 60 Google reviews is refused unless it's a hiring lead (those are emailed).
+    const reviews = reviewCount(str(o.notes, 500));
+    if (reviews !== null && reviews > MAX_CALL_REVIEWS && !str((o.hiring as Record<string, unknown> | undefined)?.role, 80)) { rejected++; continue; }
     const site = str(o.website, 300);
     out.push({ business, phone: `(${ten.slice(0, 3)}) ${ten.slice(3, 6)}-${ten.slice(6)}`, website: site && !/^https?:\/\//i.test(site) ? "https://" + site : site,
       location: str(o.location, 120), owner: str(o.owner, 80), source: httpUrl(o.source), notes: withHiring(str(o.notes, 500), o.hiring), niche: nicheOf(str(o.niche, 60)),
@@ -419,15 +426,15 @@ export const TOOLS = [
   },
   {
     name: "add_prospects", title: "Add prospects to the call list",
-    description: "Add up to 50 businesses you found on public pages (Google Maps, their websites) to Sam's call list. Each needs a business name and a US phone number. Duplicates of anyone already in the CRM or on the do-not-contact list are skipped automatically, except a prospect whose notes start with \"Lead grade: A\": that upgrades the existing lead to A (the Google Maps finder adds leads as B). For a duplicate, a missing email or LinkedIn profile is filled in from yours. Only real businesses you saw a listing for; never guess a phone number.",
+    description: "Add up to 50 businesses you found on public pages (Google Maps, their websites) to Sam's call list. Sam wants to reach OWNERS, not receptionists, so only add small owner-run home-service contractors: 0-60 Google reviews (fewer is better, 1-2 reviews is fine), owner-operated signs (the owner's name on the listing or site, a cell number, a Facebook page or no website, a 1-5 person crew). Never add a shop with more than 60 Google reviews, an office/front desk, an answering service, a franchise or a national chain: those are refused. Grade in the notes: \"Lead grade: A\" = 0-40 reviews and owner-run; \"Lead grade: B\" = 41-60 reviews. Always put the review count in the notes as \"N reviews\" and the owner's name in owner when you find it. Each needs a business name and a US phone number. Duplicates of anyone already in the CRM or on the do-not-contact list are skipped automatically, except a prospect whose notes start with \"Lead grade: A\": that upgrades the existing lead to A. For a duplicate, a missing email or LinkedIn profile is filled in from yours. Only real businesses you saw a listing for; never guess a phone number.",
     inputSchema: { type: "object", required: ["prospects"], properties: { prospects: { type: "array", maxItems: 50, items: { type: "object", required: ["business", "phone"], properties: {
       business: { type: "string" }, phone: { type: "string" }, website: { type: "string" }, location: { type: "string", description: "City, ST" },
       owner: { type: "string", description: "Owner's name if the listing shows it" }, source: { type: "string", description: "URL of the listing you found it on" },
       email: { type: "string", description: "An email address the business publishes (its site, Facebook page or a listing). Never guess one." },
       linkedin: { type: "string", description: "The owner's personal LinkedIn profile URL (linkedin.com/in/...), only when it clearly matches this owner and company." },
-      notes: { type: "string", description: "Start with \"Lead grade: A\" (or B or C), then why, then rating and review count" },
+      notes: { type: "string", description: "Start with \"Lead grade: A\" or \"Lead grade: B\", then why the owner likely answers, then the rating and \"N reviews\" (Google review count)" },
       niche: { type: "string", enum: ["fence", "generators", "other"], description: "fence = residential fence installer; generators = standby generator dealer/installer; other = any other home-service trade" },
-      hiring: { type: "object", description: "Set when the company has an open job post for a receptionist, CSR, call-taker, dispatcher or office manager who answers phones. Makes it grade A.", properties: {
+      hiring: { type: "object", description: "Set when the company has an open job post for a receptionist, CSR, call-taker, dispatcher or office manager who answers phones. Hiring leads are emailed, never put on the call list (a front desk answers there).", properties: {
         role: { type: "string", description: "Job title as posted" }, url: { type: "string", description: "URL of the job post" }, posted: { type: "string", description: "Date posted, YYYY-MM-DD" } } },
     } } } } },
     annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true },

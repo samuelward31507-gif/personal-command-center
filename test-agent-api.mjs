@@ -158,6 +158,20 @@ console.log("agent contact info: 3 checks passed");
   console.log("agent prospects ICP ok");
 }
 
+{ // owners, not receptionists: big shops are refused, hiring leads (emailed) still pass
+  const A = await import("./lib/agent-api.ts");
+  const r = A.parseProspects({ prospects: [
+    { business: "Tiny Fence", phone: "719-555-0101", notes: "Lead grade: A · owner Mike answers · 4.9★, 7 reviews" },
+    { business: "Big Fence", phone: "719-555-0102", notes: "Lead grade: B · 4.7★ from 240 reviews" },
+    { business: "Hiring Fence", phone: "719-555-0103", notes: "Lead grade: B · 90 Google reviews", hiring: { role: "Receptionist" } }] });
+  assert.deepEqual(r.prospects.map(p => p.business), ["Tiny Fence", "Hiring Fence"]);
+  assert.equal(r.rejected, 1);
+  assert.equal(A.reviewCount("4.8★ from 87 reviews"), 87);
+  assert.equal(A.reviewCount("12 Google reviews"), 12);
+  assert.equal(A.reviewCount("no count"), null);
+  console.log("owner ICP guard ok");
+}
+
 { // hiring a receptionist = grade A
   const A = await import("./lib/agent-api.ts");
   const r = A.parseProspects({ prospects: [{ business: "Volt Generators", phone: "813-555-0142", niche: "generators", notes: "Lead grade: B · 4.8★ from 90 reviews", hiring: { role: "Receptionist / CSR", url: "https://www.indeed.com/viewjob?jk=abc", posted: "2026-11-12" } }, { business: "Ridge Fence", phone: "303-555-0101", hiring: { role: "" } }] });

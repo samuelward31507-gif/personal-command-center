@@ -48,8 +48,8 @@ export const inWinterLull = (state: string, month: number) => COLD.has(state) &&
  * a business loses jobs, then builds the fix, so a shop with few reviews, a thin website or a page-4 Google ranking is a
  * better call than a big one: the gaps are bigger and there is no receptionist between Sam and the owner (bigger shops
  * kept putting him through to a front desk). Ranking: fewer reviews and no real website score higher, a front-desk-size
- * shop (over 300 reviews) is skipped. Kept from Sam's calls: closed a weekend day (41% interested vs 22%).
- * Hard rules: real phone, open, not a franchise or supply yard, at most 300 reviews, rating 3.5+ when it has 5+ reviews.
+ * shop (over 60 reviews) is skipped: Sam got an owner about 1 call in 20 on bigger lists. Kept from Sam's calls: closed a weekend day (41% interested vs 22%).
+ * Hard rules: real phone, open, not a franchise or supply yard, at most 60 reviews, rating 3.5+ when it has 5+ reviews.
  */
 export function scorePlace(p: Place, trade = "", now = new Date()): { score: number; why: string } {
   const phone = digits10(p.nationalPhoneNumber || p.internationalPhoneNumber || "");
@@ -59,13 +59,12 @@ export function scorePlace(p: Place, trade = "", now = new Date()): { score: num
   if (BIG.test(name)) return { score: 0, why: "franchise or national chain" };
   if (NOT_INSTALLER.test(name)) return { score: 0, why: "supply yard or rental, not an installer" };
   const n = p.userRatingCount ?? 0, r = p.rating ?? 0, niche = nicheOf(trade);
-  if (n > 300) return { score: 0, why: `${n} reviews, too big (likely a front desk)` };
+  if (n > 60) return { score: 0, why: `${n} reviews, too big (likely a front desk)` };
   if (n >= 5 && r < 3.5) return { score: 0, why: `${r}★, under 3.5` };
   let s = 50; const why: string[] = [];
   if (n < 15) { s += 25; why.push(n ? `only ${n} reviews, owner likely answers` : "no reviews yet, owner likely answers"); }
-  else if (n <= 80) { s += 25; why.push(`${n} reviews, small owner-run shop`); }
-  else if (n <= 150) { s += 15; why.push(`${n} reviews, owner-run`); }
-  else { s += 0; why.push(`${n} reviews, may have an office`); }
+  else if (n <= 40) { s += 20; why.push(`${n} reviews, small owner-run shop`); }
+  else { s += 5; why.push(`${n} reviews, owner may still answer`); }
   if (n && r) why.push(`${r}★`);
   if (n < 15 || (r && r < 4.2)) { s += 5; why.push("reviews to build"); }
   const days = openDays(p);

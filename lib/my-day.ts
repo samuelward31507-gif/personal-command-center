@@ -32,7 +32,9 @@ const GROUP_ORDER: QueueGroup[] = ["revenue", "prospects", "meetings", "deals", 
 export const DAILY_NEW_PROSPECTS = 15;
 const STATUS_ORDER: Record<QueueStatus, number> = { blocked: 0, overdue: 1, today: 2, upcoming: 3 };
 
-type ContactRef = { id: string; name: string; company: string; phone: string; lastOutcome: string | null; lastAt: string | null; verdict: string | null; niche?: string; grade?: string };
+type ContactRef = { id: string; name: string; company: string; phone: string; lastOutcome: string | null; lastAt: string | null; verdict: string | null; niche?: string; grade?: string;
+  /** Google review count from the lead notes, and whether we have the owner's name: both say how likely the owner picks up. */
+  reviews?: number; ownerKnown?: boolean };
 export type QueueInput = {
   today: string; // owner's local YYYY-MM-DD
   now: string; // ISO
@@ -74,6 +76,14 @@ export function prospectScore(p: { contact: ContactRef; website: string }): numb
   if (p.contact.grade === "A") score += 30;
   else if (p.contact.grade === "B") score += 15;
   else if (p.contact.grade === "C") score -= 10;
+  // Small shops first: the fewer the reviews, the likelier the owner answers instead of a receptionist.
+  const n = p.contact.reviews;
+  if (n === undefined) score += 5;
+  else if (n <= 10) score += 35;
+  else if (n <= 25) score += 25;
+  else if (n <= 40) score += 15;
+  // Asking for the owner by name gets past whoever picks up.
+  if (p.contact.ownerKnown) score += 10;
   return score;
 }
 

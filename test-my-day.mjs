@@ -167,3 +167,12 @@ ok(() => assert.doesNotMatch(ui, /sms|text message/i, "queue never drafts or sen
 }
 
 console.log(`My Day queue regression checks passed (${n} assertions).`);
+
+{ // Dec 2026: owners, not receptionists. Smaller shops and a known owner name rank first.
+  const M = await import("./lib/my-day.ts");
+  const c = (reviews, ownerKnown = false) => ({ contact: { id: "x", name: "", company: "Ridge Fence", phone: "1", lastOutcome: null, lastAt: null, verdict: null, grade: "B", reviews, ownerKnown }, website: "" });
+  const s = (r, o) => M.prospectScore(c(r, o));
+  if (!(s(3) > s(30) && s(30) > s(55))) throw new Error("fewer reviews should rank higher");
+  if (!(s(30, true) > s(30))) throw new Error("a known owner name should rank higher");
+  console.log("owner-first call list ok");
+}

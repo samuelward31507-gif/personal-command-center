@@ -64,8 +64,12 @@ export async function loadMyDay(sql: NeonQueryFunction<false, false>, owner: str
         AND NOT EXISTS (SELECT 1 FROM public.contact_activities a WHERE a.owner_id = c.owner_id AND a.contact_id = c.id
           -- A hiring-finder lead gets its intro email and text before the first call; those don't count as contact.
           AND (coalesce(c.notes, '') NOT LIKE '%Hiring:%' OR (a.action <> 'outbound_text' AND coalesce(a.notes, '') NOT LIKE 'Email sent: intro%')) AND a.outcome <> 'initiated')
-        -- Call mode only gets grade A (pays for leads, a top-tier Generac dealer, or hiring for the phones). B leads stay in Contacts.
-        AND coalesce(c.notes, '') LIKE '%Lead grade: A%'
+        -- Call mode only gets shops where the owner most likely answers (Dec 2026): grade A or B with a Google review count
+        -- of 60 or fewer on file, and never a hiring-for-the-phones lead, since that means a front desk. Old leads with no
+        -- count were graded for running ads (bigger shops), so they stay out too. Nothing is deleted; they stay in Contacts.
+        AND coalesce(c.notes, '') ~ 'Lead grade: [AB]'
+        AND coalesce(c.notes, '') NOT LIKE '%Hiring:%'
+        AND substring(coalesce(c.notes, '') from '([0-9]+) (Google )?reviews?')::int <= 60
         -- A hiring lead with an email waits for its intro email first; one with no email goes straight to the call
         -- list (most of their numbers are landlines, so it's never texted).
         AND (coalesce(c.notes, '') NOT LIKE '%Hiring:%' OR coalesce(trim(c.email), '') = '' OR EXISTS (SELECT 1 FROM public.contact_activities t WHERE t.owner_id = c.owner_id AND t.contact_id = c.id AND coalesce(t.notes, '') LIKE 'Email sent: intro%'))
@@ -95,6 +99,7 @@ export async function loadMyDay(sql: NeonQueryFunction<false, false>, owner: str
   ].filter(Boolean).map(String))];
   const refs = contactIds.length ? await sql`
     SELECT c.id, trim(concat_ws(' ', c.first_name, c.last_name)) AS name, c.company, c.phone, c.niche, substring(coalesce(c.notes, '') from 'Lead grade: ([ABC])') AS grade,
+      substring(coalesce(c.notes, '') from '([0-9]+) (Google )?reviews?') AS reviews, coalesce(c.first_name, '') AS first_name,
       la.outcome AS last_outcome, la.occurred_at AS last_at, au.content AS audit
     FROM public.contacts c
     LEFT JOIN LATERAL (SELECT outcome, occurred_at FROM public.contact_activities a
@@ -107,6 +112,8 @@ export async function loadMyDay(sql: NeonQueryFunction<false, false>, owner: str
     id: String(r.id), name: String(r.name || r.company || "Unnamed contact"), company: String(r.company ?? ""),
     phone: String(r.phone ?? ""), lastOutcome: r.last_outcome ? String(r.last_outcome) : null,
     lastAt: iso(r.last_at), verdict: shortVerdict(r.audit), niche: String(r.niche ?? ""), grade: r.grade ? String(r.grade) : undefined,
+    reviews: r.reviews != null && r.reviews !== "" ? Number(r.reviews) : undefined,
+    ownerKnown: !!String(r.first_name ?? "").trim() && String(r.first_name).trim().toLowerCase() !== String(r.company ?? "").trim().toLowerCase(),
   }]));
   const ref = (id: unknown) => (id ? byId.get(String(id)) ?? null : null);
 
