@@ -157,3 +157,14 @@
 .sk4 .xhn-bc{opacity:0}
 .xhn{padding-bottom:40px}
 @media(max-width:860px){.xhn-bc{display:none}}
+.xls-wk{position:absolute;left:24px;right:24px;bottom:92px;padding:14px 16px;border-radius:14px;background:#fff;box-shadow:0 0 0 1px #e6e8eb}
+.xls-wk p{margin:0 0 8px;font-size:12px;font-weight:500;color:#55585e}.xls-wk em{display:block;margin-top:8px;font-style:normal;font-size:10.5px;color:#a3a6ab}
+.xls-wr{display:grid;grid-template-columns:100px 1fr 26px;gap:10px;align-items:center;padding:5px 0;font-size:12.5px;color:#55585e}
+.xls-wr i{height:8px;border-radius:4px;background:#e6e8eb;position:relative;overflow:hidden}
+.xls-wr i:after{content:"";position:absolute;inset:0;width:calc(var(--v)*100%);border-radius:4px;background:#aab6cc;transform:scaleX(0);transform-origin:left;transition:transform .7s cubic-bezier(.2,.8,.2,1)}
+.xls-wr.g i:after{background:#1a9f4f}.xls-wr.o i:after{background:#e8833a}
+.xls-wr b{text-align:right;color:#17181a;opacity:0;transition:opacity .4s}
+.sk0 .xls-wr:nth-child(2) i:after,.sk0 .xls-wr:nth-child(2) b{transform:none;opacity:1}
+.sk2 .xls-wr.g i:after,.sk2 .xls-wr.g b,.sk3 .xls-wr.o i:after,.sk3 .xls-wr.o b,.sk4 .xls-wr.k b{transform:none;opacity:1}
+.sk4 .xls-wr.k b{color:#1a7f37}
+@media(max-width:860px){.xls-wk{display:none}}

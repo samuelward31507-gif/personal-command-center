@@ -55,7 +55,9 @@ def _xls_vis():
          ('Sam K.', 'Just browsing, next year', 'n'), ('Owen B.', 'Arvada &middot; repair', 'y'), ('Kim L.', 'Job you don&rsquo;t do', 'n')]
     cards = ''.join('<div class="xls-c %s c%d"><b>%s</b><span>%s</span></div>' % (s, k, n, x) for k, (n, x, s) in enumerate(L))
     return ('<div class="xls"><div class="xls-q"><b>Asked first</b><span>Your area &#10003;</span><span>Your kind of job &#10003;</span><span>Timing &#10003;</span><span>Owner &#10003;</span></div>'
-            '<p class="xls-h y">Book</p><p class="xls-h n">Polite no</p>%s<div class="xls-f">%s<div><b>Every drive this week</b><span>To a job you want</span></div></div></div>' % (cards, ak_ic('truck', 'g')))
+            '<p class="xls-h y">Book</p><p class="xls-h n">Polite no</p>%s<div class="xls-f">%s<div><b>Every drive this week</b><span>To a job you want</span></div></div>'
+            '<div class="xls-wk"><p>This week</p><div class="xls-wr"><span>Came in</span><i style="--v:1"></i><b>6</b></div><div class="xls-wr g"><span>Good fit</span><i style="--v:.5"></i><b>3</b></div>'
+            '<div class="xls-wr o"><span>Polite no</span><i style="--v:.5"></i><b>3</b></div><div class="xls-wr k"><span>Wasted drives</span><i style="--v:0"></i><b>0</b></div><em>Example business, sample data</em></div></div>' % (cards, ak_ic('truck', 'g')))
 ST_VETTING = ak_story('Six leads in. Three worth the drive.', 'Sorted before anyone gets in the truck.', [
     ('Leads pile up', 'From your site, your ads and your messages.'), ('Each gets your questions', 'Area, job, timing, and whether they own the place.'),
     ('Good fits go to book', 'They pick a time for the estimate.'), ('The rest get a polite no', 'Kindly worded, so nobody feels brushed off.'),

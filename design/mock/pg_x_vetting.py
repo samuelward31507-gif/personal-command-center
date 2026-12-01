@@ -87,3 +87,54 @@ LEAD_VETTING = (_xl_hero() + _xl_cards()
                 + ak_dark('Runs on', 'Your rules.', [('pin', 'Your area.', 'The towns you cover.'), ('tool', 'Your jobs.', 'The work you want.'), ('cash', 'Your minimum.', 'Smaller jobs, a phone call.'),
                                                    ('cal', 'Your calendar.', 'Good fits, booked straight in.'), ('msg', 'Your wording.', 'A no that keeps your name good.')], art='curtain')
                 + _xl_logic() + _xl_watch() + _xl_std() + CL + ak_js())
+
+
+# ---- v2 sections (Dec 1): real app hero, service-area map, serif statement
+def _xl_hero2():
+    cols = [('New', '', [('Dana R.', 'Replacement &middot; Lakewood', 'Just in', '')]),
+            ('Asking questions', 'b', [('Priya S.', 'New install &middot; Golden', '3 of 5 answered', 'b'), ('Sam K.', 'Not sure yet', '2 of 5 answered', 'b')]),
+            ('Booked', 'g', [('Owen B.', 'Repair &middot; Arvada', 'Thu 2:00 PM', 'g'), ('Kim L.', 'Replacement &middot; Golden', 'Fri 9:00 AM', 'g'), ('Marcus T.', 'Repair &middot; Lakewood', 'Mon 11:00 AM', 'g')]),
+            ('Polite no', 'o', [('Mike T.', 'Outside your area', 'No sent, kindly', 'o'), ('Ana G.', 'Job you don&rsquo;t do', 'Pointed elsewhere', 'o')])]
+    def card(n, x, s, c, k):
+        return '<div class="xlh-c">%s<div><b>%s</b><span>%s</span></div><em class="ak-chip %s">%s</em></div>' % (aw_av(n, k), n, x, c, s)
+    body = '<div class="xlh-b">%s</div>' % ''.join(
+        '<div class="xlh-col"><p><i class="d %s"></i>%s<em>%d</em></p>%s</div>' % (c, t, len(cs), ''.join(card(*x, k=i + j) for j, x in enumerate(cs))) for i, (t, c, cs) in enumerate(cols))
+    win = aw('Inbox', 'Leads &nbsp;/&nbsp; <b>This week</b>', body, aw_btn('Your rules') + aw_btn('New lead', True), badge=('Inbox', '1'), frame='win')
+    return ak_hero_center('Lead vetting', 'Only drive out for jobs you want.',
+                          'Every new lead is asked your questions first. Good fits get booked. Poor fits get a polite no before anyone gets in the truck.',
+                          below='<div class="xlh-v">%s</div>' % win, cls='xl-h2')
+
+
+def _xl_serif():
+    return ('<section class="xl-se"><div class="w xl-sei"><p class="xl-st">A drive to a job you were never going to get costs the same as one you win. '
+            '<span>So every lead is asked first, the same way, every time.</span></p></div></section>')
+
+
+def _xl_map():
+    # a service area drawn as a line map; leads land as pins inside or outside it
+    streets = ''.join('<path d="M%d 0 V420"/>' % x for x in range(40, 640, 60)) + ''.join('<path d="M0 %d H640"/>' % y for y in range(30, 420, 60))
+    area = 'M150 90 C 230 50, 380 60, 450 110 C 520 160, 520 270, 450 320 C 380 370, 220 370, 160 310 C 100 250, 90 130, 150 90 Z'
+    towns = [('Golden', 210, 150), ('Arvada', 370, 130), ('Lakewood', 300, 280)]
+    pins = [(250, 190, 'g', 'Priya S.', 'Golden &middot; install', 0), (400, 170, 'g', 'Owen B.', 'Arvada &middot; repair', 1), (330, 250, 'g', 'Dana R.', 'Lakewood', 2),
+            (560, 80, 'o', 'Mike T.', 'Outside your area', 3), (80, 360, 'o', 'Jo W.', 'Outside your area', 4), (590, 330, 'o', 'Ray P.', 'Outside your area', 5)]
+    tl = ''.join('<text class="tn" x="%d" y="%d">%s</text>' % (x, y, t) for t, x, y in towns)
+    pn = ''.join('<g class="pn %s p%d" transform="translate(%d %d)"><circle r="14" class="h"/><circle r="6"/></g>' % (c, k, x, y) for x, y, c, _, _, k in pins)
+    lb = ''.join('<div class="xlm-l %s p%d" style="left:%.1f%%;top:%.1f%%"><b>%s</b><span>%s</span></div>' % (c, k, x / 6.4, y / 4.2, n, t) for x, y, c, n, t, k in pins if k in (0, 3, 5))
+    rules = [('pin', 'Your area', 'Golden, Arvada and Lakewood. Anything outside gets a kind no.'), ('tool', 'Your jobs', 'Replacements, installs and repairs. Not the work you turn down.'),
+             ('cash', 'Your minimum', 'Smaller jobs get a phone call instead of a drive.'), ('cal', 'Your calendar', 'Good fits pick a real open time.'),
+             ('msg', 'Your wording', 'A no that keeps your name good.')]
+    rl = ''.join('<div class="xlm-r">%s<div><b>%s</b><p>%s</p></div></div>' % (ak_ic(i, 'ln'), a, b) for i, a, b in rules)
+    return ('<section class="xlm"><div class="w xlm-i"><div class="xlm-t"><p class="xlm-k">Runs on your rules</p><h2>Your area, drawn on a map.</h2>'
+            '<p class="xlm-s">Leads inside the line get asked the rest of your questions. Leads outside it get a polite no in seconds.</p><div class="xlm-rs">%s</div></div>'
+            '<div class="xlm-v xjz-anim"><svg viewBox="0 0 640 420" aria-hidden="true"><g class="st">%s</g><path class="ar" d="%s"/><path class="ao" d="%s"/>%s%s</svg>%s'
+            '<div class="xlm-lg"><span><i class="g"></i>Inside: asked and booked</span><span><i class="o"></i>Outside: polite no</span><em>Example business, sample data</em></div></div></div></section>'
+            % (rl, streets, area, area, tl, pn, lb))
+
+
+LEAD_VETTING = (_xl_hero2() + _xl_cards()
+                + ak_stat('Most visits don&rsquo;t end in a yes.', 'So every drive should be to a job you want.', '27<small>/100</small>',
+                          'in-home consultations ended in a commitment in 2026. The other 73 still cost the drive and the time on site.',
+                          'Siro, home improvement close rate benchmarks, 2026', 'https://www.siro.ai/in-home-insider/benchmarks', cls='xl-st')
+                + _xl_serif() + _xl_rule() + _xl_map()
+                + _xl_logic() + _xl_watch() + CL + ak_js()
+                + '<script>(function(){var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add("xjz-seen");io.unobserve(e.target)}})},{threshold:.3});document.querySelectorAll(".xlm .xjz-anim").forEach(function(e){io.observe(e)})})();</script>')
