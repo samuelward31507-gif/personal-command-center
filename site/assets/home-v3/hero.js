@@ -115,7 +115,7 @@ function buildChart(){const bx=$('#bars');const w=bx.clientWidth,h=bx.clientHeig
  ${hatch(1,'hz e')}${hatch(3,'hz')}
  <g clip-path="url(#chc)"><path class="ar" d="${d} L${X(4)} ${h} L${X(0)} ${h}Z"/><path class="ln" d="${d}"/>${BARS.map((b,i)=>`<circle class="pt${i==4?' last':''}" cx="${X(i)}" cy="${Y(b[0])}" r="${i==4?4:3.5}"/>`).join('')}</g>`}
 let CH=null;
-function fit(){const st=$('#stage');const nat=innerWidth<=600?358:1280;const k=Math.min(1,innerWidth/nat);st.style.transform=k<1?`scale(${k})`:'';const h=st.offsetHeight*k;document.body.style.height=h+'px';try{parent.postMessage({cinderHero:Math.ceil(h)},'*')}catch(e){}}
+function fit(){const st=$('#stage');const nat=innerWidth<=600?358:1280;const k=nat==358?Math.min(1,innerWidth/nat):innerWidth/nat;st.style.transform=k!==1?`scale(${k})`:'';const h=st.offsetHeight*k;document.body.style.height=h+'px';try{parent.postMessage({cinderHero:Math.ceil(h)},'*')}catch(e){}}
 function measure(){mobile=innerWidth<=600;buildChart();$('#thr').style.height='0px';fit();const dr=demo.getBoundingClientRect();const K=dr.width/demo.offsetWidth||1;M={W:dr.width/K,H:dr.height/K};
  $$('[data-t]',demo).forEach(e=>{const r=e.getBoundingClientRect();M[e.dataset.t]={x:(r.left-dr.left)/K,y:(r.top-dr.top)/K,w:r.width/K,h:r.height/K,el:e}})}
 function pt(name){const m=M[name];if(!m)return null;let x=m.x+m.w/2,y=m.y+m.h/2;
@@ -141,6 +141,8 @@ function press(el,t,tp){if(!el)return;const s=t>=tp&&t<tp+90?1-.02*p(t,tp,90,E.i
 // ---------- render ----------
 function render(t){
  const T=((t%L)+L)%L;t=w2o(T);
+ {const S=[[0,0,0],[0,1650,1],[0,1900,2],[3,2350,0],[3,3700,1],[3,4300,3],[3,4650,5],[1,5300,0],[1,5400,1],[1,6500,2],[1,7400,3],[1,7600,4],[1,7800,5],[2,9500,0],[2,10400,1],[2,10800,3],[2,11000,4],[4,11650,0],[4,12700,1],[4,12850,3],[4,13000,5],[0,13650,0]];
+  let c=S[0];for(const x of S)if(t>=x[1])c=x;const key=c[0]*10+c[2];if(key!==window.__sk){window.__sk=key;try{parent.postMessage({cinderSc:c[0],cinderSt:c[2]},'*')}catch(e){}}}
  // scenes
  for(const id of ['sA','sQ','sD','sC','sM']){const el=$('#'+id);let o=0,y=0;
   for(const [sid,a,b] of SCN){if(sid!==id)continue;if(t>=a&&t<b){const kin=a<0?1:p(t,a+80,320);o=kin;y=6*(1-kin);if(t>=b-160){o=Math.min(o,1-p(t,b-160,160,E.in))}}}

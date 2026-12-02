@@ -1,3 +1,7 @@
 .hm3{width:min(1280px,calc(100vw - 32px));margin:0 auto clamp(64px,8vw,120px)}.hm3 iframe{display:block;width:100%;height:700px;border:0;background:transparent}
 @media(max-width:600px){.hm3{width:calc(100vw - 32px)}.hm3 iframe{height:626px}}
 .hm{background:#fff!important}
+.hm-x .hm-w.hm3w{background:none!important;box-shadow:none!important;border-radius:0!important;overflow:visible!important;animation:none}
+.hm3w iframe{display:block;width:100%;height:700px;border:0;background:transparent}
+@media(max-width:600px){.hm3w iframe{height:626px}}
+.hm-x .hm-w.hm3w:after{display:none!important}

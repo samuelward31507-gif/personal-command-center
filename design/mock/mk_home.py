@@ -509,7 +509,7 @@ HERO = ('<section class="hm"><div class="w hm-t"><a class="hm-p" href="/free-aud
         '@@CB@@</div></div>@@SAT@@</div></div></section>'
         % (CAL, ''.join('<div class="%s" style="--k:%d"><span>%s</span><b class="%s">%s</b></div>' % ('on' if on else '', k, a, 'f' if b == 'Fine' else '', b) for k, (a, b, on) in enumerate(_HM_SIDE)),
            _hm_chart(), ''.join('<div style="--k:%d"><span>%s</span><b>%s</b><em>%s</em><u>%s</u></div>' % (k, a, c, b, d) for k, (a, b, c, d) in enumerate(_HM_FIND))))
-HERO = HERO.replace('@@SAT@@', '')
+HERO = HERO.replace('@@SAT@@', _HM_SAT)
 HERO = HERO.replace('@@CB@@', '<div class="hm-cb"><button type="button" class="hm-pp" aria-label="Pause the walkthrough"><i></i></button>%s<span class="hm-cbx">Example business, sample data</span></div>' % ''.join('<button type="button" class="hm-ch" data-k="%d"><span>%s</span><u><i></i></u></button>' % (k, t) for k, t in enumerate(['The audit', 'Front desk', 'Calendar', 'Quotes', 'Money'])))
 HERO = HERO.replace('@@MARK@@', mark)
 # the window walks through the fixes on its own: each screen shows the leak the audit found, then the system handling it, step by step
@@ -536,10 +536,11 @@ _HM_VIEWS = (
                '<div class="hm-vb">%s</div>' % (_st(0, 'Job finished', 'Friday') + _st(1, 'Invoice sent', 'Friday') + _st(3, 'Reminder', 'Day 3') + _st(5, 'Paid', 'Cedar fence, 120 ft', 'k')),
                'An invoice the day the job ends'))
 HERO = HERO.replace('@@VIEWS@@', _HM_VIEWS)
-# v3 (Nov 2026): the hero demo is the approved monochrome walkthrough, served as its own page so its styles stay separate
+# v3 (Dec 2026): keep the zoom-out window and the side windows; the screen inside is the approved monochrome walkthrough,
+# served as its own page so its styles stay separate. It tells the side windows which screen and step it is on.
 import re as _re3
-HERO = _re3.sub(r'<div class="hm-x".*</section>$', '<div class="hm3"><iframe src="/assets/home-v3/index.html" title="Example audit in the Cinder app" loading="eager" scrolling="no"></iframe></div>'
-                '<script>addEventListener("message",function(e){var d=e.data;if(d&&d.cinderHero){var f=document.querySelector(".hm3 iframe");if(f)f.style.height=d.cinderHero+"px"}})</script></section>', HERO, flags=_re3.S)
+HERO = _re3.sub(r'<div class="hm-w">.*?(?=</div></div><div class="hx )', '<div class="hm-w hm3w"><iframe src="/assets/home-v3/index.html" title="Example audit in the Cinder app" loading="eager" scrolling="no"></iframe>', HERO, count=1, flags=_re3.S)
+HERO = HERO.replace('</section>', '<script>addEventListener("message",function(e){var d=e.data;if(d&&d.cinderHero){var f=document.querySelector(".hm3w iframe");if(f)f.style.height=d.cinderHero+"px"}})</script></section>')
 
 
 TICK = '<svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="7.25"/><path d="m4.9 8.2 2.1 2.1 4.1-4.4"/></svg>'
@@ -1584,7 +1585,7 @@ function draw(fresh){upd();gr.forEach(function(g){g.classList.toggle('on',+g.get
 at.forEach(function(e){var on=(e._s<0||e._s===sc)&&st>=e._a&&st<e._z,was=e.classList.contains('in');e.classList.toggle('in',on);if(on&&!was){var t=e.hasAttribute('data-ty')?e:e.querySelector('[data-ty]');if(t)type(t)}});
 if(fresh&&vs.length){var v=vs[sc],s=+v.getAttribute('data-s'),f=+v.getAttribute('data-f');sd.forEach(function(d,j){d.classList.toggle('on',j===s)});fr.forEach(function(d,j){d.classList.toggle('hi',j===f)});
 var h=v.querySelector('h2[data-ty]');if(h)type(h)}}
-x.classList.add('live');
+x.classList.add('live');if(x.querySelector('.hm3w')){addEventListener('message',function(e){var d=e.data;if(!d||d.cinderSc==null)return;var f=d.cinderSc!==sc;sc=d.cinderSc;st=d.cinderSt;draw(f)});return}
 var q=/[?&]view=(\d)(?:&step=(\d))?/.exec(location.search);if(q){sc=Math.min(+q[1],n-1);st=q[2]?+q[2]:9;draw(true);return}
 var fm=(x.getAttribute('data-from')||'0,0').split(',').map(Number);st=fm[0];
 draw(true);cbs.forEach(function(b,j){b.addEventListener('click',function(){sc=j;st=fm[1]||0;draw(true)})});
