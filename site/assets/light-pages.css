@@ -8916,6 +8916,15 @@ span.bz-ic>svg{display:block;margin:auto}
 .xp-fo.a{top:18px}.xp-fo.b{top:103px}.xp-fo.c{top:188px}.xp-fo .bz-ic{width:22px;height:22px}
 @media(max-width:860px){.xp-f2{transform:scale(.85)}.xp-side{position:relative;right:auto;top:auto;margin-top:12px;width:min(440px,100%)}.xp-og{grid-template-columns:minmax(0,1fr)}.xp-og>div:first-child{border-right:0;border-bottom:1px solid var(--ln)}.xp-og>div{padding:20px 16px 28px}
 .xp-mk em{font-size:9.5px;padding:2px 4px}.xp-row{grid-template-columns:56px minmax(0,1fr)}.xp-mk{margin-left:66px}.xp-ph{left:82px}}
+/* Dec 2: phone polish across the whole site */
+h1,h2,h3{text-wrap:balance}
+@media(max-width:760px){
+  /* the chat nudge covered text and the main buttons on every page; on phones only the round button shows */
+  .cc-t{display:none!important}
+  /* bigger tap targets for the related-pages grid and the source links */
+  .pl9-c div a{display:flex;align-items:center;min-height:40px}
+  .ak-qa a{display:inline-flex;align-items:center;min-height:36px;padding:0 2px}
+}
 .xq-h .ak-hcb{display:grid;place-items:center;padding-bottom:clamp(60px,6vw,96px)}
 .xq-pl{width:min(620px,100%)}
 .xq-q{padding:6px;text-align:left;transition:box-shadow .3s}.xq-q.ok{box-shadow:0 0 0 1.5px #1a9f4f,0 30px 60px -30px rgba(26,159,79,.35)}

@@ -1,0 +1,9 @@
+/* Dec 2: phone polish across the whole site */
+h1,h2,h3{text-wrap:balance}
+@media(max-width:760px){
+  /* the chat nudge covered text and the main buttons on every page; on phones only the round button shows */
+  .cc-t{display:none!important}
+  /* bigger tap targets for the related-pages grid and the source links */
+  .pl9-c div a{display:flex;align-items:center;min-height:40px}
+  .ak-qa a{display:inline-flex;align-items:center;min-height:36px;padding:0 2px}
+}
