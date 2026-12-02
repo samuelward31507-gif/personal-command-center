@@ -139,7 +139,7 @@ export const SCRIPTS: Record<Track, Script> = {
       "\"Roughly how many customers did you do last year?\" That sizes the reactivation list.",
       "\"Anyone else who should be on that call?\" Then text the invite while you're still on the phone.",
     ],
-    pitch: "Reason I'm calling: I work with detailers on getting past customers back in. Quick question: when's the last time you reached out to customers you haven't seen in a few months? ... (let them talk, then) Yeah, most shops never do, and those are the easiest bookings you'll get, because they already like your work. So I set it up so every past customer gets a text from you when they're due, and they book themselves back in. Anyone who calls while you're mid-detail gets a text back in seconds, and every happy customer gets asked for a review. I guarantee 5 booked appointments in your first 30 days, or your next month is free.",
+    pitch: "Reason I'm calling: I work with detailers on getting past customers back in. Quick question: when's the last time you reached out to customers you haven't seen in a few months? ... (let them talk, then) Yeah, most shops never do, and those are the easiest bookings you'll get, because they already like your work. So I set it up so every past customer gets a text from you when they're due, and they book themselves back in. Anyone who calls while you're mid-detail gets a text back in seconds, and every happy customer gets asked for a review.",
     guarantee: AUDIT_GETS,
     price: AUDIT_PRICE,
     objections: [...SHARED, ...DETAILING_ONLY],

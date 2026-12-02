@@ -65,7 +65,7 @@ for (const o of ["meeting_booked", "not_interested", "callback_requested"]) ok((
 // T-INFO
 const info = infoText({ firstName: "Mike", demoLink: link });
 ok(() => assert.match(info, /^Hey Mike, Sam with Cinder, good talking with you\. Here's 30 seconds of what your customers get/));
-ok(() => assert.match(info, /your next month is free\.\n\nEasiest is I show you live in 15 min\. Does tomorrow morning or afternoon work\? Or grab a time here: https:\/\/cinderrevenue\.com\/book$/));
+ok(() => assert.match(info, /You keep what we find\.\n\nEasiest is I show you live in 15 min\. Does tomorrow morning or afternoon work\? Or grab a time here: https:\/\/cinderrevenue\.com\/book$/));
 ok(() => assert.match(infoText({ firstName: "Mike", demoLink: link, slot1: "9am", slot2: "1pm" }), /Does 9am or 1pm tomorrow work\? Or grab a time here: https:\/\/cinderrevenue\.com\/book$/));
 ok(() => assert.equal((info.match(/https:\/\//g) || []).length, 2, "two links max: demo + booking"));
 const ip = planFor("send_info", { now: calledAt, tz: gaTz });

@@ -107,7 +107,7 @@ export function infoText(i: { firstName?: string; demoLink: string; slot1?: stri
   const ask = `Easiest is I show you live in 15 min. Does ${when} work? Or grab a time here: ${BOOKING_LINK}`;
   if (i.niche === "detailing") return `${hi} Here's how it works: ${i.demoLink}\n\nPast customers get a text when they're due and book themselves back in. Anyone who calls while you're mid-detail hears back in seconds. Happy customers get asked for a review. I set it up and run it, you don't touch the tech.\n\nWe start with one campaign to your past customers. If it doesn't book at least 3x what you pay, it's free.\n\n${ask}`;
   const visit = i.niche === "generator" ? "site visit" : "estimate";
-  return `${hi} Here's 30 seconds of what your customers get when you can't pick up: ${i.demoLink}\n\nMissed calls and forms get a text back in about 10 seconds, the ${visit} lands on your calendar, and every quote gets followed up until it's a yes or a no. I set it up and run it.\n\nNo contract. Monthly starts after your first booked appointment, and if it's not 5 booked in 30 days, your next month is free.\n\n${ask}`;
+  return `${hi} Here's 30 seconds of what your customers get when you can't pick up: ${i.demoLink}\n\nMissed calls and forms get a text back in about 10 seconds, the ${visit} lands on your calendar, and every quote gets followed up until it's a yes or a no. I set it up and run it.\n\nIt starts with a free 15-minute audit. You keep what we find.\n\n${ask}`;
 }
 
 // ---- sending helpers ----
@@ -343,7 +343,6 @@ export function loomPoints(i: { company: string; city?: string; niche?: string; 
     `Open on their website or Google listing: "Hey, this is for ${i.company || "you"}${i.city ? ` in ${i.city}` : ""}."`,
     i.callNote ? `Their problem, in their words: ${i.callNote.replace(/^[\s\S]*?their problem:\s*/i, "").replace(/^asked for info by text\.\s*/i, "")}` : detail ? "Their problem: past customers not rebooking, calls missed mid-detail." : "Their problem: calls after hours and on weekends, quotes that go quiet.",
     detail ? "Show it: a past customer gets a 'due for your next detail' text and books from it." : "Show it: call their number after hours, the text-back lands in seconds, the caller books.",
-    "The guarantee: 5 booked appointments in 30 days or the next month is free.",
     "The ask: \"Reply with a time this week and I'll set it up with you.\" Keep it under 2 minutes.",
   ];
 }
