@@ -23,7 +23,7 @@ export const VOICEMAIL: Record<Track, string> = {
 const SHARED: Objection[] = [
   { id: "busy", label: "Busy, call back", key: "b", say: "No worries. When's a better time to catch you, morning or afternoon?", then: "Log Busy, call back with the time they gave." },
   { id: "info", label: "Send me info", key: "i", say: "Happy to. Honestly though, a PDF can't tell you where your shop is losing jobs. The audit's free and takes 15 minutes. Tomorrow at 10 or Wednesday at 2?", then: "Send the info email from Call mode while you're on the line, then: \"If it looks useful, are you a morning or afternoon guy for the audit?\"" },
-  { id: "not-interested", label: "Not interested", key: "x", say: "Totally fair, you didn't expect my call. Quick question before I go: when a call comes in while you're on a job, what happens to it?", then: "If they answer, go back to the script. If it's a real no: \"No worries at all. Mind if I check back in the spring?\" Next dial." },
+  { id: "not-interested", label: "Not interested", key: "x", say: "No worries. Just out of curiosity... is that because things are running tight already, or just bad timing?", then: "One try only. If it's a real no: \"All good, appreciate you, man.\" Next dial." },
   { id: "price", label: "How much?", key: "$", say: "{price}", then: "Ask: \"What's an average job worth to you?\" Log it, it's how you'll price the build. Then book the audit." },
   { id: "expensive", label: "Too expensive", key: "e", say: "The audit's free, so there's nothing to be expensive yet. If we find something worth fixing, I price it off what one extra job is worth to you, and you see the number before anything starts.", then: "Then the close." },
   { id: "software", label: "We use Jobber", key: "s", say: "Perfect, keep it. The audit looks at what happens around Jobber: the calls that never make it in, and the quotes that sit there after they go out.", then: "Let them answer. The gap is usually follow-up." },
@@ -84,6 +84,29 @@ const QUOTES_SIDE = (what: string, demo: string): Side => ({
   close: "Easiest is a free 15-minute audit. I go through how {company} follows up on quotes and you leave with the list, whether you work with me or not. Does tomorrow or Friday work better?",
 });
 
+// Sam, Dec 2 2026: every track uses the confused-tone script. Slow, low, a little unsure, trail off.
+const CONFUSED_CLOSE = "Honestly, I'm not even sure there's a problem there... but I do a free 15-minute audit where I go through how your jobs come in, get quoted and get paid, and show you if anything's slipping. You keep the list either way. Would you be opposed to taking a look at that... maybe Tuesday at 10 or Wednesday at 2?";
+const CONFUSED_DIG = [
+  "\"Perfect. What's the best number to text you a reminder?\" Text the invite while you're still on the phone.",
+  "\"And your email for the invite?\"",
+  "\"Cool, I'll send that over now. Talk to you then.\" Log their volume and average job in the notes. It's how you'll price the build.",
+];
+function confused(o: { gaps: string; usual: string; callsLabel: string; callsQ: string[]; callsMath: string; quotesLabel?: string; quotesQ: string[]; quotesMath: string; objections: Objection[] }): Script {
+  return {
+    open: "Hey, uh... it's just Sam with Cinder. I was wondering if you could possibly, um... help me out for a moment?",
+    dig: CONFUSED_DIG,
+    pitch: `Well, and I'm not sure if you're even the right person... but I'm trying to reach whoever's responsible for, like, looking at any possible hidden gaps in ${o.gaps}. Would that be you, or...? ... (let them talk, then) Okay, perfect. And sorry, who am I speaking with? ... (let them talk, then) Well, I'm not sure it even applies to you guys. But what we usually find is stuff like ${o.usual}. How do you guys handle that right now?`,
+    sides: [
+      { id: "calls", label: o.callsLabel, key: "m", tier: "the free audit", probe: o.callsQ, mirror: "Then do the math out loud, slowly: " + o.callsMath, fix: "That's what the audit looks at. You keep the list either way.", close: CONFUSED_CLOSE },
+      { id: "quotes", label: o.quotesLabel ?? "Quotes going quiet", key: "q", tier: "the free audit", probe: o.quotesQ, mirror: "Then do the math out loud, slowly: " + o.quotesMath, fix: "That's what the audit looks at. You keep the list either way.", close: CONFUSED_CLOSE },
+    ],
+    close: CONFUSED_CLOSE,
+    guarantee: AUDIT_GETS,
+    price: AUDIT_PRICE,
+    objections: o.objections,
+  };
+}
+
 export const SCRIPTS: Record<Track, Script> = {
   trades: {
     // Sam, Dec 2 2026: the confused-tone script. Slow, low, a little unsure, trail off. "just Sam", "possible", "could be", "opposed".
@@ -119,43 +142,24 @@ export const SCRIPTS: Record<Track, Script> = {
     price: AUDIT_PRICE,
     objections: FENCE_OBJECTIONS,
   },
-  generator: {
-    open: "Hey {first}, it's Sam with Cinder. I'll be honest, this is a cold call. I help standby generator dealers find where they're losing installs. Got 30 seconds?",
-    dig: [
-      "\"What's the best cell? I'll text you the invite so it's on your phone.\" Text it while you're still on the phone.",
-      "\"Roughly how many leads do you get a week, and what's an average job?\" Log both in the notes. It's how you'll price the build.",
-      "\"Anyone else, like a partner, who should be on that call?\"",
-    ],
-    pitch: "Most dealers I talk to lose jobs two ways. The outage rush, when calls pile up and whoever answers first wins, and big install quotes that go out and then get ghosted. Which one hits you harder, the outage rush or big quotes that go quiet?",
-    sides: [
-      { id: "calls", label: "Outage rush / missed calls", key: "m", tier: "the free audit",
-        probe: [
-          "Last big outage, what happened to the calls you couldn't get to?",
-          "How long before those people heard back from you?",
-        ],
-        mirror: MIRROR,
-        fix: "That's what the audit digs into. I look at what happens to the calls you can't get to on a big day and how long people wait to hear back. You leave with how many slip and what would fix it.",
-        close: "Easiest is a free 15-minute audit. I go through how {company} handles the outage rush and you leave with the list, whether you work with me or not. Does tomorrow or Friday work better?",
-      },
-      QUOTES_SIDE("install quotes", "an install quote"),
-    ],
-    close: "Easiest is a free 15-minute audit. I go through how {company} gets and follows up on installs, and you leave with where you're losing them, whether you work with me or not. Does tomorrow or Friday work better?",
-    guarantee: AUDIT_GETS,
-    price: AUDIT_PRICE,
+  generator: confused({
+    gaps: "how you guys handle calls and install quotes... that could be causing you to lose installs to other dealers without even knowing it",
+    usual: "calls piling up after an outage and going to voicemail while you're on an install... or big install quotes going out and nobody ever following up, so the homeowner just goes with whoever got back to them first",
+    callsLabel: "Outage rush / missed calls", callsQ: ["Last big outage, what happened to the calls you couldn't get to?", "How long before those people heard back from you?"],
+    callsMath: "\"Hm. So if even two of those callers went with another dealer at around ten grand an install... that's twenty grand just walking.\"",
+    quotesQ: ["How many install quotes go out in a month, roughly?", "And how many of those do you actually hear back on?"],
+    quotesMath: "\"Hm. So if even two of those quiet quotes closed at around ten grand each... that's twenty grand sitting there.\"",
     objections: GENERATOR_OBJECTIONS,
-  },
-  detailing: {
-    open: "Hey {first}, it's Sam with Cinder Revenue. I know I'm catching you out of the blue. Can I take 30 seconds to tell you why I called, and then you can tell me to get lost?",
-    dig: [
-      "\"Last thing before I let you go. Most detailers I talk to have one of three things going on: slow weeks, customers who never come back, or answering texts all night. Which one's biggest for you?\"",
-      "\"Roughly how many customers did you do last year?\" That sizes the reactivation list.",
-      "\"Anyone else who should be on that call?\" Then text the invite while you're still on the phone.",
-    ],
-    pitch: "Reason I'm calling: I work with detailers on getting past customers back in. Quick question: when's the last time you reached out to customers you haven't seen in a few months? ... (let them talk, then) Yeah, most shops never do, and those are the easiest bookings you'll get, because they already like your work. So I set it up so every past customer gets a text from you when they're due, and they book themselves back in. Anyone who calls while you're mid-detail gets a text back in seconds, and every happy customer gets asked for a review.",
-    guarantee: AUDIT_GETS,
-    price: AUDIT_PRICE,
+  }),
+  detailing: confused({
+    gaps: "how you guys handle calls, texts and past customers... that could be causing you to lose bookings without even knowing it",
+    usual: "calls and texts coming in while you're mid-detail and nobody getting back to them... or past customers who'd rebook but never get reminded, so they just go to whoever's in front of them",
+    callsLabel: "Missed calls and texts", callsQ: ["When you're mid-detail and someone calls or texts, what happens?", "How long before they hear back?"],
+    callsMath: "\"Hm. So if even five of those a month booked someone else at around two hundred each... that's a grand a month just walking.\"",
+    quotesLabel: "Customers not coming back", quotesQ: ["Roughly how many customers did you do last year?", "And how many of them have rebooked without you reaching out?"],
+    quotesMath: "\"Hm. So if even ten of those came back once at around two hundred... that's two grand just sitting in your phone.\"",
     objections: [...SHARED, ...DETAILING_ONLY],
-  },
+  }),
 };
 
 /** Fill {first}, {price}, {owners} and {company} placeholders. Missing first name reads naturally ("Hey, is this the owner?"). */
