@@ -37,7 +37,7 @@ TOOLS = ('<section class="tl" aria-label="Works alongside the tools you already 
          '<p class="tl-c">Works alongside the tools you already use</p><ul>%s</ul></div></section>' % cells)
 
 # ---------- problem statement ----------
-WHAT = ('<section class="st"><div class="w st-i"><span class="lb">What we do</span>'
+WHAT = ('<section class="f3st"><div class="w st-i"><span class="lb">What we do</span>'
         '<p class="st-t">Then we fix what&rsquo;s costing you. '
         '<span>Not one product, and not a template. We build around the way you already work, so the calls get answered, '
         'the quotes get followed up and the invoices go out, without you doing it by hand.</span></p></div></section>')
@@ -379,10 +379,13 @@ def _pv_stack():
             '<pattern id="pvd" width="12" height="12" patternUnits="userSpaceOnUse"><circle class="dt" cx="6" cy="6" r="1.4"/></pattern></defs>')
     return '<svg class="pv-d" viewBox="0 0 520 600" aria-hidden="true">%s<g class="stk">%s%s<g class="cbs">%s</g>%s<g class="chps">%s</g></g></svg>' % (defs, guides, plates, cubes, labels, chips)
 
-BD = ('<section class="pv"><div class="pv-o"><p>Then we build whatever fixes it.</p></div>'
-      '<div class="pv-p" data-sp><div class="w pv-g"><div class="pv-w">%s</div><div class="pv-a">%s</div></div></div>'
-      '<div class="w rsp" aria-hidden="true"></div><div class="w pv-e"><a class="btn g" href="/everything">See everything we build</a><p>The one thing we don&rsquo;t do is run ads.</p></div></section>'
-      % (''.join('<a class="pv-x" style="--i:%d" href="%s"><b>%s<sup>[0%d]</sup></b><span>%s</span></a>' % (k, h, n, k + 1, t) for k, (n, _, t, h, _) in enumerate(PARTS)), _pv_stack()))
+import pathlib as _pl3
+BD = ('<section class="pf dk" id="pf"><div class="pf-o"><p>Then we build whatever fixes it.</p></div><div class="pf-g"><div class="pf-w" id="items"></div>'
+      '<div class="pf-a"><div class="f3dg" id="dg" role="img" aria-label="Eight parts of the business, stacked. The highlighted layer shows what that part does.">'
+      '<svg class="f3st" id="stk" width="380" height="560" viewBox="0 0 380 560"></svg><svg class="f3lead" id="lead" width="616" height="560"><path id="ld" fill="none" stroke="currentColor" stroke-width="1"/><circle id="ldd" r="3" fill="currentColor"/></svg>'
+      '<div class="f3dcard" id="cA"></div><div class="f3dcard" id="cB"></div></div></div></div>'
+      '<div class="pf-e"><a class="f3btn" href="/everything">See everything we build</a><span class="f3na">The one thing we don&rsquo;t do is run ads.</span><span class="f3figc">fig. 02 <b>[What we build]</b> Eight parts of the business, stacked.</span></div>'
+      '<script>' + (_pl3.Path(__file__).parent / 'pf.js').read_text() + '</script></section>')
 
 # ---------- how it works: the call, the findings, the build, it runs ----------
 STEPS = [('The call.', 'Fifteen minutes, part by part: how work comes in, gets quoted, gets done and gets paid.'),
@@ -536,6 +539,10 @@ _HM_VIEWS = (
                '<div class="hm-vb">%s</div>' % (_st(0, 'Job finished', 'Friday') + _st(1, 'Invoice sent', 'Friday') + _st(3, 'Reminder', 'Day 3') + _st(5, 'Paid', 'Cedar fence, 120 ft', 'k')),
                'An invoice the day the job ends'))
 HERO = HERO.replace('@@VIEWS@@', _HM_VIEWS)
+# v3 (Nov 2026): the hero demo is the approved monochrome walkthrough, served as its own page so its styles stay separate
+import re as _re3
+HERO = _re3.sub(r'<div class="hm-x".*</section>$', '<div class="hm3"><iframe src="/assets/home-v3/index.html" title="Example audit in the Cinder app" loading="eager" scrolling="no"></iframe></div>'
+                '<script>addEventListener("message",function(e){var d=e.data;if(d&&d.cinderHero){var f=document.querySelector(".hm3 iframe");if(f)f.style.height=d.cinderHero+"px"}})</script></section>', HERO, flags=_re3.S)
 
 
 TICK = '<svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="7.25"/><path d="m4.9 8.2 2.1 2.1 4.1-4.4"/></svg>'

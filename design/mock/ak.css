@@ -240,3 +240,9 @@ span.bz-ic>svg{display:block;margin:auto}
 /* app map on phones: one swipeable row instead of a tall grid */
 @media(max-width:860px){.pl9-g{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:10px;margin:0;padding:4px 0 10px;scrollbar-width:none}.pl9-g::-webkit-scrollbar{display:none}
 .pl9-c{flex:0 0 172px;scroll-snap-align:start}.pl9-app{display:none}.pl9-h h2{font-size:28px}.pl9-you{margin-top:14px}}
+/* playback rule (Dec 2026): one control, hidden until hover, keyboard focus or a tap */
+.ak-pz,.ak-pz.off{left:auto;right:12px;bottom:12px;width:44px;height:44px;border-radius:50%;background:radial-gradient(circle,#fff 0 15px,#e6e8eb 15.5px 16px,transparent 16.5px);box-shadow:none;filter:drop-shadow(0 2px 5px rgba(16,18,22,.14));opacity:0;pointer-events:none;transition:opacity .2s cubic-bezier(.2,0,0,1)}
+@media (hover:hover) and (pointer:fine){.ak-pl:hover .ak-pz{opacity:1;pointer-events:auto}}
+.ak-pl.show-ctl .ak-pz,.ak-pl.rm .ak-pz,.ak-pz:focus-visible{opacity:1;pointer-events:auto}
+.ak-pz::before{top:17px;left:18px}.ak-pz::after{top:17px;left:23px}
+.ak-pz.off::before{left:19px;top:16px}
