@@ -29,7 +29,7 @@ async function insert(sql: Sql, owner: string, contactId: string, msgs: QueuedMe
   for (const m of msgs) {
     const at = m.channel === "text" ? textWindow(m.sendAt, tz) : m.sendAt;
     await sql`INSERT INTO public.prospect_messages (owner_id, contact_id, sequence, step, channel, send_at, subject, body, booking_uid)
-      VALUES (${owner}, ${contactId}::uuid, ${m.sequence}, ${m.step}, ${m.channel}, ${at.toISOString()}::timestamptz, ${m.subject}, ${m.body}, ${bookingUid})
+      VALUES (${owner}, ${contactId}::uuid, ${m.sequence}, ${m.step}, ${m.channel}, ${at.toISOString()}::timestamptz, ${m.subject ?? ""}, ${m.body}, ${bookingUid})
       ON CONFLICT DO NOTHING`;
   }
 }

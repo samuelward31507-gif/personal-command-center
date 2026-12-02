@@ -11,7 +11,7 @@ export type SeqInput = {
   joinUrl?: string;      // video link for the call, if Cal.com gave one
   timeZone: string;
 };
-export type QueuedMessage = { sequence: "booking" | "interested"; step: string; channel: "email" | "text"; sendAt: Date; subject: string; body: string };
+export type QueuedMessage = { sequence: "booking" | "interested"; step: string; channel: "email" | "text"; sendAt: Date; subject?: string; body: string };
 
 const hi = (n: string) => (n ? `Hey ${n}` : "Hey");
 const sig = (me: string) => `${me}\nCinder Revenue Company\ncinderrevenue.com`;
