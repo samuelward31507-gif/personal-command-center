@@ -5,3 +5,35 @@
 .hm3w iframe{display:block;width:100%;height:700px;border:0;background:transparent}
 @media(max-width:600px){.hm3w iframe{height:626px}}
 .hm-x .hm-w.hm3w:after{display:none!important}
+/* Dec 2: Attio-style side windows. The app fits the screen (no overlap, never scaled up), zooms out a little,
+   and small clean windows sit at its edges. They can be dragged. */
+@media(min-width:861px){
+.hm .hm-x.sp-live{--pt:clamp(84px,12vh,130px);--ww:min(1280px,calc(100vw - 96px),calc((100vh - var(--pt) - 32px)*1.851));--z:calc(1 - var(--p,0)*.16);--dn:0px}
+.hm .hm-x.sp-live .hm-s{width:var(--ww)!important}
+.hm .hm-x.sp-live .hm-w{transform:scale(var(--z));transform-origin:50% 40%;will-change:auto}
+.hm .hm-x.sp-live .hx{width:236px;border-radius:14px;background:#fff;color:var(--ink);padding:12px;min-height:0;height:auto;box-sizing:border-box;
+  box-shadow:0 0 0 1px rgba(16,18,22,.08),0 2px 4px rgba(16,18,22,.04),0 18px 40px -16px rgba(16,18,22,.22);cursor:grab;touch-action:none;user-select:none;font-size:12.5px;z-index:4}
+.hm .hm-x.sp-live .hx.drag{cursor:grabbing;box-shadow:0 0 0 1px rgba(16,18,22,.1),0 24px 56px -16px rgba(16,18,22,.3)}
+.hm .hm-x.sp-live .hx-p{left:calc(50% - var(--ww)*var(--z)/2 - 196px);top:calc(var(--pt) + 9vh)}
+.hm .hm-x.sp-live .hx-n{right:calc(50% - var(--ww)*var(--z)/2 - 196px);top:calc(var(--pt) + 4vh)}
+.hm .hm-x.sp-live .hx-l{right:calc(50% - var(--ww)*var(--z)/2 - 176px);top:calc(var(--pt) + 4vh + 190px);background:#fff;color:var(--ink)}
+.hm .hx-nc{display:none}
+.hm .hx-k{display:flex;align-items:center;gap:6px;margin:0 0 10px;font:560 12px/1 Inter,system-ui,sans-serif;letter-spacing:-.005em;text-transform:none;color:#62666d}
+.hm .hx-k:before{content:"";width:6px;height:6px;border-radius:50%;background:#c4c7cc}
+.hm .hx-p .hx-k,.hm .hx-l .hx-k{text-align:left;color:#62666d}
+.hm .hx .hx-b{min-height:96px}
+.hm .hx .hb{font-size:12.5px;padding:7px 10px;margin-top:6px;border-radius:12px 12px 12px 4px;background:#f1f2f4}
+.hm .hx .hb.o{border-radius:12px 12px 4px 12px;background:#1c1d1f}
+.hm .hx .hn{background:#f7f7f8;box-shadow:inset 0 0 0 1px #eef0f2;border-radius:10px;padding:9px 10px;margin:0 0 6px;font-size:12px}
+.hm .hx .hl{font:500 12px/1.5 Inter,system-ui,sans-serif;color:#1c1d1f;margin:4px 0 0}.hm .hx .hl time{color:#8b8f96;width:4.8em;font-variant-numeric:tabular-nums}
+.hm .hx .hx-e{margin:24px 0;font-size:12px}
+}
+@media(min-width:861px) and (max-width:1180px){.hm .hm-x.sp-live .hx{display:none}}
+@media(min-width:861px){
+.hm .hm-x.sp-live{--z:calc(1 - min(var(--p,0)*1.6,1)*.26)}
+.hm .hm-x.sp-live .hx{--e:clamp(0,calc((var(--p,0)*1.6 - var(--s) - .25)*8),1);width:212px}
+.hm .hm-x.sp-live .hx-p{left:max(12px,calc(50% - var(--ww)*.37 - 226px))}
+.hm .hm-x.sp-live .hx-n{right:max(12px,calc(50% - var(--ww)*.37 - 226px))}
+.hm .hm-x.sp-live .hx-l{right:max(12px,calc(50% - var(--ww)*.37 - 206px))}
+.hm .hx .hb:not(.in),.hm .hx .hn:not(.in),.hm .hx .hl:not(.in){display:none}
+}

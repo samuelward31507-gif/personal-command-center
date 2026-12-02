@@ -540,7 +540,7 @@ HERO = HERO.replace('@@VIEWS@@', _HM_VIEWS)
 # served as its own page so its styles stay separate. It tells the side windows which screen and step it is on.
 import re as _re3
 HERO = _re3.sub(r'<div class="hm-w">.*?(?=</div></div><div class="hx )', '<div class="hm-w hm3w"><iframe src="/assets/home-v3/index.html" title="Example audit in the Cinder app" loading="eager" scrolling="no"></iframe>', HERO, count=1, flags=_re3.S)
-HERO = HERO.replace('</section>', '<script>addEventListener("message",function(e){var d=e.data;if(d&&d.cinderHero){var f=document.querySelector(".hm3w iframe");if(f)f.style.height=d.cinderHero+"px"}})</script></section>')
+HERO = HERO.replace('</section>', '<script>addEventListener("message",function(e){var d=e.data;if(d&&d.cinderHero){var f=document.querySelector(".hm3w iframe");if(f)f.style.height=d.cinderHero+"px"}});[].forEach.call(document.querySelectorAll(".hm .hx"),function(c){var x=0,y=0,sx,sy,on=false;c.removeAttribute("aria-hidden");c.setAttribute("aria-hidden","true");c.addEventListener("pointerdown",function(e){on=true;sx=e.clientX-x;sy=e.clientY-y;c.setPointerCapture(e.pointerId);c.classList.add("drag")});c.addEventListener("pointermove",function(e){if(!on)return;x=e.clientX-sx;y=e.clientY-sy;c.style.translate=x+"px "+y+"px"});function up(){on=false;c.classList.remove("drag")}c.addEventListener("pointerup",up);c.addEventListener("pointercancel",up)})</script></section>')
 
 
 TICK = '<svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="7.25"/><path d="m4.9 8.2 2.1 2.1 4.1-4.4"/></svg>'

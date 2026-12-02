@@ -115,7 +115,7 @@ function buildChart(){const bx=$('#bars');const w=bx.clientWidth,h=bx.clientHeig
  ${hatch(1,'hz e')}${hatch(3,'hz')}
  <g clip-path="url(#chc)"><path class="ar" d="${d} L${X(4)} ${h} L${X(0)} ${h}Z"/><path class="ln" d="${d}"/>${BARS.map((b,i)=>`<circle class="pt${i==4?' last':''}" cx="${X(i)}" cy="${Y(b[0])}" r="${i==4?4:3.5}"/>`).join('')}</g>`}
 let CH=null;
-function fit(){const st=$('#stage');const nat=innerWidth<=600?358:1280;const k=nat==358?Math.min(1,innerWidth/nat):innerWidth/nat;st.style.transform=k!==1?`scale(${k})`:'';const h=st.offsetHeight*k;document.body.style.height=h+'px';try{parent.postMessage({cinderHero:Math.ceil(h)},'*')}catch(e){}}
+function fit(){const st=$('#stage');const nat=innerWidth<=600?358:1280;const k=Math.min(1,innerWidth/nat);st.style.transform=k<1?`scale(${k})`:'';const h=st.offsetHeight*k;document.body.style.height=h+'px';try{parent.postMessage({cinderHero:Math.ceil(h)},'*')}catch(e){}}
 function measure(){mobile=innerWidth<=600;buildChart();$('#thr').style.height='0px';fit();const dr=demo.getBoundingClientRect();const K=dr.width/demo.offsetWidth||1;M={W:dr.width/K,H:dr.height/K};
  $$('[data-t]',demo).forEach(e=>{const r=e.getBoundingClientRect();M[e.dataset.t]={x:(r.left-dr.left)/K,y:(r.top-dr.top)/K,w:r.width/K,h:r.height/K,el:e}})}
 function pt(name){const m=M[name];if(!m)return null;let x=m.x+m.w/2,y=m.y+m.h/2;
@@ -212,7 +212,8 @@ function render(t){
 }
 // ---------- playback (site-wide rule) ----------
 const stage=$('#stage'),pc=$('#pc'),pci=$('#pci');
-const rm=P.has('rm')||matchMedia('(prefers-reduced-motion: reduce)').matches;const POSTER=Math.round(o2w(1650))+1400;
+const rm=P.has('rm'); // Sam: the walkthrough always plays on its own; the pause button stays available
+const POSTER=Math.round(o2w(1650))+1400;
 let playing=!rm,visible=true,base=performance.now(),tNow=rm?POSTER:0,raf=0;
 function setBtn(){pci.innerHTML=ic(playing?'pause':'play');pc.setAttribute('aria-label',playing?'Pause demo':'Play demo')}
 function loop(now){if(!playing||!visible){raf=0;return}tNow=(now-base)%L;render(tNow);raf=requestAnimationFrame(loop)}
