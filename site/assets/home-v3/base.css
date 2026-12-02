@@ -1,6 +1,6 @@
-@font-face{font-family:"Inter";src:url(inter.ttf) format("truetype");font-weight:100 900}
-@font-face{font-family:"Newsreader";src:url(newsreader.ttf) format("truetype");font-weight:200 800}
-@font-face{font-family:"Geist Mono";src:url(geistmono.ttf) format("truetype");font-weight:100 900}
+@font-face{font-family:"Inter";src:url(/assets/home-v3/inter.ttf) format("truetype");font-weight:100 900}
+@font-face{font-family:"Newsreader";src:url(/assets/home-v3/newsreader.ttf) format("truetype");font-weight:200 800}
+@font-face{font-family:"Geist Mono";src:url(/assets/home-v3/geistmono.ttf) format("truetype");font-weight:100 900}
 :root{
  --ink:#1c1d1f;--ink-2:#2a2b2e;--tx-2:#55585e;--tx-3:#62666d;--ln-1:#e6e8eb;--ln-2:#eef0f2;--sf:#fff;--sf-2:#f7f7f8;--sf-3:#f1f2f4;
  --ember:#e0602f;--ember-tx:#b3461c;--ember-tint:#fdeee7;
