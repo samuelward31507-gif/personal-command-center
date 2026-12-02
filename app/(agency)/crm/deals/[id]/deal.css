@@ -165,3 +165,5 @@
 }
 
 .dw-line small.dw-late { color: #c2410c; }
+.dw-page .dw-input { height: 38px; padding: 0 12px; border: 0; border-radius: 9px; font: inherit; font-size: 14px; background: #fff; box-shadow: inset 0 0 0 1px var(--k-line, #e6e8eb); }
+.dw-page .dw-input:focus { outline: none; box-shadow: inset 0 0 0 1.5px #266df1; }

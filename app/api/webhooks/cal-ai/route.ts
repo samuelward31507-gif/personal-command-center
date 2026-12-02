@@ -8,6 +8,7 @@ import { bookingPerson, bookingAnswers, splitName, stageAfterBooking, stageAfter
 import { suggestOffer } from "@/lib/offers";
 import { offersFrom } from "@/lib/workspace";
 import { loadWorkspace } from "@/lib/workspace-data";
+import { queueBooking, cancelProspectMessages } from "@/lib/prospect-messages-run";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -238,6 +239,8 @@ export async function POST(request: Request) {
         WHERE owner_id = ${ownerId} AND provider = 'cal_ai'
           AND provider_event_id IN (${uid}, ${rescheduleUid || uid})
       `;
+      // Their reminders stop with the booking.
+      if (contact) await cancelProspectMessages(sql, ownerId, contact.id, "booking", "Booking cancelled.");
       // Keep the deal open, but make rescheduling the next thing to do.
       const ev = await sql`SELECT deal_id FROM public.calendar_events WHERE owner_id = ${ownerId} AND provider = 'cal_ai' AND provider_event_id IN (${uid}, ${rescheduleUid || uid}) AND deal_id IS NOT NULL LIMIT 1`;
       if (ev[0]?.deal_id) {
@@ -309,6 +312,8 @@ export async function POST(request: Request) {
           person?.notes ? `They wrote: ${person.notes.slice(0, 300)}` : "",
           createdContact ? "New contact and deal created at Meeting booked, with a prep task." : "",
         ].filter(Boolean), link: { label: "Open the deal", path: dealId ? `/crm/deals/${dealId}` : `/crm?contact=${contact.id}` } });
+        // Confirmation with the video now, reminder the day before. Sent on their own (after the reply, off the clock).
+        { const cid = contact.id; after(() => queueBooking(sql, ownerId, cid, { uid, startsAt: startsIso, joinUrl }).catch(() => {})); }
         // In-depth audit of their business the moment they book, so the meeting opens with research (after the reply, off the clock).
         if (trigger === "BOOKING_CREATED" || createdContact) {
           const cid = contact.id;

@@ -11,6 +11,8 @@ import { contactFirstName } from "@/lib/call-drafts";
 import { sendColdEmail } from "@/lib/gmail-send";
 import { fillTemplate, mergeFor, TEMPLATE_SETS, trackOf } from "@/lib/email-outreach";
 import { insertLine, fullSendFor, MISSED_CALL_LINE } from "@/lib/autopilot";
+import { queueInterested, cancelProspectMessages } from "@/lib/prospect-messages-run";
+import { after } from "next/server";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -226,6 +228,11 @@ export async function POST(request: Request) {
         }
       } catch (e) { emailed = { error: e instanceof Error ? e.message.slice(0, 120) : "Email failed." }; }
     }
+
+    // Interested or Send info: the info text and email go out now, nudges on day 2 and day 5 (stopped the moment they book).
+    // Not interested, not a fit or do not contact: everything still queued for them stops.
+    if (!parked && !suppressedWhy && (outcome === "interested" || outcome === "send_info")) after(() => queueInterested(sql, user.id, contactId).catch(() => {}));
+    if (outcome === "not_interested" || outcome === "not_a_fit" || outcome === "do_not_contact" || outcome === "wrong_number") await cancelProspectMessages(sql, user.id, contactId, undefined, `Logged ${OUTCOME_LABELS[outcome]}.`);
 
     return Response.json({
       outcome, label: OUTCOME_LABELS[outcome], activity, emailed, nextFollowUp, suggestedDeal, attempts, parked: attempts >= ATTEMPT_LIMIT, text,
