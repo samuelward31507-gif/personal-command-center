@@ -1,0 +1,157 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>Invoices scene</title><link rel="stylesheet" href="/v2/v2.css">
+<style>
+/* Scene: invoices only. 1200 x 720 stage, scaled to fit. Timeline in JS, every state a class. */
+html,body{background:#fff;overflow:hidden}
+.st{width:1200px;height:720px;position:relative;transform-origin:0 0}
+.win{position:absolute;inset:0;border-radius:16px;background:var(--g100);padding:8px;box-shadow:0 0 0 1px rgba(16,18,22,.05)}
+.scr{position:absolute;inset:8px;border-radius:10px;background:#fff;box-shadow:0 0 0 1px rgba(16,18,22,.07);overflow:hidden;font-size:14px}
+.top{height:52px;display:flex;align-items:center;gap:10px;padding:0 20px;border-bottom:var(--line)}
+.top img{width:16px}.top .sep{color:var(--g300)}.top .m{color:var(--g500)}
+.body{position:absolute;top:52px;left:0;right:420px;bottom:0;padding:24px 28px}
+.k{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
+.kc{border-radius:10px;box-shadow:inset 0 0 0 1px var(--g200);padding:14px 16px}
+.kc p{font-size:13px;color:var(--g500)}
+.kc b{display:block;font-size:26px;font-weight:600;letter-spacing:-.025em;font-variant-numeric:tabular-nums;margin-top:2px}
+.kc .bar2{height:4px;border-radius:2px;background:var(--g100);margin-top:10px;overflow:hidden}.kc .bar2 i{display:block;height:100%;background:var(--ink);border-radius:2px;transition:width 1.2s var(--ease)}
+.tbl{margin-top:20px;border-radius:10px;box-shadow:inset 0 0 0 1px var(--g200);overflow:hidden}
+.th,.tr{display:grid;grid-template-columns:64px 1fr 90px 150px;align-items:center;gap:12px;padding:0 16px}
+.th{height:36px;background:var(--g50);font-size:12px;color:var(--g500);border-bottom:var(--line)}
+.rows{position:relative;height:300px}
+.tr{position:absolute;left:0;right:0;height:60px;border-bottom:var(--line);transition:transform .7s var(--ease),opacity .5s var(--ease),background .4s}
+.tr .no{color:var(--g400);font-variant-numeric:tabular-nums}
+.tr b{font-weight:500;display:block}.tr span.s{color:var(--g500);font-size:13px}
+.tr .am{text-align:right;font-variant-numeric:tabular-nums;font-weight:500}
+.tr.hl{background:var(--blue-50)}
+.chip{justify-self:end;display:inline-flex;align-items:center;gap:6px;height:24px;padding:0 9px;border-radius:6px;font-size:12px;font-weight:500;background:var(--g100);color:var(--g500);transition:background .4s,color .4s}
+.chip:before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor;opacity:.7}
+.chip.sent{background:var(--blue-50);color:var(--blue)}
+.chip.paid{background:#ecfdf3;color:var(--green)}
+.chip.late{background:#fef3f2;color:var(--red)}
+.chip.draft{background:var(--g100);color:var(--g500)}
+.chip .t{transition:opacity .25s;white-space:nowrap}
+.log{margin-top:20px}.log p.h{font-size:13px;font-weight:600;margin-bottom:8px}
+.ev{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--g500);height:30px;opacity:0;transform:translateY(-6px);transition:opacity .4s var(--ease),transform .5s var(--ease)}
+.ev.in{opacity:1;transform:none}.ev time{width:64px;color:var(--g400);font-variant-numeric:tabular-nums}.ev b{color:var(--ink);font-weight:500}
+.ev i{width:8px;height:8px;border-radius:50%;background:var(--g300);flex:none}.ev i.g{background:var(--green)}.ev i.b{background:var(--blue)}
+.sms.me{background:var(--ink);color:#fff;margin-left:auto;border-radius:16px 16px 4px 16px}.sms.me small{color:rgba(255,255,255,.55)}.sms.old{opacity:1;transform:none}
+.day{text-align:center;font-size:10px;color:var(--g400);margin:4px 0 10px}
+/* side: invoice detail + the customer's phone */
+.side{position:absolute;top:52px;right:0;bottom:0;width:420px;border-left:var(--line);background:var(--g50);overflow:hidden}
+.phone{position:absolute;left:50%;top:36px;width:272px;height:560px;margin-left:-136px;border-radius:44px;background:#0f1011;padding:10px;box-shadow:0 30px 60px -20px rgba(16,18,22,.35),inset 0 0 0 1.5px #2a2b2e;transition:transform .9s var(--ease)}
+.ps{position:relative;width:100%;height:100%;border-radius:35px;background:#fff;overflow:hidden}
+.ps:before{content:"";position:absolute;left:50%;top:9px;width:86px;height:25px;margin-left:-43px;border-radius:14px;background:#0f1011;z-index:5}
+.pv{position:absolute;inset:0;padding:50px 14px 14px;transition:opacity .45s var(--ease),transform .6s var(--ease)}
+.pv.off{opacity:0;transform:translateX(24px);pointer-events:none}
+.ph{display:flex;align-items:center;gap:8px;padding-bottom:10px;border-bottom:var(--line);margin-bottom:12px}
+.ph i{width:30px;height:30px;border-radius:50%;background:var(--ink);display:grid;place-items:center}.ph i img{width:14px;filter:invert(1)}
+.ph b{font-size:13px;font-weight:600;display:block}.ph span{font-size:11px;color:var(--g500)}
+.sms{max-width:88%;background:var(--g100);border-radius:16px 16px 16px 4px;padding:9px 12px;font-size:13px;line-height:1.38;margin-bottom:8px;opacity:0;transform:translateY(8px) scale(.98);transform-origin:0 100%;transition:opacity .4s var(--ease),transform .5s var(--ease)}
+.sms.in{opacity:1;transform:none}
+.sms u{color:var(--blue);text-decoration:none}
+.sms small{display:block;font-size:10px;color:var(--g400);margin-top:3px}
+.pay{text-align:center;padding-top:8px}
+.pay .co{font-size:12px;color:var(--g500)}.pay .amt{font-size:38px;font-weight:600;letter-spacing:-.03em;margin:6px 0 2px;font-variant-numeric:tabular-nums}
+.pay .li{display:flex;justify-content:space-between;font-size:12px;color:var(--g500);padding:9px 0;border-top:var(--line);text-align:left}
+.pay .li b{color:var(--ink);font-weight:500}
+.card{margin:14px 0 12px;height:40px;border-radius:9px;box-shadow:inset 0 0 0 1px var(--g200);display:flex;align-items:center;gap:8px;padding:0 12px;font-size:12px;color:var(--g500)}
+.card i{width:26px;height:17px;border-radius:3px;background:linear-gradient(135deg,#1c1d1f,#55585e)}
+.pbtn{height:44px;border-radius:11px;background:var(--ink);color:#fff;display:grid;place-items:center;font-size:14px;font-weight:500;transition:transform .15s,background .3s;position:relative;overflow:hidden}
+.pbtn.press{transform:scale(.97)}
+.pbtn.done{background:var(--green)}
+.pbtn svg{position:absolute;opacity:0;transition:opacity .3s}.pbtn.done svg{opacity:1}.pbtn.done span{opacity:0}
+.ok{position:absolute;inset:0;display:grid;place-items:center;align-content:center;gap:10px;text-align:center;background:#fff;opacity:0;transition:opacity .45s var(--ease)}
+.ok.in{opacity:1}
+.ok i{width:56px;height:56px;border-radius:50%;background:#ecfdf3;display:grid;place-items:center;transform:scale(.6);transition:transform .6s cubic-bezier(.3,1.6,.5,1)}
+.ok.in i{transform:none}
+.ok b{font-size:17px;font-weight:600}.ok span{font-size:12px;color:var(--g500)}
+/* toast in the main window */
+.toast{position:absolute;left:28px;bottom:24px;display:flex;align-items:center;gap:10px;background:var(--ink);color:#fff;border-radius:10px;padding:10px 14px;font-size:13px;box-shadow:0 12px 30px -10px rgba(0,0,0,.4);opacity:0;transform:translateY(10px);transition:opacity .4s var(--ease),transform .5s var(--ease)}
+.toast.in{opacity:1;transform:none}.toast i{width:18px;height:18px;border-radius:50%;background:#fff;display:grid;place-items:center}
+.tag2{margin-left:auto}
+.fade{transition:opacity .6s var(--ease)}
+</style></head><body>
+<div class="st" id="st"><div class="win"><div class="scr">
+  <div class="top"><img src="/assets/home-v3/mark-small.svg" alt=""><span>Cinder Revenue</span><span class="sep">/</span><span class="m">Money</span><span class="sep">/</span><span class="m">Invoices</span><span class="tag tag2">Example business, sample data</span></div>
+  <div class="body">
+    <div class="k">
+      <div class="kc"><p>Collected this month</p><b id="col">$18,500</b><div class="bar2"><i id="colb" style="width:63%"></i></div></div>
+      <div class="kc"><p>Owed to you</p><b id="owe">$12,500</b><div class="bar2"><i id="oweb" style="width:42%"></i></div></div>
+      <div class="kc"><p>Average days to get paid</p><b id="days">2.1</b><div class="bar2"><i style="width:22%"></i></div></div>
+    </div>
+    <div class="tbl"><div class="th"><span>Invoice</span><span>Customer</span><span style="text-align:right">Amount</span><span style="text-align:right">Status</span></div>
+      <div class="rows" id="rows"></div></div>
+    <div class="log"><p class="h">Activity</p><div id="log"></div></div>
+    <div class="toast" id="toast"><i><svg width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="#1c1d1f" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 5.2 4.1 7.2 8 3"/></svg></i><span id="tt">Job marked done. Invoice created for Priya Shah.</span></div>
+  </div>
+  <aside class="side">
+    <div class="phone" id="phone"><div class="ps">
+      <div class="pv" id="v1"><div class="ph"><i><img src="/assets/home-v3/mark-small.svg" alt=""></i><div><b>Your contractor</b><span>Text message</span></div></div>
+        <p class="day">Yesterday</p><div class="sms me old">All done! Thanks so much, it looks amazing.<small>Priya Shah</small></div><div class="sms old">Glad you love it, Priya. Invoice coming over once we wrap up the paperwork.<small>5:48 PM</small></div><p class="day">Today</p>
+        <div class="sms" id="m1">Hi Priya, thanks again for having us out. Here&rsquo;s your invoice for $1,800. You can pay right here: <u>pay.link/1046</u><small>4:12 PM</small></div>
+      </div>
+      <div class="pv off" id="v2"><div class="pay"><p class="co">Invoice #1046</p><p class="amt">$1,800.00</p><p class="co">Due today</p>
+        <div style="margin-top:14px"><div class="li"><span>Backyard project</span><b>$1,650.00</b></div><div class="li"><span>Haul-away</span><b>$150.00</b></div></div>
+        <div class="card"><i></i>Visa ending 4417</div>
+        <div class="pbtn" id="pbtn"><span>Pay $1,800</span><svg width="18" height="18" viewBox="0 0 10 10" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2 5.2 4.1 7.2 8 3"/></svg></div></div>
+        <div class="ok" id="ok"><i><svg width="26" height="26" viewBox="0 0 10 10" fill="none" stroke="#15803d" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M2 5.2 4.1 7.2 8 3"/></svg></i><b>Paid. Thank you!</b><span>Receipt sent to priya@email.com</span></div>
+      </div>
+      <div class="pv off" id="v3"><div class="ph"><i><img src="/assets/home-v3/mark-small.svg" alt=""></i><div><b>Your contractor</b><span>Text message</span></div></div>
+        <p class="day">Nov 21</p><div class="sms old">Hi, here&rsquo;s your invoice for $6,100: <u>pay.link/1043</u><small>Sent the day the job ended</small></div><p class="day">Today</p>
+        <div class="sms" id="m3">Hi, just a friendly reminder that invoice #1043 for $6,100 is past due. Pay anytime here: <u>pay.link/1043</u><small>Reminder 2 &middot; sent automatically</small></div>
+        <div class="sms me" id="m4">So sorry, paying it tonight!<small>Henderson family</small></div>
+      </div>
+    </div></div>
+  </aside>
+</div></div></div>
+<script>
+(function(){
+var st=document.getElementById('st');
+function fit(){var k=Math.min(innerWidth/1200,innerHeight/720);st.style.transform='scale('+k+')'}fit();addEventListener('resize',fit);
+var $=function(i){return document.getElementById(i)};
+var BASE=[
+ {id:'1045',no:'#1045',c:'Carla Mendez',s:'Sent yesterday',a:'$4,400',st:'sent',t:'Sent'},
+ {id:'1044',no:'#1044',c:'Omar Diaz',s:'Paid Nov 24',a:'$3,200',st:'paid',t:'Paid'},
+ {id:'1043',no:'#1043',c:'Henderson family',s:'Due Nov 21',a:'$6,100',st:'late',t:'3 days late'},
+ {id:'1042',no:'#1042',c:'Dana Ruiz',s:'Paid Nov 20',a:'$2,950',st:'paid',t:'Paid'},
+ {id:'1041',no:'#1041',c:'Marcus Hill',s:'Paid Nov 18',a:'$2,300',st:'paid',t:'Paid'}];
+var rows=$('rows'),R={};
+function row(d){var e=document.createElement('div');e.className='tr';e.innerHTML='<span class="no">'+d.no+'</span><div><b>'+d.c+'</b><span class="s">'+d.s+'</span></div><span class="am">'+d.a+'</span><span class="chip '+d.st+'"><span class="t">'+d.t+'</span></span>';rows.appendChild(e);R[d.id]=e;return e}
+function place(order){order.forEach(function(id,i){R[id].style.transform='translateY('+(i*60)+'px)'})}
+function chip(id,cls,txt,sub){var c=R[id].querySelector('.chip');c.className='chip '+cls;var t=c.querySelector('.t');t.style.opacity=0;setTimeout(function(){t.textContent=txt;t.style.opacity=1},200);if(sub)R[id].querySelector('.s').textContent=sub}
+function count(el,from,to,ms,fmt){var s=performance.now();(function f(n){var k=Math.min(1,(n-s)/ms);k=1-Math.pow(1-k,3);el.textContent=fmt(from+(to-from)*k);if(k<1)requestAnimationFrame(f)})(s)}
+var money=function(v){return '$'+Math.round(v).toLocaleString('en-US')};
+function view(n){['v1','v2','v3'].forEach(function(v,i){$(v).classList.toggle('off',i!==n)})}
+function ev(time,html,c){var e=document.createElement('div');e.className='ev';e.innerHTML='<time>'+time+'</time><i class="'+(c||'')+'"></i><span>'+html+'</span>';var L=$('log');L.insertBefore(e,L.firstChild);while(L.children.length>3)L.removeChild(L.lastChild);requestAnimationFrame(function(){requestAnimationFrame(function(){e.classList.add('in')})})}
+var T=[];function at(ms,fn){T.push(setTimeout(fn,ms))}
+function reset(){T.forEach(clearTimeout);T=[];rows.innerHTML='';R={};BASE.forEach(row);place(['1045','1044','1043','1042','1041']);
+ $('col').textContent='$18,500';$('colb').style.width='63%';$('owe').textContent='$12,500';$('oweb').style.width='42%';$('days').textContent='2.1';
+ view(0);['m1','m3','m4'].forEach(function(m){$(m).classList.remove('in')});$('pbtn').className='pbtn';$('ok').classList.remove('in');$('toast').classList.remove('in');$('log').innerHTML='';ev('2:30 PM','Reminder 1 sent to <b>Henderson family</b>');}
+function run(){reset();
+ // 1. job marked done -> toast, new invoice slides in on top as a draft
+ at(900,function(){$('toast').classList.add('in')});
+ at(1500,function(){var e=row({id:'1046',no:'#1046',c:'Priya Shah',s:'Created just now',a:'$1,800',st:'draft',t:'Draft'});e.style.transition='none';e.style.opacity=0;e.style.transform='translateY(-20px)';e.classList.add('hl');
+   requestAnimationFrame(function(){requestAnimationFrame(function(){e.style.transition='';e.style.opacity=1;place(['1046','1045','1044','1043','1042'])})});
+   R['1041'].style.opacity=0;
+   count($('owe'),12500,14300,900,money);$('oweb').style.width='48%'});
+ // 2. sent same day, with a pay link
+ at(3000,function(){chip('1046','sent','Sent 4:12 PM','Sent with a pay link');$('toast').classList.remove('in');ev('4:12 PM','Invoice <b>#1046</b> sent to Priya Shah','b')});
+ at(3500,function(){$('m1').classList.add('in')});
+ // 3. customer taps the link and pays
+ at(5600,function(){view(1)});
+ at(7000,function(){$('pbtn').classList.add('press')});
+ at(7150,function(){$('pbtn').classList.remove('press');$('pbtn').classList.add('done')});
+ at(7700,function(){$('ok').classList.add('in')});
+ // 4. paid lands in the dashboard, totals move
+ at(8300,function(){chip('1046','paid','Paid','Paid 2 hours after the job');R['1046'].classList.remove('hl');
+   ev('6:20 PM','<b>$1,800</b> paid by Priya Shah','g');count($('col'),18500,20300,1100,money);$('colb').style.width='69%';count($('owe'),14300,12500,1100,money);$('oweb').style.width='42%';count($('days'),2.1,1.8,1100,function(v){return v.toFixed(1)})});
+ // 5. the late one gets its reminder on its own
+ at(10300,function(){R['1043'].classList.add('hl');chip('1043','late','Reminder 2 sent');ev('6:30 PM','Reminder 2 sent to <b>Henderson family</b>')});
+ at(10700,function(){view(2)});at(11100,function(){$('m3').classList.add('in')});
+ at(12700,function(){$('m4').classList.add('in')});
+ at(13400,function(){ev('6:41 PM','<b>Henderson family</b> replied: paying tonight','b');chip('1043','sent','Paying tonight','Replied to reminder 2');R['1043'].classList.remove('hl')});
+ at(16200,run);
+}
+run();
+})();
+</script></body></html>
