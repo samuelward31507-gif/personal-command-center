@@ -10,13 +10,15 @@ export const CLOSE = "Easiest thing is a free 15-minute audit of your shop. You 
 
 export const RISK = "The audit is free and the findings are yours either way. No contract on anything.";
 
+/** Sam (Dec 2 2026): owners only, no time on receptionists. */
+export const GATEKEEPER = "Owners only. If a receptionist or office person answers: \"Oh no worries, I'll catch him another time. Thanks!\" Hang up, log Gatekeeper, next dial.";
+
 export const VOICEMAIL: Record<Track, string> = {
   generator: "Hey {first}, Sam with Cinder, about the calls that pile up after an outage. 205-837-0211. Again, 205-837-0211.",
   trades: "Hey {first}, Sam with Cinder, about the quotes that go quiet after you send them. 205-837-0211. Again, 205-837-0211.",
   detailing: "Hey {first}, Sam with Cinder. Quick one about getting your past customers back in without you chasing them. I'll shoot you a text. Talk soon.",
 };
 
-export const GATEKEEPER = "Calm, like you already know them: \"Hey, it's Sam. Is the owner around? And is it {first} I'd ask for?\" If she asks why: \"It's about the quotes that go quiet after you send them. Is he in the office or out on a job?\" If he's out: \"No problem. When's best to catch him, and is there a better number for him?\" Don't pitch the receptionist. Log the name, best time and cell.";
 
 const SHARED: Objection[] = [
   { id: "busy", label: "Busy, call back", key: "b", say: "No worries. When's a better time to catch you, morning or afternoon?", then: "Log Busy, call back with the time they gave." },
@@ -32,15 +34,16 @@ const SHARED: Objection[] = [
 // Sam's fence and generator scripts (Nov 19 2026). "busy" is shared.
 const BUSY = SHARED[0];
 const THINK: Objection = { id: "think", label: "Let me think about it", key: "t", say: "Of course. What's the one thing you'd want to be sure of first?", then: "Answer that one thing, then: \"The audit's free and you keep the list. 15 minutes, tomorrow or Friday?\"" };
+// Dec 2 2026: confused-tone script. Slow, low, a little unsure. Never excited.
 const FENCE_OBJECTIONS: Objection[] = [
   BUSY,
-  { id: "answer-all", label: "We answer every call", key: "a", say: "Respect. Even after 5, on Saturdays, or while you're up on a ladder? That's one of the things the audit checks. If you're catching every one, I'll tell you." },
-  { id: "not-interested", label: "Not interested", key: "x", say: "Fair. Real quick before I let you go: is it that you're not losing leads, or just a bad time?", then: "Bad time: \"When's better, end of day or tomorrow morning?\" Not losing leads: \"Respect. Appreciate your time.\" Next dial." },
-  { id: "info", label: "Send me an email", key: "i", say: "Happy to. So I send the right thing, which is the bigger leak for you, missed calls or quotes that go quiet?", then: "Send the info email from Call mode while you're on the line, then offer the free audit." },
-  { id: "price", label: "How much?", key: "$", say: "{price} Worth 15 minutes to find out where the leaks are?" },
-  { id: "software", label: "We use Jobber", key: "s", say: "Good, keep it. The audit looks at what happens around it: calls that never make it into Jobber, and quotes that sit there after they go out." },
-  { id: "enough-work", label: "We're booked out", key: "w", say: "Great problem. Booked-out shops usually lose the most quotes to slow follow-up. The audit shows you how many before next season." },
-  { id: "catch", label: "What's the catch?", key: "r", say: "No catch. 15 minutes, you get the list either way. I only make money if you want something fixed, and that's your call after." },
+  { id: "answer-all", label: "We answer every call", key: "a", say: "Oh nice, most guys don't. What about quotes, how many go quiet on you?", then: "Let them answer, then do the math out loud and go to the audit ask." },
+  { id: "busy-season", label: "We're busy", key: "w", say: "Yeah, that's usually when stuff slips the most. It's only 15 minutes. Would early, like 7 AM before you're on site, work better?" },
+  { id: "catch", label: "What's the catch?", key: "r", say: "No catch. If I find something, I'll show you how I'd fix it. If you'd rather handle it yourself, you've got the list." },
+  { id: "info", label: "Send me an email", key: "i", say: "Sure. Honestly though, it's easier to just do the 15 minutes. Would Thursday be any better?", then: "If they still want it, send the info email from Call mode while you're on the line." },
+  { id: "not-interested", label: "Not interested", key: "x", say: "No worries. Just out of curiosity... is that because things are running tight already, or just bad timing?", then: "One try only. If it's a real no: \"All good, appreciate you, man.\" Next dial." },
+  { id: "price", label: "How much?", key: "$", say: "{price} Would you be opposed to the 15 minutes first, so you know if there's even anything worth fixing?" },
+  { id: "software", label: "We use Jobber", key: "s", say: "Oh good, keep it. The audit just looks at what happens around it... calls that never make it in, and quotes that sit there after they go out." },
   THINK,
 ];
 const GENERATOR_OBJECTIONS: Objection[] = [
@@ -83,26 +86,35 @@ const QUOTES_SIDE = (what: string, demo: string): Side => ({
 
 export const SCRIPTS: Record<Track, Script> = {
   trades: {
-    open: "Hey {first}, it's Sam with Cinder. I'll be honest, this is a cold call. I help fence companies find where they're losing jobs. Got 30 seconds?",
+    // Sam, Dec 2 2026: the confused-tone script. Slow, low, a little unsure, trail off. "just Sam", "possible", "could be", "opposed".
+    open: "Hey, uh... it's just Sam with Cinder. I was wondering if you could possibly, um... help me out for a moment?",
     dig: [
-      "\"What's the best cell? I'll text you the invite so it's on your phone.\" Text it while you're still on the phone.",
-      "\"Roughly how many leads do you get a week, and what's an average job?\" Log both in the notes. It's how you'll price the build.",
-      "\"Anyone else, like a partner, who should be on that call?\"",
+      "\"Perfect. What's the best number to text you a reminder?\" Text the invite while you're still on the phone.",
+      "\"And your email for the invite?\"",
+      "\"Cool, I'll send that over now. Talk to you then.\" Log their quotes a month and average job in the notes. It's how you'll price the build.",
     ],
-    pitch: "Most installers I talk to lose jobs two ways. Calls that hit voicemail while you're on a job, and quotes that go out and then get ghosted. Which one hits you harder, missed calls or quotes that go quiet?",
+    pitch: "Well, and I'm not sure if you're even the right person... but I'm trying to reach whoever's responsible for, like, looking at any possible hidden gaps in how you guys handle calls and quotes... that could be causing you to lose jobs to other fence companies without even knowing it. Would that be you, or...? ... (let them talk, then) Okay, perfect. And sorry, who am I speaking with? ... (let them talk, then) Well, I'm not sure it even applies to you guys. But what we usually find is stuff like calls coming in while the crew's on a job and going to voicemail... or quotes going out and nobody ever following up, so the homeowner just goes with whoever got back to them first. How do you guys handle that right now?",
     sides: [
-      { id: "calls", label: "Missed calls / slow follow-up", key: "m", tier: "the free audit",
+      { id: "calls", label: "Calls while on a job", key: "m", tier: "the free audit",
         probe: [
-          "What happens to a call right now when you're up on a job and can't pick up?",
+          "When you're on a job and the phone rings, what happens?",
           "How long before someone calls them back? Same day, next day?",
         ],
-        mirror: MIRROR,
-        fix: "That's what the audit digs into. I call and fill in your form like a homeowner, time how long it takes to hear back, and look at where your leads come in. You leave with what's slipping and what would fix it.",
-        close: "Easiest is a free 15-minute audit. I go through how {company} handles new leads and you leave with the list, whether you work with me or not. Does tomorrow or Friday work better?",
+        mirror: "Then do the math out loud, slowly: \"Hm. So if even two of those callers went with someone else at around three grand each... that's like six grand a month just walking.\"",
+        fix: "That's what the audit looks at: what happens to a call when you can't pick up, and how long people wait to hear back. You keep the list either way.",
+        close: "Honestly, I'm not even sure there's a problem there... but I do a free 15-minute audit where I go through how your jobs come in, get quoted and get paid, and show you if anything's slipping. You keep the list either way. Would you be opposed to taking a look at that... maybe Tuesday at 10 or Wednesday at 2?",
       },
-      QUOTES_SIDE("fence quotes", "a fence quote"),
+      { id: "quotes", label: "Quotes going quiet", key: "q", tier: "the free audit",
+        probe: [
+          "How many quotes go out in a month, roughly?",
+          "And how many of those do you actually hear back on?",
+        ],
+        mirror: "Then do the math out loud, slowly: \"Hm. So if even two of those quiet quotes closed at around three grand each... that's like six grand a month just sitting there.\"",
+        fix: "That's what the audit looks at: what happens after a quote goes out, who follows up and when. You keep the list either way.",
+        close: "Honestly, I'm not even sure there's a problem there... but I do a free 15-minute audit where I go through how your jobs come in, get quoted and get paid, and show you if anything's slipping. You keep the list either way. Would you be opposed to taking a look at that... maybe Tuesday at 10 or Wednesday at 2?",
+      },
     ],
-    close: "Easiest is a free 15-minute audit. I go through how {company} gets and follows up on jobs, and you leave with where you're losing them, whether you work with me or not. Does tomorrow or Friday work better?",
+    close: "Honestly, I'm not even sure there's a problem there... but I do a free 15-minute audit where I go through how your jobs come in, get quoted and get paid, and show you if anything's slipping. You keep the list either way. Would you be opposed to taking a look at that... maybe Tuesday at 10 or Wednesday at 2?",
     guarantee: AUDIT_GETS,
     price: AUDIT_PRICE,
     objections: FENCE_OBJECTIONS,
