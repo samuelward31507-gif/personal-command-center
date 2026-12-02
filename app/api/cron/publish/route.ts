@@ -11,6 +11,7 @@ import { runEveningTexts } from "@/lib/client-evening";
 import { runInstallReminders } from "@/lib/client-parity-run";
 import { runInvoiceReminders, runLateFees } from "@/lib/client-billing-run";
 import { runAutomations } from "@/lib/client-automations-run";
+import { runProspectMessages } from "@/lib/prospect-messages-run";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -37,6 +38,7 @@ export async function GET(request: Request) {
     const weekday = new Intl.DateTimeFormat("en-US", { timeZone: tz, weekday: "short" }).format(started);
     const texts: Record<string, unknown> = {};
     // Lead nudges check each client's own texting hours (8 AM to 8 PM their time), so they run on every pass.
+    texts.prospects = await runProspectMessages(sql, o).catch(e => { console.error("Prospect messages failed", e); return null; });
     texts.nudges = await runLeadNudges(sql, started).catch(e => { console.error("Lead nudges failed", e); return null; });
     texts.due = await runDueTexts(sql, started).catch(e => { console.error("Due texts failed", e); return null; });
     texts.handoffs = await runHandoffChecks(sql, started).catch(e => { console.error("Handoff checks failed", e); return null; });

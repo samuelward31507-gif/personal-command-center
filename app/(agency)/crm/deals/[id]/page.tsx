@@ -16,6 +16,7 @@ import "../../../home-search.css";
 import "./deal.css";
 import { LogoOrAvatar } from "../../../ui/parts";
 import SpeedLoom from "../../call/speed-loom";
+import PayLink from "./pay-link";
 
 type DealTab = "discovery" | "proposal" | "agreement" | "kickoff" | "email";
 type Workspace = {
@@ -438,6 +439,7 @@ export default function DealWorkspacePage() {
           </>}
         </section>}
 
+        {tab === "agreement" && <PayLink dealId={id} hasEmail={!!contact?.email} />}
         {tab === "agreement" && <section className="u-sheet dw-box" id="agreement">
           <div className="u-sheet dw-boxhead"><h2>Agreement</h2><span className={"dw-pill dw-pill-c-" + deal.contractStatus}>{CONTRACT_COPY[deal.contractStatus]}{deal.contractSentAt && deal.contractStatus === "sent" ? ` · ${dateLabel(deal.contractSentAt)}` : ""}{deal.signedAt && deal.contractStatus === "signed" ? ` · ${dateLabel(deal.signedAt)}` : ""}</span></div>
           {planPicker}
