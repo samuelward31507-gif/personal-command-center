@@ -2,7 +2,8 @@
 """Builds design/mock/home-light.html: approved hero + tools grid + problem statement + first leak block."""
 import json, math, random, re, sys
 
-ROOT = '/home/claude/personal-command-center'  # repo root
+import os as _os
+ROOT = _os.environ.get('CINDER_ROOT', '/home/claude/personal-command-center')  # repo root
 import os
 HERE = os.path.dirname(os.path.abspath(__file__))
 tools = json.load(open(HERE + '/tools.json'))
