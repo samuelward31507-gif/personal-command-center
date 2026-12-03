@@ -234,14 +234,3 @@ html body .dl-call .dl-research > summary::before { content: "›"; display: inl
 html body .dl-call .dl-research[open] > summary::before { transform: rotate(90deg); }
 html body .dl-call .dl-research > summary::-webkit-details-marker { display: none; }
 html body .dl-call .dl-research[open] > .dl-cols { margin-top: 14px; }
-
-/* Dec 3 Mercury pass: colour only where it does a job. Blue = the one action (call). Outcome dots = status. Green = the win. */
-.dl-call-link, .u-page .u-btn-light[href^="tel:"] { background: #266df0 !important; border-color: #266df0 !important; color: #fff !important; box-shadow: 0 1px 2px rgba(0,0,0,.15), 0 8px 20px -10px rgba(38,109,240,.8) !important; }
-.dl-out { border-radius: 14px; display: inline-flex; align-items: center; gap: 8px; }
-.dl-out::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: #9a9ea6; flex: none; }
-.dl-out[data-o="gatekeeper"]::before, .dl-out[data-o="callback_requested"]::before { background: #f5a524; }
-.dl-out[data-o="not_interested"]::before, .dl-out[data-o="not_a_fit"]::before, .dl-out[data-o="wrong_number"]::before { background: #e5484d; }
-.dl-out[data-o="interested"]::before { background: #266df0; }
-.dl-out.is-win { background: #30a46c !important; color: #fff !important; border-color: #30a46c !important; }
-.dl-out.is-win::before { background: #fff; }
-.dl-out.is-win kbd { color: rgba(255,255,255,.75); }

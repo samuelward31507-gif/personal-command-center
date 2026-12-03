@@ -18,22 +18,17 @@ type Props = {
 // Dec 1 (simplified): nine places. Pages that belong together sit as tabs at the top of their parent (see
 // crm/section-tabs.tsx), so Email drafts, Channels, Write a message and Follow-ups are all "Outreach"; Lead finder and
 // Research live under Prospects; Delivery and Reports under Clients; Content under Numbers. Ask Cinder is Quick actions.
-// Dec 3 (consolidated): eight places plus Settings. Everything else is a tab inside one of these, or under More.
-// Nothing was removed: every old page and link still works.
-const daily = [["needs-you", "Today", "sun", "/crm/needs-you"], ["call", "Call mode", "phone", "/crm/call"], ["outreach", "Inbox", "inbox", "/crm/mailbox"],
-  ["calendar", "Calendar", "calendar", "/crm/calendar"]] as const;
+const daily = [["needs-you", "Today", "sun", "/crm/needs-you"], ["call", "Call", "phone", "/crm/call"], ["outreach", "Outreach", "send", "/crm/mailbox"],
+  ["calendar", "Calendar", "calendar", "/crm/calendar"], ["funnel", "Numbers", "chart", "/crm/funnel"]] as const;
 // Records: [key, label, tile glyph, href, tile color]
-const records = [["pipeline", "Pipeline", "dollar", "/crm/pipeline", "var(--k-ink)"], ["contacts", "Leads", "person", "/crm", "var(--k-ink)"],
-  ["funnel", "Analytics", "chart", "/crm/funnel", "var(--k-ink)"], ["client-success", "Clients and money", "cash", "/crm/client-success", "var(--k-ink)"]] as const;
+const records = [["contacts", "Prospects", "person", "/crm", "var(--k-blue)"], ["pipeline", "Deals", "dollar", "/crm/pipeline", "var(--k-series-8)"],
+  ["client-success", "Clients", "check", "/crm/client-success", "var(--k-series-4)"], ["finance", "Money", "cash", "/crm/finance", "var(--k-green)"]] as const;
 // Less frequent; also reachable from Quick actions (⌘K).
 const secondary = [
   ["practice", "Practice", "mic", "/crm/practice"],
   ["ask", "Ask Cinder", "spark", "/crm/ask"],
-  ["speed", "Speed checks", "bolt", "/crm/speed"],
-  ["tasks", "Tasks", "check", "/crm/tasks"],
-  ["partners", "Partners", "users", "/crm/partners"],
 ] as const;
-const SECONDARY_PATHS = ["/crm/practice", "/crm/ask", "/crm/speed", "/crm/partners", "/crm/tasks", "/crm/operations", "/crm/workforce", "/crm/intelligence", "/crm/strategy"];
+const SECONDARY_PATHS = ["/crm/practice", "/crm/ask", "/crm/partners", "/crm/tasks", "/crm/operations", "/crm/workforce", "/crm/intelligence", "/crm/strategy"];
 
 function ObjIcon({ name }: { name: string }) {
   const p: Record<string, React.ReactNode> = {
@@ -41,7 +36,6 @@ function ObjIcon({ name }: { name: string }) {
     people: <><circle cx="9" cy="9.5" r="2.8" fill="#fff" /><circle cx="15.5" cy="9" r="2.4" fill="#fff" opacity=".8" /><path d="M3.8 18.5c.5-2.9 2.6-4.5 5.2-4.5s4.7 1.6 5.2 4.5Z" fill="#fff" /><path d="M14.6 13.9c2.4-.2 4.4 1.3 5 4.6h-4.2" fill="#fff" opacity=".8" /></>,
     dollar: <path d="M12 5v14M15.5 8.2c-.6-.9-1.8-1.5-3.4-1.5-2 0-3.4 1-3.4 2.5s1.3 2.1 3.4 2.6 3.5 1.1 3.5 2.7-1.4 2.7-3.5 2.7c-1.7 0-3-.6-3.7-1.6" fill="none" stroke="#fff" strokeWidth="2.3" strokeLinecap="round" />,
     check: <path d="m6 12.5 4 4 8-9" fill="none" stroke="#fff" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" />,
-    chart: <path d="M6 18v-6M10.5 18V7M15 18v-8.5M19.5 18v-4" fill="none" stroke="#fff" strokeWidth="2.3" strokeLinecap="round" />,
     cash: <><rect x="4" y="7" width="16" height="11" rx="2" fill="none" stroke="#fff" strokeWidth="2.2" /><circle cx="12" cy="12.5" r="2" fill="#fff" /></>,
   };
   return <svg viewBox="0 0 24 24" aria-hidden="true">{p[name]}</svg>;
@@ -113,7 +107,7 @@ export default function CinderSidebar({ activeKey, mode, pathname = "/", onNavig
   const isActive = (key: string, href: string) => {
     if (key === "contacts") return pathname === "/crm" || ["/crm/leads", "/crm/preparation", "/crm/audit"].some(p => pathname.startsWith(p));
     if (key === "outreach") return ["/crm/mailbox", "/crm/outbound", "/crm/outreach", "/crm/email", "/crm/linkedin", "/crm/relationships"].some(p => pathname.startsWith(p));
-    if (key === "client-success") return ["/crm/client-success", "/crm/projects", "/crm/reports", "/crm/finance"].some(p => pathname.startsWith(p));
+    if (key === "client-success") return ["/crm/client-success", "/crm/projects", "/crm/reports"].some(p => pathname.startsWith(p));
     if (key === "funnel") return ["/crm/funnel", "/crm/scoreboard", "/crm/content", "/crm/groups"].some(p => pathname.startsWith(p));
     if (key === "pipeline") return pathname.startsWith("/crm/pipeline") || pathname.startsWith("/crm/deals");
     if (key === "preparation") return pathname.startsWith("/crm/preparation") || pathname.startsWith("/crm/audit");
@@ -161,7 +155,7 @@ export default function CinderSidebar({ activeKey, mode, pathname = "/", onNavig
       </div>
 
       <nav className="cx-nav" aria-label="Daily">{daily.map(([key, label, icon, href]) => link(key, label, href, <Icon name={icon} />))}</nav>
-      <div className="cx-group">Work</div>
+      <div className="cx-group">Records</div>
       <nav className="cx-nav" aria-label="Records">{records.map(([key, label, glyph, href, color]) => link(key, label, href, <span className="cx-obj" style={{ background: color }}><ObjIcon name={glyph} /></span>))}</nav>
 
       {!collapsed && <>
@@ -176,12 +170,13 @@ export default function CinderSidebar({ activeKey, mode, pathname = "/", onNavig
 
       <nav className="cx-nav cx-more-nav" aria-label="More">
         <button type="button" className="cx-item cx-more" aria-expanded={moreOpen} onClick={toggleMore} title={collapsed ? "More" : undefined}>
-          <Icon name="more" /><span className="cx-label">More</span>{broken ? <span className="cx-count cx-count-hot" aria-label={`${broken} speed checks broken`}>{broken}</span> : null}<span className={"cx-chev" + (moreOpen ? " is-open" : "")} aria-hidden="true">›</span>
+          <Icon name="more" /><span className="cx-label">More</span><span className={"cx-chev" + (moreOpen ? " is-open" : "")} aria-hidden="true">›</span>
         </button>
         {moreOpen && <div className="cx-sub">{secondary.map(([key, label, icon, href]) => link(key, label, href, <Icon name={icon} />))}</div>}
       </nav>
 
       <div className="cx-foot">
+        {link("speed", "Speed", "/crm/speed", <Icon name="bolt" />, broken ? <span className="cx-count cx-count-hot" aria-label={`${broken} broken`}>{broken}</span> : undefined)}
         {link("settings", "Settings", "/crm/settings", <Icon name="settings" />)}
         <div className="cx-profile" title={collapsed ? `${ws.ownerFirstName} · ${ws.businessName}` : undefined}>
           <span className="cx-avatar">{ws.ownerFirstName.slice(0, 1).toUpperCase()}</span>

@@ -396,7 +396,7 @@ export default function Dashboard() {
       </div>
     </header>
     {b && <TodayHero days={b.days} month={b.month} rates={b.rates} today={b.today} target={target} streak={b.streak}
-      monthGoal={WEEKLY_MEETING_TARGET * 4} goal={b.goal ?? null} pipeTotal={pipeTotal} openDeals={b.pipeline.reduce((a, p) => a + p.deals, 0)}
+      monthGoal={WEEKLY_MEETING_TARGET * 4} weekGoal={WEEKLY_MEETING_TARGET} week={b.week} goal={b.goal ?? null} pipeTotal={pipeTotal} openDeals={b.pipeline.reduce((a, p) => a + p.deals, 0)}
       side={<section className="th-card th-meet" aria-label="Coming up">
         <h3>Coming up<Link href="/crm/calendar">Calendar</Link></h3>
         {events === null ? <p className="td-empty">Loading…</p> : upcoming.length === 0 ? <p className="td-empty">Nothing booked today or tomorrow. Meetings come from dials.</p>

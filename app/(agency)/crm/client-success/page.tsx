@@ -79,7 +79,7 @@ export default function ClientsPage() {
 
   return <div className="u-page cl-page" role="region" aria-label="Clients">
     <div className="u-head">
-      <div><h1 className="u-title">Clients and money</h1>{rows.length ? <p className="pb-subt">{live.length} live · {usd(mrr)} a month</p> : null}</div>
+      <h1 className="u-title">Clients{rows.length ? <span className="u-dim"> {live.length} live, {usd(mrr)}/mo</span> : null}</h1>
       <div className="u-head-actions">
         <button className="u-btn" onClick={() => setTicketForm(true)}>Log a support issue</button>
         {rows.length > 0 && <button className="u-btn u-btn-dark" onClick={() => setEditing("new")}>Add health record</button>}

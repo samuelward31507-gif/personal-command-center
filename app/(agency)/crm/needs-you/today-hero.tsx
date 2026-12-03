@@ -9,7 +9,7 @@ type Month = { calls: number; connects: number; meetingsBooked: number; meetings
 type Goal = { goal: number; by?: string; collected: number; expected: number; gapAfterExpected: number; daysLeft: number; perDeal: { label: string; valueByGoal: number; dealsNeeded: number | null }[] };
 
 const usd = (n: number) => "$" + Math.round(n || 0).toLocaleString("en-US");
-const pct = (n: number | null | undefined) => (n == null ? "–" : `${Math.round(n * 1000) / 10}%`);
+const pct = (n: number | null | undefined) => (n == null ? "–" : `${Math.round(n * 10) / 10}%`); // scoreboard rates are already percents
 
 /** Smooth path through points (Catmull-Rom to Bézier). */
 function smooth(p: [number, number][]) {
@@ -71,14 +71,13 @@ function HeroChart({ days, goal }: { days: Day[]; goal: number }) {
 
 export function TodayHero(props: {
   days: Day[]; month: Month; rates: Rates; today: { calls: number; connects: number; meetings: number }; target: number; streak: number;
-  monthGoal: number; lastMonthBooked?: number | null; goal: Goal | null; pipeTotal: number; openDeals: number; side: React.ReactNode;
+  monthGoal: number; weekGoal: number; week: { calls: number; connects: number; meetings: number; meetingsHeld: number }; lastMonthBooked?: number | null; goal: Goal | null; pipeTotal: number; openDeals: number; side: React.ReactNode;
 }) {
-  const { days, month, rates, today, target, streak, monthGoal, goal, pipeTotal, openDeals, side } = props;
+  const { days, month, rates, today, target, streak, monthGoal, weekGoal, week, goal, pipeTotal, openDeals, side } = props;
   const first = new Date(); first.setDate(1);
   const monthKey = `${first.getFullYear()}-${String(first.getMonth() + 1).padStart(2, "0")}`;
   const monthDays = days.filter(d => d.date.startsWith(monthKey));
   const last14 = days.slice(-14);
-  const reach = last14.map(d => (d.calls ? d.connects / d.calls : 0));
   const need = goal?.perDeal?.find(p => p.dealsNeeded != null);
   return <>
     <div className="th-grid">
@@ -110,28 +109,33 @@ export function TodayHero(props: {
     <div className="th-row">
       <Link href="/crm/call" className="th-card th-m"><div className="th-lb"><span>Calls today</span><span>of {target}</span></div>
         <div className="th-mv">{today.calls}</div><Spark id="sp1" values={last14.map(d => d.calls)} /><p>{streak > 0 ? `${streak}-day streak at ${target}` : `${Math.max(0, target - today.calls)} to go`}</p></Link>
-      <Link href="/crm/funnel" className="th-card th-m"><div className="th-lb"><span>Owner reach rate</span><span>30 days</span></div>
-        <div className="th-mv">{pct(rates.connectRate)}</div><Spark id="sp2" values={reach} /><p>{month.connects} owners reached this month</p></Link>
+      <Link href="/crm/calendar" className="th-card th-m"><div className="th-lb"><span>Audits this week</span><span>of {weekGoal}</span></div>
+        <div className="th-mv">{week.meetings}</div><Spark id="sp2" values={last14.map(d => d.meetings)} /><p>{week.meetingsHeld} held so far</p></Link>
       <Link href="/crm/funnel" className="th-card th-m"><div className="th-lb"><span>Show rate</span><span>30 days</span></div>
-        <div className={"th-mv" + (rates.showRate != null && rates.showRate < 0.7 ? " dn" : "")}>{pct(rates.showRate)}</div><Spark id="sp3" values={last14.map(d => d.meetings)} /><p>{month.meetingsHeld} of {month.meetingsBooked} showed</p></Link>
+        <div className={"th-mv" + (rates.showRate != null && rates.showRate < 70 ? " dn" : "")}>{pct(rates.showRate)}</div><Spark id="sp3" values={last14.map(d => d.meetings)} /><p>{month.meetingsHeld} of {month.meetingsBooked} showed</p></Link>
       <Link href="/crm/pipeline" className="th-card th-m"><div className="th-lb"><span>Open pipeline</span><span>{openDeals} deal{openDeals === 1 ? "" : "s"}</span></div>
         <div className="th-mv">{usd(pipeTotal)}</div><div className="th-spark th-spark-empty" /><p>Monthly, if every deal closes</p></Link>
     </div>
   </>;
 }
 
-/** Where deals drop off this month: one bar per step, the share that made it from the step before. */
+/** Where deals drop off this month: one bar per step, the share that made it from the step before. Drawn as one SVG so nothing reflows. */
 export function DropOff({ month }: { month: Month }) {
   const st: [string, number][] = [["Calls", month.calls], ["Owner reached", month.connects], ["Audits booked", month.meetingsBooked], ["Showed up", month.meetingsHeld], ["Proposal sent", month.proposalsSent], ["Won", month.won]];
   const COL = ["#266df0", "#8e4ec6", "#f5a524", "#e5484d", "#e4a1a3", "#30a46c"];
-  const mx = Math.max(1, st[0][1]);
+  const W = 760, BW = 560, h = 34, g = 12, mx = Math.max(1, st[0][1]);
   const rates = st.map(([, v], i) => (i && st[i - 1][1] ? v / st[i - 1][1] : null));
-  const worst = rates.reduce<number>((w, r, i) => (r != null && i > 1 && (w < 0 || r < (rates[w] ?? 1)) ? i : w), -1);
-  return <div className="th-drop">{st.map(([n, v], i) => {
-    const w = Math.max(1.5, Math.pow(v / mx, 0.3) * 100);
-    return <div key={n} className="th-dr">
-      <div className="th-bar"><i style={{ width: w + "%", background: COL[i] }}><span className={w > 30 ? "in" : ""}>{n}</span></i>{w <= 30 && <span>{n}</span>}</div>
-      <b>{v.toLocaleString("en-US")}</b><em className={i === worst ? "dn" : ""}>{rates[i] == null ? "" : pct(rates[i])}</em>
-    </div>;
-  })}</div>;
+  let worst = -1; rates.forEach((r, i) => { if (r != null && i > 1 && (worst < 0 || r < (rates[worst] ?? 1))) worst = i; });
+  return <svg className="th-drop-svg" viewBox={`0 0 ${W} ${st.length * (h + g)}`} role="img" aria-label={st.map(([n, v]) => `${n} ${v}`).join(", ")}>
+    {st.map(([n, v], i) => {
+      const y = i * (h + g), w = Math.max(6, Math.pow(v / mx, 0.3) * BW), inside = w > 170;
+      return <g key={n}>
+        <rect x="0" y={y} width={BW} height={h} rx="10" fill="#f6f6f8" />
+        <rect x="0" y={y} width={w} height={h} rx="10" fill={COL[i]} />
+        <text x={inside ? 14 : w + 12} y={y + 22} className={"th-dl" + (inside ? " in" : "")}>{n}</text>
+        <text x={BW + 110} y={y + 22} textAnchor="end" className="th-dv">{v.toLocaleString("en-US")}</text>
+        {rates[i] != null && <text x={W} y={y + 22} textAnchor="end" className={"th-dr8" + (i === worst ? " bad" : "")}>{Math.round((rates[i] as number) * 1000) / 10}%</text>}
+      </g>;
+    })}
+  </svg>;
 }

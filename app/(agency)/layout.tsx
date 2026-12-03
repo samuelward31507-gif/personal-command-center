@@ -6,8 +6,6 @@ import "./globals.css";
 import "./cinder.css";
 // DESIGN-SPEC layer: the same look as the client app. Last, so it wins.
 import "./spec.css";
-// Dec 3: Mercury pass over everything, last so it wins.
-import "./mercury.css";
 
 // Same faces as cinderrevenue.com: Inter for interface text, Inter Tight for titles and figures.
 // The variable names stay as they were so every older stylesheet picks the new faces up.

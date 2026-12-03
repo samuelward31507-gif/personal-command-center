@@ -64,23 +64,25 @@ export default function PipelinePage(){
  const closeLabel=(d:Deal)=>d.expectedCloseDate&&/^\d{4}-\d{2}-\d{2}$/.test(d.expectedCloseDate)?new Date(d.expectedCloseDate+"T12:00:00").toLocaleDateString(undefined,{month:"short",day:"numeric"}):"";
  const late=(d:Deal)=>!!d.expectedCloseDate&&d.expectedCloseDate<new Date().toISOString().slice(0,10)&&!["won","lost"].includes(d.stage);
  const listRows=filter==="open"?deals.filter(d=>!["won","lost","nurture"].includes(d.stage)):deals.filter(d=>d.stage===filter);
- const cold=(d:Deal)=>!["won","lost","nurture"].includes(d.stage)&&!!d.updatedAt&&Date.now()-Date.parse(d.updatedAt)>7*86400000;
+ const ago=(iso?:string|null)=>{if(!iso)return "";const n=Math.max(0,Math.floor((Date.now()-Date.parse(iso))/86400000));return n===0?"today":n+"d"};
  const card=(d:Deal)=><div key={d.id} className={"pb-deal"+(dragging===d.id?" is-drag":"")+(late(d)?" is-late":"")} draggable onDragStart={e=>{setDragging(d.id);e.dataTransfer.effectAllowed="move";e.dataTransfer.setData("text/plain",d.id)}} onDragEnd={()=>{setDragging(null);setOver(null)}}>
   <div className="pb-deal-top"><Logo name={d.company||d.contactName||d.title} size={20} /><Link className="pb-deal-co" href={"/crm/deals/"+d.id}>{d.company||d.contactName||d.title}</Link></div>
   <div className="pb-deal-rows">
+   <span className="pb-deal-row"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M16.5 7.5c-.7-1.3-2.1-2-4.2-2C9.8 5.5 8 6.8 8 8.8s1.6 2.8 4.2 3.3 4.3 1.3 4.3 3.4-1.7 3.5-4.3 3.5c-2 0-3.7-.7-4.6-2.1"/></svg><b className="u-num">{money(d.monthlyFee)}</b><em>/mo</em>{d.setupFee>0&&<em>+ {money(d.setupFee)} setup</em>}</span>
    {svc(d.serviceType)&&<span className="pb-deal-row"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12V4h8l9 9-8 8-9-9Z"/><circle cx="7.5" cy="7.5" r="1.2"/></svg><span className="lg-pill" data-tone={d.serviceType===offers.tier1.serviceType?"blue":d.serviceType===offers.tier2.serviceType?"violet":"grey"}>{svc(d.serviceType)}</span></span>}
    {d.contactName&&d.company&&<span className="pb-deal-row"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.5" r="3.5"/><path d="M5 20c.6-3.8 3.2-5.8 7-5.8s6.4 2 7 5.8"/></svg>{d.contactName}</span>}
   </div>
   <div className="pb-deal-foot">
-   <b className="u-num pb-mo">{money(d.monthlyFee)}<em>/mo</em></b>
-   {cold(d)?<span className="pb-chip is-cold">Going cold</span>:late(d)?<span className="pb-chip is-cold">Overdue</span>:d.expectedCloseDate?<span className="pb-chip">Closes {closeLabel(d)}</span>:null}
+   <span className="pb-dot" aria-hidden="true" />
+   <span className="pb-foot-k">{d.expectedCloseDate?<>{late(d)?"Overdue, was due ":"Closes "}{closeLabel(d)}</>:"No close date"}</span>
+   <span className="pb-foot-v u-num">{Math.round(d.probability!=null?d.probability:(STAGE_PROBABILITY[d.stage]??0)*100)}%{d.updatedAt?<i title="Last updated"> · {ago(d.updatedAt)}</i>:null}</span>
   </div>
  </div>;
  const STAGE_SHORT:Record<string,string>={new:"New",meeting_booked:"Booked",meeting_held:"Held",negotiation:"Negotiation"};
  const stageTone:Record<string,string>=Object.fromEntries(DEAL_STAGES.map(st=>[st,"var(--k-stage-"+st.replace("_","-")+")"]));
  return <div className="u-page pb-page" role="region" aria-label="Deals">
   <div className="u-head">
-   <div><h1 className="u-title">Pipeline</h1>{deals.length>0&&<p className="pb-subt">{active.filter(d=>d.stage!=="nurture").length} open {active.filter(d=>d.stage!=="nurture").length===1?"deal":"deals"} · {money(monthly)} a month if they all close</p>}</div>
+   <h1 className="u-title">Deals{(()=>{const n=deals.filter(d=>!["won","lost","nurture"].includes(d.stage)).length;return deals.length?<span className="u-dim"> {n} open {n===1?"deal":"deals"}</span>:null})()}</h1>
    <div className="u-head-actions">
     <div className="u-seg" role="group" aria-label="Layout"><button type="button" aria-pressed={view==="board"} onClick={()=>{setView("board");setFilter("open")}}>Board</button><button type="button" aria-pressed={view==="list"} onClick={()=>setView("list")}>List</button></div>
     <button className="u-btn u-btn-dark" onClick={startNew}>New deal</button>
@@ -89,6 +91,12 @@ export default function PipelinePage(){
   {error&&<p className="u-flash is-bad" role="alert" style={{marginBottom:16}}>{error}<button className="u-btn u-btn-bare" style={{marginLeft:"auto"}} onClick={()=>setError("")}>Dismiss</button></p>}
   {notice&&<p className="u-flash" role="status" style={{marginBottom:16}}>{notice}</p>}
 
+  <div className="u-figs">
+   <div className="u-fig"><span className="u-fig-k">Open deals</span><div className="u-fig-v">{loading?"—":active.filter(d=>d.stage!=="nurture").length}</div><div className="u-fig-sub">{active.filter(d=>d.stage==="nurture").length} in nurture</div></div>
+   <div className="u-fig"><span className="u-fig-k">If they all close</span><div className="u-fig-v">{money(monthly)}<small>/mo</small></div><div className="u-fig-sub">plus <b>{money(pipelineValue)}</b> in setup fees</div></div>
+   <div className="u-fig"><span className="u-fig-k">Weighted by likelihood</span><div className="u-fig-v">{money(weighted.monthly)}<small>/mo</small></div><div className="u-fig-sub">plus <b>{money(weighted.setup)}</b> setup</div></div>
+   <div className="u-fig"><span className="u-fig-k">Signed and live</span><div className="u-fig-v">{money(liveMrr)}<small>/mo</small></div><div className="u-fig-sub">{live.length} client{live.length===1?"":"s"}, {won.length} won all time</div></div>
+  </div>
 
   {loading?<p className="u-note" role="status">Loading your pipeline…</p>
   :deals.length===0?<div className="u-void"><h2>No deals yet</h2><p>A deal starts when a call goes well. Book a meeting in Call mode and it shows up here, or add one by hand.</p><button className="u-btn u-btn-light" onClick={startNew}>New deal</button></div>
@@ -98,8 +106,9 @@ export default function PipelinePage(){
     <b className="pb-stop-n u-num">{col.length}</b>
    </div>})}</div>
    <div className="pb-board">{OPEN.map(st=>{const col=deals.filter(d=>d.stage===st);return <div key={st} className={"pb-col"+(over===st?" is-over":"")} onDragOver={e=>{if(dragging){e.preventDefault();setOver(st)}}} onDragLeave={()=>setOver(o=>o===st?null:o)} onDrop={e=>{e.preventDefault();const d=deals.find(x=>x.id===dragging);setDragging(null);setOver(null);if(d&&d.stage!==st){setDeals(ds=>ds.map(x=>x.id===d.id?{...x,stage:st}:x));void quickStage(d,st)}}}>
-    <div className="pb-col-h"><span className="pb-col-name" data-st={st}>{STAGE_LABELS[st]}</span>{col.length>0&&<i>{col.length} · {money(col.reduce((a,d)=>a+d.monthlyFee,0))}</i>}</div>
+    <div className="pb-col-h"><span className="pb-col-name" style={{"--st":stageTone[st]} as React.CSSProperties}>{STAGE_LABELS[st]}</span>{col.length>0&&<i>{col.length}</i>}</div>
     <div className="pb-col-body">{col.length?col.map(card):<button type="button" className="pb-col-new" onClick={()=>{startNew();setDraft(x=>({...x,stage:st}))}}>+ New deal</button>}</div>
+    {col.length>0&&<div className="pb-col-sum">Sum <b className="u-num">{money(col.reduce((a,d)=>a+d.monthlyFee,0))}/mo</b></div>}
    </div>})}</div>
    <p className="u-note" style={{marginTop:14}}>Drag a deal onto any stage in the strip above to move it, including Won and Lost.</p>
   </>:<>

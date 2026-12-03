@@ -51,24 +51,3 @@
 @media (max-width: 700px) { .pb-page .pb-form { grid-template-columns: 1fr; } }
 @media (max-width: 1100px) { .pb-page .pb-rail { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
 @media (max-width: 640px) { .pb-page .pb-rail { display: flex; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; } .pb-page .pb-rail::-webkit-scrollbar { display: none; } .pb-page .pb-stop { flex: 0 0 auto; gap: 10px; } .pb-page .pb-stop-k { overflow: visible; } }
-
-/* Dec 3 Mercury pass: white cards, Attio tag per stage, only "Going cold" in red. */
-.pb-subt { margin: 4px 0 0; color: #6e727b; font-size: 14px; }
-.pb-board { gap: 14px; }
-.pb-col { background: transparent !important; border: 0 !important; }
-.pb-col-h { display: flex; align-items: center; justify-content: space-between; padding: 2px 2px 12px; }
-.pb-col-h i { font-style: normal; color: #6e727b; font-size: 12.5px; }
-.pb-col-name { border-radius: 6px; padding: 3px 8px; font-weight: 550; font-size: 12.5px; background: #ecebf0; color: #55535c; }
-.pb-col-name::before { display: none !important; }
-.pb-col-name[data-st="new"], .pb-col-name[data-st="qualified"], .pb-col-name[data-st="contacted"] { background: #ecebf0; color: #55535c; }
-.pb-col-name[data-st="interested"] { background: #fadcec; color: #ab246a; }
-.pb-col-name[data-st="meeting_booked"] { background: #dbe8fc; color: #1d5aa6; }
-.pb-col-name[data-st="meeting_held"] { background: #efdaf6; color: #922bae; }
-.pb-col-name[data-st="proposal"] { background: #f6e9c3; color: #765e1d; }
-.pb-col-name[data-st="negotiation"] { background: #f8e3db; color: #a3461a; }
-.pb-deal { background: #fff; border: 0 !important; border-radius: 14px !important; box-shadow: 0 0 0 1px #e8e8eb, 0 1px 2px rgba(0,0,0,.03) !important; padding: 13px 14px !important; }
-.pb-deal-foot { display: flex; align-items: center; justify-content: space-between; margin-top: 12px; padding-top: 10px; border-top: 1px solid #f1f1f3; }
-.pb-mo { font-size: 13.5px; font-weight: 600; } .pb-mo em { font-style: normal; color: #9a9ea6; font-weight: 500; }
-.pb-chip { height: 22px; padding: 0 8px; border-radius: 6px; background: #f4f4f6; color: #6e727b; font-size: 11.5px; font-weight: 550; display: inline-flex; align-items: center; }
-.pb-chip.is-cold { background: #f9e0e4; color: #b22d42; }
-.pb-col-new { border: 1px dashed #dcdde1 !important; border-radius: 12px !important; background: transparent !important; }
