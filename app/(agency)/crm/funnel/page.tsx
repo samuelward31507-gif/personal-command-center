@@ -4,6 +4,7 @@
 import { useEffect, useMemo, useState } from "react";
 import "./funnel.css";
 import WebsitePanel from "./website-panel";
+import AttioAnalytics from "./attio-analytics";
 import { Big, Bars, CountBars, Empty, Funnel, Legend, Line, Pie, SERIES, StackedBars, Tile } from "./charts";
 import { collectedByMonth, lastMonths, lostReasons, monthLabel, newDealsByMonth, pipelineByStage, sourceMix, type DashDeal, type DashRevenue } from "@/lib/numbers-dashboard";
 import { offersFrom } from "@/lib/workspace";
@@ -44,6 +45,8 @@ export default function FunnelPage() {
   const today = new Date().toLocaleDateString("en-CA");
   const months = lastMonths(today, 6), mLabels = months.map(monthLabel);
   const usd = (n: number) => "$" + Math.round(n || 0).toLocaleString("en-US");
+  // Dec 3: Attio-style Analytics (attio-analytics.tsx). The older view below stays in the file, unrendered, until this one has settled.
+  if (typeof window !== "undefined" || true) return <AttioAnalytics days={days} onDays={setDays} />;
   return <div className="u-page fn-page" role="region" aria-label="Funnel">
     <div className="u-head">
       <h1 className="u-title">Numbers<span className="u-dim">Meetings and closes by channel. Close rate = won ÷ proposals sent. Meeting to won = won ÷ meetings held.</span></h1>
