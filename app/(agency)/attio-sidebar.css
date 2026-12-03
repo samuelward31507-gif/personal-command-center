@@ -1,0 +1,31 @@
+/* Dec 3: Attio sidebar. Quiet grey rail, 28px rows, medium 13.5px labels, grey line icons, soft grey active pill,
+   small section labels, coloured record squares. Overrides cinder.css + spec.css. */
+html body .cx-side.cx-side { --cx-w: 240px; background: #fbfbfb; border-right: 1px solid #ececee; padding: 10px 8px 8px; font-family: inherit; }
+html body .cx-side.cx-side.is-collapsed { --cx-w: 56px; }
+html body .cx-side.cx-side .cx-top { height: 36px; padding: 0 4px 0 6px; margin-bottom: 6px; }
+html body .cx-side.cx-side .cx-ws { border-radius: 7px; padding: 4px 6px; margin-left: -6px; }
+html body .cx-side.cx-side .cx-ws:hover { background: #f0f0f2; }
+html body .cx-side.cx-side .cx-collapse { width: 26px; height: 26px; border-radius: 6px; color: #a0a2a7; background: transparent; border: 0; }
+html body .cx-side.cx-side .cx-collapse:hover { background: #f0f0f2; color: #5c5e63; }
+html body .cx-side.cx-side .cx-qa { margin: 2px 0 10px; }
+html body .cx-side.cx-side .cx-qa-btn { height: 30px; border-radius: 8px; background: #fff; box-shadow: 0 0 0 1px #e6e7ea, 0 1px 2px rgba(28,29,31,.04); color: #75777c; font-size: 13.5px; font-weight: 500; gap: 8px; padding: 0 8px; }
+html body .cx-side.cx-side .cx-qa-btn:hover { box-shadow: 0 0 0 1px #d6d7db, 0 1px 2px rgba(28,29,31,.06); color: #1c1d1f; }
+html body .cx-side.cx-side .cx-kbd { margin-left: auto; font: 500 11px/1 inherit; color: #a0a2a7; background: #f4f4f5; border: 0; border-radius: 4px; padding: 3px 5px; box-shadow: none; }
+html body .cx-side.cx-side .cx-nav { gap: 1px; }
+html body .cx-side.cx-side .cx-item { height: 28px; padding: 0 8px; gap: 9px; border-radius: 6px; color: #3d3f43; font-size: 13.5px; font-weight: 500; letter-spacing: -.01em; transition: background .1s, color .1s; }
+html body .cx-side.cx-side .cx-item:hover { background: #f0f0f2; color: #1c1d1f; }
+html body .cx-side.cx-side .cx-item.is-active { background: #ebebed; color: #1c1d1f; box-shadow: none; }
+html body .cx-side.cx-side .cx-icon { width: 16px; height: 16px; flex: 0 0 16px; color: #8a8c91; stroke-width: 1.8; }
+html body .cx-side.cx-side .cx-item:hover .cx-icon, html body .cx-side.cx-side .cx-item.is-active .cx-icon { color: #1c1d1f; }
+html body .cx-side.cx-side .cx-obj { width: 16px; height: 16px; flex: 0 0 16px; border-radius: 4px; margin-left: 0; box-shadow: none; }
+html body .cx-side.cx-side .cx-obj svg { width: 12px; height: 12px; }
+html body .cx-side.cx-side .cx-group { height: 26px; margin-top: 16px; padding: 0 8px; font-size: 12px; font-weight: 500; color: #a0a2a7; letter-spacing: 0; text-transform: none; }
+html body .cx-side.cx-side .cx-fav-hint { padding: 2px 8px; font-size: 12.5px; color: #a0a2a7; }
+html body .cx-side.cx-side .cx-chev { margin-left: auto; color: #a0a2a7; }
+html body .cx-side.cx-side .cx-foot { border-top: 1px solid #ececee; padding-top: 8px; margin-top: auto; gap: 1px; }
+html body .cx-side.cx-side .cx-profile { height: 36px; padding: 0 6px; gap: 9px; border-radius: 7px; }
+html body .cx-side.cx-side .cx-profile:hover { background: #f0f0f2; }
+html body .cx-side.cx-side .cx-avatar { width: 22px; height: 22px; border-radius: 50%; background: #dbe8fc; color: #1d5aa6; font-size: 11px; font-weight: 600; display: grid; place-items: center; }
+html body .cx-side.cx-side .cx-profile-copy strong { font-size: 13px; font-weight: 600; color: #1c1d1f; }
+html body .cx-side.cx-side .cx-profile-copy small { font-size: 11.5px; color: #a0a2a7; }
+html body .cx-side.cx-side .cx-count { background: #f9e0e4; color: #b22d42; font-size: 11px; font-weight: 600; border-radius: 5px; padding: 1px 6px; margin-left: auto; }

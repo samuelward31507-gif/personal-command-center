@@ -7,6 +7,7 @@ import CommandBar from "./command-bar";
 import { applyAccent, useWorkspace } from "./use-workspace";
 import { Logo } from "./ui/logo";
 import { useFavorites } from "./ui/parts";
+import "./attio-sidebar.css";
 
 type Props = {
   activeKey: string;
