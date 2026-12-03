@@ -8,6 +8,7 @@ import { applyAccent, useWorkspace } from "./use-workspace";
 import { Logo } from "./ui/logo";
 import { useFavorites } from "./ui/parts";
 import "./attio-sidebar.css";
+import "./attio-system.css";
 
 type Props = {
   activeKey: string;

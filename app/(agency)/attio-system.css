@@ -1,0 +1,52 @@
+/* Dec 3: one Attio finish across every CRM page (Prospects, Outreach, Calendar, Clients, Money and the rest).
+   Same tokens as the approved Analytics, Pipeline, Call and sidebar work: ink #1c1d1f, greys, hairline #ececee. */
+html body .u-page.u-page { --at-line: #ececee; --at-ink: #1c1d1f; --at-g1: #5c5e63; --at-g2: #75777c; --at-g3: #a0a2a7; --at-wash: #f4f4f5; color: var(--at-ink); }
+html body .u-page.u-page .u-head { padding-bottom: 14px; margin-bottom: 20px; border-bottom: 1px solid var(--at-line); align-items: center; }
+html body .u-page.u-page .u-title { font-size: 20px; font-weight: 600; letter-spacing: -.02em; color: var(--at-ink); }
+html body .u-page.u-page .u-title .u-dim, html body .u-page.u-page .u-title-sub { font-size: 13.5px; font-weight: 400; color: var(--at-g2); letter-spacing: 0; margin-left: 10px; }
+html body .u-page.u-page .u-h2 { font-size: 14.5px; font-weight: 600; letter-spacing: -.01em; color: var(--at-ink); }
+/* Stat tiles: one bordered strip */
+html body .u-page.u-page .u-figs { border-radius: 12px; box-shadow: none; border: 1px solid var(--at-line); background: #fff; overflow: hidden; margin-bottom: 20px; }
+html body .u-page.u-page .u-fig { padding: 14px 18px; }
+html body .u-page.u-page .u-fig + .u-fig { box-shadow: inset 1px 0 0 var(--at-line); }
+html body .u-page.u-page .u-fig-k { font-size: 12.5px; font-weight: 500; color: var(--at-g2); text-transform: none; letter-spacing: 0; }
+html body .u-page.u-page .u-fig-v { font-size: 22px; font-weight: 600; letter-spacing: -.02em; color: var(--at-ink); margin-top: 4px; }
+html body .u-page.u-page .u-fig-v small { font-size: 13px; font-weight: 500; color: var(--at-g3); }
+html body .u-page.u-page .u-fig-sub { font-size: 12px; color: var(--at-g3); margin-top: 3px; }
+html body .u-page.u-page .u-fig-sub b { color: var(--at-g1); font-weight: 500; }
+/* Cards and panels */
+html body .u-page.u-page .u-sheet { border-radius: 12px; box-shadow: none; border: 1px solid var(--at-line); background: #fff; }
+/* Tables: Attio grid */
+html body .u-page.u-page .u-tablewrap { border: 1px solid var(--at-line); border-radius: 12px; box-shadow: none; overflow: auto; background: #fff; }
+html body .u-page.u-page .u-table th { height: 34px; font-size: 12.5px; font-weight: 500; color: var(--at-g2); text-transform: none; letter-spacing: 0; background: #fbfbfb; border-bottom: 1px solid var(--at-line); }
+html body .u-page.u-page .u-table td { height: 40px; font-size: 13.5px; color: var(--at-ink); border-bottom: 1px solid #f2f2f4; }
+html body .u-page.u-page .u-table tbody tr:hover td { background: #fafafa; }
+html body .u-page.u-page .u-table tbody tr.is-on td { background: #f5f6f8; }
+html body .u-page.u-page .u-tfoot td { font-size: 12.5px; color: var(--at-g2); background: #fbfbfb; }
+/* Rows and lists */
+html body .u-page.u-page .u-row { border-radius: 8px; }
+html body .u-page.u-page .u-row:hover { background: #fafafa; }
+html body .u-page.u-page .u-row-main strong { font-size: 13.5px; font-weight: 600; color: var(--at-ink); }
+html body .u-page.u-page .u-row-main span { font-size: 12.5px; color: var(--at-g3); }
+/* Buttons and controls */
+html body .u-page.u-page .u-btn { height: 30px; border-radius: 7px; font-size: 13px; font-weight: 500; }
+html body .u-page.u-page .u-btn:not(.u-btn-light):not(.u-btn-go):not(.u-btn-bare):not(.u-btn-dark) { background: #fff; box-shadow: 0 0 0 1px #e6e7ea, 0 1px 2px rgba(28,29,31,.04); color: var(--at-ink); }
+html body .u-page.u-page .u-btn-dark, html body .u-page.u-page .u-btn-light { background: var(--at-ink); color: #fff; box-shadow: none; }
+html body .u-page.u-page .u-seg { background: var(--at-wash); border-radius: 8px; padding: 2px; box-shadow: none; }
+html body .u-page.u-page .u-seg > button { height: 26px; font-size: 13px; color: var(--at-g1); border-radius: 6px; }
+html body .u-page.u-page .u-seg > button[aria-pressed="true"] { background: #fff; color: var(--at-ink); box-shadow: 0 0 0 1px #e6e7ea, 0 1px 2px rgba(28,29,31,.05); }
+html body .u-page.u-page .u-field { border-radius: 8px; font-size: 13.5px; box-shadow: 0 0 0 1px #e6e7ea; }
+html body .u-page.u-page .u-field:focus { box-shadow: 0 0 0 1px #2563eb, 0 0 0 3px rgba(37,99,235,.12); }
+/* Pills: Attio tag tints, muted */
+html body .u-page.u-page .lg-pill { height: 22px; border-radius: 6px; padding: 0 8px; font-size: 12px; font-weight: 500; }
+html body .u-page.u-page .lg-pill[data-tone="blue"] { background: #dbe8fc; color: #1d5aa6; }
+html body .u-page.u-page .lg-pill[data-tone="violet"] { background: #efdaf6; color: #922bae; }
+html body .u-page.u-page .lg-pill[data-tone="green"] { background: #e3f1d3; color: #376f11; }
+html body .u-page.u-page .lg-pill[data-tone="grey"], html body .u-page.u-page .lg-pill:not([data-tone]) { background: #f4f4f5; color: #5c5e63; }
+/* Notices and empty states */
+html body .u-page.u-page .u-flash { border-radius: 10px; background: #f5f6f8; box-shadow: inset 0 0 0 1px var(--at-line); font-size: 13.5px; }
+html body .u-page.u-page .u-flash.is-bad { background: #fdf1f2; box-shadow: inset 0 0 0 1px #f6d3d8; color: #b22d42; }
+html body .u-page.u-page .u-void { border: 1px dashed #dcdde0; border-radius: 12px; background: #fcfcfc; }
+html body .u-page.u-page .u-void h2 { font-size: 15px; font-weight: 600; }
+html body .u-page.u-page .u-note { color: var(--at-g2); font-size: 13px; }
+html body .u-dialog { border-radius: 14px; box-shadow: 0 0 0 1px #e6e7ea, 0 24px 48px -12px rgba(28,29,31,.22); }
