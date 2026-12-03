@@ -10,35 +10,38 @@ export const STEP_GAP_DAYS: Record<"follow_up" | "breakup", number> = { follow_u
 /* Written to get a reply, not a click: short, plain text, one question at the end.
    The first email has no link on purpose. Links in a first cold email from a new inbox hurt delivery,
    and a one-word reply ("sure") is easier to get than a booking. The link comes in the follow-up. */
+/* Dec 3 rewrite, from 2026 reply-rate research (Reply.io, lemlist, Gong, Saleshandy, Instantly):
+   50–125 words with 50–75 replying best, 2–3 short paragraphs, a short specific subject (2–4 words, no selling),
+   a first line about them, one easy yes/no ask, plain text, no link in email 1. The first email carries most replies. */
 export const DEFAULT_TEMPLATES: Record<EmailStep, EmailTemplate> = {
   intro: {
-    subject: "quotes at {company}",
+    subject: "{company} quotes",
     body: `Hi {first_name},
 
-Quick one. When a homeowner asks {company} for a quote and then goes quiet, does anyone follow up, or does it just die?
+Quick question: when someone in {city} asks {company} for a quote and then goes quiet, does anyone follow up?
 
-Most owners don't track how many jobs slip away like that. I do a free 15-minute audit where we follow one lead from the first call to the paid invoice and find where the work leaks out. You keep the notes either way.
+Usually the honest answer is "not really," and those jobs go to whoever did. I do a free 15-minute audit that shows where that's happening for you and what it's worth.
 
-Worth a look?
+Open to it?
 
 {my_name}
 {business}`,
   },
   follow_up: {
-    subject: "quotes at {company}",
+    subject: "{company} quotes",
     body: `Hi {first_name},
 
-Floating this back up. Easiest way to tell if it's worth your time: think of the last quote you sent that never got an answer. What was that job worth?
+One number worth knowing: how many quotes {company} sent last month that never got a yes or a no. Every one of those is a job someone already asked you for.
 
-If that number stings a little, the audit is free and takes 15 minutes. Grab a time here: {booking_link}
+The audit finds that number with you in 15 minutes, free. Here's my calendar if it helps: {booking_link}
 
 {my_name}`,
   },
   breakup: {
-    subject: "quotes at {company}",
+    subject: "{company} quotes",
     body: `Hi {first_name},
 
-I'll stop here so I'm not cluttering your inbox. If missed calls or quotes going quiet ever start costing {company} jobs, reply "audit" and I'll send you a time.
+I'll stop here so I'm not filling your inbox. If quotes going quiet or missed calls ever start costing {company} jobs, just reply "audit" and I'll send a time.
 
 {my_name}`,
   },
@@ -115,7 +118,7 @@ export const TRACK_LABEL: Record<Track, string> = { trades: "Contractors", detai
     normal follow-up and last try come after it in the same thread (the subject matches theirs). */
 export const AFTER_CALL_TEMPLATES: Record<Track, EmailTemplate> = {
   trades: {
-    subject: "quotes at {company}",
+    subject: "{company} quotes",
     body: `Hi {first_name},
 
 Just tried calling {company}. Figured you were out on a job.
