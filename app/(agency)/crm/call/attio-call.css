@@ -1,0 +1,58 @@
+/* Dec 3: Call mode, Attio style (approved mockup, colours toned down). Three panes: queue, the call, outcomes. */
+body .dl-call.dl-call { --ac-line: #ececee; --ac-ink: #1c1d1f; --ac-g1: #5c5e63; --ac-g2: #75777c; --ac-g3: #a0a2a7; --ac-wash: #f4f4f5; }
+/* Top numbers: one bordered strip of four tiles */
+body .dl-call.dl-call .dl-top { border-bottom: 1px solid var(--ac-line); margin: 0 0 20px; padding-bottom: 0; align-items: stretch; }
+body .dl-call.dl-call .dl-score { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); flex: 1; gap: 0; border: 1px solid var(--ac-line); border-radius: 12px; overflow: hidden; margin-bottom: 16px; background: #fff; }
+body .dl-call.dl-call .dl-score > div { padding: 14px 18px; border-right: 1px solid var(--ac-line); display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+body .dl-call.dl-call .dl-score > div:last-child { border-right: 0; }
+body .dl-call.dl-call .dl-score .u-fig-k { font-size: 12.5px; color: var(--ac-g2); font-weight: 500; text-transform: none; letter-spacing: 0; }
+body .dl-call.dl-call .dl-score b { font-size: 22px; font-weight: 600; letter-spacing: -.02em; color: var(--ac-ink); }
+body .dl-call.dl-call .dl-score b small { font-size: 12.5px; font-weight: 500; color: var(--ac-g3); margin-left: 4px; }
+body .dl-call.dl-call .dl-score .dl-sub, body .dl-call.dl-call .dl-pace { font-size: 12px; color: var(--ac-g3); }
+body .dl-call.dl-call .dl-score .u-meter { height: 4px; background: #f0f0f2; border-radius: 3px; margin-top: 6px; overflow: hidden; }
+body .dl-call.dl-call .dl-score .u-meter i { background: #22a06b; border-radius: 3px; }
+/* Queue */
+body .dl-call.dl-call .dl-grid { grid-template-columns: 280px minmax(0, 1fr); gap: 0; border: 1px solid var(--ac-line); border-radius: 12px; overflow: hidden; background: #fff; }
+body .dl-call.dl-call .dl-rail { border-right: 1px solid var(--ac-line); padding: 10px 0; gap: 8px; top: 0; max-height: calc(100vh - 120px); background: #fff; }
+body .dl-call.dl-call .dl-find { padding: 0 10px; }
+body .dl-call.dl-call .dl-find .u-field { height: 32px; border-radius: 8px; font-size: 13px; }
+body .dl-call.dl-call .dl-list { gap: 0; overflow: auto; }
+body .dl-call.dl-call .dl-q { display: flex; align-items: center; gap: 10px; padding: 9px 14px; border-radius: 0; border: 0; border-top: 1px solid #f4f4f5; background: transparent; text-align: left; width: 100%; }
+body .dl-call.dl-call .dl-q:hover { background: #fafafa; }
+body .dl-call.dl-call .dl-q.is-on { background: #f5f6f8; box-shadow: inset 2px 0 0 var(--ac-ink); }
+body .dl-call.dl-call .dl-q-main b { font-size: 13px; font-weight: 600; color: var(--ac-ink); }
+body .dl-call.dl-call .dl-q-main small { font-size: 12px; color: var(--ac-g3); }
+body .dl-call.dl-call .dl-logged { padding: 10px 14px 0; border-top: 1px solid var(--ac-line); font-size: 12.5px; color: var(--ac-g1); }
+/* The call */
+body .dl-call.dl-call .dl-main { padding: 22px 26px 26px; }
+body .dl-call.dl-call .dl-name { font-size: 22px; letter-spacing: -.02em; font-weight: 600; }
+body .dl-call.dl-call .dl-pos { font-size: 12.5px; color: var(--ac-g3); }
+body .dl-call.dl-call .dl-meta { font-size: 13px; color: var(--ac-g2); gap: 4px 12px; }
+body .dl-call.dl-call .dl-phone { font-size: 15px; color: var(--ac-g1); }
+body .dl-call.dl-call .dl-call-link { background: #22a06b !important; border-color: #22a06b !important; color: #fff !important; border-radius: 9px !important; font-weight: 600 !important; }
+body .dl-call.dl-call .dl-history { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 0; border: 1px solid var(--ac-line); border-radius: 10px; margin: 16px 0; overflow: hidden; }
+body .dl-call.dl-call .dl-history > span { padding: 10px 12px; border-right: 1px solid var(--ac-line); font-size: 13px; color: var(--ac-ink); display: flex; flex-direction: column; gap: 3px; }
+body .dl-call.dl-call .dl-history > span:last-child { border-right: 0; }
+body .dl-call.dl-call .dl-history b { font-size: 12px; font-weight: 500; color: var(--ac-g3); }
+body .dl-call.dl-call .dl-play { border: 1px solid var(--ac-line); border-radius: 12px; padding: 18px 20px; background: #fff; }
+body .dl-call.dl-call .dl-play > div > span, body .dl-call.dl-call .dl-say > span { font-size: 12px; font-weight: 500; color: var(--ac-g3); text-transform: none; letter-spacing: 0; }
+body .dl-call.dl-call .dl-play p { font-size: 16px; line-height: 1.55; color: var(--ac-ink); }
+body .dl-call.dl-call .dl-pause { color: var(--ac-g3); font-size: 12px; }
+body .dl-call.dl-call .dl-fork-btn, body .dl-call.dl-call .dl-if { border: 1px solid var(--ac-line) !important; background: #fff !important; color: var(--ac-ink) !important; border-radius: 8px !important; }
+body .dl-call.dl-call .dl-fork-btn[aria-pressed="true"], body .dl-call.dl-call .dl-if[aria-pressed="true"] { background: var(--ac-ink) !important; color: #fff !important; border-color: var(--ac-ink) !important; }
+body .dl-call.dl-call kbd { font-size: 11px; color: var(--ac-g3); background: var(--ac-wash); border: 0; border-radius: 4px; padding: 1px 5px; }
+body .dl-call.dl-call .dl-auto { border-radius: 10px; background: #f5f6f8; border: 1px solid var(--ac-line); }
+/* Outcomes: a right column on wide screens */
+@media (min-width: 1280px) {
+  body .dl-call.dl-call .dl-main { display: grid; grid-template-columns: minmax(0, 1fr) 250px; column-gap: 24px; align-content: start; }
+  body .dl-call.dl-call .dl-main > * { grid-column: 1; }
+  body .dl-call.dl-call .dl-main > .dl-dock { grid-column: 2; grid-row: 1 / span 40; position: sticky; top: 16px; align-self: start; display: flex; flex-direction: column; gap: 10px; border: 0; padding: 0; background: transparent; box-shadow: none; }
+  body .dl-call.dl-call .dl-dock .dl-outs { flex-direction: column; flex-wrap: nowrap; gap: 6px; }
+  body .dl-call.dl-call .dl-dock .dl-out { width: 100%; justify-content: flex-start; height: 36px; }
+  body .dl-call.dl-call .dl-dock .dl-out kbd { margin-left: auto; }
+  body .dl-call.dl-call .dl-dock .dl-sep { display: block; height: 1px; background: var(--ac-line); margin: 4px 0; width: 100%; }
+  body .dl-call.dl-call .dl-dock textarea { min-height: 70px; font-size: 13px; }
+}
+body .dl-call.dl-call .dl-out { border-color: var(--ac-line) !important; background: #fff !important; }
+body .dl-call.dl-call .dl-out.is-win { background: #e3f1d3 !important; border-color: #cfe6b6 !important; color: #376f11 !important; }
+body .dl-call.dl-call .dl-out.is-win kbd { background: rgba(55,111,17,.1); color: #376f11; }
