@@ -590,7 +590,7 @@ export default function CallModePage() {
             {CALL_MODE_GROUPS.filter(g => g.label !== "Remove").map((g, gi) => <div key={g.label} role="group" aria-label={g.label}>
               {gi > 0 && <span className="dl-sep" aria-hidden="true" />}
               {g.outcomes.map(o => <button type="button" key={o} disabled={busy} title={g.label}
-                className={"dl-out" + (o === "meeting_booked" ? " is-win" : "")}
+                data-o={o} className={"dl-out" + (o === "meeting_booked" ? " is-win" : "")}
                 onClick={() => pickOutcome(o)}>{OUTCOME_LABELS[o]}{KEYS[o] && <kbd>{KEYS[o]}</kbd>}</button>)}
             </div>)}
           </div>
