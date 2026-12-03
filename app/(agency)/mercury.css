@@ -20,3 +20,5 @@ body { background: var(--mx-bg); }
 .crm-tab.is-on { background: #fff; color: var(--mx-ink); box-shadow: var(--mx-sh); }
 .u-fig-v { letter-spacing: -.035em; font-weight: 550; }
 @media (prefers-reduced-motion: no-preference) { .u-page { animation: mx-in .35s cubic-bezier(.2,0,0,1) both; } @keyframes mx-in { from { opacity: 0; transform: translateY(6px); } } }
+.th-card { background: #fff; border-radius: 20px; box-shadow: var(--mx-sh); color: var(--mx-ink); text-decoration: none; display: block; }
+.pb-subt { margin: 4px 0 0; color: var(--mx-g5); font-size: 14px; }

@@ -67,3 +67,11 @@ html body .nd-work .nd-per b { font-weight: 500; font-variant-numeric: tabular-n
 html body .nd-work .nd-per-t { width: 40px; height: 6px; border-radius: 3px; background: var(--k-wash); overflow: hidden; flex: none; }
 html body .nd-work .nd-per-t i { display: block; height: 100%; border-radius: 3px; background: var(--k-series-1); }
 html body .u-page table.u-table.nd-work { min-width: 0; width: 100%; }
+
+/* Dec 3 Mercury pass */
+.fn-card { padding: 24px 26px; margin-bottom: 20px; }
+.fn-h { display: flex; align-items: baseline; gap: 10px; margin-bottom: 8px; } .fn-h h2 { font-size: 16px; font-weight: 600; letter-spacing: -.015em; margin: 0; } .fn-h span { margin-left: auto; font-size: 13px; color: #6e727b; }
+.ff { display: block; width: 100%; margin-top: 8px; }
+.ff-l { font: 500 12.5px var(--k-ff, Inter); fill: #6e727b; } .ff-n { font: 600 22px var(--k-ff, Inter); fill: #16171b; letter-spacing: -.02em; }
+.ff-r { font: 600 11.5px var(--k-ff, Inter); fill: #3d4048; } .ff-r.bad { fill: #d13438; }
+.fn-page .u-block, .fn-page .u-tablewrap { border-radius: 20px; }

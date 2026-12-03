@@ -32,7 +32,7 @@ export function shortTime(d: Date): string {
   return `${h % 12 || 12}${m ? ":" + pad(m) : ""}${h < 12 ? "am" : "pm"}`;
 }
 
-const ROUTINE_TONE: Record<RoutineKind, string> = { trading: "amber", dial: "green", outreach: "gray", followup: "blue", build: "violet", personal: "gray" };
+const ROUTINE_TONE: Record<RoutineKind, string> = { gym: "red", trading: "teal", dial: "violet", outreach: "gray", followup: "amber", build: "gray", personal: "gray" };
 export const EVENT_TONE: Record<EventType, string> = { meeting: "meet", call: "call", focus: "focus", personal: "personal", deadline: "red", other: "gray" };
 
 /** A true all-day event spans whole local days. A timed event saved with the all-day box ticked is drawn at its time. */

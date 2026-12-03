@@ -365,3 +365,21 @@ html body .calendar-page .cal-tg-dayhead.is-today, html body .calendar-page .cal
 html body .calendar-page .cal-tg-col.is-today { background: rgba(38, 109, 240, .025) !important; }
 html body .calendar-page .cal-tg-dayhead.is-today .cal-tg-dow { color: var(--k-blue) !important; }
 html body .calendar-page :is(.cal-btn-primary, .calendar-primary):hover { background: var(--k-blue-ink); border-color: var(--k-blue-ink); }
+
+/* Dec 3 Mercury pass: soft canvas, rounded shell, Attio tag tints (tint fill + same-hue ink), no heavy borders. */
+html body .calendar-page { background: transparent; }
+html body .calendar-page .cal-shell { border: 0; border-radius: 20px; box-shadow: 0 1px 2px rgba(22,23,27,.04), 0 0 0 1px rgba(22,23,27,.045), 0 12px 32px -20px rgba(22,23,27,.16); }
+html body .calendar-page .cal-btn { border-radius: 999px; }
+html body .calendar-page .cal-btn-primary { background: #16171b; border-color: #16171b; }
+html body .calendar-page .tone-blue   { --t-solid: #266df0; --t-bg: #dbe8fc; --t-ink: #1d5aa6; --t-dot: #266df0; --t-band: #dbe8fc; --t-label: #1d5aa6; --t-bg-l: #dbe8fc; --t-ink-l: #1d5aa6; --t-edge: #266df0; }
+html body .calendar-page .tone-violet { --t-solid: #8e4ec6; --t-bg: #efdaf6; --t-ink: #922bae; --t-dot: #8e4ec6; --t-band: #efdaf6; --t-label: #922bae; --t-bg-l: #efdaf6; --t-ink-l: #922bae; --t-edge: #8e4ec6; }
+html body .calendar-page .tone-green  { --t-solid: #30a46c; --t-bg: #e3f1d3; --t-ink: #376f11; --t-dot: #30a46c; --t-band: #e3f1d3; --t-label: #376f11; --t-bg-l: #e3f1d3; --t-ink-l: #376f11; --t-edge: #30a46c; }
+html body .calendar-page .tone-amber  { --t-solid: #f5a524; --t-bg: #f6e9c3; --t-ink: #765e1d; --t-dot: #f5a524; --t-band: #f6e9c3; --t-label: #765e1d; --t-bg-l: #f6e9c3; --t-ink-l: #765e1d; --t-edge: #f5a524; }
+html body .calendar-page .tone-red    { --t-solid: #e5484d; --t-bg: #f9e0e4; --t-ink: #b22d42; --t-dot: #e5484d; --t-band: #f9e0e4; --t-label: #b22d42; --t-bg-l: #f9e0e4; --t-ink-l: #b22d42; --t-edge: #e5484d; }
+html body .calendar-page .tone-teal   { --t-solid: #12a5b4; --t-bg: #d5f0f0; --t-ink: #16656b; --t-dot: #12a5b4; --t-band: #d5f0f0; --t-label: #16656b; --t-bg-l: #d5f0f0; --t-ink-l: #16656b; --t-edge: #12a5b4; }
+html body .calendar-page .tone-gray   { --t-solid: #8b8f96; --t-bg: #ecebf0; --t-ink: #55535c; --t-dot: #8b8f96; --t-band: #f1f1f4; --t-label: #55535c; --t-bg-l: #ecebf0; --t-ink-l: #55535c; --t-edge: #8b8f96; }
+html body .calendar-page .cal-band.tone-green { --t-band: #e3f1d3; --t-label: #376f11; }
+html body .calendar-page .tone-meet     { --t-solid: #266df0; --t-bg: #dbe8fc; --t-ink: #1d5aa6; --t-dot: #266df0; --t-band: #dbe8fc; --t-label: #1d5aa6; --t-bg-l: #dbe8fc; --t-ink-l: #1d5aa6; --t-edge: #266df0; }
+html body .calendar-page .tone-call     { --t-solid: #266df0; --t-bg: #dbe8fc; --t-ink: #1d5aa6; --t-dot: #266df0; --t-band: #dbe8fc; --t-label: #1d5aa6; --t-bg-l: #dbe8fc; --t-ink-l: #1d5aa6; --t-edge: #266df0; }
+html body .calendar-page .tone-focus    { --t-solid: #30a46c; --t-bg: #e3f1d3; --t-ink: #376f11; --t-dot: #30a46c; --t-band: #e3f1d3; --t-label: #376f11; --t-bg-l: #e3f1d3; --t-ink-l: #376f11; --t-edge: #30a46c; }
+html body .calendar-page .tone-personal { --t-solid: #8b8f96; --t-bg: #ecebf0; --t-ink: #55535c; --t-dot: #8b8f96; --t-band: #f1f1f4; --t-label: #55535c; --t-bg-l: #ecebf0; --t-ink-l: #55535c; --t-edge: #8b8f96; }
