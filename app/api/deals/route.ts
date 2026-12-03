@@ -57,7 +57,7 @@ export async function GET(request?: Request) {
     const rows = await sql`
       SELECT d.id, d.contact_id, d.title, d.service_type, d.stage, d.setup_fee,
         d.monthly_fee, d.expected_close_date, d.source, d.notes, d.lost_reason, d.agreement_status, d.signed_at, d.effective_at, d.ended_at, d.conversion_completed_at,
-        d.probability, d.created_at, d.updated_at, trim(concat_ws(' ', c.first_name, c.last_name)) AS contact_name, c.company
+        d.probability, d.created_at, d.updated_at, d.next_step, trim(concat_ws(' ', c.first_name, c.last_name)) AS contact_name, c.company
       FROM public.deals d
       LEFT JOIN public.contacts c ON c.id = d.contact_id AND c.owner_id = d.owner_id
       WHERE d.owner_id = ${user.id} AND (${contactFilter}::uuid IS NULL OR d.contact_id = ${contactFilter}::uuid)
@@ -72,7 +72,7 @@ export async function GET(request?: Request) {
       source: r.source, notes: r.notes, lostReason: r.lost_reason, agreementStatus: r.agreement_status, signedAt: r.signed_at, effectiveAt: r.effective_at, endedAt: r.ended_at, convertedAt: r.conversion_completed_at,
       probability: r.probability == null ? null : Number(r.probability),
       contactName: String(r.contact_name ?? ""),
-      company: r.company, createdAt: r.created_at, updatedAt: r.updated_at,
+      company: r.company, createdAt: r.created_at, updatedAt: r.updated_at, nextStep: r.next_step ?? "",
     })) });
   } catch (error) {
     console.error("CRM deals GET failed", error);

@@ -1,0 +1,35 @@
+/* Pipeline, Attio style: tag-coloured stages, initials avatars, age chip that turns red after 7 days. */
+.ab-page .pb-col { background: #f4f4f5; border-radius: 12px; padding: 8px; }
+.ab-page .pb-col-h { height: 30px; padding: 0 4px; gap: 8px; }
+.ab-page .pb-col-h > i { font-style: normal; color: #75777c; font-size: 13px; font-variant-numeric: tabular-nums; }
+.ab-page .pb-col-h > b { margin-left: auto; font: 500 12.5px/1 inherit; color: #5c5e63; font-variant-numeric: tabular-nums; }
+.ab-page .pb-col-h > b small { color: #a0a2a7; font-size: 11px; }
+.ab-tag { display: inline-flex; align-items: center; height: 22px; padding: 0 8px; border-radius: 6px; font-size: 12.5px; font-weight: 500; background: #e6e7ea; color: #1c1d1f; white-space: nowrap; }
+.ab-tag[data-st="new"],.ab-tag[data-st="qualified"],.ab-tag[data-st="contacted"] { background: #e6e7ea; color: #5c5e63; }
+.ab-tag[data-st="interested"] { background: #fadcec; color: #ab246a; }
+.ab-tag[data-st="meeting_booked"] { background: #dbe8fc; color: #1d5aa6; }
+.ab-tag[data-st="meeting_held"] { background: #efdaf6; color: #922bae; }
+.ab-tag[data-st="proposal"] { background: #fbf0c9; color: #8a6100; }
+.ab-tag[data-st="negotiation"] { background: #f8e3db; color: #a3461a; }
+.ab-card { background: #fff; border-radius: 9px; box-shadow: 0 0 0 1px #e6e7ea, 0 1px 2px rgba(28,29,31,.05); padding: 10px 11px; display: flex; flex-direction: column; gap: 8px; cursor: grab; transition: box-shadow .12s, transform .12s; }
+.ab-card:hover { box-shadow: 0 0 0 1px #d4d5d9, 0 4px 12px -4px rgba(28,29,31,.12); }
+.ab-card.is-drag { opacity: .4; }
+.ab-card-top { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.ab-av { flex: 0 0 22px; height: 22px; border-radius: 6px; display: grid; place-items: center; font-size: 10px; font-weight: 600; letter-spacing: .02em; }
+.ab-av[data-t="blue"]{background:#dbe8fc;color:#1d5aa6}.ab-av[data-t="purple"]{background:#efdaf6;color:#922bae}.ab-av[data-t="green"]{background:#e3f1d3;color:#376f11}.ab-av[data-t="orange"]{background:#f8e3db;color:#a3461a}.ab-av[data-t="pink"]{background:#fadcec;color:#ab246a}.ab-av[data-t="red"]{background:#f9e0e4;color:#b22d42}
+.ab-co { flex: 1; min-width: 0; font-size: 13.5px; font-weight: 600; color: #1c1d1f !important; letter-spacing: -.01em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ab-co:hover { text-decoration: underline; text-decoration-color: #d4d5d9; text-underline-offset: 3px; }
+.ab-age { flex: 0 0 auto; font-size: 11.5px; color: #75777c; background: #f4f4f5; border-radius: 5px; padding: 2px 6px; font-variant-numeric: tabular-nums; }
+.ab-age.is-stale { background: #f9e0e4; color: #b22d42; }
+.ab-card-mid { display: flex; align-items: baseline; gap: 8px; }
+.ab-offer { flex: 1; min-width: 0; font-size: 12.5px; color: #75777c; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ab-mrr { font-size: 13.5px; font-weight: 600; color: #1c1d1f; font-variant-numeric: tabular-nums; }
+.ab-mrr em { font-style: normal; font-weight: 400; color: #a0a2a7; font-size: 11.5px; }
+.ab-next { font-size: 12.5px; color: #5c5e63; border-top: 1px solid #f0f0f2; padding-top: 7px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ab-next span { color: #22a06b; font-weight: 600; margin-right: 6px; }
+.ab-next.is-late span { color: #e5484d; }
+.ab-banner { display: flex; align-items: center; gap: 12px; margin: 0 0 16px; padding: 11px 14px; border-radius: 10px; background: #fff8e6; box-shadow: inset 0 0 0 1px #f3e2b3; font-size: 13.5px; color: #5c4a12; }
+.ab-banner > div { flex: 1; }
+.ab-banner b { color: #3d300a; }
+.ab-banner-dot { width: 8px; height: 8px; border-radius: 50%; background: #f0b429; flex: 0 0 8px; }
+@media (max-width: 640px) { .ab-banner { flex-wrap: wrap; } }
