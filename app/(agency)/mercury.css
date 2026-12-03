@@ -1,0 +1,22 @@
+/* Dec 3 Mercury pass, applied over the whole command center. Soft canvas, white rounded cards, pill buttons, quiet sidebar.
+   Colour stays black and white; stage and chart colours come from their own pages. Last import, so it wins. */
+:root { --mx-bg: #f6f6f8; --mx-card: #fff; --mx-ink: #16171b; --mx-g5: #6e727b; --mx-g4: #9a9ea6; --mx-line: #ececee;
+  --mx-sh: 0 1px 2px rgba(22,23,27,.04), 0 0 0 1px rgba(22,23,27,.045), 0 12px 32px -20px rgba(22,23,27,.16); }
+body { background: var(--mx-bg); }
+.u-page { background: var(--mx-bg); }
+.cx-side { background: var(--mx-bg); border-right: 0; padding: 18px 14px 12px; }
+.cx-item { height: 36px; padding: 0 12px; border-radius: 10px; font-weight: 500; color: var(--mx-g5); }
+.cx-item:hover { background: rgba(22,23,27,.04); }
+.cx-item.is-active { background: #fff; color: var(--mx-ink); box-shadow: var(--mx-sh); }
+.cx-qa-btn { border-radius: 20px !important; background: #fff !important; box-shadow: var(--mx-sh) !important; border: 0 !important; height: 38px; }
+.u-sheet, .v5-card, .td-card { background: var(--mx-card); border: 0 !important; border-radius: 20px !important; box-shadow: var(--mx-sh) !important; }
+.u-btn, .b5 { border-radius: 999px !important; height: 36px; padding: 0 16px; font-weight: 550; }
+.u-btn-light, .b5.pri { background: var(--mx-ink) !important; color: #fff !important; border-color: var(--mx-ink) !important; box-shadow: 0 1px 2px rgba(0,0,0,.2), 0 8px 20px -10px rgba(22,23,27,.6) !important; }
+.u-field { border-radius: 12px !important; }
+.u-title, .u-head h1, .v5-h1 { font-size: 28px !important; font-weight: 600 !important; letter-spacing: -.03em !important; }
+.v5-eyebrow { display: none; }
+.crm-tabs { gap: 6px; border-bottom: 0 !important; }
+.crm-tab { height: 34px; padding: 0 14px; border-radius: 17px; border: 0 !important; color: var(--mx-g5); font-weight: 500; display: inline-flex; align-items: center; }
+.crm-tab.is-on { background: #fff; color: var(--mx-ink); box-shadow: var(--mx-sh); }
+.u-fig-v { letter-spacing: -.035em; font-weight: 550; }
+@media (prefers-reduced-motion: no-preference) { .u-page { animation: mx-in .35s cubic-bezier(.2,0,0,1) both; } @keyframes mx-in { from { opacity: 0; transform: translateY(6px); } } }

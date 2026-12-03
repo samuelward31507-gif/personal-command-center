@@ -13,6 +13,7 @@ import { timeZoneFor, timeZoneForPhone } from "@/lib/local-time";
 import { auditText, bookedText, tryDemoLink, prepLink, prepText, confirmText, joinLink, lateText, meetingNudge, meetingWhen, reminderText, type MeetingStep, resolveTimeZone, smsHref, infoText, infoFollowUpText, pickDemoLink, nicheFor, loomText, loomPoints, referralText, hiringText } from "@/lib/sms-templates";
 import { useWorkspace } from "../../use-workspace";
 import "./dashboard.css";
+import { TodayHero, DropOff } from "./today-hero";
 import "../../../(client)/app/v5.css";
 
 type Board = {
@@ -394,35 +395,19 @@ export default function Dashboard() {
         <Link className="b5 pri" href="/crm/call">Start calling</Link>
       </div>
     </header>
-    <div className="v5 s5-figs">
-      <Link href="/crm/finance" className="v5-card s5-hero">
-        <span className="v5-lab">Monthly recurring</span>
-        <span className="s5-hv"><span className="v5-hero">{b ? usd(b.recurring.mrr) : "–"}</span><span className="v5-muted">/mo</span></span>
-        <span className="v5-muted">{b ? `${b.recurring.clients} ${b.recurring.clients === 1 ? "client" : "clients"} · ${usd(Math.max(0, MOVE_OUT_MRR - b.recurring.mrr))} a month to the ${usd(MOVE_OUT_MRR)} move-out number` : "\u00a0"}</span>
-        <span className="s5-meter" role="img" aria-label={`${usd(b?.recurring.mrr ?? 0)} of ${usd(MOVE_OUT_MRR)} a month`}><i style={{ width: Math.min(100, ((b?.recurring.mrr ?? 0) / MOVE_OUT_MRR) * 100) + "%" }} /><u /></span>
-        <span className="s5-ml"><span>$0</span><span>Move-out {usd(MOVE_OUT_MRR)}/mo</span></span>
-      </Link>
-      {(() => { // Dials: the last five weekdays against the daily target
-        const days = (b?.days ?? []).filter(x => { const wd = new Date(x.date + "T12:00:00").getDay(); return wd > 0 && wd < 6; }).slice(-5);
-        const sum = days.reduce((a, x) => a + x.calls, 0), max = Math.max(target, ...days.map(x => x.calls));
-        return <Link href="/crm/scoreboard" className="v5-card s5-dials">
-          <span className="v5-lab">Dials · last 5 weekdays</span>
-          <span className="s5-hv"><span className="v5-kv">{sum}</span><span className="v5-muted">of {target * 5}</span></span>
-          <span className="s5-bars" role="img" aria-label={days.map(x => `${x.date}: ${x.calls}`).join(", ")}>{days.map(x => <span key={x.date} className="s5-bar"><i style={{ height: `${(x.calls / max) * 100}%`, background: x.calls >= target ? "var(--k-series-1)" : "var(--k-line3)" }} /><small>{new Date(x.date + "T12:00:00").toLocaleDateString("en-US", { weekday: "short" }).charAt(0)}</small></span>)}<u style={{ bottom: `${(target / max) * 100}%` }} /></span>
-          <span className="v5-muted">today {b?.today.calls ?? 0} of {target}{b?.streak ? ` · ${b.streak}-day streak` : ""}</span>
-        </Link>; })()}
-      {(() => { // Open deals by stage
-        const rows = (b?.pipeline ?? []).filter(p => p.deals > 0), setup = rows.reduce((a, p) => a + p.setup, 0), n = rows.reduce((a, p) => a + p.deals, 0);
-        const shadeOf = (st: string) => `var(--k-stage-${st.replace("_", "-")}, var(--k-g4))`;
-        return <Link href="/crm/pipeline" className="v5-card s5-deals">
-          <span className="v5-lab">Open deals</span>
-          <span className="s5-hv"><span className="v5-kv">{usd(pipeTotal)}</span><span className="v5-muted">/mo + {usd(setup)} setup</span></span>
-          <span className="s5-stack">{rows.map(p => <i key={p.stage} style={{ flex: Math.max(1, p.deals), background: shadeOf(p.stage) }} />)}</span>
-          <span className="s5-leg">{rows.map(p => <span key={p.stage} className="v5-leg"><i className="sq" style={{ background: shadeOf(p.stage) }} />{({ interested: "Interested", meeting_booked: "Meeting booked", meeting_held: "Demo held", proposal_sent: "Proposal sent" } as Record<string, string>)[p.stage] ?? STAGE_LABELS[p.stage as DealStage] ?? p.stage} {p.deals}</span>)}{!rows.length && <span className="v5-muted">No open deals yet.</span>}</span>
-          <span className="v5-dim" style={{ fontSize: 12 }}>{n} {n === 1 ? "deal" : "deals"}</span>
-        </Link>; })()}
-    </div>
-
+    {b && <TodayHero days={b.days} month={b.month} rates={b.rates} today={b.today} target={target} streak={b.streak}
+      monthGoal={WEEKLY_MEETING_TARGET * 4} goal={b.goal ?? null} pipeTotal={pipeTotal} openDeals={b.pipeline.reduce((a, p) => a + p.deals, 0)}
+      side={<section className="th-card th-meet" aria-label="Coming up">
+        <h3>Coming up<Link href="/crm/calendar">Calendar</Link></h3>
+        {events === null ? <p className="td-empty">Loading…</p> : upcoming.length === 0 ? <p className="td-empty">Nothing booked today or tomorrow. Meetings come from dials.</p>
+          : upcoming.slice(0, 4).map((e, i) => { const k = stepOf(e); const who = e.contactName || e.contactCompany || e.title; const w = when(e);
+            return <div key={e.id} className={"th-mt" + (i === 0 ? " n" : "")}>
+              <div className="th-dt"><b>{w.t.replace(/\s?(AM|PM)$/, "")}</b><span>{w.day || "Today"}</span></div>
+              <Link className="w" href={e.dealId ? `/crm/deals/${e.dealId}` : e.contactId ? `/crm?contact=${e.contactId}` : "/crm/calendar"} style={{ color: "inherit", textDecoration: "none" }}>
+                <b>{who}</b><span>{e.contactCompany && e.contactCompany !== who ? e.contactCompany + " · " : ""}{i === 0 && until(e.startsAt) ? until(e.startsAt) : e.title}</span></Link>
+              {k && k !== "showed?" && e.contactPhone && <button type="button" onClick={() => nudge(e, k)}>{{ welcome: "Welcome", audit: "Audit", prep: "Prep", confirm: "Confirm", remind: "Link", late: "I'm on" }[k] ?? "Text"}</button>}
+            </div>; })}
+      </section>} />}
     <div className="td-shell">
       <div className="td-main">
       <section className="td-sec">
@@ -459,20 +444,6 @@ export default function Dashboard() {
         </Link>)}</div>
       </section>}
 
-      <section className="td-sec td-side-sec">
-        <div className="td-sh">Meetings{upcoming.length > 0 && <span className="ct">{upcoming.length}</span>}<span className="r"><Link href="/crm/calendar" style={{ color: "inherit" }}>Calendar</Link></span></div>
-        <div className="td-card">
-          {events === null ? <p className="td-empty">Loading…</p> : upcoming.length === 0 ? <p className="td-empty">Nothing booked today or tomorrow. Meetings come from dials.</p>
-            : upcoming.slice(0, 5).map((e, i) => { const k = stepOf(e); const done = false; const who = e.contactCompany || e.contactName || e.title;
-              return <div key={e.id} className="td-mt">
-                <span className="dot" style={{ background: i === 0 ? "var(--kx-16a34a)" : "var(--kx-e3a008)" }} />
-                <Logo name={who} size={20} />
-                <Link href={e.dealId ? `/crm/deals/${e.dealId}` : e.contactId ? `/crm?contact=${e.contactId}` : "/crm/calendar"} style={{ minWidth: 0, display: "flex", gap: 10, color: "inherit" }}><b>{who}</b><span className="what">{e.title !== who ? e.title : ""}</span></Link>
-                <span className="t">{when(e).day ? "Tomorrow, " : i === 0 && until(e.startsAt) ? until(e.startsAt) + " · " : ""}{when(e).t}</span>
-                {k && k !== "showed?" && e.contactPhone && <button type="button" className={"u-btn" + (done ? " u-btn-bare" : "")} onClick={() => nudge(e, k)}>{{ welcome: "Welcome", audit: "Audit", prep: "Prep", confirm: "Confirm", remind: "Send link", late: "I'm on" }[k]}</button>}
-              </div>; })}
-        </div>
-      </section>
 
       {grok && (grok.briefs.length > 0 || grok.runs.length > 0 || grok.drafts > 0) && <section className="td-sec td-side-sec" aria-label="Grok, last 24 hours">
         <div className="td-sh">Grok<span className="ct">{grok.briefs.length}</span><span className="r">{grok.drafts > 0 ? `${grok.drafts} draft${grok.drafts === 1 ? "" : "s"} to check` : "last 24 hours"}</span></div>
@@ -491,6 +462,7 @@ export default function Dashboard() {
       </aside>
     </div>
 
+    {b && <section className="th-card th-drop-card" aria-label="Where deals drop off"><h3>Where deals drop off<Link href="/crm/funnel">Analytics</Link></h3><DropOff month={b.month} /></section>}
     {loom && <div className="u-scrim" role="dialog" aria-modal="true" aria-label="Send a Loom" onMouseDown={e => { if (e.target === e.currentTarget) setLoom(null); }}>
       <div className="u-dialog" style={{ width: "min(560px, 100%)" }}>
         <h3>Loom for {loom.w.company || loom.w.firstName}</h3>
