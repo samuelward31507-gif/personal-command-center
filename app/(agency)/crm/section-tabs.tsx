@@ -8,10 +8,10 @@ import "./section-tabs.css";
  * The first tab of each group is where its sidebar link goes. Paths match by prefix; the longest match wins.
  */
 const GROUPS: { tabs: [label: string, href: string, also?: string[]][] }[] = [
-  { tabs: [["Email drafts", "/crm/mailbox", ["/crm/email"]], ["Channels", "/crm/outbound", ["/crm/linkedin", "/crm/outreach"]], ["Write a message", "/crm/outreach-desk"], ["Follow-ups", "/crm/relationships"]] },
-  { tabs: [["Prospects", "/crm"], ["Lead finder", "/crm/leads"], ["Research", "/crm/preparation", ["/crm/audit"]]] },
-  { tabs: [["Clients", "/crm/client-success"], ["Delivery", "/crm/projects"], ["Reports", "/crm/reports"]] },
-  { tabs: [["Numbers", "/crm/funnel", ["/crm/scoreboard"]], ["Content", "/crm/content", ["/crm/groups"]]] },
+  { tabs: [["Inbox", "/crm/mailbox", ["/crm/email"]], ["Channels", "/crm/outbound", ["/crm/linkedin", "/crm/outreach"]], ["Write a message", "/crm/outreach-desk"], ["Follow-ups", "/crm/relationships"]] },
+  { tabs: [["Leads", "/crm"], ["Lead finder", "/crm/leads"], ["Research", "/crm/preparation", ["/crm/audit"]]] },
+  { tabs: [["Clients", "/crm/client-success"], ["Delivery", "/crm/projects"], ["Reports", "/crm/reports"], ["Money", "/crm/finance"]] },
+  { tabs: [["Analytics", "/crm/funnel", ["/crm/scoreboard"]], ["Content", "/crm/content", ["/crm/groups"]]] },
 ];
 
 function matchLen(pathname: string, href: string): number {
