@@ -59,6 +59,9 @@ export async function sendColdEmail(sql: Sql, o: string, ws: WorkspaceSettings, 
   const [prev] = await sql`SELECT notes FROM public.contact_activities WHERE owner_id = ${o} AND contact_id = ${c.id}::uuid AND notes LIKE 'Email sent: %via Gmail%' ORDER BY occurred_at ASC LIMIT 1` as { notes: string }[];
   const threadId = prev?.notes.match(/Thread: (\S+)/)?.[1];
   const messageId = prev?.notes.match(/Message-ID: (\S+)/)?.[1];
+  // Keep the thread's own subject on follow-ups, so a script change mid-sequence never splits the thread.
+  const firstSubject = prev?.notes.match(/Subject: ([^\n]+)/)?.[1]?.trim();
+  if (inThread && firstSubject) m = { ...m, subject: firstSubject };
   // Which inbox sends it: a follow-up stays in the inbox that started the thread; anything new goes to the
   // inbox with the most room left today. Every inbox has its own daily cap.
   const inboxes = await loadInboxes(sql, o);

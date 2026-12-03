@@ -12,36 +12,33 @@ export const STEP_GAP_DAYS: Record<"follow_up" | "breakup", number> = { follow_u
    and a one-word reply ("sure") is easier to get than a booking. The link comes in the follow-up. */
 export const DEFAULT_TEMPLATES: Record<EmailStep, EmailTemplate> = {
   intro: {
-    subject: "missed calls at {company}",
+    subject: "quotes at {company}",
     body: `Hi {first_name},
 
-If two quotes went quiet last month, would chasing them be worth more than bringing in two new leads?
+Quick one. When a homeowner asks {company} for a quote and then goes quiet, does anyone follow up, or does it just die?
 
-I offer a free audit for businesses like {company}. In 15 minutes, we walk through how a call becomes a paid job. Using your average job value and close rate, I’ll send you a short report showing where time or money may be slipping away and what I’d fix first.
+Most owners don't track how many jobs slip away like that. I do a free 15-minute audit where we follow one lead from the first call to the paid invoice and find where the work leaks out. You keep the notes either way.
 
-Want me to send my calendar?
+Worth a look?
 
 {my_name}
-{business}
-{website}`,
+{business}`,
   },
   follow_up: {
-    subject: "missed calls at {company}",
+    subject: "quotes at {company}",
     body: `Hi {first_name},
 
-One thing I’d look at with you is the last estimate you sent that never got an answer. Who followed up, and what would that job have been worth? That gives us a real number to work from.
+Floating this back up. Easiest way to tell if it's worth your time: think of the last quote you sent that never got an answer. What was that job worth?
 
-That’s part of my free audit. You get the findings in writing, ranked by what’s worth fixing first. If you’d like to do it for {company}, you can pick a time here: {booking_link}
+If that number stings a little, the audit is free and takes 15 minutes. Grab a time here: {booking_link}
 
 {my_name}`,
   },
   breakup: {
-    subject: "missed calls at {company}",
+    subject: "quotes at {company}",
     body: `Hi {first_name},
 
-I’ll leave the free audit offer here. If you ever need to decide whether to spend more on leads or follow up on the ones you’ve already paid for, I can walk through your numbers and give you my recommendation in writing.
-
-Reply here if that decision comes up. The plan is yours to use.
+I'll stop here so I'm not cluttering your inbox. If missed calls or quotes going quiet ever start costing {company} jobs, reply "audit" and I'll send you a time.
 
 {my_name}`,
   },
@@ -54,15 +51,14 @@ export function hiringIntro(m: Merge, role: string): EmailTemplate {
     subject: fillTemplate(`your ${r.toLowerCase()} opening`, m),
     body: fillTemplate(`Hi {first_name},
 
-Saw {company} is hiring a ${r.toLowerCase()}. Before someone new takes over the phones, it can help to know which calls need a person and which callbacks keep piling up.
+Saw {company} is hiring a ${r.toLowerCase()}. Before you bring someone on, it's worth knowing which calls actually need a person and which ones are just callbacks and quote chasing that could run on their own.
 
-I offer a free 15-minute audit. We walk through a typical week, and I send you a short report on where the desk spends time and which handoff I’d fix first. You can put it straight into the new hire’s training.
+I do a free 15-minute audit that maps that out. You'd know exactly what the new hire should own, and you keep the notes either way.
 
-Would you like me to send my calendar?
+Worth a look before you hire?
 
 {my_name}
-{business}
-{website}`, m),
+{business}`, m),
   };
 }
 
@@ -119,16 +115,17 @@ export const TRACK_LABEL: Record<Track, string> = { trades: "Contractors", detai
     normal follow-up and last try come after it in the same thread (the subject matches theirs). */
 export const AFTER_CALL_TEMPLATES: Record<Track, EmailTemplate> = {
   trades: {
-    subject: "missed calls at {company}",
+    subject: "quotes at {company}",
     body: `Hi {first_name},
 
-I just tried calling {company} about a free audit I do for contractors. We spend 15 minutes tracing an estimate request from the first call through payment. I use your numbers to show which missed calls, open estimates or late invoices are worth tackling first.
+Just tried calling {company}. Figured you were out on a job.
 
-You keep the written plan. Would you like me to send my calendar?
+I'm {my_name} with {business}. I do a free 15-minute audit for contractors: we follow one lead from the first call to the paid invoice and find where jobs slip away, like missed calls, quotes nobody chased or slow replies. You keep the notes either way.
+
+Want me to send a couple of times that work?
 
 {my_name}
-{business}
-{website}`,
+{business}`,
   },
   detailing: {
     subject: "past customers at {company}",
