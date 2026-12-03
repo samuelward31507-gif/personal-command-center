@@ -46,7 +46,7 @@ export default function FunnelPage() {
   const months = lastMonths(today, 6), mLabels = months.map(monthLabel);
   const usd = (n: number) => "$" + Math.round(n || 0).toLocaleString("en-US");
   // Dec 3: Attio-style Analytics (attio-analytics.tsx). The older view below stays in the file, unrendered, until this one has settled.
-  if (typeof window !== "undefined" || true) return <AttioAnalytics days={days} onDays={setDays} />;
+  if ((true as boolean)) return <AttioAnalytics days={days} onDays={setDays} />;
   return <div className="u-page fn-page" role="region" aria-label="Funnel">
     <div className="u-head">
       <h1 className="u-title">Numbers<span className="u-dim">Meetings and closes by channel. Close rate = won ÷ proposals sent. Meeting to won = won ÷ meetings held.</span></h1>
