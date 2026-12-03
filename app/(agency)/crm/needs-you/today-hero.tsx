@@ -51,7 +51,7 @@ function HeroChart({ days, goal }: { days: Day[]; goal: number }) {
   const label = new Date(days[k].date + "T12:00:00").toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" });
   const tx = Math.min(W - 168, Math.max(0, x - 84)), ty = Math.max(0, y - 70);
   const ticks = [0, Math.round(top / 2), top];
-  return <svg ref={ref} className="th-hero-svg" viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`${cum[cum.length - 1]} audits booked this month, goal ${goal}`}
+  return <svg ref={ref} className="th-hero-svg" viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`${cum[cum.length - 1]} audits booked, goal ${goal}`}
     onMouseMove={e => move(e.clientX)} onMouseLeave={() => setAt(null)} onTouchMove={e => move(e.touches[0].clientX)}>
     <defs><linearGradient id="thg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#16171b" stopOpacity=".09" /><stop offset="1" stopColor="#16171b" stopOpacity="0" /></linearGradient></defs>
     {ticks.map(v => <g key={v}><line x1="0" x2={W} y1={Y(v)} y2={Y(v)} stroke="#f0f0f2" />{v > 0 && <text x={W} y={Y(v) - 6} textAnchor="end">{v}</text>}</g>)}
@@ -73,21 +73,22 @@ export function TodayHero(props: {
   days: Day[]; month: Month; rates: Rates; today: { calls: number; connects: number; meetings: number }; target: number; streak: number;
   monthGoal: number; weekGoal: number; week: { calls: number; connects: number; meetings: number; meetingsHeld: number }; lastMonthBooked?: number | null; goal: Goal | null; pipeTotal: number; openDeals: number; side: React.ReactNode;
 }) {
-  const { days, month, rates, today, target, streak, monthGoal, weekGoal, week, goal, pipeTotal, openDeals, side } = props;
-  const first = new Date(); first.setDate(1);
-  const monthKey = `${first.getFullYear()}-${String(first.getMonth() + 1).padStart(2, "0")}`;
-  const monthDays = days.filter(d => d.date.startsWith(monthKey));
+  const { days, month, rates, today, target, streak, weekGoal, week, goal, pipeTotal, openDeals, side } = props;
+  // Dec 3: the hero is the week (Mon–Sun), not the month.
+  const mon = new Date(); mon.setHours(12, 0, 0, 0); mon.setDate(mon.getDate() - ((mon.getDay() + 6) % 7));
+  const monKey = mon.toLocaleDateString("en-CA");
+  const weekDays = days.filter(d => d.date >= monKey);
   const last14 = days.slice(-14);
   const need = goal?.perDeal?.find(p => p.dealsNeeded != null);
   return <>
     <div className="th-grid">
       <section className="th-card th-hero">
         <div className="th-hl"><div>
-          <h2 className="th-lab">Audits booked this month</h2>
-          <div className="th-big">{month.meetingsBooked}<small> / {monthGoal}</small></div>
-          <div className="th-sub"><span>from {month.calls.toLocaleString("en-US")} calls</span>{month.meetingsHeld > 0 && <span>{month.meetingsHeld} held</span>}</div>
+          <h2 className="th-lab">Audits booked this week</h2>
+          <div className="th-big">{week.meetings}<small> / {weekGoal}</small></div>
+          <div className="th-sub"><span>from {week.calls.toLocaleString("en-US")} calls</span>{week.meetingsHeld > 0 && <span>{week.meetingsHeld} held</span>}<span>{month.meetingsBooked} this month</span></div>
         </div></div>
-        <HeroChart days={monthDays.length >= 2 ? monthDays : days.slice(-30)} goal={monthGoal} />
+        <HeroChart days={weekDays.length >= 2 ? weekDays : days.slice(-7)} goal={weekGoal} />
       </section>
       <div className="th-side">
         {goal && <Link href="/crm/finance" className="th-card th-goal-card">

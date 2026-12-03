@@ -28,7 +28,6 @@ const records = [["contacts", "Prospects", "person", "/crm", "var(--k-blue)"], [
 // Less frequent; also reachable from Quick actions (⌘K).
 const secondary = [
   ["practice", "Practice", "mic", "/crm/practice"],
-  ["ask", "Ask Cinder", "spark", "/crm/ask"],
 ] as const;
 const SECONDARY_PATHS = ["/crm/practice", "/crm/ask", "/crm/partners", "/crm/tasks", "/crm/operations", "/crm/workforce", "/crm/intelligence", "/crm/strategy"];
 
@@ -151,9 +150,9 @@ export default function CinderSidebar({ activeKey, mode, pathname = "/", onNavig
       </div>
 
       <div className="cx-qa">
-        <button type="button" className="cx-qa-btn" onClick={() => { setMobileOpen(false); window.dispatchEvent(new Event("cinder:command")); }} title={collapsed ? "Quick actions (⌘K)" : undefined}>
-          <Icon name="search" /><span className="cx-label">Quick actions</span><kbd className="cx-kbd">⌘K</kbd>
-        </button>
+        <Link href="/crm/ask" className={"cx-qa-btn" + (pathname.startsWith("/crm/ask") ? " is-active" : "")} onClick={() => setMobileOpen(false)} title={collapsed ? "Ask Cinder" : undefined}>
+          <Icon name="spark" /><span className="cx-label">Ask Cinder</span>
+        </Link>
       </div>
 
       <nav className="cx-nav" aria-label="Daily">{daily.map(([key, label, icon, href]) => link(key, label, href, <Icon name={icon} />))}</nav>
