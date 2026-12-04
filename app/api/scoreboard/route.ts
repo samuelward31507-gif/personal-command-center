@@ -62,7 +62,7 @@ export async function GET(request: Request) {
             count(*) FILTER (WHERE stage = 'won')::int AS won_all, count(*) FILTER (WHERE stage = 'lost')::int AS lost_all
           FROM public.deals WHERE owner_id = ${owner}`,
       sql`SELECT stage, count(*)::int AS n, coalesce(sum(setup_fee),0)::float AS setup, coalesce(sum(monthly_fee),0)::float AS monthly
-          FROM public.deals WHERE owner_id = ${owner} AND stage NOT IN ('won','lost') GROUP BY stage`,
+          FROM public.deals WHERE owner_id = ${owner} AND stage NOT IN ('won','lost','nurture') GROUP BY stage`,
       sql`SELECT
             coalesce(sum(amount) FILTER (WHERE status = 'paid' AND paid_at >= ${yearStart}::date), 0)::float AS collected,
             coalesce(sum(amount) FILTER (WHERE status IN ('expected','overdue') AND (due_date IS NULL OR due_date <= ${ws.goalBy}::date)), 0)::float AS expected

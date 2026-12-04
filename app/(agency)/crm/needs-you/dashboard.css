@@ -98,3 +98,10 @@ html body .db-page .td-shell { padding-top: 24px; padding-bottom: 32px; gap: 28p
 @media (min-width: 1000px) { html body .db-page .td-shell { padding-left: 40px; padding-right: 40px; } }
 html body .db-page .td-shell .td-sec { margin-top: 28px; }
 html body .db-page .td-shell :is(.td-main, .td-side) > .td-sec:first-child { margin-top: 0; }
+
+.db-page .db-hi { padding-block: clamp(28px, 5vw, 64px) 28px; }
+.db-page .db-hi h1 { font-family: Georgia, serif; font-size: clamp(32px, 5vw, 58px); letter-spacing: -.045em; line-height: 1.08; }
+.db-page .db-hi p { margin-top: 14px; max-width: 64ch; }
+.db-page .db-hi p a { color: inherit; text-underline-offset: 3px; }
+.db-page .workday-pipeline { display: inline-block; margin-top: 12px; font-size: 13px; color: #59534e; }
+.db-page .co-hd .co-b.is-p { background: #953817; color: white; border-color: #953817; }

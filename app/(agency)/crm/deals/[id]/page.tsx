@@ -312,7 +312,7 @@ export default function DealWorkspacePage() {
     ...(showEmail ? [{ key: "email" as const, label: "Email" }] : []),
   ];
   // Opens on the step the deal is at; you can switch freely.
-  const stepTab: DealTab = showKickoff ? "kickoff" : showAgreement && deal.contractStatus !== "signed" ? "agreement" : deal.stage === "proposal" || deal.proposalStatus !== "none" ? "proposal" : "discovery";
+  const stepTab: DealTab = showKickoff ? "kickoff" : showAgreement && (!!agreement || ["draft", "sent"].includes(deal.contractStatus) || deal.stage === "negotiation" || deal.proposalStatus === "accepted") ? "agreement" : deal.stage === "proposal" || deal.proposalStatus !== "none" ? "proposal" : "discovery";
   const tab: DealTab = dtab && tabs.some(t => t.key === dtab) ? dtab : stepTab;
   const blanks = agreement ? (agreement.content.match(/\[[^\]\n]{1,80}\]/g) ?? []).length : 0;
 
@@ -351,8 +351,8 @@ export default function DealWorkspacePage() {
         <span className="dw-price-acts"><button type="submit" data-variant="primary" disabled={!!saving}>{saving === "price" ? "Saving…" : "Save"}</button><button type="button" onClick={() => setPriceEdit(null)}>Cancel</button></span>
       </form>
       : <div className="dw-value">
-        <div><span>Setup</span><strong className="u-num">{money(deal.setupFee)}</strong></div>
-        <div><span>Monthly</span><strong className="u-num">{money(deal.monthlyFee)}</strong></div>
+        <div><span>Setup</span><strong className="u-num">{!offer && !deal.setupFee && !deal.monthlyFee && !closed ? "Unpriced" : money(deal.setupFee)}</strong></div>
+        <div><span>Monthly</span><strong className="u-num">{!offer && !deal.setupFee && !deal.monthlyFee && !closed ? "Unpriced" : money(deal.monthlyFee)}</strong></div>
         {!closed && deal.contractStatus !== "signed" && <button type="button" className="dw-price-btn" onClick={() => setPriceEdit({ svc: deal.serviceType, setup: String(deal.setupFee), monthly: String(deal.monthlyFee) })}>Edit price</button>}</div>}
     </header>
 
@@ -543,7 +543,7 @@ export default function DealWorkspacePage() {
           ];
           return <section className="u-sheet dw-box dw-facts"><h2>Deal facts</h2><dl>{rows.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl></section>;
         })()}
-        {ws.project && <section className="u-sheet dw-box dw-win"><h2>Onboarding</h2><p><Link href="/crm/projects">{ws.project.name}</Link> · {ws.project.status.replace(/_/g, " ")}{ws.project.targetDate ? ` · launch ${dateLabel(ws.project.targetDate)}` : ""}</p></section>}
+        {ws.project && <section className="u-sheet dw-box dw-win"><h2>Onboarding</h2><p><Link href={`/crm/projects?project=${ws.project.id}`}>{ws.project.name}</Link> · {ws.project.status.replace(/_/g, " ")}{ws.project.targetDate ? ` · launch ${dateLabel(ws.project.targetDate)}` : ""}</p></section>}
         {ws.contact && deal.stage !== "won" && <section className="u-sheet dw-box"><h2>Speed test &amp; Loom</h2><SpeedLoom contact={ws.contact} firstName={(ws.contact.name || "").trim().split(/\s+/)[0] || null} bookingLink={wsp.bookingLink || null} /></section>}
         {ws.audit && <section className="u-sheet dw-box"><div className="u-sheet dw-boxhead"><h2>Audit</h2><Link href={`/crm/audits/${ws.audit.id}`} className="dw-mini-link">Full report</Link></div><div className="dw-small dw-md"><Markdown text={ws.audit.verdict.replace(/^HYPOTHESIS:\s*/gim, "").slice(0, 700)} /></div>{ws.audit.upsells && deal.stage !== "won" && <><div className="dw-label">Later upsells</div><p className="dw-small">{ws.audit.upsells.replace(/\*\*/g, "").split("\n").slice(0, 3).join(" · ")}</p></>}</section>}
         {deal.stage === "won" && <section className="u-sheet dw-box"><h2>Grow this client</h2>

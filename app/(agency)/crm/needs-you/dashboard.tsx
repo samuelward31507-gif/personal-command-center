@@ -370,7 +370,8 @@ export default function Dashboard() {
   const askHref = (q: string) => `/crm/ask?q=${encodeURIComponent(q)}`;
   const shownDrafts = allTodo ? drafts : drafts.slice(0, 5);
   kb.current = { n: shownDrafts.length, open: i => { const h = shownDrafts[i]?.href; if (h) window.location.href = h; } };
-  const needs = drafts.length + waiting.length;
+  const clientDecision = alerts.find(a => a.kind === "approval" || a.kind === "guarantee");
+  const followUp = drafts.find(d => d.name && d.href.startsWith("/"));
   // The live line: who's waiting on you, what Grok just did, or how the dials are going.
   const liveItems: { who: string; what: string; when: string }[] = [
     ...waiting.slice(0, 2).map(t => ({ who: t.title, what: t.why ? t.why.charAt(0).toLowerCase() + t.why.slice(1) : "is waiting on you", when: t.overdue ? "overdue" : "now" })),
@@ -394,7 +395,11 @@ export default function Dashboard() {
     </header>
     <div className="db-hi">
       <h1>Good {now.getHours() < 12 ? "morning" : now.getHours() < 17 ? "afternoon" : "evening"}{ws.ownerFirstName ? `, ${ws.ownerFirstName}` : ""}</h1>
-      <p>{needs ? `${needs} ${needs === 1 ? "thing needs" : "things need"} you.` : "Nothing needs you right now."}{openMrr > 0 ? ` ${usd(openMrr)}/mo in open deals.` : ""}</p>
+      {clientDecision ? <p><Link href={clientDecision.href}>{clientDecision.text}</Link></p>
+        : followUp ? <p><Link href={followUp.href}>{followUp.name}</Link> · {followUp.why}</p>
+        : next ? <p>Next meeting · <Link href="/crm/calendar">{next.contactCompany || next.contactName || next.title}</Link> at {when(next).t}</p>
+        : <p>{list === null ? "Loading your day…" : "Your schedule and follow-ups are below."}</p>}
+      {b && <Link className="workday-pipeline" href="/crm/pipeline">{b.pipeline.reduce((n, row) => n + row.deals, 0)} active deals · {usd(openMrr)}/mo potential</Link>}
     </div>
     <DoNext />
     {b && <TodayHero days={b.days} month={b.month} rates={b.rates} today={b.today} target={target} streak={b.streak}
