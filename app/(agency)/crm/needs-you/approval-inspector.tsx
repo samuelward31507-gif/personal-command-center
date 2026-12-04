@@ -11,6 +11,7 @@ export default function ApprovalInspector({review, onClose}: {review: ApprovalRe
   const [failed, setFailed] = useState(false);
   useEffect(() => {
     const element = dialog.current!;
+    const opener = document.activeElement;
     element.showModal();
     const request = new AbortController();
     fetch("/api/project-milestones?projectId=" + encodeURIComponent(review.projectId), {signal:request.signal, cache:"no-store"})
@@ -21,7 +22,7 @@ export default function ApprovalInspector({review, onClose}: {review: ApprovalRe
         setSteps(data.milestones);
       })
       .catch(() => { if (!request.signal.aborted) setFailed(true); });
-    return () => { request.abort(); element.close(); };
+    return () => { request.abort(); element.close(); if (opener instanceof HTMLElement) opener.focus(); };
   }, [review.projectId]);
   return <dialog ref={dialog} className="approval-inspector" aria-labelledby="approval-client" onCancel={onClose}>
     <div className="approval-bar"><span>Client review</span><button onClick={onClose} aria-label="Close review">×</button></div>
