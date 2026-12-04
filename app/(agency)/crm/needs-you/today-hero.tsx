@@ -92,8 +92,8 @@ export function TodayHero(props: {
       </section>
       <div className="th-side">
         {goal && <Link href="/crm/finance" className="th-card th-goal-card">
-          <div className="th-lb"><span>Move-out goal</span><span>{goal.daysLeft} days left</span></div>
-          <div className="th-gv">{usd(goal.collected)}<small> / {usd(goal.goal)} a month</small></div>
+          <div className="th-lb"><span>Revenue goal</span><span>{goal.daysLeft} days left</span></div>
+          <div className="th-gv">{usd(goal.collected)}<small> / {usd(goal.goal)}{goal.by ? ` by ${goal.by}` : ""}</small></div>
           <div className="th-gb" role="img" aria-label={`${usd(goal.collected)} of ${usd(goal.goal)}`}>
             <i className="x" style={{ width: Math.min(100, ((goal.collected + goal.expected) / Math.max(1, goal.goal)) * 100) + "%" }} />
             <i className="a" style={{ width: Math.min(100, (goal.collected / Math.max(1, goal.goal)) * 100) + "%" }} />

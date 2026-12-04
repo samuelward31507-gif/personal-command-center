@@ -1,5 +1,6 @@
 "use client";
 
+import { MoveOut } from "./move-out";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { Columns, LineChart, compactUsd } from "../../ui/charts";
@@ -126,7 +127,9 @@ export default function MoneyPage() {
       <div className="u-fig"><span className="u-fig-k">Owed to you</span><div className="u-fig-v">{owed ? usd(owed.totalOpen) : "—"}</div><div className="u-fig-sub">{owed?.totalOverdue ? <span style={{ color: "var(--u-text)" }}>{usd(owed.totalOverdue)} overdue</span> : owed?.totalOpen ? "Nothing overdue" : "All paid up"}</div></div>
     </div>
 
-    <div className="u-split u-split-2 u-block">
+    <MoveOut goal={MOVE_OUT_MRR} mrr={mrr} />
+
+    {!empty && <><div className="u-split u-split-2 u-block">
       <section>
         <div className="u-h2-row">
           <h2 className="u-h2">Cash in and out</h2>
@@ -175,18 +178,11 @@ export default function MoneyPage() {
       </section>
     </div>
 
+    </>}
+    {empty && <p className="u-note" style={{ margin: "0 0 20px" }}>Charts for cash in and out, retainers and costs appear once you record your first payment or cost.</p>}
     <section className="u-block"><Owed onChange={() => setTick(t => t + 1)} onData={onOwed} /></section>
 
-    {totals && <section className="u-block">
-      <div className="u-h2-row"><h2 className="u-h2">Coming from the pipeline</h2><Link className="u-btn u-btn-bare" href="/crm/pipeline">Open pipeline</Link></div>
-      {totals.openDeals
-        ? <div className="u-figs" style={{ marginBottom: 0 }}>
-          <div className="u-fig"><span className="u-fig-k">Open deals</span><div className="u-fig-v" style={{ fontSize: 30 }}>{totals.openDeals}</div></div>
-          <div className="u-fig"><span className="u-fig-k">If they all close</span><div className="u-fig-v" style={{ fontSize: 30 }}>{usd(totals.openPipelineSetup)}<small>+ {usd(totals.openPipelineMrr)}/mo</small></div></div>
-          <div className="u-fig"><span className="u-fig-k">Weighted by likelihood</span><div className="u-fig-v" style={{ fontSize: 30 }}>{usd(totals.weightedSetup ?? 0)}<small>+ {usd(totals.weightedMrr ?? 0)}/mo</small></div></div>
-        </div>
-        : <p className="u-note">No open deals. Booked meetings become deals here.</p>}
-    </section>}
+
 
     <section className="u-block">
       <div className="u-h2-row">
