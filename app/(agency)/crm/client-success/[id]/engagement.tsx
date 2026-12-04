@@ -436,6 +436,11 @@ export default function Engagement({
     ["live", "Live"],
   ];
   const phaseIndex = phases.findIndex(([key]) => key === hub.summary.stage.key);
+  const { paid, owed, overdue } = hub.summary.money;
+  const nextInvoice = hub.money
+    .filter((item) => item.status === "expected" || item.status === "overdue")
+    .sort((a, b) => (a.dueDate ?? "9999").localeCompare(b.dueDate ?? "9999"))[0];
+  const nextReview = hub.success?.nextReview;
   const meeting = e.meeting;
   const launchedAt = recordedWebsiteLaunch(hub.milestones)?.completedAt;
   const launchDate = launchedAt ?? e.target;
@@ -670,6 +675,22 @@ export default function Engagement({
                 <dd>{money(e.monthlyFee)}</dd>
               </div>
             </dl>
+            <dl>
+              <div><dt>Paid to date</dt><dd>{money(paid)}</dd></div>
+              <div><dt>Outstanding</dt><dd>{money(owed)}</dd></div>
+              {overdue > 0 && <div><dt>Overdue</dt><dd>{money(overdue)}</dd></div>}
+            </dl>
+            {nextInvoice && (
+              <>
+                <h4>Next payment</h4>
+                <p>
+                  {nextInvoice.invoiceNumber != null ? `INV-${nextInvoice.invoiceNumber}` : nextInvoice.title}
+                  {" · "}{money(nextInvoice.amount)}
+                  {nextInvoice.dueDate && <> · Due <time dateTime={nextInvoice.dueDate}>{nextInvoice.dueDate}</time></>}
+                </p>
+              </>
+            )}
+            <Link href="/crm/finance">Open billing in Money</Link>
             <h4>Billing starts</h4>
             <p>{e.billingTrigger || "Trigger not recorded"}</p>
             <button
@@ -723,6 +744,20 @@ export default function Engagement({
               )
             )}
           </section>
+          {hub.summary.stage.key === "live" && (
+            <section>
+              <h2>Ongoing support</h2>
+              <dl>
+                <div><dt>Account owner</dt><dd>{e.owner || "Unassigned"}</dd></div>
+                <div>
+                  <dt>Next check-in</dt>
+                  <dd>{nextReview ? <time dateTime={nextReview}>{nextReview}</time> : "Not scheduled"}</dd>
+                </div>
+              </dl>
+              {e.portal && <Link href={e.portal}>Open client portal</Link>}
+              <Link href="/crm/client-success">Open Client Success</Link>
+            </section>
+          )}
         </aside>
       </div>
     </section>
