@@ -56,3 +56,5 @@ body .dl-call.dl-call .dl-auto { border-radius: 10px; background: #f5f6f8; borde
 body .dl-call.dl-call .dl-out { border-color: var(--ac-line) !important; background: #fff !important; }
 body .dl-call.dl-call .dl-out.is-win { background: #e3f1d3 !important; border-color: #cfe6b6 !important; color: #376f11 !important; }
 body .dl-call.dl-call .dl-out.is-win kbd { background: rgba(55,111,17,.1); color: #376f11; }
+body .dl-call.dl-call.co-flat > .dl-top { margin: 16px 16px 16px; }
+body .dl-call.dl-call.co-flat > .dl-grid, body .dl-call.dl-call.co-flat > .dl-auto, body .dl-call.dl-call.co-flat > .dl-after { margin-left: 16px; margin-right: 16px; }

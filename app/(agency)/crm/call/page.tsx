@@ -24,6 +24,7 @@ import SpeedLoom from "./speed-loom";
 const AUTO_NEXT: string[] = ["no_answer", "voicemail", "gatekeeper", "wrong_number", "not_interested", "not_a_fit"];
 import "./call.css";
 import "./attio-call.css";
+import "../flow/flow.css";
 
 type Contact = { id: string; name: string; company: string; phone: string; email?: string; website?: string; location?: string; notes?: string; status?: string; lastContact?: string; lastTouchAt?: string; lastTouchOutcome?: string; lastNote?: string; attempts?: number; niche?: string };
 type Audit = { id: string; content: string; createdAt: string };
@@ -391,7 +392,12 @@ export default function CallModePage() {
   if (loading) return <div className="u-page dl-call" role="region" aria-label="Call mode"><p className="u-note" role="status">Building your call list…</p></div>;
   if (error) return <div className="u-page dl-call" role="region" aria-label="Call mode"><div className="u-void"><h2>{error}</h2><button className="u-btn u-btn-light" onClick={() => void load()}>Try again</button></div></div>;
 
-  return <div className="u-page dl-call" role="region" aria-label="Call mode">
+  return <div className="u-page dl-call co-flat" role="region" aria-label="Call mode">
+    <header className="co-hd">
+      <div className="co-t"><span className="co-obj" style={{ background: "#22a06b" }} aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 4h3l1.5 4-2 1.5a10 10 0 0 0 5 5l1.5-2 4 1.5v3a2 2 0 0 1-2 2A15 15 0 0 1 5 6a2 2 0 0 1 2-2Z" fill="#fff" /></svg></span>Call mode</div>
+      <span className="co-sep" /><span className="co-vw is-quiet">Today&apos;s list · {queue.length} left</span>
+      <div className="co-r"><Link className="co-b" href="/crm/flow?stage=call">See the list</Link></div>
+    </header>
     <div className="dl-top">
       <div className="dl-score" aria-label="Today's numbers">
         <div><span className="u-fig-k">Dials today</span><b className="u-num">{stats?.dials ?? 0}<small> / {target}</small></b><div className="u-meter"><i style={{ width: Math.min(100, ((stats?.dials ?? 0) / target) * 100) + "%" }} /></div></div>
