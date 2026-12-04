@@ -1,4 +1,5 @@
 "use client";
+import "../flow/flow.css";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
@@ -77,14 +78,12 @@ export default function ClientsPage() {
   const nextRenewal = accounts.filter(a => a.renewal_date && (daysUntil(a.renewal_date) ?? -1) >= 0).sort((a, b) => String(a.renewal_date).localeCompare(String(b.renewal_date)))[0];
   const ticketRows = showClosed ? tickets : openTickets;
 
-  return <div className="u-page cl-page" role="region" aria-label="Clients">
-    <div className="u-head">
-      <h1 className="u-title">Clients{rows.length ? <span className="u-dim"> {live.length} live, {usd(mrr)}/mo</span> : null}</h1>
-      <div className="u-head-actions">
-        <button className="u-btn" onClick={() => setTicketForm(true)}>Log a support issue</button>
-        {rows.length > 0 && <button className="u-btn u-btn-dark" onClick={() => setEditing("new")}>Add health record</button>}
-      </div>
-    </div>
+  return <div className="u-page cl-page co-flat" role="region" aria-label="Clients">
+    <header className="co-hd">
+      <div className="co-t"><span className="co-obj" style={{ background: "#14b8a6" }} aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m6 12 4 4 8-9" fill="none" stroke="#fff" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" /></svg></span>Clients</div>
+      <span className="co-sep" /><span className="co-vw is-quiet">{live.length} live · {usd(mrr)}/mo</span>
+      <div className="co-r"><button className="co-b" onClick={() => setTicketForm(true)}>Log a support issue</button>{rows.length > 0 && <button className="co-b is-p" onClick={() => setEditing("new")}>Add health record</button>}</div>
+    </header>
     {error && <p className="u-flash is-bad" role="alert" style={{ marginBottom: 18 }}>{error}</p>}
 
     <div className="u-figs">
