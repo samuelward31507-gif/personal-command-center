@@ -4,6 +4,8 @@ import { loadWorkspace } from "@/lib/workspace-data";
 import { sendDirectEmail } from "@/lib/gmail-send";
 import { noShowEmail, noShowText, whenPhrase, tomorrowAt, OUTCOMES, type MeetingOutcome } from "@/lib/meeting-outcome";
 import { BOOKING_LINK, smsHref } from "@/lib/sms-templates";
+import { after } from "next/server";
+import { draftAuditFollowUp } from "@/lib/audit-followup";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -52,7 +54,10 @@ export async function POST(req: Request) {
   }
   if (outcome === "showed") {
     const title = `Send next step to ${c?.company || c?.first_name || e.title}`;
-    await sql`INSERT INTO public.tasks (owner_id, title, status, due_at, contact_id) VALUES (${o}, ${title}, 'todo', now(), ${c?.id ?? null})`.catch(err => console.error("Showed task failed", err));
+    // The deal moves to "Demo held" and the recap + proposal outline get drafted into this task (nothing is sent).
+    if (c) await sql`UPDATE public.deals SET stage = 'meeting_held', updated_at = now() WHERE owner_id = ${o} AND contact_id = ${c.id}::uuid AND stage IN ('interested','meeting_booked')`.catch(() => {});
+    const [t] = await sql`INSERT INTO public.tasks (owner_id, title, status, priority, due_at, contact_id) VALUES (${o}, ${title}, 'todo', 'high', now(), ${c?.id ?? null}) RETURNING id`.catch(err => { console.error("Showed task failed", err); return []; }) as { id: string }[];
+    if (t && c) after(() => draftAuditFollowUp(sql, o, t.id, c.id).catch(() => {}));
     out.task = title;
   }
   return Response.json(out);
