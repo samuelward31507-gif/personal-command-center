@@ -13,6 +13,10 @@ export type HubInput = {
   goLiveTitle: string;
 };
 
+export function recordedWebsiteLaunch(milestones: HubInput["milestones"]) {
+  return milestones.find(step => step.title === WEBSITE_LAUNCH_STEP && step.status === "done");
+}
+
 export type Attention = { level: "urgent" | "soon" | "info"; text: string; href?: string };
 
 const day = (s: string | null) => (s ? s.slice(0, 10) : null);
@@ -30,7 +34,7 @@ export function stageOf(h: HubInput): { key: "signing" | "kickoff" | "building" 
   if (h.deal?.agreementStatus === "ended" || (h.deal?.endedAt && h.deal.endedAt <= h.today)) return { key: "ended", label: "Ended" };
   if (h.deal?.contractStatus !== "signed" && !h.deal?.signedAt) return { key: "signing", label: "Waiting on signature" };
   const goLive = h.milestones.find(m => m.title === h.goLiveTitle);
-  if (h.milestones.some(m => m.title === WEBSITE_LAUNCH_STEP && m.status === "done") || goLive?.status === "done" || (h.deal?.effectiveAt && h.deal.effectiveAt <= h.today && h.milestones.length === 0)) return { key: "live", label: "Live" };
+  if (recordedWebsiteLaunch(h.milestones) || goLive?.status === "done" || (h.deal?.effectiveAt && h.deal.effectiveAt <= h.today && h.milestones.length === 0)) return { key: "live", label: "Live" };
   if (!h.kickoff || h.kickoff.status !== "submitted") return { key: "kickoff", label: "Waiting on kickoff checklist" };
   return { key: "building", label: "Building" };
 }

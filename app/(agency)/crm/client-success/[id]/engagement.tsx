@@ -1,7 +1,7 @@
 "use client";
 import { useState } from "react";
 import Link from "next/link";
-import { WEBSITE_LAUNCH_STEP } from "@/lib/client-hub";
+import { recordedWebsiteLaunch, WEBSITE_LAUNCH_STEP } from "@/lib/client-hub";
 import type { Hub } from "./page";
 import type { ApprovalReview } from "@/lib/ops-alerts";
 import type { Message } from "@/lib/client-ops";
@@ -437,6 +437,8 @@ export default function Engagement({
   ];
   const phaseIndex = phases.findIndex(([key]) => key === hub.summary.stage.key);
   const meeting = e.meeting;
+  const launchedAt = recordedWebsiteLaunch(hub.milestones)?.completedAt;
+  const launchDate = launchedAt ?? e.target;
   return (
     <section className="eng">
       <div className="eng-columns">
@@ -603,14 +605,16 @@ export default function Engagement({
                   </dd>
                 </div>
               )}
-              {e.target && (
+              {launchDate && (
                 <div>
-                  <dt>Target launch</dt>
+                  <dt>{launchedAt ? "Launch recorded" : "Target launch"}</dt>
                   <dd>
-                    {new Date(e.target + "T12:00:00").toLocaleDateString(
-                      "en-US",
-                      { month: "short", day: "numeric", year: "numeric" },
-                    )}
+                    <time dateTime={launchDate}>
+                      {new Date(launchedAt ?? launchDate + "T12:00:00Z").toLocaleDateString("en-US", {
+                        month: "short", day: "numeric", year: "numeric",
+                        timeZone: launchedAt ? e.timezone || "UTC" : "UTC",
+                      })}
+                    </time>
                   </dd>
                 </div>
               )}

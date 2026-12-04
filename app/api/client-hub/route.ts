@@ -91,7 +91,7 @@ export async function GET(request: Request) {
       },
       agreement: d ? { status: String(d.contract_status), signedAt: iso(d.signed_at), agreementStatus: String(d.agreement_status) } : null,
       kickoff: k ? { status: String(k.status), submittedAt: iso(k.submitted_at), highlights: kickoffHighlights(answers, String(k.tier)) } : null,
-      milestones: milestones.map(m => ({ id: String(m.id), title: String(m.title), status: String(m.status), dueAt: day(m.due_at), completedAt: day(m.completed_at) })),
+      milestones: milestones.map(m => ({ id: String(m.id), title: String(m.title), status: String(m.status), dueAt: day(m.due_at), completedAt: iso(m.completed_at) })),
       money: money.map(m => ({ id: String(m.id), title: String(m.title), type: String(m.revenue_type), amount: Number(m.amount), status: String(m.status), dueDate: day(m.due_date), paidAt: day(m.paid_at), invoiceNumber: m.invoice_number == null ? null : Number(m.invoice_number) })),
       reports: reports.map(r => ({ period: String(r.period), status: String(r.status) })),
       success: s ? { id: String(s.id), status: String(s.status), health: Number(s.health_score), renewalDate: day(s.renewal_date), nextReview: day(s.next_review_date), goals: String(s.goals ?? ""), results: String(s.results ?? ""), risks: String(s.risk_notes ?? "") } : null,
