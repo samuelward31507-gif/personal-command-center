@@ -215,7 +215,13 @@ export default function DealWorkspacePage() {
       const d = await r.json().catch(() => ({}));
       if (!r.ok) throw new Error(d.error || "Could not create the signing link.");
       setSignUrl(d.url);
-      setFlash({ ok: true, text: d.emailed ? `Agreement emailed to ${d.emailed}. You'll get an alert when they open it and when they sign. Signing sends them the setup payment link and kickoff checklist by itself.` : `Signing link ready.${d.emailError ? ` ${d.emailError}` : ""} When they sign, the deal moves to Won and they get the payment link and kickoff checklist.` });
+      const sent = d.emailed
+        ? `Agreement emailed to ${d.emailed}. You’ll get an alert when they open it and when they sign.`
+        : `Signing link ready.${d.emailError ? ` ${d.emailError}` : ""}`;
+      const nextStep = planDeal
+        ? "Signing moves the deal to Won and sends the kickoff checklist."
+        : "Signing moves the deal to Won. Once the deposit is in, open Kickoff to create and send the website and chatbot checklist.";
+      setFlash({ ok: true, text: `${sent} ${nextStep}` });
       await load();
     } catch (e) { setFlash({ ok: false, text: e instanceof Error ? e.message : "Could not create the signing link." }); }
     finally { setSaving(null); }
