@@ -1,0 +1,70 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+@font-face{font-family:Inter;src:url(/assets/fonts/InterVariable.woff2) format("woff2");font-weight:100 900}
+*{box-sizing:border-box}body{margin:0;font:13px Inter;color:#1c1d1f;font-feature-settings:"tnum","cv11";-webkit-font-smoothing:antialiased}
+.shell{display:grid;grid-template-columns:232px 1fr;min-height:100vh}
+.side{border-right:1px solid #e6e7ea;padding:12px 10px;font-weight:500;color:#5c5e63;background:#fbfbfb}
+.ws{display:flex;align-items:center;gap:8px;padding:4px 8px 12px;color:#1c1d1f;font-weight:600}.ws i{width:22px;height:22px;border-radius:6px;background:#1c1d1f;display:grid;place-items:center}.ws i img{width:12px;filter:invert(1)}
+.qa{height:30px;border:1px solid #e6e7ea;border-radius:7px;background:#fff;display:flex;align-items:center;padding:0 9px;color:#a0a2a7;margin-bottom:10px}.qa kbd{margin-left:auto;font:500 11px Inter}
+.it{height:30px;display:flex;align-items:center;gap:9px;padding:0 8px;border-radius:6px}.it.on{background:#f0f0f2;color:#1c1d1f}
+.it .tl{width:18px;height:18px;border-radius:5px;display:grid;place-items:center;font-size:11px;font-weight:600}.it svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.6}
+.gp{font-size:12px;color:#a0a2a7;padding:14px 8px 4px}
+main{background:#fff;min-width:0}
+.top{height:52px;display:flex;align-items:center;gap:10px;padding:0 20px;border-bottom:1px solid #e6e7ea}
+.top b{font-weight:600;font-size:14px}.sl{color:#a0a2a7}
+.chip{height:28px;padding:0 10px;border-radius:7px;border:1px solid #e6e7ea;display:inline-flex;align-items:center;gap:6px;font-weight:500;color:#5c5e63;font-size:12.5px;background:#fff}
+.chip.k{background:#1c1d1f;color:#fff;border-color:#1c1d1f}
+.bar{display:flex;align-items:center;gap:8px;padding:10px 20px;border-bottom:1px solid #e6e7ea}
+.sum{display:flex;gap:18px;margin-left:auto;color:#75777c;font-weight:500;font-size:12.5px}.sum b{color:#1c1d1f;font-weight:600}
+.warn{margin:12px 20px 0;display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid #f6e9c3;background:#fffbef;border-radius:8px;color:#765e1d;font-weight:500}
+.warn .chip{margin-left:auto;height:26px}
+.board{display:grid;grid-template-columns:repeat(5,minmax(240px,1fr));gap:12px;padding:14px 20px 40px;background:#fafafa;min-height:calc(100vh - 160px)}
+.col h4{display:flex;align-items:center;gap:8px;margin:0 0 10px;font-size:13px;font-weight:500}
+.tag{height:22px;padding:0 8px;border-radius:6px;font-size:12.5px;font-weight:500;display:inline-flex;align-items:center}
+.col h4 .n{color:#a0a2a7}.col h4 .v{margin-left:auto;color:#75777c;font-size:12.5px}
+.card{background:#fff;border:1px solid #e6e7ea;border-radius:9px;padding:11px 12px;margin-bottom:8px;box-shadow:0 1px 1px rgba(0,0,0,.02)}
+.card .h{display:flex;align-items:center;gap:8px}
+.av{width:22px;height:22px;border-radius:6px;display:grid;place-items:center;font-size:9.5px;font-weight:600;flex:none}
+.card .h b{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card .o{color:#75777c;margin:6px 0 0;font-size:12.5px}
+.card .f{display:flex;align-items:center;gap:6px;margin-top:10px}
+.card .f .m{font-weight:600;margin-right:auto}.card .f .m em{font-style:normal;color:#a0a2a7;font-weight:500}
+.mini{height:20px;padding:0 6px;border-radius:5px;font-size:11.5px;font-weight:500;display:inline-flex;align-items:center;background:#f4f4f5;color:#5c5e63}
+.mini.cold{background:#f9e0e4;color:#b22d42}
+.ns{margin-top:8px;padding-top:8px;border-top:1px solid #f1f1f3;color:#5c5e63;font-size:12px;display:flex;gap:6px;align-items:center}
+.ns i{width:6px;height:6px;border-radius:50%;background:#2563eb;flex:none}
+.more{color:#75777c;font-weight:500;padding:6px 4px}
+.empty{border:1px dashed #d9dadd;border-radius:9px;padding:18px;color:#a0a2a7;text-align:center}
+</style></head><body><div class="shell">
+<aside class="side"><div class="ws"><i><img src="/assets/home-v3/mark-small.svg"></i>Cinder</div><div class="qa">Quick actions<kbd>⌘K</kbd></div>
+<div class="it"><svg viewBox="0 0 16 16"><path d="M2.5 7 8 2.5 13.5 7v6.5h-11z"/></svg>Today</div>
+<div class="it"><svg viewBox="0 0 16 16"><path d="M5.5 2.5h2l1 3-1.5 1a7 7 0 0 0 2.5 2.5l1-1.5 3 1v2a1 1 0 0 1-1 1A10 10 0 0 1 2.5 3.5a1 1 0 0 1 1-1z"/></svg>Call</div>
+<div class="it"><svg viewBox="0 0 16 16"><path d="M2.5 8h11M9.5 4l4 4-4 4"/></svg>Outreach</div>
+<div class="it"><svg viewBox="0 0 16 16"><rect x="2.5" y="3.5" width="11" height="10" rx="1.5"/><path d="M2.5 6.5h11"/></svg>Calendar</div>
+<div class="it"><svg viewBox="0 0 16 16"><path d="M2.5 11.5 6 8l2.5 2.5 5-5"/></svg>Analytics</div>
+<div class="gp">Records</div>
+<div class="it"><span class="tl" style="background:#dbe8fc;color:#1d5aa6">P</span>Prospects</div>
+<div class="it on"><span class="tl" style="background:#f8e3db;color:#a3461a">$</span>Deals</div>
+<div class="it"><span class="tl" style="background:#efdaf6;color:#922bae">C</span>Clients</div>
+<div class="it"><span class="tl" style="background:#e3f1d3;color:#376f11">M</span>Money</div></aside>
+<main><div class="top"><span class="tl" style="width:20px;height:20px;border-radius:5px;background:#f8e3db;color:#a3461a;display:grid;place-items:center;font-weight:600;font-size:11px">$</span><b>Deals</b><span class="sl">/</span><span style="color:#5c5e63;font-weight:500">Pipeline</span><div style="margin-left:auto;display:flex;gap:8px"><span class="chip">Board</span><span class="chip">Table</span><span class="chip k">+ New deal</span></div></div>
+<div class="bar"><span class="chip">Sort: Last activity ▾</span><span class="chip">Filter</span><div class="sum"><span>Open <b id="so"></b></span><span>Active <b id="sa"></b></span><span>Won <b>0</b></span></div></div>
+<div class="warn" id="warn"></div>
+<div class="board" id="board"></div></main></div>
+<script>
+const T={interested:["Interested","#fadcec","#ab246a"],meeting_booked:["Meeting booked","#dbe8fc","#1d5aa6"],meeting_held:["Demo held","#efdaf6","#922bae"],proposal:["Proposal sent","#f6e9c3","#765e1d"],won:["Won","#e3f1d3","#376f11"]};
+const today=new Date("2026-12-03");
+const D=[["interested","ESP Fencing LLC","Book & Close",1497,"2026-11-28",""],["interested","Right Now Fencing","Book & Close",1497,"2026-11-20",""],
+...["Byers Fence|B","Fence-it|B","Fencing by SK|B","Spartanburg Fence and Stain|B","Price and Son's Fencing|B","Big Tex Fence LLC|B","Champion Fence|B","Friendswood Fence & Gates|N","RKC Wood Care Pros|N","Clarksville Fencing|B","Premium Fence LLC|N","Baileyz Fencing|B","City Fence Co of San Antonio|N","Family Fence Company Of Florida|N","Patriot Fence|B","Lone Star Fence Pro LLC|N","Chesterfield Fencing & More, LLC|N","Hernandez Fencing LLC|B","Killeen Fence and Deck|B","Alpine Fence Inc|B","River City Fence, LLC.|B","Green Valley Outdoors LLC|B","Freedom Fencing LLC|B"].map(x=>{const[n,o]=x.split("|");return["interested",n,o=="B"?"Book & Close":"Never Miss a Lead",o=="B"?1497:697,"2026-11-12",""]}),
+["meeting_booked","Top Ace Fences, Decks & Home Improvement","Never Miss a Lead",697,"2026-11-12",""],["meeting_booked","The Doctor Fence","Never Miss a Lead",697,"2026-11-12","Fill in discovery and draft the proposal"],
+["meeting_held","Byers Fence","Book & Close",1497,"2026-11-17","Fill in discovery and draft the proposal"],["meeting_held","On The Fence Inc","Book & Close",1497,"2026-11-13","Fill in discovery and draft the proposal"]];
+const pal=[["#dbe8fc","#1d5aa6"],["#efdaf6","#922bae"],["#e3f1d3","#376f11"],["#f8e3db","#a3461a"],["#fadcec","#ab246a"],["#ecebf0","#55535c"]];
+const h=t=>[...t].reduce((a,c)=>a+c.charCodeAt(0),0),ini=t=>t.replace(/[^A-Za-z ]/g,"").split(/\s+/).slice(0,2).map(w=>w[0]).join("").toUpperCase();
+const age=d=>Math.round((today-new Date(d))/864e5),usd=n=>"$"+n.toLocaleString("en-US");
+const card=([st,co,of,mo,up,ns])=>{const a=age(up),p=pal[h(co)%pal.length];return `<div class="card"><div class="h"><span class="av" style="background:${p[0]};color:${p[1]}">${ini(co)}</span><b>${co}</b></div><div class="o">${of}</div><div class="f"><span class="m">${usd(mo)}<em>/mo</em></span><span class="mini ${a>7?"cold":""}">${a}d</span></div>${ns?`<div class="ns"><i></i>${ns}</div>`:""}</div>`};
+let html="";Object.keys(T).forEach(k=>{const ds=D.filter(d=>d[0]==k),sum=ds.reduce((a,d)=>a+d[3],0),[n,bg,fg]=T[k];const show=k=="interested"?ds.slice(0,5):ds;
+ html+=`<div class="col"><h4><span class="tag" style="background:${bg};color:${fg}">${n}</span><span class="n">${ds.length}</span><span class="v">${ds.length?usd(sum)+"/mo":""}</span></h4>${show.map(card).join("")}${k=="interested"&&ds.length>5?`<div class="more">+ ${ds.length-5} more, untouched since Nov 12</div>`:""}${!ds.length?`<div class="empty">${k=="won"?"Your first win lands here":"Drag a deal here"}</div>`:""}</div>`});
+document.getElementById("board").innerHTML=html;
+const open=D.reduce((a,d)=>a+d[3],0),act=D.filter(d=>d[0]!="interested").reduce((a,d)=>a+d[3],0);
+document.getElementById("so").textContent=usd(open)+"/mo";document.getElementById("sa").textContent=usd(act)+"/mo";
+document.getElementById("warn").innerHTML=`23 Interested deals were created automatically on Nov 12 and haven't been touched since. They add ${usd(D.filter(d=>d[4]=="2026-11-12"&&d[0]=="interested").reduce((a,d)=>a+d[3],0))}/mo to your pipeline that isn't real.<span class="chip">Review them</span>`;
+</script></body></html>

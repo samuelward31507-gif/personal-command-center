@@ -1,0 +1,182 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Today</title>
+<style>
+@font-face{font-family:Inter;src:url(/assets/fonts/InterVariable.woff2) format("woff2");font-weight:100 900}
+:root{--ink:#0f1115;--g8:#2b2f36;--g6:#545a64;--g5:#6b717c;--g4:#959ba5;--g3:#cdd1d7;--g2:#e5e7eb;--g15:#eef0f3;--g1:#f4f5f7;--bg:#f7f8fa;
+--em:#e8622c;--em2:#fbe3d8;--em3:#fff5f0;--bl:#8b919b;--bl2:#dfe7fe;--gr:#12a150;--gr2:#dcf5e6;--rd:#d93a3a;
+--sh:0 0 0 1px rgba(15,17,21,.07),0 1px 2px rgba(15,17,21,.04),0 4px 12px -6px rgba(15,17,21,.06);--r:10px}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font:13px/1.45 Inter,system-ui,sans-serif;letter-spacing:-.005em;color:var(--ink);background:var(--bg);-webkit-font-smoothing:antialiased;font-feature-settings:"cv11","ss01","tnum"}
+.app{display:grid;grid-template-columns:224px 1fr;min-height:100vh}
+.sb{position:sticky;top:0;height:100vh;padding:12px 10px;display:flex;flex-direction:column;border-right:1px solid var(--g2);background:#fbfbfc}
+.ws{display:flex;align-items:center;gap:9px;padding:6px 8px 14px}.ws i{width:22px;height:22px;border-radius:6px;background:var(--ink);display:grid;place-items:center}.ws i img{width:12px;filter:invert(1)}.ws b{font-weight:600}
+.srch{height:30px;border-radius:7px;background:#fff;box-shadow:var(--sh);display:flex;align-items:center;gap:8px;padding:0 9px;color:var(--g4);margin:0 2px 12px;font-size:12.5px}.srch kbd{margin-left:auto;font:500 10.5px Inter;color:var(--g4)}
+.it{display:flex;align-items:center;gap:9px;height:30px;padding:0 9px;border-radius:7px;color:var(--g6);font-weight:470}
+.it svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.5}
+.it em{margin-left:auto;font-style:normal;font-size:11px;color:var(--g4)}.it em.h{color:#fff;background:var(--em);border-radius:8px;padding:0 6px;line-height:17px;font-weight:600}
+.it.on{background:#fff;color:var(--ink);font-weight:560;box-shadow:var(--sh)}
+.grp{font-size:11px;color:var(--g4);padding:14px 9px 4px;font-weight:500}
+.auto{margin-top:auto;border-radius:9px;background:#fff;box-shadow:var(--sh);padding:10px 11px;font-size:12px}
+.auto b{font-weight:600;display:flex;align-items:center;gap:7px}.auto b i{width:7px;height:7px;border-radius:50%;background:var(--gr);box-shadow:0 0 0 3px var(--gr2)}
+.auto p{color:var(--g5);margin-top:3px}
+.mn{min-width:0}
+.top{position:sticky;top:0;z-index:5;height:52px;display:flex;align-items:center;gap:10px;padding:0 28px;background:rgba(247,248,250,.85);backdrop-filter:blur(10px);border-bottom:1px solid var(--g2)}
+.crumb{color:var(--g4)}.crumb b{color:var(--ink);font-weight:560}
+.sp{margin-left:auto;display:flex;gap:8px;align-items:center}
+.btn{height:30px;padding:0 11px;border-radius:7px;display:inline-flex;align-items:center;gap:7px;font-weight:560;white-space:nowrap;background:#fff;box-shadow:var(--sh);font-size:12.5px}
+.btn.k{background:var(--ink);color:#fff;box-shadow:0 1px 2px rgba(0,0,0,.2),inset 0 1px 0 rgba(255,255,255,.12)}
+.btn kbd{font:500 10.5px Inter;opacity:.55}
+.sm{height:26px;padding:0 9px;font-size:12px;border-radius:6px}
+.wrap{padding:24px 28px 40px;display:grid;gap:16px;grid-template-columns:repeat(12,1fr)}
+.hd{grid-column:1/-1;display:flex;align-items:flex-end;gap:16px}
+.hd h1{font-size:22px;font-weight:620;letter-spacing:-.022em}
+.hd p{color:var(--g5);margin-top:2px}.hd p b{color:var(--ink);font-weight:560}
+.pill{display:inline-flex;align-items:center;gap:6px;height:22px;padding:0 8px;border-radius:6px;background:#fff;box-shadow:var(--sh);color:var(--g5);font-size:11.5px;font-weight:500}
+.range{margin-left:auto;display:flex;gap:8px}
+.seg{display:flex;padding:2px;border-radius:7px;background:var(--g15)}.seg b{height:24px;padding:0 10px;border-radius:5px;display:grid;place-items:center;font-size:12px;font-weight:500;color:var(--g5)}.seg b.on{background:#fff;color:var(--ink);box-shadow:var(--sh)}
+.c{transition:box-shadow .2s;background:#fff;}.c:hover{box-shadow:0 0 0 1px rgba(15,17,21,.1),0 8px 24px -10px rgba(15,17,21,.14)}.c{border-radius:var(--r);box-shadow:var(--sh);min-width:0}
+.ch{display:flex;align-items:center;gap:8px;padding:13px 16px 0}.ch b{font-weight:600}.ch span{color:var(--g4);font-size:12px}.ch .r{margin-left:auto;display:flex;gap:6px;align-items:center}
+/* kpis */
+.k{grid-column:span 3;padding:14px 16px 10px;position:relative}
+.k .l{color:var(--g5);font-size:12px;display:flex;align-items:center;gap:6px}
+.k .v{font-size:26px;font-weight:620;letter-spacing:-.03em;margin-top:4px;display:flex;align-items:baseline;gap:8px}
+.k .v small{font-size:13px;color:var(--g4);font-weight:500;letter-spacing:-.01em}
+.d{font-size:11.5px;font-weight:600;border-radius:5px;padding:1px 6px;letter-spacing:0}
+.d.u{color:var(--gr);background:var(--gr2)}.d.n{color:var(--rd);background:#fde6e6}.d.z{color:var(--g5);background:var(--g1)}
+.k svg{display:block;width:100%;height:38px;margin-top:6px}
+.k .f{font-size:11.5px;color:var(--g4);margin-top:4px;display:flex;justify-content:space-between}
+.tg{font-size:10.5px;font-weight:600;color:var(--em);background:var(--em3);box-shadow:inset 0 0 0 1px var(--em2);border-radius:4px;padding:0 5px;margin-left:auto}
+/* charts */
+.trend{grid-column:span 8}.trend .ch{padding-bottom:4px}.trend svg,.heat svg{display:block;width:100%}
+.lg{display:flex;gap:14px;font-size:12px;color:var(--g5)}.lg i{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:6px}
+.heat{grid-column:span 4}
+.funnel{grid-column:span 5}.pipe{grid-column:span 7}
+.do{grid-column:span 7}.cal{grid-column:span 5}
+.src{grid-column:span 7}.goal{grid-column:span 5}
+.autos{grid-column:1/-1}
+.row{display:grid;grid-template-columns:26px 1fr auto;gap:12px;align-items:center;padding:10px 16px;border-top:1px solid var(--g15)}
+.ic{width:26px;height:26px;border-radius:7px;display:grid;place-items:center;background:var(--g1);color:var(--g8)}.ic svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.6}
+.row.u .ic{background:var(--em3);color:var(--em);box-shadow:inset 0 0 0 1px var(--em2)}
+.row b{font-weight:560;display:block}.row span{font-size:12px;color:var(--g5)}.row .w{color:var(--em);font-weight:560}
+.ac{display:flex;gap:6px}
+table{width:100%;border-collapse:collapse;font-size:12.5px}
+th{text-align:left;font-weight:500;color:var(--g4);font-size:11.5px;padding:10px 16px 6px}
+td{padding:9px 16px;border-top:1px solid var(--g15)}td.n,th.n{text-align:right}
+.mini{display:inline-block;height:6px;border-radius:3px;background:var(--ink);vertical-align:middle}
+.dot{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:8px}
+.ag{display:grid;grid-template-columns:repeat(4,1fr);gap:0;margin-top:10px;border-top:1px solid var(--g15)}
+.ag div{padding:12px 16px;border-right:1px solid var(--g15)}.ag div:last-child{border:0}
+.ag b{font-weight:560;display:flex;align-items:center;gap:7px}.ag p{font-size:12px;color:var(--g5);margin-top:3px}.ag small{display:block;font-size:11.5px;color:var(--g4);margin-top:6px}
+.st{width:7px;height:7px;border-radius:50%}.st.on{background:var(--gr)}.st.nx{background:var(--em)}.st.off{background:var(--g3)}
+.trw{position:relative}
+svg text{font:500 10.5px Inter;fill:var(--g4)}
+
+/* professional pass */
+:root{--sh:none}
+body{background:#fafafa;font-size:13px}
+.c{box-shadow:none!important;border:1px solid #e8e9ec;border-radius:12px}
+.c:hover{box-shadow:none!important}
+.wrap{max-width:1400px;gap:14px;padding:28px 32px 48px}
+.hd h1{font-size:20px;font-weight:600;letter-spacing:-.02em}
+.hd p{font-size:13px}
+.pill{box-shadow:none;background:transparent;color:var(--g4);padding:0}
+.seg{background:#f1f2f4}.seg b.on{box-shadow:0 0 0 1px #e3e5e8}
+.k{grid-column:span 3;padding:16px 18px 12px}
+.kgrid{grid-column:1/-1;display:grid;grid-template-columns:repeat(4,1fr);border:1px solid #e8e9ec;border-radius:12px;background:#fff;overflow:hidden}
+.kgrid .k{border:0!important;border-radius:0!important;grid-column:auto}
+.kgrid .k:not(:nth-child(4n+1)){border-left:1px solid #eef0f2!important}
+.kgrid .k:nth-child(n+5){border-top:1px solid #eef0f2!important}
+.k .l{font-size:12.5px;color:var(--g5);font-weight:500}
+.k .v{font-size:28px;font-weight:600;letter-spacing:-.035em}
+.k .v small{font-size:12.5px}
+.d{background:none!important;padding:0;font-weight:550;font-size:12px}
+.d.u:before{content:"↑ "}.d.n:before{content:"↓ "}
+.k .l .d{margin-left:auto}
+.tg{display:none}
+.ch{padding:16px 18px 0}.ch b{font-size:13.5px;font-weight:600}.ch span{font-size:12.5px}
+.btn{box-shadow:0 0 0 1px #e3e5e8}
+.ch .btn.sm{box-shadow:none;background:none;color:var(--g5);padding:0}
+.ch .btn.sm:after{content:" →"}
+.ch .pill{display:none}
+.row{padding:11px 18px;border-top-color:#f1f2f4}
+.ic{background:#f4f5f7;box-shadow:none!important}
+.row.u .ic{background:#fff4ee;color:var(--em)}
+th{font-weight:500;padding:12px 18px 8px;border-bottom:1px solid #f1f2f4}td{padding:10px 18px;border-top-color:#f4f5f7}
+.ag div{padding:14px 18px}
+.sb{background:#fafafa}.it.on{box-shadow:0 0 0 1px #e3e5e8}
+.auto{box-shadow:0 0 0 1px #e3e5e8}
+.top{background:rgba(250,250,250,.85)}
+</style></head><body>
+<div class="app">
+<aside class="sb">
+ <div class="ws"><i><img src="/assets/home-v3/mark-small.svg" alt=""></i><b>Cinder</b></div>
+ <div class="srch"><svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="7" cy="7" r="4.5"/><path d="m10.5 10.5 3 3"/></svg>Search or ask<kbd>⌘K</kbd></div>
+ <div class="it on"><svg viewBox="0 0 16 16"><path d="M2.5 7 8 2.5 13.5 7v6.5h-11z"/></svg>Today<em class="h">6</em></div>
+ <div class="it"><svg viewBox="0 0 16 16"><path d="M5.5 2.5h2l1 3-1.5 1a7 7 0 0 0 2.5 2.5l1-1.5 3 1v2a1 1 0 0 1-1 1A10 10 0 0 1 2.5 3.5a1 1 0 0 1 1-1z"/></svg>Call mode<em>37 left</em></div>
+ <div class="it"><svg viewBox="0 0 16 16"><path d="M2.5 4h11v8h-11zM2.5 4 8 8.5 13.5 4"/></svg>Inbox<em>3</em></div>
+ <div class="it"><svg viewBox="0 0 16 16"><rect x="2.5" y="3.5" width="11" height="10" rx="1.5"/><path d="M2.5 6.5h11"/></svg>Calendar<em>3</em></div>
+ <div class="grp">Sell</div>
+ <div class="it"><svg viewBox="0 0 16 16"><path d="M2.5 3.5h3v9h-3zM6.5 3.5h3v6h-3zM10.5 3.5h3v4h-3z"/></svg>Pipeline<em>12</em></div>
+ <div class="it"><svg viewBox="0 0 16 16"><circle cx="8" cy="6" r="2.5"/><path d="M3.5 13.5c.7-2.4 2.4-3.5 4.5-3.5s3.8 1.1 4.5 3.5"/></svg>Leads<em>2,140</em></div>
+ <div class="it"><svg viewBox="0 0 16 16"><path d="M2.5 8h11M9.5 4l4 4-4 4"/></svg>Outreach</div>
+ <div class="it"><svg viewBox="0 0 16 16"><path d="M3 3.5h10v9H3zM3 6.5h10"/></svg>Content</div>
+ <div class="grp">Run</div>
+ <div class="it"><svg viewBox="0 0 16 16"><path d="M2.5 11.5 6 8l2.5 2.5 5-5"/></svg>Analytics</div>
+ <div class="it"><svg viewBox="0 0 16 16"><path d="M4 2.5h8v11l-2-1.2-2 1.2-2-1.2-2 1.2z"/></svg>Clients and money</div>
+ <div class="it"><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="5.5"/><path d="M8 5v3l2 1.5"/></svg>Automations<em>5 on</em></div>
+ <div class="it"><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="2"/><path d="M8 2v2M8 12v2M2 8h2M12 8h2"/></svg>Settings</div>
+ <div class="auto"><b><i></i>Autopilot running</b><p>Next: 6:00 AM email batch to 40 new leads</p></div>
+</aside>
+<main class="mn">
+ <div class="top"><div class="crumb">Cinder / <b>Today</b></div><div class="sp"><span class="btn">Ask Cinder<kbd>⌘K</kbd></span><span class="btn k">Start calling<kbd>C</kbd></span></div></div>
+ <div class="wrap">
+  <div class="hd"><div><h1>Evening, Sam</h1><p>63 of 100 calls. <b>2 meetings need a text before tomorrow.</b></p></div>
+   <div class="range"><span class="pill">Example business, sample data</span><div class="seg"><b>Today</b><b class="on">7 days</b><b>30 days</b><b>Quarter</b></div></div></div>
+
+  <div class="kgrid"><div class="c k"><div class="l">Calls<span class="d u">+12%</span></div><div class="v">448<small>this week</small></div><svg id="s1"></svg><div class="f"><span>Avg 89 a day</span><span>Target 100</span></div></div>
+  <div class="c k"><div class="l">Owner reach rate<span class="d u">+1.8 pts</span></div><div class="v">12.4%<small>56 owners</small></div><svg id="s2"></svg><div class="f"><span>Best: 7–9 AM</span><span>Industry ~8–10%</span></div></div>
+  <div class="c k"><div class="l">Audits booked<span class="d u">+2</span></div><div class="v">6<small>/ 8 target</small></div><svg id="s3"></svg><div class="f"><span>1 per 75 calls</span><span>11% of owners</span></div></div>
+  <div class="c k"><div class="l">Show rate<span class="d n">−9 pts</span></div><div class="v">57%<small>8 of 14</small></div><svg id="s4"></svg><div class="f"><span>Confirmed: 83% show</span><span>Unconfirmed: 25%</span></div></div>
+  <div class="c k"><div class="l">Pipeline value<span class="d u">+$1.2k</span></div><div class="v">$4,850<small>/mo if all close</small></div><svg id="s5"></svg><div class="f"><span>12 open deals</span><span>Weighted $1,310</span></div></div>
+  <div class="c k"><div class="l">Recurring revenue<span class="d z">±0</span></div><div class="v">$0<small>MRR</small></div><svg id="s6"></svg><div class="f"><span>0 clients</span><span>Goal $3,000</span></div></div>
+  <div class="c k"><div class="l">Speed to follow-up<span class="d u">−3 h</span></div><div class="v">2.4 h<small>median</small></div><svg id="s7"></svg><div class="f"><span>Info sent same day: 82%</span><span>Goal &lt; 1 h</span></div></div>
+  <div class="c k"><div class="l">Email reply rate<span class="d u">+0.6 pts</span></div><div class="v">3.1%<small>9 replies</small></div><svg id="s8"></svg><div class="f"><span>Bounce 1.4%</span><span>LinkedIn accept 31%</span></div></div></div>
+  <div class="c trend"><div class="ch"><b>Activity and results</b><span>last 30 days</span><div class="r"><div class="lg"><span><i style="background:var(--ink)"></i>Calls</span><span><i style="background:var(--bl)"></i>Owners reached</span><span><i style="background:var(--em)"></i>Audits booked</span></div></div></div><div class="trw"><svg id="tr" viewBox="0 0 800 260"></svg></div></div>
+  <div class="c heat"><div class="ch"><b>When owners pick up</b><span>reach rate by hour</span></div><svg id="hm" viewBox="0 0 380 230"></svg></div>
+
+  <div class="c funnel"><div class="ch"><b>Funnel</b><span>this month</span><div class="r"><span class="pill">Biggest drop: show-up</span></div></div><svg id="fn" viewBox="0 0 480 250"></svg></div>
+  <div class="c pipe"><div class="ch"><b>Pipeline</b><span>12 deals by stage</span><div class="r"><span class="btn sm">Open pipeline</span></div></div><svg id="pp" viewBox="0 0 680 250"></svg></div>
+
+  <div class="c do"><div class="ch" style="padding-bottom:10px"><b>Do next</b><span>6, most urgent first</span><div class="r"><div class="seg"><b class="on">All</b><b>Texts</b><b>Email</b><b>Meetings</b></div></div></div>
+   <div class="row u"><span class="ic"><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="5.5"/><path d="M8 5v3l2 1.5"/></svg></span><div><b>Did Mark show?</b><span>Audit ended 20 min ago · Ellis Fence Co.</span></div><div class="ac"><span class="btn sm">No-show</span><span class="btn k sm">Showed</span></div></div>
+   <div class="row u"><span class="ic"><svg viewBox="0 0 16 16"><path d="M2.5 4.5h11v7h-6l-3 2.5v-2.5h-2z"/></svg></span><div><b>Text Dana the join link</b><span><span class="w">Meeting in 2 h</span> · Ruiz Outdoor</span></div><div class="ac"><span class="btn k sm">Text</span></div></div>
+   <div class="row"><span class="ic"><svg viewBox="0 0 16 16"><path d="M2.5 4.5h11v7h-6l-3 2.5v-2.5h-2z"/></svg></span><div><b>Confirm Omar for Thursday</b><span>Unconfirmed meetings show 25% of the time</span></div><div class="ac"><span class="btn k sm">Text</span></div></div>
+   <div class="row"><span class="ic"><svg viewBox="0 0 16 16"><path d="M2.5 4h11v8h-11zM2.5 4 8 8.5 13.5 4"/></svg></span><div><b>Answer 2 email replies</b><span>"What would the audit cover?" · Hill Generators</span></div><div class="ac"><span class="btn sm">Open</span></div></div>
+   <div class="row"><span class="ic"><svg viewBox="0 0 16 16"><path d="M8 2.5v11M2.5 8h11"/></svg></span><div><b>Send info to Park Fencing</b><span>Asked on today's call · text is written</span></div><div class="ac"><span class="btn sm">Loom</span><span class="btn k sm">Text</span></div></div>
+   <div class="row"><span class="ic"><svg viewBox="0 0 16 16"><path d="M3 3.5h10v9H3zM3 6.5h10"/></svg></span><div><b>Post today's page post</b><span>Written, copy and post</span></div><div class="ac"><span class="btn sm">Open</span></div></div>
+  </div>
+  <div class="c cal"><div class="ch"><b>Next 48 hours</b><span>3 meetings</span></div><svg id="tl" viewBox="0 0 440 300"></svg></div>
+
+  <div class="c src"><div class="ch"><b>What's working</b><span>by lead source, this month</span></div>
+   <table><tr><th>Source</th><th class="n">Leads</th><th class="n">Reached</th><th class="n">Audits</th><th class="n">Audit rate</th><th style="width:130px"></th></tr>
+   <tr><td><span class="dot" style="background:var(--ink)"></span>Cold calls · fence</td><td class="n">820</td><td class="n">104</td><td class="n">9</td><td class="n"><b>8.7%</b></td><td><span class="mini" style="width:100%"></span></td></tr>
+   <tr><td><span class="dot" style="background:var(--bl)"></span>Cold calls · generators</td><td class="n">410</td><td class="n">47</td><td class="n">3</td><td class="n">6.4%</td><td><span class="mini" style="width:74%"></span></td></tr>
+   <tr><td><span class="dot" style="background:var(--g4)"></span>Email</td><td class="n">290</td><td class="n">9</td><td class="n">1</td><td class="n">11%</td><td><span class="mini" style="width:40%;background:var(--g3)"></span></td></tr>
+   <tr><td><span class="dot" style="background:var(--g3)"></span>LinkedIn</td><td class="n">120</td><td class="n">14</td><td class="n">1</td><td class="n">7.1%</td><td><span class="mini" style="width:30%;background:var(--g3)"></span></td></tr>
+   <tr><td><span class="dot" style="background:var(--em)"></span>Referrals</td><td class="n">2</td><td class="n">2</td><td class="n">0</td><td class="n">—</td><td><span class="mini" style="width:4%;background:var(--em)"></span></td></tr></table></div>
+  <div class="c goal"><div class="ch"><b>Move-out goal</b><span>$3,000 a month by Mar 1</span></div><svg id="gl" viewBox="0 0 440 250"></svg></div>
+
+  <div class="c autos"><div class="ch"><b>Automations</b><span>what runs without you, and what's next to automate</span><div class="r"><span class="btn sm">Manage</span></div></div>
+   <div class="ag">
+    <div><b><i class="st on"></i>Morning email batch</b><p>New leads get the first email at 6 AM</p><small>40 sent today · 9 replies this month</small></div>
+    <div><b><i class="st on"></i>Email follow-ups</b><p>Day 3 and last-try emails, stop on reply</p><small>22 queued</small></div>
+    <div><b><i class="st on"></i>Free audit reports</b><p>Built from their site when a meeting is booked</p><small>6 made this week</small></div>
+    <div><b><i class="st on"></i>No-show recovery</b><p>Reschedule email, callback task, text draft</p><small>2 recovered this month</small></div>
+    <div><b><i class="st nx"></i>Meeting texts on a timer</b><p>Confirm and join-link texts send themselves</p><small>Next to build · fixes the show-rate leak</small></div>
+    <div><b><i class="st nx"></i>Call logging from your phone</b><p>Dials, talk time and outcomes logged automatically</p><small>Next to build · needs a dialer</small></div>
+    <div><b><i class="st off"></i>Lead list refresh</b><p>New businesses scraped and scored weekly</p><small>Planned</small></div>
+    <div><b><i class="st off"></i>Weekly report</b><p>Monday numbers and what to change, to your inbox</p><small>Planned</small></div>
+   </div></div>
+ </div>
+</main></div>
+<script src="charts.js"></script>
+</body></html>

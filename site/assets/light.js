@@ -87,7 +87,20 @@ if(innerWidth<861)els=els.filter(function(e){return e.classList.contains('pt')||
 var top=document.querySelector('.top'),mine=false,run=false,snap=/[?&]snap=1/.test(location.search);
 var st=els.map(function(e){e.classList.add('sp-live');var n=e.querySelector('.pt-n');return {e:e,pt:e.classList.contains('pt'),cv:e.hasAttribute('data-cv'),c:-1,n:n,to:n?+n.getAttribute('data-to'):0,fmt:n?n.getAttribute('data-fmt'):'',last:-1}});
 function cl(x){return x<0?0:x>1?1:x}function ez(x){return x*x*(3-2*x)}
+
+/* Dec 3: hero zoom-out runs on the compositor only. No CSS variable on the section (that restyled every card each frame)
+   and no animated top (that re-laid out the page). One eased value drives transform and opacity directly. */
+var heroT=0,heroC=-1,heroRun=false,hx=null,hw=null,hdn=0;
+function heroGo(){if(!heroRun){heroRun=true;requestAnimationFrame(heroF)}}
+function heroF(){var x=document.querySelector('.hm-x.sp-live');if(!x){heroRun=false;return}
+if(!hx){hw=x.querySelector('.hm-w');hx=[].map.call(x.querySelectorAll('.hx'),function(c){return {c:c,s:c.classList.contains('hx-p')?.03:c.classList.contains('hx-n')?.1:.17,d:c.classList.contains('hx-p')?150:-150}})}
+if(heroC<0)heroC=heroT;else heroC+=(heroT-heroC)*.2;var more=Math.abs(heroT-heroC)>.0004;if(!more)heroC=heroT;
+var p=heroC,dn=p*innerHeight*.09;
+if(hw)hw.style.transform='translate3d(0,'+dn.toFixed(1)+'px,0) scale('+(1-p*.22).toFixed(4)+')';
+hx.forEach(function(h){var e=Math.max(0,Math.min(1,(p-h.s)*5));h.c.style.opacity=e.toFixed(3);h.c.style.transform='translate3d('+((1-e)*h.d).toFixed(1)+'px,'+dn.toFixed(1)+'px,0)'});
+heroRun=more;if(more)requestAnimationFrame(heroF)}
 function f(){var vh=innerHeight,pin=null,more=false;st.forEach(function(s){var r=s.e.getBoundingClientRect(),t=cl(-r.top/Math.max(1,r.height-vh-(s.cv?vh*.7:0)));
+if(!s.pt&&s.e.classList.contains('hm-x')&&innerWidth>860){heroT=t;heroGo();return}
 if(!s.pt){s.e.style.setProperty('--p',t.toFixed(4));if(s.ck===undefined)s.ck=s.e.querySelector('[data-clock]');if(s.ck){var ab=s.ck.getAttribute('data-clock').split(','),mm=Math.round(+ab[0]+(ab[1]-ab[0])*Math.min(1,t/(+ab[2]||1))),hh=Math.floor(mm/60)%24,tx=((hh+11)%12+1)+':'+('0'+mm%60).slice(-2)+(hh<12?' AM':' PM');if(s.ck.textContent!==tx)s.ck.textContent=tx}return}
 if(s.c<0||snap)s.c=t;else{s.c+=(t-s.c)*.16;if(Math.abs(t-s.c)<.0005)s.c=t;else more=true}
 var p=s.c,a=ez(cl(p/.42)),g=cl((p-.46)/.36),k=g>=1?1:(Math.pow(40,g)-1)/39,y=s.e.style;

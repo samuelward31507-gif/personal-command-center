@@ -1,0 +1,28 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+@font-face{font-family:Inter;src:url(/assets/fonts/InterVariable.woff2) format("woff2");font-weight:100 900}
+body{margin:0;font-family:Inter;background:#fff}
+.shell{display:grid;grid-template-columns:232px 1fr;min-height:100vh}
+.side{border-right:1px solid #e6e7ea;padding:12px 10px;font:500 13px Inter;color:#5c5e63;background:#fbfbfb}
+.ws{display:flex;align-items:center;gap:8px;padding:4px 8px 12px;color:#1c1d1f;font-weight:600}
+.ws i{width:22px;height:22px;border-radius:6px;background:#1c1d1f;display:grid;place-items:center}.ws i img{width:12px;filter:invert(1)}
+.qa{height:30px;border:1px solid #e6e7ea;border-radius:7px;background:#fff;display:flex;align-items:center;padding:0 9px;color:#a0a2a7;margin-bottom:10px}
+.qa kbd{margin-left:auto;font:500 11px Inter}
+.it{height:30px;display:flex;align-items:center;gap:9px;padding:0 8px;border-radius:6px}
+.it.on{background:#f0f0f2;color:#1c1d1f}
+.it .tl{width:18px;height:18px;border-radius:5px;display:grid;place-items:center}
+.it svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.6}
+.gp{font-size:12px;color:#a0a2a7;padding:14px 8px 4px}
+</style></head><body><div class="shell">
+<aside class="side"><div class="ws"><i><img src="/assets/home-v3/mark-small.svg"></i>Cinder</div><div class="qa">Quick actions<kbd>⌘K</kbd></div>
+<div class="it"><svg viewBox="0 0 16 16"><path d="M2.5 7 8 2.5 13.5 7v6.5h-11z"/></svg>Today</div>
+<div class="it"><svg viewBox="0 0 16 16"><path d="M5.5 2.5h2l1 3-1.5 1a7 7 0 0 0 2.5 2.5l1-1.5 3 1v2a1 1 0 0 1-1 1A10 10 0 0 1 2.5 3.5a1 1 0 0 1 1-1z"/></svg>Call</div>
+<div class="it"><svg viewBox="0 0 16 16"><path d="M2.5 8h11M9.5 4l4 4-4 4"/></svg>Outreach</div>
+<div class="it"><svg viewBox="0 0 16 16"><rect x="2.5" y="3.5" width="11" height="10" rx="1.5"/><path d="M2.5 6.5h11"/></svg>Calendar</div>
+<div class="it on"><svg viewBox="0 0 16 16"><path d="M2.5 11.5 6 8l2.5 2.5 5-5"/></svg>Analytics</div>
+<div class="gp">Records</div>
+<div class="it"><span class="tl" style="background:#dbe8fc;color:#1d5aa6">P</span>Prospects</div>
+<div class="it"><span class="tl" style="background:#f8e3db;color:#a3461a">$</span>Deals</div>
+<div class="it"><span class="tl" style="background:#efdaf6;color:#922bae">C</span>Clients</div>
+<div class="it"><span class="tl" style="background:#e3f1d3;color:#376f11">M</span>Money</div>
+</aside><main id="m"></main></div>
+<script src="data.js"></script><script src="render.js"></script></body></html>

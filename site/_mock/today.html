@@ -1,0 +1,183 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Today</title>
+<style>
+@font-face{font-family:Inter;src:url(/assets/fonts/InterVariable.woff2) format("woff2");font-weight:100 900}
+:root{--ink:#1c1d1f;--g7:#3a3d42;--g5:#62666d;--g4:#8b8f96;--g3:#c9ccd1;--g2:#e6e8eb;--g1:#f2f3f5;--g05:#f8f9fa;--ember:#e0602f;--ember-t:#fdf1ec;--ember-x:#b3461c;--green:#15803d;
+ --line:1px solid var(--g2);--sh:0 0 0 1px rgba(16,18,22,.06),0 1px 2px rgba(16,18,22,.04),0 8px 24px -12px rgba(16,18,22,.12);--e:cubic-bezier(.2,0,0,1)}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font:13.5px/1.45 Inter,system-ui,sans-serif;letter-spacing:-.006em;color:var(--ink);background:#eceef0;-webkit-font-smoothing:antialiased;font-feature-settings:"cv11","ss01","tnum"}
+.app{position:fixed;inset:10px;border-radius:14px;background:#fff;box-shadow:0 0 0 1px rgba(16,18,22,.06),0 20px 50px -30px rgba(16,18,22,.25);display:grid;grid-template-columns:236px 1fr;overflow:hidden}
+/* sidebar */
+.sb{background:var(--g05);border-right:var(--line);display:flex;flex-direction:column;padding:14px 10px}
+.ws{display:flex;align-items:center;gap:10px;padding:4px 8px 16px}
+.ws i{width:24px;height:24px;border-radius:7px;background:var(--ink);display:grid;place-items:center}.ws i img{width:13px;filter:invert(1)}
+.ws b{font-weight:600}.ws span{margin-left:auto;color:var(--g4);font-size:12px}
+.srch{height:32px;border-radius:8px;background:#fff;box-shadow:0 0 0 1px var(--g2);display:flex;align-items:center;gap:8px;padding:0 10px;color:var(--g4);margin:0 2px 14px}
+.srch kbd{margin-left:auto;font:500 11px Inter;box-shadow:inset 0 0 0 1px var(--g2);border-radius:4px;padding:1px 5px;color:var(--g4)}
+.it{display:flex;align-items:center;gap:10px;height:32px;padding:0 10px;border-radius:8px;color:var(--g5);font-weight:450}
+.it svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.5;flex:none}
+.it em{margin-left:auto;font-style:normal;font-size:11.5px;color:var(--g4);font-weight:500}
+.it em.hot{color:#fff;background:var(--ember);border-radius:9px;padding:0 6px;line-height:18px}
+.it.on{background:#fff;color:var(--ink);font-weight:550;box-shadow:0 0 0 1px var(--g2),0 1px 2px rgba(16,18,22,.05)}
+.grp{font-size:11.5px;color:var(--g4);padding:14px 10px 4px;font-weight:500}
+.me{margin-top:auto;display:flex;align-items:center;gap:10px;padding:10px;border-top:var(--line)}
+.me i{width:28px;height:28px;border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center;font:600 11px Inter;font-style:normal}
+.me b{display:block;font-weight:550}.me span{font-size:12px;color:var(--g4)}
+/* main */
+.mn{overflow:hidden;display:flex;flex-direction:column}
+.top{height:56px;flex:none;display:flex;align-items:center;gap:10px;padding:0 28px;border-bottom:var(--line)}
+.crumb{display:flex;gap:7px;color:var(--g4)}.crumb b{color:var(--ink);font-weight:550}
+.top .sp{margin-left:auto;display:flex;gap:8px;align-items:center}
+.btn{height:32px;padding:0 12px;border-radius:8px;display:inline-flex;align-items:center;gap:8px;font-weight:550;white-space:nowrap}
+.btn.k{background:var(--ink);color:#fff}.btn.o{box-shadow:inset 0 0 0 1px var(--g2);background:#fff}
+.btn kbd{font:500 11px Inter;opacity:.6;border-radius:4px;padding:0 5px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.3)}
+.btn.o kbd{box-shadow:inset 0 0 0 1px var(--g2)}
+.sm{height:28px;padding:0 10px;border-radius:7px;font-size:12.5px}
+.body{flex:1;overflow:auto;align-content:start;padding:26px 28px;display:grid;grid-template-columns:1fr 360px;grid-template-rows:auto auto auto;gap:20px}
+.hi{grid-column:1/3;display:flex;align-items:flex-end;gap:24px}
+.hi h1{font-size:26px;font-weight:600;letter-spacing:-.025em;line-height:1.15}
+.hi p{color:var(--g5);margin-top:4px}
+.hi p b{color:var(--ink);font-weight:550}
+.tag{display:inline-flex;align-items:center;gap:6px;height:22px;padding:0 8px;border-radius:6px;background:var(--g1);color:var(--g5);font-size:11.5px;font-weight:500}
+.tag:before{content:"";width:6px;height:6px;border-radius:50%;background:var(--g4)}
+.hi .tag{margin-left:auto;margin-bottom:4px}
+/* kpi strip */
+.kp{grid-column:1/3;display:grid;grid-template-columns:1.6fr 1fr 1fr 1fr 1fr;border-radius:12px;box-shadow:inset 0 0 0 1px var(--g2)}
+.kc{padding:16px 18px}.kc+.kc{border-left:var(--line)}
+.kc p{color:var(--g5);font-size:12.5px;display:flex;justify-content:space-between}
+.kc b{display:block;font-size:26px;font-weight:600;letter-spacing:-.03em;margin-top:4px;line-height:1.1}
+.kc b small{font-size:15px;color:var(--g4);font-weight:500;letter-spacing:-.01em}
+.kc .sub{font-size:12px;color:var(--g4);margin-top:3px}
+.kc .sub.up{color:var(--green)}
+.pb{height:6px;border-radius:3px;background:var(--g1);margin-top:12px;overflow:hidden;position:relative}
+.pb i{position:absolute;left:0;top:0;bottom:0;border-radius:3px;background:var(--ink)}
+.ticks{display:flex;justify-content:space-between;font-size:11px;color:var(--g4);margin-top:6px}
+/* panels */
+.pn{flex:none;border-radius:12px;box-shadow:inset 0 0 0 1px var(--g2);display:flex;flex-direction:column;overflow:hidden;min-height:0}
+.ph{display:flex;align-items:center;gap:8px;padding:14px 18px;border-bottom:var(--line)}
+.ph b{font-weight:600}.ph span{color:var(--g4)}.ph .r{margin-left:auto;display:flex;gap:6px;align-items:center}
+.seg{display:flex;gap:2px;padding:3px;border-radius:8px;background:var(--g1)}
+.seg b{height:24px;padding:0 10px;border-radius:6px;display:grid;place-items:center;font-size:12px;font-weight:500;color:var(--g5)}
+.seg b.on{background:#fff;color:var(--ink);box-shadow:0 0 0 1px var(--g2),0 1px 2px rgba(16,18,22,.06)}
+.left{display:grid;grid-template-rows:auto auto;align-content:start;gap:20px;min-height:0}
+/* do next */
+.row{display:grid;grid-template-columns:28px 1fr auto;align-items:center;gap:14px;padding:12px 18px;border-bottom:var(--line)}
+.row:last-child{border-bottom:0}
+.ic{width:28px;height:28px;border-radius:8px;display:grid;place-items:center;background:var(--g1);color:var(--g7)}
+.ic svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.6}
+.row.urg .ic{background:var(--ember-t);color:var(--ember-x)}
+.row b{font-weight:550;display:block}.row span{color:var(--g5);font-size:12.5px}
+.row .when{color:var(--ember-x);font-weight:500}
+.acts{display:flex;gap:6px}
+.row.fst{background:linear-gradient(90deg,var(--g05),#fff 70%)}
+/* week chart */
+.wk{padding:16px 18px 14px}
+.bars{display:grid;grid-template-columns:repeat(7,1fr);gap:14px;height:110px;align-items:end;position:relative;margin-top:6px}
+.bars:before{content:"";position:absolute;left:0;right:0;bottom:calc(100% * .78);border-top:1px dashed var(--g3)}
+.bars .tl{position:absolute;right:0;bottom:calc(100% * .78 + 4px);font-size:11px;color:var(--g4)}
+.bar{border-radius:5px 5px 2px 2px;background:var(--ink);position:relative}
+.bar.lo{background:var(--g3)}.bar.now{background:var(--ember)}
+.bar.fut{background:repeating-linear-gradient(135deg,var(--g1) 0 4px,#fff 4px 8px);box-shadow:inset 0 0 0 1px var(--g2)}
+.bar u{position:absolute;top:-18px;left:0;right:0;text-align:center;text-decoration:none;font-size:11px;color:var(--g5);font-weight:500}
+.days{display:grid;grid-template-columns:repeat(7,1fr);gap:14px;margin-top:8px;font-size:11.5px;color:var(--g4);text-align:center}
+.days .on{color:var(--ink);font-weight:550}
+.legend{display:flex;gap:16px;font-size:12px;color:var(--g5);margin-left:auto}
+.legend i{display:inline-block;width:8px;height:8px;border-radius:2px;background:var(--ink);margin-right:6px;vertical-align:0}
+/* right column */
+.right{display:flex;flex-direction:column;gap:20px;min-height:0}
+.mt{padding:6px 0}
+.m{display:grid;grid-template-columns:54px 1fr;gap:12px;padding:10px 18px;position:relative}
+.m time{font-weight:550;font-size:12.5px}.m time small{display:block;color:var(--g4);font-weight:400;font-size:11.5px}
+.m .c{border-left:2px solid var(--g2);padding-left:12px}
+.m .c b{font-weight:550;display:block}.m .c span{font-size:12.5px;color:var(--g5)}
+.m.nx .c{border-left-color:var(--ink)}
+.steps{display:flex;gap:4px;margin-top:8px}.steps i{height:4px;flex:1;border-radius:2px;background:var(--g2)}.steps i.d{background:var(--ink)}.steps i.n{background:var(--ember)}
+.step-l{font-size:11.5px;color:var(--g4);margin-top:5px}
+.goal{padding:16px 18px}
+.goal .big{display:flex;align-items:baseline;gap:8px}
+.goal .big b{font-size:26px;font-weight:600;letter-spacing:-.03em}.goal .big span{color:var(--g4)}
+.gbar{height:10px;border-radius:5px;background:var(--g1);margin:12px 0 8px;position:relative;overflow:hidden}
+.gbar i{position:absolute;top:0;bottom:0;left:0;border-radius:5px}
+.gbar .a{background:var(--ink)}.gbar .x{background:repeating-linear-gradient(135deg,var(--g3) 0 3px,var(--g1) 3px 6px)}
+.gl{display:flex;justify-content:space-between;font-size:12px;color:var(--g5)}
+.need{margin-top:14px;display:grid;gap:8px}
+.need div{display:flex;justify-content:space-between;font-size:12.5px;padding-top:8px;border-top:var(--line)}
+.need div span{color:var(--g5)}.need div b{font-weight:550}
+/* funnel */
+.fn{padding:14px 18px 16px}
+.fr{display:grid;grid-template-columns:92px 1fr 44px 52px;align-items:center;gap:10px;font-size:12.5px;padding:5px 0}
+.fr span{color:var(--g5)}.fr b{text-align:right;font-weight:550}.fr em{font-style:normal;text-align:right;color:var(--g4);font-size:12px}
+.fr .t{height:8px;border-radius:4px;background:var(--g1);overflow:hidden}.fr .t i{display:block;height:100%;border-radius:4px;background:var(--ink)}
+.fr.weak em{color:var(--ember-x);font-weight:500}
+</style></head><body>
+<div class="app">
+<aside class="sb">
+  <div class="ws"><i><img src="/assets/home-v3/mark-small.svg" alt=""></i><b>Cinder</b><span>&#8964;</span></div>
+  <div class="srch"><svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="7" cy="7" r="4.5"/><path d="m10.5 10.5 3 3"/></svg>Search or ask<kbd>&#8984;K</kbd></div>
+  <div class="it on"><svg viewBox="0 0 16 16"><path d="M2.5 7 8 2.5 13.5 7v6.5h-11z"/></svg>Today<em class="hot">6</em></div>
+  <div class="it"><svg viewBox="0 0 16 16"><path d="M5.5 2.5h2l1 3-1.5 1a7 7 0 0 0 2.5 2.5l1-1.5 3 1v2a1 1 0 0 1-1 1A10 10 0 0 1 2.5 3.5a1 1 0 0 1 1-1z"/></svg>Call mode<em>37 left</em></div>
+  <div class="it"><svg viewBox="0 0 16 16"><path d="M2.5 4h11v8h-11zM2.5 4 8 8.5 13.5 4"/></svg>Inbox<em>3</em></div>
+  <div class="it"><svg viewBox="0 0 16 16"><rect x="2.5" y="3.5" width="11" height="10" rx="1.5"/><path d="M2.5 6.5h11M5.5 2v3M10.5 2v3"/></svg>Calendar</div>
+  <div class="grp">Sell</div>
+  <div class="it"><svg viewBox="0 0 16 16"><path d="M2.5 3.5h3v9h-3zM6.5 3.5h3v6h-3zM10.5 3.5h3v4h-3z"/></svg>Pipeline<em>12</em></div>
+  <div class="it"><svg viewBox="0 0 16 16"><circle cx="8" cy="6" r="2.5"/><path d="M3.5 13.5c.7-2.4 2.4-3.5 4.5-3.5s3.8 1.1 4.5 3.5"/></svg>Contacts</div>
+  <div class="it"><svg viewBox="0 0 16 16"><path d="M2.5 8h11M9.5 4l4 4-4 4"/></svg>Outreach</div>
+  <div class="it"><svg viewBox="0 0 16 16"><path d="M3 3.5h10v9H3zM3 6.5h10"/></svg>Content</div>
+  <div class="grp">Run</div>
+  <div class="it"><svg viewBox="0 0 16 16"><path d="M2.5 11.5 6 8l2.5 2.5 5-5"/></svg>Numbers</div>
+  <div class="it"><svg viewBox="0 0 16 16"><path d="M4 2.5h8v11l-2-1.2-2 1.2-2-1.2-2 1.2z"/></svg>Clients and money</div>
+  <div class="it"><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="2"/><path d="M8 2v2M8 12v2M2 8h2M12 8h2M3.8 3.8l1.4 1.4M10.8 10.8l1.4 1.4M3.8 12.2l1.4-1.4M10.8 5.2l1.4-1.4"/></svg>Settings</div>
+  <div class="me"><i>SW</i><div><b>Sam Ward</b><span>Cinder Revenue</span></div></div>
+</aside>
+<main class="mn">
+  <div class="top"><div class="crumb"><span>Cinder</span><span>/</span><b>Today</b></div>
+    <div class="sp"><span class="btn o">Ask Cinder<kbd>&#8984;K</kbd></span><span class="btn k">Start calling<kbd>C</kbd></span></div></div>
+  <div class="body">
+    <div class="hi"><div><h1>Evening, Sam.</h1><p>63 calls in, 37 to go. <b>2 people are waiting on a text from you.</b></p></div><span class="tag">Sample data</span></div>
+
+    <div class="kp">
+      <div class="kc"><p><span>Calls today</span><span>63 / 100</span></p><b>63 <small>calls</small></b><div class="pb"><i style="width:63%"></i></div><div class="ticks"><span>8 AM</span><span>12 PM</span><span>4 PM</span><span>8 PM</span></div></div>
+      <div class="kc"><p>Conversations</p><b>9</b><div class="sub">14% of calls reached the owner</div></div>
+      <div class="kc"><p>Audits booked</p><b>2</b><div class="sub up">Best day this week</div></div>
+      <div class="kc"><p>This week</p><b>4 <small>/ 8</small></b><div class="sub">meetings booked toward your target</div></div>
+      <div class="kc"><p>Streak</p><b>6 <small>days</small></b><div class="sub">hitting 100 calls</div></div>
+    </div>
+
+    <div class="left">
+      <div class="pn">
+        <div class="ph"><b>Do next</b><span>6 things, most urgent first</span><div class="r"><div class="seg"><b class="on">All</b><b>Texts</b><b>Email</b><b>Meetings</b></div></div></div>
+        <div class="row urg fst"><span class="ic"><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="5.5"/><path d="M8 5v3l2 1.5"/></svg></span><div><b>Did Mark Ellis show?</b><span>Audit call ended 20 minutes ago &middot; Ellis Fence Co.</span></div><div class="acts"><span class="btn o sm">No-show</span><span class="btn k sm">Showed</span></div></div>
+        <div class="row urg"><span class="ic"><svg viewBox="0 0 16 16"><path d="M2.5 4.5h11v7h-6l-3 2.5v-2.5h-2z"/></svg></span><div><b>Text Dana the join link</b><span><span class="when">Meeting in 2 hours</span> &middot; Ruiz Outdoor</span></div><div class="acts"><span class="btn k sm">Text</span></div></div>
+        <div class="row"><span class="ic"><svg viewBox="0 0 16 16"><path d="M2.5 4h11v8h-11zM2.5 4 8 8.5 13.5 4"/></svg></span><div><b>Answer 2 email replies</b><span>&ldquo;What would the audit cover for us?&rdquo; &middot; Hill Generators</span></div><div class="acts"><span class="btn o sm">Open</span></div></div>
+        <div class="row"><span class="ic"><svg viewBox="0 0 16 16"><path d="M2.5 4.5h11v7h-6l-3 2.5v-2.5h-2z"/></svg></span><div><b>Send info to Park Fencing</b><span>Asked for info on today&rsquo;s call &middot; text is written</span></div><div class="acts"><span class="btn o sm">Loom</span><span class="btn k sm">Text</span></div></div>
+        <div class="row"><span class="ic"><svg viewBox="0 0 16 16"><path d="M8 2.5v11M2.5 8h11"/></svg></span><div><b>Follow up with Brandt Power</b><span>Day 2 follow-up &middot; info sent Monday</span></div><div class="acts"><span class="btn k sm">Text</span></div></div>
+        <div class="row"><span class="ic"><svg viewBox="0 0 16 16"><path d="M3 3.5h10v9H3zM3 6.5h10"/></svg></span><div><b>Post today&rsquo;s page post</b><span>Facebook and Instagram &middot; it&rsquo;s written, copy and post</span></div><div class="acts"><span class="btn o sm">Open</span></div></div>
+      </div>
+      <div class="pn wk"><div style="display:flex;align-items:center"><b style="font-weight:600">Calls this week</b><div class="legend"><span><i></i>Hit 100</span><span><i style="background:var(--g3)"></i>Under</span></div></div>
+        <div class="bars"><span class="tl">100</span>
+          <div class="bar" style="height:84%"><u>108</u></div><div class="bar" style="height:79%"><u>101</u></div><div class="bar lo" style="height:56%"><u>72</u></div><div class="bar" style="height:81%"><u>104</u></div><div class="bar now" style="height:49%"><u>63</u></div><div class="bar fut" style="height:78%"></div><div class="bar fut" style="height:0%"></div></div>
+        <div class="days"><span>Fri</span><span>Sat</span><span>Mon</span><span>Tue</span><span class="on">Today</span><span>Thu</span><span>Fri</span></div></div>
+    </div>
+
+    <div class="right">
+      <div class="pn"><div class="ph"><b>Coming up</b><span>next 48 hours</span></div><div class="mt">
+        <div class="m nx"><time>6:30<small>PM</small></time><div class="c"><b>Dana Ruiz &middot; Ruiz Outdoor</b><span>Free audit, 15 min</span><div class="steps"><i class="d"></i><i class="d"></i><i class="d"></i><i class="n"></i><i></i></div><div class="step-l">Booked, audit sent, confirmed &middot; join link next</div></div></div>
+        <div class="m"><time>10:00<small>Thu</small></time><div class="c"><b>Omar Diaz &middot; Diaz Fence</b><span>Free audit, 15 min</span><div class="steps"><i class="d"></i><i class="d"></i><i></i><i></i><i></i></div><div class="step-l">Booked, audit sent &middot; confirm tomorrow</div></div></div>
+        <div class="m"><time>2:00<small>Thu</small></time><div class="c"><b>Jen Park &middot; Park Fencing</b><span>Walkthrough of findings</span><div class="steps"><i class="d"></i><i></i><i></i><i></i><i></i></div><div class="step-l">Booked &middot; send the audit tonight</div></div></div>
+      </div></div>
+      <div class="pn goal"><div style="display:flex;justify-content:space-between"><b style="font-weight:600">Move-out goal</b><span class="tag" style="height:20px">by Mar 1</span></div>
+        <div class="big"><b>$0</b><span>of $3,000 a month</span></div>
+        <div class="gbar"><i class="x" style="width:22%"></i><i class="a" style="width:0%"></i></div>
+        <div class="gl"><span>$650 likely from open deals</span><span>89 days left</span></div>
+        <div class="need"><div><span>Clients needed at your average deal</span><b>3</b></div><div><span>Audits to book, at your close rate</span><b>12</b></div></div></div>
+      <div class="pn fn"><b style="font-weight:600">This month&rsquo;s funnel</b>
+        <div style="margin-top:10px">
+        <div class="fr"><span>Calls</span><div class="t"><i style="width:100%"></i></div><b>1,412</b><em></em></div>
+        <div class="fr"><span>Owner reached</span><div class="t"><i style="width:34%"></i></div><b>176</b><em>12%</em></div>
+        <div class="fr"><span>Audits booked</span><div class="t"><i style="width:9%"></i></div><b>14</b><em>8%</em></div>
+        <div class="fr weak"><span>Showed up</span><div class="t"><i style="width:6%"></i></div><b>8</b><em>57%</em></div>
+        <div class="fr"><span>Won</span><div class="t"><i style="width:1%"></i></div><b>0</b><em>0%</em></div></div></div>
+    </div>
+  </div>
+</main>
+</div>
+</body></html>

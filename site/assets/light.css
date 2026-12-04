@@ -790,3 +790,6 @@ table{font-size:13px}th:nth-child(3),td:nth-child(3){display:none}td.n,th:nth-ch
 .bk2-i{padding:56px var(--pad) 48px}.bk2 iframe{height:680px}
 .lg-r{gap:9px;padding:0 12px}.lg-r em{font-size:11.5px;padding:0 7px}
 }
+
+/* Dec 3: hero zoom-out driven by JS transforms (see light.js heroF); cards no longer move by top. */
+@media (min-width:861px){.hm-x.sp-live{--dn:0px}.hm-x.sp-live .hm-w{will-change:transform}.hm-x.sp-live .hx{will-change:transform,opacity;opacity:0}}
