@@ -365,3 +365,26 @@ html body .calendar-page .cal-tg-dayhead.is-today, html body .calendar-page .cal
 html body .calendar-page .cal-tg-col.is-today { background: rgba(38, 109, 240, .025) !important; }
 html body .calendar-page .cal-tg-dayhead.is-today .cal-tg-dow { color: var(--k-blue) !important; }
 html body .calendar-page :is(.cal-btn-primary, .calendar-primary):hover { background: var(--k-blue-ink); border-color: var(--k-blue-ink); }
+
+/* Dec 3 (approved mockup): week strip, calmer events, new-event panel instead of a pop-up. */
+.calendar-page .cal-week{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border:1px solid #ececee;border-radius:12px;background:#fff;margin:0 0 12px;overflow:hidden}
+.calendar-page .cal-week>div{padding:12px 18px;border-right:1px solid #ececee;min-width:0;display:flex;flex-direction:column;gap:2px}
+.calendar-page .cal-week>div:last-child{border-right:0}
+.calendar-page .cal-week span{font-size:12px;color:#75777c}
+.calendar-page .cal-week b{font-size:20px;font-weight:600;letter-spacing:-.02em;color:#1c1d1f}
+.calendar-page .cal-week b small{font-size:12.5px;font-weight:500;color:#a0a2a7}
+.calendar-page .cal-week .cal-wnext{font-size:14px;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.calendar-page .cal-wbar{display:block;height:4px;background:#f0f0f2;border-radius:3px;margin-top:6px;overflow:hidden}
+.calendar-page .cal-wbar u{display:block;height:100%;background:#1c1d1f;border-radius:3px}
+@media(max-width:800px){.calendar-page .cal-week{grid-template-columns:repeat(2,1fr)}}
+/* New event: a panel on the right, the calendar stays in view */
+.calendar-backdrop{background:transparent!important;backdrop-filter:none!important;pointer-events:none;justify-content:flex-end!important;align-items:stretch!important;padding:0!important}
+.calendar-backdrop .calendar-modal{pointer-events:auto;width:min(400px,100vw)!important;max-width:none!important;height:100vh;max-height:none!important;border-radius:0!important;margin:0!important;border-left:1px solid #ececee;box-shadow:-12px 0 32px -16px rgba(28,29,31,.18)!important;overflow:auto;animation:cal-panel-in .18s ease-out}
+.calendar-backdrop .calendar-eyebrow{display:none}
+@keyframes cal-panel-in{from{transform:translateX(24px);opacity:0}to{transform:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){.calendar-backdrop .calendar-modal{animation:none}}
+/* Calmer events: audits solid ink so they stand out, calls white cards, the rest quiet grey. */
+html body .calendar-page.calendar-page .tone-meet { --t-bg-l: #1c1d1f; --t-ink-l: #ffffff; --t-edge: #1c1d1f; --t-dot: #1c1d1f; }
+html body .calendar-page.calendar-page .tone-call { --t-bg-l: #ffffff; --t-ink-l: #1c1d1f; --t-edge: #c9cbd0; --t-dot: #75777c; }
+html body .calendar-page.calendar-page .tone-focus, html body .calendar-page.calendar-page .tone-personal { --t-bg-l: #f4f4f5; --t-ink-l: #3d3f43; --t-edge: #c9cbd0; --t-dot: #a0a2a7; }
+html body .calendar-page.calendar-page .tone-call.cal-block:not(.is-routine) { box-shadow: inset 0 0 0 1px #d9dadf !important; }

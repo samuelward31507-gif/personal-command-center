@@ -95,6 +95,17 @@ export default function CalendarPage(){
      <button type="button" className="cal-btn cal-btn-primary" onClick={()=>startNew(anchor)}><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>New event</button>
     </div>
    </div>
+   {(()=>{const wkStart=startOfWeek(anchor),wkEnd=addDays(wkStart,7);const inWeek=events.filter(e=>e.status!=="cancelled"&&new Date(e.startsAt)>=wkStart&&new Date(e.startsAt)<wkEnd);
+    const audits=inWeek.filter(e=>e.type==="meeting").length;const dialMins=Array.from({length:7},(_,k)=>routineFor(addDays(wkStart,k))).flat().filter(b=>b.kind==="dial").reduce((n,b)=>n+(b.endsAt.getTime()-b.startsAt.getTime())/60000,0);
+    const blocks=Array.from({length:7},(_,k)=>routineFor(addDays(wkStart,k))).flat().filter(b=>b.kind==="dial");const doneBlocks=blocks.filter(b=>b.endsAt.getTime()<Date.now()).length;
+    const due=tasks.filter(t=>t.dueAt&&!["done","cancelled"].includes(t.status)&&new Date(t.dueAt)>=wkStart&&new Date(t.dueAt)<wkEnd).length;
+    const nx=events.filter(e=>e.status!=="cancelled"&&e.type==="meeting"&&new Date(e.endsAt).getTime()>Date.now()).sort((a,b)=>a.startsAt.localeCompare(b.startsAt))[0];
+    return <div className="cal-week" aria-label="This week">
+     <div><span>Audits this week</span><b>{audits}<small> of {WEEKLY_MEETING_TARGET}</small></b><i className="cal-wbar"><u style={{width:Math.min(100,audits/WEEKLY_MEETING_TARGET*100)+"%"}}/></i></div>
+     <div><span>Call blocks done</span><b>{doneBlocks}<small> of {blocks.length} · {Math.round(dialMins/60*10)/10} hrs</small></b><i className="cal-wbar"><u style={{width:(blocks.length?doneBlocks/blocks.length*100:0)+"%"}}/></i></div>
+     <div><span>Follow-ups due</span><b>{due}<small> this week</small></b></div>
+     <div><span>Next audit</span><b className="cal-wnext">{nx?new Date(nx.startsAt).toLocaleString(undefined,{weekday:"short",hour:"numeric",minute:"2-digit"})+" · "+(nx.title):"None booked"}</b></div>
+    </div>;})()}
    <CalendarViews view={view} days={days} anchor={anchor} eventsOn={eventsOn} followUpsOn={d=>tasksOn(d).length} onEdit={startEdit} onNew={at=>startNew(at,true)} onOpenDay={d=>{setAnchor(d);setView("day")}}/>
   </section>
   <div className="cal-rail">
