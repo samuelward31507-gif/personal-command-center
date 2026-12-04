@@ -21,7 +21,7 @@ type Props = {
 // crm/section-tabs.tsx), so Email drafts, Channels, Write a message and Follow-ups are all "Outreach"; Lead finder and
 // Research live under Prospects; Delivery and Reports under Clients; Content under Numbers. Ask Cinder is Quick actions.
 const daily = [["needs-you", "Today", "sun", "/crm/needs-you"], ["call", "Call", "phone", "/crm/call"], ["outreach", "Outreach", "send", "/crm/mailbox"],
-  ["calendar", "Calendar", "calendar", "/crm/calendar"], ["funnel", "Numbers", "chart", "/crm/funnel"]] as const;
+  ["calendar", "Calendar", "calendar", "/crm/calendar"], ["funnel", "Numbers", "chart", "/crm/funnel"], ["automations", "Automations", "bolt", "/crm/automations"]] as const;
 // Records: [key, label, tile glyph, href, tile color]
 const records = [["contacts", "Prospects", "person", "/crm", "var(--k-blue)"], ["pipeline", "Deals", "dollar", "/crm/pipeline", "var(--k-series-8)"],
   ["client-success", "Clients", "check", "/crm/client-success", "var(--k-series-4)"], ["finance", "Money", "cash", "/crm/finance", "var(--k-green)"]] as const;
