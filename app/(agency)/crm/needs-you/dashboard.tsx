@@ -370,7 +370,15 @@ export default function Dashboard() {
   const askHref = (q: string) => `/crm/ask?q=${encodeURIComponent(q)}`;
   const shownDrafts = allTodo ? drafts : drafts.slice(0, 5);
   kb.current = { n: shownDrafts.length, open: i => { const h = shownDrafts[i]?.href; if (h) window.location.href = h; } };
-  const clientDecision = alerts.find(a => a.kind === "approval" || a.kind === "guarantee");
+  const [area, setArea] = useState("All");
+  const [showAll, setShowAll] = useState(false);
+  const attention = alerts.map(alert => ({
+    ...alert,
+    area: ["billing", "renewal"].includes(alert.kind) ? "Accounts" : ["report_open", "upsell"].includes(alert.kind) ? "Sales" : "Delivery",
+  }));
+  const visibleAlerts = attention.filter(alert => area === "All" || alert.area === area);
+  const stages = (b?.pipeline ?? []).filter(stage => stage.deals > 0);
+  const totalDeals = stages.reduce((n, stage) => n + stage.deals, 0);
   const followUp = drafts.find(d => d.name && d.href.startsWith("/"));
   // The live line: who's waiting on you, what Grok just did, or how the dials are going.
   const liveItems: { who: string; what: string; when: string }[] = [
@@ -393,20 +401,25 @@ export default function Dashboard() {
       <span className="co-vw is-quiet">Agency workspace</span>
       <div className="co-r"><Link className="co-b" href="/crm/ask">Ask Cinder</Link><Link className="co-b is-p" href="/crm/call">Start calling</Link></div>
     </header>
-    <section className="day-cover" aria-label="Daily briefing">
-      <div className="day-engraving" aria-hidden="true" />
-      <div className="day-cover-content">
-        <time>{now.toLocaleDateString("en-US", {weekday:"long", month:"long", day:"numeric"})}</time>
-        <h1>{hello}{ws.ownerFirstName ? `, ${ws.ownerFirstName}` : ""}.</h1>
-        <p>{clientDecision?.text || (followUp ? `${followUp.name} · ${followUp.why}` : next ? `Your next meeting is with ${next.contactCompany || next.contactName || next.title} at ${when(next).t}.` : list === null ? "Loading your briefing…" : "Your schedule is clear. Open the task queue to choose your next move.")}</p>
-        <Link className="day-action" href={clientDecision?.href || followUp?.href || (next ? "/crm/calendar" : "#day-tasks")}>{clientDecision ? (clientDecision.kind === "approval" ? "Review client feedback" : "Review launch risk") : followUp ? "Open follow-up" : next ? "Open calendar" : "View tasks"} <span aria-hidden="true">↗</span></Link>
-      </div>
-    </section>
-    <div className="day-ledger" aria-label="Agency overview">
-      <Link href="/crm/pipeline"><span>Active pipeline</span><strong>{b ? usd(openMrr) : "—"}<small> / mo</small></strong><em>{b ? b.pipeline.reduce((n, row) => n + row.deals, 0) + " active deals" : "Loading"}</em></Link>
-      <Link href="/crm/finance"><span>Recurring revenue</span><strong>{b ? usd(b.recurring.mrr) : "—"}<small> / mo</small></strong><em>{b ? b.recurring.clients + (b.recurring.clients === 1 ? " live client" : " live clients") : "Loading"}</em></Link>
-      <Link href="/crm/call"><span>Calls today</span><strong>{b ? b.today.calls : "—"}<small> / {target}</small></strong><em>Open call session ↗</em></Link>
+    <header className="desk-title"><div><h1>Workspace overview</h1><time>{now.toLocaleDateString("en-US", {weekday:"long",month:"long",day:"numeric",year:"numeric"})}</time></div></header>
+    <div className="desk-metrics">
+      <Link href="/crm/pipeline"><span>Active pipeline</span><strong>{b ? usd(openMrr) : "—"}<small>/mo</small></strong><em>{b ? totalDeals + " open deals" : "Loading"}</em></Link>
+      <Link href="/crm/finance"><span>Recurring revenue</span><strong>{b ? usd(b.recurring.mrr) : "—"}<small>/mo</small></strong><em>{b ? b.recurring.clients + (b.recurring.clients === 1 ? " active client" : " active clients") : "Loading"}</em></Link>
+      <Link href="/crm/call"><span>Calls today</span><strong>{b?.today.calls ?? "—"}<small>/ {target}</small></strong><em>{b ? b.today.connects + " connections" : "Loading"}</em></Link>
+      <Link href="/crm/calendar"><span>Audits booked</span><strong>{b?.week.meetings ?? "—"}<small>/ {WEEKLY_MEETING_TARGET}</small></strong><em>This week</em></Link>
     </div>
+    <div className="desk-grid"><section className="desk-panel" aria-label="Attention required">
+      <header><h2>Attention required</h2><span>{attention.length}</span></header>
+      <div className="desk-tabs" role="group" aria-label="Filter attention by area">{["All","Delivery","Sales","Accounts"].map(label => <button key={label} aria-pressed={area === label} onClick={() => {setArea(label);setShowAll(false);}}>{label}</button>)}</div>
+      {(showAll ? visibleAlerts : visibleAlerts.slice(0,5)).map((alert,i) => <Link key={alert.href + alert.kind + i} className="desk-alert" href={alert.href}><i data-level={alert.level} aria-label={alert.level}/><div><strong>{alert.text}</strong><small>{alert.area} · {alert.kind.replaceAll("_"," ")}</small></div><span aria-hidden="true">↗</span></Link>)}
+      {!visibleAlerts.length && <p className="desk-empty">No open items in this view.</p>}
+      {visibleAlerts.length > 5 && <button className="desk-more" onClick={()=>setShowAll(!showAll)}>{showAll ? "Show fewer" : `View all ${visibleAlerts.length} items`}</button>}
+    </section>
+    <section className="desk-panel" aria-label="Pipeline by stage"><header><h2>Pipeline by stage</h2><Link aria-label="Open deals" href="/crm/pipeline">↗</Link></header>
+      <div className="desk-stage-head"><span>Stage</span><span>Deals</span><span>Monthly</span></div>
+      {stages.map(p => <Link className="desk-stage" href="/crm/pipeline" key={p.stage}><div>{STAGE_LABELS[p.stage as DealStage] ?? p.stage}<i style={{width:Math.round(p.deals / totalDeals * 100) + "%"}}/></div><span>{p.deals}</span><strong>{usd(p.monthly)}</strong></Link>)}
+      {!stages.length && <p className="desk-empty">{b ? "No active deals." : "Loading pipeline…"}</p>}
+    </section></div>
     <div id="day-tasks"><DoNext /></div>
     <details className="day-performance"><summary>Sales performance &amp; calendar</summary>
     {b && <TodayHero days={b.days} month={b.month} rates={b.rates} today={b.today} target={target} streak={b.streak}
