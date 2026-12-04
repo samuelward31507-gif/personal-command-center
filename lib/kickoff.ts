@@ -136,6 +136,27 @@ export function validateKickoff(input: unknown, tier: KickoffTier, files: readon
   return { ok: out };
 }
 
+/** The intake details the delivery team needs beside the project. */
+export function kickoffHighlights(answers: Record<string, string>, tier: string) {
+  const rows = tier === "web" ? [
+    ["Service area", answers.service_area],
+    ["Business hours", [answers.open_days, answers.open_hours].filter(Boolean).join(" · ")],
+    ["Website provider", answers.domain_host],
+    ["Service pricing", answers.prices_ok === PRICES_CHANGED ? answers.price_changes || answers.prices_ok : answers.prices_ok],
+    ["Route new leads to", [answers.lead_dest, answers.lead_phone].filter(Boolean).join(" · ")],
+    ["Booking system", answers.crm],
+    ["Calendar", answers.calendar],
+    ["Booking rules", answers.booking_rules],
+    ["Chatbot FAQs", answers.faq],
+  ] : [
+    ["Business phone", answers.business_phone], ["Owner cell", answers.owner_cell],
+    ["Calendar", answers.calendar], ["Service area", answers.service_area],
+    ["Lead sources", answers.lead_sources], ["EIN", answers.ein && maskEin(answers.ein)],
+    ["EIN letter", answers.ein_letter ? "Uploaded" : answers.ein_status],
+  ];
+  return rows.filter(([, value]) => value).map(([label, value]) => ({ label, value }));
+}
+
 /** Plain-text summary for the owner (project notes). The EIN is masked: it lives only in the stored answers. */
 export function kickoffSummary(answers: Record<string, string>, tier: KickoffTier): string {
   const lines: string[] = [];

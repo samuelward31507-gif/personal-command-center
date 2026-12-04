@@ -113,9 +113,9 @@ export default function ClientHubPage() {
         </section>
 
         <section className="hb-card">
-          <div className="hb-card-h"><h2>Kickoff</h2>{c.dealId && <Link href={`/crm/deals/${c.dealId}`}>Kickoff link</Link>}</div>
-          {!h.kickoff ? <p className="hb-muted">No kickoff link sent yet. Create one from the deal page.</p>
-            : h.kickoff.status !== "submitted" ? <p className="hb-muted">Sent, not filled in yet. The go-live clock starts when it is.</p>
+          <div className="hb-card-h"><h2>Kickoff</h2>{c.dealId && <Link href={`/crm/deals/${c.dealId}#kickoff`}>{h.kickoff?.status === "submitted" ? "Full brief and files" : "Manage checklist"}</Link>}</div>
+          {!h.kickoff ? <p className="hb-muted">Create the kickoff checklist from the signed deal.</p>
+            : h.kickoff.status !== "submitted" ? <p className="hb-muted">Checklist created. Awaiting the client’s answers.</p>
             : <dl className="hb-dl">{h.kickoff.highlights.map(x => <div key={x.label}><dt>{x.label}</dt><dd>{x.value}</dd></div>)}</dl>}
         </section>
 

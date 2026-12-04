@@ -3,7 +3,7 @@ import { getAllowedSession } from "@/lib/auth/server";
 import { cleanMessages } from "@/lib/client-ops";
 import { hubSummary } from "@/lib/client-hub";
 import { GO_LIVE_STEP } from "@/lib/deal-handoff";
-import { maskEin } from "@/lib/kickoff";
+import { kickoffHighlights } from "@/lib/kickoff";
 import { todayIn } from "@/lib/workspace";
 import { loadWorkspace } from "@/lib/workspace-data";
 
@@ -90,10 +90,7 @@ export async function GET(request: Request) {
         plan: d ? (String(d.service_type) === "tier2_revenue_system" ? ws.tier2.label : String(d.service_type) === "tier1_speed_to_lead" ? ws.tier1.label : String(d.title).split(" — ").slice(1).join(" — ")) : "",
       },
       agreement: d ? { status: String(d.contract_status), signedAt: iso(d.signed_at), agreementStatus: String(d.agreement_status) } : null,
-      kickoff: k ? { status: String(k.status), submittedAt: iso(k.submitted_at), highlights: [
-        ["Business phone", answers.business_phone], ["Owner cell", answers.owner_cell], ["Calendar", answers.calendar], ["Service area", answers.service_area],
-        ["Lead sources", answers.lead_sources], ["EIN", answers.ein ? maskEin(answers.ein) : ""], ["EIN letter", answers.ein_letter ? "Uploaded" : answers.ein_status],
-      ].filter(([, v]) => v).map(([label, value]) => ({ label, value: String(value).slice(0, 240) })) } : null,
+      kickoff: k ? { status: String(k.status), submittedAt: iso(k.submitted_at), highlights: kickoffHighlights(answers, String(k.tier)) } : null,
       milestones: milestones.map(m => ({ id: String(m.id), title: String(m.title), status: String(m.status), dueAt: day(m.due_at), completedAt: day(m.completed_at) })),
       money: money.map(m => ({ id: String(m.id), title: String(m.title), type: String(m.revenue_type), amount: Number(m.amount), status: String(m.status), dueDate: day(m.due_date), paidAt: day(m.paid_at), invoiceNumber: m.invoice_number == null ? null : Number(m.invoice_number) })),
       reports: reports.map(r => ({ period: String(r.period), status: String(r.status) })),
