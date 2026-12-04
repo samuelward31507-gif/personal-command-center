@@ -1,3 +1,4 @@
+import { triageReply } from "@/lib/reply-triage";
 // Reply and bounce detection for cold-email threads. Shared by the Email page and the 7am morning job.
 import type { NeonQueryFunction } from "@neondatabase/serverless";
 import { accessToken, classifyThread, decryptToken, type ThreadMessage, type ThreadVerdict } from "@/lib/gmail";
@@ -78,6 +79,8 @@ export async function recordVerdict(sql: Sql, o: string, contactId: string, v: N
       await sql`INSERT INTO public.contact_suppressions (owner_id, contact_id, email_normalized, reason, source)
         SELECT ${o}, c.id, lower(c.email), 'do_not_contact', 'email_unsubscribe' FROM public.contacts c WHERE c.id = ${contactId}::uuid AND c.owner_id = ${o}
         ON CONFLICT DO NOTHING`;
+    } else {
+      await triageReply(sql, o, contactId, v.from, v.snippet);
     }
   }
   await sql`UPDATE public.contacts SET updated_at = now() WHERE id = ${contactId}::uuid AND owner_id = ${o}`;
