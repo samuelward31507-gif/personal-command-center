@@ -43,6 +43,7 @@ ok(() => assert.ok(hubSummary({ ...live, today: "2026-12-20" }).attention.some(a
 ok(() => assert.ok(hubSummary(base({ success: { health: 2, renewalDate: "2026-12-01", nextReview: null, status: "at_risk" } })).attention.some(a => /Health is 2\/5/.test(a.text))));
 ok(() => assert.ok(hubSummary(base({ success: { health: 4, renewalDate: "2026-12-01", nextReview: null, status: "active" } })).attention.some(a => /Renewal in 16 days/.test(a.text))));
 ok(() => assert.ok(hubSummary(base({ kickoff: null })).attention.some(a => /Kickoff checklist not in/.test(a.text))));
+ok(() => assert.equal(stageOf(base({ milestones: [{ title: "Launch · production launch recorded", status: "done", dueAt: null, completedAt: "2026-12-04" }] })).key, "live"));
 const order = hubSummary(base({ kickoff: null, success: { health: 4, renewalDate: "2026-12-01", nextReview: null, status: "active" } })).attention.map(a => a.level);
 ok(() => assert.deepEqual(order, [...order].sort((a, b) => ["urgent", "soon", "info"].indexOf(a) - ["urgent", "soon", "info"].indexOf(b)), "urgent first"));
 

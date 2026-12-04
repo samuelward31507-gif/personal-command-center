@@ -1,6 +1,7 @@
 "use client";
 import { useState } from "react";
 import Link from "next/link";
+import { WEBSITE_LAUNCH_STEP } from "@/lib/client-hub";
 import type { Hub } from "./page";
 import type { ApprovalReview } from "@/lib/ops-alerts";
 import type { Message } from "@/lib/client-ops";
@@ -99,11 +100,41 @@ function MilestoneRow({
 function LaunchReadiness({
   milestones,
   messages,
+  projectId,
+  refresh,
 }: {
   milestones: Hub["milestones"];
   messages: Message[];
+  projectId: string;
+  refresh: () => void;
 }) {
-  const open = milestones.filter((step) => step.status !== "done");
+  const [confirming, setConfirming] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState("");
+
+  async function recordLaunch() {
+    setSaving(true);
+    setError("");
+    try {
+      const existing = milestones.find(step => step.title === WEBSITE_LAUNCH_STEP);
+      const response = await fetch("/api/project-milestones", {
+        method: existing ? "PATCH" : "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(existing
+          ? { id: existing.id, status: "done" }
+          : { projectId, title: WEBSITE_LAUNCH_STEP, status: "done" }),
+      });
+      if (!response.ok) {
+        const body = await response.json().catch(() => ({}));
+        throw new Error(body.error || "Couldn’t record the launch.");
+      }
+      refresh();
+    } catch (error) {
+      setError(error instanceof Error ? error.message : "Couldn’t record the launch.");
+      setSaving(false);
+    }
+  }
+  const open = milestones.filter((step) => step.status !== "done" && step.status !== "cancelled" && step.title !== WEBSITE_LAUNCH_STEP);
   const changes = messages.filter((message) => message.status === "changes");
   const awaiting = messages.filter((message) => message.status === "draft");
   const ready = open.length === 0 && changes.length === 0 && awaiting.length === 0;
@@ -132,6 +163,22 @@ function LaunchReadiness({
           </ul>
         )}
       </div>
+      {ready && (
+        <div className="eng-tools">
+          {confirming ? (
+            <>
+              <button type="button" disabled={saving} onClick={() => void recordLaunch()}>
+                {saving ? "Recording…" : "Confirm production launch"}
+              </button>
+              <button type="button" disabled={saving} onClick={() => setConfirming(false)}>Cancel</button>
+            </>
+          ) : (
+            <button type="button" onClick={() => setConfirming(true)}>Record launch</button>
+          )}
+        </div>
+      )}
+      {confirming && <p>Confirm once the website and chatbot are live. The client portal will show Live.</p>}
+      {error && <p role="alert">{error}</p>}
     </section>
   );
 }
@@ -455,7 +502,7 @@ export default function Engagement({
             />
           )}
           {groups.has("Launch") && hub.summary.stage.key === "building" && (
-            <LaunchReadiness milestones={[...groups.values()].flat()} messages={e.messages} />
+            <LaunchReadiness milestones={hub.milestones} messages={e.messages} projectId={c.id} refresh={refresh} />
           )}
           <div className="eng-sectionhead">
             <h2>Deliverables</h2>
