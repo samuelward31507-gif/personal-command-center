@@ -7,6 +7,7 @@ import { bearerMatches } from "@/lib/bearer";
 import { syncReplies } from "@/lib/gmail-sync";
 import { sortNewMail } from "@/lib/gmail-inbox";
 import { USEFUL } from "@/lib/inbox-sort";
+import { watchDeals } from "@/lib/deal-watch";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -45,6 +46,9 @@ export async function GET(request: Request) {
   // Skip it when the sends ran long, so the brief still goes out inside the 60 second limit (the Email page sorts on open).
   const sort = acc && Date.now() - started.getTime() < 15_000 ? await sortNewMail(sql, o).catch(() => null) : null;
   result.sort = sort;
+
+  // 3b. No-shows and deals gone quiet: one task each, with the message already written.
+  result.watch = await watchDeals(sql, o, ws.bookingLink || "", ws.ownerFirstName || "Sam").catch(e => ({ error: e instanceof Error ? e.name : "failed" }));
 
   // 4. The brief.
   const today = new Intl.DateTimeFormat("en-CA", { timeZone: tz, year: "numeric", month: "2-digit", day: "2-digit" }).format(started);

@@ -9,7 +9,7 @@ type Def = { job: string; name: string; what: string; when: string; fixHref?: st
 /* Every automation that runs for you, in plain words. Jobs come from cron_runs (each cron calls logRun). */
 const DEFS: Def[] = [
   { job: "autopilot", name: "Email autopilot", what: "Sends your cold intros and follow-ups from your Gmail, in each prospect's own thread.", when: "4 times a day, weekdays", fixHref: "/crm/mailbox" },
-  { job: "morning", name: "Morning sweep", what: "Checks your inbox for replies and bounces, sorts new mail and builds your day.", when: "Every morning", fixHref: "/crm/mailbox" },
+  { job: "morning", name: "Morning sweep", what: "Checks for replies and bounces, sorts every reply with a drafted answer, flags no-shows and deals gone quiet, and builds your day.", when: "Every morning", fixHref: "/crm/mailbox" },
   { job: "brief", name: "Daily brief", what: "Writes your plan for the day: who to call first and what's waiting on you.", when: "Every morning", fixHref: "/crm/needs-you" },
   { job: "pre-audit", name: "Prospect research", what: "Researches tomorrow's call list so every call opens with a brief.", when: "Overnight" },
   { job: "publish", name: "Posting and nudges", what: "Posts your scheduled content and sends due nudges, review asks and handoffs.", when: "Several times a day" },
@@ -36,7 +36,9 @@ function read(run: Run): { text: string; needs?: string } {
     case "morning": {
       const sync = obj(s.sync), sort = obj(s.sort);
       if (sync.connected === false) return { text: "Couldn't read your inbox.", needs: "Gmail is disconnected. Connect it again on the Email page." };
-      return { text: `Checked ${n(sync.checked)} emails: ${n(sync.replies)} replies, ${n(sync.bounces)} bounces. Sorted ${n(sort.sorted)}.` };
+      const w = obj(s.watch);
+      const extra = [n(w.noShows) && `${n(w.noShows)} possible no-shows flagged`, n(w.stale) && `${n(w.stale)} quiet deals nudged`].filter(Boolean).join(", ");
+      return { text: `Checked ${n(sync.checked)} emails: ${n(sync.replies)} replies, ${n(sync.bounces)} bounces. Sorted ${n(sort.sorted)}.${extra ? " " + extra + "." : ""}` };
     }
     case "brief": return { text: `Planned ${n(s.calls)} calls${s.drafted ? `, drafted ${n(s.drafted)} messages` : ""}.` };
     case "pre-audit": return run.status === "ok" ? { text: `Researched ${n(s.audited)} of ${n(s.candidates)} prospects.` } : { text: reason ? reason.charAt(0).toUpperCase() + reason.slice(1) + "." : "Skipped." };
