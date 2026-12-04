@@ -390,18 +390,25 @@ export default function Dashboard() {
     <header className="co-hd">
       <div className="co-t"><span className="co-obj" style={{ background: "#232529" }} aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4" fill="#fff" /></svg></span>Today</div>
       <span className="co-sep" />
-      <span className="co-vw is-quiet">{now.toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric" })}</span>
+      <span className="co-vw is-quiet">Agency workspace</span>
       <div className="co-r"><Link className="co-b" href="/crm/ask">Ask Cinder</Link><Link className="co-b is-p" href="/crm/call">Start calling</Link></div>
     </header>
-    <div className="db-hi">
-      <h1>Good {now.getHours() < 12 ? "morning" : now.getHours() < 17 ? "afternoon" : "evening"}{ws.ownerFirstName ? `, ${ws.ownerFirstName}` : ""}</h1>
-      {clientDecision ? <p><Link href={clientDecision.href}>{clientDecision.text}</Link></p>
-        : followUp ? <p><Link href={followUp.href}>{followUp.name}</Link> · {followUp.why}</p>
-        : next ? <p>Next meeting · <Link href="/crm/calendar">{next.contactCompany || next.contactName || next.title}</Link> at {when(next).t}</p>
-        : <p>{list === null ? "Loading your day…" : "Your schedule and follow-ups are below."}</p>}
-      {b && <Link className="workday-pipeline" href="/crm/pipeline">{b.pipeline.reduce((n, row) => n + row.deals, 0)} active deals · {usd(openMrr)}/mo potential</Link>}
+    <section className="day-cover" aria-label="Daily briefing">
+      <div className="day-engraving" aria-hidden="true" />
+      <div className="day-cover-content">
+        <time>{now.toLocaleDateString("en-US", {weekday:"long", month:"long", day:"numeric"})}</time>
+        <h1>{hello}{ws.ownerFirstName ? `, ${ws.ownerFirstName}` : ""}.</h1>
+        <p>{clientDecision?.text || (followUp ? `${followUp.name} · ${followUp.why}` : next ? `Your next meeting is with ${next.contactCompany || next.contactName || next.title} at ${when(next).t}.` : list === null ? "Loading your briefing…" : "Your schedule is clear. Open the task queue to choose your next move.")}</p>
+        <Link className="day-action" href={clientDecision?.href || followUp?.href || (next ? "/crm/calendar" : "#day-tasks")}>{clientDecision ? (clientDecision.kind === "approval" ? "Review client feedback" : "Review launch risk") : followUp ? "Open follow-up" : next ? "Open calendar" : "View tasks"} <span aria-hidden="true">↗</span></Link>
+      </div>
+    </section>
+    <div className="day-ledger" aria-label="Agency overview">
+      <Link href="/crm/pipeline"><span>Active pipeline</span><strong>{b ? usd(openMrr) : "—"}<small> / mo</small></strong><em>{b ? b.pipeline.reduce((n, row) => n + row.deals, 0) + " active deals" : "Loading"}</em></Link>
+      <Link href="/crm/finance"><span>Recurring revenue</span><strong>{b ? usd(b.recurring.mrr) : "—"}<small> / mo</small></strong><em>{b ? b.recurring.clients + (b.recurring.clients === 1 ? " live client" : " live clients") : "Loading"}</em></Link>
+      <Link href="/crm/call"><span>Calls today</span><strong>{b ? b.today.calls : "—"}<small> / {target}</small></strong><em>Open call session ↗</em></Link>
     </div>
-    <DoNext />
+    <div id="day-tasks"><DoNext /></div>
+    <details className="day-performance"><summary>Sales performance &amp; calendar</summary>
     {b && <TodayHero days={b.days} month={b.month} rates={b.rates} today={b.today} target={target} streak={b.streak}
       monthGoal={WEEKLY_MEETING_TARGET * 4} weekGoal={WEEKLY_MEETING_TARGET} week={b.week} goal={b.goal ?? null} pipeTotal={pipeTotal} openDeals={b.pipeline.reduce((a, p) => a + p.deals, 0)}
       side={<section className="th-card th-meet" aria-label="Coming up">
@@ -415,6 +422,7 @@ export default function Dashboard() {
               {k && k !== "showed?" && e.contactPhone && <button type="button" onClick={() => nudge(e, k)}>{{ welcome: "Welcome", audit: "Audit", prep: "Prep", confirm: "Confirm", remind: "Link", late: "I'm on" }[k] ?? "Text"}</button>}
             </div>; })}
       </section>} />}
+    </details>
     <div className="td-shell">
       <div className="td-main">
       <section className="td-sec">

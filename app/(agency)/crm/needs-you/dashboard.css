@@ -105,3 +105,23 @@ html body .db-page .td-shell :is(.td-main, .td-side) > .td-sec:first-child { mar
 .db-page .db-hi p a { color: inherit; text-underline-offset: 3px; }
 .db-page .workday-pipeline { display: inline-block; margin-top: 12px; font-size: 13px; color: #59534e; }
 .db-page .co-hd .co-b.is-p { background: #953817; color: white; border-color: #953817; }
+
+/* The daily briefing and financial ledger use the same left edge and measure. */
+.db-page .day-cover { position:relative; isolation:isolate; overflow:hidden; border-radius:14px; background:linear-gradient(110deg,#1b2525,#24302e 62%,#43352e); color:#fff9f0; margin:14px 0 0; }
+.day-cover .day-cover-content { position:relative; padding:clamp(28px,4vw,58px); max-width:76%; }
+.day-cover time { color:#e2b797; font:600 11px/1.5 var(--font-geist-sans),sans-serif; text-transform:uppercase; letter-spacing:.15em; }
+.db-page .day-cover h1 { margin:16px 0 12px; color:#fff9f0; font:400 clamp(38px,4.6vw,74px)/1.05 Georgia,serif; letter-spacing:-.052em; }
+.db-page .day-cover p { margin:0; max-width:54ch; color:#e2e3d9; font-size:15px; line-height:1.6; }
+.db-page .day-action { display:inline-flex; align-items:center; gap:24px; min-height:42px; margin-top:24px; border-radius:6px; padding:0 16px; color:#232b29; background:#f5eee3; font-weight:650; font-size:13px; text-decoration:none; }
+.day-action:hover { background:white; }
+.day-engraving { position:absolute; z-index:-1; inset:0 0 0 47%; opacity:.9; background:repeating-radial-gradient(ellipse 64% 107% at 110% 111%,transparent 0 9px,#cb927365 10px,transparent 11px 16px); mask-image:linear-gradient(to right,transparent,#000 37%); }
+.db-page .day-ledger { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); background:#fffefa; border:1px solid #deded6; border-radius:10px; margin:16px 0 26px; padding:21px 0; }
+.day-ledger a { display:grid; gap:6px; padding:0 clamp(14px,2vw,32px); color:#222c29; text-decoration:none; }
+.day-ledger a+a { border-left:1px solid #deded6; }
+.day-ledger span { font-size:12px; font-weight:600; }
+.day-ledger strong { font-size:clamp(22px,2.2vw,36px); font-weight:550; line-height:1.15; letter-spacing:-.045em; font-variant-numeric:tabular-nums; }
+.day-ledger small,.day-ledger em { color:#636963; font-weight:400;line-height:1.4; font-size:12px; font-style:normal; letter-spacing:0; }
+.day-performance { margin:16px 0 24px; border-block:1px solid #d7dad3; }
+.day-performance summary { cursor:pointer; padding:15px 2px; font-size:14px; font-weight:600; color:#394540; }
+@media(max-width:640px){.day-cover .day-cover-content{max-width:100%;padding:27px 22px}.day-engraving{inset-inline-start:68%;opacity:.4}.db-page .day-ledger{padding:15px 0}.day-ledger a{padding:0 9px}.day-ledger span,.day-ledger em,.day-ledger small{font-size:10px}.day-ledger strong{font-size:21px}.day-ledger a{align-content:start}}
+@media(max-width:640px){.db-page .co-hd .co-vw,.db-page .co-hd .co-sep{display:none}.db-page .co-hd .co-r{margin-left:auto}}
