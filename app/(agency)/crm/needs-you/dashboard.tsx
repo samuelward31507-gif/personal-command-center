@@ -397,21 +397,10 @@ export default function Dashboard() {
   const shortAgo = (iso: string | null) => { if (!iso) return "—"; const d = Math.floor((Date.now() - Date.parse(iso)) / 86400000); return d <= 0 ? "Today" : d === 1 ? "1d" : d + "d"; };
 
   return <div className="u-page db-page co-flat" role="region" aria-label="Today">
-    <header className="co-hd">
-      <div className="co-t"><span className="co-obj" style={{ background: "#232529" }} aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4" fill="#fff" /></svg></span>Today</div>
-      <span className="co-sep" />
-      <span className="co-vw is-quiet">Agency workspace</span>
-      <div className="co-r"><Link className="co-b" href="/crm/ask">Ask Cinder</Link><Link className="co-b is-p" href="/crm/call">Start calling</Link></div>
+    <div className="daily-bar"><span>Today</span><nav aria-label="Daily actions"><Link href="/crm/ask">Ask Cinder</Link><Link href="/crm/call">Start calling</Link></nav></div>
+    <header className="desk-title"><div><h1>{now.toLocaleDateString("en-US",{weekday:"long",month:"long",day:"numeric",timeZone:ws.timezone})}</h1><p>{attention.length === 1 ? "1 item needs your attention" : attention.length ? `${attention.length} items need your attention` : "Daily work queue"}</p></div>
+      <Link href="/crm/calendar" className="desk-agenda"><span className="day-calendar" aria-hidden="true"><small>{(next ? new Date(next.startsAt) : now).toLocaleString("en-US",{month:"short",timeZone:ws.timezone})}</small><b>{(next ? new Date(next.startsAt) : now).toLocaleString("en-US",{day:"numeric",timeZone:ws.timezone})}</b></span><div><small>{next ? "Next meeting" : "Calendar"}</small><strong>{next ? next.title : events === null ? "Loading schedule…" : "No meetings scheduled"}</strong>{next && <time>{when(next).day || "Today"} · {when(next).t}</time>}</div><span aria-hidden="true">↗</span></Link>
     </header>
-    <header className="desk-title"><div><h1>Workspace overview</h1><time>{now.toLocaleDateString("en-US", {weekday:"long",month:"long",day:"numeric",year:"numeric"})}</time></div>
-      <Link href="/crm/calendar" className="desk-agenda"><span className="agenda-icon" aria-hidden="true">▦</span><div><small>{next ? "Next on your calendar" : "Calendar"}</small><strong>{next ? next.title : events === null ? "Loading schedule…" : "No meetings scheduled"}</strong>{next && <time>{when(next).day || "Today"} · {when(next).t}</time>}</div><span aria-hidden="true">↗</span></Link>
-    </header>
-    <div className="desk-metrics">
-      <Link href="/crm/pipeline"><span>Active pipeline</span><strong>{b ? usd(openMrr) : "—"}<small>/mo</small></strong><em>{b ? totalDeals + " open deals" : "Loading"}</em></Link>
-      <Link href="/crm/finance"><span>Recurring revenue</span><strong>{b ? usd(b.recurring.mrr) : "—"}<small>/mo</small></strong><em>{b ? b.recurring.clients + (b.recurring.clients === 1 ? " active client" : " active clients") : "Loading"}</em></Link>
-      <Link href="/crm/call"><span>Calls today</span><strong>{b?.today.calls ?? "—"}<small>/ {target}</small></strong><em>{b ? b.today.connects + " connections" : "Loading"}</em></Link>
-      <Link href="/crm/calendar"><span>Audits booked</span><strong>{b?.week.meetings ?? "—"}<small>/ {WEEKLY_MEETING_TARGET}</small></strong><em>This week</em></Link>
-    </div>
     <div className="desk-grid"><section className="desk-panel" aria-label="Attention required">
       <header><h2>Attention required</h2><span>{attention.length}</span></header>
       <div className="desk-tabs" role="group" aria-label="Filter attention by area">{["All","Delivery","Sales","Accounts"].map(label => <button key={label} aria-pressed={area === label} onClick={() => {setArea(label);setShowAll(false);}}>{label}</button>)}</div>
@@ -431,13 +420,19 @@ export default function Dashboard() {
       {stages.map(p => <Link className="desk-stage" href="/crm/pipeline" key={p.stage}><div>{STAGE_LABELS[p.stage as DealStage] ?? p.stage}<i style={{width:Math.round(p.deals / totalDeals * 100) + "%"}}/></div><span>{p.deals}</span><strong>{usd(p.monthly)}</strong></Link>)}
       {!stages.length && <p className="desk-empty">{b ? "No active deals." : "Loading pipeline…"}</p>}
     </section></div>
+    <div className="desk-metrics">
+      <Link href="/crm/pipeline"><span>Active pipeline</span><strong>{b ? usd(openMrr) : "—"}<small>/mo</small></strong><em>{b ? totalDeals + " open deals" : "Loading"}</em></Link>
+      <Link href="/crm/finance"><span>Recurring revenue</span><strong>{b ? usd(b.recurring.mrr) : "—"}<small>/mo</small></strong><em>{b ? b.recurring.clients + (b.recurring.clients === 1 ? " active client" : " active clients") : "Loading"}</em></Link>
+      <Link href="/crm/call"><span>Calls today</span><strong>{b?.today.calls ?? "—"}<small>/ {target}</small></strong><em>{b ? b.today.connects + " connections" : "Loading"}</em></Link>
+      <Link href="/crm/calendar"><span>Audits booked</span><strong>{b?.week.meetings ?? "—"}<small>/ {WEEKLY_MEETING_TARGET}</small></strong><em>This week</em></Link>
+    </div>
     <div id="day-tasks"><DoNext /></div>
     <details className="day-performance"><summary>Sales performance &amp; calendar</summary>
     {b && <TodayHero days={b.days} month={b.month} rates={b.rates} today={b.today} target={target} streak={b.streak}
       monthGoal={WEEKLY_MEETING_TARGET * 4} weekGoal={WEEKLY_MEETING_TARGET} week={b.week} goal={b.goal ?? null} pipeTotal={pipeTotal} openDeals={b.pipeline.reduce((a, p) => a + p.deals, 0)}
       side={<section className="th-card th-meet" aria-label="Coming up">
         <h3>Coming up<Link href="/crm/calendar">Calendar</Link></h3>
-        {events === null ? <p className="td-empty">Loading…</p> : upcoming.length === 0 ? <p className="td-empty">Nothing booked today or tomorrow. Meetings come from dials.</p>
+        {events === null ? <p className="td-empty">Loading…</p> : upcoming.length === 0 ? <p className="td-empty">No meetings today or tomorrow.</p>
           : upcoming.slice(0, 4).map((e, i) => { const k = stepOf(e); const who = e.contactName || e.contactCompany || e.title; const w = when(e);
             return <div key={e.id} className={"th-mt" + (i === 0 ? " n" : "")}>
               <div className="th-dt"><b>{w.t.replace(/\s?(AM|PM)$/, "")}</b><span>{w.day || "Today"}</span></div>
@@ -450,9 +445,9 @@ export default function Dashboard() {
     <div className="td-shell">
       <div className="td-main">
       <section className="td-sec">
-        <div className="td-sh">Needs you{drafts.length > 0 && <span className="ct">{drafts.length}</span>}<span className="r td8-keys"><kbd>J</kbd><kbd>K</kbd> to move <kbd>↵</kbd> open{upcomingTexts > 0 && <> · {upcomingTexts} more due this week</>}</span></div>
+        <div className="td-sh">Follow-ups due{drafts.length > 0 && <span className="ct">{drafts.length}</span>}<span className="r td8-keys"><kbd>J</kbd><kbd>K</kbd> to move <kbd>↵</kbd> open{upcomingTexts > 0 && <> · {upcomingTexts} more due this week</>}</span></div>
         <div className="td-card">
-          {list === null ? <p className="td-empty" role="status">Loading…</p> : drafts.length === 0 ? <p className="td-empty">Nothing to send right now. Follow-ups land here, already written, the moment they&apos;re due.</p>
+          {list === null ? <p className="td-empty" role="status">Loading…</p> : drafts.length === 0 ? <p className="td-empty">No follow-ups due.</p>
             : shownDrafts.map((t, i) => <DraftCard key={t.key} active={i === Math.min(sel, shownDrafts.length - 1)} name={t.name || t.title} website={t.website} why={t.why} body={t.body} href={t.href.startsWith("/") ? t.href : undefined}
                 sendLabel="Send" onSend={t.onClick!} onSkip={() => skip(t.key)} />)}
         </div>
@@ -460,9 +455,9 @@ export default function Dashboard() {
       </section>
 
       <section className="td-sec">
-        <div className="td-sh">Call first{queue && queue.length > 0 && <span className="ct">{queue.length}</span>}<span className="r">In the order Cinder would call them</span></div>
+        <div className="td-sh">Call queue{queue && queue.length > 0 && <span className="ct">{queue.length}</span>}<span className="r">Priority order</span></div>
         <div className="td-card">
-          {queue === null ? <p className="td-empty" role="status">Loading…</p> : calls.length === 0 ? <p className="td-empty">No one queued. Add prospects and they line up here in order.</p>
+          {queue === null ? <p className="td-empty" role="status">Loading…</p> : calls.length === 0 ? <p className="td-empty">No prospects in the call queue.</p>
             : <table className="td-tbl">
                 <thead><tr><th>Company</th><th>Why now</th><th className="num">Last touch</th></tr></thead>
                 <tbody>{calls.map(q => <tr key={q.id} onClick={() => { window.location.href = `/crm?contact=${q.contact!.id}`; }}>

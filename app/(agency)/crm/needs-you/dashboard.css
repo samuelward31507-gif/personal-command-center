@@ -140,3 +140,14 @@ dialog.approval-inspector{position:fixed;inset:0 0 0 auto;margin:0;width:min(480
 .desk-agenda small,.desk-agenda strong,.desk-agenda time{display:block}.desk-agenda small{color:#66707a;font-size:11px}.desk-agenda strong{font-size:13px;font-weight:550}.desk-agenda>span:last-child{color:#68747c}.agenda-icon{background:#f2f4f6;padding:6px 9px;border-radius:5px}
 .desk-review small{text-transform:none}.desk-alert:focus-visible,.desk-agenda:focus-visible,.desk-tabs button:focus-visible{outline:2px solid #3468a5;outline-offset:-2px}
 @media(max-width:640px){.db-page .desk-title{align-items:flex-start;flex-direction:column;gap:14px}.desk-agenda{max-width:100%;padding:0;border:0}.desk-agenda small{display:none}.agenda-icon{padding:2px 5px}}
+
+html body .crm-app-shell .db-page.co-flat > :is(.daily-bar,.desk-title,.desk-grid,.desk-metrics,#day-tasks,.day-performance){margin-inline:clamp(18px,3vw,44px)}
+.daily-bar{min-height:48px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #dddfda;font:500 12px var(--k-ff)}
+.daily-bar nav,.portfolio-head>div:last-child{display:flex;align-items:center;gap:8px}.daily-bar nav a{font-size:12px;color:#343832;text-decoration:none;padding:6px 9px;border-radius:5px}.daily-bar nav a:last-child{background:#2b302a;color:white}
+.crm-app-shell .db-page .desk-title{border:0;padding:26px 0 20px}.crm-app-shell .db-page .desk-title h1{font:600 clamp(26px,2.6vw,37px)/1.16 "Cinder Inter Display",var(--k-ff);letter-spacing:-.04em}.desk-title p{font-size:13px;color:#626860;margin:6px 0 0}
+.desk-title .day-calendar{display:grid;place-items:center;border:1px solid #dbded7;min-width:38px;border-radius:5px;overflow:hidden}.day-calendar small{background:#f0f2ed;text-transform:uppercase;text-align:center;width:100%;font:500 10px/1.5 var(--k-ff)}.day-calendar b{font:550 17px/1.45 var(--k-ff)}
+.crm-app-shell .desk-grid{gap:clamp(20px,3vw,40px);margin-block:12px 26px}.crm-app-shell .desk-panel{border:0;border-radius:0}.crm-app-shell .desk-panel header{padding:0;height:41px}.crm-app-shell .desk-panel header h2{font:600 17px "Cinder Inter Display",var(--k-ff)}
+.crm-app-shell .desk-tabs{padding-inline:0}.crm-app-shell .desk-alert{padding:14px 2px;min-height:52px}.crm-app-shell .desk-alert small{font-size:12px}.crm-app-shell .desk-metrics{background:#f6f7f4;padding:17px 14px;border:1px solid #dfe2da;border-radius:7px}.crm-app-shell .desk-metrics a:first-child{padding-left:7px}.crm-app-shell .desk-metrics strong{font:600 clamp(22px,2vw,29px)/1.2 "Cinder Inter Display",var(--k-ff)}
+@media(max-width:760px){.daily-bar{padding-left:40px}.crm-app-shell .desk-title{align-items:flex-start}.crm-app-shell .desk-grid{grid-template-columns:1fr}.crm-app-shell .desk-metrics{grid-template-columns:1fr 1fr;gap:16px 0}.crm-app-shell .desk-metrics a:nth-child(3){border-left:0;padding-left:7px}}
+
+.crm-app-shell .desk-title .day-calendar small{display:block}

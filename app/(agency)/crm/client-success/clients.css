@@ -38,3 +38,22 @@ html body .cl-page .cl-mix-leg b { font-weight: 600; color: var(--k-ink); font-v
 html body .cl-page .cl-mix-leg small { color: var(--k-g3); }
 html body .cl-page .cl-mix-leg em { font-style: normal; font-size: 12px; padding: 0 6px; border-radius: 4px; background: #fdecec; color: var(--k-red-ink); }
 html body .cl-page .u-tablewrap { margin-top: 24px; }
+
+html body .crm-app-shell .cl-page.co-flat > :is(.portfolio-head,.directory-head,.u-tablewrap,.portfolio-analysis,.u-void,section){margin-inline:clamp(18px,3vw,44px)}
+.portfolio-head,.directory-head,.directory-name{display:flex;align-items:center;gap:12px}.portfolio-head,.directory-head{justify-content:space-between;flex-wrap:wrap}
+.portfolio-head{padding:26px 0 20px}.portfolio-head h1{font:600 32px/1.15 "Cinder Inter Display",var(--k-ff);letter-spacing:-.04em;margin:0}.portfolio-head p{font-size:13px;color:#60665e;margin:5px 0 0}.portfolio-head>div:last-child{display:flex;gap:8px}
+.directory-head{padding:12px 0}.directory-head h2{font:600 17px "Cinder Inter Display",var(--k-ff);margin:0}.directory-head h2 span{margin-left:5px;color:#646961;font:500 12px var(--k-ff)}.directory-head label{display:flex;align-items:center;gap:5px;border:1px solid #cdd1c9;border-radius:6px;padding:3px 8px;color:#6b7167}.directory-head input{border:0;background:transparent;font:13px var(--k-ff);padding:5px;max-width:145px}
+html body .crm-app-shell .cl-page .u-tablewrap{margin-top:0;overflow-x:auto}.portfolio-analysis{padding:15px 0;border-bottom:1px solid #dadfd6}.portfolio-analysis>summary{cursor:pointer;font:500 13px var(--k-ff)}.portfolio-analysis[open]{padding-bottom:20px}.directory-name{gap:9px}.directory-name>.lg-mono{display:grid;place-items:center;border-radius:6px;background:#e7ede2;color:#354630;font-weight:600}
+@media(max-width:760px){.portfolio-head{padding-block:20px}.directory-head{align-items:center}.cl-page .portfolio-head>div:last-child{flex-wrap:wrap}}
+
+@media(max-width:650px){
+  html body .crm-app-shell .cl-page .cl-table {min-width:0;width:100%;display:block}
+  .cl-table thead {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  .cl-table tbody {display:block}
+  html body .crm-app-shell .cl-table tbody tr {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px 14px;padding:13px;border-bottom:1px solid #dce0d8}
+  html body .crm-app-shell .cl-table tr td {border:0;padding:0;min-width:0;height:auto;text-align:left;display:block}
+  .cl-table tr td:first-child,.cl-table tr td:last-child {grid-column:1/-1}
+  .cl-table [data-field]:before {content:attr(data-field);display:block;font-size:11px;font-weight:400;color:#60685f;margin-bottom:3px}
+  .cl-page .cl-table .cl-prog,.cl-page .cl-table .cl-who {min-width:0}
+  .cl-table tr td:last-child {padding-top:4px}.cl-table tr td .cl-sel{max-width:100%}
+}

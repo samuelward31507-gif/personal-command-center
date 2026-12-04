@@ -75,88 +75,103 @@ function Deliverable({
           : "Planned";
   return (
     <article className="eng-deliverable">
-      <div className="eng-row">
-        <div>
-          <h3>{name}</h3>
-          <small>
+      <details className="deliverable-detail">
+        <summary className="deliverable-line">
+          <span className="deliverable-title">
+            <span className="chevron" aria-hidden="true">
+              ›
+            </span>
+            <span>
+              <strong>{name}</strong>
+              <small>
+                {asset.version ||
+                  (next ?? steps[steps.length - 1]).title.split(" · ").pop()}
+              </small>
+            </span>
+          </span>
+          <span className="deliverable-owner">
             {asset.owner || "Unassigned"}
-            {asset.version && " · " + asset.version}
-          </small>
-        </div>
-        <span className="eng-status" data-status={status}>
-          {status}
-        </span>
-      </div>
-      <p>{(next ?? steps[steps.length - 1]).title.split(" · ").pop()}</p>
-      <div className="eng-row">
-        <details>
-          <summary>
-            {steps.filter((s) => s.status === "done").length} of {steps.length}{" "}
-            milestones complete
-          </summary>
+          </span>
+          <span className="eng-status" data-status={status}>
+            {status}
+          </span>
+        </summary>
+        <div className="deliverable-body">
+          <p>
+            {steps.filter((step) => step.status === "done").length} of{" "}
+            {steps.length} milestones complete
+          </p>
           <ul>
-            {steps.map((s) => (
-              <li key={s.id}>
-                {s.title.split(" · ").pop()}{" "}
-                <small>{s.status.replaceAll("_", " ")}</small>
+            {steps.map((step) => (
+              <li key={step.id}>
+                <span>{step.title.split(" · ").pop()}</span>
+                <small>{step.status.replaceAll("_", " ")}</small>
               </li>
             ))}
           </ul>
-        </details>
-      </div>
-      <div className="eng-tools">
-        {asset.url && (
-          <a href={asset.url} target="_blank" rel="noreferrer">
-            Open preview ↗
-          </a>
-        )}
-        <button
-          onClick={() => {
-            setDraft({ ...asset, url: asset.url ? new URL(asset.url, window.location.origin).href : "" });
-            setError("");
-            setEditing(!editing);
-          }}
-        >
-          {editing ? "Cancel" : "Edit details"}
-        </button>
-      </div>
-      {editing && (
-        <form
-          onSubmit={async (e) => {
-            e.preventDefault();
-            setBusy(true);
-            try {
-              await saveDetails(project, "engagement-asset", {
-                group: name,
-                ...draft,
-              });
-              refresh();
-              setEditing(false);
-            } catch (e) {
-              setError(String(e));
-            } finally {
-              setBusy(false);
-            }
-          }}
-        >
-          {(["owner", "version", "url"] as const).map((key) => (
-            <label key={key}>
-              {key === "url"
-                ? "Preview URL"
-                : key === "owner"
-                  ? "Delivery owner"
-                  : "Version"}
-              <input
-                type={key === "url" ? "url" : "text"}
-                value={draft[key]}
-                onChange={(e) => setDraft({ ...draft, [key]: e.target.value })}
-              />
-            </label>
-          ))}
-          {error && <p role="alert">{error}</p>}
-          <button disabled={busy}>Save details</button>
-        </form>
-      )}
+          <div className="eng-tools">
+            {asset.url && (
+              <a href={asset.url} target="_blank" rel="noreferrer">
+                Open preview ↗
+              </a>
+            )}
+            <button
+              type="button"
+              onClick={() => {
+                setDraft({
+                  ...asset,
+                  url: asset.url
+                    ? new URL(asset.url, window.location.origin).href
+                    : "",
+                });
+                setError("");
+                setEditing(!editing);
+              }}
+            >
+              {editing ? "Cancel" : "Edit details"}
+            </button>
+          </div>
+          {editing && (
+            <form
+              onSubmit={async (e) => {
+                e.preventDefault();
+                setBusy(true);
+                try {
+                  await saveDetails(project, "engagement-asset", {
+                    group: name,
+                    ...draft,
+                  });
+                  refresh();
+                  setEditing(false);
+                } catch (e) {
+                  setError(String(e));
+                } finally {
+                  setBusy(false);
+                }
+              }}
+            >
+              {(["owner", "version", "url"] as const).map((key) => (
+                <label key={key}>
+                  {key === "url"
+                    ? "Preview URL"
+                    : key === "owner"
+                      ? "Delivery owner"
+                      : "Version"}
+                  <input
+                    type={key === "url" ? "url" : "text"}
+                    value={draft[key]}
+                    onChange={(e) =>
+                      setDraft({ ...draft, [key]: e.target.value })
+                    }
+                  />
+                </label>
+              ))}
+              {error && <p role="alert">{error}</p>}
+              <button disabled={busy}>Save details</button>
+            </form>
+          )}
+        </div>
+      </details>
     </article>
   );
 }
@@ -279,27 +294,58 @@ export default function Engagement({
     list.push(step);
     groups.set(key, list);
   }
+  const phases = [
+    ["signing", "Agreement"],
+    ["kickoff", "Kickoff"],
+    ["building", "Build"],
+    ["live", "Live"],
+  ];
+  const phaseIndex = phases.findIndex(([key]) => key === hub.summary.stage.key);
   const meeting = e.meeting;
   return (
     <section className="eng">
-      <div className="eng-context">
-        <span>{hub.summary.stage.label}</span>
-        <strong>{e.name}</strong>
-        <small>Workspace owner · {e.owner || "Unassigned"}</small>
-      </div>
       <div className="eng-columns">
-        <div>
+        <div className="eng-work">
+          <header className="eng-project">
+            <div>
+              <span className="field-name">Project</span>
+              <h2>{e.name}</h2>
+            </div>
+            {phaseIndex < 0 ? (
+              <span className="stage-name">{hub.summary.stage.label}</span>
+            ) : (
+              hub.summary.delivery.total > 0 && (
+                <span className="phase-progress">
+                  {hub.summary.delivery.done}/{hub.summary.delivery.total}{" "}
+                  milestones
+                </span>
+              )
+            )}
+          </header>
+          {phaseIndex >= 0 && (
+            <ol className="eng-phase" aria-label="Project stages">
+              {phases.map(([key, label], index) => (
+                <li
+                  key={key}
+                  className={index < phaseIndex ? "past" : undefined}
+                  aria-current={index === phaseIndex ? "step" : undefined}
+                >
+                  {label}
+                </li>
+              ))}
+            </ol>
+          )}
           {notes.length > 0 && (
             <section className="eng-decision">
-              <small>Client feedback</small>
+              <small className="revision-label">Changes requested</small>
               <h2>{notes[0].label}</h2>
-              <p>{notes[0].note}</p>
+              <blockquote>{notes[0].note}</blockquote>
               <button
                 onClick={() =>
                   setReview({ client: c.name, projectId: c.id, notes })
                 }
               >
-                Review feedback →
+                Review feedback <span aria-hidden="true">→</span>
               </button>
             </section>
           )}
@@ -343,6 +389,13 @@ export default function Engagement({
               }}
             />
           )}
+          {groups.size > 0 && (
+            <div className="deliverable-line column-head" aria-hidden="true">
+              <span>Deliverable</span>
+              <span>Owner</span>
+              <span>Status</span>
+            </div>
+          )}
           {Array.from(groups, ([name, steps]) => (
             <Deliverable
               key={name}
@@ -362,31 +415,104 @@ export default function Engagement({
             </p>
           )}
         </div>
-        <aside>
+        <aside aria-label="Client details">
+          <section>
+            <h2>Account details</h2>
+            <dl>
+              {c.person && (
+                <div>
+                  <dt>Contact</dt>
+                  <dd>{c.person}</dd>
+                </div>
+              )}
+              <div>
+                <dt>Workspace owner</dt>
+                <dd>{e.owner || "Unassigned"}</dd>
+              </div>
+              {c.email && (
+                <div>
+                  <dt>Email</dt>
+                  <dd>
+                    <a href={`mailto:${c.email}`}>{c.email}</a>
+                  </dd>
+                </div>
+              )}
+              {c.phone && (
+                <div>
+                  <dt>Phone</dt>
+                  <dd>
+                    <a href={`tel:${c.phone.replace(/[^\d+]/g, "")}`}>
+                      {c.phone}
+                    </a>
+                  </dd>
+                </div>
+              )}
+              {c.website && (
+                <div>
+                  <dt>Website</dt>
+                  <dd>
+                    <a
+                      target="_blank"
+                      rel="noreferrer"
+                      href={
+                        /^https?:\/\//i.test(c.website)
+                          ? c.website
+                          : `https://${c.website}`
+                      }
+                    >
+                      {c.website}
+                    </a>
+                  </dd>
+                </div>
+              )}
+              {e.target && (
+                <div>
+                  <dt>Target launch</dt>
+                  <dd>
+                    {new Date(e.target + "T12:00:00").toLocaleDateString(
+                      "en-US",
+                      { month: "short", day: "numeric", year: "numeric" },
+                    )}
+                  </dd>
+                </div>
+              )}
+            </dl>
+          </section>
           <section>
             <h2>Next commitment</h2>
-            <strong>
-              {meeting?.title ||
-                hub.summary.delivery.next?.title ||
-                "No commitment scheduled"}
-            </strong>
-            {meeting && (
+            {meeting ? (
+              <div className="eng-meeting">
+                <time className="date-leaf" dateTime={meeting.at}>
+                  <small>
+                    {new Date(meeting.at).toLocaleString("en-US", {
+                      timeZone: e.timezone,
+                      month: "short",
+                    })}
+                  </small>
+                  <b>
+                    {new Date(meeting.at).toLocaleString("en-US", {
+                      timeZone: e.timezone,
+                      day: "numeric",
+                    })}
+                  </b>
+                </time>
+                <div>
+                  <strong>{meeting.title}</strong>
+                  <p>
+                    {meeting.allDay
+                      ? "All day"
+                      : new Date(meeting.at).toLocaleTimeString("en-US", {
+                          timeZone: e.timezone,
+                          hour: "numeric",
+                          minute: "2-digit",
+                          timeZoneName: "short",
+                        })}
+                  </p>
+                </div>
+              </div>
+            ) : (
               <p>
-                {new Date(meeting.at).toLocaleString("en-US", {
-                  timeZone: e.timezone,
-                  dateStyle: "medium",
-                  ...(!meeting.allDay && { timeStyle: "short" }),
-                })}{" "}
-                · {e.timezone}
-              </p>
-            )}
-            {e.target && (
-              <p>
-                Launch target ·{" "}
-                {new Date(e.target + "T12:00:00").toLocaleDateString("en-US", {
-                  month: "short",
-                  day: "numeric",
-                })}
+                {hub.summary.delivery.next?.title || "No commitment scheduled"}
               </p>
             )}
           </section>

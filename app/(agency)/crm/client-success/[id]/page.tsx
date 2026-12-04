@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import "./hub.css";
+import { Logo } from "../../../ui/logo";
 import OpsPanel from "./ops-panel";
 import LivePanel from "./live-panel";
 import MessagesPanel from "./messages-panel";
@@ -55,24 +56,18 @@ export default function ClientHubPage() {
   const stageIdx = STAGES.findIndex(([k]) => k === s.stage.key);
 
   return <main className="hb-page">
-    <Link href="/crm/client-success" className="hb-back">‹ Clients</Link>
+    <div className="record-path"><Link href="/crm/client-success">Clients</Link><span aria-hidden="true">/</span><span>{c.name}</span></div>
     <header className="hb-head">
-      <div>
+      <div className="record-identity"><Logo name={c.name} website={c.website} size={48}/><div>
         <h1>{c.name}</h1>
-        <p className="hb-sub">{[c.plan, c.monthly ? `${usd(c.monthly)}/mo` : "", c.person, c.location].filter(Boolean).join(" · ")}</p>
-        <div className="hb-contact">
-          {c.phone && <a href={`tel:${c.phone.replace(/[^\d+]/g, "")}`}>{c.phone}</a>}
-          {c.email && <a href={`mailto:${c.email}`}>{c.email}</a>}
-          {c.website && <a href={c.website.startsWith("http") ? c.website : `https://${c.website}`} target="_blank" rel="noreferrer">Website</a>}
-        </div>
-      </div>
+        <p className="hb-sub">{[c.plan, c.location].filter(Boolean).join(" · ") || "Client record"}</p>
+      </div></div>
       <div className="hb-head-acts">
-        {h.engagement.portal && <Link className="hb-btn hb-primary" href={h.engagement.portal}>View client portal ↗</Link>}
         {c.dealId && <Link className="hb-btn" href={`/crm/deals/${c.dealId}`}>Deal &amp; agreement</Link>}
         <Link className="hb-btn" href={`/crm/reports?project=${c.id}`}>Monthly report</Link>
+        {h.engagement.portal && <Link className="hb-btn hb-primary" href={h.engagement.portal}>View client portal <span aria-hidden="true">↗</span></Link>}
       </div>
     </header>
-
     <nav className="eng-tabs" aria-label="Client workspace"><button aria-pressed={!details} onClick={()=>setDetails(false)}>Engagement</button><button aria-pressed={details} onClick={()=>setDetails(true)}>Operations &amp; history</button></nav>
     {!details ? <Engagement hub={h} refresh={()=>refresh(n=>n+1)} /> : <>
     <ol className={"hb-stages" + (s.stage.key === "ended" ? " ended" : "")}>

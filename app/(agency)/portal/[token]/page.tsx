@@ -49,7 +49,7 @@ export default function PortalPage() {
         if (!r.ok) throw new Error(j.error || "Couldn't send that.");
         setDoc({ ...doc, messages: [...(doc.messages ?? []), { from: "client", body, at: new Date().toISOString() }] });
       }
-      setDraft(""); setSendNote(`Sent. ${doc.from.owner || "We"} usually replies the same day.`);
+      setDraft(""); setSendNote(doc.demo ? "Message added to this example." : "Message sent.");
     } catch (e) { setSendNote(e instanceof Error ? e.message : "Couldn't send that."); }
     finally { setSending(false); }
   }
@@ -72,22 +72,21 @@ export default function PortalPage() {
   const hasLive = !!L && (L.leads > 0 || L.conversations.length > 0);
 
   return <div className="pt-page">
-    <header className="pt-top"><BrandLogo mono className="pt-logo" title={doc.from.name} /><span>{doc.client}{doc.demo ? " · Example" : ""}</span>{!doc.demo && <a className="pt-app" href={`/app?t=${encodeURIComponent(token)}`}>Open the Cinder app</a>}</header>
+    <header className="pt-top"><BrandLogo mono className="pt-logo" title={doc.from.name} /><span>Client portal{doc.demo ? " · Example" : ""}</span>{!doc.demo && <a className="pt-app" href={`/app?t=${encodeURIComponent(token)}`}>Open client app</a>}</header>
     <div className="pt-main">
       {hasLive && L ? <>
-        <p className="pt-k">Last 30 days</p>
-        <h1>Cinder answered {L.answered} lead{L.answered === 1 ? "" : "s"} and booked {L.booked} estimate{L.booked === 1 ? "" : "s"} for you.</h1>
+        <h1>{doc.client}</h1><p className="pt-k">Results for the last 30 days</p>
         {needs.length > 0 && <div className="pt-needs"><b>{needs.length} conversation{needs.length === 1 ? " needs" : "s need"} you</b>{needs.map(n => <button key={n.id} type="button" onClick={() => setOpen(n.id)}>{n.name}: &ldquo;{n.last.slice(0, 60)}&rdquo;</button>)}</div>}
 
         <div className="pt-kpis">
           <div><span>Leads answered</span><b>{L.answered}<small> of {L.leads}</small></b></div>
           <div><span>Typical first reply</span><b>{secs(L.replySec)}</b></div>
           <div><span>Estimates booked</span><b>{L.booked}</b></div>
-          <div><span>Quotes being chased</span><b>{L.chasing}</b><em>{L.chasingValue ? usd(L.chasingValue) + " in open quotes" : ""}</em></div>
+          <div><span>Quotes in follow-up</span><b>{L.chasing}</b><em>{L.chasingValue ? usd(L.chasingValue) + " in open quotes" : ""}</em></div>
         </div>
 
         {L.weeks.length > 1 && <section className="pt-card pt-trend" aria-label="Leads and bookings by week">
-          <div className="pt-card-h"><h2>Every week</h2><span><i className="k-l" /> Leads <i className="k-b" /> Booked</span></div>
+          <div className="pt-card-h"><h2>Weekly activity</h2><span><i className="k-l" /> Leads <i className="k-b" /> Booked</span></div>
           <div className="pt-bars">{L.weeks.map(w => <div key={w.week} className="pt-bar" title={`${w.leads} leads, ${w.booked} booked`}>
             <i className="l" style={{ height: (w.leads / maxW) * 100 + "%" }} /><i className="b" style={{ height: (w.booked / maxW) * 100 + "%" }} /></div>)}</div>
         </section>}
@@ -110,29 +109,32 @@ export default function PortalPage() {
                 <li key={i} className={t.direction === "in" ? "in" : "out"}><p>{t.body}</p><small>{t.direction === "in" ? "Customer" : t.author === "owner" ? "You" : "Cinder"} · {ago(t.at)}</small></li>)}</ol>}</div>
           </div>
         </section>
-      </> : <h1>{doc.stage.key === "live" ? "Your system is live." : "Your build"}</h1>}
+      </> : <><h1>{doc.client}</h1><p className="pt-k">{doc.stage.label}</p></>}
 
       {doc.stage.key !== "live" && <>
         <ol className="pt-stages">{STAGES.map(([k, l], i) => <li key={k} className={i < idx ? "done" : i === idx ? "now" : ""}><span />{l}</li>)}</ol>
         {doc.clock.state !== "not_started" && <p className="pt-clock">{doc.clock.label}{doc.clock.deadline ? ` · guaranteed live by ${fmt(doc.clock.deadline)}` : ""}</p>}
       </>}
 
+      <div className="portal-work"><div>
       {doc.waiting.length > 0 && <section className="pt-sec pt-wait"><h2>Waiting on you</h2>
         <ul>{doc.waiting.map((w, i) => <li key={i}>{w.href ? <a href={w.href}>{w.text}</a> : w.text}</li>)}</ul></section>}
 
       {doc.milestones.length > 0 && doc.stage.key !== "live" && <section className="pt-sec"><h2>Build plan <small>{done} of {doc.milestones.length} done</small></h2>
         <ol className="pt-plan">{doc.milestones.map((m, i) => <li key={i} className={m.done ? "done" : ""}><i aria-hidden="true" /><span>{m.title}</span><small>{m.done ? "Done" : m.dueAt ? fmt(m.dueAt) : ""}</small></li>)}</ol></section>}
 
+      </div>
       <section className="pt-sec pt-talk" aria-label={`Messages with ${doc.from.owner}`}>
-        <h2>Talk to {doc.from.owner || "us"} <small>Questions, changes, anything about your build</small></h2>
+        <h2>Message {doc.from.owner || "your team"}</h2>
         {(doc.messages ?? []).length > 0 && <ol className="pt-msgs">{(doc.messages ?? []).map((m, i) => <li key={i} className={m.from === "client" ? "me" : "them"}>
           <p>{m.body}</p><small>{m.from === "client" ? "You" : doc.from.owner} · {ago(m.at)}</small></li>)}</ol>}
         <form className="pt-compose" onSubmit={e => { e.preventDefault(); void send(); }}>
-          <textarea value={draft} onChange={e => setDraft(e.target.value)} rows={3} placeholder={`Message ${doc.from.owner || "us"}: a change to your texts, new hours, a question…`} aria-label="Message" />
+          <textarea value={draft} onChange={e => setDraft(e.target.value)} rows={3} placeholder="Write a message…" aria-label="Message" />
           <div><span>{sendNote}</span><button type="submit" disabled={sending || !draft.trim()}>{sending ? "Sending…" : "Send"}</button></div>
         </form>
       </section>
 
+      </div>
       {doc.reports.length > 0 && <section className="pt-sec"><h2>Monthly reports</h2>
         {doc.reports.map(r => <div key={r.period} className="pt-report"><h3>{r.period}</h3>
           <div className="pt-figs">
