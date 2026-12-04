@@ -38,7 +38,8 @@ type Ev = { id: string; title: string; description?: string | null; createdAt?: 
 type Referral = { dealId: string; title: string; id: string; firstName: string; company: string; phone: string; wonAt: string | null };
 type Warm = { id: string; firstName: string; company: string; phone: string; website?: string; niche: string; location?: string; callNote?: string; outcome: string; at: string | null; infoSentAt: string | null; repliedAt: string | null; tasks: { id: string; title: string; due: string | null; day: number }[] };
 type Todo = { key: string; title: string; why: string; overdue: boolean; href: string; action: string; onClick?: () => void; alt?: { label: string; onClick: () => void }; name?: string; website?: string; body?: string; contactId?: string };
-type Alert = { level: "urgent" | "soon" | "info"; kind: string; text: string; href: string };
+type Alert = import("@/lib/ops-alerts").OpsAlert;
+import ApprovalInspector from "./approval-inspector";
 
 const usd = (n: number) => "$" + Math.round(n || 0).toLocaleString("en-US");
 const localDay = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
@@ -370,6 +371,7 @@ export default function Dashboard() {
   const askHref = (q: string) => `/crm/ask?q=${encodeURIComponent(q)}`;
   const shownDrafts = allTodo ? drafts : drafts.slice(0, 5);
   kb.current = { n: shownDrafts.length, open: i => { const h = shownDrafts[i]?.href; if (h) window.location.href = h; } };
+  const [review, setReview] = useState<NonNullable<Alert["review"]> | null>(null);
   const [area, setArea] = useState("All");
   const [showAll, setShowAll] = useState(false);
   const attention = alerts.map(alert => ({
@@ -411,7 +413,14 @@ export default function Dashboard() {
     <div className="desk-grid"><section className="desk-panel" aria-label="Attention required">
       <header><h2>Attention required</h2><span>{attention.length}</span></header>
       <div className="desk-tabs" role="group" aria-label="Filter attention by area">{["All","Delivery","Sales","Accounts"].map(label => <button key={label} aria-pressed={area === label} onClick={() => {setArea(label);setShowAll(false);}}>{label}</button>)}</div>
-      {(showAll ? visibleAlerts : visibleAlerts.slice(0,5)).map((alert,i) => <Link key={alert.href + alert.kind + i} className="desk-alert" href={alert.href}><i data-level={alert.level} aria-label={alert.level}/><div><strong>{alert.text}</strong><small>{alert.area} · {alert.kind.replaceAll("_"," ")}</small></div><span aria-hidden="true">↗</span></Link>)}
+      {(showAll ? visibleAlerts : visibleAlerts.slice(0,5)).map((alert,i) => {
+        const key = alert.href + alert.kind + i;
+        if (alert.review) return <button className="desk-alert desk-review" key={key} onClick={() => setReview(alert.review!)} aria-haspopup="dialog">
+          <i data-level={alert.level} aria-label={alert.level}/><div><strong>{alert.review.client}</strong><small>{alert.text}</small></div><span>Review ›</span>
+        </button>;
+        return <Link key={key} className="desk-alert" href={alert.href}><i data-level={alert.level} aria-label={alert.level}/><div><strong>{alert.text}</strong><small>{alert.area} · {alert.kind.replaceAll("_"," ")}</small></div><span aria-hidden="true">↗</span></Link>;
+      })}
+      {review && <ApprovalInspector review={review} onClose={() => setReview(null)} />}
       {!visibleAlerts.length && <p className="desk-empty">No open items in this view.</p>}
       {visibleAlerts.length > 5 && <button className="desk-more" onClick={()=>setShowAll(!showAll)}>{showAll ? "Show fewer" : `View all ${visibleAlerts.length} items`}</button>}
     </section>

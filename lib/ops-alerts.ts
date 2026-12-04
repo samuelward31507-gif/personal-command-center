@@ -1,13 +1,14 @@
 // Business alerts for Today: the operations things that need you, ranked. Pure: no I/O.
 
-export type OpsAlert = { level: "urgent" | "soon" | "info"; kind: string; text: string; href: string };
+export type ApprovalReview = { client: string; projectId: string; notes: { label: string; note: string }[] };
+export type OpsAlert = { level: "urgent" | "soon" | "info"; kind: string; text: string; href: string; review?: ApprovalReview };
 export type AlertInput = {
   today: string;
   reportOpens: { contactId: string; company: string; views: number; lastViewedAt: string; touchedSince: boolean }[];
   clocks: { projectId: string; client: string; state: string; label: string }[];
   compliance: { title: string; state: string; dueDate: string | null }[];
   reportsDue: { projectId: string; client: string; period: string }[];
-  approvals: { projectId: string; client: string; changes: number; allApproved: boolean; sentAt: string | null }[];
+  approvals: { projectId: string; client: string; changes: number; notes?: ApprovalReview["notes"]; allApproved: boolean; sentAt: string | null }[];
   upsells: { projectId: string; client: string; daysLive: number; minTermEndsInDays: number | null }[];
   unbilled: { projectId: string; client: string }[];
 };
@@ -22,8 +23,8 @@ export function buildOpsAlerts(i: AlertInput): OpsAlert[] {
     else if (c.state === "watch") out.push({ level: "soon", kind: "guarantee", text: `${c.client}: ${c.label} on the go-live guarantee.`, href: `/crm/client-success/${c.projectId}` });
   }
   for (const a of i.approvals) {
-    if (a.changes > 0) out.push({ level: "urgent", kind: "approval", text: `${a.client} asked for ${a.changes} message change${a.changes === 1 ? "" : "s"}.`, href: `/crm/client-success/${a.projectId}` });
-    else if (!a.allApproved && a.sentAt && daysAgo(i.today, a.sentAt) >= 2) out.push({ level: "soon", kind: "approval", text: `${a.client} hasn't approved their messages (sent ${daysAgo(i.today, a.sentAt)} days ago). Nudge them.`, href: `/crm/client-success/${a.projectId}` });
+    if (a.changes > 0) out.push({ level: "urgent", kind: "approval", review: { client: a.client, projectId: a.projectId, notes: a.notes ?? [] }, text: `${a.client} asked for ${a.changes} message change${a.changes === 1 ? "" : "s"}.`, href: `/crm/client-success/${a.projectId}` });
+    else if (!a.allApproved && a.sentAt && daysAgo(i.today, a.sentAt) >= 2) out.push({ level: "soon", kind: "approval", review: { client: a.client, projectId: a.projectId, notes: a.notes ?? [] }, text: `${a.client} hasn't approved their messages (sent ${daysAgo(i.today, a.sentAt)} days ago). Nudge them.`, href: `/crm/client-success/${a.projectId}` });
   }
   for (const c of i.compliance) {
     if (c.state === "overdue") out.push({ level: "urgent", kind: "compliance", text: `Overdue: ${c.title}.`, href: "/crm/operations" });
