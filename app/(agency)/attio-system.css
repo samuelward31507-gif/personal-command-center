@@ -54,3 +54,9 @@ html body .u-dialog { border-radius: 14px; box-shadow: 0 0 0 1px #e6e7ea, 0 24px
 html body .ct-page.u-page table.u-table th { position: static; }
 /* Full-bleed Attio pages carry their own header. */
 .crm-shell-main:has(> .co-page) > .topbar { display: none; }
+/* Deals and other Attio-header pages inside the normal page wrapper */
+html body .u-page.co-flat { padding: 0 !important; max-width: none !important; }
+html body .u-page.co-flat > :not(.co-hd):not(.co-tb) { margin-left: 16px; margin-right: 16px; }
+html body .u-page.co-flat > .ab-banner { margin-top: 14px; }
+html body .u-page.co-flat .pb-rail { margin-top: 14px; }
+.crm-shell-main:has(> .co-flat) > .topbar { display: none; }

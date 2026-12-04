@@ -8,6 +8,7 @@ import { SOURCE_CHOICES } from "@/lib/lead-source";
 import { useWorkspace } from "../../use-workspace";
 import "./board.css";
 import "./attio-board.css";
+import "../flow/flow.css";
 
 type Stage=DealStage;
 type Deal={id:string;contactId:string|null;title:string;serviceType:string;stage:Stage;setupFee:number;monthlyFee:number;expectedCloseDate:string;source:string;notes:string;lostReason:string;contactName:string;company:string;agreementStatus?:string;endedAt?:string|null;probability?:number|null;updatedAt?:string;nextStep?:string};
@@ -78,23 +79,25 @@ export default function PipelinePage(){
  </div>};
  const STAGE_SHORT:Record<string,string>={new:"New",meeting_booked:"Booked",meeting_held:"Held",negotiation:"Negotiation"};
  const stageTone:Record<string,string>=Object.fromEntries(DEAL_STAGES.map(st=>[st,"var(--k-stage-"+st.replace("_","-")+")"]));
- return <div className="u-page pb-page ab-page" role="region" aria-label="Deals">
-  <div className="u-head">
-   <h1 className="u-title">Deals{(()=>{const n=deals.filter(d=>!["won","lost","nurture"].includes(d.stage)).length;return deals.length?<span className="u-dim"> {n} open {n===1?"deal":"deals"}</span>:null})()}</h1>
-   <div className="u-head-actions">
-    <div className="u-seg" role="group" aria-label="Layout"><button type="button" aria-pressed={view==="board"} onClick={()=>{setView("board");setFilter("open")}}>Board</button><button type="button" aria-pressed={view==="list"} onClick={()=>setView("list")}>List</button></div>
-    <button className="u-btn u-btn-dark" onClick={startNew}>New deal</button>
-   </div>
+ return <div className="u-page pb-page ab-page co-flat" role="region" aria-label="Deals">
+  <header className="co-hd">
+   <div className="co-t"><span className="co-obj" style={{background:"#f08a3c"}} aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 8h18v11H3zM8 8V5h8v3" fill="#fff"/></svg></span>Deals</div>
+   <span className="co-sep"/>
+   <button type="button" className={"co-vw"+(view==="board"?"":" is-quiet")} onClick={()=>{setView("board");setFilter("open")}}>Board</button>
+   <button type="button" className={"co-vw"+(view==="list"?"":" is-quiet")} onClick={()=>setView("list")}>Table</button>
+   <div className="co-r"><button className="co-b is-p" onClick={startNew}>+ New deal</button></div>
+  </header>
+  <div className="co-tb">
+   <span className="co-chip is-f"><b>{active.filter(d=>d.stage!=="nurture").length}</b>&nbsp;open</span>
+   <span className="co-chip is-f">If they all close <b>{money(monthly)}/mo</b></span>
+   <span className="co-chip is-f">Likely <b>{money(weighted.monthly)}/mo</b></span>
+   <span className="co-chip is-f">Signed <b>{money(liveMrr)}/mo</b></span>
+   <span className="co-plan">{active.filter(d=>d.stage==="nurture").length} parked in Nurture</span>
   </div>
   {error&&<p className="u-flash is-bad" role="alert" style={{marginBottom:16}}>{error}<button className="u-btn u-btn-bare" style={{marginLeft:"auto"}} onClick={()=>setError("")}>Dismiss</button></p>}
   {notice&&<p className="u-flash" role="status" style={{marginBottom:16}}>{notice}</p>}
 
-  <div className="u-figs">
-   <div className="u-fig"><span className="u-fig-k">Open deals</span><div className="u-fig-v">{loading?"—":active.filter(d=>d.stage!=="nurture").length}</div><div className="u-fig-sub">{active.filter(d=>d.stage==="nurture").length} in nurture</div></div>
-   <div className="u-fig"><span className="u-fig-k">If they all close</span><div className="u-fig-v">{money(monthly)}<small>/mo</small></div><div className="u-fig-sub">plus <b>{money(pipelineValue)}</b> in setup fees</div></div>
-   <div className="u-fig"><span className="u-fig-k">Weighted by likelihood</span><div className="u-fig-v">{money(weighted.monthly)}<small>/mo</small></div><div className="u-fig-sub">plus <b>{money(weighted.setup)}</b> setup</div></div>
-   <div className="u-fig"><span className="u-fig-k">Signed and live</span><div className="u-fig-v">{money(liveMrr)}<small>/mo</small></div><div className="u-fig-sub">{live.length} client{live.length===1?"":"s"}, {won.length} won all time</div></div>
-  </div>
+
 
   {!loading&&(()=>{const nz=deals.filter(d=>d.stage==="nurture");return nz.length?<div className="ab-banner"><span className="ab-banner-dot"/><div><b>{nz.length} deals parked in Nurture</b> · {money(nz.reduce((a,d)=>a+d.monthlyFee,0))}/mo. They said "interested" on a call but never moved. They're kept out of your pipeline totals.</div><button type="button" className="u-btn" onClick={()=>{setView("list");setFilter("nurture")}}>Review them</button></div>:null})()}
   {loading?<p className="u-note" role="status">Loading your pipeline…</p>
