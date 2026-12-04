@@ -4,6 +4,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import "./attio-analytics.css";
+import "../flow/flow.css";
 
 type Step = { key: string; label: string; n: number; rate: number | null; rateLabel: string };
 type Funnel = { counts: { dials: number; conversations: number; booked: number; showed: number; won: number; cash: number }; steps: Step[]; leak: string | null };
@@ -80,8 +81,11 @@ export default function AttioAnalytics({ days, onDays }: { days: number; onDays:
   const src = (b?.sources?.rows ?? []).filter(r => r.deals > 0).sort((a, z) => z.deals - a.deals);
 
   return <div className="aa" role="region" aria-label="Analytics">
-    <div className="aa-top"><b>Analytics</b><span className="aa-sl">/</span><span className="aa-crumb">Overview</span>
-      <div className="aa-seg" role="group" aria-label="Range">{[7, 30, 90].map(n => <button key={n} type="button" aria-pressed={days === n} onClick={() => onDays(n)}>{n} days</button>)}</div></div>
+    <header className="co-hd">
+      <div className="co-t"><span className="co-obj" style={{ background: "#232529" }} aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 19V11M12 19V5M19 19v-6" stroke="#fff" strokeWidth="2.6" strokeLinecap="round" /></svg></span>Reports</div>
+      <span className="co-sep" />
+      {[7, 30, 90].map(n => <button key={n} type="button" className={"co-vw" + (days === n ? "" : " is-quiet")} onClick={() => onDays(n)}>Last {n} days</button>)}
+    </header>
     <div className="aa-wrap">
       <div className="aa-tiles">
         {([["Dials", k?.dials], ["Owners reached", k?.conversations], ["Audits booked", k?.booked], ["Showed up", k?.showed], ["Clients won", k?.won], ["Site visitors", w?.stats.visitors]] as [string, number | undefined][]).map(([l, v]) =>
