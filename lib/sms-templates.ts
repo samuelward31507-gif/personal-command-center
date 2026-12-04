@@ -161,7 +161,8 @@ export function nextBusinessDay(from: Date, tz: string | null, h = 9, mi = 30): 
 export const localDate = (at: Date, tz: string | null) => { const p = parts(at, tz ?? SAM_TZ); return `${p.y}-${String(p.mo).padStart(2, "0")}-${String(p.d).padStart(2, "0")}`; };
 
 export const INFO_FOLLOW_UP_DAYS = [1, 2, 3, 7] as const;
-export const REDIAL_DAYS = [3, 7] as const;
+/** Dec 3: 4 calls in 14 days (day 1, 3, 7, 11), per SMB benchmarks of 6-8 touches over 10-14 days with phone carrying most bookings. Emails fill the gaps. */
+export const REDIAL_DAYS = [2, 6, 10] as const;
 
 export type OutcomePlan = {
   template: TextTemplate | null;
@@ -202,12 +203,13 @@ export function planFor(outcome: string, ctx: {
     if (blocked) plan.notice = blocked; else plan.template = "T-INFO";
   } else if (outcome === "no_answer") {
     const n = Math.max(1, ctx.consecutiveNoAnswers ?? 1);
-    if (n === 1 || !ctx.hasOpenRedials && n < 3) {
-      for (const d of REDIAL_DAYS) plan.tasks.push({ title: `Redial (day ${d})`, due: dueAt(ctx.now, ctx.tz, d) });
-      plan.followUp = localDate(plan.tasks[0].due, ctx.tz);
-    } else if (n === 2) {
+    const R = REDIAL_DAYS as readonly number[];
+    if (n === 1 || !ctx.hasOpenRedials && n <= R.length) {
+      for (const d of R.slice(n - 1)) plan.tasks.push({ title: `Redial (day ${d + 1})`, due: dueAt(ctx.now, ctx.tz, d - (n > 1 ? R[n - 2] : 0)) });
+      plan.followUp = plan.tasks[0] ? localDate(plan.tasks[0].due, ctx.tz) : null;
+    } else if (n <= R.length) {
       plan.completeRedials = 1;
-      plan.followUp = localDate(dueAt(ctx.now, ctx.tz, REDIAL_DAYS[1] - REDIAL_DAYS[0]), ctx.tz);
+      plan.followUp = localDate(dueAt(ctx.now, ctx.tz, R[n - 1] - R[n - 2]), ctx.tz);
     } else {
       plan.completeRedials = 99; plan.close = true; plan.followUp = null;
     }

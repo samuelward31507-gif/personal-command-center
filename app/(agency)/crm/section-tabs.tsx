@@ -8,8 +8,8 @@ import "./section-tabs.css";
  * The first tab of each group is where its sidebar link goes. Paths match by prefix; the longest match wins.
  */
 const GROUPS: { tabs: [label: string, href: string, also?: string[]][] }[] = [
-  { tabs: [["Email drafts", "/crm/mailbox", ["/crm/email"]], ["Channels", "/crm/outbound", ["/crm/linkedin", "/crm/outreach"]], ["Write a message", "/crm/outreach-desk"], ["Follow-ups", "/crm/relationships"]] },
-  { tabs: [["Prospects", "/crm"], ["Lead finder", "/crm/leads"], ["Research", "/crm/preparation", ["/crm/audit"]]] },
+  // Dec 3: Prospects + Outreach are one place, "Leads". The sequence view comes first.
+  { tabs: [["Sequence", "/crm/flow"], ["All prospects", "/crm"], ["Email drafts", "/crm/mailbox", ["/crm/email"]], ["Follow-ups", "/crm/relationships"], ["Find leads", "/crm/leads"], ["Research", "/crm/preparation", ["/crm/audit"]], ["Channels", "/crm/outbound", ["/crm/linkedin", "/crm/outreach"]], ["Write a message", "/crm/outreach-desk"]] },
   { tabs: [["Clients", "/crm/client-success"], ["Delivery", "/crm/projects"], ["Reports", "/crm/reports"]] },
   { tabs: [["Numbers", "/crm/funnel", ["/crm/scoreboard"]], ["Content", "/crm/content", ["/crm/groups"]]] },
 ];

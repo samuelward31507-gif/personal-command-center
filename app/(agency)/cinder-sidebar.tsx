@@ -20,10 +20,10 @@ type Props = {
 // Dec 1 (simplified): nine places. Pages that belong together sit as tabs at the top of their parent (see
 // crm/section-tabs.tsx), so Email drafts, Channels, Write a message and Follow-ups are all "Outreach"; Lead finder and
 // Research live under Prospects; Delivery and Reports under Clients; Content under Numbers. Ask Cinder is Quick actions.
-const daily = [["needs-you", "Today", "sun", "/crm/needs-you"], ["call", "Call", "phone", "/crm/call"], ["outreach", "Outreach", "send", "/crm/mailbox"],
+const daily = [["needs-you", "Today", "sun", "/crm/needs-you"], ["call", "Call", "phone", "/crm/call"], ["outreach", "Leads", "send", "/crm/flow"],
   ["calendar", "Calendar", "calendar", "/crm/calendar"], ["funnel", "Numbers", "chart", "/crm/funnel"], ["automations", "Automations", "bolt", "/crm/automations"]] as const;
 // Records: [key, label, tile glyph, href, tile color]
-const records = [["contacts", "Prospects", "person", "/crm", "var(--k-blue)"], ["pipeline", "Deals", "dollar", "/crm/pipeline", "var(--k-series-8)"],
+const records = [["pipeline", "Deals", "dollar", "/crm/pipeline", "var(--k-series-8)"],
   ["client-success", "Clients", "check", "/crm/client-success", "var(--k-series-4)"], ["finance", "Money", "cash", "/crm/finance", "var(--k-green)"]] as const;
 // Less frequent; also reachable from Quick actions (⌘K).
 const secondary = [
@@ -107,7 +107,7 @@ export default function CinderSidebar({ activeKey, mode, pathname = "/", onNavig
   };
   const isActive = (key: string, href: string) => {
     if (key === "contacts") return pathname === "/crm" || ["/crm/leads", "/crm/preparation", "/crm/audit"].some(p => pathname.startsWith(p));
-    if (key === "outreach") return ["/crm/mailbox", "/crm/outbound", "/crm/outreach", "/crm/email", "/crm/linkedin", "/crm/relationships"].some(p => pathname.startsWith(p));
+    if (key === "outreach") return pathname === "/crm" || ["/crm/flow", "/crm/leads", "/crm/preparation", "/crm/audit", "/crm/mailbox", "/crm/outbound", "/crm/outreach", "/crm/email", "/crm/linkedin", "/crm/relationships"].some(p => pathname.startsWith(p));
     if (key === "client-success") return ["/crm/client-success", "/crm/projects", "/crm/reports"].some(p => pathname.startsWith(p));
     if (key === "funnel") return ["/crm/funnel", "/crm/scoreboard", "/crm/content", "/crm/groups"].some(p => pathname.startsWith(p));
     if (key === "pipeline") return pathname.startsWith("/crm/pipeline") || pathname.startsWith("/crm/deals");
