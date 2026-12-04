@@ -15,6 +15,7 @@ import { useWorkspace } from "../../use-workspace";
 import "./dashboard.css";
 import { TodayHero, DropOff } from "./today-hero";
 import { DoNext } from "./do-next";
+import "../flow/flow.css";
 import "../../../(client)/app/v5.css";
 
 type Board = {
@@ -384,18 +385,17 @@ export default function Dashboard() {
   const pipeTotal = b?.pipeline.reduce((a, p) => a + p.monthly, 0) ?? 0;
   const shortAgo = (iso: string | null) => { if (!iso) return "—"; const d = Math.floor((Date.now() - Date.parse(iso)) / 86400000); return d <= 0 ? "Today" : d === 1 ? "1d" : d + "d"; };
 
-  return <div className="u-page db-page" role="region" aria-label="Today">
-    <header className="u-head v5-top v5 s5-top">
-      <div>
-        <div className="v5-eyebrow"><span className="v5-lab" style={{ color: "var(--t2)" }}>{now.toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric", year: "numeric" }).replace(",", " ·").toUpperCase()}</span></div>
-        <h1 className="v5-h1">Good {now.getHours() < 12 ? "morning" : now.getHours() < 17 ? "afternoon" : "evening"}{ws.ownerFirstName ? `, ${ws.ownerFirstName}` : ""}</h1>
-        <p className="v5-sub">{needs ? `${needs} ${needs === 1 ? "thing needs" : "things need"} you.` : "Nothing needs you right now."}{openMrr > 0 ? ` ${usd(openMrr)}/mo in open deals` : ""}{upcoming.length ? `${openMrr > 0 ? "," : ""} ${upcoming.length} ${upcoming.length === 1 ? "meeting" : "meetings"} coming up.` : openMrr > 0 ? "." : ""}</p>
-      </div>
-      <div className="v5-acts">
-        <Link className="b5" href="/crm/ask">Ask Cinder</Link>
-        <Link className="b5 pri" href="/crm/call">Start calling</Link>
-      </div>
+  return <div className="u-page db-page co-flat" role="region" aria-label="Today">
+    <header className="co-hd">
+      <div className="co-t"><span className="co-obj" style={{ background: "#232529" }} aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4" fill="#fff" /></svg></span>Today</div>
+      <span className="co-sep" />
+      <span className="co-vw is-quiet">{now.toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric" })}</span>
+      <div className="co-r"><Link className="co-b" href="/crm/ask">Ask Cinder</Link><Link className="co-b is-p" href="/crm/call">Start calling</Link></div>
     </header>
+    <div className="db-hi">
+      <h1>Good {now.getHours() < 12 ? "morning" : now.getHours() < 17 ? "afternoon" : "evening"}{ws.ownerFirstName ? `, ${ws.ownerFirstName}` : ""}</h1>
+      <p>{needs ? `${needs} ${needs === 1 ? "thing needs" : "things need"} you.` : "Nothing needs you right now."}{openMrr > 0 ? ` ${usd(openMrr)}/mo in open deals.` : ""}</p>
+    </div>
     <DoNext />
     {b && <TodayHero days={b.days} month={b.month} rates={b.rates} today={b.today} target={target} streak={b.streak}
       monthGoal={WEEKLY_MEETING_TARGET * 4} weekGoal={WEEKLY_MEETING_TARGET} week={b.week} goal={b.goal ?? null} pipeTotal={pipeTotal} openDeals={b.pipeline.reduce((a, p) => a + p.deals, 0)}
