@@ -11,6 +11,8 @@ type Day = { date: string; calls: number; connects: number; meetings: number };
 type Board = { days: Day[]; sources?: { rows: { label: string; deals: number; meetings: number; meetingRate: number | null; won: number }[] } };
 type Web = { stats: { visitors: number; sessions: number; sources: { source: string; sessions: number }[] }; watched: { company: string; name: string; at: string; plays: number; seconds: number | null }[] };
 
+/* Dec 3: calmer palette. Volume in light grey, what matters (owners reached) in ink, one blue for audits. */
+const DIM = "#d9dadf", INK = "#1c1d1f";
 const C = { ink: "#1c1d1f", g6: "#5c5e63", g5: "#75777c", g4: "#a0a2a7", g2: "#e6e7ea", g1: "#f4f4f5", bl: "#2563eb", gr: "#22a06b", or: "#f08a3c", pu: "#8b5cf6", rd: "#e5484d", te: "#14b8c4" };
 const TINTS: [string, string][] = [["#dbe8fc", "#1d5aa6"], ["#efdaf6", "#922bae"], ["#e3f1d3", "#376f11"], ["#f8e3db", "#a3461a"], ["#f9e0e4", "#b22d42"]];
 const hash = (t: string) => [...t].reduce((a, c) => a + c.charCodeAt(0), 0);
@@ -26,8 +28,8 @@ function Combo({ days }: { days: Day[] }) {
     {[0, 1, 2, 3, 4].map(t => { const v = (topV * t) / 4; return <g key={t}><line x1={L} x2={R} y1={Y(v)} y2={Y(v)} stroke={C.g1} /><text x={L - 8} y={Y(v) + 3} textAnchor="end" className="aa-ax">{v}</text></g>; })}
     <text transform={`translate(10 ${(T + B) / 2}) rotate(-90)`} textAnchor="middle" className="aa-ax aa-cap">Dials</text>
     {days.map((d, i) => d.calls > 0 && <g key={d.date}>
-      <rect x={X(i) - bw / 2} y={Y(d.calls)} width={bw} height={B - Y(d.calls)} rx="2" fill={C.gr} />
-      {d.connects > 0 && <rect x={X(i) - bw / 2} y={Y(d.connects)} width={bw} height={B - Y(d.connects)} fill={C.or} />}
+      <rect x={X(i) - bw / 2} y={Y(d.calls)} width={bw} height={B - Y(d.calls)} rx="2" fill={DIM} />
+      {d.connects > 0 && <rect x={X(i) - bw / 2} y={Y(d.connects)} width={bw} height={B - Y(d.connects)} fill={INK} />}
       <text x={X(i)} y={Y(d.calls) - 6} textAnchor="middle" className="aa-val">{d.calls}</text>
       {d.calls - d.connects > 4 && <text x={X(i)} y={(Y(d.calls) + Y(d.connects)) / 2 + 4} textAnchor="middle" className="aa-in">{d.calls - d.connects}</text>}
     </g>)}
@@ -71,7 +73,7 @@ export default function AttioAnalytics({ days, onDays }: { days: number; onDays:
 
   const k = f?.counts, reach = k && k.dials ? Math.round((k.conversations / k.dials) * 100) : null;
   const dayRows = (b?.days ?? []).slice(-Math.min(days, 14));
-  const srcCols = [C.gr, C.bl, C.pu, C.or, C.te];
+  const srcCols = [INK, C.bl, "#75777c", "#a0a2a7", DIM];
   const web = (w?.stats.sources ?? []).slice(0, 5).map((s, i) => [/vercel\.app$/.test(s.source) && s.source.includes("cinder") ? "Preview links" : s.source, s.sessions, srcCols[i]] as [string, number, string]);
   const hot = (x: Web["watched"][number]) => x.plays > 1 || (x.seconds ?? 0) >= 60;
   const opened = [...(w?.watched ?? [])].sort((a, z) => Number(hot(z)) - Number(hot(a))).slice(0, 6);
@@ -101,8 +103,8 @@ export default function AttioAnalytics({ days, onDays }: { days: number; onDays:
 
       <div className="aa-g3">
         <section className="aa-card"><div className="aa-ch"><b>Call outcomes</b></div>
-          {k ? <div className="aa-donut"><Ring center={k.dials} label="Dials" parts={[["Owner reached", k.conversations, C.or], ["No owner", k.dials - k.conversations, C.gr]]} />
-            <Legend parts={[["Owner reached", k.conversations, C.or], ["No owner", k.dials - k.conversations, C.gr]]} /></div> : <p className="aa-empty">Loading…</p>}</section>
+          {k ? <div className="aa-donut"><Ring center={k.dials} label="Dials" parts={[["Owner reached", k.conversations, INK], ["No owner", k.dials - k.conversations, DIM]]} />
+            <Legend parts={[["Owner reached", k.conversations, INK], ["No owner", k.dials - k.conversations, DIM]]} /></div> : <p className="aa-empty">Loading…</p>}</section>
         <section className="aa-card"><div className="aa-ch"><b>Step to step</b><span className="aa-sub">· how many kept going</span></div>
           {f ? <Bars rows={f.steps.slice(1).map(s => ({ label: s.label, value: `${s.rate ?? 0}%`, pct: s.rate ?? 0, color: (s.rate ?? 0) < 20 ? C.rd : C.bl }))} /> : <p className="aa-empty">Loading…</p>}</section>
         <section className="aa-card"><div className="aa-ch"><b>Website traffic</b>{w && <span className="aa-sub">· {w.stats.visitors} visitors</span>}</div>
@@ -124,6 +126,56 @@ export default function AttioAnalytics({ days, onDays }: { days: number; onDays:
           {src.length ? <Bars rows={src.map(r => ({ label: <>{r.label} <span className="aa-faint">{r.meetings} of {r.deals}</span></>, value: r.meetingRate == null ? "–" : `${r.meetingRate}%`, pct: r.meetingRate ?? 0, color: (r.meetingRate ?? 0) >= 50 ? C.gr : (r.meetingRate ?? 0) >= 15 ? C.bl : C.rd }))} /> : <p className="aa-empty">No deals yet.</p>}
         </section>
       </div>
+
+      <MoreNumbers days={days} />
     </div>
   </div>;
+}
+
+type Extra = { hours: { h: number; dials: number; reached: number }[]; weekdays: { d: number; dials: number; reached: number }[]; tries: { reached: number; avg_tries: number };
+  email: { intros: number; followups: number; replies: number; bounces: number; positive: number }; outcomes: { outcome: string; n: number }[]; perDial: number; wonMrr: number; dials: number };
+const OUT_LABEL: Record<string, string> = { no_answer: "No answer", voicemail: "Voicemail", gatekeeper: "Gatekeeper", wrong_number: "Wrong number", connected: "Talked", callback_requested: "Call back", interested: "Interested", meeting_booked: "Audit booked", send_info: "Send info", not_interested: "Not interested", not_a_fit: "Not a fit", do_not_contact: "Do not contact" };
+const hr = (h: number) => `${((h + 11) % 12) + 1}${h < 12 ? "a" : "p"}`;
+
+/** Everything else worth tracking: when owners pick up, how many tries it takes, the email funnel, money per dial. */
+function MoreNumbers({ days }: { days: number }) {
+  const [x, setX] = useState<Extra | null>(null);
+  useEffect(() => { setX(null); fetch(`/api/numbers?days=${days}`, { cache: "no-store" }).then(r => r.ok ? r.json() : null).then(setX).catch(() => {}); }, [days]);
+  if (!x) return <p className="aa-empty">Loading more numbers…</p>;
+  const hours = Array.from({ length: 12 }, (_, i) => i + 7).map(h => x.hours.find(r => r.h === h) ?? { h, dials: 0, reached: 0 });
+  const maxD = Math.max(1, ...hours.map(h => h.dials));
+  const best = [...x.hours].filter(h => h.dials >= 3).sort((a, b) => b.reached / b.dials - a.reached / a.dials)[0];
+  const wd = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+  const e = x.email;
+  const rate = (a: number, b: number) => (b ? `${Math.round((a / b) * 1000) / 10}%` : "–");
+  const outs = x.outcomes.slice(0, 8), maxO = Math.max(1, ...outs.map(o => o.n));
+  return <>
+    <div className="aa-g3 aa-g21">
+      <section className="aa-card"><div className="aa-ch"><b>When owners pick up</b><span className="aa-sub">· dials and owners reached by hour, your time</span></div>
+        <div className="mn-hours">{hours.map(h => <div key={h.h} className="mn-hcol" title={`${h.dials} dials, ${h.reached} reached`}>
+          <div className="mn-hbar"><i style={{ height: `${(h.dials / maxD) * 100}%` }} /><b style={{ height: `${(h.reached / maxD) * 100}%` }} /></div><span>{hr(h.h)}</span></div>)}</div>
+        <p className="mn-note">{best ? <>Best hour so far: <b>{hr(best.h)}</b>, {Math.round((best.reached / best.dials) * 100)}% of dials reached an owner.</> : "Make a few more dials per hour to see your best time."}</p>
+      </section>
+      <section className="aa-card"><div className="aa-ch"><b>By day</b><span className="aa-sub">· reach rate</span></div>
+        <Bars rows={wd.map((l, i) => { const r = x.weekdays.find(w => w.d === i + 1); const p = r && r.dials ? Math.round((r.reached / r.dials) * 100) : 0;
+          return { label: <>{l} <span className="aa-faint">{r?.dials ?? 0} dials</span></>, value: r?.dials ? `${p}%` : "–", pct: p, color: INK }; })} />
+      </section>
+    </div>
+    <div className="aa-g3">
+      <section className="aa-card"><div className="aa-ch"><b>Cold email</b><span className="aa-sub">· last {days} days</span></div>
+        <div className="mn-stats">
+          <div><span>Intros sent</span><b>{e.intros}</b></div><div><span>Follow-ups</span><b>{e.followups}</b></div>
+          <div><span>Replies</span><b>{e.replies}</b><small>{rate(e.replies, e.intros)} of intros</small></div>
+          <div><span>Positive</span><b>{e.positive}</b></div><div><span>Bounced</span><b className={e.bounces / Math.max(1, e.intros) > 0.03 ? "bad" : ""}>{e.bounces}</b><small>{rate(e.bounces, e.intros)}{e.bounces / Math.max(1, e.intros) > 0.03 ? ", over 3% hurts delivery" : ""}</small></div>
+        </div></section>
+      <section className="aa-card"><div className="aa-ch"><b>Calling</b></div>
+        <div className="mn-stats">
+          <div><span>Tries to reach an owner</span><b>{x.tries.reached ? x.tries.avg_tries : "–"}</b><small>{x.tries.reached} owners reached</small></div>
+          <div><span>Money per dial</span><b>${x.perDial.toLocaleString("en-US")}</b><small>{x.dials} dials, ${x.wonMrr.toLocaleString("en-US")}/mo won</small></div>
+        </div></section>
+      <section className="aa-card"><div className="aa-ch"><b>How calls end</b></div>
+        <Bars rows={outs.map(o => ({ label: OUT_LABEL[o.outcome] ?? o.outcome, value: String(o.n), pct: (o.n / maxO) * 100, color: ["meeting_booked", "interested", "send_info"].includes(o.outcome) ? C.gr : C.bl }))} />
+      </section>
+    </div>
+  </>;
 }
