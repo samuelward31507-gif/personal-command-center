@@ -45,6 +45,57 @@ async function saveDetails(
     throw new Error((await result.json()).error || "Couldn’t save details.");
 }
 
+function MilestoneRow({
+  step,
+  refresh,
+}: {
+  step: Hub["milestones"][number];
+  refresh: () => void;
+}) {
+  const [pending, setPending] = useState<string | null>(null);
+  const [error, setError] = useState("");
+  const title = step.title.split(" · ").pop();
+
+  async function updateStatus(status: string) {
+    setPending(status);
+    setError("");
+    try {
+      const response = await fetch("/api/project-milestones", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ id: step.id, status }),
+      });
+      if (!response.ok) {
+        const body = await response.json().catch(() => ({}));
+        throw new Error(body.error || "Couldn’t update the milestone.");
+      }
+      refresh();
+    } catch (error) {
+      setError(error instanceof Error ? error.message : "Couldn’t update the milestone.");
+      setPending(null);
+    }
+  }
+
+  const saving = pending !== null && pending !== step.status;
+  return (
+    <li className="eng-milestone">
+      <span>{title}</span>
+      <select
+        aria-label={`Status for ${title}`}
+        value={saving ? pending : step.status}
+        disabled={saving}
+        onChange={(event) => void updateStatus(event.target.value)}
+      >
+        <option value="todo">To do</option>
+        <option value="in_progress">In progress</option>
+        <option value="blocked">Blocked</option>
+        <option value="done">Done</option>
+      </select>
+      {error && <small role="alert">{error}</small>}
+    </li>
+  );
+}
+
 function Deliverable({
   name,
   steps,
@@ -103,10 +154,7 @@ function Deliverable({
           </p>
           <ul>
             {steps.map((step) => (
-              <li key={step.id}>
-                <span>{step.title.split(" · ").pop()}</span>
-                <small>{step.status.replaceAll("_", " ")}</small>
-              </li>
+              <MilestoneRow key={step.id + step.status} step={step} refresh={refresh} />
             ))}
           </ul>
           <div className="eng-tools">

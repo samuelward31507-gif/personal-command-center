@@ -532,3 +532,19 @@
   font: 400 12px/1.5 var(--k-ff);
   color: var(--muted);
 }
+
+.eng-milestone {
+  flex-wrap: wrap;
+  justify-content: space-between;
+}
+.eng-milestone select {
+  font: inherit;
+  color: inherit;
+  background: transparent;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  padding: 3px 6px;
+}
+.eng-milestone [role="alert"] {
+  flex-basis: 100%;
+}
