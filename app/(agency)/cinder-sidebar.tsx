@@ -20,21 +20,24 @@ type Props = {
 // Dec 1 (simplified): nine places. Pages that belong together sit as tabs at the top of their parent (see
 // crm/section-tabs.tsx), so Email drafts, Channels, Write a message and Follow-ups are all "Outreach"; Lead finder and
 // Research live under Prospects; Delivery and Reports under Clients; Content under Numbers. Ask Cinder is Quick actions.
-const daily = [["needs-you", "Today", "sun", "/crm/needs-you"], ["call", "Call", "phone", "/crm/call"], ["outreach", "Leads", "send", "/crm/flow"],
-  ["calendar", "Calendar", "calendar", "/crm/calendar"], ["funnel", "Numbers", "chart", "/crm/funnel"], ["automations", "Automations", "bolt", "/crm/automations"]] as const;
+// Dec 3 (Attio shell): places to work, then records (objects), then saved lists with live counts.
+const daily = [["needs-you", "Today", "sun", "/crm/needs-you"], ["call", "Call mode", "phone", "/crm/call"],
+  ["calendar", "Calendar", "calendar", "/crm/calendar"], ["funnel", "Reports", "chart", "/crm/funnel"], ["automations", "Automations", "bolt", "/crm/automations"]] as const;
 // Records: [key, label, tile glyph, href, tile color]
-const records = [["pipeline", "Deals", "dollar", "/crm/pipeline", "var(--k-series-8)"],
+const records = [["outreach", "Companies", "building", "/crm/flow", "#3b82f6"], ["pipeline", "Deals", "dollar", "/crm/pipeline", "var(--k-series-8)"],
   ["client-success", "Clients", "check", "/crm/client-success", "var(--k-series-4)"], ["finance", "Money", "cash", "/crm/finance", "var(--k-green)"]] as const;
 // Less frequent; also reachable from Quick actions (⌘K).
 const secondary = [
   ["practice", "Practice", "mic", "/crm/practice"],
 ] as const;
+const LISTS = [["Call today", "/crm/flow?stage=call", "call"], ["In sequence", "/crm/flow?stage=sequence", "sequence"], ["Replied", "/crm/flow?stage=replied", "replied"], ["Not started", "/crm/flow?stage=new", "new"]] as const;
 const SECONDARY_PATHS = ["/crm/practice", "/crm/ask", "/crm/partners", "/crm/tasks", "/crm/operations", "/crm/workforce", "/crm/intelligence", "/crm/strategy"];
 
 function ObjIcon({ name }: { name: string }) {
   const p: Record<string, React.ReactNode> = {
     person: <><circle cx="12" cy="9" r="3.4" fill="#fff" /><path d="M5.5 19c.6-3.4 3.1-5.2 6.5-5.2s5.9 1.8 6.5 5.2Z" fill="#fff" /></>,
     people: <><circle cx="9" cy="9.5" r="2.8" fill="#fff" /><circle cx="15.5" cy="9" r="2.4" fill="#fff" opacity=".8" /><path d="M3.8 18.5c.5-2.9 2.6-4.5 5.2-4.5s4.7 1.6 5.2 4.5Z" fill="#fff" /><path d="M14.6 13.9c2.4-.2 4.4 1.3 5 4.6h-4.2" fill="#fff" opacity=".8" /></>,
+    building: <path d="M5 20V6.5L12 4l7 2.5V20h-5v-4h-4v4Z" fill="#fff" />,
     dollar: <path d="M12 5v14M15.5 8.2c-.6-.9-1.8-1.5-3.4-1.5-2 0-3.4 1-3.4 2.5s1.3 2.1 3.4 2.6 3.5 1.1 3.5 2.7-1.4 2.7-3.5 2.7c-1.7 0-3-.6-3.7-1.6" fill="none" stroke="#fff" strokeWidth="2.3" strokeLinecap="round" />,
     check: <path d="m6 12.5 4 4 8-9" fill="none" stroke="#fff" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" />,
     cash: <><rect x="4" y="7" width="16" height="11" rx="2" fill="none" stroke="#fff" strokeWidth="2.2" /><circle cx="12" cy="12.5" r="2" fill="#fff" /></>,
@@ -122,6 +125,13 @@ export default function CinderSidebar({ activeKey, mode, pathname = "/", onNavig
     </Link>;
   const wsName = ws.shortName || ws.businessName || "Cinder";
   // Speed badge: clients whose speed-to-lead is broken right now. Sam's app only (the client app has its own sidebar).
+  const [counts, setCounts] = useState<Record<string, number>>({});
+  useEffect(() => {
+    fetch("/api/flow", { cache: "no-store" }).then(r => r.ok ? r.json() : null).then(j => {
+      if (!j?.leads) return; const c: Record<string, number> = {};
+      for (const l of j.leads as { stage: string }[]) c[l.stage] = (c[l.stage] ?? 0) + 1; setCounts(c);
+    }).catch(() => {});
+  }, []);
   const [broken, setBroken] = useState(0);
   useEffect(() => {
     let on = true;
@@ -160,6 +170,9 @@ export default function CinderSidebar({ activeKey, mode, pathname = "/", onNavig
       <nav className="cx-nav" aria-label="Records">{records.map(([key, label, glyph, href, color]) => link(key, label, href, <span className="cx-obj" style={{ background: color }}><ObjIcon name={glyph} /></span>))}</nav>
 
       {!collapsed && <>
+        <div className="cx-group">Lists</div>
+        <nav className="cx-nav" aria-label="Lists">{LISTS.map(([label, href, k]) => <Link key={href} href={href} onClick={() => setMobileOpen(false)} className="cx-item">
+          <span className="cx-dotl" aria-hidden="true" /><span className="cx-label">{label}</span>{counts[k] != null && <span className="cx-count">{counts[k]}</span>}</Link>)}</nav>
         <div className="cx-group">Favorites</div>
         <nav className="cx-nav" aria-label="Favorites">
           {favs.length === 0 ? <p className="cx-fav-hint">Star a prospect to pin it here.</p>

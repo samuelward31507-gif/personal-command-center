@@ -29,7 +29,7 @@ export default function SectionTabs({ pathname }: { pathname: string }) {
   if (!best) return null;
   const { group, on } = best as { group: typeof GROUPS[number]; on: number };
   // A deal or audit opened from a list keeps its own header; tabs show only on the list pages themselves.
-  if (/^\/crm\/(deals|audits|client-success\/.+)/.test(pathname)) return null;
+  if (/^\/crm\/(deals|audits|flow|client-success\/.+)/.test(pathname)) return null;
   return <nav className="crm-tabs" aria-label="Section">
     {group.tabs.map(([label, href], i) => <Link key={href} href={href} className={"crm-tab" + (i === on ? " is-on" : "")} aria-current={i === on ? "page" : undefined}>{label}</Link>)}
   </nav>;

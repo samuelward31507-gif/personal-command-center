@@ -31,3 +31,6 @@ html body .cx-side.cx-side .cx-profile-copy small { font-size: 11.5px; color: #a
 html body .cx-side.cx-side .cx-count { background: #f9e0e4; color: #b22d42; font-size: 11px; font-weight: 600; border-radius: 5px; padding: 1px 6px; margin-left: auto; }
 html body .cx-side.cx-side .cx-qa-btn { display: flex; align-items: center; text-decoration: none; }
 html body .cx-side.cx-side .cx-qa-btn.is-active { box-shadow: 0 0 0 1px #1c1d1f; color: #1c1d1f; }
+html body .cx-side.cx-side .cx-dotl { width: 16px; height: 16px; flex: 0 0 16px; display: grid; place-items: center; }
+html body .cx-side.cx-side .cx-dotl::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: #a0a2a7; }
+html body .cx-side.cx-side .cx-item .cx-count:not(.cx-count-hot) { margin-left: auto; background: none; color: #a0a2a7; font-weight: 500; font-size: 12px; padding: 0; }
