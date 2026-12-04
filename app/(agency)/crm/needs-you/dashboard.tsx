@@ -14,6 +14,7 @@ import { auditText, bookedText, tryDemoLink, prepLink, prepText, confirmText, jo
 import { useWorkspace } from "../../use-workspace";
 import "./dashboard.css";
 import { TodayHero, DropOff } from "./today-hero";
+import { DoNext } from "./do-next";
 import "../../../(client)/app/v5.css";
 
 type Board = {
@@ -391,10 +392,11 @@ export default function Dashboard() {
         <p className="v5-sub">{needs ? `${needs} ${needs === 1 ? "thing needs" : "things need"} you.` : "Nothing needs you right now."}{openMrr > 0 ? ` ${usd(openMrr)}/mo in open deals` : ""}{upcoming.length ? `${openMrr > 0 ? "," : ""} ${upcoming.length} ${upcoming.length === 1 ? "meeting" : "meetings"} coming up.` : openMrr > 0 ? "." : ""}</p>
       </div>
       <div className="v5-acts">
-        <button type="button" className="b5" onClick={() => window.dispatchEvent(new Event("cinder:command"))}>Ask Cinder</button>
+        <Link className="b5" href="/crm/ask">Ask Cinder</Link>
         <Link className="b5 pri" href="/crm/call">Start calling</Link>
       </div>
     </header>
+    <DoNext />
     {b && <TodayHero days={b.days} month={b.month} rates={b.rates} today={b.today} target={target} streak={b.streak}
       monthGoal={WEEKLY_MEETING_TARGET * 4} weekGoal={WEEKLY_MEETING_TARGET} week={b.week} goal={b.goal ?? null} pipeTotal={pipeTotal} openDeals={b.pipeline.reduce((a, p) => a + p.deals, 0)}
       side={<section className="th-card th-meet" aria-label="Coming up">
