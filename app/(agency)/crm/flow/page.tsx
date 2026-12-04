@@ -97,7 +97,7 @@ export default function CompaniesPage() {
           <div className="co-pk-t"><i>{initials(pick.company)}</i><div><b>{pick.company}</b><span>{[pick.location, pick.niche].filter(Boolean).join(" · ")}</span></div>
             <button type="button" className="co-x" aria-label="Close" onClick={() => setSel(null)}>✕</button></div>
           <div className="co-pk-a">{pick.phone && <a className="co-b is-p" href={"tel:" + pick.phone.replace(/[^+\d]/g, "")}>Call</a>}
-            {pick.email && <a className="co-b" href={"mailto:" + pick.email}>Email</a>}<Link className="co-b" href="/crm/calendar">Book audit</Link><Link className="co-b" href={`/crm?contact=${pick.id}`}>Open record</Link></div>
+            {pick.email && <a className="co-b" href={"mailto:" + pick.email}>Email</a>}<Link className="co-b" href="/crm/calendar">Book audit</Link><Link className="co-b" href={`/crm/flow/${pick.id}`}>Open record</Link></div>
         </div>
         <div className="co-tabs" role="tablist"><button type="button" role="tab" aria-selected={tab === "overview"} onClick={() => setTab("overview")}>Overview</button>
           <button type="button" role="tab" aria-selected={tab === "activity"} onClick={() => setTab("activity")}>Activity<em>{pick.touches.length}</em></button></div>
