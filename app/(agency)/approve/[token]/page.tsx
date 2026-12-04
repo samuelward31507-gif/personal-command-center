@@ -6,7 +6,7 @@ import { BrandLogo } from "../../cinder-brand";
 import "./approve.css";
 
 type Msg = { key: string; label: string; body: string; status: "draft" | "approved" | "changes"; clientNote?: string };
-type Doc = { client: string; from: { name: string; owner: string }; messages: Msg[]; approvedAt: string | null };
+type Doc = { revision?: string; client: string; from: { name: string; owner: string }; messages: Msg[]; approvedAt: string | null };
 type Answer = { decision?: "approve" | "change"; note?: string };
 const show = (s: string) => s.replace(/\{first\}/g, "[their first name]").replace(/\{time\}/g, "[time]");
 
@@ -33,7 +33,7 @@ export default function ApprovePage() {
   async function submit() {
     setState("sending"); setError("");
     try {
-      const r = await fetch("/api/approve", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ token, name, answers }) });
+      const r = await fetch("/api/approve", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ token, name, answers, revision: doc?.revision }) });
       const d = await r.json().catch(() => ({}));
       if (!r.ok) throw new Error(d.error || "Something went wrong. Please try again.");
       setResult(d); setState("done");

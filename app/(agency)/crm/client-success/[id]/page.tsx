@@ -9,7 +9,9 @@ import LivePanel from "./live-panel";
 import MessagesPanel from "./messages-panel";
 import DeliveryPanel from "./delivery-panel";
 
-type Hub = {
+import Engagement, {type EngagementData} from "./engagement";
+export type Hub = {
+  engagement: EngagementData;
   today: string;
   summary: {
     stage: { key: string; label: string };
@@ -38,12 +40,14 @@ const STAGES = [["signing", "Signed"], ["kickoff", "Kickoff"], ["building", "Bui
 export default function ClientHubPage() {
   const { id } = useParams<{ id: string }>();
   const [h, setH] = useState<Hub | null>(null);
+  const [details, setDetails] = useState(false);
+  const [revision, refresh] = useState(0);
   const [error, setError] = useState("");
   useEffect(() => {
     fetch("/api/client-hub?id=" + encodeURIComponent(id), { cache: "no-store" })
       .then(async r => { const d = await r.json().catch(() => ({})); if (!r.ok) throw new Error(d.error || "Couldn't load this client."); setH(d); })
       .catch(e => setError(e instanceof Error ? e.message : "Couldn't load this client."));
-  }, [id]);
+  }, [id, revision]);
 
   if (error) return <main className="hb-page"><p className="hb-err">{error}</p><Link href="/crm/client-success">← Clients</Link></main>;
   if (!h) return <main className="hb-page"><p className="hb-muted">Loading client…</p></main>;
@@ -63,11 +67,14 @@ export default function ClientHubPage() {
         </div>
       </div>
       <div className="hb-head-acts">
+        {h.engagement.portal && <Link className="hb-btn hb-primary" href={h.engagement.portal}>View client portal ↗</Link>}
         {c.dealId && <Link className="hb-btn" href={`/crm/deals/${c.dealId}`}>Deal &amp; agreement</Link>}
         <Link className="hb-btn" href={`/crm/reports?project=${c.id}`}>Monthly report</Link>
       </div>
     </header>
 
+    <nav className="eng-tabs" aria-label="Client workspace"><button aria-pressed={!details} onClick={()=>setDetails(false)}>Engagement</button><button aria-pressed={details} onClick={()=>setDetails(true)}>Operations &amp; history</button></nav>
+    {!details ? <Engagement hub={h} refresh={()=>refresh(n=>n+1)} /> : <>
     <ol className={"hb-stages" + (s.stage.key === "ended" ? " ended" : "")}>
       {STAGES.map(([k, label], i) => <li key={k} className={i < stageIdx ? "done" : i === stageIdx ? "now" : ""}><span />{label}</li>)}
       {s.stage.key === "ended" && <li className="now"><span />Ended</li>}
@@ -146,5 +153,6 @@ export default function ClientHubPage() {
         </>}
       </section>
     </div>
+    </>}
   </main>;
 }
