@@ -42,7 +42,7 @@ Replies are plain text, under 70 words, no "AI", no promises or guarantees, sign
       const days = Math.min(180, Math.max(7, Number(j.follow_up_days) || 30));
       await sql`UPDATE public.contacts SET follow_up_at = now() + make_interval(days => ${days}) WHERE id = ${contactId}::uuid AND owner_id = ${o}`;
       await sql`INSERT INTO public.tasks (owner_id, title, description, status, priority, due_at, contact_id)
-        VALUES (${o}, ${`Check back with ${who}`}, ${`They said not right now. Drafted answer for today:\n\n${reply}`}, 'todo', 'medium', now(), ${contactId}::uuid)`.catch(() => {});
+        VALUES (${o}, ${`Check back with ${who}`}, ${`They said not right now. Check back today. Drafted note:\n\n${reply}`}, 'todo', 'medium', now() + make_interval(days => ${days}), ${contactId}::uuid)`.catch(() => {});
     } else if (kind === "interested" || kind === "question" || kind === "wrong_person") {
       await sql`INSERT INTO public.tasks (owner_id, title, description, status, priority, due_at, contact_id)
         VALUES (${o}, ${`Answer ${who}: ${LABEL[kind].toLowerCase()}`}, ${`Their reply: ${snippet.slice(0, 400)}\n\nDrafted answer (copy into Gmail):\n\n${reply}`}, 'todo', 'high', now(), ${contactId}::uuid)`.catch(() => {});
