@@ -96,6 +96,46 @@ function MilestoneRow({
   );
 }
 
+function LaunchReadiness({
+  milestones,
+  messages,
+}: {
+  milestones: Hub["milestones"];
+  messages: Message[];
+}) {
+  const open = milestones.filter((step) => step.status !== "done");
+  const changes = messages.filter((message) => message.status === "changes");
+  const awaiting = messages.filter((message) => message.status === "draft");
+  const ready = open.length === 0 && changes.length === 0 && awaiting.length === 0;
+
+  return (
+    <section className="eng-launch" aria-labelledby="eng-launch-title">
+      <h2 id="eng-launch-title">Launch readiness</h2>
+      <div role="status">
+        <strong>{ready ? "Ready for launch review" : "Open before launch"}</strong>
+        {ready ? (
+          <p>Delivery milestones and message reviews are complete.</p>
+        ) : (
+          <ul>
+            {open.map((step) => (
+              <li key={step.id}>
+                {step.title}
+                {step.status === "blocked" && <strong> · Blocked</strong>}
+              </li>
+            ))}
+            {changes.map((message) => (
+              <li key={message.key}>Changes requested · {message.label}</li>
+            ))}
+            {awaiting.map((message) => (
+              <li key={message.key}>Review pending · {message.label}</li>
+            ))}
+          </ul>
+        )}
+      </div>
+    </section>
+  );
+}
+
 function Deliverable({
   name,
   steps,
@@ -413,6 +453,9 @@ export default function Engagement({
               onClose={() => setReview(null)}
               onSaved={refresh}
             />
+          )}
+          {groups.has("Launch") && hub.summary.stage.key === "building" && (
+            <LaunchReadiness milestones={[...groups.values()].flat()} messages={e.messages} />
           )}
           <div className="eng-sectionhead">
             <h2>Deliverables</h2>

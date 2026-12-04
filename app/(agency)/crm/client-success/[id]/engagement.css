@@ -548,3 +548,22 @@
 .eng-milestone [role="alert"] {
   flex-basis: 100%;
 }
+
+.eng-launch {
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 14px 16px;
+  margin-block: 16px;
+  font-size: 13px;
+}
+.eng-launch h2 {
+  font-size: 14px;
+  margin: 0 0 8px;
+}
+.eng-launch p,
+.eng-launch ul {
+  margin: 6px 0 0;
+}
+.eng-launch ul {
+  padding-inline-start: 18px;
+}
