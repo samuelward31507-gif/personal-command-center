@@ -102,6 +102,19 @@ export async function POST(request: Request) {
         await sql`UPDATE public.client_ops SET messages = ${JSON.stringify(msgs)}::jsonb, approved_at = NULL, updated_at = now() WHERE project_id = ${id}::uuid AND owner_id = ${owner}`;
         break;
       }
+      case "revise-message": {
+        const wording = typeof body.wording === "string" ? body.wording.trim() : "";
+        if (!wording || wording.length > 640 || wording === body.original) return reply({ error: "Enter revised wording of up to 640 characters." }, 400);
+        const previous = cleanMessages(d0.ops?.messages);
+        const target = previous.find(m => m.key === body.key && m.status === "changes" && m.body === body.original && m.clientNote === body.note);
+        if (!target) return reply({ error: "This feedback has changed. Reopen the review for the latest version." }, 409);
+        const messages = previous.map(m => m.key === target.key ? { ...m, body: wording, status: "draft" } : m);
+        const updated = await sql`UPDATE public.client_ops SET messages = ${JSON.stringify(messages)}::jsonb,
+          approved_at = NULL, updated_at = now() WHERE project_id = ${id}::uuid AND owner_id = ${owner}
+          AND messages = ${JSON.stringify(d0.ops?.messages)}::jsonb RETURNING project_id`;
+        if (!updated.length) return reply({ error: "The record changed while you were editing. Reopen the review." }, 409);
+        return reply({ ok: true });
+      }
       case "messages": {
         // Editing wording resets any message whose text changed back to draft.
         const prev = new Map(cleanMessages(d0.ops?.messages).map(m => [m.key, m]));

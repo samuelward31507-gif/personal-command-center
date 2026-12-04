@@ -52,7 +52,7 @@ export async function GET() {
   const alerts = buildOpsAlerts({
     today,
     clocks: projects.map(p => ({ projectId: String(p.id), client: String(p.client), ...guaranteeClock(iso(p.kickoff_at), iso(p.go_live_at), today) })),
-    approvals: projects.filter(p => cleanMessages(p.messages).length).map(p => { const m = cleanMessages(p.messages); return { projectId: String(p.id), client: String(p.client), changes: m.filter(x => x.status === "changes").length, notes: m.filter(x => x.status === "changes" && x.clientNote).map(x => ({ label: x.label, note: x.clientNote! })), allApproved: allApproved(m), sentAt: iso(p.approval_sent_at) }; }),
+    approvals: projects.filter(p => cleanMessages(p.messages).length).map(p => { const m = cleanMessages(p.messages); return { projectId: String(p.id), client: String(p.client), changes: m.filter(x => x.status === "changes").length, notes: m.filter(x => x.status === "changes" && x.clientNote).map(x => ({ key: x.key, body: x.body, label: x.label, note: x.clientNote! })), allApproved: allApproved(m), sentAt: iso(p.approval_sent_at) }; }),
     compliance: compliance.map(c => ({ title: String(c.title), dueDate: day(c.due_date), state: dueState(day(c.due_date), String(c.status), today) })),
     unbilled: projects.filter(p => live(p) && !p.billed).map(p => ({ projectId: String(p.id), client: String(p.client) })),
     reportsDue: projects.filter(p => live(p) && day(p.effective_at)!.slice(0, 7) <= period && !p.report_sent).map(p => ({ projectId: String(p.id), client: String(p.client), period: periodLabel(period) })),

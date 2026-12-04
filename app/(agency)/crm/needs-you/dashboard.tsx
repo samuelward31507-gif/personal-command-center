@@ -51,6 +51,9 @@ export default function Dashboard() {
   const [err, setErr] = useState("");
   const [events, setEvents] = useState<Ev[] | null>(null);
   const [alerts, setAlerts] = useState<Alert[]>([]);
+  const [review, setReview] = useState<NonNullable<Alert["review"]> | null>(null);
+  const [area, setArea] = useState("All");
+  const [showAll, setShowAll] = useState(false);
   const [todo, setTodo] = useState<Todo[] | null>(null);
   const [allTodo, setAllTodo] = useState(false);
   const [warm, setWarm] = useState<Warm[] | null>(null);
@@ -128,7 +131,7 @@ export default function Dashboard() {
   const firstDraft = useRef<(() => void) | null>(null);
   useEffect(() => {
     const k = (e: KeyboardEvent) => {
-      if (e.metaKey || e.ctrlKey || e.altKey) return;
+      if (e.metaKey || e.ctrlKey || e.altKey || document.querySelector("dialog[open]")) return;
       const el = e.target as HTMLElement | null;
       if (el?.closest?.("input, textarea, select, button, a, [contenteditable='true'], [role='dialog']")) return;
       if (e.key.toLowerCase() === "c") window.location.href = "/crm/call";
@@ -290,7 +293,7 @@ export default function Dashboard() {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       const el = e.target as HTMLElement | null;
-      if (e.metaKey || e.ctrlKey || e.altKey || !kb.current.n || (el && (el.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName))) || document.querySelector("[role=dialog]")) return;
+      if (e.metaKey || e.ctrlKey || e.altKey || !kb.current.n || (el && (el.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName))) || document.querySelector("dialog[open], [role=dialog]")) return;
       const k = e.key.toLowerCase();
       if (k === "j") { e.preventDefault(); setSel(i => Math.min(kb.current.n - 1, i + 1)); }
       else if (k === "k") { e.preventDefault(); setSel(i => Math.max(0, i - 1)); }
@@ -371,9 +374,6 @@ export default function Dashboard() {
   const askHref = (q: string) => `/crm/ask?q=${encodeURIComponent(q)}`;
   const shownDrafts = allTodo ? drafts : drafts.slice(0, 5);
   kb.current = { n: shownDrafts.length, open: i => { const h = shownDrafts[i]?.href; if (h) window.location.href = h; } };
-  const [review, setReview] = useState<NonNullable<Alert["review"]> | null>(null);
-  const [area, setArea] = useState("All");
-  const [showAll, setShowAll] = useState(false);
   const attention = alerts.map(alert => ({
     ...alert,
     area: ["billing", "renewal"].includes(alert.kind) ? "Accounts" : ["report_open", "upsell"].includes(alert.kind) ? "Sales" : "Delivery",
@@ -403,7 +403,9 @@ export default function Dashboard() {
       <span className="co-vw is-quiet">Agency workspace</span>
       <div className="co-r"><Link className="co-b" href="/crm/ask">Ask Cinder</Link><Link className="co-b is-p" href="/crm/call">Start calling</Link></div>
     </header>
-    <header className="desk-title"><div><h1>Workspace overview</h1><time>{now.toLocaleDateString("en-US", {weekday:"long",month:"long",day:"numeric",year:"numeric"})}</time></div></header>
+    <header className="desk-title"><div><h1>Workspace overview</h1><time>{now.toLocaleDateString("en-US", {weekday:"long",month:"long",day:"numeric",year:"numeric"})}</time></div>
+      <Link href="/crm/calendar" className="desk-agenda"><span className="agenda-icon" aria-hidden="true">▦</span><div><small>{next ? "Next on your calendar" : "Calendar"}</small><strong>{next ? next.title : events === null ? "Loading schedule…" : "No meetings scheduled"}</strong>{next && <time>{when(next).day || "Today"} · {when(next).t}</time>}</div><span aria-hidden="true">↗</span></Link>
+    </header>
     <div className="desk-metrics">
       <Link href="/crm/pipeline"><span>Active pipeline</span><strong>{b ? usd(openMrr) : "—"}<small>/mo</small></strong><em>{b ? totalDeals + " open deals" : "Loading"}</em></Link>
       <Link href="/crm/finance"><span>Recurring revenue</span><strong>{b ? usd(b.recurring.mrr) : "—"}<small>/mo</small></strong><em>{b ? b.recurring.clients + (b.recurring.clients === 1 ? " active client" : " active clients") : "Loading"}</em></Link>
@@ -416,11 +418,11 @@ export default function Dashboard() {
       {(showAll ? visibleAlerts : visibleAlerts.slice(0,5)).map((alert,i) => {
         const key = alert.href + alert.kind + i;
         if (alert.review) return <button className="desk-alert desk-review" key={key} onClick={() => setReview(alert.review!)} aria-haspopup="dialog">
-          <i data-level={alert.level} aria-label={alert.level}/><div><strong>{alert.review.client}</strong><small>{alert.text}</small></div><span>Review ›</span>
+          <i data-level={alert.level} aria-label={alert.level}/><div><strong>{alert.review.client}</strong><small>{alert.review.notes.length ? alert.review.notes.map(n => n.label).join(" · ") : alert.text}</small></div><span>Review ›</span>
         </button>;
         return <Link key={key} className="desk-alert" href={alert.href}><i data-level={alert.level} aria-label={alert.level}/><div><strong>{alert.text}</strong><small>{alert.area} · {alert.kind.replaceAll("_"," ")}</small></div><span aria-hidden="true">↗</span></Link>;
       })}
-      {review && <ApprovalInspector review={review} onClose={() => setReview(null)} />}
+      {review && <ApprovalInspector review={review} onSaved={() => {void fetch("/api/ops-alerts", {cache:"no-store"}).then(async r => {if (r.ok) setAlerts((await r.json()).alerts);}).catch(() => {});}} onClose={() => setReview(null)} />}
       {!visibleAlerts.length && <p className="desk-empty">No open items in this view.</p>}
       {visibleAlerts.length > 5 && <button className="desk-more" onClick={()=>setShowAll(!showAll)}>{showAll ? "Show fewer" : `View all ${visibleAlerts.length} items`}</button>}
     </section>

@@ -1,6 +1,6 @@
 // Business alerts for Today: the operations things that need you, ranked. Pure: no I/O.
 
-export type ApprovalReview = { client: string; projectId: string; notes: { label: string; note: string }[] };
+export type ApprovalReview = { client: string; projectId: string; notes: { label: string; note: string; key?: string; body?: string }[] };
 export type OpsAlert = { level: "urgent" | "soon" | "info"; kind: string; text: string; href: string; review?: ApprovalReview };
 export type AlertInput = {
   today: string;
