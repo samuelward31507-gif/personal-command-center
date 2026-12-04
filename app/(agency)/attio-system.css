@@ -52,3 +52,5 @@ html body .u-page.u-page .u-note { color: var(--at-g2); font-size: 13px; }
 html body .u-dialog { border-radius: 14px; box-shadow: 0 0 0 1px #e6e7ea, 0 24px 48px -12px rgba(28,29,31,.22); }
 /* Prospects: the sticky header row slid over the rows under the tabs bar (glitch Sam flagged). Plain header row instead. */
 html body .ct-page.u-page table.u-table th { position: static; }
+/* Full-bleed Attio pages carry their own header. */
+.crm-shell-main:has(> .co-page) > .topbar { display: none; }
