@@ -1,6 +1,7 @@
 "use client";
 
 import { MoveOut } from "./move-out";
+import "../flow/flow.css";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { Columns, LineChart, compactUsd } from "../../ui/charts";
@@ -108,24 +109,22 @@ export default function MoneyPage() {
   const empty = !loading && revenue.length === 0 && expenses.length === 0;
   const f = plan?.forecast, s = plan?.month;
 
-  return <div className="u-page" role="region" aria-label="Money">
-    <div className="u-head">
-      <h1 className="u-title">Money<span className="u-dim">{loading ? "" : `${usd(collectedNow)} collected in ${monthName(thisMonth, true)}, ${usd(mrr)}/mo recurring. ${owed?.totalOpen ? `${usd(owed.totalOpen)} owed to you${owed.totalOverdue ? `, ${usd(owed.totalOverdue)} overdue` : ""}.` : "Nobody owes you anything."}`}</span></h1>
-      <div className="u-head-actions">
-        <div className="u-seg" role="group" aria-label="Range">{([6, 12] as const).map(n => <button key={n} type="button" aria-pressed={range === n} onClick={() => setRange(n)}>{n} months</button>)}</div>
-        <button className="u-btn" onClick={() => setAdding("expense")}>Log expense</button>
-        <button className="u-btn u-btn-dark" onClick={() => setAdding("revenue")}>Record payment</button>
-      </div>
+  return <div className="u-page co-flat" role="region" aria-label="Money">
+    <header className="co-hd">
+      <div className="co-t"><span className="co-obj" style={{ background: "#22a06b" }} aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="11" rx="2" fill="#fff" /></svg></span>Money</div>
+      <span className="co-sep" />
+      {([6, 12] as const).map(n => <button key={n} type="button" className={"co-vw" + (range === n ? "" : " is-quiet")} onClick={() => setRange(n)}>{n} months</button>)}
+      <div className="co-r"><button className="co-b" onClick={() => setAdding("expense")}>Log a cost</button><button className="co-b is-p" onClick={() => setAdding("revenue")}>Record payment</button></div>
+    </header>
+    <div className="co-tb">
+      <span className="co-chip is-f">Collected in {monthName(thisMonth, true)} <b>{loading ? "—" : usd(collectedNow)}</b></span>
+      <span className="co-chip is-f">Recurring <b>{loading ? "—" : usd(mrr)}/mo</b></span>
+      <span className="co-chip is-f">Profit <b>{loading ? "—" : usd(collectedNow - spentNow)}</b></span>
+      <span className="co-chip is-f">Owed to you <b>{owed ? usd(owed.totalOpen) : "—"}</b></span>
     </div>
-
     {error && <p className="u-flash is-bad" role="alert" style={{ marginBottom: 20 }}>{error}</p>}
 
-    <div className="u-figs">
-      <div className="u-fig"><span className="u-fig-k">Collected in {monthName(thisMonth, true)}</span><div className="u-fig-v">{loading ? "—" : usd(collectedNow)}</div><div className="u-fig-sub"><Delta now={collectedNow} before={collectedBefore} /></div></div>
-      <div className="u-fig"><span className="u-fig-k">Monthly recurring</span><div className="u-fig-v">{loading ? "—" : usd(mrr)}<small>/mo</small></div><div className="u-meter"><i style={{ width: Math.min(100, (mrr / MOVE_OUT_MRR) * 100) + "%" }} /></div><div className="u-fig-sub"><b>{usd(Math.max(0, MOVE_OUT_MRR - mrr))}</b> short of your {usd(MOVE_OUT_MRR)} move-out goal</div></div>
-      <div className="u-fig"><span className="u-fig-k">Profit in {monthName(thisMonth, true)}</span><div className="u-fig-v">{loading ? "—" : usd(collectedNow - spentNow)}</div><div className="u-fig-sub">after <b>{usd(spentNow)}</b> in costs</div></div>
-      <div className="u-fig"><span className="u-fig-k">Owed to you</span><div className="u-fig-v">{owed ? usd(owed.totalOpen) : "—"}</div><div className="u-fig-sub">{owed?.totalOverdue ? <span style={{ color: "var(--u-text)" }}>{usd(owed.totalOverdue)} overdue</span> : owed?.totalOpen ? "Nothing overdue" : "All paid up"}</div></div>
-    </div>
+
 
     <MoveOut goal={MOVE_OUT_MRR} mrr={mrr} />
 
