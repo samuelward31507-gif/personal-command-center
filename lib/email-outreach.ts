@@ -184,7 +184,7 @@ export function mergeFor(c: { name: string; company: string; location?: string }
     business: ws.businessName,
     booking_link: ws.bookingLink,
     website: (ws.websiteUrl || "").replace(/^https?:\/\//, "").replace(/\/$/, ""),
-    signature: [ws.ownerFirstName || "Sam", ws.businessName, (ws.websiteUrl || "").replace(/^https?:\/\//, "").replace(/\/$/, "")].filter(Boolean).join("\n"),
+    signature: [ws.ownerFirstName || "Sam", ws.businessName, ["205-837-0211", (ws.websiteUrl || "").replace(/^https?:\/\//, "").replace(/\/$/, "")].filter(Boolean).join(" · ")].filter(Boolean).join("\n"),
     demo_link: personalLink(ws.demoLink || ws.websiteUrl || "", greetName(c.name, c.company) === "there" ? "" : greetName(c.name, c.company), (c.company || "").trim()),
   };
 }
