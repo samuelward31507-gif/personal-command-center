@@ -384,6 +384,14 @@ export default function Dashboard() {
     area: ["billing", "invoice_overdue", "renewal", "account_review"].includes(alert.kind) ? "Accounts" : ["report_open", "upsell", "quote_follow_up"].includes(alert.kind) ? "Sales" : "Delivery",
   }));
   const visibleAlerts = attention.filter(alert => area === "All" || alert.area === area);
+  const alertRank = { urgent: 0, soon: 1, info: 2 } as const;
+  const reportOpens = visibleAlerts.filter(a => a.kind === "report_open");
+  const otherAlerts = visibleAlerts.filter(a => a.kind !== "report_open").sort((x, y) => alertRank[x.level] - alertRank[y.level]);
+  const openNames = reportOpens.map(a => a.text.split(" opened your report")[0]);
+  const groupedAlerts = reportOpens.length > 2
+    ? [...otherAlerts, { ...reportOpens[0], text: `${reportOpens.length} prospects opened their report: ${openNames.slice(0, 3).join(", ")}${openNames.length > 3 ? ` and ${openNames.length - 3} more` : ""}. Follow up while it's fresh.` }]
+    : [...otherAlerts, ...reportOpens];
+  const shownAlerts = showAll ? [...otherAlerts, ...reportOpens] : groupedAlerts.slice(0, 5);
   const stages = (b?.pipeline ?? []).filter(stage => stage.deals > 0);
   const totalDeals = stages.reduce((n, stage) => n + stage.deals, 0);
   const followUp = drafts.find(d => d.name && d.href.startsWith("/"));
@@ -409,7 +417,7 @@ export default function Dashboard() {
     <div className="desk-grid"><section className="desk-panel" aria-label="Attention required">
       <header><h2>Attention required</h2><span>{attention.length}</span></header>
       <div className="desk-tabs" role="group" aria-label="Filter attention by area">{["All","Delivery","Sales","Accounts"].map(label => <button key={label} aria-pressed={area === label} onClick={() => {setArea(label);setShowAll(false);}}>{label}</button>)}</div>
-      {(showAll ? visibleAlerts : visibleAlerts.slice(0,5)).map((alert,i) => {
+      {shownAlerts.map((alert,i) => {
         const key = alert.href + alert.kind + i;
         if (alert.review) return <button className="desk-alert desk-review" key={key} onClick={() => setReview(alert.review!)} aria-haspopup="dialog">
           <i data-level={alert.level} aria-label={alert.level}/><div><strong>{alert.review.client}</strong><small>{alert.review.notes.length ? alert.review.notes.map(n => n.label).join(" · ") : alert.text}</small></div><span>Review ›</span>
@@ -418,7 +426,7 @@ export default function Dashboard() {
       })}
       {review && <ApprovalInspector review={review} onSaved={() => {void fetch("/api/ops-alerts", {cache:"no-store"}).then(async r => {if (r.ok) setAlerts((await r.json()).alerts);}).catch(() => {});}} onClose={() => setReview(null)} />}
       {!visibleAlerts.length && <p className="desk-empty">{alertsFailed ? "Couldn’t load the work queue. Refresh to try again." : alerts === null ? "Loading work queue…" : "No open items in this view."}</p>}
-      {visibleAlerts.length > 5 && <button className="desk-more" onClick={()=>setShowAll(!showAll)}>{showAll ? "Show fewer" : `View all ${visibleAlerts.length} items`}</button>}
+      {(showAll || visibleAlerts.length > shownAlerts.length) && <button className="desk-more" onClick={()=>setShowAll(!showAll)}>{showAll ? "Show fewer" : `View all ${visibleAlerts.length} items`}</button>}
     </section>
     </div>
     <div id="day-tasks"><DoNext /></div>

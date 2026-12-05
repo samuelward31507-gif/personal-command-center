@@ -57,3 +57,4 @@ html body .crm-app-shell .cl-page .u-tablewrap{margin-top:0;overflow-x:auto}.por
   .cl-page .cl-table .cl-prog,.cl-page .cl-table .cl-who {min-width:0}
   .cl-table tr td:last-child {padding-top:4px}.cl-table tr td .cl-sel{max-width:100%}
 }
+body .cl-page > .co-hd { margin: 8px 0 24px; }
