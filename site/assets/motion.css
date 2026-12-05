@@ -1,0 +1,3 @@
+/* Attio-matched press feedback */
+a.btn:active,button:active,.btn:active{transform:scale(.98);transition-duration:.05s}
+@media(prefers-reduced-motion:reduce){a.btn:active,button:active,.btn:active{transform:none}}
