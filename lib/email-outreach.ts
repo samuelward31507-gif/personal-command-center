@@ -2,7 +2,7 @@
 
 export type EmailStep = "intro" | "follow_up" | "breakup";
 export type EmailTemplate = { subject: string; body: string };
-export type Merge = { first_name: string; company: string; city: string; my_name: string; business: string; booking_link: string; website: string; demo_link: string };
+export type Merge = { first_name: string; company: string; city: string; my_name: string; business: string; booking_link: string; website: string; demo_link: string; signature?: string };
 
 /** Days to wait after the previous email before the next step comes due. */
 export const STEP_GAP_DAYS: Record<"follow_up" | "breakup", number> = { follow_up: 3, breakup: 4 };
@@ -24,8 +24,7 @@ Usually the honest answer is "not really," and those jobs go to whoever did. I d
 
 Open to it?
 
-{my_name}
-{business}`,
+{signature}`,
   },
   follow_up: {
     subject: "{company} quotes",
@@ -35,7 +34,7 @@ One number worth knowing: how many quotes {company} sent last month that never g
 
 The audit finds that number with you in 15 minutes, free. Here's my calendar if it helps: {booking_link}
 
-{my_name}`,
+{signature}`,
   },
   breakup: {
     subject: "{company} quotes",
@@ -43,7 +42,7 @@ The audit finds that number with you in 15 minutes, free. Here's my calendar if 
 
 I'll stop here so I'm not filling your inbox. If quotes going quiet or missed calls ever start costing {company} jobs, just reply "audit" and I'll send a time.
 
-{my_name}`,
+{signature}`,
   },
 };
 
@@ -60,8 +59,7 @@ I do a free 15-minute audit that maps that out. You'd know exactly what the new 
 
 Worth a look before you hire?
 
-{my_name}
-{business}`, m),
+{signature}`, m),
   };
 }
 
@@ -94,7 +92,7 @@ One question I’d bring to the free audit: of the customers who had an interior
 
 I’ll write up what I find and where I’d start. If that would help with planning the next slow week at {company}, pick a time for the free audit here: {booking_link}
 
-{my_name}`,
+{signature}`,
   },
   breakup: {
     subject: "past customers at {company}",
@@ -104,7 +102,7 @@ I’ll leave the free audit offer with you. If you’re weighing a promotion to 
 
 Reply here if you’d like to work through it together.
 
-{my_name}`,
+{signature}`,
   },
 };
 
@@ -127,8 +125,7 @@ I'm {my_name} with {business}. I do a free 15-minute audit for contractors: we f
 
 Want me to send a couple of times that work?
 
-{my_name}
-{business}`,
+{signature}`,
   },
   detailing: {
     subject: "past customers at {company}",
@@ -187,13 +184,14 @@ export function mergeFor(c: { name: string; company: string; location?: string }
     business: ws.businessName,
     booking_link: ws.bookingLink,
     website: (ws.websiteUrl || "").replace(/^https?:\/\//, "").replace(/\/$/, ""),
+    signature: [ws.ownerFirstName || "Sam", ws.businessName, ["205-837-0211", (ws.websiteUrl || "").replace(/^https?:\/\//, "").replace(/\/$/, "")].filter(Boolean).join(" · ")].filter(Boolean).join("\n"),
     demo_link: personalLink(ws.demoLink || ws.websiteUrl || "", greetName(c.name, c.company) === "there" ? "" : greetName(c.name, c.company), (c.company || "").trim()),
   };
 }
 
 /** Replace {fill_ins}. Unknown ones are left as typed so a typo is visible in the preview, not silently dropped. */
 export function fillTemplate(text: string, m: Merge): string {
-  return text.replace(/\{(\w+)\}/g, (all, k: string) => (k in m ? String(m[k as keyof Merge]) : all)).replace(/\n{3,}/g, "\n\n").trim();
+  return text.replace(/\{(\w+)\}/g, (all, k: string) => (k === "signature" && !m.signature ? `${m.my_name}\n${m.business}` : k in m ? String(m[k as keyof Merge]) : all)).replace(/\n{3,}/g, "\n\n").trim();
 }
 
 // Personal links: a cinderrevenue.com link carries ?n=&b= so Cinder alerts you when they open it (same as lib/sms-templates).

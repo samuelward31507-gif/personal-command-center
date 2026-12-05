@@ -171,7 +171,7 @@ export type OutcomePlan = {
   tasks: { title: string; due: Date }[];
   /** No answer, 2nd or later in a row: mark this many open Redial tasks done. */
   completeRedials: number;
-  /** No answer after both redials: stop chasing. */
+  /** No answer after all redials: stop chasing. */
   close: boolean;
   /** The contact's next follow-up date (their local date), or null to clear it. undefined = leave the default rule. */
   followUp?: string | null;
@@ -181,7 +181,7 @@ export type OutcomePlan = {
  * What one logged outcome drafts and schedules.
  * - voicemail → no text (it would be a cold text) + "Call back" next business day 9:30am their time
  * - send_info → T-INFO + follow-ups day 1/2/3/7
- * - no_answer → no text; Redial day 3 and day 7; a 3rd no-answer in a row closes it out
+ * - no_answer → no text; redial on days 3, 7, and 11; close after the fourth unanswered call
  * - do-not-contact / STOP → no drafts for anything
  */
 export function planFor(outcome: string, ctx: {

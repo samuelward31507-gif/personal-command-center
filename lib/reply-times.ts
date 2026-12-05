@@ -14,9 +14,9 @@ export function replySummary(secs: (number | null)[]): ReplySummary {
   return { leads: secs.length, replied: done.length, over, medianSec: mid == null ? null : Math.round(mid), slowestSec: done.length ? Math.round(done[done.length - 1]) : null, met: secs.length === 0 || over / secs.length <= 0.01 };
 }
 
-export function replyLine(r: ReplySummary): string {
+export function replyLine(r: ReplySummary, includeGuarantee = true): string {
   if (!r.leads) return "Reply speed: no new leads this period.";
-  return `Reply speed: ${r.leads} new lead${r.leads === 1 ? "" : "s"}, typical first reply ${r.medianSec ?? "–"} sec, slowest ${r.slowestSec ?? "–"} sec. ${r.over ? `${r.over} over 60 seconds.` : "Every one under 60 seconds."}${r.met ? "" : " The 60-second guarantee was missed: this month is free."}`;
+  return `Reply speed: ${r.leads} new lead${r.leads === 1 ? "" : "s"}, typical first reply ${r.medianSec ?? "–"} sec, slowest ${r.slowestSec ?? "–"} sec. ${r.over ? `${r.over} over 60 seconds.` : "Every one under 60 seconds."}${r.met || !includeGuarantee ? "" : " The 60-second guarantee was missed: this month is free."}`;
 }
 
 /** Per-lead seconds for one client between two times. Opted-out and review/quote/revive threads Cinder started don't count. */

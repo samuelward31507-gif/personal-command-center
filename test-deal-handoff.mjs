@@ -59,7 +59,9 @@ ok(() => assert.match(fin, /stage NOT IN \('won','lost','nurture'\)/, "open pipe
 ok(() => assert.match(fin, /dueNext30/));
 const finUi = readFileSync("app/(agency)/crm/finance/page.tsx", "utf8");
 ok(() => assert.match(finUi, /Mark paid/, "payments are recorded manually, never verified automatically"));
-ok(() => assert.match(finUi, /Coming from the pipeline/));
+ok(() => assert.match(finUi, /<Owed\b/, "Money shows the invoice queue"));
+const owedUi = readFileSync("app/(agency)/crm/finance/owed.tsx", "utf8");
+ok(() => assert.match(owedUi, /fetch\("\/api\/invoices"/, "the queue reads recorded receivables"));
 
 const mig19 = readFileSync("db/migrations/0019_project_tier_service_types.sql", "utf8");
 ok(() => assert.match(mig19, /'tier1_speed_to_lead','tier2_revenue_system'/, "projects accept tier service types (handoff of a tier deal failed without this)"));

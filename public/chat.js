@@ -28,7 +28,7 @@
         .then(function (r) { return r.json().then(function (d) { return { ok: r.ok, d: d }; }); })
         .then(function (x) {
           if (!x.ok) { err.textContent = x.d.error || "That didn't send. Try again."; b.disabled = false; b.textContent = "Send"; return; }
-          f.innerHTML = "<p><b>Thanks! Check your texts.</b></p><p>We just texted you at " + (x.d.to || "your number") + ". Reply there and we'll take it from here.</p>";
+          f.innerHTML = "<p><b>Thanks! We received your message.</b></p><p>Watch for a reply at " + (x.d.to || "your number") + ".</p>";
         })
         .catch(function () { err.textContent = "That didn't send. Try again."; b.disabled = false; b.textContent = "Send"; });
     });

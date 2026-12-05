@@ -1,6 +1,6 @@
 // Billing logic: urgency buckets, next moves, reminder drafts, and safe monthly retainer billing.
 import assert from "node:assert/strict";
-import { bucketOf, owedSummary, nextMove, reminderEmail, retainerPlan, retainerKey, invoiceLabel, monthName, daysBetween } from "./lib/invoice.ts";
+import { bucketOf, owedSummary, nextMove, reminderEmail, customBillingStart, retainerPlan, retainerKey, invoiceLabel, monthName, daysBetween } from "./lib/invoice.ts";
 let n = 0; const ok = f => { f(); n++; };
 const T = "2026-11-15";
 const e = (o) => ({ id: "x", title: "Ridgeline — setup fee", client: "Mike Torres", email: "mike@r.co", amount: 1500, status: "expected", dueDate: T, invoiceNumber: null, invoiceSentAt: null, remindedAt: null, ...o });
@@ -46,15 +46,15 @@ ok(() => assert.match(reminderEmail(e({ client: "" }), T, w, "u").body, /^Hi the
 ok(() => assert.equal(invoiceLabel(null), "Draft"));
 ok(() => assert.equal(monthName("2026-11"), "November 2026"));
 
-const deal = (o) => ({ id: "d1", contactId: "c1", projectId: "p1", client: "Ridgeline Fence", monthlyFee: 997, effectiveAt: "2026-09-10", endedAt: null, agreementStatus: "active", ...o });
+const deal = (o) => ({ id: "d1", contactId: "c1", projectId: "p1", client: "Ridgeline Fence", monthlyFee: 997, billingStartsAt: "2026-09-10", endedAt: null, agreementStatus: "active", ...o });
 const plan = retainerPlan([
   deal({}),
-  deal({ id: "d2", effectiveAt: "2026-11-03" }),
+  deal({ id: "d2", billingStartsAt: "2026-11-03" }),
   deal({ id: "d3", agreementStatus: "paused" }),
   deal({ id: "d4", endedAt: "2026-10-31" }),
   deal({ id: "d5", monthlyFee: 0 }),
   deal({ id: "d6" }),
-  deal({ id: "d7", effectiveAt: null }),
+  deal({ id: "d7", billingStartsAt: null }),
   deal({ id: "d8", endedAt: "2026-12-15" }),
 ], "2026-11", new Set([retainerKey("d6", "2026-11")]));
 ok(() => assert.deepEqual(plan.create.map(c => c.dealId), ["d1", "d8"]));
@@ -62,7 +62,15 @@ ok(() => assert.equal(plan.create[0].sourceKey, "retainer:d1:2026-11"));
 ok(() => assert.equal(plan.create[0].dueDate, "2026-11-01"));
 ok(() => assert.equal(plan.create[0].title, "Ridgeline Fence — monthly retainer (November 2026)"));
 ok(() => assert.equal(plan.create[0].amount, 997));
-ok(() => assert.deepEqual(plan.skipped.map(x => x.reason), ["not live before this month", "agreement not active", "agreement ended", "no monthly fee", "already billed", "not live before this month"]));
+ok(() => assert.deepEqual(plan.skipped.map(x => x.reason), ["billing start not reached or confirmed", "agreement not active", "agreement ended", "no monthly fee", "already billed", "billing start not reached or confirmed"]));
 ok(() => assert.equal(retainerPlan([deal({})], "2026-11", new Set(), 15).create[0].dueDate, "2026-11-15"));
+
+ok(() => assert.equal(customBillingStart("**Monthly billing starts:** On production launch", null), null));
+ok(() => assert.equal(customBillingStart("**Monthly billing starts:** On production launch", "2026-11-18"), "2026-11-18"));
+ok(() => assert.equal(customBillingStart("**Monthly billing starts:** 2026-02-30", null), null));
+ok(() => assert.equal(customBillingStart("**Monthly billing starts:** after the first campaign", "2026-11-18"), null));
+const custom = deal({ billingStartsAt: "2026-11-18", includeFirstMonth: true });
+ok(() => assert.equal(retainerPlan([custom], "2026-11", new Set(), 1, "2026-11-17").create.length, 0));
+ok(() => assert.equal(retainerPlan([custom], "2026-11", new Set(), 1, "2026-11-18").create[0].dueDate, "2026-11-18"));
 
 console.log(`invoice: ${n} checks passed`);

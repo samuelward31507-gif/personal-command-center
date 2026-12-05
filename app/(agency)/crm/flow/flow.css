@@ -1,4 +1,5 @@
 /* Companies, Attio-style: full-bleed table with grid lines, filter chips, a record panel on the right. */
+.co-page,.co-flat,.co-hd,.co-tb{--ink:#232529;--g1:#45474d;--g2:#6b6d73;--g3:#8b8d93;--g4:#a1a3a8;--ln:#ededef;--ln2:#f0f0f2}
 .co-page{--ink:#232529;--g1:#45474d;--g2:#6b6d73;--g3:#8b8d93;--g4:#a1a3a8;--ln:#ededef;--ln2:#f0f0f2;display:flex;flex-direction:column;height:100vh;margin:-1px 0 0;background:#fff;color:var(--ink);font-size:13.5px;letter-spacing:-.006em}
 .co-hd{height:52px;flex:0 0 52px;display:flex;align-items:center;gap:10px;padding:0 16px;border-bottom:1px solid var(--ln)}
 .co-t{display:flex;align-items:center;gap:8px;font-weight:600;font-size:14.5px}

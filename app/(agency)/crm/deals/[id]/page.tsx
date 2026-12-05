@@ -1,8 +1,9 @@
 "use client";
 
+import { quoteTerms } from "@/lib/custom-proposal";
 import { copyText } from "@/lib/copy";
 import React, { useCallback, useEffect, useState } from "react";
-import { agreementDoc, docNumber, proposalDoc } from "@/lib/print-doc";
+import { agreementDoc, docNumber, missingAgreementFields, printPage, proposalDoc } from "@/lib/print-doc";
 import { DocFrame } from "../../../doc-frame";
 import Link from "next/link";
 import { useParams } from "next/navigation";
@@ -21,8 +22,8 @@ import PayLink from "./pay-link";
 type DealTab = "discovery" | "proposal" | "agreement" | "kickoff" | "email";
 type Workspace = {
   deal: { id: string; title: string; stage: string; serviceType: string; setupFee: number; monthlyFee: number; expectedCloseDate: string | null; lostReason: string; notes: string;
-    discovery: Discovery; nextStep: string; nextStepAt: string | null; proposalStatus: ProposalStatus; proposalSentAt: string | null; proposalDecidedAt: string | null; agreementStatus: string;
-    contractStatus: ContractStatus; contractSentAt: string | null; signedAt: string | null };
+    acceptedProposalContent?: string | null; discovery: Discovery; nextStep: string; nextStepAt: string | null; proposalStatus: ProposalStatus; proposalSentAt: string | null; proposalDecidedAt: string | null; agreementStatus: string;
+    contractStatus: ContractStatus; contractSentAt: string | null; signedAt: string | null; conversionCompletedAt?: string | null };
   contact: { id: string; name: string; company: string; phone: string; email: string; website: string; location: string } | null;
   activity: { channel: string; outcome: string; notes: string; at: string }[];
   tasks: { id: string; title: string; status: string; priority: string; due: string | null }[];
@@ -71,7 +72,7 @@ export default function DealWorkspacePage() {
   const [purpose, setPurpose] = useState<EmailPurpose | "">("");
   const [mailNotes, setMailNotes] = useState("");
   const [mail, setMail] = useState<{ subject: string; body: string; to: string } | null>(null);
-  const [signReq, setSignReq] = useState<{ status: string; createdAt: string; signedAt: string | null; signerName: string | null; signerTitle: string | null } | null>(null);
+  const [signReq, setSignReq] = useState<{ status: string; createdAt: string; viewedAt: string | null; signedAt: string | null; paidAt: string | null; signerName: string | null; signerTitle: string | null } | null>(null);
   const [signUrl, setSignUrl] = useState("");
   const [kick, setKick] = useState<{ tier: string; status: string; createdAt: string; submittedAt: string | null; items: { label: string; value: string }[]; files?: { field: string; label: string; name: string; size: number }[] } | null>(null);
   const [kickUrl, setKickUrl] = useState("");
@@ -91,6 +92,25 @@ export default function DealWorkspacePage() {
     } catch (e) { setFlash({ ok: false, text: e instanceof Error ? e.message : "Could not create the kickoff link." }); }
     finally { setSaving(null); }
   }
+  async function retryHandoff() {
+    setSaving("handoff");
+    setFlash(null);
+    try {
+      const response = await fetch("/api/deals/convert", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ dealId: id }),
+      });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || "Couldn’t complete onboarding.");
+      await load();
+      setFlash({ ok: true, text: "Onboarding is connected to the client workspace." });
+    } catch (error) {
+      setFlash({ ok: false, text: error instanceof Error ? error.message : "Couldn’t complete onboarding." });
+    } finally {
+      setSaving(null);
+    }
+  }
+
   async function revealEin() {
     const k = await fetch(`/api/kickoff/link?dealId=${id}&reveal=ein`, { cache: "no-store" }).then(x => x.ok ? x.json() : null).catch(() => null);
     if (k?.request) setKick(k.request);
@@ -215,7 +235,13 @@ export default function DealWorkspacePage() {
       const d = await r.json().catch(() => ({}));
       if (!r.ok) throw new Error(d.error || "Could not create the signing link.");
       setSignUrl(d.url);
-      setFlash({ ok: true, text: d.emailed ? `Agreement emailed to ${d.emailed}. You'll get an alert when they open it and when they sign. Signing sends them the setup payment link and kickoff checklist by itself.` : `Signing link ready.${d.emailError ? ` ${d.emailError}` : ""} When they sign, the deal moves to Won and they get the payment link and kickoff checklist.` });
+      const sent = d.emailed
+        ? `Agreement emailed to ${d.emailed}. You’ll get an alert when they open it and when they sign.`
+        : `Signing link ready.${d.emailError ? ` ${d.emailError}` : ""}`;
+      const nextStep = planDeal
+        ? "Signing moves the deal to Won and sends the kickoff checklist."
+        : "Signing moves the deal to Won. Once the deposit is in, open Kickoff to create and send the website and chatbot checklist.";
+      setFlash({ ok: true, text: `${sent} ${nextStep}` });
       await load();
     } catch (e) { setFlash({ ok: false, text: e instanceof Error ? e.message : "Could not create the signing link." }); }
     finally { setSaving(null); }
@@ -287,15 +313,16 @@ export default function DealWorkspacePage() {
   const agreement = ws.agreements[0];
   const agHtml = (a: { id: string; content: string; createdAt: string }) => agreementDoc(a.content, { no: docNumber("SA", a.id, a.createdAt), business: wsp.businessName,
     signed: signReq?.status === "signed" && signReq.signerName ? { client: { name: signReq.signerName, title: signReq.signerTitle ?? undefined, at: signReq.signedAt } } : undefined });
-  const propHtml = (p: { id: string; content: string; createdAt: string }) => proposalDoc(p.content, { no: docNumber("P", p.id, p.createdAt), business: wsp.businessName, preparedBy: wsp.ownerFullName });
+  const propHtml = (p: { id: string; content: string; createdAt: string }) => p.content.includes("\n## Quote terms\n")
+    ? printPage({ title: "Proposal", kind: "Custom quote", business: wsp.businessName, md: p.content, docNo: docNumber("P", p.id, p.createdAt) })
+    : proposalDoc(p.content, { no: docNumber("P", p.id, p.createdAt), business: wsp.businessName, preparedBy: wsp.ownerFullName });
   // One plan picker on both document tabs: switching rewrites the proposal and the agreement with that plan's price and Stripe link.
   // Reactivation is included in Book & Close; on Never Miss a Lead it is a $497 one-time add-on.
   const isT1 = deal.serviceType === "tier1_speed_to_lead";
-  const planPicker = (deal.contractStatus !== "signed" && !closed && <div className="dw-signfor">
+  const planPicker = (offer && deal.contractStatus !== "signed" && !closed && <div className="dw-signfor">
             <label><span>Plan</span>
               <select value={deal.serviceType} disabled={!!saving} onChange={e => void switchPlan(e.target.value)}>
                 {Object.values(offersFrom(wsp)).map(o => <option key={o.serviceType} value={o.serviceType}>{o.label}: ${o.setupFee.toLocaleString("en-US")} setup + ${o.monthlyFee.toLocaleString("en-US")}/mo</option>)}
-                {!Object.values(offersFrom(wsp)).some(o => o.serviceType === deal.serviceType) && <option value={deal.serviceType}>Custom plan</option>}
               </select></label>
             {isT1 ? <label className="dw-signfor-add"><input type="checkbox" checked={addon} disabled={!!saving} onChange={e => void switchAddon(e.target.checked)} /> Reactivation campaign <span className="dw-muted-i">+$497 one time</span></label> : <span className="dw-signfor-add dw-muted-i">Reactivation campaign included</span>}
             <span className="dw-signfor-price"><b className="u-num">{money(deal.setupFee + (isT1 && addon ? 497 : 0))}</b> due at signing · <b className="u-num">{money(deal.monthlyFee)}</b>/mo <button type="button" className="dw-price-btn" onClick={() => setPriceEdit({ svc: deal.serviceType, setup: String(deal.setupFee), monthly: String(deal.monthlyFee) })}>Custom price</button></span>
@@ -312,9 +339,21 @@ export default function DealWorkspacePage() {
     ...(showEmail ? [{ key: "email" as const, label: "Email" }] : []),
   ];
   // Opens on the step the deal is at; you can switch freely.
-  const stepTab: DealTab = showKickoff ? "kickoff" : showAgreement && deal.contractStatus !== "signed" ? "agreement" : deal.stage === "proposal" || deal.proposalStatus !== "none" ? "proposal" : "discovery";
+  const stepTab: DealTab = showKickoff ? "kickoff" : showAgreement && (!!agreement || ["draft", "sent"].includes(deal.contractStatus) || deal.stage === "negotiation" || deal.proposalStatus === "accepted") ? "agreement" : deal.stage === "proposal" || deal.proposalStatus !== "none" ? "proposal" : "discovery";
   const tab: DealTab = dtab && tabs.some(t => t.key === dtab) ? dtab : stepTab;
+  const quoteContent = deal.proposalStatus === "accepted" && deal.acceptedProposalContent
+    ? deal.acceptedProposalContent : proposal?.content;
+  const terms = quoteContent ? quoteTerms(quoteContent) : null;
+  const termValue = (field: string) => {
+    const value = terms?.values.get(field);
+    return value && !/\[[^\]]*\]|\{\{/.test(value) ? value : undefined;
+  };
+  const service = termValue("Service name") ?? offer?.label;
+  const quoteScope = termValue("Scope");
+  const displayAgreementStatus = signReq?.paidAt ? "Signed and paid" : signReq?.status === "open" && signReq.viewedAt
+    ? "Viewed · awaiting signature" : CONTRACT_COPY[deal.contractStatus];
   const blanks = agreement ? (agreement.content.match(/\[[^\]\n]{1,80}\]/g) ?? []).length : 0;
+  const missingFields = agreement ? missingAgreementFields(agreement.content) : [];
 
   return <div className="u-page dw-page" role="region" aria-label="Deal">
     <div className="u-head">
@@ -330,7 +369,7 @@ export default function DealWorkspacePage() {
         <div className="dw-id-text">
           <div className="dw-title-row"><h2 className="dw-title">{contact?.company || deal.title}</h2><span className="dw-stage-chip" style={{ ["--st" as string]: `var(--k-stage-${deal.stage.replace("_", "-")}, var(--k-g4))` }}><i aria-hidden="true" />{STAGE_LABELS[deal.stage as keyof typeof STAGE_LABELS] ?? deal.stage}</span></div>
           <div className="dw-meta">
-            <span className="dw-meta-plan">{offer?.label ?? "Custom build"}</span>
+            <span className="dw-meta-plan">{service ?? "Custom engagement"}</span>
             {contact?.name && <span>{contact.name}</span>}
             {contact?.phone && <a href={"tel:" + contact.phone.replace(/[^+\d]/g, "")}>{contact.phone}</a>}
             {contact?.email && <a href={"mailto:" + contact.email}>{contact.email}</a>}
@@ -351,8 +390,8 @@ export default function DealWorkspacePage() {
         <span className="dw-price-acts"><button type="submit" data-variant="primary" disabled={!!saving}>{saving === "price" ? "Saving…" : "Save"}</button><button type="button" onClick={() => setPriceEdit(null)}>Cancel</button></span>
       </form>
       : <div className="dw-value">
-        <div><span>Setup</span><strong className="u-num">{money(deal.setupFee)}</strong></div>
-        <div><span>Monthly</span><strong className="u-num">{money(deal.monthlyFee)}</strong></div>
+        <div><span>Setup</span><strong className="u-num">{!offer && !deal.setupFee && !deal.monthlyFee && !closed ? "Unpriced" : money(deal.setupFee)}</strong></div>
+        <div><span>Monthly</span><strong className="u-num">{!offer && !deal.setupFee && !deal.monthlyFee && !closed ? "Unpriced" : money(deal.monthlyFee)}</strong></div>
         {!closed && deal.contractStatus !== "signed" && <button type="button" className="dw-price-btn" onClick={() => setPriceEdit({ svc: deal.serviceType, setup: String(deal.setupFee), monthly: String(deal.monthlyFee) })}>Edit price</button>}</div>}
     </header>
 
@@ -383,11 +422,27 @@ export default function DealWorkspacePage() {
 
     <div className="dw-grid">
       <div className="dw-col">
+        <section className="u-sheet dw-box dw-commercial" aria-label="Commercial terms">
+          <div className="u-sheet dw-boxhead">
+            <h2>{deal.acceptedProposalContent && deal.proposalStatus === "accepted" ? "Accepted quote" : offer ? "Offer" : "Custom quote"}</h2>
+            {tab !== stepTab && !closed && <button type="button" className="dw-btn" onClick={() => setDtab(stepTab)}>Open {tabs.find(t => t.key === stepTab)?.label.toLowerCase()}</button>}
+            {showKickoff && ws.project && <Link className="dw-mini-link" href={`/crm/client-success/${ws.project.id}`}>Open client workspace ↗</Link>}
+          </div>
+          {quoteScope ? <p className="dw-commercial-scope">{quoteScope}</p> : !offer && <p className="dw-commercial-scope">Scope has not been entered in the quote.</p>}
+          <dl>
+            {termValue("Setup fee") && <div><dt>Setup fee</dt><dd>{termValue("Setup fee")}</dd></div>}
+            {termValue("Monthly fee") && <div><dt>Monthly fee</dt><dd>{termValue("Monthly fee")}</dd></div>}
+            {termValue("Term") && <div><dt>Term</dt><dd>{termValue("Term")}</dd></div>}
+            {termValue("Monthly billing starts") && <div><dt>Monthly billing starts</dt><dd>{termValue("Monthly billing starts")}</dd></div>}
+            <div><dt>Proposal</dt><dd>{PROPOSAL_COPY[deal.proposalStatus]}</dd></div>
+            <div><dt>Agreement</dt><dd>{displayAgreementStatus}</dd></div>
+          </dl>
+        </section>
         <section className="u-sheet dw-box">
           <h2>Next step</h2>
           <div className="dw-next">
-            <input value={next.step} onChange={e => setNext({ ...next, step: e.target.value })} placeholder="e.g. Send proposal, follow up on decision, kickoff call…" />
-            <input type="date" value={next.at} onChange={e => setNext({ ...next, at: e.target.value })} />
+            <input aria-label="Next step" value={next.step} onChange={e => setNext({ ...next, step: e.target.value })} placeholder="e.g. Send proposal, follow up on decision, kickoff call…" />
+            <input type="date" aria-label="Next step due date" value={next.at} onChange={e => setNext({ ...next, at: e.target.value })} />
             <button data-variant="primary" className="dw-btn" disabled={saving === "next"} onClick={() => void patch({ nextStep: next.step, nextStepAt: next.at || null }, "next", "Next step saved.")}>{saving === "next" ? "Saving…" : "Save"}</button>
           </div>
           {!deal.nextStep && !closed && <p className="dw-hint">Every open deal needs a next step with a date. It shows up in Today when it&apos;s due.</p>}
@@ -414,9 +469,8 @@ export default function DealWorkspacePage() {
         {tab === "proposal" && <section className="u-sheet dw-box">
           <div className="u-sheet dw-boxhead"><h2>Proposal</h2><span className={"dw-pill dw-pill-" + deal.proposalStatus}>{PROPOSAL_COPY[deal.proposalStatus]}{deal.proposalSentAt && deal.proposalStatus === "sent" ? ` · ${dateLabel(deal.proposalSentAt)}` : ""}</span></div>
           {planPicker}
-          <p className="dw-when"><b>When to send:</b> only if he doesn't sign on the call. Send it the same day with a follow-up time booked. If he says yes on the call, skip it and send the agreement.</p>
           {!proposal ? <>
-            <p className="dw-hint">Built from this deal's plan and price, with your Stripe setup link. Instant. You can edit it before it goes out.</p>
+            <p className="dw-hint">Review the price and complete the quote terms before sending.</p>
             {isT1 && <label className="dw-check"><input type="checkbox" checked={propAddon} onChange={e => setPropAddon(e.target.checked)} /> Include the Reactivation campaign ($497 one time)</label>}
             <button data-variant="primary" className="dw-btn dw-primary" disabled={saving === "proposal"} onClick={() => void draftProposal()}>{saving === "proposal" ? "Creating…" : "Create proposal"}</button>
           </> : editing?.id === proposal.id ? <>
@@ -431,7 +485,7 @@ export default function DealWorkspacePage() {
               <button data-variant="primary" className="dw-btn" disabled={saving === "proposal"} onClick={() => void draftProposal()}>{saving === "proposal" ? "Rebuilding…" : "Rebuild from price"}</button>
             </div>
             {!closed && <div className="dw-row dw-decide">
-              <span className="dw-muted">After you send it yourself:</span>
+              <span className="dw-muted">Record the client’s response</span>
               {deal.proposalStatus !== "sent" && deal.proposalStatus !== "accepted" && <button data-variant="primary" className="dw-btn" disabled={!!saving} onClick={() => setProposal("sent")}>Mark sent</button>}
               {deal.proposalStatus !== "accepted" && <button data-variant="primary" className="dw-btn dw-good" disabled={!!saving} onClick={() => setProposal("accepted")}>Accepted</button>}
               <button data-variant="primary" className="dw-btn dw-bad" disabled={!!saving} onClick={() => setProposal("declined")}>Declined</button>
@@ -439,13 +493,11 @@ export default function DealWorkspacePage() {
           </>}
         </section>}
 
-        {tab === "agreement" && <PayLink dealId={id} hasEmail={!!contact?.email} />}
         {tab === "agreement" && <section className="u-sheet dw-box" id="agreement">
           <div className="u-sheet dw-boxhead"><h2>Agreement</h2><span className={"dw-pill dw-pill-c-" + deal.contractStatus}>{CONTRACT_COPY[deal.contractStatus]}{deal.contractSentAt && deal.contractStatus === "sent" ? ` · ${dateLabel(deal.contractSentAt)}` : ""}{deal.signedAt && deal.contractStatus === "signed" ? ` · ${dateLabel(deal.signedAt)}` : ""}</span></div>
           {planPicker}
-          <p className="dw-when"><b>When to send:</b> on the call, the moment he says yes. Send the signing link and stay on until he signs. The setup payment link emails him automatically when he does.</p>
           {!agreement ? <>
-            <p className="dw-hint">Your service agreement, filled in with this deal's plan, price and client, with an itemized Statement of Work in Schedule A. Anything Cinder doesn't know stays as a [bracketed] blank for you.</p>
+            <p className="dw-hint">{offer ? "Create an agreement from the deal’s selected offer." : "Create the agreement from the accepted quote and review Schedule A before sending."}</p>
             {isT1 && <label className="dw-hint" style={{ display: "flex", gap: 8, alignItems: "center" }}><input type="checkbox" checked={addon} onChange={e => setAddon(e.target.checked)} /> Include the Reactivation campaign ($497 one time)</label>}
             <button data-variant="primary" className="dw-btn dw-primary" disabled={saving === "agreement"} onClick={() => void draftAgreement()}>{saving === "agreement" ? "Creating…" : "Create agreement"}</button>
           </> : agEdit?.id === agreement.id ? <>
@@ -467,28 +519,38 @@ export default function DealWorkspacePage() {
               {deal.contractStatus !== "signed" && <button data-variant="primary" className="dw-btn" disabled={saving === "agreement"} onClick={() => void draftAgreement()}>{saving === "agreement" ? "Recreating…" : "Recreate from template"}</button>}
             </div>
             {signReq?.status === "signed" && <p className="dw-signed">Signed electronically by {signReq.signerName}{signReq.signerTitle ? `, ${signReq.signerTitle}` : ""} · {signReq.signedAt ? new Date(signReq.signedAt).toLocaleString("en-US", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }) : ""}</p>}
+            {signReq?.paidAt && <p className="dw-signed">Setup fee paid · {dateLabel(signReq.paidAt)}</p>}
             {deal.contractStatus !== "signed" && !closed && <div className="dw-sign">
               <div className="dw-sign-head"><strong>Get it signed online</strong>
-                {signReq?.status === "open" && <span className="dw-muted dw-small">Link sent {dateLabel(signReq.createdAt)} · waiting on signature</span>}</div>
-              {blanks ? <p className="dw-hint">Fill in the {blanks} [bracketed] blank{blanks === 1 ? "" : "s"} first (Edit). A client should never sign a draft with gaps.</p>
+                {signReq?.status === "open" && <span className="dw-muted dw-small">{signReq.viewedAt ? `Viewed ${dateLabel(signReq.viewedAt)}` : `Sent ${dateLabel(signReq.createdAt)}`} · awaiting signature</span>}</div>
+              {missingFields.length > 0 ? <p className="dw-hint">Complete these fields before sending · {missingFields.join(", ")}</p>
                 : <p className="dw-hint">They read it, type their name and sign. Cinder records who, when, their IP and the exact text, then marks the deal Won and starts onboarding.</p>}
               <div className="dw-row">
-                <button data-variant="primary" className="dw-btn dw-primary" disabled={!!blanks || saving === "sign"} onClick={() => void createSignLink()}>{saving === "sign" ? "Sending…" : signReq?.status === "open" ? "Send a new signing link" : "Email it to sign"}</button>
+                <button data-variant="primary" className="dw-btn dw-primary" disabled={missingFields.length > 0 || saving === "sign"} onClick={() => void createSignLink()}>{saving === "sign" ? "Sending…" : signReq?.status === "open" ? "Send a new signing link" : "Email it to sign"}</button>
                 {signUrl && <><input className="dw-mail-subject dw-sign-url" readOnly value={signUrl} onFocus={e => e.currentTarget.select()} aria-label="Signing link" />
                   <button data-variant="primary" className="dw-btn" onClick={() => copy("sign", signUrl)}>{copied === "sign" ? "Copied" : "Copy link"}</button></>}
               </div>
               {signReq?.status === "open" && !signUrl && <p className="dw-muted dw-small">The link was shown once when you created it. Lost it? Create a new one; the old one stops working.</p>}
             </div>}
             {deal.contractStatus !== "signed" && !closed && <div className="dw-row dw-decide">
-              <span className="dw-muted">Signing on paper instead? After you send it yourself:</span>
+              <span className="dw-muted">Signing on paper instead? Record the client’s response</span>
               {deal.contractStatus !== "sent" && <button data-variant="primary" className="dw-btn" disabled={!!saving} onClick={() => setContract("sent")}>Mark sent</button>}
               <button data-variant="primary" className="dw-btn dw-good" disabled={!!saving} onClick={() => setContract("signed")}>Signed</button>
             </div>}
           </>}
         </section>}
 
+        {tab === "agreement" && <details className="dw-payment-tools">
+          <summary>Separate payment link</summary>
+          <PayLink dealId={id} hasEmail={!!contact?.email} />
+        </details>}
         {tab === "kickoff" && <section className="u-sheet dw-box" id="kickoff">
           <div className="u-sheet dw-boxhead"><h2>Kickoff checklist</h2><span className={"dw-pill " + (kick?.status === "submitted" ? "dw-pill-c-signed" : "dw-pill-c-sent")}>{kick?.status === "submitted" ? "Received" : kick ? "Waiting on client" : "Not sent"}</span></div>
+          {deal.contractStatus === "signed" && (!ws.project || deal.conversionCompletedAt === null) &&
+            <div className="dw-row"><span className="dw-muted">The delivery handoff is incomplete.</span>
+              <button type="button" className="dw-btn" disabled={!!saving} onClick={() => void retryHandoff()}>
+                {saving === "handoff" ? "Connecting…" : "Retry onboarding"}
+              </button></div>}
           {kick?.status === "submitted" ? <>
             <p className="dw-hint">Received {new Date(kick.submittedAt ?? kick.createdAt).toLocaleDateString(undefined, { month: "short", day: "numeric" })}.{planDeal ? " The 21-business-day go-live clock started then." : ""} It's also saved in the project notes.</p>
             <dl className="dw-kick">{kick.items.map(it => <div key={it.label}><dt>{it.label}</dt><dd>{it.value}</dd></div>)}
@@ -496,10 +558,11 @@ export default function DealWorkspacePage() {
             <div className="dw-row"><button data-variant="primary" className="dw-btn" onClick={() => copy("kickoff", kick.items.map(it => `${it.label}: ${it.value}`).join("\n"))}>{copied === "kickoff" ? "Copied" : "Copy answers"}</button>
               {kick.items.some(it => it.value.startsWith("••")) && <button data-variant="primary" className="dw-btn" onClick={() => void revealEin()}>Show EIN</button>}</div>
           </> : <>
-            <p className="dw-hint">{planDeal ? "Your client gets this link right after signing: hours, service area, prices, rules and the details carriers need to register their texting number. Answers land here and check off the kickoff steps in Delivery." : "Website and chat clients: send this after the deposit. It collects their photos, logo, prices, booking rules and access. Answers land here."}</p>
+            <p className="dw-hint">{planDeal ? "Your client gets this link right after signing: hours, service area, prices, rules and the details carriers need to register their texting number. Answers land here and check off the kickoff steps in Delivery." : "Use project intake for custom work, or choose the website checklist when you need site and chatbot assets. Answers land here."}</p>
             {kickUrl && <div className="dw-row"><input className="dw-mail-subject dw-sign-url" readOnly value={kickUrl} onFocus={e => e.currentTarget.select()} aria-label="Kickoff link" /><button data-variant="primary" className="dw-btn" onClick={() => copy("kickurl", kickUrl)}>{copied === "kickurl" ? "Copied" : "Copy"}</button></div>}
-            <div className="dw-row"><button data-variant="primary" className="dw-btn dw-primary" disabled={saving === "kickoff"} onClick={() => void newKickoffLink(planDeal ? "plan" : "web")}>{saving === "kickoff" ? "Creating…" : kick ? "Create a new link" : planDeal ? "Create kickoff link" : "Create website checklist link"}</button>
-              {kick && !kickUrl && <span className="dw-muted dw-small">A link was sent{signReq?.status === "signed" ? " on the signing page" : ""}. Lost it? Create a new one; the old one stops working.</span>}</div>
+            <div className="dw-row"><button data-variant="primary" className="dw-btn dw-primary" disabled={saving === "kickoff"} onClick={() => void newKickoffLink("plan")}>{saving === "kickoff" ? "Creating…" : kick ? "Create a new link" : planDeal ? "Create kickoff link" : "Create project intake link"}</button>
+              {!planDeal && <button type="button" className="dw-btn" disabled={saving === "kickoff"} onClick={() => void newKickoffLink("web")}>Create website checklist link</button>}
+              {kick && !kickUrl && <span className="dw-muted dw-small">A link was created{signReq?.status === "signed" ? " on the signing page" : ""}. Lost it? Create a new one; the old one stops working.</span>}</div>
           </>}
         </section>}
 
@@ -528,22 +591,18 @@ export default function DealWorkspacePage() {
         {(() => {
           const close = deal.expectedCloseDate;
           const closeIn = close ? Math.round((Date.parse(close.slice(0, 10) + "T12:00:00") - new Date().setHours(12, 0, 0, 0)) / 86400000) : null;
-          const sentAgo = deal.proposalSentAt ? Math.max(0, Math.round((Date.now() - Date.parse(deal.proposalSentAt)) / 86400000)) : null;
           const lastTouch = ws.activity[0];
           const rows: [string, React.ReactNode][] = [
             ["Stage", <span key="s" className="dw-stage-chip" style={{ ["--st" as string]: `var(--k-stage-${deal.stage.replace("_", "-")}, var(--k-g4))` }}><i aria-hidden="true" />{STAGE_LABELS[deal.stage as keyof typeof STAGE_LABELS] ?? deal.stage}</span>],
             ["Plan", offer?.label ?? (deal.setupFee || deal.monthlyFee ? "Custom build" : "Free audit, not priced yet")],
             ["First-year value", <span key="v"><b className="u-num">{money(deal.setupFee + deal.monthlyFee * 12)}</b><small> {money(deal.setupFee)} + 12 × {money(deal.monthlyFee)}</small></span>],
             ["Expected close", close ? <span key="c" className={closeIn != null && closeIn < 0 && !closed ? "dw-late" : undefined}>{dateLabel(close)}{closeIn != null && !closed ? <small> {closeIn < 0 ? `${-closeIn}d late` : closeIn === 0 ? "today" : `in ${closeIn}d`}</small> : null}</span> : <span className="dw-muted-i">Not set</span>],
-            ["Next step", deal.nextStep ? <span key="n">{deal.nextStep}{deal.nextStepAt ? <small> · {dateLabel(deal.nextStepAt)}</small> : null}</span> : <span className="dw-late">None set</span>],
-            ["Proposal", <span key="p">{PROPOSAL_COPY[deal.proposalStatus]}{sentAgo != null && deal.proposalStatus === "sent" ? <small> · {sentAgo === 0 ? "today" : `${sentAgo}d ago`}</small> : null}</span>],
-            ["Agreement", CONTRACT_COPY[deal.contractStatus]],
             ["Discovery", <span key="d" className="dw-fact-pct"><b><i style={{ width: pct + "%" }} /></b>{pct}%</span>],
             ["Last touch", lastTouch ? <span key="l">{dateLabel(lastTouch.at)}<small> · {lastTouch.channel}</small></span> : <span className="dw-muted-i">None yet</span>],
           ];
           return <section className="u-sheet dw-box dw-facts"><h2>Deal facts</h2><dl>{rows.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl></section>;
         })()}
-        {ws.project && <section className="u-sheet dw-box dw-win"><h2>Onboarding</h2><p><Link href="/crm/projects">{ws.project.name}</Link> · {ws.project.status.replace(/_/g, " ")}{ws.project.targetDate ? ` · launch ${dateLabel(ws.project.targetDate)}` : ""}</p></section>}
+        {ws.project && <section className="u-sheet dw-box dw-win"><h2>Onboarding</h2><p><Link href={`/crm/client-success/${ws.project.id}`}>{ws.project.name}</Link> · {ws.project.status.replace(/_/g, " ")}{ws.project.targetDate ? ` · launch ${dateLabel(ws.project.targetDate)}` : ""}</p></section>}
         {ws.contact && deal.stage !== "won" && <section className="u-sheet dw-box"><h2>Speed test &amp; Loom</h2><SpeedLoom contact={ws.contact} firstName={(ws.contact.name || "").trim().split(/\s+/)[0] || null} bookingLink={wsp.bookingLink || null} /></section>}
         {ws.audit && <section className="u-sheet dw-box"><div className="u-sheet dw-boxhead"><h2>Audit</h2><Link href={`/crm/audits/${ws.audit.id}`} className="dw-mini-link">Full report</Link></div><div className="dw-small dw-md"><Markdown text={ws.audit.verdict.replace(/^HYPOTHESIS:\s*/gim, "").slice(0, 700)} /></div>{ws.audit.upsells && deal.stage !== "won" && <><div className="dw-label">Later upsells</div><p className="dw-small">{ws.audit.upsells.replace(/\*\*/g, "").split("\n").slice(0, 3).join(" · ")}</p></>}</section>}
         {deal.stage === "won" && <section className="u-sheet dw-box"><h2>Grow this client</h2>

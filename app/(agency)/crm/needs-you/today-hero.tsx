@@ -113,7 +113,7 @@ export function TodayHero(props: {
       <Link href="/crm/calendar" className="th-card th-m"><div className="th-lb"><span>Audits this week</span><span>of {weekGoal}</span></div>
         <div className="th-mv">{week.meetings}</div><Spark id="sp2" values={last14.map(d => d.meetings)} /><p>{week.meetingsHeld} held so far</p></Link>
       <Link href="/crm/funnel" className="th-card th-m"><div className="th-lb"><span>Show rate</span><span>30 days</span></div>
-        <div className={"th-mv" + (rates.showRate != null && rates.showRate < 70 ? " dn" : "")}>{pct(rates.showRate)}</div><Spark id="sp3" values={last14.map(d => d.meetings)} /><p>{month.meetingsHeld} of {month.meetingsBooked} showed</p></Link>
+        <div className={"th-mv" + (rates.showRate != null && rates.showRate < 70 ? " dn" : "")}>{month.meetingsHeld <= month.meetingsBooked && month.meetingsBooked > 0 ? pct(rates.showRate) : "—"}</div><Spark id="sp3" values={last14.map(d => d.meetings)} /><p>{month.meetingsBooked > 0 && month.meetingsHeld <= month.meetingsBooked ? `${month.meetingsHeld} of ${month.meetingsBooked} showed` : `${month.meetingsHeld} held · ${month.meetingsBooked} booked this period`}</p></Link>
       <Link href="/crm/pipeline" className="th-card th-m"><div className="th-lb"><span>Open pipeline</span><span>{openDeals} deal{openDeals === 1 ? "" : "s"}</span></div>
         <div className="th-mv">{usd(pipeTotal)}</div><div className="th-spark th-spark-empty" /><p>Monthly, if every deal closes</p></Link>
     </div>

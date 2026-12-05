@@ -170,16 +170,15 @@ export default function CinderSidebar({ activeKey, mode, pathname = "/", onNavig
       <nav className="cx-nav" aria-label="Records">{records.map(([key, label, glyph, href, color]) => link(key, label, href, <span className="cx-obj" style={{ background: color }}><ObjIcon name={glyph} /></span>))}</nav>
 
       {!collapsed && <>
-        <div className="cx-group">Lists</div>
+        <div className="cx-group">Prospect lists</div>
         <nav className="cx-nav" aria-label="Lists">{LISTS.map(([label, href, k]) => <Link key={href} href={href} onClick={() => setMobileOpen(false)} className="cx-item">
           <span className="cx-dotl" aria-hidden="true" /><span className="cx-label">{label}</span>{counts[k] != null && <span className="cx-count">{counts[k]}</span>}</Link>)}</nav>
-        <div className="cx-group">Favorites</div>
+        {favs.length > 0 && <><div className="cx-group">Favorites</div>
         <nav className="cx-nav" aria-label="Favorites">
-          {favs.length === 0 ? <p className="cx-fav-hint">Star a prospect to pin it here.</p>
-            : favs.map(f => <Link key={f.id} href={f.href} className="cx-item cx-fav" onClick={() => setMobileOpen(false)}>
+          {favs.map(f => <Link key={f.id} href={f.href} className="cx-item cx-fav" onClick={() => setMobileOpen(false)}>
               <Logo name={f.name} website={f.website} size={18} /><span className="cx-label">{f.name}</span>
             </Link>)}
-        </nav>
+        </nav></>}
       </>}
 
       <nav className="cx-nav cx-more-nav" aria-label="More">
