@@ -95,8 +95,10 @@ export default function ClientsPage() {
   const ticketRows = showClosed ? tickets : openTickets;
 
   return <div className="u-page cl-page co-flat" role="region" aria-label="Clients">
-    <header className="portfolio-head"><div><h1>Clients</h1><p>{projects === null ? "Loading accounts…" : `${live.length} active · ${usd(mrr)} monthly recurring`}</p></div>
-      <div><button className="u-btn" onClick={() => setTicketForm(true)}>Log issue</button>{rows.length > 0 && <button className="u-btn" onClick={() => setEditing("new")}>Add health record</button>}</div>
+    <header className="co-hd">
+      <div className="co-t"><span className="co-obj" style={{ background: "#8b5cf6" }} aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m6 12 4 4 8-9" fill="none" stroke="#fff" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" /></svg></span>Clients</div>
+      <span className="co-sep" /><span className="co-vw is-quiet">{projects === null ? "Loading accounts…" : `${live.length} active · ${usd(mrr)}/mo recurring`}</span>
+      <div className="co-r"><button className="co-b" onClick={() => setTicketForm(true)}>Log issue</button>{rows.length > 0 && <button className="co-b is-p" onClick={() => setEditing("new")}>Add health record</button>}</div>
     </header>
     {error && <p className="u-flash is-bad" role="alert" style={{ marginBottom: 18 }}>{error}</p>}
 

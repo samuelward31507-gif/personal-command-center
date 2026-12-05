@@ -16,6 +16,7 @@ import "./dashboard.css";
 import { TodayHero, DropOff } from "./today-hero";
 import { DoNext } from "./do-next";
 import "../flow/flow.css";
+import "./today-polish.css";
 import "../../../(client)/app/v5.css";
 
 type Board = {

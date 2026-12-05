@@ -107,7 +107,7 @@ export default function PipelinePage(){
     <span className="pb-stop-k" title={STAGE_LABELS[st]}><i style={{background:stageTone[st]}} />{STAGE_SHORT[st]??STAGE_LABELS[st]}</span>
     <b className="pb-stop-n u-num">{col.length}</b>
    </div>})}</div>
-   <div className="pb-board">{OPEN.map(st=>{const col=deals.filter(d=>d.stage===st);return <div key={st} className={"pb-col"+(over===st?" is-over":"")} onDragOver={e=>{if(dragging){e.preventDefault();setOver(st)}}} onDragLeave={()=>setOver(o=>o===st?null:o)} onDrop={e=>{e.preventDefault();const d=deals.find(x=>x.id===dragging);setDragging(null);setOver(null);if(d&&d.stage!==st){setDeals(ds=>ds.map(x=>x.id===d.id?{...x,stage:st}:x));void quickStage(d,st)}}}>
+   <div className="pb-board">{OPEN.map(st=>{const col=deals.filter(d=>d.stage===st);return <div key={st} className={"pb-col"+(col.length?"":" is-empty")+(over===st?" is-over":"")} onDragOver={e=>{if(dragging){e.preventDefault();setOver(st)}}} onDragLeave={()=>setOver(o=>o===st?null:o)} onDrop={e=>{e.preventDefault();const d=deals.find(x=>x.id===dragging);setDragging(null);setOver(null);if(d&&d.stage!==st){setDeals(ds=>ds.map(x=>x.id===d.id?{...x,stage:st}:x));void quickStage(d,st)}}}>
     <div className="pb-col-h"><span className="ab-tag" data-st={st}>{STAGE_LABELS[st]}</span><i>{col.length}</i><b>{money(col.reduce((a,d)=>a+d.monthlyFee,0))}<small>/mo</small></b></div>
     <div className="pb-col-body">{col.length?col.map(card):<button type="button" className="pb-col-new" onClick={()=>{startNew();setDraft(x=>({...x,stage:st}))}}>+ New deal</button>}</div>
     
