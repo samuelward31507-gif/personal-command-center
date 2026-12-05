@@ -665,8 +665,7 @@ html{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;text-r
 @media (min-width:901px) and (prefers-reduced-motion:no-preference){.pt-ac+.ac .px-k,.pt-ac+.ac h2,.pt-ac+.ac .sub{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}}
 @media (max-width:900px){.pt-ac{display:none!important}}
 @media (prefers-reduced-motion:reduce){.pt-ac{display:none}}
-/* ---- v34: Attio's page structure with Cinder's content. A centered hero with one large picture under it and two pieces floating over its edges;
-   a two-tone statement; a list that stays put while each item's block scrolls past; four columns. Cinder's dark theme and drawings throughout. ---- */
+
 @media (min-width:901px){.hs{position:relative!important;height:auto!important;min-height:0!important;padding:150px 0 36px!important}}
 .hv{position:relative;z-index:2;max-width:1280px;margin:0 auto;padding:0 56px}
 .hv-in{position:relative}

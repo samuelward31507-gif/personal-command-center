@@ -710,7 +710,7 @@
 .jcs-end{opacity:1;min-height:70vh}.jcs-cmp{display:grid;gap:16px;margin-top:22px}.jcs-cmp div{padding-top:16px;border-top:1px solid var(--dl)}.jcs-cmp s{display:block;font-size:15px;color:#6b6e75;text-decoration-color:#e5484e}.jcs-cmp b{display:block;margin-top:6px;font-size:18px;font-weight:500}
 @media(max-width:860px){.jcs{grid-template-columns:minmax(0,1fr)}.jcs-st{top:54px;height:auto;z-index:2;padding:10px 0 12px;background:#101010;border-bottom:1px solid var(--dl)}.jcs-ck{width:min(250px,64vw)}.ck-h{font-size:16px}.jcs-now{margin-top:8px;min-height:0}.jcs-lb{font-size:14px}
 .jcs-c b,.jcs-on .jcs-u b{font-size:46px}.jcs-u b,.jcs-on .jcs-c b{font-size:16px}.jcs-mid{gap:8px}.jcs-mid span{font-size:8.5px;margin-top:4px}.jcs-tx{padding:6vh 0 20vh}.jcs-s{min-height:56vh}.jcs-s h3{font-size:30px}}
-/* afternoon, Attio-simple */
+
 .cz-d1,.cz-d2,.cz-d3{fill:none;stroke-linecap:round}.cz-d1{stroke:#5a5c62;stroke-width:1.6;stroke-dasharray:0 7}.cz-d2{stroke:#3a3b40;stroke-width:1.4;stroke-dasharray:0 6}.cz-d3{stroke:#2e2f34;stroke-width:1.2;stroke-dasharray:0 5}
 .cz-l{fill:none;stroke:#2e2f34;stroke-width:1}.cz-t{stroke:#6b6e75;stroke-width:1}.cz-h{fill:#5d6068;font:500 11px "Geist Mono",monospace;text-anchor:middle}
 .cz-arc{fill:none;stroke:#fff;stroke-width:1.5;stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset .8s cubic-bezier(.2,.7,.2,1)}
@@ -3991,7 +3991,7 @@ opacity:var(--w);transform:translateY(calc(-50% + (1 - var(--w))*40px))}}
 }
 
 /* ==== v12 ==== */
-/* Attio palette: blue #266DF0, ink #1D1E20, with the homepage's amber and red. No teal. */
+
 .zz-cb{background:#266df0}.zz-ct,.zz-ck{--c:#1d1e20;background:#1d1e20;color:#fff}.zz-pt{background:#e9effd}
 .zj-tg.on,.tg5{background:#266df0}.zd-ck.y{background:#e9effd;color:#1b4fc0}.zd-lgc u{background:#e9effd!important;color:#1b4fc0!important}
 .zd-sg svg .qc{stroke:#266df0}.zj-ev.zj-t>i{background:#1d1e20}.zd-ran .zd-r4{color:#7fa8f7}
@@ -4925,9 +4925,7 @@ opacity:var(--w);transform:translateY(calc(-50% + (1 - var(--w))*40px))}}
 .vc-wv{height:auto;flex:1;min-height:64px;max-height:150px}.vc-tx{flex:none}
 /* the shared questions link is for phones only */
 .fx-more{display:none}
-/* ===== Phone pass, v18. Everything here is inside max-width 860px: the desktop site is untouched. =====
-   Borrowed from Attio's phone site: product screens kept at a readable size and allowed to bleed off the edge,
-   long card grids turned into rows you swipe, one clear button pair, tight single columns. */
+
 @media(max-width:860px){
 /* buttons: the primary first, the pair side by side and equal */
 .cta{display:grid!important;grid-template-columns:minmax(0,1fr);gap:8px;width:100%}
@@ -6009,7 +6007,7 @@ opacity:var(--w);transform:translateY(calc(-50% + (1 - var(--w))*40px))}}
 .rq-g{grid-template-columns:1fr}.rq-wv{overflow-x:auto;padding:16px}.rq-ws{width:820px}
 .rq-f3{grid-template-columns:1fr}.rq-f3>div+div{padding-left:0;border-left:0;border-top:1px solid var(--ln)}.rq-f3>div{padding:18px 0}
 }
-/* ===== Booking on Attio's Workflows layout (bz) ===== */
+
 .bz-h,.bz-m,.bz-c,.bz-q,.bz-sp,.bz-t,.bz-u{background:#fff;border-bottom:1px solid var(--ln)}
 .bz-hi,.bz-mh,.bz-ci,.bz-qi,.bz-si,.bz-ti,.bz-ui{border-left:1px solid var(--ln);border-right:1px solid var(--ln);box-sizing:border-box}
 .bz-h h1,.bz-m h2,.bz-c h2,.bz-sp h2,.bz-t h2,.bz-u h2{font-family:Inter,system-ui,sans-serif;font-weight:600;letter-spacing:-.021em;color:#1d1e20}
@@ -6101,7 +6099,7 @@ opacity:var(--w);transform:translateY(calc(-50% + (1 - var(--w))*40px))}}
 .bz-tw .x0,.bz-tw .x1,.bz-tw .x2{opacity:1;transform:none}
 .bz-tg,.bz-ug{grid-template-columns:1fr}.bz-tc{border-right:0;border-bottom:1px solid var(--ln)}.bz-ug>div+div{padding-left:0;border-left:0;border-top:1px solid var(--ln)}
 }
-/* ===== Attio section kit (ak) ===== */
+
 .ak-hc,.ak-hs,.ak-f,.ak-b,.ak-q,.ak-tb,.ak-ch,.ak-st,.ak-g4,.ak-k,.ak-sp,.ak-fa{background:#fff;border-bottom:1px solid var(--ln)}
 .ak-hci,.ak-hsi,.ak-fi,.ak-bi,.ak-qi,.ak-tbi,.ak-chi,.ak-sti,.ak-g4i,.ak-ki,.ak-spi,.ak-fai,.ak-hcb{border-left:1px solid var(--ln);border-right:1px solid var(--ln);box-sizing:border-box}
 .ak-hc h1,.ak-hs h1,.ak-t,.ak-tp h3,.ak-d h2{font-family:Inter,system-ui,sans-serif;font-weight:600;letter-spacing:-.021em;color:#1d1e20}
@@ -6707,7 +6705,7 @@ span.bz-ic>svg{display:block;margin:auto}
 .xag-h .ak-hsi{grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr)}
 .xag-hb{grid-template-columns:1fr}.xag-meta{flex-direction:row}.xag-meta div{flex:1}
 .xag-meta{display:none}.xag-run{overflow:hidden}
-/* ===== Answering on Attio's MCP layout (xa) ===== */
+
 .xa-h .ak-hci{min-height:min(900px,96vh);background:radial-gradient(40% 46% at 50% 76%,#eef3fe 0,rgba(238,243,254,0) 70%)}
 .xa-st{position:absolute;left:50%;top:79%;width:0;height:0;z-index:0}
 .xa-ring{position:absolute;left:-270px;top:-270px;width:540px;height:540px;border-radius:50%;box-shadow:inset 0 0 0 1px #e3e7f0;animation:xar 60s linear infinite}
@@ -7446,7 +7444,7 @@ span.bz-ic>svg{display:block;margin:auto}
 .xdk b{display:block;margin-top:18px;font-size:16px}.xdk b:after{content:" \2192";color:#8a8d93}.xdk span{display:block;margin-top:4px;font-size:14px;color:#55585e}
 @media(max-width:860px){.xdl-tl{height:auto}.xdl-ln,.xdl-night,.xdl-hrs{display:none}.xdl-e{position:relative;left:0!important;height:auto;width:auto;margin:0 0 10px;opacity:1}.xdl-e>i{display:none}.xdl-e>div{position:static;width:auto}
 .xdk-g{grid-template-columns:1fr}.xdy-sei{padding:70px 0}}
-/* ===== Dispatch on Attio's Data Model layout (xd) ===== */
+
 .xd-h .ak-hci{min-height:min(700px,80vh);padding-bottom:30px}
 .xd-h .ak-hcb{background:linear-gradient(180deg,#fff,#f4f5f8)}
 .xd-ln{position:absolute;inset:0;width:100%;height:100%;z-index:0}.xd-ln path{fill:none;stroke:#c9ccd1;stroke-width:1;stroke-dasharray:3 4;vector-effect:non-scaling-stroke}
@@ -7521,7 +7519,7 @@ span.bz-ic>svg{display:block;margin:auto}
 .xd-iso .vh{stroke:#fff;stroke-width:2.5}
 .xd-iso .nb{font:600 10.5px "Geist Mono",monospace;letter-spacing:.14em;fill:#9aa1ad;text-anchor:middle}
 .xd-iso~.xd-mk,.xd-mf .xd-mk{top:auto;bottom:16px}
-/* ===== Estimates on Attio's Ask layout (xe) ===== */
+
 .xe-h .ak-hci{min-height:min(820px,92vh);align-items:start;padding-top:clamp(90px,12vh,150px)}
 .xe-field{position:absolute;left:0;right:0;bottom:0;height:46%;display:flex;align-items:flex-end;justify-content:space-between;padding:0 18px;pointer-events:none;z-index:0;
  -webkit-mask:linear-gradient(180deg,transparent,#000 40%);mask:linear-gradient(180deg,transparent,#000 40%)}
@@ -8020,8 +8018,7 @@ span.bz-ic>svg{display:block;margin:auto}
 .hm3w iframe{display:block;width:100%;height:700px;border:0;background:transparent}
 @media(max-width:600px){.hm3w iframe{height:626px}}
 .hm-x .hm-w.hm3w:after{display:none!important}
-/* Dec 2: Attio-style side windows. The app fits the screen (no overlap, never scaled up), zooms out a little,
-   and small clean windows sit at its edges. They can be dragged. */
+
 @media(min-width:861px){
 .hm .hm-x.sp-live{--pt:clamp(84px,12vh,130px);--ww:min(1280px,calc(100vw - 96px),calc((100vh - var(--pt) - 32px)*1.851));--z:calc(1 - var(--p,0)*.16);--dn:0px}
 .hm .hm-x.sp-live .hm-s{width:var(--ww)!important}
@@ -8125,7 +8122,7 @@ span.bz-ic>svg{display:block;margin:auto}
 .xis-ex{margin:2px 0 0;font-size:11px;color:#a3a6ab}
 @media(max-width:860px){.xin-sei{padding:70px 0}
 .xil-r,.xib-g{grid-template-columns:1fr}.xil-ln{display:none}.xii-i,.xim-i{grid-template-columns:1fr;gap:30px;padding:70px 0}.xib-i{padding:70px 0}}
-/* ===== Invoicing on Attio's Reporting layout (xi) ===== */
+
 .xi-h .ak-hci{min-height:min(860px,94vh)}
 .xi-rings{position:absolute;inset:0;width:100%;height:100%;z-index:0}.xi-rings circle{fill:none;stroke:#eceef1;stroke-width:1}
 .xi-h .ak-hct{background:radial-gradient(closest-side,#fff 70%,rgba(255,255,255,0));padding:30px 50px}
@@ -8418,7 +8415,7 @@ span.bz-ic>svg{display:block;margin:auto}
 .xjz-anim .xjz-okc{opacity:0;transform-box:fill-box;transform-origin:center;transform:scale(.6);transition:opacity .4s 1.2s,transform .5s cubic-bezier(.2,1.4,.4,1) 1.2s}.xjz-anim.xjz-seen .xjz-okc{opacity:1;transform:none}
 .xjz-anim .xjz-okp{stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset .5s ease 1.6s}.xjz-anim.xjz-seen .xjz-okp{stroke-dashoffset:0}
 @media(prefers-reduced-motion:reduce){.xjz-anim *{transition:none!important;stroke-dashoffset:0!important;opacity:1!important;transform:none!important}}
-/* ===== Job updates on Attio's Architecture layout (xj) ===== */
+
 .xj{position:relative}
 .xj-s{position:relative;background:#fff;border-bottom:1px solid var(--ln);overflow:clip}
 .xj-in{position:relative;border-left:1px solid var(--ln);border-right:1px solid var(--ln);box-sizing:border-box;padding:clamp(100px,11vw,170px) var(--pad)}
@@ -8792,7 +8789,7 @@ span.bz-ic>svg{display:block;margin:auto}
 .xzs-lb{margin:0;font-size:11px;color:#a3a6ab}
 .xzs-ch b:after{content:"  Repeat visits";margin-left:10px;padding:2px 7px;border-radius:6px;background:#e8effd;color:#1f55c4;font-size:11px;font-weight:600;opacity:0;transition:opacity .4s}.sk4 .xzs-ch b:after{opacity:1}
 @media(max-width:860px){.xzs{padding:12px;gap:8px}.xzs-r{padding:7px 10px}.xzs-r span{display:none}.xzs-ls{gap:5px}.xzs-ch{min-height:150px}.xzs-ch b:after{display:none}}
-/* ===== Messages on Attio's homepage layout (xs) ===== */
+
 .xs-h{background:radial-gradient(40% 30% at 0 100%,#e7ebf7 0,rgba(231,235,247,0) 70%),radial-gradient(40% 30% at 100% 100%,#ece9f6 0,rgba(236,233,246,0) 70%),#fff}
 .xs-h .ak-hci{min-height:0;padding-bottom:56px}.xs-h .ak-hcb{border-left:1px solid var(--ln);border-right:1px solid var(--ln)}
 .xs-hw{position:relative;max-width:1080px;margin:0 auto}
@@ -8854,7 +8851,7 @@ span.bz-ic>svg{display:block;margin:auto}
 @media(max-width:1300px){.xs-fl.l{left:-30px}.xs-fl.r{right:-30px}}
 @media(max-width:860px){.xs-wb{grid-template-columns:minmax(0,1fr);height:auto;min-height:460px}.xs-nv,.xs-l{display:none}.xs-p2,.xs-p3,.xs-p4{grid-template-columns:1fr}.xs-cht,.xs-ho{border-right:0}.xs-h .ak-hcb{padding-left:12px;padding-right:12px}.xs-fl{display:none}
 .xs-pn{padding:22px 12px;min-height:0}.xs-race div{grid-template-columns:90px minmax(0,1fr) 44px}.xs-lad{grid-template-columns:1fr}}
-/* ===== Phone agent on Attio's Call Intelligence layout (xp) ===== */
+
 .xp-h .ak-hsi{background-image:radial-gradient(rgba(29,30,32,.075) 1px,transparent 1.2px);background-size:20px 20px}
 .xp-hv{position:relative;display:flex;flex-direction:column;align-items:center}
 .xp-call{width:min(440px,100%);padding:0 0 14px;position:relative;z-index:2}
@@ -9327,7 +9324,7 @@ h1,h2,h3{text-wrap:balance}
 .xrz-dots3{display:flex;gap:6px;margin:0;padding-left:4px}.xrz-dots3 i{width:22px;height:6px;border-radius:999px;background:#1a9f4f}
 .xrz-cex{margin:14px 0 0;text-align:right;font:10.5px/1 ui-monospace,Menlo,monospace;color:#a2a7af}
 .xrz-fqh .btn{margin-top:16px}
-/* ===== Reminders on Attio's Enrichment layout (xm) ===== */
+
 u.ak-chip{text-decoration:none}
 .xm-h .ak-hci{min-height:0;padding-bottom:56px}
 .xm-h .ak-hcb{padding-top:8px}
@@ -9556,7 +9553,7 @@ u.ak-chip{text-decoration:none}
 .sk3 .xts-r.xts-bd .xts-y{max-height:70px;margin-top:8px}.sk3 .xts-r.xts-bd .xts-no{opacity:0}.sk3 .xts-r.xts-bd{box-shadow:inset 0 0 0 1px #eceef1}
 .xts-ph{position:absolute;right:22px;bottom:22px;display:flex;gap:10px;align-items:center;padding:12px 14px;background:#17181a!important;color:#fff;opacity:0;transform:translateY(16px);transition:opacity .4s,transform .45s}
 .xts-ph b{display:block;font-size:13.5px}.xts-ph span{font-size:12px;color:#a3a6ab}.sk2 .xts-ph{opacity:1;transform:none}.sk3 .xts-ph{opacity:0;transform:translateY(16px)}
-/* ===== Reviews on Attio's Sequences layout (xv) ===== */
+
 .xv-h .ak-hci{min-height:0;padding-bottom:64px}
 .xv-h .ak-hcb{background:linear-gradient(180deg,#fff,#f4f5f8);background-image:repeating-linear-gradient(135deg,transparent 0 6px,rgba(29,30,32,.045) 6px 7px)}
 .xv-win{max-width:1100px;margin:0 auto}
@@ -10435,7 +10432,7 @@ u.ak-chip{text-decoration:none}
 .xta-gsh{text-align:center}
 @media (max-width:860px){.xta-gsg:before{display:none}.xta-sn{position:static;margin-bottom:10px}.xta-gsg{padding-top:0}}
 .xta-ctr .t2{opacity:1!important}.xta-cbg{fill:#6b45c9!important}
-/* ===== Lead vetting on Attio's Custom Agents layout (xl) ===== */
+
 .xl-h .ak-hci{min-height:min(780px,88vh)}.xl-h .ak-hct{margin-top:0}
 .xl-ln{position:absolute;inset:0;width:100%;height:100%;z-index:0}.xl-ln path{fill:none;stroke:#b9bcc2;stroke-width:1.2;stroke-dasharray:3 5;vector-effect:non-scaling-stroke;animation:xld 1.6s linear infinite}
 @keyframes xld{to{stroke-dashoffset:-16}}
@@ -10540,7 +10537,7 @@ u.ak-chip{text-decoration:none}
 .xlm-l.p0{transform:translate(-100%,-46px);margin-left:-8px}
 .xl-h2 .ak-hci{padding-bottom:0}.xl-h2 .ak-hcb{margin-top:-40px}
 .xlm-l.p3{transform:translate(-100%,6px);margin-left:-10px}.xlm-l.p5{transform:translate(-100%,6px);margin-left:-10px}
-/* ===== Website chat on Attio's Web Agent layout (xw) ===== */
+
 .xw-h .ak-hci{min-height:min(800px,90vh)}
 .xw-h .ak-hct{background:radial-gradient(closest-side,#fff 75%,rgba(255,255,255,0));padding:40px 60px}
 .xw-sc{position:absolute;inset:0;z-index:0}

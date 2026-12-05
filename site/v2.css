@@ -1,6 +1,4 @@
-/* Cinder homepage. Light, quiet and precise, in the Linear / Attio register: soft white page, near-black type,
-   hairlines, real product UI that is always quietly working, and near-black buttons. The only colour is the
-   ember dot in the logo, iMessage blue inside the phone, and green where something got done. */
+
 @import url("/design-tokens.css");
 
 @font-face { font-family: "Cinder Display"; src: url("/fonts/InterDisplay-SemiBold.woff") format("woff"); font-weight: 500 600; font-display: swap; }
