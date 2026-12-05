@@ -85,7 +85,7 @@ const QUOTES_SIDE = (what: string, demo: string): Side => ({
 });
 
 // Sam, Dec 2 2026: every track uses the confused-tone script. Slow, low, a little unsure, trail off.
-const CONFUSED_CLOSE = "Honestly, I'm not even sure there's a problem there... but I do a free 15-minute audit where I go through how your jobs come in, get quoted and get paid, and show you if anything's slipping. You keep the list either way. Would you be opposed to taking a look at that... maybe Tuesday at 10 or Wednesday at 2?";
+const CONFUSED_CLOSE = "Hm. I do a free 15-minute audit that shows if anything's slipping. You keep the list either way. Would you be opposed to that... Tuesday at 10 or Wednesday at 2?";
 const CONFUSED_DIG = [
   "\"Perfect. What's the best number to text you a reminder?\" Text the invite while you're still on the phone.",
   "\"And your email for the invite?\"",
@@ -93,9 +93,9 @@ const CONFUSED_DIG = [
 ];
 function confused(o: { gaps: string; usual: string; callsLabel: string; callsQ: string[]; callsMath: string; quotesLabel?: string; quotesQ: string[]; quotesMath: string; objections: Objection[] }): Script {
   return {
-    open: "Hey, uh... it's just Sam with Cinder. I was wondering if you could possibly, um... help me out for a moment?",
+    open: "Hey, uh... it's just Sam with Cinder. Could you possibly help me out for a moment?",
     dig: CONFUSED_DIG,
-    pitch: `Well, and I'm not sure if you're even the right person... but I'm trying to reach whoever's responsible for, like, looking at any possible hidden gaps in ${o.gaps}. Would that be you, or...? ... (let them talk, then) Okay, perfect. And sorry, who am I speaking with? ... (let them talk, then) Well, I'm not sure it even applies to you guys. But what we usually find is stuff like ${o.usual}. How do you guys handle that right now?`,
+    pitch: `I'm not sure you're even the right person... but I'm trying to reach whoever handles ${o.gaps.split('...')[0].replace(/^how you guys handle /, 'the ').trim()} over there. Would that be you? ... (they say yes) Okay. I'm not sure it even applies to you guys... but what we usually find is ${o.usual}. How do you guys handle that?`,
     sides: [
       { id: "calls", label: o.callsLabel, key: "m", tier: "the free audit", probe: o.callsQ, mirror: "Then do the math out loud, slowly: " + o.callsMath, fix: "That's what the audit looks at. You keep the list either way.", close: CONFUSED_CLOSE },
       { id: "quotes", label: o.quotesLabel ?? "Quotes going quiet", key: "q", tier: "the free audit", probe: o.quotesQ, mirror: "Then do the math out loud, slowly: " + o.quotesMath, fix: "That's what the audit looks at. You keep the list either way.", close: CONFUSED_CLOSE },
@@ -110,13 +110,13 @@ function confused(o: { gaps: string; usual: string; callsLabel: string; callsQ: 
 export const SCRIPTS: Record<Track, Script> = {
   trades: {
     // Sam, Dec 2 2026: the confused-tone script. Slow, low, a little unsure, trail off. "just Sam", "possible", "could be", "opposed".
-    open: "Hey, uh... it's just Sam with Cinder. I was wondering if you could possibly, um... help me out for a moment?",
+    open: "Hey, uh... it's just Sam with Cinder. Could you possibly help me out for a moment?",
     dig: [
       "\"Perfect. What's the best number to text you a reminder?\" Text the invite while you're still on the phone.",
       "\"And your email for the invite?\"",
       "\"Cool, I'll send that over now. Talk to you then.\" Log their quotes a month and average job in the notes. It's how you'll price the build.",
     ],
-    pitch: "Well, and I'm not sure if you're even the right person... but I'm trying to reach whoever's responsible for, like, looking at any possible hidden gaps in how you guys handle calls and quotes... that could be causing you to lose jobs to other fence companies without even knowing it. Would that be you, or...? ... (let them talk, then) Okay, perfect. And sorry, who am I speaking with? ... (let them talk, then) Well, I'm not sure it even applies to you guys. But what we usually find is stuff like calls coming in while the crew's on a job and going to voicemail... or quotes going out and nobody ever following up, so the homeowner just goes with whoever got back to them first. How do you guys handle that right now?",
+    pitch: "I'm not sure you're even the right person... but I'm trying to reach whoever handles the calls and quotes over there. Would that be you? ... (they say yes) Okay. I'm not sure it even applies to you guys... but most fence companies I talk to lose a few jobs a month to missed calls or quotes nobody follows up on. How do you guys handle that?",
     sides: [
       { id: "calls", label: "Calls while on a job", key: "m", tier: "the free audit",
         probe: [
@@ -125,7 +125,7 @@ export const SCRIPTS: Record<Track, Script> = {
         ],
         mirror: "Then do the math out loud, slowly: \"Hm. So if even two of those callers went with someone else at around three grand each... that's like six grand a month just walking.\"",
         fix: "That's what the audit looks at: what happens to a call when you can't pick up, and how long people wait to hear back. You keep the list either way.",
-        close: "Honestly, I'm not even sure there's a problem there... but I do a free 15-minute audit where I go through how your jobs come in, get quoted and get paid, and show you if anything's slipping. You keep the list either way. Would you be opposed to taking a look at that... maybe Tuesday at 10 or Wednesday at 2?",
+        close: "Hm. I do a free 15-minute audit that shows if anything's slipping. You keep the list either way. Would you be opposed to that... Tuesday at 10 or Wednesday at 2?",
       },
       { id: "quotes", label: "Quotes going quiet", key: "q", tier: "the free audit",
         probe: [
@@ -134,10 +134,10 @@ export const SCRIPTS: Record<Track, Script> = {
         ],
         mirror: "Then do the math out loud, slowly: \"Hm. So if even two of those quiet quotes closed at around three grand each... that's like six grand a month just sitting there.\"",
         fix: "That's what the audit looks at: what happens after a quote goes out, who follows up and when. You keep the list either way.",
-        close: "Honestly, I'm not even sure there's a problem there... but I do a free 15-minute audit where I go through how your jobs come in, get quoted and get paid, and show you if anything's slipping. You keep the list either way. Would you be opposed to taking a look at that... maybe Tuesday at 10 or Wednesday at 2?",
+        close: "Hm. I do a free 15-minute audit that shows if anything's slipping. You keep the list either way. Would you be opposed to that... Tuesday at 10 or Wednesday at 2?",
       },
     ],
-    close: "Honestly, I'm not even sure there's a problem there... but I do a free 15-minute audit where I go through how your jobs come in, get quoted and get paid, and show you if anything's slipping. You keep the list either way. Would you be opposed to taking a look at that... maybe Tuesday at 10 or Wednesday at 2?",
+    close: "Hm. I do a free 15-minute audit that shows if anything's slipping. You keep the list either way. Would you be opposed to that... Tuesday at 10 or Wednesday at 2?",
     guarantee: AUDIT_GETS,
     price: AUDIT_PRICE,
     objections: FENCE_OBJECTIONS,
