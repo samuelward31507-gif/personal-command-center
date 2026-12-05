@@ -391,6 +391,16 @@ export default function Dashboard() {
   const groupedAlerts = reportOpens.length > 2
     ? [...otherAlerts, { ...reportOpens[0], text: `${reportOpens.length} prospects opened their report: ${openNames.slice(0, 3).join(", ")}${openNames.length > 3 ? ` and ${openNames.length - 3} more` : ""}. Follow up while it's fresh.` }]
     : [...otherAlerts, ...reportOpens];
+  const urgentCount = otherAlerts.filter(a => a.level === "urgent").length;
+  const callsLeft = b ? Math.max(0, target - b.today.calls) : 0;
+  const auditsShort = b ? Math.max(0, WEEKLY_MEETING_TARGET - b.week.meetings) : 0;
+  const planParts = [
+    urgentCount ? `clear ${urgentCount} urgent ${urgentCount === 1 ? "item" : "items"}` : "",
+    queue && queue.length ? `call ${Math.min(queue.length, callsLeft || queue.length)} from today's list` : "",
+    drafts.length ? `send ${drafts.length} follow-up${drafts.length === 1 ? "" : "s"}` : "",
+    waiting.length ? `finish ${waiting.length} task${waiting.length === 1 ? "" : "s"}` : "",
+  ].filter(Boolean);
+  const dayPlan = !b ? "Building your plan for today…" : (planParts.length ? planParts.join(", ").replace(/^./, c => c.toUpperCase()).replace(/, ([^,]*)$/, " and $1") + "." : "Nothing is waiting on you.") + (auditsShort ? ` You're ${auditsShort} audit${auditsShort === 1 ? "" : "s"} short of this week's goal.` : " Weekly audit goal hit.");
   const shownAlerts = showAll ? [...otherAlerts, ...reportOpens] : groupedAlerts.slice(0, 5);
   const stages = (b?.pipeline ?? []).filter(stage => stage.deals > 0);
   const totalDeals = stages.reduce((n, stage) => n + stage.deals, 0);
@@ -411,7 +421,7 @@ export default function Dashboard() {
 
   return <div className="u-page db-page co-flat" role="region" aria-label="Today">
     <div className="daily-bar"><span>Today</span><nav aria-label="Daily actions"><Link href="/crm/ask">Ask Cinder</Link><Link href="/crm/call">Start calling</Link></nav></div>
-    <header className="desk-title"><div><h1>{now.toLocaleDateString("en-US",{weekday:"long",month:"long",day:"numeric",timeZone:ws.timezone})}</h1><p>{attention.length === 1 ? "1 item needs your attention" : attention.length ? `${attention.length} items need your attention` : "Daily work queue"}</p></div>
+    <header className="desk-title"><div><h1>{now.toLocaleDateString("en-US",{weekday:"long",month:"long",day:"numeric",timeZone:ws.timezone})}</h1><p className="desk-brief">{dayPlan}</p></div>
       <Link href="/crm/calendar" className="desk-agenda"><span className="day-calendar" aria-hidden="true"><small>{(next ? new Date(next.startsAt) : now).toLocaleString("en-US",{month:"short",timeZone:ws.timezone})}</small><b>{(next ? new Date(next.startsAt) : now).toLocaleString("en-US",{day:"numeric",timeZone:ws.timezone})}</b></span><div><small>{next ? "Next meeting" : "Calendar"}</small><strong>{next ? next.title : events === null ? "Loading schedule…" : "No meetings scheduled"}</strong>{next && <time>{when(next).day || "Today"} · {when(next).t}</time>}</div><span aria-hidden="true">↗</span></Link>
     </header>
     <div className="desk-grid"><section className="desk-panel" aria-label="Attention required">
@@ -433,7 +443,7 @@ export default function Dashboard() {
     <div className="desk-metrics">
       <Link href="/crm/pipeline"><span>Active pipeline</span><strong>{b ? usd(openMrr) : "—"}<small>/mo</small></strong><em>{b ? totalDeals + " open deals" : "Loading"}</em></Link>
       <Link href="/crm/finance"><span>Recurring revenue</span><strong>{b ? usd(b.recurring.mrr) : "—"}<small>/mo</small></strong><em>{b ? b.recurring.clients + (b.recurring.clients === 1 ? " active client" : " active clients") : "Loading"}</em></Link>
-      <Link href="/crm/call"><span>Calls today</span><strong>{b?.today.calls ?? "—"}<small>/ {target}</small></strong><em>{b ? b.today.connects + " connections" : "Loading"}</em></Link>
+      <Link href="/crm/call"><span>Calls today</span><strong>{b?.today.calls ?? "—"}<small>/ {target}</small></strong><em className={b && b.today.calls < target ? "desk-push" : undefined}>{!b ? "Loading" : b.today.calls < target && queue && queue.length ? `Start calling · ${queue.length} on today\u2019s list` : b.today.connects + " connections"}</em></Link>
       <Link href="/crm/calendar"><span>Audits booked</span><strong>{b?.week.meetings ?? "—"}<small>/ {WEEKLY_MEETING_TARGET}</small></strong><em>This week</em></Link>
     </div>
     <details className="day-performance"><summary>Sales performance &amp; calendar</summary>
