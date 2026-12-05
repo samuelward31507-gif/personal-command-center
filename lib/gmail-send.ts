@@ -1,6 +1,6 @@
 // Sending through the owner's connected Gmail. Shared by the Email page, the morning auto follow-ups and inbox replies.
 import type { NeonQueryFunction } from "@neondatabase/serverless";
-import { accessToken, buildRaw, classifyThread, complianceFooter, decryptToken, isEmail, type ThreadMessage } from "@/lib/gmail";
+import { accessToken, buildRaw, classifyThread, complianceFooter, decryptToken, isEmail, type PdfAttachment, type ThreadMessage } from "@/lib/gmail";
 import { PER_INBOX_CAP, loadInboxes, mainOf, pickInbox, senderOf, sendsToday, type Inbox } from "@/lib/gmail-accounts";
 import { recordVerdict } from "@/lib/gmail-sync";
 import { domainTakesMail } from "@/lib/mx-check";
@@ -171,7 +171,7 @@ export async function sendThreadReply(sql: Sql, o: string, ws: WorkspaceSettings
 
 /** A one-off email to a client or booked prospect (no-show reschedule, agreement link, payment link) from the main inbox.
  *  Not cold outreach: no sequence checks and no daily cap, but it still respects "do not contact". */
-export async function sendDirectEmail(sql: Sql, o: string, ws: WorkspaceSettings, m: { to: string; subject: string; body: string; contactId?: string | null; kind: string }): Promise<SendResult> {
+export async function sendDirectEmail(sql: Sql, o: string, ws: WorkspaceSettings, m: { to: string; subject: string; body: string; contactId?: string | null; kind: string; pdf?: PdfAttachment }): Promise<SendResult> {
   if (!isEmail(m.to)) return fail("No valid email address.", 400);
   const [sup] = await sql`SELECT 1 FROM public.contact_suppressions s WHERE s.owner_id = ${o} AND (s.email_normalized = lower(${m.to}) OR (${m.contactId ?? null}::uuid IS NOT NULL AND s.contact_id = ${m.contactId ?? null}::uuid)) LIMIT 1`;
   if (sup) return fail("They asked not to be contacted. Nothing was sent.", 409);
@@ -179,7 +179,7 @@ export async function sendDirectEmail(sql: Sql, o: string, ws: WorkspaceSettings
   const t = await tokenFor(sql, o, mainOf(inboxes));
   if ("ok" in t) return t;
   try {
-    const raw = buildRaw({ from: t.email, fromName: `${ws.ownerFirstName} at ${ws.businessName}`.trim(), to: m.to, subject: m.subject, body: m.body });
+    const raw = buildRaw({ from: t.email, fromName: `${ws.ownerFirstName} at ${ws.businessName}`.trim(), to: m.to, subject: m.subject, body: m.body, pdf: m.pdf });
     const sent = await fetch("https://gmail.googleapis.com/gmail/v1/users/me/messages/send", { method: "POST", headers: { Authorization: `Bearer ${t.token}`, "Content-Type": "application/json" }, body: JSON.stringify({ raw }) });
     const sj = await sent.json().catch(() => ({}));
     if (!sent.ok) return fail(sj?.error?.message ? `Gmail said: ${sj.error.message}` : "Gmail didn't accept the email.", 502);

@@ -1,7 +1,7 @@
 "use client";
 import { useState } from "react";
 import Link from "next/link";
-import { recordedWebsiteLaunch, WEBSITE_LAUNCH_STEP } from "@/lib/client-hub";
+import { openBeforeLaunch, recordedWebsiteLaunch, WEBSITE_LAUNCH_STEP } from "@/lib/client-hub";
 import type { Hub } from "./page";
 import type { ApprovalReview } from "@/lib/ops-alerts";
 import type { Message } from "@/lib/client-ops";
@@ -12,6 +12,7 @@ import "./engagement.css";
 type Asset = { url: string; owner: string; version: string };
 export type EngagementData = {
   name: string;
+  legacyPlan?: boolean;
   owner: string;
   timezone: string;
   target: string | null;
@@ -79,7 +80,7 @@ function MilestoneRow({
 
   const saving = pending !== null && pending !== step.status;
   return (
-    <li className="eng-milestone">
+    <li className="eng-milestone" id={`milestone-${step.id}`}>
       <span>{title}</span>
       <select
         aria-label={`Status for ${title}`}
@@ -95,6 +96,13 @@ function MilestoneRow({
       {error && <small role="alert">{error}</small>}
     </li>
   );
+}
+
+export function openMilestone(id: string) {
+  const row = document.getElementById(`milestone-${id}`);
+  const detail = row?.closest("details");
+  if (detail) detail.open = true;
+  row?.querySelector("select")?.focus();
 }
 
 function LaunchReadiness({
@@ -134,7 +142,7 @@ function LaunchReadiness({
       setSaving(false);
     }
   }
-  const open = milestones.filter((step) => step.status !== "done" && step.status !== "cancelled" && step.title !== WEBSITE_LAUNCH_STEP);
+  const open = openBeforeLaunch(milestones);
   const changes = messages.filter((message) => message.status === "changes");
   const awaiting = messages.filter((message) => message.status === "draft");
   const ready = open.length === 0 && changes.length === 0 && awaiting.length === 0;
@@ -150,7 +158,7 @@ function LaunchReadiness({
           <ul>
             {open.map((step) => (
               <li key={step.id}>
-                {step.title}
+                <button type="button" className="eng-milestone-link" onClick={() => openMilestone(step.id)}>{step.title}</button>
                 {step.status === "blocked" && <strong> · Blocked</strong>}
               </li>
             ))}
@@ -444,6 +452,14 @@ export default function Engagement({
   const meeting = e.meeting;
   const launchedAt = recordedWebsiteLaunch(hub.milestones)?.completedAt;
   const launchDate = launchedAt ?? e.target;
+  const nextMilestone = hub.summary.delivery.next;
+  const nextMilestoneRow = hub.milestones.find(step => step.title === nextMilestone?.title &&
+    step.status !== "done" && step.status !== "cancelled");
+  const kickoffPending = c.dealId && hub.summary.stage.key === "kickoff";
+  const blocked = hub.milestones.filter(step => step.status === "blocked").length;
+  const launchDateLabel = launchDate ? new Date(launchedAt ?? launchDate + "T12:00:00Z").toLocaleDateString("en-US", {
+    month: "short", day: "numeric", year: "numeric", timeZone: launchedAt ? e.timezone || "UTC" : "UTC",
+  }) : null;
   return (
     <section className="eng">
       <div className="eng-columns">
@@ -477,6 +493,30 @@ export default function Engagement({
               ))}
             </ol>
           )}
+          <dl className="eng-handoff" aria-label="Client handoff">
+            <div>
+              <dt>Next commitment</dt>
+              {kickoffPending ? <dd>
+                <Link href={`/crm/deals/${c.dealId}#kickoff`}>{hub.kickoff ? "Review kickoff status" : "Send kickoff checklist"}</Link>
+                <small>{hub.kickoff ? "Waiting for client intake" : "Client intake has not been created"}</small>
+              </dd> : meeting ? <dd>
+                <Link href="/crm/calendar">{meeting.title}</Link>
+                <time dateTime={meeting.at}>{new Date(meeting.at).toLocaleString("en-US", {
+                  timeZone: e.timezone, month: "short", day: "numeric",
+                  ...(meeting.allDay ? {} : { hour: "numeric", minute: "2-digit", timeZoneName: "short" }),
+                })}{meeting.allDay && " · All day"}</time>
+              </dd> : nextMilestone ? <dd>
+                {nextMilestoneRow ? <button type="button" className="eng-milestone-link" onClick={() => openMilestone(nextMilestoneRow.id)}>{nextMilestone.title}</button> : nextMilestone.title}
+                {nextMilestone.dueAt && <time dateTime={nextMilestone.dueAt}>{new Date(nextMilestone.dueAt.slice(0, 10) + "T12:00:00Z").toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" })}</time>}
+              </dd> : <dd>No commitment scheduled</dd>}
+            </div>
+            <div><dt>Workspace owner</dt><dd>{e.owner || "Unassigned"}</dd></div>
+            <div>
+              <dt>{launchedAt ? "Launch recorded" : "Target launch"}</dt>
+              <dd>{launchDate && launchDateLabel ? <time dateTime={launchDate}>{launchDateLabel}</time> : "No target set"}</dd>
+              {blocked > 0 && <dd className="eng-blocked">{blocked} blocked milestone{blocked === 1 ? "" : "s"}</dd>}
+            </div>
+          </dl>
           {notes.length > 0 && (
             <section className="eng-decision">
               <small className="revision-label">Changes requested</small>
@@ -508,10 +548,10 @@ export default function Engagement({
               onSaved={refresh}
             />
           )}
-          {groups.has("Launch") && hub.summary.stage.key === "building" && (
+          {(!e.legacyPlan || groups.has("Launch")) && hub.summary.stage.key === "building" && (
             <LaunchReadiness milestones={hub.milestones} messages={e.messages} projectId={c.id} refresh={refresh} />
           )}
-          <div className="eng-sectionhead">
+          <div className="eng-sectionhead" id="deliverables">
             <h2>Deliverables</h2>
             <span>{groups.size}</span>
             <button
@@ -570,10 +610,6 @@ export default function Engagement({
                   <dd>{c.person}</dd>
                 </div>
               )}
-              <div>
-                <dt>Workspace owner</dt>
-                <dd>{e.owner || "Unassigned"}</dd>
-              </div>
               {c.email && (
                 <div>
                   <dt>Email</dt>
@@ -610,58 +646,7 @@ export default function Engagement({
                   </dd>
                 </div>
               )}
-              {launchDate && (
-                <div>
-                  <dt>{launchedAt ? "Launch recorded" : "Target launch"}</dt>
-                  <dd>
-                    <time dateTime={launchDate}>
-                      {new Date(launchedAt ?? launchDate + "T12:00:00Z").toLocaleDateString("en-US", {
-                        month: "short", day: "numeric", year: "numeric",
-                        timeZone: launchedAt ? e.timezone || "UTC" : "UTC",
-                      })}
-                    </time>
-                  </dd>
-                </div>
-              )}
             </dl>
-          </section>
-          <section>
-            <h2>Next commitment</h2>
-            {meeting ? (
-              <div className="eng-meeting">
-                <time className="date-leaf" dateTime={meeting.at}>
-                  <small>
-                    {new Date(meeting.at).toLocaleString("en-US", {
-                      timeZone: e.timezone,
-                      month: "short",
-                    })}
-                  </small>
-                  <b>
-                    {new Date(meeting.at).toLocaleString("en-US", {
-                      timeZone: e.timezone,
-                      day: "numeric",
-                    })}
-                  </b>
-                </time>
-                <div>
-                  <strong>{meeting.title}</strong>
-                  <p>
-                    {meeting.allDay
-                      ? "All day"
-                      : new Date(meeting.at).toLocaleTimeString("en-US", {
-                          timeZone: e.timezone,
-                          hour: "numeric",
-                          minute: "2-digit",
-                          timeZoneName: "short",
-                        })}
-                  </p>
-                </div>
-              </div>
-            ) : (
-              <p>
-                {hub.summary.delivery.next?.title || "No commitment scheduled"}
-              </p>
-            )}
           </section>
           <section>
             <h2>Commercial terms</h2>
@@ -755,7 +740,7 @@ export default function Engagement({
                 </div>
               </dl>
               {e.portal && <Link href={e.portal}>Open client portal</Link>}
-              <Link href="/crm/client-success">Open Client Success</Link>
+              <Link href={hub.success ? `/crm/client-success#review-${hub.success.id}` : "/crm/client-success"}>{hub.success ? "Update check-in" : "Open Client Success"}</Link>
             </section>
           )}
         </aside>

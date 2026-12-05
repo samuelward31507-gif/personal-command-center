@@ -50,7 +50,8 @@ export default function Dashboard() {
   const [b, setB] = useState<Board | null>(null);
   const [err, setErr] = useState("");
   const [events, setEvents] = useState<Ev[] | null>(null);
-  const [alerts, setAlerts] = useState<Alert[]>([]);
+  const [alerts, setAlerts] = useState<Alert[] | null>(null);
+  const [alertsFailed, setAlertsFailed] = useState(false);
   const [review, setReview] = useState<NonNullable<Alert["review"]> | null>(null);
   const [area, setArea] = useState("All");
   const [showAll, setShowAll] = useState(false);
@@ -122,7 +123,10 @@ export default function Dashboard() {
     }
     fetch("/api/daily-brief", { cache: "no-store" }).then(r => (r.ok ? r.json() : { brief: null })).then(d => setDbrief(d.brief ?? null)).catch(() => setDbrief(null));
     fetch("/api/follow-up-drafts", { cache: "no-store" }).then(r => (r.ok ? r.json() : { drafts: [] })).then(d => setRadar(d.drafts ?? [])).catch(() => {});
-    fetch("/api/ops-alerts", { cache: "no-store" }).then(r => (r.ok ? r.json() : { alerts: [] })).then(d => setAlerts(d.alerts ?? [])).catch(() => {});
+    fetch("/api/ops-alerts", { cache: "no-store" }).then(r => {
+      if (!r.ok) throw new Error("Work queue unavailable");
+      return r.json();
+    }).then(d => setAlerts(d.alerts ?? [])).catch(() => setAlertsFailed(true));
     const t = setInterval(() => tick(x => x + 1), 60000);
     return () => clearInterval(t);
   }, []);
@@ -374,9 +378,9 @@ export default function Dashboard() {
   const askHref = (q: string) => `/crm/ask?q=${encodeURIComponent(q)}`;
   const shownDrafts = allTodo ? drafts : drafts.slice(0, 5);
   kb.current = { n: shownDrafts.length, open: i => { const h = shownDrafts[i]?.href; if (h) window.location.href = h; } };
-  const attention = alerts.map(alert => ({
+  const attention = (alerts ?? []).map(alert => ({
     ...alert,
-    area: ["billing", "renewal"].includes(alert.kind) ? "Accounts" : ["report_open", "upsell"].includes(alert.kind) ? "Sales" : "Delivery",
+    area: ["billing", "invoice_overdue", "renewal", "account_review"].includes(alert.kind) ? "Accounts" : ["report_open", "upsell", "quote_follow_up"].includes(alert.kind) ? "Sales" : "Delivery",
   }));
   const visibleAlerts = attention.filter(alert => area === "All" || alert.area === area);
   const stages = (b?.pipeline ?? []).filter(stage => stage.deals > 0);
@@ -409,25 +413,26 @@ export default function Dashboard() {
         if (alert.review) return <button className="desk-alert desk-review" key={key} onClick={() => setReview(alert.review!)} aria-haspopup="dialog">
           <i data-level={alert.level} aria-label={alert.level}/><div><strong>{alert.review.client}</strong><small>{alert.review.notes.length ? alert.review.notes.map(n => n.label).join(" · ") : alert.text}</small></div><span>Review ›</span>
         </button>;
-        return <Link key={key} className="desk-alert" href={alert.href}><i data-level={alert.level} aria-label={alert.level}/><div><strong>{alert.text}</strong><small>{alert.area} · {alert.kind.replaceAll("_"," ")}</small></div><span aria-hidden="true">↗</span></Link>;
+        return <Link key={key} className="desk-alert" href={alert.href}><i data-level={alert.level} aria-label={alert.level}/><div><strong>{alert.text}</strong><small>{alert.area} · {alert.kind.replaceAll("_"," ")}</small></div><span>{alert.kind === "client_message" ? "Reply" : alert.kind === "quote_follow_up" ? "Open deal" : ["billing", "invoice_overdue"].includes(alert.kind) ? "Open billing" : ["scope_change", "delivery_blocker"].includes(alert.kind) ? "Open delivery" : alert.kind === "kickoff" ? "Open kickoff" : alert.kind === "account_review" ? "Open account" : "Open"} <span aria-hidden="true">↗</span></span></Link>;
       })}
       {review && <ApprovalInspector review={review} onSaved={() => {void fetch("/api/ops-alerts", {cache:"no-store"}).then(async r => {if (r.ok) setAlerts((await r.json()).alerts);}).catch(() => {});}} onClose={() => setReview(null)} />}
-      {!visibleAlerts.length && <p className="desk-empty">No open items in this view.</p>}
+      {!visibleAlerts.length && <p className="desk-empty">{alertsFailed ? "Couldn’t load the work queue. Refresh to try again." : alerts === null ? "Loading work queue…" : "No open items in this view."}</p>}
       {visibleAlerts.length > 5 && <button className="desk-more" onClick={()=>setShowAll(!showAll)}>{showAll ? "Show fewer" : `View all ${visibleAlerts.length} items`}</button>}
     </section>
-    <section className="desk-panel" aria-label="Pipeline by stage"><header><h2>Pipeline by stage</h2><Link aria-label="Open deals" href="/crm/pipeline">↗</Link></header>
-      <div className="desk-stage-head"><span>Stage</span><span>Deals</span><span>Monthly</span></div>
-      {stages.map(p => <Link className="desk-stage" href="/crm/pipeline" key={p.stage}><div>{STAGE_LABELS[p.stage as DealStage] ?? p.stage}<i style={{width:Math.round(p.deals / totalDeals * 100) + "%"}}/></div><span>{p.deals}</span><strong>{usd(p.monthly)}</strong></Link>)}
-      {!stages.length && <p className="desk-empty">{b ? "No active deals." : "Loading pipeline…"}</p>}
-    </section></div>
+    </div>
+    <div id="day-tasks"><DoNext /></div>
     <div className="desk-metrics">
       <Link href="/crm/pipeline"><span>Active pipeline</span><strong>{b ? usd(openMrr) : "—"}<small>/mo</small></strong><em>{b ? totalDeals + " open deals" : "Loading"}</em></Link>
       <Link href="/crm/finance"><span>Recurring revenue</span><strong>{b ? usd(b.recurring.mrr) : "—"}<small>/mo</small></strong><em>{b ? b.recurring.clients + (b.recurring.clients === 1 ? " active client" : " active clients") : "Loading"}</em></Link>
       <Link href="/crm/call"><span>Calls today</span><strong>{b?.today.calls ?? "—"}<small>/ {target}</small></strong><em>{b ? b.today.connects + " connections" : "Loading"}</em></Link>
       <Link href="/crm/calendar"><span>Audits booked</span><strong>{b?.week.meetings ?? "—"}<small>/ {WEEKLY_MEETING_TARGET}</small></strong><em>This week</em></Link>
     </div>
-    <div id="day-tasks"><DoNext /></div>
     <details className="day-performance"><summary>Sales performance &amp; calendar</summary>
+    <section className="desk-panel" aria-label="Pipeline by stage"><header><h2>Pipeline by stage</h2><Link aria-label="Open deals" href="/crm/pipeline">↗</Link></header>
+      <div className="desk-stage-head"><span>Stage</span><span>Deals</span><span>Monthly</span></div>
+      {stages.map(p => <Link className="desk-stage" href="/crm/pipeline" key={p.stage}><div>{STAGE_LABELS[p.stage as DealStage] ?? p.stage}<i style={{width:Math.round(p.deals / totalDeals * 100) + "%"}}/></div><span>{p.deals}</span><strong>{usd(p.monthly)}</strong></Link>)}
+      {!stages.length && <p className="desk-empty">{b ? "No active deals." : "Loading pipeline…"}</p>}
+    </section>
     {b && <TodayHero days={b.days} month={b.month} rates={b.rates} today={b.today} target={target} streak={b.streak}
       monthGoal={WEEKLY_MEETING_TARGET * 4} weekGoal={WEEKLY_MEETING_TARGET} week={b.week} goal={b.goal ?? null} pipeTotal={pipeTotal} openDeals={b.pipeline.reduce((a, p) => a + p.deals, 0)}
       side={<section className="th-card th-meet" aria-label="Coming up">

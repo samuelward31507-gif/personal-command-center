@@ -1,4 +1,9 @@
 {
+  "git": {
+    "deploymentEnabled": {
+      "improve/agency-workday": false
+    }
+  },
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "crons": [
     {

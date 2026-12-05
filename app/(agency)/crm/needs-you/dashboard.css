@@ -151,3 +151,7 @@ html body .crm-app-shell .db-page.co-flat > :is(.daily-bar,.desk-title,.desk-gri
 @media(max-width:760px){.daily-bar{padding-left:40px}.crm-app-shell .desk-title{align-items:flex-start}.crm-app-shell .desk-grid{grid-template-columns:1fr}.crm-app-shell .desk-metrics{grid-template-columns:1fr 1fr;gap:16px 0}.crm-app-shell .desk-metrics a:nth-child(3){border-left:0;padding-left:7px}}
 
 .crm-app-shell .desk-title .day-calendar small{display:block}
+
+.crm-app-shell .desk-grid{grid-template-columns:minmax(0,1fr)}
+.desk-alert>span{flex:none;font-size:12px}
+.crm-app-shell #day-tasks{margin-bottom:20px}

@@ -1,3 +1,6 @@
+import { agreementFeeCents } from "@/lib/esign";
+import { quoteTerms } from "@/lib/custom-proposal";
+import { agreementTier } from "@/lib/agreement-template";
 import { neon } from "@neondatabase/serverless";
 import { getAllowedSession } from "@/lib/auth/server";
 import { cleanDiscovery, PROPOSAL_STATUSES, stageForProposal, CONTRACT_STATUSES, stageForContract, type ProposalStatus, type ContractStatus } from "@/lib/deal-workspace";
@@ -42,7 +45,10 @@ export async function GET(request: Request) {
       cid ? sql`SELECT channel, outcome, notes, occurred_at FROM public.contact_activities WHERE owner_id = ${user.id} AND contact_id = ${cid}::uuid AND outcome IS DISTINCT FROM 'initiated' ORDER BY occurred_at DESC LIMIT 12` : [],
       sql`SELECT id, title, status, priority, due_at FROM public.tasks WHERE owner_id = ${user.id} AND status NOT IN ('done','cancelled') AND (deal_id = ${id}::uuid OR (${cid}::uuid IS NOT NULL AND contact_id = ${cid}::uuid)) ORDER BY due_at NULLS LAST LIMIT 10`,
       sql`SELECT id, title, starts_at, event_type, status FROM public.calendar_events WHERE owner_id = ${user.id} AND status <> 'cancelled' AND (deal_id = ${id}::uuid OR (${cid}::uuid IS NOT NULL AND contact_id = ${cid}::uuid)) ORDER BY starts_at DESC LIMIT 8`,
-      cid ? sql`SELECT id, title, content, created_at FROM public.research_artifacts WHERE owner_id = ${user.id} AND contact_id = ${cid}::uuid AND artifact_type = 'audit_prep' AND status <> 'archived' ORDER BY created_at DESC LIMIT 1` : [],
+      sql`SELECT id, title, content, created_at FROM public.research_artifacts
+        WHERE owner_id = ${user.id} AND artifact_type = 'audit_prep' AND status <> 'archived'
+          AND (deal_id = ${id}::uuid OR contact_id = ${cid}::uuid)
+        ORDER BY (deal_id IS NOT DISTINCT FROM ${id}::uuid) DESC, created_at DESC LIMIT 1`,
       sql`SELECT id, title, content, status, created_at, updated_at FROM public.research_artifacts WHERE owner_id = ${user.id} AND deal_id = ${id}::uuid AND artifact_type = 'proposal' AND status <> 'archived' ORDER BY created_at DESC LIMIT 5`,
       sql`SELECT id, name, status, target_date FROM public.projects WHERE owner_id = ${user.id} AND deal_id = ${id}::uuid LIMIT 1`,
       sql`SELECT id, title, content, status, created_at, updated_at FROM public.research_artifacts WHERE owner_id = ${user.id} AND deal_id = ${id}::uuid AND artifact_type = 'agreement' AND status <> 'archived' ORDER BY created_at DESC LIMIT 3`,
@@ -53,8 +59,8 @@ export async function GET(request: Request) {
         id: d.id, title: d.title, stage: d.stage, serviceType: d.service_type, setupFee: Number(d.setup_fee), monthlyFee: Number(d.monthly_fee),
         expectedCloseDate: d10(d.expected_close_date), source: d.source, notes: d.notes, lostReason: d.lost_reason, agreementStatus: d.agreement_status,
         discovery: d.discovery ?? {}, nextStep: d.next_step ?? "", nextStepAt: d10(d.next_step_at),
-        proposalStatus: d.proposal_status ?? "none", proposalSentAt: iso(d.proposal_sent_at), proposalDecidedAt: iso(d.proposal_decided_at),
-        contractStatus: d.contract_status ?? "none", contractSentAt: iso(d.contract_sent_at), signedAt: iso(d.signed_at),
+        acceptedProposalContent: d.accepted_proposal_content ?? null, proposalStatus: d.proposal_status ?? "none", proposalSentAt: iso(d.proposal_sent_at), proposalDecidedAt: iso(d.proposal_decided_at),
+        contractStatus: d.contract_status ?? "none", contractSentAt: iso(d.contract_sent_at), signedAt: iso(d.signed_at), conversionCompletedAt: iso(d.conversion_completed_at),
         createdAt: iso(d.created_at), updatedAt: iso(d.updated_at),
       },
       contact: cid ? { id: cid, name: [d.first_name, d.last_name].filter(Boolean).join(" "), company: d.company, phone: d.phone, email: d.email, website: d.website, location: d.location, notes: d.contact_notes } : null,
@@ -84,7 +90,7 @@ export async function PATCH(request: Request) {
     const body = await request.json().catch(() => null);
     if (!body || typeof body !== "object" || typeof body.id !== "string" || !UUID.test(body.id)) return fail("Valid deal id is required.", 400);
     const sql = db();
-    const current = await sql`SELECT stage, proposal_status FROM public.deals WHERE id = ${body.id}::uuid AND owner_id = ${user.id}`;
+    const current = await sql`SELECT stage, proposal_status, service_type, setup_fee, monthly_fee, accepted_proposal_content FROM public.deals WHERE id = ${body.id}::uuid AND owner_id = ${user.id}`;
     if (!current.length) return fail("Deal not found.", 404);
     const stageNow = String(current[0].stage);
 
@@ -117,11 +123,33 @@ export async function PATCH(request: Request) {
     if (serviceType !== null && !SERVICE_TYPES.has(serviceType)) return fail("Unknown plan.", 400);
     if (stage === "lost" && stageNow !== "lost" && !lostReason) return fail("Say why it was lost — it's how the pipeline gets better.", 400);
 
+    let acceptedQuote: string | null = null;
+    if (proposalStatus === "accepted" && !agreementTier(serviceType ?? String(current[0].service_type ?? ""))
+        && !current[0].accepted_proposal_content) {
+      const [proposal] = await sql`SELECT content FROM public.research_artifacts
+        WHERE owner_id = ${user.id} AND deal_id = ${body.id}::uuid AND artifact_type = 'proposal' AND status <> 'archived'
+        ORDER BY created_at DESC, id DESC LIMIT 1`;
+      if (!proposal) return fail("Create the custom proposal before accepting it.", 409);
+      const terms = quoteTerms(String(proposal.content));
+      if (terms.missing.length) return fail(`Complete the quote terms before accepting: ${terms.missing.join(", ")}.`, 409);
+      const quotedSetup = agreementFeeCents(terms.values.get("Setup fee") ?? "");
+      const quotedMonthly = agreementFeeCents(terms.values.get("Monthly fee") ?? "");
+      if (quotedSetup !== Math.round(Number(setupFee ?? current[0].setup_fee) * 100)
+          || quotedMonthly !== Math.round(Number(monthlyFee ?? current[0].monthly_fee) * 100)) {
+        return fail("Match the proposal fees to the deal before recording acceptance.", 409);
+      }
+      acceptedQuote = String(proposal.content);
+    }
+
     await sql`
       UPDATE public.deals SET
         discovery = CASE WHEN ${discovery !== null} THEN ${JSON.stringify(discovery ?? {})}::jsonb ELSE discovery END,
         next_step = COALESCE(${nextStep}, next_step),
         next_step_at = CASE WHEN ${keepNextAt} THEN next_step_at ELSE ${nextAt}::date END,
+        accepted_proposal_content = CASE
+          WHEN ${proposalStatus} IN ('draft','sent','declined','none') THEN NULL
+          WHEN ${proposalStatus} = 'accepted' THEN COALESCE(accepted_proposal_content, ${acceptedQuote})
+          ELSE accepted_proposal_content END,
         proposal_status = COALESCE(${proposalStatus}, proposal_status),
         proposal_sent_at = CASE WHEN ${proposalStatus} = 'sent' THEN COALESCE(proposal_sent_at, now()) ELSE proposal_sent_at END,
         proposal_decided_at = CASE WHEN ${proposalStatus} IN ('accepted','declined') THEN now() ELSE proposal_decided_at END,

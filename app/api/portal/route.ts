@@ -44,7 +44,7 @@ export async function GET(request: Request) {
     const none = Promise.resolve([] as Record<string, unknown>[]);
     const [deal, kick, ms, money, reports] = await Promise.all([
       dealId ? sql`SELECT contract_status, signed_at, effective_at, ended_at, agreement_status FROM public.deals WHERE id = ${dealId}::uuid AND owner_id = ${owner}` as Promise<Record<string, unknown>[]> : none,
-      dealId ? sql`SELECT status, submitted_at FROM public.kickoff_requests WHERE deal_id = ${dealId}::uuid AND owner_id = ${owner} AND status <> 'void' ORDER BY created_at DESC LIMIT 1` as Promise<Record<string, unknown>[]> : none,
+      dealId ? sql`SELECT status, submitted_at, tier FROM public.kickoff_requests WHERE deal_id = ${dealId}::uuid AND owner_id = ${owner} AND status <> 'void' ORDER BY created_at DESC LIMIT 1` as Promise<Record<string, unknown>[]> : none,
       sql`SELECT title, status, due_at, completed_at FROM public.project_milestones WHERE project_id = ${pid}::uuid AND owner_id = ${owner} AND status <> 'cancelled' ORDER BY sort_order, due_at NULLS LAST` as Promise<Record<string, unknown>[]>,
       sql`SELECT title, amount, status, due_date, paid_at, invoice_number, invoice_token FROM public.revenue_entries
         WHERE owner_id = ${owner} AND (project_id = ${pid}::uuid OR (${dealId}::uuid IS NOT NULL AND deal_id = ${dealId}::uuid)) AND status <> 'cancelled' AND invoice_number IS NOT NULL
@@ -65,7 +65,7 @@ export async function GET(request: Request) {
     const messages = cleanMessages(o.messages);
     const base = origin(request);
     const waiting: { text: string; href?: string }[] = [];
-    if (!k || k.status !== "submitted") waiting.push({ text: "Fill out the kickoff checklist we emailed you. The build starts the day it's in." });
+    if (k?.status === "open" && stage.key !== "live") waiting.push({ text: "Complete your kickoff checklist. If you need the link, message us below." });
     if (messages.length && !allApproved(messages) && o.approval_token) waiting.push({ text: "Approve the messages your system will send.", href: `${base}/approve/${o.approval_token}` });
     const open = money.filter(m => m.status === "expected" || m.status === "overdue");
     for (const m of open) waiting.push({ text: `Invoice INV-${m.invoice_number}: $${Number(m.amount).toLocaleString("en-US")}${m.due_date ? ` due ${day(m.due_date)}` : ""}`, href: m.invoice_token ? `${base}/invoice/${m.invoice_token}` : undefined });
@@ -73,7 +73,7 @@ export async function GET(request: Request) {
     return reply({
       client: setup.display_name || String(o.client_name || o.name),
       from: { name: ws.businessName, owner: ws.ownerFirstName, email: ws.contactEmail },
-      stage, clock: guaranteeClock(iso(k?.status === "submitted" ? k.submitted_at : null), goLive?.completedAt ?? null, today),
+      stage, clock: guaranteeClock(iso(k?.status === "submitted" && (k.tier === "tier1" || k.tier === "tier2") ? k.submitted_at : null), goLive?.completedAt ?? null, today),
       milestones: milestones.map(m => ({ title: m.title, done: m.status === "done", dueAt: m.dueAt })),
       waiting,
       invoices: money.map(m => ({ number: `INV-${m.invoice_number}`, title: String(m.title).split(" — ").slice(1).join(" — ") || String(m.title), amount: Number(m.amount), status: String(m.status), dueDate: day(m.due_date), paidAt: day(m.paid_at), link: m.invoice_token ? `${base}/invoice/${m.invoice_token}` : null })),

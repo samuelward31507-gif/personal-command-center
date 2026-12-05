@@ -1,6 +1,15 @@
 // Client hub: everything about one client on one page, and what needs doing. Pure: no I/O.
 
 export const WEBSITE_LAUNCH_STEP = "Launch · production launch recorded";
+export const POST_LAUNCH_MILESTONES = [
+  "Monitor launch and report outcomes", "7-day post-launch review", "30-day results review", "Send the first monthly report",
+] as const;
+const postLaunch = new Set<string>(POST_LAUNCH_MILESTONES);
+
+export function openBeforeLaunch<T extends { title: string; status: string }>(milestones: readonly T[]) {
+  return milestones.filter(step => step.status !== "done" && step.status !== "cancelled" &&
+    step.title !== WEBSITE_LAUNCH_STEP && !postLaunch.has(step.title));
+}
 
 export type HubInput = {
   today: string;
@@ -33,8 +42,7 @@ const lastMonthOf = (today: string) => addMonths(today.slice(0, 7) + "-01", -1).
 export function stageOf(h: HubInput): { key: "signing" | "kickoff" | "building" | "live" | "ended"; label: string } {
   if (h.deal?.agreementStatus === "ended" || (h.deal?.endedAt && h.deal.endedAt <= h.today)) return { key: "ended", label: "Ended" };
   if (h.deal?.contractStatus !== "signed" && !h.deal?.signedAt) return { key: "signing", label: "Waiting on signature" };
-  const goLive = h.milestones.find(m => m.title === h.goLiveTitle);
-  if (recordedWebsiteLaunch(h.milestones) || goLive?.status === "done" || (h.deal?.effectiveAt && h.deal.effectiveAt <= h.today && h.milestones.length === 0)) return { key: "live", label: "Live" };
+  if (recordedWebsiteLaunch(h.milestones) || h.milestones.some(m => m.title === h.goLiveTitle && m.status === "done")) return { key: "live", label: "Live" };
   if (!h.kickoff || h.kickoff.status !== "submitted") return { key: "kickoff", label: "Waiting on kickoff checklist" };
   return { key: "building", label: "Building" };
 }
@@ -53,14 +61,15 @@ export function hubSummary(h: HubInput) {
   const owed = openMoney.reduce((s, m) => s + m.amount, 0);
   const overdueAmt = overdue.reduce((s, m) => s + m.amount, 0);
 
-  const goLiveDate = h.deal?.effectiveAt ?? null;
-  const minTermEnds = stage.key === "live" && goLiveDate ? addMonths(goLiveDate, 3) : null;
+  const websiteLaunch = recordedWebsiteLaunch(h.milestones);
+  const planLaunch = h.milestones.find(m => m.title === h.goLiveTitle && m.status === "done");
+  const goLiveDate = day((websiteLaunch ?? planLaunch)?.completedAt ?? null);
 
   const attention: Attention[] = [];
   if (overdueAmt > 0) attention.push({ level: "urgent", text: `$${overdueAmt.toLocaleString("en-US")} overdue. Chase it from Money.`, href: "/crm/finance" });
   const unsent = openMoney.filter(m => !m.invoiceSentAt).length;
   if (unsent) attention.push({ level: "soon", text: `${unsent} invoice${unsent === 1 ? "" : "s"} not sent yet.`, href: "/crm/finance" });
-  if (stage.key === "kickoff") attention.push({ level: "urgent", text: "Kickoff checklist not in yet. The go-live clock hasn't started. Send them the link." });
+  if (stage.key === "kickoff") attention.push({ level: "urgent", text: "Kickoff checklist not in yet. Open the deal to review the checklist link." });
   if (late.length) attention.push({ level: "urgent", text: `${late.length} delivery step${late.length === 1 ? "" : "s"} late: ${late[0].title}${late.length > 1 ? " and more" : ""}.`, href: "/crm/projects" });
   if (stage.key === "live") {
     const want = lastMonthOf(h.today);
@@ -73,10 +82,6 @@ export function hubSummary(h: HubInput) {
     if (d >= 0 && d <= 30) attention.push({ level: "soon", text: `Renewal in ${d} day${d === 1 ? "" : "s"}. Book the review call.` });
   }
   if (h.success && h.success.health <= 2) attention.push({ level: "urgent", text: `Health is ${h.success.health}/5. Call them this week.` });
-  if (minTermEnds) {
-    const d = diff(h.today, minTermEnds);
-    if (d >= 0 && d <= 21) attention.push({ level: "info", text: `Minimum term ends in ${d} day${d === 1 ? "" : "s"}. Show them the results before then.` });
-  }
   const order = { urgent: 0, soon: 1, info: 2 };
   attention.sort((a, b) => order[a.level] - order[b.level]);
 
@@ -84,7 +89,7 @@ export function hubSummary(h: HubInput) {
     stage, attention,
     delivery: { done, total: ms.length, late: late.length, next: next ? { title: next.title, dueAt: day(next.dueAt) } : null },
     money: { paid, owed, overdue: overdueAmt },
-    goLiveDate, minTermEnds,
+    goLiveDate,
     lastReport: h.reports.filter(r => r.status === "sent").map(r => r.period).sort().pop() ?? null,
   };
 }

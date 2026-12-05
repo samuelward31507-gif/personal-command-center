@@ -2,7 +2,7 @@ import { neon } from "@neondatabase/serverless";
 import { getAllowedSession } from "@/lib/auth/server";
 import { cleanMessages } from "@/lib/client-ops";
 import { hubSummary } from "@/lib/client-hub";
-import { GO_LIVE_STEP } from "@/lib/deal-handoff";
+import { GO_LIVE_STEP, playbookFor } from "@/lib/deal-handoff";
 import { kickoffHighlights } from "@/lib/kickoff";
 import { todayIn } from "@/lib/workspace";
 import { loadWorkspace } from "@/lib/workspace-data";
@@ -74,7 +74,7 @@ export async function GET(request: Request) {
     const answers = (k?.answers && typeof k.answers === "object" ? k.answers : {}) as Record<string, string>;
     return reply({
       today, summary,
-      engagement: { name: String(p.name), owner: ws.ownerFirstName, timezone: ws.timezone, target: day(p.target_date),
+      engagement: { name: String(p.name), legacyPlan: Boolean(playbookFor(String(d?.service_type ?? p.service_type ?? ""))), owner: ws.ownerFirstName, timezone: ws.timezone, target: day(p.target_date),
         meeting: meetings[0] ? { title: meetings[0].title, at: iso(meetings[0].starts_at), allDay: meetings[0].all_day } : null,
         portal: operations[0]?.portal_token ? "/portal/" + encodeURIComponent(String(operations[0].portal_token)) : null,
         scope: signed[0]?.signed_content ?? null,

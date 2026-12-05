@@ -1,6 +1,6 @@
 // Cold-call playbook by track (trades vs detailing), built on the current offer: a free audit call that finds where the
 // business loses jobs, then a custom build priced to that business. Open, dig, pitch, what they get, price, objections. Pure: no I/O.
-// Offer source of truth: site/index.html (plans).
+// Current offer: the free audit and custom quote on site/pricing.html.
 
 export type Track = "trades" | "generator" | "detailing";
 export type Objection = { id: string; label: string; key: string; say: string; then?: string };
@@ -8,7 +8,7 @@ export type Objection = { id: string; label: string; key: string; say: string; t
 /** The soft ask: assume the meeting, ask about logistics. Never "are you interested" or "would you be open to". */
 export const CLOSE = "Easiest thing is a free 15-minute audit of your shop. You leave knowing where you're losing jobs, whether you work with me or not. Are you more of a morning or afternoon guy? ... Cool, tomorrow at 10 or Wednesday at 2?";
 
-export const RISK = "The audit is free and the findings are yours either way. No contract on anything.";
+export const RISK = "The audit is free and the findings are yours either way. There’s no obligation to buy.";
 
 /** Sam (Dec 2 2026): owners only, no time on receptionists. */
 export const GATEKEEPER = "Owners only. If a receptionist or office person answers: \"Oh no worries, I'll catch him another time. Thanks!\" Hang up, log Gatekeeper, next dial.";
@@ -16,7 +16,7 @@ export const GATEKEEPER = "Owners only. If a receptionist or office person answe
 export const VOICEMAIL: Record<Track, string> = {
   generator: "Hey {first}, Sam with Cinder, about the calls that pile up after an outage. 205-837-0211. Again, 205-837-0211.",
   trades: "Hey {first}, Sam with Cinder, about the quotes that go quiet after you send them. 205-837-0211. Again, 205-837-0211.",
-  detailing: "Hey {first}, Sam with Cinder. Quick one about getting your past customers back in without you chasing them. I'll shoot you a text. Talk soon.",
+  detailing: "Hey {first}, Sam with Cinder. Quick one about getting your past customers back in without you chasing them. Give me a call at 205-837-0211. Talk soon.",
 };
 
 

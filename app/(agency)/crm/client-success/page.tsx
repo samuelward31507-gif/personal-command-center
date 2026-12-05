@@ -52,6 +52,19 @@ export default function ClientsPage() {
     } catch (e) { setError(e instanceof Error ? e.message : "Couldn't load your clients."); setProjects(p => p ?? []); }
   }, []);
   useEffect(() => { void load(); }, [load]);
+  useEffect(() => {
+    function openReview() {
+      const hash = window.location.hash;
+      if (!hash.startsWith("#review-")) return;
+      const account = accounts.find(item => item.id === hash.slice("#review-".length));
+      if (!account) return;
+      setEditing(account);
+      window.history.replaceState(window.history.state, "", window.location.pathname + window.location.search);
+    }
+    openReview();
+    window.addEventListener("hashchange", openReview);
+    return () => window.removeEventListener("hashchange", openReview);
+  }, [accounts]);
 
   async function act(body: Record<string, unknown>, method = "POST") {
     setError("");

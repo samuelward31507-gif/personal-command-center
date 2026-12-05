@@ -60,3 +60,14 @@ console.log(`Kickoff checks passed (${n} assertions).`);
   assert.deepEqual(k.kickoffHighlights({ ein: "12-3456789" }, "tier1"), [{ label: "EIN", value: "••-•••6789" }]);
   console.log("Website kickoff checks passed.");
 }
+
+{
+  const { fieldsFor, validateKickoff, kickoffHighlights } = await import("./lib/kickoff.ts");
+  const intake = { business_name: "Northline Studio", project_contact: "Jordan Lee, jordan@example.test",
+    approver: "Maya Lee", workflow: "Queue new client requests for a reviewer.", systems: "HubSpot" };
+  assert.ok("ok" in validateKickoff(intake, "custom"));
+  assert.match(validateKickoff({ ...intake, approver: "" }, "custom").error ?? "", /approves/);
+  assert.ok(fieldsFor("custom").every(field => field.key !== "ein" && field.kind !== "file"));
+  assert.ok(kickoffHighlights(intake, "custom").some(item => item.value === "HubSpot"));
+  console.log("Custom kickoff checks passed.");
+}

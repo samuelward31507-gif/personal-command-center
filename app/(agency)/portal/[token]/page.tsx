@@ -4,6 +4,7 @@
 // every conversation to read along, then their build status and invoices. /portal/demo shows an example company.
 import { useEffect, useState } from "react";
 import { useParams } from "next/navigation";
+import ScopeChanges from "../../scope-changes/panel";
 import { BrandLogo } from "../../cinder-brand";
 import "./portal.css";
 
@@ -135,6 +136,7 @@ export default function PortalPage() {
       </section>
 
       </div>
+      {!doc.demo && <ScopeChanges key={token} token={token} />}
       {doc.reports.length > 0 && <section className="pt-sec"><h2>Monthly reports</h2>
         {doc.reports.map(r => <div key={r.period} className="pt-report"><h3>{r.period}</h3>
           <div className="pt-figs">

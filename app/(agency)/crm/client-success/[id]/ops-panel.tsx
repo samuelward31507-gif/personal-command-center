@@ -18,7 +18,7 @@ const fmt = (d: string | null) => (d ? new Date(d.length > 10 ? d : d + "T12:00:
 const GROUPS = [...new Set(SETUP_FIELDS.map(f => f.group))];
 
 /** Build operations for one client: guarantee clock, setup sheet, message approval, launch test and the client portal link. */
-export default function OpsPanel({ projectId }: { projectId: string }) {
+export default function OpsPanel({ projectId, portalFocus = 0 }: { projectId: string; portalFocus?: number }) {
   const [ops, setOps] = useState<Ops | null>(null);
   const [tab, setTab] = useState<Tab>("setup");
   const [setup, setSetup] = useState<Record<string, string>>({});
@@ -33,6 +33,15 @@ export default function OpsPanel({ projectId }: { projectId: string }) {
     fetch("/api/client-ops?project=" + encodeURIComponent(projectId), { cache: "no-store" })
       .then(r => (r.ok ? r.json() : null)).then(d => { if (d) take(d); }).catch(() => {});
   }, [projectId]);
+
+  const loaded = ops !== null;
+  useEffect(() => {
+    if (!portalFocus || !loaded) return;
+    setTab("share");
+    const panel = document.getElementById("client-portal-settings");
+    panel?.focus({ preventScroll: true });
+    panel?.scrollIntoView({ block: "start" });
+  }, [loaded, portalFocus]);
 
   async function act(action: string, extra: Record<string, unknown>, done: string) {
     setBusy(action); setNote(null);
@@ -52,7 +61,7 @@ export default function OpsPanel({ projectId }: { projectId: string }) {
   const setStep = (k: string, v: Partial<Launch["steps"][string]>) => setLaunch(l => ({ ...l, steps: { ...l.steps, [k]: { ...l.steps[k], ...v, at: new Date().toISOString() } } }));
   const msgSummary = ops.approval.allApproved ? "All approved" : msgs.length ? `${msgs.filter(m => m.status === "approved").length} of ${msgs.length} approved` : "Not drafted";
 
-  return <section className="op-card">
+  return <section className="op-card" id="client-portal-settings" tabIndex={-1} aria-label="Client operations">
     <div className={"op-clock is-" + c.state}>
       <div><small>Go-live guarantee</small><strong>{c.label}</strong>{c.deadline && c.state !== "live" && <span>Deadline {fmt(c.deadline)}</span>}</div>
       {c.state !== "not_started" && c.state !== "live" && <div className="op-bar" aria-hidden="true"><i style={{ width: Math.min(100, (c.day / c.of) * 100) + "%" }} /></div>}
@@ -112,12 +121,12 @@ export default function OpsPanel({ projectId }: { projectId: string }) {
     </div>}
 
     {tab === "share" && <div>
-      <TestimonialBlock projectId={projectId} />
-      <p className="op-hint">One private page for the client: where the build is, what&apos;s waiting on them, their reports and invoices. Fewer &quot;where are we at?&quot; messages.</p>
+      <p className="op-hint">Share this private link so your client can see build progress, review requests, message your team, and open their reports and invoices.</p>
       <div className="op-acts">
         {!ops.portal.link ? <button type="button" style={NB} className="op-primary" disabled={!!busy} onClick={() => act("portal-link", {}, "Portal is on.")}>Turn on the client portal</button>
           : <><button type="button" style={NB} className="op-primary" onClick={() => copy(ops.portal.link!)}>{copied === ops.portal.link ? "Copied" : "Copy portal link"}</button><a className="op-link" href={ops.portal.link} target="_blank" rel="noreferrer">View as client</a></>}
       </div>
+      <TestimonialBlock projectId={projectId} />
     </div>}
   </section>;
 }
