@@ -4,7 +4,7 @@ import Link from "next/link";
 import "./flow.css";
 
 type Touch = { k: "C" | "E"; at: string; label: string };
-type Lead = { id: string; company: string; location: string; niche: string; phone: string; email: string; grade: string;
+type Lead = { id: string; company: string; location: string; niche: string; phone: string; email: string; grade: string; kind: "linkedin" | "warm" | "cold";
   stage: "new" | "sequence" | "call" | "replied" | "booked" | "done"; touches: Touch[]; next: { label: string; at: string | null; who: "you" | "auto" | null } };
 type Stage = Lead["stage"] | "all";
 
@@ -36,6 +36,7 @@ function seq(l: Lead) {
 export default function CompaniesPage() {
   const [leads, setLeads] = useState<Lead[] | null>(null), [err, setErr] = useState("");
   const [stage, setStage] = useState<Stage>("call"), [grade, setGrade] = useState<string>(""), [q, setQ] = useState(""), [sel, setSel] = useState<string | null>(null), [tab, setTab] = useState<"overview" | "activity">("overview");
+  const [kind, setKind] = useState<"" | Lead["kind"]>("");
   const [menu, setMenu] = useState<"" | "view" | "grade">(""); const menuRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const s = new URLSearchParams(window.location.search).get("stage") as Stage | null;
@@ -45,9 +46,9 @@ export default function CompaniesPage() {
     document.addEventListener("mousedown", close); return () => document.removeEventListener("mousedown", close);
   }, []);
   const pickStage = (s: Stage) => { setStage(s); setSel(null); setMenu(""); const u = new URL(window.location.href); if (s === "all") u.searchParams.delete("stage"); else u.searchParams.set("stage", s); history.replaceState(null, "", u); };
-  const list = useMemo(() => (leads ?? []).filter(l => (stage === "all" || l.stage === stage) && (!grade || l.grade === grade)
+  const list = useMemo(() => (leads ?? []).filter(l => (stage === "all" || l.stage === stage) && (!grade || l.grade === grade) && (!kind || (kind === "warm" ? l.kind !== "cold" : l.kind === kind))
       && (!q.trim() || (l.company + " " + l.location + " " + l.phone).toLowerCase().includes(q.trim().toLowerCase())))
-    .sort((a, b) => (Date.parse(a.next.at ?? "") || 9e15) - (Date.parse(b.next.at ?? "") || 9e15)), [leads, stage, grade, q]);
+    .sort((a, b) => (Date.parse(a.next.at ?? "") || 9e15) - (Date.parse(b.next.at ?? "") || 9e15)), [leads, stage, grade, kind, q]);
   const pick = list.find(l => l.id === sel) ?? null;
   const viewLabel = VIEWS.find(v => v[0] === stage)?.[1] ?? "All companies";
 
@@ -73,6 +74,8 @@ export default function CompaniesPage() {
       {stage !== "all" && <button type="button" className="co-chip is-f" onClick={() => pickStage("all")}>Stage is <b>{STAGE[stage as Lead["stage"]].label}</b><i aria-label="Clear">✕</i></button>}
       {grade && <button type="button" className="co-chip is-f" onClick={() => setGrade("")}>Grade is <b>{grade}</b><i aria-label="Clear">✕</i></button>}
       {!grade && <button type="button" className="co-chip" onClick={() => setGrade("A")}>+ Grade A only</button>}
+      {([["", "Everyone"], ["warm", "Warm (hiring)"], ["linkedin", "LinkedIn"], ["cold", "Cold"]] as const).map(([k, label]) =>
+        <button key={k || "all"} type="button" className={"co-chip" + (kind === k ? " is-f" : "")} aria-pressed={kind === k} onClick={() => { setKind(k); if (k) pickStage("all"); }}>{label}</button>)}
       <input className="co-search" type="search" placeholder="Search companies" value={q} onChange={e => setQ(e.target.value)} aria-label="Search companies" />
       <span className="co-plan">4 calls · 3 emails · 14 days</span>
     </div>
@@ -82,7 +85,7 @@ export default function CompaniesPage() {
         <div className="co-tr co-th" role="row"><span role="columnheader">Company</span><span role="columnheader">Stage</span><span role="columnheader">Grade</span><span role="columnheader">Sequence</span><span role="columnheader">Next step</span><span role="columnheader">Owner</span><span role="columnheader">Last touch</span><span role="columnheader">Phone</span></div>
         {!leads ? <p className="co-empty">Loading…</p> : list.length === 0 ? <p className="co-empty">No companies match. {stage !== "all" && <button type="button" onClick={() => pickStage("all")}>Show all</button>}</p>
           : list.slice(0, 300).map(l => <button key={l.id} type="button" role="row" className={"co-tr" + (pick?.id === l.id ? " is-sel" : "")} onClick={() => { setSel(s => (s === l.id ? null : l.id)); setTab("overview"); }}>
-            <span className="co-nm"><i>{initials(l.company)}</i><b>{l.company}</b></span>
+            <span className="co-nm"><i>{initials(l.company)}</i><b>{l.company}</b>{l.kind !== "cold" && <em className={"co-tag " + (l.kind === "linkedin" ? "t-blue" : "t-green")}>{l.kind === "linkedin" ? "LinkedIn" : "Hiring"}</em>}</span>
             <span><em className={"co-tag t-" + STAGE[l.stage].tone}><i />{STAGE[l.stage].label}</em></span>
             <span>{l.grade && <em className="co-gr">{l.grade}</em>}</span>
             <span className="co-seq">{seq(l).map((s, i) => <i key={i} className={"s-" + s} />)}</span>
