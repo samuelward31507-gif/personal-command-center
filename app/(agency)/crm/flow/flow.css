@@ -69,3 +69,5 @@
 .co-hire{display:block;font-size:12px;color:#5c5c63;font-weight:500;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .co-hirebox{border-left:3px solid #2f5bff}
 .co-hirebox p+p{margin-top:6px}
+.co-log{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;align-items:center}
+.co-log button:disabled{opacity:.5}

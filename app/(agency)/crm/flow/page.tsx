@@ -37,6 +37,19 @@ export default function CompaniesPage() {
   const [leads, setLeads] = useState<Lead[] | null>(null), [err, setErr] = useState("");
   const [stage, setStage] = useState<Stage>("call"), [grade, setGrade] = useState<string>(""), [q, setQ] = useState(""), [sel, setSel] = useState<string | null>(null), [tab, setTab] = useState<"overview" | "activity">("overview");
   const [kind, setKind] = useState<"" | Lead["kind"]>("");
+  const [logBusy, setLogBusy] = useState(false), [logMsg, setLogMsg] = useState("");
+  const reload = () => fetch("/api/flow", { cache: "no-store" }).then(r => r.ok ? r.json() : null).then(j => j && setLeads(j.leads)).catch(() => {});
+  async function logOutcome(id: string, outcome: string, label: string) {
+    if (logBusy) return;
+    if (outcome === "do_not_contact" && !confirm("Mark do not contact? This stops all outreach to them.")) return;
+    setLogBusy(true); setLogMsg("");
+    try {
+      const r = await fetch("/api/contacts/outcome", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ contactId: id, outcome, notes: "" }) });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(j.error || "Couldn't log that.");
+      setLogMsg("Logged: " + label); await reload();
+    } catch (e) { setLogMsg(e instanceof Error ? e.message : "Couldn't log that."); } finally { setLogBusy(false); }
+  }
   const [menu, setMenu] = useState<"" | "view" | "grade">(""); const menuRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const s = new URLSearchParams(window.location.search).get("stage") as Stage | null;
@@ -84,7 +97,7 @@ export default function CompaniesPage() {
       <div className="co-tbl" role="table" aria-label="Companies">
         <div className="co-tr co-th" role="row"><span role="columnheader">Company</span><span role="columnheader">Stage</span><span role="columnheader">Grade</span><span role="columnheader">Sequence</span><span role="columnheader">Next step</span><span role="columnheader">Owner</span><span role="columnheader">Last touch</span><span role="columnheader">Phone</span></div>
         {!leads ? <p className="co-empty">Loading…</p> : list.length === 0 ? <p className="co-empty">No companies match. {stage !== "all" && <button type="button" onClick={() => pickStage("all")}>Show all</button>}</p>
-          : list.slice(0, 300).map(l => <button key={l.id} type="button" role="row" className={"co-tr" + (pick?.id === l.id ? " is-sel" : "")} onClick={() => { setSel(s => (s === l.id ? null : l.id)); setTab("overview"); }}>
+          : list.slice(0, 300).map(l => <button key={l.id} type="button" role="row" className={"co-tr" + (pick?.id === l.id ? " is-sel" : "")} onClick={() => { setSel(s => (s === l.id ? null : l.id)); setTab("overview"); setLogMsg(""); }}>
             <span className="co-nm"><i>{initials(l.company)}</i><b>{l.company}</b>{l.kind !== "cold" && <em className={"co-tag " + (l.kind === "linkedin" ? "t-blue" : "t-green")}>{l.kind === "linkedin" ? "LinkedIn" : "Hiring"}</em>}{l.hiring && <small className="co-hire">Hiring: {l.hiring}</small>}</span>
             <span><em className={"co-tag t-" + STAGE[l.stage].tone}><i />{STAGE[l.stage].label}</em></span>
             <span>{l.grade && <em className="co-gr">{l.grade}</em>}</span>
@@ -101,6 +114,11 @@ export default function CompaniesPage() {
             <button type="button" className="co-x" aria-label="Close" onClick={() => setSel(null)}>✕</button></div>
           <div className="co-pk-a">{pick.phone && <a className="co-b is-p" href={"tel:" + pick.phone.replace(/[^+\d]/g, "")}>Call</a>}
             {pick.email && <a className="co-b" href={"mailto:" + pick.email}>Email</a>}<Link className="co-b" href="/crm/calendar">Book audit</Link><Link className="co-b" href={`/crm/flow/${pick.id}`}>Open record</Link></div>
+          <div className="co-log" role="group" aria-label="Log this call">
+            {([["no_answer", "No answer"], ["voicemail", "Voicemail"], ["gatekeeper", "Gatekeeper"], ["connected", "Talked"], ["callback_requested", "Call back"], ["meeting_booked", "Audit booked"], ["send_info", "Send info"], ["not_interested", "Not interested"], ["wrong_number", "Wrong number"], ["do_not_contact", "Do not contact"]] as const).map(([o, label]) =>
+              <button key={o} type="button" className={"co-chip" + (o === "meeting_booked" ? " is-f" : "")} disabled={logBusy} onClick={() => logOutcome(pick.id, o, label)}>{label}</button>)}
+            {logMsg && <span className="co-mt" role="status">{logMsg}</span>}
+          </div>
         </div>
         <div className="co-tabs" role="tablist"><button type="button" role="tab" aria-selected={tab === "overview"} onClick={() => setTab("overview")}>Overview</button>
           <button type="button" role="tab" aria-selected={tab === "activity"} onClick={() => setTab("activity")}>Activity<em>{pick.touches.length}</em></button></div>
