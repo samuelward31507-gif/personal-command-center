@@ -8,7 +8,7 @@ import { buildDraft, contactFirstName, INFO_EMAIL_STYLES } from "@/lib/call-draf
 import { localCallInfo } from "@/lib/local-time";
 import { cityOf } from "@/lib/call-script";
 import { openerFor } from "@/lib/openers";
-import { SCRIPTS, CLOSE, VOICEMAIL, GATEKEEPER, fillLine, type Track } from "@/lib/call-playbook";
+import { SCRIPTS, CLOSE, VOICEMAIL, HIRING_VOICEMAIL, GATEKEEPER, fillLine, type Track } from "@/lib/call-playbook";
 import { reportSection } from "@/lib/business-audit";
 import AuditCard from "../../ui/audit-card";
 import { suggestOffer } from "@/lib/offers";
@@ -554,7 +554,7 @@ export default function CallModePage() {
               </> : say === "close" ? <>
                 <p className="dl-then"><b>What they get:</b> {f(play.guarantee)}</p>
                 <p>{f(play.close ?? CLOSE)}</p>
-              </> : say === "voicemail" ? <p>{f(VOICEMAIL[track])}</p> : say === "gatekeeper" ? <p>{f(GATEKEEPER)}</p> : null}
+              </> : say === "voicemail" ? <p>{(() => { const role = /Hiring:\s*([^\n(·]+)/.exec(contact?.notes ?? "")?.[1]?.trim(); return role ? f(HIRING_VOICEMAIL.replaceAll("{role}", role.split("/")[0].trim().toLowerCase())) : f(VOICEMAIL[track]); })()}</p> : say === "gatekeeper" ? <p>{f(GATEKEEPER)}</p> : null}
               <button type="button" className="dl-say-x" onClick={() => setSay(null)}>Back to script <kbd>Esc</kbd></button>
               </div>
             </div>}

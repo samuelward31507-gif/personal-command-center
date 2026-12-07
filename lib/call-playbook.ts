@@ -18,7 +18,8 @@ export const VOICEMAIL: Record<Track, string> = {
   trades: "Hey {first}, Sam with Cinder, about the quotes that go quiet after you send them. 205-837-0211. Again, 205-837-0211.",
   detailing: "Hey {first}, Sam with Cinder. Quick one about getting your past customers back in without you chasing them. Give me a call at 205-837-0211. Talk soon.",
 };
-
+/** For leads hiring someone to answer phones. {role} is the job they posted. */
+export const HIRING_VOICEMAIL = "Hey {first}, Sam with Cinder. Saw you're hiring a {role}. Quick idea to cover those calls before you fill the seat. Call or text me, 205-837-0211. Again, 205-837-0211.";
 
 const SHARED: Objection[] = [
   { id: "busy", label: "Busy, call back", key: "b", say: "No worries. When's a better time to catch you, morning or afternoon?", then: "Log Busy, call back with the time they gave." },

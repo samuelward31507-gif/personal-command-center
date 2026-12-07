@@ -125,7 +125,8 @@ export default function CompaniesPage() {
         {tab === "overview" ? <>
           {pick.hiring && <div className="co-next co-hirebox"><span>They're hiring · {pick.kind === "linkedin" ? "LinkedIn post" : "job post"}</span>
             <p><b>{pick.hiring}</b></p>{pick.angle && <p>{pick.angle}</p>}
-            <p className="co-mt">Open with: "I saw you're hiring a {pick.hiring.split("/")[0].trim().toLowerCase()}. Are you still looking for someone?"</p></div>}
+            <p className="co-mt">Open with: "I saw you're hiring a {pick.hiring.split("/")[0].trim().toLowerCase()}. Are you still looking for someone?"</p>
+            <p className="co-mt">Voicemail: "Hey, Sam with Cinder. Saw you're hiring a {pick.hiring.split("/")[0].trim().toLowerCase()}. Quick idea to cover those calls before you fill the seat. Call or text me, 205-837-0211. Again, 205-837-0211."</p></div>}
           <div className="co-next"><span>Next step{pick.next.who ? ` · ${pick.next.who === "you" ? "you" : "automatic"}` : ""}</span>
             <p>{pick.next.label}{pick.next.at ? ` ${day(pick.next.at)}` : ""}.{pick.next.who === "you" && pick.email ? " If they don't answer, the next email sends by itself." : pick.next.who === "auto" ? " Nothing for you to do." : ""}</p></div>
           <div className="co-at">
