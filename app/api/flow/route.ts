@@ -7,7 +7,7 @@ export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 export type Touch = { k: "C" | "E"; at: string; label: string };
-export type FlowLead = { id: string; company: string; location: string; niche: string; phone: string; email: string; grade: string; kind: "linkedin" | "warm" | "cold";
+export type FlowLead = { id: string; company: string; location: string; niche: string; phone: string; email: string; grade: string; kind: "linkedin" | "warm" | "cold"; hiring: string; angle: string;
   stage: "new" | "sequence" | "call" | "replied" | "booked" | "done"; touches: Touch[]; next: { label: string; at: string | null; who: "you" | "auto" | null } };
 
 const OUT: Record<string, string> = { no_answer: "no answer", voicemail: "voicemail", gatekeeper: "gatekeeper", wrong_number: "wrong number", connected: "talked", callback_requested: "call back", interested: "interested", meeting_booked: "audit booked", send_info: "send info", not_interested: "not interested", not_a_fit: "not a fit", do_not_contact: "do not contact" };
@@ -23,7 +23,8 @@ export async function GET() {
   const rows = await sql`SELECT c.id, c.company, coalesce(c.location,'') AS location, coalesce(c.niche,'') AS niche, coalesce(c.phone,'') AS phone, coalesce(c.email,'') AS email,
       coalesce(substring(c.notes from 'Lead grade:\\s*([ABC])'), '') AS grade,
       CASE WHEN coalesce(c.source,'') ILIKE '%linkedin%' OR coalesce(c.notes,'') ILIKE '%found on LinkedIn%' THEN 'linkedin'
-           WHEN coalesce(c.notes,'') LIKE '%Hiring:%' OR coalesce(c.notes,'') LIKE '%WARM:%' THEN 'warm' ELSE 'cold' END AS kind, c.follow_up_at,
+           WHEN coalesce(c.notes,'') LIKE '%Hiring:%' OR coalesce(c.notes,'') LIKE '%WARM:%' THEN 'warm' ELSE 'cold' END AS kind,
+      coalesce(trim(substring(c.notes from 'Hiring:\\s*([^\n(·]+)')), '') AS hiring, coalesce(trim(substring(c.notes from 'Angle:\\s*([^\n]+)')), '') AS angle, c.follow_up_at,
       EXISTS (SELECT 1 FROM public.contact_suppressions s WHERE s.owner_id = c.owner_id AND s.contact_id = c.id) AS suppressed,
       EXISTS (SELECT 1 FROM public.deals d WHERE d.owner_id = c.owner_id AND d.contact_id = c.id AND d.stage IN ('meeting_booked','meeting_held','proposal','negotiation','won')) AS booked,
       coalesce((SELECT json_agg(json_build_object('a', a.action, 'o', a.outcome, 'n', left(a.notes, 40), 't', a.occurred_at) ORDER BY a.occurred_at)
@@ -72,7 +73,7 @@ export async function GET() {
     else if (emailNext) next = { label: emailNext.label, at: emailNext.at, who: "auto" };
     else if (fu) next = { label: `Call #${calls + 1}`, at: fu.toISOString(), who: "you" };
     void now;
-    return { id: String(c.id), company: String(c.company), location: String(c.location), niche: String(c.niche), phone: String(c.phone), email: String(c.email), grade: String(c.grade), kind: String(c.kind) as FlowLead["kind"], stage, touches, next };
+    return { id: String(c.id), company: String(c.company), location: String(c.location), niche: String(c.niche), phone: String(c.phone), email: String(c.email), grade: String(c.grade), kind: String(c.kind) as FlowLead["kind"], hiring: String(c.hiring), angle: String(c.angle), stage, touches, next };
   });
   return Response.json({ leads, plan: { calls: 4, emails: 3, days: 14 } }, { headers: { "Cache-Control": "no-store" } });
 }

@@ -4,7 +4,7 @@ import Link from "next/link";
 import "./flow.css";
 
 type Touch = { k: "C" | "E"; at: string; label: string };
-type Lead = { id: string; company: string; location: string; niche: string; phone: string; email: string; grade: string; kind: "linkedin" | "warm" | "cold";
+type Lead = { id: string; company: string; location: string; niche: string; phone: string; email: string; grade: string; kind: "linkedin" | "warm" | "cold"; hiring: string; angle: string;
   stage: "new" | "sequence" | "call" | "replied" | "booked" | "done"; touches: Touch[]; next: { label: string; at: string | null; who: "you" | "auto" | null } };
 type Stage = Lead["stage"] | "all";
 
@@ -85,7 +85,7 @@ export default function CompaniesPage() {
         <div className="co-tr co-th" role="row"><span role="columnheader">Company</span><span role="columnheader">Stage</span><span role="columnheader">Grade</span><span role="columnheader">Sequence</span><span role="columnheader">Next step</span><span role="columnheader">Owner</span><span role="columnheader">Last touch</span><span role="columnheader">Phone</span></div>
         {!leads ? <p className="co-empty">Loading…</p> : list.length === 0 ? <p className="co-empty">No companies match. {stage !== "all" && <button type="button" onClick={() => pickStage("all")}>Show all</button>}</p>
           : list.slice(0, 300).map(l => <button key={l.id} type="button" role="row" className={"co-tr" + (pick?.id === l.id ? " is-sel" : "")} onClick={() => { setSel(s => (s === l.id ? null : l.id)); setTab("overview"); }}>
-            <span className="co-nm"><i>{initials(l.company)}</i><b>{l.company}</b>{l.kind !== "cold" && <em className={"co-tag " + (l.kind === "linkedin" ? "t-blue" : "t-green")}>{l.kind === "linkedin" ? "LinkedIn" : "Hiring"}</em>}</span>
+            <span className="co-nm"><i>{initials(l.company)}</i><b>{l.company}</b>{l.kind !== "cold" && <em className={"co-tag " + (l.kind === "linkedin" ? "t-blue" : "t-green")}>{l.kind === "linkedin" ? "LinkedIn" : "Hiring"}</em>}{l.hiring && <small className="co-hire">Hiring: {l.hiring}</small>}</span>
             <span><em className={"co-tag t-" + STAGE[l.stage].tone}><i />{STAGE[l.stage].label}</em></span>
             <span>{l.grade && <em className="co-gr">{l.grade}</em>}</span>
             <span className="co-seq">{seq(l).map((s, i) => <i key={i} className={"s-" + s} />)}</span>
@@ -105,6 +105,9 @@ export default function CompaniesPage() {
         <div className="co-tabs" role="tablist"><button type="button" role="tab" aria-selected={tab === "overview"} onClick={() => setTab("overview")}>Overview</button>
           <button type="button" role="tab" aria-selected={tab === "activity"} onClick={() => setTab("activity")}>Activity<em>{pick.touches.length}</em></button></div>
         {tab === "overview" ? <>
+          {pick.hiring && <div className="co-next co-hirebox"><span>They're hiring · {pick.kind === "linkedin" ? "LinkedIn post" : "job post"}</span>
+            <p><b>{pick.hiring}</b></p>{pick.angle && <p>{pick.angle}</p>}
+            <p className="co-mt">Open with: "I saw you're hiring a {pick.hiring.split("/")[0].trim().toLowerCase()}. Are you still looking for someone?"</p></div>}
           <div className="co-next"><span>Next step{pick.next.who ? ` · ${pick.next.who === "you" ? "you" : "automatic"}` : ""}</span>
             <p>{pick.next.label}{pick.next.at ? ` ${day(pick.next.at)}` : ""}.{pick.next.who === "you" && pick.email ? " If they don't answer, the next email sends by itself." : pick.next.who === "auto" ? " Nothing for you to do." : ""}</p></div>
           <div className="co-at">
