@@ -119,7 +119,7 @@ export const SCRIPTS: Record<Track, Script> = {
     ],
     // Dec 8 2026 audit: two-way question instead of yes/no, curiosity about THEIR company instead of a claim,
     // one number said once, and a close that offers what we found (calls, quotes, Google rank) instead of "an audit".
-    pitch: "I'm not sure you're even the right person... but I'm trying to reach whoever handles the calls and quotes over there. Is that you, or is that someone else? ... (they say it's them) Okay. Honestly, the reason I'm calling... I was looking at {company} online and noticed a couple things that might be costing you jobs. Not sure if they matter to you or not... can I ask you one quick question? ... (sure) When a call comes in and you're out on a job, what usually happens to it?",
+    pitch: "I'm not sure you're even the right person... but I'm trying to reach whoever handles the calls and quotes over there. Is that you, or is that someone else? ... (they say it's them) Okay. Honestly, the reason I'm calling... I was looking at {company} online and noticed a couple things that might be costing you jobs. Like, you've got [their review count] Google reviews and the top shop near you has [top shop's count]... and most homeowners pick the one with more reviews. Then when they call and nobody picks up, they just call the next one. When you're out on a job, who's catching those calls? (Nothing on file? Say: I was looking at {owners} around here, and most are losing jobs two ways: fewer reviews than the top shops, and calls nobody catches while they're on a job.)",
     sides: [
       { id: "calls", label: "Calls while on a job", key: "m", tier: "the free breakdown",
         probe: [
