@@ -69,7 +69,7 @@ export async function loadMyDay(sql: NeonQueryFunction<false, false>, owner: str
       ORDER BY CASE WHEN coalesce(c.notes, '') ~ 'Lead grade: A' THEN 0 WHEN coalesce(c.notes, '') ~ 'Lead grade: B' THEN 1 ELSE 2 END,
         CASE WHEN coalesce(c.notes, '') LIKE '%Hiring:%' THEN 0 ELSE 1 END, c.created_at LIMIT 1500`,
     sql`SELECT count(*)::int AS n FROM (SELECT contact_id, min(occurred_at) AS first_at FROM public.contact_activities
-        WHERE owner_id = ${owner} AND outcome <> 'initiated' GROUP BY contact_id) x WHERE x.first_at >= ${dayStart}::timestamptz`,
+        WHERE owner_id = ${owner} AND action = 'outbound_call' AND coalesce(outcome, '') <> 'initiated' GROUP BY contact_id) x WHERE x.first_at >= ${dayStart}::timestamptz`,
     sql`SELECT id, client_name, status, health_score, renewal_date, next_review_date, risk_notes FROM public.client_success
       WHERE owner_id = ${owner} AND status NOT IN ('churned','paused')
         AND (status = 'at_risk' OR health_score <= 2 OR renewal_date <= ${today}::date + 30) LIMIT 50`,
