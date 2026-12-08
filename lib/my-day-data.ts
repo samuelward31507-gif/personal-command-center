@@ -60,22 +60,14 @@ export async function loadMyDay(sql: NeonQueryFunction<false, false>, owner: str
         AND (t.status = 'blocked' OR t.priority = 'urgent' OR t.due_at < ${dayEnd}::timestamptz) LIMIT 100`,
     // Never-contacted prospects: no logged call outcome, no follow-up, no sequence, not suppressed.
     sql`SELECT c.id, c.location, c.website, c.created_at FROM public.contacts c
-      WHERE c.owner_id = ${owner} AND c.status IN ('lead','contact','prospect') AND c.phone <> '' AND c.follow_up_at IS NULL
+      WHERE c.owner_id = ${owner} AND c.status IN ('lead','contact','prospect') AND coalesce(c.phone, '') <> ''
+        -- Never called (Dec 8 2026): emails and texts don't count, only a logged call outcome does.
         AND NOT EXISTS (SELECT 1 FROM public.contact_activities a WHERE a.owner_id = c.owner_id AND a.contact_id = c.id
-          -- A hiring-finder lead gets its intro email and text before the first call; those don't count as contact.
-          AND (coalesce(c.notes, '') NOT LIKE '%Hiring:%' OR (a.action <> 'outbound_text' AND coalesce(a.notes, '') NOT LIKE 'Email sent: intro%')) AND a.outcome <> 'initiated')
-        -- Call mode only gets shops where the owner most likely answers (Dec 2026): grade A or B with a Google review count
-        -- of 60 or fewer on file, and never a hiring-for-the-phones lead, since that means a front desk. Old leads with no
-        -- count were graded for running ads (bigger shops), so they stay out too. Nothing is deleted; they stay in Contacts.
-        AND coalesce(c.notes, '') ~ 'Lead grade: [AB]'
-        AND coalesce(c.notes, '') NOT LIKE '%Hiring:%'
-        AND substring(coalesce(c.notes, '') from '([0-9]+) (Google )?reviews?')::int <= 60
-        -- A hiring lead with an email waits for its intro email first; one with no email goes straight to the call
-        -- list (most of their numbers are landlines, so it's never texted).
-        AND (coalesce(c.notes, '') NOT LIKE '%Hiring:%' OR coalesce(trim(c.email), '') = '' OR EXISTS (SELECT 1 FROM public.contact_activities t WHERE t.owner_id = c.owner_id AND t.contact_id = c.id AND coalesce(t.notes, '') LIKE 'Email sent: intro%'))
-        AND NOT EXISTS (SELECT 1 FROM public.contact_outreach o WHERE o.owner_id = c.owner_id AND o.contact_id = c.id)
+          AND a.action = 'outbound_call' AND coalesce(a.outcome, '') <> 'initiated')
         AND NOT EXISTS (SELECT 1 FROM public.contact_suppressions s WHERE s.owner_id = c.owner_id AND s.contact_id = c.id)
-      ORDER BY c.created_at LIMIT 1500`,
+        AND NOT EXISTS (SELECT 1 FROM public.deals d WHERE d.owner_id = c.owner_id AND d.contact_id = c.id AND d.stage IN ('meeting_booked','meeting_held','proposal','negotiation','won'))
+      ORDER BY CASE WHEN coalesce(c.notes, '') ~ 'Lead grade: A' THEN 0 WHEN coalesce(c.notes, '') ~ 'Lead grade: B' THEN 1 ELSE 2 END,
+        CASE WHEN coalesce(c.notes, '') LIKE '%Hiring:%' THEN 0 ELSE 1 END, c.created_at LIMIT 1500`,
     sql`SELECT count(*)::int AS n FROM (SELECT contact_id, min(occurred_at) AS first_at FROM public.contact_activities
         WHERE owner_id = ${owner} AND outcome <> 'initiated' GROUP BY contact_id) x WHERE x.first_at >= ${dayStart}::timestamptz`,
     sql`SELECT id, client_name, status, health_score, renewal_date, next_review_date, risk_notes FROM public.client_success
