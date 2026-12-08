@@ -1,4 +1,4 @@
-// The free audit on /audit: posts the form to /api/site-audit and shows what a homeowner runs into on the site,
+// The free consultation on /audit: posts the form to /api/site-audit and shows what a homeowner runs into on the site,
 // a monthly figure from the owner's own numbers, and what to fix first. Everything is written with textContent.
 (function () {
   // Phone menu (same as the other pages).

@@ -19,7 +19,7 @@
   var F = el('div', 'cc-f'), I = el('form', 'cc-i'), In = el('textarea'), Sd = el('button');
   In.rows = 1; In.maxLength = 500; In.placeholder = 'Ask anything about your business'; In.setAttribute('aria-label', 'Your message');
   Sd.type = 'submit'; Sd.disabled = true; Sd.setAttribute('aria-label', 'Send'); Sd.innerHTML = SEND; I.appendChild(In); I.appendChild(Sd);
-  var Nt = el('div', 'cc-n'), Go = el('a', null, 'Book your free audit'); Go.href = BOOK; Go.target = '_blank'; Go.rel = 'noopener';
+  var Nt = el('div', 'cc-n'), Go = el('a', null, 'Book your free consultation'); Go.href = BOOK; Go.target = '_blank'; Go.rel = 'noopener';
   Nt.appendChild(el('span', null, 'Please don’t share private details here.')); Nt.appendChild(Go);
   F.appendChild(I); F.appendChild(Nt); P.appendChild(H); P.appendChild(Bd); P.appendChild(F);
   function bottom() { Bd.scrollTop = Bd.scrollHeight }
@@ -32,12 +32,12 @@
     if (RM) { m.textContent = text; links(slugs); return cb && cb() }
     (function step() { var n = 0; while (i < words.length && n < 2) { m.textContent += words[i++]; if (words[i - 1].trim()) n++ } bottom(); if (i < words.length) setTimeout(step, 34); else { links(slugs); cb && cb() } })();
   }
-  function local(q) { for (var i = 0; i < LOCAL.length; i++) if (LOCAL[i][0].test(q)) return LOCAL[i][1] + ' Book the free audit and we will go through yours with you.' + LOCAL[i][2].map(function (s) { return ' [[' + s + ']]' }).join(''); return 'That sounds like something we would scope as a custom build. If it does not need a person, we can probably build it. Book the free audit and we will go through it with you. [[custom-builds]]' }
+  function local(q) { for (var i = 0; i < LOCAL.length; i++) if (LOCAL[i][0].test(q)) return LOCAL[i][1] + ' Book the free consultation and we will go through yours with you.' + LOCAL[i][2].map(function (s) { return ' [[' + s + ']]' }).join(''); return 'That sounds like something we would scope as a custom build. If it does not need a person, we can probably build it. Book the free consultation and we will go through it with you. [[custom-builds]]' }
   function fit() { In.style.height = 'auto'; In.style.height = Math.min(In.scrollHeight, 96) + 'px'; Sd.disabled = busy || !In.value.trim() }
   function send(q) {
     q = (q || '').trim(); if (!q || busy) return;
     add('u', q); log.push({ role: 'user', content: q }); In.value = ''; turns++; busy = true; fit();
-    if (turns > MAX) { say('That is about as far as I can take it here. Book the free audit and we will go through it with you.'); In.disabled = true; return }
+    if (turns > MAX) { say('That is about as far as I can take it here. Book the free consultation and we will go through it with you.'); In.disabled = true; return }
     var w = typing(), t0 = Date.now();
     var done = function (text) { setTimeout(function () { w.remove(); log.push({ role: 'assistant', content: text }); say(text, function () { busy = false; fit(); if (open) In.focus() }) }, Math.max(0, 700 - (Date.now() - t0))) };
     fetch('/api/site-chat', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ messages: log }) })

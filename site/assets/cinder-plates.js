@@ -194,7 +194,7 @@
     var fp = P(.9, e * 2.48, .6); label(c, fp[0] + 12, fp[1], 'VISITOR BECOMES A LEAD', 1, 'l'); var b = (t * .5) % 1; dot(c, P(lerp(-.6, .6, b), e * 2.48, lerp(-.6, 1.08, b)), 3, RED)
   });
 
-  // ---- Free audit: a scan that finds the leaks.
+  // ---- Free consultation: a scan that finds the leaks.
   var LEAK = [[-.45, -.3, 'CALLS AFTER HOURS'], [.4, .1, 'QUOTES NOT CHASED'], [-.1, .6, 'REVIEWS NOT ASKED']];
   window.CinderScan = mk(function (c, W, H, s, t) {
     var u = Math.min(W * .26, H * .28), P = iso(W / 2, H / 2 + u * .35, u), T = 6, f = (t % T) / T, sx = -1.1 + cl(f * 1.5) * 2.2;

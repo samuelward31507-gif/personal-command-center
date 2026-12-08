@@ -171,7 +171,7 @@ window.CinderGauge=make({fit:[320,222],yaw:GYAW,aim:20,
   update({t,p,copies,M}){const s=p*3;lit(M.phone,DARK,RED,c01(1-s*1.2)*(.78+.22*Math.sin(t*5)));lit(M.eve,DARK,WHITE,s-1);lit(M.cap,DARK,WHITE,s-2);
     copies.forEach(c=>{c.r.hand.rotation.y=-((t*.22)%TAU);c.r.extras.forEach(b=>{const i=b.userData.i;b.scale.setScalar(.2+.8*c01((t-.8-i*.5)*2));b.material.color.copy(RED).multiplyScalar(.65+.35*Math.sin(t*3+i))})})}});
 
-// ---- Free audit: a lens walks six checkpoints and flags the ones that leak.
+// ---- Free consultation: a lens walks six checkpoints and flags the ones that leak.
 const CHK=[[-150,-80],[0,-80],[150,-80],[-150,80],[0,80],[150,80]],BAD=[0,3,5];
 window.CinderProbe=make({fit:[300,220],yaw:[.5,.3,.6,.4],aim:24,
   mats:K=>({s:CHK.map(()=>K.led()),lens:K.led(0xff1f3a)}),

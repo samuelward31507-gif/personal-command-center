@@ -79,7 +79,7 @@ spark("s6",[0,0,0,0,0,0,0,0,0,0,0,0,0,0].map((v,i)=>i*.0001),C.g3);spark("s7",[6
  deals.forEach(([r,ds])=>{const y=T2+14+r*27;el(s,"text",{x:L,y:y+4,style:"fill:#545a64;font-size:11px"},st[r][0]);
   ds.forEach(d=>{const cx=L+70+d/mx*(R-L-70),cold=d>10;el(s,"circle",{cx,cy:y,r:7,fill:cold?C.em:st[r][2]==C.g3?"#b9bec6":st[r][2],stroke:"#fff","stroke-width":2});if(cold)el(s,"text",{x:cx+11,y:y+4,style:"fill:#e8622c;font-weight:600;font-size:10.5px"},d+"d")})});})();
 // TIMELINE (unchanged look, crisper)
-(()=>{const s=$("tl"),L=60,R=424,T=18;const ev=[["6:30","Today","Dana Ruiz · Ruiz Outdoor","Free audit · in 2 h",[1,1,1,2,0]],["10:00","Thu","Omar Diaz · Diaz Fence","Free audit",[1,1,2,0,0]],["2:00","Thu","Jen Park · Park Fencing","Walkthrough",[1,2,0,0,0]]];
+(()=>{const s=$("tl"),L=60,R=424,T=18;const ev=[["6:30","Today","Dana Ruiz · Ruiz Outdoor","Free consultation · in 2 h",[1,1,1,2,0]],["10:00","Thu","Omar Diaz · Diaz Fence","Free consultation",[1,1,2,0,0]],["2:00","Thu","Jen Park · Park Fencing","Walkthrough",[1,2,0,0,0]]];
  el(s,"line",{x1:L-14,x2:L-14,y1:T+8,y2:T+2*88+8,stroke:C.g2,"stroke-width":2});
  ev.forEach(([t,d,who,what,steps],i)=>{const y=T+i*88;if(!i)el(s,"circle",{cx:L-14,cy:y+8,r:9,fill:C.ink,opacity:.12});el(s,"circle",{cx:L-14,cy:y+8,r:5,fill:i?"#fff":C.ink,stroke:i?C.g3:C.ink,"stroke-width":2});
   el(s,"text",{x:L-30,y:y+12,"text-anchor":"end",style:"fill:#0f1115;font-weight:600"},t);el(s,"text",{x:L-30,y:y+26,"text-anchor":"end"},d);
