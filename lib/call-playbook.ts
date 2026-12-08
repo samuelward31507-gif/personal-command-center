@@ -183,7 +183,7 @@ export const SCRIPTS: Record<Track, Script> = {
     // invoices and paperwork done at night from memory or notecards. One easy question finds it; the ask is to SEE it.
     open: "Hey, uh... it's just Sam with Cinder. Could you possibly help me out for a moment?",
     dig: CONFUSED_DIG,
-    pitch: "I'm not sure you're even the right person... but I'm trying to reach the owner. Is that you, or someone else? ... (they say it's them) Okay. Honestly, the reason I'm calling... I work with a few septic guys and the thing I keep hearing is the truck isn't the hard part... it's everything after... scheduling, who's due, invoices, all the stuff you end up doing at night. Not sure that's even you... how are you keeping track of all that right now... software, or more of a notebook-and-memory thing?",
+    pitch: "I'm not sure you're even the right person... but I'm trying to reach the owner. Is that you, or someone else? ... (they say it's them) Okay. Honestly, I'm not even sure I can help you guys... I've been calling around to septic owners trying to figure out what the most annoying part of running the business is. Not the work itself... everything around it. What would you say that is for you? ... (let them talk, then) Huh. How long's that been going on? ... And what's it costing you, time-wise or money-wise?",
     sides: [
       { id: "quotes", label: "Notebook / memory / spouse does it", key: "q", tier: "the free consultation",
         probe: ["Who ends up doing the office side... you, or your wife, or someone else?", "Roughly how many hours a week go into that... scheduling, calling people back, billing?"],
@@ -198,7 +198,7 @@ export const SCRIPTS: Record<Track, Script> = {
         close: "Would you be opposed to me showing you what that'd look like... 15 minutes, later today or first thing tomorrow?",
       },
     ],
-    close: "Would you be opposed to me showing you what that'd look like with your actual customers... 15 minutes, later today or first thing tomorrow?",
+    close: "Okay... would you be opposed to me putting together how I'd take that off your plate, and walking you through it? 15 minutes, later today or first thing tomorrow?",
     guarantee: AUDIT_GETS,
     price: AUDIT_PRICE,
     objections: [
