@@ -6,9 +6,9 @@ export type Track = "trades" | "generator" | "detailing";
 export type Objection = { id: string; label: string; key: string; say: string; then?: string };
 
 /** The soft ask: assume the meeting, ask about logistics. Never "are you interested" or "would you be open to". */
-export const CLOSE = "Easiest thing is a free 15-minute audit of your shop. You leave knowing where you're losing jobs, whether you work with me or not. Are you more of a morning or afternoon guy? ... Cool, tomorrow at 10 or Wednesday at 2?";
+export const CLOSE = "Easiest thing is a free 15-minute consultation. You leave knowing where you're losing jobs, whether you work with me or not. Are you more of a morning or afternoon guy? ... Cool, tomorrow at 10 or Wednesday at 2?";
 
-export const RISK = "The audit is free and the findings are yours either way. There’s no obligation to buy.";
+export const RISK = "The consultation is free and the findings are yours either way. There’s no obligation to buy.";
 
 /** Sam (Dec 2 2026): owners only, no time on receptionists. */
 export const GATEKEEPER = "Owners only. If a receptionist or office person answers: \"Oh no worries, I'll catch him another time. Thanks!\" Hang up, log Gatekeeper, next dial.";
@@ -23,38 +23,38 @@ export const HIRING_VOICEMAIL = "Hey {first}, Sam with Cinder. Saw you're hiring
 
 const SHARED: Objection[] = [
   { id: "busy", label: "Busy, call back", key: "b", say: "No worries. When's a better time to catch you, morning or afternoon?", then: "Log Busy, call back with the time they gave." },
-  { id: "info", label: "Send me info", key: "i", say: "Happy to. Honestly though, a PDF can't tell you where your shop is losing jobs. The audit's free and takes 15 minutes. Tomorrow at 10 or Wednesday at 2?", then: "Send the info email from Call mode while you're on the line, then: \"If it looks useful, are you a morning or afternoon guy for the audit?\"" },
+  { id: "info", label: "Send me info", key: "i", say: "Happy to. Honestly though, a PDF can't tell you where your shop is losing jobs. The consultation's free and takes 15 minutes. Tomorrow at 10 or Wednesday at 2?", then: "Send the info email from Call mode while you're on the line, then: \"If it looks useful, are you a morning or afternoon guy for the consultation?\"" },
   { id: "not-interested", label: "Not interested", key: "x", say: "No worries. Just out of curiosity... is that because things are running tight already, or just bad timing?", then: "One try only. If it's a real no: \"All good, appreciate you, man.\" Next dial." },
-  { id: "price", label: "How much?", key: "$", say: "{price}", then: "Ask: \"What's an average job worth to you?\" Log it, it's how you'll price the build. Then book the audit." },
-  { id: "expensive", label: "Too expensive", key: "e", say: "The audit's free, so there's nothing to be expensive yet. If we find something worth fixing, I price it off what one extra job is worth to you, and you see the number before anything starts.", then: "Then the close." },
-  { id: "software", label: "We use Jobber", key: "s", say: "Perfect, keep it. The audit looks at what happens around Jobber: the calls that never make it in, and the quotes that sit there after they go out.", then: "Let them answer. The gap is usually follow-up." },
-  { id: "burned", label: "Got burned by agencies", key: "g", say: "That's fair, a lot of agencies sell leads and ads. We don't. The audit's free and you keep the findings, so worst case you get a free list of what to fix.", then: "Then the close." },
+  { id: "price", label: "How much?", key: "$", say: "{price}", then: "Ask: \"What's an average job worth to you?\" Log it, it's how you'll price the build. Then book the consultation." },
+  { id: "expensive", label: "Too expensive", key: "e", say: "The consultation's free, so there's nothing to be expensive yet. If we find something worth fixing, I price it off what one extra job is worth to you, and you see the number before anything starts.", then: "Then the close." },
+  { id: "software", label: "We use Jobber", key: "s", say: "Perfect, keep it. The consultation looks at what happens around Jobber: the calls that never make it in, and the quotes that sit there after they go out.", then: "Let them answer. The gap is usually follow-up." },
+  { id: "burned", label: "Got burned by agencies", key: "g", say: "That's fair, a lot of agencies sell leads and ads. We don't. The consultation's free and you keep the findings, so worst case you get a free list of what to fix.", then: "Then the close." },
   { id: "catch", label: "What's the catch?", key: "r", say: "No catch. It's 15 minutes and you get the list either way. I only make money if you want something fixed, and that's your call after.", then: "Then the close." },
 ];
 
 // Sam's fence and generator scripts (Nov 19 2026). "busy" is shared.
 const BUSY = SHARED[0];
-const THINK: Objection = { id: "think", label: "Let me think about it", key: "t", say: "Of course. What's the one thing you'd want to be sure of first?", then: "Answer that one thing, then: \"The audit's free and you keep the list. 15 minutes, tomorrow or Friday?\"" };
+const THINK: Objection = { id: "think", label: "Let me think about it", key: "t", say: "Of course. What's the one thing you'd want to be sure of first?", then: "Answer that one thing, then: \"The consultation's free and you keep the list. 15 minutes, tomorrow or Friday?\"" };
 // Dec 2 2026: confused-tone script. Slow, low, a little unsure. Never excited.
 const FENCE_OBJECTIONS: Objection[] = [
   BUSY,
-  { id: "answer-all", label: "We answer every call", key: "a", say: "Oh nice, most guys don't. What about quotes, how many go quiet on you?", then: "Let them answer, then do the math out loud and go to the audit ask." },
+  { id: "answer-all", label: "We answer every call", key: "a", say: "Oh nice, most guys don't. What about quotes, how many go quiet on you?", then: "Let them answer, then do the math out loud and go to the consultation ask." },
   { id: "busy-season", label: "We're busy", key: "w", say: "Yeah, that's usually when stuff slips the most. It's only 15 minutes. Would early, like 7 AM before you're on site, work better?" },
   { id: "catch", label: "What's the catch?", key: "r", say: "No catch. If I find something, I'll show you how I'd fix it. If you'd rather handle it yourself, you've got the list." },
   { id: "info", label: "Send me an email", key: "i", say: "Sure. Honestly though, it's easier to just do the 15 minutes. Would Thursday be any better?", then: "If they still want it, send the info email from Call mode while you're on the line." },
   { id: "not-interested", label: "Not interested", key: "x", say: "No worries. Just out of curiosity... is that because things are running tight already, or just bad timing?", then: "One try only. If it's a real no: \"All good, appreciate you, man.\" Next dial." },
   { id: "price", label: "How much?", key: "$", say: "{price} Would you be opposed to the 15 minutes first, so you know if there's even anything worth fixing?" },
-  { id: "software", label: "We use Jobber", key: "s", say: "Oh good, keep it. The audit just looks at what happens around it... calls that never make it in, and quotes that sit there after they go out." },
+  { id: "software", label: "We use Jobber", key: "s", say: "Oh good, keep it. The consultation just looks at what happens around it... calls that never make it in, and quotes that sit there after they go out." },
   THINK,
 ];
 const GENERATOR_OBJECTIONS: Objection[] = [
   BUSY,
-  { id: "answer-all", label: "We answer every call", key: "a", say: "Even on the day after a storm, when 30 people call before lunch? That's exactly what the audit checks. If you're catching every one, I'll tell you." },
+  { id: "answer-all", label: "We answer every call", key: "a", say: "Even on the day after a storm, when 30 people call before lunch? That's exactly what the consultation checks. If you're catching every one, I'll tell you." },
   { id: "not-interested", label: "Not interested", key: "x", say: "Fair. Real quick: is it that you're not losing leads during outages, or just a bad time?", then: "Bad time: \"When's better, end of day or tomorrow morning?\" Otherwise: \"Respect. Appreciate your time.\" Next dial." },
-  { id: "info", label: "Send me an email", key: "i", say: "Happy to. So I send the right thing, which is the bigger leak for you, the outage rush or quotes that go quiet?", then: "Send the info email from Call mode while you're on the line, then offer the free audit." },
+  { id: "info", label: "Send me an email", key: "i", say: "Happy to. So I send the right thing, which is the bigger leak for you, the outage rush or quotes that go quiet?", then: "Send the info email from Call mode while you're on the line, then offer the free consultation." },
   { id: "price", label: "How much?", key: "$", say: "{price} Worth 15 minutes to find out where the leaks are?" },
-  { id: "software", label: "We use Jobber", key: "s", say: "Good, keep it. The audit looks at what happens around it: outage calls that never make it in, and install quotes that sit there after they go out." },
-  { id: "enough-work", label: "We're booked out", key: "w", say: "Then follow-up matters most. Booked-out dealers lose big quotes to whoever checks in next. The audit shows you how many." },
+  { id: "software", label: "We use Jobber", key: "s", say: "Good, keep it. The consultation looks at what happens around it: outage calls that never make it in, and install quotes that sit there after they go out." },
+  { id: "enough-work", label: "We're booked out", key: "w", say: "Then follow-up matters most. Booked-out dealers lose big quotes to whoever checks in next. The consultation shows you how many." },
   { id: "catch", label: "What's the catch?", key: "r", say: "No catch. 15 minutes, you get the list either way. I only make money if you want something fixed, and that's your call after." },
   THINK,
 ];
@@ -70,23 +70,23 @@ export type Side = { id: "calls" | "quotes"; label: string; key: string; probe: 
 export type Script = { open: string; dig: string[]; pitch: string; sides?: [Side, Side]; close?: string; guarantee: string; price: string; objections: Objection[] };
 
 /** What the prospect gets from the call. Shown as "What they get" in Call mode. */
-const AUDIT_GETS = "A free 15-minute audit. We go through where their leads come in, how fast each one hears back, what happens after a quote, their reviews and their website, and name the two or three biggest leaks. They keep the findings either way. If they want it fixed, the build is custom and priced after the call.";
-const AUDIT_PRICE = "There's no set price. The audit's free. If there's something worth fixing, I price the build to your business and what we find, and you see the number before anything starts.";
+const AUDIT_GETS = "A free 15-minute consultation. We go through where their leads come in, how fast each one hears back, what happens after a quote, their reviews and their website, and name the two or three biggest leaks. They keep the findings either way. If they want it fixed, the build is custom and priced after the call.";
+const AUDIT_PRICE = "There's no set price. The consultation's free. If there's something worth fixing, I price the build to your business and what we find, and you see the number before anything starts.";
 
 const MIRROR = "Repeat it back in his words: \"So if I heard you right, ...\" Then: \"That's exactly what we fix.\"";
 const QUOTES_SIDE = (what: string, demo: string): Side => ({
-  id: "quotes", label: "Quotes going quiet", key: "q", tier: "the free audit",
+  id: "quotes", label: "Quotes going quiet", key: "q", tier: "the free consultation",
   probe: [
     "What happens right now after a quote goes out? Who follows up, and when?",
     `Roughly how many ${what} a month never hear back?`,
   ],
   mirror: MIRROR,
-  fix: `That's what the audit digs into. I go through what happens after ${demo} goes out: who follows up, when, and how many go cold. You leave with the number and what would fix it.`,
-  close: "Easiest is a free 15-minute audit. I go through how {company} follows up on quotes and you leave with the list, whether you work with me or not. Does tomorrow or Friday work better?",
+  fix: `That's what the consultation digs into. I go through what happens after ${demo} goes out: who follows up, when, and how many go cold. You leave with the number and what would fix it.`,
+  close: "Easiest is a free 15-minute consultation. I go through how {company} follows up on quotes and you leave with the list, whether you work with me or not. Does tomorrow or Friday work better?",
 });
 
 // Sam, Dec 2 2026: every track uses the confused-tone script. Slow, low, a little unsure, trail off.
-const CONFUSED_CLOSE = "Hm. I do a free 15-minute audit that shows if anything's slipping. You keep the list either way. Would you be opposed to that... today, maybe at 2 or 4?";
+const CONFUSED_CLOSE = "Hm. I do a free 15-minute consultation that shows if anything's slipping. You keep the list either way. Would you be opposed to that... today, maybe at 2 or 4?";
 const CONFUSED_DIG = [
   "\"Perfect. What's the best number to text you a reminder?\" Text the invite while you're still on the phone.",
   "\"And your email for the invite?\"",
@@ -98,8 +98,8 @@ function confused(o: { gaps: string; usual: string; callsLabel: string; callsQ: 
     dig: CONFUSED_DIG,
     pitch: `I'm not sure you're even the right person... but I'm trying to reach whoever handles ${o.gaps.split('...')[0].replace(/^how you guys handle /, 'the ').trim()} over there. Would that be you? ... (they say yes) Okay. Most owners I talk to are losing a couple of jobs a month and don't even know it... quick question, when a call comes in and you're out on a job, what usually happens to it?`,
     sides: [
-      { id: "calls", label: o.callsLabel, key: "m", tier: "the free audit", probe: o.callsQ, mirror: "Then do the math out loud, slowly: " + o.callsMath, fix: "That's what the audit looks at. You keep the list either way.", close: CONFUSED_CLOSE },
-      { id: "quotes", label: o.quotesLabel ?? "Quotes going quiet", key: "q", tier: "the free audit", probe: o.quotesQ, mirror: "Then do the math out loud, slowly: " + o.quotesMath, fix: "That's what the audit looks at. You keep the list either way.", close: CONFUSED_CLOSE },
+      { id: "calls", label: o.callsLabel, key: "m", tier: "the free consultation", probe: o.callsQ, mirror: "Then do the math out loud, slowly: " + o.callsMath, fix: "That's what the consultation looks at. You keep the list either way.", close: CONFUSED_CLOSE },
+      { id: "quotes", label: o.quotesLabel ?? "Quotes going quiet", key: "q", tier: "the free consultation", probe: o.quotesQ, mirror: "Then do the math out loud, slowly: " + o.quotesMath, fix: "That's what the consultation looks at. You keep the list either way.", close: CONFUSED_CLOSE },
     ],
     close: CONFUSED_CLOSE,
     guarantee: AUDIT_GETS,

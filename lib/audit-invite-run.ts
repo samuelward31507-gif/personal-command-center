@@ -22,7 +22,7 @@ export async function inviteAuditReplies(sql: NeonQueryFunction<false,false>, ow
   for (const m of candidates.filter(m => wantsAudit(m.snippet || "",m.category)).slice(0,10)) {
     const result = await sendThreadReply(sql,owner,ws,{gmailMessageId:m.message_id,threadId:m.thread_id,to:m.from_addr,
       subject:m.subject,contactId:m.contact_id,account:m.account_email,automaticInvite:true,
-      body:`Thanks for getting back to me. On the free audit we’ll walk through how an enquiry becomes a paid job. I’ll send you the findings and what I’d fix first. Here are my available times:\n\n${ws.bookingLink}\n\nPick whichever works for you. A rough idea of how many enquiries you get and what a typical job is worth is plenty for our call.\n\n${ws.ownerFirstName}`});
+      body:`Thanks for getting back to me. On the free consultation we’ll walk through how an enquiry becomes a paid job. I’ll send you the findings and what I’d fix first. Here are my available times:\n\n${ws.bookingLink}\n\nPick whichever works for you. A rough idea of how many enquiries you get and what a typical job is worth is plenty for our call.\n\n${ws.ownerFirstName}`});
     if (result.ok) {
       sent++;
       await sql`UPDATE public.gmail_inbox SET handled_at=now() WHERE owner_id=${owner} AND id=${m.id}`;

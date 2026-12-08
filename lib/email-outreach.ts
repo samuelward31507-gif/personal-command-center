@@ -2,7 +2,7 @@
 
 export type EmailStep = "intro" | "follow_up" | "breakup";
 export type EmailTemplate = { subject: string; body: string };
-export type Merge = { first_name: string; company: string; city: string; my_name: string; business: string; booking_link: string; website: string; demo_link: string; signature?: string };
+export type Merge = { first_name: string; company: string; city: string; my_name: string; business: string; booking_link: string; website: string; demo_link: string; signature?: string; owners?: string };
 
 /** Days to wait after the previous email before the next step comes due. */
 export const STEP_GAP_DAYS: Record<"follow_up" | "breakup", number> = { follow_up: 3, breakup: 4 };
@@ -14,19 +14,18 @@ export const STEP_GAP_DAYS: Record<"follow_up" | "breakup", number> = { follow_u
    50–125 words with 50–75 replying best, 2–3 short paragraphs, a short specific subject (2–4 words, no selling),
    a first line about them, one easy yes/no ask, plain text, no link in email 1. The first email carries most replies. */
 export const DEFAULT_TEMPLATES: Record<EmailStep, EmailTemplate> = {
-  // Dec 8 2026 rewrite: lead with the pain they feel on a job site, put a dollar figure on it, one easy ask.
-  // Subject unchanged so follow-ups stay in the same thread as intros already sent.
+  // Dec 8 2026 rewrite (cold email data, 10M+ sends): the first ask is something they can say yes to from
+  // their inbox ("mind if I send it?"), not a call. Name their trade, use proof built from their own numbers,
+  // then call everyone who says yes. The consultation is step two. Subject unchanged so threads hold.
   intro: {
     subject: "{company} quotes",
     body: `Hi {first_name},
 
-When a call comes into {company} while your crew is out on a job, what usually happens to it?
+I put together a quick breakdown for {company}: where you show up on Google in {city}, what happens when someone calls while your crew is on a job, and roughly what that's worth a month.
 
-Most contractors I talk to lose 2 or 3 jobs a month that way, because homeowners don't leave voicemails, they call the next company. Add the quotes that go out and never get chased, and it's often $10k+ a month nobody sees.
+Most {owners} I look at are losing 2 or 3 jobs a month to calls nobody picked up. Homeowners don't leave voicemails, they call the next company.
 
-I do a free 15-minute audit that shows where that's happening at {company} and what it's worth. You keep the numbers either way.
-
-Worth a look?
+Mind if I send it over? No call needed.
 
 {signature}`,
   },
@@ -34,15 +33,13 @@ Worth a look?
     subject: "{company} quotes",
     body: `Hi {first_name},
 
-Quick math most owners never run:
+The breakdown for {company} comes down to one line:
 
-calls a week x % you miss x close rate x average job
+calls a week x % missed x close rate x average job
 
-For a typical 2-crew shop it lands around $10k to $15k a month going to the next company, before counting quotes nobody followed up on.
+For a 2-crew shop that's usually $10k to $15k a month going to the next company, before counting quotes nobody followed up on.
 
-The audit runs that number with your real figures in 15 minutes. If it's small, great, now you know. If it isn't, you'll know exactly where to start.
-
-Here's my calendar: {booking_link}
+Want me to send yours? Just reply "send it."
 
 {signature}`,
   },
@@ -50,15 +47,13 @@ Here's my calendar: {booking_link}
     subject: "{company} quotes",
     body: `Hi {first_name},
 
-I'll stop after this one.
-
-If any of these sound familiar at {company}, the audit is worth 15 minutes:
+Last one from me. If any of these happen at {company}, the breakdown is worth a look:
 
 - calls going to voicemail while you're on a job
 - quotes sent with no follow-up
 - paying per lead and still chasing people
 
-Just reply "audit" and I'll send two times. If not, no worries, and good luck with the season.
+Reply "send it" and it's yours. If you'd rather talk it through, the free consultation is 15 minutes: {booking_link}
 
 {signature}`,
   },
@@ -73,9 +68,9 @@ export function hiringIntro(m: Merge, role: string): EmailTemplate {
 
 Saw {company} is hiring a ${r.toLowerCase()}. Before you bring someone on, it's worth knowing which calls actually need a person and which ones are just callbacks and quote chasing that could run on their own.
 
-I do a free 15-minute audit that maps that out. You'd know exactly what the new hire should own, and you keep the notes either way.
+I put together a short breakdown that maps that out for {company}, so you'd know exactly what the new hire should own.
 
-Worth a look before you hire?
+Mind if I send it over before you hire?
 
 {signature}`, m),
   };
@@ -94,7 +89,7 @@ export const DETAILING_TEMPLATES: Record<EmailStep, EmailTemplate> = {
 
 When you’ve got an empty bay on Thursday, is it worth paying for a new booking or reaching out to customers who are due back?
 
-I offer a free audit for shops like {company}. On a 15-minute call we look at how customers book, what a detail is worth and how often people return. I’ll send you a short report with the numbers and the first change I’d make to fill those openings.
+I offer a free consultation for shops like {company}. On a 15-minute call we look at how customers book, what a detail is worth and how often people return. I’ll send you a short report with the numbers and the first change I’d make to fill those openings.
 
 Want me to send my calendar?
 
@@ -106,9 +101,9 @@ Want me to send my calendar?
     subject: "past customers at {company}",
     body: `Hi {first_name},
 
-One question I’d bring to the free audit: of the customers who had an interior detail last season, how many booked another one? Even a rough count and your usual ticket price help put a dollar figure on repeat work.
+One question I’d bring to the free consultation: of the customers who had an interior detail last season, how many booked another one? Even a rough count and your usual ticket price help put a dollar figure on repeat work.
 
-I’ll write up what I find and where I’d start. If that would help with planning the next slow week at {company}, pick a time for the free audit here: {booking_link}
+I’ll write up what I find and where I’d start. If that would help with planning the next slow week at {company}, pick a time for the free consultation here: {booking_link}
 
 {signature}`,
   },
@@ -116,7 +111,7 @@ I’ll write up what I find and where I’d start. If that would help with plann
     subject: "past customers at {company}",
     body: `Hi {first_name},
 
-I’ll leave the free audit offer with you. If you’re weighing a promotion to fill the bays, I can help you compare it with inviting past customers back. You’ll have a written recommendation based on your own bookings.
+I’ll leave the free consultation offer with you. If you’re weighing a promotion to fill the bays, I can help you compare it with inviting past customers back. You’ll have a written recommendation based on your own bookings.
 
 Reply here if you’d like to work through it together.
 
@@ -139,9 +134,9 @@ export const AFTER_CALL_TEMPLATES: Record<Track, EmailTemplate> = {
 
 Just tried calling {company}. Figured you were out on a job, which is actually why I called.
 
-When nobody can pick up, most homeowners don't leave a voicemail. They call the next company. I'm {my_name} with {business}, and I do a free 15-minute audit that shows how many of those calls, and unanswered quotes, {company} is losing and what they're worth.
+When nobody can pick up, most homeowners don't leave a voicemail. They call the next company. I'm {my_name} with {business}, and I put together a short breakdown of how many of those calls, and unanswered quotes, {company} is likely losing and what they're worth.
 
-Want me to send a couple of times?
+Mind if I send it over?
 
 {signature}`,
   },
@@ -149,7 +144,7 @@ Want me to send a couple of times?
     subject: "past customers at {company}",
     body: `Hi {first_name},
 
-I just tried calling about a free audit for {company}. We look at where bookings come from, how customers rebook and how much time the shop spends filling openings by hand.
+I just tried calling about a free consultation for {company}. We look at where bookings come from, how customers rebook and how much time the shop spends filling openings by hand.
 
 After a 15-minute call, I send you a short report with the first change I’d make and what it could be worth. Interested? Reply here and I’ll send my calendar.
 
@@ -190,6 +185,13 @@ export function greetName(name: string, company: string): string {
   return first ? first.charAt(0).toUpperCase() + first.slice(1) : "there";
 }
 
+/** "fence company owners" etc. from the company name, so the email names their trade. */
+export function ownersOf(company: string): string {
+  const t = company.toLowerCase();
+  const m: [RegExp, string][] = [[/fenc/, "fence company owners"], [/roof/, "roofers"], [/hvac|heating|\bair\b|cooling/, "HVAC owners"], [/plumb/, "plumbers"], [/landscap|lawn/, "landscapers"], [/concrete/, "concrete contractors"], [/pest/, "pest control owners"], [/electric/, "electricians"], [/paint/, "painters"], [/deck/, "deck builders"], [/pool/, "pool contractors"]];
+  return m.find(([r]) => r.test(t))?.[1] ?? "contractors";
+}
+
 /** City from "City, ST" (or the whole thing when there's no comma). */
 export const cityOf = (location = "") => location.split(",")[0].trim();
 
@@ -198,6 +200,7 @@ export function mergeFor(c: { name: string; company: string; location?: string }
     first_name: greetName(c.name, c.company),
     company: (c.company || c.name || "your company").trim(),
     city: cityOf(c.location) || "your area",
+    owners: ownersOf(c.company || c.name || ""),
     my_name: ws.ownerFirstName || "Sam",
     business: ws.businessName,
     booking_link: ws.bookingLink,

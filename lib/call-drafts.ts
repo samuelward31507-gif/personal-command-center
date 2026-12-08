@@ -38,29 +38,29 @@ export function buildDraft(kind: DraftKind, i: DraftInput): { subject?: string; 
   const pain = sentence(i.pain);
   switch (kind) {
     case "info_text":
-      return { body: `Hey${name}, it's ${i.me}, we just talked.${pain} On a free 15-min audit I'll find where ${co} is losing jobs and what I'd fix first, and you keep the list either way. Tomorrow morning or afternoon? Or grab a time here: ${i.bookingLink}` };
+      return { body: `Hey${name}, it's ${i.me}, we just talked.${pain} On a free 15-min consultation I'll find where ${co} is losing jobs and what I'd fix first, and you keep the list either way. Tomorrow morning or afternoon? Or grab a time here: ${i.bookingLink}` };
     case "info_dm":
-      return { body: `Hey${name}, ${i.me} from the call earlier, sending this so you have my info.${pain} Quick version: a free 15-min audit of where ${co} is losing jobs, and you keep the findings either way. Morning or afternoon tomorrow, or grab a time here: ${i.bookingLink}` };
+      return { body: `Hey${name}, ${i.me} from the call earlier, sending this so you have my info.${pain} Quick version: a free 15-min consultation of where ${co} is losing jobs, and you keep the findings either way. Morning or afternoon tomorrow, or grab a time here: ${i.bookingLink}` };
     case "info_email":
       return { subject: `The estimate request we discussed`, body: `Hi${name},
 
-Thanks for the call.${pain} I’d like to offer ${displayCompany(co) || co} a free audit. We’ll spend 15 minutes looking at how many requests turn into estimates, how many estimates turn into jobs and where follow-up might pay off.
+Thanks for the call.${pain} I’d like to offer ${displayCompany(co) || co} a free consultation. We’ll spend 15 minutes looking at how many requests turn into estimates, how many estimates turn into jobs and where follow-up might pay off.
 
-I’ll send you a short report with the estimated dollar impact and the first fix I’d make. You can book the audit here: ${i.bookingLink}
+I’ll send you a short report with the estimated dollar impact and the first fix I’d make. You can book the consultation here: ${i.bookingLink}
 
 ${i.me}
 Cinder Revenue Company` };
     case "info_email_time":
       return { subject: "After-hours calls", body: `Hi${name},
 
-Thanks for talking today.${pain} My free audit would start with the work that follows you home: returning calls, finding estimate times and chasing payments.
+Thanks for talking today.${pain} My free consultation would start with the work that follows you home: returning calls, finding estimate times and chasing payments.
 
-In 15 minutes we can walk through a typical week. I’ll send you a written plan showing what takes the most time and what I’d change first. Pick a time for the audit here: ${i.bookingLink}
+In 15 minutes we can walk through a typical week. I’ll send you a written plan showing what takes the most time and what I’d change first. Pick a time for the consultation here: ${i.bookingLink}
 
 ${i.me}
 Cinder Revenue Company` };
     case "followup_text":
-      return { body: `Hey${name}, Sam with Cinder. Still happy to do that free 15-min audit for ${displayCompany(co) || co}: where leads and quotes slip, and what I'd fix first. Morning or afternoon tomorrow?` };
+      return { body: `Hey${name}, Sam with Cinder. Still happy to do that free 15-min consultation for ${displayCompany(co) || co}: where leads and quotes slip, and what I'd fix first. Morning or afternoon tomorrow?` };
     case "stay_in_touch":
       return { body: `Appreciate you taking the call${name ? "," + name : ""}. If you ever need help with anything tech, like your website, Google reviews or getting back to leads faster, just text me. ${i.me}, Cinder` };
   }
