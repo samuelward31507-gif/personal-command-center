@@ -14,7 +14,7 @@ export const RISK = "The consultation is free and the findings are yours either 
 export const GATEKEEPER = "Owners only. If a receptionist or office person answers: \"Oh no worries, I'll catch him another time. Thanks!\" Hang up, log Gatekeeper, next dial.";
 
 export const VOICEMAIL: Record<Track, string> = {
-  septic: "Hey {first}, Sam with Cinder, about getting past customers back in for pump-outs. 205-837-0211. Again, 205-837-0211.",
+  septic: "Hey {first}, Sam with Cinder. I just called and got voicemail, which is actually why I'm calling. Homeowners with a backed-up tank don't wait, they call the next number. Quick idea to catch those. 205-837-0211. Again, 205-837-0211.",
   generator: "Hey {first}, Sam with Cinder, about the calls that pile up after an outage. 205-837-0211. Again, 205-837-0211.",
   trades: "Hey {first}, Sam with Cinder, about the quotes that go quiet after you send them. 205-837-0211. Again, 205-837-0211.",
   detailing: "Hey {first}, Sam with Cinder. Quick one about getting your past customers back in without you chasing them. Give me a call at 205-837-0211. Talk soon.",
@@ -183,18 +183,18 @@ export const SCRIPTS: Record<Track, Script> = {
     // have one, the money is customers they already earned, and it costs nothing in ads. Missed emergency calls are side two.
     open: "Hey, uh... it's just Sam with Cinder. Could you possibly help me out for a moment?",
     dig: CONFUSED_DIG,
-    pitch: "I'm not sure you're even the right person... but I'm trying to reach the owner. Is that you, or someone else? ... (they say it's them) Okay. Honestly, the reason I'm calling... I help septic companies get more pump-outs from customers they already have... without spending a dollar on ads. Quick question... when someone's tank is due again in 3 or 4 years, does anything remind them it's time... or do you just wait for them to call?",
+    pitch: "I'm not sure you're even the right person... but I'm trying to reach the owner. Is that you, or someone else? ... (they say it's them) Okay. Honestly, the reason I'm calling... I help septic companies catch the emergency calls that come in while they're out on a pump... without spending a dollar on ads. Quick question... when someone's tank backs up and they call while you're in the field, what usually happens to that call?",
     sides: [
-      { id: "quotes", label: "No pump-out reminders", key: "q", tier: "the free consultation",
+      { id: "calls", label: "Missed emergency calls", key: "m", tier: "the free consultation",
+        probe: ["When a tank backs up and they call while you're out on a pump, what happens to that call?", "Do they usually leave a voicemail, or just call the next guy?"],
+        mirror: "Then the math, slowly: \"Hm. A backed-up septic doesn't wait, they just call the next number on Google. So if even three of those a month went to someone else... pump, repair, sometimes a whole new system... that's a few grand a month walking. Crazy, or about right?\" If they got your call on voicemail first: \"Honestly, that's how I found it... I called you an hour ago and got voicemail.\"",
+        fix: "That's what I'd fix for {company}: every missed call gets a text back in seconds, so they book with you instead of the next number on Google.",
+        close: "Would you be opposed to me walking you through how that'd look for {company}... 15 minutes, later today or first thing tomorrow?",
+      },
+      { id: "quotes", label: "Pump-out reminders (upsell)", key: "q", tier: "the free consultation",
         probe: ["Roughly how many customers have you pumped over the last few years?", "And what's a normal pump-out run you, ballpark?"],
         mirror: "Then the math, slowly: \"Hm. So if you've got a thousand past customers on a 4-year cycle, about 20 a month are due right now. If even half of those forget, or call whoever's on top of Google... at five hundred a pump, that's five grand a month walking. Does that sound crazy, or about right?\"",
         fix: "That's exactly what I'd set up for {company}: every past customer gets a text when they're due, they reply to book, and it fills your slow weeks.",
-        close: "Would you be opposed to me walking you through how that'd look for {company}... 15 minutes, later today or first thing tomorrow?",
-      },
-      { id: "calls", label: "Missed emergency calls", key: "m", tier: "the free consultation",
-        probe: ["When a tank backs up and they call while you're out on a pump, what happens to that call?", "Do they usually leave a voicemail, or just call the next guy?"],
-        mirror: "Then the math, slowly: \"Hm. A backed-up septic doesn't wait. So if even two of those a month went to someone else... pump plus repair, that's a couple grand walking.\"",
-        fix: "That's what I'd fix for {company}: every missed call gets a text back in seconds, so they book with you instead of the next number on Google.",
         close: "Would you be opposed to me walking you through how that'd look for {company}... 15 minutes, later today or first thing tomorrow?",
       },
     ],
