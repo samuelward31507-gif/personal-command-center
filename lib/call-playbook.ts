@@ -2,7 +2,7 @@
 // business loses jobs, then a custom build priced to that business. Open, dig, pitch, what they get, price, objections. Pure: no I/O.
 // Current offer: the free audit and custom quote on site/pricing.html.
 
-export type Track = "trades" | "generator" | "detailing";
+export type Track = "trades" | "generator" | "detailing" | "septic";
 export type Objection = { id: string; label: string; key: string; say: string; then?: string };
 
 /** The soft ask: assume the meeting, ask about logistics. Never "are you interested" or "would you be open to". */
@@ -14,6 +14,7 @@ export const RISK = "The consultation is free and the findings are yours either 
 export const GATEKEEPER = "Owners only. If a receptionist or office person answers: \"Oh no worries, I'll catch him another time. Thanks!\" Hang up, log Gatekeeper, next dial.";
 
 export const VOICEMAIL: Record<Track, string> = {
+  septic: "Hey {first}, Sam with Cinder, about getting past customers back in for pump-outs. 205-837-0211. Again, 205-837-0211.",
   generator: "Hey {first}, Sam with Cinder, about the calls that pile up after an outage. 205-837-0211. Again, 205-837-0211.",
   trades: "Hey {first}, Sam with Cinder, about the quotes that go quiet after you send them. 205-837-0211. Again, 205-837-0211.",
   detailing: "Hey {first}, Sam with Cinder. Quick one about getting your past customers back in without you chasing them. Give me a call at 205-837-0211. Talk soon.",
@@ -176,6 +177,34 @@ export const SCRIPTS: Record<Track, Script> = {
     guarantee: AUDIT_GETS,
     price: AUDIT_PRICE,
     objections: GENERATOR_OBJECTIONS,
+  },
+  septic: {
+    // Dec 8 2026: the easiest gap to find on a call is the pump-out reminder. Every owner knows in one second whether they
+    // have one, the money is customers they already earned, and it costs nothing in ads. Missed emergency calls are side two.
+    open: "Hey, uh... it's just Sam with Cinder. Could you possibly help me out for a moment?",
+    dig: CONFUSED_DIG,
+    pitch: "I'm not sure you're even the right person... but I'm trying to reach the owner. Is that you, or someone else? ... (they say it's them) Okay. Honestly, the reason I'm calling... I help septic companies get more pump-outs from customers they already have... without spending a dollar on ads. Quick question... when someone's tank is due again in 3 or 4 years, does anything remind them it's time... or do you just wait for them to call?",
+    sides: [
+      { id: "quotes", label: "No pump-out reminders", key: "q", tier: "the free consultation",
+        probe: ["Roughly how many customers have you pumped over the last few years?", "And what's a normal pump-out run you, ballpark?"],
+        mirror: "Then the math, slowly: \"Hm. So if you've got a thousand past customers on a 4-year cycle, about 20 a month are due right now. If even half of those forget, or call whoever's on top of Google... at five hundred a pump, that's five grand a month walking. Does that sound crazy, or about right?\"",
+        fix: "That's exactly what I'd set up for {company}: every past customer gets a text when they're due, they reply to book, and it fills your slow weeks.",
+        close: "Would you be opposed to me walking you through how that'd look for {company}... 15 minutes, later today or first thing tomorrow?",
+      },
+      { id: "calls", label: "Missed emergency calls", key: "m", tier: "the free consultation",
+        probe: ["When a tank backs up and they call while you're out on a pump, what happens to that call?", "Do they usually leave a voicemail, or just call the next guy?"],
+        mirror: "Then the math, slowly: \"Hm. A backed-up septic doesn't wait. So if even two of those a month went to someone else... pump plus repair, that's a couple grand walking.\"",
+        fix: "That's what I'd fix for {company}: every missed call gets a text back in seconds, so they book with you instead of the next number on Google.",
+        close: "Would you be opposed to me walking you through how that'd look for {company}... 15 minutes, later today or first thing tomorrow?",
+      },
+    ],
+    close: "Would you be opposed to me walking you through how that'd look for {company}... 15 minutes, later today or first thing tomorrow?",
+    guarantee: AUDIT_GETS,
+    price: AUDIT_PRICE,
+    objections: [
+      ...FENCE_OBJECTIONS.filter(o => o.id !== "answer-all"),
+      { id: "remind", label: "We already send reminders", key: "a", say: "Oh nice, most don't. How's that working... do you send them yourself, or does it go out on its own? ... And how many actually book off it?", then: "If it's manual or a postcard: that's the gap. Then the close." },
+    ],
   },
   detailing: confused({
     gaps: "how you guys handle calls, texts and past customers... that could be causing you to lose bookings without even knowing it",
