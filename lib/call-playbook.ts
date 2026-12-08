@@ -191,7 +191,7 @@ export const SCRIPTS: Record<Track, Script> = {
 /** Fill {first}, {price}, {owners} and {company} placeholders. Missing first name reads naturally ("Hey, is this the owner?"). */
 export function fillLine(line: string, track: Track, first?: string | null, lead?: { niche?: string | null; company?: string | null }): string {
   const f = (first ?? "").trim();
-  const owners = /generator/i.test(lead?.niche ?? "") ? "generator dealers" : /fenc/i.test(lead?.niche ?? "") ? "fence owners" : "contractors";
+  const owners = /generator/i.test(lead?.niche ?? "") ? "generator dealers" : /septic/i.test(lead?.niche ?? "") ? "septic companies" : /fenc/i.test(lead?.niche ?? "") ? "fence owners" : "contractors";
   return line
     .replace("is this {first}?", f ? `is this ${f}?` : "is this the owner?")
     .replace("Hey {first},", f ? `Hey ${f},` : "Hey,")

@@ -24,10 +24,11 @@ const NOT_INSTALLER = /\b(supply|supplies|lumber|wholesale|rental|rentals|distri
 const SOCIAL = /facebook\.com|instagram\.com|yelp\.com|business\.site|sites\.google|linktr\.ee/i;
 
 /** Which Cinder niche a search belongs to. */
-export type Niche = "Fence" | "Standby generators" | "";
+export type Niche = "Fence" | "Standby generators" | "Septic" | "";
 export function nicheOf(trade: string): Niche {
   if (/fenc/i.test(trade)) return "Fence";
   if (/generat|generac|kohler|standby/i.test(trade)) return "Standby generators";
+  if (/septic/i.test(trade)) return "Septic";
   return "";
 }
 
