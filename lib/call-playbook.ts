@@ -14,7 +14,7 @@ export const RISK = "The consultation is free and the findings are yours either 
 export const GATEKEEPER = "Owners only. If a receptionist or office person answers: \"Oh no worries, I'll catch him another time. Thanks!\" Hang up, log Gatekeeper, next dial.";
 
 export const VOICEMAIL: Record<Track, string> = {
-  septic: "Hey {first}, Sam with Cinder. I just called and got voicemail, which is actually why I'm calling. Homeowners with a backed-up tank don't wait, they call the next number. Quick idea to catch those. 205-837-0211. Again, 205-837-0211.",
+  septic: "Hey {first}, Sam with Cinder. Quick idea to get the scheduling and billing off your plate at night. 205-837-0211. Again, 205-837-0211.",
   generator: "Hey {first}, Sam with Cinder, about the calls that pile up after an outage. 205-837-0211. Again, 205-837-0211.",
   trades: "Hey {first}, Sam with Cinder, about the quotes that go quiet after you send them. 205-837-0211. Again, 205-837-0211.",
   detailing: "Hey {first}, Sam with Cinder. Quick one about getting your past customers back in without you chasing them. Give me a call at 205-837-0211. Talk soon.",
@@ -179,31 +179,31 @@ export const SCRIPTS: Record<Track, Script> = {
     objections: GENERATOR_OBJECTIONS,
   },
   septic: {
-    // Dec 8 2026: the easiest gap to find on a call is the pump-out reminder. Every owner knows in one second whether they
-    // have one, the money is customers they already earned, and it costs nothing in ads. Missed emergency calls are side two.
+    // Dec 8 2026 v3: owners don't care about missed calls or speed. What they feel is the office: scheduling, who's due,
+    // invoices and paperwork done at night from memory or notecards. One easy question finds it; the ask is to SEE it.
     open: "Hey, uh... it's just Sam with Cinder. Could you possibly help me out for a moment?",
     dig: CONFUSED_DIG,
-    pitch: "I'm not sure you're even the right person... but I'm trying to reach the owner. Is that you, or someone else? ... (they say it's them) Okay. Honestly, the reason I'm calling... I help septic companies catch the emergency calls that come in while they're out on a pump... without spending a dollar on ads. Quick question... when someone's tank backs up and they call while you're in the field, what usually happens to that call?",
+    pitch: "I'm not sure you're even the right person... but I'm trying to reach the owner. Is that you, or someone else? ... (they say it's them) Okay. Honestly, the reason I'm calling... I work with a few septic guys and the thing I keep hearing is the truck isn't the hard part... it's everything after... scheduling, who's due, invoices, all the stuff you end up doing at night. Not sure that's even you... how are you keeping track of all that right now... software, or more of a notebook-and-memory thing?",
     sides: [
-      { id: "calls", label: "Missed emergency calls", key: "m", tier: "the free consultation",
-        probe: ["When a tank backs up and they call while you're out on a pump, what happens to that call?", "Do they usually leave a voicemail, or just call the next guy?"],
-        mirror: "Then the math, slowly: \"Hm. A backed-up septic doesn't wait, they just call the next number on Google. So if even three of those a month went to someone else... pump, repair, sometimes a whole new system... that's a few grand a month walking. Crazy, or about right?\" If they got your call on voicemail first: \"Honestly, that's how I found it... I called you an hour ago and got voicemail.\"",
-        fix: "That's what I'd fix for {company}: every missed call gets a text back in seconds, so they book with you instead of the next number on Google.",
-        close: "Would you be opposed to me walking you through how that'd look for {company}... 15 minutes, later today or first thing tomorrow?",
+      { id: "quotes", label: "Notebook / memory / spouse does it", key: "q", tier: "the free consultation",
+        probe: ["Who ends up doing the office side... you, or your wife, or someone else?", "Roughly how many hours a week go into that... scheduling, calling people back, billing?"],
+        mirror: "Then slowly: \"Hm. So that's like a whole extra day a week... at night, after you've been on the truck. And nobody's calling past customers when they're due, right? Does that sound about right?\"",
+        fix: "That's what I set up for {company}: jobs book themselves into the calendar, past customers get a text when they're due and reply to book, and invoices go out from your phone when the job's done. I set it up and run it, you don't learn any software.",
+        close: "Would you be opposed to me showing you what that'd look like with your actual customers... 15 minutes, later today or first thing tomorrow?",
       },
-      { id: "quotes", label: "Pump-out reminders (upsell)", key: "q", tier: "the free consultation",
-        probe: ["Roughly how many customers have you pumped over the last few years?", "And what's a normal pump-out run you, ballpark?"],
-        mirror: "Then the math, slowly: \"Hm. So if you've got a thousand past customers on a 4-year cycle, about 20 a month are due right now. If even half of those forget, or call whoever's on top of Google... at five hundred a pump, that's five grand a month walking. Does that sound crazy, or about right?\"",
-        fix: "That's exactly what I'd set up for {company}: every past customer gets a text when they're due, they reply to book, and it fills your slow weeks.",
-        close: "Would you be opposed to me walking you through how that'd look for {company}... 15 minutes, later today or first thing tomorrow?",
+      { id: "calls", label: "Already has software", key: "m", tier: "the free consultation",
+        probe: ["Oh nice, which one? ... How's it working?", "Is it actually texting people when they're due, or is that still on you?"],
+        mirror: "Then slowly: \"Hm. Most guys I talk to pay for it and use like 20% of it, because nobody had time to set it up. Is that kind of you, or are you using all of it?\"",
+        fix: "That's what I do for {company}: keep what you've got, and I set up the parts you're paying for and not using... the due-date texts, the follow-ups, the booking.",
+        close: "Would you be opposed to me showing you what that'd look like... 15 minutes, later today or first thing tomorrow?",
       },
     ],
-    close: "Would you be opposed to me walking you through how that'd look for {company}... 15 minutes, later today or first thing tomorrow?",
+    close: "Would you be opposed to me showing you what that'd look like with your actual customers... 15 minutes, later today or first thing tomorrow?",
     guarantee: AUDIT_GETS,
     price: AUDIT_PRICE,
     objections: [
-      ...FENCE_OBJECTIONS.filter(o => o.id !== "answer-all"),
-      { id: "remind", label: "We already send reminders", key: "a", say: "Oh nice, most don't. How's that working... do you send them yourself, or does it go out on its own? ... And how many actually book off it?", then: "If it's manual or a postcard: that's the gap. Then the close." },
+      ...FENCE_OBJECTIONS.filter(o => !["answer-all", "software"].includes(o.id)),
+      { id: "booked", label: "We're booked out / plenty of work", key: "a", say: "Yeah, that's usually who I talk to. This isn't more work... it's less office time on the work you already have. How many nights a week are you doing paperwork?", then: "Let them answer, then the close." },
     ],
   },
   detailing: confused({
