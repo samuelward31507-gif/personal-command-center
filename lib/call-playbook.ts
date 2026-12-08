@@ -96,7 +96,7 @@ function confused(o: { gaps: string; usual: string; callsLabel: string; callsQ: 
   return {
     open: "Hey, uh... it's just Sam with Cinder. Could you possibly help me out for a moment?",
     dig: CONFUSED_DIG,
-    pitch: `I'm not sure you're even the right person... but I'm trying to reach whoever handles ${o.gaps.split('...')[0].replace(/^how you guys handle /, 'the ').trim()} over there. Would that be you? ... (they say yes) Okay. Most owners I talk to lose jobs one of two ways. Either a customer calls while they're on a job and calls the next company... or a quote goes out and they never hear back. Which one hits you more?`,
+    pitch: `I'm not sure you're even the right person... but I'm trying to reach whoever handles ${o.gaps.split('...')[0].replace(/^how you guys handle /, 'the ').trim()} over there. Would that be you? ... (they say yes) Okay. Most owners I talk to are losing a couple of jobs a month and don't even know it... quick question, when a call comes in and you're out on a job, what usually happens to it?`,
     sides: [
       { id: "calls", label: o.callsLabel, key: "m", tier: "the free audit", probe: o.callsQ, mirror: "Then do the math out loud, slowly: " + o.callsMath, fix: "That's what the audit looks at. You keep the list either way.", close: CONFUSED_CLOSE },
       { id: "quotes", label: o.quotesLabel ?? "Quotes going quiet", key: "q", tier: "the free audit", probe: o.quotesQ, mirror: "Then do the math out loud, slowly: " + o.quotesMath, fix: "That's what the audit looks at. You keep the list either way.", close: CONFUSED_CLOSE },
@@ -117,7 +117,7 @@ export const SCRIPTS: Record<Track, Script> = {
       "\"And your email for the invite?\"",
       "\"Cool, I'll send that over now. Talk to you then.\" Log their quotes a month and average job in the notes. It's how you'll price the build.",
     ],
-    pitch: "I'm not sure you're even the right person... but I'm trying to reach whoever handles the calls and quotes over there. Would that be you? ... (they say yes) Okay. I work with fence companies, and most owners tell me they lose jobs one of two ways. Either a homeowner calls while they're on a job and calls the next company... or they send a quote and never hear back. Which one hits you more?",
+    pitch: "I'm not sure you're even the right person... but I'm trying to reach whoever handles the calls and quotes over there. Would that be you? ... (they say yes) Okay. Most fence companies I talk to are losing a couple of $5,000 jobs a month and don't even know it... quick question, when a call comes in and you're out on a job, what usually happens to it?",
     sides: [
       { id: "calls", label: "Calls while on a job", key: "m", tier: "the free audit",
         probe: [
