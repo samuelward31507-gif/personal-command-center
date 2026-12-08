@@ -6,7 +6,7 @@ export type Track = "trades" | "generator" | "detailing";
 export type Objection = { id: string; label: string; key: string; say: string; then?: string };
 
 /** The soft ask: assume the meeting, ask about logistics. Never "are you interested" or "would you be open to". */
-export const CLOSE = "Easiest thing is a free 15-minute consultation. You leave knowing where you're losing jobs, whether you work with me or not. Are you more of a morning or afternoon guy? ... Cool, tomorrow at 10 or Wednesday at 2?";
+export const CLOSE = "Easiest thing is a free 15-minute consultation. You leave knowing where you're losing jobs, whether you work with me or not. Are you more of a morning or afternoon guy? ... Cool, later today, or first thing tomorrow?";
 
 export const RISK = "The consultation is free and the findings are yours either way. There’s no obligation to buy.";
 
@@ -23,7 +23,7 @@ export const HIRING_VOICEMAIL = "Hey {first}, Sam with Cinder. Saw you're hiring
 
 const SHARED: Objection[] = [
   { id: "busy", label: "Busy, call back", key: "b", say: "No worries. When's a better time to catch you, morning or afternoon?", then: "Log Busy, call back with the time they gave." },
-  { id: "info", label: "Send me info", key: "i", say: "Happy to. Honestly though, a PDF can't tell you where your shop is losing jobs. The consultation's free and takes 15 minutes. Tomorrow at 10 or Wednesday at 2?", then: "Send the info email from Call mode while you're on the line, then: \"If it looks useful, are you a morning or afternoon guy for the consultation?\"" },
+  { id: "info", label: "Send me info", key: "i", say: "Happy to. Honestly though, a PDF can't tell you where your shop is losing jobs. The consultation's free and takes 15 minutes. Later today, or first thing tomorrow?", then: "Send the info email from Call mode while you're on the line, then: \"If it looks useful, are you a morning or afternoon guy for the consultation?\"" },
   { id: "not-interested", label: "Not interested", key: "x", say: "No worries. Just out of curiosity... is that because things are running tight already, or just bad timing?", then: "One try only. If it's a real no: \"All good, appreciate you, man.\" Next dial." },
   { id: "price", label: "How much?", key: "$", say: "{price}", then: "Ask: \"What's an average job worth to you?\" Log it, it's how you'll price the build. Then book the consultation." },
   { id: "expensive", label: "Too expensive", key: "e", say: "The consultation's free, so there's nothing to be expensive yet. If we find something worth fixing, I price it off what one extra job is worth to you, and you see the number before anything starts.", then: "Then the close." },
@@ -34,7 +34,7 @@ const SHARED: Objection[] = [
 
 // Sam's fence and generator scripts (Nov 19 2026). "busy" is shared.
 const BUSY = SHARED[0];
-const THINK: Objection = { id: "think", label: "Let me think about it", key: "t", say: "Of course. What's the one thing you'd want to be sure of first?", then: "Answer that one thing, then: \"The consultation's free and you keep the list. 15 minutes, tomorrow or Friday?\"" };
+const THINK: Objection = { id: "think", label: "Let me think about it", key: "t", say: "Of course. What's the one thing you'd want to be sure of first?", then: "Answer that one thing, then: \"The consultation's free and you keep the list. 15 minutes, later today or first thing tomorrow?\"" };
 // Dec 2 2026: confused-tone script. Slow, low, a little unsure. Never excited.
 const FENCE_OBJECTIONS: Objection[] = [
   BUSY,
