@@ -14,15 +14,19 @@ export const STEP_GAP_DAYS: Record<"follow_up" | "breakup", number> = { follow_u
    50–125 words with 50–75 replying best, 2–3 short paragraphs, a short specific subject (2–4 words, no selling),
    a first line about them, one easy yes/no ask, plain text, no link in email 1. The first email carries most replies. */
 export const DEFAULT_TEMPLATES: Record<EmailStep, EmailTemplate> = {
+  // Dec 8 2026 rewrite: lead with the pain they feel on a job site, put a dollar figure on it, one easy ask.
+  // Subject unchanged so follow-ups stay in the same thread as intros already sent.
   intro: {
     subject: "{company} quotes",
     body: `Hi {first_name},
 
-Quick question: when someone in {city} asks {company} for a quote and then goes quiet, does anyone follow up?
+When a call comes into {company} while your crew is out on a job, what usually happens to it?
 
-Usually the honest answer is "not really," and those jobs go to whoever did. I do a free 15-minute audit that shows where that's happening for you and what it's worth.
+Most contractors I talk to lose 2 or 3 jobs a month that way, because homeowners don't leave voicemails, they call the next company. Add the quotes that go out and never get chased, and it's often $10k+ a month nobody sees.
 
-Open to it?
+I do a free 15-minute audit that shows where that's happening at {company} and what it's worth. You keep the numbers either way.
+
+Worth a look?
 
 {signature}`,
   },
@@ -30,9 +34,15 @@ Open to it?
     subject: "{company} quotes",
     body: `Hi {first_name},
 
-One number worth knowing: how many quotes {company} sent last month that never got a yes or a no. Every one of those is a job someone already asked you for.
+Quick math most owners never run:
 
-The audit finds that number with you in 15 minutes, free. Here's my calendar if it helps: {booking_link}
+calls a week x % you miss x close rate x average job
+
+For a typical 2-crew shop it lands around $10k to $15k a month going to the next company, before counting quotes nobody followed up on.
+
+The audit runs that number with your real figures in 15 minutes. If it's small, great, now you know. If it isn't, you'll know exactly where to start.
+
+Here's my calendar: {booking_link}
 
 {signature}`,
   },
@@ -40,7 +50,15 @@ The audit finds that number with you in 15 minutes, free. Here's my calendar if 
     subject: "{company} quotes",
     body: `Hi {first_name},
 
-I'll stop here so I'm not filling your inbox. If quotes going quiet or missed calls ever start costing {company} jobs, just reply "audit" and I'll send a time.
+I'll stop after this one.
+
+If any of these sound familiar at {company}, the audit is worth 15 minutes:
+
+- calls going to voicemail while you're on a job
+- quotes sent with no follow-up
+- paying per lead and still chasing people
+
+Just reply "audit" and I'll send two times. If not, no worries, and good luck with the season.
 
 {signature}`,
   },
@@ -119,11 +137,11 @@ export const AFTER_CALL_TEMPLATES: Record<Track, EmailTemplate> = {
     subject: "{company} quotes",
     body: `Hi {first_name},
 
-Just tried calling {company}. Figured you were out on a job.
+Just tried calling {company}. Figured you were out on a job, which is actually why I called.
 
-I'm {my_name} with {business}. I do a free 15-minute audit for contractors: we follow one lead from the first call to the paid invoice and find where jobs slip away, like missed calls, quotes nobody chased or slow replies. You keep the notes either way.
+When nobody can pick up, most homeowners don't leave a voicemail. They call the next company. I'm {my_name} with {business}, and I do a free 15-minute audit that shows how many of those calls, and unanswered quotes, {company} is losing and what they're worth.
 
-Want me to send a couple of times that work?
+Want me to send a couple of times?
 
 {signature}`,
   },
