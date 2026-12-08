@@ -36,6 +36,11 @@ const SHARED: Objection[] = [
 const BUSY = SHARED[0];
 const THINK: Objection = { id: "think", label: "Let me think about it", key: "t", say: "Of course. What's the one thing you'd want to be sure of first?", then: "Answer that one thing, then: \"The consultation's free and you keep the list. 15 minutes, later today or first thing tomorrow?\"" };
 // Dec 2 2026: confused-tone script. Slow, low, a little unsure. Never excited.
+const VENDOR_OBJECTIONS: Objection[] = [
+  { id: "per-lead", label: "We pay per lead (Angi, Local Splash)", key: "l", say: "Got it. How much are you paying per lead... and how many of those turn out to be junk? ... So you're paying for calls you'd get anyway, plus time fighting the bad ones. I'd run alongside it for 30 days so you see the numbers before you cancel anything.", then: "Do the math out loud: leads a month x price. Then the close." },
+  { id: "owner", label: "Need to ask the owner", key: "o", say: "Totally. Easier if they're on the 15 minutes, then you don't have to explain it. When are they free... later today or first thing tomorrow?", then: "Book it with both of them on the invite." },
+  { id: "contract", label: "We're in a contract", key: "k", say: "Makes sense. When's it up? ... We can run side by side for 30 days, so you have real numbers before it renews.", then: "Log the renewal date in notes, then the close." },
+];
 const FENCE_OBJECTIONS: Objection[] = [
   BUSY,
   { id: "answer-all", label: "We answer every call", key: "a", say: "Oh nice, most guys don't. What about quotes, how many go quiet on you?", then: "Let them answer, then do the math out loud and go to the consultation ask." },
@@ -45,6 +50,7 @@ const FENCE_OBJECTIONS: Objection[] = [
   { id: "not-interested", label: "Not interested", key: "x", say: "No worries. Just out of curiosity... is that because things are running tight already, or just bad timing?", then: "One try only. If it's a real no: \"All good, appreciate you, man.\" Next dial." },
   { id: "price", label: "How much?", key: "$", say: "{price} Would you be opposed to the 15 minutes first, so you know if there's even anything worth fixing?" },
   { id: "software", label: "We use Jobber", key: "s", say: "Oh good, keep it. The consultation just looks at what happens around it... calls that never make it in, and quotes that sit there after they go out." },
+  ...VENDOR_OBJECTIONS,
   THINK,
 ];
 const GENERATOR_OBJECTIONS: Objection[] = [
@@ -56,6 +62,7 @@ const GENERATOR_OBJECTIONS: Objection[] = [
   { id: "software", label: "We use Jobber", key: "s", say: "Good, keep it. The consultation looks at what happens around it: outage calls that never make it in, and install quotes that sit there after they go out." },
   { id: "enough-work", label: "We're booked out", key: "w", say: "Then follow-up matters most. Booked-out dealers lose big quotes to whoever checks in next. The consultation shows you how many." },
   { id: "catch", label: "What's the catch?", key: "r", say: "No catch. 15 minutes, you get the list either way. I only make money if you want something fixed, and that's your call after." },
+  ...VENDOR_OBJECTIONS,
   THINK,
 ];
 
@@ -129,7 +136,7 @@ export const SCRIPTS: Record<Track, Script> = {
         ],
         mirror: "Then the math, slowly: \"Hm. Most homeowners don't leave voicemails, they just call the next shop. So if even two of those a month were five-grand jobs... that's ten grand a month walking. Does that sound crazy, or about right?\"",
         fix: "That's exactly what I put together for {company}: what happens to the calls you miss, what they're worth, and where you rank on Google against the top 3 shops near you.",
-        close: "Would you be opposed to me walking you through what I found... 15 minutes, today at 2 or 4? Worst case, you get a free breakdown of your business.",
+        close: "Would you be opposed to me walking you through what I found... 15 minutes, later today or first thing tomorrow? Worst case, you get a free breakdown of your business.",
       },
       { id: "quotes", label: "Quotes going quiet", key: "q", tier: "the free breakdown",
         probe: [
@@ -138,23 +145,38 @@ export const SCRIPTS: Record<Track, Script> = {
         ],
         mirror: "Then the math, slowly: \"Hm. So if even two of those quiet quotes closed at five grand each... that's ten grand a month just sitting there. Does that sound crazy, or about right?\"",
         fix: "That's exactly what I put together for {company}: what happens after a quote goes out, what the quiet ones are worth, and where you rank on Google against the top 3 shops near you.",
-        close: "Would you be opposed to me walking you through what I found... 15 minutes, today at 2 or 4? Worst case, you get a free breakdown of your business.",
+        close: "Would you be opposed to me walking you through what I found... 15 minutes, later today or first thing tomorrow? Worst case, you get a free breakdown of your business.",
       },
     ],
-    close: "Would you be opposed to me walking you through what I found... 15 minutes, today at 2 or 4? Worst case, you get a free breakdown of your business.",
+    close: "Would you be opposed to me walking you through what I found... 15 minutes, later today or first thing tomorrow? Worst case, you get a free breakdown of your business.",
     guarantee: AUDIT_GETS,
     price: AUDIT_PRICE,
     objections: FENCE_OBJECTIONS,
   },
-  generator: confused({
-    gaps: "how you guys handle calls and install quotes... that could be causing you to lose installs to other dealers without even knowing it",
-    usual: "calls piling up after an outage and going to voicemail while you're on an install... or big install quotes going out and nobody ever following up, so the homeowner just goes with whoever got back to them first",
-    callsLabel: "Outage rush / missed calls", callsQ: ["Last big outage, what happened to the calls you couldn't get to?", "How long before those people heard back from you?"],
-    callsMath: "\"Hm. So if even two of those callers went with another dealer at around ten grand an install... that's twenty grand just walking.\"",
-    quotesQ: ["How many install quotes go out in a month, roughly?", "And how many of those do you actually hear back on?"],
-    quotesMath: "\"Hm. So if even two of those quiet quotes closed at around ten grand each... that's twenty grand sitting there.\"",
+  generator: {
+    // Dec 8 2026: same opener as trades; the money is big install quotes and the outage rush, not small missed jobs.
+    open: "Hey, uh... it's just Sam with Cinder. Could you possibly help me out for a moment?",
+    dig: CONFUSED_DIG,
+    pitch: "I'm not sure you're even the right person... but I'm trying to reach the owner. Is that you, or someone else? ... (they say it's them) Okay. Honestly, the reason I'm calling... I help generator dealers close a few more installs a month and get hours back off the phone... without spending a dollar more on ads. Not sure it'd even fit you guys... quick question, when a storm hits and the phone blows up, what happens to the calls you can't get to that day? ... If they say they get to all of them: \"Nice. What about quotes? When someone gets a fifteen-grand install quote and says they need to think about it... who follows up, and how often?\"",
+    sides: [
+      { id: "calls", label: "Outage rush / missed calls", key: "m", tier: "the free consultation",
+        probe: ["Last big outage, what happened to the calls you couldn't get to?", "How long before those people heard back from you?"],
+        mirror: "Then the math, slowly: \"Hm. Whoever calls back first usually gets the install. So if even two of those went with another dealer at around twelve grand... that's twenty-four grand walking. Does that sound crazy, or about right?\"",
+        fix: "That's exactly what I put together for {company}: what happens to the calls during a rush, what they're worth, and where you rank on Google against the top dealers near you.",
+        close: "Would you be opposed to me walking you through what I found... 15 minutes, later today or first thing tomorrow? Worst case, you get a free breakdown of your business.",
+      },
+      { id: "quotes", label: "Install quotes going quiet", key: "q", tier: "the free consultation",
+        probe: ["How many install quotes go out in a month, roughly?", "And how many of those do you actually hear back on?"],
+        mirror: "Then the math, slowly: \"Hm. So if three of those quiet quotes a month closed at around twelve grand... that's thirty-six grand sitting there. Even catching one pays for everything. Crazy, or about right?\"",
+        fix: "That's exactly what I put together for {company}: what happens after a quote goes out, what the quiet ones are worth, and how your maintenance renewals get handled.",
+        close: "Would you be opposed to me walking you through what I found... 15 minutes, later today or first thing tomorrow? Worst case, you get a free breakdown of your business.",
+      },
+    ],
+    close: "Would you be opposed to me walking you through what I found... 15 minutes, later today or first thing tomorrow? Worst case, you get a free breakdown of your business.",
+    guarantee: AUDIT_GETS,
+    price: AUDIT_PRICE,
     objections: GENERATOR_OBJECTIONS,
-  }),
+  },
   detailing: confused({
     gaps: "how you guys handle calls, texts and past customers... that could be causing you to lose bookings without even knowing it",
     usual: "calls and texts coming in while you're mid-detail and nobody getting back to them... or past customers who'd rebook but never get reminded, so they just go to whoever's in front of them",

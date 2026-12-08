@@ -188,7 +188,7 @@ export function greetName(name: string, company: string): string {
 /** "fence company owners" etc. from the company name, so the email names their trade. */
 export function ownersOf(company: string): string {
   const t = company.toLowerCase();
-  const m: [RegExp, string][] = [[/fenc/, "fence company owners"], [/roof/, "roofers"], [/hvac|heating|\bair\b|cooling/, "HVAC owners"], [/plumb/, "plumbers"], [/landscap|lawn/, "landscapers"], [/concrete/, "concrete contractors"], [/pest/, "pest control owners"], [/electric/, "electricians"], [/paint/, "painters"], [/deck/, "deck builders"], [/pool/, "pool contractors"]];
+  const m: [RegExp, string][] = [[/generator|generac|standby/, "generator dealers"], [/fenc/, "fence company owners"], [/roof/, "roofers"], [/hvac|heating|\bair\b|cooling/, "HVAC owners"], [/plumb/, "plumbers"], [/landscap|lawn/, "landscapers"], [/concrete/, "concrete contractors"], [/pest/, "pest control owners"], [/electric/, "electricians"], [/paint/, "painters"], [/deck/, "deck builders"], [/pool/, "pool contractors"]];
   return m.find(([r]) => r.test(t))?.[1] ?? "contractors";
 }
 
