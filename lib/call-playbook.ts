@@ -86,7 +86,7 @@ const QUOTES_SIDE = (what: string, demo: string): Side => ({
 });
 
 // Sam, Dec 2 2026: every track uses the confused-tone script. Slow, low, a little unsure, trail off.
-const CONFUSED_CLOSE = "Hm. I do a free 15-minute audit that shows if anything's slipping. You keep the list either way. Would you be opposed to that... Tuesday at 10 or Wednesday at 2?";
+const CONFUSED_CLOSE = "Hm. I do a free 15-minute audit that shows if anything's slipping. You keep the list either way. Would you be opposed to that... today, maybe at 2 or 4?";
 const CONFUSED_DIG = [
   "\"Perfect. What's the best number to text you a reminder?\" Text the invite while you're still on the phone.",
   "\"And your email for the invite?\"",
@@ -126,7 +126,7 @@ export const SCRIPTS: Record<Track, Script> = {
         ],
         mirror: "Then do the math out loud, slowly: \"Hm. So if even two of those callers went with someone else at around three grand each... that's like six grand a month just walking.\"",
         fix: "That's what the audit looks at: what happens to a call when you can't pick up, and how long people wait to hear back. You keep the list either way.",
-        close: "Hm. I do a free 15-minute audit that shows if anything's slipping. You keep the list either way. Would you be opposed to that... Tuesday at 10 or Wednesday at 2?",
+        close: "Hm. I do a free 15-minute audit that shows if anything's slipping. You keep the list either way. Would you be opposed to that... today, maybe at 2 or 4?",
       },
       { id: "quotes", label: "Quotes going quiet", key: "q", tier: "the free audit",
         probe: [
@@ -135,10 +135,10 @@ export const SCRIPTS: Record<Track, Script> = {
         ],
         mirror: "Then do the math out loud, slowly: \"Hm. So if even two of those quiet quotes closed at around three grand each... that's like six grand a month just sitting there.\"",
         fix: "That's what the audit looks at: what happens after a quote goes out, who follows up and when. You keep the list either way.",
-        close: "Hm. I do a free 15-minute audit that shows if anything's slipping. You keep the list either way. Would you be opposed to that... Tuesday at 10 or Wednesday at 2?",
+        close: "Hm. I do a free 15-minute audit that shows if anything's slipping. You keep the list either way. Would you be opposed to that... today, maybe at 2 or 4?",
       },
     ],
-    close: "Hm. I do a free 15-minute audit that shows if anything's slipping. You keep the list either way. Would you be opposed to that... Tuesday at 10 or Wednesday at 2?",
+    close: "Hm. I do a free 15-minute audit that shows if anything's slipping. You keep the list either way. Would you be opposed to that... today, maybe at 2 or 4?",
     guarantee: AUDIT_GETS,
     price: AUDIT_PRICE,
     objections: FENCE_OBJECTIONS,
