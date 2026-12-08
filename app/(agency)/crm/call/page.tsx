@@ -121,7 +121,8 @@ export default function CallModePage() {
       // The server already took off the prospects first-called today, so the new ones it sends are what's left of the
       // daily number. Follow-ups count toward it too: drop that many new prospects from the end.
       const followUps = once.filter(i => i.group !== "prospects").length;
-      let room = Math.max(0, once.length - followUps * 2);
+      // Dec 8 2026: follow-ups no longer eat into the day's 100 new prospects; the new ones are always the full number.
+      void followUps; let room = once.length;
       const today = once.filter(i => i.group !== "prospects" || room-- > 0);
       setQueue(today.filter(i => mode === "new" ? i.group === "prospects" : mode === "warm" ? i.group !== "prospects" : true));
       setContacts(byId);
