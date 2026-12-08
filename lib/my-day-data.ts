@@ -90,7 +90,7 @@ export async function loadMyDay(sql: NeonQueryFunction<false, false>, owner: str
     ...meetings.map(r => r.contact_id), ...deals.map(r => r.contact_id), ...prospects.map(r => r.id),
   ].filter(Boolean).map(String))];
   const refs = contactIds.length ? await sql`
-    SELECT c.id, trim(concat_ws(' ', c.first_name, c.last_name)) AS name, c.company, c.phone, c.niche, substring(coalesce(c.notes, '') from 'Lead grade: ([ABC])') AS grade,
+    SELECT c.id, trim(concat_ws(' ', c.first_name, c.last_name)) AS name, c.company, c.phone, c.niche, substring(coalesce(c.notes, '') from 'Lead grade: ([ABC])') AS grade, coalesce(c.notes, '') LIKE '%Call first%' AS call_first,
       substring(coalesce(c.notes, '') from '([0-9]+) (Google )?reviews?') AS reviews, coalesce(c.first_name, '') AS first_name,
       la.outcome AS last_outcome, la.occurred_at AS last_at, au.content AS audit
     FROM public.contacts c
@@ -103,7 +103,7 @@ export async function loadMyDay(sql: NeonQueryFunction<false, false>, owner: str
   const byId = new Map(refs.map(r => [String(r.id), {
     id: String(r.id), name: String(r.name || r.company || "Unnamed contact"), company: String(r.company ?? ""),
     phone: String(r.phone ?? ""), lastOutcome: r.last_outcome ? String(r.last_outcome) : null,
-    lastAt: iso(r.last_at), verdict: shortVerdict(r.audit), niche: String(r.niche ?? ""), grade: r.grade ? String(r.grade) : undefined,
+    lastAt: iso(r.last_at), verdict: shortVerdict(r.audit), niche: String(r.niche ?? ""), grade: r.grade ? String(r.grade) : undefined, callFirst: !!r.call_first,
     reviews: r.reviews != null && r.reviews !== "" ? Number(r.reviews) : undefined,
     ownerKnown: !!String(r.first_name ?? "").trim() && String(r.first_name).trim().toLowerCase() !== String(r.company ?? "").trim().toLowerCase(),
   }]));
