@@ -54,7 +54,7 @@ export async function GET() {
     if (c.booked) stage = "booked";
     else if (c.suppressed || closed || (noContact >= ATTEMPT_LIMIT && !fu)) stage = "done";
     else if (replied) stage = "replied";
-    else if (!touches.length) stage = "new";
+    else if (calls === 0 && c.phone) stage = "new";
     else if (fu && fu.getTime() <= today.getTime()) stage = "call";
     // What happens next, and who does it.
     let next: FlowLead["next"] = { label: "", at: null, who: null };
@@ -75,5 +75,9 @@ export async function GET() {
     void now;
     return { id: String(c.id), company: String(c.company), location: String(c.location), niche: String(c.niche), phone: String(c.phone), email: String(c.email), grade: String(c.grade), kind: String(c.kind) as FlowLead["kind"], hiring: String(c.hiring), angle: String(c.angle), stage, touches, next };
   });
+  // "New" = never called, capped at today's 100, best grades first. The rest wait for the next day.
+  const rank = (g: string) => (g === "A" ? 0 : g === "B" ? 1 : g === "C" ? 2 : 3);
+  const fresh = leads.filter(l => l.stage === "new").sort((x, y) => rank(x.grade) - rank(y.grade) || (x.kind === "cold" ? 1 : 0) - (y.kind === "cold" ? 1 : 0));
+  fresh.slice(100).forEach(l => { l.stage = "sequence"; if (l.next.label === "Call #1") l.next = { label: "Call #1 (queued)", at: null, who: "you" }; });
   return Response.json({ leads, plan: { calls: 4, emails: 3, days: 14 } }, { headers: { "Cache-Control": "no-store" } });
 }
