@@ -25,13 +25,13 @@ const daily = [["needs-you", "Today", "sun", "/crm/needs-you"], ["call", "Call m
   ["calendar", "Calendar", "calendar", "/crm/calendar"], ["funnel", "Reports", "chart", "/crm/funnel"], ["automations", "Automations", "bolt", "/crm/automations"]] as const;
 // Records: [key, label, tile glyph, href, tile color]
 const records = [["outreach", "Companies", "building", "/crm/flow", "#3b82f6"], ["pipeline", "Deals", "dollar", "/crm/pipeline", "var(--k-series-8)"],
-  ["client-success", "Clients", "check", "/crm/client-success", "var(--k-series-4)"], ["finance", "Money", "cash", "/crm/finance", "var(--k-green)"]] as const;
+  ["client-success", "Clients", "check", "/crm/client-success", "var(--k-series-4)"], ["finance", "Money", "cash", "/crm/finance", "var(--k-green)"], ["partners", "Referrals", "people", "/crm/partners", "#7c3aed"]] as const;
 // Less frequent; also reachable from Quick actions (⌘K).
 const secondary = [
   ["practice", "Practice", "mic", "/crm/practice"],
 ] as const;
 const LISTS = [["Call today", "/crm/flow?stage=call", "call"], ["In sequence", "/crm/flow?stage=sequence", "sequence"], ["Replied", "/crm/flow?stage=replied", "replied"], ["Not started", "/crm/flow?stage=new", "new"]] as const;
-const SECONDARY_PATHS = ["/crm/practice", "/crm/ask", "/crm/partners", "/crm/tasks", "/crm/operations", "/crm/workforce", "/crm/intelligence", "/crm/strategy"];
+const SECONDARY_PATHS = ["/crm/practice", "/crm/ask", "/crm/tasks", "/crm/operations", "/crm/workforce", "/crm/intelligence", "/crm/strategy"];
 
 function ObjIcon({ name }: { name: string }) {
   const p: Record<string, React.ReactNode> = {
