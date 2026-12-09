@@ -177,8 +177,8 @@ export function parseReply(body: unknown): { reply: Reply } | { error: string } 
 }
 
 // Same mapping as nicheOf in lib/lead-finder.ts (kept here so this file stays import-free for the node tests).
-type Niche = "Fence" | "Standby generators" | "";
-const nicheOf = (t: string): Niche => /fenc/i.test(t) ? "Fence" : /generat|generac|kohler|standby/i.test(t) ? "Standby generators" : "";
+type Niche = "Fence" | "Standby generators" | "Septic" | "";
+const nicheOf = (t: string): Niche => /fenc/i.test(t) ? "Fence" : /generat|generac|kohler|standby/i.test(t) ? "Standby generators" : /septic/i.test(t) ? "Septic" : "";
 export type NewProspect = { business: string; phone: string; website: string; location: string; owner: string; source: string; notes: string; niche: Niche; email: string; linkedin: string };
 const EMAIL = /^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i;
 /** A personal LinkedIn profile (linkedin.com/in/...), normalised; anything else is dropped. */
@@ -433,7 +433,7 @@ export const TOOLS = [
       email: { type: "string", description: "An email address the business publishes (its site, Facebook page or a listing). Never guess one." },
       linkedin: { type: "string", description: "The owner's personal LinkedIn profile URL (linkedin.com/in/...), only when it clearly matches this owner and company." },
       notes: { type: "string", description: "Start with \"Lead grade: A\" or \"Lead grade: B\", then why the owner likely answers, then the rating and \"N reviews\" (Google review count)" },
-      niche: { type: "string", enum: ["fence", "generators", "other"], description: "fence = residential fence installer; generators = standby generator dealer/installer; other = any other home-service trade" },
+      niche: { type: "string", enum: ["fence", "generators", "septic", "other"], description: "fence = residential fence installer; generators = standby generator dealer/installer; septic = septic pumping/install/repair company; other = any other home-service trade" },
       hiring: { type: "object", description: "Set when the company has an open job post for a receptionist, CSR, call-taker, dispatcher or office manager who answers phones. Hiring leads are emailed, never put on the call list (a front desk answers there).", properties: {
         role: { type: "string", description: "Job title as posted" }, url: { type: "string", description: "URL of the job post" }, posted: { type: "string", description: "Date posted, YYYY-MM-DD" } } },
     } } } } },
