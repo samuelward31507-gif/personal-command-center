@@ -11,7 +11,7 @@ type Data = {
 };
 
 /** Loops that exist in code today. Everything else shows "not built yet" until it ships. */
-const BUILT: Record<string, string> = { loop4: "built, waiting for deploy", loop7: "built, waiting for deploy" };
+const BUILT: Record<string, string> = { loop3: "built, waiting for deploy", loop4: "built, waiting for deploy", loop7: "built, waiting for deploy" };
 
 const n = (v: number) => v.toLocaleString("en-US");
 const pctDelta = (now: number, before: number, days: number) =>

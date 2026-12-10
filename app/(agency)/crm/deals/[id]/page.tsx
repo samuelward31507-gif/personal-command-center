@@ -18,6 +18,7 @@ import "./deal.css";
 import { LogoOrAvatar } from "../../../ui/parts";
 import SpeedLoom from "../../call/speed-loom";
 import PayLink from "./pay-link";
+import RecapSent from "./recap-sent";
 
 type DealTab = "discovery" | "proposal" | "agreement" | "kickoff" | "email";
 type Workspace = {
@@ -446,6 +447,7 @@ export default function DealWorkspacePage() {
             <button data-variant="primary" className="dw-btn" disabled={saving === "next"} onClick={() => void patch({ nextStep: next.step, nextStepAt: next.at || null }, "next", "Next step saved.")}>{saving === "next" ? "Saving…" : "Save"}</button>
           </div>
           {!deal.nextStep && !closed && <p className="dw-hint">Every open deal needs a next step with a date. It shows up in Today when it&apos;s due.</p>}
+          {!closed && ws.contact?.id && <RecapSent contactId={ws.contact.id} />}
         </section>
 
         <div className="dw-tabs" role="group" aria-label="Deal steps">

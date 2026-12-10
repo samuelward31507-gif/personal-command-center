@@ -16,15 +16,17 @@ export function inSendWindow(now: Date = new Date()): boolean {
 }
 
 /** Why this contact must not get an automatic message, or null. Checked right before every send. */
-export async function stopReason(sql: Sql, o: string, contactId: string, to: string): Promise<string | null> {
+export async function stopReason(sql: Sql, o: string, contactId: string, to: string, since?: Date): Promise<string | null> {
+  // With "since", replies and bookings only count after that moment (loop 3 runs after a consultation they booked and talked in).
+  const t = (since ?? new Date(0)).toISOString();
   const [r] = await sql`SELECT
       lower(coalesce(c.status,'')) = 'customer' AS customer,
       EXISTS (SELECT 1 FROM public.contact_suppressions s WHERE s.owner_id = c.owner_id AND (s.contact_id = c.id OR (s.email_normalized <> '' AND s.email_normalized = lower(${to})))) AS suppressed,
       EXISTS (SELECT 1 FROM public.contact_activities a WHERE a.owner_id = c.owner_id AND a.contact_id = c.id AND a.outcome IN ('do_not_contact','not_interested','wrong_contact')) AS dnc,
-      EXISTS (SELECT 1 FROM public.contact_activities a WHERE a.owner_id = c.owner_id AND a.contact_id = c.id AND (a.outcome IN ('reply_received','meeting_booked') OR a.notes LIKE 'Email reply:%')) AS replied,
-      EXISTS (SELECT 1 FROM public.gmail_inbox g WHERE g.owner_id = c.owner_id AND g.contact_id = c.id AND g.category <> 'out_of_office') AS wrote_in,
+      EXISTS (SELECT 1 FROM public.contact_activities a WHERE a.owner_id = c.owner_id AND a.contact_id = c.id AND a.occurred_at > ${t}::timestamptz AND (a.outcome IN ('reply_received','meeting_booked') OR a.notes LIKE 'Email reply:%')) AS replied,
+      EXISTS (SELECT 1 FROM public.gmail_inbox g WHERE g.owner_id = c.owner_id AND g.contact_id = c.id AND g.category <> 'out_of_office' AND g.received_at > ${t}::timestamptz) AS wrote_in,
       EXISTS (SELECT 1 FROM public.contact_activities a WHERE a.owner_id = c.owner_id AND a.contact_id = c.id AND (a.notes LIKE 'Email bounced:%' OR a.notes LIKE 'Email undeliverable:%')) AS bounced,
-      EXISTS (SELECT 1 FROM public.calendar_events e WHERE e.owner_id = c.owner_id AND e.contact_id = c.id AND e.event_type = 'meeting') AS booked
+      EXISTS (SELECT 1 FROM public.calendar_events e WHERE e.owner_id = c.owner_id AND e.contact_id = c.id AND e.event_type = 'meeting' AND e.created_at > ${t}::timestamptz) AS booked
     FROM public.contacts c WHERE c.id = ${contactId}::uuid AND c.owner_id = ${o}` as Record<string, boolean>[];
   if (!r) return "contact not found";
   if (r.suppressed || r.dnc) return "asked not to be contacted";
@@ -36,15 +38,15 @@ export async function stopReason(sql: Sql, o: string, contactId: string, to: str
 }
 
 /** Send one automatic email. Never throws; every outcome lands in the "Sent automatically" log. */
-export async function autoSend(sql: Sql, o: string, ws: WorkspaceSettings, m: { loop: Loop; contactId: string; key: string; to: string; subject: string; body: string; anyHour?: boolean }): Promise<AutoResult> {
+export async function autoSend(sql: Sql, o: string, ws: WorkspaceSettings, m: { loop: Loop; contactId: string; key: string; to: string; subject: string; body: string; anyHour?: boolean; since?: Date; now?: Date }): Promise<AutoResult> {
   const log = (status: AutoResult["status"], reason: string): Promise<AutoResult> =>
     sql`INSERT INTO public.automation_sends (owner_id, loop, contact_id, send_key, to_email, subject, status, reason)
         VALUES (${o}, ${m.loop}, ${m.contactId}::uuid, ${m.key}, ${m.to}, ${m.subject}, ${status}, ${reason})`
       .catch(e => console.error("automation log failed", e instanceof Error ? e.message : e)).then(() => ({ status, reason }));
   try {
     if (!(await loopAllowed(sql, o, m.loop))) return log("skipped", "loop switched off");
-    if (!m.anyHour && !inSendWindow()) return log("skipped", "outside send window");
-    const stop = await stopReason(sql, o, m.contactId, m.to);
+    if (!m.anyHour && !inSendWindow(m.now)) return log("skipped", "outside send window");
+    const stop = await stopReason(sql, o, m.contactId, m.to, m.since);
     if (stop) return log("skipped", stop);
     const step = `auto:${m.loop}:${m.key}`;
     const claim = await sql`INSERT INTO public.crm_send_claims (owner_id, contact_id, step) VALUES (${o}, ${m.contactId}::uuid, ${step}) ON CONFLICT DO NOTHING RETURNING step`;
