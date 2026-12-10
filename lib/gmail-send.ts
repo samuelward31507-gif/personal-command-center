@@ -4,6 +4,7 @@ import { accessToken, buildRaw, classifyThread, complianceFooter, decryptToken, 
 import { PER_INBOX_CAP, loadInboxes, mainOf, pickInbox, senderOf, sendsToday, type Inbox } from "@/lib/gmail-accounts";
 import { recordVerdict } from "@/lib/gmail-sync";
 import { domainTakesMail } from "@/lib/mx-check";
+import { pausedInboxes } from "@/lib/loops/bounce-pause";
 import type { WorkspaceSettings } from "@/lib/workspace";
 
 type Sql = NeonQueryFunction<false, false>;
@@ -67,11 +68,14 @@ export async function sendColdEmail(sql: Sql, o: string, ws: WorkspaceSettings, 
   const inboxes = await loadInboxes(sql, o);
   if (!inboxes.length) return fail("Connect Gmail first.", 400);
   const sent = await sendsToday(sql, o, inboxes);
+  // Loop 8: an inbox paused for a bounce spike sends no cold email until Sam resumes it.
+  const paused = await pausedInboxes(sql, o);
   let acc: Inbox | null | undefined;
   if (inThread && prev) {
     const from = senderOf(prev.notes) ?? mainOf(inboxes)?.email.toLowerCase();
     acc = inboxes.find(i => i.email.toLowerCase() === from);
     if (!acc) return fail(`This thread started from ${from}, which isn't connected anymore. Connect it again on the Email page to send the follow-up.`, 409);
+    if (paused.has(acc.email.toLowerCase())) return fail(`${acc.email} is paused after a bounce spike. This follow-up waits until you resume it.`, 409);
     if ((sent.get(acc.email.toLowerCase()) ?? 0) >= PER_INBOX_CAP) return fail(`${acc.email} hit today's limit of ${PER_INBOX_CAP}. This follow-up goes tomorrow from the same inbox.`, 409);
   } else {
     // A domain with no mail server is a certain bounce: never send, and note it so it isn't picked again.
@@ -80,8 +84,8 @@ export async function sendColdEmail(sql: Sql, o: string, ws: WorkspaceSettings, 
         VALUES (${o}, ${c.id}::uuid, 'note', 'note', 'other', ${`Email undeliverable: ${c.email.split("@")[1]} has no mail server, so nothing was sent.`}, now())`.catch(() => {});
       return fail("That email's domain doesn't accept mail. Nothing was sent. Check the address.", 422);
     }
-    acc = pickInbox(inboxes, sent);
-    if (!acc) return fail("All connected inboxes have reached their rolling 24-hour send limit.", 429);
+    acc = pickInbox(inboxes.filter(i => !paused.has(i.email.toLowerCase())), sent);
+    if (!acc) return fail(paused.size ? "Every inbox that isn't paused has reached its rolling 24-hour send limit." : "All connected inboxes have reached their rolling 24-hour send limit.", 429);
   }
   const t = await tokenFor(sql, o, acc);
   if ("ok" in t) return t;
