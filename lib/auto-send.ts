@@ -26,11 +26,13 @@ export async function stopReason(sql: Sql, o: string, contactId: string, to: str
       EXISTS (SELECT 1 FROM public.contact_activities a WHERE a.owner_id = c.owner_id AND a.contact_id = c.id AND a.occurred_at > ${t}::timestamptz AND (a.outcome IN ('reply_received','meeting_booked') OR a.notes LIKE 'Email reply:%')) AS replied,
       EXISTS (SELECT 1 FROM public.gmail_inbox g WHERE g.owner_id = c.owner_id AND g.contact_id = c.id AND g.category <> 'out_of_office' AND g.received_at > ${t}::timestamptz) AS wrote_in,
       EXISTS (SELECT 1 FROM public.contact_activities a WHERE a.owner_id = c.owner_id AND a.contact_id = c.id AND (a.notes LIKE 'Email bounced:%' OR a.notes LIKE 'Email undeliverable:%')) AS bounced,
-      EXISTS (SELECT 1 FROM public.calendar_events e WHERE e.owner_id = c.owner_id AND e.contact_id = c.id AND e.event_type = 'meeting' AND e.created_at > ${t}::timestamptz) AS booked
+      EXISTS (SELECT 1 FROM public.calendar_events e WHERE e.owner_id = c.owner_id AND e.contact_id = c.id AND e.event_type = 'meeting' AND e.created_at > ${t}::timestamptz) AS booked,
+      EXISTS (SELECT 1 FROM public.deals d WHERE d.owner_id = c.owner_id AND d.contact_id = c.id AND d.stage = 'lost') AS lost
     FROM public.contacts c WHERE c.id = ${contactId}::uuid AND c.owner_id = ${o}` as Record<string, boolean>[];
   if (!r) return "contact not found";
   if (r.suppressed || r.dnc) return "asked not to be contacted";
   if (r.customer) return "already a customer";
+  if (r.lost) return "deal marked lost";
   if (r.booked) return "meeting booked";
   if (r.bounced) return "address bounced";
   if (r.replied || r.wrote_in) return "they replied";
