@@ -24,7 +24,7 @@ export async function POST(request: Request) {
       ), created AS (
         INSERT INTO public.deals (owner_id, contact_id, title, service_type, stage, source, next_step)
         SELECT ${owner}, contact_id, left('Custom quote — ' || regexp_replace(title, '^Business audit — ', ''), 240),
-          'custom_ai_implementation', 'proposal', 'Free audit', 'Prepare the custom quote'
+          'custom_ai_implementation', 'proposal', 'Free consultation', 'Prepare the custom quote'
         FROM audit WHERE deal_id IS NULL
         RETURNING id
       ), linked AS (

@@ -45,7 +45,7 @@ const COLD = new Set(["AK","CO","CT","DE","IA","ID","IL","IN","KS","MA","MD","ME
 export const inWinterLull = (state: string, month: number) => COLD.has(state) && (month === 11 || month <= 1);
 
 /**
- * The ICP (Dec 2026): small and mid-size shops where the owner still picks up. Cinder sells a free audit that finds where
+ * The ICP (Dec 2026): small and mid-size shops where the owner still picks up. Cinder sells a free consultation that finds where
  * a business loses jobs, then builds the fix, so a shop with few reviews, a thin website or a page-4 Google ranking is a
  * better call than a big one: the gaps are bigger and there is no receptionist between Sam and the owner (bigger shops
  * kept putting him through to a front desk). Ranking: fewer reviews and no real website score higher, a front-desk-size

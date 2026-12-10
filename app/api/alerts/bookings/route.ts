@@ -37,7 +37,7 @@ export async function GET(req: Request) {
     FROM public.site_events e LEFT JOIN public.contacts c ON c.owner_id = e.owner_id AND lower(c.company) = lower(e.who_company)
     WHERE e.owner_id = ${o} AND e.who_company <> '' AND e.at > ${since}::timestamptz AND e.at > now() - interval '10 minutes' AND e.type IN ('view', 'play')
     ORDER BY lower(e.who_company), e.at DESC LIMIT 5`.catch(() => []);
-  // A prospect opened the free audit from your follow-up email: the best moment to call.
+  // A prospect opened the free consultation from your follow-up email: the best moment to call.
   const audits = await sql`SELECT r.token, r.company, r.last_viewed_at, c.id AS contact_id, c.phone, c.first_name
     FROM public.prospect_reports r LEFT JOIN public.contacts c ON c.id = r.contact_id AND c.owner_id = r.owner_id
     WHERE r.owner_id = ${o} AND r.last_viewed_at > ${since}::timestamptz AND r.last_viewed_at > now() - interval '10 minutes' AND r.last_viewed_at > r.created_at + interval '5 minutes' ORDER BY r.last_viewed_at DESC LIMIT 5`.catch(() => []);

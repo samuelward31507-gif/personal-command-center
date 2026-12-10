@@ -594,7 +594,7 @@ export default function DealWorkspacePage() {
           const lastTouch = ws.activity[0];
           const rows: [string, React.ReactNode][] = [
             ["Stage", <span key="s" className="dw-stage-chip" style={{ ["--st" as string]: `var(--k-stage-${deal.stage.replace("_", "-")}, var(--k-g4))` }}><i aria-hidden="true" />{STAGE_LABELS[deal.stage as keyof typeof STAGE_LABELS] ?? deal.stage}</span>],
-            ["Plan", offer?.label ?? (deal.setupFee || deal.monthlyFee ? "Custom build" : "Free audit, not priced yet")],
+            ["Plan", offer?.label ?? (deal.setupFee || deal.monthlyFee ? "Custom build" : "Free consultation, not priced yet")],
             ["First-year value", <span key="v"><b className="u-num">{money(deal.setupFee + deal.monthlyFee * 12)}</b><small> {money(deal.setupFee)} + 12 × {money(deal.monthlyFee)}</small></span>],
             ["Expected close", close ? <span key="c" className={closeIn != null && closeIn < 0 && !closed ? "dw-late" : undefined}>{dateLabel(close)}{closeIn != null && !closed ? <small> {closeIn < 0 ? `${-closeIn}d late` : closeIn === 0 ? "today" : `in ${closeIn}d`}</small> : null}</span> : <span className="dw-muted-i">Not set</span>],
             ["Discovery", <span key="d" className="dw-fact-pct"><b><i style={{ width: pct + "%" }} /></b>{pct}%</span>],

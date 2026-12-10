@@ -78,7 +78,7 @@ async function bookingToDeal(sql: Sql, ownerId: string, contactId: string, who: 
     if (!exists.length) {
       const due = new Date(Math.max(Date.now(), Date.parse(startsIso) - 60 * 60 * 1000)).toISOString();
       await sql`INSERT INTO public.tasks (owner_id, title, description, status, priority, due_at, contact_id, deal_id)
-        VALUES (${ownerId}, ${title}, ${"They booked a call. Run an audit (Call mode or Business audit) and skim their site before you dial in."}, 'todo', 'high', ${due}::timestamptz, ${contactId}::uuid, ${deal?.id ?? null}::uuid)`;
+        VALUES (${ownerId}, ${title}, ${"They booked a call. Run a free consultation (Call mode or Business audit) and skim their site before you dial in."}, 'todo', 'high', ${due}::timestamptz, ${contactId}::uuid, ${deal?.id ?? null}::uuid)`;
     }
   }
   return deal?.id ?? null;

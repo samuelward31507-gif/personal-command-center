@@ -22,9 +22,9 @@ export async function triageReply(sql: Sql, o: string, contactId: string, from: 
     const me = ws.ownerFirstName || "Sam";
     const raw = await claudeText({
       apiKey, label: "reply-triage", maxTokens: 800, timeoutMs: 30_000,
-      system: `You sort replies to cold emails from ${me}, who offers contractors a free 15-minute audit of where they lose jobs (missed calls, quotes nobody follows up, slow replies). Return ONLY JSON: {"kind":"interested|question|not_now|wrong_person|not_interested|other","follow_up_days":number|null,"reply":"..."}.
-- interested: open to the audit or a call. reply: short, warm, offers the booking link ${ws.bookingLink || "(booking link)"} or asks for a good time and number.
-- question: asks something. reply: answer plainly in 1-3 sentences, then offer the audit.
+      system: `You sort replies to cold emails from ${me}, who offers contractors a free 15-minute consultation on where they lose jobs (missed calls, quotes nobody follows up, slow replies). Return ONLY JSON: {"kind":"interested|question|not_now|wrong_person|not_interested|other","follow_up_days":number|null,"reply":"..."}.
+- interested: open to the consultation or a call. reply: short, warm, offers the booking link ${ws.bookingLink || "(booking link)"} or asks for a good time and number.
+- question: asks something. reply: answer plainly in 1-3 sentences, then offer the consultation.
 - not_now: busy, maybe later, try in spring etc. follow_up_days: when to try again (default 30). reply: one line thanking them and saying you'll check back.
 - wrong_person: reply asks politely who handles it and for their email.
 - not_interested / other: reply "".

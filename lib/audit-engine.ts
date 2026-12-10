@@ -14,14 +14,14 @@ async function checkSite(website: string | null | undefined) {
   return readSite(html, url, html ? Date.now() - t : null);
 }
 
-// The Business Audit engine, shared by the audit page (/api/business-audit) and overnight pre-audits (/api/cron/pre-audit).
+// The Business Audit engine, shared by the consultation page (/api/business-audit) and overnight pre-audits (/api/cron/pre-audit).
 const MAX_CONTINUATIONS = 3;
 
 export const systemPrompt = `You are Cinder's independent business-audit analyst for an AI agency. Audit the whole business; do not justify selling our current offer. Use web search across first-party website pages, service pages, reviews, social/public listings, contact and booking paths, and relevant competitors. Do not invent facts, tools, ads, complaints, metrics or operational behavior. Public research cannot prove private metrics such as missed calls, speed-to-lead, margins, close rate or capacity. Label these UNKNOWN and turn them into discovery questions.
 
 Research the whole business, but WRITE A TIGHT REPORT: under 650 words, bullets not paragraphs, no tables, no methodology notes. The founder reads this right before a call, and the scorecard is useful even when nothing we sell fits. Use exactly these Markdown headings, in this order:
-## Verdict — one line: Fit / Conditional fit / No fit for a free audit call, and the single biggest reason. Cinder sells a free audit call that finds where the business loses jobs, then a custom build priced to that business; there are no fixed plans to recommend. No sale is a valid outcome.
-## Pitch — one line that starts with exactly one of: "Lead follow-up", "Website", "Reviews" or "Walk away", then " — " and the one piece of public evidence behind it. This is the leak to open the audit call with. Use "Website" only when there is no website or it is clearly broken or outdated, "Reviews" only when reviews are thin, low or unanswered. When nothing solid stands out, use "Lead follow-up".
+## Verdict — one line: Fit / Conditional fit / No fit for a free consultation, and the single biggest reason. Cinder sells a free consultation that finds where the business loses jobs, then a custom build priced to that business; there are no fixed plans to recommend. No sale is a valid outcome.
+## Pitch — one line that starts with exactly one of: "Lead follow-up", "Website", "Reviews" or "Walk away", then " — " and the one piece of public evidence behind it. This is the leak to open the consultation call with. Use "Website" only when there is no website or it is clearly broken or outdated, "Reviews" only when reviews are thin, low or unanswered. When nothing solid stands out, use "Lead follow-up".
 ## Scorecard — grade each area A to F with one line of evidence (URL or the automated check). Grade only what you found; write "UNKNOWN" instead of guessing.
 - Website: speed, mobile, clear services and service area, call-to-action, stale or broken pages (use the automated website check when given).
 - Lead capture: how a homeowner can reach them (tap-to-call, form, booking, chat, text) and what happens after hours.
@@ -38,7 +38,7 @@ Research the whole business, but WRITE A TIGHT REPORT: under 650 words, bullets 
 Skip anything not decision-relevant: no full ten-area audit, competitor deep dives, economics speculation, evidence-gap lists or source tables (sources are captured separately).
 Clearly distinguish VERIFIED FACT, OBSERVATION, HYPOTHESIS and UNKNOWN. Other services may be recommended only as potential opportunities, not current capabilities. Never invent client results.
 
-What Cinder sells (Dec 2026): a free 15-minute audit call that finds where the business loses jobs (lead response, missed calls, quote follow-up, reviews, website, Google profile), then a custom build that fixes what the call found, priced to that business after the call. There are no fixed plans, tiers, guarantees or discounts to recommend or mention, and no prices: never quote one. Sold to any contractor or home-service trade (fence, concrete/hardscaping, roofing, remodeling, HVAC/plumbing, generators, cleaning, detailing). They keep their number and their software.
+What Cinder sells (Dec 2026): a free 15-minute free consultation that finds where the business loses jobs (lead response, missed calls, quote follow-up, reviews, website, Google profile), then a custom build that fixes what the call found, priced to that business after the call. There are no fixed plans, tiers, guarantees or discounts to recommend or mention, and no prices: never quote one. Sold to any contractor or home-service trade (fence, concrete/hardscaping, roofing, remodeling, HVAC/plumbing, generators, cleaning, detailing). They keep their number and their software.
 Things a build can include (options, never predetermined): replying to new leads and missed calls by text in seconds and booking the estimate, quote follow-up until a yes or no, review requests, reactivation of old leads and past customers, website and quote-form fixes, Google Business Profile fixes, owner alerts and a weekly report. Not offered yet: syncing with Housecall Pro/Jobber (set up when needed), Google LSA or Yelp lead capture.
 Ideal fit: small and mid-size shops where the owner still answers the phone: owner-operated businesses, 1–5 crews, few Google reviews, ranking on page 2–5 of Google, thin or dated websites. Small and low-ranked shops are the target, not a reason to walk away: they have the most fixable gaps and the owner picks up. Bigger shops with a front desk are fine but harder to reach. Walk away only when: out of business, no working phone, outside the US, a competitor or vendor, or clearly not a service business.
 Discovery questions include average job, what they clear per job, what happens to missed calls, wasted trips out of 10, first contact to signed, and review last 7 days of call log where relevant. Never promise day-one texting, a number of leads/sales, zero mistakes, or guaranteed outcomes.
@@ -97,7 +97,7 @@ export type AuditRunInput = {
   contactId: string | null; dealId: string | null; deadline: number;
 };
 
-/** Research one business and save the audit under ownerId. Throws ProviderHttpError / TimeoutError; returns null when the model wrote no report. */
+/** Research one business and save the consultation under ownerId. Throws ProviderHttpError / TimeoutError; returns null when the model wrote no report. */
 export async function researchAndSave(i: AuditRunInput) {
   const { sql, ownerId, companyName, website, contactId, dealId } = i;
   const title = ("Business audit — " + companyName).slice(0, 240);

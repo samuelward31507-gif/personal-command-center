@@ -5,7 +5,7 @@ import { loadWorkspace } from "@/lib/workspace-data";
 type Sql = NeonQueryFunction<false, false>;
 
 /**
- * After an audit call: draft the recap email and a proposal outline from everything on file
+ * After a free consultation call: draft the recap email and a proposal outline from everything on file
  * (call notes, research, deal discovery) into the "Send next step" task. Draft only; nothing is sent.
  * Prices are never invented: the outline leaves the price for Sam.
  */

@@ -1,6 +1,6 @@
-// Cold-call playbook by track (trades vs detailing), built on the current offer: a free audit call that finds where the
+// Cold-call playbook by track (trades vs detailing), built on the current offer: a free consultation that finds where the
 // business loses jobs, then a custom build priced to that business. Open, dig, pitch, what they get, price, objections. Pure: no I/O.
-// Current offer: the free audit and custom quote on site/pricing.html.
+// Current offer: the free consultation and custom quote on site/pricing.html.
 
 export type Track = "trades" | "generator" | "detailing" | "septic";
 export type Objection = { id: string; label: string; key: string; say: string; then?: string };
@@ -72,7 +72,7 @@ const DETAILING_ONLY: Objection[] = [
   { id: "slammed", label: "No, we're booked out", key: "w", say: "Good spot to be in. Then it's not more cars, it's steadier money with less chasing. How many of your customers are on a maintenance plan? ... We offer a plan after every job, fill slow weeks from your own customer list, and get a review from every happy customer, without you texting anyone.", then: "Then the close. Lead with the Reactivation campaign here." },
 ];
 
-/** One answer to the either/or question. probe: dig into it. mirror: repeat it back. fix: what the audit looks at for it. close: the audit ask. tier: where it's covered. */
+/** One answer to the either/or question. probe: dig into it. mirror: repeat it back. fix: what the consultation looks at for it. close: the consultation ask. tier: where it's covered. */
 export type Side = { id: "calls" | "quotes"; label: string; key: string; probe: string[]; mirror: string; fix: string; close: string; tier: string };
 
 export type Script = { open: string; dig: string[]; pitch: string; sides?: [Side, Side]; close?: string; guarantee: string; price: string; objections: Objection[] };
@@ -126,7 +126,7 @@ export const SCRIPTS: Record<Track, Script> = {
       "\"Cool, I'll send that over now. Talk to you then.\" Log their quotes a month and average job in the notes. It's how you'll price the build.",
     ],
     // Dec 8 2026 audit: two-way question instead of yes/no, curiosity about THEIR company instead of a claim,
-    // one number said once, and a close that offers what we found (calls, quotes, Google rank) instead of "an audit".
+    // one number said once, and a close that offers what we found (calls, quotes, Google rank) instead of "a free consultation".
     // Dec 8 2026: "calls and quotes" made owners object; ask for the owner, open on Google reviews and where jobs come from.
     pitch: "I'm not sure you're even the right person... but I'm trying to reach the owner. Is that you, or someone else? ... (they say it's them) Okay. Honestly, the reason I'm calling... I help {owners} pick up a few more jobs a month and get hours back off the phone every week... without spending a dollar more on ads. Not sure it'd even fit you guys... how are most of your new jobs coming in right now... Google, referrals, something else? ... Referrals: \"Nice. When a referral calls and you're out on a job, who's catching it?\" Google: \"Got it. When someone finds you on Google and calls, who's picking up while you're on a job?\" Ads or Angi: \"How fast are you getting back to those? They're calling 3 other shops too.\"",
     sides: [
