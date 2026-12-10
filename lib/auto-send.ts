@@ -1,0 +1,63 @@
+// The one path every automatic loop sends through: kill switches, send window, stop rules, one unique key, and the log.
+import type { NeonQueryFunction } from "@neondatabase/serverless";
+import { sendDirectEmail } from "@/lib/gmail-send";
+import { loopAllowed, type LOOP_KEYS } from "@/lib/automation-switch";
+import type { WorkspaceSettings } from "@/lib/workspace";
+
+type Sql = NeonQueryFunction<false, false>;
+type Loop = (typeof LOOP_KEYS)[number];
+export type AutoResult = { status: "sent" | "skipped" | "failed"; reason: string };
+
+/** Weekdays 7 AM to 3 PM, Denver time. */
+export function inSendWindow(now: Date = new Date()): boolean {
+  const p = Object.fromEntries(new Intl.DateTimeFormat("en-US", { timeZone: "America/Denver", weekday: "short", hour: "numeric", hourCycle: "h23" })
+    .formatToParts(now).map(x => [x.type, x.value]));
+  return !["Sat", "Sun"].includes(p.weekday) && Number(p.hour) >= 7 && Number(p.hour) < 15;
+}
+
+/** Why this contact must not get an automatic message, or null. Checked right before every send. */
+export async function stopReason(sql: Sql, o: string, contactId: string, to: string): Promise<string | null> {
+  const [r] = await sql`SELECT
+      lower(coalesce(c.status,'')) = 'customer' AS customer,
+      EXISTS (SELECT 1 FROM public.contact_suppressions s WHERE s.owner_id = c.owner_id AND (s.contact_id = c.id OR (s.email_normalized <> '' AND s.email_normalized = lower(${to})))) AS suppressed,
+      EXISTS (SELECT 1 FROM public.contact_activities a WHERE a.owner_id = c.owner_id AND a.contact_id = c.id AND a.outcome IN ('do_not_contact','not_interested','wrong_contact')) AS dnc,
+      EXISTS (SELECT 1 FROM public.contact_activities a WHERE a.owner_id = c.owner_id AND a.contact_id = c.id AND (a.outcome IN ('reply_received','meeting_booked') OR a.notes LIKE 'Email reply:%')) AS replied,
+      EXISTS (SELECT 1 FROM public.gmail_inbox g WHERE g.owner_id = c.owner_id AND g.contact_id = c.id AND g.category <> 'out_of_office') AS wrote_in,
+      EXISTS (SELECT 1 FROM public.contact_activities a WHERE a.owner_id = c.owner_id AND a.contact_id = c.id AND (a.notes LIKE 'Email bounced:%' OR a.notes LIKE 'Email undeliverable:%')) AS bounced,
+      EXISTS (SELECT 1 FROM public.calendar_events e WHERE e.owner_id = c.owner_id AND e.contact_id = c.id AND e.event_type = 'meeting') AS booked
+    FROM public.contacts c WHERE c.id = ${contactId}::uuid AND c.owner_id = ${o}` as Record<string, boolean>[];
+  if (!r) return "contact not found";
+  if (r.suppressed || r.dnc) return "asked not to be contacted";
+  if (r.customer) return "already a customer";
+  if (r.booked) return "meeting booked";
+  if (r.bounced) return "address bounced";
+  if (r.replied || r.wrote_in) return "they replied";
+  return null;
+}
+
+/** Send one automatic email. Never throws; every outcome lands in the "Sent automatically" log. */
+export async function autoSend(sql: Sql, o: string, ws: WorkspaceSettings, m: { loop: Loop; contactId: string; key: string; to: string; subject: string; body: string; anyHour?: boolean }): Promise<AutoResult> {
+  const log = (status: AutoResult["status"], reason: string): Promise<AutoResult> =>
+    sql`INSERT INTO public.automation_sends (owner_id, loop, contact_id, send_key, to_email, subject, status, reason)
+        VALUES (${o}, ${m.loop}, ${m.contactId}::uuid, ${m.key}, ${m.to}, ${m.subject}, ${status}, ${reason})`
+      .catch(e => console.error("automation log failed", e instanceof Error ? e.message : e)).then(() => ({ status, reason }));
+  try {
+    if (!(await loopAllowed(sql, o, m.loop))) return log("skipped", "loop switched off");
+    if (!m.anyHour && !inSendWindow()) return log("skipped", "outside send window");
+    const stop = await stopReason(sql, o, m.contactId, m.to);
+    if (stop) return log("skipped", stop);
+    const step = `auto:${m.loop}:${m.key}`;
+    const claim = await sql`INSERT INTO public.crm_send_claims (owner_id, contact_id, step) VALUES (${o}, ${m.contactId}::uuid, ${step}) ON CONFLICT DO NOTHING RETURNING step`;
+    if (!claim.length) return { status: "skipped", reason: "already sent" };
+    const res = await sendDirectEmail(sql, o, ws, { to: m.to, subject: m.subject, body: m.body, contactId: m.contactId, kind: `auto ${m.loop}` });
+    if (!res.ok) {
+      if (res.status >= 400 && res.status < 500) await sql`DELETE FROM public.crm_send_claims WHERE owner_id=${o} AND contact_id=${m.contactId}::uuid AND step=${step}`.catch(() => {});
+      return log("failed", res.error);
+    }
+    await sql`INSERT INTO public.contact_activities (owner_id, contact_id, channel, action, outcome, notes)
+      VALUES (${o}, ${m.contactId}::uuid, 'note', 'note', 'other', ${`Email sent: auto ${m.loop} via Gmail\nSubject: ${m.subject}\nFrom: ${res.from.toLowerCase()}`})`.catch(() => {});
+    return log("sent", "");
+  } catch (e) {
+    return log("failed", e instanceof Error ? e.message.slice(0, 200) : "error");
+  }
+}

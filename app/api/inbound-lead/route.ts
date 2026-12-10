@@ -3,6 +3,8 @@ import { sendAlert } from "@/lib/notify";
 import { consentLine, inboundTask, notesFor, phoneDigits, sourceFor, validateInbound } from "@/lib/inbound";
 import { sanitizeForLog } from "@/lib/business-audit";
 import { allowEvent, clientIp } from "@/lib/rate-limit";
+import { sendInstantReply } from "@/lib/loops/instant-reply";
+import { loadWorkspace } from "@/lib/workspace-data";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -12,7 +14,7 @@ const reply = (body: Record<string, unknown>, status = 200) => Response.json(bod
 /**
  * POST /api/inbound-lead — public intake for Cinder's lead form (/start).
  * Creates (or updates) a contact for the workspace owner in CINDER_OWNER_ID, marks a same-day follow-up and an
- * urgent "call them" task. Never sends a message or places a call.
+ * urgent "call them" task, then sends the instant reply (loop 4) through the shared automatic-send guard. Never places a call.
  */
 export async function POST(request: Request) {
   const owner = process.env.CINDER_OWNER_ID?.trim();
@@ -76,6 +78,11 @@ export async function POST(request: Request) {
       speed ? "Run the test, then send them the result within 48 hours." : "Speed wins. Call within 5 minutes if you can.",
       consentLine(lead),
     ].filter(Boolean), link: { label: "Open in Cinder", path: `/crm?contact=${contactId}` } });
+    // Loop 4: the instant reply. Its own failures are logged and never fail the form.
+    if (lead.email) {
+      const r = await sendInstantReply(sql, owner, await loadWorkspace(owner), contactId, lead).catch(e => ({ status: "failed", reason: String(e) }));
+      console.info("Instant reply", { status: r.status, reason: r.reason });
+    }
     return reply({ ok: true });
   } catch (error) {
     console.error("Inbound lead failed", { name: error instanceof Error ? error.name : typeof error, message: sanitizeForLog(error instanceof Error ? error.message : "") });

@@ -60,7 +60,7 @@ def bind(b):
   b=R('<span>replies</span><span>6</span>','<span>replies</span><span>{{rep}}</span>')
   b=R('<span class="ok">9 of 9</span>','<span class="{{loopscls}}">{{loopson}}</span>')
   b=R('<span>ready · all on</span>','<span>{{killterm}}</span>')
-  b=R('<span class="ex2">see log</span>','<span class="ex2" data-href="/crm/automations" role="link" tabindex="0">see log</span>')
+  b=R('<span class="ex2">see log</span>','<span class="ex2" data-href="/crm/sequences/sent" role="link" tabindex="0">see log</span>')
   b=R('running (767 sent and 6 replies show it)','running ({{sent}} sent and {{rep}} replies show it)')
   b=R('<div class="ks"><span class="sw"></span>','<div class="ks"><span class="sw {{swoff}}" data-act="kill" role="switch" aria-checked="{{killon}}" tabindex="0"></span>')
   b=R('Loops start on.</span>','Loops start on.{{killnote}}</span>')
