@@ -80,10 +80,14 @@ export default function SequencesPage() {
     document.fonts?.ready.then(draw);
   }, [data, days, narrow, draw]);
 
+  // Redraw the connector lines whenever the poster's box changes size (window resize, sidebar collapsing, fonts, data).
   useEffect(() => {
+    const el = root.current; if (!el) return;
     let t: ReturnType<typeof setTimeout>;
-    const on = () => { clearTimeout(t); t = setTimeout(draw, 80); };
-    window.addEventListener("resize", on); return () => { window.removeEventListener("resize", on); clearTimeout(t); };
+    const on = () => { clearTimeout(t); t = setTimeout(draw, 60); };
+    const ro = new ResizeObserver(on); ro.observe(el);
+    window.addEventListener("resize", on);
+    return () => { ro.disconnect(); window.removeEventListener("resize", on); clearTimeout(t); };
   }, [draw]);
 
   const toggleAll = useCallback(async () => {
