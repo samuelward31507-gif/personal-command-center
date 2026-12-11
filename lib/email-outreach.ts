@@ -192,11 +192,13 @@ export const TEMPLATE_SETS: Record<Track, Record<EmailStep, EmailTemplate>> = { 
   partner: PARTNER_TEMPLATES, restaurant_site: RESTAURANT_SITE_TEMPLATES, restaurant_reviews: RESTAURANT_REVIEW_TEMPLATES };
 export const TRACK_LABEL: Record<Track, string> = { trades: "Contractors", detailing: "Detailers", partner: "Partners", restaurant_site: "Restaurant website", restaurant_reviews: "Restaurant reviews" };
 
-/** The website email's opening: "Website: none" in the notes (written by add_email_leads when no site was found)
-    gets the no-website line; anything else gets the thin-website line. */
+/** The website email's opening, from the mark add_email_leads writes in the notes: "Website: none" gets the
+    no-website line, "Website: thin" the thin-website line, and no mark a line that claims neither. */
 export function siteLine(notes = "", company = "your restaurant"): string {
-  return /^Website: none$/im.test(notes) ? `I was looking up ${company} online and couldn't find a website for you.`
-    : `I was looking up ${company} online, and there isn't much of a website to go on.`;
+  if (/^Website: none$/im.test(notes)) return `I was looking up ${company} online and couldn't find a website for you.`;
+  if (/^Website: thin$/im.test(notes)) return `I was looking up ${company} online, and there isn't much of a website to go on.`;
+  // Neither mark on file: say nothing about whether they have a site.
+  return `I was looking up ${company} online to see how people find you before they walk in.`;
 }
 
 /** "Google rating: 3.2 from 45 reviews" in the notes (written by add_email_leads), as the review email's line. */
