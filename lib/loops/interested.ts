@@ -1,6 +1,6 @@
 // Loop 1: an interested email reply starts follow-ups until they book.
-// Answers with the booking link, then nudges on days 2, 5 and 9. If they still haven't booked a week
-// after the last nudge, Sam gets a task. Any later reply, a booking, or any other stop rule ends it.
+// Answers with the booking link, then nudges on days 2, 5 and 9, then weekly x6 (days 16 to 51). If they still
+// haven't booked a week after the last nudge, Sam gets a task. Any later reply, a booking, or any other stop rule ends it.
 import type { NeonQueryFunction } from "@neondatabase/serverless";
 import { autoSend, type AutoResult } from "@/lib/auto-send";
 import { BOOKING_LINK } from "@/lib/loops/instant-reply";
@@ -9,13 +9,20 @@ import type { WorkspaceSettings } from "@/lib/workspace";
 type Sql = NeonQueryFunction<false, false>;
 export const INTERESTED_MARK = "Reply sorted: Interested";
 /** Days after the interested reply was sorted: the answer, then three nudges. */
-export const INTERESTED_DAYS = [0, 2, 5, 9] as const;
-export const INTERESTED_TASK_DAY = 16;
+export const INTERESTED_DAYS = [0, 2, 5, 9, 16, 23, 30, 37, 44, 51] as const;
+/** A week after the last weekly nudge with no booking, Sam gets a call task. */
+export const INTERESTED_TASK_DAY = 58;
 
 const COPY: { subject: string; lines: string[] }[] = [
   { subject: "Booking link for the free consultation", lines: ["Glad to hear it. The easiest way is to pick a time for the free consultation that suits you here:", BOOKING_LINK, "It's a 15-minute call."] },
   { subject: "Still want to grab a time?", lines: ["Just making sure the link came through. You can book the free consultation here whenever it suits you:", BOOKING_LINK] },
   { subject: "Quick reminder", lines: ["Wanted to bump this up in case it got buried. Here's the link to book your free consultation:", BOOKING_LINK, "If another day works better, just reply with a time."] },
+  { subject: "Still keen on the consultation?", lines: ["Checking in on the free consultation. Pick whatever time works for you here:", BOOKING_LINK] },
+  { subject: "Free consultation", lines: ["I know things get busy. Whenever you have 15 minutes, you can book the free consultation here:", BOOKING_LINK] },
+  { subject: "A time that works for you", lines: ["If this week is packed, any day on the calendar is fine. Here's the link for the free consultation:", BOOKING_LINK] },
+  { subject: "Checking in", lines: ["Still happy to do the free consultation whenever suits you. You can grab a time here:", BOOKING_LINK, "Or just reply with a day and time and I'll make it work."] },
+  { subject: "Quick check-in", lines: ["Wanted to keep this on your radar. Book the free consultation here when you're ready:", BOOKING_LINK] },
+  { subject: "Still interested?", lines: ["Just checking whether the free consultation is still on your list. If it is, here's the link:", BOOKING_LINK, "If not, a one-line reply lets me know to stop."] },
   { subject: "Last note on the consultation", lines: ["I'll stop nudging after this one. If you'd still like the free consultation, you can grab a time here:", BOOKING_LINK] },
 ];
 
@@ -36,14 +43,14 @@ export function interestedDue(sortedAt: Date, sentSteps: number[], now: Date = n
   return next;
 }
 
-/** Hourly: answer and nudge every contact whose latest reply was sorted Interested in the last 30 days. */
+/** Hourly: answer and nudge every contact whose latest reply was sorted Interested in the last 70 days (covers the day-58 task). */
 export async function runInterested(sql: Sql, o: string, ws: WorkspaceSettings, now: Date = new Date()): Promise<AutoResult[]> {
   const rows = await sql`SELECT c.id, c.email, c.first_name, c.company, s.sorted_at,
       coalesce((SELECT array_agg(substring(k.step from 'interested-(\\d)')::int) FROM public.crm_send_claims k
         WHERE k.owner_id = c.owner_id AND k.contact_id = c.id AND k.step LIKE ${"auto:loop1:interested-%"} AND k.created_at >= s.sorted_at), '{}') AS sent,
       (SELECT max(k.created_at) FROM public.crm_send_claims k WHERE k.owner_id = c.owner_id AND k.contact_id = c.id AND k.step LIKE ${"auto:loop1:interested-%"} AND k.created_at >= s.sorted_at) AS last_sent
     FROM (SELECT contact_id, max(occurred_at) AS sorted_at FROM public.contact_activities
-          WHERE owner_id = ${o} AND notes LIKE ${INTERESTED_MARK + "%"} AND occurred_at > now() - interval '30 days' GROUP BY contact_id) s
+          WHERE owner_id = ${o} AND notes LIKE ${INTERESTED_MARK + "%"} AND occurred_at > now() - interval '70 days' GROUP BY contact_id) s
     JOIN public.contacts c ON c.id = s.contact_id AND c.owner_id = ${o}
     -- A newer reply sorted as something else (a question, not now) means Sam handles it: not this loop.
     WHERE NOT EXISTS (SELECT 1 FROM public.contact_activities a WHERE a.owner_id = ${o} AND a.contact_id = c.id
@@ -68,7 +75,7 @@ export async function runInterested(sql: Sql, o: string, ws: WorkspaceSettings, 
       if (!claim.length) continue;
       await sql`INSERT INTO public.tasks (owner_id, title, description, status, priority, due_at, contact_id)
         VALUES (${o}, ${`Call ${r.company || r.first_name || r.email}: said yes, never booked`.slice(0, 240)},
-          ${"They replied interested and got the booking link plus 3 nudges, but haven't booked. Automatic nudges have stopped. Give them a call."},
+          ${"They replied interested and got the booking link plus 9 nudges, but haven't booked. Automatic nudges have stopped. Give them a call."},
           'todo', 'high', now(), ${r.id}::uuid)`;
       out.push({ status: "sent", reason: "task created for Sam" });
     }
