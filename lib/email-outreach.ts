@@ -2,7 +2,7 @@
 
 export type EmailStep = "intro" | "follow_up" | "breakup";
 export type EmailTemplate = { subject: string; body: string };
-export type Merge = { first_name: string; company: string; city: string; my_name: string; business: string; booking_link: string; website: string; demo_link: string; signature?: string; owners?: string; rating_line?: string };
+export type Merge = { first_name: string; company: string; city: string; my_name: string; business: string; booking_link: string; website: string; demo_link: string; signature?: string; owners?: string; rating_line?: string; site_line?: string };
 
 /** Days to wait after the previous email before the next step comes due. */
 export const STEP_GAP_DAYS: Record<"follow_up" | "breakup", number> = { follow_up: 3, breakup: 4 };
@@ -144,7 +144,7 @@ ${CINDER_SIGN}` },
 export const RESTAURANT_SITE_TEMPLATES: Record<EmailStep, EmailTemplate> = {
   intro: { subject: "{company}'s website", body: `Hi {first_name},
 
-I was looking up {company} online, and there isn't much of a website to go on. A lot of people decide where to eat from their phone, so that can cost you tables before anyone calls.
+{site_line} A lot of people decide where to eat from their phone, so that can cost you tables before anyone calls.
 
 I'm {my_name} with Cinder. I'd be glad to walk through what could help in a free 15-minute consultation, no pressure either way.
 
@@ -191,6 +191,13 @@ export const isEmailOnlyTrack = (t: Track) => t === "partner" || t === "restaura
 export const TEMPLATE_SETS: Record<Track, Record<EmailStep, EmailTemplate>> = { trades: DEFAULT_TEMPLATES, detailing: DETAILING_TEMPLATES,
   partner: PARTNER_TEMPLATES, restaurant_site: RESTAURANT_SITE_TEMPLATES, restaurant_reviews: RESTAURANT_REVIEW_TEMPLATES };
 export const TRACK_LABEL: Record<Track, string> = { trades: "Contractors", detailing: "Detailers", partner: "Partners", restaurant_site: "Restaurant website", restaurant_reviews: "Restaurant reviews" };
+
+/** The website email's opening: "Website: none" in the notes (written by add_email_leads when no site was found)
+    gets the no-website line; anything else gets the thin-website line. */
+export function siteLine(notes = "", company = "your restaurant"): string {
+  return /^Website: none$/im.test(notes) ? `I was looking up ${company} online and couldn't find a website for you.`
+    : `I was looking up ${company} online, and there isn't much of a website to go on.`;
+}
 
 /** "Google rating: 3.2 from 45 reviews" in the notes (written by add_email_leads), as the review email's line. */
 export function ratingLine(notes = ""): string {
@@ -275,6 +282,7 @@ export function mergeFor(c: { name: string; company: string; location?: string; 
   return {
     first_name: greetName(c.name, c.company),
     rating_line: ratingLine(c.notes ?? ""),
+    site_line: siteLine(c.notes ?? "", (c.company || c.name || "your restaurant").trim()),
     company: (c.company || c.name || "your company").trim(),
     city: cityOf(c.location) || "your area",
     owners: ownersOf(c.company || c.name || ""),

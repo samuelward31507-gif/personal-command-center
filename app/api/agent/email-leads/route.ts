@@ -24,7 +24,7 @@ export async function POST(request: Request) {
       const ten = l.phone.replace(/\D/g, "");
       if (emails.has(l.email) || (ten && phones.has(ten))) { duplicates++; continue; }
       const [first, ...rest] = l.name.split(/\s+/);
-      const notes = [ratingNote(l.rating, l.reviews), l.notes, `Email (${l.emailType}): ${l.emailSource}`, "Found by Grok"].filter(Boolean).join("\n");
+      const notes = [ratingNote(l.rating, l.reviews), l.list === "restaurant_website" ? (l.website ? "Website: thin" : "Website: none") : "", l.notes, `Email (${l.emailType}): ${l.emailSource}`, "Found by Grok"].filter(Boolean).join("\n");
       await g.sql`INSERT INTO public.contacts (owner_id, first_name, last_name, company, role, email, phone, status, source, notes, website, location, niche, time_zone)
         VALUES (${g.owner}, ${first || ""}, ${rest.join(" ")}, ${l.organization}, ${l.list === "partner" ? "Partner" : l.name ? "Owner" : ""}, ${l.email}, ${l.phone}, 'lead', 'Grok',
           ${notes}, ${l.website}, ${l.location}, ${EMAIL_LEAD_NICHE[l.list]}, ${timeZoneFor(l.location) ?? ""})`;
