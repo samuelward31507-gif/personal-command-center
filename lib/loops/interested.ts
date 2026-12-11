@@ -1,10 +1,12 @@
 // Loop 1: an interested email reply starts follow-ups until they book.
-// Answers with the booking link, then nudges on days 2, 5 and 9, then weekly x6 (days 16 to 51). If they still
+// Every message replies in their thread from the inbox they wrote to (or, if that can't be done, a new email
+// from the main inbox, logged as such). Answers with the booking link, then nudges on days 2, 5 and 9, then weekly x6 (days 16 to 51). If they still
 // haven't booked a week after the last nudge, Sam gets a task. Any later reply, a booking, or any other stop rule ends it.
 import type { NeonQueryFunction } from "@neondatabase/serverless";
 import { autoSend, type AutoResult } from "@/lib/auto-send";
 import { BOOKING_LINK } from "@/lib/loops/instant-reply";
 import type { WorkspaceSettings } from "@/lib/workspace";
+import type { ThreadTarget } from "@/lib/gmail-send";
 
 type Sql = NeonQueryFunction<false, false>;
 export const INTERESTED_MARK = "Reply sorted: Interested";
@@ -43,6 +45,16 @@ export function interestedDue(sortedAt: Date, sentSteps: number[], now: Date = n
   return next;
 }
 
+/** The email they replied with: the latest message from them at or before the interested sort.
+ *  Inbox rows aren't always linked to a contact, so the sender's address counts too. */
+export async function findInterestedThread(sql: Sql, o: string, contactId: string, email: string, sortedAt: Date): Promise<ThreadTarget | null> {
+  const [g] = await sql`SELECT message_id, thread_id, account_email, subject FROM public.gmail_inbox
+    WHERE owner_id = ${o} AND (contact_id = ${contactId}::uuid OR from_addr = lower(${email})) AND category <> 'out_of_office'
+      AND coalesce(message_id,'') <> '' AND coalesce(thread_id,'') <> '' AND received_at <= ${sortedAt.toISOString()}::timestamptz + interval '1 hour'
+    ORDER BY received_at DESC LIMIT 1` as { message_id: string; thread_id: string; account_email: string | null; subject: string | null }[];
+  return g ? { gmailMessageId: g.message_id, threadId: g.thread_id, account: g.account_email || null, subject: g.subject || "Free consultation" } : null;
+}
+
 /** Hourly: answer and nudge every contact whose latest reply was sorted Interested in the last 70 days (covers the day-58 task). */
 export async function runInterested(sql: Sql, o: string, ws: WorkspaceSettings, now: Date = new Date()): Promise<AutoResult[]> {
   const rows = await sql`SELECT c.id, c.email, c.first_name, c.company, s.sorted_at,
@@ -67,7 +79,8 @@ export async function runInterested(sql: Sql, o: string, ws: WorkspaceSettings, 
     const step = interestedDue(sortedAt, r.sent, now, r.last_sent ? new Date(r.last_sent) : null);
     if (step !== null) {
       const { subject, body } = interestedCopy(ws, r.first_name ?? "", step);
-      out.push(await autoSend(sql, o, ws, { loop: "loop1", contactId: r.id, key: `interested-${step}:${tag}`, to: r.email, subject, body, since: sortedAt, now }));
+      const thread = await findInterestedThread(sql, o, r.id, r.email, sortedAt);
+      out.push(await autoSend(sql, o, ws, { loop: "loop1", contactId: r.id, key: `interested-${step}:${tag}`, to: r.email, subject, body, since: sortedAt, now, thread }));
       continue;
     }
     if (r.sent.length >= INTERESTED_DAYS.length && (now.getTime() - sortedAt.getTime()) / 86_400_000 >= INTERESTED_TASK_DAY) {

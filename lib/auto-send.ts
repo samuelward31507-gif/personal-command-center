@@ -1,6 +1,6 @@
 // The one path every automatic loop sends through: kill switches, send window, stop rules, one unique key, and the log.
 import type { NeonQueryFunction } from "@neondatabase/serverless";
-import { sendDirectEmail } from "@/lib/gmail-send";
+import { sendDirectEmail, sendLoopThreadReply, type ThreadTarget } from "@/lib/gmail-send";
 import { loopAllowed, type LOOP_KEYS } from "@/lib/automation-switch";
 import type { WorkspaceSettings } from "@/lib/workspace";
 
@@ -42,10 +42,13 @@ export async function stopReason(sql: Sql, o: string, contactId: string, to: str
 }
 
 /** Send one automatic email. Never throws; every outcome lands in the "Sent automatically" log. */
-export async function autoSend(sql: Sql, o: string, ws: WorkspaceSettings, m: { loop: Loop; contactId: string; key: string; to: string; subject: string; body: string; anyHour?: boolean; since?: Date; now?: Date }): Promise<AutoResult> {
+export async function autoSend(sql: Sql, o: string, ws: WorkspaceSettings, m: { loop: Loop; contactId: string; key: string; to: string; subject: string; body: string; anyHour?: boolean; since?: Date; now?: Date;
+  /** Loop 1 only: reply in their thread from the inbox they wrote to. null = looked, none found. undefined = new email (every other loop). */
+  thread?: ThreadTarget | null }): Promise<AutoResult> {
+  let sentSubject = m.subject;
   const log = (status: AutoResult["status"], reason: string): Promise<AutoResult> =>
     sql`INSERT INTO public.automation_sends (owner_id, loop, contact_id, send_key, to_email, subject, status, reason)
-        VALUES (${o}, ${m.loop}, ${m.contactId}::uuid, ${m.key}, ${m.to}, ${m.subject}, ${status}, ${reason})`
+        VALUES (${o}, ${m.loop}, ${m.contactId}::uuid, ${m.key}, ${m.to}, ${sentSubject}, ${status}, ${reason})`
       .catch(e => console.error("automation log failed", e instanceof Error ? e.message : e)).then(() => ({ status, reason }));
   try {
     if (!(await loopAllowed(sql, o, m.loop))) return log("skipped", "loop switched off");
@@ -55,14 +58,30 @@ export async function autoSend(sql: Sql, o: string, ws: WorkspaceSettings, m: { 
     const step = `auto:${m.loop}:${m.key}`;
     const claim = await sql`INSERT INTO public.crm_send_claims (owner_id, contact_id, step) VALUES (${o}, ${m.contactId}::uuid, ${step}) ON CONFLICT DO NOTHING RETURNING step`;
     if (!claim.length) return { status: "skipped", reason: "already sent" };
-    const res = await sendDirectEmail(sql, o, ws, { to: m.to, subject: m.subject, body: m.body, contactId: m.contactId, kind: `auto ${m.loop}` });
+    // Threaded (loop 1): reply in their thread; if that can't be done, a new email from the main inbox, and the log says why.
+    let note = "", subject = m.subject;
+    let res: Awaited<ReturnType<typeof sendDirectEmail>> | null = null;
+    if (m.thread !== undefined) {
+      if (m.thread === null) note = "sent as a new email from the main inbox: their thread wasn't found";
+      else {
+        const r = await sendLoopThreadReply(sql, o, ws, { target: m.thread, to: m.to, body: m.body, contactId: m.contactId });
+        if ("stopped" in r) {
+          await sql`DELETE FROM public.crm_send_claims WHERE owner_id=${o} AND contact_id=${m.contactId}::uuid AND step=${step}`.catch(() => {});
+          return log("skipped", r.stopped === "bounce" ? "address bounced (seen in their thread)" : r.stopped === "unsubscribe" ? "asked not to be contacted (seen in their thread)" : "they replied (seen in their thread)");
+        }
+        if ("fallback" in r) note = `sent as a new email from the main inbox: ${r.fallback}`;
+        else { res = r; note = "replied in their thread"; subject = /^re:/i.test(m.thread.subject) ? m.thread.subject : `Re: ${m.thread.subject}`; }
+      }
+    }
+    if (!res) res = await sendDirectEmail(sql, o, ws, { to: m.to, subject: m.subject, body: m.body, contactId: m.contactId, kind: `auto ${m.loop}` });
     if (!res.ok) {
       if (res.status >= 400 && res.status < 500) await sql`DELETE FROM public.crm_send_claims WHERE owner_id=${o} AND contact_id=${m.contactId}::uuid AND step=${step}`.catch(() => {});
       return log("failed", res.error);
     }
     await sql`INSERT INTO public.contact_activities (owner_id, contact_id, channel, action, outcome, notes)
-      VALUES (${o}, ${m.contactId}::uuid, 'note', 'note', 'other', ${`Email sent: auto ${m.loop} via Gmail\nSubject: ${m.subject}\nFrom: ${res.from.toLowerCase()}`})`.catch(() => {});
-    return log("sent", "");
+      VALUES (${o}, ${m.contactId}::uuid, 'note', 'note', 'other', ${`Email sent: auto ${m.loop} via Gmail\nSubject: ${subject}\nFrom: ${res.from.toLowerCase()}`})`.catch(() => {});
+    sentSubject = subject;
+    return log("sent", note);
   } catch (e) {
     return log("failed", e instanceof Error ? e.message.slice(0, 200) : "error");
   }

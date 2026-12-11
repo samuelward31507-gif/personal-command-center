@@ -192,3 +192,45 @@ export async function sendDirectEmail(sql: Sql, o: string, ws: WorkspaceSettings
     return { ok: true, from: t.email };
   } catch (e) { console.error("Direct email failed", e instanceof Error ? e.message : e); return fail("Couldn't send through Gmail.", 502); }
 }
+
+/** Where an automatic follow-up should land: the message they sent, in the inbox it arrived in. */
+export type ThreadTarget = { gmailMessageId: string; threadId: string; account: string | null; subject: string };
+export type LoopThreadResult = SendResult | { fallback: string } | { stopped: "reply" | "bounce" | "unsubscribe" };
+
+/**
+ * Loop 1's threaded send: a reply in their thread, from the inbox they wrote to. Never borrows another inbox
+ * (a Gmail thread only exists in the inbox that holds it): anything that stops a true threaded reply comes back
+ * as { fallback } so the caller can send a new email instead and say why. Right before sending, re-reads the
+ * thread: anything from them (or a bounce) after the message we're answering comes back as { stopped }.
+ */
+export async function sendLoopThreadReply(sql: Sql, o: string, ws: WorkspaceSettings, m: { target: ThreadTarget; to: string; body: string; contactId: string }): Promise<LoopThreadResult> {
+  if (!isEmail(m.to)) return fail("No valid address to reply to.", 400);
+  const inboxes = await loadInboxes(sql, o);
+  // Older inbox rows don't record the inbox: those arrived in the main inbox.
+  const acc = m.target.account ? inboxes.find(i => i.email.toLowerCase() === m.target.account!.toLowerCase()) : mainOf(inboxes);
+  if (!acc) return { fallback: `the inbox they wrote to (${m.target.account ?? "main"}) isn't connected` };
+  const t = await tokenFor(sql, o, acc);
+  if ("ok" in t) return { fallback: `couldn't open ${acc.email}` };
+  try {
+    const th = await fetch(`https://gmail.googleapis.com/gmail/v1/users/me/threads/${encodeURIComponent(m.target.threadId)}?format=metadata&metadataHeaders=From&metadataHeaders=Message-ID`,
+      { headers: { Authorization: `Bearer ${t.token}` }, signal: AbortSignal.timeout(8000) });
+    if (!th.ok) return { fallback: `their thread wasn't found in ${acc.email}` };
+    const j = await th.json().catch(() => ({})) as { messages?: { id?: string; snippet?: string; internalDate?: string; labelIds?: string[]; payload?: { headers?: { name: string; value: string }[] } }[] };
+    const msgs = j.messages ?? [];
+    const at = msgs.findIndex(x => x.id === m.target.gmailMessageId);
+    if (at < 0) return { fallback: `their message wasn't in the thread in ${acc.email}` };
+    const hdr = (x: (typeof msgs)[number], n: string) => x.payload?.headers?.find(h => h.name.toLowerCase() === n)?.value ?? "";
+    const later: ThreadMessage[] = msgs.slice(at + 1).map(x => ({ from: hdr(x, "from"), snippet: x.snippet, internalDate: x.internalDate, labelIds: x.labelIds }));
+    const v = classifyThread(later, inboxes.map(i => i.email));
+    if (v) { await recordVerdict(sql, o, m.contactId, v).catch(() => {}); return { stopped: v.kind }; }
+    const subject = /^re:/i.test(m.target.subject) ? m.target.subject : `Re: ${m.target.subject}`;
+    const raw = buildRaw({ from: t.email, fromName: `${ws.ownerFirstName} at ${ws.businessName}`.trim(), to: m.to, subject, body: m.body, inReplyTo: hdr(msgs[at], "message-id") || undefined });
+    const sent = await fetch("https://gmail.googleapis.com/gmail/v1/users/me/messages/send", { method: "POST", headers: { Authorization: `Bearer ${t.token}`, "Content-Type": "application/json" }, body: JSON.stringify({ raw, threadId: m.target.threadId }) });
+    const sj = await sent.json().catch(() => ({}));
+    if (!sent.ok) return fail(sj?.error?.message ? `Gmail said: ${sj.error.message}` : "Gmail didn't accept the reply.", sent.status >= 400 && sent.status < 500 ? 400 : 502);
+    return { ok: true, from: t.email };
+  } catch (e) {
+    console.error("Gmail loop thread reply failed", e instanceof Error ? e.message : e);
+    return fail("Couldn't send the reply through Gmail.", 502);
+  }
+}
