@@ -7,7 +7,7 @@ import { claudeText } from "@/lib/ai-text";
 import { syncReplies } from "@/lib/gmail-sync";
 import { sortNewMail } from "@/lib/gmail-inbox";
 import { sendColdEmail } from "@/lib/gmail-send";
-import { fillTemplate, hiringIntro, hiringRole, mergeFor, TEMPLATE_SETS, trackOf } from "@/lib/email-outreach";
+import { fillTemplate, hiringIntro, hiringRole, isEmailOnlyTrack, mergeFor, TEMPLATE_SETS, trackOf } from "@/lib/email-outreach";
 import { fetchPage, htmlToText } from "@/lib/website-text";
 import { findEmails } from "@/lib/find-emails-run";
 import { insertLine, parseLines, personalPrompt, PERSONAL_SYSTEM, inSendWindow, runAllowance } from "@/lib/autopilot";
@@ -53,7 +53,8 @@ export async function runAutopilot(sql: Sql, o: string, ws: WorkspaceSettings, o
     const contact = { id: row.contact_id, company: row.company, name: row.name, website: row.website, location: row.location, niche: row.niche };
     const template = TEMPLATE_SETS[trackOf(row.niche)][step];
     const merge = mergeFor(contact, ws);
-    const link = step === "follow_up" ? await auditLinkFor(sql, o, contact).catch(() => null) : null;
+    // The website audit link is a contractor report: never on partner or restaurant emails.
+    const link = step === "follow_up" && !isEmailOnlyTrack(trackOf(row.niche)) ? await auditLinkFor(sql, o, contact).catch(() => null) : null;
     const body = fillTemplate(template.body, merge);
     const result = await sendColdEmail(sql, o, ws, { scheduled: true, contactId: contact.id, step,
       subject: fillTemplate(template.subject, merge), body: link ? withAuditLine(body, contact.company, link) : body });
@@ -85,7 +86,8 @@ export async function runAutopilot(sql: Sql, o: string, ws: WorkspaceSettings, o
   const lines = new Map<string, string>();
   if (process.env.ANTHROPIC_API_KEY) {
     for (let i = 0; i < rows.length && Date.now() - started < opts.budgetMs * 0.4; i += 10) {
-      const chunk = rows.slice(i, i + 10);
+      const chunk = rows.slice(i, i + 10).filter(c => !isEmailOnlyTrack(trackOf(c.niche)));
+      if (!chunk.length) continue;
       const sites = await Promise.all(chunk.map(async c => c.website ? htmlToText(await fetchPage(/^https?:\/\//i.test(c.website) ? c.website : "https://" + c.website, 6000)) : ""));
       try {
         const text = await claudeText({ apiKey: process.env.ANTHROPIC_API_KEY, system: PERSONAL_SYSTEM, label: "Autopilot first lines", model: "claude-haiku-5-5", maxTokens: 900, timeoutMs: 30_000,
@@ -101,7 +103,8 @@ export async function runAutopilot(sql: Sql, o: string, ws: WorkspaceSettings, o
     const m = mergeFor(c, ws), role = hiringRole(c.notes);
     // Companies hiring for the phones get the job-post pitch (no AI first line: the job post is the personal part).
     const t = role ? hiringIntro(m, role) : TEMPLATE_SETS[trackOf(c.niche)].intro;
-    const line = role ? "" : lines.get(c.id) ?? "";
+    // The AI first line is written for contractors: partner and restaurant emails go out exactly as approved.
+    const line = role || isEmailOnlyTrack(trackOf(c.niche)) ? "" : lines.get(c.id) ?? "";
     const r = await sendColdEmail(sql, o, ws, { scheduled: true, contactId: c.id, step: "intro", subject: fillTemplate(t.subject, m), body: insertLine(fillTemplate(t.body, m), line) });
     if (r.ok) { out.sent.push({ company: c.company || c.name, email: c.email, personal: !!line }); allowance--; }
     else if (r.status === 429) { out.stopped = r.error; break; }

@@ -2,7 +2,7 @@
 
 export type EmailStep = "intro" | "follow_up" | "breakup";
 export type EmailTemplate = { subject: string; body: string };
-export type Merge = { first_name: string; company: string; city: string; my_name: string; business: string; booking_link: string; website: string; demo_link: string; signature?: string; owners?: string };
+export type Merge = { first_name: string; company: string; city: string; my_name: string; business: string; booking_link: string; website: string; demo_link: string; signature?: string; owners?: string; rating_line?: string };
 
 /** Days to wait after the previous email before the next step comes due. */
 export const STEP_GAP_DAYS: Record<"follow_up" | "breakup", number> = { follow_up: 3, breakup: 4 };
@@ -120,14 +120,90 @@ Reply here if you’d like to work through it together.
 };
 
 /** Which script a contact gets: detailers get the repeat-customer pitch, everyone else the contractor one. */
-export type Track = "trades" | "detailing";
-export const trackOf = (niche?: string): Track => (/detail/i.test(niche || "") ? "detailing" : "trades");
-export const TEMPLATE_SETS: Record<Track, Record<EmailStep, EmailTemplate>> = { trades: DEFAULT_TEMPLATES, detailing: DETAILING_TEMPLATES };
-export const TRACK_LABEL: Record<Track, string> = { trades: "Contractors", detailing: "Detailers" };
+/* Dec 10 2026: partner and restaurant lists from Grok, as Sam approved them. They say "Cinder" (not the full name),
+   offer the free consultation with the booking link in the first email, never state referral terms, never promise
+   more stars or suggest asking only happy customers. The legal footer added by sendColdEmail still names the business. */
+const CINDER_SIGN = "{my_name}\nCinder";
+export const PARTNER_TEMPLATES: Record<EmailStep, EmailTemplate> = {
+  intro: { subject: "Quick question about {company}", body: `Hi {first_name},
+
+You talk to a lot of service business owners through {company}. I'm {my_name} with Cinder. I sit down with owners for a free 15-minute consultation, find where they're losing jobs, and quote a custom fix if one makes sense.
+
+I'm looking for a few people who'd introduce owners to me, with a referral fee for anyone who signs. Worth a quick call to see if it fits?
+
+{booking_link}
+
+${CINDER_SIGN}` },
+  follow_up: { subject: "Quick question about {company}", body: `Hi {first_name}, just bumping this. The consultation costs your owners nothing, and you'd be paid for any that sign. If you'd rather talk by phone, reply with a good time.
+
+${CINDER_SIGN}` },
+  breakup: { subject: "Quick question about {company}", body: `Hi {first_name}, last note from me. If a referral partnership isn't a fit, no problem. If it is, here's my calendar: {booking_link}
+
+${CINDER_SIGN}` },
+};
+export const RESTAURANT_SITE_TEMPLATES: Record<EmailStep, EmailTemplate> = {
+  intro: { subject: "{company}'s website", body: `Hi {first_name},
+
+I was looking up {company} online, and there isn't much of a website to go on. A lot of people decide where to eat from their phone, so that can cost you tables before anyone calls.
+
+I'm {my_name} with Cinder. I'd be glad to walk through what could help in a free 15-minute consultation, no pressure either way.
+
+{booking_link}
+
+${CINDER_SIGN}` },
+  follow_up: { subject: "{company}'s website", body: `Hi {first_name}, following up in case this got buried. Happy to look at it with you whenever suits: {booking_link}
+
+${CINDER_SIGN}` },
+  breakup: { subject: "{company}'s website", body: `Hi {first_name}, last note from me. If the timing's wrong, no problem. If you'd like to talk it through, grab a free consultation here: {booking_link}
+
+${CINDER_SIGN}` },
+};
+export const RESTAURANT_REVIEW_TEMPLATES: Record<EmailStep, EmailTemplate> = {
+  intro: { subject: "{company}'s Google reviews", body: `Hi {first_name},
+
+I came across {company} on Google. {rating_line}
+
+I'm {my_name} with Cinder. In a free 15-minute consultation, I can talk through honest ways to get more of your regular customers leaving reviews and to reply to the ones you have.
+
+{booking_link}
+
+${CINDER_SIGN}` },
+  follow_up: { subject: "{company}'s Google reviews", body: `Hi {first_name}, just following up. Glad to walk through options whenever suits: {booking_link}
+
+${CINDER_SIGN}` },
+  breakup: { subject: "{company}'s Google reviews", body: `Hi {first_name}, last note from me. If you'd still like to talk it through, grab a free consultation here: {booking_link}
+
+${CINDER_SIGN}` },
+};
+
+export type Track = "trades" | "detailing" | "partner" | "restaurant_site" | "restaurant_reviews";
+/** Niches saved on contacts by add_email_leads. These leads are emailed only, never put on the call list. */
+export const EMAIL_ONLY_NICHES = ["Partner", "Restaurant website", "Restaurant reviews"] as const;
+export const trackOf = (niche?: string): Track => {
+  const n = niche || "";
+  if (/^partner$/i.test(n)) return "partner";
+  if (/^restaurant reviews$/i.test(n)) return "restaurant_reviews";
+  if (/^restaurant website$/i.test(n)) return "restaurant_site";
+  return /detail/i.test(n) ? "detailing" : "trades";
+};
+/** Contractor-only extras (the AI first line, the website audit link) stay off these tracks. */
+export const isEmailOnlyTrack = (t: Track) => t === "partner" || t === "restaurant_site" || t === "restaurant_reviews";
+export const TEMPLATE_SETS: Record<Track, Record<EmailStep, EmailTemplate>> = { trades: DEFAULT_TEMPLATES, detailing: DETAILING_TEMPLATES,
+  partner: PARTNER_TEMPLATES, restaurant_site: RESTAURANT_SITE_TEMPLATES, restaurant_reviews: RESTAURANT_REVIEW_TEMPLATES };
+export const TRACK_LABEL: Record<Track, string> = { trades: "Contractors", detailing: "Detailers", partner: "Partners", restaurant_site: "Restaurant website", restaurant_reviews: "Restaurant reviews" };
+
+/** "Google rating: 3.2 from 45 reviews" in the notes (written by add_email_leads), as the review email's line. */
+export function ratingLine(notes = ""): string {
+  const m = /Google rating:\s*(\d(?:\.\d)?)\s*from\s*(\d+)\s*reviews/i.exec(notes);
+  return m ? `You're sitting at ${m[1]} stars from ${m[2]} reviews, and that's often the first thing new customers check before deciding where to eat.`
+    : "Your Google reviews are often the first thing new customers check before deciding where to eat.";
+}
 
 /** Sent right after a no-answer or voicemail in Call mode. It counts as the first email, so the
     normal follow-up and last try come after it in the same thread (the subject matches theirs). */
 export const AFTER_CALL_TEMPLATES: Record<Track, EmailTemplate> = {
+  // Email-only lists aren't called; if one is, the after-call email is just their first email.
+  partner: PARTNER_TEMPLATES.intro, restaurant_site: RESTAURANT_SITE_TEMPLATES.intro, restaurant_reviews: RESTAURANT_REVIEW_TEMPLATES.intro,
   trades: {
     subject: "{company} quotes",
     body: `Hi {first_name},
@@ -195,9 +271,10 @@ export function ownersOf(company: string): string {
 /** City from "City, ST" (or the whole thing when there's no comma). */
 export const cityOf = (location = "") => location.split(",")[0].trim();
 
-export function mergeFor(c: { name: string; company: string; location?: string }, ws: { ownerFirstName: string; businessName: string; bookingLink: string; websiteUrl?: string; demoLink?: string }): Merge {
+export function mergeFor(c: { name: string; company: string; location?: string; notes?: string | null }, ws: { ownerFirstName: string; businessName: string; bookingLink: string; websiteUrl?: string; demoLink?: string }): Merge {
   return {
     first_name: greetName(c.name, c.company),
+    rating_line: ratingLine(c.notes ?? ""),
     company: (c.company || c.name || "your company").trim(),
     city: cityOf(c.location) || "your area",
     owners: ownersOf(c.company || c.name || ""),

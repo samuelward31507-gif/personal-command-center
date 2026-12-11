@@ -233,6 +233,51 @@ export function parseProspects(body: unknown): { prospects: NewProspect[]; rejec
   return { prospects: out, rejected };
 }
 
+/** Email-only leads from Grok (Dec 10 2026): partners and the two restaurant lists. Never on the call list. */
+export type EmailLeadList = "partner" | "restaurant_website" | "restaurant_reviews";
+export const EMAIL_LEAD_NICHE: Record<EmailLeadList, string> = { partner: "Partner", restaurant_website: "Restaurant website", restaurant_reviews: "Restaurant reviews" };
+export type NewEmailLead = { list: EmailLeadList; name: string; organization: string; email: string; emailType: "owner" | "generic"; emailSource: string;
+  phone: string; website: string; location: string; rating: number | null; reviews: number | null; notes: string };
+/** A review-list restaurant must be under 3.5 stars from at least 20 reviews; anything else is refused, not guessed at. */
+export const REVIEW_LIST_MAX_RATING = 3.5, REVIEW_LIST_MIN_REVIEWS = 20;
+export function parseEmailLeads(body: unknown): { leads: NewEmailLead[]; rejected: { item: number; why: string }[] } | { error: string } {
+  const b = (body && typeof body === "object" && !Array.isArray(body) ? body : {}) as Record<string, unknown>;
+  const list = Array.isArray(b.leads) ? b.leads : null;
+  if (!list || !list.length) return { error: "leads is a list of { list, organization, email, email_type, email_source }." };
+  if (list.length > MAX_PROSPECTS_PER_CALL) return { error: `At most ${MAX_PROSPECTS_PER_CALL} leads per call.` };
+  const seen = new Set<string>(); const leads: NewEmailLead[] = []; const rejected: { item: number; why: string }[] = [];
+  list.forEach((raw, i) => {
+    const o = (raw && typeof raw === "object" ? raw : {}) as Record<string, unknown>;
+    const no = (why: string) => { rejected.push({ item: i, why }); };
+    const kind = str(o.list, 40) as EmailLeadList;
+    if (!(kind in EMAIL_LEAD_NICHE)) return no("list must be partner, restaurant_website or restaurant_reviews");
+    const organization = str(o.organization, 200);
+    if (!organization) return no("organization is required");
+    const email = str(o.email, 200).toLowerCase();
+    if (!EMAIL.test(email)) return no("a published email is required: these leads are emailed only");
+    const type = str(o.email_type, 20).toLowerCase();
+    if (type === "guessed") return no("guessed emails are never sent to");
+    if (type !== "owner" && type !== "generic") return no("email_type must be owner or generic");
+    const emailSource = httpUrl(o.email_source);
+    if (!emailSource) return no("email_source (the page where the email is published) is required");
+    if (seen.has(email)) return no("duplicate email in this batch");
+    const rating = typeof o.rating === "number" && o.rating >= 1 && o.rating <= 5 ? Math.round(o.rating * 10) / 10 : null;
+    const reviews = typeof o.reviews === "number" && Number.isInteger(o.reviews) && o.reviews >= 0 ? o.reviews : null;
+    if (kind === "restaurant_reviews" && (rating === null || reviews === null || rating >= REVIEW_LIST_MAX_RATING || reviews < REVIEW_LIST_MIN_REVIEWS))
+      return no(`the review list needs a rating under ${REVIEW_LIST_MAX_RATING} from at least ${REVIEW_LIST_MIN_REVIEWS} reviews`);
+    const digits = str(o.phone, 40).replace(/\D/g, ""), ten = digits.length === 11 && digits.startsWith("1") ? digits.slice(1) : digits;
+    const site = str(o.website, 300);
+    seen.add(email);
+    leads.push({ list: kind, name: str(o.name, 80), organization, email, emailType: type as "owner" | "generic", emailSource,
+      phone: ten.length === 10 ? `(${ten.slice(0, 3)}) ${ten.slice(3, 6)}-${ten.slice(6)}` : "",
+      website: site && !/^https?:\/\//i.test(site) ? "https://" + site : site, location: str(o.location, 120), rating, reviews, notes: str(o.notes, 500) });
+  });
+  return { leads, rejected };
+}
+
+/** The notes line the review email reads its numbers from (lib/email-outreach ratingLine). */
+export const ratingNote = (rating: number | null, reviews: number | null) => rating !== null && reviews !== null ? `Google rating: ${rating} from ${reviews} reviews` : "";
+
 /** The content plan's date math: drafts are stored by the Monday of their week plus a day number (0 = Monday). */
 export function weekAndDay(date: string): { week: string; day: number } {
   const d = new Date(date + "T12:00:00Z");
@@ -440,6 +485,23 @@ export const TOOLS = [
     annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true },
   },
   {
+    name: "add_email_leads", title: "Add partner and restaurant email leads",
+    description: "Add up to 50 email-only leads: partners (people who know or influence many fence, septic or other service businesses), restaurants with a very thin or no website, and restaurants with a Google rating under 3.5 from at least 20 reviews. These leads get their own approved emails and are never put on the call list. Each needs a published email (never guessed: guessed ones are refused), its type (owner = a named person, generic = info@ and the like) and the page where it's published. Review-list restaurants need rating and reviews. A restaurant that fits both restaurant lists goes on restaurant_reviews only. Anyone already in the CRM (by email or phone) or on the do-not-contact list is skipped. Never add chains, franchises or restaurants inside hotels.",
+    inputSchema: { type: "object", required: ["leads"], properties: { leads: { type: "array", maxItems: 50, items: { type: "object", required: ["list", "organization", "email", "email_type", "email_source"], properties: {
+      list: { type: "string", enum: ["partner", "restaurant_website", "restaurant_reviews"] },
+      organization: { type: "string", description: "The partner's organization, or the restaurant's name" },
+      name: { type: "string", description: "The person's name (the partner, or the restaurant owner) if published" },
+      email: { type: "string", description: "A published email. Never guessed." },
+      email_type: { type: "string", enum: ["owner", "generic"], description: "owner = belongs to a named person; generic = a shared inbox like info@" },
+      email_source: { type: "string", description: "URL of the page where the email is published" },
+      phone: { type: "string" }, website: { type: "string" }, location: { type: "string", description: "City, ST" },
+      rating: { type: "number", description: "Google rating, e.g. 3.2 (required for restaurant_reviews)" },
+      reviews: { type: "integer", description: "Number of Google reviews (required for restaurant_reviews)" },
+      notes: { type: "string", description: "Why they fit: their reach for partners, the website condition (thin or none) or one visible review complaint for restaurants" },
+    } } } } },
+    annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true },
+  },
+  {
     name: "get_content_queue", title: "Today's planned posts",
     description: "Sam's content plan for a date: each planned post with its platform (feed, video, linkedin, group, x, gbp), hook, body, slide text and status. Post only what's planned, after Sam approves, then call update_content.",
     inputSchema: { type: "object", properties: { date } },
@@ -486,6 +548,7 @@ export function toolCall(name: string, args: Record<string, unknown>): ToolCall 
     case "save_contact_info": return { method: "POST", path: "/api/agent/contact-info", body: args };
     case "log_reply": return { method: "POST", path: "/api/agent/replies", body: args };
     case "add_prospects": return { method: "POST", path: "/api/agent/prospects", body: args };
+    case "add_email_leads": return { method: "POST", path: "/api/agent/email-leads", body: args };
     case "get_content_queue": return { method: "GET", path: "/api/agent/content", query: args.date ? { date: s(args.date) } : {} };
     case "update_content": return { method: "POST", path: "/api/agent/content", body: args };
     case "get_needs_phone": return { method: "GET", path: "/api/agent/needs-phone", query: args.limit ? { limit: s(args.limit) } : {} };

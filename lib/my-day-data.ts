@@ -61,6 +61,8 @@ export async function loadMyDay(sql: NeonQueryFunction<false, false>, owner: str
     // Never-contacted prospects: no logged call outcome, no follow-up, no sequence, not suppressed.
     sql`SELECT c.id, c.location, c.website, c.created_at FROM public.contacts c
       WHERE c.owner_id = ${owner} AND c.status IN ('lead','contact','prospect') AND coalesce(c.phone, '') <> ''
+        -- Partner and restaurant leads are emailed only (Dec 10 2026), never called.
+        AND coalesce(c.niche, '') NOT IN ('Partner', 'Restaurant website', 'Restaurant reviews')
         -- Never called (Dec 8 2026): emails and texts don't count, only a logged call outcome does.
         AND NOT EXISTS (SELECT 1 FROM public.contact_activities a WHERE a.owner_id = c.owner_id AND a.contact_id = c.id
           AND a.action = 'outbound_call' AND coalesce(a.outcome, '') <> 'initiated')
