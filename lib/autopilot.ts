@@ -42,3 +42,10 @@ export const MISSED_CALL_LINE = "I just tried giving you a call and missed you, 
 export function fullSendFor(outcome: string, attempts: number, alreadyEmailed: boolean): boolean {
   return ["no_answer", "voicemail", "gatekeeper"].includes(outcome) && attempts === 1 && !alreadyEmailed;
 }
+
+/** Weekdays, 7 AM to 3 PM Denver (9 to 5 Eastern, 6 to 2 Pacific). */
+export function inSendWindow(at: Date): boolean {
+  const p = new Intl.DateTimeFormat("en-US", { timeZone: "America/Denver", weekday: "short", hour: "2-digit", hourCycle: "h23" }).formatToParts(at);
+  const day = p.find(x => x.type === "weekday")?.value ?? "", hour = Number(p.find(x => x.type === "hour")?.value);
+  return !["Sat", "Sun"].includes(day) && hour >= 7 && hour < 15;
+}

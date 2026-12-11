@@ -10,7 +10,7 @@ import { sendColdEmail } from "@/lib/gmail-send";
 import { fillTemplate, hiringIntro, hiringRole, mergeFor, TEMPLATE_SETS, trackOf } from "@/lib/email-outreach";
 import { fetchPage, htmlToText } from "@/lib/website-text";
 import { findEmails } from "@/lib/find-emails-run";
-import { insertLine, parseLines, personalPrompt, PERSONAL_SYSTEM, runAllowance } from "@/lib/autopilot";
+import { insertLine, parseLines, personalPrompt, PERSONAL_SYSTEM, inSendWindow, runAllowance } from "@/lib/autopilot";
 import type { WorkspaceSettings } from "@/lib/workspace";
 
 type Sql = NeonQueryFunction<false, false>;
@@ -38,6 +38,9 @@ export async function runAutopilot(sql: Sql, o: string, ws: WorkspaceSettings, o
 
   out.bookingInvites = await inviteAuditReplies(sql, o, ws);
 
+  // Scheduled cold email only goes out in business hours. Reply checks above still run around the clock.
+  if (!opts.force && !inSendWindow(new Date())) { out.note = "Outside sending hours (weekdays, 7 AM to 3 PM Denver). Replies were checked."; return save(); }
+
   // Send due replies on their original threads before using capacity for new introductions.
   const due = await sql`SELECT v.*, c.website FROM public.crm_email_due v
     JOIN public.contacts c ON c.id=v.contact_id AND c.owner_id=v.owner_id
@@ -54,7 +57,10 @@ export async function runAutopilot(sql: Sql, o: string, ws: WorkspaceSettings, o
     const body = fillTemplate(template.body, merge);
     const result = await sendColdEmail(sql, o, ws, { scheduled: true, contactId: contact.id, step,
       subject: fillTemplate(template.subject, merge), body: link ? withAuditLine(body, contact.company, link) : body });
-    if (result.ok) out.sent.push({ company: contact.company, email: row.email, personal: false });
+    if (result.ok) {
+      out.sent.push({ company: contact.company, email: row.email, personal: false });
+      await new Promise(res => setTimeout(res, 3000 + Math.floor(Math.random() * 4000)));
+    }
     else if (result.status >= 500) { out.stopped = result.error; return save(); }
     else out.skipped++;
   }
