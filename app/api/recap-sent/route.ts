@@ -11,24 +11,31 @@ async function ctx() {
   return o && process.env.DATABASE_URL ? { o, sql: neon(process.env.DATABASE_URL) } : null;
 }
 const uuid = (v: unknown) => typeof v === "string" && /^[0-9a-f-]{36}$/i.test(v) ? v : null;
-
-/** GET ?contactId=: when the recap was marked sent, or null. */
-export async function GET(req: Request) {
-  const c = await ctx(); if (!c) return Response.json({ error: "Sign in first." }, { status: 401 });
-  const id = uuid(new URL(req.url).searchParams.get("contactId")); if (!id) return Response.json({ markedAt: null });
-  const [r] = await c.sql`SELECT max(occurred_at) AS at FROM public.contact_activities WHERE owner_id = ${c.o} AND contact_id = ${id}::uuid AND notes = ${RECAP_MARK}`;
-  return Response.json({ markedAt: r?.at ?? null }, { headers: { "Cache-Control": "no-store" } });
+async function state(sql: ReturnType<typeof neon>, o: string, dealId: string) {
+  const [r] = await sql`SELECT m.marked_at, c.id AS contact_id, coalesce(c.email,'') <> '' AS has_email
+    FROM public.deals d LEFT JOIN public.recap_marks m ON m.deal_id = d.id AND m.owner_id = d.owner_id
+    LEFT JOIN public.contacts c ON c.id = d.contact_id AND c.owner_id = d.owner_id
+    WHERE d.id = ${dealId}::uuid AND d.owner_id = ${o}` as { marked_at: string | null; contact_id: string | null; has_email: boolean | null }[];
+  return r ? { markedAt: r.marked_at, canSend: !!(r.contact_id && r.has_email), linked: !!r.contact_id } : null;
 }
 
-/** POST {contactId}: Sam marks the recap as sent. This is what starts loop 3. Marking twice keeps the first date. */
+/** GET ?dealId=: whether the recap was marked sent, and whether follow-ups can actually reach anyone. */
+export async function GET(req: Request) {
+  const c = await ctx(); if (!c) return Response.json({ error: "Sign in first." }, { status: 401 });
+  const id = uuid(new URL(req.url).searchParams.get("dealId")); if (!id) return Response.json({ error: "No deal." }, { status: 400 });
+  const s = await state(c.sql, c.o, id); if (!s) return Response.json({ error: "Deal not found." }, { status: 404 });
+  return Response.json(s, { headers: { "Cache-Control": "no-store" } });
+}
+
+/** POST {dealId}: Sam marks the recap as sent. This is what starts loop 3. Marking twice keeps the first date.
+ *  Writes only the new mark (and a timeline note on a linked contact); never changes the deal or contact. */
 export async function POST(req: Request) {
   const c = await ctx(); if (!c) return Response.json({ error: "Sign in first." }, { status: 401 });
-  const id = uuid((await req.json().catch(() => ({})))?.contactId); if (!id) return Response.json({ error: "No contact." }, { status: 400 });
-  const [owns] = await c.sql`SELECT 1 FROM public.contacts WHERE id = ${id}::uuid AND owner_id = ${c.o}`;
-  if (!owns) return Response.json({ error: "Contact not found." }, { status: 404 });
-  await c.sql`INSERT INTO public.contact_activities (owner_id, contact_id, channel, action, outcome, notes)
-    SELECT ${c.o}, ${id}::uuid, 'note', 'note', 'other', ${RECAP_MARK}
-    WHERE NOT EXISTS (SELECT 1 FROM public.contact_activities WHERE owner_id = ${c.o} AND contact_id = ${id}::uuid AND notes = ${RECAP_MARK})`;
-  const [r] = await c.sql`SELECT max(occurred_at) AS at FROM public.contact_activities WHERE owner_id = ${c.o} AND contact_id = ${id}::uuid AND notes = ${RECAP_MARK}`;
-  return Response.json({ markedAt: r?.at ?? null });
+  const id = uuid((await req.json().catch(() => ({})))?.dealId); if (!id) return Response.json({ error: "No deal." }, { status: 400 });
+  const [d] = await c.sql`SELECT contact_id FROM public.deals WHERE id = ${id}::uuid AND owner_id = ${c.o}`;
+  if (!d) return Response.json({ error: "Deal not found." }, { status: 404 });
+  const ins = await c.sql`INSERT INTO public.recap_marks (owner_id, deal_id) VALUES (${c.o}, ${id}::uuid) ON CONFLICT DO NOTHING RETURNING marked_at`;
+  if (ins.length && d.contact_id) await c.sql`INSERT INTO public.contact_activities (owner_id, contact_id, channel, action, outcome, notes)
+    VALUES (${c.o}, ${d.contact_id}::uuid, 'note', 'note', 'other', ${RECAP_MARK})`.catch(() => {});
+  return Response.json(await state(c.sql, c.o, id));
 }

@@ -27,7 +27,9 @@ export async function stopReason(sql: Sql, o: string, contactId: string, to: str
       EXISTS (SELECT 1 FROM public.gmail_inbox g WHERE g.owner_id = c.owner_id AND g.contact_id = c.id AND g.category <> 'out_of_office' AND g.received_at > ${t}::timestamptz) AS wrote_in,
       EXISTS (SELECT 1 FROM public.contact_activities a WHERE a.owner_id = c.owner_id AND a.contact_id = c.id AND (a.notes LIKE 'Email bounced:%' OR a.notes LIKE 'Email undeliverable:%')) AS bounced,
       EXISTS (SELECT 1 FROM public.calendar_events e WHERE e.owner_id = c.owner_id AND e.contact_id = c.id AND e.event_type = 'meeting' AND e.created_at > ${t}::timestamptz) AS booked,
-      EXISTS (SELECT 1 FROM public.deals d WHERE d.owner_id = c.owner_id AND d.contact_id = c.id AND d.stage = 'lost') AS lost
+      EXISTS (SELECT 1 FROM public.deals d WHERE d.owner_id = c.owner_id AND d.stage = 'lost' AND (d.contact_id = c.id
+        -- A lost deal whose contact was deleted still stops the loop, matched by the company at the start of its title.
+        OR (d.contact_id IS NULL AND coalesce(c.company,'') <> '' AND lower(trim(split_part(d.title, ' — ', 1))) = lower(trim(c.company))))) AS lost
     FROM public.contacts c WHERE c.id = ${contactId}::uuid AND c.owner_id = ${o}` as Record<string, boolean>[];
   if (!r) return "contact not found";
   if (r.suppressed || r.dnc) return "asked not to be contacted";
