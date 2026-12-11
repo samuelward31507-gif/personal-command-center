@@ -8,7 +8,7 @@ import { buildDraft, contactFirstName, INFO_EMAIL_STYLES } from "@/lib/call-draf
 import { localCallInfo } from "@/lib/local-time";
 import { cityOf } from "@/lib/call-script";
 import { openerFor } from "@/lib/openers";
-import { SCRIPTS, CLOSE, VOICEMAIL, GATEKEEPER, fillLine, type Track } from "@/lib/call-playbook";
+import { SCRIPTS, CLOSE, VOICEMAIL, HIRING_VOICEMAIL, GATEKEEPER, fillLine, type Track } from "@/lib/call-playbook";
 import { reportSection } from "@/lib/business-audit";
 import AuditCard from "../../ui/audit-card";
 import { suggestOffer } from "@/lib/offers";
@@ -121,7 +121,8 @@ export default function CallModePage() {
       // The server already took off the prospects first-called today, so the new ones it sends are what's left of the
       // daily number. Follow-ups count toward it too: drop that many new prospects from the end.
       const followUps = once.filter(i => i.group !== "prospects").length;
-      let room = Math.max(0, once.length - followUps * 2);
+      // Dec 8 2026: follow-ups no longer eat into the day's 100 new prospects; the new ones are always the full number.
+      void followUps; let room = once.length;
       const today = once.filter(i => i.group !== "prospects" || room-- > 0);
       setQueue(today.filter(i => mode === "new" ? i.group === "prospects" : mode === "warm" ? i.group !== "prospects" : true));
       setContacts(byId);
@@ -554,7 +555,7 @@ export default function CallModePage() {
               </> : say === "close" ? <>
                 <p className="dl-then"><b>What they get:</b> {f(play.guarantee)}</p>
                 <p>{f(play.close ?? CLOSE)}</p>
-              </> : say === "voicemail" ? <p>{f(VOICEMAIL[track])}</p> : say === "gatekeeper" ? <p>{f(GATEKEEPER)}</p> : null}
+              </> : say === "voicemail" ? <p>{(() => { const role = /Hiring:\s*([^\n(·]+)/.exec(contact?.notes ?? "")?.[1]?.trim(); return role ? f(HIRING_VOICEMAIL.replaceAll("{role}", role.split("/")[0].trim().toLowerCase())) : f(VOICEMAIL[track]); })()}</p> : say === "gatekeeper" ? <p>{f(GATEKEEPER)}</p> : null}
               <button type="button" className="dl-say-x" onClick={() => setSay(null)}>Back to script <kbd>Esc</kbd></button>
               </div>
             </div>}

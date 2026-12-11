@@ -108,3 +108,13 @@ html body .crm-app-shell .cb-group { color: var(--desk-muted); }
 .crm-app-shell .od-launch .od-foot { justify-content: flex-start; column-gap: 18px; }
 .crm-app-shell .mb-head h1 { font: 600 clamp(27px,3vw,38px)/1.12 "Cinder Inter Display", var(--k-ff); letter-spacing: -.045em; }
 .crm-app-shell .mb-window { box-shadow: 0 8px 28px -18px #5d6492; }
+
+/* Navigation stays visually quieter than the work on the canvas. */
+html body .crm-app-shell .cx-side.cx-side {background:#f6f7f4;border-color:#dfe1db}
+html body .crm-app-shell .cx-side.cx-side .cx-item {height:31px;color:#454943}
+html body .crm-app-shell .cx-side.cx-side .cx-item.is-active {background:#e4e8df;color:#20261e}
+html body .crm-app-shell .cx-side.cx-side .cx-item .cx-icon {color:#646b62}
+html body .crm-app-shell .cx-side.cx-side .cx-group {color:#656b63;margin-top:15px}
+html body .crm-app-shell .cx-side.cx-side .cx-avatar {background:#dce4d5;color:#33432b}
+html body .crm-app-shell .cx-side.cx-side .cx-obj {filter:grayscale(.78);opacity:.83}
+html body .crm-app-shell .cx-side.cx-side .cx-item.is-active .cx-obj {filter:none;opacity:1}

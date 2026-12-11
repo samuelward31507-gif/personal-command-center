@@ -38,15 +38,15 @@ export const OFFERS = {
 } satisfies Record<string, Offer>;
 
 /**
- * Every new deal starts as a free audit with no price: the call finds where the business loses jobs, and the build is
+ * Every new deal starts as a free consultation with no price: the call finds where the business loses jobs, and the build is
  * quoted after it, priced to that business. The two plans stay in Settings only as reference prices, and Goal math still
  * counts them (a $0 audit can't be a unit of revenue). custom_ai_implementation is an allowed service type everywhere.
  */
-export const AUDIT_OFFER: Offer = { serviceType: "custom_ai_implementation", label: "Free audit", setupFee: 0, monthlyFee: 0 };
+export const AUDIT_OFFER: Offer = { serviceType: "custom_ai_implementation", label: "Free consultation", setupFee: 0, monthlyFee: 0 };
 
 export type OfferCatalog = { tier1: Offer; tier2: Offer };
 
-/** The starting offer for a new deal. The arguments stay so callers don't change; the answer is always the free audit. */
+/** The starting offer for a new deal. The arguments stay so callers don't change; the answer is always the free consultation. */
 export function suggestOffer(_company: string, _auditVerdict: string | null, _offers: OfferCatalog = OFFERS): Offer {
   return AUDIT_OFFER;
 }

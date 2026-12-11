@@ -1,4 +1,4 @@
-// Free audit link: a private report page built from what a prospect's homepage shows, made once per contact.
+// Free consultation link: a private report page built from what a prospect's homepage shows, made once per contact.
 // Used by the follow-up email so the second touch carries something useful, not just another ask.
 import type { NeonQueryFunction } from "@neondatabase/serverless";
 import { fetchPage } from "@/lib/website-text";
@@ -27,6 +27,6 @@ export async function auditLinkFor(sql: Sql, o: string, c: { id: string; company
     VALUES (${o}, ${c.id}::uuid, ${newSigningToken()}, ${company}, ${trade}, ${JSON.stringify(inputs)}::jsonb, ${JSON.stringify(findings)}::jsonb, '')
     RETURNING token` as { token: string }[];
   await sql`INSERT INTO public.contact_activities (owner_id, contact_id, channel, action, outcome, notes)
-    VALUES (${o}, ${c.id}::uuid, 'note', 'note', 'other', ${`Made a free audit for ${company} (${findings.length} findings).`})`;
+    VALUES (${o}, ${c.id}::uuid, 'note', 'note', 'other', ${`Made an audit for ${company} (${findings.length} findings).`})`;
   return `${appUrl()}/report/${r.token}`;
 }

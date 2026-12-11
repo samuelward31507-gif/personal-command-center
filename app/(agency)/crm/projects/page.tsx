@@ -34,7 +34,7 @@ export default function ProjectsPage(){
  async function deleteMilestone(m:Milestone){const r=await fetch("/api/project-milestones",{method:"DELETE",headers:{"Content-Type":"application/json"},body:JSON.stringify({id:m.id})});if(!r.ok){setError("Could not delete milestone.");return}if(selected)await Promise.all([loadMilestones(selected),load()])}
  async function handoffMilestones(){if(!selected)return;setHandoffBusy(true);setError("");try{const r=await fetch("/api/projects/tasks-from-milestones",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({projectId:selected})});const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error||"Could not create tasks from milestones.");setNotice("Task handoff complete: "+d.created+" created"+(d.skipped?", "+d.skipped+" already existed":"")+". Open Tasks to assign priorities and manage execution.");}catch(e){setError(e instanceof Error?e.message:"Could not create tasks.")}finally{setHandoffBusy(false)}}
  const chosen=projects.find(p=>p.id===selected);
- useEffect(()=>{if(!selected&&!loading){const first=projects.find(p=>!["completed","cancelled"].includes(p.status));if(first)setSelected(first.id)}},[selected,loading,projects]);
+ useEffect(()=>{if(!selected&&!loading){const requested=new URLSearchParams(window.location.search).get("project");const first=projects.find(p=>p.id===requested)??projects.find(p=>!["completed","cancelled"].includes(p.status));if(first)setSelected(first.id)}},[selected,loading,projects]);
  const pctDone=(p:Project)=>p.milestoneCount?Math.round(p.doneMilestones/p.milestoneCount*100):0;
  const openSteps=milestones.filter(m=>!["done","cancelled"].includes(m.status));
  const nextStep=openSteps[0];

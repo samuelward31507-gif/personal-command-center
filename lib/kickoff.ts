@@ -1,7 +1,7 @@
 // Client kickoff checklist (agreement Schedule B). Pure: safe to unit test.
 // The client fills this in after signing; answers land on their project. Passwords are never collected.
 
-export type KickoffTier = "tier1" | "tier2" | "web";
+export type KickoffTier = "tier1" | "tier2" | "web" | "custom";
 export type KickoffKind = "text" | "long" | "phone" | "url" | "choices" | "select" | "days" | "hours" | "file";
 export type KickoffField = {
   key: string; label: string; help?: string; kind: KickoffKind; required?: boolean; tier2?: boolean;
@@ -103,7 +103,18 @@ export const WEB_FIELDS: readonly KickoffField[] = [
   { group: "Anything else", key: "notes", kind: "long", label: "Anything else we should know?", placeholder: "Anything to add to the new site, or anything to leave out" },
 ] as const;
 
-export const fieldsFor = (tier: KickoffTier) => tier === "web" ? WEB_FIELDS : KICKOFF_FIELDS.filter(f => tier === "tier2" || !f.tier2);
+const CUSTOM_FIELDS: readonly KickoffField[] = [
+  { group: "Project contacts", key: "business_name", kind: "text", label: "Business name", required: true },
+  { group: "Project contacts", key: "project_contact", kind: "text", label: "Day-to-day contact", help: "Include their name and email.", required: true },
+  { group: "Project contacts", key: "approver", kind: "text", label: "Who approves the work?", required: true },
+  { group: "Workflow and access", key: "workflow", kind: "long", label: "How does this work today?", required: true },
+  { group: "Workflow and access", key: "systems", kind: "long", label: "Which tools or systems should we connect?" },
+  { group: "Workflow and access", key: "assets", kind: "long", label: "Links to files, examples, or brand assets", help: "Share links your project team can access. Leave out passwords and API keys." },
+  { group: "Workflow and access", key: "notes", kind: "long", label: "Any dates, constraints, or exceptions we should know?" },
+];
+
+export const fieldsFor = (tier: KickoffTier) => tier === "custom" ? CUSTOM_FIELDS
+  : tier === "web" ? WEB_FIELDS : KICKOFF_FIELDS.filter(f => tier === "tier2" || !f.tier2);
 
 const looksLikePassword = (s: string) => /\b(password|passcode|pwd|pw)\s*[:=]/i.test(s);
 
@@ -134,6 +145,27 @@ export function validateKickoff(input: unknown, tier: KickoffTier, files: readon
     if (v) out[f.key] = v;
   }
   return { ok: out };
+}
+
+/** The intake details the delivery team needs beside the project. */
+export function kickoffHighlights(answers: Record<string, string>, tier: string) {
+  const rows = tier === "custom" ? CUSTOM_FIELDS.map(field => [field.label, answers[field.key]]) : tier === "web" ? [
+    ["Service area", answers.service_area],
+    ["Business hours", [answers.open_days, answers.open_hours].filter(Boolean).join(" · ")],
+    ["Website provider", answers.domain_host],
+    ["Service pricing", answers.prices_ok === PRICES_CHANGED ? answers.price_changes || answers.prices_ok : answers.prices_ok],
+    ["Route new leads to", [answers.lead_dest, answers.lead_phone].filter(Boolean).join(" · ")],
+    ["Booking system", answers.crm],
+    ["Calendar", answers.calendar],
+    ["Booking rules", answers.booking_rules],
+    ["Chatbot FAQs", answers.faq],
+  ] : [
+    ["Business phone", answers.business_phone], ["Owner cell", answers.owner_cell],
+    ["Calendar", answers.calendar], ["Service area", answers.service_area],
+    ["Lead sources", answers.lead_sources], ["EIN", answers.ein && maskEin(answers.ein)],
+    ["EIN letter", answers.ein_letter ? "Uploaded" : answers.ein_status],
+  ];
+  return rows.filter(([, value]) => value).map(([label, value]) => ({ label, value }));
 }
 
 /** Plain-text summary for the owner (project notes). The EIN is masked: it lives only in the stored answers. */

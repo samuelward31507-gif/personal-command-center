@@ -14,7 +14,7 @@ export function contentHash(content: string): string {
 export const isTokenShape = (t: unknown): t is string => typeof t === "string" && /^[A-Za-z0-9_-]{40,60}$/.test(t);
 
 
-export const CONSENT_TEXT = "I agree to sign this agreement electronically. Typing my name below is my signature and has the same effect as signing on paper.";
+export const CONSENT_TEXT = "I agree that typing my name is my electronic signature and that I've read and agree to this Agreement.";
 
 export type SignatureInput = { name: string; title: string; email: string };
 
@@ -33,4 +33,13 @@ export function validateSignature(body: unknown): { error: string } | { ok: Sign
 /** First address in x-forwarded-for (Vercel sets it), for the signing record. */
 export function clientIp(forwardedFor: string | null): string {
   return (forwardedFor ?? "").split(",")[0].trim().slice(0, 64);
+}
+
+
+/** Parse the explicit USD amount recorded in the agreement. No rounding or loose numeric coercion. */
+export function agreementFeeCents(value: string): number | null {
+  const amount = /^\$(\d+|\d{1,3}(?:,\d{3})+)(?:\.(\d{2}))?$/.exec(value.trim());
+  if (!amount) return null;
+  const cents = Number(amount[1].replaceAll(",", "")) * 100 + Number(amount[2] ?? 0);
+  return Number.isSafeInteger(cents) ? cents : null;
 }

@@ -22,16 +22,16 @@ type Props = {
 // Research live under Prospects; Delivery and Reports under Clients; Content under Numbers. Ask Cinder is Quick actions.
 // Dec 3 (Attio shell): places to work, then records (objects), then saved lists with live counts.
 const daily = [["needs-you", "Today", "sun", "/crm/needs-you"], ["call", "Call mode", "phone", "/crm/call"],
-  ["calendar", "Calendar", "calendar", "/crm/calendar"], ["funnel", "Reports", "chart", "/crm/funnel"], ["automations", "Automations", "bolt", "/crm/automations"]] as const;
+  ["calendar", "Calendar", "calendar", "/crm/calendar"], ["funnel", "Reports", "chart", "/crm/funnel"], ["sequences", "Sequences", "sequences", "/crm/sequences"]] as const;
 // Records: [key, label, tile glyph, href, tile color]
 const records = [["outreach", "Companies", "building", "/crm/flow", "#3b82f6"], ["pipeline", "Deals", "dollar", "/crm/pipeline", "var(--k-series-8)"],
-  ["client-success", "Clients", "check", "/crm/client-success", "var(--k-series-4)"], ["finance", "Money", "cash", "/crm/finance", "var(--k-green)"]] as const;
+  ["client-success", "Clients", "check", "/crm/client-success", "var(--k-series-4)"], ["finance", "Money", "cash", "/crm/finance", "var(--k-green)"], ["partners", "Referrals", "people", "/crm/partners", "#7c3aed"]] as const;
 // Less frequent; also reachable from Quick actions (⌘K).
 const secondary = [
   ["practice", "Practice", "mic", "/crm/practice"],
 ] as const;
 const LISTS = [["Call today", "/crm/flow?stage=call", "call"], ["In sequence", "/crm/flow?stage=sequence", "sequence"], ["Replied", "/crm/flow?stage=replied", "replied"], ["Not started", "/crm/flow?stage=new", "new"]] as const;
-const SECONDARY_PATHS = ["/crm/practice", "/crm/ask", "/crm/partners", "/crm/tasks", "/crm/operations", "/crm/workforce", "/crm/intelligence", "/crm/strategy"];
+const SECONDARY_PATHS = ["/crm/practice", "/crm/ask", "/crm/tasks", "/crm/operations", "/crm/workforce", "/crm/intelligence", "/crm/strategy"];
 
 function ObjIcon({ name }: { name: string }) {
   const p: Record<string, React.ReactNode> = {
@@ -76,6 +76,7 @@ function Icon({ name }: { name: string }) {
     rail: <><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9 4v16"/></>,
     plus: <path d="M12 5v14M5 12h14"/>,
     bolt: <path d="M13 2 3 14h9l-1 8 10-12h-9z"/>,
+    sequences: <><circle cx="6" cy="6" r="2"/><circle cx="18" cy="12" r="2"/><circle cx="6" cy="18" r="2"/><path d="M8 6h4a4 4 0 0 1 4 4M16 14a4 4 0 0 1-4 4H8"/></>,
     megaphone: <><path d="M4 10v4l11 5V5L4 10Z"/><path d="M15 9h1.5a3 3 0 0 1 0 6H15"/><path d="M7 15.4V19a1.5 1.5 0 0 0 3 0v-2.3"/></>,
   };
   return <svg className="cx-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{paths[name] || paths.spark}</svg>;
@@ -92,7 +93,15 @@ export default function CinderSidebar({ activeKey, mode, pathname = "/", onNavig
   const custom = !!ws.logoUrl || !/^cinder\b/i.test(ws.businessName.trim());
   useEffect(() => { applyAccent(ws.accentColor); if (custom) document.title = ws.shortName || ws.businessName; }, [ws.accentColor, ws.shortName, ws.businessName, custom]);
   const { favs } = useFavorites();
-  const [collapsed, setCollapsed] = useState(false);
+  const [pinned, setCollapsed] = useState(false);
+  // Dec 10: between 768 and 1280 px the sidebar becomes the 56 px icon rail on its own, so wide pages (Sequences) keep their layout.
+  const [autoRail, setAutoRail] = useState(false);
+  useEffect(() => {
+    const mq = window.matchMedia("(min-width: 768px) and (max-width: 1279px)");
+    const on = () => setAutoRail(mq.matches); on();
+    mq.addEventListener("change", on); return () => mq.removeEventListener("change", on);
+  }, []);
+  const collapsed = pinned || autoRail;
   const [mobileOpen, setMobileOpen] = useState(false);
   const inSecondary = SECONDARY_PATHS.some(p => pathname.startsWith(p));
   const [moreOpen, setMoreOpen] = useState(false);
@@ -170,16 +179,15 @@ export default function CinderSidebar({ activeKey, mode, pathname = "/", onNavig
       <nav className="cx-nav" aria-label="Records">{records.map(([key, label, glyph, href, color]) => link(key, label, href, <span className="cx-obj" style={{ background: color }}><ObjIcon name={glyph} /></span>))}</nav>
 
       {!collapsed && <>
-        <div className="cx-group">Lists</div>
+        <div className="cx-group">Prospect lists</div>
         <nav className="cx-nav" aria-label="Lists">{LISTS.map(([label, href, k]) => <Link key={href} href={href} onClick={() => setMobileOpen(false)} className="cx-item">
           <span className="cx-dotl" aria-hidden="true" /><span className="cx-label">{label}</span>{counts[k] != null && <span className="cx-count">{counts[k]}</span>}</Link>)}</nav>
-        <div className="cx-group">Favorites</div>
+        {favs.length > 0 && <><div className="cx-group">Favorites</div>
         <nav className="cx-nav" aria-label="Favorites">
-          {favs.length === 0 ? <p className="cx-fav-hint">Star a prospect to pin it here.</p>
-            : favs.map(f => <Link key={f.id} href={f.href} className="cx-item cx-fav" onClick={() => setMobileOpen(false)}>
+          {favs.map(f => <Link key={f.id} href={f.href} className="cx-item cx-fav" onClick={() => setMobileOpen(false)}>
               <Logo name={f.name} website={f.website} size={18} /><span className="cx-label">{f.name}</span>
             </Link>)}
-        </nav>
+        </nav></>}
       </>}
 
       <nav className="cx-nav cx-more-nav" aria-label="More">

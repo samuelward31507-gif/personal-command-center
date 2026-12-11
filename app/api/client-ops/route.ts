@@ -87,13 +87,32 @@ export async function POST(request: Request) {
   await upsert(sql, owner, id);
   try {
     switch (body?.action) {
+      case "engagement-asset": {
+        const fields = ["group","version","owner","url"] as const;
+        if (fields.some(k => typeof body[k] !== "string")) return reply({error:"Invalid preview details."},400);
+        const group = String(body.group).trim();
+        const url = String(body.url).trim();
+        if (!group || group.length > 240 || String(body.owner).length > 120 || String(body.version).length > 120 || url.length > 2048 ||
+          (url && !/^https?:\/\//i.test(url))) return reply({error:"Use a valid web link and short labels."},400);
+        if (url) { try { new URL(url); } catch { return reply({error:"Invalid preview URL."},400); } }
+        const asset = {owner:String(body.owner).trim(), version:String(body.version).trim(), url};
+        await sql`UPDATE public.client_ops SET setup = jsonb_set(coalesce(setup,'{}'::jsonb), '{engagementAssets}',
+          coalesce(setup->'engagementAssets','{}'::jsonb) || jsonb_build_object(${group}::text,${JSON.stringify(asset)}::jsonb)), updated_at=now()
+          WHERE project_id=${id}::uuid AND owner_id=${owner}`;
+        return reply({ok:true});
+      }
+      case "billing-trigger": {
+        if (typeof body.trigger !== "string" || body.trigger.length > 300) return reply({error:"Maximum 300 characters."},400);
+        await sql`UPDATE public.client_ops SET setup=jsonb_set(coalesce(setup,'{}'::jsonb),'{billingTrigger}',to_jsonb(${body.trigger.trim()}::text)),updated_at=now()
+          WHERE project_id=${id}::uuid AND owner_id=${owner}`;
+        return reply({ok:true});
+      }
       case "setup": {
         // The sheet owns its own fields only. Keys the owner set in the app (prices, team, onboarding) and system keys are kept.
-        const sheetKeys = new Set(SETUP_FIELDS.map(f => f.key));
-        const [cur] = await sql`SELECT setup FROM public.client_ops WHERE project_id = ${id}::uuid AND owner_id = ${owner}` as { setup: Record<string, string> | null }[];
-        const keep = Object.fromEntries(Object.entries(cur?.setup ?? {}).filter(([k]) => !sheetKeys.has(k)));
-        const setup = { ...keep, ...cleanSetup(body.setup) };
-        await sql`UPDATE public.client_ops SET setup = ${JSON.stringify(setup)}::jsonb, updated_at = now() WHERE project_id = ${id}::uuid AND owner_id = ${owner}`;
+        const sheetKeys = SETUP_FIELDS.map(field => field.key);
+        await sql`UPDATE public.client_ops
+          SET setup = (COALESCE(setup, '{}'::jsonb) - ${sheetKeys}::text[]) || ${JSON.stringify(cleanSetup(body.setup))}::jsonb, updated_at = now()
+          WHERE project_id = ${id}::uuid AND owner_id = ${owner}`;
         break;
       }
       case "draft-messages": {
@@ -101,6 +120,19 @@ export async function POST(request: Request) {
         const msgs = draftMessages(current.setup);
         await sql`UPDATE public.client_ops SET messages = ${JSON.stringify(msgs)}::jsonb, approved_at = NULL, updated_at = now() WHERE project_id = ${id}::uuid AND owner_id = ${owner}`;
         break;
+      }
+      case "revise-message": {
+        const wording = typeof body.wording === "string" ? body.wording.trim() : "";
+        if (!wording || wording.length > 640 || wording === body.original) return reply({ error: "Enter revised wording of up to 640 characters." }, 400);
+        const previous = cleanMessages(d0.ops?.messages);
+        const target = previous.find(m => m.key === body.key && m.status === "changes" && m.body === body.original && m.clientNote === body.note);
+        if (!target) return reply({ error: "This feedback has changed. Reopen the review for the latest version." }, 409);
+        const messages = previous.map(m => m.key === target.key ? { ...m, body: wording, status: "draft" } : m);
+        const updated = await sql`UPDATE public.client_ops SET messages = ${JSON.stringify(messages)}::jsonb,
+          approved_at = NULL, updated_at = now() WHERE project_id = ${id}::uuid AND owner_id = ${owner}
+          AND messages = ${JSON.stringify(d0.ops?.messages)}::jsonb RETURNING project_id`;
+        if (!updated.length) return reply({ error: "The record changed while you were editing. Reopen the review." }, 409);
+        return reply({ ok: true });
       }
       case "messages": {
         // Editing wording resets any message whose text changed back to draft.

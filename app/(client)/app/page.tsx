@@ -182,7 +182,6 @@ type Open = { kind: "record"; id: string; ask?: "quoted" | "won"; view?: "activi
 const SECTIONS: { k: Tab; l: string; ic: string; c?: string }[] = [{ k: "today", l: "Today", ic: "home" }, { k: "inbox", l: "Inbox", ic: "chat" }, { k: "calendar", l: "Calendar", ic: "cal" }, { k: "numbers", l: "Numbers", ic: "bars" }, { k: "tasks", l: "Tasks", ic: "check" }, { k: "activity", l: "Activity", ic: "bell" },
   { k: "jobs", l: "Jobs", ic: "jobs", c: "#f2780c" }, { k: "quotes", l: "Quotes", ic: "quote", c: "#e5a400" }, { k: "customers", l: "Customers", ic: "users", c: "#266df0" }, { k: "invoices", l: "Money", ic: "dollar", c: "#22a35a" }, { k: "plans", l: "Service plans", ic: "clock", c: "#e0447c" }, { k: "growth", l: "Growth", ic: "star", c: "#7453cc" }, { k: "team", l: "Team", ic: "users", c: "#e5484d" }];
 const MOD_OF: Partial<Record<Tab, string>> = { inbox: "front", calendar: "calendar", quotes: "quotes", invoices: "money", plans: "after", growth: "after", team: "team" };
-export const PLACE_COLOR: Partial<Record<Tab, string>> = Object.fromEntries(SECTIONS.filter(s => s.c).map(s => [s.k, s.c!]));
 // The phone has room for five; the rest are one tap away under More.
 const PHONE_TABS: Tab[] = ["today", "inbox", "jobs", "calendar", "invoices"];
 const PLACE: Partial<Record<Tab, Tab>> = { sam: "system", help: "system", switch: "system", from: "system" };

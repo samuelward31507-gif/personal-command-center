@@ -171,7 +171,7 @@ export type OutcomePlan = {
   tasks: { title: string; due: Date }[];
   /** No answer, 2nd or later in a row: mark this many open Redial tasks done. */
   completeRedials: number;
-  /** No answer after both redials: stop chasing. */
+  /** No answer after all redials: stop chasing. */
   close: boolean;
   /** The contact's next follow-up date (their local date), or null to clear it. undefined = leave the default rule. */
   followUp?: string | null;
@@ -181,7 +181,7 @@ export type OutcomePlan = {
  * What one logged outcome drafts and schedules.
  * - voicemail → no text (it would be a cold text) + "Call back" next business day 9:30am their time
  * - send_info → T-INFO + follow-ups day 1/2/3/7
- * - no_answer → no text; Redial day 3 and day 7; a 3rd no-answer in a row closes it out
+ * - no_answer → no text; redial on days 3, 7, and 11; close after the fourth unanswered call
  * - do-not-contact / STOP → no drafts for anything
  */
 export function planFor(outcome: string, ctx: {
@@ -260,7 +260,7 @@ export function prepLink(i: { firstName?: string; company?: string; site?: strin
   const qs = q.toString();
   return `${(i.site || "https://cinderrevenue.com").replace(/\/$/, "")}/meet${qs ? "?" + qs : ""}`;
 }
-/** Their free audit before the call: what their own site shows and what slow replies likely cost them. */
+/** Their free consultation before the call: what their own site shows and what slow replies likely cost them. */
 export function auditText(i: { firstName?: string; company?: string; link: string }): string {
   const name = (i.firstName ?? "").trim(), co = i.company?.trim() || "your business";
   return `Hey${name ? " " + name : ""}, Sam with Cinder. Before our call I looked at ${co}'s website and ran the numbers on what slow replies likely cost you. Here's your free report: ${i.link}\n\nChange any number to match your business. We'll go through it together on the call.`;
@@ -300,7 +300,7 @@ export function meetingNudge(startsAt: Date, now: Date, tz: string | null, o: { 
   if (ms <= 3 * 3600000) return done("remind") ? null : "remind";
   const since = o.createdAt ? now.getTime() - o.createdAt.getTime() : -1;
   if (since >= 0 && since < 12 * 3600000 && !done("welcome") && !done("confirm")) return "welcome";
-  // Before the call, deliver value so they show up already sold: their free audit an hour or more after booking (when
+  // Before the call, deliver value so they show up already sold: their free consultation an hour or more after booking (when
   // the call is still 6+ hours off), then, if the call is days away, a prep question the day after booking.
   if (since >= 3600000 && ms > 6 * 3600000 && !done("audit") && !done("confirm")) return "audit";
   if (ms > 36 * 3600000 && since >= 16 * 3600000 && !done("prep") && !done("confirm")) return "prep";

@@ -1,8 +1,7 @@
-@import url("https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600;700&family=Inter:wght@400;500;600&display=swap");
-
+@font-face {font-family:"Cinder Portal Inter";src:url("../../../../site/assets/fonts/InterVariable.woff2") format("woff2");font-weight:100 900;font-display:swap}
 /* The owner's Cinder app: light, calm, matches cinderrevenue.com. Results first, then conversations. */
 .pt-page { --bg: var(--kx-f6f6f4); --card: var(--kx-ffffff); --text: var(--kx-121417); --text-2: var(--kx-4a4f57); --text-3: var(--kx-80858d); --line: rgba(18,20,23,.08); --line-2: rgba(18,20,23,.15); --ok: var(--kx-17905a); --ok-bg: rgba(23,144,90,.08); --warn: var(--kx-b5651d); --warn-bg: var(--kx-fdf3e7); --blue: var(--kx-0a84ff);
-  --head: "Inter Tight", "Inter", system-ui, sans-serif; --sans: "Inter", system-ui, -apple-system, sans-serif; --shadow: 0 1px 2px rgba(18,20,23,.04), 0 12px 32px -14px rgba(18,20,23,.16);
+  --head: "Cinder Portal Inter", system-ui, sans-serif; --sans: "Cinder Portal Inter", system-ui, sans-serif; --shadow: 0 1px 2px rgba(18,20,23,.04), 0 12px 32px -14px rgba(18,20,23,.16);
   min-height: 100vh; background: var(--bg); color: var(--text); font-family: var(--sans); -webkit-font-smoothing: antialiased; }
 .pt-page * { box-sizing: border-box; }
 .pt-top { max-width: 1040px; margin: 0 auto; padding: 22px 24px; display: flex; justify-content: space-between; align-items: center; gap: 12px; font-size: 14px; color: var(--text-2); }
@@ -10,7 +9,7 @@
 .pt-main { max-width: 1040px; margin: 0 auto; padding: 24px 24px 96px; }
 .pt-muted { color: var(--text-3) !important; }
 .pt-k { margin: 0 0 10px; font-size: 14px; color: var(--text-3); }
-.pt-main h1 { color: var(--text) !important; font-family: var(--head) !important; font-size: clamp(30px, 4.4vw, 52px) !important; font-weight: 600 !important; letter-spacing: -0.04em !important; line-height: 1.04 !important; margin: 0 0 28px; max-width: 22ch; }
+.pt-main h1 { color: var(--text) !important; font-family: var(--head) !important; font-size: clamp(28px, 3.5vw, 40px) !important; font-weight: 600 !important; letter-spacing: -0.04em !important; line-height: 1.04 !important; margin: 0 0 6px; max-width: 35ch; }
 .pt-main h2 { font-family: var(--head); font-size: 20px; font-weight: 600; letter-spacing: -0.02em; margin: 0; color: var(--text); }
 
 .pt-needs { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding: 14px 16px; margin-bottom: 20px; border-radius: 14px; background: var(--warn-bg); border: 1px solid rgba(181,101,29,.25); color: var(--warn); font-size: 14px; }
@@ -115,3 +114,11 @@
 .pt-compose button:disabled { opacity: .45; cursor: default; }
 .pt-app { margin-left: auto; padding: 8px 14px; border-radius: 10px; background: var(--text); color: var(--kx-ffffff) !important; font-size: 13.5px; font-weight: 600; text-decoration: none; }
 .pt-top span + .pt-app { margin-left: 12px; }
+
+.pt-page {--bg:#fff;--shadow:none}
+.pt-page .pt-top {border-bottom:1px solid var(--line);justify-content:flex-start;font-size:13px}.pt-top .pt-app{margin-left:auto}
+.pt-page .pt-main{padding-top:32px}.pt-main>.pt-k{font:500 13px var(--sans);color:var(--text-2);margin:0 0 24px}
+.portal-work{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(220px,1fr);gap:clamp(24px,4vw,52px);align-items:start;margin-top:28px}
+.portal-work>div:empty{display:none}.portal-work:not(:has(>.pt-talk)){display:block}.portal-work>div:empty+.pt-talk{grid-column:1/-1;max-width:650px;width:100%}
+.portal-work .pt-sec{margin:0 0 24px;padding:16px 0 0}.portal-work .pt-sec h2{font:600 18px var(--head)}.portal-work .pt-wait li{background:#faf8f2;border-color:#e3d9c6;border-radius:6px}.portal-work .pt-wait a{text-underline-offset:3px}.pt-page .pt-plan li{font-size:14px}.portal-work .pt-compose textarea{border-radius:6px;min-height:85px}
+@media(max-width:760px){.portal-work{grid-template-columns:1fr;gap:0}.pt-page .pt-main{padding-top:22px}}

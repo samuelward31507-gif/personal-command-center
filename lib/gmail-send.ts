@@ -1,9 +1,10 @@
 // Sending through the owner's connected Gmail. Shared by the Email page, the morning auto follow-ups and inbox replies.
 import type { NeonQueryFunction } from "@neondatabase/serverless";
-import { accessToken, buildRaw, classifyThread, complianceFooter, decryptToken, isEmail, type ThreadMessage } from "@/lib/gmail";
+import { accessToken, buildRaw, classifyThread, complianceFooter, decryptToken, isEmail, type PdfAttachment, type ThreadMessage } from "@/lib/gmail";
 import { PER_INBOX_CAP, loadInboxes, mainOf, pickInbox, senderOf, sendsToday, type Inbox } from "@/lib/gmail-accounts";
 import { recordVerdict } from "@/lib/gmail-sync";
 import { domainTakesMail } from "@/lib/mx-check";
+import { pausedInboxes } from "@/lib/loops/bounce-pause";
 import type { WorkspaceSettings } from "@/lib/workspace";
 
 type Sql = NeonQueryFunction<false, false>;
@@ -67,11 +68,14 @@ export async function sendColdEmail(sql: Sql, o: string, ws: WorkspaceSettings, 
   const inboxes = await loadInboxes(sql, o);
   if (!inboxes.length) return fail("Connect Gmail first.", 400);
   const sent = await sendsToday(sql, o, inboxes);
+  // Loop 8: an inbox paused for a bounce spike sends no cold email until Sam resumes it.
+  const paused = await pausedInboxes(sql, o);
   let acc: Inbox | null | undefined;
   if (inThread && prev) {
     const from = senderOf(prev.notes) ?? mainOf(inboxes)?.email.toLowerCase();
     acc = inboxes.find(i => i.email.toLowerCase() === from);
     if (!acc) return fail(`This thread started from ${from}, which isn't connected anymore. Connect it again on the Email page to send the follow-up.`, 409);
+    if (paused.has(acc.email.toLowerCase())) return fail(`${acc.email} is paused after a bounce spike. This follow-up waits until you resume it.`, 409);
     if ((sent.get(acc.email.toLowerCase()) ?? 0) >= PER_INBOX_CAP) return fail(`${acc.email} hit today's limit of ${PER_INBOX_CAP}. This follow-up goes tomorrow from the same inbox.`, 409);
   } else {
     // A domain with no mail server is a certain bounce: never send, and note it so it isn't picked again.
@@ -80,8 +84,8 @@ export async function sendColdEmail(sql: Sql, o: string, ws: WorkspaceSettings, 
         VALUES (${o}, ${c.id}::uuid, 'note', 'note', 'other', ${`Email undeliverable: ${c.email.split("@")[1]} has no mail server, so nothing was sent.`}, now())`.catch(() => {});
       return fail("That email's domain doesn't accept mail. Nothing was sent. Check the address.", 422);
     }
-    acc = pickInbox(inboxes, sent);
-    if (!acc) return fail("All connected inboxes have reached their rolling 24-hour send limit.", 429);
+    acc = pickInbox(inboxes.filter(i => !paused.has(i.email.toLowerCase())), sent);
+    if (!acc) return fail(paused.size ? "Every inbox that isn't paused has reached its rolling 24-hour send limit." : "All connected inboxes have reached their rolling 24-hour send limit.", 429);
   }
   const t = await tokenFor(sql, o, acc);
   if ("ok" in t) return t;
@@ -171,7 +175,7 @@ export async function sendThreadReply(sql: Sql, o: string, ws: WorkspaceSettings
 
 /** A one-off email to a client or booked prospect (no-show reschedule, agreement link, payment link) from the main inbox.
  *  Not cold outreach: no sequence checks and no daily cap, but it still respects "do not contact". */
-export async function sendDirectEmail(sql: Sql, o: string, ws: WorkspaceSettings, m: { to: string; subject: string; body: string; contactId?: string | null; kind: string }): Promise<SendResult> {
+export async function sendDirectEmail(sql: Sql, o: string, ws: WorkspaceSettings, m: { to: string; subject: string; body: string; contactId?: string | null; kind: string; pdf?: PdfAttachment }): Promise<SendResult> {
   if (!isEmail(m.to)) return fail("No valid email address.", 400);
   const [sup] = await sql`SELECT 1 FROM public.contact_suppressions s WHERE s.owner_id = ${o} AND (s.email_normalized = lower(${m.to}) OR (${m.contactId ?? null}::uuid IS NOT NULL AND s.contact_id = ${m.contactId ?? null}::uuid)) LIMIT 1`;
   if (sup) return fail("They asked not to be contacted. Nothing was sent.", 409);
@@ -179,7 +183,7 @@ export async function sendDirectEmail(sql: Sql, o: string, ws: WorkspaceSettings
   const t = await tokenFor(sql, o, mainOf(inboxes));
   if ("ok" in t) return t;
   try {
-    const raw = buildRaw({ from: t.email, fromName: `${ws.ownerFirstName} at ${ws.businessName}`.trim(), to: m.to, subject: m.subject, body: m.body });
+    const raw = buildRaw({ from: t.email, fromName: `${ws.ownerFirstName} at ${ws.businessName}`.trim(), to: m.to, subject: m.subject, body: m.body, pdf: m.pdf });
     const sent = await fetch("https://gmail.googleapis.com/gmail/v1/users/me/messages/send", { method: "POST", headers: { Authorization: `Bearer ${t.token}`, "Content-Type": "application/json" }, body: JSON.stringify({ raw }) });
     const sj = await sent.json().catch(() => ({}));
     if (!sent.ok) return fail(sj?.error?.message ? `Gmail said: ${sj.error.message}` : "Gmail didn't accept the email.", 502);
@@ -187,4 +191,46 @@ export async function sendDirectEmail(sql: Sql, o: string, ws: WorkspaceSettings
       VALUES (${o}, ${m.contactId}::uuid, 'note', 'note', 'other', ${`Direct email (${m.kind}) via Gmail to ${m.to}\nSubject: ${m.subject}`})`.catch(() => {});
     return { ok: true, from: t.email };
   } catch (e) { console.error("Direct email failed", e instanceof Error ? e.message : e); return fail("Couldn't send through Gmail.", 502); }
+}
+
+/** Where an automatic follow-up should land: the message they sent, in the inbox it arrived in. */
+export type ThreadTarget = { gmailMessageId: string; threadId: string; account: string | null; subject: string };
+export type LoopThreadResult = SendResult | { fallback: string } | { stopped: "reply" | "bounce" | "unsubscribe" };
+
+/**
+ * Loop 1's threaded send: a reply in their thread, from the inbox they wrote to. Never borrows another inbox
+ * (a Gmail thread only exists in the inbox that holds it): anything that stops a true threaded reply comes back
+ * as { fallback } so the caller can send a new email instead and say why. Right before sending, re-reads the
+ * thread: anything from them (or a bounce) after the message we're answering comes back as { stopped }.
+ */
+export async function sendLoopThreadReply(sql: Sql, o: string, ws: WorkspaceSettings, m: { target: ThreadTarget; to: string; body: string; contactId: string }): Promise<LoopThreadResult> {
+  if (!isEmail(m.to)) return fail("No valid address to reply to.", 400);
+  const inboxes = await loadInboxes(sql, o);
+  // Older inbox rows don't record the inbox: those arrived in the main inbox.
+  const acc = m.target.account ? inboxes.find(i => i.email.toLowerCase() === m.target.account!.toLowerCase()) : mainOf(inboxes);
+  if (!acc) return { fallback: `the inbox they wrote to (${m.target.account ?? "main"}) isn't connected` };
+  const t = await tokenFor(sql, o, acc);
+  if ("ok" in t) return { fallback: `couldn't open ${acc.email}` };
+  try {
+    const th = await fetch(`https://gmail.googleapis.com/gmail/v1/users/me/threads/${encodeURIComponent(m.target.threadId)}?format=metadata&metadataHeaders=From&metadataHeaders=Message-ID`,
+      { headers: { Authorization: `Bearer ${t.token}` }, signal: AbortSignal.timeout(8000) });
+    if (!th.ok) return { fallback: `their thread wasn't found in ${acc.email}` };
+    const j = await th.json().catch(() => ({})) as { messages?: { id?: string; snippet?: string; internalDate?: string; labelIds?: string[]; payload?: { headers?: { name: string; value: string }[] } }[] };
+    const msgs = j.messages ?? [];
+    const at = msgs.findIndex(x => x.id === m.target.gmailMessageId);
+    if (at < 0) return { fallback: `their message wasn't in the thread in ${acc.email}` };
+    const hdr = (x: (typeof msgs)[number], n: string) => x.payload?.headers?.find(h => h.name.toLowerCase() === n)?.value ?? "";
+    const later: ThreadMessage[] = msgs.slice(at + 1).map(x => ({ from: hdr(x, "from"), snippet: x.snippet, internalDate: x.internalDate, labelIds: x.labelIds }));
+    const v = classifyThread(later, inboxes.map(i => i.email));
+    if (v) { await recordVerdict(sql, o, m.contactId, v).catch(() => {}); return { stopped: v.kind }; }
+    const subject = /^re:/i.test(m.target.subject) ? m.target.subject : `Re: ${m.target.subject}`;
+    const raw = buildRaw({ from: t.email, fromName: `${ws.ownerFirstName} at ${ws.businessName}`.trim(), to: m.to, subject, body: m.body, inReplyTo: hdr(msgs[at], "message-id") || undefined });
+    const sent = await fetch("https://gmail.googleapis.com/gmail/v1/users/me/messages/send", { method: "POST", headers: { Authorization: `Bearer ${t.token}`, "Content-Type": "application/json" }, body: JSON.stringify({ raw, threadId: m.target.threadId }) });
+    const sj = await sent.json().catch(() => ({}));
+    if (!sent.ok) return fail(sj?.error?.message ? `Gmail said: ${sj.error.message}` : "Gmail didn't accept the reply.", sent.status >= 400 && sent.status < 500 ? 400 : 502);
+    return { ok: true, from: t.email };
+  } catch (e) {
+    console.error("Gmail loop thread reply failed", e instanceof Error ? e.message : e);
+    return fail("Couldn't send the reply through Gmail.", 502);
+  }
 }

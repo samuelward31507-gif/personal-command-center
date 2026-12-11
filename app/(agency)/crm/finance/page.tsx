@@ -178,7 +178,7 @@ export default function MoneyPage() {
     </div>
 
     </>}
-    {empty && <p className="u-note" style={{ margin: "0 0 20px" }}>Charts for cash in and out, retainers and costs appear once you record your first payment or cost.</p>}
+    {empty && <p className="u-note" style={{ margin: "0 clamp(18px,3vw,44px) 20px" }}>Charts for cash in and out, retainers and costs appear once you record your first payment or cost.</p>}
     <section className="u-block"><Owed onChange={() => setTick(t => t + 1)} onData={onOwed} /></section>
 
 

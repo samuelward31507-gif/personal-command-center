@@ -16,6 +16,7 @@ import "./dashboard.css";
 import { TodayHero, DropOff } from "./today-hero";
 import { DoNext } from "./do-next";
 import "../flow/flow.css";
+import "./today-polish.css";
 import "../../../(client)/app/v5.css";
 
 type Board = {
@@ -38,7 +39,8 @@ type Ev = { id: string; title: string; description?: string | null; createdAt?: 
 type Referral = { dealId: string; title: string; id: string; firstName: string; company: string; phone: string; wonAt: string | null };
 type Warm = { id: string; firstName: string; company: string; phone: string; website?: string; niche: string; location?: string; callNote?: string; outcome: string; at: string | null; infoSentAt: string | null; repliedAt: string | null; tasks: { id: string; title: string; due: string | null; day: number }[] };
 type Todo = { key: string; title: string; why: string; overdue: boolean; href: string; action: string; onClick?: () => void; alt?: { label: string; onClick: () => void }; name?: string; website?: string; body?: string; contactId?: string };
-type Alert = { level: "urgent" | "soon" | "info"; kind: string; text: string; href: string };
+type Alert = import("@/lib/ops-alerts").OpsAlert;
+import ApprovalInspector from "./approval-inspector";
 
 const usd = (n: number) => "$" + Math.round(n || 0).toLocaleString("en-US");
 const localDay = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
@@ -49,7 +51,11 @@ export default function Dashboard() {
   const [b, setB] = useState<Board | null>(null);
   const [err, setErr] = useState("");
   const [events, setEvents] = useState<Ev[] | null>(null);
-  const [alerts, setAlerts] = useState<Alert[]>([]);
+  const [alerts, setAlerts] = useState<Alert[] | null>(null);
+  const [alertsFailed, setAlertsFailed] = useState(false);
+  const [review, setReview] = useState<NonNullable<Alert["review"]> | null>(null);
+  const [area, setArea] = useState("All");
+  const [showAll, setShowAll] = useState(false);
   const [todo, setTodo] = useState<Todo[] | null>(null);
   const [allTodo, setAllTodo] = useState(false);
   const [warm, setWarm] = useState<Warm[] | null>(null);
@@ -118,7 +124,10 @@ export default function Dashboard() {
     }
     fetch("/api/daily-brief", { cache: "no-store" }).then(r => (r.ok ? r.json() : { brief: null })).then(d => setDbrief(d.brief ?? null)).catch(() => setDbrief(null));
     fetch("/api/follow-up-drafts", { cache: "no-store" }).then(r => (r.ok ? r.json() : { drafts: [] })).then(d => setRadar(d.drafts ?? [])).catch(() => {});
-    fetch("/api/ops-alerts", { cache: "no-store" }).then(r => (r.ok ? r.json() : { alerts: [] })).then(d => setAlerts(d.alerts ?? [])).catch(() => {});
+    fetch("/api/ops-alerts", { cache: "no-store" }).then(r => {
+      if (!r.ok) throw new Error("Work queue unavailable");
+      return r.json();
+    }).then(d => setAlerts(d.alerts ?? [])).catch(() => setAlertsFailed(true));
     const t = setInterval(() => tick(x => x + 1), 60000);
     return () => clearInterval(t);
   }, []);
@@ -127,7 +136,7 @@ export default function Dashboard() {
   const firstDraft = useRef<(() => void) | null>(null);
   useEffect(() => {
     const k = (e: KeyboardEvent) => {
-      if (e.metaKey || e.ctrlKey || e.altKey) return;
+      if (e.metaKey || e.ctrlKey || e.altKey || document.querySelector("dialog[open]")) return;
       const el = e.target as HTMLElement | null;
       if (el?.closest?.("input, textarea, select, button, a, [contenteditable='true'], [role='dialog']")) return;
       if (e.key.toLowerCase() === "c") window.location.href = "/crm/call";
@@ -193,7 +202,7 @@ export default function Dashboard() {
   // "did they show" until it's answered.
   const STEP: Record<MeetingStep, { title: (w: string) => string; why: string; action: string }> = {
     welcome: { title: w => `Text ${w}: you're booked`, why: "Right after booking: what the call is, and the join link", action: "Text" },
-    audit: { title: w => `Text ${w} their free audit`, why: "What their site shows and what slow replies cost them, before the call", action: "Text" },
+    audit: { title: w => `Text ${w} their audit`, why: "What their site shows and what slow replies cost them, before the call", action: "Text" },
     prep: { title: w => `Text ${w} a prep question`, why: "Keeps them warm until the call, and their answers shape your demo", action: "Text" },
     confirm: { title: w => `Text ${w} to confirm`, why: "Ask for a yes. People show up for what they said yes to", action: "Text" },
     remind: { title: w => `Text ${w} the join link`, why: "Meeting in the next 3 hours", action: "Text" },
@@ -289,7 +298,7 @@ export default function Dashboard() {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       const el = e.target as HTMLElement | null;
-      if (e.metaKey || e.ctrlKey || e.altKey || !kb.current.n || (el && (el.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName))) || document.querySelector("[role=dialog]")) return;
+      if (e.metaKey || e.ctrlKey || e.altKey || !kb.current.n || (el && (el.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName))) || document.querySelector("dialog[open], [role=dialog]")) return;
       const k = e.key.toLowerCase();
       if (k === "j") { e.preventDefault(); setSel(i => Math.min(kb.current.n - 1, i + 1)); }
       else if (k === "k") { e.preventDefault(); setSel(i => Math.max(0, i - 1)); }
@@ -370,7 +379,32 @@ export default function Dashboard() {
   const askHref = (q: string) => `/crm/ask?q=${encodeURIComponent(q)}`;
   const shownDrafts = allTodo ? drafts : drafts.slice(0, 5);
   kb.current = { n: shownDrafts.length, open: i => { const h = shownDrafts[i]?.href; if (h) window.location.href = h; } };
-  const needs = drafts.length + waiting.length;
+  const attention = (alerts ?? []).map(alert => ({
+    ...alert,
+    area: ["billing", "invoice_overdue", "renewal", "account_review"].includes(alert.kind) ? "Accounts" : ["report_open", "upsell", "quote_follow_up"].includes(alert.kind) ? "Sales" : "Delivery",
+  }));
+  const visibleAlerts = attention.filter(alert => area === "All" || alert.area === area);
+  const alertRank = { urgent: 0, soon: 1, info: 2 } as const;
+  const reportOpens = visibleAlerts.filter(a => a.kind === "report_open");
+  const otherAlerts = visibleAlerts.filter(a => a.kind !== "report_open").sort((x, y) => alertRank[x.level] - alertRank[y.level]);
+  const openNames = reportOpens.map(a => a.text.split(" opened your report")[0]);
+  const groupedAlerts = reportOpens.length > 2
+    ? [...otherAlerts, { ...reportOpens[0], text: `${reportOpens.length} prospects opened their report: ${openNames.slice(0, 3).join(", ")}${openNames.length > 3 ? ` and ${openNames.length - 3} more` : ""}. Follow up while it's fresh.` }]
+    : [...otherAlerts, ...reportOpens];
+  const urgentCount = otherAlerts.filter(a => a.level === "urgent").length;
+  const callsLeft = b ? Math.max(0, target - b.today.calls) : 0;
+  const auditsShort = b ? Math.max(0, WEEKLY_MEETING_TARGET - b.week.meetings) : 0;
+  const planParts = [
+    urgentCount ? `clear ${urgentCount} urgent ${urgentCount === 1 ? "item" : "items"}` : "",
+    queue && queue.length ? `call ${Math.min(queue.length, callsLeft || queue.length)} from today's list` : "",
+    drafts.length ? `send ${drafts.length} follow-up${drafts.length === 1 ? "" : "s"}` : "",
+    waiting.length ? `finish ${waiting.length} task${waiting.length === 1 ? "" : "s"}` : "",
+  ].filter(Boolean);
+  const dayPlan = !b ? "Building your plan for today…" : (planParts.length ? planParts.join(", ").replace(/^./, c => c.toUpperCase()).replace(/, ([^,]*)$/, " and $1") + "." : "Nothing is waiting on you.") + (auditsShort ? ` You're ${auditsShort} audit${auditsShort === 1 ? "" : "s"} short of this week's goal.` : " Weekly audit goal hit.");
+  const shownAlerts = showAll ? [...otherAlerts, ...reportOpens] : groupedAlerts.slice(0, 5);
+  const stages = (b?.pipeline ?? []).filter(stage => stage.deals > 0);
+  const totalDeals = stages.reduce((n, stage) => n + stage.deals, 0);
+  const followUp = drafts.find(d => d.name && d.href.startsWith("/"));
   // The live line: who's waiting on you, what Grok just did, or how the dials are going.
   const liveItems: { who: string; what: string; when: string }[] = [
     ...waiting.slice(0, 2).map(t => ({ who: t.title, what: t.why ? t.why.charAt(0).toLowerCase() + t.why.slice(1) : "is waiting on you", when: t.overdue ? "overdue" : "now" })),
@@ -386,22 +420,43 @@ export default function Dashboard() {
   const shortAgo = (iso: string | null) => { if (!iso) return "—"; const d = Math.floor((Date.now() - Date.parse(iso)) / 86400000); return d <= 0 ? "Today" : d === 1 ? "1d" : d + "d"; };
 
   return <div className="u-page db-page co-flat" role="region" aria-label="Today">
-    <header className="co-hd">
-      <div className="co-t"><span className="co-obj" style={{ background: "#232529" }} aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4" fill="#fff" /></svg></span>Today</div>
-      <span className="co-sep" />
-      <span className="co-vw is-quiet">{now.toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric" })}</span>
-      <div className="co-r"><Link className="co-b" href="/crm/ask">Ask Cinder</Link><Link className="co-b is-p" href="/crm/call">Start calling</Link></div>
+    <div className="daily-bar"><span>Today</span><nav aria-label="Daily actions"><Link href="/crm/ask">Ask Cinder</Link><Link href="/crm/call">Start calling</Link></nav></div>
+    <header className="desk-title"><div><h1>{now.toLocaleDateString("en-US",{weekday:"long",month:"long",day:"numeric",timeZone:ws.timezone})}</h1><p className="desk-brief">{dayPlan}</p></div>
+      <Link href="/crm/calendar" className="desk-agenda"><span className="day-calendar" aria-hidden="true"><small>{(next ? new Date(next.startsAt) : now).toLocaleString("en-US",{month:"short",timeZone:ws.timezone})}</small><b>{(next ? new Date(next.startsAt) : now).toLocaleString("en-US",{day:"numeric",timeZone:ws.timezone})}</b></span><div><small>{next ? "Next meeting" : "Calendar"}</small><strong>{next ? next.title : events === null ? "Loading schedule…" : "No meetings scheduled"}</strong>{next && <time>{when(next).day || "Today"} · {when(next).t}</time>}</div><span aria-hidden="true">↗</span></Link>
     </header>
-    <div className="db-hi">
-      <h1>Good {now.getHours() < 12 ? "morning" : now.getHours() < 17 ? "afternoon" : "evening"}{ws.ownerFirstName ? `, ${ws.ownerFirstName}` : ""}</h1>
-      <p>{needs ? `${needs} ${needs === 1 ? "thing needs" : "things need"} you.` : "Nothing needs you right now."}{openMrr > 0 ? ` ${usd(openMrr)}/mo in open deals.` : ""}</p>
+    <div className="desk-grid"><section className="desk-panel" aria-label="Attention required">
+      <header><h2>Attention required</h2><span>{attention.length}</span></header>
+      <div className="desk-tabs" role="group" aria-label="Filter attention by area">{["All","Delivery","Sales","Accounts"].map(label => <button key={label} aria-pressed={area === label} onClick={() => {setArea(label);setShowAll(false);}}>{label}</button>)}</div>
+      {shownAlerts.map((alert,i) => {
+        const key = alert.href + alert.kind + i;
+        if (alert.review) return <button className="desk-alert desk-review" key={key} onClick={() => setReview(alert.review!)} aria-haspopup="dialog">
+          <i data-level={alert.level} aria-label={alert.level}/><div><strong>{alert.review.client}</strong><small>{alert.review.notes.length ? alert.review.notes.map(n => n.label).join(" · ") : alert.text}</small></div><span>Review ›</span>
+        </button>;
+        return <Link key={key} className="desk-alert" href={alert.href}><i data-level={alert.level} aria-label={alert.level}/><div><strong>{alert.text}</strong><small>{alert.area} · {alert.kind.replaceAll("_"," ")}</small></div><span>{alert.kind === "client_message" ? "Reply" : alert.kind === "quote_follow_up" ? "Open deal" : ["billing", "invoice_overdue"].includes(alert.kind) ? "Open billing" : ["scope_change", "delivery_blocker"].includes(alert.kind) ? "Open delivery" : alert.kind === "kickoff" ? "Open kickoff" : alert.kind === "account_review" ? "Open account" : "Open"} <span aria-hidden="true">↗</span></span></Link>;
+      })}
+      {review && <ApprovalInspector review={review} onSaved={() => {void fetch("/api/ops-alerts", {cache:"no-store"}).then(async r => {if (r.ok) setAlerts((await r.json()).alerts);}).catch(() => {});}} onClose={() => setReview(null)} />}
+      {!visibleAlerts.length && <p className="desk-empty">{alertsFailed ? "Couldn’t load the work queue. Refresh to try again." : alerts === null ? "Loading work queue…" : "No open items in this view."}</p>}
+      {(showAll || visibleAlerts.length > shownAlerts.length) && <button className="desk-more" onClick={()=>setShowAll(!showAll)}>{showAll ? "Show fewer" : `View all ${visibleAlerts.length} items`}</button>}
+    </section>
     </div>
-    <DoNext />
+    <div id="day-tasks"><DoNext /></div>
+    <div className="desk-metrics">
+      <Link href="/crm/pipeline"><span>Active pipeline</span><strong>{b ? usd(openMrr) : "—"}<small>/mo</small></strong><em>{b ? totalDeals + " open deals" : "Loading"}</em></Link>
+      <Link href="/crm/finance"><span>Recurring revenue</span><strong>{b ? usd(b.recurring.mrr) : "—"}<small>/mo</small></strong><em>{b ? b.recurring.clients + (b.recurring.clients === 1 ? " active client" : " active clients") : "Loading"}</em></Link>
+      <Link href="/crm/call"><span>Calls today</span><strong>{b?.today.calls ?? "—"}<small>/ {target}</small></strong><em className={b && b.today.calls < target ? "desk-push" : undefined}>{!b ? "Loading" : b.today.calls < target && queue && queue.length ? `Start calling · ${queue.length} on today\u2019s list` : b.today.connects + " connections"}</em></Link>
+      <Link href="/crm/calendar"><span>Audits booked</span><strong>{b?.week.meetings ?? "—"}<small>/ {WEEKLY_MEETING_TARGET}</small></strong><em>This week</em></Link>
+    </div>
+    <details className="day-performance"><summary>Sales performance &amp; calendar</summary>
+    <section className="desk-panel" aria-label="Pipeline by stage"><header><h2>Pipeline by stage</h2><Link aria-label="Open deals" href="/crm/pipeline">↗</Link></header>
+      <div className="desk-stage-head"><span>Stage</span><span>Deals</span><span>Monthly</span></div>
+      {stages.map(p => <Link className="desk-stage" href="/crm/pipeline" key={p.stage}><div>{STAGE_LABELS[p.stage as DealStage] ?? p.stage}<i style={{width:Math.round(p.deals / totalDeals * 100) + "%"}}/></div><span>{p.deals}</span><strong>{usd(p.monthly)}</strong></Link>)}
+      {!stages.length && <p className="desk-empty">{b ? "No active deals." : "Loading pipeline…"}</p>}
+    </section>
     {b && <TodayHero days={b.days} month={b.month} rates={b.rates} today={b.today} target={target} streak={b.streak}
       monthGoal={WEEKLY_MEETING_TARGET * 4} weekGoal={WEEKLY_MEETING_TARGET} week={b.week} goal={b.goal ?? null} pipeTotal={pipeTotal} openDeals={b.pipeline.reduce((a, p) => a + p.deals, 0)}
       side={<section className="th-card th-meet" aria-label="Coming up">
         <h3>Coming up<Link href="/crm/calendar">Calendar</Link></h3>
-        {events === null ? <p className="td-empty">Loading…</p> : upcoming.length === 0 ? <p className="td-empty">Nothing booked today or tomorrow. Meetings come from dials.</p>
+        {events === null ? <p className="td-empty">Loading…</p> : upcoming.length === 0 ? <p className="td-empty">No meetings today or tomorrow.</p>
           : upcoming.slice(0, 4).map((e, i) => { const k = stepOf(e); const who = e.contactName || e.contactCompany || e.title; const w = when(e);
             return <div key={e.id} className={"th-mt" + (i === 0 ? " n" : "")}>
               <div className="th-dt"><b>{w.t.replace(/\s?(AM|PM)$/, "")}</b><span>{w.day || "Today"}</span></div>
@@ -410,12 +465,13 @@ export default function Dashboard() {
               {k && k !== "showed?" && e.contactPhone && <button type="button" onClick={() => nudge(e, k)}>{{ welcome: "Welcome", audit: "Audit", prep: "Prep", confirm: "Confirm", remind: "Link", late: "I'm on" }[k] ?? "Text"}</button>}
             </div>; })}
       </section>} />}
+    </details>
     <div className="td-shell">
       <div className="td-main">
       <section className="td-sec">
-        <div className="td-sh">Needs you{drafts.length > 0 && <span className="ct">{drafts.length}</span>}<span className="r td8-keys"><kbd>J</kbd><kbd>K</kbd> to move <kbd>↵</kbd> open{upcomingTexts > 0 && <> · {upcomingTexts} more due this week</>}</span></div>
+        <div className="td-sh">Follow-ups due{drafts.length > 0 && <span className="ct">{drafts.length}</span>}<span className="r td8-keys"><kbd>J</kbd><kbd>K</kbd> to move <kbd>↵</kbd> open{upcomingTexts > 0 && <> · {upcomingTexts} more due this week</>}</span></div>
         <div className="td-card">
-          {list === null ? <p className="td-empty" role="status">Loading…</p> : drafts.length === 0 ? <p className="td-empty">Nothing to send right now. Follow-ups land here, already written, the moment they&apos;re due.</p>
+          {list === null ? <p className="td-empty" role="status">Loading…</p> : drafts.length === 0 ? <p className="td-empty">No follow-ups due.</p>
             : shownDrafts.map((t, i) => <DraftCard key={t.key} active={i === Math.min(sel, shownDrafts.length - 1)} name={t.name || t.title} website={t.website} why={t.why} body={t.body} href={t.href.startsWith("/") ? t.href : undefined}
                 sendLabel="Send" onSend={t.onClick!} onSkip={() => skip(t.key)} />)}
         </div>
@@ -423,9 +479,9 @@ export default function Dashboard() {
       </section>
 
       <section className="td-sec">
-        <div className="td-sh">Call first{queue && queue.length > 0 && <span className="ct">{queue.length}</span>}<span className="r">In the order Cinder would call them</span></div>
+        <div className="td-sh">Call queue{queue && queue.length > 0 && <span className="ct">{queue.length}</span>}<span className="r">Priority order</span></div>
         <div className="td-card">
-          {queue === null ? <p className="td-empty" role="status">Loading…</p> : calls.length === 0 ? <p className="td-empty">No one queued. Add prospects and they line up here in order.</p>
+          {queue === null ? <p className="td-empty" role="status">Loading…</p> : calls.length === 0 ? <p className="td-empty">No prospects in the call queue.</p>
             : <table className="td-tbl">
                 <thead><tr><th>Company</th><th>Why now</th><th className="num">Last touch</th></tr></thead>
                 <tbody>{calls.map(q => <tr key={q.id} onClick={() => { window.location.href = `/crm?contact=${q.contact!.id}`; }}>

@@ -1,3 +1,4 @@
+import { applyQuoteTerms, changedQuoteTerms, customProposal, quoteTerms } from "./lib/custom-proposal.ts";
 // Agreement template checks: the CRM fills Samuel's reviewed template; it never drafts terms itself.
 import assert from "node:assert/strict";
 import { fillAgreement, agreementTier, AGREEMENT_TEMPLATE } from "./lib/agreement-template.ts";
@@ -8,7 +9,7 @@ const t1 = fillAgreement({ ...base, tier: "tier1", setupFee: 1500, monthlyFee: 9
 const t2 = fillAgreement({ ...base, tier: "tier2", setupFee: 3000, monthlyFee: 1500 });
 ok(() => assert.equal(agreementTier("tier1_speed_to_lead"), "tier1"));
 ok(() => assert.equal(agreementTier("tier2_revenue_system"), "tier2"));
-ok(() => assert.equal(agreementTier("ai_voice_agent"), null, "only Tier 1 and 2 have a template"));
+ok(() => assert.equal(agreementTier("ai_voice_agent"), null, "only legacy tier services get a tier schedule"));
 for (const doc of [t1, t2]) {
   ok(() => assert.ok(!doc.includes("{{"), "every merge field is filled"));
   ok(() => assert.ok(!/<!--|\|---\||^---$/m.test(doc), "no notes block, tables or rules the signing page can't render"));
@@ -16,7 +17,8 @@ for (const doc of [t1, t2]) {
   ok(() => assert.match(doc, /21 business days/));
   ok(() => assert.match(doc, /There is no minimum term/));
   ok(() => assert.doesNotMatch(doc, /minimum term starting|monthly fees for the rest of the minimum term/, "no contract, matching the website"));
-  ok(() => assert.match(doc, /starts on the day the first Booked Appointment/, "monthly starts after the first booked appointment, matching the website"));
+  ok(() => assert.match(doc, /starts on the billing date or event stated in Schedule A/, "monthly billing follows the agreed schedule"));
+  ok(() => assert.doesNotMatch(doc, /60-second reply guarantee|starts on the day the first Booked Appointment/));
   ok(() => assert.match(doc, /5 Booked Appointments/));
   ok(() => assert.match(doc, /\$30 per additional 1,000 texts/));
   ok(() => assert.match(doc, /Electronic signatures count as originals/));
@@ -32,9 +34,21 @@ ok(() => assert.ok(!t1.includes("days 2, 5 and 10, then monthly"), "Never Miss a
 ok(() => assert.match(t2, /up to \*\*5,000 texts per month\*\*/));
 ok(() => assert.match(t2, /Setup \$3,000, then \$1,500\/month/));
 ok(() => assert.match(t2, /days 2, 5 and 10, then monthly/));
-ok(() => assert.deepEqual(blanks(t1), ["[Your business address]", "[State and entity type, e.g. a Florida corporation]", "[Street address]"], "only unknowns stay blank"));
+ok(() => assert.deepEqual(blanks(t1), ["[Your business address]", "[State and entity type, e.g. a Florida corporation]", "[Street address]", "[Billing date or event from the quote]"], "only unknowns stay blank"));
 const bare = fillAgreement({ tier: "tier1", date: "d", company: "", setupFee: 1500, monthlyFee: 997 });
 ok(() => assert.ok(blanks(bare).includes("[Client legal business name]") && blanks(bare).includes("[Owner name]") && blanks(bare).includes("[Client email]"), "missing client details become blanks, never guesses"));
 ok(() => assert.ok(fillAgreement({ ...base, tier: "tier1", setupFee: 1500, monthlyFee: 997, providerAddress: "123 Main St, Denver, CO" }).includes("123 Main St"), "provider address from env fills in"));
 ok(() => assert.ok(!AGREEMENT_TEMPLATE.includes("billed at cost each month with the invoice"), "no leftover AI-draft wording"));
+const custom = customProposal("Northline", 3900.25, 750)
+  .replace(/\[[^\]]+\]/g, value => value === "[Monthly billing starts]" ? "On production launch" : "Approved");
+const quote = quoteTerms(custom);
+ok(() => assert.deepEqual(quote.missing, []));
+ok(() => assert.equal(quote.values.get("Setup fee"), "$3,900.25"));
+const draft = fillAgreement({ ...base, tier: null, setupFee: 3900.25, monthlyFee: 750 });
+const filled = applyQuoteTerms(draft, quote.values);
+ok(() => assert.match(filled, /Monthly billing starts:\*\* On production launch/));
+ok(() => assert.doesNotMatch(filled, /Approved scope from the quote/));
+ok(() => assert.ok(quoteTerms(custom + "\n- **Scope:** Duplicate").missing.includes("Scope")));
+ok(() => assert.deepEqual(changedQuoteTerms(filled, quote), []));
+ok(() => assert.deepEqual(changedQuoteTerms(filled.replace("Scope of work\n\nApproved", "Scope of work\n\nChanged"), quote), ["Scope"]));
 console.log(`Agreement template checks passed (${n} assertions).`);

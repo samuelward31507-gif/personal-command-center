@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { QuoteAction } from "./quote-action";
 import { AuditReport } from "./audit-report";
 
 type Contact = {
@@ -135,7 +136,7 @@ export default function BusinessAuditPage() {
       This business was audited in the last 10 minutes, so this is the saved report.{" "}
       <button type="button" className="u-btn u-btn-bare" onClick={() => void runAudit(null, true)} disabled={busy}>Run it again</button>
     </p>}
-    {audit && <AuditReport audit={audit} />}
+    {audit && <><QuoteAction auditId={audit.id} /><AuditReport audit={audit} /></>}
   </main>;
 }
 

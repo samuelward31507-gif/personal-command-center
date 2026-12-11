@@ -1,5 +1,6 @@
 import type { NeonQueryFunction } from "@neondatabase/serverless";
 import {
+  CAMPAIGN_NICHES,
   TEMPLATE_SETS,
   fillTemplate,
   hiringIntro,
@@ -39,7 +40,7 @@ export async function prepareEmailDrafts(
   ws: WorkspaceSettings,
 ) {
   const contacts =
-    (await sql`SELECT v.* FROM public.crm_email_due v WHERE v.owner_id=${owner}
+    (await sql`SELECT v.* FROM public.crm_email_due v WHERE v.owner_id=${owner} AND v.niche = ANY(${CAMPAIGN_NICHES}::text[])
     AND NOT EXISTS(SELECT 1 FROM public.crm_email_drafts d WHERE d.owner_id=v.owner_id AND d.contact_id=v.contact_id AND d.step=v.step)
     ORDER BY (v.step='intro'), v.contact_id LIMIT 1000`) as Candidate[];
   if (!contacts.length) return;

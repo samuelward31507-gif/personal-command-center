@@ -7,10 +7,10 @@ import { claudeText } from "@/lib/ai-text";
 import { syncReplies } from "@/lib/gmail-sync";
 import { sortNewMail } from "@/lib/gmail-inbox";
 import { sendColdEmail } from "@/lib/gmail-send";
-import { fillTemplate, hiringIntro, hiringRole, mergeFor, TEMPLATE_SETS, trackOf } from "@/lib/email-outreach";
+import { CAMPAIGN_NICHES, fillTemplate, hiringIntro, hiringRole, isEmailOnlyTrack, mergeFor, TEMPLATE_SETS, trackOf } from "@/lib/email-outreach";
 import { fetchPage, htmlToText } from "@/lib/website-text";
 import { findEmails } from "@/lib/find-emails-run";
-import { insertLine, parseLines, personalPrompt, PERSONAL_SYSTEM, runAllowance } from "@/lib/autopilot";
+import { insertLine, parseLines, personalPrompt, PERSONAL_SYSTEM, inSendWindow, runAllowance } from "@/lib/autopilot";
 import type { WorkspaceSettings } from "@/lib/workspace";
 
 type Sql = NeonQueryFunction<false, false>;
@@ -38,11 +38,15 @@ export async function runAutopilot(sql: Sql, o: string, ws: WorkspaceSettings, o
 
   out.bookingInvites = await inviteAuditReplies(sql, o, ws);
 
+  // Scheduled cold email only goes out in business hours. Reply checks above still run around the clock.
+  if (!opts.force && !inSendWindow(new Date())) { out.note = "Outside sending hours (weekdays, 7 AM to 3 PM Denver). Replies were checked."; return save(); }
+
   // Send due replies on their original threads before using capacity for new introductions.
   const due = await sql`SELECT v.*, c.website FROM public.crm_email_due v
     JOIN public.contacts c ON c.id=v.contact_id AND c.owner_id=v.owner_id
     LEFT JOIN public.crm_email_drafts d ON d.owner_id=v.owner_id AND d.contact_id=v.contact_id AND d.step=v.step
     WHERE v.owner_id=${o} AND v.step IN ('follow_up','breakup') AND NOT coalesce(d.dismissed,false)
+      AND c.niche = ANY(${CAMPAIGN_NICHES}::text[]) -- restaurant campaign only: contractors are no longer emailed
     ORDER BY v.contact_id`;
   for (const row of due) {
     if (Date.now() - started >= opts.budgetMs * 0.4) break;
@@ -50,11 +54,15 @@ export async function runAutopilot(sql: Sql, o: string, ws: WorkspaceSettings, o
     const contact = { id: row.contact_id, company: row.company, name: row.name, website: row.website, location: row.location, niche: row.niche };
     const template = TEMPLATE_SETS[trackOf(row.niche)][step];
     const merge = mergeFor(contact, ws);
-    const link = step === "follow_up" ? await auditLinkFor(sql, o, contact).catch(() => null) : null;
+    // The website audit link is a contractor report: never on partner or restaurant emails.
+    const link = step === "follow_up" && !isEmailOnlyTrack(trackOf(row.niche)) ? await auditLinkFor(sql, o, contact).catch(() => null) : null;
     const body = fillTemplate(template.body, merge);
     const result = await sendColdEmail(sql, o, ws, { scheduled: true, contactId: contact.id, step,
       subject: fillTemplate(template.subject, merge), body: link ? withAuditLine(body, contact.company, link) : body });
-    if (result.ok) out.sent.push({ company: contact.company, email: row.email, personal: false });
+    if (result.ok) {
+      out.sent.push({ company: contact.company, email: row.email, personal: false });
+      await new Promise(res => setTimeout(res, 3000 + Math.floor(Math.random() * 4000)));
+    }
     else if (result.status >= 500) { out.stopped = result.error; return save(); }
     else out.skipped++;
   }
@@ -71,6 +79,7 @@ export async function runAutopilot(sql: Sql, o: string, ws: WorkspaceSettings, o
     FROM public.crm_email_due v
     JOIN public.contacts c ON c.id=v.contact_id AND c.owner_id=v.owner_id
     WHERE v.owner_id = ${o} AND v.step='intro'
+      AND c.niche = ANY(${CAMPAIGN_NICHES}::text[]) -- restaurant campaign only
       AND NOT EXISTS (SELECT 1 FROM public.crm_email_drafts d WHERE d.owner_id=v.owner_id AND d.contact_id=v.contact_id AND d.step=v.step AND d.dismissed)
     ORDER BY (coalesce(c.notes, '') LIKE '%Hiring:%') DESC, (coalesce(c.website, '') <> '') DESC, c.created_at DESC LIMIT ${Math.min(allowance, 60)}` as { id: string; name: string; company: string; location: string; niche: string; email: string; website: string | null; notes: string }[];
   if (!rows.length) { out.note = "Nobody new to email. Run Find emails, or import more contacts."; return save(); }
@@ -79,7 +88,8 @@ export async function runAutopilot(sql: Sql, o: string, ws: WorkspaceSettings, o
   const lines = new Map<string, string>();
   if (process.env.ANTHROPIC_API_KEY) {
     for (let i = 0; i < rows.length && Date.now() - started < opts.budgetMs * 0.4; i += 10) {
-      const chunk = rows.slice(i, i + 10);
+      const chunk = rows.slice(i, i + 10).filter(c => !isEmailOnlyTrack(trackOf(c.niche)));
+      if (!chunk.length) continue;
       const sites = await Promise.all(chunk.map(async c => c.website ? htmlToText(await fetchPage(/^https?:\/\//i.test(c.website) ? c.website : "https://" + c.website, 6000)) : ""));
       try {
         const text = await claudeText({ apiKey: process.env.ANTHROPIC_API_KEY, system: PERSONAL_SYSTEM, label: "Autopilot first lines", model: "claude-haiku-5-5", maxTokens: 900, timeoutMs: 30_000,
@@ -95,7 +105,8 @@ export async function runAutopilot(sql: Sql, o: string, ws: WorkspaceSettings, o
     const m = mergeFor(c, ws), role = hiringRole(c.notes);
     // Companies hiring for the phones get the job-post pitch (no AI first line: the job post is the personal part).
     const t = role ? hiringIntro(m, role) : TEMPLATE_SETS[trackOf(c.niche)].intro;
-    const line = role ? "" : lines.get(c.id) ?? "";
+    // The AI first line is written for contractors: partner and restaurant emails go out exactly as approved.
+    const line = role || isEmailOnlyTrack(trackOf(c.niche)) ? "" : lines.get(c.id) ?? "";
     const r = await sendColdEmail(sql, o, ws, { scheduled: true, contactId: c.id, step: "intro", subject: fillTemplate(t.subject, m), body: insertLine(fillTemplate(t.body, m), line) });
     if (r.ok) { out.sent.push({ company: c.company || c.name, email: c.email, personal: !!line }); allowance--; }
     else if (r.status === 429) { out.stopped = r.error; break; }

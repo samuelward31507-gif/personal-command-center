@@ -7,7 +7,7 @@ export const dynamic = "force-dynamic";
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 /**
- * POST { contactId }: the free audit for a booked prospect (made once from their homepage, reused after), as a
+ * POST { contactId }: the free consultation for a booked prospect (made once from their homepage, reused after), as a
  * cinderrevenue.com link to text them before the call. { link: null } when there's no website or nothing to report.
  */
 export async function POST(request: Request) {

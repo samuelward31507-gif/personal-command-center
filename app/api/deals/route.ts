@@ -47,12 +47,12 @@ async function autoHandoff(sql: ReturnType<typeof db>, ownerId: string, dealId: 
     return { ok: false as const, error: error instanceof HandoffNotReady ? error.message : "Delivery setup failed; use Start delivery to retry safely." };
   }
 }
-export async function GET(request?: Request) {
+export async function GET(request: Request) {
   try {
     const user = await currentUser();
     if (!user) return jsonError("Unauthorized", 401);
     const sql = db();
-    const contactFilter = request ? new URL(request.url).searchParams.get("contactId") : null;
+    const contactFilter = new URL(request.url).searchParams.get("contactId");
     if (contactFilter !== null && !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(contactFilter)) return jsonError("Invalid contact id.", 400);
     const rows = await sql`
       SELECT d.id, d.contact_id, d.title, d.service_type, d.stage, d.setup_fee,

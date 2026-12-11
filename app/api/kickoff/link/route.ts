@@ -66,7 +66,7 @@ export async function POST(request: Request) {
     if (won[0].stage !== "won") return fail("The kickoff checklist is for signed clients. Get the agreement signed first.", 400);
     const form = body.form === "web" ? "web" : "plan";
     const url = await createKickoffLink(sql, user.id, body.dealId, publicOrigin(request.url), form);
-    if (!url) return fail("The kickoff checklist covers Tier 1 and Tier 2 deals. Set the deal's service first.", 400);
+    if (!url) return fail("Couldn’t create the kickoff checklist for this deal.", 400);
     return Response.json({ url }, { status: 201, headers: { "Cache-Control": "no-store" } });
   } catch (error) {
     console.error("Kickoff link POST failed", { name: error instanceof Error ? error.name : typeof error, message: sanitizeForLog(error instanceof Error ? error.message : "") });

@@ -1,8 +1,9 @@
+import { changedQuoteTerms, quoteTerms } from "@/lib/custom-proposal";
 import { neon } from "@neondatabase/serverless";
 import { loadWorkspace } from "@/lib/workspace-data";
 import { getAllowedSession } from "@/lib/auth/server";
-import { countBlanks } from "@/lib/deal-workspace";
-import { newSigningToken, hashToken, contentHash } from "@/lib/esign";
+import { agreementFacts, missingAgreementFields } from "@/lib/print-doc";
+import { newSigningToken, hashToken, contentHash, agreementFeeCents } from "@/lib/esign";
 import { sanitizeForLog } from "@/lib/business-audit";
 import { sendDirectEmail } from "@/lib/gmail-send";
 
@@ -30,11 +31,11 @@ export async function GET(request: Request) {
   if (!process.env.DATABASE_URL) return fail("DATABASE_URL is not configured.", 503);
   try {
     const sql = neon(process.env.DATABASE_URL);
-    const rows = await sql`SELECT status, created_at, expires_at, signed_at, signer_name, signer_title, signer_email FROM public.signing_requests
+    const rows = await sql`SELECT status, created_at, expires_at, viewed_at, signed_at, setup_paid_at, signer_name, signer_title, signer_email FROM public.signing_requests
       WHERE owner_id = ${user.id} AND deal_id = ${dealId}::uuid ORDER BY created_at DESC LIMIT 1`;
     const r = rows[0];
     return Response.json({ request: r ? { status: r.status, createdAt: new Date(String(r.created_at)).toISOString(), expiresAt: new Date(String(r.expires_at)).toISOString(),
-      signedAt: r.signed_at ? new Date(String(r.signed_at)).toISOString() : null, signerName: r.signer_name, signerTitle: r.signer_title, signerEmail: r.signer_email } : null },
+      viewedAt: r.viewed_at ? new Date(String(r.viewed_at)).toISOString() : null, paidAt: r.setup_paid_at ? new Date(String(r.setup_paid_at)).toISOString() : null, signedAt: r.signed_at ? new Date(String(r.signed_at)).toISOString() : null, signerName: r.signer_name, signerTitle: r.signer_title, signerEmail: r.signer_email } : null },
       { headers: { "Cache-Control": "no-store" } });
   } catch (error) {
     console.error("Sign-link GET failed", { name: error instanceof Error ? error.name : typeof error });
@@ -54,25 +55,58 @@ export async function POST(request: Request) {
     const body = await request.json().catch(() => ({}));
     if (typeof body.dealId !== "string" || !UUID.test(body.dealId)) return fail("Valid deal id is required.", 400);
     const sql = neon(process.env.DATABASE_URL);
-    const deal = await sql`SELECT id, stage, contract_status FROM public.deals WHERE id = ${body.dealId}::uuid AND owner_id = ${user.id}`;
+    const deal = await sql`SELECT id, stage, contract_status, setup_fee, monthly_fee, accepted_proposal_content FROM public.deals WHERE id = ${body.dealId}::uuid AND owner_id = ${user.id}`;
     if (!deal.length) return fail("Deal not found.", 404);
     if (deal[0].contract_status === "signed" || deal[0].stage === "won" || deal[0].stage === "lost") return fail("This deal is already closed.", 409);
     const ag = await sql`SELECT id, content FROM public.research_artifacts WHERE owner_id = ${user.id} AND deal_id = ${body.dealId}::uuid AND artifact_type = 'agreement' AND status <> 'archived' ORDER BY created_at DESC LIMIT 1`;
     if (!ag.length) return fail("Draft the agreement first.", 400);
     const content = String(ag[0].content);
-    const blanks = countBlanks(content);
-    if (blanks) return fail(`Fill in the ${blanks} [bracketed] blank${blanks === 1 ? "" : "s"} first. A client should never sign a draft with gaps.`, 400);
+    const missing = missingAgreementFields(content);
+    if (missing.length) return fail(`Complete these agreement fields before sending: ${missing.join(", ")}.`, 400);
+
+    const facts = agreementFacts(content);
+    const priceChecks = [
+      { label: "setup fee", text: facts.setup, dealAmount: deal[0].setup_fee },
+      { label: "monthly fee", text: facts.monthly, dealAmount: deal[0].monthly_fee },
+    ];
+    const mismatched = priceChecks.filter(({ text, dealAmount }) =>
+      dealAmount == null || agreementFeeCents(text) !== Math.round(Number(dealAmount) * 100)
+    );
+    if (mismatched.length) {
+      return fail(`Match the agreement and deal amounts before sending: ${mismatched.map(({ label }) => label).join(", ")}.`, 409);
+    }
+
+    if (deal[0].accepted_proposal_content) {
+      const quote = quoteTerms(String(deal[0].accepted_proposal_content));
+      const changed = changedQuoteTerms(content, quote);
+      if (agreementFeeCents(facts.setup) !== agreementFeeCents(quote.values.get("Setup fee") ?? "")) changed.push("Setup fee");
+      if (agreementFeeCents(facts.monthly) !== agreementFeeCents(quote.values.get("Monthly fee") ?? "")) changed.push("Monthly fee");
+      if (changed.length) {
+        return fail(`The agreement differs from the accepted quote: ${[...new Set(changed)].join(", ")}. Update the quote and record acceptance before sending revised terms.`, 409);
+      }
+    }
 
     const ws = await loadWorkspace(user.id);
     const token = newSigningToken();
-    await sql`UPDATE public.signing_requests SET status = 'void' WHERE owner_id = ${user.id} AND deal_id = ${body.dealId}::uuid AND status = 'open'`;
-    await sql`INSERT INTO public.signing_requests (owner_id, deal_id, artifact_id, token_hash, content_hash, provider_name, provider_signer)
-      VALUES (${user.id}, ${body.dealId}::uuid, ${ag[0].id}::uuid, ${hashToken(token)}, ${contentHash(content)},
-        ${ws.legalName}, ${ws.ownerFullName})`;
-    const tz = ws.timezone;
-    await sql`UPDATE public.deals SET contract_status = 'sent', contract_sent_at = COALESCE(contract_sent_at, now()),
-      next_step = 'Follow up on the agreement', next_step_at = ${twoBusinessDays(tz)}::date, updated_at = now()
-      WHERE id = ${body.dealId}::uuid AND owner_id = ${user.id}`;
+    const tokenHash = hashToken(token);
+    const [, , created] = await sql.transaction([
+      sql`SELECT id FROM public.deals WHERE id = ${body.dealId}::uuid AND owner_id = ${user.id} FOR UPDATE`,
+      sql`UPDATE public.signing_requests SET status = 'void' WHERE owner_id = ${user.id} AND deal_id = ${body.dealId}::uuid AND status = 'open'`,
+      sql`WITH new_link AS (
+        INSERT INTO public.signing_requests (owner_id, deal_id, artifact_id, token_hash, content_hash, provider_name, provider_signer)
+        SELECT d.owner_id, d.id, ${ag[0].id}::uuid, ${tokenHash}, ${contentHash(content)}, ${ws.legalName}, ${ws.ownerFullName}
+        FROM public.deals d
+        WHERE d.id = ${body.dealId}::uuid AND d.owner_id = ${user.id}
+          AND d.stage NOT IN ('won','lost') AND d.contract_status <> 'signed'
+          AND NOT EXISTS (SELECT 1 FROM public.signing_requests signed
+            WHERE signed.owner_id = d.owner_id AND signed.deal_id = d.id AND signed.status = 'signed')
+        RETURNING deal_id
+      )
+      UPDATE public.deals d SET contract_status = 'sent', contract_sent_at = COALESCE(d.contract_sent_at, now()),
+        next_step = 'Follow up on the agreement', next_step_at = ${twoBusinessDays(ws.timezone)}::date, updated_at = now()
+      FROM new_link WHERE d.id = new_link.deal_id AND d.owner_id = ${user.id} RETURNING d.id`,
+    ]);
+    if (!created.length) return fail("This deal was closed or signed before the new link could be created.", 409);
     // Client-facing links use the public website domain when set (it proxies /sign to Cinder).
     const origin = process.env.CINDER_PUBLIC_ORIGIN?.trim().replace(/\/$/, "") || new URL(request.url).origin;
     const url = `${origin}/sign/${token}`;
