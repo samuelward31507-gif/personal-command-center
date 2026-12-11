@@ -1,6 +1,7 @@
 import type { NeonQueryFunction } from "@neondatabase/serverless";
 import { claudeText } from "@/lib/ai-text";
 import { loadWorkspace } from "@/lib/workspace-data";
+import { loopAllowed } from "@/lib/automation-switch";
 
 type Sql = NeonQueryFunction<false, false>;
 export type ReplyKind = "interested" | "question" | "not_now" | "wrong_person" | "not_interested" | "other";
@@ -8,7 +9,8 @@ const LABEL: Record<ReplyKind, string> = { interested: "Interested", question: "
 
 /**
  * Sort a cold-email reply and line up the next step, so Sam never has to read and decide.
- * Drafts only: nothing is sent. Interested / question / wrong person → a task with a ready reply.
+ * Drafts only: nothing is sent here. Interested → loop 1 answers it with the booking link on its own (when loop 1 is on;
+ * otherwise a task with a ready reply). Question / wrong person → a task with a ready reply.
  * Not now → follow-up date set + task for that day. Not interested → noted, no task.
  * Never throws: a failed sort just leaves the reply logged as before.
  */
@@ -43,6 +45,8 @@ Replies are plain text, under 70 words, no "AI", no promises or guarantees, sign
       await sql`UPDATE public.contacts SET follow_up_at = now() + make_interval(days => ${days}) WHERE id = ${contactId}::uuid AND owner_id = ${o}`;
       await sql`INSERT INTO public.tasks (owner_id, title, description, status, priority, due_at, contact_id)
         VALUES (${o}, ${`Check back with ${who}`}, ${`They said not right now. Check back today. Drafted note:\n\n${reply}`}, 'todo', 'medium', now() + make_interval(days => ${days}), ${contactId}::uuid)`.catch(() => {});
+    } else if (kind === "interested" && await loopAllowed(sql, o, "loop1").catch(() => false)) {
+      // Loop 1 sends the answer and the nudges. No task, so the same yes never gets two answers.
     } else if (kind === "interested" || kind === "question" || kind === "wrong_person") {
       await sql`INSERT INTO public.tasks (owner_id, title, description, status, priority, due_at, contact_id)
         VALUES (${o}, ${`Answer ${who}: ${LABEL[kind].toLowerCase()}`}, ${`Their reply: ${snippet.slice(0, 400)}\n\nDrafted answer (copy into Gmail):\n\n${reply}`}, 'todo', 'high', now(), ${contactId}::uuid)`.catch(() => {});

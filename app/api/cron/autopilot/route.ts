@@ -2,6 +2,7 @@ import { neon } from "@neondatabase/serverless";
 import { bearerMatches } from "@/lib/bearer";
 import { runQuoteFollowUps } from "@/lib/client-runtime-run";
 import { runPostConsult } from "@/lib/loops/post-consult";
+import { runInterested } from "@/lib/loops/interested";
 import { loadWorkspace } from "@/lib/workspace-data";
 
 export const runtime = "nodejs";
@@ -16,6 +17,9 @@ export async function GET(request: Request) {
   if (!o || !sql) return Response.json({ error: "Not configured" }, { status: 503 });
   const clients = await runQuoteFollowUps(sql, started.toISOString().slice(0, 10));
   // Loop 3: follow-ups after the consultation. Its failures never stop the client follow-ups above.
-  const loop3 = await runPostConsult(sql, o, await loadWorkspace(o)).catch(e => [{ status: "failed", reason: String(e) }]);
-  return Response.json({ clients, loop3 });
+  const ws = await loadWorkspace(o);
+  const loop3 = await runPostConsult(sql, o, ws).catch(e => [{ status: "failed", reason: String(e) }]);
+  // Loop 1: interested email replies get the booking link, then nudges until they book.
+  const loop1 = await runInterested(sql, o, ws).catch(e => [{ status: "failed", reason: String(e) }]);
+  return Response.json({ clients, loop3, loop1 });
 }
