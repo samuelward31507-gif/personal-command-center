@@ -1,4 +1,4 @@
-import { neon } from "@neondatabase/serverless";
+import { neon, type NeonQueryFunction } from "@neondatabase/serverless";
 import { getAllowedSession } from "@/lib/auth/server";
 import { RECAP_MARK } from "@/lib/loops/post-consult";
 
@@ -11,7 +11,7 @@ async function ctx() {
   return o && process.env.DATABASE_URL ? { o, sql: neon(process.env.DATABASE_URL) } : null;
 }
 const uuid = (v: unknown) => typeof v === "string" && /^[0-9a-f-]{36}$/i.test(v) ? v : null;
-async function state(sql: ReturnType<typeof neon>, o: string, dealId: string) {
+async function state(sql: NeonQueryFunction<false, false>, o: string, dealId: string) {
   const [r] = await sql`SELECT m.marked_at, c.id AS contact_id, coalesce(c.email,'') <> '' AS has_email
     FROM public.deals d LEFT JOIN public.recap_marks m ON m.deal_id = d.id AND m.owner_id = d.owner_id
     LEFT JOIN public.contacts c ON c.id = d.contact_id AND c.owner_id = d.owner_id
