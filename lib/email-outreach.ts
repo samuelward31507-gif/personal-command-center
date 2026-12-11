@@ -144,7 +144,7 @@ ${CINDER_SIGN}` },
 export const RESTAURANT_SITE_TEMPLATES: Record<EmailStep, EmailTemplate> = {
   intro: { subject: "{company}'s website", body: `Hi {first_name},
 
-{site_line} A lot of people decide where to eat from their phone, so that can cost you tables before anyone calls.
+{site_line}
 
 I'm {my_name} with Cinder. I'd be glad to walk through what could help in a free 15-minute consultation, no pressure either way.
 
@@ -195,10 +195,10 @@ export const TRACK_LABEL: Record<Track, string> = { trades: "Contractors", detai
 /** The website email's opening, from the mark add_email_leads writes in the notes: "Website: none" gets the
     no-website line, "Website: thin" the thin-website line, and no mark a line that claims neither. */
 export function siteLine(notes = "", company = "your restaurant"): string {
-  if (/^Website: none$/im.test(notes)) return `I was looking up ${company} online and couldn't find a website for you.`;
-  if (/^Website: thin$/im.test(notes)) return `I was looking up ${company} online, and there isn't much of a website to go on.`;
+  if (/^Website: none$/im.test(notes)) return `I was looking up ${company} online and couldn't find a website for you. A lot of people decide where to eat from their phone, so that can cost you tables before anyone calls.`;
+  if (/^Website: thin$/im.test(notes)) return `I was looking up ${company} online, and there isn't much of a website to go on. A lot of people decide where to eat from their phone, so that can cost you tables before anyone calls.`;
   // Neither mark on file: say nothing about whether they have a site.
-  return `I was looking up ${company} online to see how people find you before they walk in.`;
+  return `I was looking up ${company} online to see how people find you. A lot of people decide where to eat from their phone, so what they find there can win or lose you tables before anyone calls.`;
 }
 
 /** "Google rating: 3.2 from 45 reviews" in the notes (written by add_email_leads), as the review email's line. */
