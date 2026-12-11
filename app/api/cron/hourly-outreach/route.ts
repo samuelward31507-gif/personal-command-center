@@ -5,6 +5,7 @@ import { logRun } from "@/lib/pre-audit";
 import { createRemoteJWKSet, jwtVerify } from "jose";
 import { runAutopilot } from "@/lib/autopilot-run";
 import { checkBounceSpikes } from "@/lib/loops/bounce-pause";
+import { bearerMatches } from "@/lib/bearer";
 const keys = createRemoteJWKSet(new URL("https://token.actions.githubusercontent.com/.well-known/jwks"));
 async function authorized(request: Request) {
   const token = request.headers.get("authorization")?.match(/^Bearer (.+)$/i)?.[1];
@@ -24,7 +25,8 @@ export const maxDuration = 300;
 export async function GET(request: Request) {
   const started = new Date();
   const sql = process.env.DATABASE_URL ? neon(process.env.DATABASE_URL) : null;
-  if (!await authorized(request)) return Response.json({ error: "Unauthorized" }, { status: 401 });
+  // Vercel Cron (CRON_SECRET, the same check /api/cron/autopilot uses) or the GitHub Actions workflow (OIDC).
+  if (!bearerMatches(request.headers.get("authorization"), process.env.CRON_SECRET) && !await authorized(request)) return Response.json({ error: "Unauthorized" }, { status: 401 });
   const o = process.env.CINDER_OWNER_ID?.trim();
   if (!o || !sql) return Response.json({ error: "Not configured" }, { status: 503 });
   const ws = await loadWorkspace(o);
