@@ -178,10 +178,10 @@ ${CINDER_SIGN}` },
 
 export type Track = "trades" | "detailing" | "partner" | "restaurant_site" | "restaurant_reviews";
 /** Niches saved on contacts by add_email_leads. These leads are emailed only, never put on the call list. */
-/** The current cold email campaign (Dec 11 2026): restaurant owners only. The autopilot emails only these niches,
+/** The current cold email campaign (Dec 11 2026): restaurants with a thin or no website only. The autopilot emails only these niches,
  *  and the Sequences page counts only these niches, from CAMPAIGN_START (midnight Dec 11, Denver). Nothing earlier is
  *  deleted: past sends stay on file so nobody is emailed twice. */
-export const CAMPAIGN_NICHES = ["Restaurant website", "Restaurant reviews"];
+export const CAMPAIGN_NICHES = ["Restaurant website"];
 export const CAMPAIGN_START = "2026-12-11T07:00:00Z";
 export const EMAIL_ONLY_NICHES = ["Partner", "Restaurant website", "Restaurant reviews"] as const;
 export const trackOf = (niche?: string): Track => {
