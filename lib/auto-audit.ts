@@ -27,6 +27,6 @@ export async function auditLinkFor(sql: Sql, o: string, c: { id: string; company
     VALUES (${o}, ${c.id}::uuid, ${newSigningToken()}, ${company}, ${trade}, ${JSON.stringify(inputs)}::jsonb, ${JSON.stringify(findings)}::jsonb, '')
     RETURNING token` as { token: string }[];
   await sql`INSERT INTO public.contact_activities (owner_id, contact_id, channel, action, outcome, notes)
-    VALUES (${o}, ${c.id}::uuid, 'note', 'note', 'other', ${`Made a free consultation for ${company} (${findings.length} findings).`})`;
+    VALUES (${o}, ${c.id}::uuid, 'note', 'note', 'other', ${`Made an audit for ${company} (${findings.length} findings).`})`;
   return `${appUrl()}/report/${r.token}`;
 }

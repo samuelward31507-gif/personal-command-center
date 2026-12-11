@@ -202,7 +202,7 @@ export default function Dashboard() {
   // "did they show" until it's answered.
   const STEP: Record<MeetingStep, { title: (w: string) => string; why: string; action: string }> = {
     welcome: { title: w => `Text ${w}: you're booked`, why: "Right after booking: what the call is, and the join link", action: "Text" },
-    audit: { title: w => `Text ${w} their free consultation`, why: "What their site shows and what slow replies cost them, before the call", action: "Text" },
+    audit: { title: w => `Text ${w} their audit`, why: "What their site shows and what slow replies cost them, before the call", action: "Text" },
     prep: { title: w => `Text ${w} a prep question`, why: "Keeps them warm until the call, and their answers shape your demo", action: "Text" },
     confirm: { title: w => `Text ${w} to confirm`, why: "Ask for a yes. People show up for what they said yes to", action: "Text" },
     remind: { title: w => `Text ${w} the join link`, why: "Meeting in the next 3 hours", action: "Text" },
