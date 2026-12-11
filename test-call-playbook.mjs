@@ -25,7 +25,7 @@ ok(() => assert.doesNotMatch(CLOSE, /interested|open to/i, "soft ask only"));
 ok(() => assert.match(CLOSE, /morning or afternoon/));
 ok(() => assert.ok(SCRIPTS.trades.objections.some(o => o.key === "w" && /busy/.test(o.label))));
 ok(() => assert.ok(SCRIPTS.detailing.objections.some(o => o.key === "w" && /booked out/.test(o.label))));
-ok(() => assert.match(fillLine(SCRIPTS.trades.close, "trades", "Mark", { company: "Ridge Fence" }), /free 15-minute audit/));
+ok(() => assert.match(fillLine(SCRIPTS.trades.close, "trades", "Mark", { company: "Ridge Fence" }), /free 15-minute consultation/));
 ok(() => assert.match(SCRIPTS.trades.open, /just Sam with Cinder/));
 console.log(`Call playbook checks passed (${n} assertions).`);
 
@@ -36,10 +36,10 @@ for (const t of ["trades", "generator", "detailing"]) {
   ok(() => assert.deepEqual(sides.map(x => x.id), ["calls", "quotes"]));
   ok(() => assert.deepEqual(sides.map(x => x.key), ["m", "q"]));
   for (const sd of sides) {
-    ok(() => assert.ok(sd.probe.length && sd.fix && /free 15-minute audit/.test(sd.close), `${t}/${sd.id} complete`));
+    ok(() => assert.ok(sd.probe.length && sd.fix && /free 15-minute consultation/.test(sd.close), `${t}/${sd.id} complete`));
     ok(() => assert.ok(!SCRIPTS[t].objections.some(o => o.key === sd.key), `${t}/${sd.id} key is free`));
   }
   ok(() => assert.equal(sides[1].tier, "the free audit"));
-  ok(() => assert.match(sides[1].close, /free 15-minute audit/));
+  ok(() => assert.match(sides[1].close, /free 15-minute consultation/));
 }
 ok(() => assert.match(SCRIPTS.detailing.sides[1].label, /customers not coming back/i));

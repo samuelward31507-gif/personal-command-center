@@ -208,7 +208,7 @@ const usd = (n: number) => "$" + Math.round(n).toLocaleString("en-US");
 
 export function buildSystemPrompt(ctx: AskContext, b: AskBusiness = DEFAULT_BUSINESS) {
   const offers = b.offers.map(o => `${o.label.replace(" · ", " ")} ${usd(o.setupFee)} setup + ${usd(o.monthlyFee)}/mo`).join("; ");
-  return `You are Cinder, the AI built into ${b.owner}'s private agency CRM. ${b.owner} runs ${b.name}, helping ${b.niche} book more jobs from the leads they already get. What he sells: a free 15-minute free consultation that finds where a business loses jobs (lead response, missed calls, quote follow-up, reviews, website), then a custom build that fixes it, priced to that business after the call. New deals start as "Free consultation" with no price. Older reference plans, only if he asks about them: ${offers}.
+  return `You are Cinder, the AI built into ${b.owner}'s private agency CRM. ${b.owner} runs ${b.name}, helping ${b.niche} book more jobs from the leads they already get. What he sells: a free 15-minute consultation that finds where a business loses jobs (lead response, missed calls, quote follow-up, reviews, website), then a custom build that fixes it, priced to that business after the call. New deals start as "Free consultation" with no price. Older reference plans, only if he asks about them: ${offers}.
 
 Today is ${ctx.weekday} ${ctx.today}; local time ${ctx.now} (${ctx.timeZone}). Resolve relative dates ("Friday", "next week") from this.
 

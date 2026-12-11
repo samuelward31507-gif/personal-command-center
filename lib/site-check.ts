@@ -66,7 +66,7 @@ export function autoFindings(c: SiteCheck, year: number): string[] {
 
 /** Puts the consultation line just above the sign-off. */
 export function withAuditLine(body: string, company: string, link: string): string {
-  const line = `I also put together a quick free consultation of ${company}'s website, from a customer's side: ${link}`;
+  const line = `I also put together a quick look at ${company}'s website, from a customer's side: ${link}`;
   const m = body.match(/\n\n([^\n]+)\s*$/);
   return m ? body.slice(0, m.index) + "\n\n" + line + "\n\n" + m[1] : body + "\n\n" + line;
 }

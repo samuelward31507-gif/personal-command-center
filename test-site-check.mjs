@@ -26,6 +26,6 @@ console.log(`Site check passed (${n} assertions).`);
   assert.deepEqual(autoFindings(good, 2026), [], "a good site gets no audit");
   assert.deepEqual(autoFindings(readSite("", "https://x.com", null), 2026), [], "unreachable site gets no audit");
   const body = withAuditLine("Hi Joe,\n\nFollowing up.\n\nSam", "Acme", "https://x/report/t");
-  assert.equal(body, "Hi Joe,\n\nFollowing up.\n\nI also put together a quick free audit of Acme's website, from a customer's side: https://x/report/t\n\nSam");
+  assert.equal(body, "Hi Joe,\n\nFollowing up.\n\nI also put together a quick look at Acme's website, from a customer's side: https://x/report/t\n\nSam");
   console.log("Free audit checks passed (6 assertions).");
 }
