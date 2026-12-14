@@ -1,4 +1,5 @@
 import { NICHES, type NicheKey } from "@/lib/niche";
+import { applyNiche } from "./demo-niche";
 import type { AutomationActivity } from "@/lib/client-automation-activity";
 import type { GrowthEvent, GrowthReport } from "@/lib/client-growth";
 import { inModule, readModules } from "@/lib/automation-catalog";
@@ -141,6 +142,7 @@ function seed() {
       if (n === "restaurant") { setup.display_name = "Macita's"; setup.owner_name = "Juan"; setup.trade = "Restaurant"; }
       if (n === "barber") { setup.display_name = "Line Up Barbers"; setup.owner_name = "Andre"; setup.trade = "Barbershop"; } }
   } catch { /* private mode */ }
+  if (setup.niche) applyNiche(setup.niche, threads, crm, (dir, kind, body, m) => tx(dir, kind, body, m));
   return {
     threads, crm, setup,
     messages: [{ author: "client", body: "Can we add Saturday mornings?", created_at: ago(60 * 30) }, { author: "owner", body: "Done. Saturday 8 to noon is live now.", created_at: ago(60 * 27) }],
@@ -228,7 +230,7 @@ function seed() {
       { id: "x4", kind: "expense", vendor: "Shell", category: "fuel", amount: 72.4, miles: null, spent_on: ago(300).slice(0, 10), note: "", member: "+17205550188", thread_id: null, receipt: false },
     ] as Expense[],
     // Leads by email: one Angi lead that went straight on the board, two that came without a phone, a Gmail forwarding code.
-    mail: [
+    mail: setup.niche && setup.niche !== "trades" ? [] as LeadMail[] : [
       { id: "m1", at: ago(25), from: "Thumbtack <no-reply@thumbtack.com>", subject: "Derek W. wants a quote for Fence Repair", source: "thumbtack", status: "no_phone", name: "Derek W.", phone: "", email: "", message: "Fence Repair. Gate sags and won't latch. Timing: Within a week", code: "", link: "", thread: "", why: "" },
       { id: "m2", at: ago(140), from: "Google Local Services <noreply-localservices@google.com>", subject: "You have a new message lead", source: "google", status: "lead", name: "Pat Green", phone: "+17205550174", email: "pat.green@example.com", message: "Fence repair. Two posts snapped in the wind. Address: Denver, CO 80205", code: "", link: "", thread: "", why: "" },
       { id: "m3", at: ago(300), from: "WordPress <wordpress@ridgelinefence.com>", subject: "New submission from Contact Us", source: "web form", status: "lead", name: "Tom Becker", phone: "+17205550177", email: "tom.becker@example.com", message: "Cedar fence, 140 ft, side and back yard", code: "", link: "", thread: "t1", why: "" },

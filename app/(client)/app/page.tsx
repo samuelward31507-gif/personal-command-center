@@ -366,7 +366,7 @@ export default function CinderApp() {
   if (open?.kind === "thread") page = <ThreadView onAsk={openAsk} id={open.id} project={project} canCall={d.canCall} api={api} toast={toast} onBack={() => { setOpen(null); void reload(); }} onChange={() => void reload()} onRecord={() => setOpen({ kind: "record", id: open.id })} />;
   else if (open?.kind === "quote") page = <QuoteEditor key={open.id} id={open.id} d={d} biz={biz} project={project} api={api} toast={toast} reload={reload} go={go} onBack={() => setOpen(null)} />;
   else if (open?.kind === "record") page = <RecordPage backLabel={SEC.find(section => section.k === tab)?.l} onAsk={openAsk} key={open.id + (open.draft ? ":d" : "")} id={open.id} ask={open.ask} view={open.view} draft={open.draft} d={d} biz={biz} project={project} api={api} toast={toast} reload={reload} go={go} onBack={() => { setOpen(null); void reload(); }} />;
-  else if (lockedTab && !open) page = <LockedScreen place={SEC.find(s => s.k === tab)?.l ?? "This"} mod={MOD_OF[tab]!} onAsk={() => goTab("sam")} />;
+  else if (lockedTab && !open) page = <LockedScreen staff={niche.rename.team ?? "crew"} record={niche.record} place={SEC.find(s => s.k === tab)?.l ?? "This"} mod={MOD_OF[tab]!} onAsk={() => goTab("sam")} />;
   else if (screen === "today" && crew) page = <MyDay d={d} biz={biz} project={project} api={api} toast={toast} reload={reload} go={go} />;
   else if (screen === "today") page = <TodayScreen reload={reload} d={d} biz={biz} go={go} wide={wide} api={api} project={project} ask={askQ} toast={toast} demo={demo} resumeSetup={needsSetup ? go.setup : undefined} />;
   else if (tab === "inbox") page = <InboxScreen d={d} project={project} api={api} toast={toast} reload={reload} go={go} wide={wide} push={push} onPush={() => void enablePush()} />;
@@ -514,11 +514,12 @@ function SamScreen({ d, project, api: call, toast, reload, go }: { d: Data; proj
 }
 
 /** A part of the app this client hasn't added yet: what it does, and one way to get it. */
-function LockedScreen({ place, mod, onAsk }: { place: string; mod: string; onAsk: () => void }) {
+function LockedScreen({ place, mod, onAsk, staff, record }: { place: string; mod: string; onAsk: () => void; staff: string; record: string }) {
+  const say = (s: string) => record === "job" ? s : s.replace(/\bcrew\b/gi, staff.toLowerCase()).replace(/\bjobs?\b/gi, m => m.toLowerCase() === "jobs" ? record + "s" : record);
   const g = AUTOMATIONS.find(x => x.key === mod);
   return <div className="k-page"><Head title={place} icon="padlock" sub="Not part of your plan yet" /><div className="k-body"><div className="k-box k-locked">
     <p className="k-locked-h">{place} isn&rsquo;t turned on for your business.</p>
-    {g && <ul>{g.items.slice(0, 5).map(i => <li key={i.key}><b>{i.name}</b><span>{i.does}</span></li>)}</ul>}
+    {g && <ul>{g.items.slice(0, 5).map(i => <li key={i.key}><b>{i.name}</b><span>{say(i.does)}</span></li>)}</ul>}
     <button type="button" className="k-btn" onClick={onAsk}>Ask Sam to add it</button>
   </div></div></div>;
 }
