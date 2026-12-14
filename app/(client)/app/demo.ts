@@ -1,3 +1,4 @@
+import { NICHES, type NicheKey } from "@/lib/niche";
 import type { AutomationActivity } from "@/lib/client-automation-activity";
 import type { GrowthEvent, GrowthReport } from "@/lib/client-growth";
 import { inModule, readModules } from "@/lib/automation-catalog";
@@ -133,6 +134,13 @@ function seed() {
     warranty: "Two years on workmanship. Materials carry the maker's warranty.", financing_link: "https://example.com/financing", financing_note: "Pay over time with Wisetack. See your rate in 30 seconds, no hit to your credit.",
     quote_terms: "Prices hold for 30 days. The deposit holds the install date and comes off the final invoice. The balance is due when the job is done.",
     price_book: JSON.stringify({ unit: "ft", rates: [{ name: "Wood privacy (cedar)", low: 38, high: 48 }, { name: "Vinyl", low: 40, high: 55 }, { name: "Chain link", low: 18, high: 26 }, { name: "Ranch rail", low: 12, high: 18 }], gate: [450, 650] }) };
+  // /app?demo=1&niche=restaurant shows the example in another business's setup (names and places; the records stay the example's).
+  try {
+    const n = typeof window === "undefined" ? "" : (new URLSearchParams(location.search).get("niche") || sessionStorage.getItem("cinder-demo-niche") || "");
+    if (n && n in NICHES) { sessionStorage.setItem("cinder-demo-niche", n); setup.niche = n; setup.modules = NICHES[n as NicheKey].modules.join(",");
+      if (n === "restaurant") { setup.display_name = "Macita's"; setup.owner_name = "Juan"; setup.trade = "Restaurant"; }
+      if (n === "barber") { setup.display_name = "Line Up Barbers"; setup.owner_name = "Andre"; setup.trade = "Barbershop"; } }
+  } catch { /* private mode */ }
   return {
     threads, crm, setup,
     messages: [{ author: "client", body: "Can we add Saturday mornings?", created_at: ago(60 * 30) }, { author: "owner", body: "Done. Saturday 8 to noon is live now.", created_at: ago(60 * 27) }],
@@ -230,6 +238,7 @@ function seed() {
     ] as LeadMail[],
     wonJobs: [{ id: "w1", customer_name: "Henderson family", customer_phone: "+17205550110", amount: 8600 as number | null, won_at: ex("2026-10-27") }],
   };
+
 }
 
 /** Each example customer has their own sample quote, so the link in their texts opens their quote, not someone else's. */
