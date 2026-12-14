@@ -1,7 +1,7 @@
 /* Cinder site assistant: a live chat backed by /api/site-chat. */
 (function () {
   if (window.__cinderChat) return; window.__cinderChat = 1;
-  var BOOK = 'https://cal.com/audit-call/15min', MAX = 10, turns = 0, busy = false, log = [], open = false;
+  var BOOK = '/book', MAX = 10, turns = 0, busy = false, log = [], open = false;
   var RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
   var N = { answering: 'Answering', 'phone-agent': 'Phone agent', 'website-chat': 'Website chat', 'social-messages': 'Messages and DMs', 'lead-vetting': 'Lead vetting', 'after-hours': 'After hours', booking: 'Booking', reminders: 'Reminders', dispatch: 'Scheduling and dispatch', 'job-updates': 'Job updates', estimates: 'Estimates', proposals: 'Proposals', 'follow-up': 'Follow-up', invoicing: 'Invoices', bookkeeping: 'Bookkeeping prep', reviews: 'Reviews', 'review-replies': 'Review replies', 'win-backs': 'Win-backs', 'maintenance-reminders': 'Service reminders', referrals: 'Referrals', campaigns: 'Email and text campaigns', websites: 'Websites', 'local-search': 'Local search', 'job-photos': 'Job photos to posts', hiring: 'Hiring', 'team-assistant': 'Team assistant', 'field-notes': 'Field notes', reports: 'Reports', 'call-review': 'Call review', integrations: 'Tool connections', 'custom-agents': 'Custom agents', 'custom-builds': 'Custom builds' };
   var LOCAL = [[/call|phone|voicemail|answer/i, 'Missed calls are the most common leak we find, and they can be answered and booked without you picking up.', ['phone-agent', 'answering']], [/quot|estimat|follow|ghost|quiet/i, 'Quotes that go quiet can be followed up on a schedule until you get a yes or a no.', ['follow-up', 'estimates']], [/show|schedul|calendar|book|late/i, 'No-shows and scheduling can be handled with booking, confirmations and reminders that run on their own.', ['reminders', 'booking']], [/review|google|star|reputation/i, 'Every finished job can be asked for a review, and every review answered.', ['reviews', 'local-search']], [/invoice|paid|pay|money|owed|receipt|books/i, 'Invoices can go out the day the job ends and be followed up until they are paid.', ['invoicing', 'bookkeeping']], [/hire|hiring|staff|crew|applicant/i, 'Applicants can be screened and the good ones booked for a call before you read a single application.', ['hiring', 'team-assistant']], [/site|website|web/i, 'A site can be built to book estimates instead of collecting forms.', ['websites', 'website-chat']], [/office|admin|paper|time|busy|everything|myself/i, 'Most office work that follows the same steps every time can be built so it runs without you.', ['custom-agents', 'team-assistant']]];
@@ -19,7 +19,7 @@
   var F = el('div', 'cc-f'), I = el('form', 'cc-i'), In = el('textarea'), Sd = el('button');
   In.rows = 1; In.maxLength = 500; In.placeholder = 'Ask anything about your business'; In.setAttribute('aria-label', 'Your message');
   Sd.type = 'submit'; Sd.disabled = true; Sd.setAttribute('aria-label', 'Send'); Sd.innerHTML = SEND; I.appendChild(In); I.appendChild(Sd);
-  var Nt = el('div', 'cc-n'), Go = el('a', null, 'Book your free consultation'); Go.href = BOOK; Go.target = '_blank'; Go.rel = 'noopener';
+  var Nt = el('div', 'cc-n'), Go = el('a', null, 'Book your free consultation'); Go.href = BOOK;
   Nt.appendChild(el('span', null, 'Please don’t share private details here.')); Nt.appendChild(Go);
   F.appendChild(I); F.appendChild(Nt); P.appendChild(H); P.appendChild(Bd); P.appendChild(F);
   function bottom() { Bd.scrollTop = Bd.scrollHeight }
