@@ -275,11 +275,6 @@
   ],
   "redirects": [
     {
-      "source": "/book",
-      "destination": "/free-audit#book",
-      "permanent": false
-    },
-    {
       "source": "/how-it-works",
       "destination": "/free-audit",
       "permanent": false
