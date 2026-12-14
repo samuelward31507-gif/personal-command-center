@@ -1,6 +1,7 @@
 "use client";
 import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
+import { ChannelSequences, CHS_CSS } from "./channels";
 import { SEQ_CSS, SEQ_DESKTOP, SEQ_PORTRAIT, DRAW_DESKTOP, DRAW_PORTRAIT } from "./poster";
 
 type Data = {
@@ -109,6 +110,8 @@ export default function SequencesPage() {
     <>
       <style>{SEQ_CSS}</style>
       <div ref={root} className={`seqx${narrow ? " pt" : ""}`} onClick={onClick} onKeyDown={onClick} />
+      <style>{CHS_CSS}</style>
+      <ChannelSequences />
     </>
   );
 }
