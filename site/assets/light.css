@@ -830,3 +830,5 @@ table{font-size:13px}th:nth-child(3),td:nth-child(3){display:none}td.n,th:nth-ch
 .pv-app .tl{margin:4px 0 0;padding:0;display:block}
 .pv-app em.ch{display:inline-block;width:auto;height:auto;min-height:0;line-height:1.3;border:0}
 .pv-app .ft{display:flex;justify-content:flex-end}
+@media(max-width:860px){.pv .pv-a{display:none}.pv-o{min-height:38vh}.pv-x .pv-mob{display:block;margin-top:18px;box-shadow:0 0 0 1px rgba(255,255,255,.08)}.pv-mob .pv-mn{position:static}.pv-mob .pv-sc{padding:16px 16px 18px}}
+@media(max-width:860px){.pv-x .pv-mob b{display:inline;font:inherit;font-weight:600;letter-spacing:-.01em;margin:0}.pv-x .pv-mob span{display:inline;margin:0;max-width:none;font:inherit;color:inherit;letter-spacing:inherit}.pv-x .pv-mob .rw span,.pv-x .pv-mob .mu{color:#7a7d83}.pv-x .pv-mob .ch.k{color:#11764a}.pv-x .pv-mob .st{color:#e0a100}.pv-x .pv-mob .q-r .bt{color:#2f5fd0}.pv-x .pv-mob .tl p{color:#3d4046}.pv-x .pv-mob .big{display:block;font-size:30px}.pv-x .pv-mob .cal span{display:block;color:#7a7d83}.pv-x .pv-mob .kp b{display:block;font-size:18px}}
