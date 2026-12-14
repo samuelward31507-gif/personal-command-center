@@ -2,7 +2,7 @@
    Type: Inter only. 8 sizes, 3 weights. Colour: ink, 7 greys, white, one accent (blue), two UI states.
    Grid: 1200px, 12 columns, 24px gutters. Radii: 6 / 10 / 16. Section rhythm: 128px desktop, 80px phone. */
 
-@font-face{font-family:Inter;src:url(/assets/fonts/InterVariable.woff2) format("woff2");font-weight:100 900;font-display:swap}
+@font-face{font-family:Inter;src:url(/assets/fonts/InterVariable-latin.woff2) format("woff2");font-weight:100 900;font-display:swap}
 
 :root{
   /* type scale */

@@ -1,7 +1,7 @@
 
 /* Cinder design system v2 (see DESIGN.md). Black, graphite, warm white; crimson only for live moments. */
-@font-face{font-family:"Inter";src:url(/assets/fonts/InterVariable.woff2) format("woff2");font-weight:100 900;font-display:swap}
-@font-face{font-family:"Geist Mono";src:url(/assets/fonts/GeistMono-Variable.ttf) format("truetype");font-weight:100 900;font-display:swap}
+@font-face{font-family:"Inter";src:url(/assets/fonts/InterVariable-latin.woff2) format("woff2");font-weight:100 900;font-display:swap}
+@font-face{font-family:"Geist Mono";src:url(/assets/fonts/GeistMono-latin.woff2) format("woff2");font-weight:100 900;font-display:swap}
 :root{
   --bg:#000;--s1:#0b0b0c;--s2:#111113;--s3:#1c1c1f;
   --line:rgba(255,248,240,.08);--line2:rgba(255,248,240,.14);
