@@ -23,7 +23,7 @@ export const DEFAULT_TEMPLATES: Record<EmailStep, EmailTemplate> = {
 
 I put together a quick breakdown for {company}: where you show up on Google in {city}, what happens when someone calls while your crew is on a job, and roughly what that's worth a month.
 
-Most {owners} I look at are losing 2 or 3 jobs a month to calls nobody picked up. Homeowners don't leave voicemails, they call the next company.
+One study of 1,000 calls to home-service businesses found 34% went unanswered, while the owners guessed they answered almost all of them. Homeowners who can't get through usually call the next company.
 
 Mind if I send it over? No call needed.
 
@@ -37,7 +37,7 @@ The breakdown for {company} comes down to one line:
 
 calls a week x % missed x close rate x average job
 
-For a 2-crew shop that's usually $10k to $15k a month going to the next company, before counting quotes nobody followed up on.
+Plug in your own numbers and it adds up fast, before counting quotes nobody followed up on.
 
 Want me to send yours? Just reply "send it."
 
@@ -181,7 +181,7 @@ export type Track = "trades" | "detailing" | "partner" | "restaurant_site" | "re
 /** The current cold email campaign (Dec 11 2026): restaurants with a thin or no website only. The autopilot emails only these niches,
  *  and the Sequences page counts only these niches, from CAMPAIGN_START (midnight Dec 11, Denver). Nothing earlier is
  *  deleted: past sends stay on file so nobody is emailed twice. */
-export const CAMPAIGN_NICHES = ["Restaurant website"];
+export const CAMPAIGN_NICHES = ["Restaurant website", "Fence", "Septic", "Standby generators", ""];
 export const CAMPAIGN_START = "2026-12-11T07:00:00Z";
 export const EMAIL_ONLY_NICHES = ["Partner", "Restaurant website", "Restaurant reviews"] as const;
 export const trackOf = (niche?: string): Track => {

@@ -46,7 +46,7 @@ export async function runAutopilot(sql: Sql, o: string, ws: WorkspaceSettings, o
     JOIN public.contacts c ON c.id=v.contact_id AND c.owner_id=v.owner_id
     LEFT JOIN public.crm_email_drafts d ON d.owner_id=v.owner_id AND d.contact_id=v.contact_id AND d.step=v.step
     WHERE v.owner_id=${o} AND v.step IN ('follow_up','breakup') AND NOT coalesce(d.dismissed,false)
-      AND c.niche = ANY(${CAMPAIGN_NICHES}::text[]) -- restaurant campaign only: contractors are no longer emailed
+      AND c.niche = ANY(${CAMPAIGN_NICHES}::text[]) AND (c.niche = 'Restaurant website' OR EXISTS (SELECT 1 FROM public.contact_activities ia WHERE ia.contact_id = v.contact_id AND ia.notes LIKE 'Email sent: intro%' AND ia.occurred_at >= '2026-12-15T21:00:00Z')) -- Dec 15: trades follow-ups only for intros sent from today; older contractor threads stay closed
     ORDER BY v.contact_id`;
   for (const row of due) {
     if (Date.now() - started >= opts.budgetMs * 0.4) break;
