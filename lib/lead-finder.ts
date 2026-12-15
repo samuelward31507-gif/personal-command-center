@@ -8,7 +8,7 @@ export type Place = {
 };
 export type Lead = { placeId: string; company: string; phone: string; website: string; location: string; rating: number | null; reviews: number; score: number; why: string };
 
-export const TRADES = ["standby generator dealer", "fence company", "fence contractor", "generac dealer", "standby generator installer", "pole barn builder", "deck builder", "concrete contractor", "roofing contractor", "landscaping company", "hvac company", "plumber", "garage door company", "painting contractor", "auto detailing", "mobile auto detailing", "ceramic coating", "pressure washing", "pool contractor", "tree service", "remodeling contractor", "gutter company"];
+export const TRADES = ["standby generator dealer", "fence company", "fence contractor", "septic service", "septic pumping", "generac dealer", "standby generator installer", "pole barn builder", "deck builder", "concrete contractor", "roofing contractor", "landscaping company", "hvac company", "plumber", "garage door company", "painting contractor", "auto detailing", "mobile auto detailing", "ceramic coating", "pressure washing", "pool contractor", "tree service", "remodeling contractor", "gutter company"];
 
 const digits10 = (p: string) => (p || "").replace(/\D/g, "").slice(-10);
 /** City, state from a Google address ("123 Main St, Aurora, CO 80012, USA" → "Aurora, CO"). */
