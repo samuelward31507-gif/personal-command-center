@@ -14,6 +14,7 @@ import { Inspector } from "./record";
 import { sourceLabel, type Biz, type Data, type Go } from "./types";
 import { Guide, Kpis, PageHead } from "./charts";
 import { Av, Blank, Head, Tag, type Tone as KTone } from "./kit";
+import { plural, readNiche } from "@/lib/niche";
 
 type Tone = "blue" | "red" | "green" | "amber" | "";
 export type JobsView = "open" | "won" | "all";
@@ -221,9 +222,11 @@ export function JobsScreen({ d, biz, project, api, toast, reload, go, wide, view
   const open = (id: string) => { if (wide) setSel(s => s === id ? null : id); else go.record(id); };
   const laneOptions: { key: "all" | Lane; label: string; count?: number }[] = [{ key: "all", label: "All", count: base.length }, ...LANES.map(l => ({ key: l as "all" | Lane, label: LANE_LABEL[l], count: base.filter(c => laneOf(c) === l).length })).filter(o => o.count)];
 
-  const sub = view === "open" ? `${counts.open} open, ${usd(pipeline)} in play` : view === "won" ? `${counts.won} won` : `${counts.all} people · ${d.live.leads} leads in the last 30 days, ${d.live.booked} booked an estimate`;
+  // The place's own name and the word for one record, the way this business talks (Orders and guests, Appointments and clients).
+  const niche = readNiche(d.setup), rec = niche.record, recs = plural(rec), Rec = rec[0].toUpperCase() + rec.slice(1);
+  const sub = view === "open" ? `${counts.open} open, ${usd(pipeline)} in play` : view === "won" ? `${counts.won} won` : `${counts.all} people · ${d.live.leads} leads in the last 30 days, ${d.live.booked} booked${rec === "job" ? " an estimate" : ""}`;
   return <div className="k-page k-jobs">
-    <Head title={view === "all" ? "Customers" : "Jobs"} icon={view === "all" ? "users" : "jobs"} color={view === "all" ? "#266df0" : "#f2780c"} sub={sub} actions={<>
+    <Head title={view === "all" ? niche.rename.customers ?? "Customers" : niche.rename.jobs ?? "Jobs"} icon={view === "all" ? "users" : "jobs"} color={view === "all" ? "#266df0" : "#f2780c"} sub={sub} actions={<>
       {wide && view !== "all" && <div className="k-seg" role="tablist" aria-label="Layout">
         <button type="button" role="tab" aria-selected={mode === "board"} onClick={() => setMode("board")} title="Board (b)">Board</button>
         <button type="button" role="tab" aria-selected={mode === "table"} onClick={() => setMode("table")} title="Table (t)">Table</button></div>}
@@ -234,7 +237,7 @@ export function JobsScreen({ d, biz, project, api, toast, reload, go, wide, view
     <div className={"k-split" + (sel && wide ? (slim ? " has-insp" : " has-insp insp-overlay") : "")}>
       <div className="k-split-main">
         {everyone.length > 0 && <div className="k-bar">
-          <label className="k-find"><Icon name="search" size={14} /><span className="sr">Search jobs</span><input value={q} onChange={e => setQ(e.target.value)} placeholder="Search name, address, phone" /></label>
+          <label className="k-find"><Icon name="search" size={14} /><span className="sr">Search {recs}</span><input value={q} onChange={e => setQ(e.target.value)} placeholder="Search name, address, phone" /></label>
           <Menu label="View" value={viewName} options={[{ key: "all", label: "Everything" }, ...saved.map(v => ({ key: "v:" + v.name, label: v.name })), { key: "+save", label: "Save this view…" }, ...(viewName.startsWith("v:") ? [{ key: "-del", label: `Delete "${viewName.slice(2)}"` }] : [])]} onPick={k => void pickView(k)} />
           {(wide || mode === "table") && <Menu label="Stage" value={lane} options={laneOptions} onPick={setLane} />}
           <Menu label="Source" value={src} options={sources} onPick={setSrc} />
@@ -244,19 +247,19 @@ export function JobsScreen({ d, biz, project, api, toast, reload, go, wide, view
             const total = parts.reduce((a, p) => a + p.v, 0);
             return total > 0 && <span className="k-pipe" title={parts.map(p => `${p.label} ${usd(p.v)}`).join(", ")}><span className="k-pipe-bar" aria-hidden="true">{parts.map(p => <i key={p.key} style={{ flex: p.v || 0.0001, background: p.color }} />)}</span><b>{usd(total)}</b><span>booked to won, not paid</span></span>; })()}
         </div>}
-        {!everyone.length ? <div className="k-body"><Guide title="Your jobs land here" sub="Every lead becomes a job the moment it's answered, and moves from New to Booked to Quoted to Won on its own as the conversation goes."
+        {!everyone.length ? <div className="k-body"><Guide title={view === "all" ? `Your ${(niche.rename.customers ?? "customers").toLowerCase()} land here` : `Your ${recs} land here`} sub={rec === "job" ? "Every lead becomes a job the moment it's answered, and moves from New to Booked to Quoted to Won on its own as the conversation goes." : `Every call, text and form becomes ${rec === "order" ? "an" : "a"} ${rec} the moment it's answered, and moves along on its own as the conversation goes.`}
           steps={[
-            { title: "Your texting number is live", text: "Missed calls and texts to it start a job with a reply in seconds.", done: !!d.number, action: <button type="button" className="btn sm" onClick={() => go.tab("system")}>Settings</button> },
-            { title: "Point your website here", text: "The chat bubble, your contact form or your booking page. Each one starts a job.", done: (d.wires?.sources ?? []).some(x => x.source !== "missed_call" && x.source !== "text"), action: <button type="button" className="btn sm" onClick={() => go.tab("system")}>Connections</button> },
+            { title: "Your texting number is live", text: `Missed calls and texts to it start ${rec === "order" ? "an" : "a"} ${rec} with a reply in seconds.`, done: !!d.number, action: <button type="button" className="btn sm" onClick={() => go.tab("system")}>Settings</button> },
+            { title: "Point your website here", text: `The chat bubble, your contact form or your booking page. Each one starts ${rec === "order" ? "an" : "a"} ${rec}.`, done: (d.wires?.sources ?? []).some(x => x.source !== "missed_call" && x.source !== "text"), action: <button type="button" className="btn sm" onClick={() => go.tab("system")}>Connections</button> },
             { title: "Bring in past customers", text: "From Jobber or any spreadsheet. Nobody gets a text.", done: (d.customers ?? []).length > 0, action: <button type="button" className="btn sm" onClick={go.importCustomers}>Import</button> },
-            { title: "Add a lead by hand", text: "Someone who called your own cell or stopped you on a job.", action: <button type="button" className="btn sm ink" onClick={go.addLead}>New lead</button> },
+            { title: "Add a lead by hand", text: rec === "job" ? "Someone who called your own cell or stopped you on a job." : "Someone who called your own cell or asked in person.", action: <button type="button" className="btn sm ink" onClick={go.addLead}>New lead</button> },
           ]} /></div>
         : !shown.length ? <Blank icon="search" title="Nothing matches" text="Try another view, source or spelling." action={<button type="button" className="k-btn" onClick={() => { setQ(""); setSrc("any"); setLane("all"); }}>Clear filters</button>} />
         : wide && mode === "board" ? <Board cards={view === "open" ? everyone.filter(c => src === "any" || c.source === src) : shown} sel={sel} drag={drag} over={over} setDrag={setDrag} setOver={setOver} move={move} open={open} who={cell => crewName(d, cell)} />
         : wide ? <>
           <div className="k-tbl-wrap"><table className={"k-tbl" + (sel ? " compact" : "")}>
             <colgroup><col style={{ width: 44 }} /><col style={{ width: "21%" }} /><col style={{ width: "19%" }} />{!slim && <col />}<col style={{ width: 110 }} />{extra && <col style={{ width: 110 }} />}<col style={{ width: 132 }} /><col style={{ width: 64 }} />{extra && <col style={{ width: 120 }} />}<col style={{ width: 112 }} /></colgroup>
-            <thead><tr><th className="ck"><input type="checkbox" aria-label="Select all" checked={!!shown.length && shown.every(c => ticked.has(c.id))} onChange={e => setTicked(e.target.checked ? new Set(shown.map(c => c.id)) : new Set())} /></th><th><Icon name="user" size={13} />Customer</th><th><Icon name="bolt" size={13} />Next step</th>{!slim && <th><Icon name="ruler" size={13} />Job</th>}<th className="r"><Icon name="dollar" size={13} />Value</th>{extra && <th className="r" title="Price minus the costs you logged on the job">Profit</th>}<th><Icon name="table" size={13} />Stage</th><th className="r" title="Days since the last change">Age</th>{extra && <th>Came from</th>}<th className="r">Action</th></tr></thead>
+            <thead><tr><th className="ck"><input type="checkbox" aria-label="Select all" checked={!!shown.length && shown.every(c => ticked.has(c.id))} onChange={e => setTicked(e.target.checked ? new Set(shown.map(c => c.id)) : new Set())} /></th><th><Icon name="user" size={13} />{(niche.rename.customers ?? "Customers").replace(/s$/, "")}</th><th><Icon name="bolt" size={13} />Next step</th>{!slim && <th><Icon name="ruler" size={13} />{Rec}</th>}<th className="r"><Icon name="dollar" size={13} />Value</th>{extra && <th className="r" title="Price minus the costs you logged on the job">Profit</th>}<th><Icon name="table" size={13} />Stage</th><th className="r" title="Days since the last change">Age</th>{extra && <th>Came from</th>}<th className="r">Action</th></tr></thead>
             <tbody>{groups.map(g => <Fragment key={g.who}>
               {grouped && <tr className="k-grp"><td colSpan={(extra ? 10 : 8) - (slim ? 1 : 0)}><b>{WHO_LABEL[g.who]}</b><span>{g.cards.length}{g.value ? ` · ${usd(g.value)}` : ""}</span></td></tr>}
               {g.cards.map(c => { const n = nextUp(c, today), m = moveOf(c, today), name = c.name || fmtPhone(c.phone), town = city(c), l = laneOf(c), days = daysIn(c); return <tr key={c.id} data-row={c.id} tabIndex={0} className={sel === c.id ? "sel" : ""} aria-selected={sel === c.id} onClick={() => open(c.id)} onDoubleClick={() => go.record(c.id)} onKeyDown={e => { if (e.target === e.currentTarget && e.key === "Enter") go.record(c.id); }}>
@@ -276,7 +279,7 @@ export function JobsScreen({ d, biz, project, api, toast, reload, go, wide, view
               const prof = list.reduce((a, c) => { const p = c.stage === "won" ? jobProfit(jobPrice(c), c.costs) : null; return a + (p?.profit ?? 0); }, 0);
               return <tfoot><tr><td /><td><b>{list.length}</b> selected</td><td />{!slim && <td />}<td className="r"><b>{usd(sum)}</b></td>{extra && <td className="r">{prof ? <b>{usd(prof)}</b> : null}</td>}<td /><td />{extra && <td />}<td /></tr></tfoot>; })()}
           </table></div>
-          {ticked.size > 0 ? <div className="k-foot k-bulk" role="toolbar" aria-label="With the selected jobs">
+          {ticked.size > 0 ? <div className="k-foot k-bulk" role="toolbar" aria-label={`With the selected ${recs}`}>
             <b>{ticked.size} selected</b>
             <Menu label="Move to" value={"" as string} options={[{ key: "", label: "Pick a stage" }, { key: "new", label: "New" }, { key: "booked", label: "Estimate booked" }, { key: "quoted", label: "Quoted" }, { key: "lost", label: "Lost" }]} onPick={k => { if (k) void bulk(`Moved to ${k === "booked" ? "Booked" : k}`, c => api("/api/app/act", { p: project, thread: c.id, action: "stage", stage: k, ...(k === "lost" ? { reason: "Closed in bulk" } : {}) })); }} />
             {crewList.length > 1 && <Menu label="Assign" value={"" as string} options={[{ key: "", label: "Pick someone" }, ...crewList.map(m => ({ key: m.cell || "me", label: m.name }))]} onPick={k => { if (k) void bulk("Assigned", c => api("/api/app/act", { p: project, thread: c.id, action: "assign", member: k === "me" ? "" : k })); }} />}
@@ -284,7 +287,7 @@ export function JobsScreen({ d, biz, project, api, toast, reload, go, wide, view
             <span style={{ flex: 1 }} />{bulkBusy && <Spinner />}
             <button type="button" className="k-btn ghost sm" onClick={() => setTicked(new Set())}>Clear</button>
           </div>
-          : <div className="k-foot"><span><b>{shown.length}</b> of {base.length} {shown.length === 1 ? "job" : "jobs"}</span>{(() => { const v = shown.reduce((a, c) => a + (c.value ?? c.quote?.amount ?? 0), 0); return v ? <span>Value <b>{usd(v)}</b></span> : null; })()}{(() => { const st = shown.filter(c => stale(c, daysIn(c))).length; return st ? <span className="k-red-t">{st} going stale</span> : null; })()}<span className="k-keys"><span><kbd>j</kbd><kbd>k</kbd> move</span><span><kbd>↵</kbd> open</span><span><kbd>c</kbd> new lead</span></span></div>}
+          : <div className="k-foot"><span><b>{shown.length}</b> of {base.length} {shown.length === 1 ? rec : recs}</span>{(() => { const v = shown.reduce((a, c) => a + (c.value ?? c.quote?.amount ?? 0), 0); return v ? <span>Value <b>{usd(v)}</b></span> : null; })()}{(() => { const st = shown.filter(c => stale(c, daysIn(c))).length; return st ? <span className="k-red-t">{st} going stale</span> : null; })()}<span className="k-keys"><span><kbd>j</kbd><kbd>k</kbd> move</span><span><kbd>↵</kbd> open</span><span><kbd>c</kbd> new lead</span></span></div>}
         </>
         : <PhoneList cards={shown} open={id => go.record(id)} />}
       </div>

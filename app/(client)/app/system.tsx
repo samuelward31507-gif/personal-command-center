@@ -131,7 +131,7 @@ function Connections({ d, toast, api, project, demo, reload, go }: { d: Data; bi
   return <div className="pad cx-page">
     <section className="k-box k-website-box" aria-labelledby="website-links-heading">
       <h2 id="website-links-heading">Website links</h2><p className="fine">Use these links for buttons on your website, or connect an existing form below.</p>
-      <WebsiteLinks key={project} project={project} origin={origin} websiteKey={key} demo={demo} bookingEnabled={s.booking_page !== "no"} api={api} onEnabled={() => void reload()} />
+      <WebsiteLinks key={project} project={project} origin={origin} websiteKey={key} demo={demo} bookingEnabled={s.booking_page !== "no"} estimates={readNiche(s).key === "trades"} api={api} onEnabled={() => void reload()} />
     </section>
     <p className="cx-sum"><b>{live} of {total} connected.</b>{sec != null ? " Every connected source got a first reply in " + (sec < 60 ? sec + " seconds" : Math.round(sec / 60) + " minutes") + " this week, median." : ""}</p>
     <div className="cx-table" role="table" aria-label="Lead sources">

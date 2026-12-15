@@ -5,6 +5,7 @@ import { autoOn } from "@/lib/automation-catalog";
 import { Icon, fmtPhone, type Api } from "./parts";
 import type { Data } from "./types";
 import { WebsiteLinks } from "./website-links";
+import { readNiche } from "@/lib/niche";
 
 type Setup = Record<string, string>;
 type Status = { label: string; tone?: "ready" | "attention" };
@@ -59,7 +60,7 @@ export function SetupConnections({ data, setup, project, demo, api, busy, onSett
   return <div className="ob-connections">
     <Connection name="Website and quote requests" icon="link" status={status.website} open={websiteSuggested}>
       <p>Add Cinder’s quote or booking link to your site, or keep your existing form. New inquiries land in Inbox.</p>
-      <WebsiteLinks project={project} origin={data.origin} websiteKey={data.key} demo={demo} bookingEnabled={setup.booking_page !== "no"} api={api} showFormSetup />
+      <WebsiteLinks project={project} origin={data.origin} websiteKey={data.key} demo={demo} bookingEnabled={setup.booking_page !== "no"} estimates={readNiche(setup).key === "trades"} api={api} showFormSetup />
     </Connection>
 
     <Connection name="Speed to lead" icon="chat" status={status.replies} open={speed || sources.includes("Phone calls")}>

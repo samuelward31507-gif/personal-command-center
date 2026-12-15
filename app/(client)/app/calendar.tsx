@@ -14,6 +14,7 @@ import { visitDays } from "@/lib/service";
 import { cleanDaysOff, offOn, type DayOff } from "@/lib/client-booking";
 import type { Biz, Data, Go } from "./types";
 import { Blank, Head, Section, Tag } from "./kit";
+import { readNiche } from "@/lib/niche";
 
 type Block = { key: string; kind: "estimate" | "install" | "event" | "visit"; title: string; sub: string; start: number; end: number; allDay: boolean; day: string; thread?: string; link?: string; apptId?: string; name?: string; addr?: string; crew?: string };
 const maps = (a: string) => `https://maps.google.com/?daddr=${encodeURIComponent(a)}`;
@@ -189,17 +190,20 @@ export function CalendarScreen({ d, biz, project, api, toast, reload, go, wide }
   const hours = Array.from({ length: H1 - H0 }, (_, k) => H0 + k);
   const now = new Date(), nowTop = ((now.getHours() - H0) * 60 + now.getMinutes()) / 60 * ROW;
   const estWeek = blocks.filter(b => b.kind === "estimate" && days.includes(b.day)).length;
+  // What a booking is called here: an estimate for a fence company, an appointment for a barber, an event for a restaurant.
+  const niche = readNiche(d.setup), place = niche.rename.calendar ?? "Calendar", quotes = !niche.hide.includes("quotes");
+  const est = niche.key === "trades" ? "estimate" : niche.key === "restaurant" ? "event" : niche.record, ests = (n: number) => `${n} ${n === 1 ? est : est + "s"}`;
 
-  const outcomes = due.length > 0 && <section className="card outcomes"><div className="hd"><h2>How did it go?</h2><small>{due.length} {due.length === 1 ? "estimate" : "estimates"} waiting on an update</small></div>
+  const outcomes = due.length > 0 && <section className="card outcomes"><div className="hd"><h2>How did it go?</h2><small>{ests(due.length)} waiting on an update</small></div>
     <div className="outc-row">{due.map(a => { const name = a.customer_name || fmtPhone(a.customer_phone), c = byThread.get(a.thread_id); return <div key={a.id} className="outc">
       <button type="button" className="who" onClick={() => open({ key: "", kind: "estimate", title: name, sub: "", start: 0, end: 0, allDay: false, day: "", thread: a.thread_id })}><b>{name}</b><small>{dayName(a.starts_at)} {clock(a.starts_at)}{c?.line ? `, ${line(c)}` : ""}</small></button>
       {sheet?.id === a.id ? <form className="acts-row" onSubmit={e => { e.preventDefault(); void act(a.id, { action: "outcome", appt: a.id, result: sheet.kind, amount: amt, review: sheet.kind === "won" && review }, r => sheet.kind === "quoted" ? "Follow-ups go out on the quote until they answer." : r.review === "sent" ? "Marked won. Review request sent." : "Marked won."); }}>
-          <span className="inwrap" style={{ width: 120 }}><i>$</i><input aria-label="Amount" inputMode="decimal" autoFocus placeholder={sheet.kind === "won" ? "Job amount" : "Amount"} value={amt} onChange={e => setAmt(e.target.value.replace(/[^\d.,kK]/g, ""))} /></span>
+          <span className="inwrap" style={{ width: 120 }}><i>$</i><input aria-label="Amount" inputMode="decimal" autoFocus placeholder={sheet.kind === "won" && niche.record === "job" ? "Job amount" : "Amount"} value={amt} onChange={e => setAmt(e.target.value.replace(/[^\d.,kK]/g, ""))} /></span>
           {sheet.kind === "won" && <label className="check" style={{ fontSize: 12 }}><input type="checkbox" checked={review} onChange={e => setReview(e.target.checked)} /><span>Ask for a review</span></label>}
           <button type="submit" className="btn sm ink" disabled={!!busy}>{busy ? <Spinner /> : sheet.kind === "won" ? "Mark won" : "Start follow-up"}</button><button type="button" className="btn sm ghost" onClick={() => setSheet(null)}>Cancel</button></form>
         : <div className="acts-row">
-          <button type="button" className="btn sm ink" onClick={() => c ? go.record(c.id, { ask: "quoted" }) : setSheet({ kind: "quoted", id: a.id })}>Write quote</button>
-          <button type="button" className="btn sm" onClick={() => { setSheet({ kind: "won", id: a.id }); setAmt(""); setReview(!!d.repeat); }}>Won it</button>
+          {quotes && <button type="button" className="btn sm ink" onClick={() => c ? go.record(c.id, { ask: "quoted" }) : setSheet({ kind: "quoted", id: a.id })}>Write quote</button>}
+          <button type="button" className={"btn sm" + (quotes ? "" : " ink")} onClick={() => { setSheet({ kind: "won", id: a.id }); setAmt(""); setReview(!!d.repeat); }}>Won it</button>
           <button type="button" className="btn sm" disabled={busy === a.id} onClick={() => arm === "ns" + a.id ? void act(a.id, { action: "outcome", appt: a.id, result: "no_show" }, () => "Texted them to pick a new time.") : setArm("ns" + a.id)}>{arm === "ns" + a.id ? "Text to rebook?" : "No-show"}</button>
         </div>}
     </div>; })}</div></section>;
@@ -210,7 +214,7 @@ export function CalendarScreen({ d, biz, project, api, toast, reload, go, wide }
     const list = blocks.filter(b => b.day === day).sort((a, b) => Number(b.allDay) - Number(a.allDay) || a.start - b.start);
     const strip = Array.from({ length: 14 }, (_, k) => { const x = new Date(Date.parse(today + "T12:00:00") + k * 86400000); return iso(x); });
     return <div className="k-page k-agenda">
-      <Head title="Calendar" icon="cal" sub={`${estWeek} ${estWeek === 1 ? "estimate" : "estimates"} this week`} actions={<>{crewPick}{route(day) && <a className="k-btn" href={route(day)!} target="_blank" rel="noreferrer"><Icon name="pin" size={14} />Route</a>}</>} />
+      <Head title={place} icon="cal" sub={`${ests(estWeek)} this week`} actions={<>{crewPick}{route(day) && <a className="k-btn" href={route(day)!} target="_blank" rel="noreferrer"><Icon name="pin" size={14} />Route</a>}</>} />
       <div className="k-strip">{strip.map(dd => { const x = new Date(dd + "T12:00:00"); const n = blocks.filter(b => b.day === dd).length; return <button key={dd} type="button" className={"k-strip-d" + (dd === day ? " on" : "") + (dd === today ? " today" : "")} aria-pressed={dd === day} onClick={() => setDay(dd)}><small>{x.toLocaleDateString("en-US", { weekday: "short" })}</small><b>{x.getDate()}</b><i style={{ opacity: n ? 1 : 0 }} /></button>; })}</div>
       <div className="k-body" style={{ paddingTop: 12, gap: 16 }}>
         {outcomes}
@@ -219,7 +223,7 @@ export function CalendarScreen({ d, biz, project, api, toast, reload, go, wide }
           <span className="k-time">{b.allDay ? "All day" : clock(new Date(b.start).toISOString())}</span>
           <span className="k-row-m"><span className="k-row-t"><b>{b.title}</b><Tag tone={b.kind === "estimate" ? "blue" : b.kind === "install" ? "violet" : ""}>{b.kind === "estimate" ? "Estimate" : b.kind === "install" ? "Install" : b.kind === "visit" ? "Service visit" : "Your calendar"}</Tag></span><span className="k-row-s">{b.sub}</span></span>
           <span className="k-row-r">{b.kind === "estimate" && b.apptId && Date.parse(b.day + "T23:59:00") > Date.now() && <>{omw(b)}<button type="button" className="k-btn ic" aria-label="Move" title="Move" onClick={e => { e.stopPropagation(); askMove(b); }}><Icon name="clock" size={15} /></button></>}{b.kind === "install" && b.addr && <a className="k-btn ic" href={maps(b.addr)} target="_blank" rel="noreferrer" aria-label="Directions" title={b.addr} onClick={e => e.stopPropagation()}><Icon name="pin" size={15} /></a>}</span></div>)}</div>
-          : <Blank icon="cal" title={`Nothing on ${dayName(day + "T12:00:00")}`} text="Booked estimates and the installs you set show up here." />}
+          : <Blank icon="cal" title={`Nothing on ${dayName(day + "T12:00:00")}`} text={niche.key === "trades" ? "Booked estimates and the installs you set show up here." : `Booked ${est}s show up here.`} />}
         </Section>
         {!cal.connected && <p className="k-mut" style={{ margin: 0, font: "400 13px/1.5 var(--k-f)" }}>Connect Google Calendar and your own events show here too. <a className="link" href={cal.connectUrl} target="_blank" rel="noreferrer">Connect</a></p>}
       </div>
@@ -228,9 +232,9 @@ export function CalendarScreen({ d, biz, project, api, toast, reload, go, wide }
   }
 
   return <div className="k-page">
-    <Head title="Calendar" icon="cal" sub={`${range}${week === 0 ? `, ${estWeek} ${estWeek === 1 ? "estimate" : "estimates"}` : ""}`} actions={<>
+    <Head title={place} icon="cal" sub={`${range}${week === 0 ? `, ${ests(estWeek)}` : ""}`} actions={<>
       <div className="k-step"><button type="button" className="k-btn ghost ic" aria-label="Previous week" onClick={() => setWeek(w => w - 1)}><Icon name="back" size={14} /></button><button type="button" className="k-btn" onClick={() => setWeek(0)}>Today</button><button type="button" className="k-btn ghost ic" aria-label="Next week" onClick={() => setWeek(w => w + 1)}><Icon name="fwd" size={14} /></button></div>
-      {team.length > 1 && wide && <div className="k-seg" role="tablist" aria-label="View"><button type="button" role="tab" aria-selected={mode === "week"} onClick={() => setMode("week")}>Week</button><button type="button" role="tab" aria-selected={mode === "crew"} onClick={() => setMode("crew")}>Crew</button></div>}
+      {team.length > 1 && wide && <div className="k-seg" role="tablist" aria-label="View"><button type="button" role="tab" aria-selected={mode === "week"} onClick={() => setMode("week")}>Week</button><button type="button" role="tab" aria-selected={mode === "crew"} onClick={() => setMode("crew")}>{niche.rename.team ?? "Crew"}</button></div>}
       {mode === "week" && crewPick}
       {route(today) && <a className="k-btn" href={route(today)!} target="_blank" rel="noreferrer" title="Today's stops in order, on the map"><Icon name="pin" size={13} />Today&rsquo;s route</a>}
       {cal.connected ? <a className="k-btn" href={googleCalendarUrl(cal.email)} target="_blank" rel="noreferrer"><Icon name="ext" size={13} />Google Calendar</a>
@@ -240,7 +244,7 @@ export function CalendarScreen({ d, biz, project, api, toast, reload, go, wide }
       <div className="k-split-main k-cal">
         {(cal.error || !cal.connected || due.length > 0) && <div className="pad" style={{ paddingBottom: 0 }}>
           {cal.error && <div className="card box" style={{ display: "flex", justifyContent: "space-between", gap: 12, alignItems: "center" }}><span>{cal.error}</span><a className="btn sm" href={cal.connectUrl} target="_blank" rel="noreferrer">Reconnect</a></div>}
-          {!cal.connected && !cal.error && <p className="fine">Connect your Google Calendar and estimates only get booked where you&rsquo;re free. Your own events show up here too.</p>}
+          {!cal.connected && !cal.error && <p className="fine">Connect your Google Calendar and {est}s only get booked where you&rsquo;re free. Your own events show up here too.</p>}
           {outcomes}
         </div>}
         {mode === "crew" ? <CrewDay range={[H0, H1]} daysOff={cleanDaysOff(d.setup?.days_off ?? "[]", today)} day={day} setDay={setDay} today={today} team={team} blocks={allBlocks.filter(b => b.day === day && b.kind !== "event")} busy={busy}

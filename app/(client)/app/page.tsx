@@ -445,10 +445,11 @@ export default function CinderApp() {
       </ShellCtx.Provider></div>
     </div>
     {!crew && <Assist api={api} project={project} toast={toast} owner={d.owner || ""} open={assistOpen} setOpen={setAssistOpen} showTrigger={!askInHeader} />}
+    {/* Five tabs share a phone's width: a long niche name ("Catering and events") keeps the short one here. */}
     <nav className="k-tabs" aria-label="Places">
       {places.filter(t => crew || PHONE_TABS.includes(t.k)).map(t => { const on = here === t.k, n = t.k === "inbox" ? counts.inbox : undefined;
         return <button key={t.k} type="button" className={on ? "on" : ""} aria-current={on ? "page" : undefined} onClick={() => goTab(t.k)}>
-          <Icon name={t.ic} size={21} />{t.l}{n ? <em>{n}</em> : null}</button>; })}
+          <Icon name={t.ic} size={21} />{t.l.length > 12 ? SECTIONS.find(x => x.k === t.k)?.l ?? t.l : t.l}{n ? <em>{n}</em> : null}</button>; })}
     </nav>
     {sheet === "cmd" && <CommandBar d={d} go={go} onClose={() => setSheet(null)} onWinback={() => setSheet("winback")} onAsk={crew ? undefined : q => { setAskQ({ q, n: Date.now() }); goTab("today"); }} />}
     {sheet === "add" && <AddLeadSheet trade={biz.trade} project={project} api={api} toast={toast} reload={reload} onClose={() => setSheet(null)} />}
@@ -463,12 +464,14 @@ export default function CinderApp() {
 
 // ---------- More (phone): everything that isn't one of the five tabs ----------
 function MoreScreen({ d, go, owed, modules, onSignOut }: { d: Data; go: Go; owed: number; modules: ReturnType<typeof readModules>; onSignOut: () => Promise<void> }) {
+  // The same names as the sidebar: a restaurant's Guests and Staff, a barbershop's Clients and Memberships.
+  const niche = readNiche(d.setup), name = (k: Tab, l: string) => niche.rename[k] ?? l;
   const items: { k: Tab; l: string; s: string; ic: string; n?: number }[] = [
     { k: "quotes", l: "Quotes", s: "Every quote out, and who's looking", ic: "quote" },
-    { k: "customers", l: "Customers", s: `${d.customers?.length ?? 0} people`, ic: "users" },
-    { k: "plans", l: "Service plans", s: (d.plans ?? []).some(p => p.status === "active") ? `${(d.plans ?? []).filter(p => p.status === "active").length} active` : "Repeat work on a schedule", ic: "clock" },
+    { k: "customers", l: name("customers", "Customers"), s: `${d.customers?.length ?? 0} people`, ic: "users" },
+    { k: "plans", l: name("plans", "Service plans"), s: (d.plans ?? []).some(p => p.status === "active") ? `${(d.plans ?? []).filter(p => p.status === "active").length} active` : "Repeat work on a schedule", ic: "clock" },
     { k: "growth", l: "Growth", s: "Win-backs, referrals, and reviews", ic: "star" },
-    { k: "team", l: "Team", s: "Assignments, overdue visits, and closeout", ic: "users" },
+    { k: "team", l: name("team", "Team"), s: "Assignments, overdue visits, and closeout", ic: "users" },
     { k: "numbers", l: "Numbers", s: owed ? `What came in and what it made. ${owed} invoices out` : "What came in and what it made", ic: "bars" },
     { k: "system", l: "Settings", s: "How leads come in, prices, notifications", ic: "gear" },
     { k: "sam", l: "Sam", s: d.unreadFromSam ? `${d.unreadFromSam} new` : "Your account rep", ic: "user", n: d.unreadFromSam },
@@ -478,7 +481,7 @@ function MoreScreen({ d, go, owed, modules, onSignOut }: { d: Data; go: Go; owed
   ];
   return <div className="k-page">
     <Head title="More" noViews />
-    <div className="k-body"><div className="k-box k-list">{items.filter(it => it.k !== "system" || d.role !== "office").filter(it => !MOD_OF[it.k] || modules.has(MOD_OF[it.k]!)).map(it => <button key={it.k} type="button" className="k-row" onClick={() => go.tab(it.k)}>
+    <div className="k-body"><div className="k-box k-list">{items.filter(it => !niche.hide.includes(it.k)).filter(it => it.k !== "system" || d.role !== "office").filter(it => !MOD_OF[it.k] || modules.has(MOD_OF[it.k]!)).map(it => <button key={it.k} type="button" className="k-row" onClick={() => go.tab(it.k)}>
       <span className="k-head-ic" style={{ display: "grid", width: 32, height: 32, borderRadius: 8 }} aria-hidden="true"><Icon name={it.ic} size={16} /></span>
       <span className="k-row-m"><span className="k-row-t"><b>{it.l}</b></span><span className="k-row-s">{it.s}</span></span>
       <span className="k-row-r">{it.n ? <span className="k-count hot">{it.n}</span> : <Icon name="fwd" size={14} className="k-faint" />}</span></button>)}

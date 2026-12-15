@@ -12,6 +12,7 @@ import { Avatar, Icon, Sheet, Spinner, dateLabel, first, fmtPhone, todayIso, usd
 import { LineEditor } from "./money";
 import { crewName, teamOf } from "./crew";
 import type { Data, Go } from "./types";
+import { readNiche } from "@/lib/niche";
 
 const addDays = (iso: string, n: number) => new Date(Date.parse(iso + "T12:00:00") + n * 86400000).toLocaleDateString("en-CA");
 type Act = (key: string, body: Record<string, unknown>, done: string | ((r: { sent?: boolean; warn?: string; next?: string | null; invoice?: string | null }) => string)) => Promise<boolean>;
@@ -42,13 +43,15 @@ export function PlansScreen({ d, project, api, toast, reload, go, focusPlan }: {
   const selected = plans.find(p => p.id === focusPlan);
   const selectedHeading = useRef<HTMLHeadingElement>(null);
   useEffect(() => { if (focusPlan) selectedHeading.current?.focus(); }, [focusPlan]);
+  // A barbershop sells memberships, a fence company service plans; repeat work follows a visit, not always an install.
+  const niche = readNiche(d.setup), trades = niche.key === "trades";
   const canLogVisit = (p: Plan) => p.status === "active" && !!p.next_on && p.next_on <= weekEnd;
   const visitActions = (p: Plan) => canLogVisit(p) ? <span className="acts-row k-plan-actions">
     <button type="button" className="btn sm ghost" disabled={!!busy} onClick={() => void act("skip" + p.id, { action: "visit", plan: p.id, skip: true }, "Skipped. Next visit moves on.")}>Skip</button>
     <button type="button" className={"btn sm" + (arm === p.id ? " ink" : "")} disabled={!!busy} onClick={() => { if (arm === p.id) void act("v" + p.id, { action: "visit", plan: p.id }, visitDone(p)); else setArm(p.id); }}>{busy === "v" + p.id ? <Spinner /> : arm === p.id ? (p.invoice ? "Tap: done, invoice it" : "Tap again") : "Visit done"}</button>
   </span> : !crew && <button type="button" className="btn sm ghost" onClick={() => setSheet({ thread: p.thread_id, plan: p })}>Edit</button>;
   return <div className="k-page k-legacy">
-    <PageHead icon="clock" color="#e0447c" title="Service plans" sub={active.length ? `${active.length} active, ${usd(mrr)} a month coming back.` : "Repeat work on a schedule, reminded and invoiced for you."}
+    <PageHead icon="clock" color="#e0447c" title={niche.rename.plans ?? "Service plans"} sub={active.length ? `${active.length} active, ${usd(mrr)} a month coming back.` : "Repeat work on a schedule, reminded and invoiced for you."}
       actions={!crew ? <button type="button" className="btn ink" onClick={() => setSheet({})}><Icon name="plus" size={14} />New plan</button> : undefined} />
     <div className="dash">
       {selected ? <section className="panel flat k-team-selected" aria-label="Selected service plan">
@@ -68,8 +71,8 @@ export function PlansScreen({ d, project, api, toast, reload, go, focusPlan }: {
           if (!cand.length) return null;
           const suggest = (c: (typeof cand)[number]) => { const m = String(c.details.material ?? "").toLowerCase();
             return /cedar|wood/.test(m) ? ["Stain and seal", "once a year"] : /vinyl/.test(m) ? ["Seasonal fence wash", "every 3 months"] : /alum|iron|steel/.test(m) ? ["Gate and hardware check", "once a year"] : ["Yearly inspection", "once a year"]; };
-          return <section className="v5-card plan-offer" aria-label="Offer a plan after the install">
-            <div className="v5-ch"><span className="v5-ct">Offer a plan after the install<small>{cand.length} {cand.length === 1 ? "customer" : "customers"} could be offered one</small></span></div>
+          return <section className="v5-card plan-offer" aria-label={trades ? "Offer a plan after the install" : "Offer a membership after the visit"}>
+            <div className="v5-ch"><span className="v5-ct">{trades ? "Offer a plan after the install" : "Offer a membership after the visit"}<small>{cand.length} {cand.length === 1 ? "customer" : "customers"} could be offered one</small></span></div>
             {cand.map(c => { const [name, every] = suggest(c); return <div key={c.id} className="v5-row" style={{ cursor: "default" }}>
               <span className="v5-av" aria-hidden="true">{(c.name || "?").split(" ").map(w => w[0]).join("").slice(0, 2).toUpperCase()}</span>
               <span className="who"><b>{c.name}</b><small>{c.line ? c.line + " · " : ""}{name}, {every}</small></span>
@@ -91,7 +94,7 @@ export function PlansScreen({ d, project, api, toast, reload, go, focusPlan }: {
                 </tr>; })}</tbody></table>
           </div>
         </section>
-      </> : <Guide title="Turn one-off jobs into repeat work" sub="Pool service every week, a fence seal every spring, gutters twice a year. Set it once and the customer gets a text the day before each visit, and when you tap Visit done it texts the invoice for that visit."
+      </> : <Guide title={trades ? "Turn one-off jobs into repeat work" : "Turn one-off visits into repeat visits"} sub={trades ? "Pool service every week, a fence seal every spring, gutters twice a year. Set it once and the customer gets a text the day before each visit, and when you tap Visit done it texts the invoice for that visit." : "A cut every three weeks, a monthly membership, a standing weekly order. Set it once and the customer gets a text the day before each visit, and when you tap Visit done it texts the invoice for that visit."}
         steps={[
           { title: "Pick a customer and how often", text: "Weekly, monthly, every 3 months, once a year, or your own schedule." },
           { title: "Set what a visit costs", text: "One line or a few. Tax comes from your settings." },

@@ -140,7 +140,8 @@ function seed() {
     const n = typeof window === "undefined" ? "" : (new URLSearchParams(location.search).get("niche") || sessionStorage.getItem("cinder-demo-niche") || "");
     if (n && n in NICHES) { sessionStorage.setItem("cinder-demo-niche", n); setup.niche = n; setup.modules = NICHES[n as NicheKey].modules.join(",");
       if (n === "restaurant") { setup.display_name = "Macita's"; setup.owner_name = "Juan"; setup.trade = "Restaurant"; }
-      if (n === "barber") { setup.display_name = "Line Up Barbers"; setup.owner_name = "Andre"; setup.trade = "Barbershop"; } }
+      if (n === "barber") { setup.display_name = "Line Up Barbers"; setup.owner_name = "Andre"; setup.trade = "Barbershop"; }
+      if (n === "salon") { setup.display_name = "Bloom Hair Studio"; setup.owner_name = "Nina"; setup.trade = "Salon"; } }
   } catch { /* private mode */ }
   if (setup.niche) applyNiche(setup.niche, threads, crm, (dir, kind, body, m) => tx(dir, kind, body, m));
   return {
@@ -344,13 +345,14 @@ function data() {
     })];
   });
   return {
-    project: "demo", replyProvider: "anthropic", business: "Ridgeline Fence Co. (example)", number: "+17205550100", canCall: true, role: "owner" as const, me: "", emailReady: true,
-    businesses: [{ project_id: "demo", name: "Ridgeline Fence Co. (example)" }], unreadFromSam: 0,
+    // The example's name and owner follow its setup, so the restaurant example reads Macita's and Juan, not the fence company.
+    project: "demo", replyProvider: "anthropic", business: `${s.setup.display_name || "Ridgeline Fence Co."} (example)`, number: "+17205550100", canCall: true, role: "owner" as const, me: "", emailReady: true,
+    businesses: [{ project_id: "demo", name: `${s.setup.display_name || "Ridgeline Fence Co."} (example)` }], unreadFromSam: 0,
     evening: { since: ago(1440), leads: 6, afterHours: 4, replySec: 8, booked: 2, quotesBack: 1, quotesBackValue: 3400, paid: 2500, reviews: 1 },
     live: { replySecWeek: 8, leadsWeek: 11, leadsToday: conversations.filter(c => Date.parse(c.created) > Date.now() - 86400000).length, leads: 41, needs: conversations.filter(c => c.status === "paused").length, answered: 41, booked: 14, replySec: 9,
       afterHours: { leads: 14, won: 5, wonValue: 31400 , paid: Math.round((31400 ) * 0.8)}, chasing: openQuotes.length, chasingValue: openQuotes.reduce((t, q) => t + (q.amount || 0), 0), won: s.won, wonValue: s.wonValue, revived: 4, reviews: 11,
       weeks: [{ week: "a", leads: 8, booked: 3 }, { week: "b", leads: 11, booked: 4 }, { week: "c", leads: 9, booked: 3 }, { week: "d", leads: 13, booked: 4 }], conversations },
-    owner: "Mike", appointments: s.appts.map(a => ({ ...a, ends_at: new Date(Date.parse(a.starts_at) + 3600_000).toISOString() })), quotes: openQuotes, quoteSteps: 4, wonJobs: s.wonJobs, hasReviewLink: true,
+    owner: s.setup.owner_name || "Mike", appointments: s.appts.map(a => ({ ...a, ends_at: new Date(Date.parse(a.starts_at) + 3600_000).toISOString() })), quotes: openQuotes, quoteSteps: 4, wonJobs: s.wonJobs, hasReviewLink: true,
     calendar: { connected: true, email: "mike@ridgelinefence.com", events: s.events, error: "", connectUrl: "#" },
     automationActivity, messages: s.messages, board: board(), setup: { ...s.setup, has_review_link: "yes", has_number: "yes", has_calendar: "yes", has_cell: "yes", has_booking_link: "yes" },
     key: "example-key-ridgeline-0000", origin: typeof location !== "undefined" ? location.origin : "",

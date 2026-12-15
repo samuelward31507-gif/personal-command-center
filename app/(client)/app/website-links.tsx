@@ -12,8 +12,10 @@ export async function testIntake(address: string, body: Record<string, unknown>)
   return result.lead;
 }
 
-export function WebsiteLinks({ project, origin, websiteKey, demo, bookingEnabled, api, onEnabled, showFormSetup }: {
+export function WebsiteLinks({ project, origin, websiteKey, demo, bookingEnabled, api, onEnabled, showFormSetup, estimates = true }: {
   project: string; origin?: string; websiteKey?: string; demo: boolean; bookingEnabled: boolean; api: Api; onEnabled?: () => void; showFormSetup?: boolean;
+  /** A trade quotes and books estimates; a restaurant or a barbershop takes requests and bookings. */
+  estimates?: boolean;
 }) {
   const [enabledKey, setEnabledKey] = useState("");
   const [busy, setBusy] = useState(false);
@@ -54,8 +56,8 @@ export function WebsiteLinks({ project, origin, websiteKey, demo, bookingEnabled
   }
 
   const links = [
-    { label: "Request a quote", path: "request", detail: "Capture requests in Jobs or Inbox." },
-    ...(bookingEnabled ? [{ label: "Book an estimate", path: "b", detail: "Take estimate requests from your website." }] : []),
+    { label: estimates ? "Request a quote" : "Send a request", path: "request", detail: estimates ? "Capture requests in Jobs or Inbox." : "Capture requests in Inbox." },
+    ...(bookingEnabled ? [{ label: estimates ? "Book an estimate" : "Book a time", path: "b", detail: estimates ? "Take estimate requests from your website." : "Take bookings from your website." }] : []),
   ];
   return <div className="website-links">
     {key ? links.map(({ label, path, detail }) => {

@@ -4,6 +4,7 @@ import { useMemo, useRef, useState } from "react";
 import { lastTenDigits } from "@/lib/cal-booking";
 import { parseTeam } from "@/lib/crm";
 import { Av, Blank, Head, Section, Stats, Tag, type Tone } from "./kit";
+import { readNiche } from "@/lib/niche";
 import { dateLabel, fmtPhone, Icon, type Api, type Toast } from "./parts";
 import { DispatchAssignment, dispatchTarget } from "./dispatch-assignment";
 import { OWNER_ASSIGNMENT, teamDispatch, teamWork, UNASSIGNED, type DispatchFlags, type TeamWork } from "./team-work";
@@ -89,7 +90,7 @@ export function TeamScreen({ d, go, view, setView, reload, api, toast }: { d: Da
   };
 
   return <div className="k-page k-team-page">
-    <Head title="Team" icon="users" color={COLOR} views={[
+    <Head title={readNiche(d.setup).rename.team ?? "Team"} icon="users" color={COLOR} views={[
       { k: "schedule", l: "Schedule", on: view.tab === "schedule", go: () => setView({ ...view, tab: "schedule" }) },
       { k: "dispatch", l: "Dispatch", n: dispatchRows.length, on: dispatching, go: () => setView({ ...view, tab: "dispatch" }) },
       { k: "attention", l: "Needs attention", n: waiting.length, on: attention, go: () => setView({ ...view, tab: "attention" }) },

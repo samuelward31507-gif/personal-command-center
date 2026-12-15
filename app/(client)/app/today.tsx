@@ -25,6 +25,7 @@ import { AreaChart, StackBar, Sparkline, C } from "./v5-charts";
 import { todayFigures } from "@/lib/today-figures";
 import "./v5.css";
 import { Av, Blank, Head, Section, Stats, Tag, type Stat, type Tone } from "./kit";
+import { countOf, readNiche } from "@/lib/niche";
 
 type Kind = "reply" | "money" | "quote" | "install" | "invoice" | "review" | "sam" | "remind";
 type Action = { key: string; kind: Kind; title: string; sub: string; go: () => void; cta: string; primary?: boolean; draft?: string; money: number; urgent?: boolean };
@@ -199,13 +200,16 @@ export function TodayScreen({ d, biz, go, wide, api, project, ask, toast, reload
   const live = L.conversations.slice(0, 7);
   const sayFor = (c: (typeof live)[number]) => c.status === "paused" ? ["Your turn", "ember"] : c.status === "booked" ? ["Booked", "blue"] : c.status === "opted_out" ? ["Opted out", ""] : c.status === "closed" ? ["Closed", ""] : ["Replying for you", "good"];
 
+  // This business's words: a fence company books estimates and sends quotes; a barbershop books appointments and sends none.
+  const niche = readNiche(d.setup), rec = niche.record, quotesOn = !niche.hide.includes("quotes");
+  const est = niche.key === "trades" ? "estimate" : niche.key === "restaurant" ? "event" : rec;
   // One sentence for the night, not four boxes.
   const ev = d.evening, evHour = new Date().getHours();
   const evLabel = evHour >= 17 ? "While you worked" : evHour < 11 ? "Overnight" : "In the last 24 hours";
   const evParts = ev ? [
     ev.leads ? `${ev.afterHours || ev.leads} ${(ev.afterHours || ev.leads) === 1 ? "lead" : "leads"} answered${ev.afterHours ? " after hours" : ""}` : "",
-    ev.booked ? `${ev.booked} ${ev.booked === 1 ? "estimate" : "estimates"} booked` : "",
-    ev.quotesBackValue ? `${usd(ev.quotesBackValue)} in quotes came back` : "",
+    ev.booked ? `${countOf(ev.booked, est)} booked` : "",
+    ev.quotesBackValue && quotesOn ? `${usd(ev.quotesBackValue)} in quotes came back` : "",
     ev.paid ? `${usd(ev.paid)} paid to you` : "",
   ].filter(Boolean) : [];
   const evText = evParts.length ? `${evLabel}: ${evParts.length > 1 ? evParts.slice(0, -1).join(", ") + " and " + evParts.at(-1) : evParts[0]}.` : "";
@@ -322,9 +326,9 @@ export function TodayScreen({ d, biz, go, wide, api, project, ask, toast, reload
   const toneOf = (a: Action): Tone => { const st = STATUS_OF(a), p = a.key;
     return p.startsWith("od") || p.startsWith("pm") || p.startsWith("tx") ? "red" : st.tone === "good" ? "green" : p.startsWith("r") && !p.startsWith("rm") && !p.startsWith("rv") || p.startsWith("m") ? "acc" : st.tone === "urgent" ? "amber" : ""; };
   const stats: Stat[] = [
-    { label: "Won, last 30 days", value: usd(wonV), delta, sub: `${wonN} ${wonN === 1 ? "job" : "jobs"} · ${usd(collected)} collected`, spark: wonRun, go: () => go.tab("numbers") },
+    { label: "Won, last 30 days", value: usd(wonV), delta, sub: `${countOf(wonN, rec)} · ${usd(collected)} collected`, spark: wonRun, go: () => go.tab("numbers") },
     { label: "Owed to you", value: usd(owed), sub: lateSum > 0 ? `${usd(lateSum)} past due` : sent.length ? `${sent.length} ${sent.length === 1 ? "invoice" : "invoices"} out, none late` : "Nothing out", red: lateSum > 0, go: () => go.tab("invoices") },
-    { label: "Quotes out", value: usd(qTotal), sub: qCards.length ? `${qCards.length} waiting on a yes` : "None out", go: () => go.tab("quotes") },
+    ...(quotesOn ? [{ label: "Quotes out", value: usd(qTotal), sub: qCards.length ? `${qCards.length} waiting on a yes` : "None out", go: () => go.tab("quotes") }] : []),
     { label: "First reply", value: secs(sec), sub: `${answered30} of ${leads30} leads answered`, go: () => go.tab("numbers") },
   ];
   const dateLong = new Date(noon(today)).toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric" });
@@ -360,12 +364,12 @@ export function TodayScreen({ d, biz, go, wide, api, project, ask, toast, reload
       <ActivityLog events={d.automationActivity} go={go} />
 
       <Section title="Coming up" sub={todayList.length ? `${todayList.length} today` : undefined} aside={<button type="button" className="k-btn ghost sm" onClick={() => go.tab("calendar")}>Calendar<Icon name="fwd" size={13} /></button>}>
-        {upcoming.length === 0 && !holiday ? <Blank icon="cal" title="Nothing booked yet" text="Estimates land here the moment a lead books one." />
+        {upcoming.length === 0 && !holiday ? <Blank icon="cal" title="Nothing booked yet" text={`${est[0].toUpperCase() + est.slice(1)}s land here the moment a lead books one.`} />
           : <div className="k-list">
             {upcoming.map(v => { const dd = new Date(v.at), isT = v.day === today;
               return <button type="button" key={v.key} className="k-row" onClick={v.go}>
                 <span className={"k-day" + (isT ? " today" : "")} aria-hidden="true"><small>{isT ? "Today" : dd.toLocaleDateString("en-US", { weekday: "short" })}</small><b>{dd.getDate()}</b></span>
-                <span className="k-row-m"><span className="k-row-t"><b>{v.who}</b><Tag tone={v.what === "estimate" ? "blue" : "violet"}>{v.what === "estimate" ? "Estimate" : "Install"}</Tag></span><span className="k-row-s">{[v.time, v.addr || v.sub].filter(Boolean).join(" · ")}</span></span>
+                <span className="k-row-m"><span className="k-row-t"><b>{v.who}</b><Tag tone={v.what === "estimate" ? "blue" : "violet"}>{v.what === "estimate" ? est[0].toUpperCase() + est.slice(1) : rec === "job" ? "Install" : "Booked"}</Tag></span><span className="k-row-s">{[v.time, v.addr || v.sub].filter(Boolean).join(" · ")}</span></span>
                 <span className="k-row-r"><Icon name="fwd" size={14} className="k-faint" /></span>
               </button>; })}
             {holiday && <div className="k-row" style={{ cursor: "default" }}>
@@ -378,9 +382,9 @@ export function TodayScreen({ d, biz, go, wide, api, project, ask, toast, reload
       {isOwner && L.leads > 0 && <Section title="What Cinder did for you" sub="last 30 days">
         <div className="k-did">
           <div><b>{L.answered}</b><span>of {L.leads} leads answered{L.replySec != null ? `, first reply in ${secs(L.replySec)}` : ""}</span></div>
-          <div><b>{L.booked}</b><span>estimates booked without you</span></div>
+          <div><b>{L.booked}</b><span>{L.booked === 1 ? est : est + "s"} booked without you</span></div>
           {L.afterHours && L.afterHours.leads > 0 && <div><b>{L.afterHours.leads}</b><span>leads caught after hours{L.afterHours.wonValue ? `, ${usd(L.afterHours.wonValue)} of it won` : ""}</span></div>}
-          <div><b>{L.chasing}</b><span>quotes being chased{L.chasingValue ? `, ${usd(L.chasingValue)} open` : ""}</span></div>
+          {quotesOn && <div><b>{L.chasing}</b><span>quotes being chased{L.chasingValue ? `, ${usd(L.chasingValue)} open` : ""}</span></div>}
           {L.revived > 0 && <div><b>{L.revived}</b><span>cold leads brought back</span></div>}
           {L.reviews > 0 && <div><b>{L.reviews}</b><span>review requests sent</span></div>}
           <div className="k-did-total"><span>Won from work Cinder answered</span><b>{usd(L.wonValue)}</b></div>
