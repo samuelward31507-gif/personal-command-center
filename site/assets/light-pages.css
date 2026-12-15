@@ -6574,7 +6574,7 @@ span.bz-ic>svg{display:block;margin:auto}
 .xab-mb{display:flex;align-items:center;gap:10px;padding:12px 16px;border-radius:12px;background:#fff;box-shadow:0 0 0 1px #e6e8eb;color:#17181a;text-decoration:none;font-size:14px;font-weight:500}
 @media(max-width:860px){.xab-hi,.xab-wi,.xab-di{grid-template-columns:1fr;gap:36px;padding:70px 0}.xab-qi{padding:70px 0}.xab-fr,.xab-rg{grid-template-columns:1fr 1fr}.xab-fr:before{display:none}
 .xab-hns{grid-template-columns:1fr 1fr}.xab-chain{flex-wrap:wrap;gap:8px}.xab-hx+.xab-hx{margin-left:0}.xab-hx+.xab-hx:before{display:none}.xab-mi{flex-direction:column;gap:16px;align-items:flex-start}.xab-wl{width:96px}.xab-wl b{font-size:11px}}
-.xab-hi{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:70px}
+@media(min-width:861px){.xab-hi{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:70px}}
 .xab-ht h1{font-size:clamp(38px,4.2vw,58px)}
 .xab-ht .ak-cta,.xab-ht .cta{justify-content:flex-start;margin-left:0}
 .xab-wl{width:120px;transform:translateX(-20%)}
@@ -10953,3 +10953,22 @@ u.ak-chip{text-decoration:none}
 #cal-inline{min-height:640px;position:relative}#cal-inline .cal-loading{margin:0;padding:28px;color:#6a6f77;font-size:14px}#cal-inline .cal-fallback{display:none;padding:0 28px;font-size:14px}#cal-inline.is-fallback .cal-fallback{display:block}#cal-inline.is-ready .cal-loading{display:none}
 @media(max-width:860px){.bk-g{grid-template-columns:1fr}.bk-c,#cal-inline{min-height:560px}}
 #cal-inline .cal-fallback a{text-decoration:underline;font-weight:600}main#main:has(.bk){display:block}
+
+/* Homepage proof placeholder: hidden unless ?proof=preview (see the comment in index.html) */
+.pf[data-placeholder]:not(.is-preview){display:none}
+.pf{border-top:1px solid var(--ln)}
+.pf-i{border-left:1px solid var(--ln);border-right:1px solid var(--ln);padding:clamp(72px,6vw,112px) var(--pad)}
+.pf-b{display:inline-block;margin:0 0 32px;padding:6px 10px;border-radius:6px;background:#fff6e0;color:#7a5600;font:500 12px/1.4 "Geist Mono",monospace}
+.pf-l{display:block;font:500 11px/1 "Geist Mono",monospace;letter-spacing:.06em;text-transform:uppercase;color:var(--t3)}
+.pf-t{max-width:22em;margin:16px 0 40px;font-size:clamp(28px,2.6vw,40px);line-height:1.1;letter-spacing:-.025em;font-weight:600;color:var(--t3)}
+.pf-g{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin:0;padding:0;list-style:none}
+.pf-s{padding:24px;border:1.5px dashed #c9ccd2;border-radius:16px;background:#fafbfc}
+.pf-k{display:block;font-size:18px;font-weight:600;letter-spacing:-.01em;color:var(--ink)}
+.pf-n{margin:6px 0 20px;font-size:14px;line-height:1.5;color:var(--t2)}
+.pf-s dl{display:grid;grid-template-columns:auto 1fr;gap:8px 14px;margin:0;padding-top:16px;border-top:1px dashed #dcdee2;font-size:13px;line-height:1.45}
+.pf-s dt{font:500 11px/1.6 "Geist Mono",monospace;text-transform:uppercase;letter-spacing:.04em;color:var(--t3)}
+.pf-s dd{margin:0;color:var(--t2)}
+@media(max-width:860px){.pf-g{grid-template-columns:1fr}.pf-i{padding:56px var(--pad)}}
+
+/* Phones: the answering page's orbiting icons pass over the eyebrow and headline */
+@media(max-width:600px){.xa-st{display:none}}
