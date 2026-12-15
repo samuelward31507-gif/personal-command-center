@@ -8,7 +8,7 @@ import "./leads.css";
 
 type Search = { id: string; trade: string; city: string; pages: number; found: number; added: number; status: string; last_run_at: string | null };
 type Data = { searches: Search[]; waiting: number; fromMaps: number; floor: number; configured: boolean };
-const PICKS = ["fence company", "fence contractor", "septic service", "septic pumping", "generac dealer", "standby generator installer", "standby generator dealer"];
+const PICKS = ["fence company", "fence contractor", "septic service", "septic pumping", "generac dealer", "standby generator installer", "standby generator dealer", "restaurant"];
 const ago = (d: string | null) => (d ? new Date(d).toLocaleDateString("en-US", { month: "short", day: "numeric" }) : "Not yet");
 
 export default function LeadFinder() {

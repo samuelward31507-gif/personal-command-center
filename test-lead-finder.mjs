@@ -45,4 +45,43 @@ assert.equal(leads[0].phone, "(303) 555-0101"); assert.equal(leads[0].location, 
 const note = L.noteFor(leads[0], F);
 assert.match(note, /^Lead grade: B · Google Maps|^Lead grade: B · Found on Google Maps \(fence company\) · 4.8★ from 30 reviews/);
 assert.match(note, /Lead grade: ([ABC])/, "my-day reads the grade");
+
+// Restaurants: their own review ceiling instead of the 60 cap (fake businesses only)
+const R = "restaurant";
+const diner = { id: "r1", displayName: { text: "Zzyzx Test Kitchen" }, formattedAddress: "1 A St, Denver, CO 80202, USA", nationalPhoneNumber: "(303) 555-0142", websiteUri: "https://zzyzx-test-kitchen.example", rating: 4.5, userRatingCount: 400, businessStatus: "OPERATIONAL", types: ["mexican_restaurant", "restaurant", "food"], primaryType: "mexican_restaurant" };
+const r400 = L.scorePlace(diner, R, JUL);
+assert.ok(r400.score >= 50, "restaurant with 400 reviews passes");
+assert.match(r400.why, /400 reviews, busy independent restaurant, owner may still answer/);
+assert.equal(L.scorePlace({ ...good, userRatingCount: 400 }, F, JUL).score, 0, "fence company with 400 reviews still rejected");
+assert.match(L.scorePlace({ ...good, userRatingCount: 400 }, F, JUL).why, /too big \(likely a front desk\)/);
+assert.equal(L.scorePlace({ ...good, userRatingCount: 400, types: ["restaurant"] }, F, JUL).score, 0, "a fence search never uses the restaurant rule, even if Google types it as food");
+assert.equal(L.scorePlace({ ...good, userRatingCount: 400 }, "septic service", JUL).score, 0, "septic keeps the 60 cap");
+// ceiling
+assert.ok(L.scorePlace({ ...diner, userRatingCount: L.RESTAURANT_MAX_REVIEWS }, R, JUL).score >= 50, "at the ceiling passes");
+const over = L.scorePlace({ ...diner, userRatingCount: L.RESTAURANT_MAX_REVIEWS + 1 }, R, JUL);
+assert.equal(over.score, 0, "just above the restaurant ceiling rejected");
+assert.match(over.why, /too big for a restaurant/);
+// chains and suppliers
+assert.equal(L.scorePlace({ ...diner, displayName: { text: "Olive Garden Italian Kitchen" } }, R, JUL).score, 0, "restaurant chain rejected");
+assert.match(L.scorePlace({ ...diner, displayName: { text: "Chili's Grill & Bar" } }, R, JUL).why, /restaurant chain, not an independent/);
+assert.equal(L.scorePlace({ ...diner, displayName: { text: "Zzyzx Tacos #214" } }, R, JUL).score, 0, "store number means a chain location");
+assert.equal(L.scorePlace({ ...diner, displayName: { text: "Zzyzx Restaurant Supply" }, types: ["restaurant"] }, R, JUL).score, 0, "restaurant supplier rejected");
+assert.ok(L.scorePlace({ ...diner, displayName: { text: "Zzyzx Taco Depot" } }, R, JUL).score >= 50, "\"depot\" in a restaurant name is not a supply yard");
+assert.equal(L.scorePlace({ ...diner, rating: 3.1 }, R, JUL).score, 0, "restaurants keep the 3.5 floor");
+// small independents rank above busy ones
+assert.ok(L.scorePlace({ ...diner, userRatingCount: 40 }, R, JUL).score > r400.score);
+assert.ok(r400.score > L.scorePlace({ ...diner, userRatingCount: 800 }, R, JUL).score);
+// detection: search words + Google types
+assert.ok(L.isRestaurantSearch("restaurant") && L.isRestaurantSearch("bar & grill") && L.isRestaurantSearch("bar and grill") && L.isRestaurantSearch("pizzeria"));
+assert.ok(!L.isRestaurantSearch("barbershop") && !L.isRestaurantSearch("pole barn builder") && !L.isRestaurantSearch("fence company") && !L.isRestaurantSearch("septic service"));
+assert.equal(L.nicheOf("bar & grill"), "Restaurants"); assert.equal(L.nicheOf("barbershop"), "");
+assert.equal(L.isRestaurant(diner, "bar & grill"), true, "bar & grill search + restaurant type");
+assert.equal(L.isRestaurant({ ...diner, types: ["bar_and_grill"], primaryType: "bar_and_grill" }, R), true, "bar_and_grill type counts");
+assert.equal(L.isRestaurant({ ...diner, types: undefined, primaryType: undefined }, R), true, "no types from Google: the search words decide");
+assert.equal(L.isRestaurant({ ...diner, types: ["plumber"], primaryType: "plumber" }, R), false, "a plumber in a restaurant search keeps the normal rules");
+assert.equal(L.scorePlace({ ...diner, types: ["plumber"], primaryType: "plumber" }, R, JUL).score, 0, "...so 400 reviews is too big");
+assert.equal(L.isRestaurant(diner, F), false, "fence search: never a restaurant");
+const grillName = { ...good, displayName: { text: "Zzyzx Grill Fence Co" }, userRatingCount: 400 };
+assert.equal(L.scorePlace(grillName, F, JUL).score, 0, "\"grill\" in a fence company's name changes nothing");
+assert.equal(L.scorePlace({ ...good, displayName: { text: "Zzyzx Fence Co" }, userRatingCount: 400, types: ["fence_contractor"] }, "bar & grill", JUL).score, 0, "a fence company in a bar & grill search: not food, 60 cap");
 console.log("lead finder ok");
