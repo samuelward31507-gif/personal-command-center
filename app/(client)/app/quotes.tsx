@@ -15,6 +15,7 @@ import { Avatar, Empty, Icon, Sheet, Spinner, ago, dateLabel, first, fmtPhone, u
 import { FieldIcon, Stg } from "./sources";
 import { LineEditor } from "./money";
 import { emailDoc } from "./crew";
+import { readNiche } from "@/lib/niche";
 import { Guide, Kpis, MiniDoc, PageHead } from "./charts";
 import { line, LostPicker } from "./jobs";
 import type { Biz, Data, Go } from "./types";
@@ -71,7 +72,7 @@ export function QuotesScreen({ d, go, wide, biz }: { d: Data; go: Go; wide: bool
         steps={[
           { title: "Add your prices", text: "With a price book, every quote starts drafted from the job details.", done: !!biz.priceBook, action: <button type="button" className="btn sm" onClick={go.setup}>Add prices</button> },
           { title: "Write the first quote", text: "Lines, what's included and a deposit to hold the date, with a live preview.", action: <button type="button" className="btn sm ink" onClick={() => setPicking(true)}>New quote</button> },
-        ]} side={<MiniDoc kind="quote" business={biz.business} href="/q/example" />} />}
+        ]} side={<MiniDoc kind="quote" business={biz.business} href="/q/example" niche={readNiche(d.setup)} trade={biz.trade} />} />}
       {sent > 0 && <Stats items={[
         { label: "Approved, 30 days", value: `${approved.length} of ${sent}`, sub: `${usd(sum(approved))} won` },
         { label: "Close rate", value: rate == null ? "–" : `${rate}%`, sub: "won ÷ quoted" },
@@ -157,7 +158,7 @@ function QuotesList({ d, go, wide, biz }: { d: Data; go: Go; wide: boolean; biz:
           { title: "Book an estimate", text: "They get booked on their own. You can add one by hand from Jobs too.", done: (d.board ?? []).some(c => c.stage !== "new"), action: <button type="button" className="btn sm" onClick={() => go.tab("calendar")}>Calendar</button> },
           { title: "Write the first quote", text: "Lines, what's included and a deposit, with a live preview of what they'll see.", action: <button type="button" className="btn sm ink" onClick={() => setPicking(true)}>New quote</button> },
         ]}
-        side={<MiniDoc kind="quote" business={biz.business} href="/q/example" />} />}
+        side={<MiniDoc kind="quote" business={biz.business} href="/q/example" niche={readNiche(d.setup)} trade={biz.trade} />} />}
       {rows.length > 0 && <section className="panel">
       <div className="list-tools panel-tools">
         <div className="views" role="tablist" aria-label="Show">{([["open", "Open"], ["draft", "Drafts"], ["approved", "Approved"], ["declined", "Declined"], ["all", "All"]] as const).map(([k, l]) =>

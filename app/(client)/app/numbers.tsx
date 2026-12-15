@@ -15,6 +15,7 @@ import { HoursPanel, RecurringPanel } from "./jobwork";
 import { GoalBox } from "./today";
 import { sourceLabel, type Biz, type Data, type Go } from "./types";
 import { jobProfit, parseTeam } from "@/lib/crm";
+import { countOf, plural, readNiche } from "@/lib/niche";
 import { totals } from "@/lib/billing";
 import { commissions, minutesOf } from "@/lib/service";
 
@@ -52,6 +53,7 @@ export function ReportsScreen({ d, biz, go, project, api, toast, reload, onWinba
   const R = rate(n), B = rate(b);
   const lab = (k: string, i: number) => { const t = new Date(k + "T12:00:00"); return rg.unit === "month" ? t.toLocaleDateString("en-US", { month: "short" }) : i === ser.length - 1 && rg.current ? "This week" : t.toLocaleDateString("en-US", { month: "short", day: "numeric" }); };
   const pending = d.wonJobs ?? [], wb = d.winback;
+  const niche = readNiche(d.setup), rec = niche.record, recs = plural(rec);
   const lostTotal = r?.lostReasons.reduce((a, x) => a + x.n, 0) ?? 0;
   const srcTotal = r?.sources.reduce((a, s) => a + s.wonValue, 0) ?? 0;
   const ready = !!(r && n && b && R && B);
@@ -72,7 +74,7 @@ export function ReportsScreen({ d, biz, go, project, api, toast, reload, onWinba
         sub="Book rate, close rate, average job, speed to lead, money collected and where the work comes from, all worked out for you and compared with the period before. Nothing to set up."
         steps={[
           { title: "Get leads flowing in", text: "Your number, website chat, form or booking page. Settings shows what's connected.", action: <button type="button" className="btn sm" onClick={() => go.tab("system")}>Connections</button> },
-          { title: "Mark jobs won or lost", text: "With a reason when it's lost, so you see what's costing you jobs." },
+          { title: `Mark ${recs} won or lost`, text: `With a reason when it's lost, so you see what's costing you ${recs}.` },
           { title: "Record payments", text: "So collected money and days to get paid are real numbers.", action: <button type="button" className="btn sm" onClick={() => go.tab("invoices")}>Money</button> },
         ]} />
       : <>
@@ -86,7 +88,7 @@ export function ReportsScreen({ d, biz, go, project, api, toast, reload, onWinba
             { k: "Book rate", v: R!.book == null ? "–" : `${R!.book}%`, d: dPct(R!.book, B!.book, true), pts: true, sub: `${n!.booked} of ${n!.leads} booked an estimate`, dots: [n!.leads, n!.booked] },
             { k: "Close rate", v: R!.close == null ? "–" : `${R!.close}%`, d: dPct(R!.close, B!.close, true), pts: true, sub: `won ÷ quoted, ${n!.won} of ${n!.quoted}`, dots: [n!.quoted, n!.won] },
             { k: "Lead to won", v: l2w == null ? "–" : `${l2w}%`, d: dPct(l2w, l2wB, true), pts: true, sub: `won ÷ leads, ${n!.won} of ${n!.leads}`, dots: [n!.leads, n!.won] },
-            { k: "Won", v: usd(n!.wonValue), d: dPct(n!.wonValue, b!.wonValue), sub: `${n!.won} ${n!.won === 1 ? "job" : "jobs"}${n!.won ? `, ${usd(n!.wonValue / n!.won)} average` : ""}` },
+            { k: "Won", v: usd(n!.wonValue), d: dPct(n!.wonValue, b!.wonValue), sub: `${countOf(n!.won, rec)}${n!.won ? `, ${usd(n!.wonValue / n!.won)} average` : ""}` },
           ];
           const srcRows = r!.sources.filter(s => s.leads > 0).sort((a, z) => z.leads - a.leads);
           const all = srcRows.reduce((a, s) => ({ leads: a.leads + s.leads, booked: a.booked + s.booked, quoted: a.quoted + s.quoted, won: a.won + s.won, value: a.value + s.wonValue }), { leads: 0, booked: 0, quoted: 0, won: 0, value: 0 });
@@ -135,12 +137,12 @@ export function ReportsScreen({ d, biz, go, project, api, toast, reload, onWinba
             <div className="panel-h"><h2>Still on the table</h2></div>
             <div className="panel-b">
               <div className="money"><span>Quotes out, waiting on an answer</span><b>{usd(r!.openQuotes.value)}<small> {r!.openQuotes.n} {r!.openQuotes.n === 1 ? "quote" : "quotes"}</small></b></div>
-              <div className="money"><span>Won from after-hours leads</span><b>{usd(n!.afterHoursValue)}<small> {n!.afterHoursWon} {n!.afterHoursWon === 1 ? "job" : "jobs"}</small></b></div>
+              <div className="money"><span>Won from after-hours leads</span><b>{usd(n!.afterHoursValue)}<small> {countOf(n!.afterHoursWon, rec)}</small></b></div>
               <div className="money"><span>Invoiced</span><b>{usd(n!.invoiced)}</b></div>
               <div className="money"><span>No-shows</span><b>{R!.noShow == null ? "–" : `${R!.noShow}%`}<small> {n!.noShows} of {n!.appts}</small></b></div>
-              <p className="sec" style={{ marginTop: 16 }}>Why jobs were lost<small>{lostTotal ? `${lostTotal} lost` : ""}</small></p>
+              <p className="sec" style={{ marginTop: 16 }}>Why {recs} were lost<small>{lostTotal ? `${lostTotal} lost` : ""}</small></p>
               {r!.lostReasons.length ? <ul className="bars lost">{r!.lostReasons.map(x => <li key={x.reason}><span>{x.reason}</span><i style={{ width: `${(x.n / (r!.lostReasons[0]?.n || 1)) * 100}%` }} /><b>{x.n}</b></li>)}</ul>
-                : <p className="fine">Mark a job lost with a reason and the pattern shows here.</p>}
+                : <p className="fine">Mark {/^[aeiou]/.test(rec) ? "an" : "a"} {rec} lost with a reason and the pattern shows here.</p>}
             </div>
           </section>
           {(() => {
@@ -148,18 +150,18 @@ export function ReportsScreen({ d, biz, go, project, api, toast, reload, onWinba
             const jobs = (d.board ?? []).filter(c => c.stage === "won").map(c => ({ c, p: jobProfit(jobPrice(c), c.costs) })).filter(x => x.p).sort((a, b) => a.p!.margin - b.p!.margin);
             const uncosted = Math.max(0, n!.won - n!.costed);
             return <section className="panel s12">
-              <div className="panel-h"><h2>Profit on won jobs</h2><small>{n!.costed ? `${n!.costed} of ${n!.won} won ${n!.won === 1 ? "job" : "jobs"} with costs logged` : rg.phrase}</small></div>
+              <div className="panel-h"><h2>Profit on won {recs}</h2><small>{n!.costed ? `${n!.costed} of ${countOf(n!.won, "won " + rec)} with costs logged` : rg.phrase}</small></div>
               <div className="panel-b profit2">{n!.costed ? <>
                 <div className="profit-fig">
                   <Donut size={124} total={margin == null ? "–" : `${margin}%`} label="margin" parts={[{ label: "Profit", value: Math.max(0, profit), color: "#266df0" }, { label: "Costs", value: n!.costs, color: "#e86ba3" }]} />
                   <div>
-                    <div className="money"><span>Sold, on costed jobs</span><b>{usd(n!.costedValue)}</b></div>
+                    <div className="money"><span>Sold, on costed {recs}</span><b>{usd(n!.costedValue)}</b></div>
                     <div className="money"><span>Materials, labor and other</span><b>{usd(n!.costs)}</b></div>
                     <div className="money sum"><span>Profit</span><b style={profit < 0 ? { color: "var(--bad)" } : { color: "var(--good)" }}>{usd(profit)}</b></div>
-                    {uncosted > 0 && <p className="fine">{uncosted} won {uncosted === 1 ? "job has" : "jobs have"} no costs yet. Log them on the job to count them here.</p>}
+                    {uncosted > 0 && <p className="fine">{uncosted} won {uncosted === 1 ? `${rec} has` : `${recs} have`} no costs yet. Log them on the {rec} to count them here.</p>}
                   </div>
                 </div>
-                {jobs.length > 0 && <div className="profit-jobs"><p className="sec">Thinnest margins first<small>every won job with costs</small></p>
+                {jobs.length > 0 && <div className="profit-jobs"><p className="sec">Thinnest margins first<small>every won {rec} with costs</small></p>
                   <ul className="bars">{jobs.slice(0, 6).map(({ c, p }) => <li key={c.id}><span><button type="button" className="link" onClick={() => go.record(c.id)}>{c.name}</button></span><i className={p!.margin < 20 ? "warn" : ""} style={{ width: `${Math.max(2, Math.min(100, p!.margin))}%` }} /><b>{p!.margin}%<small> {usd(p!.profit)}</small></b></li>)}</ul></div>}
               </> : <p className="fine" style={{ padding: "6px 0" }}>Log materials, labor and other costs on a won job (the Costs box on the job) and you see what each job really made, and your margin across all of them.</p>}</div>
             </section>;
@@ -171,7 +173,7 @@ export function ReportsScreen({ d, biz, go, project, api, toast, reload, onWinba
           <TaxPanel d={d} win={win} people={r?.people} />
           <section className="panel s6">
             <div className="panel-h"><h2>Reviews</h2><small>{n!.reviews} asked, {rg.phrase}</small></div>
-            {d.ratings && d.ratings.n > 0 && <p className="fine" style={{ padding: "8px 0 0" }}>Customers rated finished jobs <b style={{ color: "var(--ink)" }}>{d.ratings.avg} of 5</b> ({d.ratings.n} {d.ratings.n === 1 ? "rating" : "ratings"} this year{d.ratings.low ? `, ${d.ratings.low} at 3 or lower` : ""}).</p>}
+            {d.ratings && d.ratings.n > 0 && <p className="fine" style={{ padding: "8px 0 0" }}>Customers rated finished {recs} <b style={{ color: "var(--ink)" }}>{d.ratings.avg} of 5</b> ({d.ratings.n} {d.ratings.n === 1 ? "rating" : "ratings"} this year{d.ratings.low ? `, ${d.ratings.low} at 3 or lower` : ""}).</p>}
             <div className="panel-b">
               {!biz.reviewLink && <p className="fine" style={{ padding: "8px 0" }}>Add your Google review link in Settings, Account, and the morning after each install the customer gets one text asking for a review.</p>}
               {pending.length ? pending.slice(0, 6).map(j => <div key={j.id} className="row"><Avatar name={j.customer_name} size="sm" /><span style={{ minWidth: 0 }}><b>{j.customer_name}</b><small>{j.amount ? `${usd(j.amount)}, ` : ""}won {ago(j.won_at)}, not asked yet</small></span>
@@ -198,6 +200,7 @@ export function ReportsScreen({ d, biz, go, project, api, toast, reload, onWinba
 type Win = { since: number; until: number; phrase: string };
 const inWin = (w: Win, at: string | number) => { const t = typeof at === "number" ? at : Date.parse(at.length === 10 ? at + "T12:00:00" : at); return t >= w.since && t < w.until; };
 function CrewPanel({ d, win, people }: { d: Data; win: Win; people?: People }) {
+  const niche = readNiche(d.setup), recs = plural(niche.record), staff = niche.rename.team ?? "Crew";
   const team = parseTeam(d.setup?.team ?? "[]"), d10 = (p: string) => p.replace(/\D/g, "").slice(-10);
   if (!team.length) return null;
   const rows = [{ cell: "", name: d.owner ? d.owner.split(" ")[0] + " (you)" : "You" }, ...team.map(m => ({ cell: m.cell, name: m.name || m.cell }))].map(p => {
@@ -208,10 +211,10 @@ function CrewPanel({ d, win, people }: { d: Data; win: Win; people?: People }) {
     return { ...p, jobs: jobs.length, value: jobs.reduce((a, c) => a + (jobPrice(c) ?? 0), 0), hours: Math.round(mins / 6) / 10 };
   }).filter(r => r.jobs || r.hours);
   return <section className="panel s6">
-    <div className="panel-h"><h2>Crew</h2><small>won jobs they were on, and hours, {win.phrase}</small></div>
+    <div className="panel-h"><h2>{staff}</h2><small>won {recs} they were on, and hours, {win.phrase}</small></div>
     <div className="panel-b">{rows.length ? <table className="tbl flush"><thead><tr><th>Who</th><th className="right">Jobs</th><th className="right">Value</th><th className="right">Hours</th></tr></thead>
       <tbody>{rows.map(r => <tr key={r.cell || "me"} style={{ cursor: "default" }}><td><b>{r.name}</b></td><td className="num">{r.jobs}</td><td className="num">{r.value ? usd(r.value) : "–"}</td><td className="num mut">{r.hours || "–"}</td></tr>)}</tbody></table>
-      : <p className="fine" style={{ padding: "8px 0" }}>Assign jobs to your crew and have them clock in, and this shows who did what.</p>}</div>
+      : <p className="fine" style={{ padding: "8px 0" }}>Assign {recs} to your {staff.toLowerCase()} and have them clock in, and this shows who did what.</p>}</div>
   </section>;
 }
 
@@ -231,6 +234,7 @@ function TaxPanel({ d, win, people }: { d: Data; win: Win; people?: People }) {
 
 /** Commissions owed for the period: each person's percentage of what was collected on their jobs. */
 function CommissionPanel({ d, win, people }: { d: Data; win: Win; people?: People }) {
+  const rec = readNiche(d.setup).record;
   const team = parseTeam(d.setup?.team ?? "[]");
   if (!team.some(m => m.commission)) return null;
   const rows = people ? team.filter(m => (m.commission ?? 0) > 0).map(m => { const c = people.collected.find(x => x.member === m.cell.replace(/\D/g, "").slice(-10));
@@ -239,7 +243,7 @@ function CommissionPanel({ d, win, people }: { d: Data; win: Win; people?: Peopl
   return <section className="panel s6">
     <div className="panel-h"><h2>Commissions</h2><small>on money collected, {win.phrase}</small></div>
     <div className="panel-b"><table className="tbl flush"><thead><tr><th>Who</th><th className="right">Rate</th><th className="right">Collected</th><th className="right">Owed</th></tr></thead>
-      <tbody>{rows.map(r => <tr key={r.name} style={{ cursor: "default" }}><td><b>{r.name}</b><small className="mut">{r.jobs ? `, ${r.jobs} ${r.jobs === 1 ? "job" : "jobs"}` : ""}</small></td><td className="num mut">{r.pct}%</td><td className="num">{usd(r.collected)}</td><td className="num"><b>{usd(r.owed)}</b></td></tr>)}</tbody></table>
+      <tbody>{rows.map(r => <tr key={r.name} style={{ cursor: "default" }}><td><b>{r.name}</b><small className="mut">{r.jobs ? `, ${countOf(r.jobs, rec)}` : ""}</small></td><td className="num mut">{r.pct}%</td><td className="num">{usd(r.collected)}</td><td className="num"><b>{usd(r.owed)}</b></td></tr>)}</tbody></table>
       <p className="fine" style={{ marginTop: 6 }}>Set each person&rsquo;s percentage in Settings, Account, next to their hourly rate.</p></div>
   </section>;
 }

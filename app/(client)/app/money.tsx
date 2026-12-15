@@ -9,6 +9,7 @@ import { PAY_METHODS, jobCompleted, type CardInvoice, type Payment } from "@/lib
 import { DEPOSIT_NOTE } from "@/lib/billing";
 import { AreaChart, C } from "./v5-charts";
 import { Avatar, Icon, Sheet, Spinner, ago, dateLabel, fmtPhone, short, todayIso, useArm, usd, type Api, type Toast, inDemo } from "./parts";
+import { readNiche } from "@/lib/niche";
 import { Guide, Kpis, MiniDoc, PageHead } from "./charts";
 import { sourceLabel, type Biz, type Data, type Go, type InvoiceRow } from "./types";
 import { emailDoc } from "./crew";
@@ -302,7 +303,7 @@ export function MoneyScreen({ d, go, wide, biz, project, api, toast, reload }: {
           { title: "Send the first invoice", text: "It pulls the lines from the quote. Check it, then text it.", action: <button type="button" className="btn sm ink" onClick={() => setPicking(true)}>New invoice</button> },
           { title: "Record what comes in", text: "Card, cash, check or a deposit. Part payments are fine; the balance updates everywhere." },
         ]}
-        side={<MiniDoc kind="invoice" business={biz.business} href="/i/example" />} />}
+        side={<MiniDoc kind="invoice" business={biz.business} href="/i/example" niche={readNiche(d.setup)} trade={biz.trade} />} />}
       {!fresh && <>
       <Stats items={[
         { label: "Owed to you", value: usd(outstanding), sub: lateAmt ? `${usd(lateAmt)} past due` : "None of it late", red: lateAmt > 0, go: () => setF("open") },

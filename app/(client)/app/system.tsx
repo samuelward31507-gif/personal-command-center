@@ -15,6 +15,7 @@ import { FollowUps } from "./automations";
 import { Automations } from "./autos";
 import { testIntake, WebsiteLinks } from "./website-links";
 import { FenceTypesEditor } from "./measure";
+import { readNiche } from "@/lib/niche";
 
 export type View = "connections" | "automations" | "tools" | "agent" | "account" | "help";
 type State = "on" | "todo" | "off" | "bad";
@@ -295,13 +296,24 @@ function Field({ f, set, k, label, help, rows, type, width }: { f: Form; set: (k
     {rows ? <textarea rows={rows} value={f[k]} onChange={set(k)} /> : <input type={type || "text"} inputMode={type === "number" ? "numeric" : undefined} value={f[k]} onChange={set(k)} />}
   </label>;
 }
-const TRY = ["How much for about 150 ft of 6 ft cedar with two gates?", "Do you guys work Saturdays?", "Can someone just call me instead?"];
+/** Practice questions in the words this business's customers use. */
+function tryFor(setup: Record<string, string> | undefined): string[] {
+  const k = readNiche(setup).key, trade = setup?.trade ?? "";
+  const first = k === "restaurant" ? "Do you cater for 40 people on a Saturday?"
+    : k === "barber" || k === "salon" ? "Any openings tomorrow after 5?"
+    : k === "storefront" ? "Are you open Sunday?"
+    : /septic/i.test(trade) ? "How much to pump a septic tank?"
+    : /fence/i.test(trade) ? "How much for about 150 ft of 6 ft cedar with two gates?"
+    : "How much for a quote, and how soon can you come out?";
+  return [first, k === "restaurant" ? "Do you take reservations?" : "Do you guys work Saturdays?", "Can someone just call me instead?"];
+}
 
 function Agent({ d, go, toast, api, project, reload }: { d: Data; go: Go; toast: Toast; api: Api; project: string; reload: () => Promise<void> }) {
   const s = d.setup ?? {};
   const base = Object.fromEntries(KEYS.map(k => [k, s[k] ?? ""])) as Form;
   const [f, setF] = useState<Form>(base);
   const [saving, setSaving] = useState(false);
+  const TRY = tryFor(d.setup as Record<string, string> | undefined);
   const [q, setQ] = useState(TRY[0]);
   const [prev, setPrev] = useState<{ reply: string; handoff: boolean } | null>(null);
   const [asking, setAsking] = useState(false);
@@ -429,7 +441,7 @@ function Account({ d, biz, go, push, onPush, demo, onSignOut, api, project, relo
       <li><span>Notifications on this device</span>{push === "on" ? <span className="dot good">On</span> : push === "off" ? <button type="button" className="btn sm" onClick={onPush}>Turn on</button> : <span className="mut">{push === "blocked" ? "Blocked in settings" : push === "ios-install" ? "Add to Home Screen first" : "Not on this browser"}</span>}</li>
       <li className="brand-li"><span>Your logo and color</span><span className="acts-row"><BrandEdit d={d} api={api} project={project} toast={toast} reload={reload} /></span></li>
       <li><span>Show &ldquo;Powered by Cinder&rdquo;</span><span className="acts-row"><span className="mut">{s.show_powered === "yes" ? "Shown at the bottom of the menu" : "Hidden: the app shows only your business"}</span><button type="button" className="btn sm" disabled={busy} onClick={async () => { setBusy(true); try { await api("/api/app/act", { p: project, action: "setup", setup: { show_powered: s.show_powered === "yes" ? "no" : "yes" } }); toast("Saved."); await reload(); } catch (e) { toast(e instanceof Error ? e.message : "Didn't save.", true); } finally { setBusy(false); } }}>{s.show_powered === "yes" ? "Hide" : "Show"}</button></span></li>
-      <li><span>Job checklists</span><span className="acts-row"><span className="mut">Fence install, repair, your own</span><button type="button" className="btn sm" onClick={() => setLists(true)}>Edit</button></span></li>
+      <li><span>Job checklists</span><span className="acts-row"><span className="mut">{/fence/i.test(biz.trade) ? "Fence install, repair, your own" : `One per kind of ${readNiche(d.setup).record}, your own steps`}</span><button type="button" className="btn sm" onClick={() => setLists(true)}>Edit</button></span></li>
       <li><span>Crew sees prices</span><span className="acts-row"><span className="mut">{s.crew_prices === "yes" ? "Quotes and invoice totals, never your costs" : "No money at all"}</span><button type="button" className="btn sm" disabled={busy} onClick={async () => { setBusy(true); try { await api("/api/app/act", { p: project, action: "setup", setup: { crew_prices: s.crew_prices === "yes" ? "no" : "yes" } }); toast("Saved."); await reload(); } catch (e) { toast(e instanceof Error ? e.message : "Didn't save.", true); } finally { setBusy(false); } }}>{s.crew_prices === "yes" ? "Hide prices" : "Show prices"}</button></span></li>
       <li><span>Coming from Jobber or Housecall Pro</span><span className="acts-row"><span className="mut">What each thing is called here</span><button type="button" className="btn sm" onClick={() => go.tab("from")}>Open</button></span></li>
       <li><span>Move your business in</span><span className="acts-row"><span className="mut">Jobber, QuickBooks, Housecall Pro, ServiceTitan, a spreadsheet</span><button type="button" className="btn sm" onClick={() => go.tab("switch")}>Open</button></span></li>

@@ -6,6 +6,7 @@ import { createContext, useContext, useEffect, useMemo, useRef, useState } from 
 import { dollars, type Item } from "@/lib/billing";
 import { cleanCatalog, searchCatalog, type CatalogItem } from "@/lib/service";
 import { Icon, Sheet, Spinner, type Api, type Toast } from "./parts";
+import { NICHES, sampleLines, type Niche } from "@/lib/niche";
 
 export const CatalogContext = createContext<{ items: CatalogItem[]; edit: () => void }>({ items: [], edit: () => {} });
 export const useCatalog = () => useContext(CatalogContext);
@@ -36,7 +37,8 @@ export function CatalogPicker({ onPick }: { onPick: (c: CatalogItem) => void }) 
 type Row = { name: string; unit: string; price: string; cost: string };
 const toRows = (l: CatalogItem[]): Row[] => l.map(c => ({ name: c.name, unit: c.unit, price: String(c.price), cost: c.cost ? String(c.cost) : "" }));
 /** The price list itself: name, unit, price, and (optional) what it costs you, so margins show on every job. */
-export function PriceListSheet({ items, project, api, toast, reload, onClose, seed }: { items: CatalogItem[]; project: string; api: Api; toast: Toast; reload: () => Promise<void>; onClose: () => void; seed?: Item[] }) {
+export function PriceListSheet({ items, project, api, toast, reload, onClose, seed, niche, trade }: { items: CatalogItem[]; project: string; api: Api; toast: Toast; reload: () => Promise<void>; onClose: () => void; seed?: Item[]; niche?: Niche; trade?: string }) {
+  const ex = sampleLines(niche ?? NICHES.trades, trade ?? "");
   const [rows, setRows] = useState<Row[]>(() => { const r = toRows(items); const have = new Set(items.map(i => i.name.toLowerCase()));
     for (const s of seed ?? []) if (s.name.trim() && !have.has(s.name.trim().toLowerCase())) r.push({ name: s.name.trim(), unit: s.unit, price: String(s.price), cost: "" });
     return r.length ? r : [{ name: "", unit: "", price: "", cost: "" }]; });
@@ -56,14 +58,14 @@ export function PriceListSheet({ items, project, api, toast, reload, onClose, se
     <div className="cat-tbl" role="table">
       <div className="cat-r h" role="row"><span>What</span><span>Unit</span><span>Price</span><span title="What it costs you, for margins">Your cost</span><span /></div>
       {shown.map(({ r, k }) => <div key={k} className="cat-r" role="row">
-        <input className="input" aria-label="What" value={r.name} placeholder="6 ft cedar privacy, installed" onChange={e => set(k, { name: e.target.value })} />
-        <input className="input" aria-label="Unit" value={r.unit} placeholder="ft" maxLength={12} onChange={e => set(k, { unit: e.target.value })} />
+        <input className="input" aria-label="What" value={r.name} placeholder={ex.placeholder} onChange={e => set(k, { name: e.target.value })} />
+        <input className="input" aria-label="Unit" value={r.unit} placeholder={ex.unit} maxLength={12} onChange={e => set(k, { unit: e.target.value })} />
         <span className="inwrap"><i>$</i><input aria-label="Price" inputMode="decimal" value={r.price} placeholder="0" onChange={e => set(k, { price: num(e.target.value) })} /></span>
         <span className="inwrap"><i>$</i><input aria-label="Your cost" inputMode="decimal" value={r.cost} placeholder="optional" onChange={e => set(k, { cost: num(e.target.value) })} /></span>
         <button type="button" className="btn ghost sm ic" aria-label={`Remove ${r.name || "line"}`} onClick={() => setRows(xs => xs.filter((_, j) => j !== k))}><Icon name="x" size={13} /></button>
       </div>)}
     </div>
     <div className="acts-row"><button type="button" className="btn sm" onClick={() => { setQ(""); setRows(xs => [...xs, { name: "", unit: "", price: "", cost: "" }]); }}><Icon name="plus" size={13} />Add a line</button></div>
-    <p className="fine">Per foot, per gate, per visit: set the unit and the quantity does the math. Your cost stays private; it never shows on a quote.</p>
+    <p className="fine">{ex.units}: set the unit and the quantity does the math. Your cost stays private; it never shows on a quote.</p>
   </Sheet>;
 }

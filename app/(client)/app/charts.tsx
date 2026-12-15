@@ -1,5 +1,6 @@
 "use client";
 import { Head } from "./kit";
+import { NICHES, sampleLines, type Niche } from "@/lib/niche";
 
 // Small, exact charts drawn in SVG: no library, no animation for its own sake. They read the way the site's
 // product window does: thin strokes, one ink series, one soft series, numbers in tabular figures.
@@ -91,16 +92,19 @@ export function Guide({ title, sub, steps, side, count, compact }: { title: stri
 }
 
 /** A small picture of what the customer gets: the business's quote or invoice, the way it opens on their phone. */
-export function MiniDoc({ kind, business, href }: { kind: "invoice" | "quote"; business: string; href: string }) {
-  const lines = [["6 ft cedar privacy fence, installed", "120 ft × $42", "$5,040"], ["Walk gate", "1 × $550", "$550"], ["Tear-out and haul-away", "120 ft × $4", "$480"]];
+export function MiniDoc({ kind, business, href, niche, trade }: { kind: "invoice" | "quote"; business: string; href: string; niche?: Niche; trade?: string }) {
+  const money = (v: number) => "$" + v.toLocaleString("en-US");
+  const sample = sampleLines(niche ?? NICHES.trades, trade ?? "").lines;
+  const lines = sample.map(([what, qty, unit, each]) => [what, `${qty}${unit === "ft" ? " ft" : ""} × ${money(each)}`, money(qty * each)]);
+  const total = money(sample.reduce((a, [, qty, , each]) => a + qty * each, 0));
   return <a className="minidoc" href={href} target="_blank" rel="noreferrer" aria-label={`See an example ${kind}`}>
     <div className="md-biz"><span>{(business || "C").charAt(0)}</span><b>{business || "Your business"}</b></div>
     <div className="md-card">
       <small>{kind === "invoice" ? "Invoice #1001 for Dana" : "Quote for Dana"}</small>
-      <b className="md-amt">$6,070</b>
+      <b className="md-amt">{total}</b>
       <ul>{lines.map(([a, b, c]) => <li key={a}><span>{a}<em>{b}</em></span><i>{c}</i></li>)}</ul>
-      <div className="md-tot"><span>Total</span><i>$6,070</i></div>
-      <span className="md-btn">{kind === "invoice" ? "Pay $6,070" : "Approve $6,070"}</span>
+      <div className="md-tot"><span>Total</span><i>{total}</i></div>
+      <span className="md-btn">{kind === "invoice" ? `Pay ${total}` : `Approve ${total}`}</span>
     </div>
     <span className="md-cap">What your customer sees. Open the example</span>
   </a>;

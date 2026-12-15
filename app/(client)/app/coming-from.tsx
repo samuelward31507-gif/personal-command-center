@@ -17,27 +17,27 @@ const JOBBER: Row[] = [
   { theirs: "Recurring jobs", here: "Service plans", how: "Service plans that schedule the next visit and bill it.", tab: "plans" },
   { theirs: "Client hub", here: "The customer's quote page", how: "They read it, approve and sign from a link you text them. Approving tells you right away.", tab: "quotes" },
   { theirs: "Online booking", here: "Your booking page", how: "Open times come from your hours and calendar. The link is in Settings.", tab: "system" },
-  { theirs: "Products and services", here: "Price list", how: "In Settings. Quote lines and the fence measure use it.", tab: "system" },
+  { theirs: "Products and services", here: "Price list", how: "In Settings. Every quote line starts from it.", tab: "system" },
   { theirs: "Timesheets", here: "Clock in, on the crew's phone", how: "Hours land on the job's labor cost. Export them as a timesheet from Settings.", tab: "system" },
   { theirs: "Reports", here: "Numbers", how: "Leads, booked, won, collected, and where leads came from.", tab: "numbers" },
 ];
 const HCP: Row[] = [
   { theirs: "Leads and pipeline", here: "Inbox and Jobs", how: "Every lead gets a text back from your number in seconds, then moves along one board.", tab: "inbox" },
   { theirs: "Customers", here: "Customers", how: "One record per person: texts, calls, quotes, jobs, invoices, photos and notes together.", tab: "customers" },
-  { theirs: "Estimates and options", here: "Quotes", how: "Good, better and best from your fence types, with follow-ups until it's a yes or a no.", tab: "quotes" },
+  { theirs: "Estimates and options", here: "Quotes", how: "Good, better and best options from your price list, with follow-ups until it's a yes or a no.", tab: "quotes" },
   { theirs: "Jobs", here: "Jobs", how: "One board from new lead to won, with the next step on every job.", tab: "jobs" },
   { theirs: "Schedule and dispatch", here: "Calendar", how: "Estimates and installs, and who's on each.", tab: "calendar" },
   { theirs: "Invoices", here: "Money", how: "Invoices with reminders. Customers pay through your own pay link; payments are recorded here.", tab: "invoices" },
   { theirs: "Service plans", here: "Service plans", how: "Plans that schedule the next visit and bill it.", tab: "plans" },
-  { theirs: "Price book", here: "Price list", how: "In Settings. Quote lines and the fence measure use it.", tab: "system" },
+  { theirs: "Price book", here: "Price list", how: "In Settings. Every quote line starts from it.", tab: "system" },
   { theirs: "Online booking", here: "Your booking page", how: "Open times come from your hours and calendar. The link is in Settings.", tab: "system" },
   { theirs: "Customer portal", here: "The customer's quote page", how: "They read it, approve and sign from a link you text them. Approving tells you right away.", tab: "quotes" },
   { theirs: "Time tracking", here: "Clock in, on the crew's phone", how: "Hours land on the job's labor cost. Export them as a timesheet from Settings.", tab: "system" },
   { theirs: "Reporting", here: "Numbers", how: "Leads, booked, won, collected, and where leads came from.", tab: "numbers" },
 ];
 const ONLY_HERE: { what: string; how: string; tab: Tab }[] = [
-  { what: "Measure on the map", how: "Draw the fence on a satellite view of the yard; feet, posts, materials and a good, better, best quote come out of it.", tab: "jobs" },
-  { what: "811 and permit paperwork on the job", how: "The locate ticket, permit, HOA and pins, with a warning before you book an install that isn't clear to dig.", tab: "jobs" },
+  { what: "Measure on the map (fence shops)", how: "Draw the fence on a satellite view of the yard; feet, posts, materials and a good, better, best quote come out of it.", tab: "jobs" },
+  { what: "811 and permit paperwork (fence shops)", how: "The locate ticket, permit, HOA and pins, with a warning before you book an install that isn't clear to dig.", tab: "jobs" },
   { what: "Nothing texts anyone while you move", how: "Open quotes and unpaid invoices come in with follow-ups and reminders off until you turn them on.", tab: "switch" },
 ];
 
