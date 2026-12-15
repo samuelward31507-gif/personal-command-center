@@ -2009,6 +2009,8 @@ input[type="date"]::-webkit-calendar-picker-indicator { opacity: .55; cursor: po
    ========================================================================== */
 /* The palette that was here now lives once, in ../tokens.css (.shell). */
 :is(.shell, .gate, .boot) :focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+/* A field inside a wrap (the +1 phone field, a $ amount): the wrap draws the focus ring, the bare input inside draws none. */
+:is(.shell, .gate) .inwrap input:focus-visible { outline: 0; }
 .shell input:focus-visible, .shell select:focus-visible, .shell textarea:focus-visible, .shell .input:focus-within { box-shadow: 0 0 0 1px var(--ink); outline: 0; }
 
 /* Rail: 232px, 32px items, no group labels, counts as plain numbers. */

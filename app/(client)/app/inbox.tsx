@@ -126,6 +126,8 @@ export function InboxScreen({ d, project, api, toast, reload, go, wide, push, on
           </div>
         : sel && !sel.startsWith("mail:")
         ? <ThreadView key={sel} id={sel} project={project} canCall={d.canCall} api={api} toast={toast} onChange={() => void reload()} onRecord={() => go.record(sel)} embedded conv={current} />
+        // With nothing in the list, the list already says so; the pane stays quiet instead of saying it twice.
+        : !convs.length && !showMails && filter === "all" ? <div className="k-pane-empty" aria-hidden="true" />
         : <div className="k-pane-empty k-anim-fade">
             <span className="k-empty-ic"><Icon name="chat" size={18} /></span>
             <b>{convs.length ? "Pick a conversation" : "No conversations here"}</b>
