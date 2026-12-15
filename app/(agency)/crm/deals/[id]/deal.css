@@ -216,3 +216,40 @@ html body .dw-page :is(.is-text, .is-sms) .dw-dot { background: var(--k-series-2
 .dw-commercial dd { margin: 3px 0 0; font-size: 13px; font-weight: 550; overflow-wrap: anywhere; }
 .dw-payment-tools > summary { cursor: pointer; color: var(--k-g1); font-size: 13px; }
 .dw-payment-tools[open] > summary { margin-bottom: 12px; }
+
+/* Onboarding chain (onboarding-chain.tsx): five steps, what the client still owes, chaser drafts */
+.dw-page .ob-chain { margin-bottom: 16px; }
+.dw-page .ob-steps { list-style: none; margin: 0; padding: 0; border-radius: 10px; box-shadow: inset 0 0 0 1px var(--k-line); overflow: hidden; }
+.dw-page .ob-steps li { display: grid; grid-template-columns: 24px minmax(0, 1fr) auto; align-items: center; gap: 12px; padding: 10px 12px; border-top: 1px solid var(--k-line); }
+.dw-page .ob-steps li:first-child { border-top: 0; }
+.dw-page .ob-dot { display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; font-size: 12px; font-weight: 600; color: var(--k-g2); box-shadow: inset 0 0 0 1px var(--k-line3); }
+.dw-page .ob-steps li[data-state="done"] .ob-dot { color: var(--kx-16703f); background: var(--kx-ebf9f0); box-shadow: none; }
+.dw-page .ob-steps li[data-state="waiting_client"] .ob-dot, .dw-page .ob-steps li[data-state="todo_sam"] .ob-dot { color: var(--kx-1d4ed8); background: var(--kx-eff4ff); box-shadow: none; }
+.dw-page .ob-steps li[data-state="locked"], .dw-page .ob-steps li[data-state="not_needed"] { opacity: .6; }
+.dw-page .ob-txt { display: flex; flex-direction: column; min-width: 0; }
+.dw-page .ob-txt b { font-size: 13.5px; font-weight: 500; color: var(--k-ink); }
+.dw-page .ob-txt small { font-size: 12.5px; color: var(--k-g2); overflow-wrap: anywhere; }
+.dw-page .ob-state { font-size: 12.5px; color: var(--k-g2); white-space: nowrap; }
+.dw-page .ob-steps li[data-state="todo_sam"] .ob-state { color: var(--k-ink); font-weight: 500; }
+.dw-page .dw-row.ob-call input[type="date"] { width: auto; flex: 0 0 auto; }
+.dw-page .dw-row.ob-call label { margin: 0; }
+.dw-page .ob-chain code { font-family: var(--font-geist-mono), ui-monospace, monospace; font-size: 12px; }
+.dw-page .ob-h3 { margin: 20px 0 8px; font-size: 13px; font-weight: 600; color: var(--k-ink); }
+.dw-page .ob-headrow { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 20px; }
+.dw-page .ob-headrow .ob-h3 { margin: 0; }
+.dw-page .ob-headrow + .dw-hint { margin-top: 6px; }
+.dw-page .ob-list, .dw-page .ob-drafts { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.dw-page .ob-list li { display: grid; grid-template-columns: 96px minmax(0, 1fr) auto; align-items: center; gap: 12px; padding: 8px 12px; border-radius: 10px; box-shadow: inset 0 0 0 1px var(--k-line); }
+.dw-page .ob-kind { font-size: 12px; color: var(--k-g2); }
+.dw-page .ob-label { font-size: 13.5px; color: var(--k-ink); overflow-wrap: anywhere; }
+.dw-page .ob-drafts li { padding: 12px; border-radius: 10px; box-shadow: inset 0 0 0 1px var(--k-line); }
+.dw-page .ob-dhead { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; font-size: 13.5px; }
+.dw-page .ob-body { margin: 8px 0 0; padding: 10px 12px; border-radius: 8px; background: var(--k-side); font-family: inherit; font-size: 13px; line-height: 19px; white-space: pre-wrap; color: var(--k-g1); }
+.dw-page .dw-box p.ob-warn { margin: 8px 0 0; font-size: 12.5px; color: var(--kx-b42318); }
+.dw-page .ob-skel { height: 14px; margin: 10px 0; border-radius: 6px; background: var(--k-side); }
+.dw-page .ob-skel-s { width: 60%; }
+@media (max-width: 640px) {
+  .dw-page .ob-list li { grid-template-columns: minmax(0, 1fr) auto; }
+  .dw-page .ob-kind { grid-column: 1 / -1; }
+  .dw-page .ob-state { display: none; }
+}

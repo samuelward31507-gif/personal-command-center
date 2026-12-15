@@ -83,6 +83,10 @@
       "schedule": "20 1 * * *"
     },
     {
+      "path": "/api/cron/onboarding-chasers",
+      "schedule": "37 14 * * 1-5"
+    },
+    {
       "path": "/api/cron/brief",
       "schedule": "47 11 * * *"
     },

@@ -66,6 +66,12 @@ export async function GET(request: Request) {
     const base = origin(request);
     const waiting: { text: string; href?: string }[] = [];
     if (k?.status === "open" && stage.key !== "live") waiting.push({ text: "Complete your kickoff checklist. If you need the link, message us below." });
+    // Kickoff call: once the checklist is in, the client books it themselves (when Sam has set a booking link).
+    const booking = process.env.CINDER_KICKOFF_BOOKING_URL?.trim();
+    if (booking && dealId && k?.status === "submitted" && stage.key !== "live") {
+      const booked = await sql`SELECT 1 FROM public.onboarding_received WHERE owner_id = ${owner} AND deal_id = ${dealId}::uuid AND item_key = 'kickoff_call' LIMIT 1`.catch(() => [{}]);
+      if (!booked.length) waiting.push({ text: "Book your kickoff call.", href: booking });
+    }
     if (messages.length && !allApproved(messages) && o.approval_token) waiting.push({ text: "Approve the messages your system will send.", href: `${base}/approve/${o.approval_token}` });
     const open = money.filter(m => m.status === "expected" || m.status === "overdue");
     for (const m of open) waiting.push({ text: `Invoice INV-${m.invoice_number}: $${Number(m.amount).toLocaleString("en-US")}${m.due_date ? ` due ${day(m.due_date)}` : ""}`, href: m.invoice_token ? `${base}/invoice/${m.invoice_token}` : undefined });

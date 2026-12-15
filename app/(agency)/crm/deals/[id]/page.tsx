@@ -19,6 +19,7 @@ import { LogoOrAvatar } from "../../../ui/parts";
 import SpeedLoom from "../../call/speed-loom";
 import PayLink from "./pay-link";
 import RecapSent from "./recap-sent";
+import OnboardingChain from "./onboarding-chain";
 
 type DealTab = "discovery" | "proposal" | "agreement" | "kickoff" | "email";
 type Workspace = {
@@ -546,6 +547,7 @@ export default function DealWorkspacePage() {
           <summary>Separate payment link</summary>
           <PayLink dealId={id} hasEmail={!!contact?.email} />
         </details>}
+        {(tab === "kickoff" || (tab === "agreement" && ["sent", "signed"].includes(deal.contractStatus))) && <OnboardingChain dealId={id} />}
         {tab === "kickoff" && <section className="u-sheet dw-box" id="kickoff">
           <div className="u-sheet dw-boxhead"><h2>Kickoff checklist</h2><span className={"dw-pill " + (kick?.status === "submitted" ? "dw-pill-c-signed" : "dw-pill-c-sent")}>{kick?.status === "submitted" ? "Received" : kick ? "Waiting on client" : "Not sent"}</span></div>
           {deal.contractStatus === "signed" && (!ws.project || deal.conversionCompletedAt === null) &&
