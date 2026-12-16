@@ -27,22 +27,6 @@
       lt: "Services", tabs: ["Cuts", "Beard", "Kids"],
       rows: [["Skin fade", "45 min", "Next: Thu 5:30"], ["Fade and beard", "60 min"], ["Kids cut", "30 min"], ["Line up", "15 min"]],
       c1: "#12161f", c2: "#f4f1ea", c3: "#12161f", ac: "#c8a35a"
-    },
-    hearth: {
-      cls: "serif light", url: "hearthbakery.com", name: "Hearth", kick: "Bakery · Since this morning",
-      h: "Bread out of the oven at 7.", open: "Open now · until 2 PM", pri: "Order for pickup",
-      acts: [["order", "Order"], ["call", "Call"], ["dir", "Directions"]],
-      lt: "Today", tabs: ["Bread", "Pastry", "Cakes"],
-      rows: [["Country sourdough", "Long ferment, dark crust", "Sells out"], ["Butter croissant", "Laminated by hand"], ["Cardamom bun", "Saturdays only"]],
-      c1: "#f3e6cf", c2: "#fffaf1", c3: "#3b2a1e", ac: "#c9773a"
-    },
-    fuego: {
-      cls: "heavy", url: "fuegotruck.com", name: "FUEGO", kick: "Food truck",
-      h: "Find the truck today.", open: "Today · Main St and 4th · 11 to 3", pri: "This week's stops",
-      acts: [["dir", "Find us"], ["order", "Order"], ["cal", "Schedule"]],
-      lt: "This week", tabs: [],
-      rows: [["Wed", "Main St and 4th", "Today"], ["Thu", "Riverside Park"], ["Fri", "Brewery lot, 5 to 9"]],
-      c1: "#e4572e", c2: "#fff6ef", c3: "#2b1309", ac: "#ffd166"
     }
   };
   function icon(k) { return '<svg viewBox="0 0 20 20">' + I[k] + "</svg>"; }
@@ -110,7 +94,7 @@
 
   /* ---------- nav hairline + phone dock, one read per frame ---------- */
   var top = d.querySelector(".top"), dock = d.querySelector(".dock"), dockA = dock.querySelector("a"),
-      heroCta = d.querySelector(".hero .cta"), fin = d.querySelector(".final"), ticking = false;
+      heroCta = d.querySelector(".hero .cta"), fin = d.getElementById("book"), ticking = false;
   function frame() {
     ticking = false;
     var y = window.scrollY, vh = window.innerHeight;
@@ -147,4 +131,55 @@
       play.focus({ preventScroll: true });
     });
   });
+  /* ---------- booking: Cal.com inline, with a drawn calendar until it arrives ---------- */
+  var box = d.getElementById("cal-inline");
+  if (box) {
+    // Placeholder month: every open day links to the booking page, so it works even if Cal never loads.
+    var now = new Date(), y = now.getFullYear(), m = now.getMonth(), from = now.getDate();
+    // Near the end of a month, show next month so there are days to pick
+    if (new Date(y, m + 1, 0).getDate() - from < 7) { m += 1; if (m > 11) { m = 0; y += 1; } from = 0; }
+    var months = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+    box.querySelector(".cal-m").textContent = months[m] + " " + y;
+    var g = box.querySelector(".cal-g"), html = ["S","M","T","W","T","F","S"].map(function (x) { return '<span class="cal-w" aria-hidden="true">' + x + "</span>"; }).join("");
+    var first = new Date(y, m, 1).getDay(), days = new Date(y, m + 1, 0).getDate();
+    for (var i = 0; i < first; i++) html += "<span></span>";
+    for (var dd = 1; dd <= days; dd++) {
+      var wd = new Date(y, m, dd).getDay(), open = dd > from && wd > 0 && wd < 6;
+      html += open ? '<a role="listitem" class="cal-d" href="https://cinderrevenue.com/book" aria-label="' + months[m] + " " + dd + '">' + dd + "</a>" : '<span class="cal-x" aria-hidden="true">' + dd + "</span>";
+    }
+    g.innerHTML = html;
+
+    var loaded = false;
+    function loadCal() {
+      if (loaded) return; loaded = true;
+      (function (C, A, L) {
+        var p = function (a, ar) { a.q.push(ar); }, doc = C.document;
+        C.Cal = C.Cal || function () {
+          var cal = C.Cal, ar = arguments;
+          if (!cal.loaded) { cal.ns = {}; cal.q = cal.q || []; doc.head.appendChild(doc.createElement("script")).src = A; cal.loaded = true; }
+          if (ar[0] === L) {
+            var api = function () { p(api, arguments); }, ns = ar[1]; api.q = api.q || [];
+            if (typeof ns === "string") { cal.ns[ns] = cal.ns[ns] || api; p(cal.ns[ns], ar); p(cal, ["initNamespace", ns]); } else p(cal, ar);
+            return;
+          }
+          p(cal, ar);
+        };
+      })(window, "https://app.cal.com/embed/embed.js", "init");
+      window.Cal("init", "sites", { origin: "https://cal.com" });
+      window.Cal.ns.sites("inline", { elementOrSelector: "#cal-inline", calLink: box.getAttribute("data-cal"), config: { layout: "month_view", theme: "light" } });
+      window.Cal.ns.sites("ui", { theme: "light", hideEventTypeDetails: true, layout: "month_view", cssVarsPerTheme: { light: { "cal-brand": "#17181a" } } });
+      if ("MutationObserver" in window) {
+        var mo = new MutationObserver(function () {
+          var f = box.querySelector("iframe");
+          if (f) { box.classList.add("is-ready"); var ph = box.querySelector(".cal-ph"); if (ph) ph.remove(); mo.disconnect(); }
+        });
+        mo.observe(box, { childList: true, subtree: true });
+      }
+    }
+    if ("IntersectionObserver" in window) {
+      var co = new IntersectionObserver(function (es) { if (es[0].isIntersecting) { loadCal(); co.disconnect(); } }, { rootMargin: "900px 0px" });
+      co.observe(box);
+    } else loadCal();
+    d.addEventListener("click", function (e) { var a = e.target.closest && e.target.closest('a[href="#book"]'); if (a) loadCal(); });
+  }
 })();
