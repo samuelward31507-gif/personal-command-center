@@ -1,4 +1,4 @@
-# VSL script: "Why your restaurant needs a website" (about 90 seconds)
+# VSL script: "Why your small business needs a website" (about 90 seconds)
 
 Sam on camera the whole time, talking straight to the owner. Phone or webcam at eye level, plain background, good light from the front. About 230 words at a relaxed pace. Record it in one take; small stumbles are fine.
 
@@ -10,7 +10,7 @@ If you own a restaurant, a food truck, a bakery or a barbershop, do one thing fo
 **The problem (0:10)**
 What comes up? For a lot of places it's a listing with no website. No menu. Hours that might be wrong. Maybe a Facebook page nobody's posted on in a while.
 
-Here's why that matters. Most people check a restaurant online before they go. If they can't see your menu, can't tell if you're open, and can't tap to call or order, they don't dig. They pick the place that made it easy.
+Here's why that matters. Most people check a business online before they go. If they can't see your menu or services, can't tell if you're open, and can't tap to call or order, they don't dig. They pick the place that made it easy.
 
 **What we do (0:35)**
 I'm Sam, I run Cinder Revenue Company, and this is what we fix. We build you a clean website made for phones. Your menu or services, your photos, your hours, and one tap to call, order, book or get directions. We link it to your Google listing so people nearby can find you.
