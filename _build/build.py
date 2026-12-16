@@ -147,7 +147,7 @@ def footer(p):
         <li>{A("/our-family", "Our family", "Nuestra familia")}</li>
         <li>{A("/faq", "FAQ", "Preguntas frecuentes")}</li>
         <li>{A("/#club", "Birthday club", "Club de cumpleaños")}</li>
-        <li>{alt_lang}</li>
+        {"<li>" + alt_lang + "</li>" if alt_lang else ""}
       </ul></div>
     {T("p", "Macita's Restaurant &amp; Bakery · Colombian restaurant and bakery in Miami, Florida.", "Macita's Restaurant &amp; Bakery · Restaurante y panadería colombiana en Miami, Florida.", cls="legal")}
   </div>
@@ -944,8 +944,7 @@ def build_location(loc):
     p = f"/locations/{loc['slug']}"
     trail = [HOME, ("/locations", "Locations", "Ubicaciones"), (p, loc["name"], None)]
     areas = [a for a in loc["areas"] if a != "Miami"]
-    areas_en = ", ".join(areas[:-1]) + " and " + areas[-1] if len(areas) > 1 else areas[0]
-    areas_es = ", ".join(areas[:-1]) + " y " + areas[-1] if len(areas) > 1 else areas[0]
+    areas_en = areas_es = ", ".join(areas)
     order_word_en = "pickup or delivery" if loc["delivery"] else "pickup"
     order_word_es = "para recoger o a domicilio" if loc["delivery"] else "para recoger"
     qa = [
