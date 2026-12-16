@@ -1,0 +1,24 @@
+/* Referral program view. Scoped to .rf-page (a .u-page); uses the command center's u- tokens. */
+.rf-page .rf-h { font-size: 1.05rem; margin: 26px 0 10px; }
+.rf-page .rf-demo { display: flex; gap: 10px; align-items: center; margin: 0 0 14px; padding: 10px 14px; border-radius: 10px; background: #fff7e6; border: 1px solid #f3d9a4; color: #5a4310; font-size: .9rem; }
+.rf-page .rf-demo b { padding: 2px 8px; border-radius: 999px; background: #f5b83d; color: #2b1d00; font-size: .78rem; letter-spacing: .02em; text-transform: uppercase; }
+.rf-page .rf-form { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 10px; margin: 16px 0; padding: 16px; border: 1px solid var(--u-line, rgba(18,20,23,.09)); border-radius: 12px; }
+.rf-page .rf-acts { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.rf-page .rf-table td { vertical-align: middle; }
+.rf-page .rf-table .rf-lvl { display: inline-block; width: auto; height: auto; padding: 1px 7px; border-radius: 6px; background: #f1f2f4; color: #17181a; font-size: .8rem; font-weight: 600; }
+.rf-page .rf-st { display: inline-block; padding: 2px 9px; border-radius: 999px; font-size: .8rem; font-weight: 550; white-space: nowrap; }
+.rf-page .rf-st.is-pending { background: #f1f2f4; color: #4b4f56; }
+.rf-page .rf-st.is-approved { background: #eaf0ff; color: #1d4fbf; }
+.rf-page .rf-st.is-paid { background: #e7f6ec; color: #1b6b3a; }
+.rf-page .rf-row-acts { display: flex; gap: 8px; justify-content: flex-end; align-items: center; flex-wrap: wrap; }
+.rf-page .rf-pay { display: inline-flex; gap: 6px; align-items: center; }
+.rf-page .rf-list { list-style: none; padding: 0; margin: 0; }
+.rf-page .rf-list li { display: grid; grid-template-columns: minmax(220px, 1.2fr) minmax(0, 1.4fr) auto; gap: 14px; align-items: center; padding: 14px 0; border-bottom: 1px solid var(--u-line, rgba(18,20,23,.09)); }
+.rf-page .rf-who { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.rf-page .rf-who span { color: var(--u-muted, #6b6f76); font-size: .86rem; }
+.rf-page .rf-link { font-family: ui-monospace, "Geist Mono", monospace; font-size: .78rem; color: var(--u-muted, #6b6f76); overflow-wrap: anywhere; }
+.rf-page .rf-sent { display: flex; flex-wrap: wrap; gap: 6px; }
+.rf-page .rf-chip { display: inline-flex; gap: 6px; align-items: center; padding: 3px 9px; border-radius: 8px; border: 1px solid var(--u-line, rgba(18,20,23,.09)); font-size: .84rem; }
+.rf-page .rf-chip em { font-style: normal; color: var(--u-muted, #6b6f76); font-size: .78rem; }
+.rf-page .rf-earned { font-weight: 600; font-variant-numeric: tabular-nums; }
+@media (max-width: 860px) { .rf-page .rf-list li { grid-template-columns: minmax(0, 1fr); } }

@@ -2,6 +2,7 @@ import { neon } from "@neondatabase/serverless";
 import { getAllowedSession } from "@/lib/auth/server";
 import { validateAction } from "@/lib/ask";
 import { runDealHandoff, HandoffNotReady } from "@/lib/deal-handoff";
+import { commissionsOnWin } from "@/lib/referrals-run";
 import { sanitizeForLog } from "@/lib/business-audit";
 
 export const runtime = "nodejs";
@@ -77,6 +78,8 @@ export async function POST(request: Request) {
           // Won starts delivery and books *expected* receivables. It never marks anything paid.
           try { await runDealHandoff(sql, owner, String(p.dealId)); message += " Onboarding project and expected payments created."; }
           catch (e) { message += e instanceof HandoffNotReady ? ` Onboarding not started: ${e.message}` : " Onboarding could not start; open the pipeline to retry."; }
+          const ref = await commissionsOnWin(sql, owner, String(p.dealId));
+          if (ref.created) message += ` ${ref.created} referral commission${ref.created === 1 ? "" : "s"} logged.`;
         }
         return Response.json({ ok: true, message, href: "/crm/pipeline?deal=" + p.dealId });
       }

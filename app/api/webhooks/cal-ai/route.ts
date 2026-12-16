@@ -9,6 +9,7 @@ import { suggestOffer } from "@/lib/offers";
 import { offersFrom } from "@/lib/workspace";
 import { loadWorkspace } from "@/lib/workspace-data";
 import { queueBooking, cancelProspectMessages } from "@/lib/prospect-messages-run";
+import { refFromBooking } from "@/lib/referrals";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -303,6 +304,17 @@ export async function POST(request: Request) {
         // A booked call is a reply: stop any call/text sequence for this person.
         await sql`UPDATE public.contact_outreach SET status = 'meeting_booked', updated_at = now()
           WHERE owner_id = ${ownerId} AND contact_id = ${contact.id}::uuid AND status = 'active'`;
+        // A partner's link (cinderrevenue.com/book?ref=<code>) rides through Cal.com metadata. The first code wins;
+        // a later booking never re-credits someone else. Best-effort until migration 0116 is applied.
+        const ref = refFromBooking(payload);
+        if (ref) {
+          try {
+            const tagged = await sql`UPDATE public.contacts SET referral_code = ${ref}, updated_at = now()
+              WHERE id = ${contact.id}::uuid AND owner_id = ${ownerId} AND (referral_code IS NULL OR referral_code = '') RETURNING id`;
+            if (tagged.length) await sql`INSERT INTO public.contact_activities (owner_id, contact_id, channel, action, outcome, notes)
+              VALUES (${ownerId}, ${contact.id}::uuid, 'note', 'note', 'other', ${`Referred by partner code ${ref}.`})`;
+          } catch (e) { console.error("Saving the referral code failed", e instanceof Error ? e.message.slice(0, 200) : e); }
+        }
         const who = person?.company || person?.name || "";
         const dealId = await bookingToDeal(sql, ownerId, contact.id, who, uid, startsIso, trigger === "BOOKING_CREATED" || createdContact);
         const when = new Intl.DateTimeFormat("en-US", { timeZone: TZ(), weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }).format(new Date(startsIso));

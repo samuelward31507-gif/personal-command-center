@@ -25,7 +25,7 @@ const daily = [["needs-you", "Today", "sun", "/crm/needs-you"], ["call", "Call m
   ["calendar", "Calendar", "calendar", "/crm/calendar"], ["funnel", "Reports", "chart", "/crm/funnel"], ["sequences", "Sequences", "sequences", "/crm/sequences"]] as const;
 // Records: [key, label, tile glyph, href, tile color]
 const records = [["outreach", "Companies", "building", "/crm/flow", "#3b82f6"], ["pipeline", "Deals", "dollar", "/crm/pipeline", "var(--k-series-8)"],
-  ["client-success", "Clients", "check", "/crm/client-success", "var(--k-series-4)"], ["finance", "Money", "cash", "/crm/finance", "var(--k-green)"], ["partners", "Referrals", "people", "/crm/partners", "#7c3aed"]] as const;
+  ["client-success", "Clients", "check", "/crm/client-success", "var(--k-series-4)"], ["finance", "Money", "cash", "/crm/finance", "var(--k-green)"], ["partners", "Referrals", "people", "/crm/referrals", "#7c3aed"]] as const;
 // Less frequent; also reachable from Quick actions (⌘K).
 const secondary = [
   ["practice", "Practice", "mic", "/crm/practice"],
@@ -122,6 +122,7 @@ export default function CinderSidebar({ activeKey, mode, pathname = "/", onNavig
     if (key === "outreach") return pathname === "/crm" || ["/crm/flow", "/crm/leads", "/crm/preparation", "/crm/audit", "/crm/mailbox", "/crm/outbound", "/crm/outreach", "/crm/email", "/crm/linkedin", "/crm/relationships"].some(p => pathname.startsWith(p));
     if (key === "client-success") return ["/crm/client-success", "/crm/projects", "/crm/reports"].some(p => pathname.startsWith(p));
     if (key === "funnel") return ["/crm/funnel", "/crm/scoreboard", "/crm/content", "/crm/groups"].some(p => pathname.startsWith(p));
+    if (key === "partners") return pathname.startsWith("/crm/referrals") || pathname.startsWith("/crm/partners");
     if (key === "pipeline") return pathname.startsWith("/crm/pipeline") || pathname.startsWith("/crm/deals");
     if (key === "preparation") return pathname.startsWith("/crm/preparation") || pathname.startsWith("/crm/audit");
     if (href === "/crm") return false;

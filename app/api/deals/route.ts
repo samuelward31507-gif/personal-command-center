@@ -2,6 +2,7 @@ import { neon } from "@neondatabase/serverless";
 import { getAllowedSession } from "@/lib/auth/server";
 import { DEAL_STAGES } from "@/lib/offers";
 import { runDealHandoff, HandoffNotReady } from "@/lib/deal-handoff";
+import { commissionsOnWin } from "@/lib/referrals-run";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -112,6 +113,7 @@ export async function POST(request: Request) {
       RETURNING id
     `;
     const handoff = stage === "won" ? await autoHandoff(sql, user.id, String(rows[0]?.id)) : null;
+    if (stage === "won") await commissionsOnWin(sql, user.id, String(rows[0]?.id));
     return Response.json({ id: rows[0]?.id, handoff }, { status: 201 });
   } catch (error) {
     console.error("CRM deals POST failed", error);
@@ -164,6 +166,7 @@ export async function PATCH(request: Request) {
     `;
     if (!rows.length) return jsonError("Deal not found.", 404);
     const handoff = body.stage === "won" ? await autoHandoff(sql, user.id, body.id) : null;
+    if (body.stage === "won") await commissionsOnWin(sql, user.id, body.id);
     return Response.json({ ok: true, handoff });
   } catch (error) {
     console.error("CRM deals PATCH failed", error);

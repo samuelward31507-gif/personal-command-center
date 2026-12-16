@@ -12,6 +12,8 @@ const GROUPS: { tabs: [label: string, href: string, also?: string[]][] }[] = [
   { tabs: [["Sequence", "/crm/flow"], ["All prospects", "/crm"], ["Email drafts", "/crm/mailbox", ["/crm/email"]], ["Follow-ups", "/crm/relationships"], ["Find leads", "/crm/leads"], ["Research", "/crm/preparation", ["/crm/audit"]], ["Channels", "/crm/outbound", ["/crm/linkedin", "/crm/outreach"]], ["Write a message", "/crm/outreach-desk"]] },
   { tabs: [["Clients", "/crm/client-success"], ["Delivery", "/crm/projects"], ["Reports", "/crm/reports"]] },
   { tabs: [["Numbers", "/crm/funnel", ["/crm/scoreboard"]], ["Content", "/crm/content", ["/crm/groups"]]] },
+  // Dec 16: the website referral program (partner links, commissions) next to strategic business partners.
+  { tabs: [["Referral program", "/crm/referrals"], ["Business partners", "/crm/partners"]] },
 ];
 
 function matchLen(pathname: string, href: string): number {
