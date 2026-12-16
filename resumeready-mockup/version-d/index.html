@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>ResumeReady Online · Résumés prepared with AI, reviewed by a person</title>
+<meta name="description" content="Personalized résumé help for job seekers across the United States. AI-assisted preparation and a personal review. Packages from $29. Free initial consultation.">
+<style>
+@font-face{font-family:"Inter";src:url(fonts/inter.woff2) format("woff2");font-weight:100 900;font-display:swap}
+@font-face{font-family:"Serif";src:url(fonts/source-serif.woff2) format("woff2");font-weight:200 900;font-display:swap}
+:root{
+  --ink:#0A1F38;--ink-2:#46566A;--ink-3:#7A8797;
+  --bg:#FFFFFF;--panel:#F4F6F9;--line:#E3E8EE;--line-2:#D3DAE2;
+  --navy:#0B2545;--teal:#0B8086;--teal-2:#13A3A8;--teal-w:#E6F4F4;--teal-ww:#F2FAFA;
+  --sans:"Inter",system-ui,-apple-system,Segoe UI,sans-serif;--serif:"Serif",Georgia,serif;
+  --e:cubic-bezier(.2,.7,.2,1);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;scroll-padding-top:80px}
+body{font-family:var(--sans);color:var(--ink);background:var(--bg);font-size:16px;line-height:1.55;-webkit-font-smoothing:antialiased;font-feature-settings:"cv11","ss01"}
+a{color:inherit;text-decoration:none}
+.w{max-width:1240px;margin:0 auto;padding:0 32px}
+:focus-visible{outline:3px solid var(--teal-2);outline-offset:3px;border-radius:6px}
+
+/* nav */
+header{position:sticky;top:0;z-index:50;background:rgba(255,255,255,.88);backdrop-filter:saturate(1.6) blur(14px);border-bottom:1px solid var(--line)}
+.hd{height:64px;display:flex;align-items:center;justify-content:space-between}
+.logo{display:flex;align-items:center;gap:10px;font-weight:650;font-size:17px;letter-spacing:-.01em}
+.logo .mk{width:26px;height:26px;border-radius:7px;background:var(--navy);display:grid;place-items:center}
+.logo .mk svg{width:14px;height:14px}
+nav{display:flex;gap:28px;font-size:14.5px;color:var(--ink-2);font-weight:500}
+nav a:hover{color:var(--ink)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:44px;padding:0 18px;border-radius:9px;font:600 15px var(--sans);border:1px solid transparent;cursor:pointer;transition:background .2s,box-shadow .2s,transform .2s var(--e),border-color .2s;white-space:nowrap}
+.btn:active{transform:scale(.98)}
+.bp{background:var(--navy);color:#fff;box-shadow:0 1px 0 rgba(255,255,255,.15) inset,0 6px 16px -6px rgba(11,37,69,.5)}
+.bp:hover{background:#12335C}
+.bg{background:#fff;border-color:var(--line-2);color:var(--ink)}.bg:hover{border-color:var(--ink-3)}
+.bt{background:var(--teal);color:#fff}.bt:hover{background:#096C71}
+.lg{height:52px;padding:0 24px;font-size:16px;border-radius:11px}
+.menu{display:none;width:44px;height:44px;background:none;border:0;cursor:pointer}
+.menu i{display:block;width:20px;height:2px;background:var(--ink);margin:5px auto;transition:transform .3s var(--e)}
+.menu[aria-expanded=true] i:first-child{transform:translateY(3.5px) rotate(45deg)}.menu[aria-expanded=true] i:last-child{transform:translateY(-3.5px) rotate(-45deg)}
+.mnav{display:none}
+
+/* hero */
+.hero{padding:88px 0 0;text-align:center;position:relative}
+.chip{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line-2);border-radius:999px;padding:7px 14px;font-size:14px;font-weight:500;color:var(--ink-2);background:#fff}
+.chip b{color:var(--teal);font-weight:600}
+h1{font-size:clamp(46px,6.4vw,86px);line-height:1;letter-spacing:-.045em;font-weight:650;margin:26px auto 0;max-width:13ch}
+.sub{font-size:20px;color:var(--ink-2);max-width:40ch;margin:24px auto 0;line-height:1.5}
+.hero .ctas{display:flex;gap:12px;justify-content:center;margin-top:34px}
+.trust{display:flex;justify-content:center;gap:28px;margin-top:26px;font-size:14px;color:var(--ink-3)}
+.trust span{display:flex;align-items:center;gap:7px}
+.trust svg{width:15px;height:15px;color:var(--teal)}
+
+/* app window */
+.stage{margin-top:72px;padding:0 24px;position:relative}
+.stage:before{content:"";position:absolute;left:0;right:0;top:120px;bottom:0;background:var(--panel);border-top:1px solid var(--line)}
+.win{position:relative;max-width:1200px;margin:0 auto;background:#fff;border:1px solid var(--line-2);border-radius:14px 14px 0 0;box-shadow:0 40px 80px -40px rgba(10,31,56,.35),0 2px 6px rgba(10,31,56,.05);overflow:hidden;text-align:left}
+.tb{height:44px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:14px;padding:0 16px;font-size:13px;color:var(--ink-2)}
+.dots{display:flex;gap:7px}.dots i{width:11px;height:11px;border-radius:50%;background:#E3E7EC}
+.crumb{display:flex;gap:8px;align-items:center}.crumb b{color:var(--ink);font-weight:600}
+.tb .sp{flex:1}
+.pill{font-size:12px;font-weight:600;padding:4px 10px;border-radius:999px;background:var(--panel);color:var(--ink-2);display:inline-flex;gap:6px;align-items:center}
+.pill.t{background:var(--teal-w);color:var(--teal)}
+.pill i{width:7px;height:7px;border-radius:50%;background:currentColor}
+.body{display:grid;grid-template-columns:220px 1fr 330px;height:600px}
+.side{border-right:1px solid var(--line);padding:14px 12px;font-size:13.5px;background:#FBFCFD}
+.side .h{font-size:12px;color:var(--ink-3);padding:10px 10px 6px;font-weight:500}
+.side a{display:flex;justify-content:space-between;align-items:center;padding:7px 10px;border-radius:7px;color:var(--ink-2)}
+.side a.on{background:#fff;color:var(--ink);font-weight:600;box-shadow:0 0 0 1px var(--line)}
+.side a span{font-size:11.5px;color:var(--teal);font-weight:600}
+.ver{margin-top:12px;border-top:1px solid var(--line);padding-top:6px}
+.ver a{gap:9px;justify-content:flex-start}
+.ver a i{width:8px;height:8px;border-radius:50%;border:1.5px solid var(--ink-3)}
+.ver a.on i{background:var(--teal);border-color:var(--teal)}
+
+.doc{background:var(--panel);padding:28px 34px;overflow:hidden;position:relative}
+.paper{background:#fff;border:1px solid var(--line);border-radius:3px;max-width:560px;margin:0 auto;padding:40px 46px;font-family:var(--serif);font-size:13.5px;line-height:1.55;color:#2A3646;box-shadow:0 10px 30px -18px rgba(10,31,56,.3)}
+.paper .nm{font-size:28px;color:var(--ink);font-weight:550;letter-spacing:-.01em}
+.paper .rl{font-family:var(--sans);font-size:12px;color:var(--ink-3);margin-top:3px}
+.paper h5{font-family:var(--sans);font-size:10.5px;letter-spacing:.08em;color:var(--ink);font-weight:650;margin:20px 0 8px;padding-bottom:5px;border-bottom:1px solid var(--line)}
+.paper .jb{display:flex;justify-content:space-between;font-family:var(--sans);font-size:12.5px;font-weight:600;color:var(--ink)}
+.paper .jb span{font-weight:400;color:var(--ink-3)}
+.paper ul{list-style:none;margin:5px 0 10px}
+.paper li{padding-left:13px;position:relative;margin-bottom:4px}
+.paper li:before{content:"";position:absolute;left:0;top:9px;width:4px;height:4px;border-radius:50%;background:var(--ink-3)}
+.hl{background:transparent;border-radius:3px;transition:background .5s var(--e);box-shadow:0 0 0 0 transparent}
+.del{color:var(--ink-3);position:relative}
+.del:after{content:"";position:absolute;left:0;right:0;top:55%;height:1.5px;background:#C2410C;transform:scaleX(0);transform-origin:left;transition:transform .5s var(--e)}
+.ins{color:var(--teal);font-weight:650;background:var(--teal-w);border-radius:3px;padding:0 3px;opacity:0;transition:opacity .4s var(--e)}
+.anchor{display:inline-block;width:16px;height:16px;border-radius:50%;background:var(--teal);color:#fff;font:700 9.5px/16px var(--sans);text-align:center;vertical-align:1px;margin-left:4px;transform:scale(0);transition:transform .35s var(--e)}
+
+.rev{border-left:1px solid var(--line);padding:16px;font-size:13px;display:flex;flex-direction:column;gap:12px;background:#fff}
+.rev .rh{display:flex;justify-content:space-between;align-items:center;font-weight:600;font-size:13.5px}
+.rev .rh span{font-weight:500;color:var(--ink-3);font-size:12px}
+.note{border:1px solid var(--line);border-radius:10px;padding:12px 13px;opacity:.0;transform:translateY(8px);transition:opacity .45s var(--e),transform .45s var(--e),border-color .3s}
+.note .nh{display:flex;align-items:center;gap:8px;font-weight:600;color:var(--ink)}
+.note .nh .anchor{transform:scale(1);margin:0}
+.note p{color:var(--ink-2);margin-top:6px;line-height:1.45}
+.note .q{margin-top:8px;font-size:12px;color:var(--ink-3);display:flex;gap:6px;align-items:center}
+.note .q s{color:#C2410C}.note .q em{font-style:normal;color:var(--teal);font-weight:600}
+.done{margin-top:auto;border-radius:10px;background:var(--navy);color:#fff;padding:13px 14px;display:flex;justify-content:space-between;align-items:center;opacity:.35;transition:opacity .5s var(--e)}
+.done b{font-weight:600}.done span{font-size:12px;color:#A9B8CB}
+.done i{width:22px;height:22px;border-radius:50%;background:var(--teal-2);display:grid;place-items:center}
+/* states */
+.s1 .a1 .del:after,.s1 .a1 .ins{transform:scaleX(1);opacity:1}
+.s1 .a1 .anchor,.s1 .n1{transform:none;opacity:1}
+.s2 .a2 .del:after{transform:scaleX(1)}.s2 .a2 .ins{opacity:1}.s2 .a2 .anchor,.s2 .n2{transform:none;opacity:1}
+.s3 .a3 .anchor,.s3 .n3{transform:none;opacity:1}.s3 .a3 .hl{background:var(--teal-ww);box-shadow:0 0 0 3px var(--teal-ww)}
+.s4 .done{opacity:1}
+.s4 .v3{background:#fff;color:var(--ink);font-weight:600;box-shadow:0 0 0 1px var(--line)}
+.s4 .v3 i{background:var(--teal);border-color:var(--teal)}
+
+.caption{text-align:center;font-size:13px;color:var(--ink-3);padding:18px 0 0;position:relative}
+
+/* sections */
+section{padding:128px 0;position:relative}
+.eb{font-size:14px;font-weight:600;color:var(--teal);margin-bottom:14px}
+h2{font-size:clamp(36px,4.2vw,56px);line-height:1.04;letter-spacing:-.035em;font-weight:650;max-width:20ch}
+.lead{font-size:19px;color:var(--ink-2);max-width:46ch;margin-top:18px}
+.center{text-align:center}.center h2,.center .lead{margin-left:auto;margin-right:auto}
+
+/* split feature rows */
+.split{display:grid;grid-template-columns:1fr 1.15fr;gap:80px;align-items:center;margin-top:96px}
+.split.rev2 .txt{order:2}
+.txt h3{font-size:30px;letter-spacing:-.025em;line-height:1.12;font-weight:650;max-width:18ch}
+.txt p{font-size:17.5px;color:var(--ink-2);margin-top:14px;max-width:40ch}
+.txt .n{display:inline-flex;align-items:center;gap:10px;font-size:13.5px;font-weight:600;color:var(--ink-3);margin-bottom:16px}
+.txt .n b{width:26px;height:26px;border-radius:8px;background:var(--navy);color:#fff;display:grid;place-items:center;font-size:13px}
+.card{background:#fff;border:1px solid var(--line-2);border-radius:14px;box-shadow:0 30px 60px -36px rgba(10,31,56,.3);overflow:hidden}
+.frame{background:var(--panel);border-radius:20px;padding:36px;border:1px solid var(--line)}
+/* chat */
+.chat{padding:22px;display:flex;flex-direction:column;gap:10px;font-size:14.5px}
+.chat .hd2{display:flex;align-items:center;gap:10px;padding-bottom:14px;border-bottom:1px solid var(--line);margin-bottom:6px;font-weight:600}
+.chat .hd2 i{width:34px;height:34px;border-radius:50%;background:var(--navy);display:grid;place-items:center;color:#fff;font-style:normal;font-size:13px}
+.chat .hd2 span{display:block;font-size:12px;color:var(--teal);font-weight:500}
+.m{max-width:78%;padding:10px 14px;border-radius:14px;background:var(--panel);color:var(--ink)}
+.m.u{align-self:flex-end;background:var(--navy);color:#fff}
+.chat .pk{display:flex;gap:8px;flex-wrap:wrap;margin-top:4px}
+.chat .pk span{border:1px solid var(--line-2);border-radius:999px;padding:6px 12px;font-size:13px;font-weight:500}
+.chat .pk span.on{border-color:var(--teal);color:var(--teal);background:var(--teal-ww)}
+/* draft build */
+.build{padding:22px}
+.build .row{display:flex;align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid var(--line);font-size:14px}
+.build .row:last-child{border:0}
+.build .ic{width:30px;height:30px;border-radius:8px;background:var(--teal-w);color:var(--teal);display:grid;place-items:center;flex:none}
+.build .ic svg{width:15px;height:15px}
+.build .row b{font-weight:600}
+.build .row span:last-child{margin-left:auto;font-size:12.5px;color:var(--ink-3)}
+.bar{height:6px;border-radius:3px;background:var(--panel);overflow:hidden;margin:4px 0 16px}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--teal),var(--teal-2));transition:width 1.6s var(--e)}
+.in .bar i{width:100%}
+/* before-after */
+.ba{display:grid;grid-template-columns:1fr 1fr;gap:0}
+.ba>div{padding:22px;font-family:var(--serif);font-size:14px;line-height:1.55;color:#2A3646}
+.ba>div+div{border-left:1px solid var(--line);background:var(--teal-ww)}
+.ba small{display:block;font-family:var(--sans);font-size:12px;font-weight:600;color:var(--ink-3);margin-bottom:10px}
+.ba>div+div small{color:var(--teal)}
+.ba p{margin-bottom:10px}
+.stamp{display:flex;justify-content:space-between;align-items:center;padding:14px 22px;border-top:1px solid var(--line);font-size:13.5px}
+.stamp b{display:flex;align-items:center;gap:8px;color:var(--teal)}
+
+/* pricing */
+.pricing{background:var(--panel);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.plans{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:56px;align-items:stretch}
+.plan{background:#fff;border:1px solid var(--line-2);border-radius:16px;padding:28px;display:flex;flex-direction:column}
+.plan .pn{font-weight:650;font-size:18px}
+.plan .pd{color:var(--ink-3);font-size:14.5px;margin-top:2px}
+.plan .pr{font-size:52px;font-weight:650;letter-spacing:-.04em;margin:22px 0 4px;line-height:1}
+.plan .pr sup{font-size:22px;vertical-align:22px;margin-right:2px;font-weight:600}
+.plan .once{font-size:13px;color:var(--ink-3)}
+.plan ul{list-style:none;margin:22px 0 26px;display:grid;gap:10px;font-size:14.5px}
+.plan li{display:flex;gap:10px;align-items:flex-start}
+.plan li svg{width:16px;height:16px;flex:none;margin-top:3px;color:var(--teal)}
+.plan li.x{color:var(--ink-3)}.plan li.x svg{color:var(--line-2)}
+.plan .btn{margin-top:auto;width:100%}
+.plan.hi{background:var(--navy);color:#fff;border-color:var(--navy);box-shadow:0 30px 60px -30px rgba(11,37,69,.6);position:relative}
+.plan.hi .pd,.plan.hi .once{color:#A9B8CB}.plan.hi li svg{color:var(--teal-2)}.plan.hi li.x{color:#6F829A}
+.plan .tag{position:absolute;top:24px;right:24px;font-size:12px;font-weight:600;background:rgba(19,163,168,.18);color:#7FE0E2;padding:4px 10px;border-radius:999px}
+.kit{margin-top:16px;background:#fff;border:1px solid var(--line-2);border-radius:16px;padding:22px 28px;display:grid;grid-template-columns:auto 1fr auto auto;gap:24px;align-items:center}
+.kit .ki{width:46px;height:46px;border-radius:12px;background:var(--teal-w);color:var(--teal);display:grid;place-items:center}
+.kit .ki svg{width:22px;height:22px}
+.kit h3{font-size:17px;font-weight:650}.kit p{color:var(--ink-2);font-size:14.5px}
+.kit .pr{font-size:30px;font-weight:650;letter-spacing:-.03em}
+.note2{text-align:center;color:var(--ink-3);font-size:14.5px;margin-top:26px}.note2 a{color:var(--ink);font-weight:600;border-bottom:1px solid var(--line-2)}
+
+/* who */
+.who{display:grid;grid-template-columns:repeat(4,1fr);gap:0;margin-top:56px;border:1px solid var(--line-2);border-radius:16px;overflow:hidden}
+.who div{padding:28px 24px;border-right:1px solid var(--line)}
+.who div:last-child{border:0}
+.who b{display:block;font-size:17px;font-weight:650;margin-bottom:8px}
+.who p{color:var(--ink-2);font-size:15px}
+.who .ico{width:36px;height:36px;border-radius:10px;background:var(--panel);display:grid;place-items:center;margin-bottom:18px;color:var(--navy)}
+.who .ico svg{width:18px;height:18px}
+
+/* faq */
+.fq{display:grid;grid-template-columns:1fr 1.5fr;gap:80px}
+details{border-bottom:1px solid var(--line)}
+details:first-of-type{border-top:1px solid var(--line)}
+summary{list-style:none;cursor:pointer;padding:22px 0;font-weight:600;font-size:17px;display:flex;justify-content:space-between;gap:16px}
+summary::-webkit-details-marker{display:none}
+summary:after{content:"";width:12px;height:12px;flex:none;margin-top:6px;border-right:2px solid var(--ink-3);border-bottom:2px solid var(--ink-3);transform:rotate(45deg);transition:transform .3s var(--e)}
+details[open] summary:after{transform:rotate(-135deg)}
+details p{color:var(--ink-2);padding:0 40px 24px 0;font-size:16px}
+
+/* closing */
+.end{background:var(--navy);color:#fff;border-radius:24px;padding:88px 64px;display:grid;grid-template-columns:1.2fr 1fr;gap:48px;align-items:center;overflow:hidden;position:relative}
+.end h2{color:#fff;max-width:14ch}
+.end p{color:#A9B8CB;font-size:18px;margin-top:16px}
+.end .ctas{display:flex;gap:12px;margin-top:30px}
+.end .bg{background:transparent;color:#fff;border-color:#2C4A70}
+.end .bt{box-shadow:0 10px 30px -10px rgba(19,163,168,.6)}
+.end .mini{background:#fff;border-radius:12px;padding:28px 30px;color:#2A3646;font-family:var(--serif);font-size:13px;transform:rotate(2deg);box-shadow:0 30px 60px rgba(0,0,0,.35)}
+.end .mini .nm{font-size:22px;color:var(--ink)}
+.end .mini i{display:block;height:6px;border-radius:3px;background:#E4E9EF;margin:8px 0}
+.end .mini i.t{background:var(--teal-w)}
+.end .mini .st{display:inline-flex;gap:6px;align-items:center;margin-top:14px;font:600 12px var(--sans);color:var(--teal);border:1.5px solid var(--teal);border-radius:6px;padding:4px 9px;transform:rotate(-3deg)}
+
+footer{padding:56px 0 48px;font-size:14px;color:var(--ink-3)}
+footer .w{display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap}
+footer nav{font-size:14px}
+.sticky{display:none}
+
+.rv{opacity:0;transform:translateY(18px);transition:opacity .8s var(--e),transform .8s var(--e)}
+.rv.in{opacity:1;transform:none}
+
+@media(max-width:1080px){
+  .body{grid-template-columns:1fr 300px}.side{display:none}
+  .split{grid-template-columns:1fr;gap:40px}.split.rev2 .txt{order:0}
+  .who{grid-template-columns:1fr 1fr}.who div:nth-child(2){border-right:0}.who div:nth-child(-n+2){border-bottom:1px solid var(--line)}
+  .end{grid-template-columns:1fr;padding:64px 40px}
+}
+@media(max-width:860px){
+  nav,.hd>.btn{display:none}.menu{display:block}
+  .mnav{display:grid;max-height:0;overflow:hidden;transition:max-height .4s var(--e);background:#fff}
+  .mnav.open{max-height:320px;border-top:1px solid var(--line)}
+  .mnav a{padding:15px 24px;font-weight:600;border-bottom:1px solid var(--line)}
+  .body{grid-template-columns:1fr;height:auto}.rev{border-left:0;border-top:1px solid var(--line)}
+  .doc{padding:20px 14px}
+  .paper{padding:26px 22px;font-size:12.5px}
+  .plans{grid-template-columns:1fr}
+  .kit{grid-template-columns:auto 1fr;}.kit .pr{grid-column:1}.kit .btn{grid-column:2;justify-self:end}
+  .fq{grid-template-columns:1fr;gap:28px}
+  section{padding:88px 0}
+}
+@media(max-width:600px){
+  .w{padding:0 20px}
+  .hero{padding-top:52px}
+  .sub{font-size:18px}
+  .hero .ctas{flex-direction:column-reverse;padding:0 4px}.hero .ctas .btn{width:100%}
+  .trust{flex-direction:column;gap:8px;align-items:center}
+  .stage{padding:0 10px;margin-top:48px}
+  .tb .crumb span,.tb .pill:not(.t){display:none}
+  .who{grid-template-columns:1fr}.who div{border-right:0!important;border-bottom:1px solid var(--line)}
+  .ba{grid-template-columns:1fr}.ba>div+div{border-left:0;border-top:1px solid var(--line)}
+  .frame{padding:14px;border-radius:16px}
+  .end{padding:52px 24px;border-radius:18px}.end .ctas{flex-direction:column}.end .mini{display:none}
+  .sticky{display:flex;position:fixed;left:12px;right:12px;bottom:12px;z-index:60;transform:translateY(130%);transition:transform .4s var(--e)}
+  .sticky.show{transform:none}.sticky .btn{flex:1;height:54px;border-radius:12px}
+  footer{padding-bottom:100px}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}.rv{opacity:1;transform:none}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute"><defs>
+<symbol id="ck" viewBox="0 0 16 16"><path d="M3.5 8.5l3 3 6-7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="mn" viewBox="0 0 16 16"><path d="M4 8h8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+</defs></svg>
+
+<header id="top">
+  <div class="w hd">
+    <a href="#top" class="logo"><span class="mk"><svg viewBox="0 0 16 16"><use href="#ck" style="color:#fff"/></svg></span>ResumeReady</a>
+    <nav aria-label="Main"><a href="#how">How it works</a><a href="#packages">Packages</a><a href="#who">Who it's for</a><a href="#faq">FAQ</a></nav>
+    <a href="#" class="btn bp">Book a free consultation</a>
+    <button class="menu" id="menu" aria-label="Open menu" aria-expanded="false" aria-controls="mnav"><i></i><i></i></button>
+  </div>
+  <div class="mnav" id="mnav"><a href="#how">How it works</a><a href="#packages">Packages</a><a href="#who">Who it's for</a><a href="#faq">FAQ</a></div>
+</header>
+
+<main>
+<section class="hero" style="padding-bottom:0">
+  <div class="w">
+    <a href="#" class="chip">The first consultation is <b>free</b> &rsaquo;</a>
+    <h1>A résumé that does you justice.</h1>
+    <p class="sub">Prepared with AI, then read and refined by a person, so it presents your experience professionally and with confidence.</p>
+    <div class="ctas"><a href="#packages" class="btn bg lg">See packages</a><a href="#" class="btn bp lg">Book a free consultation</a></div>
+    <div class="trust">
+      <span><svg><use href="#ck"/></svg>Packages from $29</span>
+      <span><svg><use href="#ck"/></svg>Personal review on every résumé</span>
+      <span><svg><use href="#ck"/></svg>Serving job seekers nationwide</span>
+    </div>
+  </div>
+
+  <div class="stage">
+    <div class="win" id="win" aria-label="Illustration: a résumé draft being reviewed">
+      <div class="tb">
+        <div class="dots"><i></i><i></i><i></i></div>
+        <div class="crumb"><span>ResumeReady</span><span>/</span><b>Jordan's résumé</b></div>
+        <div class="sp"></div>
+        <span class="pill">Career Plus</span>
+        <span class="pill t" id="stat"><i></i><span id="statT">In review</span></span>
+      </div>
+      <div class="body">
+        <aside class="side">
+          <div class="h">Sections</div>
+          <a>Contact</a><a>Summary <span>1</span></a><a class="on">Experience <span>2</span></a><a>Skills</a><a>Cover letter</a>
+          <div class="ver"><div class="h">Versions</div>
+            <a><i></i>Consultation notes</a><a class="on"><i></i>AI-assisted draft</a><a class="v3"><i></i>Personally reviewed</a>
+          </div>
+        </aside>
+        <div class="doc">
+          <div class="paper">
+            <div class="nm">Jordan Avery</div>
+            <div class="rl">Operations Coordinator · Sample résumé</div>
+            <h5>SUMMARY</h5>
+            <p class="a3"><span class="hl">Organized operations coordinator who keeps teams scheduled, vendors on track and leaders informed.</span><span class="anchor">3</span></p>
+            <h5>EXPERIENCE</h5>
+            <div class="jb">Operations Coordinator <span>2021 – Present</span></div>
+            <ul>
+              <li class="a1"><span class="del">Responsible for</span> <span class="ins">Ran</span> weekly scheduling for a 40-person team<span class="anchor">1</span></li>
+              <li class="a2"><span class="del">Helped with</span> <span class="ins">Rebuilt</span> the vendor onboarding checklist<span class="anchor">2</span></li>
+              <li>Prepared monthly reports for leadership</li>
+            </ul>
+            <div class="jb">Administrative Assistant <span>2018 – 2021</span></div>
+            <ul><li>Managed calendars and travel for three managers</li><li>Kept office supplies and invoices organized</li></ul>
+            <h5>SKILLS</h5>
+            <p style="font-family:var(--sans);font-size:12px">Scheduling · Vendor relations · Reporting · Excel</p>
+          </div>
+        </div>
+        <aside class="rev">
+          <div class="rh">Reviewer notes <span>Personal review</span></div>
+          <div class="note n1"><div class="nh"><span class="anchor">1</span>Lead with the action</div><p>"Responsible for" describes the job. Say what you did.</p><div class="q"><s>Responsible for</s> → <em>Ran</em></div></div>
+          <div class="note n2"><div class="nh"><span class="anchor">2</span>Show ownership</div><p>You built this, so the line should say so.</p><div class="q"><s>Helped with</s> → <em>Rebuilt</em></div></div>
+          <div class="note n3"><div class="nh"><span class="anchor">3</span>Summary reads clearly</div><p>Matches the operations roles you're targeting. Kept as is.</p></div>
+          <div class="done"><div><b>Ready to send</b><br><span>Reviewed by a person</span></div><i><svg width="12" height="12" style="color:#fff"><use href="#ck"/></svg></i></div>
+        </aside>
+      </div>
+    </div>
+    <p class="caption">Illustration with a sample résumé. Every package includes AI-assisted preparation and a personal review.</p>
+  </div>
+</section>
+
+<section id="how">
+  <div class="w">
+    <div class="eb">How it works</div>
+    <h2 class="rv">From a quick conversation to a résumé you're proud to send.</h2>
+    <p class="lead rv">AI keeps the preparation fast and affordable. A person makes sure it reads like you.</p>
+
+    <div class="split rv">
+      <div class="txt"><div class="n"><b>1</b>Free consultation</div><h3>Start with a conversation, not a form.</h3><p>Talk through your background and the roles you want, ask anything, and choose the package that fits. The initial consultation is free.</p></div>
+      <div class="frame"><div class="card chat">
+        <div class="hd2"><i>RR</i><div>ResumeReady<span>Free consultation</span></div></div>
+        <div class="m">What kind of role are you going for next?</div>
+        <div class="m u">Operations, ideally remote. I've been a coordinator for three years.</div>
+        <div class="m">Got it. Do you need a cover letter or LinkedIn help too?</div>
+        <div class="pk"><span>Essential</span><span class="on">Career Plus</span><span>Career Complete</span></div>
+      </div></div>
+    </div>
+
+    <div class="split rev2 rv">
+      <div class="txt"><div class="n"><b>2</b>AI-assisted preparation</div><h3>A clean, professional draft, without the blank page.</h3><p>Your experience is organized into a clear structure, with the wording and layout handled for you.</p></div>
+      <div class="frame"><div class="card build">
+        <div style="display:flex;justify-content:space-between;font-size:14px;font-weight:600"><span>Preparing your draft</span><span style="color:var(--teal)">Draft ready</span></div>
+        <div class="bar"><i></i></div>
+        <div class="row"><span class="ic"><svg><use href="#ck"/></svg></span><b>Experience organized</b><span>2 roles</span></div>
+        <div class="row"><span class="ic"><svg><use href="#ck"/></svg></span><b>Summary written</b><span>Operations focus</span></div>
+        <div class="row"><span class="ic"><svg><use href="#ck"/></svg></span><b>Skills grouped</b><span>4 skills</span></div>
+        <div class="row"><span class="ic"><svg><use href="#ck"/></svg></span><b>Cover letter drafted</b><span>Career Plus</span></div>
+      </div></div>
+    </div>
+
+    <div class="split rv">
+      <div class="txt"><div class="n"><b>3</b>Personal review</div><h3>Then a person reads every line.</h3><p>Before it's yours, your résumé is personally reviewed, so it reads clearly and presents your experience with confidence.</p></div>
+      <div class="frame"><div class="card">
+        <div class="ba">
+          <div><small>AI-assisted draft</small><p>Responsible for weekly scheduling for a 40-person team.</p><p>Helped with the vendor onboarding checklist.</p></div>
+          <div><small>After personal review</small><p>Ran weekly scheduling for a 40-person team.</p><p>Rebuilt the vendor onboarding checklist.</p></div>
+        </div>
+        <div class="stamp"><span style="color:var(--ink-3)">Sample résumé</span><b><svg width="15" height="15"><use href="#ck"/></svg>Personally reviewed</b></div>
+      </div></div>
+    </div>
+  </div>
+</section>
+
+<section class="pricing" id="packages">
+  <div class="w center">
+    <div class="eb">Packages</div>
+    <h2 class="rv">Clear prices. Pick what you need.</h2>
+    <p class="lead rv">Every résumé package includes AI-assisted preparation and a personal review.</p>
+  </div>
+  <div class="w">
+    <div class="plans">
+      <div class="plan rv"><div class="pn">Essential</div><div class="pd">A professional résumé</div><div class="pr"><sup>$</sup>29</div>
+        <ul><li><svg><use href="#ck"/></svg>Professional résumé</li><li><svg><use href="#ck"/></svg>AI-assisted preparation</li><li><svg><use href="#ck"/></svg>Personal review</li><li class="x"><svg><use href="#mn"/></svg>Cover letter</li><li class="x"><svg><use href="#mn"/></svg>LinkedIn profile assistance</li></ul>
+        <a href="#" class="btn bg">Choose Essential</a></div>
+      <div class="plan hi rv"><span class="tag">Résumé + cover letter</span><div class="pn">Career Plus</div><div class="pd">For applying with a cover letter</div><div class="pr"><sup>$</sup>49</div>
+        <ul><li><svg><use href="#ck"/></svg>Professional résumé</li><li><svg><use href="#ck"/></svg>Cover letter</li><li><svg><use href="#ck"/></svg>AI-assisted preparation</li><li><svg><use href="#ck"/></svg>Personal review</li><li class="x"><svg><use href="#mn"/></svg>LinkedIn profile assistance</li></ul>
+        <a href="#" class="btn bt">Choose Career Plus</a></div>
+      <div class="plan rv"><div class="pn">Career Complete</div><div class="pd">Résumé, letter and LinkedIn</div><div class="pr"><sup>$</sup>69</div>
+        <ul><li><svg><use href="#ck"/></svg>Professional résumé</li><li><svg><use href="#ck"/></svg>Cover letter</li><li><svg><use href="#ck"/></svg>LinkedIn profile assistance</li><li><svg><use href="#ck"/></svg>AI-assisted preparation</li><li><svg><use href="#ck"/></svg>Personal review</li></ul>
+        <a href="#" class="btn bg">Choose Career Complete</a></div>
+    </div>
+    <div class="kit rv">
+      <div class="ki"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg></div>
+      <div><h3>Prefer to do it yourself? Job Seeker Starter Kit</h3><p>DIY templates, a career guide and an application tracker.</p></div>
+      <div class="pr">$9.99</div><a href="#" class="btn bp">Get the Starter Kit</a>
+    </div>
+    <p class="note2 rv">Not sure which one fits? <a href="#">Book a free consultation</a> and talk it through first.</p>
+  </div>
+</section>
+
+<section id="who">
+  <div class="w">
+    <div class="eb">Who it's for</div>
+    <h2 class="rv">Wherever you are in your search.</h2>
+    <div class="who rv">
+      <div><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 3l9 5-9 5-9-5 9-5z"/><path d="M7 10.5V16c3 2 7 2 10 0v-5.5"/></svg></span><b>Starting out</b><p>Turn school, part-time work and early experience into a résumé that looks professional from day one.</p></div>
+      <div><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h14M13 6l6 6-6 6"/></svg></span><b>Changing direction</b><p>Present the experience you already have in a way that fits where you want to go next.</p></div>
+      <div><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 1 0 3-6.2"/><path d="M4 4v4h4"/></svg></span><b>Coming back</b><p>Return to the job market with a résumé that's current, organized and confident.</p></div>
+      <div><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M6 11l6-6 6 6"/></svg></span><b>Moving up</b><p>Refresh a résumé that hasn't kept up with you, and add a cover letter or LinkedIn help.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="faq" style="padding-top:40px">
+  <div class="w fq">
+    <div><div class="eb">FAQ</div><h2 class="rv">Questions, answered.</h2><p class="lead rv">Still unsure? The initial consultation is free.</p></div>
+    <div class="rv">
+      <details open><summary>What's included in each package?</summary><p>Essential ($29) is a professional résumé. Career Plus ($49) adds a cover letter. Career Complete ($69) adds a cover letter and LinkedIn profile assistance. The Job Seeker Starter Kit ($9.99) is a do-it-yourself option with templates, a career guide and an application tracker.</p></details>
+      <details><summary>How do AI assistance and personal review work together?</summary><p>AI helps organize your experience into a clean, professional draft. Then a person reviews it, so it reads clearly and presents your experience with confidence.</p></details>
+      <details><summary>Is the consultation really free?</summary><p>Yes. The initial consultation is free. Use it to talk through your goals and choose a package.</p></details>
+      <details><summary>I'm not in Texas. Can you still help?</summary><p>Yes. ResumeReady Online is based in Texas and helps job seekers across the United States.</p></details>
+      <details><summary>What if I'd rather write my résumé myself?</summary><p>The Job Seeker Starter Kit ($9.99) gives you DIY templates, a career guide and an application tracker.</p></details>
+    </div>
+  </div>
+</section>
+
+<section style="padding-top:24px">
+  <div class="w">
+    <div class="end rv">
+      <div>
+        <h2>Ready to put your best experience forward?</h2>
+        <p>Start with a free consultation, or pick a package when you're ready.</p>
+        <div class="ctas"><a href="#" class="btn bt lg">Book a free consultation</a><a href="#packages" class="btn bg lg">See packages</a></div>
+      </div>
+      <div class="mini"><div class="nm">Jordan Avery</div><div style="font:12px var(--sans);color:var(--ink-3)">Operations Coordinator · Sample</div><i style="width:90%;margin-top:16px"></i><i class="t" style="width:78%"></i><i style="width:84%"></i><i class="t" style="width:66%"></i><i style="width:72%"></i><span class="st"><svg width="13" height="13"><use href="#ck"/></svg>Personally reviewed</span></div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer><div class="w">
+  <a href="#top" class="logo"><span class="mk"><svg viewBox="0 0 16 16"><use href="#ck" style="color:#fff"/></svg></span>ResumeReady Online</a>
+  <span>Texas-based, serving job seekers nationwide</span>
+  <span>© 2026 ResumeReady Online</span>
+</div></footer>
+
+<div class="sticky" id="sticky"><a href="#" class="btn bp">Book a free consultation</a></div>
+
+<script>
+(function(){
+  var st=document.getElementById('sticky'),hero=document.querySelector('.hero');
+  addEventListener('scroll',function(){st.classList.toggle('show',scrollY>hero.offsetHeight*.55)},{passive:true});
+  var m=document.getElementById('menu'),n=document.getElementById('mnav');
+  m.addEventListener('click',function(){var o=n.classList.toggle('open');m.setAttribute('aria-expanded',o);m.setAttribute('aria-label',o?'Close menu':'Open menu')});
+  n.addEventListener('click',function(e){if(e.target.tagName==='A'){n.classList.remove('open');m.setAttribute('aria-expanded',false)}});
+  // hero: one orchestrated review sequence
+  var w=document.getElementById('win'),t=document.getElementById('statT');
+  var reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function fin(){w.className='win s1 s2 s3 s4';t.textContent='Reviewed'}
+  if(reduce){fin()}else{
+    [[700,'s1'],[1700,'s2'],[2700,'s3'],[3700,'s4']].forEach(function(p){setTimeout(function(){w.classList.add(p[1]);if(p[1]==='s4')t.textContent='Reviewed'},p[0])});
+  }
+  if('IntersectionObserver' in window){
+    var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}})},{rootMargin:'0px 0px -10% 0px'});
+    document.querySelectorAll('.rv').forEach(function(el){io.observe(el)});
+  }else document.querySelectorAll('.rv').forEach(function(el){el.classList.add('in')});
+})();
+</script>
+</body>
+</html>
