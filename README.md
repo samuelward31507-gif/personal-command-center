@@ -13,7 +13,10 @@ python3 _build/build.py
 
 Generates every page (`index.html`, `*/index.html`, `es/**`), `404.html`, `assets/site.css`, WebP images in `photos/w/`,
 Open Graph cards in `og/`, `sitemap.xml`, `robots.txt`, `llms.txt` and `humans.txt`.
-Facts live in `_build/data.py`. Add only facts Macita's has confirmed: no invented prices, years, reviews or dishes.
+Facts live in `_build/data.py`, taken from the researched fact sheet `_source/macitas-facts.md` (Dec 16, 2026; source link for every item).
+The fact sheet is the only source of truth: no invented prices, years, founders, stats, offers or reviews. Menu prices come from the SwipeBy online-ordering menus.
+The build fails if banned claims reappear (birthday club, wholesale, coladas, "every morning", same-day callbacks, catering quotes).
+Old `/wholesale` and `/catering` URLs 301-redirect (see `vercel.json`); party and holiday orders live at `/holiday-orders`.
 Shared design: `_build/original.css` (unchanged styles from the original page) + `_build/additions.css`; behavior in `assets/site.js`.
 
 ## Moving to macitasrestaurants.com

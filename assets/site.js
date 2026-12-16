@@ -65,6 +65,21 @@
   var lb=document.getElementById('lang');
   lb.addEventListener('click',function(){document.body.classList.add('swap');setTimeout(function(){document.body.classList.remove('swap');status()},180)},true);
 
+  // menu chips: highlight the section in view and keep its chip visible
+  var mj=document.getElementById('mjump');
+  if(mj && 'IntersectionObserver' in window){
+    var row=mj.querySelector('.jrow'), chips={};
+    mj.querySelectorAll('a').forEach(function(a){chips[a.getAttribute('href').slice(1)]=a});
+    var spy=new IntersectionObserver(function(es){es.forEach(function(e){
+      if(!e.isIntersecting) return;
+      var c=chips[e.target.id]; if(!c) return;
+      mj.querySelectorAll('a.on').forEach(function(x){x.classList.remove('on')});
+      c.classList.add('on');
+      try{row.scrollTo({left:c.offsetLeft-row.clientWidth/2+c.clientWidth/2,behavior:'smooth'})}catch(err){row.scrollLeft=c.offsetLeft}
+    })},{rootMargin:'-150px 0px -55% 0px'});
+    document.querySelectorAll('section.mgroup').forEach(function(s){spy.observe(s)});
+  }
+
   var sh=document.getElementById('sheet'),last;
   function openS(e){e.preventDefault();last=e.currentTarget;sh.hidden=false;document.body.classList.add('lock');status();sh.querySelector('.sheet-x').focus()}
   function closeS(){sh.hidden=true;document.body.classList.remove('lock');last&&last.focus()}

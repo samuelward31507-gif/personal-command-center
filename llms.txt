@@ -1,40 +1,197 @@
 # Macita's Restaurant & Bakery
 
-> Colombian restaurant and bakery in Miami, Florida, with two locations: Kendall and Cutler Bay. Handmade Colombian empanadas (made by hand every morning), Colombian breakfast, bandeja paisa, seafood cazuela, chicharrón, picada, patacones, pandebono, buñuelos, Colombian coffee and coladas. Catering, wholesale empanadas and a birthday club. Site in English and Spanish.
+> Colombian restaurant and bakery in Miami, Florida, with two locations: Kendall and Cutler Bay. Colombian breakfast, soups, fish and seafood, bandeja paisa, steaks, fresh juices and desserts, plus empanadas, pandebono and buñuelos from the bakery. Online ordering at both locations (Cutler Bay: pickup or delivery; Kendall: pickup). $11 weekday lunch specials. Site in English and Spanish.
 
-Note: this is a concept site (https://macitas-concept.vercel.app). The business's own domain is macitasrestaurants.com.
+Note: this is a concept site (https://macitas-concept.vercel.app). The business's own domain is macitasrestaurants.com. Facts come from Macita's website, online ordering menus, Instagram, Google and Yelp, collected Dec 16, 2026.
 
 ## Locations
 
-- Macita's Restaurant & Bakery (Kendall): 14685 SW 104th St, Miami, FL 33186. Phone (786) 372-6409. Pickup orders by phone.
+- Macita's Restaurant & Bakery (Kendall): 14685 SW 104th St, Miami, FL 33186. Phone (786) 372-6409. Online ordering (pickup): https://weborder.swipeby.ai/macitaskendall. Google rating 4.1 from 1,227 reviews (Dec 2026).
   - Mon to Thu: 7:30 AM – 9:00 PM
   - Fri & Sat: 7:30 AM – 9:30 PM
   - Sunday: 8:00 AM – 9:00 PM
-  - Nearby: Kendall, The Hammocks
-- Macita's Restaurant & Bakery (Cutler Bay): 18533 S Dixie Hwy, Miami, FL 33157. Phone (786) 460-4775. Pickup or delivery orders by phone.
+- Macita's Restaurant & Bakery (Cutler Bay): 18533 S Dixie Hwy, Miami, FL 33157. Phone (786) 460-4775. Online ordering (pickup or delivery): https://weborder.swipeby.ai/macitasus1. Google rating 4.1 from 2,297 reviews (Dec 2026).
   - Mon to Thu: 7:30 AM – 9:00 PM
   - Fri & Sat: 7:30 AM – 10:00 PM
   - Sunday: 8:00 AM – 9:00 PM
-  - Nearby: Cutler Bay, Palmetto Bay, Perrine
 
-## Services
+Breakfast menu: weekdays 7:30–11:30 AM, Saturday 7:30 AM–12 PM, Sunday 8 AM–12 PM.
 
-- Ordering: call either location; the order is ready on arrival.
-- Catering: empanada trays, picadas, party platters, cakes and party trays to order; birthdays, office lunches, baptisms, match days; same-day callback.
-- Wholesale: empanadas for cafés, bakeries, markets and restaurants around Miami; free sample box delivered.
-- Birthday club: free empanada on your birthday, weekly special by text (up to 4 texts a month, reply STOP to cancel).
-- Instagram: https://www.instagram.com/macitasrestaurant/
+## Lunch specials
+
+$11, Monday to Friday, 11:30 AM – 2:30 PM (one Macita's post says 11:00 AM; check with your location). Weekly rotation as posted on Instagram:
+- Kendall: Monday: Carne en salsa de champiñones, Fettuccine con pollo empanizado, Sopa de lenteja; Tuesday: Pollo hawaiano, Fajitas de carne, Crema de pescado; Wednesday: Plato paisa, Pollo en salsa de champiñones, Sopa de albóndigas; Thursday: Sobrebarriga a la criolla, Lomo encebollado, Sopa de vegetales; Friday: Pescado empanizado, Macitas de cerdo, Sopa de plátano
+- Cutler Bay: Monday: Carne al horno, Pollo champiñones, Sopa de lentejas; Tuesday: Pescado a la plancha, Arroz con pollo, Crema de pescado; Wednesday: Pollo empanizado, Lomo saltado, Sopa campesina; Thursday: Pollo al curry, Lomo a la plancha, Sopa de plátano; Friday: Penne pasta con carne, Pescado a la romana, Sopa de garbanzos
+
+## Menu (Prices from Macita's online ordering, Dec 2026)
+
+### Breakfast
+Breakfast menu: weekdays 7:30–11:30 AM, Saturday 7:30 AM–12 PM, Sunday 8 AM–12 PM.
+
+- Desayuno Americano: $11.25. Two fried or scrambled eggs with ham, bacon or sausage, French fries or house potatoes, and pancakes.
+- Desayuno Special: $10.30. Two fried or scrambled eggs with ham, bacon or sausage, French fries or house potatoes, coffee with milk and toast.
+
+### Colombian Breakfast
+Breakfast hours. Every plate comes with arepa, cheese and chocolate or coffee.
+
+- Carne Asada con Hogao: $19.99. Grilled steak with tomato and onion sauce.
+- Lomo de Cerdo a la Plancha: Kendall $14.95 · Cutler Bay $11.95. Grilled pork loin with tomato and onion sauce.
+- Calentado con Chorizo: $11.95. Colombian sausage with a mix of rice and red beans.
+- Calentado con Carne o Lomo: $18.99. Grilled steak or pork loin with a mix of rice and red beans.
+- Calentado con Huevos Pericos: $13.50. Scrambled eggs with tomato and onions, and red beans mixed with rice.
+- Calentado con Chicharrón: $12.35. Pork rinds with a mix of rice and red beans.
+- Calentado con Morcilla: $11.95. Blood sausage with a mix of rice and red beans.
+- Macitas Super Calentado: $21.99. Calentado with steak, pork loin, pork rinds, Colombian sausage, blood sausage and scrambled eggs with tomato and onions. At Kendall, choose 2.
+- Huevos Pericos: $10.45. Scrambled eggs with tomato and onions.
+- Huevos Pericos con Arroz: $11.25. Scrambled eggs with tomato, onions and rice.
+
+### Omelets
+Breakfast hours. Stuffed omelets.
+
+- Omelete Paisa: $13.95. Tomato, onions, Colombian sausage, pork rinds, house potatoes and American cheese. With toast and chocolate or coffee.
+- Omelete Macita: Kendall $14.45 · Cutler Bay $15.45. Steak, pork rinds, hogao, sausage, house potatoes and American cheese. With toast and chocolate or coffee.
+- Prepare su Propio Omelete: Kendall $14.45 · Cutler Bay $13.95. Make your own: 1 side (bacon, ham or sausage) and 3 ingredients (onion, tomato, green pepper, red pepper, mushrooms).
+
+### Soups
+Served with a side of rice or salad.
+
+- Sancocho de Costilla de Res: $18.95. Beef rib soup.
+- Sancocho de Carne de Res: $16.99. Beef soup.
+- Sopa de Pollo: $11.99. Chicken soup.
+- Sopa de Mondongo: $16.25 (Sat & Sun). Tripe soup.
+- Sancocho de Gallina: $18.95 (Sundays). Big hen soup.
+- Ajiaco: $16.99 (Sundays; Kendall only)
+
+### Fish & Seafood
+From the lunch and dinner menu.
+
+- Sopón Marinero: $23.95. Seafood soup, with 3 sides.
+- Cazuela de Mariscos: $23.95. Seafood casserole, with 3 sides.
+- Mojarra Frita: $23.75. Fried porgy, with 3 sides.
+- Filete a la Marinera: $23.95. Fish fillet in seafood sauce, with 3 sides.
+- Arroz con Mariscos: Kendall $22.95 · Cutler Bay $23.95. Seafood rice, with 2 sides.
+- Arroz con Camarones: $19.99. Shrimp with rice, with 2 sides.
+- Camarones al Ajillo: $20.95. Shrimp in garlic sauce, with 3 sides.
+- Salmón a la Plancha: $20.95. 8 oz grilled salmon, with 3 sides.
+- Salmón con Camarones al Ajillo: Kendall $24.95 · Cutler Bay $23.95. Salmon with shrimp in garlic sauce, with 3 sides.
+
+### Breaded Meats
+Served with 3 sides.
+
+- Chuleta de Cerdo: $19.99. Breaded pork loin.
+- Chuleta de Pollo: $19.99. Breaded chicken breast.
+- Pescado Empanizado: $19.99. Breaded fish.
+
+### House Specialties
+Bandeja paisa, steaks, grilled plates and fried snapper.
+
+- Bandeja Paisa con Carne Asada: Kendall $25.99 · Cutler Bay $26.95. Grilled steak with sausage, pork rind, rice, sweet plantains, fried egg, arepita and red beans.
+- Bandeja Paisa con Carne Molida: Kendall $25.99 · Cutler Bay $26.95. Ground beef with sausage, pork rind, rice, sweet plantains, fried egg, arepita and red beans.
+- Cazuela Paisa: $19.95. Red bean casserole with maduros, chorizo, chicharrón and tomato and onion sauce. With rice, arepita and 3 sides.
+- Carne Asada: $24.99. Grilled flap steak, with 3 sides.
+- Bistec a Caballo: $28.99. Grilled flap steak with fried eggs and sauce, with 3 sides.
+- Pollo a la Plancha: Kendall $18.99 · Cutler Bay $20.95. Grilled chicken with grilled onions, with 3 sides.
+- Pollo en Salsa de Champiñones: Kendall $20.99 · Cutler Bay $22.99. Grilled chicken with mushroom sauce, with 3 sides.
+- Carne en Salsa de Champiñones: $26.99. Grilled steak with mushroom sauce, with 3 sides.
+- Lomo de Cerdo: $18.99. Grilled pork loin with onions, with 3 sides.
+- Sobrebarriga a la Criolla: $19.55 (Kendall only). Colombian-style brisket with potato, yuca and 2 sides.
+- Mixed Grill: Kendall $32.99 · Cutler Bay $41.95. Pork, chicken, beef and sausage with split fried potato and 2 sides.
+- Churrasco de Entraña: Kendall $37.95 · Cutler Bay $47.95. Grilled outside skirt steak.
+- Churrasco Colombiano: Kendall $31.95 · Cutler Bay $40.98. NY strip steak.
+- Pargo Frito: $29.99. Fried snapper, with 3 sides.
+
+### Sandwiches
+With French fries.
+
+- Pan con Bistec y Papas Fritas: $13.99. Steak sandwich with tomato, garlic aioli and onions.
+- Sándwich de Pollo con Papas Fritas: $13.99. Grilled chicken breast sandwich with tomato, lettuce, cilantro aioli and onions.
+
+### Salads
+House salads.
+
+- Ensalada con Pollo: $13.99. Chicken salad.
+- Ensalada con Carne: $14.99. Grilled steak salad.
+- Ensalada Mixta con Carne y Pollo: $15.99. Mixed salad with steak and chicken.
+
+### Kids
+The kids menu.
+
+- Dedos de Pollo con Papas Fritas: $10.95. Chicken fingers with French fries.
+- Carne Molida con Arroz: $10.95. Ground beef with rice.
+- Macarrones con Queso: $9.95. Mac and cheese.
+
+### Appetizers
+To share.
+
+- Tostones con Carne (3): $13.99. With tomato and onion sauce, mozzarella cheese and homemade sauce on the side.
+- 3 Arepitas Fritas con Carne: $13.99. With tomato and onion sauce, mozzarella cheese and homemade sauce on the side.
+- Camarones con Chorizo: $11.99. Shrimp and chorizo with house sauce.
+- Calamares Fritos con Salsa de Chile Dulce: $10.95. Fried calamari with sweet chili sauce.
+- Chicharrón con Arepa: $7.99. Chicharrón with arepa.
+- Chorizo con Arepa: $6.95. Colombian sausage with arepa.
+- Arepa de Choclo con Queso o Quesito: $6.25. Sweet corn arepa with cheese or house cheese.
+
+### Sides
+Side orders.
+
+- Arroz: $4.95. Rice.
+- Maduros: $4.95. Sweet plantains.
+- Papas Fritas: $4.95. French fries.
+- Ensalada: $4.95. Salad.
+- Tostones: $7.95. Fried green plantains.
+- Yuca: $6.25. Yuca.
+- Puré de Papas: $5.95. Mashed potatoes.
+- Verduras: $4.95. Vegetables.
+
+### Desserts
+From the dessert menu.
+
+- Tres Leches: $5.25
+- Postres Natas: $5.25
+- Capricho: $5.25
+- Macita's Flan Cake: $5.50
+
+### Drinks & Juices
+Juices come in water or milk.
+
+- Jugo de Lulo: $5.00. Lulo juice, in water or milk.
+- Jugo de Maracuyá: $5.00. Passion fruit, in water or milk.
+- Jugo de Mora: $5.00. Blackberry, in water or milk.
+- Jugo de Guanábana: $5.00. Soursop, in water or milk.
+- Piña con Yerbabuena: $5.99. Mint pineapple.
+- Limonada Natural: $5.99. Natural lemonade.
+- Limonada con Yerbabuena: $5.99. Mint lemonade.
+- Limonada de Coco: Kendall $6.99 · Cutler Bay $6.50. Coconut lemonade.
+- Mazamorra: Cutler Bay $8.00
+- Avena: $5.20 (Cutler Bay only). Oatmeal drink.
+- Pony Malta: $2.99
+- Sodas Colombianas: Kendall $2.25 · Cutler Bay $2.75. Colombian sodas.
+- Sodas Nacionales: $2.00 (Cutler Bay only). U.S. sodas.
+
+## Holiday orders (Christmas 2026 menu; order ahead by calling your location)
+
+- Muchacho relleno (12 people): $150; with 3 sides $260
+- Cordon bleu (12 people): $180; with 3 sides $290
+- Gallina rellena (10 people): $95; with 3 sides $185
+- Lomo de cerdo agridulce (12 people): $120; with 3 sides $230
+- Pernil (20 people): $140; with 3 sides $290
+- Paleta (10 people): $90; with 3 sides $180
+- Jamón ahumado: $70; with 3 sides $150
+- Rice: Arroz blanco $40, Arroz almendrado $50, Arroz jardinero $45, Arroz verde $45, Arroz moro $45
+- Salads: Ensalada verde $40, Ensalada rusa $70, Ensalada de pasta $70
+- Desserts: Natilla, Flan (no prices listed)
 
 ## Pages (English; Spanish at /es/...)
 
-- [Home](https://macitas-concept.vercel.app/): Overview, featured dishes, both locations, catering, birthday club and wholesale (Español: https://macitas-concept.vercel.app/es)
-- [Menu](https://macitas-concept.vercel.app/menu): Every dish, grouped: breakfast, mains, to share, empanadas, bakery, coffee (Español: https://macitas-concept.vercel.app/es/menu)
-- [Empanadas](https://macitas-concept.vercel.app/empanadas): Colombian empanadas made by hand every morning; by the dozen, party trays, wholesale (Español: https://macitas-concept.vercel.app/es/empanadas)
-- [Bakery & café](https://macitas-concept.vercel.app/bakery): Pandebono, buñuelos, Colombian coffee, coladas, cakes and party trays to order (Español: https://macitas-concept.vercel.app/es/bakery)
-- [Catering](https://macitas-concept.vercel.app/catering): Empanada trays, picadas and party platters; quote form with same-day callback (Español: https://macitas-concept.vercel.app/es/catering)
-- [Wholesale](https://macitas-concept.vercel.app/wholesale): Empanadas for cafés, bakeries, markets and restaurants; free sample box (Español: https://macitas-concept.vercel.app/es/wholesale)
-- [Locations](https://macitas-concept.vercel.app/locations): Both locations with hours and maps (Español: https://macitas-concept.vercel.app/es/locations)
+- [Home](https://macitas-concept.vercel.app/): Overview, menu highlights, lunch specials, bakery, reviews, both locations (Español: https://macitas-concept.vercel.app/es)
+- [Menu](https://macitas-concept.vercel.app/menu): Full online-ordering menu with prices by location, and weekly lunch specials (Español: https://macitas-concept.vercel.app/es/menu)
+- [Empanadas](https://macitas-concept.vercel.app/empanadas): Empanadas, pandebono and buñuelos from the bakery (not sold online; call to ask) (Español: https://macitas-concept.vercel.app/es/empanadas)
+- [Bakery](https://macitas-concept.vercel.app/bakery): Bakery items, Colombian breakfast and desserts (Español: https://macitas-concept.vercel.app/es/bakery)
+- [Holiday & party orders](https://macitas-concept.vercel.app/holiday-orders): Christmas 2026 menu with prices; order by calling ahead (Español: https://macitas-concept.vercel.app/es/holiday-orders)
+- [Locations](https://macitas-concept.vercel.app/locations): Both locations with hours, maps and reviews (Español: https://macitas-concept.vercel.app/es/locations)
 - [Kendall](https://macitas-concept.vercel.app/locations/kendall): 14685 SW 104th St, Miami, FL 33186 · (786) 372-6409 (Español: https://macitas-concept.vercel.app/es/locations/kendall)
 - [Cutler Bay](https://macitas-concept.vercel.app/locations/cutler-bay): 18533 S Dixie Hwy, Miami, FL 33157 · (786) 460-4775 (Español: https://macitas-concept.vercel.app/es/locations/cutler-bay)
-- [Our family](https://macitas-concept.vercel.app/our-family): About Macita's and the traditions it celebrates (Español: https://macitas-concept.vercel.app/es/our-family)
-- [FAQ](https://macitas-concept.vercel.app/faq): Hours, ordering, food, catering, wholesale, birthday club (Español: https://macitas-concept.vercel.app/es/faq)
+- [Our family](https://macitas-concept.vercel.app/our-family): Macita's in its own published words (Español: https://macitas-concept.vercel.app/es/our-family)
+- [FAQ](https://macitas-concept.vercel.app/faq): Hours, ordering, delivery, food, holiday orders (Español: https://macitas-concept.vercel.app/es/faq)
+
+Instagram: https://www.instagram.com/macitasrestaurant/
