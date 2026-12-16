@@ -15,6 +15,8 @@ import { useWorkspace } from "../../use-workspace";
 import "./dashboard.css";
 import { TodayHero, DropOff } from "./today-hero";
 import { DoNext } from "./do-next";
+import { MockupsDue } from "./mockups-due";
+import "../referrals/referrals.css";
 import "../flow/flow.css";
 import "./today-polish.css";
 import "../../../(client)/app/v5.css";
@@ -438,6 +440,7 @@ export default function Dashboard() {
       {!visibleAlerts.length && <p className="desk-empty">{alertsFailed ? "Couldn’t load the work queue. Refresh to try again." : alerts === null ? "Loading work queue…" : "No open items in this view."}</p>}
       {(showAll || visibleAlerts.length > shownAlerts.length) && <button className="desk-more" onClick={()=>setShowAll(!showAll)}>{showAll ? "Show fewer" : `View all ${visibleAlerts.length} items`}</button>}
     </section>
+    <MockupsDue />
     </div>
     <div id="day-tasks"><DoNext /></div>
     <div className="desk-metrics">

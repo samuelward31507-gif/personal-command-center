@@ -13,7 +13,7 @@ const GROUPS: { tabs: [label: string, href: string, also?: string[]][] }[] = [
   { tabs: [["Clients", "/crm/client-success"], ["Delivery", "/crm/projects"], ["Reports", "/crm/reports"]] },
   { tabs: [["Numbers", "/crm/funnel", ["/crm/scoreboard"]], ["Content", "/crm/content", ["/crm/groups"]]] },
   // Dec 16: the website referral program (partner links, commissions) next to strategic business partners.
-  { tabs: [["Referral program", "/crm/referrals"], ["Business partners", "/crm/partners"]] },
+  { tabs: [["Referral partners", "/crm/referrals"], ["Mockups", "/crm/referrals/mockups"], ["Business partners", "/crm/partners"]] },
 ];
 
 function matchLen(pathname: string, href: string): number {

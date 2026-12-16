@@ -5,7 +5,6 @@ import { neon } from "@neondatabase/serverless";
 import { sendAlert } from "@/lib/notify";
 import { hashToken, contentHash, isTokenShape, validateSignature, clientIp, CONSENT_TEXT, agreementFeeCents } from "@/lib/esign";
 import { runDealHandoff, HandoffNotReady } from "@/lib/deal-handoff";
-import { commissionsOnWin } from "@/lib/referrals-run";
 import { createKickoffLink, kickoffTokenForSigning, publicOrigin } from "@/lib/kickoff-link";
 import { sanitizeForLog } from "@/lib/business-audit";
 import { loadWorkspace } from "@/lib/workspace-data";
@@ -166,7 +165,6 @@ export async function POST(request: Request) {
     }
     try { await runDealHandoff(sql, owner, dealId); }
     catch (e) { console.error("Handoff after signature failed", { name: e instanceof HandoffNotReady ? "HandoffNotReady" : e instanceof Error ? e.name : typeof e }); }
-    await commissionsOnWin(sql, owner, dealId);
     try {
       kickoffUrl = await createKickoffLink(sql, owner, dealId, publicOrigin(request.url), "plan", kickoffTokenForSigning(token));
     } catch (e) { console.error("Kickoff link after signature failed", { name: e instanceof Error ? e.name : typeof e }); }

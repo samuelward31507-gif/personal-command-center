@@ -28,6 +28,7 @@ function pageTitle(pathname: string, view: string) {
   if (pathname.startsWith("/crm/client-success")) return "Clients";
   if (pathname.startsWith("/crm/reports")) return "Client reports";
   if (pathname.startsWith("/crm/finance")) return "Money";
+  if (pathname.startsWith("/crm/referrals/mockups")) return "Mockups";
   if (pathname.startsWith("/crm/referrals")) return "Referral program";
   if (pathname.startsWith("/crm/partners")) return "Business partners";
   if (pathname.startsWith("/crm/pipeline")) return "Deals";

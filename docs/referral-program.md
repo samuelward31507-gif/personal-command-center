@@ -1,42 +1,58 @@
 # Referral program (preview, not live)
 
-Partners earn 15% of the website price for each referred business that signs. If a referred client refers
-another business, that client earns 10% and the original partner earns another 5%. Payouts go out within
-7 days of the client's payment clearing.
+Terms: **Referral Partner Agreement v1.2**, coded in `lib/referrals.ts` (`TERMS`).
 
-Status: preview only. Nothing here is deployed, and migration 0116 has **not** been run.
+- Direct referral: 15% of the Website Fee actually received.
+- Second level: when a referred client refers another business, the referring client earns 10% and the original
+  partner earns 5%, but only when the second-level client signs within 12 months of the referring client signing.
+  Outside that window the referring client is paid as a direct referrer (15%) and the original partner earns nothing.
+- No commission on monthly plans or recurring services. Only each client's first services agreement counts.
+- A referral counts if the client books through the partner's link or names the partner before signing, and signs
+  within 90 days of the introduction. Existing clients and the partner's own business don't count. If two people
+  claim the same client, the earliest record wins.
+- Due within 7 days of the client's cleared payment. On payment plans, commission is paid on each installment as it
+  clears. Discounts reduce the base.
+- Paid is final: no clawback. If a client payment never clears, no commission is owed (a bounced payment voids
+  its unpaid commissions only).
+- Payout by ACH, Zelle, Venmo, or paying the partner's invoice (e.g. Stripe). Only the method and a handle are
+  stored, never full bank account numbers (the form rejects them).
+
+Status: preview only. Nothing is deployed. Migrations 0116 and 0117 have **not** been run.
 
 ## Pieces
 
 | Piece | File |
 | --- | --- |
-| Migration (additive only) | `db/migrations/0116_referral_program.sql` |
-| Commission math, codes, links (pure) | `lib/referrals.ts` |
-| Commissions on a won deal (DB) | `lib/referrals-run.ts` → called from `app/api/deals`, `app/api/ask/execute` (move to won) and `app/api/sign` |
-| Booking `?ref=` → contact | `app/api/webhooks/cal-ai/route.ts` reads `metadata.ref` and sets `contacts.referral_code` once |
-| API | `app/api/referrals/route.ts` (list, add partner, approve, mark paid) |
-| Referrals view | `/crm/referrals` (`?demo=1` shows labelled demo data, never saved) |
-| Tests | `test-referrals.mjs` (level 1, level 1 + 2, rounding) |
+| Migrations (additive only) | `db/migrations/0116_referral_program.sql`, `db/migrations/0117_referral_terms_mockups.sql` |
+| Terms, commission math, windows, codes, payout validation (pure) | `lib/referrals.ts` |
+| Mockup stages, due times, overdue (pure) | `lib/mockups.ts` |
+| Attribution and commissions from a cleared payment (DB) | `lib/referrals-run.ts` |
+| Booking `?ref=` → contact, mockup lead and claim | `app/api/webhooks/cal-ai/route.ts` |
+| APIs | `app/api/referrals/route.ts` (partners, commissions, mark paid), `app/api/mockups/route.ts` (pipeline, payments, claims) |
+| Partners view | `/crm/referrals` (add partner, copy link, commissions, mark paid) |
+| Partner detail | `/crm/referrals/partners/<id>` |
+| Mockup pipeline | `/crm/referrals/mockups` |
+| Today card | "Mockups due" on `/crm/needs-you` (`app/(agency)/crm/needs-you/mockups-due.tsx`) |
+| Mockup due hours setting | Settings → Offers and goals (`mockupDueHours`, default 48) |
+| Tests | `test-referrals.mjs` |
 
-The booking page that sends `metadata[ref]` to Cal.com is on the marketing site (`site/book.js`, branch `referral/site`).
+Every view takes `?demo=1` to show clearly labelled, made-up demo data (`lib/referrals-demo.ts`). Demo mode never
+reads or writes the database.
 
 ## How a commission is created
 
-1. A partner shares `cinderrevenue.com/book?ref=<code>`.
-2. The booking page passes the code to Cal.com as `metadata[ref]`; the webhook saves it on the contact (first code wins).
-3. When that contact's deal is marked won, the setup fee (the website price) is the sale amount:
-   - partner with no `referred_by_contact_id`: one level 1 row at 15%;
-   - partner who is a referred client (`referred_by_contact_id` = their own contact, whose `referral_code` names who referred them): level 1 at 10% for them, level 2 at 5% for the original partner.
-4. Rows start `pending`. "Payment cleared" sets `approved` (the 7-day clock). "Mark paid" sets `paid`, `paid_at` and the method.
+1. A partner shares `cinderrevenue.com/book?ref=<code>`. Codes come from the first name (`joseph`, then `joseph-2`).
+2. The booking page passes the code to Cal.com as `metadata[ref]`. The webhook saves it on the contact, opens a
+   mockup lead in **Booked** (due after the mockup hours setting) and records the partner's claim. A "Who referred
+   you?" answer is saved in the lead's notes for Sam to assign as a claim.
+3. Sam moves the lead through Mockup in progress → Mockup sent → Approved (sets the signed date).
+4. Moving to **Paid** asks for the amount that cleared, any discount and the date. That records a payment and
+   creates commissions from the rules above. Later installments are added from the lead panel as they clear.
+5. "Mark paid" on a commission records the date, method and reference. Paid commissions can't be changed.
 
-A unique index on `(deal_id, level)` means marking a deal won twice never pays twice.
+Commissions are no longer created when a deal is marked won: under v1.2 they are earned on money received.
 
-## Sam still decides
+## Not changed
 
-`PENDING_DECISIONS` in `lib/referrals.ts`: payout method (Zelle, Venmo or PayPal), whether monthly plans earn
-commission (today: setup fee only), and any cap or expiry (today: none applied).
-
-## The `referral_partners` and the older `partners` table
-
-`/crm/partners` (strategic business partners, `partners` + `partner_referrals`) is untouched and now sits as the
-"Business partners" tab next to "Referral program".
+`/crm/partners` (strategic business partners, `partners` + `partner_referrals`) is untouched and stays as the
+"Business partners" tab.

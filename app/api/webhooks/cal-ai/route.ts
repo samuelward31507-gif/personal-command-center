@@ -9,7 +9,8 @@ import { suggestOffer } from "@/lib/offers";
 import { offersFrom } from "@/lib/workspace";
 import { loadWorkspace } from "@/lib/workspace-data";
 import { queueBooking, cancelProspectMessages } from "@/lib/prospect-messages-run";
-import { refFromBooking } from "@/lib/referrals";
+import { refFromBooking, referrerNamedInBooking } from "@/lib/referrals";
+import { leadFromBooking } from "@/lib/referrals-run";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -314,6 +315,13 @@ export async function POST(request: Request) {
             if (tagged.length) await sql`INSERT INTO public.contact_activities (owner_id, contact_id, channel, action, outcome, notes)
               VALUES (${ownerId}, ${contact.id}::uuid, 'note', 'note', 'other', ${`Referred by partner code ${ref}.`})`;
           } catch (e) { console.error("Saving the referral code failed", e instanceof Error ? e.message.slice(0, 200) : e); }
+        }
+        // Referred bookings open a mockup lead (Booked, due after Sam's mockup hours) with the partner's claim.
+        // Best-effort until migration 0117 is applied.
+        const named = referrerNamedInBooking(payload);
+        if ((ref || named) && trigger === "BOOKING_CREATED") {
+          try { await leadFromBooking(sql, ownerId, contact.id, { ref, named, bookedAt: new Date().toISOString(), dueHours: (await loadWorkspace(ownerId)).mockupDueHours }); }
+          catch (e) { console.error("Opening the mockup lead failed", e instanceof Error ? e.message.slice(0, 200) : e); }
         }
         const who = person?.company || person?.name || "";
         const dealId = await bookingToDeal(sql, ownerId, contact.id, who, uid, startsIso, trigger === "BOOKING_CREATED" || createdContact);

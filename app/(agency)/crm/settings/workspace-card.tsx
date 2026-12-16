@@ -116,6 +116,7 @@ export function WorkspaceCard() {
       <label className="ws-field"><span>By</span><input type="date" value={w.goalBy} onChange={e => set("goalBy", e.target.value)} /></label>
       <label className="ws-field"><span>Daily call target</span><input inputMode="numeric" value={String(w.dailyCallTarget)} onChange={e => set("dailyCallTarget", Number(e.target.value.replace(/[^\d]/g, "") || 0))} /></label>
       <label className="ws-field"><span>Tax set-aside (%)</span><input inputMode="numeric" value={String(w.taxSetAsidePct)} onChange={e => set("taxSetAsidePct", Number(e.target.value.replace(/[^\d]/g, "") || 0))} /><small>Share of every payment to move to tax savings. Ask your CPA for your number.</small></label>
+      <label className="ws-field"><span>Mockup due (hours after booking)</span><input inputMode="numeric" value={String(w.mockupDueHours)} onChange={e => set("mockupDueHours", Number(e.target.value.replace(/[^\d]/g, "") || 0))} /><small>Each new website lead gets a mockup due date this long after they book. 48 by default.</small></label>
     </div>
   </section>;
 }

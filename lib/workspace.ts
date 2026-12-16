@@ -26,6 +26,7 @@ export type WorkspaceSettings = {
   goalBy: string;         // YYYY-MM-DD
   dailyCallTarget: number;
   taxSetAsidePct: number; // share of every payment to set aside for taxes, 0–60
+  mockupDueHours: number; // website mockup due this many hours after booking, 1–336
 };
 
 export const DEFAULT_WORKSPACE: WorkspaceSettings = {
@@ -52,6 +53,7 @@ export const DEFAULT_WORKSPACE: WorkspaceSettings = {
   goalBy: "2026-12-31",
   dailyCallTarget: 100,
   taxSetAsidePct: 28,
+  mockupDueHours: 48,
 };
 
 type Env = Record<string, string | undefined>;
@@ -126,6 +128,8 @@ export function mergeWorkspace(saved: unknown, base: WorkspaceSettings = DEFAULT
   if (Number.isFinite(calls) && calls >= 1 && calls <= 500) out.dailyCallTarget = Math.round(calls);
   const tax = money(r.taxSetAsidePct);
   if (Number.isFinite(tax) && tax >= 0 && tax <= 60) out.taxSetAsidePct = Math.round(tax);
+  const due = money(r.mockupDueHours);
+  if (Number.isFinite(due) && due >= 1 && due <= 336) out.mockupDueHours = Math.round(due);
   return out;
 }
 
@@ -160,6 +164,7 @@ export function validateWorkspace(input: unknown): { error: string } | { ok: Wor
   const calls = money(r.dailyCallTarget);
   if (!Number.isFinite(calls) || calls < 1 || calls > 500) return { error: "Daily call target must be between 1 and 500." };
   if (r.taxSetAsidePct !== undefined) { const t = money(r.taxSetAsidePct); if (!Number.isFinite(t) || t < 0 || t > 60) return { error: "Tax set-aside must be between 0 and 60%." }; }
+  if (r.mockupDueHours !== undefined) { const h = money(r.mockupDueHours); if (!Number.isFinite(h) || h < 1 || h > 336) return { error: "Mockup due time must be between 1 and 336 hours." }; }
   return { ok: mergeWorkspace(r, { ...DEFAULT_WORKSPACE, address: "", contactEmail: "", paymentLink: "", paymentInstructions: "", bookingLink: "", websiteUrl: "", demoLink: "", bookedVideo: "", logoUrl: "", accentColor: "" }) };
 }
 

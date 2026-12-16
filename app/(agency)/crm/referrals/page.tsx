@@ -1,130 +1,127 @@
 "use client";
 
-// Referral program: people who send businesses that need a website. Partners, who each one referred, and the
-// commissions owed or paid. Commissions are created when a referred contact's deal is marked won (lib/referrals-run.ts).
+// Referral program (Referral Partner Agreement v1.2): partners, their personal links, and commissions owed or paid.
+// Commissions are created when a referred lead's payment clears (Mockups → Paid, or a later installment).
 // ?demo=1 shows made-up demo data, clearly labelled, for previews and screenshots. It never touches the database.
-import { Suspense, useEffect, useMemo, useState } from "react";
+import { Fragment, Suspense, useMemo, useState } from "react";
+import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { LEVEL1_RATE, LEVEL2_CLIENT_RATE, LEVEL2_ORIGINAL_RATE, PAYOUT_DAYS, PAYOUT_METHODS, commissionTotals, partnerLink } from "@/lib/referrals";
+import { PAYOUT_HINT, PAYOUT_LABEL, PAYOUT_METHODS, TERMS, commissionTotals, makeCode, methodLabel, partnerLinkShort, type PayoutMethod } from "@/lib/referrals";
+import type { DemoCommission, DemoLead, DemoPartner } from "@/lib/referrals-demo";
+import { CopyLink, DemoNote, FlashLine, Header, MarkPaid, StatusPill, initials, money, shortDate, todayLocal, tone, useLive } from "./parts";
+import "../flow/flow.css";
+import "../pipeline/attio-board.css";
 import "./referrals.css";
 
-type Partner = { id: string; name: string; email: string; phone: string; code: string; referred_by_contact_id: string | null; created_at: string };
-type Referral = { contact_id: string; name: string; company: string; referral_code: string; stage: string | null; setup_fee: number | string | null };
-type Commission = { id: string; partner_id: string; partner_name: string; contact_name: string; company: string; level: number; sale_amount: number | string; rate: number | string; amount: number | string; status: string; paid_at: string | null; method: string; created_at: string };
-type Data = { ready: boolean; error?: string; partners: Partner[]; referrals: Referral[]; commissions: Commission[] };
-
-const money = (n: number | string) => `$${Number(n || 0).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
-const day = (iso: string | null) => iso ? new Date(iso).toLocaleDateString("en-US", { month: "short", day: "numeric" }) : "";
-const STAGE: Record<string, string> = { won: "Signed", lost: "Lost", meeting_booked: "Call booked", meeting_held: "Call held", proposal: "Proposal", negotiation: "Negotiating" };
-
-// Made-up people and businesses (example.com), shown only with ?demo=1.
-const DEMO: Data = {
-  ready: true,
-  partners: [
-    { id: "d1", name: "Demo Partner A", email: "partner-a@example.com", phone: "", code: "demo-partner-a-7k2q", referred_by_contact_id: null, created_at: "2026-11-02T16:00:00Z" },
-    { id: "d2", name: "Demo Client B (referred)", email: "client-b@example.com", phone: "", code: "demo-client-b-m4px", referred_by_contact_id: "c1", created_at: "2026-11-20T16:00:00Z" },
-    { id: "d3", name: "Demo Partner C", email: "partner-c@example.com", phone: "", code: "demo-partner-c-h8rt", referred_by_contact_id: null, created_at: "2026-12-04T16:00:00Z" },
-  ],
-  referrals: [
-    { contact_id: "c1", name: "Demo Owner 1", company: "Example Fence Co.", referral_code: "demo-partner-a-7k2q", stage: "won", setup_fee: 1000 },
-    { contact_id: "c2", name: "Demo Owner 2", company: "Example Detailing", referral_code: "demo-client-b-m4px", stage: "won", setup_fee: 2400 },
-    { contact_id: "c3", name: "Demo Owner 3", company: "Example Septic", referral_code: "demo-partner-a-7k2q", stage: "meeting_booked", setup_fee: null },
-    { contact_id: "c4", name: "Demo Owner 4", company: "Example Roofing", referral_code: "demo-partner-c-h8rt", stage: "proposal", setup_fee: 1800 },
-  ],
-  commissions: [
-    { id: "k1", partner_id: "d1", partner_name: "Demo Partner A", contact_name: "Demo Owner 1", company: "Example Fence Co.", level: 1, sale_amount: 1000, rate: 15, amount: 150, status: "paid", paid_at: "2026-11-27T16:00:00Z", method: "zelle", created_at: "2026-11-19T16:00:00Z" },
-    { id: "k2", partner_id: "d2", partner_name: "Demo Client B (referred)", contact_name: "Demo Owner 2", company: "Example Detailing", level: 1, sale_amount: 2400, rate: 10, amount: 240, status: "approved", paid_at: null, method: "", created_at: "2026-12-10T16:00:00Z" },
-    { id: "k3", partner_id: "d1", partner_name: "Demo Partner A", contact_name: "Demo Owner 2", company: "Example Detailing", level: 2, sale_amount: 2400, rate: 5, amount: 120, status: "pending", paid_at: null, method: "", created_at: "2026-12-10T16:00:00Z" },
-  ],
-};
+type Lead = Pick<DemoLead, "id" | "name" | "company" | "stage" | "partner_id">;
+type Data = { ready: boolean; error?: string; partners: DemoPartner[]; leads: Lead[]; commissions: DemoCommission[] };
+const blank = { name: "", email: "", phone: "", payout_method: "" as PayoutMethod | "", payout_handle: "", notes: "" };
 
 function ReferralsView() {
   const demo = useSearchParams().get("demo") === "1";
-  const [data, setData] = useState<Data | null>(demo ? DEMO : null);
-  const [flash, setFlash] = useState<{ ok: boolean; text: string } | null>(null);
-  const [form, setForm] = useState<{ name: string; email: string; phone: string } | null>(null);
-  const [paying, setPaying] = useState<{ id: string; method: string } | null>(null);
-  const load = () => fetch("/api/referrals", { cache: "no-store" }).then(r => r.json()).then(setData).catch(() => setFlash({ ok: false, text: "Couldn't load referrals." }));
-  useEffect(() => { if (!demo) load(); }, [demo]);
-
-  const post = async (body: Record<string, unknown>, done: string) => {
-    if (demo) { setFlash({ ok: true, text: "Demo data: nothing was saved." }); return true; }
-    const r = await fetch("/api/referrals", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
-    const d = await r.json().catch(() => ({}));
-    if (!r.ok) { setFlash({ ok: false, text: d.error || "Couldn't save." }); return false; }
-    setFlash({ ok: true, text: done }); await load(); return true;
-  };
-  const copy = async (code: string) => { await navigator.clipboard?.writeText(partnerLink(code)).catch(() => {}); setFlash({ ok: true, text: "Link copied." }); };
+  const formOpen = useSearchParams().get("add") === "1";
+  const { data, flash, setFlash, post } = useLive<Data>("/api/referrals", demo, d => ({ ready: true, partners: d.partners, leads: d.leads, commissions: d.commissions }));
+  const [form, setForm] = useState<typeof blank | null>(formOpen ? { ...blank } : null);
+  const [added, setAdded] = useState<{ name: string; code: string } | null>(null);
+  const [paying, setPaying] = useState<string | null>(null);
+  const [showPaid, setShowPaid] = useState(false);
+  const today = todayLocal();
 
   const partners = useMemo(() => data?.partners ?? [], [data]);
-  const referrals = data?.referrals ?? [], commissions = data?.commissions ?? [];
+  const leads = data?.leads ?? [], commissions = data?.commissions ?? [];
   const totals = commissionTotals(commissions);
-  const byCode = useMemo(() => new Map(partners.map(p => [p.code, p])), [partners]);
+  const open = commissions.filter(k => k.status !== "paid" && !k.voided_at);
+  const dueWeek = open.filter(k => k.due_on && String(k.due_on).slice(0, 10) <= addDays(today, 7)).reduce((s, k) => s + Number(k.amount), 0);
+  const shown = showPaid ? commissions : open;
+  const codePreview = form?.name.trim() ? makeCode(form.name, partners.map(p => p.code)) : "";
 
-  return <div className="u-page rf-page" role="region" aria-label="Referral program">
-    <div className="u-head">
-      <h1 className="u-title">Referral program</h1>
-      <div className="u-head-actions"><button type="button" className="u-btn" onClick={() => setForm({ name: "", email: "", phone: "" })}>Add partner</button></div>
+  const save = async () => {
+    if (!form) return;
+    const r = await post("/api/referrals", { action: "add_partner", ...form }, "Partner added. Their link is ready to copy.");
+    if (r.ok) { const code = demo ? codePreview : String((r.data.partner as { code?: string })?.code ?? ""); setAdded({ name: form.name, code }); setForm(null); }
+  };
+
+  return <div className="u-page co-flat rf-page" role="region" aria-label="Referral partners">
+    <Header active="partners" demo={demo} action={<button type="button" className="co-b is-p" onClick={() => { setForm({ ...blank }); setAdded(null); }}>+ Add partner</button>} />
+    <div className="co-tb rf-tb">
+      <span className="co-chip is-f"><b>{partners.length}</b>&nbsp;partners</span>
+      <span className="co-chip is-f">Owed <b>{money(totals.owedCents / 100)}</b></span>
+      <span className="co-chip is-f">Due in 7 days <b>{money(dueWeek)}</b></span>
+      <span className="co-chip is-f">Paid out <b>{money(totals.paidCents / 100)}</b></span>
+      <span className="co-plan rf-terms-chip">Terms v{TERMS.version}: {TERMS.directRate}% direct · {TERMS.secondClientRate}% + {TERMS.secondOriginalRate}% second level</span>
     </div>
-    {demo && <p className="rf-demo" role="note"><b>Demo data</b> Made-up partners and businesses for this preview. Nothing here is real or saved.</p>}
-    {flash && <p className={`u-flash ${flash.ok ? "" : "is-bad"}`} role="status">{flash.text}</p>}
-    {data && !data.ready && <p className="u-flash is-bad" role="status">{data.error}</p>}
 
-    <div className="u-figs">
-      <div className="u-fig"><span className="u-fig-k">Partners</span><b className="u-fig-v">{partners.length}</b></div>
-      <div className="u-fig"><span className="u-fig-k">Businesses referred</span><b className="u-fig-v">{referrals.length}</b></div>
-      <div className="u-fig"><span className="u-fig-k">Signed</span><b className="u-fig-v">{referrals.filter(r => r.stage === "won").length}</b></div>
-      <div className="u-fig"><span className="u-fig-k">You owe</span><b className="u-fig-v">{money(totals.owedCents / 100)}</b></div>
-      <div className="u-fig"><span className="u-fig-k">Paid out</span><b className="u-fig-v">{money(totals.paidCents / 100)}</b></div>
-    </div>
-    <p className="u-note">A partner earns {LEVEL1_RATE}% of the website price when a business they refer signs. When a referred client refers someone, they earn {LEVEL2_CLIENT_RATE}% and the partner who referred them earns another {LEVEL2_ORIGINAL_RATE}%. Pay within {PAYOUT_DAYS} days of the client&apos;s payment clearing. Commissions appear here on their own when a referred deal is marked won.</p>
+    {demo && <DemoNote />}
+    <FlashLine flash={flash} />
+    {data && !data.ready && <p className="rf-flash is-bad" role="status">{data.error}</p>}
 
-    {form && <form className="rf-form" onSubmit={async e => { e.preventDefault(); if (await post({ action: "add_partner", ...form }, "Partner added. Copy their link below.")) setForm(null); }}>
-      <label className="u-field"><span className="u-lab">Name</span><input required value={form.name} onChange={e => setForm({ ...form, name: e.target.value })} /></label>
-      <label className="u-field"><span className="u-lab">Email</span><input type="email" value={form.email} onChange={e => setForm({ ...form, email: e.target.value })} /></label>
-      <label className="u-field"><span className="u-lab">Phone</span><input value={form.phone} onChange={e => setForm({ ...form, phone: e.target.value })} /></label>
-      <div className="rf-acts"><button className="u-btn" type="submit">Save partner</button><button type="button" className="u-quiet" onClick={() => setForm(null)}>Cancel</button></div>
-    </form>}
+    {added && <section className="rf-added" aria-label="New partner link">
+      <div><b>{added.name} is set up.</b><span>Send them this link. Anyone who books through it is credited to them.</span></div>
+      <CopyLink code={added.code} onCopied={() => setFlash({ ok: true, text: "Link copied." })} />
+      <button type="button" className="rf-x" aria-label="Close" onClick={() => setAdded(null)}>×</button>
+    </section>}
 
-    <section className="u-block">
-      <h2 className="rf-h">Commissions</h2>
-      {!commissions.length ? <p className="u-void">No commissions yet. They appear when a business that came in on a partner&apos;s link signs and the deal is marked won.</p>
-        : <div className="u-tablewrap"><table className="u-table rf-table">
-          <thead><tr><th>Partner</th><th>Business</th><th>Level</th><th className="is-num">Sale</th><th className="is-num">Rate</th><th className="is-num">Commission</th><th>Status</th><th /></tr></thead>
-          <tbody>{commissions.map(k => <tr key={k.id}>
-            <td className="is-strong">{k.partner_name}</td>
-            <td>{k.company || k.contact_name}</td>
-            <td><span className="rf-lvl">L{k.level}</span></td>
-            <td className="is-num">{money(k.sale_amount)}</td>
-            <td className="is-num">{Number(k.rate)}%</td>
-            <td className="is-num is-strong">{money(k.amount)}</td>
-            <td><span className={`rf-st is-${k.status}`}>{k.status === "paid" ? `Paid ${day(k.paid_at)}${k.method ? ` · ${k.method[0].toUpperCase()}${k.method.slice(1)}` : ""}` : k.status === "approved" ? "Payment cleared" : "Waiting on payment"}</span></td>
-            <td className="rf-row-acts">{k.status === "pending" && <button type="button" className="u-quiet" onClick={() => post({ action: "approve", id: k.id }, "Marked as cleared. Pay within 7 days.")}>Payment cleared</button>}
-              {k.status !== "paid" && (paying?.id === k.id
-                ? <span className="rf-pay"><select aria-label="Payout method" value={paying.method} onChange={e => setPaying({ ...paying, method: e.target.value })}><option value="">Method…</option>{PAYOUT_METHODS.map(m => <option key={m} value={m}>{m[0].toUpperCase() + m.slice(1)}</option>)}</select>
-                  <button type="button" className="u-btn" onClick={async () => { if (await post({ action: "mark_paid", id: k.id, method: paying.method }, "Marked paid.")) setPaying(null); }}>Confirm</button></span>
-                : <button type="button" className="u-btn" onClick={() => setPaying({ id: k.id, method: "" })}>Mark paid</button>)}</td>
-          </tr>)}</tbody></table></div>}
+    {form && <section className="rf-sheet" aria-label="Add partner">
+      <header><h2>Add partner</h2><p>They get a personal booking link. Commissions follow the v{TERMS.version} terms.</p></header>
+      <form onSubmit={e => { e.preventDefault(); void save(); }}>
+        <div className="rf-grid">
+          <label className="rf-f"><span>Name</span><input required autoFocus value={form.name} maxLength={120} onChange={e => setForm({ ...form, name: e.target.value })} placeholder="Full name" /></label>
+          <label className="rf-f"><span>Email</span><input type="email" value={form.email} maxLength={200} onChange={e => setForm({ ...form, email: e.target.value })} placeholder="name@example.com" /></label>
+          <label className="rf-f"><span>Phone</span><input type="tel" value={form.phone} maxLength={40} onChange={e => setForm({ ...form, phone: e.target.value })} placeholder="(555) 555-0100" /></label>
+          <label className="rf-f"><span>Payout method</span><select value={form.payout_method} onChange={e => setForm({ ...form, payout_method: e.target.value as PayoutMethod | "" })}><option value="">Not set yet</option>{PAYOUT_METHODS.map(m => <option key={m} value={m}>{PAYOUT_LABEL[m]}</option>)}</select></label>
+          <label className="rf-f rf-wide"><span>Payout handle or note</span><input value={form.payout_handle} maxLength={200} onChange={e => setForm({ ...form, payout_handle: e.target.value })} placeholder={form.payout_method ? PAYOUT_HINT[form.payout_method] : "Handle, email or invoice source"} />
+            <small>Never a full bank account or routing number. For ACH, the bank name and last 4 only.</small></label>
+          <label className="rf-f rf-wide"><span>Notes</span><textarea rows={3} value={form.notes} maxLength={1000} onChange={e => setForm({ ...form, notes: e.target.value })} placeholder="How you know them, who they might send" /></label>
+        </div>
+        <div className="rf-sheet-ft">
+          <span className="rf-preview">{codePreview ? <>Link: <code>{partnerLinkShort(codePreview)}</code></> : "Their link appears here as you type the name."}</span>
+          <div className="rf-sheet-acts"><button type="button" className="co-b" onClick={() => setForm(null)}>Cancel</button><button type="submit" className="co-b is-p">Save partner</button></div>
+        </div>
+      </form>
+    </section>}
+
+    <section className="rf-sec" aria-label="Partners">
+      <div className="rf-sec-h"><h2>Partners</h2><span>{partners.length}</span></div>
+      {!partners.length ? <div className="rf-void"><b>No partners yet</b><p>Add someone who knows business owners. They get a link like cinderrevenue.com/book?ref=name.</p></div>
+        : <div className="rf-tw"><table className="rf-table">
+          <thead><tr><th>Partner</th><th>Link</th><th>Payout</th><th className="is-num">Leads</th><th className="is-num">Owed</th><th className="is-num">Paid</th></tr></thead>
+          <tbody>{partners.map(p => {
+            const mine = leads.filter(l => l.partner_id === p.id);
+            const ks = commissions.filter(k => k.partner_id === p.id), t = commissionTotals(ks);
+            const href = `/crm/referrals/partners/${p.id}${demo ? "?demo=1" : ""}`;
+            return <tr key={p.id}>
+              <td data-l="Partner"><Link href={href} className="rf-who"><span className="ab-av" data-t={tone(p.name)}>{initials(p.name)}</span><span><b>{p.name}</b><small>{p.client_lead_id ? "Referred client · second level" : p.email || "Partner"}</small></span></Link></td>
+              <td data-l="Link"><CopyLink code={p.code} onCopied={() => setFlash({ ok: true, text: "Link copied." })} /></td>
+              <td data-l="Payout">{p.payout_method ? <span className="rf-pm"><b>{methodLabel(p.payout_method)}</b>{p.payout_handle && <small>{p.payout_handle}</small>}</span> : <span className="rf-muted">Not set</span>}</td>
+              <td data-l="Leads" className="is-num">{mine.length}<small className="rf-muted"> · {mine.filter(l => ["paid", "live"].includes(l.stage)).length} paid</small></td>
+              <td data-l="Owed" className="is-num is-strong">{money(t.owedCents / 100)}</td>
+              <td data-l="Paid" className="is-num">{money(t.paidCents / 100)}</td>
+            </tr>; })}</tbody></table></div>}
     </section>
 
-    <section className="u-block">
-      <h2 className="rf-h">Partners and who they referred</h2>
-      {!partners.length ? <p className="u-void">No partners yet. Add one to give them a personal booking link.</p>
-        : <ul className="rf-list">{partners.map(p => {
-          const sent = referrals.filter(r => r.referral_code === p.code);
-          const earned = commissions.filter(k => k.partner_id === p.id).reduce((s, k) => s + Number(k.amount), 0);
-          return <li key={p.id}>
-            <div className="rf-who"><b>{p.name}</b>
-              <span>{[p.email, p.referred_by_contact_id ? "Referred client (earns 10%, their referrer 5%)" : ""].filter(Boolean).join(" · ")}</span>
-              <code className="rf-link">{partnerLink(p.code)}</code></div>
-            <div className="rf-sent">{!sent.length ? <span className="u-quiet">No referrals yet</span>
-              : sent.map(r => <span key={r.contact_id} className="rf-chip">{r.company || r.name}<em>{STAGE[r.stage ?? ""] ?? (r.stage ? r.stage.replace(/_/g, " ") : "New lead")}</em></span>)}</div>
-            <div className="rf-acts"><span className="rf-earned">{money(earned)} earned</span><button type="button" className="u-quiet" onClick={() => copy(p.code)}>Copy link</button></div>
-          </li>; })}</ul>}
-      {referrals.some(r => !byCode.has(r.referral_code)) && <p className="u-note">Some contacts carry a code that matches no partner (a typo or an old link). They earn nothing until a partner with that code exists.</p>}
+    <section className="rf-sec" aria-label="Commissions">
+      <div className="rf-sec-h"><h2>Commissions</h2><span>{open.length} open</span>
+        <button type="button" className={"rf-toggle" + (showPaid ? " is-on" : "")} aria-pressed={showPaid} onClick={() => setShowPaid(v => !v)}>Show paid</button></div>
+      {!shown.length ? <div className="rf-void"><b>Nothing owed right now</b><p>A commission appears when a referred client&apos;s payment clears. Move the lead to Paid in Mockups, with the amount received.</p></div>
+        : <div className="rf-tw"><table className="rf-table">
+          <thead><tr><th>Partner</th><th>Business</th><th>Level</th><th className="is-num">Base</th><th className="is-num">Commission</th><th>Status</th><th /></tr></thead>
+          <tbody>{shown.map(k => { const p = partners.find(x => x.id === k.partner_id); return <Fragment key={k.id}><tr className={paying === k.id ? "is-on" : ""}>
+            <td data-l="Partner" className="is-strong">{k.partner_name}</td>
+            <td data-l="Business">{k.company || k.lead_name}</td>
+            <td data-l="Level"><span className="rf-lvl" title={k.level === 2 ? "Second level: their referred client referred this business" : "Direct referral"}>{k.level === 2 ? "2nd" : "Direct"} · {Number(k.rate)}%</span></td>
+            <td data-l="Base" className="is-num">{money(k.sale_amount)}</td>
+            <td data-l="Commission" className="is-num is-strong">{money(k.amount)}</td>
+            <td data-l="Status"><StatusPill k={k} today={today} /></td>
+            <td className="rf-acts">{k.status !== "paid" && !k.voided_at && paying !== k.id && <button type="button" className="co-b" onClick={() => setPaying(k.id)}>Mark paid</button>}</td>
+          </tr>
+          {paying === k.id && <tr className="rf-pay-row"><td colSpan={7}><MarkPaid defaultMethod={p?.payout_method ?? ""} onCancel={() => setPaying(null)}
+            onSave={async v => (await post("/api/referrals", { action: "mark_paid", id: k.id, ...v }, "Marked paid.")).ok} /></td></tr>}</Fragment>; })}</tbody></table></div>}
+      <p className="rf-fine">Payment is due within {TERMS.payoutDays} days of the client&apos;s cleared payment. On payment plans, each installment earns its own commission as it clears. Discounts reduce the base. No commission on monthly plans.</p>
     </section>
   </div>;
 }
+
+function addDays(ymd: string, n: number) { const d = new Date(ymd + "T12:00:00Z"); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); }
 
 export default function ReferralsPage() {
   return <Suspense fallback={null}><ReferralsView /></Suspense>;
