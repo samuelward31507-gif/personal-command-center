@@ -9,13 +9,14 @@
 <meta name="theme-color" content="#ffffff">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="preload" href="assets/InterVariable-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/Newsreader-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="assets/site.css">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
 
 <header class="top">
-  <div class="nav wrap">
+  <div class="nav">
     <a href="#top" class="brand" aria-label="Cinder Sites, top of page">
       <svg class="mk" aria-hidden="true" viewBox="215.26 155.35 681.30 681.30"><use href="#mark"/></svg>
       <span>Cinder Sites</span>
@@ -34,184 +35,317 @@
 
 <main id="main">
 
-<!-- 1. HERO -->
+<!-- ================= 1. HERO ================= -->
 <section class="hero" id="top">
-  <div class="wrap hero-t">
-    <p class="pill"><i></i><span class="lg-only">For restaurants, food trucks, bakeries and barbershops</span><span class="sm-only">For restaurants and barbershops</span></p>
-    <h1>Your menu should be one search away.</h1>
-    <p class="sub">Websites for restaurants and barbershops. Live in 7 days. See a free mockup first.</p>
-    <div class="cta">
-      <a class="btn" href="https://cinderrevenue.com/book">Get my free mockup</a>
-      <a class="btn ghost" href="#how">How it works</a>
+  <div class="fr hero-in">
+    <div class="hero-t">
+      <a class="hpill" href="#how">Live in 7 days. Mockup first.<i aria-hidden="true"></i></a>
+      <h1>Your menu should be one search away.</h1>
+      <p class="sub">Websites for restaurants and barbershops. Live in 7 days. See a free mockup first.</p>
+      <div class="cta">
+        <a class="btn ghost" href="#vsl" data-play>Watch the video</a>
+        <a class="btn" href="https://cinderrevenue.com/book">Get my free mockup</a>
+      </div>
     </div>
-  </div>
 
-  <div class="wrap">
-    <figure class="vsl rise" aria-label="Video: why your restaurant needs a website, 90 seconds">
-      <button class="vsl-play" type="button" aria-label="Play video: why your restaurant needs a website (90 sec)">
-        <!-- poster: built in HTML, no photos -->
-        <span class="poster" aria-hidden="true">
-          <span class="po-copy">
-            <span class="mono">90 sec</span>
-            <span class="po-h">Why your restaurant needs a website</span>
-            <span class="po-by">With Sam Ward, Cinder Revenue</span>
+    <figure class="vsl" id="vsl">
+      <div class="vsl-win">
+        <div class="vsl-bar"><i></i><i></i><i></i><b>Why your restaurant needs a website</b><em>90 sec</em></div>
+        <button class="vsl-play" type="button" aria-label="Play video: why your restaurant needs a website (90 sec)">
+          <span class="still" aria-hidden="true">
+            <span class="st-search">
+              <span class="ss-q"><svg viewBox="0 0 16 16"><circle cx="7" cy="7" r="4.6"/><path d="M10.4 10.4 14 14"/></svg>empanadas near me</span>
+              <span class="ss-map">
+                <svg viewBox="0 0 400 190" preserveAspectRatio="xMidYMid slice">
+                  <rect width="400" height="190" fill="#eef0f3"/>
+                  <path d="M-10 132 C80 120 150 150 230 128 S360 96 420 110" stroke="#fff" stroke-width="14" fill="none"/>
+                  <path d="M120 -10 L150 200" stroke="#fff" stroke-width="10"/>
+                  <path d="M290 -10 L270 200" stroke="#fff" stroke-width="8"/>
+                  <path d="M-10 52 L420 70" stroke="#fff" stroke-width="7"/>
+                  <rect x="168" y="82" width="84" height="34" rx="4" fill="#e3e6ea"/>
+                  <rect x="20" y="70" width="80" height="40" rx="4" fill="#e3e6ea"/>
+                  <rect x="306" y="10" width="70" height="44" rx="4" fill="#dfe8d8"/>
+                  <g transform="translate(208 96)"><circle r="15" fill="#8a2d17"/><circle r="5" fill="#fff"/></g>
+                  <g transform="translate(70 150)"><circle r="8" fill="#9aa0a8"/></g>
+                  <g transform="translate(330 140)"><circle r="8" fill="#9aa0a8"/></g>
+                </svg>
+              </span>
+              <span class="ss-res on">
+                <span class="ss-t"><b>Macita's</b><span>Empanadas · Kendall · <em>Open now</em></span></span>
+                <span class="ss-a"><i>Website</i><i>Menu</i><i>Order</i><i>Call</i></span>
+              </span>
+              <span class="ss-res">
+                <span class="ss-t"><b>Corner Café</b><span>Café · 0.4 mi · Closes 3 PM</span></span>
+              </span>
+            </span>
+            <span class="st-phone"><span class="phone-slot" data-site="macitas"></span></span>
+            <span class="st-tag">Example business, sample data</span>
+            <span class="st-mt"><span class="mono">90 sec</span><b>Why your restaurant needs a website</b></span>
+            <span class="st-cap">“Grab your phone and search for your own restaurant.”</span>
           </span>
-          <span class="po-dev">
-            <span class="phone-slot" data-phone="macitas"></span>
-          </span>
-          <span class="po-search">
-            <span class="sb"><svg viewBox="0 0 16 16"><circle cx="7" cy="7" r="4.6"/><path d="M10.4 10.4 14 14"/></svg>empanadas near me</span>
-          </span>
-        </span>
-        <span class="play"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg></span>
-      </button>
+          <span class="play"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span>
+        </button>
+        <div class="vsl-ctl" aria-hidden="true">
+          <svg viewBox="0 0 24 24" class="c-pl"><path d="M8 5.5v13l11-6.5z"/></svg>
+          <span class="c-t">0:00</span>
+          <span class="c-tr"><i style="left:12%"></i><i style="left:34%"></i><i style="left:58%"></i><i style="left:80%"></i><b></b></span>
+          <span class="c-t">1:30</span>
+          <span class="c-cc">CC</span>
+        </div>
+      </div>
       <figcaption><b>Watch:</b> why your restaurant needs a website (90 sec)<span class="soon" hidden>Video coming soon</span></figcaption>
     </figure>
   </div>
+
+  <div class="fr made">
+    <p class="made-l">Made for</p>
+    <ul class="made-g">
+      <li><svg viewBox="0 0 24 24"><path d="M7 3v8a2 2 0 0 0 2 2v8M5 3v5M9 3v5M17 21V3c-2 1-3 4-3 8h3"/></svg>Restaurants</li>
+      <li><svg viewBox="0 0 24 24"><path d="M2 7h11v9H2zM13 10h4l3 3v3h-7"/><circle cx="6" cy="17.5" r="1.8"/><circle cx="16.5" cy="17.5" r="1.8"/></svg>Food trucks</li>
+      <li><svg viewBox="0 0 24 24"><path d="M4 14c0-4 3.6-7 8-7s8 3 8 7v3H4z"/><path d="M9 8.5 10 17M15 8.5 14 17"/></svg>Bakeries</li>
+      <li><svg viewBox="0 0 24 24"><circle cx="6" cy="6" r="2.6"/><circle cx="6" cy="18" r="2.6"/><path d="M8.2 7.4 20 16M8.2 16.6 20 8"/></svg>Barbershops</li>
+    </ul>
+  </div>
 </section>
 
-<!-- 2. BEFORE / AFTER -->
-<section class="sec" id="before-after">
-  <div class="wrap">
-    <div class="head rise">
+<!-- ================= 2. BEFORE / AFTER ================= -->
+<section class="dark" id="before-after">
+  <div class="fr dk-in">
+    <div class="dk-h rise">
       <p class="eyebrow">Before and after</p>
-      <h2>From hard to find to one tap away.</h2>
-      <p class="lede">Most people decide where to eat from their phone. Here's what they see.</p>
+      <h2>Same restaurant. <span class="g">A different first tap.</span></h2>
+      <p class="lede">One makes people hunt for the menu. The other shows it, with a button to call or order.</p>
+      <div class="seg" role="tablist" aria-label="Before or after">
+        <span class="seg-th" aria-hidden="true"></span>
+        <button role="tab" type="button" id="tab-b" aria-selected="true" aria-controls="ba-stage" data-ba="before">Before</button>
+        <button role="tab" type="button" id="tab-a" aria-selected="false" aria-controls="ba-stage" data-ba="after">After</button>
+      </div>
     </div>
 
-    <div class="ba rise">
-      <!-- BEFORE -->
-      <div class="ba-col">
-        <div class="ba-tag"><span class="dot off"></span>Before</div>
-        <div class="ba-stage">
-          <div class="serp" aria-label="Example of a weak search listing">
-            <div class="sb"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.6"/><path d="M10.4 10.4 14 14"/></svg>empanadas near me</div>
-            <div class="listing">
-              <div class="l-photo"><span>No photos</span></div>
-              <div class="l-body">
-                <b>Macita's</b>
-                <p>Restaurant · Kendall</p>
-                <p class="warn">Hours might differ</p>
+    <div class="ba" id="ba-stage" data-state="before" role="tabpanel" aria-live="polite">
+      <ul class="ba-n l">
+        <li class="b"><b>No menu online</b><span>Just a PDF that takes ages to open</span></li>
+        <li class="b"><b>Hours might be wrong</b><span>So people don't risk the drive</span></li>
+        <li class="a"><b>Menu in one tap</b><span>Readable on a phone, no PDF</span></li>
+        <li class="a"><b>Open now, until 9 PM</b><span>Hours people can trust</span></li>
+      </ul>
+
+      <div class="ba-ph">
+        <div class="phone big">
+          <div class="ph-scr">
+            <div class="ph-st"><span>9:41</span><span class="ph-isl"></span><span class="ph-bat"></span></div>
+            <div class="ba-scr old" aria-label="Before: an outdated website" role="img">
+              <div class="old-url">macitas-restaurant.weebly.com</div>
+              <div class="old-in">
+                <p class="old-h">Welcome to Macita's Website!!</p>
+                <p class="old-nav">Home | About Us | Gallery | Menu | Contact</p>
+                <div class="old-img"><span>image</span></div>
+                <p class="old-p">Macita's is a family owned restaurant serving the community since many years. We pride ourselves in quality food and service. Come visit us today!</p>
+                <p class="old-lk">Click here for our Menu (PDF, 4.2 MB)</p>
+                <p class="old-c">Contact Us</p>
+                <div class="old-f"><i></i><i></i><i class="t"></i><span>Submit</span></div>
               </div>
-              <div class="l-acts">
-                <span class="la">Directions</span>
-                <span class="la dead">Website</span>
-                <span class="la dead">Menu</span>
-              </div>
+              <div class="old-ck">This website uses cookies. <u>Accept</u></div>
             </div>
-            <div class="fb">
-              <span class="fb-av"></span>
-              <div><b>Macita's</b><p>Last post: 2 years ago</p></div>
+            <div class="ba-scr new"><div class="phone-slot flat" data-site="macitas"></div></div>
+          </div>
+        </div>
+      </div>
+
+      <ul class="ba-n r">
+        <li class="b"><b>No way to order or call</b><span>Only a form that goes nowhere fast</span></li>
+        <li class="b"><b>Not linked to Google</b><span>The listing says “no website”</span></li>
+        <li class="a"><b>Call, order, directions</b><span>The three buttons people want</span></li>
+        <li class="a"><b>Linked to Google</b><span>Your listing points here</span></li>
+      </ul>
+    </div>
+    <p class="dk-fine">Macita's is a made-up shop we use for examples.</p>
+  </div>
+</section>
+
+<!-- ================= 3. WHAT YOU GET ================= -->
+<section class="sec" id="what-you-get">
+  <div class="fr">
+    <div class="sh rise">
+      <p class="eyebrow">What you get</p>
+      <h2>Everything a hungry customer looks for. <span class="g">Nothing they have to dig for.</span></h2>
+    </div>
+
+    <div class="bento">
+      <!-- built for your business -->
+      <article class="cell c-brand rise">
+        <div class="cv">
+          <div class="kit">
+            <div class="kit-row">
+              <span class="kit-nm serif">Macita's</span>
+              <span class="sw" style="background:#8a2d17"></span><span class="sw" style="background:#f7efe2"></span><span class="sw" style="background:#e9b44c"></span>
             </div>
-            <div class="listing ghost-l" aria-hidden="true">
-              <div class="l-photo"></div>
-              <div class="l-body"><i></i><i class="s"></i><i class="s"></i></div>
+            <div class="kit-row">
+              <span class="kit-nm caps">LINE UP</span>
+              <span class="sw" style="background:#12161f"></span><span class="sw" style="background:#f4f1ea"></span><span class="sw" style="background:#c8a35a"></span>
+            </div>
+            <div class="kit-row">
+              <span class="kit-nm serif i">Hearth</span>
+              <span class="sw" style="background:#3b2a1e"></span><span class="sw" style="background:#f3e6cf"></span><span class="sw" style="background:#c9773a"></span>
             </div>
           </div>
         </div>
-        <ul class="ba-notes">
-          <li><span class="x"></span>No website or menu</li>
-          <li><span class="x"></span>Hours nobody trusts</li>
-          <li><span class="x"></span>Customers pick the place next door</li>
-        </ul>
-      </div>
+        <h3>Built for your business</h3>
+        <p>Your name, your colors, your food or cuts. Not a template with your logo on it.</p>
+      </article>
 
-      <div class="ba-arrow" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></div>
-
-      <!-- AFTER -->
-      <div class="ba-col">
-        <div class="ba-tag"><span class="dot on"></span>After</div>
-        <div class="ba-stage after">
-          <span class="phone-slot" data-phone="macitas"></span>
+      <!-- menu / hours -->
+      <article class="cell c-menu rise">
+        <div class="cv">
+          <div class="card mn">
+            <div class="mn-h"><b>Menu</b><span class="mono">Updated today</span></div>
+            <div class="mn-tabs"><span class="on">Savory</span><span>Sweet</span><span>Catering</span></div>
+            <div class="mn-r"><span>Beef</span><i></i><em>Most ordered</em></div>
+            <div class="mn-r"><span>Chicken</span><i></i></div>
+            <div class="mn-r"><span>Spinach and cheese</span><i></i></div>
+            <div class="mn-hr"><span class="dot on"></span><b>Open now</b><span>until 9 PM</span></div>
+          </div>
         </div>
-        <ul class="ba-notes">
-          <li><span class="ok"></span>Menu, photos and hours in one place</li>
-          <li><span class="ok"></span>Call, order or get directions in one tap</li>
-          <li><span class="ok"></span>Linked to your Google listing</li>
-        </ul>
-      </div>
+        <h3>Menu, services, photos and hours</h3>
+        <p>Current, readable and easy to change.</p>
+      </article>
+
+      <!-- one tap -->
+      <article class="cell c-tap rise">
+        <div class="cv">
+          <div class="taps">
+            <span class="tp on"><svg viewBox="0 0 20 20"><path d="M6 3.5h3l1.5 4-2 1.2a8 8 0 0 0 3.8 3.8l1.2-2 4 1.5v3a1.5 1.5 0 0 1-1.6 1.5A13 13 0 0 1 4.5 5.1 1.5 1.5 0 0 1 6 3.5z"/></svg>Call<span class="ring"></span></span>
+            <span class="tp"><svg viewBox="0 0 20 20"><path d="M4 6h12l-1.2 9.5H5.2zM7.5 6a2.5 2.5 0 0 1 5 0"/></svg>Order</span>
+            <span class="tp"><svg viewBox="0 0 20 20"><rect x="3.5" y="4.5" width="13" height="12" rx="2"/><path d="M3.5 8.5h13M7 3v3M13 3v3"/></svg>Book</span>
+            <span class="tp"><svg viewBox="0 0 20 20"><path d="M10 17.5s5.5-5 5.5-9a5.5 5.5 0 0 0-11 0c0 4 5.5 9 5.5 9z"/><circle cx="10" cy="8.5" r="1.8"/></svg>Directions</span>
+          </div>
+          <div class="sheet"><span>Call Macita's</span><b>(305) 555-0148</b></div>
+        </div>
+        <h3>One tap to call, order, book or get directions</h3>
+        <p>The buttons people actually use, at the top of the page.</p>
+      </article>
+
+      <!-- phones -->
+      <article class="cell c-ph rise">
+        <div class="cv">
+          <div class="sizes">
+            <span class="sz s1"><i></i></span><span class="sz s2"><i></i></span><span class="sz s3"><i></i></span>
+          </div>
+          <div class="ld"><span class="mono">macitas.com</span><span class="ld-bar"><i></i></span></div>
+        </div>
+        <h3>Made for phones</h3>
+        <p>Built for the small screen first, where people decide where to eat.</p>
+      </article>
+
+      <!-- GBP -->
+      <article class="cell c-gbp rise">
+        <div class="cv">
+          <div class="card gbp">
+            <div class="gbp-h"><span class="gbp-av serif">M</span><div><b>Macita's</b><span>Empanada restaurant · Kendall</span></div></div>
+            <div class="gbp-a"><span class="lit">Website</span><span>Menu</span><span>Call</span></div>
+            <div class="gbp-l"><svg viewBox="0 0 20 20"><path d="M8 12l4-4M7 9.5l-1.6 1.6a2.6 2.6 0 0 0 3.7 3.7L10.7 13M13 10.5l1.6-1.6a2.6 2.6 0 0 0-3.7-3.7L9.3 7"/></svg>Linked to macitas.com</div>
+          </div>
+        </div>
+        <h3>Google Business Profile linked</h3>
+        <p>Your listing and your site point to each other.</p>
+      </article>
+
+      <!-- local search -->
+      <article class="cell c-srch rise">
+        <div class="cv">
+          <div class="card srch">
+            <div class="srch-q"><svg viewBox="0 0 16 16"><circle cx="7" cy="7" r="4.6"/><path d="M10.4 10.4 14 14"/></svg>empanadas near me</div>
+            <div class="srch-r on"><b>Macita's</b><span>macitas.com · Menu · Order</span></div>
+            <div class="srch-r"><b>Corner Café</b><span>Café · 0.4 mi</span></div>
+          </div>
+        </div>
+        <h3>Shows up in local search</h3>
+        <p>Set up so people nearby can find you.</p>
+      </article>
+
+      <!-- 7 days -->
+      <article class="cell c-7 rise">
+        <div class="c7">
+          <div>
+            <h3>Live in about 7 days</h3>
+            <p>From the day you approve the mockup to a link you can share.</p>
+          </div>
+          <ol class="days" aria-label="Seven days from approval to live">
+            <li><span>1</span></li><li><span>2</span></li><li><span>3</span></li><li><span>4</span></li><li><span>5</span></li><li><span>6</span></li><li class="live"><span>7</span><b>Live</b></li>
+          </ol>
+        </div>
+      </article>
     </div>
-    <p class="fine">Macita's is a made-up shop we use for examples.</p>
   </div>
 </section>
 
-<!-- 3. WHAT YOU GET -->
-<section class="sec tint" id="what-you-get">
-  <div class="wrap split">
-    <div class="rise">
-      <p class="eyebrow">What you get</p>
-      <h2>Everything a hungry customer looks for.</h2>
-      <ul class="get">
-        <li><span class="ic"><svg viewBox="0 0 20 20"><path d="M4 5h12M4 10h12M4 15h7"/></svg></span><div><b>Built for your business</b><p>Your name, your food or cuts, your look. No template feel.</p></div></li>
-        <li><span class="ic"><svg viewBox="0 0 20 20"><rect x="3.5" y="3.5" width="13" height="13" rx="2.5"/><path d="M3.5 13l4-4 4 4 2-2 3 3"/></svg></span><div><b>Menu, services, photos and hours</b><p>Always current, easy to read.</p></div></li>
-        <li><span class="ic"><svg viewBox="0 0 20 20"><path d="M6 3.5h3l1.5 4-2 1.2a8 8 0 0 0 3.8 3.8l1.2-2 4 1.5v3a1.5 1.5 0 0 1-1.6 1.5A13 13 0 0 1 4.5 5.1 1.5 1.5 0 0 1 6 3.5z"/></svg></span><div><b>One tap to call, order, book or get directions</b><p>The buttons people actually use, right at the top.</p></div></li>
-        <li><span class="ic"><svg viewBox="0 0 20 20"><rect x="6" y="2.5" width="8" height="15" rx="2"/><path d="M9 15h2"/></svg></span><div><b>Made for phones</b><p>Fast and clear on the screen where people decide.</p></div></li>
-        <li><span class="ic"><svg viewBox="0 0 20 20"><path d="M10 17.5s5.5-5 5.5-9a5.5 5.5 0 0 0-11 0c0 4 5.5 9 5.5 9z"/><circle cx="10" cy="8.5" r="1.8"/></svg></span><div><b>Google Business Profile linked</b><p>Your listing and your site point to each other.</p></div></li>
-        <li><span class="ic"><svg viewBox="0 0 20 20"><circle cx="9" cy="9" r="5"/><path d="M13 13l4 4"/></svg></span><div><b>Shows up in local search</b><p>Set up so people nearby can find you.</p></div></li>
-        <li><span class="ic"><svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="6.5"/><path d="M10 6.5V10l2.5 1.5"/></svg></span><div><b>Live in about 7 days</b><p>From your approval to a real link you can share.</p></div></li>
-      </ul>
-    </div>
-    <div class="get-vis rise">
-      <span class="phone-slot" data-phone="lineup"></span>
-      <div class="chip c1"><span class="dot on"></span>Booked: Thu 5:30</div>
-      <div class="chip c2"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 17.5s5.5-5 5.5-9a5.5 5.5 0 0 0-11 0c0 4 5.5 9 5.5 9z"/><circle cx="10" cy="8.5" r="1.8"/></svg>Directions opened</div>
-      <p class="fine c">Line Up is a made-up barbershop we use for examples.</p>
-    </div>
-  </div>
-</section>
-
-<!-- 4. HOW IT WORKS -->
-<section class="sec" id="how">
-  <div class="wrap">
-    <div class="head rise">
+<!-- ================= 4. HOW IT WORKS ================= -->
+<section class="sec tint" id="how">
+  <div class="fr">
+    <div class="sh rise">
       <p class="eyebrow">How it works</p>
-      <h2>See it first. Then decide.</h2>
+      <h2>See it first. <span class="g">Then decide.</span></h2>
     </div>
     <ol class="steps">
       <li class="step rise">
-        <div class="st-vis">
-          <div class="mini">
-            <div class="mini-bar"><i></i><i></i><i></i><span>Mockup</span></div>
-            <div class="mini-b"><i class="w60"></i><i class="w40"></i><span class="mini-img"></span><i class="w80"></i></div>
+        <div class="sv">
+          <div class="thread">
+            <div class="msg in">Hi Juan, it's Sam. Here's the mockup for Macita's.</div>
+            <div class="lp">
+              <span class="lp-img"><span class="serif">Empanadas, baked every morning.</span></span>
+              <span class="lp-t"><b>Macita's</b><span>Mockup · tap to open</span></span>
+            </div>
+            <div class="msg out">Whoa. Can you add the catering menu?</div>
           </div>
         </div>
-        <p class="st-n">1</p>
+        <p class="st-n">01</p>
         <h3>Free mockup</h3>
         <p>We design your homepage from your menu, photos and listing. You see it before you decide anything.</p>
       </li>
       <li class="step rise">
-        <div class="st-vis">
-          <div class="mini">
-            <div class="mini-bar"><i></i><i></i><i></i><span>Mockup</span></div>
-            <div class="mini-b"><i class="w60"></i><i class="w40"></i><span class="mini-img"></span><i class="w80"></i></div>
-            <span class="stamp"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 10.5l3.2 3L15 7"/></svg>Approved</span>
+        <div class="sv">
+          <div class="card chg">
+            <div class="chg-h"><b>Changes</b><span class="mono">2 of 2 done</span></div>
+            <div class="chg-r"><span class="ok"></span>Add the catering menu</div>
+            <div class="chg-r"><span class="ok"></span>Sunday hours to 8 PM</div>
+            <div class="q">
+              <div><b>Your quote</b><span>Simple, no surprises</span></div>
+              <span class="q-btn">Approve</span>
+              <svg class="cur" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3l14 7.5-6.2 1.6L10 18z"/></svg>
+            </div>
           </div>
         </div>
-        <p class="st-n">2</p>
+        <p class="st-n">02</p>
         <h3>You approve</h3>
         <p>Tell us what to change. When it looks right, you get a simple quote and say go.</p>
       </li>
       <li class="step rise">
-        <div class="st-vis">
-          <div class="mini live">
-            <div class="mini-bar"><i></i><i></i><i></i><span class="url"><span class="dot on"></span>yourshop.com</span></div>
-            <div class="mini-b"><i class="w60"></i><i class="w40"></i><span class="mini-img"></span><i class="w80"></i></div>
+        <div class="sv">
+          <div class="card lv">
+            <div class="lv-url"><span class="lock"></span>macitas.com</div>
+            <div class="lv-tl">
+              <div class="lv-r done"><span></span>Site built from the mockup</div>
+              <div class="lv-r done"><span></span>Menu, photos and hours added</div>
+              <div class="lv-r done"><span></span>Google listing linked</div>
+              <div class="lv-r live"><span></span><b>Live</b><em>Day 7</em></div>
+            </div>
           </div>
         </div>
-        <p class="st-n">3</p>
+        <p class="st-n">03</p>
         <h3>Live in 7 days</h3>
-        <p>We launch it, link your Google listing and hand you a site you can share that day.</p>
+        <p>We launch it and link your Google listing. You get a site you can share the same day.</p>
       </li>
     </ol>
   </div>
 </section>
 
-<!-- 5. FAQ -->
-<section class="sec tint" id="faq">
-  <div class="wrap faq-w">
-    <div class="rise">
+<!-- ================= 5. FAQ ================= -->
+<section class="sec" id="faq">
+  <div class="fr faq-w">
+    <div class="faq-l rise">
       <p class="eyebrow">FAQ</p>
       <h2>Questions owners ask.</h2>
+      <p class="lede l">Something else on your mind? Ask Sam on the call.</p>
     </div>
     <div class="faq rise">
       <details open>
@@ -228,100 +362,44 @@
       </details>
       <details>
         <summary>Can I make changes later?<i></i></summary>
-        <p>Yes. New dish, new hours, a holiday closure: send it over and we update it. We'll spell out what's included in your quote.</p>
+        <p>Yes. New dish, new hours, a holiday closure: send it over and we update it. Your quote spells out what's included.</p>
       </details>
     </div>
   </div>
 </section>
 
-<!-- 6. FINAL CTA -->
-<section class="sec final" id="start">
-  <div class="wrap rise">
-    <svg class="mk big" aria-hidden="true" viewBox="215.26 155.35 681.30 681.30"><use href="#mark"/></svg>
-    <h2>See your site before you decide.</h2>
-    <p class="sub">Book a short call with Sam. You'll get a free mockup of your homepage.</p>
-    <div class="cta"><a class="btn lg" href="https://cinderrevenue.com/book">Get my free mockup</a></div>
+<!-- ================= 6. FINAL CTA ================= -->
+<section class="final" id="start">
+  <div class="fr fin-in">
+    <div class="fin-t rise">
+      <h2>See your site <span class="g">before you decide.</span></h2>
+      <p class="sub">Book a short call with Sam. You'll get a free mockup of your homepage.</p>
+      <div class="cta"><a class="btn lg" href="https://cinderrevenue.com/book">Get my free mockup</a></div>
+    </div>
+    <div class="row" aria-label="Example sites">
+      <figure><span class="phone-slot crop" data-site="macitas"></span><figcaption><b>Macita's</b>Empanadas</figcaption></figure>
+      <figure><span class="phone-slot crop" data-site="lineup"></span><figcaption><b>Line Up</b>Barbershop</figcaption></figure>
+      <figure><span class="phone-slot crop" data-site="hearth"></span><figcaption><b>Hearth</b>Bakery</figcaption></figure>
+      <figure><span class="phone-slot crop" data-site="fuego"></span><figcaption><b>Fuego</b>Food truck</figcaption></figure>
+    </div>
+    <p class="fine">Made-up businesses, shown as examples.</p>
   </div>
 </section>
 
 </main>
 
 <footer class="foot">
-  <div class="wrap">
+  <div class="fr foot-in">
     <span class="brand"><svg class="mk" aria-hidden="true" viewBox="215.26 155.35 681.30 681.30"><use href="#mark"/></svg>Cinder Revenue Company</span>
-    <span class="foot-r"><a href="https://cinderrevenue.com">cinderrevenue.com</a></span>
+    <a href="https://cinderrevenue.com">cinderrevenue.com</a>
   </div>
 </footer>
 
-<!-- phone sticky CTA -->
-<div class="dock" aria-hidden="true"><a class="btn" href="https://cinderrevenue.com/book" tabindex="-1">Get my free mockup</a></div>
+<div class="dock"><a class="btn" href="https://cinderrevenue.com/book" tabindex="-1">Get my free mockup</a></div>
 
-<!-- ======== templates ======== -->
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <symbol id="mark" viewBox="215.26 155.35 681.30 681.30"><path fill="currentColor" d="M298.10,607.86 C285.10,573.04 278.00,535.35 278.00,496.00 C278.00,319.27 421.27,176.00 598.00,176.00 C663.18,176.00 723.81,195.49 774.38,228.95 L774.36,228.98 L745.33,279.26 C736.00,284.06 726.77,288.89 717.65,293.74 C689.71,281.06 658.68,274.00 626.00,274.00 C503.39,274.00 404.00,373.39 404.00,496.00 C404.00,498.40 404.04,500.79 404.11,503.17 C362.90,538.59 327.51,573.72 298.10,607.86 Z M228.36,785.51 C257.66,652.57 490.20,426.12 864.18,252.00 L883.46,274.98 C598.63,516.59 384.45,713.28 247.64,808.49 Z M818.29,607.02 L848.08,624.22 L764.25,769.43 L764.20,769.51 C715.76,799.01 658.86,816.00 598.00,816.00 C517.94,816.00 444.74,786.60 388.62,738.00 C417.82,715.23 448.38,690.40 480.41,663.59 C519.38,697.48 570.30,718.00 626.00,718.00 C708.16,718.00 779.90,673.36 818.29,607.02 Z"/></symbol>
 </svg>
-
-<template id="t-macitas">
-  <div class="phone" role="img" aria-label="Example website for Macita's on a phone: menu, hours, and buttons to call, order and get directions">
-    <div class="ph-scr m">
-      <div class="ph-st"><span>9:41</span><span class="ph-isl"></span><span class="ph-bat"></span></div>
-      <div class="ph-url">macitas.com</div>
-      <div class="m-nav"><b><span class="m-logo"></span>Macita's</b><span class="burger"><i></i><i></i></span></div>
-      <div class="m-hero">
-        <div class="m-plate">
-          <span class="emp e1"></span><span class="emp e2"></span><span class="emp e3"></span>
-          <span class="lime"></span><span class="sauce"></span>
-        </div>
-        <div class="m-ht">
-          <span class="m-open"><span class="dot on"></span>Open now · until 9 PM</span>
-          <b>Empanadas, baked fresh every morning.</b>
-        </div>
-      </div>
-      <div class="m-acts">
-        <span class="ma pri"><svg viewBox="0 0 20 20"><path d="M6 3.5h3l1.5 4-2 1.2a8 8 0 0 0 3.8 3.8l1.2-2 4 1.5v3a1.5 1.5 0 0 1-1.6 1.5A13 13 0 0 1 4.5 5.1 1.5 1.5 0 0 1 6 3.5z"/></svg>Call</span>
-        <span class="ma"><svg viewBox="0 0 20 20"><path d="M4 6h12l-1.2 9.5H5.2zM7.5 6a2.5 2.5 0 0 1 5 0"/></svg>Order</span>
-        <span class="ma"><svg viewBox="0 0 20 20"><path d="M10 17.5s5.5-5 5.5-9a5.5 5.5 0 0 0-11 0c0 4 5.5 9 5.5 9z"/><circle cx="10" cy="8.5" r="1.8"/></svg>Directions</span>
-      </div>
-      <div class="m-menu">
-        <div class="m-mh"><b>Menu</b><span>Today</span></div>
-        <div class="m-it"><span class="sw s1"></span><div><b>Beef</b><p>Slow-cooked, olives, egg</p></div></div>
-        <div class="m-it"><span class="sw s2"></span><div><b>Chicken</b><p>Peppers, onion, cumin</p></div></div>
-        <div class="m-it"><span class="sw s3"></span><div><b>Spinach and cheese</b><p>Creamy, a little garlic</p></div></div>
-        <div class="m-it"><span class="sw s4"></span><div><b>Guava and cheese</b><p>Sweet, flaky, warm</p></div></div>
-      </div>
-    </div>
-  </div>
-</template>
-
-<template id="t-lineup">
-  <div class="phone" role="img" aria-label="Example website for a barbershop on a phone: services and a button to book">
-    <div class="ph-scr l">
-      <div class="ph-st"><span>9:41</span><span class="ph-isl"></span><span class="ph-bat"></span></div>
-      <div class="ph-url">lineupbarbers.com</div>
-      <div class="l-nav"><b>LINE UP</b><span class="l-bk">Book</span></div>
-      <div class="l-hero">
-        <div class="pole"><i></i></div>
-        <div>
-          <b>Clean cuts. No wait.</b>
-          <p>Walk-ins welcome · Tue to Sat</p>
-        </div>
-      </div>
-      <div class="m-acts">
-        <span class="ma pri"><svg viewBox="0 0 20 20"><rect x="3.5" y="4.5" width="13" height="12" rx="2"/><path d="M3.5 8.5h13M7 3v3M13 3v3"/></svg>Book</span>
-        <span class="ma"><svg viewBox="0 0 20 20"><path d="M6 3.5h3l1.5 4-2 1.2a8 8 0 0 0 3.8 3.8l1.2-2 4 1.5v3a1.5 1.5 0 0 1-1.6 1.5A13 13 0 0 1 4.5 5.1 1.5 1.5 0 0 1 6 3.5z"/></svg>Call</span>
-        <span class="ma"><svg viewBox="0 0 20 20"><path d="M10 17.5s5.5-5 5.5-9a5.5 5.5 0 0 0-11 0c0 4 5.5 9 5.5 9z"/><circle cx="10" cy="8.5" r="1.8"/></svg>Directions</span>
-      </div>
-      <div class="m-menu">
-        <div class="m-mh"><b>Services</b><span>45 min</span></div>
-        <div class="l-sv"><b>Skin fade</b><span class="slot">Thu 5:30</span></div>
-        <div class="l-sv"><b>Fade and beard</b><span class="slot">Thu 6:15</span></div>
-        <div class="l-sv"><b>Kids cut</b><span class="slot">Sat 9:30</span></div>
-        <div class="l-sv"><b>Line up</b><span class="slot">Sat 10:00</span></div>
-      </div>
-      <div class="l-hrs"><b>Hours</b><p>Tue to Fri 9 AM to 7 PM<br>Sat 8 AM to 4 PM</p></div>
-    </div>
-  </div>
-</template>
 
 <script src="assets/site.js" defer></script>
 </body>
