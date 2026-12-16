@@ -565,3 +565,21 @@ h2 .g{color:var(--g2)}
   .cal-g{gap:4px}.cal-g>*{border-radius:8px;font-size:13px}
 }
 .vsl figcaption:has(.soon[hidden]){display:none}
+
+/* ================= hero order: words first, then Sam's video ================= */
+.hero-in{padding-top:clamp(64px,7vw,104px)!important}
+.hero-t{margin-top:0}
+.hero h1{font-size:clamp(40px,5.4vw,76px);max-width:12em;margin:0 auto}
+.hero h1 .g{color:var(--g2)}
+.hero .vsl{margin-top:clamp(48px,5vw,72px)}
+.band{display:flex;align-items:center;justify-content:space-between;gap:24px;margin-top:16px;padding:22px 28px;border-radius:16px;background:var(--ink);color:#fff}
+.band b{display:block;font-size:17px;font-weight:600}
+.band span{display:block;margin-top:2px;font-size:14.5px;color:#a3a19d}
+.band .btn{background:#fff;color:var(--ink)}.band .btn:hover{background:#ececec}
+@media (max-width:720px){
+  .hero-in{padding-top:44px!important}
+  .hero h1{font-size:clamp(38px,10.6vw,48px)}
+  .hero .vsl{margin-top:36px}
+  .band{flex-direction:column;align-items:flex-start;padding:20px}
+  .band .btn{width:100%}
+}
