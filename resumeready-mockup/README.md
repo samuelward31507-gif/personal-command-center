@@ -9,3 +9,7 @@ Free homepage mockup for ResumeReady Online (Joseph Bankston), prepared by Cinde
 - `screenshots/` — Playwright captures at 1440 and 390 (2x).
 
 Not deployed. Deploy only after Sam approves.
+
+## Version F (`version-f/`)
+
+Editorial rebuild after a 20-site design audit. Newsreader + Schibsted Grotesk (self-hosted, OFL), navy as ink, teal only where something was reviewed. Signature moment: the sample résumé's review pass (draft → marked up → final). Screenshots at 1440 and 390 sit in the folder. Not deployed; ready for preview when Sam says deploy.
