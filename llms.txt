@@ -1,0 +1,40 @@
+# Macita's Restaurant & Bakery
+
+> Colombian restaurant and bakery in Miami, Florida, with two locations: Kendall and Cutler Bay. Handmade Colombian empanadas (made by hand every morning), Colombian breakfast, bandeja paisa, seafood cazuela, chicharrón, picada, patacones, pandebono, buñuelos, Colombian coffee and coladas. Catering, wholesale empanadas and a birthday club. Site in English and Spanish.
+
+Note: this is a concept site (https://macitas-concept.vercel.app). The business's own domain is macitasrestaurants.com.
+
+## Locations
+
+- Macita's Restaurant & Bakery (Kendall): 14685 SW 104th St, Miami, FL 33186. Phone (786) 372-6409. Pickup orders by phone.
+  - Mon to Thu: 7:30 AM – 9:00 PM
+  - Fri & Sat: 7:30 AM – 9:30 PM
+  - Sunday: 8:00 AM – 9:00 PM
+  - Nearby: Kendall, The Hammocks
+- Macita's Restaurant & Bakery (Cutler Bay): 18533 S Dixie Hwy, Miami, FL 33157. Phone (786) 460-4775. Pickup or delivery orders by phone.
+  - Mon to Thu: 7:30 AM – 9:00 PM
+  - Fri & Sat: 7:30 AM – 10:00 PM
+  - Sunday: 8:00 AM – 9:00 PM
+  - Nearby: Cutler Bay, Palmetto Bay, Perrine
+
+## Services
+
+- Ordering: call either location; the order is ready on arrival.
+- Catering: empanada trays, picadas, party platters, cakes and party trays to order; birthdays, office lunches, baptisms, match days; same-day callback.
+- Wholesale: empanadas for cafés, bakeries, markets and restaurants around Miami; free sample box delivered.
+- Birthday club: free empanada on your birthday, weekly special by text (up to 4 texts a month, reply STOP to cancel).
+- Instagram: https://www.instagram.com/macitasrestaurant/
+
+## Pages (English; Spanish at /es/...)
+
+- [Home](https://macitas-concept.vercel.app/): Overview, featured dishes, both locations, catering, birthday club and wholesale (Español: https://macitas-concept.vercel.app/es)
+- [Menu](https://macitas-concept.vercel.app/menu): Every dish, grouped: breakfast, mains, to share, empanadas, bakery, coffee (Español: https://macitas-concept.vercel.app/es/menu)
+- [Empanadas](https://macitas-concept.vercel.app/empanadas): Colombian empanadas made by hand every morning; by the dozen, party trays, wholesale (Español: https://macitas-concept.vercel.app/es/empanadas)
+- [Bakery & café](https://macitas-concept.vercel.app/bakery): Pandebono, buñuelos, Colombian coffee, coladas, cakes and party trays to order (Español: https://macitas-concept.vercel.app/es/bakery)
+- [Catering](https://macitas-concept.vercel.app/catering): Empanada trays, picadas and party platters; quote form with same-day callback (Español: https://macitas-concept.vercel.app/es/catering)
+- [Wholesale](https://macitas-concept.vercel.app/wholesale): Empanadas for cafés, bakeries, markets and restaurants; free sample box (Español: https://macitas-concept.vercel.app/es/wholesale)
+- [Locations](https://macitas-concept.vercel.app/locations): Both locations with hours and maps (Español: https://macitas-concept.vercel.app/es/locations)
+- [Kendall](https://macitas-concept.vercel.app/locations/kendall): 14685 SW 104th St, Miami, FL 33186 · (786) 372-6409 (Español: https://macitas-concept.vercel.app/es/locations/kendall)
+- [Cutler Bay](https://macitas-concept.vercel.app/locations/cutler-bay): 18533 S Dixie Hwy, Miami, FL 33157 · (786) 460-4775 (Español: https://macitas-concept.vercel.app/es/locations/cutler-bay)
+- [Our family](https://macitas-concept.vercel.app/our-family): About Macita's and the traditions it celebrates (Español: https://macitas-concept.vercel.app/es/our-family)
+- [FAQ](https://macitas-concept.vercel.app/faq): Hours, ordering, food, catering, wholesale, birthday club (Español: https://macitas-concept.vercel.app/es/faq)

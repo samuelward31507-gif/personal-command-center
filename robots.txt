@@ -1,0 +1,6 @@
+# Concept site for Macita's Restaurant & Bakery. Every page carries noindex until it moves to macitasrestaurants.com.
+# Crawling stays open so search engines can read the noindex tag.
+User-agent: *
+Allow: /
+
+Sitemap: https://macitas-concept.vercel.app/sitemap.xml
