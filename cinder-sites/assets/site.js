@@ -135,6 +135,11 @@
     play.appendChild(v);
   }
   play.addEventListener("click", start);
+  var poster = d.querySelector(".vsl-poster"), psrc = play.getAttribute("data-poster");
+  if (poster && psrc) {
+    poster.onload = function () { poster.hidden = false; play.classList.add("has-poster"); };
+    poster.src = psrc;
+  }
   d.querySelectorAll("[data-play]").forEach(function (a) {
     a.addEventListener("click", function (e) {
       e.preventDefault();

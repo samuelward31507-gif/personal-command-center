@@ -1,33 +1,29 @@
-# VSL script: "Why your restaurant needs a website" (about 80 seconds)
+# VSL script: "Why your restaurant needs a website" (about 90 seconds)
 
-For Sam to record. One take, phone or webcam, eye level, plain background. About 200 words at a relaxed pace. Bracketed lines are what to show on screen.
+Sam on camera the whole time, talking straight to the owner. Phone or webcam at eye level, plain background, good light from the front. About 230 words at a relaxed pace. Record it in one take; small stumbles are fine.
 
 ---
 
-**[0:00, Sam on camera]**
-Grab your phone and search for your own restaurant, the way a hungry customer would. Something like "tacos near me."
+**Hook (0:00)**
+If you own a restaurant, a food truck, a bakery or a barbershop, do one thing for me. Pull out your phone and search for your own business, the way a new customer would.
 
-**[0:08, screen: a weak listing, no website, no menu]**
-What comes up? For a lot of places it's a listing with no website, no menu, and hours that might be wrong. Maybe a Facebook page that hasn't been posted on in a while.
+**The problem (0:10)**
+What comes up? For a lot of places it's a listing with no website. No menu. Hours that might be wrong. Maybe a Facebook page nobody's posted on in a while.
 
-**[0:20, Sam on camera]**
-Here's the problem. People decide where to eat from their phone, in a few seconds. If they can't see your menu or tap to call, they pick the place that makes it easy. Usually the one next door.
+Here's why that matters. Most people check a restaurant online before they go. If they can't see your menu, can't tell if you're open, and can't tap to call or order, they don't dig. They pick the place that made it easy.
 
-**[0:32, screen: the Macita's phone site, tap Call, Order, Directions]**
-That's what we fix. We build you a clean website made for phones. Your menu, your photos, your hours, and one tap to call, order, book or get directions. We link it to your Google listing so people nearby can find you.
+**What we do (0:35)**
+I'm Sam, I run Cinder Revenue Company, and this is what we fix. We build you a clean website made for phones. Your menu or services, your photos, your hours, and one tap to call, order, book or get directions. We link it to your Google listing so people nearby can find you.
 
-**[0:50, screen: Mockup, Approved, Live]**
-And you don't have to guess what you're getting. We make you a free mockup of your homepage first. If you like it, you get a simple quote. Once you approve, it's live in about seven days.
+**Why us (0:55)**
+You don't build anything and you don't learn any software. And you don't have to guess what you're paying for: we make you a free mockup of your homepage first. If you like it, you get a simple quote. Once you say go, it's live in about seven days. And when your hours or your menu change, you just send it to us.
 
-**[1:05, Sam on camera]**
-Restaurants, food trucks, bakeries, barbershops: if people search for you, you should be one tap away.
-
-**[1:12, screen: button "Get my free mockup"]**
-Hit the button below, book a quick call, and I'll show you what your site could look like.
+**Call to action (1:20)**
+Hit the button under this video and book a quick call with me. I'll show you what your site could look like.
 
 ---
 
 Notes
-- Keep it under 90 seconds; cut the Facebook line first if it runs long.
-- Don't name a price or promise rankings. "So people nearby can find you" is the claim.
-- When the file is ready, put the video URL in `data-src` on the `.vsl-play` button in `index.html`; the poster swaps for the video on tap.
+- Keep it under 90 seconds. If it runs long, cut "Maybe a Facebook page…" first.
+- Don't name a price, promise rankings, or quote numbers on camera. The page shows the sourced stats.
+- When the video is ready: put the file URL in `data-src` and a still of you in `data-poster` on the `.vsl-play` button in `index.html`. The title card swaps for your still, and the video plays on tap.
