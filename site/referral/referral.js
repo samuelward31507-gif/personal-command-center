@@ -8,14 +8,16 @@
   var err = form.querySelector(".rfp-err"), ok = form.querySelector(".rfp-ok"), linkEl = document.getElementById("rfp-link");
   var EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
   function code(name) {
-    var base = String(name).toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 20).replace(/-+$/g, "") || "partner";
-    return base + "-xxxx";
+    // Same rule as the CRM (lib/referrals.ts makeCode): the first name, with a number added if it's taken.
+    var full = String(name).toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+    var first = full.split("-")[0] || "";
+    return (first.length >= 3 ? first : full.length >= 3 ? full : "partner").slice(0, 26);
   }
   function fail(msg) { err.textContent = msg; err.hidden = false; }
   form.addEventListener("submit", function (e) {
     e.preventDefault();
     err.hidden = true;
-    var d = { name: form.name.value.trim(), email: form.email.value.trim(), phone: form.phone.value.trim(), how: form.how.value.trim(), website: form.website.value };
+    var d = { name: form.name.value.trim(), email: form.email.value.trim(), phone: form.phone.value.trim(), payout: form.payout.value, how: form.how.value.trim(), website: form.website.value };
     if (d.website) return; // honeypot
     if (!d.name) return fail("Add your name.");
     if (!EMAIL.test(d.email)) return fail("That email doesn't look right.");

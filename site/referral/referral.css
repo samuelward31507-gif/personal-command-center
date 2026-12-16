@@ -69,3 +69,12 @@
 .rfp-ex-row em{text-align:left;white-space:normal}
 .rfp h1 br{display:none}
 }
+.rfp-form select{width:100%;box-sizing:border-box;height:42px;padding:0 12px;border-radius:9px;border:0;box-shadow:inset 0 0 0 1px rgba(23,24,26,.16);font:400 15px/1.4 Inter,system-ui,sans-serif;color:var(--ink);background:#fff}
+.rfp-form select:focus{outline:none;box-shadow:inset 0 0 0 1.5px var(--blue),0 0 0 3px rgba(38,109,240,.15)}
+.rfp-terms li{transition:background-color .2s}
+.rfp-q summary{transition:color .15s}
+.rfp-q summary:hover{color:var(--blue)}
+.rfp-q[open] p{animation:rfp-in .2s cubic-bezier(.33,1,.68,1)}
+@keyframes rfp-in{from{opacity:0;transform:translateY(-3px)}}
+.rfp-legal{margin-top:28px !important;font-size:12.5px;color:var(--t3)}
+@media(prefers-reduced-motion:reduce){.rfp-q[open] p{animation:none}}

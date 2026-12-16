@@ -14,11 +14,12 @@ To go live:
    rewrite for it in `site/vercel.json`, like the other proxied `/api/*` routes.
 2. Remove `data-stub="true"` from the form.
 
-## Marked choices Sam still has to make
+## Terms
 
-Shown on the page as dashed yellow "Sam to decide" chips (`.rfp-decide`): payout method (Zelle, Venmo or PayPal),
-whether commission applies to monthly plans, and any cap or expiry. Replace each chip with the final wording before
-going live.
+The page summarises the Referral Partner Agreement v1.2 (15% of the Website Fee; 10% + 5% second level inside 12
+months; 90-day window; website builds only, first agreement only; paid within 7 days of each cleared payment,
+installments as they clear, discounts reduce the base; paid is final; ACH, Zelle, Venmo or partner invoice). The same
+rules are coded in the CRM's `lib/referrals.ts` (branch `referral/crm`). Change both together.
 
 ## Partner links
 
