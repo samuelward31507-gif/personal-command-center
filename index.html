@@ -10,7 +10,13 @@
 <meta property="og:type" content="restaurant">
 <meta property="og:title" content="Macita's: Colombian Restaurant & Bakery in Miami">
 <meta property="og:description" content="Handmade empanadas, bandeja paisa and pandebono. Kendall and Cutler Bay.">
-<meta property="og:image" content="photos/07-menu-empanada-tray.jpg">
+<meta property="og:image" content="https://macitas-concept.vercel.app/photos/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:url" content="https://macitas-concept.vercel.app/">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="photos/icon-180.png">
 <meta name="theme-color" content="#F6C700">
 <script type="application/ld+json">
 {"@context":"https://schema.org","@graph":[
@@ -239,6 +245,26 @@ html{scroll-behavior:smooth;scroll-padding-top:80px}
 .open-now b{color:#7FD18B;font-weight:700}
 main [data-en]{transition:opacity .18s}
 body.swap main [data-en]{opacity:0}
+
+.marq{background:var(--gold);color:var(--ink);overflow:hidden;padding:16px 0;border-block:1px solid rgba(43,29,22,.12)}
+.marq-t{display:flex;width:max-content;align-items:center;gap:28px;animation:marq 38s linear infinite}
+.marq span{font:800 clamp(22px,2.6vw,34px) Fraunces,serif;white-space:nowrap}
+.marq i{width:10px;height:10px;border-radius:50%;background:var(--red);flex:none}
+.marq:hover .marq-t{animation-play-state:paused}
+@keyframes marq{to{transform:translateX(-50%)}}
+.price{background:#FFF3C4;color:var(--ink)}
+.sheet{position:fixed;inset:0;z-index:60;display:grid;align-items:end;justify-items:center}
+.sheet[hidden]{display:none}
+.sheet-bg{position:absolute;inset:0;background:rgba(30,20,15,.5);backdrop-filter:blur(3px);animation:fade .3s both}
+.sheet-card{position:relative;background:#FFFDF8;width:min(560px,100%);border-radius:24px 24px 0 0;padding:28px 22px calc(24px + env(safe-area-inset-bottom));animation:up .45s cubic-bezier(.2,.7,.2,1) both;max-height:92vh;overflow:auto}
+.sheet-card h3{font:800 34px Fraunces,serif}.sheet-card>p{color:var(--ink-2);margin:8px 0 18px;font-size:17px}
+.sheet-x{position:absolute;top:14px;right:14px;width:44px;height:44px;border-radius:50%;border:0;background:var(--sand);font-size:26px;cursor:pointer;color:var(--ink)}
+.sloc{border:1px solid var(--line);border-radius:18px;padding:18px;margin-top:12px;display:grid;gap:14px;background:#fff}
+.sloc b{font:800 22px Fraunces,serif;display:block}.sloc .open-now{display:block;font-size:15px;color:var(--ink-2)}.sloc .open-now b{display:inline;font:700 15px Figtree,sans-serif;color:#1E8E3E}.sloc small{color:var(--ink-2);font-size:15px}
+.sbtns{display:grid;grid-template-columns:1.3fr 1fr;gap:10px}.sbtns .btn{min-height:50px;font-size:16px;padding:0 12px}
+@media(min-width:700px){.sheet{align-items:center}.sheet-card{border-radius:24px;padding:34px}}
+@keyframes fade{from{opacity:0}}@keyframes up{from{transform:translateY(40px);opacity:0}}
+body.lock{overflow:hidden}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}.rv{opacity:1;transform:none}}
 </style>
 </head>
@@ -256,7 +282,7 @@ body.swap main [data-en]{opacity:0}
     </nav>
     <div class="tools">
       <button class="lang" id="lang" aria-label="Switch language">EN</button>
-      <a href="#visit" class="btn btn-red" data-en="Order" data-es="Ordenar">Ordenar</a>
+      <a href="#visit" data-sheet class="btn btn-red" data-en="Order" data-es="Ordenar">Ordenar</a>
       <button class="burger" id="burger" aria-label="Menu" aria-expanded="false"><i></i><i></i></button>
     </div>
   </div>
@@ -278,7 +304,7 @@ body.swap main [data-en]{opacity:0}
     <h1 data-en="A taste of <em>Colombia</em>, made like home." data-es="Sabor de <em>Colombia</em>, hecho en casa.">Sabor de <em>Colombia</em>, hecho en casa.</h1>
     <p class="lead" data-en="Colombian restaurant and bakery in Kendall and Cutler Bay, Miami. Handmade Colombian empanadas, bandeja paisa, pandebono and coffee, fresh every day." data-es="Restaurante y panadería colombiana en Kendall y Cutler Bay, Miami. Empanadas colombianas hechas a mano, bandeja paisa, pandebono y café, frescos todos los días.">Restaurante y panadería colombiana en Kendall y Cutler Bay, Miami. Empanadas colombianas hechas a mano, bandeja paisa, pandebono y café, frescos todos los días.</p>
     <div class="ctas">
-      <a href="#visit" class="btn btn-red" data-en="Order pickup" data-es="Ordenar para recoger">Ordenar para recoger</a>
+      <a href="#visit" data-sheet class="btn btn-red" data-en="Order pickup" data-es="Ordenar para recoger">Ordenar para recoger</a>
       <a href="#menu" class="btn btn-line" data-en="See the menu" data-es="Ver el menú">Ver el menú</a>
     </div>
   </div>
@@ -291,19 +317,20 @@ body.swap main [data-en]{opacity:0}
   </div>
 </div>
 
+<div class="marq" aria-hidden="true"><div class="marq-t"><span>Empanadas</span><i></i><span>Pandebono</span><i></i><span>Bandeja paisa</span><i></i><span>Buñuelos</span><i></i><span>Café colombiano</span><i></i><span>Patacones</span><i></i><span>Picada</span><i></i><span>Chicharrón</span><i></i><span>Empanadas</span><i></i><span>Pandebono</span><i></i><span>Bandeja paisa</span><i></i><span>Buñuelos</span><i></i><span>Café colombiano</span><i></i><span>Patacones</span><i></i><span>Picada</span><i></i><span>Chicharrón</span><i></i></div></div>
 <section id="menu">
   <div class="wrap">
     <p class="kicker" data-en="The menu" data-es="El menú">El menú</p>
     <h2 data-en="The plates our regulars come back for" data-es="Los platos que nuestra gente siempre pide">Los platos que nuestra gente siempre pide</h2>
     <div class="menu-grid">
-      <article class="dish"><div class="ph"><img src="photos/02-menu-bandeja-paisa.jpg" alt="Bandeja paisa"></div><div class="body"><div class="row"><h3>Bandeja Paisa</h3><span class="price">$ —</span></div><p data-en="Steak, chicharrón, chorizo, rice, beans, egg, arepa and sweet plantain." data-es="Carne, chicharrón, chorizo, arroz, frijoles, huevo, arepa y maduro.">Carne, chicharrón, chorizo, arroz, frijoles, huevo, arepa y maduro.</p></div></article>
-      <article class="dish"><div class="ph"><img src="photos/04-menu-picada-platter.jpg" alt="Picada colombiana"></div><div class="body"><div class="row"><h3>Picada</h3><span class="price">$ —</span></div><p data-en="Built to share: meats, chorizo, potatoes, arepa and more." data-es="Para compartir: carnes, chorizo, papas criollas, arepa y más.">Para compartir: carnes, chorizo, papas criollas, arepa y más.</p></div></article>
-      <article class="dish"><div class="ph"><img src="photos/03-menu-seafood-cazuela.jpg" alt="Cazuela de mariscos"></div><div class="body"><div class="row"><h3 data-en="Seafood Cazuela" data-es="Cazuela de Mariscos">Cazuela de Mariscos</h3><span class="price">$ —</span></div><p data-en="Creamy seafood stew with rice, salad and tostones." data-es="Cazuela cremosa de mariscos con arroz, ensalada y tostones.">Cazuela cremosa de mariscos con arroz, ensalada y tostones.</p></div></article>
-      <article class="dish"><div class="ph"><img src="photos/05-menu-chicharron-lime.jpg" alt="Chicharrón con limón"></div><div class="body"><div class="row"><h3>Chicharrón</h3><span class="price">$ —</span></div><p data-en="Crispy pork belly, with a squeeze of lime." data-es="Chicharrón crocante con un toque de limón.">Chicharrón crocante con un toque de limón.</p></div></article>
-      <article class="dish"><div class="ph"><img src="photos/01-hero-patacones-board.jpg" alt="Patacones"></div><div class="body"><div class="row"><h3>Patacones</h3><span class="price">$ —</span></div><p data-en="Golden fried plantain, loaded and melted." data-es="Patacón dorado, cargado y gratinado.">Patacón dorado, cargado y gratinado.</p></div></article>
-      <article class="dish"><div class="ph"><img src="photos/10-bakery-empanadas-pandebono-spread.jpg" alt="Pandebonos, empanadas, chorizo y chicharrón"></div><div class="body"><div class="row"><h3 data-en="Colombian breakfast" data-es="Desayuno colombiano">Desayuno colombiano</h3><span class="price">$ —</span></div><p data-en="Pandebono, empanadas, chorizo and chicharrón, with Colombian coffee." data-es="Pandebono, empanadas, chorizo y chicharrón, con café colombiano.">Pandebono, empanadas, chorizo y chicharrón, con café colombiano.</p></div></article>
+      <article class="dish"><div class="ph"><img src="photos/02-menu-bandeja-paisa.jpg" alt="Bandeja paisa"></div><div class="body"><div class="row"><h3>Bandeja Paisa</h3><span class="price" data-en="Classic" data-es="Clásico">Clásico</span></div><p data-en="Steak, chicharrón, chorizo, rice, beans, egg, arepa and sweet plantain." data-es="Carne, chicharrón, chorizo, arroz, frijoles, huevo, arepa y maduro.">Carne, chicharrón, chorizo, arroz, frijoles, huevo, arepa y maduro.</p></div></article>
+      <article class="dish"><div class="ph"><img src="photos/04-menu-picada-platter.jpg" alt="Picada colombiana"></div><div class="body"><div class="row"><h3>Picada</h3><span class="price" data-en="To share" data-es="Para compartir">Para compartir</span></div><p data-en="Built to share: meats, chorizo, potatoes, arepa and more." data-es="Para compartir: carnes, chorizo, papas criollas, arepa y más.">Para compartir: carnes, chorizo, papas criollas, arepa y más.</p></div></article>
+      <article class="dish"><div class="ph"><img src="photos/03-menu-seafood-cazuela.jpg" alt="Cazuela de mariscos"></div><div class="body"><div class="row"><h3 data-en="Seafood Cazuela" data-es="Cazuela de Mariscos">Cazuela de Mariscos</h3><span class="price" data-en="From the sea" data-es="Del mar">Del mar</span></div><p data-en="Creamy seafood stew with rice, salad and tostones." data-es="Cazuela cremosa de mariscos con arroz, ensalada y tostones.">Cazuela cremosa de mariscos con arroz, ensalada y tostones.</p></div></article>
+      <article class="dish"><div class="ph"><img src="photos/05-menu-chicharron-lime.jpg" alt="Chicharrón con limón"></div><div class="body"><div class="row"><h3>Chicharrón</h3><span class="price" data-en="Crispy" data-es="Crocante">Crocante</span></div><p data-en="Crispy pork belly, with a squeeze of lime." data-es="Chicharrón crocante con un toque de limón.">Chicharrón crocante con un toque de limón.</p></div></article>
+      <article class="dish"><div class="ph"><img src="photos/01-hero-patacones-board.jpg" alt="Patacones"></div><div class="body"><div class="row"><h3>Patacones</h3><span class="price" data-en="To start" data-es="Para empezar">Para empezar</span></div><p data-en="Golden fried plantain, loaded and melted." data-es="Patacón dorado, cargado y gratinado.">Patacón dorado, cargado y gratinado.</p></div></article>
+      <article class="dish"><div class="ph"><img src="photos/10-bakery-empanadas-pandebono-spread.jpg" alt="Pandebonos, empanadas, chorizo y chicharrón"></div><div class="body"><div class="row"><h3 data-en="Colombian breakfast" data-es="Desayuno colombiano">Desayuno colombiano</h3><span class="price" data-en="From 7:30 AM" data-es="Desde 7:30 AM">Desde 7:30 AM</span></div><p data-en="Pandebono, empanadas, chorizo and chicharrón, with Colombian coffee." data-es="Pandebono, empanadas, chorizo y chicharrón, con café colombiano.">Pandebono, empanadas, chorizo y chicharrón, con café colombiano.</p></div></article>
     </div>
-    <p style="margin-top:30px"><a href="#visit" class="btn btn-ink" data-en="See the full menu" data-es="Ver el menú completo">Ver el menú completo</a></p>
+    <p style="margin-top:30px"><a href="#visit" data-sheet class="btn btn-ink" data-en="Order for pickup" data-es="Ordenar para recoger">Ordenar para recoger</a></p>
   </div>
 </section>
 
@@ -478,10 +505,23 @@ body.swap main [data-en]{opacity:0}
   </div>
 </footer>
 
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-h" hidden>
+  <div class="sheet-bg" data-close></div>
+  <div class="sheet-card">
+    <button class="sheet-x" data-close aria-label="Close">×</button>
+    <div class="flag"><i></i><i></i><i></i></div>
+    <h3 id="sheet-h" data-en="Which Macita's?" data-es="¿Cuál Macita's?">¿Cuál Macita's?</h3>
+    <p data-en="Call your closest location and your order is ready when you get there." data-es="Llama a tu Macita's más cercano y tu pedido estará listo cuando llegues.">Llama a tu Macita's más cercano y tu pedido estará listo cuando llegues.</p>
+    <div class="sloc"><div><b>Kendall</b><span class="open-now" data-loc="k"></span><small>14685 SW 104th St</small></div>
+      <div class="sbtns"><a class="btn btn-red" href="tel:+17863726409" data-en="Call to order" data-es="Llamar para ordenar">Llamar para ordenar</a><a class="btn btn-line" href="https://maps.google.com/?q=14685+SW+104th+St+Miami+FL+33186" data-en="Directions" data-es="Cómo llegar">Cómo llegar</a></div></div>
+    <div class="sloc"><div><b>Cutler Bay</b><span class="open-now" data-loc="c"></span><small>18533 S Dixie Hwy</small></div>
+      <div class="sbtns"><a class="btn btn-red" href="tel:+17864604775" data-en="Call to order" data-es="Llamar para ordenar">Llamar para ordenar</a><a class="btn btn-line" href="https://maps.google.com/?q=18533+S+Dixie+Hwy+Miami+FL+33157" data-en="Directions" data-es="Cómo llegar">Cómo llegar</a></div></div>
+  </div>
+</div>
 <nav class="bar" aria-label="Quick actions">
-  <a href="#visit"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 7h12l-1 13H7z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg><span data-en="Order" data-es="Ordenar">Ordenar</span></a>
-  <a href="#visit"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg><span data-en="Call" data-es="Llamar">Llamar</span></a>
-  <a href="#visit"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s-7-6.2-7-12a7 7 0 0 1 14 0c0 5.8-7 12-7 12z"/><circle cx="12" cy="9" r="2.5"/></svg><span data-en="Directions" data-es="Cómo llegar">Cómo llegar</span></a>
+  <a href="#visit" data-sheet><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 7h12l-1 13H7z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg><span data-en="Order" data-es="Ordenar">Ordenar</span></a>
+  <a href="#visit" data-sheet><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg><span data-en="Call" data-es="Llamar">Llamar</span></a>
+  <a href="#visit" data-sheet><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s-7-6.2-7-12a7 7 0 0 1 14 0c0 5.8-7 12-7 12z"/><circle cx="12" cy="9" r="2.5"/></svg><span data-en="Directions" data-es="Cómo llegar">Cómo llegar</span></a>
 </nav>
 
 <script>
@@ -532,6 +572,13 @@ body.swap main [data-en]{opacity:0}
   status(); setInterval(status,60000);
   var lb=document.getElementById('lang');
   lb.addEventListener('click',function(){document.body.classList.add('swap');setTimeout(function(){document.body.classList.remove('swap');status()},180)},true);
+
+  var sh=document.getElementById('sheet'),last;
+  function openS(e){e.preventDefault();last=e.currentTarget;sh.hidden=false;document.body.classList.add('lock');status();sh.querySelector('.sheet-x').focus()}
+  function closeS(){sh.hidden=true;document.body.classList.remove('lock');last&&last.focus()}
+  document.querySelectorAll('[data-sheet]').forEach(function(a){a.addEventListener('click',openS)});
+  sh.querySelectorAll('[data-close]').forEach(function(x){x.addEventListener('click',closeS)});
+  addEventListener('keydown',function(e){if(e.key==='Escape'&&!sh.hidden)closeS()});
 })();
 </script>
 </body>
