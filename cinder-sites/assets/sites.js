@@ -313,7 +313,7 @@
   }
 
   d.querySelectorAll(".cs-desk,.cs-phone").forEach(build);
-  window.CinderSites = { frames: frames, fit: fit, build: build, data: S };
+  window.CinderSites = { frames: frames, fit: fit, build: build, data: S, html: siteHTML };
 
   function fitAll() { frames.forEach(fit); }
   if ("ResizeObserver" in window) {

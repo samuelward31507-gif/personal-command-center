@@ -11,6 +11,8 @@ v5 is built as a sibling page of cinderrevenue.com: it loads the main site's own
 - `assets/sites.css`, `assets/sites.js`: the four example websites (`ms-` classes) and the device frames. Each site is drawn once at design size (1280 desktop, 390 phone) and scaled into its frame. Frames with `data-scroll` slowly scroll while on screen; reduced motion turns that off. `data-at="feat|menu"` starts a frame at that section.
 - `assets/site.js`: arrivals, gallery tabs, annotation lines, nav over dark bands, phone dock, video hook, Cal.com embed with a drawn fallback.
 - `assets/fonts/`: Inter, Geist Mono, Newsreader (as on the main site) plus the example brands' fonts (OFL, Latin subset).
+- `examples/lumbre.html`, `chispa.html`, `hearth.html`, `lineup.html`: each example as a real, responsive standalone page (`assets/example.css`, `assets/example.js` render it from the same markup as the frames).
+- `PROMPT.md`: the full build prompt for this page, to reuse in a new session or a scheduled task.
 - `VSL-SCRIPT.md`, `CAL-SETUP.md`: unchanged from v4.
 
 ## The example businesses (all made up)

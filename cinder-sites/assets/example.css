@@ -1,0 +1,23 @@
+/* Full-page versions of the example sites (examples/*.html). Same markup as the framed previews. */
+@font-face{font-family:"Inter";src:url(fonts/InterVariable-latin.woff2) format("woff2");font-weight:100 900;font-display:swap}
+@font-face{font-family:"Geist Mono";src:url(fonts/GeistMono-latin.woff2) format("woff2");font-weight:100 900;font-display:swap}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;-webkit-font-smoothing:antialiased}
+#site .ms{min-height:100vh}
+#site .ms-nav{position:sticky;top:0;z-index:20}
+#site .ms-body{padding-top:0;transform:none!important;animation:none!important}
+#site .ms-m .ms-nav{height:64px;padding:0 20px}
+#site .ms-d .ms-hero,#site .ms-d .ms-info,#site .ms-d .ms-menu,#site .ms-d .ms-feat,#site .ms-d .ms-about,#site .ms-d .ms-visit,#site .ms-d .ms-photos,#site .ms-d .ms-foot{max-width:1440px}
+#site .ms-d .ms-body>*{margin-left:auto;margin-right:auto}
+#site .ms-d .ms-info,#site .ms-d .ms-feat,#site .ms-d .ms-visit{width:calc(100% - 128px)}
+#site .ms-links i,#site .ms-btn,#site .ms-act,#site .ms-tabs i,#site .ms-pick i,#site .ms-slots i:not(.x),#site .ms-days span,#site .ms-brb span,#site .ms-fl b i{cursor:pointer;transition:opacity .2s,transform .2s}
+#site .ms-btn:hover,#site .ms-act:hover{opacity:.88}
+#site .ms-btn:active,#site .ms-act:active{transform:scale(.97)}
+#site .ms-links i:hover{opacity:.7}
+.ex-bar{position:fixed;left:50%;bottom:16px;z-index:50;display:flex;align-items:center;gap:14px;max-width:calc(100% - 24px);padding:10px 10px 10px 16px;border-radius:12px;background:#17181a;color:#c9cbd0;font:400 13.5px/1.3 Inter,system-ui,sans-serif;transform:translateX(-50%);box-shadow:0 16px 40px -16px rgba(0,0,0,.6)}
+.ex-bar b{color:#fff;font-weight:600}
+.ex-bar a{flex:none;padding:7px 11px;border-radius:8px;background:#fff;color:#17181a;font-weight:560;text-decoration:none}
+body{padding-bottom:76px}
+@media(max-width:600px){.ex-bar{left:12px;right:12px;transform:none;max-width:none;gap:10px;font-size:12.5px}.ex-bar span{flex:1}}
