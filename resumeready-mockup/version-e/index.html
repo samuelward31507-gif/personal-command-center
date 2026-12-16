@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>ResumeReady Online · Let's get your résumé ready</title>
+<meta name="description" content="Affordable, personalized résumé help for job seekers across the United States. Prepared with AI, personally reviewed. From $29, with a free initial consultation.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 34 44'%3E%3Cpath d='M4 40V8a5 5 0 0 1 5-5h9a9 9 0 0 1 0 18H9' fill='none' stroke='%230B2545' stroke-width='5' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M14 27l6 7 11-14' fill='none' stroke='%2313A3A8' stroke-width='5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<style>
+@font-face{font-family:"Inter";src:url(fonts/inter.woff2) format("woff2");font-weight:100 900;font-display:swap}
+@font-face{font-family:"Serif";src:url(fonts/source-serif.woff2) format("woff2");font-weight:200 900;font-display:swap}
+:root{
+  --navy:#0A2240;--navy-2:#123259;--navy-3:#1D4473;
+  --ink:#0A2240;--ink-2:#45566B;--ink-3:#7B8898;
+  --teal:#0D8A8F;--teal-hi:#2CC1C4;--teal-w:#E5F5F5;
+  --paper:#FFFFFF;--soft:#F5F7FA;--line:#E2E7ED;--line-2:#CFD7E0;
+  --serif:"Serif",Georgia,serif;--sans:"Inter",system-ui,-apple-system,Segoe UI,sans-serif;
+  --e:cubic-bezier(.22,.7,.2,1);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;scroll-padding-top:76px}
+body{font-family:var(--sans);color:var(--ink);background:var(--paper);font-size:17px;line-height:1.6;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+.w{max-width:1200px;margin:0 auto;padding:0 32px}
+:focus-visible{outline:3px solid var(--teal-hi);outline-offset:3px;border-radius:8px}
+
+/* header */
+header{position:fixed;inset:0 0 auto;z-index:50;transition:background .3s,box-shadow .3s,color .3s;color:#fff}
+header.s{background:rgba(255,255,255,.94);backdrop-filter:blur(12px) saturate(1.5);box-shadow:0 1px 0 var(--line);color:var(--ink)}
+.hd{height:72px;display:flex;align-items:center;justify-content:space-between}
+.logo{display:flex;align-items:center;gap:11px;font-weight:700;font-size:19px;letter-spacing:-.025em}
+.logo svg{width:22px;height:28px;flex:none}
+.logo .lp{stroke:currentColor}
+nav.main{display:flex;gap:6px;font-size:15px;font-weight:500}
+nav.main a{padding:8px 14px;border-radius:8px;opacity:.85;transition:opacity .2s,background .2s}
+nav.main a:hover{opacity:1;background:rgba(127,140,160,.14)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:9px;height:48px;padding:0 22px;border-radius:999px;font:600 15.5px var(--sans);border:1.5px solid transparent;cursor:pointer;white-space:nowrap;transition:transform .25s var(--e),background .2s,border-color .2s,box-shadow .25s}
+.btn:hover{transform:translateY(-1px)}.btn:active{transform:scale(.98)}
+.bt{background:var(--teal-hi);color:var(--navy)}.bt:hover{background:#4FD0D2;box-shadow:0 10px 24px -10px rgba(44,193,196,.7)}
+.bn{background:var(--navy);color:#fff}.bn:hover{background:var(--navy-2)}
+.bo{border-color:rgba(255,255,255,.35);color:#fff}.bo:hover{border-color:#fff}
+.bl{border-color:var(--line-2);color:var(--ink);background:#fff}.bl:hover{border-color:var(--ink)}
+.btn svg{width:16px;height:16px;transition:transform .25s var(--e)}.btn:hover svg{transform:translateX(3px)}
+header .btn{height:42px;font-size:14.5px;padding:0 18px}
+header:not(.s) .btn{background:#fff;color:var(--navy)}
+.menu{display:none;width:44px;height:44px;border:0;background:none;color:inherit;cursor:pointer}
+.menu i{display:block;width:20px;height:2px;background:currentColor;margin:5px auto;transition:transform .3s var(--e)}
+.menu[aria-expanded=true] i:first-child{transform:translateY(3.5px) rotate(45deg)}.menu[aria-expanded=true] i:last-child{transform:translateY(-3.5px) rotate(-45deg)}
+.mnav{display:none}
+
+/* hero */
+.hero{background:var(--navy);color:#fff;padding:152px 0 0;position:relative;overflow:hidden}
+.hero:before{content:"";position:absolute;inset:0;background:radial-gradient(900px 500px at 85% 20%,rgba(44,193,196,.16),transparent 60%);pointer-events:none}
+.hg{display:grid;grid-template-columns:1fr 1.02fr;gap:56px;align-items:end;position:relative}
+.htxt{padding-bottom:128px}
+.kick{display:inline-flex;align-items:center;gap:10px;font-size:15px;color:#BFD0E3;margin-bottom:26px}
+.kick i{width:8px;height:8px;border-radius:50%;background:var(--teal-hi);box-shadow:0 0 0 5px rgba(44,193,196,.18)}
+h1{font-family:var(--serif);font-weight:500;font-size:clamp(44px,5.6vw,80px);line-height:.98;letter-spacing:-.03em}
+h1 span{display:block;white-space:nowrap}
+.hsub{font-size:20px;line-height:1.55;color:#C6D3E2;margin:28px 0 36px;max-width:31ch}
+.hctas{display:flex;gap:12px;flex-wrap:wrap}
+.from{margin-top:28px;font-size:15px;color:#9FB2C8}
+.from b{color:#fff;font-weight:600}
+
+/* compare */
+.cmp{position:relative;align-self:end}
+.ctag{display:flex;justify-content:space-between;font-size:13px;font-weight:600;color:#9FB2C8;margin-bottom:12px;padding:0 4px}
+.ctag span:last-child{color:var(--teal-hi)}
+.sheetbox{position:relative;background:#fff;border-radius:14px 14px 0 0;height:560px;overflow:hidden;box-shadow:0 -30px 80px rgba(0,0,0,.35);user-select:none;touch-action:pan-y}
+.pg{position:absolute;inset:0;padding:46px 48px;font-family:var(--serif);color:#2B3747;font-size:14.5px;line-height:1.6}
+.pg.after{clip-path:inset(0 0 0 var(--x,50%));background:#fff}
+.pg .nm{font-size:32px;font-weight:550;color:var(--ink);letter-spacing:-.015em;line-height:1.1}
+.pg .rl{font-family:var(--sans);font-size:13px;color:var(--ink-3);margin-top:6px}
+.pg h5{font-family:var(--sans);font-size:11px;font-weight:700;letter-spacing:.09em;color:var(--ink);margin:24px 0 9px;padding-bottom:7px;border-bottom:1px solid var(--line)}
+.pg .jb{display:flex;justify-content:space-between;font-family:var(--sans);font-size:13.5px;font-weight:600;color:var(--ink)}
+.pg .jb span{font-weight:400;color:var(--ink-3)}
+.pg ul{list-style:none;margin:7px 0 14px}
+.pg li{position:relative;padding-left:15px;margin-bottom:5px}
+.pg li:before{content:"";position:absolute;left:0;top:10px;width:5px;height:5px;border-radius:50%;background:#9AA6B4}
+.pg.before{color:#5C6878}
+.pg.before .meh{background:#FFF4E5;border-radius:3px}
+.pg.after mark{background:var(--teal-w);color:var(--ink);border-radius:3px;padding:0 2px;font-weight:600}
+.pg .sk{font-family:var(--sans);font-size:13px}
+.stampx{position:absolute;right:30px;bottom:44px;font:700 12.5px var(--sans);letter-spacing:.04em;color:var(--teal);border:2px solid var(--teal);border-radius:8px;padding:7px 12px;transform:rotate(-6deg);display:flex;gap:7px;align-items:center;background:#fff}
+.stampx svg{width:14px;height:14px}
+.handle{position:absolute;top:0;bottom:0;left:var(--x,50%);width:2px;background:var(--teal);transform:translateX(-1px);z-index:3}
+.handle button{position:absolute;top:50%;left:50%;width:46px;height:46px;margin:-23px 0 0 -23px;border-radius:50%;background:var(--teal);border:3px solid #fff;box-shadow:0 8px 20px rgba(10,34,64,.3);cursor:ew-resize;display:grid;place-items:center;color:#fff}
+.handle button svg{width:20px;height:20px}
+.hint{position:absolute;left:50%;top:14px;transform:translateX(-50%);font-size:12.5px;font-weight:600;color:var(--ink-3);background:rgba(255,255,255,.95);border:1px solid var(--line);border-radius:999px;padding:5px 12px;z-index:2;transition:opacity .4s}
+
+/* price strip */
+.strip{position:relative;z-index:2;margin-top:-1px;background:var(--soft);border-bottom:1px solid var(--line)}
+.sp{display:grid;grid-template-columns:repeat(4,1fr);border:1px solid var(--line);border-top:0;background:#fff;border-radius:0 0 18px 18px;box-shadow:0 24px 40px -28px rgba(10,34,64,.25);transform:translateY(0)}
+.sp a{padding:24px 26px;border-right:1px solid var(--line);display:flex;flex-direction:column;gap:4px;transition:background .2s}
+.sp a:last-child{border:0}
+.sp a:hover{background:var(--soft)}
+.sp small{font-size:13.5px;color:var(--ink-3);font-weight:500}
+.sp b{font-size:17px;font-weight:650}
+.sp em{font-style:normal;font-family:var(--serif);font-size:34px;font-weight:500;letter-spacing:-.02em;line-height:1.1}
+.sp a.hi em{color:var(--teal)}
+.strip .w{padding-bottom:20px}
+.strip p{text-align:center;font-size:14px;color:var(--ink-3);padding-top:18px}
+
+/* sections */
+section{padding:120px 0}
+.eb{font-size:15px;font-weight:600;color:var(--teal);margin-bottom:14px}
+h2{font-family:var(--serif);font-weight:500;font-size:clamp(38px,4.4vw,60px);line-height:1.04;letter-spacing:-.025em;max-width:17ch}
+.lead{font-size:19px;color:var(--ink-2);margin-top:18px;max-width:48ch}
+
+/* steps */
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin-top:64px;counter-reset:s}
+.st{background:var(--soft);border-radius:22px;padding:34px 32px 30px;position:relative;overflow:hidden}
+.st .num{font-family:var(--serif);font-size:72px;line-height:.9;color:var(--teal);font-weight:400;letter-spacing:-.04em}
+.st h3{font-size:22px;font-weight:650;letter-spacing:-.015em;margin:24px 0 10px}
+.st p{color:var(--ink-2);font-size:16.5px}
+.st .fl{margin-top:26px;display:flex;flex-wrap:wrap;gap:8px}
+.st .fl span{font-size:13.5px;font-weight:500;background:#fff;border:1px solid var(--line);border-radius:999px;padding:6px 12px;color:var(--ink-2)}
+.st.dark{background:var(--navy);color:#fff}.st.dark p{color:#C6D3E2}.st.dark .num{color:var(--teal-hi)}
+.st.dark .fl span{background:var(--navy-2);border-color:var(--navy-3);color:#DCE6F1}
+
+/* packages */
+.pk{background:var(--soft)}
+.ph{display:flex;justify-content:space-between;align-items:flex-end;gap:40px;flex-wrap:wrap}
+.plans{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:56px}
+.pl{background:#fff;border:1px solid var(--line);border-radius:22px;padding:32px 30px;display:flex;flex-direction:column;transition:transform .35s var(--e),box-shadow .35s var(--e)}
+.pl:hover{transform:translateY(-4px);box-shadow:0 30px 50px -30px rgba(10,34,64,.3)}
+.pl .pn{font-size:15px;font-weight:600;color:var(--ink-3)}
+.pl .pt{font-size:22px;font-weight:650;letter-spacing:-.015em;margin-top:4px}
+.pl .pr{font-family:var(--serif);font-size:68px;font-weight:500;letter-spacing:-.04em;line-height:1;margin:26px 0 24px}
+.pl .pr sup{font-size:28px;vertical-align:30px;margin-right:2px}
+.pl ul{list-style:none;display:grid;gap:12px;font-size:16px;margin-bottom:30px;padding-top:22px;border-top:1px solid var(--line)}
+.pl li{display:flex;gap:11px}
+.pl li svg{width:20px;height:20px;flex:none;margin-top:2px}
+.pl li.y svg{color:var(--teal)}
+.pl li.n{color:var(--ink-3)}.pl li.n svg{color:var(--line-2)}
+.pl .btn{margin-top:auto;width:100%}
+.pl.hi{background:var(--navy);color:#fff;border-color:var(--navy)}
+.pl.hi .pn{color:var(--teal-hi)}.pl.hi ul{border-color:var(--navy-3)}.pl.hi li.y svg{color:var(--teal-hi)}.pl.hi li.n{color:#7D93AD}.pl.hi li.n svg{color:var(--navy-3)}
+.kit{margin-top:18px;border-radius:22px;border:1.5px dashed var(--line-2);padding:26px 30px;display:flex;align-items:center;justify-content:space-between;gap:24px;flex-wrap:wrap}
+.kit h3{font-size:19px;font-weight:650}.kit p{color:var(--ink-2);font-size:15.5px}
+.kit .r{display:flex;align-items:center;gap:22px}
+.kit em{font-style:normal;font-family:var(--serif);font-size:36px;letter-spacing:-.02em}
+.all{margin-top:22px;font-size:15px;color:var(--ink-3)}
+
+/* who */
+.whog{display:grid;grid-template-columns:.9fr 1.1fr;gap:72px;align-items:start}
+.wl{display:grid;gap:12px}
+.wi{display:grid;grid-template-columns:52px 1fr;gap:18px;align-items:start;padding:22px 24px;border:1px solid var(--line);border-radius:18px;transition:border-color .2s,background .2s}
+.wi:hover{border-color:var(--teal);background:var(--teal-w)}
+.wi .ic{width:52px;height:52px;border-radius:14px;background:var(--teal-w);color:var(--teal);display:grid;place-items:center}
+.wi .ic svg{width:24px;height:24px}
+.wi b{font-size:18px;font-weight:650;display:block;margin-bottom:3px}
+.wi p{color:var(--ink-2);font-size:16px}
+
+/* faq */
+.fq{display:grid;grid-template-columns:.9fr 1.1fr;gap:72px}
+details{border:1px solid var(--line);border-radius:16px;margin-bottom:10px;transition:border-color .2s,background .2s}
+details[open]{border-color:var(--line-2);background:var(--soft)}
+summary{list-style:none;cursor:pointer;padding:20px 22px;font-weight:600;font-size:17px;display:flex;justify-content:space-between;align-items:center;gap:16px;min-height:64px}
+summary::-webkit-details-marker{display:none}
+summary i{width:30px;height:30px;border-radius:50%;background:#fff;border:1px solid var(--line);flex:none;display:grid;place-items:center;transition:transform .3s var(--e)}
+summary i:before{content:"+";font-style:normal;font-size:19px;color:var(--teal);line-height:1}
+details[open] summary i{transform:rotate(45deg)}
+details p{padding:0 22px 22px;color:var(--ink-2)}
+
+/* close */
+.cl{background:var(--navy);color:#fff;text-align:center;padding:128px 0 120px;position:relative;overflow:hidden}
+.cl:before{content:"";position:absolute;inset:0;background:radial-gradient(700px 360px at 50% 110%,rgba(44,193,196,.22),transparent 70%)}
+.cl h2{margin:0 auto;max-width:15ch;color:#fff;position:relative}
+.cl p{color:#C6D3E2;font-size:19px;margin-top:18px;position:relative}
+.cl .hctas{justify-content:center;margin-top:36px;position:relative}
+footer{background:var(--navy);color:#8DA2BA;font-size:14.5px;border-top:1px solid var(--navy-2)}
+footer .w{display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap;padding-top:30px;padding-bottom:36px}
+footer .logo{color:#fff;font-size:17px}
+
+.sticky{display:none}
+.rv{opacity:0;transform:translateY(22px);transition:opacity .9s var(--e),transform .9s var(--e)}
+.rv.in{opacity:1;transform:none}
+.d1{transition-delay:.08s}.d2{transition-delay:.16s}
+
+@media(max-width:1060px){
+  .hg{grid-template-columns:1fr;gap:20px}.htxt{padding-bottom:40px}
+  .sheetbox{height:500px}
+  .steps,.plans{grid-template-columns:1fr}
+  .sp{grid-template-columns:1fr 1fr}.sp a:nth-child(2){border-right:0}.sp a:nth-child(-n+2){border-bottom:1px solid var(--line)}
+  .whog,.fq{grid-template-columns:1fr;gap:40px}
+}
+@media(max-width:860px){
+  nav.main,.hd>.btn{display:none}.menu{display:block}
+  .mnav{display:grid;max-height:0;overflow:hidden;transition:max-height .4s var(--e);background:#fff;color:var(--ink)}
+  .mnav.open{max-height:380px;box-shadow:0 1px 0 var(--line)}
+  .mnav a{padding:16px 24px;font-weight:600;font-size:17px;border-top:1px solid var(--line)}
+  .mnav .btn{margin:14px 20px 18px;color:var(--navy)}
+  header.open{background:#fff;color:var(--ink)}
+  section{padding:88px 0}
+}
+@media(max-width:600px){
+  .w{padding:0 20px}
+  .hero{padding-top:116px}
+  .hsub{font-size:18px}
+  .hctas{flex-direction:column}.hctas .btn{width:100%;height:54px;font-size:16px}
+  .sheetbox{height:440px;border-radius:12px 12px 0 0}
+  .pg{padding:28px 24px;font-size:13px}.pg .nm{font-size:25px}.hint,.stampx{display:none}
+  .sp{grid-template-columns:1fr 1fr}.sp a{padding:18px}.sp em{font-size:28px}
+  .st{padding:28px 24px}
+  .kit .r{width:100%;justify-content:space-between}
+  .cl{padding:96px 0}
+  .sticky{display:flex;position:fixed;left:12px;right:12px;bottom:12px;z-index:60;transform:translateY(140%);transition:transform .45s var(--e)}
+  .sticky.show{transform:none}.sticky .btn{flex:1;height:56px;font-size:16px;box-shadow:0 14px 34px rgba(10,34,64,.35)}
+  footer .w{padding-bottom:100px}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}.rv{opacity:1;transform:none}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="ck" viewBox="0 0 20 20"><path d="M5 10.5l3.2 3.2L15 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="no" viewBox="0 0 20 20"><path d="M6 10h8" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></symbol>
+<symbol id="ar" viewBox="0 0 20 20"><path d="M4 10h11M11 5.5l4.5 4.5-4.5 4.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="lg" viewBox="0 0 34 44"><path d="M4 40V8a5 5 0 0 1 5-5h9a9 9 0 0 1 0 18H9" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M14 27l6 7 11-14" fill="none" stroke="#2CC1C4" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+</defs></svg>
+
+<header id="hdr">
+  <div class="w hd">
+    <a href="#top" class="logo" aria-label="ResumeReady Online, home"><svg><use href="#lg"/></svg>ResumeReady</a>
+    <nav class="main" aria-label="Main"><a href="#how">How it works</a><a href="#packages">Prices</a><a href="#who">Who it's for</a><a href="#faq">FAQ</a></nav>
+    <a href="#" class="btn">Book a free consultation</a>
+    <button class="menu" id="menu" aria-label="Open menu" aria-expanded="false" aria-controls="mnav"><i></i><i></i></button>
+  </div>
+  <div class="mnav" id="mnav"><a href="#how">How it works</a><a href="#packages">Prices</a><a href="#who">Who it's for</a><a href="#faq">FAQ</a><a href="#" class="btn bt">Book a free consultation</a></div>
+</header>
+
+<main id="top">
+<section class="hero">
+  <div class="w hg">
+    <div class="htxt">
+      <div class="kick"><i></i>Free initial consultation</div>
+      <h1><span>Let's get your</span><span>résumé ready.</span></h1>
+      <p class="hsub">Affordable, personalized help for job seekers across the U.S. Prepared with AI, then personally reviewed by a real person.</p>
+      <div class="hctas">
+        <a href="#" class="btn bt">Book a free consultation <svg><use href="#ar"/></svg></a>
+        <a href="#packages" class="btn bo">See prices</a>
+      </div>
+      <p class="from">Packages from <b>$29</b>. Serving job seekers nationwide from Texas.</p>
+    </div>
+
+    <div class="cmp">
+      <div class="ctag"><span>Before</span><span>After a personal review</span></div>
+      <div class="sheetbox" id="cmp" style="--x:50%">
+        <div class="pg before" aria-hidden="true">
+          <div class="nm">Jordan Avery</div><div class="rl">Operations Coordinator · Sample</div>
+          <h5>SUMMARY</h5>
+          <p><span class="meh">Hard-working team player with experience in many different office tasks.</span></p>
+          <h5>EXPERIENCE</h5>
+          <div class="jb">Operations Coordinator <span>2021 – Present</span></div>
+          <ul><li><span class="meh">Responsible for</span> scheduling for the team</li><li><span class="meh">Helped with</span> vendor onboarding</li><li>Did reports</li></ul>
+          <div class="jb">Administrative Assistant <span>2018 – 2021</span></div>
+          <ul><li>Calendars and travel</li><li>Office supplies</li></ul>
+        </div>
+        <div class="pg after">
+          <div class="nm">Jordan Avery</div><div class="rl">Operations Coordinator · Sample</div>
+          <h5>SUMMARY</h5>
+          <p><mark>Operations coordinator who keeps a 40-person team scheduled, vendors on track and leaders informed.</mark></p>
+          <h5>EXPERIENCE</h5>
+          <div class="jb">Operations Coordinator <span>2021 – Present</span></div>
+          <ul><li><mark>Ran</mark> weekly scheduling for a 40-person team</li><li><mark>Rebuilt</mark> the vendor onboarding checklist</li><li>Prepared monthly reports for leadership</li></ul>
+          <div class="jb">Administrative Assistant <span>2018 – 2021</span></div>
+          <ul><li>Managed calendars and travel for three managers</li><li>Kept supplies and invoices organized</li></ul>
+          <div class="stampx"><svg><use href="#ck"/></svg>PERSONALLY REVIEWED</div>
+        </div>
+        <div class="handle" id="hdl"><button aria-label="Drag to compare before and after" id="knob"><svg viewBox="0 0 20 20"><path d="M7 5l-4 5 4 5M13 5l4 5-4 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
+        <div class="hint" id="hint">Drag to compare · Sample résumé</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="strip" id="packagesnav">
+  <div class="w">
+    <div class="sp">
+      <a href="#packages"><small>Essential</small><b>Résumé</b><em>$29</em></a>
+      <a href="#packages" class="hi"><small>Career Plus</small><b>Résumé + cover letter</b><em>$49</em></a>
+      <a href="#packages"><small>Career Complete</small><b>+ LinkedIn assistance</b><em>$69</em></a>
+      <a href="#packages"><small>Starter Kit</small><b>Do it yourself</b><em>$9.99</em></a>
+    </div>
+    <p>Clear prices up front. Every résumé package includes AI-assisted preparation and a personal review.</p>
+  </div>
+</div>
+
+<section id="how">
+  <div class="w">
+    <div class="eb">How it works</div>
+    <h2 class="rv">Three simple steps, from first chat to finished résumé.</h2>
+    <div class="steps">
+      <div class="st rv"><div class="num">1</div><h3>Free consultation</h3><p>Tell us about your background and the job you want. Ask anything, then choose the package that fits.</p><div class="fl"><span>No cost</span><span>No pressure</span></div></div>
+      <div class="st rv d1"><div class="num">2</div><h3>AI-assisted preparation</h3><p>Your experience is organized into a clean, professional draft, so you skip the blank page.</p><div class="fl"><span>Structure</span><span>Wording</span><span>Layout</span></div></div>
+      <div class="st dark rv d2"><div class="num">3</div><h3>Personal review</h3><p>A real person reviews it before it's yours, so it reads clearly and presents you with confidence.</p><div class="fl"><span>Reviewed by a person</span><span>Reads clearly</span></div></div>
+    </div>
+  </div>
+</section>
+
+<section class="pk" id="packages">
+  <div class="w">
+    <div class="ph"><div><div class="eb">Prices</div><h2 class="rv">Pick the help you need.</h2></div><p class="lead rv" style="max-width:36ch">Affordable, personalized, and reviewed by a person. Not sure? Start with the free consultation.</p></div>
+    <div class="plans">
+      <div class="pl rv"><div class="pn">Essential</div><div class="pt">Professional résumé</div><div class="pr"><sup>$</sup>29</div>
+        <ul><li class="y"><svg><use href="#ck"/></svg>Professional résumé</li><li class="y"><svg><use href="#ck"/></svg>AI-assisted preparation</li><li class="y"><svg><use href="#ck"/></svg>Personal review</li><li class="n"><svg><use href="#no"/></svg>Cover letter</li><li class="n"><svg><use href="#no"/></svg>LinkedIn profile assistance</li></ul>
+        <a href="#" class="btn bl">Choose Essential</a></div>
+      <div class="pl hi rv d1"><div class="pn">Career Plus</div><div class="pt">Résumé and cover letter</div><div class="pr"><sup>$</sup>49</div>
+        <ul><li class="y"><svg><use href="#ck"/></svg>Professional résumé</li><li class="y"><svg><use href="#ck"/></svg>Cover letter</li><li class="y"><svg><use href="#ck"/></svg>AI-assisted preparation</li><li class="y"><svg><use href="#ck"/></svg>Personal review</li><li class="n"><svg><use href="#no"/></svg>LinkedIn profile assistance</li></ul>
+        <a href="#" class="btn bt">Choose Career Plus</a></div>
+      <div class="pl rv d2"><div class="pn">Career Complete</div><div class="pt">Résumé, letter and LinkedIn</div><div class="pr"><sup>$</sup>69</div>
+        <ul><li class="y"><svg><use href="#ck"/></svg>Professional résumé</li><li class="y"><svg><use href="#ck"/></svg>Cover letter</li><li class="y"><svg><use href="#ck"/></svg>LinkedIn profile assistance</li><li class="y"><svg><use href="#ck"/></svg>AI-assisted preparation</li><li class="y"><svg><use href="#ck"/></svg>Personal review</li></ul>
+        <a href="#" class="btn bl">Choose Career Complete</a></div>
+    </div>
+    <div class="kit rv"><div><h3>Rather do it yourself? Job Seeker Starter Kit</h3><p>DIY templates, a career guide and an application tracker.</p></div><div class="r"><em>$9.99</em><a href="#" class="btn bn">Get the Starter Kit</a></div></div>
+  </div>
+</section>
+
+<section id="who">
+  <div class="w whog">
+    <div><div class="eb">Who it's for</div><h2 class="rv">Wherever you are in your search, we can help.</h2><p class="lead rv">Job seekers at every stage, anywhere in the United States.</p></div>
+    <div class="wl">
+      <div class="wi rv"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4l9 5-9 5-9-5 9-5z"/><path d="M7 11.5V16c3 2 7 2 10 0v-4.5"/></svg></span><div><b>Starting out</b><p>Turn school, part-time work and early experience into a résumé that looks professional from day one.</p></div></div>
+      <div class="wi rv"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h11l-3-3M20 17H9l3 3"/></svg></span><div><b>Changing direction</b><p>Present the experience you already have so it fits where you want to go next.</p></div></div>
+      <div class="wi rv"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 1 0 2.5-5.8"/><path d="M4 4v4h4"/></svg></span><div><b>Coming back</b><p>Return to the job market with a résumé that's current, organized and confident.</p></div></div>
+      <div class="wi rv"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 17l6-6 4 4 6-7"/><path d="M15 8h5v5"/></svg></span><div><b>Moving up</b><p>Refresh a résumé that hasn't kept up with you, and add a cover letter or LinkedIn help.</p></div></div>
+    </div>
+  </div>
+</section>
+
+<section id="faq" style="padding-top:20px">
+  <div class="w fq">
+    <div><div class="eb">FAQ</div><h2 class="rv">Good questions.</h2><p class="lead rv">Anything else? Ask it in your free consultation.</p></div>
+    <div class="rv">
+      <details open><summary>What's included in each package?<i></i></summary><p>Essential ($29) is a professional résumé. Career Plus ($49) adds a cover letter. Career Complete ($69) adds a cover letter and LinkedIn profile assistance. The Job Seeker Starter Kit ($9.99) is a do-it-yourself option with templates, a career guide and an application tracker.</p></details>
+      <details><summary>How do AI and the personal review work together?<i></i></summary><p>AI helps organize your experience into a clean, professional draft. Then a person reviews it, so it reads clearly and presents your experience with confidence.</p></details>
+      <details><summary>Is the consultation really free?<i></i></summary><p>Yes. The initial consultation is free. Use it to talk through your goals and pick a package.</p></details>
+      <details><summary>I'm not in Texas. Can you still help?<i></i></summary><p>Yes. ResumeReady Online is based in Texas and helps job seekers across the United States.</p></details>
+      <details><summary>Can I write it myself instead?<i></i></summary><p>Yes. The Job Seeker Starter Kit ($9.99) gives you DIY templates, a career guide and an application tracker.</p></details>
+    </div>
+  </div>
+</section>
+
+<section class="cl">
+  <div class="w">
+    <h2 class="rv">Your next job starts with the right résumé.</h2>
+    <p class="rv">Start with a free consultation. No cost, no pressure.</p>
+    <div class="hctas rv"><a href="#" class="btn bt">Book a free consultation <svg><use href="#ar"/></svg></a><a href="#packages" class="btn bo">See prices</a></div>
+  </div>
+</section>
+</main>
+
+<footer><div class="w"><a href="#top" class="logo"><svg><use href="#lg"/></svg>ResumeReady Online</a><span>Texas-based, serving job seekers nationwide</span><span>© 2026 ResumeReady Online</span></div></footer>
+
+<div class="sticky" id="sticky"><a href="#" class="btn bt">Book a free consultation <svg><use href="#ar"/></svg></a></div>
+
+<script>
+(function(){
+  var h=document.getElementById('hdr'),st=document.getElementById('sticky'),hero=document.querySelector('.hero');
+  function sc(){h.classList.toggle('s',scrollY>hero.offsetHeight-80);st.classList.toggle('show',scrollY>hero.offsetHeight*.6)}
+  addEventListener('scroll',sc,{passive:true});sc();
+  var m=document.getElementById('menu'),n=document.getElementById('mnav');
+  m.addEventListener('click',function(){var o=n.classList.toggle('open');h.classList.toggle('open',o);m.setAttribute('aria-expanded',o);m.setAttribute('aria-label',o?'Close menu':'Open menu')});
+  n.addEventListener('click',function(e){if(e.target.closest('a')){n.classList.remove('open');h.classList.remove('open');m.setAttribute('aria-expanded',false)}});
+
+  // before/after compare
+  var box=document.getElementById('cmp'),knob=document.getElementById('knob'),hint=document.getElementById('hint'),drag=false,touched=false;
+  function set(p){p=Math.max(4,Math.min(96,p));box.style.setProperty('--x',p+'%');knob.setAttribute('aria-valuenow',Math.round(p))}
+  function pos(e){var r=box.getBoundingClientRect(),x=(e.touches?e.touches[0].clientX:e.clientX)-r.left;set(x/r.width*100)}
+  function start(e){drag=true;touched=true;hint.style.opacity=0;pos(e)}
+  box.addEventListener('pointerdown',function(e){start(e);box.setPointerCapture(e.pointerId)});
+  box.addEventListener('pointermove',function(e){if(drag)pos(e)});
+  box.addEventListener('pointerup',function(){drag=false});
+  knob.setAttribute('role','slider');knob.setAttribute('aria-valuemin',0);knob.setAttribute('aria-valuemax',100);
+  knob.addEventListener('keydown',function(e){var c=parseFloat(getComputedStyle(box).getPropertyValue('--x'))||50;if(e.key==='ArrowLeft'){set(c-5);e.preventDefault()}if(e.key==='ArrowRight'){set(c+5);e.preventDefault()}});
+  // one orchestrated reveal: sweep to show the reviewed version
+  if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
+    set(96);var t0=null;
+    setTimeout(function(){requestAnimationFrame(function a(t){if(touched)return;if(!t0)t0=t;var k=Math.min(1,(t-t0)/1500),e=1-Math.pow(1-k,3);set(96-e*58);if(k<1)requestAnimationFrame(a)})},700);
+  } else set(38);
+
+  if('IntersectionObserver' in window){
+    var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}})},{rootMargin:'0px 0px -8% 0px'});
+    document.querySelectorAll('.rv').forEach(function(el){io.observe(el)});
+  } else document.querySelectorAll('.rv').forEach(function(el){el.classList.add('in')});
+})();
+</script>
+</body>
+</html>
