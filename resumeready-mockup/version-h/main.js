@@ -3,45 +3,44 @@
   var $ = function (s, r) { return (r || document).querySelector(s); };
   var $$ = function (s, r) { return [].slice.call((r || document).querySelectorAll(s)); };
 
-  /* Hero: a weak line is struck out and rewritten. Sample lines. Two rounds, then it rests. */
+  /* Hero: one line of a sample résumé is struck out, rewritten and reviewed. Two rounds, then it rests. */
   var lines = [
-    ["Responsible for scheduling.", "Ran scheduling for a 40-person team."],
-    ["Helped with training new hires.", "Trained 25 new cashiers in two seasons."],
-    ["Handled customer complaints.", "Resolved 30+ customer issues a day."]
+    ["Responsible for scheduling.", "Ran scheduling for a 40-person team.", "Say how many. A number makes it real."],
+    ["Helped with training new hires.", "Trained 25 new cashiers in two seasons.", "“Helped” hides it. You ran the training."],
+    ["Handled customer complaints.", "Resolved 30+ customer issues a day.", "Show the volume, then how you handled it."]
   ];
   var rw = $("#rw");
   if (rw) {
     var oP = $(".rw-o", rw), oS = $("[data-o]", rw), nP = $(".rw-n", rw), nS = $("[data-n]", rw),
-        r = $(".rw-r", rw), idx = $("[data-i]", rw), timers = [];
+        bub = $(".bub", rw), cT = $("[data-c]", rw), r = $(".rw-r", rw), idx = $("[data-i]", rw), timers = [];
     var at = function (ms, fn) { timers.push(setTimeout(fn, ms)); };
     function still(k) {
-      oS.textContent = lines[k][0]; nS.textContent = lines[k][1];
-      oP.classList.add("st"); nP.classList.add("on"); r.classList.add("on");
-      idx.textContent = (k + 1) + " / 3 sample lines";
+      oS.textContent = lines[k][0]; nS.textContent = lines[k][1]; cT.textContent = lines[k][2];
+      oP.classList.add("st"); nP.classList.add("on"); bub.classList.add("on"); r.classList.add("on");
+      idx.textContent = "Line " + (k + 1) + " of 3";
     }
     function one(k, t0) {
       at(t0, function () {
         oP.style.opacity = 1; nP.style.opacity = 1;
-        oP.classList.remove("st"); nP.classList.remove("on"); r.classList.remove("on");
-        oS.textContent = lines[k][0]; nS.textContent = "";
-        idx.textContent = (k + 1) + " / 3 sample lines";
+        oP.classList.remove("st"); nP.classList.remove("on"); r.classList.remove("on"); bub.classList.remove("on");
+        oS.textContent = lines[k][0]; nS.textContent = ""; cT.textContent = lines[k][2];
+        idx.textContent = "Line " + (k + 1) + " of 3";
       });
-      at(t0 + 600, function () { oP.classList.add("st"); });
-      var txt = lines[k][1], step = 26, tStart = t0 + 1200;
-      for (var i = 1; i <= txt.length; i++) (function (i) {
-        at(tStart + i * step, function () { nS.textContent = txt.slice(0, i); });
-      })(i);
-      var tEnd = tStart + txt.length * step;
-      at(tEnd + 100, function () { nP.classList.add("on"); });
-      at(tEnd + 700, function () { r.classList.add("on"); });
-      return tEnd + 3200;
+      at(t0 + 500, function () { bub.classList.add("on"); });
+      at(t0 + 1300, function () { oP.classList.add("st"); });
+      var txt = lines[k][1], step = 30, tS = t0 + 1900;
+      for (var i = 1; i <= txt.length; i++) (function (i) { at(tS + i * step, function () { nS.textContent = txt.slice(0, i); }); })(i);
+      var tE = tS + txt.length * step;
+      at(tE + 100, function () { nP.classList.add("on"); });
+      at(tE + 600, function () { r.classList.add("on"); });
+      return tE + 3000;
     }
     if (reduce) still(0);
     else {
-      var t = 300;
+      var t = 600;
       for (var round = 0; round < 2; round++) for (var k = 0; k < 3; k++) {
         var next = one(k, t);
-        if (!(round === 1 && k === 2)) at(next - 400, function () { oP.style.opacity = 0; nP.style.opacity = 0; r.classList.remove("on"); });
+        if (!(round === 1 && k === 2)) at(next - 400, function () { nP.style.opacity = 0; bub.classList.remove("on"); r.classList.remove("on"); });
         t = next;
       }
       at(t, function () { still(0); });
