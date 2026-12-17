@@ -75,13 +75,39 @@
     });
   });
 
+
+  /* Package builder: packages stack, so LinkedIn help brings the cover letter with it. */
+  var bl = $(".bd-l");
+  if (bl) {
+    var cl = $('[data-opt="cl"]'), li = $('[data-opt="li"]'), st = { cl: false, li: false };
+    var pk = $("[data-pk]"), inc = $("[data-inc]"), pr = $("[data-pr]"), buy = $("[data-buy]");
+    var P = {
+      0: ["Essential", "29", "Professional résumé", "#buy-essential"],
+      1: ["Career Plus", "49", "Professional résumé and cover letter", "#buy-plus"],
+      2: ["Career Complete", "69", "Professional résumé, cover letter and LinkedIn profile help", "#buy-complete"]
+    };
+    function render() {
+      var lvl = st.li ? 2 : st.cl ? 1 : 0, d = P[lvl];
+      [[cl, st.cl], [li, st.li]].forEach(function (x) { x[0].classList.toggle("on", x[1]); x[0].setAttribute("aria-pressed", x[1]); });
+      bl.classList.toggle("cl-on", st.cl); bl.classList.toggle("li-on", st.li);
+      if (pr.textContent !== d[1]) {
+        pr.classList.add("flip");
+        setTimeout(function () { pr.textContent = d[1]; pr.classList.remove("flip"); }, reduce ? 0 : 160);
+      }
+      pk.textContent = d[0]; inc.textContent = d[2]; buy.textContent = "Choose " + d[0]; buy.setAttribute("href", d[3]);
+    }
+    cl.addEventListener("click", function () { st.cl = !st.cl; if (!st.cl) st.li = false; render(); });
+    li.addEventListener("click", function () { st.li = !st.li; if (st.li) st.cl = true; render(); });
+    render();
+  }
+
   /* Phone booking bar: after the hero, hidden at the closing section. */
-  var bar = $(".sbar"), hero = $(".hero"), cl = $(".cl");
-  if (bar && hero && cl) {
+  var bar = $(".sbar"), hero = $(".hero"), closeSec = $(".cl");
+  if (bar && hero && closeSec) {
     var past = false, end = false;
     var upd = function () { bar.classList.toggle("on", past && !end); };
     new IntersectionObserver(function (e) { past = !e[0].isIntersecting; upd(); }).observe(hero);
-    new IntersectionObserver(function (e) { end = e[0].isIntersecting; upd(); }).observe(cl);
+    new IntersectionObserver(function (e) { end = e[0].isIntersecting; upd(); }).observe(closeSec);
   }
   $$(".mm-p a").forEach(function (a) { a.addEventListener("click", function () { $(".mm").removeAttribute("open"); }); });
 })();
