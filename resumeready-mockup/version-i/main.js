@@ -5,7 +5,7 @@
 
   /* Hero: one line of a sample résumé is struck out, rewritten and reviewed. Two rounds, then it rests. */
   var lines = [
-    ["Responsible for scheduling.", "Ran scheduling for a 40-person team.", "Say how many. A number makes it real."],
+    ["Responsible for scheduling.", "Ran scheduling for a 38-person team.", "Say how many. A number makes it real."],
     ["Helped with training new hires.", "Trained 25 new cashiers in two seasons.", "“Helped” hides it. You ran the training."],
     ["Handled customer complaints.", "Resolved 30+ customer issues a day.", "Show the volume, then how you handled it."]
   ];
@@ -93,7 +93,8 @@
         pr.classList.add("flip");
         setTimeout(function () { pr.textContent = d[1]; pr.classList.remove("flip"); }, reduce ? 0 : 160);
       }
-      pk.textContent = d[0]; inc.textContent = d[2]; buy.textContent = "Choose " + d[0]; buy.setAttribute("href", d[3]);
+      pk.textContent = d[0]; inc.textContent = d[2];
+      var lip = $("[data-lip]"); if (lip) lip.textContent = st.cl ? "+$20" : "+$40"; buy.textContent = "Choose " + d[0]; buy.setAttribute("href", d[3]);
     }
     cl.addEventListener("click", function () { st.cl = !st.cl; if (!st.cl) st.li = false; render(); });
     li.addEventListener("click", function () { st.li = !st.li; if (st.li) st.cl = true; render(); });
@@ -142,6 +143,8 @@
     function set(n) {
       if (stage.dataset.s === String(n)) return;
       stage.dataset.s = n;
+      var names = ["Your notes", "AI draft", "Marked up by a person", "Final, reviewed"];
+      $("[data-stg]").textContent = (n + 1) + " of 4"; $("[data-stn]").textContent = names[n];
       steps.forEach(function (x, i) { x.classList.toggle("on", i === n); });
       [mk1, mk2].forEach(function (m) { m.classList.remove("draw"); });
       if (n === 2) {
@@ -162,13 +165,23 @@
 
   /* Section content arrives once as you reach it. */
   if (!reduce) {
-    var rvs = $$(".cmp-h,.cmp-t,.story-h,.bd-h,.bd-g,.kit,.try-g,.ow-c,.faq .h2,.qa,.cl-c");
+    var rvs = $$(".smpl-h,.sg,.cmp-h,.cmp-t,.story-h,.bd-h,.bd-g,.kit,.try-g,.ow-c,.faq .h2,.qa,.cl-c");
     rvs.forEach(function (e) { e.classList.add("rv0"); });
     var rio = new IntersectionObserver(function (es) {
       es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add("rv1"); rio.unobserve(e.target); } });
     }, { rootMargin: "0px 0px -12% 0px" });
     rvs.forEach(function (e) { rio.observe(e); });
   }
+
+  /* Mockup only: links that go to Stripe, email or the samples page say where they'd go. */
+  var toast = $(".toast"), tt;
+  var msg = { stripe: "In the live site, this opens secure Stripe checkout.", email: "In the live site, this opens an email to Joseph.", samples: "In the live site, this opens the sample résumés page." };
+  $$("[data-demo]").forEach(function (a) {
+    a.addEventListener("click", function (e) {
+      e.preventDefault(); toast.textContent = msg[a.dataset.demo]; toast.classList.add("on");
+      clearTimeout(tt); tt = setTimeout(function () { toast.classList.remove("on"); }, 2600);
+    });
+  });
 
   /* Phone booking bar: after the hero, hidden at the closing section. */
   var bar = $(".sbar"), hero = $(".hero"), closeSec = $(".cl");
