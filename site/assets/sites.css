@@ -218,3 +218,4 @@ p{margin:0;text-wrap:pretty}
   .sticky{transition:none}
   .faq-l details::details-content{transition:none}
 }
+.quote .disc{margin-top:18px;font:400 13.5px/1.5 var(--sans);color:var(--quiet);font-style:normal}
