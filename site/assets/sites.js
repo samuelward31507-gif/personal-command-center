@@ -35,7 +35,7 @@
         if (e.isIntersecting) { if (v.preload === "none") v.preload = "auto"; var p = v.play(); if (p && p.catch) p.catch(function () {}); }
         else v.pause();
       });
-    }, { threshold: 0.35 });
+    }, { threshold: 0.12 });
     vids.forEach(function (v) { io.observe(v); });
   }
 
