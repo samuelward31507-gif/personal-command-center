@@ -1,0 +1,264 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mom Made NV · Handmade in Spring Creek, Nevada</title>
+<meta name="description" content="Handmade jewelry, boutique apparel, tumblers and custom designs from Janae's studio in Spring Creek, Nevada.">
+<meta name="robots" content="noindex, nofollow">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600&family=Dancing+Script:wght@600;700&display=swap" rel="stylesheet">
+<style>
+:root{--plum:#5a2650;--plum-2:#7a3d6c;--mauve:#8f6f80;--lav:#e8dcef;--lav-2:#d6c3e3;--cream:#fbf7f2;--sand:#f3ebe1;--ink:#2a1e27;--t2:#6b5c66;--line:#e9e0e6;
+--serif:"Fraunces",Georgia,serif;--sans:"DM Sans",system-ui,sans-serif;--script:"Dancing Script",cursive;
+--banner:url(https://i.etsystatic.com/61850624/r/isbl/760d89/87352628/isbl_3360x840.87352628_6x87qnuv.jpg)}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;background:var(--cream);color:var(--ink);font:400 16.5px/1.6 var(--sans);-webkit-font-smoothing:antialiased}
+img{display:block;max-width:100%}a{color:inherit;text-decoration:none}button{font:inherit;cursor:pointer}
+h1,h2,h3{font-family:var(--serif);font-weight:600;letter-spacing:-.015em;line-height:1.1;margin:0}
+p{margin:0}
+.w{width:min(1180px,calc(100% - 40px));margin:0 auto}
+:focus-visible{outline:2px solid var(--plum);outline-offset:3px;border-radius:6px}
+.concept{background:var(--ink);color:#e9dfe6;font-size:12.5px;text-align:center;padding:6px 12px}
+.ann{background:var(--plum);color:#fff;font-size:14px;text-align:center;padding:9px 12px}
+.ann b{font-weight:600}
+header{position:sticky;top:0;z-index:20;background:rgba(251,247,242,.92);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.hd{display:flex;align-items:center;gap:32px;height:70px}
+.logo{font:700 30px/1 var(--script);color:var(--plum)}
+.nav{display:flex;gap:26px;margin-left:auto;font-size:15px;color:var(--t2)}
+.nav a:hover{color:var(--plum)}
+.cart{display:inline-flex;align-items:center;gap:8px;height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:#fff;font-size:14.5px;font-weight:500}
+.cart i{font-style:normal;display:grid;place-items:center;min-width:22px;height:22px;border-radius:11px;background:var(--plum);color:#fff;font-size:12px;transition:transform .3s}
+.cart i.bump{transform:scale(1.3)}
+.btn{display:inline-flex;align-items:center;justify-content:center;height:50px;padding:0 24px;border-radius:999px;background:var(--plum);color:#fff;font-weight:600;font-size:15.5px;border:0;transition:background .2s}
+.btn:hover{background:var(--plum-2)}
+.btn.o{background:transparent;color:var(--plum);box-shadow:inset 0 0 0 1.5px var(--plum)}
+.btn.o:hover{background:var(--lav)}
+/* hero */
+.hero{display:grid;grid-template-columns:1fr 1.08fr;gap:56px;align-items:center;padding:64px 0 72px}
+.tag{font:700 24px/1 var(--script);color:var(--mauve)}
+.hero h1{margin-top:14px;font-size:clamp(40px,4.6vw,62px)}
+.hero p{margin-top:18px;font-size:18px;color:var(--t2);max-width:30em}
+.hero .cta{margin-top:30px;display:flex;gap:12px;flex-wrap:wrap}
+.hero-img{position:relative}
+.hero-img img{width:100%;border-radius:28px;box-shadow:0 30px 60px -30px rgba(90,38,80,.45)}
+.stamp{position:absolute;left:-22px;bottom:28px;background:#fff;border-radius:18px;padding:14px 18px;box-shadow:0 16px 40px -18px rgba(42,30,39,.35);font-size:14px;line-height:1.35}
+.stamp b{display:block;font-family:var(--serif);font-size:17px;color:var(--plum)}
+.perks{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.perks div{padding:22px 4px;font-size:15px;color:var(--t2)}
+.perks b{display:block;color:var(--ink);font-weight:600;font-size:15.5px}
+/* sections */
+section{padding:88px 0}
+.sh{display:flex;align-items:end;justify-content:space-between;gap:24px;margin-bottom:34px}
+.sh h2{font-size:clamp(30px,3vw,42px)}
+.sh p{color:var(--t2);max-width:30em}
+.cats{display:grid;grid-template-columns:repeat(5,1fr);gap:16px}
+.cat{background:#fff;border-radius:22px;padding:12px 12px 16px;border:1px solid var(--line);transition:transform .25s,box-shadow .25s}
+.cat:hover{transform:translateY(-3px);box-shadow:0 18px 36px -22px rgba(90,38,80,.4)}
+.tile{aspect-ratio:1;border-radius:14px;background-image:var(--banner);background-size:1154.6% 288.7%;background-color:var(--lav)}
+.cat b{display:block;margin-top:12px;font-family:var(--serif);font-size:18px}
+.cat span{font-size:13.5px;color:var(--t2)}
+/* tile crops from the shop banner (3360x840; each photo 291px) */
+.t1{background-position:62.5% 6.7%}.t2{background-position:73.8% 6.7%}.t3{background-position:85.1% 6.7%}.t4{background-position:96.3% 6.7%}
+.t5{background-position:62.5% 80.7%}.t6{background-position:73.8% 80.7%}.t7{background-position:85.1% 80.7%}.t8{background-position:96.3% 80.7%}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:22px}
+.prod .tile{border-radius:20px}
+.prod b{display:block;margin-top:14px;font-weight:600;font-size:16px}
+.prod span{font-size:14px;color:var(--t2)}
+.pill{display:inline-block;margin-top:8px;font-size:12.5px;font-weight:600;color:var(--plum);background:var(--lav);padding:4px 10px;border-radius:999px}
+/* customizer */
+.cz{background:var(--sand)}
+.cz-g{display:grid;grid-template-columns:1fr 1fr;gap:56px;align-items:center}
+.cz-v{position:relative;border-radius:28px;overflow:hidden;aspect-ratio:4/5;background:#e9d9e8}
+.cz-v img{width:100%;height:100%;object-fit:cover}
+.cz-text{position:absolute;left:50%;top:46%;transform:translate(-50%,-50%);width:42%;text-align:center;font:700 clamp(22px,3.2vw,40px)/1.05 var(--script);color:var(--c,#5a2650);text-shadow:0 1px 0 rgba(255,255,255,.6);background:var(--shirt,#d9c3d9);padding:14px 6px;border-radius:10px;transition:color .25s,background .25s}
+.cz h2{font-size:clamp(30px,3vw,42px)}
+.cz p.lead{margin-top:12px;color:var(--t2)}
+.f{margin-top:22px}
+.f label{display:block;font-size:13.5px;font-weight:600;margin-bottom:8px}
+.f input{width:100%;height:50px;border-radius:14px;border:1.5px solid var(--line);background:#fff;padding:0 16px;font:inherit}
+.f input:focus{outline:none;border-color:var(--plum)}
+.sw{display:flex;gap:10px;flex-wrap:wrap}
+.sw button{width:40px;height:40px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 1.5px var(--line);background:var(--s)}
+.sw button[aria-pressed=true]{box-shadow:0 0 0 2px var(--plum)}
+.sz{display:flex;gap:8px;flex-wrap:wrap}
+.sz button{height:42px;min-width:52px;padding:0 12px;border-radius:12px;border:1.5px solid var(--line);background:#fff;font-weight:500}
+.sz button[aria-pressed=true]{border-color:var(--plum);background:var(--lav);color:var(--plum)}
+.cz .btn{margin-top:26px;width:100%}
+.note{margin-top:12px;font-size:13.5px;color:var(--t2);text-align:center}
+/* markets */
+.mk{display:grid;grid-template-columns:repeat(2,1fr);gap:18px}
+.ev{display:flex;gap:20px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:22px;padding:22px}
+.dt{flex:none;width:76px;height:84px;border-radius:16px;background:var(--plum);color:#fff;display:grid;place-items:center;text-align:center;line-height:1.05}
+.dt small{display:block;font-size:12px;opacity:.8}.dt b{font-family:var(--serif);font-size:28px}
+.ev h3{font-size:20px}.ev p{font-size:14.5px;color:var(--t2);margin-top:4px}
+/* review */
+.rv{background:var(--plum);color:#fff;text-align:center}
+.stars{color:#f5c35b;font-size:22px;letter-spacing:4px}
+.rv blockquote{margin:18px auto 0;max-width:780px;font:400 clamp(22px,2.3vw,30px)/1.35 var(--serif)}
+.rv cite{display:block;margin-top:18px;font-style:normal;font-size:14.5px;opacity:.75}
+/* about */
+.ab{display:grid;grid-template-columns:1fr 1fr;gap:56px;align-items:center}
+.ab img{border-radius:28px}
+.ab h2{font-size:clamp(30px,3vw,42px)}
+.ab p{margin-top:16px;color:var(--t2)}
+.sig{margin-top:18px;font:700 30px/1 var(--script);color:var(--plum)}
+/* faq */
+.faq{max-width:780px;margin:0 auto}
+.faq details{border-bottom:1px solid var(--line)}
+.faq summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;padding:20px 0;font-weight:600;font-size:17px}
+.faq summary::after{content:"+";font-size:22px;color:var(--plum);transition:transform .25s}
+.faq details[open] summary::after{transform:rotate(45deg)}
+.faq p{padding-bottom:20px;color:var(--t2)}
+footer{background:var(--ink);color:#d9ccd5;padding:56px 0 34px;font-size:14.5px}
+.ft{display:flex;justify-content:space-between;gap:30px;flex-wrap:wrap}
+footer .logo{color:#fff}
+footer nav{display:flex;gap:22px}
+.fine{margin-top:34px;font-size:12.5px;opacity:.6}
+.toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,140%);background:var(--ink);color:#fff;padding:14px 20px;border-radius:14px;font-size:14.5px;transition:transform .35s cubic-bezier(.16,1,.3,1);z-index:50}
+.toast.on{transform:translate(-50%,0)}
+@media (max-width:900px){.nav{display:none}.hero,.cz-g,.ab{grid-template-columns:1fr;gap:34px}.hero{padding-top:36px}.cats{grid-template-columns:repeat(2,1fr)}.grid{grid-template-columns:repeat(2,1fr);gap:16px}.mk{grid-template-columns:1fr}.perks{grid-template-columns:1fr}.perks div{padding:12px 0}.sh{display:block}.sh p{margin-top:10px}section{padding:64px 0}.stamp{left:12px;bottom:12px}.cart{margin-left:auto}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<div class="concept">Concept design by Cinder Revenue Company · not a live store</div>
+<div class="ann"><b>Free shipping</b> on orders $35+ · Custom orders open</div>
+<header><div class="w hd">
+  <a class="logo" href="#">Mom Made NV</a>
+  <nav class="nav" aria-label="Main"><a href="#shop">Shop</a><a href="#custom">Custom orders</a><a href="#markets">Markets</a><a href="#about">About</a></nav>
+  <button class="cart" type="button" aria-label="Cart">Cart <i id="count">0</i></button>
+</div></header>
+
+<main>
+<div class="w">
+  <div class="hero">
+    <div>
+      <p class="tag">Handmade. Not half-made.</p>
+      <h1>Boutique pieces made by hand in Spring Creek, Nevada.</h1>
+      <p>Jewelry, apparel, tumblers and gifts, small-batch and one of a kind. Want something with your name on it? Custom designs are my favorite thing to make.</p>
+      <div class="cta"><a class="btn" href="#shop">Shop the studio</a><a class="btn o" href="#custom">Start a custom order</a></div>
+    </div>
+    <div class="hero-img">
+      <img src="https://i.etsystatic.com/isa/f6b9ca/1500091610409/isa_760xN.1500091610409_8e6t.jpg?version=0" alt="A lavender Mom Made NV tee, a floral tumbler and heart earrings on marble" width="760" height="507">
+      <div class="stamp"><b>Made to order</b>Custom tees in about a week</div>
+    </div>
+  </div>
+  <div class="perks">
+    <div><b>Free shipping over $35</b>Packaged with care, shipped fast.</div>
+    <div><b>Personalize anything</b>Names, colors and sizes newborn to 2XL.</div>
+    <div><b>Gift wrapping</b>Just ask when you order.</div>
+  </div>
+</div>
+
+<section id="shop"><div class="w">
+  <div class="sh"><h2>Shop by category</h2><p>Everything is made in my studio, a few pieces at a time.</p></div>
+  <div class="cats">
+    <a class="cat" href="#featured"><div class="tile t8"></div><b>Tumblers</b><span>Steel and 16 oz</span></a>
+    <a class="cat" href="#featured"><div class="tile t4"></div><b>Jewelry</b><span>Earrings and necklaces</span></a>
+    <a class="cat" href="#featured"><div class="tile t1"></div><b>Apparel</b><span>Adults, kids and baby</span></a>
+    <a class="cat" href="#featured"><div class="tile t7"></div><b>Gifts</b><span>Magnets, patches, candles</span></a>
+    <a class="cat" href="#custom"><div class="tile t6"></div><b>Custom</b><span>Your design, made for you</span></a>
+  </div>
+</div></section>
+
+<section id="featured" style="padding-top:0"><div class="w">
+  <div class="sh"><h2>New from the studio</h2><p>Fresh drops every week.</p></div>
+  <div class="grid">
+    <a class="prod" href="#custom"><div class="tile t1"></div><b>Anxiety University crewneck</b><span>Heather gray sweatshirt</span><br><em class="pill">Personalize</em></a>
+    <a class="prod" href="#featured"><div class="tile t3"></div><b>Stained glass tumbler</b><span>Stainless steel</span></a>
+    <a class="prod" href="#featured"><div class="tile t5"></div><b>Chandelier earrings</b><span>Silver drops</span></a>
+    <a class="prod" href="#custom"><div class="tile t6"></div><b>Peace, Love, Mermaids tee</b><span>Kids' sizes</span><br><em class="pill">Personalize</em></a>
+    <a class="prod" href="#featured"><div class="tile t2"></div><b>Back &amp; Body Hurts magnet</b><span>Fridge magnet</span></a>
+    <a class="prod" href="#featured"><div class="tile t7"></div><b>Wonder Mom patch</b><span>Glitter patch</span></a>
+    <a class="prod" href="#featured"><div class="tile t4"></div><b>Gold leaf earrings</b><span>Lightweight dangles</span></a>
+    <a class="prod" href="#featured"><div class="tile t8"></div><b>Retro swirl tumbler</b><span>Stainless steel</span></a>
+  </div>
+</div></section>
+
+<section id="custom" class="cz"><div class="w cz-g">
+  <div class="cz-v"><img src="https://i.etsystatic.com/isa/9022c6/1498917963114/isa_760xN.1498917963114_4hit.jpg?version=0" alt="A tee on a craft table, ready for a custom design" width="760" height="1140"><div class="cz-text" id="pv">Your name</div></div>
+  <div>
+    <p class="tag">Custom orders</p>
+    <h2>Make it yours.</h2>
+    <p class="lead">Type the name or words you want, pick a color and size, and I'll design it by hand. Most custom tees ship in about a week.</p>
+    <div class="f"><label for="nm">Name or words</label><input id="nm" maxlength="18" placeholder="Your name" autocomplete="off"></div>
+    <div class="f"><label>Text color</label><div class="sw" id="sw">
+      <button type="button" style="--s:#5a2650" data-c="#5a2650" aria-label="Plum" aria-pressed="true"></button>
+      <button type="button" style="--s:#d4567f" data-c="#d4567f" aria-label="Rose" aria-pressed="false"></button>
+      <button type="button" style="--s:#2f6f8f" data-c="#2f6f8f" aria-label="Teal" aria-pressed="false"></button>
+      <button type="button" style="--s:#1f1a1d" data-c="#1f1a1d" aria-label="Black" aria-pressed="false"></button>
+      <button type="button" style="--s:#ffffff" data-c="#ffffff" aria-label="White" aria-pressed="false"></button>
+    </div></div>
+    <div class="f"><label>Size</label><div class="sz" id="sz">
+      <button type="button" aria-pressed="false">NB</button><button type="button" aria-pressed="false">2T</button><button type="button" aria-pressed="false">Youth</button><button type="button" aria-pressed="false">S</button><button type="button" aria-pressed="true">M</button><button type="button" aria-pressed="false">L</button><button type="button" aria-pressed="false">XL</button><button type="button" aria-pressed="false">2XL</button>
+    </div></div>
+    <button class="btn" type="button" id="add">Add to cart</button>
+    <p class="note">Questions about a design? Message me and we'll work it out together.</p>
+  </div>
+</div></section>
+
+<section id="markets"><div class="w">
+  <div class="sh"><h2>Come see me at the market</h2><p>I pop up at local markets around Elko County. New dates go here first.</p></div>
+  <div class="mk">
+    <div class="ev"><div class="dt"><span><small>Dec</small><b>11–12</b></span></div><div><h3>Carlin Snowflake Festival</h3><p>Carlin, NV</p></div></div>
+    <div class="ev"><div class="dt"><span><small>Dec</small><b>13</b></span></div><div><h3>Titan's Holiday Market</h3><p>Spring Creek, NV · 10 AM–4 PM</p></div></div>
+  </div>
+</div></section>
+
+<section class="rv"><div class="w">
+  <div class="stars" aria-label="5 out of 5 stars">★★★★★</div>
+  <blockquote>“The craftsmanship is beautiful, and it looks even better in person than it did in the photos. I've already received several compliments on it.”</blockquote>
+  <cite>Etsy customer · Resin cube necklace</cite>
+</div></section>
+
+<section id="about"><div class="w ab">
+  <img src="https://i.etsystatic.com/isa/de8419/1498918038036/isa_760xN.1498918038036_d68w.jpg?version=0" alt="An illustration of Janae in her craft studio" width="760" height="507">
+  <div>
+    <p class="tag">Meet the maker</p>
+    <h2>Hey, I'm Janae.</h2>
+    <p>I'm the hands and heart behind Mom Made NV. From my studio in Spring Creek, I make handmade jewelry, boutique apparel, tumblers and gifts with warm neutrals, retro charm and a whole lot of personality.</p>
+    <p>Everything is small-batch, made with intention, and made to bring a little joy to your day.</p>
+    <p class="sig">Janae</p>
+  </div>
+</div></section>
+
+<section style="padding-top:0"><div class="w">
+  <div class="sh" style="justify-content:center;text-align:center"><h2>Good to know</h2></div>
+  <div class="faq">
+    <details><summary>How long do custom orders take?</summary><p>Custom tees usually arrive within about a week. Message me if you need something by a certain date.</p></details>
+    <details><summary>Do you offer free shipping?</summary><p>Yes, on orders of $35 or more.</p></details>
+    <details><summary>What sizes do you carry?</summary><p>Newborn through 2XL.</p></details>
+    <details><summary>How do I care for my tumbler?</summary><p>Stainless steel tumblers are dishwasher safe, but handwashing keeps the design looking new longer. 16 oz tumblers have UV designs, so please don't put them in the dishwasher or let them soak.</p></details>
+    <details><summary>How do I wash custom apparel?</summary><p>Wash cold, tumble dry low, no fabric softener, and don't iron over the design.</p></details>
+    <details><summary>Can you gift wrap?</summary><p>Yes! Just leave a note with your order.</p></details>
+  </div>
+</div></section>
+</main>
+
+<footer><div class="w">
+  <div class="ft">
+    <div><a class="logo" href="#">Mom Made NV</a><p style="margin-top:10px">Handmade in Spring Creek, Nevada</p></div>
+    <nav aria-label="Footer"><a href="#shop">Shop</a><a href="#custom">Custom</a><a href="#markets">Markets</a><a href="https://www.facebook.com/mom.made.nv" rel="noopener">Facebook</a></nav>
+  </div>
+  <p class="fine">Concept design by Cinder Revenue Company. Photos from Mom Made NV.</p>
+</div></footer>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+(function(){
+  var pv=document.getElementById('pv'),nm=document.getElementById('nm'),count=0;
+  nm.addEventListener('input',function(){pv.textContent=nm.value.trim()||'Your name'});
+  function group(id,cb){var g=document.getElementById(id);g.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;[].forEach.call(g.children,function(x){x.setAttribute('aria-pressed',x===b)});cb&&cb(b)})}
+  group('sw',function(b){pv.style.setProperty('--c',b.dataset.c);pv.style.setProperty('--shirt',b.dataset.c==='#ffffff'?'#8f6f80':'#e9d9e8')});
+  group('sz');
+  var t=document.getElementById('toast'),c=document.getElementById('count');
+  document.getElementById('add').addEventListener('click',function(){
+    count++;c.textContent=count;c.classList.add('bump');setTimeout(function(){c.classList.remove('bump')},300);
+    var s=document.querySelector('#sz [aria-pressed=true]').textContent;
+    t.textContent='Added: custom tee, "'+(nm.value.trim()||'Your name')+'", size '+s;t.classList.add('on');clearTimeout(t._h);t._h=setTimeout(function(){t.classList.remove('on')},2600);
+  });
+})();
+</script>
+</body>
+</html>
