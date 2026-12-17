@@ -1,3 +1,4 @@
+import { customProposal } from "@/lib/custom-proposal";
 import { neon } from "@neondatabase/serverless";
 import { getAllowedSession } from "@/lib/auth/server";
 import { agreementTier, buildProposal } from "@/lib/agreement-template";
@@ -33,17 +34,16 @@ export async function POST(request: Request) {
     if (!rows.length) return fail("Deal not found.", 404);
     const d = rows[0];
     const tier = agreementTier(d.service_type ? String(d.service_type) : null);
-    if (!tier) return fail("Pick the plan first (Never Miss a Lead or Book & Close) in the price editor at the top.", 400);
     const ws = await loadWorkspace(user.id);
     const company = String(d.company || String(d.title).split(" — ")[0]);
     const setupFee = Number(d.setup_fee), monthlyFee = Number(d.monthly_fee);
-    const content = buildProposal({
+    const content = tier ? buildProposal({
       tier, company, ownerName: [d.first_name, d.last_name].filter(Boolean).join(" "),
       date: new Date().toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric", timeZone: "America/Denver" }),
       setupFee, monthlyFee, addon: body.addon === true,
       payLink: paymentLinkFor(ws, String(d.service_type), "setup_fee", setupFee).link || undefined,
       senderName: ws.ownerFullName, senderPhone: process.env.CINDER_OWNER_PHONE?.trim() || "(205) 837-0211", senderEmail: ws.contactEmail,
-    });
+    }) : customProposal(company, setupFee, monthlyFee);
     const saved = await sql`
       INSERT INTO public.research_artifacts (owner_id, contact_id, deal_id, artifact_type, title, content, confidence, status, researched_at)
       VALUES (${user.id}, ${d.contact_id}, ${d.id}, 'proposal', ${("Proposal — " + company).slice(0, 240)}, ${content}, 'high', 'draft', now())

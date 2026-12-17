@@ -34,7 +34,7 @@ const STATUS_ORDER: Record<QueueStatus, number> = { blocked: 0, overdue: 1, toda
 
 type ContactRef = { id: string; name: string; company: string; phone: string; lastOutcome: string | null; lastAt: string | null; verdict: string | null; niche?: string; grade?: string;
   /** Google review count from the lead notes, and whether we have the owner's name: both say how likely the owner picks up. */
-  reviews?: number; ownerKnown?: boolean };
+  reviews?: number; ownerKnown?: boolean; callFirst?: boolean };
 export type QueueInput = {
   today: string; // owner's local YYYY-MM-DD
   now: string; // ISO
@@ -84,6 +84,8 @@ export function prospectScore(p: { contact: ContactRef; website: string }): numb
   else if (n <= 40) score += 15;
   // Asking for the owner by name gets past whoever picks up.
   if (p.contact.ownerKnown) score += 10;
+  // "Call first" in notes: a batch Sam wants dialed today goes to the top.
+  if (p.contact.callFirst) score += 200;
   return score;
 }
 

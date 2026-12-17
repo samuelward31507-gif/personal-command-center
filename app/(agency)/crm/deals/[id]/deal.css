@@ -208,3 +208,11 @@ html body .dw-page :is(.is-text, .is-sms) .dw-dot { background: var(--k-series-2
 .dw-line small.dw-late { color: #c2410c; }
 .dw-page .dw-input { height: 38px; padding: 0 12px; border: 0; border-radius: 9px; font: inherit; font-size: 14px; background: #fff; box-shadow: inset 0 0 0 1px var(--k-line, #e6e8eb); }
 .dw-page .dw-input:focus { outline: none; box-shadow: inset 0 0 0 1.5px #266df1; }
+
+.dw-page .dw-commercial { box-shadow: none; border: 1px solid var(--k-line2); }
+.dw-commercial-scope { max-width: 70ch; overflow-wrap: anywhere; margin: 0 0 14px; }
+.dw-commercial dl { display: grid; grid-template-columns: repeat(auto-fit, minmax(135px, 1fr)); gap: 14px 22px; margin: 0; }
+.dw-commercial dt { color: var(--k-g2); font-size: 12px; }
+.dw-commercial dd { margin: 3px 0 0; font-size: 13px; font-weight: 550; overflow-wrap: anywhere; }
+.dw-payment-tools > summary { cursor: pointer; color: var(--k-g1); font-size: 13px; }
+.dw-payment-tools[open] > summary { margin-bottom: 12px; }

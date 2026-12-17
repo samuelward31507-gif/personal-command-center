@@ -43,16 +43,19 @@ for (const o of ["voicemail", "send_info", "no_answer", "callback_requested", "i
 }
 ok(() => assert.equal(planFor("send_info", { now: calledAt, tz: gaTz, suppressed: "they replied STOP" }).notice, "No texts: they replied STOP."));
 
-// Acceptance 5: no answer → no draft, redials day 3 and day 7, then close
+// Acceptance 5: no answer → no draft, redials days 3, 7, and 11, then close
 const na1 = planFor("no_answer", { now: calledAt, tz: gaTz, consecutiveNoAnswers: 1 });
 ok(() => assert.equal(na1.template, null));
-ok(() => assert.deepEqual(na1.tasks.map(t => t.title), ["Redial (day 3)", "Redial (day 7)"]));
+ok(() => assert.deepEqual(na1.tasks.map(t => t.title), ["Redial (day 3)", "Redial (day 7)", "Redial (day 11)"]));
 ok(() => assert.equal(na1.tasks[0].due.toISOString(), "2026-11-09T14:30:00.000Z"), "day 3 is Sunday → Monday 9:30am ET");
-ok(() => assert.equal(na1.tasks[1].due.toISOString(), "2026-11-12T14:30:00.000Z"), "day 7 Thursday 9:30am ET");
+ok(() => assert.equal(na1.tasks[1].due.toISOString(), "2026-11-11T14:30:00.000Z"), "day 7 Wednesday 9:30am ET");
 const na2 = planFor("no_answer", { now: calledAt, tz: gaTz, consecutiveNoAnswers: 2, hasOpenRedials: true });
 ok(() => assert.equal(na2.tasks.length, 0)); ok(() => assert.equal(na2.completeRedials, 1)); ok(() => assert.equal(na2.close, false));
 const na3 = planFor("no_answer", { now: calledAt, tz: gaTz, consecutiveNoAnswers: 3, hasOpenRedials: true });
-ok(() => assert.equal(na3.close, true)); ok(() => assert.equal(na3.followUp, null));
+ok(() => assert.equal(na3.close, false)); ok(() => assert.equal(na3.completeRedials, 1));
+ok(() => assert.equal(na3.followUp, "2026-11-09"));
+const na4 = planFor("no_answer", { now: calledAt, tz: gaTz, consecutiveNoAnswers: 4, hasOpenRedials: true });
+ok(() => assert.equal(na4.close, true)); ok(() => assert.equal(na4.followUp, null));
 
 // Acceptance 6: Open in Messages link has the number and body
 const href = smsHref("(404) 555-0100", "Hey Mike, test & more");

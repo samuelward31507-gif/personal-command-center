@@ -64,59 +64,73 @@ export async function POST(request: Request) {
     const v = validateKickoff(body?.answers, tier, have);
     if ("error" in v) return reply({ error: v.error }, 400);
     const owner = String(row.owner_id);
-    const saved = await sql`UPDATE public.kickoff_requests SET answers = ${JSON.stringify(v.ok)}::jsonb, status = 'submitted', submitted_at = now(), updated_at = now()
-      WHERE id = ${row.id}::uuid AND status = 'open' RETURNING id`;
-    if (!saved.length) return reply({ error: "This checklist was already sent. Thanks!" }, 409);
-
     const company = String(row.company || String(row.deal_title).split(" — ")[0] || "the client");
     const summary = kickoffSummary(v.ok, tier);
     const uploaded = have.length ? `\nUploaded files (open them on the deal's Kickoff tab): ${have.join(", ")}` : "";
-    const project = row.project_id ? String(row.project_id) : (await sql`SELECT id FROM public.projects WHERE owner_id = ${owner} AND deal_id = ${row.deal_id}::uuid LIMIT 1`)[0]?.id;
-    if (project) {
-      await sql`UPDATE public.projects SET notes = left(trim(both from concat_ws(E'\n\n', NULLIF(notes, ''), ${"KICKOFF CHECKLIST (" + new Date().toISOString().slice(0, 10) + ")\n" + summary + uploaded})), 20000), updated_at = now()
-        WHERE id = ${String(project)}::uuid AND owner_id = ${owner}`;
-      await sql`UPDATE public.project_milestones SET status = 'done', completed_at = COALESCE(completed_at, now()), updated_at = now()
-        WHERE owner_id = ${owner} AND project_id = ${String(project)}::uuid AND status <> 'done'
-          AND lower(title) IN ('send the kickoff checklist link', 'collect the kickoff checklist')`;
-    }
-    const web = tier === "web";
-    if (row.contact_id) {
-      await sql`INSERT INTO public.contact_activities (owner_id, contact_id, channel, action, outcome, notes)
-        VALUES (${owner}, ${String(row.contact_id)}::uuid, 'note', 'note', 'other', ${web ? "Sent the website setup checklist." : "Sent the kickoff checklist. The 21-business-day go-live clock starts now."})`;
-    }
-    const alerted = await sendAlert({ subject: `${web ? "Website checklist" : "Kickoff checklist"} in: ${company}`, lines: web ? [
-      `${company} sent their website setup checklist.`,
-      "Next: pull their photos, update prices and send the review link (files are on the deal's Kickoff tab).",
-    ] : [
-      `${company} sent their kickoff checklist. The 21-business-day go-live clock starts now.`,
-      "Next: book the kickoff call and submit the SMS registration (the EIN letter is on the deal's Kickoff tab, not in this email).",
-    ], link: { label: "Open the deal", path: `/crm/deals/${String(row.deal_id)}` } });
-    console.info("Kickoff submitted", { deal: String(row.deal_id), alerted, alertError: alerted ? "" : lastAlertError });
-    // The client hears back right away, from Sam's own inbox, so they know it landed and what happens next.
-    const to = row.contact_email ? String(row.contact_email) : "";
-    if (to) {
-      const ws = await loadWorkspace(owner);
-      const hi = row.first_name ? `Hi ${String(row.first_name)},` : "Hi,";
-      const sent = await sendDirectEmail(sql, owner, ws, { to, contactId: row.contact_id ? String(row.contact_id) : null, kind: "kickoff received",
-        subject: `Got your ${web ? "website checklist" : "kickoff checklist"}, ${company}`,
-        body: web ? [hi, "",
-          "Your website checklist came through. Thank you, that's the biggest step on your side.", "",
-          "What happens next:",
-          "1. I build your new site with your photos, prices and details.",
-          "2. I send you a private link to review it, and make your changes.",
-          "3. I connect the chat assistant to your calendar and test it with you.",
-          "4. Your new site goes live on your domain.", "",
-          "If anything changes (prices, hours, areas), just reply here or message me.", "",
-          `${ws.ownerFirstName || "Sam"}`, `${ws.businessName}`, process.env.CINDER_OWNER_PHONE?.trim() || "(205) 837-0211"].join("\n") : [hi, "",
-          "Your kickoff checklist came through. Thank you, that's the biggest step on your side.", "",
-          "What happens next:",
-          "1. I'll text you to book a 20-minute kickoff call, where we set up call forwarding and connect your forms.",
-          "2. I submit your texting registration to the carriers. Approval usually takes a few business days.",
-          "3. I build your messages and send them to you to read and approve. Nothing goes out until you say yes.",
-          "4. You go live, usually within 14 days. Your 21-business-day guarantee started today.", "",
-          "If anything changes (prices, hours, service area), just reply here or text me.", "",
-          `${ws.ownerFirstName || "Sam"}`, `${ws.businessName}`, process.env.CINDER_OWNER_PHONE?.trim() || "(205) 837-0211"].join("\n") });
-      if (!sent.ok) console.error("Kickoff confirmation email failed", { error: sent.error });
+    const projectNote = "KICKOFF CHECKLIST (" + new Date().toISOString().slice(0, 10) + ")\n" + summary + uploaded;
+    const saved = await sql`
+      WITH submitted AS (
+        UPDATE public.kickoff_requests SET answers = ${JSON.stringify(v.ok)}::jsonb, status = 'submitted', submitted_at = now(), updated_at = now()
+        WHERE id = ${row.id}::uuid AND status = 'open' RETURNING id, project_id, owner_id, deal_id
+      ), project AS (
+        SELECT p.id, p.owner_id FROM public.projects p JOIN submitted k ON p.owner_id = k.owner_id
+          AND (p.id = k.project_id OR (k.project_id IS NULL AND p.deal_id = k.deal_id))
+      ), brief AS (
+        UPDATE public.projects p SET notes = left(trim(both from concat_ws(E'\n\n', NULLIF(p.notes, ''), ${projectNote}::text)), 20000), updated_at = now()
+        FROM project WHERE p.id = project.id AND p.owner_id = project.owner_id
+      ), milestones AS (
+        UPDATE public.project_milestones m SET status = 'done', completed_at = COALESCE(m.completed_at, now()), updated_at = now()
+        FROM project WHERE m.owner_id = project.owner_id AND m.project_id = project.id AND m.status <> 'done'
+          AND lower(m.title) IN ('send the kickoff checklist link', 'collect the kickoff checklist')
+      ) SELECT id FROM submitted`;
+    if (!saved.length) return reply({ error: "This checklist was already sent. Thanks!" }, 409);
+
+    try {
+      const web = tier === "web";
+      const custom = tier === "custom";
+      if (row.contact_id) {
+        await sql`INSERT INTO public.contact_activities (owner_id, contact_id, channel, action, outcome, notes)
+          VALUES (${owner}, ${String(row.contact_id)}::uuid, 'note', 'note', 'other', ${custom ? "Submitted the project kickoff checklist." : web ? "Sent the website setup checklist." : "Sent the kickoff checklist. The 21-business-day go-live clock starts now."})`;
+      }
+      const alerted = await sendAlert({ subject: `${web ? "Website checklist" : "Kickoff checklist"} in: ${company}`, lines: custom ? [
+        `${company} submitted their project kickoff checklist.`,
+        "Review the checklist on the deal and confirm access, approvals, and the next milestone.",
+      ] : web ? [
+        `${company} sent their website setup checklist.`,
+        "Next: pull their photos, update prices and send the review link (files are on the deal's Kickoff tab).",
+      ] : [
+        `${company} sent their kickoff checklist. The 21-business-day go-live clock starts now.`,
+        "Next: book the kickoff call and submit the SMS registration (the EIN letter is on the deal's Kickoff tab, not in this email).",
+      ], link: { label: "Open the deal", path: `/crm/deals/${String(row.deal_id)}` } });
+      console.info("Kickoff submitted", { deal: String(row.deal_id), alerted, alertError: alerted ? "" : lastAlertError });
+      // The client hears back right away, from Sam's own inbox, so they know it landed and what happens next.
+      const to = row.contact_email ? String(row.contact_email) : "";
+      if (to) {
+        const ws = await loadWorkspace(owner);
+        const hi = row.first_name ? `Hi ${String(row.first_name)},` : "Hi,";
+        const sent = await sendDirectEmail(sql, owner, ws, { to, contactId: row.contact_id ? String(row.contact_id) : null, kind: "kickoff received",
+          subject: `Got your ${web ? "website checklist" : "kickoff checklist"}, ${company}`,
+          body: custom ? [hi, "", "We received your kickoff checklist. We’ll review it and follow up about access and the next milestone.", "", ws.ownerFirstName, ws.businessName].join("\n") : web ? [hi, "",
+            "Your website checklist came through. Thank you, that's the biggest step on your side.", "",
+            "What happens next:",
+            "1. I build your new site with your photos, prices and details.",
+            "2. I send you a private link to review it, and make your changes.",
+            "3. I connect the chat assistant to your calendar and test it with you.",
+            "4. Your new site goes live on your domain.", "",
+            "If anything changes (prices, hours, areas), just reply here or message me.", "",
+            `${ws.ownerFirstName || "Sam"}`, `${ws.businessName}`, process.env.CINDER_OWNER_PHONE?.trim() || "(205) 837-0211"].join("\n") : [hi, "",
+            "Your kickoff checklist came through. Thank you, that's the biggest step on your side.", "",
+            "What happens next:",
+            "1. I'll text you to book a 20-minute kickoff call, where we set up call forwarding and connect your forms.",
+            "2. I submit your texting registration to the carriers. Approval usually takes a few business days.",
+            "3. I build your messages and send them to you to read and approve. Nothing goes out until you say yes.",
+            "4. You go live, usually within 14 days. Your 21-business-day guarantee started today.", "",
+            "If anything changes (prices, hours, service area), just reply here or text me.", "",
+            `${ws.ownerFirstName || "Sam"}`, `${ws.businessName}`, process.env.CINDER_OWNER_PHONE?.trim() || "(205) 837-0211"].join("\n") });
+        if (!sent.ok) console.error("Kickoff confirmation email failed", { error: sent.error });
+      }
+    } catch (error) {
+      console.error("Kickoff saved but notification failed", { name: error instanceof Error ? error.name : typeof error });
     }
     return reply({ ok: true });
   } catch (error) {

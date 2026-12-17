@@ -43,12 +43,24 @@ export const invoiceLabel = (n: number | null) => (n ? `INV-${n}` : "Draft");
 export const usd = (n: number) => "$" + n.toLocaleString("en-US", { minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2 });
 const longDate = (d: string) => new Date(d + "T12:00:00Z").toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric", timeZone: "UTC" });
 
+const isOverdue = (entry: OwedEntry, today: string) => bucketOf(entry, today).startsWith("overdue");
+const reminderAge = (entry: OwedEntry, today: string) => entry.remindedAt ? daysBetween(entry.remindedAt.slice(0, 10), today) : null;
+
+/** Past-due items that need a person to take action today. */
+export function collectionQueue(entries: OwedEntry[], today: string) {
+  return entries.filter(entry => {
+    if (!["expected", "overdue"].includes(entry.status) || !isOverdue(entry, today)) return false;
+    const sinceReminder = reminderAge(entry, today);
+    return !entry.invoiceSentAt || sinceReminder === null || sinceReminder >= 3;
+  });
+}
+
 /** Next action for one open invoice, in plain words. */
 export function nextMove(e: OwedEntry, today: string): string {
   if (!e.invoiceSentAt) return "Send the invoice";
   const late = e.dueDate ? daysBetween(e.dueDate, today) : 0;
-  if (late <= 0) return "Sent. Wait for the due date";
-  const sinceChase = e.remindedAt ? daysBetween(e.remindedAt.slice(0, 10), today) : null;
+  if (!isOverdue(e, today)) return "Sent. Wait for the due date";
+  const sinceChase = reminderAge(e, today);
   if (sinceChase !== null && sinceChase < 3) return `Reminded ${sinceChase === 0 ? "today" : sinceChase === 1 ? "yesterday" : sinceChase + " days ago"}`;
   return late >= 14 ? "Call them today" : "Send a reminder";
 }
@@ -68,28 +80,42 @@ export function reminderEmail(e: OwedEntry, today: string, w: { ownerFirstName: 
   return { subject, body };
 }
 
-export type RetainerDeal = { id: string; contactId: string | null; projectId: string | null; client: string; monthlyFee: number; effectiveAt: string | null; endedAt: string | null; agreementStatus: string };
+/** Resolve explicit terms only. Custom schedules written as free text need manual billing. */
+export function customBillingStart(snapshot: string, launchDate: string | null): string | null {
+  const trigger = /^\*\*Monthly billing starts:\*\*\s+([^\n]+)$/mi.exec(snapshot)?.[1]?.trim().replace(/\.$/, "");
+  if (!trigger) return null;
+  if (/^(?:at|on) (?:production )?(?:launch|go-live)$/i.test(trigger)) return launchDate;
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(trigger)) return null;
+  const date = new Date(`${trigger}T00:00:00Z`);
+  return Number.isFinite(+date) && date.toISOString().slice(0, 10) === trigger ? trigger : null;
+}
+
+export type RetainerDeal = { id: string; contactId: string | null; projectId: string | null; client: string; monthlyFee: number; billingStartsAt: string | null; includeFirstMonth?: boolean; endedAt: string | null; agreementStatus: string };
 
 export const retainerKey = (dealId: string, month: string) => `retainer:${dealId}:${month}`;
 
 /**
  * This month's retainer invoices for active agreements. One per deal per month (the key makes it safe to run twice).
  * Skips: not active, not live yet (go-live after the 1st of next month), ended, already billed, no fee.
- * The first month is billed by the won-deal handoff, so the go-live month itself is skipped.
+ * Custom billing can include the first month once its agreed start date arrives.
  */
-export function retainerPlan(deals: RetainerDeal[], month: string, existingKeys: Set<string>, dueDay = 1) {
+export function retainerPlan(deals: RetainerDeal[], month: string, existingKeys: Set<string>, dueDay = 1, today = `${month}-01`) {
   const monthStart = `${month}-01`;
   const due = `${month}-${String(Math.min(28, Math.max(1, dueDay))).padStart(2, "0")}`;
-  const out: { dealId: string; contactId: string | null; projectId: string | null; title: string; amount: number; dueDate: string; sourceKey: string }[] = [];
+  const out: { dealId: string; contactId: string | null; projectId: string | null; client: string; title: string; amount: number; dueDate: string; sourceKey: string }[] = [];
   const skipped: { client: string; reason: string }[] = [];
   for (const d of deals) {
     const key = retainerKey(d.id, month);
     if (d.agreementStatus !== "active") { skipped.push({ client: d.client, reason: "agreement not active" }); continue; }
     if (!(d.monthlyFee > 0)) { skipped.push({ client: d.client, reason: "no monthly fee" }); continue; }
-    if (!d.effectiveAt || d.effectiveAt.slice(0, 7) >= month) { skipped.push({ client: d.client, reason: "not live before this month" }); continue; }
+    const start = d.billingStartsAt;
+    if (!start || start > today || (!d.includeFirstMonth && start.slice(0, 7) >= month)) {
+      skipped.push({ client: d.client, reason: "billing start not reached or confirmed" }); continue;
+    }
     if (d.endedAt && d.endedAt <= monthStart) { skipped.push({ client: d.client, reason: "agreement ended" }); continue; }
     if (existingKeys.has(key)) { skipped.push({ client: d.client, reason: "already billed" }); continue; }
-    out.push({ dealId: d.id, contactId: d.contactId, projectId: d.projectId, title: `${d.client} — monthly retainer (${monthName(month)})`, amount: d.monthlyFee, dueDate: due, sourceKey: key });
+    const dueDate = start > due ? start : due;
+    out.push({ dealId: d.id, contactId: d.contactId, projectId: d.projectId, client: d.client, title: `${d.client} — monthly retainer (${monthName(month)})`, amount: d.monthlyFee, dueDate, sourceKey: key });
   }
   return { create: out, skipped };
 }

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
-import { Geist_Mono, Inter, Inter_Tight } from "next/font/google";
+import { Geist_Mono, Inter, Inter_Tight, Mrs_Saint_Delafield } from "next/font/google";
 import "./globals.css";
 // One stylesheet for the whole command center. The older layered sheets were retired in favor of it.
 import "./cinder.css";
@@ -13,6 +13,8 @@ const geistSans = Inter({ variable: "--font-geist-sans", subsets: ["latin"], dis
 const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"] });
 const display = Inter_Tight({ variable: "--font-display", subsets: ["latin"], display: "swap" });
 const greetingSerif = Inter_Tight({ variable: "--font-greeting", subsets: ["latin"], display: "swap" });
+// A handwritten face for typed e-signatures on the client signing page.
+const signature = Mrs_Saint_Delafield({ variable: "--font-signature", weight: "400", subsets: ["latin"], display: "swap" });
 
 export const metadata: Metadata = {
   title: "Cinder",
@@ -21,7 +23,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en" className={`${geistSans.variable} ${geistMono.variable} ${display.variable} ${greetingSerif.variable} h-full antialiased`}>
+    <html lang="en" className={`${geistSans.variable} ${geistMono.variable} ${display.variable} ${greetingSerif.variable} ${signature.variable} h-full antialiased`}>
       <body className="min-h-full flex flex-col">{children}</body>
     </html>
   );

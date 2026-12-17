@@ -25,7 +25,7 @@ export default function PayLink({ dealId, hasEmail }: { dealId: string; hasEmail
 
   return <section className="u-sheet dw-box" id="pay-link">
     <div className="u-sheet dw-boxhead"><h2>Payment link</h2></div>
-    {ready === false ? <p className="dw-hint">Connect Stripe to make links for any amount: add a restricted key named STRIPE_SECRET_KEY in Vercel (Prices and Payment Links, write). Then this works.</p> : <>
+    {ready === false ? <p className="dw-hint">Separate payment links are unavailable until Stripe is connected.</p> : <>
       <p className="dw-hint">Type the amount you agreed. You get a Stripe link for exactly that.</p>
       <div className="dw-row" style={{ flexWrap: "wrap" }}>
         <input className="dw-input" inputMode="decimal" placeholder="$1,800" value={amount} onChange={e => setAmount(e.target.value)} style={{ maxWidth: 140 }} />

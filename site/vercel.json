@@ -1,4 +1,9 @@
 {
+  "git": {
+    "deploymentEnabled": {
+      "improve/agency-workday": false
+    }
+  },
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "cleanUrls": true,
   "trailingSlash": false,
@@ -31,6 +36,11 @@
       "source": "/api/inbound-lead",
       "destination": "https://personal-command-center-ten-ruby.vercel.app/api/inbound-lead"
     },
+    {
+      "source": "/api/sign/payment",
+      "destination": "https://personal-command-center-ten-ruby.vercel.app/api/sign/payment"
+    },
+
     {
       "source": "/api/sign",
       "destination": "https://personal-command-center-ten-ruby.vercel.app/api/sign"

@@ -56,7 +56,8 @@ const v7Bodies = {
 async function loadTemplates(): Promise<Sets> {
   try {
     const raw = localStorage.getItem(KEY);
-    if (raw) return JSON.parse(raw);
+    // Saved edits from before Dec 11 2026 only hold the contractor and detailing scripts: fill in any set they lack.
+    if (raw) { const saved = JSON.parse(raw) as Partial<Sets>; return { ...TEMPLATE_SETS, ...saved } as Sets; }
     const previous = JSON.parse(localStorage.getItem("cinder.email.templates.v7") || localStorage.getItem("cinder.email.templates.v6") || "null");
     if (!previous) return TEMPLATE_SETS;
     const next = structuredClone(TEMPLATE_SETS);
@@ -67,7 +68,9 @@ async function loadTemplates(): Promise<Sets> {
         if (typeof saved?.body !== "string") continue;
         const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(saved.body));
         const hex = Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, "0")).join("");
-        if (hex !== previousBodies[track][key] && hex !== v7Bodies[track][key]) next[track][key].body = saved.body;
+        // Fingerprints of older default bodies exist only for the contractor and detailing scripts.
+        const old = (previousBodies as Partial<Record<Track, Record<EmailStep, string>>>)[track]?.[key], v7 = (v7Bodies as Partial<Record<Track, Record<EmailStep, string>>>)[track]?.[key];
+        if (hex !== old && hex !== v7) next[track][key].body = saved.body;
       }
     }
     localStorage.setItem(KEY, JSON.stringify(next));

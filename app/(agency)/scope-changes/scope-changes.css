@@ -1,0 +1,16 @@
+.scope-panel { border-block-start: 1px solid #e5e7eb; margin-block: 24px; padding: 20px 0; color: inherit; }
+.scope-panel h2 { font-size: 16px; margin: 0 0 12px; }
+.scope-panel summary { cursor: pointer; font-size: 13px; }
+.scope-item { padding: 16px 0; border-bottom: 1px solid #e5e7eb; }
+.scope-item header, .scope-fields, .scope-actions { display: flex; flex-wrap: wrap; align-items: start; gap: 12px; }
+.scope-item header { justify-content: space-between; }
+.scope-item h3 { margin: 0; font-size: 14px; overflow-wrap: anywhere; }
+.scope-item header span { font-size: 12px; background: #f3f4f6; border-radius: 4px; padding: 2px 7px; }
+.scope-text { white-space: pre-wrap; overflow-wrap: anywhere; }
+.scope-meta { color: #525866; font-size: 12px; }
+.scope-form { display: grid; gap: 12px; margin-block: 12px; }
+.scope-form label { display: grid; gap: 5px; font-size: 13px; }
+.scope-form input, .scope-form textarea { box-sizing: border-box; min-width: 0; max-width: 100%; padding: 8px; border: 1px solid #d6d8dc; border-radius: 5px; font: inherit; background: white; color: #18181b; }
+.scope-form button { justify-self: start; padding: 7px 12px; border-radius: 5px; border: 1px solid #25262a; background: #25262a; color: white; font: inherit; font-size: 13px; cursor: pointer; }
+.scope-form button[value="decline"], .scope-form button[value="withdraw"] { background: white; color: #25262a; border-color: #d6d8dc; }
+.scope-form button:disabled { opacity: .55; cursor: wait; }

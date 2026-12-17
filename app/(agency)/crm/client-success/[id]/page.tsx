@@ -4,19 +4,23 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import "./hub.css";
+import { Logo } from "../../../ui/logo";
+import ScopeChanges from "../../../scope-changes/panel";
 import OpsPanel from "./ops-panel";
 import LivePanel from "./live-panel";
 import MessagesPanel from "./messages-panel";
 import DeliveryPanel from "./delivery-panel";
 
-type Hub = {
+import Engagement, {openMilestone, type EngagementData} from "./engagement";
+export type Hub = {
+  engagement: EngagementData;
   today: string;
   summary: {
     stage: { key: string; label: string };
     attention: { level: "urgent" | "soon" | "info"; text: string; href?: string }[];
     delivery: { done: number; total: number; late: number; next: { title: string; dueAt: string | null } | null };
     money: { paid: number; owed: number; overdue: number };
-    goLiveDate: string | null; minTermEnds: string | null; lastReport: string | null;
+    goLiveDate: string | null; lastReport: string | null;
   };
   client: { id: string; name: string; person: string; email: string; phone: string; location: string; website: string; contactId: string | null; dealId: string | null; projectStatus: string; monthly: number; setup: number; plan: string };
   agreement: { status: string; signedAt: string | null; agreementStatus: string } | null;
@@ -38,12 +42,41 @@ const STAGES = [["signing", "Signed"], ["kickoff", "Kickoff"], ["building", "Bui
 export default function ClientHubPage() {
   const { id } = useParams<{ id: string }>();
   const [h, setH] = useState<Hub | null>(null);
+  const [details, setDetails] = useState(false);
+  const [portalFocus, setPortalFocus] = useState(0);
+  const [revision, refresh] = useState(0);
   const [error, setError] = useState("");
   useEffect(() => {
     fetch("/api/client-hub?id=" + encodeURIComponent(id), { cache: "no-store" })
       .then(async r => { const d = await r.json().catch(() => ({})); if (!r.ok) throw new Error(d.error || "Couldn't load this client."); setH(d); })
       .catch(e => setError(e instanceof Error ? e.message : "Couldn't load this client."));
+  }, [id, revision]);
+
+  useEffect(() => {
+    function openSection() {
+      const hash = window.location.hash;
+      if (hash === "#client-messages") setDetails(true);
+      if (hash === "#deliverables" || hash.startsWith("#milestone-")) {
+        setDetails(false);
+        if (hash === "#deliverables") document.getElementById("deliverables")?.scrollIntoView();
+        else openMilestone(hash.slice("#milestone-".length));
+      }
+    }
+    openSection();
+    window.addEventListener("hashchange", openSection);
+    return () => window.removeEventListener("hashchange", openSection);
   }, [id]);
+  useEffect(() => {
+    if (!h) return;
+    const hash = window.location.hash;
+    if (details && hash === "#client-messages") {
+      document.getElementById("client-messages")?.scrollIntoView();
+    } else if (!details && hash === "#deliverables") {
+      document.getElementById("deliverables")?.scrollIntoView();
+    } else if (!details && hash.startsWith("#milestone-")) {
+      openMilestone(hash.slice("#milestone-".length));
+    }
+  }, [h, details]);
 
   if (error) return <main className="hb-page"><p className="hb-err">{error}</p><Link href="/crm/client-success">← Clients</Link></main>;
   if (!h) return <main className="hb-page"><p className="hb-muted">Loading client…</p></main>;
@@ -51,23 +84,20 @@ export default function ClientHubPage() {
   const stageIdx = STAGES.findIndex(([k]) => k === s.stage.key);
 
   return <main className="hb-page">
-    <Link href="/crm/client-success" className="hb-back">‹ Clients</Link>
+    <div className="record-path"><Link href="/crm/client-success">Clients</Link><span aria-hidden="true">/</span><span>{c.name}</span></div>
     <header className="hb-head">
-      <div>
+      <div className="record-identity"><Logo name={c.name} website={c.website} size={48}/><div>
         <h1>{c.name}</h1>
-        <p className="hb-sub">{[c.plan, c.monthly ? `${usd(c.monthly)}/mo` : "", c.person, c.location].filter(Boolean).join(" · ")}</p>
-        <div className="hb-contact">
-          {c.phone && <a href={`tel:${c.phone.replace(/[^\d+]/g, "")}`}>{c.phone}</a>}
-          {c.email && <a href={`mailto:${c.email}`}>{c.email}</a>}
-          {c.website && <a href={c.website.startsWith("http") ? c.website : `https://${c.website}`} target="_blank" rel="noreferrer">Website</a>}
-        </div>
-      </div>
+        <p className="hb-sub">{[c.plan, c.location].filter(Boolean).join(" · ") || "Client record"}</p>
+      </div></div>
       <div className="hb-head-acts">
         {c.dealId && <Link className="hb-btn" href={`/crm/deals/${c.dealId}`}>Deal &amp; agreement</Link>}
         <Link className="hb-btn" href={`/crm/reports?project=${c.id}`}>Monthly report</Link>
+        <button type="button" className="hb-btn hb-primary" onClick={() => { setDetails(true); setPortalFocus(n => n + 1); }}>Manage client portal</button>
       </div>
     </header>
-
+    <nav className="eng-tabs" aria-label="Client workspace"><button aria-pressed={!details} onClick={()=>{setDetails(false);setPortalFocus(0);}}>Engagement</button><button aria-pressed={details} onClick={()=>setDetails(true)}>Operations &amp; history</button></nav>
+    {!details ? <Engagement hub={h} refresh={()=>refresh(n=>n+1)} /> : <>
     <ol className={"hb-stages" + (s.stage.key === "ended" ? " ended" : "")}>
       {STAGES.map(([k, label], i) => <li key={k} className={i < stageIdx ? "done" : i === stageIdx ? "now" : ""}><span />{label}</li>)}
       {s.stage.key === "ended" && <li className="now"><span />Ended</li>}
@@ -78,16 +108,17 @@ export default function ClientHubPage() {
       {s.attention.map((a, i) => <div key={i} className={"hb-attn-row " + a.level}><i />{a.href ? <Link href={a.href}>{a.text}</Link> : <span>{a.text}</span>}</div>)}
     </section>}
 
-    <MessagesPanel projectId={c.id} />
+    <MessagesPanel projectId={c.id} defaultOwner={h.engagement.owner} />
     <DeliveryPanel projectId={c.id} />
     <LivePanel projectId={c.id} />
-    <OpsPanel projectId={c.id} />
+    <OpsPanel projectId={c.id} portalFocus={portalFocus} />
+    {c.dealId && <ScopeChanges key={c.id} project={c.id} />}
 
     <div className="hb-tiles">
       <div className="hb-tile"><small>Stage</small><strong>{s.stage.label}</strong><span>{s.goLiveDate && s.stage.key === "live" ? `Live since ${fmt(s.goLiveDate)}` : h.kickoff?.submittedAt ? `Kickoff in ${fmt(h.kickoff.submittedAt)}` : ""}</span></div>
       <div className="hb-tile"><small>Delivery</small><strong>{s.delivery.total ? `${s.delivery.done} of ${s.delivery.total}` : "No plan"}</strong><span className={s.delivery.late ? "bad" : ""}>{s.delivery.late ? `${s.delivery.late} late` : s.delivery.next ? `Next: ${s.delivery.next.title}` : ""}</span></div>
       <div className="hb-tile"><small>Collected</small><strong>{usd(s.money.paid)}</strong><span className={s.money.overdue ? "bad" : ""}>{s.money.overdue ? `${usd(s.money.overdue)} overdue` : s.money.owed ? `${usd(s.money.owed)} open` : "Nothing owed"}</span></div>
-      <div className="hb-tile"><small>Health</small><strong>{h.success ? `${h.success.health}/5` : "—"}</strong><span>{h.success?.renewalDate ? `Renews ${fmt(h.success.renewalDate)}` : s.minTermEnds ? `Min. term ends ${fmt(s.minTermEnds)}` : ""}</span></div>
+      <div className="hb-tile"><small>Health</small><strong>{h.success ? `${h.success.health}/5` : "—"}</strong><span>{h.success?.renewalDate ? `Renews ${fmt(h.success.renewalDate)}` : ""}</span></div>
     </div>
 
     <div className="hb-grid">
@@ -111,9 +142,9 @@ export default function ClientHubPage() {
         </section>
 
         <section className="hb-card">
-          <div className="hb-card-h"><h2>Kickoff</h2>{c.dealId && <Link href={`/crm/deals/${c.dealId}`}>Kickoff link</Link>}</div>
-          {!h.kickoff ? <p className="hb-muted">No kickoff link sent yet. Create one from the deal page.</p>
-            : h.kickoff.status !== "submitted" ? <p className="hb-muted">Sent, not filled in yet. The go-live clock starts when it is.</p>
+          <div className="hb-card-h"><h2>Kickoff</h2>{c.dealId && <Link href={`/crm/deals/${c.dealId}#kickoff`}>{h.kickoff?.status === "submitted" ? "Full brief and files" : "Manage checklist"}</Link>}</div>
+          {!h.kickoff ? <p className="hb-muted">Create the kickoff checklist from the signed deal.</p>
+            : h.kickoff.status !== "submitted" ? <p className="hb-muted">Checklist created. Awaiting the client’s answers.</p>
             : <dl className="hb-dl">{h.kickoff.highlights.map(x => <div key={x.label}><dt>{x.label}</dt><dd>{x.value}</dd></div>)}</dl>}
         </section>
 
@@ -146,5 +177,6 @@ export default function ClientHubPage() {
         </>}
       </section>
     </div>
+    </>}
   </main>;
 }

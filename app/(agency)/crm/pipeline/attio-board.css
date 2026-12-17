@@ -33,3 +33,9 @@
 .ab-banner b { color: #3d300a; }
 .ab-banner-dot { width: 8px; height: 8px; border-radius: 50%; background: #f0b429; flex: 0 0 8px; }
 @media (max-width: 640px) { .ab-banner { flex-wrap: wrap; } }
+/* Empty stages collapse so the deals you have sit on screen first. */
+.ab-page .pb-board { grid-auto-columns: auto; }
+.ab-page .pb-col { width: 270px; }
+.ab-page .pb-col.is-empty { width: 150px; }
+.ab-page .pb-col.is-empty .pb-col-h > b { display: none; }
+.ab-page .pb-col.is-empty .pb-col-new { padding: 6px 0; font-size: 12px; }

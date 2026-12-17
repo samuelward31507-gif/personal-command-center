@@ -65,17 +65,30 @@ export function complianceFooter(business: string, address: string): string {
 }
 
 /** RFC 2822 message, base64url-encoded for the Gmail API. Replies thread with In-Reply-To/References. */
-export function buildRaw(m: { from: string; fromName: string; to: string; subject: string; body: string; inReplyTo?: string }): string {
+export type PdfAttachment = { filename: string; bytes: Buffer };
+
+export function buildRaw(m: { from: string; fromName: string; to: string; subject: string; body: string; inReplyTo?: string; pdf?: PdfAttachment }): string {
+  const boundary = m.pdf ? "cinder_signed_pdf_boundary" : "";
+  const plainHeaders = ["Content-Type: text/plain; charset=UTF-8", "Content-Transfer-Encoding: base64"];
   const lines = [
     `From: ${displayName(clean(m.fromName))} <${clean(m.from)}>`,
     `To: <${clean(m.to)}>`,
     `Subject: ${header(clean(m.subject))}`,
     "MIME-Version: 1.0",
-    "Content-Type: text/plain; charset=UTF-8",
-    "Content-Transfer-Encoding: base64",
+    ...(m.pdf ? [`Content-Type: multipart/mixed; boundary="${boundary}"`] : plainHeaders),
     ...(m.inReplyTo ? [`In-Reply-To: ${clean(m.inReplyTo)}`, `References: ${clean(m.inReplyTo)}`] : []),
   ];
   const body = Buffer.from(m.body.replace(/\r?\n/g, "\r\n"), "utf8").toString("base64").replace(/.{76}/g, "$&\r\n");
+  if (m.pdf) {
+    const filename = m.pdf.filename.replace(/[^a-zA-Z0-9._-]/g, "-");
+    const encoded = m.pdf.bytes.toString("base64").replace(/.{76}/g, "$&\r\n");
+    return Buffer.from([
+      ...lines, "", `--${boundary}`, ...plainHeaders, "", body,
+      `--${boundary}`, "Content-Type: application/pdf",
+      `Content-Disposition: attachment; filename="${filename}"`,
+      "Content-Transfer-Encoding: base64", "", encoded, `--${boundary}--`, "",
+    ].join("\r\n"), "utf8").toString("base64url");
+  }
   return Buffer.from(lines.join("\r\n") + "\r\n\r\n" + body, "utf8").toString("base64url");
 }
 

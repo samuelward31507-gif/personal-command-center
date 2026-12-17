@@ -87,7 +87,7 @@ ok(() => assert.equal(suggestOffer("Peak Fence", null), AUDIT_OFFER, "any trade 
 ok(() => assert.equal(AUDIT_OFFER.serviceType, "custom_ai_implementation", "an allowed deal and project service type"));
 ok(() => {
   const d = suggestDeal({ name: "Sabrina", company: "Sabrina Layne Pools" }, "Conditional fit. Tier 2", "meeting_booked");
-  assert.equal(d.title, "Sabrina Layne Pools — Free audit");
+  assert.equal(d.title, "Sabrina Layne Pools — Free consultation");
   assert.equal(d.setupFee, 0); assert.equal(d.monthlyFee, 0); assert.equal(d.stage, "meeting_booked");
 });
 ok(() => assert.equal(suggestDeal({ name: "Bob", company: "" }, null, "interested").stage, "interested"));

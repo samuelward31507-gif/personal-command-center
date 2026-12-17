@@ -9,6 +9,7 @@ import { GET as myTexts } from "../my-texts/route";
 import { POST as runs } from "../runs/route";
 import { POST as replies } from "../replies/route";
 import { POST as addProspects } from "../prospects/route";
+import { POST as addEmailLeads } from "../email-leads/route";
 import { GET as content, POST as contentUpdate } from "../content/route";
 import { POST as contactInfo } from "../contact-info/route";
 import { GET as needsPhone } from "../needs-phone/route";
@@ -20,7 +21,7 @@ const HANDLERS: Record<string, (r: Request) => Promise<Response>> = {
   "/api/agent/call-list": callList, "/api/agent/prospect": prospect, "/api/agent/meetings": meetings,
   "/api/agent/brief": brief, "/api/agent/drafts": drafts,
   "/api/agent/my-texts": myTexts, "/api/agent/runs": runs,
-  "/api/agent/replies": replies, "/api/agent/prospects": addProspects, "/api/agent/contact-info": contactInfo,
+  "/api/agent/replies": replies, "/api/agent/prospects": addProspects, "/api/agent/email-leads": addEmailLeads, "/api/agent/contact-info": contactInfo,
   "/api/agent/needs-phone": needsPhone,
 };
 

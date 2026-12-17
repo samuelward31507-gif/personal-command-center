@@ -4,6 +4,7 @@ import "../flow/flow.css";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import "./clients.css";
+import { Logo } from "../../ui/logo";
 
 type Project = { id: string; name: string; clientName: string; contactName: string; status: string; monthlyValue: number; milestoneCount: number; doneMilestones: number; targetDate?: string | null; startDate?: string | null };
 type Account = { id: string; client_name: string; service_name: string | null; status: string; renewal_date: string | null; next_review_date: string | null; health_score: number; monthly_value: number | string; goals: string | null; results: string | null; risk_notes: string | null; project_id: string | null; contact_id: string | null };
@@ -34,6 +35,7 @@ export default function ClientsPage() {
   const [error, setError] = useState("");
   const [editing, setEditing] = useState<Account | "new" | null>(null);
   const [ticketForm, setTicketForm] = useState(false);
+  const [query, setQuery] = useState("");
   const [showClosed, setShowClosed] = useState(false);
   const [weekly, setWeekly] = useState<{ week: string; clients: { projectId: string; name: string; estimates: number; text: string; reply: { leads: number; medianSec: number | null; met: boolean } }[] } | null>(null);
   const [copied, setCopied] = useState("");
@@ -50,6 +52,19 @@ export default function ClientsPage() {
     } catch (e) { setError(e instanceof Error ? e.message : "Couldn't load your clients."); setProjects(p => p ?? []); }
   }, []);
   useEffect(() => { void load(); }, [load]);
+  useEffect(() => {
+    function openReview() {
+      const hash = window.location.hash;
+      if (!hash.startsWith("#review-")) return;
+      const account = accounts.find(item => item.id === hash.slice("#review-".length));
+      if (!account) return;
+      setEditing(account);
+      window.history.replaceState(window.history.state, "", window.location.pathname + window.location.search);
+    }
+    openReview();
+    window.addEventListener("hashchange", openReview);
+    return () => window.removeEventListener("hashchange", openReview);
+  }, [accounts]);
 
   async function act(body: Record<string, unknown>, method = "POST") {
     setError("");
@@ -76,20 +91,46 @@ export default function ClientsPage() {
   const atRisk = rows.filter(r => r.acc && (r.acc.status === "at_risk" || r.acc.health_score <= 2));
   const openTickets = tickets.filter(open);
   const nextRenewal = accounts.filter(a => a.renewal_date && (daysUntil(a.renewal_date) ?? -1) >= 0).sort((a, b) => String(a.renewal_date).localeCompare(String(b.renewal_date)))[0];
+  const filteredRows = rows.filter(r => [r.name, r.acc?.service_name, r.project?.name, r.project?.contactName].some(value => value?.toLowerCase().includes(query.trim().toLowerCase())));
   const ticketRows = showClosed ? tickets : openTickets;
 
   return <div className="u-page cl-page co-flat" role="region" aria-label="Clients">
     <header className="co-hd">
-      <div className="co-t"><span className="co-obj" style={{ background: "#14b8a6" }} aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m6 12 4 4 8-9" fill="none" stroke="#fff" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" /></svg></span>Clients</div>
-      <span className="co-sep" /><span className="co-vw is-quiet">{live.length} live · {usd(mrr)}/mo</span>
-      <div className="co-r"><button className="co-b" onClick={() => setTicketForm(true)}>Log a support issue</button>{rows.length > 0 && <button className="co-b is-p" onClick={() => setEditing("new")}>Add health record</button>}</div>
+      <div className="co-t"><span className="co-obj" style={{ background: "#8b5cf6" }} aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m6 12 4 4 8-9" fill="none" stroke="#fff" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" /></svg></span>Clients</div>
+      <span className="co-sep" /><span className="co-vw is-quiet">{projects === null ? "Loading accounts…" : `${live.length} active · ${usd(mrr)}/mo recurring`}</span>
+      <div className="co-r"><button className="co-b" onClick={() => setTicketForm(true)}>Log issue</button>{rows.length > 0 && <button className="co-b is-p" onClick={() => setEditing("new")}>Add health record</button>}</div>
     </header>
     {error && <p className="u-flash is-bad" role="alert" style={{ marginBottom: 18 }}>{error}</p>}
 
+    {rows.length > 0 && <div className="directory-head"><h2>All clients <span>{filteredRows.length}</span></h2><label><span aria-hidden="true">⌕</span><input type="search" placeholder="Find a client…" aria-label="Find a client" value={query} onChange={event=>setQuery(event.target.value)}/></label></div>}
+    {projects === null ? <p className="u-note" role="status">Loading clients…</p> : rows.length === 0 ? <div className="u-void">
+      <h2>No clients yet</h2>
+      <p>Won deals appear here with their delivery plan.</p>
+      <Link className="u-btn u-btn-dark" href="/crm/pipeline">Open deals</Link>
+    </div> : <div className="u-tablewrap"><table className="u-table cl-table">
+      <thead><tr><th>Client</th><th>Onboarding</th><th>Status</th><th>Health</th><th>Renewal</th><th className="is-num">Monthly</th><th /></tr></thead>
+      <tbody>{filteredRows.length === 0 && <tr><td colSpan={7}>No clients match “{query}”. <button className="u-btn" onClick={()=>setQuery("")}>Clear search</button></td></tr>}{filteredRows.map(r => {
+        const p = r.project, a = r.acc, done = p?.milestoneCount ? p.doneMilestones / p.milestoneCount : 0, rd = daysUntil(a?.renewal_date ?? null);
+        return <tr key={r.key}>
+          <td><div className="directory-name"><Logo name={r.name} size={30}/><div className="cl-who">{p ? <Link href={`/crm/client-success/${p.id}`}><strong>{r.name}</strong></Link> : <strong>{r.name}</strong>}<span>{a?.service_name || (p ? label(p.status) : "")}</span></div></div></td>
+          <td data-field="Onboarding">{p?.milestoneCount ? <div className="cl-prog"><div className="cl-prog-bar"><i style={{ width: done * 100 + "%" }} /></div><span>{p.doneMilestones} of {p.milestoneCount}</span></div> : <span className="u-quiet">No checklist</span>}</td>
+          <td data-field="Status">{a ? <select className="u-field cl-sel" aria-label={`Status for ${r.name}`} value={a.status} onChange={e => void act({ kind: "account", id: a.id, status: e.target.value, healthScore: a.health_score, results: a.results || "", riskNotes: a.risk_notes || "" }, "PATCH")}>{STATUSES.map(s => <option key={s} value={s}>{label(s)}</option>)}</select> : <span className="u-quiet">No record</span>}</td>
+          <td data-field="Health">{a ? <Health n={a.health_score} /> : <span className="u-quiet">—</span>}</td>
+          <td data-field="Renewal">{a?.renewal_date ? <span className={rd != null && rd <= 30 && rd >= 0 ? "cl-soon" : ""}>{day(a.renewal_date)}</span> : <span className="u-quiet">—</span>}</td>
+          <td className="is-num is-strong" data-field="Monthly">{usd(Number(a?.monthly_value ?? p?.monthlyValue ?? 0))}</td>
+          <td style={{ textAlign: "right", whiteSpace: "nowrap" }}>
+            {a ? <button className="u-btn u-btn-bare" onClick={() => setEditing(a)}>Edit</button> : <button className="u-btn u-btn-bare" onClick={() => setEditing({ id: "", client_name: r.name, service_name: "", status: "active", renewal_date: null, next_review_date: null, health_score: 4, monthly_value: p?.monthlyValue ?? 0, goals: "", results: "", risk_notes: "", project_id: p?.id ?? null, contact_id: null })}>Track health</button>}
+            {p && <Link className="u-btn" href={`/crm/client-success/${p.id}`}>Open</Link>}
+          </td>
+        </tr>;
+      })}</tbody>
+    </table></div>}
+
+    <details className="portfolio-analysis"><summary>Account metrics &amp; onboarding</summary>
     <div className="u-figs">
-      <div className="u-fig"><span className="u-fig-k">Active clients</span><div className="u-fig-v">{projects ? live.length : "—"}</div><div className="u-fig-sub">{rows.length - live.length ? `${rows.length - live.length} paused, churned or finished` : rows.length ? "Nobody has churned" : "Your first win shows up here"}</div></div>
+      <div className="u-fig"><span className="u-fig-k">Active clients</span><div className="u-fig-v">{projects ? live.length : "—"}</div><div className="u-fig-sub">{rows.length - live.length ? `${rows.length - live.length} paused, churned or finished` : ""}</div></div>
       <div className="u-fig"><span className="u-fig-k">Recurring from clients</span><div className="u-fig-v">{usd(mrr)}<small>/mo</small></div><div className="u-fig-sub"><b>{usd(mrr * 12)}</b> a year at this rate</div></div>
-      <div className="u-fig"><span className="u-fig-k">At risk</span><div className="u-fig-v">{atRisk.length}</div><div className="u-fig-sub">{atRisk.length ? atRisk.slice(0, 2).map(r => r.name).join(", ") : rows.length ? "Every client is healthy" : "No clients to watch yet"}</div></div>
+      <div className="u-fig"><span className="u-fig-k">At risk</span><div className="u-fig-v">{atRisk.length}</div><div className="u-fig-sub">{atRisk.length ? atRisk.slice(0, 2).map(r => r.name).join(", ") : ""}</div></div>
       <div className="u-fig"><span className="u-fig-k">Next renewal</span><div className="u-fig-v" style={{ fontSize: 30 }}>{nextRenewal ? `${daysUntil(nextRenewal.renewal_date)} days` : "—"}</div><div className="u-fig-sub">{nextRenewal ? <><b>{nextRenewal.client_name}</b>, {day(nextRenewal.renewal_date)}</> : "No renewal dates set"}</div></div>
     </div>
 
@@ -115,30 +156,8 @@ export default function ClientsPage() {
           </Link>; })}</div>
       </section>; })()}
 
-    {projects === null ? <p className="u-note" role="status">Loading clients…</p> : rows.length === 0 ? <div className="u-void">
-      <h2>No clients yet</h2>
-      <p>When a deal is marked won, the client shows up here with an onboarding checklist, their own page, and a health record you can track to renewal.</p>
-      <Link className="u-btn u-btn-dark" href="/crm/pipeline">Open deals</Link>
-    </div> : <div className="u-tablewrap"><table className="u-table cl-table">
-      <thead><tr><th>Client</th><th>Onboarding</th><th>Status</th><th>Health</th><th>Renewal</th><th className="is-num">Monthly</th><th /></tr></thead>
-      <tbody>{rows.map(r => {
-        const p = r.project, a = r.acc, done = p?.milestoneCount ? p.doneMilestones / p.milestoneCount : 0, rd = daysUntil(a?.renewal_date ?? null);
-        return <tr key={r.key}>
-          <td><div className="cl-who">{p ? <Link href={`/crm/client-success/${p.id}`}><strong>{r.name}</strong></Link> : <strong>{r.name}</strong>}<span>{a?.service_name || (p ? label(p.status) : "")}</span></div></td>
-          <td>{p?.milestoneCount ? <div className="cl-prog"><div className="cl-prog-bar"><i style={{ width: done * 100 + "%" }} /></div><span>{p.doneMilestones} of {p.milestoneCount}</span></div> : <span className="u-quiet">No checklist</span>}</td>
-          <td>{a ? <select className="u-field cl-sel" aria-label={`Status for ${r.name}`} value={a.status} onChange={e => void act({ kind: "account", id: a.id, status: e.target.value, healthScore: a.health_score, results: a.results || "", riskNotes: a.risk_notes || "" }, "PATCH")}>{STATUSES.map(s => <option key={s} value={s}>{label(s)}</option>)}</select> : <span className="u-quiet">No record</span>}</td>
-          <td>{a ? <Health n={a.health_score} /> : <span className="u-quiet">—</span>}</td>
-          <td>{a?.renewal_date ? <span className={rd != null && rd <= 30 && rd >= 0 ? "cl-soon" : ""}>{day(a.renewal_date)}</span> : <span className="u-quiet">—</span>}</td>
-          <td className="is-num is-strong">{usd(Number(a?.monthly_value ?? p?.monthlyValue ?? 0))}</td>
-          <td style={{ textAlign: "right", whiteSpace: "nowrap" }}>
-            {a ? <button className="u-btn u-btn-bare" onClick={() => setEditing(a)}>Edit</button> : <button className="u-btn u-btn-bare" onClick={() => setEditing({ id: "", client_name: r.name, service_name: "", status: "active", renewal_date: null, next_review_date: null, health_score: 4, monthly_value: p?.monthlyValue ?? 0, goals: "", results: "", risk_notes: "", project_id: p?.id ?? null, contact_id: null })}>Track health</button>}
-            {p && <Link className="u-btn" href={`/crm/client-success/${p.id}`}>Open</Link>}
-          </td>
-        </tr>;
-      })}</tbody>
-    </table></div>}
-
-    {weekly && weekly.clients.length > 0 && <section style={{ marginTop: 44 }} aria-label="Weekly reports">
+    </details>
+    {weekly && weekly.clients?.length > 0 && <section style={{ marginTop: 44 }} aria-label="Weekly reports">
       <div className="u-h2-row"><h2 className="u-h2">This week&apos;s check-ins</h2><span className="u-note">{weekly.week}. Copy each one and send it from your own phone or email. Nothing goes out on its own.</span></div>
       <div className="cl-ob">{weekly.clients.map(w => <div key={w.projectId} className="u-block cl-ob-card">
         <strong>{w.name}</strong>
@@ -153,7 +172,7 @@ export default function ClientsPage() {
         <h2 className="u-h2">Support issues</h2>
         <div className="u-seg" role="group" aria-label="Which issues"><button type="button" aria-pressed={!showClosed} onClick={() => setShowClosed(false)}>Open {openTickets.length}</button><button type="button" aria-pressed={showClosed} onClick={() => setShowClosed(true)}>All {tickets.length}</button></div>
       </div>
-      {ticketRows.length === 0 ? <p className="u-note">No open issues. When a client reports a problem, log it so nothing slips.</p> : <div className="u-rows">{ticketRows.map(t => {
+      {ticketRows.length === 0 ? <p className="u-note">{showClosed ? "No support issues recorded." : "No open support issues."}</p> : <div className="u-rows">{ticketRows.map(t => {
         const late = t.due_date && open(t) && (daysUntil(t.due_date) ?? 0) < 0;
         return <div key={t.id} className="u-row">
           <span className={"u-dot" + (t.priority === "urgent" || t.priority === "high" ? " is-bad" : "")} title={label(t.priority) + " priority"} />

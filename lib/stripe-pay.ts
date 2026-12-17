@@ -10,10 +10,10 @@ export function toCents(v: unknown): number | null {
   return Math.round(n * 100);
 }
 
-async function stripe(path: string, form: Record<string, string>) {
+async function stripe(path: string, form: Record<string, string>, idempotencyKey?: string) {
   const res = await fetch(`https://api.stripe.com/v1/${path}`, {
     method: "POST",
-    headers: { Authorization: `Bearer ${process.env.STRIPE_SECRET_KEY?.trim()}`, "Content-Type": "application/x-www-form-urlencoded" },
+    headers: { Authorization: `Bearer ${process.env.STRIPE_SECRET_KEY?.trim()}`, "Content-Type": "application/x-www-form-urlencoded", ...(idempotencyKey ? { "Idempotency-Key": idempotencyKey } : {}) },
     body: new URLSearchParams(form).toString(),
   });
   const j = await res.json().catch(() => ({}));
@@ -22,18 +22,42 @@ async function stripe(path: string, form: Record<string, string>) {
 }
 
 /** Creates a price for this one amount and a payment link for it. The deal id rides along so payments can be matched. */
-export async function createPayLink(o: { cents: number; label: string; dealId: string }): Promise<{ url: string; id: string }> {
+export async function createPayLink(o: { cents: number; label: string; dealId: string; signingRequestId?: string }): Promise<{ url: string; id: string }> {
+  const key = o.signingRequestId && `agreement-setup-${o.signingRequestId}`;
   const price = await stripe("prices", {
     currency: "usd", unit_amount: String(o.cents),
     "product_data[name]": o.label.slice(0, 120) || "Cinder Revenue Company",
     "metadata[deal_id]": o.dealId,
-  });
+  }, key && `${key}-price`);
   const link = await stripe("payment_links", {
     "line_items[0][price]": String(price.id), "line_items[0][quantity]": "1",
     "metadata[deal_id]": o.dealId,
     "payment_intent_data[metadata][deal_id]": o.dealId,
+    ...(o.signingRequestId ? {
+      "metadata[signing_request_id]": o.signingRequestId,
+      "payment_intent_data[metadata][signing_request_id]": o.signingRequestId,
+      "restrictions[completed_sessions][limit]": "1",
+    } : {}),
     "after_completion[type]": "hosted_confirmation",
     "after_completion[hosted_confirmation][custom_message]": "Thanks. Sam will be in touch about next steps today.",
-  });
+  }, key && `${key}-link`);
   return { url: String(link.url), id: String(link.id) };
+}
+
+export async function setupPaymentIntent(cents: number, requestId: string, dealId: string) {
+  return stripe("payment_intents", {
+    amount: String(cents), currency: "usd", "payment_method_types[0]": "card",
+    "metadata[signing_request_id]": requestId,
+    "metadata[deal_id]": dealId,
+  }, `agreement-embedded-${requestId}`);
+}
+
+export async function readSetupPaymentIntent(id: string) {
+  if (!/^pi_[a-zA-Z0-9]+$/.test(id)) throw new Error("Invalid Stripe payment intent.");
+  const response = await fetch(`https://api.stripe.com/v1/payment_intents/${id}`, {
+    headers: { Authorization: `Bearer ${process.env.STRIPE_SECRET_KEY?.trim()}` },
+    cache: "no-store",
+  });
+  if (!response.ok) throw new Error("Couldn’t retrieve the setup payment.");
+  return await response.json() as Record<string, unknown>;
 }

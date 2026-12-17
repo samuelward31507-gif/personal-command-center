@@ -84,5 +84,14 @@ export const autoOn = (setup: Record<string, unknown> | null | undefined, key: s
 export const MODULES = ["front", "calendar", "quotes", "money", "after", "found", "team", "custom"] as const;
 export function readModules(setup: Record<string, unknown> | null | undefined): Set<string> {
   const v = String(setup?.modules ?? "").split(",").map(s => s.trim()).filter(k => (MODULES as readonly string[]).includes(k));
-  return new Set(v.length ? v : MODULES);
+  if (v.length) return new Set(v);
+  // A restaurant or barbershop with nothing set yet starts with its own kind's modules, not everything.
+  const n = String(setup?.niche ?? "");
+  return new Set(n && n !== "trades" && NICHE_MODULES[n] ? NICHE_MODULES[n] : MODULES);
 }
+
+/** Starting modules per kind of business (kept here, not imported, so this file stays dependency-free). */
+const NICHE_MODULES: Record<string, string[]> = {
+  restaurant: ["front", "calendar", "money", "after", "found"], barber: ["front", "calendar", "money", "after", "found"],
+  salon: ["front", "calendar", "money", "after", "found"], storefront: ["front", "calendar", "money", "after", "found"],
+};

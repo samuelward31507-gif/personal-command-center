@@ -6,7 +6,7 @@ import { BrandLogo } from "../../cinder-brand";
 import "./approve.css";
 
 type Msg = { key: string; label: string; body: string; status: "draft" | "approved" | "changes"; clientNote?: string };
-type Doc = { client: string; from: { name: string; owner: string }; messages: Msg[]; approvedAt: string | null };
+type Doc = { revision?: string; client: string; from: { name: string; owner: string }; messages: Msg[]; approvedAt: string | null };
 type Answer = { decision?: "approve" | "change"; note?: string };
 const show = (s: string) => s.replace(/\{first\}/g, "[their first name]").replace(/\{time\}/g, "[time]");
 
@@ -33,7 +33,7 @@ export default function ApprovePage() {
   async function submit() {
     setState("sending"); setError("");
     try {
-      const r = await fetch("/api/approve", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ token, name, answers }) });
+      const r = await fetch("/api/approve", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ token, name, answers, revision: doc?.revision }) });
       const d = await r.json().catch(() => ({}));
       if (!r.ok) throw new Error(d.error || "Something went wrong. Please try again.");
       setResult(d); setState("done");
@@ -41,7 +41,7 @@ export default function ApprovePage() {
   }
 
   return <div className="ap-page">
-    <header className="ap-top"><BrandLogo mono className="ap-logo" title={doc?.from.name ?? "Approval"} /></header>
+    <header className="ap-top"><BrandLogo mono className="ap-logo" title={doc?.from.name ?? "Approval"} /><span>{doc?.client}</span></header>
     <div className="ap-main">
       {!doc ? <p className="ap-muted">{error || "Loading…"}</p>
       : state === "done" && result ? <div className="ap-done">
@@ -49,27 +49,27 @@ export default function ApprovePage() {
           <p>{result.allApproved ? `${doc.from.owner} will finish testing and let you know the day it goes live.` : `${doc.from.owner} will update ${result.changes === 1 ? "that message" : "those messages"} and send them back for a final look.`}</p>
         </div>
       : <>
-        <h1>Approve your messages</h1>
-        <p className="ap-lead">These are the texts your new system will send to people who contact {doc.client}. Nothing goes live until you approve each one. Bracketed words are filled in automatically.</p>
+        <h1>{doc.approvedAt ? "Approved messages" : "Review message wording"}</h1>
+        <p className="ap-lead">{doc.approvedAt ? "Your team has received your approval." : "Approve each message or request an edit before launch."} {doc.messages.some(m => /[{}]/.test(m.body)) && "Bracketed fields are filled in when the message is sent."}</p>
         <ol className="ap-list">{doc.messages.map(m => {
           const a = answers[m.key] ?? {};
           return <li key={m.key} className={a.decision ? "is-" + a.decision : ""}>
             <h2>{m.label}</h2>
             <div className="ap-bubble">{show(m.body)}</div>
-            <div className="ap-acts" role="group" aria-label={"Decision for " + m.label}>
+            {!doc.approvedAt && <div className="ap-acts" role="group" aria-label={"Decision for " + m.label}>
               <button type="button" aria-pressed={a.decision === "approve"} onClick={() => set(m.key, { decision: "approve" })}>Approve</button>
               <button type="button" aria-pressed={a.decision === "change"} onClick={() => set(m.key, { decision: "change" })}>Request a change</button>
-            </div>
-            {a.decision === "change" && <textarea rows={2} placeholder="What should it say instead?" value={a.note ?? ""} onChange={e => set(m.key, { note: e.target.value })} />}
+            </div>}
+            {a.decision === "change" && <textarea aria-label={"Requested change to " + m.label} rows={2} placeholder="What should it say instead?" value={a.note ?? ""} onChange={e => set(m.key, { note: e.target.value })} />}
           </li>;
         })}</ol>
-        <div className="ap-sign">
+        {!doc.approvedAt && <div className="ap-sign">
           <label>Your name<input value={name} onChange={e => setName(e.target.value)} autoComplete="name" /></label>
           {error && <p className="ap-err" role="alert">{error}</p>}
           <button type="button" className="ap-submit" disabled={state === "sending" || decided < doc.messages.length || !name.trim()} onClick={submit}>
-            {state === "sending" ? "Sending…" : decided < doc.messages.length ? `Decide on all ${doc.messages.length} messages` : "Send my answers"}</button>
-          <p className="ap-fine">Your name and the time are recorded as your approval.</p>
-        </div>
+            {state === "sending" ? "Sending…" : "Submit review"}</button>
+          <p className="ap-fine" role="status">{decided} of {doc.messages.length} reviewed. Your name is recorded with your response.</p>
+        </div>}
       </>}
     </div>
   </div>;

@@ -25,6 +25,17 @@ export default function Owed({ onChange, onData }: { onChange?: () => void; onDa
     .then((j: OwedData) => { setD(j); onData?.(j); setFailed(false); })
     .catch(() => { setD(null); setFailed(true); }), [onData]);
   useEffect(() => { void load(); }, [load]);
+  const loaded = d !== null;
+  useEffect(() => {
+    if (!loaded) return;
+    const scrollToInvoice = () => {
+      const hash = window.location.hash;
+      if (hash.startsWith("#invoice-")) document.getElementById(hash.slice(1))?.focus();
+    };
+    scrollToInvoice();
+    window.addEventListener("hashchange", scrollToInvoice);
+    return () => window.removeEventListener("hashchange", scrollToInvoice);
+  }, [loaded]);
   const refresh = async () => { await load(); onChange?.(); };
 
   async function post(body: Record<string, unknown>) {
@@ -86,7 +97,7 @@ export default function Owed({ onChange, onData }: { onChange?: () => void; onDa
       ? <div className="u-rows"><div className="u-row"><div className="u-row-main"><strong>Nobody owes you anything right now.</strong><span>Invoices you send show up here until they&apos;re paid.</span></div></div></div>
       : d.groups.map(g => <div key={g.bucket} style={{ marginBottom: 18 }}>
         <div style={{ display: "flex", justifyContent: "space-between", padding: "0 4px 8px", fontSize: 12.5, color: g.bucket.startsWith("overdue") ? "var(--u-text)" : "var(--u-muted)" }}><span>{g.label}</span><span className="u-num">{usd(g.total)}</span></div>
-        <div className="u-rows">{g.items.map(it => <div key={it.id} className="u-row">
+        <div className="u-rows">{g.items.map(it => <div key={it.id} id={`invoice-${it.id}`} tabIndex={-1} className="u-row">
           <span className={"u-dot" + (g.bucket.startsWith("overdue") ? " is-ember" : "")} />
           <div className="u-row-main"><strong>{it.client || it.title}</strong><span>{it.invoiceNumber ? `INV-${it.invoiceNumber} · ` : ""}{short(it.dueDate)}{it.next && it.next !== "Send the invoice" ? ` · ${it.next}` : ""}</span></div>
           <div className="u-row-end u-num" style={{ color: "var(--u-text)", fontSize: 15, minWidth: 90 }}>{usd(it.amount)}</div>

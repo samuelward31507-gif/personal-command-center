@@ -38,7 +38,7 @@ export const TIER1_PLAYBOOK: readonly PlaybookStep[] = [
   { title: "Set up owner alerts and takeover", description: "Lead summary to the owner's cell, owner takeover at any time, 'talk to a person' booked as a call, one follow-up nudge.", dueInDays: 13 },
   { title: "Send the message wording for approval", description: "Every message the system sends, in the client's voice. Nothing goes live without their written approval.", dueInDays: 15 },
   { title: "Test every path end to end", description: "Form, missed call, Facebook, after hours, booking, reschedule, STOP opt-out and owner takeover. Fix what fails.", dueInDays: 21 },
-  { title: GO_LIVE_STEP, description: "System answers real leads. Record the Go-Live Date. The monthly fee starts the day the first appointment books (agreement 2.2): send the monthly Stripe link then. No minimum term.", dueInDays: 28 },
+  { title: GO_LIVE_STEP, description: "System answers real leads. Record the Go-Live Date and use the monthly billing trigger in the signed agreement.", dueInDays: 28 },
   { title: "7-day post-launch review", description: "Read every conversation from week one, tighten wording and rules, and check the client is responding to handoffs.", dueInDays: 35 },
   { title: "Send the first monthly report", description: "Inquiries answered, response time, estimates booked, what we'll improve next. Build it from Clients → Monthly report.", dueInDays: 58 },
 ] as const;
@@ -133,8 +133,12 @@ export async function runDealHandoff(sql: NeonQueryFunction<false, false>, owner
         COALESCE(${deal.effective_at}::date, CURRENT_DATE), ${"deal:" + deal.id + ":setup"},
         'Expected receivable created by signed-deal handoff; not cash collected.')
       ON CONFLICT (owner_id, source_key) WHERE source_key <> '' DO NOTHING`;
+    // Stripe may have recorded the setup payment before the project existed.
+    await sql`UPDATE public.revenue_entries SET project_id = ${projectId}::uuid, updated_at = now()
+      WHERE owner_id = ${ownerId} AND deal_id = ${deal.id}::uuid
+        AND source_key = ${"deal:" + deal.id + ":setup"} AND revenue_type = 'setup_fee' AND project_id IS NULL`;
   }
-  if (Number(deal.monthly_fee) > 0) {
+  if (playbookFor(String(deal.service_type ?? "")) && Number(deal.monthly_fee) > 0) {
     // Terms: the monthly fee starts at go-live, so the first retainer is due at the launch target.
     await sql`INSERT INTO public.revenue_entries
       (owner_id, contact_id, deal_id, project_id, title, revenue_type, amount, status, due_date, source_key, notes)
