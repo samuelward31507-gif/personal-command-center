@@ -4,15 +4,6 @@
   var box = document.getElementById("cal-inline");
   var loaded = false;
   var theme = (box && box.getAttribute("data-theme")) || "dark";
-  // Referral partners share cinderrevenue.com/book?ref=<code>. The code rides into the Cal.com booking as
-  // metadata (metadata[ref]) so the CRM's booking webhook can save it on the contact. Kept for the visit too.
-  var ref = "";
-  try {
-    var q = (new URLSearchParams(location.search).get("ref") || "").trim().toLowerCase();
-    if (/^[a-z0-9][a-z0-9-]{1,30}[a-z0-9]$/.test(q)) { ref = q; sessionStorage.setItem("cinder_ref", q); }
-    else ref = sessionStorage.getItem("cinder_ref") || "";
-  } catch (e) { /* storage blocked: the URL value above still applies */ }
-  if (ref && box) { var fb = box.querySelector(".cal-fallback a"); if (fb) fb.href += (fb.href.indexOf("?") < 0 ? "?" : "&") + "metadata%5Bref%5D=" + encodeURIComponent(ref); }
   function loadCal() {
     if (loaded || !box) return;
     loaded = true;
@@ -32,7 +23,7 @@
       };
     })(window, "https://app.cal.com/embed/embed.js", "init");
     window.Cal("init", "book", { origin: "https://cal.com" });
-    window.Cal.ns.book("inline", { elementOrSelector: "#cal-inline", calLink: CAL, config: Object.assign({ layout: "month_view", theme: theme }, window.cinderBookNotes ? { notes: String(window.cinderBookNotes).slice(0, 900) } : {}, ref ? { "metadata[ref]": ref } : {}) });
+    window.Cal.ns.book("inline", { elementOrSelector: "#cal-inline", calLink: CAL, config: Object.assign({ layout: "month_view", theme: theme }, window.cinderBookNotes ? { notes: String(window.cinderBookNotes).slice(0, 900) } : {}) });
     window.Cal.ns.book("on", { action: "bookingSuccessful", callback: function () { if (window.cinderTrack) window.cinderTrack("click", { label: "Book: booked on site" }); } });
     window.Cal.ns.book("ui", { theme: theme, hideEventTypeDetails: true, layout: "month_view", cssVarsPerTheme: { dark: { "cal-brand": "#ededed" }, light: { "cal-brand": "#121417" } } });
     // The moment the calendar's frame arrives, the placeholder goes away.
