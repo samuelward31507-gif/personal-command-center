@@ -250,3 +250,21 @@ export function commissionTotals(rows: { amount: number | string; status: string
 /** Overdue: still unpaid after its due date. */
 export const payoutOverdue = (r: { status: string; due_on?: string | null; voided_at?: string | null }, today: string) =>
   r.status !== "paid" && !r.voided_at && !!r.due_on && String(r.due_on).slice(0, 10) < today;
+
+/**
+ * The public "Become a partner" form on /referral. Name, email and a 10-digit phone are required; "how do you meet
+ * business owners" goes in the notes. Returns "spam" for the honeypot so the caller answers ok and saves nothing.
+ */
+export type PartnerSignup = { name: string; email: string; phone: string; how: string; notes: string; payout_method: PayoutMethod | "" };
+export function validatePartnerSignup(b: Record<string, unknown> | null): PartnerSignup | { error: string } | "spam" {
+  if (clean(b?.website, 200)) return "spam";
+  const how = clean(b?.how, 600).replace(/\s+/g, " ");
+  const notes = `Signed up on cinderrevenue.com/referral.${how ? ` How they meet business owners: ${how}` : ""}`;
+  if (clean(b?.name, 120) && clean(b?.email, 200) && clean(b?.phone, 40).replace(/\D/g, "").length < 10) return { error: "Add a 10-digit phone number." };
+  const pm = clean(b?.payout, 20);
+  const p = validateReferralPartner({ name: b?.name, email: b?.email, phone: b?.phone, notes, payout_method: (PAYOUT_METHODS as readonly string[]).includes(pm) ? pm : "" });
+  if ("error" in p) return { error: p.error === "Add the partner's name." ? "Add your name." : p.error === "Notes can't hold an account number." ? "Please leave account numbers out of the form." : p.error };
+  if (!p.email) return { error: "Add your email." };
+  if (p.phone.replace(/\D/g, "").length < 10) return { error: "Add a 10-digit phone number." };
+  return { name: p.name, email: p.email, phone: p.phone, how, notes: p.notes, payout_method: p.payout_method };
+}

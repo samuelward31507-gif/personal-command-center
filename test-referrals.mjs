@@ -203,4 +203,21 @@ ok("moving to Paid needs the amount; Lost needs a reason", () => {
   assert.equal(M.cleanLink("http://x.com"), null); assert.equal(M.cleanLink("https://example.com/m"), "https://example.com/m");
 });
 
+// Public "Become a partner" form.
+ok("partner signup: required fields, honeypot, notes, no account numbers", () => {
+  const v = R.validatePartnerSignup;
+  assert.equal(v({ name: "Demo", email: "d@example.com", phone: "555 010 0100", website: "x" }), "spam");
+  assert.deepEqual(v({ email: "d@example.com", phone: "5550100100" }), { error: "Add your name." });
+  assert.deepEqual(v({ name: "Demo", phone: "5550100100" }), { error: "Add your email." });
+  assert.deepEqual(v({ name: "Demo", email: "bad", phone: "5550100100" }), { error: "That email doesn't look right." });
+  assert.deepEqual(v({ name: "Demo", email: "d@example.com" }), { error: "Add a 10-digit phone number." });
+  assert.deepEqual(v({ name: "Demo", email: "d@example.com", phone: "12345" }), { error: "Add a 10-digit phone number." });
+  assert.deepEqual(v({ name: "Demo", email: "d@example.com", phone: "5550100100", how: "acct 123456789012345" }), { error: "Please leave account numbers out of the form." });
+  const s = v({ name: " Demo Person ", email: "D@Example.com", phone: "(555) 010-0100", how: "I do  bookkeeping\nfor shops" });
+  assert.deepEqual(s, { name: "Demo Person", email: "d@example.com", phone: "(555) 010-0100", how: "I do bookkeeping for shops",
+    notes: "Signed up on cinderrevenue.com/referral. How they meet business owners: I do bookkeeping for shops", payout_method: "" });
+  assert.equal(v({ name: "Demo", email: "d@example.com", phone: "5550100100", payout: "zelle" }).payout_method, "zelle");
+  assert.equal(v({ name: "Demo", email: "d@example.com", phone: "5550100100", payout: "cash" }).payout_method, "");
+});
+
 console.log(`Referral checks passed (${n}).`);

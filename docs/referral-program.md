@@ -1,4 +1,4 @@
-# Referral program (preview, not live)
+# Referral program
 
 Terms: **Referral Partner Agreement v1.2**, coded in `lib/referrals.ts` (`TERMS`).
 
@@ -17,7 +17,7 @@ Terms: **Referral Partner Agreement v1.2**, coded in `lib/referrals.ts` (`TERMS`
 - Payout by ACH, Zelle, Venmo, or paying the partner's invoice (e.g. Stripe). Only the method and a handle are
   stored, never full bank account numbers (the form rejects them).
 
-Status: preview only. Nothing is deployed. Migrations 0116 and 0117 have **not** been run.
+Status: live since Dec 17 2026. Migrations 0116 and 0117 are applied.
 
 ## Pieces
 
@@ -29,6 +29,7 @@ Status: preview only. Nothing is deployed. Migrations 0116 and 0117 have **not**
 | Attribution and commissions from a cleared payment (DB) | `lib/referrals-run.ts` |
 | Booking `?ref=` → contact, mockup lead and claim | `app/api/webhooks/cal-ai/route.ts` |
 | APIs | `app/api/referrals/route.ts` (partners, commissions, mark paid), `app/api/mockups/route.ts` (pipeline, payments, claims) |
+| Public "Become a partner" form | `app/api/referral-partner/route.ts` (rate-limited; creates the partner and code, alerts Sam; repeat sign-ups get their existing code) |
 | Partners view | `/crm/referrals` (add partner, copy link, commissions, mark paid) |
 | Partner detail | `/crm/referrals/partners/<id>` |
 | Mockup pipeline | `/crm/referrals/mockups` |
