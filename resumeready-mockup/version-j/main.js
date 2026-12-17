@@ -92,7 +92,7 @@
   }
   var SHAPES = {
     circle: function (r, R) {
-      var cx = r.x + r.w / 2, cy = r.y + r.h / 2, rx = r.w / 2 + 9, ry = r.h / 2 + 7, pts = [], a0 = 3.6;
+      var cx = r.x + r.w / 2, cy = r.y + r.h / 2, rx = r.w / 2 + 6 + r.h * .15, ry = r.h / 2 + 5, pts = [], a0 = 3.6;
       for (var i = 0; i <= 14; i++) { var a = a0 + i * (Math.PI * 2 * 1.1) / 14, j = 1 + (R() - .5) * .07; pts.push([cx + Math.cos(a) * rx * j, cy + Math.sin(a) * ry * j]); }
       return [smooth(pts)];
     },
@@ -102,11 +102,9 @@
       return [smooth(pts)];
     },
     strike: function (r, R) {
-      var y = r.y + r.h * .56, pts = [];
-      for (var i = 0; i <= 5; i++) pts.push([r.x - 3 + (r.w + 6) * i / 5, y + (R() - .5) * 2]);
-      var e = pts[pts.length - 1];
-      var loop = "M" + e[0].toFixed(1) + " " + e[1].toFixed(1) + " c3 -1 6 -4 4 -7 c-2 -3 -6 0 -4 3 c1 2 3 3 5 2";
-      return [smooth(pts), loop];
+      var y = r.y + r.h * .54, pts = [];
+      for (var i = 0; i <= 5; i++) pts.push([r.x - 1 + (r.w + 0) * i / 5, y + (R() - .5) * 1.6 + (i - 2.5) * -.25]);
+      return [smooth(pts)];
     },
     link: function (a, b) {
       var mx = (a[0] + b[0]) / 2;
@@ -121,10 +119,25 @@
   // Measure an element inside a paper in the paper's own (unrotated) coordinates.
   function boxIn(paper, el) {
     var keep = paper.style.transform; paper.style.transform = "none";
-    var P = paper.getBoundingClientRect(), rs = el.getClientRects(), r = rs[0], last = rs[rs.length - 1];
+    var P = paper.getBoundingClientRect(), rg = doc.createRange(); rg.selectNodeContents(el);
+    // Measure the glyphs, not the element box: a block-level span would otherwise report the full column width.
+    var rs = [].filter.call(rg.getClientRects(), function (q) { return q.width > 1; });
+    if (!rs.length) rs = el.getClientRects();
+    rs = mergeLines(rs);
+    var r = rs[0], last = rs[rs.length - 1];
     var out = { x: r.left - P.left, y: r.top - P.top, w: r.width, h: r.height, ex: last.right - P.left, ey: last.top - P.top, eh: last.height, all: [] };
     for (var i = 0; i < rs.length; i++) out.all.push({ x: rs[i].left - P.left, y: rs[i].top - P.top, w: rs[i].width, h: rs[i].height });
     paper.style.transform = keep; return out;
+  }
+  // Range rects come per text node; merge them into one rect per visual line.
+  function mergeLines(list) {
+    var lines = [];
+    [].forEach.call(list, function (q) {
+      var L = lines.find(function (l) { return Math.abs(l.top - q.top) < q.height / 2; });
+      if (L) { L.left = Math.min(L.left, q.left); L.right = Math.max(L.right, q.right); L.top = Math.min(L.top, q.top); L.bottom = Math.max(L.bottom, q.bottom); }
+      else lines.push({ left: q.left, right: q.right, top: q.top, bottom: q.bottom });
+    });
+    return lines.map(function (l) { return { left: l.left, right: l.right, top: l.top, width: l.right - l.left, height: l.bottom - l.top }; });
   }
   function drawIn(paths, stagger) {
     return new Promise(function (res) {
@@ -142,7 +155,7 @@
     var hSvg = $(".marks", hp), hOld = $(".ed-old", hp), hNew = $('.ed-new [data-mark="underline"]', hp), hNote = $('[data-note="hero"]', hp), run = 0;
     function placeHeroNote() {
       var b = boxIn(hp, hOld);
-      hNote.style.right = "8%"; hNote.style.top = Math.max(8, b.y - hNote.offsetHeight - 8) + "px";
+      hNote.style.right = "auto"; hNote.style.left = (b.x - 2) + "px"; hNote.style.top = (b.y - hNote.offsetHeight - 7) + "px";
       return b;
     }
     async function heroEdit() {
@@ -152,12 +165,9 @@
       var strike = SHAPES.strike({ x: b.x, y: b.y, w: b.w, h: b.h }, R).map(function (d, i) { return addPath(hSvg, d, i ? 1.8 : 2.2); });
       primed(strike); await drawIn(strike, 380); if (my !== run) return;
       hNote.classList.add("on");
-      var nb = { x: hNote.offsetLeft, y: hNote.offsetTop + hNote.offsetHeight };
-      var link = addPath(hSvg, SHAPES.link([nb.x - 4, nb.y - 6], [b.x + b.w * .75, b.y + 2])[0], 1.4);
-      primed([link]); await drawIn([link]); if (my !== run) return;
       await wait(500); if (my !== run) return;
       hp.classList.add("is-edited");
-      [].concat(strike, [link]).forEach(function (p) { p.style.opacity = "0"; });
+      strike.forEach(function (p) { p.style.opacity = "0"; });
       await wait(650); if (my !== run) return;
       var u = boxIn(hp, hNew), ups = [];
       u.all.forEach(function (r, i) { ups.push(addPath(hSvg, SHAPES.underline(r, rng(11 + i))[0], 2.2)); });
@@ -224,6 +234,18 @@
       "Corrections resolved. Usually ready in two business days."
     ];
     var cur = -1, storyRun = 0, done = false;
+    // Right edge of the rendered text on the visual line at height y (paper coords).
+    function route(from, to) {
+      var gx = sp.offsetWidth + 2, ty = to[1], ny = from[1];
+      return "M" + to[0].toFixed(1) + " " + ty.toFixed(1) + " L" + (gx - 6).toFixed(1) + " " + ty.toFixed(1) +
+        " C" + (gx + 4).toFixed(1) + " " + ty.toFixed(1) + " " + (gx + 2).toFixed(1) + " " + ny.toFixed(1) + " " + (from[0] - 2).toFixed(1) + " " + ny.toFixed(1);
+    }
+    function textEnd(el, y) {
+      var keep = sp.style.transform; sp.style.transform = "none";
+      var P = sp.getBoundingClientRect(), rg = doc.createRange(); rg.selectNodeContents(el);
+      var best = 0; [].forEach.call(rg.getClientRects(), function (q) { var top = q.top - P.top; if (y >= top - 2 && y <= top + q.height + 2) best = Math.max(best, q.right - P.left); });
+      sp.style.transform = keep; return best;
+    }
     function layoutNotes() {
       var notes = $$(".sn", sp), prevBottom = -Infinity, out = [];
       notes.forEach(function (n, i) {
@@ -232,7 +254,9 @@
           n.style.left = (sp.offsetWidth + 22) + "px"; n.style.right = "auto"; n.style.bottom = "auto";
           var top = Math.max(b.y - 6, prevBottom + 12); n.style.top = top + "px";
           prevBottom = top + n.offsetHeight;
-          out.push({ n: n, b: b, from: [sp.offsetWidth + 16, top + 12], to: [b.ex + 6, b.ey + b.eh / 2] });
+          var lineEnd = textEnd(t.closest(".v-d") || t, b.ey + b.eh / 2);
+          if (t.dataset.markS === "circle") lineEnd = Math.max(lineEnd, b.ex + 7);
+          out.push({ n: n, b: b, from: [sp.offsetWidth + 16, top + 12], to: [lineEnd + 8, b.ey + b.eh / 2] });
         } else {
           n.style.left = n.style.right = n.style.top = n.style.bottom = "";
           out.push({ n: n, b: b, num: i + 1 });
@@ -246,7 +270,7 @@
       for (var i = 0; i < items.length; i++) {
         var it = items[i], kind = $('[data-k="' + it.n.dataset.for + '"]', sp).dataset.markS, paths = [];
         SHAPES[kind](it.b, R).forEach(function (d, j) { paths.push(addPath(sSvg, d, j ? 1.6 : 2)); });
-        if (it.from) paths.push(addPath(sSvg, SHAPES.link(it.from, it.to)[0], 1.2));
+        if (it.from) paths.push(addPath(sSvg, route(it.from, it.to), 1.2));
         if (it.num) {
           var tx = doc.createElementNS(NS, "text"); tx.setAttribute("x", sp.offsetWidth - 16); tx.setAttribute("y", it.b.y + Math.min(it.b.h, 18) / 2 + 4); tx.setAttribute("class", "mnum");
           tx.textContent = it.num; sSvg.appendChild(tx);
@@ -290,7 +314,7 @@
     }, { rootMargin: "-46% 0px -46% 0px" });
     stepEls.forEach(function (s) { sio.observe(s); });
     setStage(0, false);
-    addEventListener("resize", function () { if (cur === 2) { storyRun++; $$(".sn", sp).forEach(function (x) { x.classList.add("on"); }); var my = storyRun; sSvg.innerHTML = ""; var items = layoutNotes(), R = rng(21); items.forEach(function (it) { var kind = $('[data-k="' + it.n.dataset.for + '"]', sp).dataset.markS; SHAPES[kind](it.b, R).forEach(function (d, j) { addPath(sSvg, d, j ? 1.6 : 2, "on"); }); if (it.from) addPath(sSvg, SHAPES.link(it.from, it.to)[0], 1.2, "on"); }); } });
+    addEventListener("resize", function () { if (cur === 2) { storyRun++; $$(".sn", sp).forEach(function (x) { x.classList.add("on"); }); var my = storyRun; sSvg.innerHTML = ""; var items = layoutNotes(), R = rng(21); items.forEach(function (it) { var kind = $('[data-k="' + it.n.dataset.for + '"]', sp).dataset.markS; SHAPES[kind](it.b, R).forEach(function (d, j) { addPath(sSvg, d, j ? 1.6 : 2, "on"); }); if (it.from) addPath(sSvg, route(it.from, it.to), 1.2, "on"); }); } });
   }
 
   /* ── try one line ── */
