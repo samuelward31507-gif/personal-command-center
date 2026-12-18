@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shop | Mom Made NV</title>
+<meta name="description" content="Handmade earrings, necklaces, tees, crewnecks and tumblers by Janae in Spring Creek, Nevada.">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#ffffff">
+<link rel="preload" as="font" type="font/woff" href="fonts/Adventor-Bold.woff" crossorigin>
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="note"><span>Free shipping on orders of $35 or more</span><span class="xs"> &middot; Custom pieces arrive in about a week</span></div>
+<header class="top" data-top>
+  <div class="wrap top-i">
+    <button class="mnu" type="button" data-mnu aria-label="Open menu" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"/></svg></button>
+    <a class="mark" href="index.html" aria-label="Mom Made NV, home">Mom Made <i>NV</i></a>
+    <nav class="nav" aria-label="Main"><a href="shop.html">Shop all</a><a href="shop.html#jewelry">Jewelry</a><a href="shop.html#apparel">Apparel</a><a href="shop.html#tumblers">Tumblers</a><a href="index.html#custom">Custom orders</a><a href="index.html#janae">About</a></nav>
+    <button class="bagb" type="button" data-bagopen aria-label="Open bag"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l-1.2 11.2a2 2 0 0 1-2 1.8H8.2a2 2 0 0 1-2-1.8z"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8"/></svg><span data-count hidden>0</span></button>
+  </div>
+</header>
+<div class="mnav" data-mnav aria-hidden="true"><nav aria-label="Menu"><a href="shop.html">Shop all</a><a href="shop.html#jewelry">Jewelry</a><a href="shop.html#apparel">Apparel</a><a href="shop.html#tumblers">Tumblers</a><a href="index.html#custom">Custom orders</a><a href="index.html#janae">About Janae</a></nav><p>Questions? Tap &ldquo;Ask us&rdquo; any time.</p></div>
+
+<main id="main">
+<section class="sh-h">
+  <div class="wrap">
+    <h1>Shop.</h1>
+    <p>Statement jewelry, apparel and tumblers, handmade by Janae in small batches. Want it your way? She&rsquo;ll make it for you.</p>
+    <div class="cats" role="group" aria-label="Filter by category">
+      <button type="button" aria-pressed="true" data-cat="All">All</button><button type="button" aria-pressed="false" data-cat="Jewelry">Jewelry</button><button type="button" aria-pressed="false" data-cat="Apparel">Apparel</button><button type="button" aria-pressed="false" data-cat="Tumblers">Tumblers</button>
+    </div>
+  </div>
+</section>
+<section class="wrap">
+  <div class="tb"><span data-n></span><label class="sort"><span>Sort by</span><select data-sort><option value="f">Featured</option><option value="a">Name, A to Z</option><option value="z">Name, Z to A</option></select></label></div>
+  <div class="grid" data-grid></div>
+</section>
+</main>
+<footer class="ft">
+  <div class="wrap">
+    <div class="ft-g">
+      <div class="ft-news"><b>New drops, first.</b><p>Be the first to hear when new pieces land. No spam, just the good stuff.</p><form class="nl" data-nl><input type="email" aria-label="Email address" placeholder="Your email" autocomplete="email" required><button class="btn p" type="submit">Sign up</button></form><p class="nl-ok" data-nlok hidden>You&rsquo;re on the list. Watch your inbox.</p></div>
+      <div><b>Shop</b><a href="shop.html">Shop all</a><a href="shop.html#jewelry">Jewelry</a><a href="shop.html#apparel">Apparel</a><a href="shop.html#tumblers">Tumblers</a><a href="index.html#custom">Custom orders</a></div>
+      <div><b>Help</b><a href="#" data-dask>Ask a question</a><a href="product.html?p=custom-crewneck#shipping">Shipping</a><a href="product.html?p=stained-glass-tumbler#care">Care</a></div>
+      <div><b>Mom Made NV</b><a href="index.html#janae">About Janae</a><a href="index.html#janae">Markets</a><a href="https://www.facebook.com/mom.made.nv" rel="noopener">Facebook</a></div>
+    </div>
+    <div class="big">Mom Made <i>NV</i></div>
+    <div class="ft-r"><span>&copy; 2026 Mom Made NV &middot; Handmade in Spring Creek, Nevada</span><span class="pay"><em>Visa</em><em>Mastercard</em><em>Amex</em><em>Apple Pay</em></span></div>
+    <p class="ft-c">Concept design by Cinder Revenue Company. Sample prices shown. All photos are Mom Made NV products.</p>
+  </div>
+</footer>
+<nav class="dock" aria-label="Quick actions"><button class="btn g" type="button" data-dask>Ask us</button><a class="btn p" href="index.html#custom">Start a custom order</a></nav>
+<script src="assets/common.js"></script>
+<script>
+(()=>{const g=document.querySelector('[data-grid]');
+g.innerHTML=MM.products.map((p,i)=>`<a class="card" href="product.html?p=${p.id}" data-c="${p.cat}" data-i="${i}" data-nm="${p.name}" data-rv><div class="ph"><img src="${p.img}" alt="${p.name}" width="1092" height="1092" loading="lazy" style="object-position:${p.pos||'50% 50%'}">${p.kind==='custom'?'<span class="tag">Made to order</span>':''}${p.kind==='jewelry'||p.kind==='tumbler'?`<button class="qa" type="button" data-qa="${p.id}">Add to bag</button>`:''}</div><div class="ci"><b>${p.name}</b><span>${MM.price}</span></div><span class="cl">${p.line}</span></a>`).join('');
+g.children[5].insertAdjacentHTML('afterend','<a class="promo" href="index.html#custom" data-i="5.5" data-nm="~" data-rv><div><b>Have something in mind?</b><p>Names, inside jokes, matching family sets. Tell Janae your idea and she\u2019ll make it, newborn to 2XL.</p><span class="btn p">Start a custom order</span></div><img src="img/blank-crewneck.jpg" alt="" loading="lazy"></a>');
+MM.reveal(g);
+g.addEventListener('click',e=>{const b=e.target.closest('[data-qa]');if(b){e.preventDefault();MM.add({id:b.dataset.qa})}});
+const cats=[...document.querySelectorAll('[data-cat]')];
+const nEl=document.querySelector('[data-n]');
+const count=()=>{const n=g.querySelectorAll('.card:not(.hide)').length;nEl.textContent=n+(n===1?' piece':' pieces')};
+document.querySelector('[data-sort]').onchange=e=>{const v=e.target.value,cs=[...g.children];cs.sort((a,b)=>v==='f'?a.dataset.i-b.dataset.i:(a.classList.contains('promo')?1:b.classList.contains('promo')?-1:(v==='a'?1:-1)*a.dataset.nm.localeCompare(b.dataset.nm)));cs.forEach(c=>g.appendChild(c))};
+const pick=c=>{cats.forEach(x=>x.setAttribute('aria-pressed',x.dataset.cat===c));g.querySelectorAll('.card').forEach(k=>k.classList.toggle('hide',c!=='All'&&k.dataset.c!==c));g.querySelector('.promo').classList.toggle('hide',c!=='All');count();if(location.hash.slice(1)!==(c==='All'?'':c.toLowerCase()))history.replaceState(null,'',c==='All'?'shop.html':'shop.html#'+c.toLowerCase())};
+cats.forEach(b=>b.onclick=()=>pick(b.dataset.cat));
+const h=location.hash.slice(1);const m=cats.find(c=>c.dataset.cat.toLowerCase()===h);pick(m?m.dataset.cat:'All');addEventListener('hashchange',()=>{const m2=cats.find(c=>c.dataset.cat.toLowerCase()===location.hash.slice(1));if(m2)pick(m2.dataset.cat)});
+})();
+</script>
+</body>
+</html>

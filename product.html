@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mom Made NV</title>
+<meta name="description" content="Handmade by Janae in Spring Creek, Nevada.">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#ffffff">
+<link rel="preload" as="font" type="font/woff" href="fonts/Adventor-Bold.woff" crossorigin>
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="note"><span>Free shipping on orders of $35 or more</span><span class="xs"> &middot; Custom pieces arrive in about a week</span></div>
+<header class="top" data-top>
+  <div class="wrap top-i">
+    <button class="mnu" type="button" data-mnu aria-label="Open menu" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"/></svg></button>
+    <a class="mark" href="index.html" aria-label="Mom Made NV, home">Mom Made <i>NV</i></a>
+    <nav class="nav" aria-label="Main"><a href="shop.html">Shop all</a><a href="shop.html#jewelry">Jewelry</a><a href="shop.html#apparel">Apparel</a><a href="shop.html#tumblers">Tumblers</a><a href="index.html#custom">Custom orders</a><a href="index.html#janae">About</a></nav>
+    <button class="bagb" type="button" data-bagopen aria-label="Open bag"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l-1.2 11.2a2 2 0 0 1-2 1.8H8.2a2 2 0 0 1-2-1.8z"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8"/></svg><span data-count hidden>0</span></button>
+  </div>
+</header>
+<div class="mnav" data-mnav aria-hidden="true"><nav aria-label="Menu"><a href="shop.html">Shop all</a><a href="shop.html#jewelry">Jewelry</a><a href="shop.html#apparel">Apparel</a><a href="shop.html#tumblers">Tumblers</a><a href="index.html#custom">Custom orders</a><a href="index.html#janae">About Janae</a></nav><p>Questions? Tap &ldquo;Ask us&rdquo; any time.</p></div>
+
+<main id="main">
+<div class="wrap" data-pd></div>
+<section class="rel"><div class="wrap"><div class="more-h"><h2>You might also love.</h2><a class="btn g" href="shop.html">Shop all</a></div><div class="grid" data-rel></div></div></section>
+</main>
+<footer class="ft">
+  <div class="wrap">
+    <div class="ft-g">
+      <div class="ft-news"><b>New drops, first.</b><p>Be the first to hear when new pieces land. No spam, just the good stuff.</p><form class="nl" data-nl><input type="email" aria-label="Email address" placeholder="Your email" autocomplete="email" required><button class="btn p" type="submit">Sign up</button></form><p class="nl-ok" data-nlok hidden>You&rsquo;re on the list. Watch your inbox.</p></div>
+      <div><b>Shop</b><a href="shop.html">Shop all</a><a href="shop.html#jewelry">Jewelry</a><a href="shop.html#apparel">Apparel</a><a href="shop.html#tumblers">Tumblers</a><a href="index.html#custom">Custom orders</a></div>
+      <div><b>Help</b><a href="#" data-dask>Ask a question</a><a href="product.html?p=custom-crewneck#shipping">Shipping</a><a href="product.html?p=stained-glass-tumbler#care">Care</a></div>
+      <div><b>Mom Made NV</b><a href="index.html#janae">About Janae</a><a href="index.html#janae">Markets</a><a href="https://www.facebook.com/mom.made.nv" rel="noopener">Facebook</a></div>
+    </div>
+    <div class="big">Mom Made <i>NV</i></div>
+    <div class="ft-r"><span>&copy; 2026 Mom Made NV &middot; Handmade in Spring Creek, Nevada</span><span class="pay"><em>Visa</em><em>Mastercard</em><em>Amex</em><em>Apple Pay</em></span></div>
+    <p class="ft-c">Concept design by Cinder Revenue Company. Sample prices shown. All photos are Mom Made NV products.</p>
+  </div>
+</footer>
+<nav class="dock" aria-label="Quick actions"><button class="btn g" type="button" data-dask>Ask us</button><a class="btn p" href="index.html#custom">Start a custom order</a></nav>
+<script src="assets/common.js"></script>
+<script>
+(()=>{
+const id=new URLSearchParams(location.search).get('p');const p=MM.find(id);const root=document.querySelector('[data-pd]');
+if(!p){root.innerHTML='<div class="err"><div><h1>We couldn&rsquo;t find that piece.</h1><a class="btn p" href="shop.html">Back to the shop</a></div></div>';document.querySelector('.rel').remove();return}
+document.title=p.name+' | Mom Made NV';
+const COLORS=[['#ffffff','White'],['#f2a7bf','Rose'],['#e5457a','Pink'],['#2fa6a0','Teal'],['#c7aef0','Lavender'],['#24172e','Black']];
+const custom=p.kind==='custom';
+const care={jewelry:'Store dry and away from direct sun to keep the colors bright.',apparel:'Wash cold, tumble dry low, no fabric softener, and don\u2019t iron the design.',custom:'Wash cold, tumble dry low, no fabric softener, and don\u2019t iron the design.',tumbler:'Steel tumblers are dishwasher safe, but hand washing keeps them looking new. 16 oz tumblers are hand wash only, no soaking.'}[p.kind];
+root.innerHTML=`
+<nav class="crumb" aria-label="Breadcrumb"><a href="shop.html">Shop</a> / <a href="shop.html#${p.cat.toLowerCase()}">${p.cat}</a> / ${p.name}</nav>
+<div class="pd">
+  <div class="pd-ph"><img src="${p.img}" alt="${p.name}" width="1092" height="1092" style="object-position:${p.pos||'50% 50%'}">${custom?'<div class="pv-t" data-pv aria-hidden="true">MAMA</div>':''}</div>
+  <div class="pd-i">
+    <span class="cat">${p.cat}${custom?' &middot; made for you':' &middot; handmade'}</span>
+    <h1>${p.name}</h1>
+    <p class="pp">${MM.price}</p>
+    <p class="pl">${p.line}</p>
+    ${custom?`<div class="opt"><label class="lg" for="cw">Your words</label><input id="cw" type="text" maxlength="18" value="MAMA" autocomplete="off"></div>
+    <div class="opt"><span class="lg">Print color: <span data-cn>White</span></span><div class="sw">${COLORS.map((c,i)=>`<button type="button" style="--c:${c[0]}" data-c="${c[0]}" data-n="${c[1]}" aria-label="${c[1]}" aria-pressed="${i===0}"></button>`).join('')}</div></div>`:''}
+    ${p.sizes?`<div class="opt"><span class="lg">Size</span><div class="sz">${p.sizes.map(s=>`<button type="button" aria-pressed="false">${s}</button>`).join('')}</div></div>`:''}
+    <div class="buy"><div class="qty"><button type="button" data-q="-1" aria-label="Fewer">&minus;</button><em data-qn>1</em><button type="button" data-q="1" aria-label="More">+</button></div><button class="btn p" type="button" data-add>Add to bag</button></div>
+    <div class="pd-n"><span><svg viewBox="0 0 24 24"><path d="M3 7h12v9H3zM15 10h3l3 3v3h-6"/><circle cx="7" cy="17.5" r="1.6"/><circle cx="17" cy="17.5" r="1.6"/></svg>Free shipping over $35</span>${custom?'<span><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg>Arrives in about a week</span>':''}<span><svg viewBox="0 0 24 24"><rect x="4" y="9" width="16" height="11" rx="1.5"/><path d="M12 9v11M4 13h16M12 9c-2-4-6-3-5 0M12 9c2-4 6-3 5 0"/></svg>Gift wrapping on request</span></div>
+    <div class="acc">
+      <details open><summary>Details</summary><p>${custom?'Tell Janae your words, color and size. She makes it by hand and checks in with you if anything needs a second look.':'Handmade by Janae in small batches in Spring Creek, Nevada. When one sells out, ask and she can usually make another.'}</p></details>
+      <details id="shipping"><summary>Shipping</summary><p>Free shipping on orders of $35 or more.${custom?' Custom pieces arrive in about a week.':''} Gift wrapping is available, just ask.</p></details>
+      <details id="care"><summary>Care</summary><p>${care}</p></details>
+    </div>
+  </div>
+</div>`;
+let q=1,size=null,color=COLORS[0];
+const hs=location.hash.slice(1);if(hs){const d=document.getElementById(hs);if(d){d.open=true;setTimeout(()=>d.scrollIntoView({block:'center'}),300)}}
+document.body.insertAdjacentHTML('beforeend',`<div class="sticky" data-sticky><img src="${p.img}" alt="" style="object-position:${p.pos||'50% 50%'}"><div><b>${p.name}</b><span>${MM.price}</span></div><button class="btn p" type="button" data-add2>Add to bag</button></div>`);
+const st=document.querySelector('[data-sticky]');new IntersectionObserver(([e])=>st.classList.toggle('on',!e.isIntersecting&&e.boundingClientRect.top<0)).observe(root.querySelector('.buy'));
+document.querySelector('[data-add2]').onclick=()=>root.querySelector('[data-add]').click();
+const sz=[...root.querySelectorAll('.sz button')];sz.forEach(b=>b.onclick=()=>{sz.forEach(x=>x.setAttribute('aria-pressed',x===b));size=b.textContent;const l=b.closest(".opt").querySelector(".lg");l.style.color="";l.textContent="Size"});
+root.querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>{q=Math.max(1,q+ +b.dataset.q);root.querySelector('[data-qn]').textContent=q});
+if(custom){const pv=root.querySelector('[data-pv]'),w=root.querySelector('#cw');
+ const fit=()=>{const t=(w.value.trim()||'Your words').toUpperCase();pv.textContent=t;const bw=pv.parentElement.clientWidth*.58;const L=Math.max(...t.split(' ').map(x=>x.length),4);pv.style.setProperty('--fs',Math.max(18,Math.min(bw*.26,bw/(L*.74)))+'px')};
+ w.addEventListener('input',fit);addEventListener('resize',fit);fit();
+ const sw=[...root.querySelectorAll('.sw button')];sw.forEach(b=>b.onclick=()=>{sw.forEach(x=>x.setAttribute('aria-pressed',x===b));color=[b.dataset.c,b.dataset.n];pv.style.setProperty('--c',b.dataset.c);root.querySelector('[data-cn]').textContent=b.dataset.n});}
+root.querySelector('[data-add]').onclick=()=>{
+ if(p.sizes&&!size){const o=root.querySelector('.sz').closest('.opt'),l=o.querySelector('.lg');l.style.color='#c0335f';l.textContent='Pick a size';o.scrollIntoView({behavior:'smooth',block:'center'});return}
+ const item={id:p.id,q,size:size||undefined};if(custom){item.words=root.querySelector('#cw').value.trim()||'Your words';item.color=color[0];item.colorName=color[1]}
+ MM.add(item)};
+const rel=MM.products.filter(x=>x.id!==p.id&&(x.cat===p.cat)).concat(MM.products.filter(x=>x.cat!==p.cat)).slice(0,3);
+const rg=document.querySelector('[data-rel]');rg.innerHTML=rel.map(x=>`<a class="card" href="product.html?p=${x.id}" data-rv><div class="ph"><img src="${x.img}" alt="${x.name}" width="1092" height="1092" loading="lazy" style="object-position:${x.pos||'50% 50%'}"></div><div class="ci"><b>${x.name}</b><span>${MM.price}</span></div><span class="cl">${x.line}</span></a>`).join('');MM.reveal(rg);
+})();
+</script>
+</body>
+</html>
