@@ -18,7 +18,7 @@
   var hm = doc.querySelector(".hero-m");
   if (hm && hm.getAttribute("data-vsl")) {
     var box = doc.createElement("div"); box.className = "vsl";
-    var v = doc.createElement("video");
+    var v = doc.createElement("video"); v.setAttribute("data-noauto", "");
     v.src = hm.getAttribute("data-vsl"); v.controls = true; v.playsInline = true; v.preload = "metadata";
     if (hm.getAttribute("data-vsl-poster")) v.poster = hm.getAttribute("data-vsl-poster");
     v.setAttribute("aria-label", "A short video from Sam about websites for your business");
@@ -26,18 +26,7 @@
     box.appendChild(v); hm.appendChild(box); hm.setAttribute("data-vsl-on", "");
   }
 
-  // Muted walkthroughs play only while on screen (and never with reduced motion).
-  var vids = [].slice.call(doc.querySelectorAll("video[data-auto]"));
-  if (!reduce && "IntersectionObserver" in window) {
-    var io = new IntersectionObserver(function (es) {
-      es.forEach(function (e) {
-        var v = e.target;
-        if (e.isIntersecting) { if (v.preload === "none") v.preload = "auto"; var p = v.play(); if (p && p.catch) p.catch(function () {}); }
-        else v.pause();
-      });
-    }, { threshold: 0.12 });
-    vids.forEach(function (v) { io.observe(v); });
-  }
+  // Muted walkthroughs: started and paused on scroll by /assets/autoplay.js.
 
   // Click tracking through the site's existing analytics, when present.
   doc.addEventListener("click", function (e) {
