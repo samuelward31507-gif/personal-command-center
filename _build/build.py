@@ -314,8 +314,8 @@ def stars(n=5):
 def rating_card(loc, dark=False):
     r, n = loc["rating"]
     return (f'<div class="rcard{" dark" if dark else ""}"><p class="rloc">Macita\'s {loc["name"]}</p>'
-            f'<p class="rnum">{r}<span class="stars part" style="--pct:{r/5*100:.0f}%" role="img" aria-label="{r} / 5">{STAR*5}<span class="fill">{STAR*5}</span></span></p>'
-            f'{T("p", f"Google rating, Dec 2026 · {n:,} reviews", f"Calificación en Google, dic. 2026 · {n:,} reseñas".replace(",", "."), cls="rmeta")}'
+            f'<p class="rnum">{T("span", f"{n:,}", f"{n:,}".replace(",", "."))}<small>{tr("Google reviews", "reseñas en Google")}</small></p>'
+            f'<p class="rmeta"><span class="stars part" style="--pct:{r/5*100:.0f}%" role="img" aria-label="{r} / 5">{STAR*5}<span class="fill">{STAR*5}</span></span> {T("span", f"Rated {r} · Dec 2026", f"Calificación {r} · dic. 2026")}</p>'
             f'{X(loc["reviews_url"], "Read reviews on Google →", "Leer reseñas en Google →", cls="rlink")}</div>')
 
 def review_card(rv):
@@ -331,7 +331,7 @@ def reviews_block(locs, bg="", sid="reviews"):
         head = f'<div class="rhead">{rating_card(locs[0])}{rating_card(locs[1])}</div>'
         grid = "".join(review_card(r) for r in rv)
         cta = (f'<div class="rv-q cta">{T("p", "See what guests say", "Mira lo que dicen los clientes", cls="cta-h")}'
-               f'{T("p", "Thousands of Google reviews across both locations.", "Miles de reseñas en Google entre las dos ubicaciones.")}'
+               f'{T("p", f"{K['rating'][1] + C['rating'][1]:,} Google reviews across both locations.", f"{K['rating'][1] + C['rating'][1]:,} reseñas en Google entre las dos ubicaciones.".replace(",", "."))}'
                f'<div class="row-btns" style="margin-top:16px">{X(locs[0]["reviews_url"], "Kendall on Google", "Kendall en Google", cls="btn btn-line")}'
                f'{X(locs[1]["reviews_url"], "Cutler Bay on Google", "Cutler Bay en Google", cls="btn btn-line")}</div></div>')
         body = f'{head}<div class="rgrid g3">{grid}{cta}</div>'
@@ -586,6 +586,7 @@ def build_home():
       {order_btn()}
       {A("/menu", "See the menu", "Ver el menú", cls="btn btn-line")}
     </div>
+    <p class="proof"><span class="stars" aria-hidden="true">{STAR}</span> {T("span", f"4.1 on Google from {K['rating'][1] + C['rating'][1]:,} reviews across both locations", f"4.1 en Google con {K['rating'][1] + C['rating'][1]:,} reseñas entre las dos ubicaciones".replace(",", "."))}</p>
   </div>
 </section>
 
@@ -597,9 +598,9 @@ def build_home():
 </div>
 
 {marquee()}
-{answer("What is Macita's?", "¿Qué es Macita's?",
-        f"Macita's Restaurant &amp; Bakery is a Colombian restaurant and bakery with two Miami locations: {K['street']} in Kendall and {C['street']} in Cutler Bay. Both open at 7:30 AM (8 AM on Sunday) for Colombian breakfast, then serve bandeja paisa, seafood, soups and fresh juices. Order online for pickup, or delivery from Cutler Bay.",
-        f"Macita's Restaurant &amp; Bakery es un restaurante y panadería colombiana con dos ubicaciones en Miami: {K['street']} en Kendall y {C['street']} en Cutler Bay. Abren a las 7:30 AM (8 AM el domingo) con desayuno colombiano, y sirven bandeja paisa, mariscos, sopas y jugos. Ordena en línea para recoger, o a domicilio en Cutler Bay.")}
+{answer("Two Macita's, one family kitchen", "Dos Macita's, una sola cocina de familia",
+        f"Macita's Restaurant &amp; Bakery is a Colombian family kitchen with two Miami homes: {K['street']} in Kendall and {C['street']} in Cutler Bay. The doors open at 7:30 AM (8 AM on Sunday) for Colombian breakfast, then it's bandeja paisa, seafood, soups and fresh juices until close. Order online for pickup, or delivery from Cutler Bay.",
+        f"Macita's Restaurant &amp; Bakery es una cocina colombiana de familia en Miami: {K['street']} en Kendall y {C['street']} en Cutler Bay. Abrimos a las 7:30 AM (8 AM domingo) con desayuno colombiano, y luego bandeja paisa, mariscos, sopas y jugos hasta el cierre. Pide en línea para recoger, o a domicilio en Cutler Bay.")}
 
 <section id="menu">
   <div class="wrap">

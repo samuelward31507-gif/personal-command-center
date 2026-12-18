@@ -442,3 +442,10 @@ blockquote.small{font-size:22px;font-weight:500;margin:28px 0 6px}
 .stars.part .fill{position:absolute;left:0;top:0;bottom:0;display:inline-flex;gap:2px;width:var(--pct);overflow:hidden;white-space:nowrap}
 .stars.part .fill svg{flex:none;fill:var(--gold)}
 .sbtns{grid-template-columns:1fr 1fr}.sbtns .btn:first-child{grid-column:1/-1}
+/* Social proof under the hero buttons */
+.hero .proof { display: flex; align-items: center; gap: 8px; margin: 18px 0 0; font-size: 14px; color: var(--ink-2, #5b4f45); }
+.hero .proof .stars { color: #f5b800; letter-spacing: 1px; font-size: 13px; }
+/* Review cards lead with how many reviews, then the rating */
+.rcard .rnum { display: flex; align-items: baseline; gap: 10px; }
+.rcard .rnum small { font-family: inherit; font-size: 15px; font-weight: 600; letter-spacing: 0; opacity: .75; }
+.rcard .rmeta { display: flex; align-items: center; gap: 8px; }
