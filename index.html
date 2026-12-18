@@ -71,7 +71,9 @@ section{padding:88px 0}
 .cz-g{display:grid;grid-template-columns:1fr 1fr;gap:56px;align-items:center}
 .cz-v{position:relative;border-radius:28px;overflow:hidden;aspect-ratio:4/5;background:#e9d9e8}
 .cz-v img{width:100%;height:100%;object-fit:cover}
-.cz-text{position:absolute;left:50%;top:46%;transform:translate(-50%,-50%);width:42%;text-align:center;font:700 clamp(22px,3.2vw,40px)/1.05 var(--script);color:var(--c,#5a2650);text-shadow:0 1px 0 rgba(255,255,255,.6);background:var(--shirt,#d9c3d9);padding:14px 6px;border-radius:10px;transition:color .25s,background .25s}
+.cz-text{position:absolute;left:20px;right:20px;bottom:20px;background:rgba(255,255,255,.94);backdrop-filter:blur(6px);border-radius:18px;padding:14px 18px;box-shadow:0 14px 30px -16px rgba(42,30,39,.45)}
+.cz-text small{display:block;font:500 12.5px/1 var(--sans);color:var(--t2)}
+.cz-text b{display:block;margin-top:6px;font:700 clamp(26px,3vw,38px)/1.1 var(--script);color:var(--c,#5a2650);transition:color .25s;overflow-wrap:anywhere}
 .cz h2{font-size:clamp(30px,3vw,42px)}
 .cz p.lead{margin-top:12px;color:var(--t2)}
 .f{margin-top:22px}
@@ -177,7 +179,7 @@ footer nav{display:flex;gap:22px}
 </div></section>
 
 <section id="custom" class="cz"><div class="w cz-g">
-  <div class="cz-v"><img src="https://i.etsystatic.com/isa/9022c6/1498917963114/isa_760xN.1498917963114_4hit.jpg?version=0" alt="A tee on a craft table, ready for a custom design" width="760" height="1140"><div class="cz-text" id="pv">Your name</div></div>
+  <div class="cz-v"><img src="https://i.etsystatic.com/isa/9022c6/1498917963114/isa_760xN.1498917963114_4hit.jpg?version=0" alt="A tee on a craft table, ready for a custom design" width="760" height="1140"><div class="cz-text"><small>Your design preview</small><b id="pv">Your name</b></div></div>
   <div>
     <p class="tag">Custom orders</p>
     <h2>Make it yours.</h2>
@@ -199,7 +201,7 @@ footer nav{display:flex;gap:22px}
 </div></section>
 
 <section id="markets"><div class="w">
-  <div class="sh"><h2>Come see me at the market</h2><p>I pop up at local markets around Elko County. New dates go here first.</p></div>
+  <div class="sh"><h2>Find me at local markets</h2><p>Recent pop-ups around Elko County. New dates go here first.</p></div>
   <div class="mk">
     <div class="ev"><div class="dt"><span><small>Dec</small><b>11–12</b></span></div><div><h3>Carlin Snowflake Festival</h3><p>Carlin, NV</p></div></div>
     <div class="ev"><div class="dt"><span><small>Dec</small><b>13</b></span></div><div><h3>Titan's Holiday Market</h3><p>Spring Creek, NV · 10 AM–4 PM</p></div></div>
@@ -250,7 +252,7 @@ footer nav{display:flex;gap:22px}
   var pv=document.getElementById('pv'),nm=document.getElementById('nm'),count=0;
   nm.addEventListener('input',function(){pv.textContent=nm.value.trim()||'Your name'});
   function group(id,cb){var g=document.getElementById(id);g.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;[].forEach.call(g.children,function(x){x.setAttribute('aria-pressed',x===b)});cb&&cb(b)})}
-  group('sw',function(b){pv.style.setProperty('--c',b.dataset.c);pv.style.setProperty('--shirt',b.dataset.c==='#ffffff'?'#8f6f80':'#e9d9e8')});
+  group('sw',function(b){pv.style.setProperty('--c',b.dataset.c);pv.style.textShadow=b.dataset.c==='#ffffff'?'0 0 1px #5a2650,0 1px 3px rgba(0,0,0,.35)':'none'});
   group('sz');
   var t=document.getElementById('toast'),c=document.getElementById('count');
   document.getElementById('add').addEventListener('click',function(){
