@@ -92,13 +92,13 @@ document.querySelectorAll('[data-ba]').forEach(function (ba) {
   var a = document.querySelector('[data-ask]'); if (!a) return;
   var p = a.querySelector('.ask-p'), log = a.querySelector('.ask-log'), q = a.querySelector('.ask-q'), inp = a.querySelector('.ask-in'), started = false;
   var A = [[/come|mobile|travel|where|town|area/i, 'Yes, we come to you around Sharon, SC. Put your town or ZIP in the request and the brothers will confirm.'],
-    [/price|cost|how much|charge/i, 'It depends on the job. Request a quote at the top, add a photo if you can, and the brothers text you a price before they start.'],
-    [/book|appointment|schedule|available|open/i, 'Send a request at the top and the brothers text you back to confirm a time. Want me to take you there?']];
+    [/price|cost|how much|charge/i, 'It depends on the job. Request a quote on this page, add a photo if you can, and the brothers text you a price before they start.'],
+    [/book|appointment|schedule|available|open/i, 'Send a request on this page and the brothers text you back to confirm a time. Want me to take you there?']];
   function say(t, w) { var d = document.createElement('div'); d.className = 'm ' + w; d.textContent = t; log.appendChild(d); log.scrollTop = log.scrollHeight; }
   function chips(l) { q.innerHTML = ''; l.forEach(function (t) { var b = document.createElement('button'); b.type = 'button'; b.textContent = t; b.onclick = function () { ask(t); }; q.appendChild(b); }); }
   function ask(t) {
     if (t === 'Request a time' || t === 'Take me there') { close(); location.hash = 'book'; return; }
-    say(t, 'me'); var r = 'Good question. I\u2019ll pass it to the brothers and they\u2019ll text you back.';
+    say(t, 'me'); var r = 'Good question. The brothers can answer that one best: call or text (803) 280-1282, or send a request on this page and they\u2019ll text you back.';
     for (var i = 0; i < A.length; i++) if (A[i][0].test(t)) { r = A[i][1]; break; }
     setTimeout(function () { say(r, 'bot'); chips(/take you there/.test(r) ? ['Take me there'] : ['Request a time', 'How much is it?', 'Do you come to me?']); }, window.__fast ? 0 : 450);
   }
