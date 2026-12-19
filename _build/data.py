@@ -262,7 +262,7 @@ ITEMS = {it["n"]: it for s in MENU for it in s[6]}
 
 # Lunch specials (Instagram). Weekly menu image, "Sede Kendall" and "Sede US1".
 LUNCH = dict(
-    price="$11", hours="11:30 AM – 2:30 PM",
+    price="$11", hours="until 2:30 PM",  # start time unconfirmed: sources say 11:00 and 11:30
     src=["https://www.instagram.com/p/DfADTerReld/", "https://www.instagram.com/reel/DehNCDFx-cS/"],
     src_alt="https://www.instagram.com/reel/Ddl_8uHRhx7/",
     rotation_src="https://www.instagram.com/p/Df5XcU1lJwE/",

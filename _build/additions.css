@@ -258,3 +258,26 @@ blockquote.small{font-size:22px;font-weight:500;margin:28px 0 6px}
 .rcard .rnum { display: flex; align-items: baseline; gap: 10px; }
 .rcard .rnum small { font-family: inherit; font-size: 15px; font-weight: 600; letter-spacing: 0; opacity: .75; }
 .rcard .rmeta { display: flex; align-items: center; gap: 8px; }
+
+/* Order straight from the right restaurant (audit M3) and call-first bakery (M1) */
+.pick{margin:0 0 14px;max-width:560px}
+.ctas .pick{grid-column:1/-1;margin:0}
+.pick-l{margin:0 0 8px;font:700 13px Figtree,'Helvetica Neue',Arial,sans-serif;letter-spacing:.02em;color:var(--ink-2)}
+.pick-r{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.pickb{display:flex;flex-direction:column;justify-content:center;gap:2px;min-height:64px;padding:10px 18px;border-radius:18px;background:var(--red);color:#fff;text-decoration:none;font:400 14.5px Figtree,'Helvetica Neue',Arial,sans-serif;line-height:1.25;transition:transform .2s cubic-bezier(.2,.7,.2,1),background .2s}
+.pickb b{font-weight:800;font-size:17.5px}
+.pickb span{opacity:.92}
+.pickb:hover{background:#a50d26;transform:translateY(-1px)}
+.pickb:focus-visible{outline:3px solid var(--cobalt);outline-offset:3px}
+.pick+.ctas .btn{min-height:52px;font-size:17px}
+.pick+.ctas{grid-template-columns:1fr 1fr;max-width:560px}
+@media(min-width:900px){.hero:not(.hero-sub) h1{font-size:clamp(46px,4.3vw,82px)}}
+@media(max-width:420px){.pick-r{grid-template-columns:1fr}.pickb{min-height:56px}.pick+.ctas{grid-template-columns:1fr}}
+@media(max-width:600px){
+  .hero:not(.hero-sub) .hero-img{max-height:26vh}
+  .hero:not(.hero-sub) .hero-copy{padding-top:18px}
+  .hero:not(.hero-sub) h1{font-size:clamp(34px,10vw,48px)}
+  .hero:not(.hero-sub) p.lead{font-size:16.5px;margin:10px 0 14px}
+  .hero:not(.hero-sub) .pick-r{grid-template-columns:1fr 1fr}
+  .hero:not(.hero-sub) .pickb{min-height:58px;padding:8px 14px}.hero:not(.hero-sub) .pickb b{font-size:16px}.hero:not(.hero-sub) .pickb span{font-size:13px}
+}

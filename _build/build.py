@@ -250,6 +250,24 @@ def sub_hero(trail, h1_en, h1_es, lead_en, lead_es, photo, ctas, pos=""):
 def order_btn(cls="btn btn-red", en="Order online", es="Ordenar en línea"):
     return A("/locations", en, es, cls=cls, data_sheet="")
 
+def order_pick(lead=True):
+    """Pick the restaurant right where you order: each button goes straight to that store's own SwipeBy menu."""
+    K, C = LOCS["kendall"], LOCS["cutler-bay"]
+    def b(loc, en, es):
+        return T("a", f'<b>{loc["name"]}</b><span>{en}</span>', f'<b>{loc["name"]}</b><span>{es}</span>', cls="pickb", href=loc["order_url"], target="_blank", rel="noopener")
+    return (f'<div class="pick" role="group" aria-label="{esc(tr("Order online: choose your restaurant", "Ordena en línea: elige tu restaurante"))}" data-label-en="Order online: choose your restaurant" data-label-es="Ordena en línea: elige tu restaurante">'
+            + (T("p", "Order online from", "Ordena en línea en", cls="pick-l") if lead else "")
+            + f'<div class="pick-r">{b(K, "Pickup", "Para recoger")}{b(C, "Pickup or delivery", "Recoger o domicilio")}</div></div>')
+
+def bakery_call():
+    """Bakery items aren't on the online menu, so the bakery page leads with a call to each store."""
+    K, C = LOCS["kendall"], LOCS["cutler-bay"]
+    def b(loc):
+        return T("a", f'<b>Call {loc["name"]}</b><span>{loc["tel_h"]}</span>', f'<b>Llamar a {loc["name"]}</b><span>{loc["tel_h"]}</span>', cls="pickb", href="tel:" + loc["tel"])
+    return (f'<div class="pick" role="group" aria-label="{esc(tr("Call to ask about bakery items", "Llama para preguntar por la panadería"))}" data-label-en="Call to ask about bakery items" data-label-es="Llama para preguntar por la panadería">'
+            + T("p", "Ask what's in the bakery today", "Pregunta qué hay hoy en la panadería", cls="pick-l")
+            + f'<div class="pick-r">{b(K)}{b(C)}</div></div>')
+
 def answer(q_en, q_es, a_en, a_es):
     for a in (a_en, a_es):
         n = words(a)
@@ -354,8 +372,8 @@ def lunch_card(loc):
             f'{order_link(loc, cls="btn btn-ink", en="Order from " + loc["name"], es="Ordenar en " + loc["name"])}</div>')
 
 def lunch_intro():
-    return (f'{T("p", f"<b>{LUNCH["price"]}</b> · Monday to Friday · {LUNCH["hours"]}", f"<b>{LUNCH["price"]}</b> · De lunes a viernes · {LUNCH["hours"]}", cls="lmeta")}'
-            f'{T("p", f"One Macita\'s post lists an 11:00 AM start, so check with your location. Weekly rotation as posted on <a href=\'{LUNCH["rotation_src"]}\' target=\'_blank\' rel=\'noopener\'>Instagram</a>.", f"Una publicación de Macita\'s indica desde las 11:00 AM, así que confirma con tu ubicación. Rotación semanal según <a href=\'{LUNCH["rotation_src"]}\' target=\'_blank\' rel=\'noopener\'>Instagram</a>.", cls="lnote")}')
+    return (f'{T("p", f"<b>{LUNCH["price"]}</b> · Monday to Friday · lunchtime until 2:30 PM", f"<b>{LUNCH["price"]}</b> · De lunes a viernes · al mediodía, hasta las 2:30 PM", cls="lmeta")}'
+            f'{T("p", f"Confirm the start time with your location. Weekly rotation as posted on <a href=\'{LUNCH["rotation_src"]}\' target=\'_blank\' rel=\'noopener\'>Instagram</a>.", f"Confirma la hora de inicio con tu ubicación. Rotación semanal según <a href=\'{LUNCH["rotation_src"]}\' target=\'_blank\' rel=\'noopener\'>Instagram</a>.", cls="lnote")}')
 
 
 # ---------------------------------------------------------------- JSON-LD
@@ -549,8 +567,8 @@ def faq_breakfast():
 
 def faq_lunch():
     return ("Do you have lunch specials?", "¿Tienen almuerzos del día?",
-            f'Yes: $11 lunch specials Monday to Friday, 11:30 AM to 2:30 PM, with a weekly rotation at each location. One Macita\'s post lists an 11:00 AM start, so check with your location. <a href="{lk("/menu", "en")}#lunch">See this week\'s rotation</a>.',
-            f'Sí: almuerzos del día a $11 de lunes a viernes, de 11:30 AM a 2:30 PM, con un menú semanal en cada ubicación. Una publicación de Macita\'s indica desde las 11:00 AM, así que confirma con tu ubicación. <a href="{lk("/menu", "es")}#lunch">Ver el menú de la semana</a>.')
+            f'Yes: $11 lunch specials Monday to Friday at lunchtime, until 2:30 PM, with a weekly rotation at each location. Confirm the start time with your location. <a href="{lk("/menu", "en")}#lunch">See this week\'s rotation</a>.',
+            f'Sí: almuerzos del día a $11 de lunes a viernes al mediodía, hasta las 2:30 PM, con un menú semanal en cada ubicación. Confirma la hora de inicio con tu ubicación. <a href="{lk("/menu", "es")}#lunch">Ver el menú de la semana</a>.')
 
 def faq_holiday():
     return ("Can I order for the holidays or a big group?", "¿Puedo hacer pedidos para las fiestas o grupos grandes?",
@@ -582,9 +600,10 @@ def build_home():
     <div class="flag"><i></i><i></i><i></i></div>
     {T("h1", "Authentic <em>Colombian</em> cooking, the way it's made at home.", "Auténtica cocina <em>colombiana</em>, como nos enseñaron en casa.")}
     {T("p", "Colombian restaurant and bakery in Kendall and Cutler Bay, Miami. Breakfast from 7:30 AM, bandeja paisa, seafood, fresh juices and buñuelos.", "Restaurante y panadería colombiana en Kendall y Cutler Bay, Miami. Desayunos desde las 7:30 AM, bandeja paisa, mariscos, jugos naturales y buñuelos.", cls="lead")}
+    {order_pick()}
     <div class="ctas">
-      {order_btn()}
       {A("/menu", "See the menu", "Ver el menú", cls="btn btn-line")}
+      {A("/locations", "Hours and directions", "Horario y cómo llegar", cls="btn btn-line")}
     </div>
     <p class="proof"><span class="stars" aria-hidden="true">{STAR}</span> {T("span", f"4.1 on Google from {K['rating'][1] + C['rating'][1]:,} reviews across both locations", f"4.1 en Google con {K['rating'][1] + C['rating'][1]:,} reseñas entre las dos ubicaciones".replace(",", "."))}</p>
   </div>
@@ -619,8 +638,8 @@ def build_home():
     <div>
       {T("p", "Monday to Friday", "De lunes a viernes", cls="kicker")}
       {T("h2", "Lunch specials, $11", "Almuerzos del día, $11")}
-      {T("p", f"Weekdays from {LUNCH['hours']}, with a weekly rotation at each location: soups like sopa de lentejas and crema de pescado, and plates like sobrebarriga a la criolla and arroz con pollo.", f"Entre semana de {LUNCH['hours']}, con un menú semanal en cada ubicación: sopas como sopa de lentejas y crema de pescado, y platos como sobrebarriga a la criolla y arroz con pollo.", cls="sub")}
-      {T("p", "One Macita's post lists an 11:00 AM start, so check with your location.", "Una publicación de Macita's indica desde las 11:00 AM, así que confirma con tu ubicación.", cls="lnote")}
+      {T("p", f"Weekdays at lunchtime, until 2:30 PM, with a weekly rotation at each location: soups like sopa de lentejas and crema de pescado, and plates like sobrebarriga a la criolla and arroz con pollo.", f"Entre semana al mediodía, hasta las 2:30 PM, con un menú semanal en cada ubicación: sopas como sopa de lentejas y crema de pescado, y platos como sobrebarriga a la criolla y arroz con pollo.", cls="sub")}
+      {T("p", "Confirm the start time with your location.", "Confirma la hora de inicio con tu ubicación.", cls="lnote")}
       <div class="row-btns">{A("/menu#lunch", "See this week's rotation", "Ver el menú de la semana", cls="btn btn-gold")}</div>
     </div>
     <div class="lunch-img">{img("24-site-grilled-meats-skillet", sizes="(min-width:900px) 45vw, 100vw")}</div>
@@ -853,7 +872,7 @@ def build_bakery():
     body = f'''{sub_hero(trail, "Colombian <em>bakery</em> and breakfast", "<em>Panadería</em> y desayuno colombiano",
         "Buñuelos, pandebono and empanadas, Colombian breakfast from 7:30 AM, and desserts at Macita's in Kendall and Cutler Bay.",
         "Buñuelos, pandebono y empanadas, desayuno colombiano desde las 7:30 AM y postres en Macita's, Kendall y Cutler Bay.",
-        "01-bunuelos-tray", order_btn() + A("/menu#colombian-breakfast", "Breakfast menu", "Menú de desayuno", cls="btn btn-line"))}
+        "01-bunuelos-tray", bakery_call() + A("/menu#colombian-breakfast", "Breakfast menu", "Menú de desayuno", cls="btn btn-line"))}
 {answer("Where can I get pandebono and buñuelos in Kendall or Cutler Bay?", "¿Dónde consigo pandebono y buñuelos en Kendall o Cutler Bay?",
         f"At Macita's Restaurant &amp; Bakery, {K['street']} in Kendall and {C['street']} in Cutler Bay, Miami. Buñuelos, pandebono and empanadas are part of the bakery but aren't on the online menu, so call your location to ask. Breakfast starts at 7:30 AM, or 8 AM on Sunday.",
         f"En Macita's Restaurant &amp; Bakery, {K['street']} en Kendall y {C['street']} en Cutler Bay, Miami. Los buñuelos, el pandebono y las empanadas son parte de la panadería pero no están en el menú en línea, así que llama a tu ubicación. El desayuno empieza a las 7:30 AM, o a las 8 AM el domingo.")}
@@ -1247,7 +1266,7 @@ Breakfast menu: weekdays 7:30–11:30 AM, Saturday 7:30 AM–12 PM, Sunday 8 AM�
 
 ## Lunch specials
 
-$11, Monday to Friday, 11:30 AM – 2:30 PM (one Macita's post says 11:00 AM; check with your location). Weekly rotation as posted on Instagram:
+$11, Monday to Friday at lunchtime, until 2:30 PM (start time not confirmed; check with your location). Weekly rotation as posted on Instagram:
 {lunch}
 
 ## Menu ({PRICES_AS_OF[0]})
