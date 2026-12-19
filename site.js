@@ -123,3 +123,5 @@ document.querySelectorAll('[data-ba]').forEach(function (ba) {
   var d = document.querySelector('.dock'), f = document.querySelector('[data-wo]'); if (!d || !f || !('IntersectionObserver' in window)) return;
   new IntersectionObserver(function (es) { d.classList.toggle('away', es[0].isIntersecting); }, { threshold: 0.15 }).observe(f);
 })();
+
+document.querySelectorAll('.stg').forEach(function(g){Array.prototype.forEach.call(g.children,function(c,i){c.style.setProperty('--i',i)})});
