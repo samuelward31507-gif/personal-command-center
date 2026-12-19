@@ -7,6 +7,7 @@ import { offersFrom } from "@/lib/workspace";
 import { SOURCE_CHOICES } from "@/lib/lead-source";
 import { useWorkspace } from "../../use-workspace";
 import "./board.css";
+import { ClientLinksPanel } from "./client-links-panel";
 
 type Stage=DealStage;
 type Deal={id:string;contactId:string|null;title:string;serviceType:string;stage:Stage;setupFee:number;monthlyFee:number;expectedCloseDate:string;source:string;notes:string;lostReason:string;contactName:string;company:string;agreementStatus?:string;endedAt?:string|null;probability?:number|null;updatedAt?:string;track?:Track;website?:WebsiteInfo};
@@ -175,6 +176,7 @@ export default function PipelinePage(){
       <label className="u-lab">Option they&rsquo;re choosing{(draft.stage==="options_sent"||draft.stage==="won")&&<small className="pb-need"> needed from Options sent</small>}<input className="u-field" maxLength={120} value={draft.web.option} onChange={e=>setDraft({...draft,web:{...draft.web,option:e.target.value}})} placeholder="Website, Website + Google…"/></label>
       <label className="u-lab">Revision rounds so far<input className="u-field" type="number" min="0" max="99" step="1" value={draft.web.revisionRound} onChange={e=>setDraft({...draft,web:{...draft.web,revisionRound:e.target.value}})} placeholder="0"/></label>
      </fieldset>}
+     {draft.track==="website"&&editing&&<ClientLinksPanel dealId={editing} hasMockup={!!deals.find(d=>d.id===editing)?.website?.mockupUrl} />}
      <label className="u-lab">Setup fee<input className="u-field" type="number" min="0" step="0.01" value={draft.setupFee} onChange={e=>setDraft({...draft,setupFee:e.target.value})} placeholder={draft.track==="website"?"Your setup price":"2500"}/></label>
      <label className="u-lab">Monthly fee<input className="u-field" type="number" min="0" step="0.01" value={draft.monthlyFee} onChange={e=>setDraft({...draft,monthlyFee:e.target.value})} placeholder={draft.track==="website"?"Your monthly price":"1997"}/></label>
      <label className="u-lab">Chance to close (%)<input className="u-field" type="number" min="0" max="100" step="1" placeholder={`Stage default ${Math.round((STAGE_PROBABILITY[draft.stage]??0)*100)}%`} value={draft.probability} onChange={e=>setDraft({...draft,probability:e.target.value})}/></label>

@@ -63,3 +63,14 @@
 .pb-web-fields legend { padding: 0 0 4px; font-size: 12.5px; font-weight: 600; color: var(--k-g3, #6b7280); }
 .pb-need { color: #b42318; font-weight: 400; }
 @media (max-width: 640px) { .pb-web-fields { grid-template-columns: 1fr; } }
+.pb-links { grid-template-columns: 1fr; }
+.pb-link-row { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 10px 12px; border-radius: 10px; background: #f7f8fa; }
+.pb-link-row div { display: grid; gap: 2px; min-width: 0; }
+.pb-link-row b { font-size: 14px; }
+.pb-link-row span { font-size: 13px; color: var(--k-g3, #6b7280); }
+.pb-link-row .u-btn { flex: none; }
+.pb-link-notes { margin: 0; padding: 0 12px 0 28px; font-size: 13px; color: var(--k-ink2, #374151); }
+.pb-close-builder { display: grid; gap: 10px; padding: 12px; border-radius: 10px; box-shadow: inset 0 0 0 1px var(--k-line, #e6e8ec); }
+.pb-opt { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 8px; }
+.pb-opt textarea { grid-column: 1 / -1; }
+.pb-made { margin: 0; font-size: 13px; word-break: break-all; }
