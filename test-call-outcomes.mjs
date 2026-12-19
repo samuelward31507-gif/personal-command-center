@@ -80,7 +80,7 @@ const migration = readFileSync("db/migrations/0017_activity_outcomes_not_a_fit_w
 ok(() => assert.match(migration, /'not_a_fit','wrong_contact'/, "DB constraint allows not_a_fit and wrong_contact"));
 
 // Offers and deal suggestions
-ok(() => assert.deepEqual([...DEAL_STAGES], ["new", "qualified", "contacted", "interested", "meeting_booked", "meeting_held", "proposal", "negotiation", "won", "lost", "nurture"]));
+ok(() => assert.deepEqual([...DEAL_STAGES], ["new", "qualified", "contacted", "interested", "meeting_booked", "meeting_held", "proposal", "negotiation", "messaged", "mockup_sent", "options_sent", "won", "lost", "nurture"]));
 ok(() => assert.equal(suggestOffer("Acme Fence", "Conditional fit. Tier 2 (Revenue System)"), OFFERS.tier2, "audit tier wins over niche"));
 ok(() => assert.equal(suggestOffer("Blue Pools", "Conditional fit — Tier 1"), OFFERS.tier1));
 ok(() => assert.equal(suggestOffer("Blue Pools LLC", null), OFFERS.tier2, "Book & Close is the default plan"));

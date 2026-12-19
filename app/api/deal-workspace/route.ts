@@ -1,7 +1,7 @@
 import { neon } from "@neondatabase/serverless";
 import { getAllowedSession } from "@/lib/auth/server";
 import { cleanDiscovery, PROPOSAL_STATUSES, stageForProposal, CONTRACT_STATUSES, stageForContract, type ProposalStatus, type ContractStatus } from "@/lib/deal-workspace";
-import { DEAL_STAGES } from "@/lib/offers";
+import { DEAL_STAGES, stagesFor, websiteGate, cleanWebsiteInfo, stageLabel, type DealStage } from "@/lib/offers";
 
 const SERVICE_TYPES = new Set(["tier1_speed_to_lead", "tier2_revenue_system", "ai_voice_agent", "speed_to_lead", "lead_follow_up", "appointment_booking", "workflow_automation", "custom_ai_implementation"]);
 import { runDealHandoff, HandoffNotReady } from "@/lib/deal-handoff";
@@ -50,7 +50,7 @@ export async function GET(request: Request) {
     const a = audits[0];
     return Response.json({
       deal: {
-        id: d.id, title: d.title, stage: d.stage, serviceType: d.service_type, setupFee: Number(d.setup_fee), monthlyFee: Number(d.monthly_fee),
+        id: d.id, title: d.title, stage: d.stage, track: d.track === "website" ? "website" : "contractor", website: d.website ?? {}, serviceType: d.service_type, setupFee: Number(d.setup_fee), monthlyFee: Number(d.monthly_fee),
         expectedCloseDate: d10(d.expected_close_date), source: d.source, notes: d.notes, lostReason: d.lost_reason, agreementStatus: d.agreement_status,
         discovery: d.discovery ?? {}, nextStep: d.next_step ?? "", nextStepAt: d10(d.next_step_at),
         proposalStatus: d.proposal_status ?? "none", proposalSentAt: iso(d.proposal_sent_at), proposalDecidedAt: iso(d.proposal_decided_at),
@@ -84,7 +84,7 @@ export async function PATCH(request: Request) {
     const body = await request.json().catch(() => null);
     if (!body || typeof body !== "object" || typeof body.id !== "string" || !UUID.test(body.id)) return fail("Valid deal id is required.", 400);
     const sql = db();
-    const current = await sql`SELECT stage, proposal_status FROM public.deals WHERE id = ${body.id}::uuid AND owner_id = ${user.id}`;
+    const current = await sql`SELECT d.stage, d.proposal_status, d.track, d.website, c.email AS contact_email FROM public.deals d LEFT JOIN public.contacts c ON c.id = d.contact_id AND c.owner_id = d.owner_id WHERE d.id = ${body.id}::uuid AND d.owner_id = ${user.id}`;
     if (!current.length) return fail("Deal not found.", 404);
     const stageNow = String(current[0].stage);
 
@@ -105,6 +105,12 @@ export async function PATCH(request: Request) {
     let stage: string | null = null;
     if (body.stage !== undefined) {
       if (!(DEAL_STAGES as readonly string[]).includes(body.stage)) return fail("Invalid deal stage.", 400);
+      // Website deals only move through the website pipeline, and only once they have what the stage needs.
+      if (current[0].track === "website") {
+        if (!(stagesFor("website") as readonly string[]).includes(body.stage)) return fail("That stage isn't part of the website pipeline.", 400);
+        const missing = websiteGate(body.stage as DealStage, cleanWebsiteInfo(current[0].website), String(current[0].contact_email ?? "").trim());
+        if (missing.length) return fail(`To move this deal to ${stageLabel(body.stage as DealStage, "website")}, add ${missing.join(" and ")}.`, 400);
+      }
       stage = body.stage;
     } else if (contractStatus) stage = stageForContract(contractStatus, stageNow);
     else if (proposalStatus) stage = stageForProposal(proposalStatus, stageNow);

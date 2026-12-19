@@ -1,12 +1,96 @@
 // The agency's offer catalog and pipeline stages, shared by the API and UI. No I/O.
 
-export const DEAL_STAGES = ["new", "qualified", "contacted", "interested", "meeting_booked", "meeting_held", "proposal", "negotiation", "won", "lost", "nurture"] as const;
+export const DEAL_STAGES = ["new", "qualified", "contacted", "interested", "meeting_booked", "meeting_held", "proposal", "negotiation", "messaged", "mockup_sent", "options_sent", "won", "lost", "nurture"] as const;
 export type DealStage = typeof DEAL_STAGES[number];
 export const STAGE_LABELS: Record<DealStage, string> = {
   new: "New prospect", qualified: "Qualified", contacted: "Contacted", interested: "Interested", meeting_booked: "Meeting booked",
-  meeting_held: "Demo held", proposal: "Proposal sent", negotiation: "Negotiation", won: "Won", lost: "Lost", nurture: "Nurture",
+  meeting_held: "Demo held", proposal: "Proposal sent", negotiation: "Negotiation",
+  messaged: "Messaged", mockup_sent: "Mockup sent", options_sent: "Options sent",
+  won: "Won", lost: "Lost", nurture: "Nurture",
 };
-export const OPEN_STAGES: DealStage[] = ["new", "qualified", "contacted", "interested", "meeting_booked", "meeting_held", "proposal", "negotiation", "nurture"];
+
+// ---------- Two sales tracks: Websites (local businesses) and Contractors (speed-to-lead) ----------
+
+export const TRACKS = ["website", "contractor"] as const;
+export type Track = typeof TRACKS[number];
+export const TRACK_LABELS: Record<Track, string> = { website: "Websites", contractor: "Contractors" };
+
+/** Website deals: first message → free mockup → options → paid. Build, approval, launch and care run in delivery. */
+export const WEBSITE_STAGES = ["new", "messaged", "mockup_sent", "options_sent", "won", "lost", "nurture"] as const satisfies readonly DealStage[];
+/** Contractor deals keep the original pipeline. */
+export const CONTRACTOR_STAGES = ["new", "qualified", "contacted", "interested", "meeting_booked", "meeting_held", "proposal", "negotiation", "won", "lost", "nurture"] as const satisfies readonly DealStage[];
+export function stagesFor(track: Track): readonly DealStage[] { return track === "website" ? WEBSITE_STAGES : CONTRACTOR_STAGES; }
+/** The stage name shown for a deal: a won website deal reads "Paid". */
+export function stageLabel(stage: DealStage, track: Track = "contractor"): string {
+  if (track === "website" && stage === "won") return "Paid";
+  if (track === "website" && stage === "new") return "New lead";
+  return STAGE_LABELS[stage] ?? stage;
+}
+export const isTrack = (v: unknown): v is Track => typeof v === "string" && (TRACKS as readonly string[]).includes(v);
+
+/** Website lead details. Every key is optional; the API drops anything it doesn't know. */
+export const HAS_WEBSITE = ["none", "facebook_only", "weak", "good"] as const;
+export const HAS_WEBSITE_LABELS: Record<typeof HAS_WEBSITE[number], string> = { none: "No website", facebook_only: "Facebook / Linktree only", weak: "Weak site", good: "Good site" };
+export const PHONE_TYPES = ["mobile", "landline", "unknown"] as const;
+export type WebsiteInfo = {
+  niche?: string; city?: string; hasWebsite?: typeof HAS_WEBSITE[number]; websiteUrl?: string;
+  googleRating?: number | null; reviewCount?: number | null; instagram?: string; phoneType?: typeof PHONE_TYPES[number];
+  mockupUrl?: string; option?: string; revisionRound?: number; partner?: string;
+};
+const text = (v: unknown, max: number) => typeof v === "string" ? v.trim().slice(0, max) : undefined;
+const httpUrl = (v: unknown) => { const t = text(v, 500); if (!t) return t === "" ? "" : undefined; return /^https?:\/\/[^\s]+$/i.test(t) ? t : undefined; };
+/** Clean a website-info object from the client: known keys only, trimmed, numbers in range, links must be http(s). */
+export function cleanWebsiteInfo(input: unknown): WebsiteInfo {
+  const o = (input && typeof input === "object" && !Array.isArray(input) ? input : {}) as Record<string, unknown>;
+  const out: WebsiteInfo = {};
+  const set = <K extends keyof WebsiteInfo>(k: K, v: WebsiteInfo[K] | undefined) => { if (v !== undefined) out[k] = v; };
+  set("niche", text(o.niche, 80)); set("city", text(o.city, 120)); set("instagram", text(o.instagram, 120)); set("option", text(o.option, 120)); set("partner", text(o.partner, 120));
+  if ((HAS_WEBSITE as readonly unknown[]).includes(o.hasWebsite)) out.hasWebsite = o.hasWebsite as WebsiteInfo["hasWebsite"];
+  if ((PHONE_TYPES as readonly unknown[]).includes(o.phoneType)) out.phoneType = o.phoneType as WebsiteInfo["phoneType"];
+  set("websiteUrl", httpUrl(o.websiteUrl)); set("mockupUrl", httpUrl(o.mockupUrl));
+  const rating = o.googleRating === "" || o.googleRating == null ? null : Number(o.googleRating);
+  if ("googleRating" in o && rating === null) out.googleRating = null;
+  else if (rating !== null && Number.isFinite(rating) && rating >= 0 && rating <= 5) out.googleRating = Math.round(rating * 10) / 10;
+  const reviews = o.reviewCount === "" || o.reviewCount == null ? null : Number(o.reviewCount);
+  if ("reviewCount" in o && reviews === null) out.reviewCount = null;
+  else if (reviews !== null && Number.isInteger(reviews) && reviews >= 0 && reviews <= 1000000) out.reviewCount = reviews;
+  const round = Number(o.revisionRound);
+  if (Number.isInteger(round) && round >= 0 && round <= 99) out.revisionRound = round;
+  return out;
+}
+
+/**
+ * What a website deal must have before it can move forward. Options can't go out without an owner email
+ * (the closing link is sent there) and a chosen option. Returns the missing items in plain words.
+ */
+export function websiteGate(stage: DealStage, info: WebsiteInfo, contactEmail: string): string[] {
+  const missing: string[] = [];
+  if (stage === "mockup_sent" && !info.mockupUrl) missing.push("the mockup link");
+  if (stage === "options_sent" || stage === "won") {
+    if (!contactEmail) missing.push("the owner's email on the contact");
+    if (!info.option) missing.push("the option they're choosing");
+  }
+  return missing;
+}
+
+/** Days since a deal was last touched; open deals untouched for STALE_DAYS are flagged. */
+export const STALE_DAYS = 5;
+export const FOLLOW_UP_DAYS = [2, 5, 10] as const;
+export function daysSince(iso: string | null | undefined, now = Date.now()): number | null {
+  if (!iso) return null; const t = Date.parse(iso); if (!Number.isFinite(t)) return null;
+  return Math.max(0, Math.floor((now - t) / 86400000));
+}
+export function isStale(deal: { stage: string; updatedAt?: string | null }, now = Date.now()): boolean {
+  if (["won", "lost", "nurture"].includes(deal.stage)) return false;
+  const d = daysSince(deal.updatedAt, now); return d !== null && d >= STALE_DAYS;
+}
+/** The next follow-up day (2, 5 or 10) a deal has reached but not passed, or null once day 10 is behind it. */
+export function followUpDue(deal: { stage: string; updatedAt?: string | null }, now = Date.now()): number | null {
+  if (!["messaged", "mockup_sent", "options_sent", "contacted", "interested", "proposal"].includes(deal.stage)) return null;
+  const d = daysSince(deal.updatedAt, now); if (d === null) return null;
+  const due = [...FOLLOW_UP_DAYS].reverse().find(n => d >= n); return due ?? null;
+}
+export const OPEN_STAGES: DealStage[] = ["new", "qualified", "contacted", "interested", "meeting_booked", "meeting_held", "proposal", "negotiation", "messaged", "mockup_sent", "options_sent", "nurture"];
 
 /**
  * Default close probability by stage, used for the weighted pipeline. These are planning assumptions,
@@ -14,6 +98,7 @@ export const OPEN_STAGES: DealStage[] = ["new", "qualified", "contacted", "inter
  */
 export const STAGE_PROBABILITY: Record<DealStage, number> = {
   new: 0.05, qualified: 0.1, contacted: 0.1, interested: 0.2, meeting_booked: 0.25, meeting_held: 0.4, proposal: 0.6, negotiation: 0.75,
+  messaged: 0.1, mockup_sent: 0.35, options_sent: 0.6,
   won: 1, lost: 0, nurture: 0.05,
 };
 
@@ -32,6 +117,8 @@ export function weightedPipeline(deals: { stage: string; setupFee: number; month
 }
 
 export type Offer = { serviceType: string; label: string; setupFee: number; monthlyFee: number };
+/** Website deals use one service type; the option they pick (and its price) lives on the deal until pricing is set. */
+export const WEBSITE_SERVICE = "website";
 export const OFFERS = {
   tier1: { serviceType: "tier1_speed_to_lead", label: "Never Miss a Lead", setupFee: 997, monthlyFee: 697 },
   tier2: { serviceType: "tier2_revenue_system", label: "Book & Close", setupFee: 1997, monthlyFee: 1497 },

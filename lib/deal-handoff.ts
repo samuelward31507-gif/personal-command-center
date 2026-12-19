@@ -56,10 +56,28 @@ export const TIER2_EXTRAS: readonly PlaybookStep[] = [
 
 export const TIER2_PLAYBOOK: readonly PlaybookStep[] = [...TIER1_PLAYBOOK, ...TIER2_EXTRAS].sort((a, b) => a.dueInDays - b.dueInDays);
 
-/** The playbook for a deal's service type, or null when the deal isn't on Tier 1 or Tier 2. */
+/**
+ * Website build, from payment to monthly care. Setup is paid in full up front, revisions run until the client
+ * loves it (rounds are counted, not capped), and nothing launches before the monthly card is set up.
+ */
+export const WEBSITE_PLAYBOOK: readonly PlaybookStep[] = [
+  { title: "Send the intake form", description: "Logo, photos, menu or services with prices, hours, towns covered, domain login. Send it the day they pay.", dueInDays: 0 },
+  { title: "Collect the intake", description: "Everything from the intake form is in. Chase anything missing by text.", dueInDays: 3 },
+  { title: "Build the site on its preview link", description: "Start from the niche template, swap in their real content and photos, check phone and desktop.", dueInDays: 7 },
+  { title: "Send the preview for approval", description: "Send the preview link. Every change request is logged on the deal as a revision round.", dueInDays: 8 },
+  { title: "Make revisions until they love it", description: "Batch each round's changes together. Rounds are counted on the deal so scope creep is visible.", dueInDays: 12 },
+  { title: "Get written approval for launch", description: "The client approves the final preview in writing before anything goes live.", dueInDays: 14 },
+  { title: "Set up the monthly plan card", description: "Send the monthly Stripe link. The site doesn't launch until the card is set up.", dueInDays: 14 },
+  { title: "Connect the domain and launch", description: "Point the domain, check SSL, forms, phone links and the Google search info on the live site.", dueInDays: 15 },
+  { title: "Set up the Google Business Profile (if included)", description: "On the client's own Google account, with Cinder as manager. Link it to the new site.", dueInDays: 18 },
+  { title: "First monthly check-in", description: "Send the first report (visits, requests) and ask for a review and a referral.", dueInDays: 45 },
+] as const;
+
+/** The playbook for a deal's service type, or null when the deal isn't on Tier 1, Tier 2 or a website. */
 export function playbookFor(serviceType: string | null | undefined): readonly PlaybookStep[] | null {
   if (serviceType === "tier1_speed_to_lead") return TIER1_PLAYBOOK;
   if (serviceType === "tier2_revenue_system") return TIER2_PLAYBOOK;
+  if (serviceType === "website") return WEBSITE_PLAYBOOK;
   return null;
 }
 
