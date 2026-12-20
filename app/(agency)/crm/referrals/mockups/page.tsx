@@ -16,6 +16,10 @@ import "../../flow/flow.css";
 import "../../pipeline/board.css";
 import "../../pipeline/attio-board.css";
 import "../referrals.css";
+import { ClientLinksPanel } from "../client-links-panel";
+
+// Demo leads (?demo=1) have no row in the database, so they get no client links.
+const demoLead = (l: { id: string }) => !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(l.id);
 
 type Lead = DemoLead;
 type Partner = { id: string; name: string; code: string };
@@ -65,6 +69,7 @@ function MockupsView() {
       <span className={"co-chip is-f" + (overdue ? " mk-chip-late" : "")}><b>{overdue}</b>&nbsp;overdue</span>
       <span className="co-chip is-f"><b>{leads.filter(l => l.stage === "sent").length}</b>&nbsp;waiting on approval</span>
       <button type="button" className={"co-chip" + (showLost ? " is-f" : "")} aria-pressed={showLost} onClick={() => setShowLost(v => !v)}>Lost <i>{leads.filter(l => l.stage === "lost").length}</i></button>
+      <Link className="co-chip" href="/crm/pipeline/compare">Both tracks</Link>
       <span className="co-plan">Mockups due {data?.dueHours ?? 48}h after booking · <Link href="/crm/settings">Change</Link></span>
     </div>
     {demo && <DemoNote />}
@@ -154,6 +159,8 @@ function LeadPanel({ lead, partners, dueHours, now, pendingStage, onClose, onMov
           <label className="rf-f rf-wide"><span>Notes</span><textarea rows={3} value={f.notes} onChange={e => setF({ ...f, notes: e.target.value })} /></label>
           <div className="mk-row-acts"><button type="button" className="co-b" onClick={() => void onSave({ action: "update", mockup_link: f.mockup_link, notes: f.notes, mockup_due_at: f.mockup_due_at ? new Date(f.mockup_due_at).toISOString() : undefined }, "Saved.")}>Save mockup details</button></div>
         </section>
+
+        {lead.stage !== "lost" && !demoLead(lead) && <ClientLinksPanel leadId={lead.id} hasMockup={!!lead.mockup_link} />}
 
         {(lead.stage === "paid" || lead.stage === "live") && <section className="mk-group" aria-label="Payments">
           <h3>Payments</h3>

@@ -85,7 +85,7 @@ export default function PipelinePage(){
    <span className="co-sep"/>
    <button type="button" className={"co-vw"+(view==="board"?"":" is-quiet")} onClick={()=>{setView("board");setFilter("open")}}>Board</button>
    <button type="button" className={"co-vw"+(view==="list"?"":" is-quiet")} onClick={()=>setView("list")}>Table</button>
-   <div className="co-r"><button className="co-b is-p" onClick={startNew}>+ New deal</button></div>
+   <div className="co-r"><Link className="co-b" href="/crm/pipeline/compare">Both tracks</Link><button className="co-b is-p" onClick={startNew}>+ New deal</button></div>
   </header>
   <div className="co-tb">
    <span className="co-chip is-f"><b>{active.filter(d=>d.stage!=="nurture").length}</b>&nbsp;open</span>

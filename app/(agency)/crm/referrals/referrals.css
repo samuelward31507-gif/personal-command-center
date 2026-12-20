@@ -286,3 +286,17 @@ a.rf-who:hover b { text-decoration: underline; text-decoration-color: #d4d5d9; t
   .rf-page .co-hd .co-r { margin-left: auto; }
 }
 .mk-due .desk-alert small { text-transform: none; }
+
+/* Client links in a lead's sheet: review link and close link. */
+.rf-page .cl-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 12px; border-radius: 10px; background: #f7f8fa; }
+.rf-page .cl-row + .cl-row, .rf-page .cl-notes + .cl-row, .rf-page .mk-calc + .cl-row { margin-top: 8px; }
+.rf-page .cl-row > div { display: grid; gap: 2px; min-width: 0; }
+.rf-page .cl-row b { font-size: 13.5px; font-weight: 600; color: #1c1d1f; }
+.rf-page .cl-row span { font-size: 12.5px; color: var(--rf-g3, #6f7988); }
+.rf-page .cl-row .co-b { flex: none; }
+.rf-page .cl-notes { margin: 6px 0 0; padding: 0 0 0 16px; font-size: 13px; color: #45474d; display: grid; gap: 3px; }
+.rf-page .mk-need.cl-builder { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; margin-top: 8px; }
+.rf-page .cl-builder > .co-b { justify-self: start; }
+.rf-page .cl-opt { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 12px; padding-bottom: 12px; border-bottom: 1px solid #eeeff1; }
+.rf-page .cl-made { margin: 8px 0 0; font-size: 12.5px; word-break: break-all; }
+.rf-page .cl-made a { color: #266df0; }

@@ -61,3 +61,25 @@ export async function readSetupPaymentIntent(id: string) {
   if (!response.ok) throw new Error("Couldn’t retrieve the setup payment.");
   return await response.json() as Record<string, unknown>;
 }
+
+/**
+ * A setup payment link for a mockup lead's close link. The lead id rides along so the Stripe webhook can match it.
+ * One link per close link and option (idempotent), usable for one completed payment.
+ */
+export async function createLeadPayLink(o: { cents: number; label: string; leadId: string; linkId: string; option: number }): Promise<{ url: string; id: string }> {
+  const key = `lead-setup-${o.linkId}-${o.option}-${o.cents}`;
+  const price = await stripe("prices", {
+    currency: "usd", unit_amount: String(o.cents),
+    "product_data[name]": o.label.slice(0, 120) || "Cinder Revenue Company",
+    "metadata[website_lead_id]": o.leadId,
+  }, `${key}-price`);
+  const link = await stripe("payment_links", {
+    "line_items[0][price]": String(price.id), "line_items[0][quantity]": "1",
+    "metadata[website_lead_id]": o.leadId,
+    "payment_intent_data[metadata][website_lead_id]": o.leadId,
+    "restrictions[completed_sessions][limit]": "1",
+    "after_completion[type]": "hosted_confirmation",
+    "after_completion[hosted_confirmation][custom_message]": "Thanks. Sam will be in touch about next steps today.",
+  }, `${key}-link`);
+  return { url: String(link.url), id: String(link.id) };
+}
