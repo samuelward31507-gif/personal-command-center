@@ -5,6 +5,7 @@ import { checkReview, checkClose, type CloseOption } from "@/lib/client-links";
 import { cleanWebsiteInfo } from "@/lib/offers";
 import { createPayLink, stripeReady, toCents } from "@/lib/stripe-pay";
 import { createKickoffLink, publicOrigin } from "@/lib/kickoff-link";
+import { webhookReady } from "@/lib/stripe-webhook";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -105,7 +106,7 @@ export async function POST(request: Request) {
     const intakeUrl = await createKickoffLink(sql, String(row.owner_id), String(row.deal_id), publicOrigin(request.url), "web").catch(() => null);
     await sendAlert({ subject: `Chosen: ${business} picked ${option.name}`, lines: [
       `${c.ok.name} (${c.ok.email}) accepted the agreement and picked ${option.name}: $${option.setup} setup + $${option.monthly}/mo.`,
-      payUrl ? "They were sent to Stripe to pay the setup. Mark the deal Paid when the payment shows in Stripe." : "Stripe isn't connected, so no payment link was made. Send them one from the deal.",
+      payUrl ? (webhookReady() ? "They were sent to Stripe to pay the setup. The deal moves to Paid by itself when the payment goes through." : "They were sent to Stripe to pay the setup. Mark the deal Paid when the payment shows in Stripe.") : "Stripe isn't connected, so no payment link was made. Send them one from the deal.",
     ], link: { label: "Open the deal", path: `/crm/deals/${row.deal_id}` } }).catch(() => false);
     return reply({ ok: true, payUrl, intakeUrl });
   } catch (error) {
