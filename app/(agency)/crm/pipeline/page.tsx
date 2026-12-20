@@ -100,6 +100,7 @@ export default function PipelinePage(){
    <div className="u-head-actions">
     <div className="u-seg pb-track" role="group" aria-label="Sales track">{(["website","contractor"] as Track[]).map(t=><button key={t} type="button" aria-pressed={track===t} onClick={()=>setTrack(t)}>{TRACK_LABELS[t]} <span className="u-quiet">{allDeals.filter(d=>(d.track||"contractor")===t&&!["won","lost","nurture"].includes(d.stage)).length}</span></button>)}</div>
     <div className="u-seg" role="group" aria-label="Layout"><button type="button" aria-pressed={view==="board"} onClick={()=>{setView("board");setFilter("open")}}>Board</button><button type="button" aria-pressed={view==="list"} onClick={()=>setView("list")}>List</button></div>
+    <Link className="u-btn u-btn-light" href="/crm/pipeline/compare">Both tracks</Link>
     <button className="u-btn u-btn-dark" onClick={startNew}>New deal</button>
    </div>
   </div>

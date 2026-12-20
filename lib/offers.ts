@@ -151,3 +151,82 @@ export function suggestDeal(contact: { name: string; company: string }, auditVer
     offerLabel: offer.label,
   };
 }
+
+/**
+ * Track comparison. Side-by-side numbers for the two sales tracks (websites and contractors),
+ * worked out only from deals already in the CRM. Nothing here is estimated:
+ * a figure with no data behind it comes back as null and the page shows a dash.
+ */
+
+export type CompareDeal = {
+  stage: string; track?: string | null; setupFee?: number | null; monthlyFee?: number | null;
+  createdAt?: string | null; updatedAt?: string | null; signedAt?: string | null;
+  agreementStatus?: string | null; lostReason?: string | null;
+};
+export type TrackSummary = {
+  track: Track; open: number; nurture: number; newThisMonth: number; stale: number;
+  stages: { stage: DealStage; label: string; count: number }[];
+  openSetup: number; openMonthly: number;
+  won: number; lost: number; winRate: number | null;
+  setupWon: number; avgSetup: number | null; live: number; liveMrr: number;
+  medianDaysToSign: number | null;
+  lostReasons: { reason: string; count: number }[];
+};
+
+const CLOSED = new Set(["won", "lost", "nurture"]);
+const num = (n: unknown) => (typeof n === "number" && Number.isFinite(n) ? n : Number(n) || 0);
+const trackOf = (d: CompareDeal): Track => (d.track === "website" ? "website" : "contractor");
+const sameMonth = (iso: string | null | undefined, now: Date) => {
+  if (!iso) return false; const t = new Date(iso); if (Number.isNaN(t.getTime())) return false;
+  return t.getFullYear() === now.getFullYear() && t.getMonth() === now.getMonth();
+};
+export function median(values: number[]): number | null {
+  if (!values.length) return null; const s = [...values].sort((a, b) => a - b); const m = Math.floor(s.length / 2);
+  return s.length % 2 ? s[m] : Math.round((s[m - 1] + s[m]) / 2);
+}
+
+export function summarizeTrack(all: CompareDeal[], track: Track, now = new Date()): TrackSummary {
+  const deals = all.filter(d => trackOf(d) === track);
+  const open = deals.filter(d => !CLOSED.has(d.stage));
+  const won = deals.filter(d => d.stage === "won"), lost = deals.filter(d => d.stage === "lost");
+  const live = won.filter(d => d.agreementStatus === "active");
+  const days = won.flatMap(d => {
+    const a = Date.parse(d.createdAt ?? ""), b = Date.parse(d.signedAt ?? "");
+    return Number.isFinite(a) && Number.isFinite(b) && b >= a ? [Math.floor((b - a) / 86400000)] : [];
+  });
+  const reasons = new Map<string, { reason: string; count: number }>();
+  for (const d of lost) {
+    const r = String(d.lostReason ?? "").trim().replace(/\s+/g, " ").slice(0, 80); if (!r) continue;
+    const k = r.toLowerCase(); const hit = reasons.get(k); if (hit) hit.count++; else reasons.set(k, { reason: r, count: 1 });
+  }
+  const setupWon = won.reduce((s, d) => s + num(d.setupFee), 0);
+  return {
+    track,
+    open: open.length,
+    nurture: deals.filter(d => d.stage === "nurture").length,
+    newThisMonth: deals.filter(d => sameMonth(d.createdAt, now)).length,
+    stale: open.filter(d => isStale(d, now.getTime())).length,
+    stages: stagesFor(track).filter(s => !CLOSED.has(s)).map(s => ({ stage: s, label: stageLabel(s, track), count: open.filter(d => d.stage === s).length })),
+    openSetup: open.reduce((s, d) => s + num(d.setupFee), 0),
+    openMonthly: open.reduce((s, d) => s + num(d.monthlyFee), 0),
+    won: won.length, lost: lost.length,
+    winRate: won.length + lost.length ? won.length / (won.length + lost.length) : null,
+    setupWon, avgSetup: won.length ? Math.round(setupWon / won.length) : null,
+    live: live.length, liveMrr: live.reduce((s, d) => s + num(d.monthlyFee), 0),
+    medianDaysToSign: median(days),
+    lostReasons: [...reasons.values()].sort((a, b) => b.count - a.count || a.reason.localeCompare(b.reason)).slice(0, 3),
+  };
+}
+
+export function compareTracks(all: CompareDeal[], now = new Date()) {
+  const tracks = TRACKS.map(t => summarizeTrack(all, t, now));
+  return {
+    tracks,
+    total: {
+      open: tracks.reduce((s, t) => s + t.open, 0),
+      liveMrr: tracks.reduce((s, t) => s + t.liveMrr, 0),
+      setupWon: tracks.reduce((s, t) => s + t.setupWon, 0),
+      won: tracks.reduce((s, t) => s + t.won, 0),
+    },
+  };
+}
