@@ -3,6 +3,7 @@
 <title>Rueda Tacos · Sample food truck</title>
 <meta name="robots" content="noindex, nofollow">
 <link rel="preload" href="cut/hero-food.webp" as="image">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
 <style>
 @font-face{font-family:"Gelasio";src:url(fonts/gelasio.woff) format("woff");font-weight:400 700;font-display:swap}
 @font-face{font-family:"Montserrat";src:url(fonts/montserrat.woff) format("woff");font-weight:100 900;font-display:swap}
@@ -14,16 +15,17 @@
 html{scroll-behavior:smooth;scroll-padding-top:var(--hh)}
 html,body{overflow-x:clip}
 body{font:16px/1.4 var(--serif);color:var(--body);background:#fff;-webkit-font-smoothing:antialiased}
-a{color:inherit;text-decoration:none}img,video,svg{display:block}
+a{color:inherit;text-decoration:none}img,video,svg{display:block}img{height:auto;max-width:100%}
 button{font:inherit;border:0;background:none;cursor:pointer;color:inherit}
 :focus-visible{outline:3px solid var(--red);outline-offset:3px}
-.h2{font:500 36px/.95 var(--serif);text-transform:uppercase;color:var(--ink);letter-spacing:.3px}
+.h2{font:500 36px/.9 var(--serif);text-transform:uppercase;color:var(--ink);letter-spacing:.3px}
 .h2 em{font-style:normal;color:var(--red)}
 .eb{font:500 11px/1.5 var(--sans);letter-spacing:1.2px;text-transform:uppercase;color:var(--body)}
 .eb em{font-style:normal;color:var(--red)}
 .h3{font:500 24px/1 var(--serif);letter-spacing:-.5px;color:var(--ink)}
 .copy{font:400 16px/1.45 var(--serif);color:var(--body)}
-.pill{display:inline-flex;align-items:center;justify-content:center;height:56px;padding:0 36px;border-radius:30px;font:500 12px/1 var(--sans);letter-spacing:1px;text-transform:uppercase;transition:background .2s,color .2s,border-color .2s;white-space:nowrap}
+.pill{display:inline-flex;align-items:center;justify-content:center;height:56px;padding:0 36px;border-radius:30px;font:500 12px/1 var(--sans);letter-spacing:1px;text-transform:uppercase;transition:background .2s,color .2s,border-color .2s,transform .25s cubic-bezier(.2,.8,.2,1),box-shadow .25s;white-space:nowrap}
+.pill{will-change:transform}.pill:hover{transform:translateY(-2px);box-shadow:0 8px 18px -8px rgba(46,50,51,.35)}.pill:active{transform:none;box-shadow:none}
 .pill.red{background:var(--red);color:#fff}.pill.red:hover{background:var(--red-h)}
 .pill.out{background:#fff;color:var(--red);border:1px solid #D6D6D6}.pill.out:hover{border-color:var(--red)}
 .pill.black{background:#111;color:#fff;height:56px;min-width:210px;border-radius:12px;flex-direction:column;gap:3px;text-transform:none;letter-spacing:0}
@@ -67,8 +69,9 @@ button{font:inherit;border:0;background:none;cursor:pointer;color:inherit}
 .slide.photo p{font:400 15px/1.4 var(--sans);max-width:34ch;margin-top:12px}
 .pills{display:grid;gap:10px;margin-top:22px;width:min(300px,100%)}
 .pill.white{background:#fff;color:var(--red)}
-.slide.bw img{filter:grayscale(1) contrast(1.05)}
+.slide.bw img{filter:grayscale(1) contrast(1.3) brightness(.92)}
 .slide.bw::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(255,255,255,.96) 0%,rgba(255,255,255,.85) 28%,rgba(255,255,255,0) 56%)}
+.slide.truckslide::after{background:linear-gradient(180deg,rgba(255,255,255,.97) 0%,rgba(255,255,255,.9) 30%,rgba(255,255,255,.55) 44%,rgba(255,255,255,0) 62%)}
 .slide.bw .c{justify-content:flex-start;padding-top:calc(var(--hh) + 50px)}
 .slide.bw .pill{margin-top:22px}
 .tag{position:absolute;z-index:6;right:12px;top:calc(var(--hh) + 12px)}
@@ -112,6 +115,7 @@ button{font:inherit;border:0;background:none;cursor:pointer;color:inherit}
 .dish .art img{width:min(88vw,520px);filter:drop-shadow(0 26px 30px rgba(0,0,0,.22));transform:rotate(var(--r,-6deg)) translateY(26px);opacity:0;transition:transform 1.2s cubic-bezier(.2,.8,.2,1),opacity 1s}
 .dish.in .art img{transform:rotate(var(--r,-6deg));opacity:1}
 .bowls{position:relative;width:min(80vw,420px);aspect-ratio:1}
+.dish .art img.salsas{width:min(84vw,460px)}
 .dish .art img.tile{width:min(78vw,420px);border-radius:14px;border:10px solid #fff;filter:none;box-shadow:0 30px 50px -22px rgba(0,0,0,.4)}
 .dish.marb{-webkit-mask:linear-gradient(#000 85%,transparent);mask:linear-gradient(#000 85%,transparent)}
 .bowls img{position:absolute;width:min(52%,218px)!important;filter:drop-shadow(0 18px 22px rgba(0,0,0,.25))}
@@ -146,7 +150,7 @@ button{font:inherit;border:0;background:none;cursor:pointer;color:inherit}
 .cater .h2{margin-top:8px}.cater .h2 .l2{display:block}
 .cater .pics{position:relative;display:grid;grid-template-columns:1fr;gap:6px;margin:36px 14px 0}
 .cater .pics>img{width:100%;height:240px;object-fit:cover}
-.cater .pics>img:first-child{border-radius:14px 14px 0 0;filter:grayscale(1)}
+.cater .pics>img:first-child{border-radius:14px 14px 0 0;filter:grayscale(1) contrast(1.25) brightness(.95)}
 .cater .pics>img:nth-child(2){border-radius:0 0 14px 14px}
 
 
@@ -191,8 +195,10 @@ button{font:inherit;border:0;background:none;cursor:pointer;color:inherit}
 .fctl .dash{margin:0 0 0 8px}
 
 /* footer */
-.mail{background:var(--mist);padding:40px 22px;display:grid;gap:16px}
-.mail .h3{font:500 22px/1 var(--serif)}.mail .h3 em{display:block;font-style:normal;color:var(--red)}
+.mail{background:var(--red);color:#fff;padding:56px 22px;display:grid;gap:16px}
+.mail .h3,.mail .h3 em{color:#fff}.mail .h3 em{font-style:italic;font-family:var(--script)}.mail .copy{color:rgba(255,255,255,.88)}.mail label{color:rgba(255,255,255,.8)}
+.mail .row{border-color:#fff}.mail .pill.red{background:#2E3233}.mail .pill.red:hover{background:#111}
+.mail .h3{font:500 30px/1 var(--serif)}.mail .h3 em{display:block;font-style:italic;font-family:var(--script);font-size:1.15em;color:#fff}
 .mail form{display:grid;gap:8px}
 .mail label{font:500 10px/1 var(--sans);letter-spacing:1px;text-transform:uppercase;color:var(--ink)}
 .mail .row{display:grid;grid-template-columns:1fr auto;border:1px solid #CFCFCF;border-radius:30px;background:#fff;padding:3px}
@@ -226,7 +232,7 @@ button{font:inherit;border:0;background:none;cursor:pointer;color:inherit}
   .s1 .lock{top:0;bottom:0;right:auto;width:50%;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:var(--hh) 40px 0 110px}
   .script-head .sa{font-size:30px}.script-head .sb{font-size:104px}.script-head .sc{font-size:66px}
   .s1 p{font-size:18px}.s1 .pill{height:56px}
-  .s1 .food{width:min(52vw,860px);left:auto;right:-4%;bottom:auto;top:52%;transform:translateY(-46%) rotate(-4deg)}
+  .s1 .food{width:min(44vw,700px);left:auto;right:3%;bottom:auto;top:55%;transform:translateY(-46%) rotate(-4deg)}
   .slide.photo h2{font-size:48px}.slide.photo h2.script{font-size:96px}
   .slide.photo .eyebrow{font-size:24px}
   .pills{grid-template-columns:auto auto;width:auto}
@@ -246,7 +252,8 @@ button{font:inherit;border:0;background:none;cursor:pointer;color:inherit}
   .rail a.on::before{border:1.5px solid var(--red);transform:scale(1.25)}.rail a.on::after{background:var(--red)}
   .rail a span{position:absolute;left:44px;white-space:nowrap;font:500 11px/1 var(--sans);letter-spacing:1px;text-transform:uppercase;color:var(--red);background:#fff;padding:5px 8px;border-radius:3px;opacity:0;transform:translateX(-6px);transition:.3s;pointer-events:none}
   .rail a.on span{opacity:1;transform:none}
-  .h2{font-size:48px;line-height:.92}
+  .rail.quiet a span{opacity:0!important}
+  .h2{font-size:48px;line-height:.88}
   .ways{padding:90px 40px 120px}.medals{grid-template-columns:repeat(3,auto);gap:40px;margin-top:50px}
   .ring{width:220px;height:220px}.ring svg{width:140px;height:140px}
   .eats{padding:100px 0 0}
@@ -257,6 +264,7 @@ button{font:inherit;border:0;background:none;cursor:pointer;color:inherit}
   .dish.flip .art{order:2}
   .dish .art img{width:min(36vw,520px)}
   .dish .art img.tile{width:min(28vw,400px)}
+  .dish .art img.salsas{width:min(32vw,460px)}
   .bowls{width:min(30vw,420px)}
   .dish .t{margin:0;max-width:330px}
   .stops{padding:20px 40px 110px}
@@ -273,11 +281,12 @@ button{font:inherit;border:0;background:none;cursor:pointer;color:inherit}
   .grab .in{grid-template-columns:auto 380px;gap:60px;justify-content:center;align-items:center;justify-items:start}
   .grab .h2{font-size:48px}
   .family{padding:130px 0 120px}
-  .family .in{display:grid;grid-template-columns:400px 1fr;gap:60px;align-items:center;padding-left:max(200px,calc((100vw - 1280px)/2 + 40px))}
+  .family .in{display:grid;grid-template-columns:400px minmax(0,1fr);gap:60px;align-items:center;padding-left:max(200px,calc((100vw - 1280px)/2 + 40px))}
   .family .txt{padding:0}
   .family .h2{font-size:48px}
   .fcar{margin:0}
-  .ftrack img{flex:0 0 62%;height:560px;margin:0 20px 0 0}
+  .ftrack img{flex:0 0 100%;height:560px;margin:0 20px 0 0}
+  .family .in{padding-right:max(40px,calc((100vw - 1280px)/2 + 40px))}
   .fctl{padding:22px 0 0}
   .mail{grid-template-columns:1fr 1fr 1fr;align-items:center;gap:60px;padding:40px max(40px,calc((100vw - 1280px)/2 + 40px))}
   .ft{grid-template-columns:1fr auto;align-items:center;padding:20px max(40px,calc((100vw - 1280px)/2 + 40px)) 30px}
@@ -312,25 +321,25 @@ button{font:inherit;border:0;background:none;cursor:pointer;color:inherit}
   <div class="track" id="track">
     <div class="slide white s1" aria-label="1 of 5">
       <div class="lock" id="lock"><h1 class="script-head"><span class="sa">Try our</span><span class="sb">Street Taco</span><span class="sc">Plate</span></h1>
-        <p>Four tacos on hand-pressed tortillas with pickled onion, avocado and lime, plus three salsas made on the truck.</p>
+        <p>Four tacos on hand-pressed tortillas with pickled onion, avocado and lime, plus pico and salsa verde made on the truck.</p>
         <a class="pill red" href="#eats">Learn more</a></div>
-      <img class="food" id="food" src="cut/hero-food.webp" alt="A steel plate of tacos on printed Rueda paper, with three salsas">
+      <img width="1260" height="1256" class="food" id="food" src="cut/hero-food.webp" alt="A steel plate of tacos on printed Rueda paper, with pico and salsa verde">
     </div>
-    <div class="slide bw" aria-label="2 of 5">
-      <img src="img/truck.webp" alt="" style="object-position:50% 72%">
+    <div class="slide bw truckslide" aria-label="2 of 5">
+      <img width="2400" height="1350" src="img/truck-real.webp" alt="" style="object-position:50% 78%">
       <div class="c"><h2 class="h2">Street tacos, parked<br><em>in your neighborhood</em></h2><a class="pill red" href="#stops">Find the truck today</a></div>
     </div>
     <div class="slide photo" aria-label="3 of 5">
-      <video muted loop playsinline preload="metadata" poster="img/loop-poster.jpg" aria-hidden="true"><source src="img/loop.mp4" type="video/mp4"></video>
+      <video muted loop playsinline preload="none" poster="img/loop-poster.jpg" aria-hidden="true"><source src="img/loop.mp4" type="video/mp4"></video>
       <div class="c"><p class="eyebrow">Off the plancha</p><h2 class="script">Al Pastor Tacos</h2><p>Pork off the trompo with pineapple, onion, cilantro and salsa verde.</p>
         <div class="pills"><a class="pill white" href="#stops">Find the truck today</a><a class="pill red" href="#grab">Order ahead</a></div></div>
     </div>
     <div class="slide bw" aria-label="4 of 5">
-      <img src="img/tortillas.webp" alt="" style="object-position:50% 70%">
+      <img width="1400" height="933" src="img/tortillas.webp" alt="" style="object-position:50% 70%">
       <div class="c"><h2 class="h2">Get in on the fun<br><em>skip the line</em></h2><a class="pill red" href="#grab">Order ahead for pickup</a></div>
     </div>
     <div class="slide photo" aria-label="5 of 5">
-      <img src="cut/birria-photo.webp" alt="">
+      <img width="1000" height="942" src="cut/birria-photo.webp" alt="">
       <div class="c"><h2>Now booking<br>weddings &amp; parties</h2><div class="pills" style="width:auto"><a class="pill red" href="#cater">Cater with us</a></div></div>
     </div>
   </div>
@@ -372,12 +381,14 @@ button{font:inherit;border:0;background:none;cursor:pointer;color:inherit}
 <section class="eats" id="eats" aria-labelledby="h-eats">
   <span class="outline" aria-hidden="true">Rueda Tacos</span>
   <h2 class="h2" id="h-eats">Rueda <em>eats</em> <span class="sample">Sample menu</span></h2>
-  <article class="dish marb"><div class="art"><img src="cut/tacos-paper.webp" alt="Three crispy tacos with slaw and herbs on printed Rueda paper" loading="lazy" style="--r:-6deg"></div>
+  <article class="dish marb"><div class="art"><img width="1099" height="1100" src="cut/tacos-paper.webp" alt="Three crispy tacos with slaw and herbs on printed Rueda paper" loading="lazy" style="--r:-6deg"></div>
     <div class="t"><h3 class="h3">Crispy Fish Tacos</h3><p class="copy">Golden battered fish with crunchy slaw, crema and a fresh herb leaf on warm flour tortillas.</p><a class="pill out" href="#stops">Find the truck nearby</a></div></article>
-  <article class="dish flip"><div class="art"><img src="cut/menu-plate.webp" alt="A steel plate of four tacos on printed Rueda paper" loading="lazy" style="--r:10deg"></div>
-    <div class="t"><h3 class="h3">The Street Plate</h3><p class="copy">Four tacos on hand-pressed corn tortillas with pickled onion, avocado and lime. The easy way to try a little of everything on the truck.</p><a class="pill out" href="#grab">Order ahead</a></div></article>
-  <article class="dish"><div class="art"><div class="bowls"><img src="cut/bowl-verde.webp" alt="" loading="lazy"><img src="cut/bowl-roja.webp" alt="" loading="lazy"><img src="cut/bowl-mole.webp" alt="" loading="lazy"></div></div>
-    <div class="t"><h3 class="h3">Salsa Verde, Roja &amp; Mole</h3><p class="copy">Three salsas made fresh on the truck every morning. Pick one with any order, or get all three as a flight.</p><a class="pill out" href="#stops">Find the truck nearby</a></div></article>
+  <article class="dish flip"><div class="art"><img width="1200" height="873" src="cut/board-pastor.webp" alt="Four al pastor tacos on a wooden board with lime and three salsas" loading="lazy" style="--r:6deg"></div>
+    <div class="t"><h3 class="h3">Al Pastor Tacos</h3><p class="copy">Four al pastor tacos with grilled corn and cilantro, served on the board with lime wedges and three salsas on the side.</p><a class="pill out" href="#grab">Order ahead</a></div></article>
+  <article class="dish marb"><div class="art"><img width="981" height="985" src="cut/plate-trio.webp" alt="A plate of three tacos topped with pico de gallo, greens and lime" loading="lazy" style="--r:-8deg"></div>
+    <div class="t"><h3 class="h3">The Taco Trio</h3><p class="copy">Three different tacos on one plate, each topped with fresh pico, cilantro and lime. The way to try the menu in one order.</p><a class="pill out" href="#stops">Find the truck nearby</a></div></article>
+  <article class="dish flip"><div class="art"><img width="908" height="436" class="salsas" src="cut/salsas-2.webp" alt="Two bowls: pico de gallo and salsa verde" loading="lazy" style="--r:-4deg"></div>
+    <div class="t"><h3 class="h3">Pico &amp; Salsa Verde</h3><p class="copy">Fresh pico de gallo and a bright salsa verde, made on the truck every morning. One comes with any order.</p><a class="pill out" href="#stops">Find the truck nearby</a></div></article>
 
 </section>
 
@@ -394,7 +405,7 @@ button{font:inherit;border:0;background:none;cursor:pointer;color:inherit}
     <div><p class="eb">Cater with us</p><h2 class="h2" id="h-cater"><span class="l1">Cater with</span><span class="l2"><em>the truck</em></span></h2></div>
     <div><p class="copy">Weddings, office lunches, birthdays and backyard parties. We park, cook and serve tacos fresh off the plancha. Send your date and headcount and we'll get back to you.</p><a class="pill red" href="#" style="margin-top:20px">Cater with us</a></div>
   </div>
-  <div class="pics"><img src="img/event-l.webp" alt="Guests sharing food at a long table" loading="lazy"><img src="img/hands.webp" alt="Two tacos held up, with pickled onion and crema" loading="lazy"></div>
+  <div class="pics"><img width="1200" height="800" src="img/event-l.webp" alt="Guests sharing food at a long table" loading="lazy"><img width="1400" height="933" src="img/hands.webp" alt="Two tacos held up, with pickled onion and crema" loading="lazy"></div>
 </section>
 
 <section class="grab" id="grab" aria-labelledby="h-grab">
@@ -402,12 +413,12 @@ button{font:inherit;border:0;background:none;cursor:pointer;color:inherit}
   <div class="in">
     <div class="phone" aria-hidden="true"><div class="scr">
       <div class="stbar"><b>9:41</b><i class="isl"></i><span><svg viewBox="0 0 18 12"><path d="M1 11h2V8H1zM5 11h2V6H5zM9 11h2V4H9zM13 11h2V1h-2z" fill="currentColor"/></svg><svg viewBox="0 0 26 12"><rect x=".5" y=".5" width="22" height="11" rx="3" fill="none" stroke="currentColor"/><rect x="2" y="2" width="17" height="8" rx="1.6" fill="currentColor"/><path d="M24 4v4" stroke="currentColor"/></svg></span></div>
-      <div class="ph-hero"><img src="img/w1.webp" alt=""><div><small>Order ahead</small><b>Rueda Tacos</b></div></div>
+      <div class="ph-hero"><img width="800" height="800" src="img/w1.webp" alt=""><div><small>Order ahead</small><b>Rueda Tacos</b></div></div>
       <div class="pick"><b>Open now</b>Pickup today at Farmers Market, until 1 PM</div>
-      <ul><li><img src="img/w1.webp" alt=""><span><b>Al pastor</b><small>Pineapple, onion, salsa verde</small></span><em>$3.75</em><i>+</i></li>
-        <li><img src="img/w2.webp" alt=""><span><b>Carne asada</b><small>Steak, guacamole, cilantro</small></span><em>$4.25</em><i>+</i></li>
-        <li><img src="img/w4.webp" alt=""><span><b>Suadero</b><small>Brisket crisped on the plancha</small></span><em>$4.00</em><i>+</i></li>
-        <li><img src="img/w3.webp" alt=""><span><b>Birria quesataco</b><small>Sundays only</small></span><em>$4.50</em><i>+</i></li></ul>
+      <ul><li><img width="800" height="800" src="img/w1.webp" alt=""><span><b>Al pastor</b><small>Pineapple, onion, salsa verde</small></span><em>$3.75</em><i>+</i></li>
+        <li><img width="800" height="800" src="img/w2.webp" alt=""><span><b>Carne asada</b><small>Steak, guacamole, cilantro</small></span><em>$4.25</em><i>+</i></li>
+        <li><img width="800" height="800" src="img/w4.webp" alt=""><span><b>Suadero</b><small>Brisket crisped on the plancha</small></span><em>$4.00</em><i>+</i></li>
+        <li><img width="800" height="800" src="img/w3.webp" alt=""><span><b>Birria quesataco</b><small>Sundays only</small></span><em>$4.50</em><i>+</i></li></ul>
       <div class="bar"><span>View order · 3 items</span><span>$12.00</span></div>
     </div></div>
     <div><h2
@@ -422,7 +433,7 @@ button{font:inherit;border:0;background:none;cursor:pointer;color:inherit}
     <div class="txt"><p class="eb">Text club</p><h2 class="h2" id="h-family">Join the Rueda<br><em>familia!</em></h2>
       <p class="copy">Get the week's stops, new specials and the Sunday birria heads-up by text, before anyone else. Reply STOP any time.</p>
       <a class="pill red" href="#mail">Join the familia!</a></div>
-    <div><div class="fcar"><div class="ftrack" id="ftrack"><img src="img/suadero.webp" alt="Suadero crisping on the plancha" loading="lazy"><img src="img/w2.webp" alt="Carne asada tacos" loading="lazy"></div></div>
+    <div><div class="fcar"><div class="ftrack" id="ftrack"><img width="1800" height="1500" src="img/window.webp" alt="A customer taking an order from the truck window" loading="lazy"><img width="1200" height="1000" src="img/suadero.webp" alt="Suadero crisping on the plancha" loading="lazy"></div></div>
       <div class="fctl"><button class="arr" id="fp" aria-label="Previous photo"><span><svg><use href="#la"/></svg></span></button><button class="arr" id="fn" aria-label="Next photo"><span><svg><use href="#ra"/></svg></span></button><div class="dash" id="fdash"><i class="on"></i><i></i></div></div></div>
   </div>
 </section>
@@ -471,7 +482,7 @@ button{font:inherit;border:0;background:none;cursor:pointer;color:inherit}
   document.querySelectorAll(".dish").forEach(d => io.observe(d));
   // section rail
   const rail = [...document.querySelectorAll("#rail a")];
-  const so = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) rail.forEach(a => a.classList.toggle("on", a.getAttribute("href") === "#" + e.target.id)); }), { rootMargin: "-45% 0px -50% 0px" });
+  const so = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { rail.forEach(a => a.classList.toggle("on", a.getAttribute("href") === "#" + e.target.id)); document.getElementById("rail").classList.toggle("quiet", e.target.id === "eats"); } }), { rootMargin: "-45% 0px -50% 0px" });
   ["hero","ways","eats","stops","cater","grab","family"].forEach(id => so.observe(document.getElementById(id)));
   const railEl = document.getElementById("rail"); new IntersectionObserver(es => es.forEach(e => railEl.classList.toggle("off", e.isIntersecting)), { rootMargin: "0px 0px -10% 0px" }).observe(document.querySelector("footer"));
   // map pins
