@@ -37,11 +37,15 @@ button{font:inherit;border:0;background:none;cursor:pointer;color:inherit}
 
 /* header */
 .hd{position:fixed;top:0;left:0;right:0;z-index:50;height:var(--hh);background:#fff;box-shadow:0 2px 18px rgba(0,0,0,.08);transition:background .35s,box-shadow .35s}
-.hd.dark{background:transparent;box-shadow:none}.hd.dark .logo,.hd.dark .logo em,.hd.dark .logo svg,.hd.dark .nav a,.hd.dark .util{color:#fff}.hd.dark .burger i{background:#fff}.hd.dark .util::before{background:rgba(255,255,255,.5)}
+.hd.dark{background:transparent;box-shadow:none}.hd.dark .logo,.hd.dark .logo b,.hd.dark .logo i,.hd.dark .logo svg,.hd.dark .nav a,.hd.dark .util{color:#fff}.hd.dark .burger i{background:#fff}.hd.dark .util::before{background:rgba(255,255,255,.5)}
 .hd .in{height:100%;display:flex;align-items:center;gap:10px;padding:0 12px 0 4px}
 .burger{width:48px;height:48px;display:grid;place-content:center;gap:5px}
 .burger i{display:block;width:20px;height:1.5px;background:var(--ink)}
-.logo{display:flex;align-items:center;gap:6px;margin-right:auto;min-height:44px;font:500 17px/1 var(--serif);color:var(--ink);letter-spacing:-.2px}
+.logo{display:flex;align-items:center;gap:8px;margin-right:auto;min-height:44px;color:var(--ink)}
+.logo .wm{display:flex;flex-direction:column}
+.logo b{font:700 italic 25px/.8 var(--script);color:var(--red);letter-spacing:-.8px}
+.logo i{font:800 italic 8px/1 var(--sans);letter-spacing:3.4px;text-transform:uppercase;color:var(--ink);align-self:flex-end;margin:4px -3px 0 0}
+.logo .whl{will-change:transform}
 .logo svg{width:24px;height:24px;color:var(--red)}.logo em{font-style:normal;color:var(--red)}
 .nav,.hd .util{display:none}
 .hd .mob{height:44px;padding:0 20px}
@@ -223,7 +227,7 @@ button{font:inherit;border:0;background:none;cursor:pointer;color:inherit}
   .hd{top:0}
   .hd .in{padding:0 40px}
   .burger,.hd .mob{display:none}
-  .logo{font-size:26px;gap:10px}.logo svg{width:44px;height:44px}
+  .logo{gap:12px}.logo svg{width:46px;height:46px}.logo b{font-size:40px;letter-spacing:-1.2px}.logo i{font-size:11px;letter-spacing:5.2px;margin-top:6px}
   .nav{display:flex;gap:26px;margin-left:auto}
   .nav a{font:500 12px/1 var(--sans);letter-spacing:1px;text-transform:uppercase;color:var(--body);min-height:44px;display:flex;align-items:center}
   .nav a:hover{color:var(--red)}
@@ -301,11 +305,30 @@ button{font:inherit;border:0;background:none;cursor:pointer;color:inherit}
 #intro{position:fixed;inset:0;z-index:300;background:var(--red);color:#fff;display:grid;place-items:center;will-change:transform}
 #intro video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:none}
 #intro.clip video{display:block}#intro.clip .mark{display:none}
-#intro .mark{display:flex;align-items:center;gap:14px;font:500 40px/1 var(--serif);letter-spacing:-.5px}
+#intro .mark{display:flex;align-items:center;gap:16px}#intro .wm{display:flex;flex-direction:column}#intro .wm b{font:700 italic 54px/.8 var(--script);letter-spacing:-1.5px}#intro .wm i{font:800 italic 13px/1 var(--sans);letter-spacing:6px;text-transform:uppercase;align-self:flex-end;margin:8px -6px 0 0}
 #intro .mark svg{width:58px;height:58px}
 #intro .edge{position:absolute;left:0;top:calc(100% - 1px);width:100%;height:56px;color:var(--red);transform:scaleY(-1)}
-@media (min-width:1000px){#intro .mark{font-size:64px;gap:20px}#intro .mark svg{width:92px;height:92px}#intro .edge{height:90px}}
+@media (min-width:1000px){#intro .mark{gap:26px}#intro .wm b{font-size:96px;letter-spacing:-3px}#intro .wm i{font-size:20px;letter-spacing:10px;margin-top:12px}#intro .mark svg{width:120px;height:120px}#intro .edge{height:90px}}
 @media (prefers-reduced-motion:reduce){#intro{display:none}}
+.smoke{position:absolute;left:-6%;right:-6%;top:-4%;bottom:-4%;pointer-events:none;z-index:0}
+.smoke i{position:absolute;inset:0;background:url(img/smoke-1.webp) center/cover no-repeat;mix-blend-mode:multiply;opacity:.95;animation:drift 24s ease-in-out infinite alternate}
+.smoke i+i{background-image:url(img/smoke-2.webp);opacity:.55;animation-duration:33s;animation-direction:alternate-reverse}
+.smoke.low{top:auto;height:70%;-webkit-mask:linear-gradient(transparent,#000 55%);mask:linear-gradient(transparent,#000 55%)}.smoke.low i{background-image:url(img/smoke-2.webp);opacity:.45}
+@keyframes drift{from{transform:translate3d(-3%,5%,0) scale(1.06)}to{transform:translate3d(3%,-5%,0) scale(1.14)}}
+canvas.embers{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}
+.grab .in,.family .in{position:relative;z-index:2}.grab .torn{z-index:3}
+[data-rv]{opacity:0;transform:translateY(46px);transition:opacity .9s ease,transform 1.15s cubic-bezier(.2,.8,.2,1),clip-path 1.3s cubic-bezier(.7,0,.2,1);transition-delay:var(--d,0s)}
+[data-rv].on{opacity:1;transform:none}
+[data-rv=clip]{opacity:1;transform:scale(1.08);clip-path:inset(14% 10% 14% 10% round 18px)}
+[data-rv=clip].on{transform:none;clip-path:inset(0 0 0 0 round 14px)}
+[data-rv=pop]{transform:scale(.7) rotate(-24deg)}[data-rv=pop].on{transform:none;transition-timing-function:ease,cubic-bezier(.3,1.5,.5,1)}
+[data-rv=rise]{transform:translateY(120px) rotate(-6deg)}[data-rv=rise].on{transform:none}
+.dish .art img{transform:translate(var(--fx,-110px),80px) rotate(calc(var(--r,-6deg) - 18deg)) scale(1.16)!important;opacity:0;transition:transform 1.5s cubic-bezier(.2,1.12,.3,1),opacity .7s}
+.dish.flip .art img{--fx:110px}
+.dish.in .art img{transform:rotate(var(--r,-6deg))!important;opacity:1}
+.dish .t>*{opacity:0;transform:translateY(26px);transition:opacity .8s ease,transform 1s cubic-bezier(.2,.8,.2,1)}
+.dish.in .t>*{opacity:1;transform:none}.dish.in .t>:nth-child(1){transition-delay:.35s}.dish.in .t>:nth-child(2){transition-delay:.5s}.dish.in .t>:nth-child(3){transition-delay:.65s}
+@media (prefers-reduced-motion:reduce){.smoke i{animation:none}canvas.embers{display:none}[data-rv],.dish .t>*{opacity:1!important;transform:none!important;clip-path:none!important}.dish .art img{transform:rotate(var(--r,-6deg))!important;opacity:1}}
 </style></head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
@@ -318,7 +341,7 @@ button{font:inherit;border:0;background:none;cursor:pointer;color:inherit}
 
 <header class="hd" id="hd"><div class="in">
   <button class="burger" aria-label="Open menu"><i></i><i></i><i></i></button>
-  <a class="logo" href="#" aria-label="Rueda Tacos, home"><svg><use href="#wheel"/></svg>Rueda <em>Tacos</em></a>
+  <a class="logo" href="#" aria-label="Rueda Tacos, home"><svg class="whl"><use href="#wheel"/></svg><span class="wm"><b>Rueda</b><i>Tacos</i></span></a>
   <nav class="nav" aria-label="Main"><a href="#stops">Locations &amp; schedule</a><a href="#cater">Catering</a><a href="#family">Text club</a><a href="#grab">Order ahead</a></nav>
   <div class="util">Order ahead for pickup:<a class="pill red" href="#grab">Order now</a></div>
   <a class="pill red mob" href="#grab">Order now</a>
@@ -328,7 +351,7 @@ button{font:inherit;border:0;background:none;cursor:pointer;color:inherit}
   <a href="#hero" class="on"><span>Welcome</span></a><a href="#ways"><span>3 ways to Rueda</span></a><a href="#eats"><span>Rueda eats</span></a><a href="#stops"><span>Our stops</span></a><a href="#cater"><span>Catering</span></a><a href="#grab"><span>Grab &amp; go</span></a><a href="#family"><span>Text club</span></a>
 </nav>
 
-<div id="intro" aria-hidden="true"><video muted playsinline preload="auto"><source src="img/intro.mp4" type="video/mp4"></video><div class="mark"><svg><use href="#wheel"/></svg><span>Rueda Tacos</span></div><svg class="edge"><use href="#torn"/></svg></div>
+<div id="intro" aria-hidden="true"><video muted playsinline preload="auto"><source src="img/intro.mp4" type="video/mp4"></video><div class="mark"><svg><use href="#wheel"/></svg><span class="wm"><b>Rueda</b><i>Tacos</i></span></div><svg class="edge"><use href="#torn"/></svg></div>
 <main>
 <section class="hero" id="hero" aria-roledescription="carousel" aria-label="Featured">
   <div class="track" id="track">
@@ -423,6 +446,7 @@ button{font:inherit;border:0;background:none;cursor:pointer;color:inherit}
 
 <section class="grab" id="grab" aria-labelledby="h-grab">
   <svg class="torn top" style="color:#fff"><use href="#torn"/></svg>
+  <div class="smoke" aria-hidden="true"><i></i><i></i></div><canvas class="embers" aria-hidden="true"></canvas>
   <div class="in">
     <div class="phone" aria-hidden="true"><div class="scr">
       <div class="stbar"><b>9:41</b><i class="isl"></i><span><svg viewBox="0 0 18 12"><path d="M1 11h2V8H1zM5 11h2V6H5zM9 11h2V4H9zM13 11h2V1h-2z" fill="currentColor"/></svg><svg viewBox="0 0 26 12"><rect x=".5" y=".5" width="22" height="11" rx="3" fill="none" stroke="currentColor"/><rect x="2" y="2" width="17" height="8" rx="1.6" fill="currentColor"/><path d="M24 4v4" stroke="currentColor"/></svg></span></div>
@@ -442,6 +466,7 @@ button{font:inherit;border:0;background:none;cursor:pointer;color:inherit}
 </section>
 
 <section class="family" id="family" aria-labelledby="h-family">
+  <div class="smoke low" aria-hidden="true"><i></i></div><canvas class="embers" data-n="22" aria-hidden="true"></canvas>
   <div class="in">
     <div class="txt"><p class="eb">Text club</p><h2 class="h2" id="h-family">Join the Rueda<br><em>familia!</em></h2>
       <p class="copy">Get the week's stops, new specials and the Sunday birria heads-up by text, before anyone else. Reply STOP any time.</p>
@@ -492,15 +517,17 @@ button{font:inherit;border:0;background:none;cursor:pointer;color:inherit}
     let seen = false; try { seen = sessionStorage.getItem("rueda-intro") === "1"; sessionStorage.setItem("rueda-intro", "1"); } catch (e) {}
     if (seen) introEl.remove();
     else {
-      D = 1450;
+      D = 2050;
       const v = introEl.querySelector("video"), mark = introEl.querySelector(".mark");
       const wipe = delay => { const a = introEl.animate([{ transform: "none" }, { transform: "translateY(calc(-100% - 100px))" }], { duration: 900, delay, easing: "cubic-bezier(.7,0,.25,1)", fill: "forwards" }); a.onfinish = () => introEl.remove(); };
-      mark.animate([{ opacity: 0, transform: "translateY(14px)" }, { opacity: 1, transform: "none" }], { duration: 600, delay: 100, easing: "cubic-bezier(.2,.8,.2,1)", fill: "backwards" });
-      mark.querySelector("svg").animate([{ transform: "rotate(-120deg)" }, { transform: "rotate(0)" }], { duration: 1300, delay: 100, easing: "cubic-bezier(.2,.8,.2,1)", fill: "backwards" });
+      const whl = mark.querySelector("svg"), wm = mark.querySelector(".wm");
+      whl.animate([{ transform: "translateX(-60vw) rotate(-900deg)" }, { transform: "translateX(-60vw) rotate(-900deg)", offset: .05 }, { transform: "none" }], { duration: 1150, easing: "cubic-bezier(.15,.7,.25,1)", fill: "backwards" });
+      wm.animate([{ clipPath: "inset(0 100% 0 0)", transform: "translateX(-12px)" }, { clipPath: "inset(0 0 0 0)", transform: "none" }], { duration: 650, delay: 850, easing: "cubic-bezier(.6,0,.2,1)", fill: "backwards" });
+      whl.animate([{ transform: "none" }, { transform: "rotate(18deg)" }, { transform: "none" }], { duration: 500, delay: 1150, easing: "ease-out" });
       let clip = false;
       v.addEventListener("loadeddata", () => { if (clip) return; clip = true; introEl.classList.add("clip"); v.play().catch(() => {}); const nd = Math.round(v.duration * 1000) + 700, extra = nd - D; D = nd; [lock, food, ...lock.children].forEach(el => el.getAnimations().forEach(an => an.effect.updateTiming({ delay: an.effect.getTiming().delay + extra }))); clearTimeout(timer); timer = setTimeout(() => go(1), 8500 + D); }, { once: true });
       v.addEventListener("ended", () => wipe(0));
-      setTimeout(() => { if (!clip) { v.querySelector("source")?.remove(); wipe(0); } }, 900);
+      setTimeout(() => { if (!clip) { v.querySelector("source")?.remove(); wipe(0); } }, 1500);
     }
     const ease = "cubic-bezier(.2,.8,.2,1)", glide = "cubic-bezier(.65,0,.35,1)", desk = innerWidth >= 1000;
     const [h, para, pill] = [lock.querySelector("h1"), lock.querySelector("p"), lock.querySelector(".pill")];
@@ -515,6 +542,30 @@ button{font:inherit;border:0;background:none;cursor:pointer;color:inherit}
       food.animate([{ opacity: 0, filter: "blur(14px)", transform: "translateY(24px) rotate(2deg) scale(1.04)" }, { opacity: 1, filter: "blur(0)", transform: "rotate(-4deg)" }], { duration: 1100, delay: D + 1150, easing: glide, fill: "backwards" });
     }
   }
+  // logo wheel rolls with the page
+  const whl = document.querySelector(".hd .whl"); let rq = 0;
+  if (!reduce) addEventListener("scroll", () => { if (rq) return; rq = requestAnimationFrame(() => { whl.style.transform = `rotate(${scrollY * .3}deg)`; rq = 0; }); }, { passive: true });
+  // section reveals
+  if (!reduce) {
+    const groups = [["#ways .h2"], ["#ways .medal", "pop", .14], [".eats>.h2"], [".stops .eb,.stops .h2,.stops>.copy", "", .1], [".stopwrap"], [".cater .head>div", "", .15], [".cater .pics>img", "clip", .18], [".grab .phone", "rise"], [".grab .in>div:last-child>*", "", .12], [".family .txt>*", "", .1], [".family .fcar", "clip"], [".mail>*", "", .1]];
+    const rv = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add("on"); rv.unobserve(e.target); } }), { rootMargin: "0px 0px -12% 0px" });
+    groups.forEach(([sel, kind = "", step = 0]) => document.querySelectorAll(sel).forEach((el, k) => { el.dataset.rv = kind || "up"; el.style.setProperty("--d", (k * step) + "s"); rv.observe(el); }));
+  }
+  // embers drifting up through the smoke
+  if (!reduce) document.querySelectorAll("canvas.embers").forEach(cv => {
+    const ctx = cv.getContext("2d"), N = +(cv.dataset.n || 46); let W = 0, H = 0, live = false, P = [];
+    const size = () => { const r = cv.getBoundingClientRect(), d = Math.min(devicePixelRatio || 1, 2); W = r.width; H = r.height; cv.width = W * d; cv.height = H * d; ctx.setTransform(d, 0, 0, d, 0, 0); };
+    const spawn = (p, fresh) => { p.x = Math.random() * W; p.y = fresh ? Math.random() * H : H + 10; p.r = .8 + Math.random() * 2.4; p.v = .25 + Math.random() * .8; p.ph = Math.random() * 6.3; p.sw = .3 + Math.random() * .9; p.ash = Math.random() < .35; p.f = Math.random() * 6.3; return p; };
+    size(); addEventListener("resize", size); for (let k = 0; k < N; k++) P.push(spawn({}, true));
+    const tick = t => { if (!live) return; ctx.clearRect(0, 0, W, H);
+      for (const p of P) { p.y -= p.v; p.x += Math.sin(t / 900 + p.ph) * p.sw * .5; if (p.y < -10) spawn(p, false);
+        const fade = Math.min(1, p.y / (H * .35)), fl = .65 + .35 * Math.sin(t / 140 + p.f);
+        if (p.ash) { ctx.fillStyle = `rgba(110,114,115,${.35 * fade})`; ctx.fillRect(p.x, p.y, p.r * .9, p.r * .9); }
+        else { ctx.fillStyle = `rgba(212,33,44,${.12 * fade * fl})`; ctx.beginPath(); ctx.arc(p.x, p.y, p.r * 3.2, 0, 6.3); ctx.fill();
+               ctx.fillStyle = `rgba(232,72,52,${.9 * fade * fl})`; ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, 6.3); ctx.fill(); } }
+      requestAnimationFrame(tick); };
+    new IntersectionObserver(es => es.forEach(e => { const was = live; live = e.isIntersecting; if (live && !was) { size(); requestAnimationFrame(tick); } })).observe(cv);
+  });
   go(0); if (intro) { clearTimeout(timer); timer = setTimeout(() => go(1), 8500 + D); }
   // dishes slide in
   const io = new IntersectionObserver(es => es.forEach(e => e.isIntersecting && (e.target.classList.add("in"), io.unobserve(e.target))), { rootMargin: "0px 0px -15% 0px" });
