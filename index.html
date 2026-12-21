@@ -83,7 +83,7 @@ button{font:inherit;border:0;background:none;cursor:pointer;color:inherit}
 .slide.bw .pill{margin-top:22px}
 .tag{position:absolute;z-index:6;right:12px;top:calc(var(--hh) + 10px)}
 section[id],[id].sec,#grab,#cater,#stops,#eats,#family,#mail,#ways{scroll-margin-top:72px}
-@media (max-width:999px){body{padding-bottom:calc(72px + env(safe-area-inset-bottom))}.s1{padding-top:calc(var(--hh) + 52px)!important}.pill,.badge,.arr,input,button,.logo,.ft .soc a,.ft nav a,.ft .soc .ga{min-height:48px}.ft .soc .ga{line-height:48px}.ft .soc a{min-width:48px;display:inline-grid;place-items:center}.arr{min-width:48px}.dish .pill{height:48px}}
+@media (max-width:999px){body{padding-bottom:calc(72px + env(safe-area-inset-bottom))}.s1{padding-top:calc(var(--hh) + 34px)!important;padding-bottom:calc(118px + env(safe-area-inset-bottom))!important}.s1 .food{max-width:none!important;width:122%!important;margin:-6px -11% -26px!important}.pill,.badge,.arr,input,button,.logo,.ft .soc a,.ft nav a,.ft .soc .ga{min-height:48px}.ft .soc .ga{line-height:48px}.ft .soc a{min-width:48px;display:inline-grid;place-items:center}.arr{min-width:48px}.dish .pill{height:48px}}
 .ctrl{position:absolute;z-index:6;left:0;right:0;bottom:calc(84px + env(safe-area-inset-bottom));display:flex;align-items:center;justify-content:space-between;padding:0 16px;pointer-events:none}
 .ctrl>*{pointer-events:auto}
 .ctrl{justify-content:flex-end}.rgrp{display:flex;flex-direction:column;align-items:flex-end;gap:8px}
@@ -340,6 +340,13 @@ section[id],[id].sec,#grab,#cater,#stops,#eats,#family,#mail,#ways{scroll-margin
 .smoke{animation:breathe 26s ease-in-out infinite alternate}
 .smoke i{position:absolute;left:0;right:0;top:0;height:200%;background:url(img/smoke-rise.webp) 0 0/100% 50% repeat-y;mix-blend-mode:multiply;opacity:.55;animation:rise 90s linear infinite;will-change:transform}
 .smoke i+i{opacity:.28;transform:scaleX(-1);animation:rise2 140s linear infinite}
+@media (max-width:999px){
+  .smoke i{height:calc(100% + 752px);background:url(img/smoke-rise.webp) center 0/860px 752px repeat-y;opacity:.34;animation:rise-m 48s linear infinite}
+  .smoke i+i{opacity:.16;transform:scaleX(-1);animation:rise-m2 70s linear infinite}
+  .smoke.low i{opacity:.26}
+}
+@keyframes rise-m{to{transform:translateY(-752px)}}
+@keyframes rise-m2{from{transform:scaleX(-1)}to{transform:scaleX(-1) translateY(-752px)}}
 .smoke.low{top:auto;height:70%;-webkit-mask:linear-gradient(transparent,#000 55%);mask:linear-gradient(transparent,#000 55%)}.smoke.low i{opacity:.4}
 @keyframes rise{from{transform:translate3d(0,0,0)}to{transform:translate3d(0,-50%,0)}}
 @keyframes rise2{from{transform:scaleX(-1) translate3d(0,0,0)}to{transform:scaleX(-1) translate3d(0,-50%,0)}}
