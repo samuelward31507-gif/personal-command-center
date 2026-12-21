@@ -161,8 +161,21 @@ button{font:inherit;border:0;background:none;cursor:pointer;color:inherit}
 
 
 /* grab & go */
-.grab{position:relative;background:var(--mist);padding:90px 22px 100px;overflow:hidden}
-.grab .in{display:grid;gap:40px;justify-items:center}
+.grab{position:relative;background:var(--mist);height:420vh}
+.grab .pin{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;display:grid;place-items:center;padding:calc(var(--hh) + 10px) 22px 90px}
+.grab .phone{transform:scale(.6);transform-origin:50% 0;margin-bottom:-222px}
+.screens{position:relative;flex:1;min-height:0}
+.sc{position:absolute;inset:0;display:flex;flex-direction:column;opacity:0;transform:translateY(24px);transition:opacity .5s ease,transform .6s cubic-bezier(.2,.8,.2,1)}
+.sc.on{opacity:1;transform:none}
+.ph-top{padding:46px 16px 10px}.ph-top b{display:block;font:600 16px/1.1 var(--sans);color:var(--ink)}.ph-top small{font:500 9px/1 var(--sans);color:var(--meta);letter-spacing:.6px;text-transform:uppercase}
+.ph-map{display:block;width:calc(100% - 24px);margin:4px 12px 0;border-radius:12px}
+.ph-card{margin:10px 12px 0;padding:12px;border-radius:12px;background:var(--mist);font-family:var(--sans)}.ph-card small{font:600 8.5px/1 var(--sans);letter-spacing:1px;text-transform:uppercase;color:#1F8A4C}.ph-card b{display:block;font:600 14px/1.2 var(--sans);color:var(--ink);margin-top:4px}.ph-card span{display:block;font:500 10px/1.3 var(--sans);color:var(--meta);margin-top:2px}.ph-card i{display:inline-block;margin-top:9px;font:600 9px/1 var(--sans);letter-spacing:.8px;text-transform:uppercase;font-style:normal;color:var(--red)}
+.ph-time{margin:12px 12px 0;padding:10px 12px;border-radius:10px;border:1px solid #E3E8E8;display:flex;justify-content:space-between;align-items:center;font-family:var(--sans)}.ph-time small{font:500 10px/1 var(--sans);color:var(--meta)}.ph-time b{font:600 12px/1 var(--sans);color:var(--ink)}
+.ph-done{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:0 22px;font-family:var(--sans)}.ph-done svg{width:64px;height:64px}.ph-done b{font:600 17px/1.2 var(--sans);color:var(--ink);margin-top:16px}.ph-done span{font:500 11px/1.4 var(--sans);color:var(--meta);margin-top:6px}
+.gtxt{text-align:center}.steps{display:grid}.steps .st{grid-area:1/1;opacity:0;transform:translateY(26px);transition:opacity .5s ease,transform .7s cubic-bezier(.2,.8,.2,1);pointer-events:none}.steps .st.on{opacity:1;transform:none;pointer-events:auto}
+.gprog{display:none}
+.gprog circle{fill:#fff;stroke:#A9AEAE;stroke-width:1.5;stroke-dasharray:1.5 2.5;transition:.3s}.gprog circle.on{stroke:var(--red);stroke-dasharray:none;fill:#fff}
+.grab .in{display:grid;gap:18px;justify-items:center;position:relative;z-index:2}
 .phone{width:270px;height:556px;border-radius:48px;background:#1D1D1D;padding:10px;position:relative;box-shadow:0 0 0 2px #D4212C,0 40px 70px -30px rgba(0,0,0,.45)}
 .phone::after{content:"";position:absolute;right:-4px;top:140px;width:3px;height:70px;border-radius:2px;background:#2a2a2a}
 .scr{height:100%;border-radius:38px;background:#fff;overflow:hidden;display:flex;flex-direction:column;font-family:var(--sans);position:relative}
@@ -186,7 +199,7 @@ button{font:inherit;border:0;background:none;cursor:pointer;color:inherit}
 
 .grab .h2{font-size:40px}.grab .h2 em{display:block}
 .grab .copy{margin-top:14px;max-width:34ch}
-.grab .btns{display:grid;gap:10px;margin-top:24px}
+.grab .btns{display:flex;gap:10px;margin-top:18px;justify-content:center}.grab .badge{width:auto;height:52px;padding:0 16px}
 
 /* family (their franchise block) */
 .family{position:relative;padding:80px 0 70px;overflow:hidden}
@@ -253,7 +266,16 @@ button{font:inherit;border:0;background:none;cursor:pointer;color:inherit}
   .torn{height:44px}
   .rail{display:flex;position:fixed;z-index:40;left:36px;top:50%;transform:translateY(-50%);flex-direction:column;align-items:center;gap:4px;transition:opacity .4s}
   .rail.off{opacity:0;pointer-events:none}
-  .rail::before{content:"";position:absolute;top:22px;bottom:22px;left:50%;border-left:1.5px dotted #A9AEAE}
+  .rail{padding:10px 6px;background:#fff;border-radius:12px;box-shadow:0 1px 3px rgba(0,0,0,.06)}
+  .rail::before{content:"";position:absolute;left:6px;top:10px;width:44px;height:332px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='44' height='332' viewBox='0 0 44 332'%3E%3Cpath d='M17 8 Q11 16 17 22 Q29.5 46.0 26 70 Q14.0 94.0 18 118 Q30.5 142.0 27 166 Q15.0 190.0 19 214 Q30.5 238.0 26 262 Q15.0 286.0 20 310 Q26 318 20 324' fill='none' stroke='%23A9AEAE' stroke-width='1.5' stroke-dasharray='1.5 4' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat}
+  .rail a:nth-of-type(1){transform:translateX(-5px)}
+  .rail a:nth-of-type(2){transform:translateX(4px)}
+  .rail a:nth-of-type(3){transform:translateX(-4px)}
+  .rail a:nth-of-type(4){transform:translateX(5px)}
+  .rail a:nth-of-type(5){transform:translateX(-3px)}
+  .rail a:nth-of-type(6){transform:translateX(4px)}
+  .rail a:nth-of-type(7){transform:translateX(-2px)}
+
   .rail a{position:relative;width:44px;height:44px;display:grid;place-items:center}
   .rail a::before{content:"";position:absolute;left:12px;top:12px;width:20px;height:20px;border-radius:50%;background:#fff;border:1.5px dotted #A9AEAE;box-sizing:border-box;transition:transform .3s}
   .rail a::after{content:"";position:relative;width:4px;height:4px;border-radius:50%;background:#A9AEAE}
@@ -285,8 +307,9 @@ button{font:inherit;border:0;background:none;cursor:pointer;color:inherit}
   .cater .pics{max-width:1000px;margin:40px auto 0;padding:0 0;grid-template-columns:1fr 1.35fr}
   .cater .pics>img:first-child{border-radius:14px 0 0 14px}.cater .pics>img:nth-child(2){border-radius:0 14px 14px 0}
   .cater .pics>img{height:520px}
-  .grab{padding:150px 40px 160px}
-  .grab .in{grid-template-columns:auto 380px;gap:60px;justify-content:center;align-items:center;justify-items:start}
+  .grab .pin{padding:var(--hh) 40px 0}.grab .phone{transform:none;margin:0}.gtxt{text-align:left}.grab .btns{display:grid;justify-content:start;margin-top:28px}.grab .badge{width:240px;height:58px;padding:0 20px}
+  .gprog{display:block;position:absolute;right:max(30px,calc((100vw - 1180px)/2));top:50%;width:30px;height:150px;transform:translateY(-50%)}
+  .grab .in{grid-template-columns:auto 380px;gap:80px;justify-content:center;align-items:center;justify-items:start;width:100%}
   .grab .h2{font-size:48px}
   .family{padding:130px 0 120px}
   .family .in{display:grid;grid-template-columns:400px minmax(0,1fr);gap:60px;align-items:center;padding-left:max(200px,calc((100vw - 1280px)/2 + 40px))}
@@ -311,6 +334,7 @@ button{font:inherit;border:0;background:none;cursor:pointer;color:inherit}
 @media (min-width:1000px){#intro .mark{gap:26px}#intro .wm b{font-size:96px;letter-spacing:-3px}#intro .wm i{font-size:20px;letter-spacing:10px;margin-top:12px}#intro .mark svg{width:120px;height:120px}#intro .edge{height:90px}}
 @media (prefers-reduced-motion:reduce){#intro{display:none}}
 .smoke{position:absolute;left:-6%;right:-6%;top:-4%;bottom:-4%;pointer-events:none;z-index:0}
+.grab .smoke{top:-30%;bottom:-30%;transform:translateY(calc(var(--p,0) * -22%))}
 .smoke i{position:absolute;inset:0;background:url(img/smoke-1.webp) center/cover no-repeat;mix-blend-mode:multiply;opacity:.95;animation:drift 24s ease-in-out infinite alternate}
 .smoke i+i{background-image:url(img/smoke-2.webp);opacity:.55;animation-duration:33s;animation-direction:alternate-reverse}
 .smoke.low{top:auto;height:70%;-webkit-mask:linear-gradient(transparent,#000 55%);mask:linear-gradient(transparent,#000 55%)}.smoke.low i{background-image:url(img/smoke-2.webp);opacity:.45}
@@ -446,21 +470,36 @@ canvas.embers{position:absolute;inset:0;width:100%;height:100%;pointer-events:no
 
 <section class="grab" id="grab" aria-labelledby="h-grab">
   <svg class="torn top" style="color:#fff"><use href="#torn"/></svg>
+  <div class="pin">
   <div class="smoke" aria-hidden="true"><i></i><i></i></div><canvas class="embers" aria-hidden="true"></canvas>
   <div class="in">
     <div class="phone" aria-hidden="true"><div class="scr">
       <div class="stbar"><b>9:41</b><i class="isl"></i><span><svg viewBox="0 0 18 12"><path d="M1 11h2V8H1zM5 11h2V6H5zM9 11h2V4H9zM13 11h2V1h-2z" fill="currentColor"/></svg><svg viewBox="0 0 26 12"><rect x=".5" y=".5" width="22" height="11" rx="3" fill="none" stroke="currentColor"/><rect x="2" y="2" width="17" height="8" rx="1.6" fill="currentColor"/><path d="M24 4v4" stroke="currentColor"/></svg></span></div>
-      <div class="ph-hero"><img width="800" height="800" src="img/w1.webp" alt=""><div><small>Order ahead</small><b>Rueda Tacos</b></div></div>
+      <div class="screens">
+      <div class="sc on"><div class="ph-hero"><img width="800" height="800" src="img/w1.webp" alt=""><div><small>Order ahead</small><b>Rueda Tacos</b></div></div>
       <div class="pick"><b>Open now</b>Pickup today at Farmers Market, until 1 PM</div>
       <ul><li><img width="800" height="800" src="img/w1.webp" alt=""><span><b>Al pastor</b><small>Pineapple, onion, salsa verde</small></span><em>$3.75</em><i>+</i></li>
         <li><img width="800" height="800" src="img/w2.webp" alt=""><span><b>Carne asada</b><small>Steak, guacamole, cilantro</small></span><em>$4.25</em><i>+</i></li>
         <li><img width="800" height="800" src="img/w4.webp" alt=""><span><b>Suadero</b><small>Brisket crisped on the plancha</small></span><em>$4.00</em><i>+</i></li>
         <li><img width="800" height="800" src="img/w3.webp" alt=""><span><b>Birria quesataco</b><small>Sundays only</small></span><em>$4.50</em><i>+</i></li></ul>
-      <div class="bar"><span>View order · 3 items</span><span>$12.00</span></div>
-    </div></div>
-    <div><h2
- class="h2" id="h-grab"><em>Grab</em> &amp; go!</h2><p class="copy">Order ahead, then walk up to the window and grab your food. No line. <span class="sample">Sample prices</span></p>
+      <div class="bar"><span>View order · 3 items</span><span>$12.00</span></div></div>
+      <div class="sc"><div class="ph-top"><b>Today's stop</b><small>Rueda Tacos</small></div>
+        <svg class="ph-map" viewBox="0 0 250 230" aria-hidden="true"><rect width="250" height="230" fill="#EEF1F1"/><path d="M0 70h250M0 160h250M60 0v230M170 0v230M0 230L250 20" stroke="#fff" stroke-width="10"/><rect x="74" y="84" width="82" height="62" rx="6" fill="#DCE8D9"/><rect x="184" y="174" width="56" height="44" rx="6" fill="#DCE8D9"/><circle cx="118" cy="112" r="26" fill="rgba(212,33,44,.14)"/><path d="M118 92c-9 0-16 7-16 16 0 12 16 26 16 26s16-14 16-26c0-9-7-16-16-16z" fill="#D4212C"/><circle cx="118" cy="108" r="5" fill="#fff"/></svg>
+        <div class="ph-card"><small>Parked now</small><b>Farmers Market</b><span>8 AM – 1 PM · Civic Center Lot</span><i>Directions</i></div></div>
+      <div class="sc"><div class="ph-top"><b>Your order</b><small>Pickup at the window</small></div>
+        <ul><li><img width="800" height="800" src="img/w1.webp" alt=""><span><b>Al pastor</b><small>x1</small></span><em>$3.75</em></li><li><img width="800" height="800" src="img/w2.webp" alt=""><span><b>Carne asada</b><small>x1</small></span><em>$4.25</em></li><li><img width="800" height="800" src="img/w4.webp" alt=""><span><b>Suadero</b><small>x1</small></span><em>$4.00</em></li></ul>
+        <div class="ph-time"><small>Pickup time</small><b>12:15 PM</b></div>
+        <div class="bar"><span>Pay &amp; order</span><span>$12.00</span></div></div>
+      <div class="sc"><div class="ph-done"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="30" fill="#D4212C"/><path d="M19 33l9 9 18-19" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg><b>Your order is ready!</b><span>Order #42 · walk up to the window and grab it.</span></div>
+        <div class="bar"><span>Got it</span><span>12:15</span></div></div>
+    </div></div></div>
+    <div class="gtxt"><div class="steps"><div class="st on"><h2 class="h2" id="h-grab"><em>Grab</em> &amp; go!</h2><p class="copy">Order ahead, then walk up to the window and grab your food. No line. <span class="sample">Sample prices</span></p></div>
+<div class="st"><h2 class="h2">Find <em>today's stop</em></h2><p class="copy">See where the truck is parked today, with hours for every stop this week.</p></div>
+<div class="st"><h2 class="h2">Order <em>ahead</em></h2><p class="copy">Pick your tacos, pay on your phone and choose a pickup time that works.</p></div>
+<div class="st"><h2 class="h2">Skip <em>the line</em></h2><p class="copy">We text you when it's ready. Walk up to the window and grab it.</p></div></div>
       <div class="btns"><a class="badge" href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M5 8h14l-1 13H6z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg><span><small>Order online</small><b>Order ahead</b></span></a><a class="badge" href="sms:+15555550148"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z"/></svg><span><small>Or send a</small><b>Text order</b></span></a></div></div>
+    <svg class="gprog" viewBox="0 0 30 150" aria-hidden="true"><path d="M15 10C3 28 27 42 15 60S3 92 15 110 27 132 15 146" fill="none" stroke="#A9AEAE" stroke-width="1.5" stroke-dasharray="1.5 4" stroke-linecap="round"/><circle cx="15" cy="10" r="6"/><circle cx="15" cy="56" r="6"/><circle cx="15" cy="102" r="6"/><circle cx="15" cy="146" r="6"/></svg>
+  </div>
   </div>
   <svg class="torn" style="color:#fff"><use href="#torn"/></svg>
 </section>
@@ -547,7 +586,7 @@ canvas.embers{position:absolute;inset:0;width:100%;height:100%;pointer-events:no
   if (!reduce) addEventListener("scroll", () => { if (rq) return; rq = requestAnimationFrame(() => { whl.style.transform = `rotate(${scrollY * .3}deg)`; rq = 0; }); }, { passive: true });
   // section reveals
   if (!reduce) {
-    const groups = [["#ways .h2"], ["#ways .medal", "pop", .14], [".eats>.h2"], [".stops .eb,.stops .h2,.stops>.copy", "", .1], [".stopwrap"], [".cater .head>div", "", .15], [".cater .pics>img", "clip", .18], [".grab .phone", "rise"], [".grab .in>div:last-child>*", "", .12], [".family .txt>*", "", .1], [".family .fcar", "clip"], [".mail>*", "", .1]];
+    const groups = [["#ways .h2"], ["#ways .medal", "pop", .14], [".eats>.h2"], [".stops .eb,.stops .h2,.stops>.copy", "", .1], [".stopwrap"], [".cater .head>div", "", .15], [".cater .pics>img", "clip", .18], [".grab .gtxt", "", 0], [".family .txt>*", "", .1], [".family .fcar", "clip"], [".mail>*", "", .1]];
     const rv = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add("on"); rv.unobserve(e.target); } }), { rootMargin: "0px 0px -12% 0px" });
     groups.forEach(([sel, kind = "", step = 0]) => document.querySelectorAll(sel).forEach((el, k) => { el.dataset.rv = kind || "up"; el.style.setProperty("--d", (k * step) + "s"); rv.observe(el); }));
   }
@@ -566,6 +605,13 @@ canvas.embers{position:absolute;inset:0;width:100%;height:100%;pointer-events:no
       requestAnimationFrame(tick); };
     new IntersectionObserver(es => es.forEach(e => { const was = live; live = e.isIntersecting; if (live && !was) { size(); requestAnimationFrame(tick); } })).observe(cv);
   });
+  // pinned grab & go story + smoke descent
+  const grab = document.getElementById("grab"), sts = [...grab.querySelectorAll(".st")], scs = [...grab.querySelectorAll(".sc")], dots = [...grab.querySelectorAll(".gprog circle")];
+  let gi = -1, gq = 0;
+  const gupd = () => { gq = 0; const r = grab.getBoundingClientRect(), span = grab.offsetHeight - innerHeight, p = Math.min(1, Math.max(0, -r.top / span));
+    grab.style.setProperty("--p", p.toFixed(3)); const k = Math.min(3, Math.floor(p * 4 + .0001));
+    if (k !== gi) { gi = k; [sts, scs, dots].forEach(list => list.forEach((el, j) => el.classList.toggle("on", j === k))); } };
+  addEventListener("scroll", () => { if (!gq) gq = requestAnimationFrame(gupd); }, { passive: true }); gupd();
   go(0); if (intro) { clearTimeout(timer); timer = setTimeout(() => go(1), 8500 + D); }
   // dishes slide in
   const io = new IntersectionObserver(es => es.forEach(e => e.isIntersecting && (e.target.classList.add("in"), io.unobserve(e.target))), { rootMargin: "0px 0px -15% 0px" });
