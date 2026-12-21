@@ -12,16 +12,17 @@
   --serif:"Gelasio",Georgia,serif;--sans:"Montserrat",system-ui,sans-serif;--script:"Lora",Georgia,serif;--hh:64px}
 *{box-sizing:border-box;margin:0;padding:0}
 html{scroll-behavior:smooth;scroll-padding-top:var(--hh)}
-body{font:16px/1.4 var(--serif);color:var(--body);background:#fff;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+html,body{overflow-x:clip}
+body{font:16px/1.4 var(--serif);color:var(--body);background:#fff;-webkit-font-smoothing:antialiased}
 a{color:inherit;text-decoration:none}img,video,svg{display:block}
 button{font:inherit;border:0;background:none;cursor:pointer;color:inherit}
 :focus-visible{outline:3px solid var(--red);outline-offset:3px}
-.h2{font:600 36px/.95 var(--serif);text-transform:uppercase;color:var(--ink);letter-spacing:.3px}
+.h2{font:500 36px/.95 var(--serif);text-transform:uppercase;color:var(--ink);letter-spacing:.3px}
 .h2 em{font-style:normal;color:var(--red)}
 .eb{font:500 11px/1.5 var(--sans);letter-spacing:1.2px;text-transform:uppercase;color:var(--body)}
 .eb em{font-style:normal;color:var(--red)}
-.h3{font:500 22px/1.1 var(--serif);color:var(--ink)}
-.copy{font:400 15px/1.35 var(--serif);color:var(--body)}
+.h3{font:500 24px/1 var(--serif);letter-spacing:-.5px;color:var(--ink)}
+.copy{font:400 16px/1.45 var(--serif);color:var(--body)}
 .pill{display:inline-flex;align-items:center;justify-content:center;height:56px;padding:0 36px;border-radius:30px;font:500 12px/1 var(--sans);letter-spacing:1px;text-transform:uppercase;transition:background .2s,color .2s,border-color .2s;white-space:nowrap}
 .pill.red{background:var(--red);color:#fff}.pill.red:hover{background:var(--red-h)}
 .pill.out{background:#fff;color:var(--red);border:1px solid #D6D6D6}.pill.out:hover{border-color:var(--red)}
@@ -29,11 +30,12 @@ button{font:inherit;border:0;background:none;cursor:pointer;color:inherit}
 .pill.black small{font:500 9px/1 var(--sans);letter-spacing:.8px;text-transform:uppercase;opacity:.75}.pill.black b{font:600 16px/1 var(--sans)}
 .pill.s{height:44px;padding:0 24px;font-size:11px}
 .sample{display:inline-block;font:600 9px/1 var(--sans);letter-spacing:1px;text-transform:uppercase;color:var(--meta);border:1px solid #DADADA;border-radius:20px;padding:5px 8px;vertical-align:middle;background:#fff}
-.torn{display:block;width:100%;height:28px;position:absolute;left:0;bottom:-1px;z-index:5;pointer-events:none}
+.torn{display:block;width:100%;height:22px;position:absolute;left:0;bottom:-1px;z-index:5;pointer-events:none}
 .torn.top{top:-1px;bottom:auto;transform:scaleY(-1)}
 
 /* header */
-.hd{position:fixed;top:0;left:0;right:0;z-index:50;height:var(--hh);background:#fff;box-shadow:0 2px 18px rgba(0,0,0,.08)}
+.hd{position:fixed;top:0;left:0;right:0;z-index:50;height:var(--hh);background:#fff;box-shadow:0 2px 18px rgba(0,0,0,.08);transition:background .35s,box-shadow .35s}
+.hd.dark{background:transparent;box-shadow:none}.hd.dark .logo,.hd.dark .logo em,.hd.dark .logo svg,.hd.dark .nav a,.hd.dark .util{color:#fff}.hd.dark .burger i{background:#fff}.hd.dark .util::before{background:rgba(255,255,255,.5)}
 .hd .in{height:100%;display:flex;align-items:center;gap:10px;padding:0 12px 0 4px}
 .burger{width:48px;height:48px;display:grid;place-content:center;gap:5px}
 .burger i{display:block;width:20px;height:1.5px;background:var(--ink)}
@@ -60,17 +62,17 @@ button{font:inherit;border:0;background:none;cursor:pointer;color:inherit}
 .slide .c{position:absolute;inset:0;z-index:2;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:0 22px}
 .slide.photo .c{color:#fff}
 .slide.photo .eyebrow{font:700 17px/1.17 var(--sans);text-transform:uppercase}
-.slide.photo h2{font:600 34px/.95 var(--serif);text-transform:uppercase;margin-top:10px}
+.slide.photo h2{font:500 34px/.95 var(--serif);text-transform:uppercase;margin-top:10px}
 .slide.photo h2.script{font:700 italic 54px/1 var(--script);text-transform:none;letter-spacing:-1px}
 .slide.photo p{font:400 15px/1.4 var(--sans);max-width:34ch;margin-top:12px}
 .pills{display:grid;gap:10px;margin-top:22px;width:min(300px,100%)}
 .pill.white{background:#fff;color:var(--red)}
 .slide.bw img{filter:grayscale(1) contrast(1.05)}
-.slide.bw::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(255,255,255,.96) 0%,rgba(255,255,255,.75) 38%,rgba(255,255,255,0) 70%)}
+.slide.bw::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(255,255,255,.96) 0%,rgba(255,255,255,.85) 28%,rgba(255,255,255,0) 56%)}
 .slide.bw .c{justify-content:flex-start;padding-top:calc(var(--hh) + 50px)}
 .slide.bw .pill{margin-top:22px}
 .tag{position:absolute;z-index:6;right:12px;top:calc(var(--hh) + 12px)}
-.ctrl{position:absolute;z-index:6;left:0;right:0;bottom:30px;display:flex;align-items:center;justify-content:space-between;padding:0 16px;pointer-events:none}
+.ctrl{position:absolute;z-index:6;left:0;right:0;bottom:calc(84px + env(safe-area-inset-bottom));display:flex;align-items:center;justify-content:space-between;padding:0 16px;pointer-events:none}
 .ctrl>*{pointer-events:auto}
 .ctrl{justify-content:flex-end}.rgrp{display:flex;flex-direction:column;align-items:flex-end;gap:8px}
 .arrows{display:flex;align-items:center}
@@ -97,33 +99,36 @@ button{font:inherit;border:0;background:none;cursor:pointer;color:inherit}
 .ring{width:250px;height:250px;border-radius:50%;border:5px solid #EFEFEF;display:grid;place-items:center;position:relative;background:#fff}
 .ring::before{content:"";position:absolute;inset:12px;border-radius:50%;border:1px solid var(--red)}
 .ring svg{width:160px;height:160px;position:relative}
-.medal .pill{margin-top:28px;height:44px;padding:0 26px;font-size:11px}
+.medal .pill{margin-top:28px;height:44px;min-width:220px;padding:0 26px;font-size:12px}
 
 /* eats */
-.eats{position:relative;padding:60px 0 0;overflow:hidden;background:#fff}
+.eats{position:relative;padding:60px 0 40px;overflow:hidden;background:#fff}
 .eats .outline{display:none}
 .eats>.h2{padding:0 22px}
 .dish{position:relative;padding:30px 22px 50px}
 .dish.marb{background:url(img/marble.webp) center/cover}
-.dish .art{display:grid;place-items:center;position:relative}
+.dish .art{display:grid;place-items:center;position:relative;z-index:2}
+.dish .t{position:relative;z-index:2}
 .dish .art img{width:min(88vw,520px);filter:drop-shadow(0 26px 30px rgba(0,0,0,.22));transform:rotate(var(--r,-6deg)) translateY(26px);opacity:0;transition:transform 1.2s cubic-bezier(.2,.8,.2,1),opacity 1s}
 .dish.in .art img{transform:rotate(var(--r,-6deg));opacity:1}
 .bowls{position:relative;width:min(80vw,420px);aspect-ratio:1}
-.bowls img{position:absolute;width:52%!important;filter:drop-shadow(0 18px 22px rgba(0,0,0,.25))}
+.dish .art img.tile{width:min(78vw,420px);border-radius:14px;border:10px solid #fff;filter:none;box-shadow:0 30px 50px -22px rgba(0,0,0,.4)}
+.dish.marb{-webkit-mask:linear-gradient(#000 85%,transparent);mask:linear-gradient(#000 85%,transparent)}
+.bowls img{position:absolute;width:min(52%,218px)!important;filter:drop-shadow(0 18px 22px rgba(0,0,0,.25))}
 .bowls img:nth-child(1){left:30%;top:0}.bowls img:nth-child(2){left:2%;top:30%}.bowls img:nth-child(3){left:44%;top:46%}
 .dish .t{max-width:420px;margin:26px auto 0}
 .dish .t p{margin-top:14px}
 .dish .pill{margin-top:22px;height:44px;padding:0 26px;font-size:11px}
 
 /* blurred divider */
-.blurdiv{height:46vw;max-height:620px;min-height:260px;background:url(img/div-blur.webp) center/cover no-repeat}
+
 
 /* stops map (their origins chart) */
 .stops{padding:30px 22px 70px;text-align:center}
 .stops .h2{margin-top:10px}
 .stops .copy{max-width:46ch;margin:12px auto 0}
 .chart{position:relative;max-width:860px;margin:30px auto 0;background:#fff;padding:10px;box-shadow:0 2px 10px rgba(0,0,0,.12),0 20px 40px -20px rgba(0,0,0,.25);transform:rotate(-.8deg)}
-.chart .frame{position:relative;border:1px solid #9AA0A0;outline:3px double #9AA0A0;outline-offset:-7px}
+.chart .frame{position:relative;border:1px solid #C9CFCF}
 .chart svg.map{width:100%;height:auto}
 .mpin{position:absolute;width:44px;height:52px;margin:-48px 0 0 -22px;display:grid;place-items:start center;color:var(--red);transition:transform .25s}
 .mpin svg{width:26px;height:34px;filter:drop-shadow(0 2px 3px rgba(0,0,0,.3))}
@@ -132,43 +137,51 @@ button{font:inherit;border:0;background:none;cursor:pointer;color:inherit}
 .mcards{position:relative;max-width:420px;margin:24px auto 0;min-height:170px}
 .mcard{position:absolute;inset:0;background:#fff;border-radius:16px;box-shadow:0 10px 30px -10px rgba(0,0,0,.2);padding:20px;text-align:left;opacity:0;transform:translateY(10px);transition:opacity .35s,transform .35s;pointer-events:none}
 .mcard.on{opacity:1;transform:none;pointer-events:auto}
-.mcard h3{font:600 24px/1 var(--serif);text-transform:uppercase;color:var(--ink);margin-top:6px}
+.mcard h3{font:500 24px/1 var(--serif);text-transform:uppercase;color:var(--ink);margin-top:6px}
 .mcard p{margin-top:8px}.mcard .pill{margin-top:14px}
 
 /* cater */
 .cater{padding:30px 0 60px}
 .cater .head{padding:0 22px;display:grid;gap:20px}
 .cater .h2{margin-top:8px}.cater .h2 .l2{display:block}
-.cater .pics{position:relative;display:grid;grid-template-columns:1fr 1.35fr;gap:6px;margin:36px 14px 0}
-.cater .pics>img:not(.pop){width:100%;height:260px;object-fit:cover}
-.cater .pics>img:first-child{border-radius:14px 0 0 14px;filter:grayscale(1)}
-.cater .pics>img:nth-child(2){border-radius:0 14px 14px 0}
-.cater .pop{position:absolute;right:-26px;top:46%;width:120px;filter:drop-shadow(0 14px 16px rgba(0,0,0,.3))}
+.cater .pics{position:relative;display:grid;grid-template-columns:1fr;gap:6px;margin:36px 14px 0}
+.cater .pics>img{width:100%;height:240px;object-fit:cover}
+.cater .pics>img:first-child{border-radius:14px 14px 0 0;filter:grayscale(1)}
+.cater .pics>img:nth-child(2){border-radius:0 0 14px 14px}
+
 
 /* grab & go */
 .grab{position:relative;background:var(--mist);padding:90px 22px 100px;overflow:hidden}
 .grab .in{display:grid;gap:40px;justify-items:center}
-.phone{width:250px;height:500px;border:7px solid var(--red);border-radius:40px;background:#fff;position:relative;padding:34px 14px 14px;box-shadow:0 30px 60px -30px rgba(0,0,0,.35)}
-.phone::before{content:"";position:absolute;top:10px;left:50%;width:70px;height:16px;margin-left:-35px;border-radius:10px;background:var(--red)}
-.phone::after{content:"";position:absolute;left:-11px;top:110px;width:4px;height:50px;border-radius:3px;background:var(--red);box-shadow:0 66px 0 var(--red)}
-.app{height:100%;display:flex;flex-direction:column;font-family:var(--sans)}
-.app .top{display:flex;align-items:center;gap:6px;font:500 14px/1 var(--serif);color:var(--ink)}.app .top svg{width:18px;height:18px;color:var(--red)}
-.app .pick{margin-top:12px;background:var(--mist);border-radius:10px;padding:10px;font:500 10px/1.35 var(--sans);color:var(--ink)}
-.app .pick b{display:block;font-size:9px;letter-spacing:1px;text-transform:uppercase;color:#1F8A4C;margin-bottom:3px}
-.app ul{list-style:none;margin-top:10px}
-.app li{display:grid;grid-template-columns:38px 1fr auto;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid #EEF1F1}
-.app li img{width:38px;height:38px;border-radius:50%;object-fit:cover}
-.app li b{display:block;font:600 11px/1.2 var(--sans);color:var(--ink)}.app li small{font:500 10px/1 var(--sans);color:var(--meta)}
-.app li i{width:24px;height:24px;border-radius:50%;border:1px solid var(--red);color:var(--red);display:grid;place-items:center;font-style:normal;font-weight:600}
-.app .bar{margin-top:auto;height:42px;border-radius:21px;background:var(--red);color:#fff;display:flex;align-items:center;justify-content:space-between;padding:0 16px;font:600 10px/1 var(--sans);letter-spacing:1px;text-transform:uppercase}
-.grab .h2{font-size:44px}.grab .h2 em{display:block}
+.phone{width:270px;height:556px;border-radius:48px;background:#1D1D1D;padding:10px;position:relative;box-shadow:0 0 0 2px #D4212C,0 40px 70px -30px rgba(0,0,0,.45)}
+.phone::after{content:"";position:absolute;right:-4px;top:140px;width:3px;height:70px;border-radius:2px;background:#2a2a2a}
+.scr{height:100%;border-radius:38px;background:#fff;overflow:hidden;display:flex;flex-direction:column;font-family:var(--sans);position:relative}
+.stbar{position:absolute;z-index:2;top:0;left:0;right:0;height:40px;display:flex;align-items:center;justify-content:space-between;padding:0 24px;color:#fff}
+.stbar b{font:600 13px/1 -apple-system,var(--sans)}.stbar span{display:flex;gap:5px}.stbar svg{height:11px;width:auto}
+.isl{position:absolute;left:50%;top:10px;width:84px;height:24px;margin-left:-42px;border-radius:14px;background:#000}
+.ph-hero{position:relative;height:150px;flex:none}.ph-hero img{width:100%;height:100%;object-fit:cover}
+.ph-hero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.45),rgba(0,0,0,0) 40%,rgba(0,0,0,.6))}
+.ph-hero div{position:absolute;z-index:1;left:16px;bottom:12px;color:#fff}.ph-hero small{display:block;font:600 9px/1 var(--sans);letter-spacing:1px;text-transform:uppercase;opacity:.85}.ph-hero b{font:500 22px/1.1 var(--serif)}
+.scr .pick{margin:10px 12px 0;background:var(--mist);border-radius:10px;padding:9px 10px;font:500 10px/1.35 var(--sans);color:var(--ink)}
+.scr .pick b{display:block;font-size:8.5px;letter-spacing:1px;text-transform:uppercase;color:#1F8A4C;margin-bottom:2px}
+.scr ul{list-style:none;margin:4px 12px 0}
+.scr li{display:grid;grid-template-columns:40px 1fr auto auto;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid #EEF1F1}
+.scr li img{width:40px;height:40px;border-radius:10px;object-fit:cover}
+.scr li b{display:block;font:600 11px/1.2 var(--sans);color:var(--ink)}.scr li small{display:block;font:500 9px/1.2 var(--sans);color:var(--meta);margin-top:2px}
+.scr li em{font:600 10px/1 var(--sans);font-style:normal;color:var(--ink)}
+.scr li i{width:22px;height:22px;border-radius:50%;background:var(--red);color:#fff;display:grid;place-items:center;font-style:normal;font-weight:600;font-size:13px}
+.scr .bar{margin:auto 12px 14px;height:44px;border-radius:22px;background:var(--red);color:#fff;display:flex;align-items:center;justify-content:space-between;padding:0 18px;font:600 10px/1 var(--sans);letter-spacing:.8px;text-transform:uppercase}
+.badge{display:flex;align-items:center;gap:12px;width:240px;height:58px;padding:0 20px;border-radius:20px;background:#1D1D1D;color:#fff}
+.badge svg{width:22px;height:22px;flex:none}.badge small{display:block;font:500 9px/1 var(--sans);letter-spacing:.8px;text-transform:uppercase;opacity:.7}.badge b{display:block;font:600 17px/1.2 var(--sans)}
+
+.grab .h2{font-size:40px}.grab .h2 em{display:block}
 .grab .copy{margin-top:14px;max-width:34ch}
 .grab .btns{display:grid;gap:10px;margin-top:24px}
 
 /* family (their franchise block) */
 .family{position:relative;padding:80px 0 70px;overflow:hidden}
 .family .txt{padding:0 22px}
-.family .h2{font-size:40px;margin-top:10px}
+.family .h2{font-size:36px;margin-top:10px}
 .family .copy{margin-top:16px;max-width:40ch}
 .family .pill{margin-top:26px}
 .fcar{position:relative;margin-top:40px;overflow:hidden}
@@ -187,26 +200,26 @@ button{font:inherit;border:0;background:none;cursor:pointer;color:inherit}
 .mail .pill{height:44px;padding:0 20px;font-size:11px}
 .ft{padding:22px 22px 110px;display:grid;gap:14px}
 .ft nav{display:flex;flex-wrap:wrap;gap:0 20px}
-.ft nav a{font:500 10px/44px var(--sans);letter-spacing:1px;text-transform:uppercase;color:var(--ink);min-width:44px}
+.ft nav a{font:500 12px/44px var(--sans);letter-spacing:1px;text-transform:uppercase;color:var(--body);min-width:44px}
 .ft .soc{display:flex;gap:6px;align-items:center}
 .ft .soc a{width:44px;height:44px;display:grid;place-items:center;color:var(--red)}
 .ft .soc svg{width:20px;height:20px}
-.ft .soc .ga{font:500 10px/44px var(--sans);letter-spacing:1px;text-transform:uppercase;color:var(--ink);width:auto;margin-left:8px}
+.ft .soc .ga{font:500 12px/44px var(--sans);letter-spacing:1px;text-transform:uppercase;color:var(--ink);width:auto;margin-left:8px}
 .ft small{font:400 11px/1.4 var(--sans);color:var(--meta)}
 .pb{position:fixed;z-index:45;left:0;right:0;bottom:0;display:grid;grid-template-columns:1fr 1fr;gap:8px;background:#fff;border-top:1px solid #E6E6E6;padding:8px 10px calc(8px + env(safe-area-inset-bottom))}
 .pb a{height:48px;border-radius:30px;display:grid;place-items:center;font:500 11px/1 var(--sans);letter-spacing:1px;text-transform:uppercase}
 .pb a:first-child{border:1px solid #D6D6D6;color:var(--red)}.pb a:last-child{background:var(--red);color:#fff}
 
 @media (min-width:1000px){
-  :root{--hh:64px}
+  :root{--hh:96px}
   .hd{top:0}
   .hd .in{padding:0 40px}
   .burger,.hd .mob{display:none}
-  .logo{font-size:19px}.logo svg{width:26px;height:26px}
+  .logo{font-size:26px;gap:10px}.logo svg{width:44px;height:44px}
   .nav{display:flex;gap:26px;margin-left:auto}
-  .nav a{font:500 11px/1 var(--sans);letter-spacing:1.1px;text-transform:uppercase;color:var(--ink);min-height:44px;display:flex;align-items:center}
+  .nav a{font:500 12px/1 var(--sans);letter-spacing:1px;text-transform:uppercase;color:var(--body);min-height:44px;display:flex;align-items:center}
   .nav a:hover{color:var(--red)}
-  .hd .util{display:flex;align-items:center;gap:20px;font:400 16px var(--serif);color:var(--red);margin-left:24px}
+  .hd .util{display:flex;align-items:center;gap:20px;font:400 16px var(--serif);color:var(--body);margin-left:24px}
   .hd .util::before{content:"";width:1px;height:22px;background:#cfcfcf}
   .hd .util .pill{height:44px;padding:0 28px}
   .hero{height:100vh;min-height:720px;max-height:1000px}
@@ -223,44 +236,46 @@ button{font:inherit;border:0;background:none;cursor:pointer;color:inherit}
   .ctrl{bottom:44px;padding:0 40px}
   .count b{font-size:56px}.count small{font-size:15px}
   .scroll-more{display:inline-flex;align-items:center;position:absolute;left:50%;transform:translateX(-50%);bottom:0;height:44px;padding:0 30px;border-radius:30px;background:#fff;color:var(--red);font:500 11px/1 var(--sans);letter-spacing:1px;text-transform:uppercase;box-shadow:0 1px 3px rgba(0,0,0,.12)}
-  .torn{height:40px}
-  .rail{display:flex;position:fixed;z-index:40;left:40px;bottom:0;flex-direction:column;align-items:center;gap:10px;padding:18px 0;background:#fff;border-radius:10px 10px 0 0;box-shadow:0 0 12px rgba(0,0,0,.08)}
-  .rail::before{content:"";position:absolute;top:20px;bottom:20px;left:50%;border-left:1.5px dotted #9AA0A0}
-  .rail a{position:relative;width:44px;height:44px;display:grid;place-items:center;margin:-10px 0}
-  .rail a::before{content:"";position:absolute;left:10px;top:10px;width:24px;height:24px;border-radius:50%;background:#fff;border:1.5px dotted #9AA0A0;box-sizing:border-box}
-  .rail a::after{content:"";position:relative;width:5px;height:5px;border-radius:50%;background:#9AA0A0}
-  .rail a.on::before{border:1.5px solid var(--red)}.rail a.on::after{background:var(--red)}
-  .rail a span{position:absolute;left:44px;white-space:nowrap;font:600 11px/1 var(--sans);letter-spacing:1px;text-transform:uppercase;color:#fff;background:var(--red);padding:4px 7px;border-radius:2px;opacity:0;transform:translateX(-6px);transition:.3s;pointer-events:none}
+  .torn{height:26px}
+  .rail{display:flex;position:fixed;z-index:40;left:36px;top:50%;transform:translateY(-50%);flex-direction:column;align-items:center;gap:4px;transition:opacity .4s}
+  .rail.off{opacity:0;pointer-events:none}
+  .rail::before{content:"";position:absolute;top:22px;bottom:22px;left:50%;border-left:1.5px dotted #A9AEAE}
+  .rail a{position:relative;width:44px;height:44px;display:grid;place-items:center}
+  .rail a::before{content:"";position:absolute;left:12px;top:12px;width:20px;height:20px;border-radius:50%;background:#fff;border:1.5px dotted #A9AEAE;box-sizing:border-box;transition:transform .3s}
+  .rail a::after{content:"";position:relative;width:4px;height:4px;border-radius:50%;background:#A9AEAE}
+  .rail a.on::before{border:1.5px solid var(--red);transform:scale(1.25)}.rail a.on::after{background:var(--red)}
+  .rail a span{position:absolute;left:44px;white-space:nowrap;font:500 11px/1 var(--sans);letter-spacing:1px;text-transform:uppercase;color:var(--red);background:#fff;padding:5px 8px;border-radius:3px;box-shadow:0 1px 4px rgba(0,0,0,.12);opacity:0;transform:translateX(-6px);transition:.3s;pointer-events:none}
   .rail a.on span{opacity:1;transform:none}
   .h2{font-size:48px;line-height:.92}
   .ways{padding:90px 40px 120px}.medals{grid-template-columns:repeat(3,auto);gap:40px;margin-top:50px}
   .ring{width:220px;height:220px}.ring svg{width:140px;height:140px}
   .eats{padding:100px 0 0}
-  .eats .outline{display:block;position:absolute;left:-60px;top:330px;font:600 250px/.8 var(--serif);color:transparent;-webkit-text-stroke:1.5px rgba(212,33,44,.7);text-transform:uppercase;writing-mode:vertical-rl;transform:rotate(180deg);pointer-events:none;user-select:none;letter-spacing:-6px;white-space:nowrap}
+  .eats .outline{display:block;position:absolute;left:-60px;top:150px;font:500 250px/.8 var(--serif);color:transparent;-webkit-text-stroke:1.5px rgba(212,33,44,.7);text-transform:uppercase;writing-mode:vertical-rl;transform:rotate(180deg);pointer-events:none;z-index:1;user-select:none;letter-spacing:-6px;white-space:nowrap}
   .eats>.h2{max-width:1180px;margin:0 auto;padding:0 40px 0 160px}
   .dish{display:grid;grid-template-columns:1fr 1fr;gap:50px;align-items:center;max-width:1180px;margin:0 auto;padding:110px 40px 110px 200px;background:none!important}
   .dish.marb{max-width:none;padding-left:max(200px,calc((100vw - 1180px)/2 + 200px));padding-right:max(40px,calc((100vw - 1180px)/2 + 40px));background:url(img/marble.webp) center/cover!important}
   .dish.flip .art{order:2}
   .dish .art img{width:min(36vw,520px)}
+  .dish .art img.tile{width:min(28vw,400px)}
   .bowls{width:min(30vw,420px)}
   .dish .t{margin:0;max-width:330px}
-  .blurdiv{height:560px;background-size:min(1300px,100%) auto}
   .stops{padding:20px 40px 110px}
-  .mcards{position:absolute;right:max(40px,calc((100vw - 980px)/2));top:auto;margin:0;width:300px;transform:translateY(-120%)}
+  .stopwrap{display:grid;grid-template-columns:minmax(0,820px) 300px;gap:40px;justify-content:center;align-items:center;margin-top:36px}
+  .stopwrap .chart{margin:0}
+  .mcards{margin:0;width:300px}
   .cater{padding:40px 0 140px}
   .cater .head{grid-template-columns:auto 360px;gap:60px;max-width:980px;margin:0 auto;padding:0 40px;align-items:start;justify-content:center}
   .cater .h2 .l1{padding-left:1.25em}
-  .cater .pics{max-width:1000px;margin:40px auto 0;padding:0 0}
-  .cater .pics>img:not(.pop){height:520px}
-  .cater .pop{width:230px;right:-90px;top:38%}
-  .grab{padding:180px 40px 200px}
+  .cater .pics{max-width:1000px;margin:40px auto 0;padding:0 0;grid-template-columns:1fr 1.35fr}
+  .cater .pics>img:first-child{border-radius:14px 0 0 14px}.cater .pics>img:nth-child(2){border-radius:0 14px 14px 0}
+  .cater .pics>img{height:520px}
+  .grab{padding:150px 40px 160px}
   .grab .in{grid-template-columns:auto 380px;gap:60px;justify-content:center;align-items:center;justify-items:start}
-  .grab .h2{font-size:56px}
-  .grab .btns{grid-template-columns:auto auto}
-  .family{padding:200px 0 160px}
+  .grab .h2{font-size:48px}
+  .family{padding:130px 0 120px}
   .family .in{display:grid;grid-template-columns:420px 1fr;gap:60px;align-items:center;padding-left:max(40px,calc((100vw - 1280px)/2 + 40px))}
   .family .txt{padding:0}
-  .family .h2{font-size:52px}
+  .family .h2{font-size:48px}
   .fcar{margin:0}
   .ftrack img{flex:0 0 62%;height:560px;margin:0 20px 0 0}
   .fctl{padding:22px 0 0}
@@ -275,7 +290,7 @@ button{font:inherit;border:0;background:none;cursor:pointer;color:inherit}
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
   <symbol id="wheel" viewBox="0 0 34 34"><circle cx="17" cy="17" r="15.4" fill="none" stroke="currentColor" stroke-width="2.4"/><circle cx="17" cy="17" r="4.2" fill="currentColor"/><path d="M17 1.5v11M17 21.5v11M1.5 17h11M21.5 17h11M6 6l8 8M20 20l8 8M28 6l-8 8M14 20l-8 8" stroke="currentColor" stroke-width="2"/></symbol>
   <symbol id="pin" viewBox="0 0 24 32"><path d="M12 0C5.4 0 0 5.3 0 11.9 0 20.8 12 32 12 32s12-11.2 12-20.1C24 5.3 18.6 0 12 0z" fill="currentColor"/><circle cx="12" cy="11.5" r="6.5" fill="#fff"/></symbol>
-  <symbol id="torn" viewBox="0 0 1440 40" preserveAspectRatio="none"><path d="M0 40L0 11.2L11 16.4L21 14.6L37 6.9L56 6.6L74 7.1L84 12.8L110 8.0L123 16.0L152 15.2L168 21.6L177 19.7L192 8.3L202 10.9L228 8.9L249 16.2L265 14.8L275 7.0L287 16.9L305 11.0L325 13.3L340 18.7L363 9.9L384 14.4L411 17.7L426 21.7L436 12.7L461 8.4L480 6.6L502 18.2L523 20.0L538 17.1L559 15.3L577 19.4L606 13.6L628 7.0L652 16.4L682 19.2L696 12.2L719 6.4L737 8.7L747 6.9L772 8.1L786 12.3L813 7.3L831 14.8L858 19.1L885 10.5L902 11.7L930 21.3L941 8.8L954 9.7L973 15.4L987 6.1L1004 11.9L1024 21.2L1048 14.2L1069 16.8L1078 20.4L1103 20.0L1129 12.3L1146 7.7L1168 7.0L1177 9.3L1189 11.4L1198 6.0L1209 7.6L1225 6.4L1253 15.8L1264 10.0L1279 11.8L1290 19.6L1320 13.5L1339 7.4L1349 11.5L1363 19.3L1374 6.4L1403 14.5L1414 14.7L1423 14.4L1440 12L1440 40Z" fill="currentColor"/></symbol>
+  <symbol id="torn" viewBox="0 0 1440 40" preserveAspectRatio="none"><path d="M0 40L0 11.2L2 11.1L4 13.6L6 14.4L8 13.6L10 12.7L12 12.6L14 12.1L16 13.5L18 15.2L20 13.1L22 12.7L24 12.3L26 11.5L28 12.0L30 11.2L32 11.0L34 9.6L36 7.9L38 8.8L40 7.4L42 6.8L44 6.5L46 6.8L48 7.1L50 8.0L52 9.8L54 9.5L56 11.3L58 13.5L60 14.1L62 15.7L64 18.0L66 18.8L68 18.3L70 17.2L72 17.4L74 17.8L76 16.8L78 17.7L80 15.3L82 15.1L84 13.2L86 12.0L88 11.3L90 9.8L92 10.0L94 8.0L96 6.5L98 6.6L100 6.4L102 7.1L104 7.9L106 8.5L108 11.7L110 10.7L112 11.1L114 12.3L116 10.9L118 14.0L120 15.2L122 15.0L124 15.3L126 13.2L128 14.9L130 16.0L132 14.9L134 14.9L136 15.0L138 14.4L140 13.7L142 14.1L144 13.9L146 13.1L148 14.3L150 14.0L152 13.4L154 12.9L156 14.7L158 13.7L160 14.7L162 12.4L164 13.0L166 13.3L168 13.0L170 13.4L172 13.3L174 13.0L176 12.5L178 14.1L180 16.4L182 16.0L184 16.4L186 15.3L188 15.5L190 15.0L192 15.8L194 15.8L196 16.4L198 17.5L200 15.6L202 16.1L204 14.3L206 16.1L208 15.7L210 16.6L212 16.3L214 16.4L216 14.6L218 15.1L220 16.1L222 18.6L224 18.3L226 18.2L228 18.2L230 18.8L232 18.4L234 19.6L236 20.7L238 19.3L240 21.5L242 22.2L244 20.5L246 21.0L248 19.6L250 20.6L252 20.1L254 20.9L256 20.8L258 21.6L260 21.7L262 21.0L264 20.4L266 20.0L268 18.8L270 19.2L272 20.0L274 19.2L276 21.6L278 21.0L280 20.0L282 19.1L284 20.2L286 22.1L288 24.6L290 24.0L292 24.8L294 22.4L296 22.2L298 21.8L300 19.8L302 21.1L304 22.1L306 20.8L308 21.1L310 19.9L312 19.2L314 17.7L316 15.9L318 15.5L320 15.7L322 15.7L324 17.1L326 17.4L328 17.7L330 17.4L332 19.5L334 19.8L336 18.3L338 18.9L340 18.8L342 18.9L344 18.5L346 17.4L348 17.6L350 18.0L352 17.1L354 18.5L356 17.7L358 17.3L361 16.5L363 15.4L365 15.5L367 16.2L369 16.7L371 16.6L373 17.6L375 16.7L377 15.6L379 15.6L381 15.6L383 16.0L385 17.2L387 16.8L389 16.6L391 15.8L393 14.7L395 15.8L397 15.4L399 15.9L401 15.2L403 15.8L405 14.8L407 13.3L409 12.3L411 11.7L413 11.3L415 11.0L417 12.1L419 11.9L421 11.5L423 11.8L425 11.4L427 10.9L429 12.1L431 11.2L433 11.4L435 12.4L437 11.8L439 11.8L441 11.9L443 12.3L445 11.7L447 11.5L449 11.3L451 11.2L453 12.5L455 11.2L457 12.0L459 11.5L461 12.3L463 12.8L465 13.6L467 10.7L469 12.9L471 10.8L473 10.3L475 9.4L477 7.8L479 8.4L481 9.0L483 8.4L485 6.8L487 6.1L489 5.4L491 5.1L493 7.5L495 7.4L497 6.4L499 8.0L501 10.0L503 10.1L505 9.5L507 8.6L509 9.8L511 10.9L513 10.8L515 10.2L517 9.9L519 10.5L521 9.2L523 8.8L525 8.5L527 9.1L529 8.1L531 8.1L533 7.0L535 8.9L537 9.0L539 9.2L541 8.7L543 10.2L545 10.4L547 11.4L549 10.6L551 11.9L553 13.1L555 14.3L557 12.3L559 11.9L561 11.0L563 10.2L565 8.8L567 8.3L569 8.8L571 10.8L573 11.4L575 14.3L577 13.8L579 16.4L581 15.1L583 12.7L585 13.5L587 12.9L589 11.1L591 11.9L593 11.0L595 10.8L597 9.8L599 11.0L601 12.0L603 12.1L605 11.4L607 11.3L609 10.3L611 10.8L613 9.0L615 11.5L617 10.6L619 10.9L621 11.2L623 10.6L625 13.3L627 11.8L629 12.6L631 12.3L633 12.7L635 11.1L637 9.5L639 10.1L641 9.5L643 12.0L645 12.9L647 14.1L649 12.9L651 12.8L653 12.7L655 12.7L657 12.9L659 14.0L661 13.4L663 14.6L665 13.7L667 14.3L669 14.2L671 12.2L673 11.3L675 10.7L677 13.4L679 15.7L681 17.2L683 16.6L685 16.0L687 17.2L689 17.0L691 15.8L693 16.0L695 14.6L697 14.5L699 15.6L701 14.3L703 15.5L705 15.7L707 14.8L709 14.8L711 12.2L713 12.9L715 12.2L717 13.3L719 13.0L721 12.4L723 11.9L725 11.8L727 10.8L729 9.6L731 10.3L733 10.0L735 8.7L737 9.0L739 10.7L741 10.3L743 11.2L745 11.7L747 12.2L749 11.9L751 12.7L753 12.3L755 11.8L757 11.6L759 11.1L761 11.4L763 9.9L765 11.7L767 9.1L769 9.0L771 9.3L773 8.9L775 9.7L777 10.7L779 9.3L781 11.1L783 11.2L785 10.3L787 9.4L789 8.0L791 9.7L793 11.0L795 12.2L797 10.4L799 9.6L801 6.9L803 8.1L805 9.9L807 10.5L809 9.7L811 10.7L813 12.0L815 11.3L817 10.9L819 8.5L821 8.7L823 9.4L825 9.0L827 10.3L829 11.3L831 12.4L833 12.5L835 13.3L837 13.9L839 13.1L841 11.7L843 12.7L845 12.7L847 13.7L849 14.5L851 12.8L853 13.2L855 11.7L857 12.7L859 15.9L861 16.6L863 17.1L865 17.2L867 17.3L869 15.6L871 16.8L873 18.2L875 18.1L877 17.2L879 19.6L881 19.1L883 18.9L885 17.9L887 17.5L889 18.2L891 18.2L893 17.8L895 17.9L897 17.7L899 15.8L901 15.8L903 14.5L905 14.1L907 11.7L909 13.2L911 12.7L913 11.8L915 12.4L917 11.2L919 13.0L921 12.6L923 12.3L925 13.8L927 13.5L929 13.5L931 12.5L933 13.6L935 14.2L937 14.1L939 12.7L941 14.4L943 14.6L945 14.2L947 13.7L949 13.3L951 13.9L953 13.3L955 12.6L957 11.5L959 10.1L961 9.3L963 9.8L965 9.6L967 11.8L969 10.8L971 11.7L973 11.4L975 9.8L977 10.4L979 9.0L981 8.0L983 8.2L985 9.7L987 11.2L989 9.1L991 9.8L993 8.4L995 7.8L997 8.4L999 8.7L1001 8.3L1003 8.0L1005 6.2L1007 8.4L1009 9.0L1011 9.3L1013 8.7L1015 9.4L1017 8.8L1019 9.6L1021 10.0L1023 11.2L1025 10.1L1027 10.5L1029 9.7L1031 9.5L1033 10.5L1035 9.2L1037 9.2L1039 9.1L1041 9.6L1043 10.1L1045 10.2L1047 10.1L1049 11.2L1051 9.5L1053 8.9L1055 8.6L1057 8.3L1059 6.4L1061 8.6L1063 7.9L1065 8.3L1067 8.6L1069 6.5L1071 6.8L1073 7.2L1075 8.1L1077 7.9L1079 9.0L1082 11.0L1084 10.9L1086 12.0L1088 12.3L1090 11.2L1092 12.3L1094 13.1L1096 13.5L1098 14.6L1100 14.1L1102 12.9L1104 12.6L1106 13.2L1108 13.5L1110 13.4L1112 12.6L1114 12.2L1116 12.1L1118 12.5L1120 14.2L1122 12.1L1124 12.9L1126 11.4L1128 11.7L1130 12.3L1132 11.4L1134 12.5L1136 11.8L1138 12.9L1140 13.2L1142 13.7L1144 13.6L1146 13.6L1148 13.8L1150 14.3L1152 13.8L1154 14.0L1156 14.1L1158 13.9L1160 13.4L1162 13.6L1164 15.0L1166 15.8L1168 19.3L1170 19.5L1172 18.3L1174 17.3L1176 17.5L1178 17.8L1180 18.1L1182 18.9L1184 18.2L1186 15.0L1188 15.6L1190 14.7L1192 14.3L1194 14.9L1196 16.3L1198 16.0L1200 16.3L1202 17.5L1204 17.0L1206 16.9L1208 18.6L1210 18.3L1212 17.7L1214 16.8L1216 16.4L1218 16.5L1220 17.8L1222 18.3L1224 18.3L1226 17.8L1228 19.4L1230 18.7L1232 16.6L1234 15.2L1236 15.4L1238 16.1L1240 17.1L1242 16.0L1244 16.9L1246 13.6L1248 14.2L1250 15.6L1252 16.0L1254 15.2L1256 16.1L1258 16.4L1260 16.3L1262 15.8L1264 18.0L1266 16.2L1268 16.0L1270 14.2L1272 13.9L1274 14.4L1276 15.4L1278 14.8L1280 16.2L1282 17.3L1284 16.7L1286 16.0L1288 15.0L1290 13.7L1292 14.5L1294 15.3L1296 15.7L1298 15.9L1300 15.0L1302 13.2L1304 13.0L1306 12.5L1308 11.6L1310 14.2L1312 14.2L1314 13.0L1316 14.0L1318 15.3L1320 14.8L1322 16.2L1324 17.4L1326 18.0L1328 17.7L1330 17.9L1332 18.6L1334 18.8L1336 19.9L1338 20.9L1340 20.1L1342 20.1L1344 18.7L1346 17.7L1348 19.4L1350 18.2L1352 18.4L1354 17.3L1356 16.2L1358 16.6L1360 13.0L1362 13.1L1364 14.4L1366 16.4L1368 18.1L1370 17.0L1372 14.1L1374 15.0L1376 13.0L1378 14.4L1380 13.6L1382 13.4L1384 14.0L1386 13.8L1388 15.2L1390 16.4L1392 17.2L1394 17.7L1396 19.2L1398 19.8L1400 20.8L1402 19.8L1404 19.2L1406 20.5L1408 21.4L1410 22.8L1412 23.4L1414 24.4L1416 24.8L1418 23.5L1420 23.0L1422 21.5L1424 21.8L1426 20.8L1428 22.0L1430 21.7L1432 23.1L1434 20.3L1436 20.1L1438 18.7L1440 16.9L1440 40ZM1101 6.0l45 0.2l-41 1.0ZM1016 12.0l38 0.1l-34 1.2ZM39 5.9l50 -0.8l-45 0.9ZM1390 12.0l32 -0.7l-29 1.4ZM1405 8.0l50 -0.5l-45 1.4ZM15 11.6l33 0.2l-30 1.3ZM652 7.1l23 0.2l-21 1.5ZM1210 5.6l44 0.7l-39 0.8ZM693 7.9l41 -0.8l-37 1.1ZM712 10.4l43 0.6l-39 1.0ZM873 5.2l47 0.9l-42 1.4ZM1060 8.0l56 0.4l-51 1.5ZM131 9.4l26 -0.7l-23 0.9ZM939 4.7l13 0.5l-12 1.1ZM696 4.7l11 -0.3l-10 1.4ZM415 8.5l28 -0.6l-25 1.2ZM321 8.1l23 -0.5l-20 0.7ZM357 9.5l39 0.3l-35 1.3ZM1405 7.8l34 0.5l-31 0.6ZM627 6.6l44 -1.0l-39 0.9ZM1350 5.3l49 0.5l-44 0.8ZM116 9.8l14 -0.9l-12 1.5ZM393 7.9l20 -0.4l-18 1.6ZM666 8.1l25 -1.0l-23 1.3ZM1418 5.6l42 0.1l-38 1.2ZM803 9.5l38 0.3l-34 0.9Z" fill="currentColor"/></symbol>
   <symbol id="la" viewBox="0 0 16 16"><path d="M10 3L5 8l5 5" fill="none" stroke="currentColor" stroke-width="1.8"/></symbol>
   <symbol id="ra" viewBox="0 0 16 16"><path d="M6 3l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.8"/></symbol>
 </defs></svg>
@@ -302,7 +317,7 @@ button{font:inherit;border:0;background:none;cursor:pointer;color:inherit}
       <img class="food" id="food" src="cut/hero-food.webp" alt="A steel plate of tacos on printed Rueda paper, with three salsas">
     </div>
     <div class="slide bw" aria-label="2 of 5">
-      <img src="img/walkup-c.webp" alt="" style="object-position:50% 70%">
+      <img src="img/truck.webp" alt="" style="object-position:50% 72%">
       <div class="c"><h2 class="h2">Street tacos, parked<br><em>in your neighborhood</em></h2><a class="pill red" href="#stops">Find the truck today</a></div>
     </div>
     <div class="slide photo" aria-label="3 of 5">
@@ -311,7 +326,7 @@ button{font:inherit;border:0;background:none;cursor:pointer;color:inherit}
         <div class="pills"><a class="pill white" href="#stops">Find the truck today</a><a class="pill red" href="#grab">Order ahead</a></div></div>
     </div>
     <div class="slide bw" aria-label="4 of 5">
-      <img src="cut/truck-bw.webp" alt="" style="object-position:50% 40%">
+      <img src="img/tortillas.webp" alt="" style="object-position:50% 70%">
       <div class="c"><h2 class="h2">Get in on the fun<br><em>skip the line</em></h2><a class="pill red" href="#grab">Order ahead for pickup</a></div>
     </div>
     <div class="slide photo" aria-label="5 of 5">
@@ -331,78 +346,49 @@ button{font:inherit;border:0;background:none;cursor:pointer;color:inherit}
 <section class="ways" id="ways" aria-labelledby="h-ways">
   <h2 class="h2" id="h-ways"><em>3 ways</em> to Rueda</h2>
   <div class="medals">
-    <div class="medal"><div class="ring"><svg viewBox="0 0 170 170" aria-hidden="true">
-      <use href="#pin" x="70" y="10" width="30" height="40" style="color:var(--red)"/>
-      <g fill="#2E3233"><path d="M20 70h88v50H20z"/><path d="M108 82h24l18 20v18h-42z"/><rect x="16" y="118" width="138" height="9" rx="2"/></g>
-      <path d="M20 70h88v7H20z" fill="var(--red)"/><g fill="#fff"><rect x="30" y="88" width="50" height="20" rx="1"/><path d="M114 88h16l12 13h-28z"/><rect x="88" y="88" width="12" height="26" rx="1"/></g>
-      <path d="M33 98h44" stroke="var(--red)" stroke-width="3"/><circle cx="48" cy="128" r="13" fill="#2E3233"/><circle cx="48" cy="128" r="5" fill="#fff"/><circle cx="128" cy="128" r="13" fill="#2E3233"/><circle cx="128" cy="128" r="5" fill="#fff"/>
+    <div class="medal"><div class="ring"><svg viewBox="0 0 170 170" aria-hidden="true" fill="none" stroke="#2E3233" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
+      <use href="#pin" x="73" y="6" width="24" height="32" style="color:var(--red)" stroke="none"/>
+      <path d="M18 62h96v56H18z"/><path d="M114 78h22l18 22v18h-40"/><path d="M124 84h10l10 14h-20z"/>
+      <path d="M26 62l6-12h76l6 12"/><path d="M30 74h58v26H30z" fill="#fff"/><path d="M30 74l6-7h46l6 7" stroke="var(--red)"/>
+      <path d="M38 84h12M38 91h20" stroke="var(--red)" stroke-width="2.5"/><path d="M66 82c3 8 13 8 16 0"/>
+      <path d="M14 118h142"/><circle cx="46" cy="124" r="11" fill="#fff"/><circle cx="46" cy="124" r="4"/><circle cx="130" cy="124" r="11" fill="#fff"/><circle cx="130" cy="124" r="4"/>
     </svg></div><a class="pill out" href="#stops">Find the truck nearby</a></div>
-    <div class="medal"><div class="ring"><svg viewBox="0 0 170 170" aria-hidden="true">
-      <use href="#pin" x="116" y="22" width="24" height="32" style="color:var(--red)"/>
-      <rect x="56" y="30" width="62" height="114" rx="11" fill="#2E3233"/><rect x="62" y="42" width="50" height="86" rx="3" fill="#fff"/>
-      <path d="M68 98c0-15 9-26 19-26s19 11 19 26z" fill="#E9D3A4"/><path d="M71 95c3-10 9-17 16-17s13 7 16 17" fill="none" stroke="var(--red)" stroke-width="4" stroke-linecap="round"/>
-      <path d="M78 88l4-6M90 86l2-7M96 90l4-5" stroke="#3b8f4e" stroke-width="3" stroke-linecap="round"/><rect x="68" y="108" width="38" height="12" rx="6" fill="var(--red)"/><circle cx="87" cy="137" r="3.5" fill="#fff"/>
+    <div class="medal"><div class="ring"><svg viewBox="0 0 170 170" aria-hidden="true" fill="none" stroke="#2E3233" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
+      <rect x="54" y="24" width="62" height="118" rx="12" fill="#fff"/><path d="M76 33h18"/><path d="M78 133h14"/>
+      <path d="M68 70h34l-4 40H72z"/><path d="M76 70v-6a9 9 0 0 1 18 0v6"/><path d="M78 88c4 5 10 5 14 0" stroke="var(--red)"/>
+      <use href="#pin" x="112" y="14" width="22" height="30" style="color:var(--red)" stroke="none"/>
     </svg></div><a class="pill out" href="#grab">Order ahead</a></div>
-    <div class="medal"><div class="ring"><svg viewBox="0 0 170 170" aria-hidden="true">
-      <use href="#pin" x="73" y="8" width="24" height="32" style="color:var(--red)"/>
-      <path d="M28 110a57 57 0 0 1 114 0z" fill="#2E3233"/><circle cx="85" cy="50" r="7" fill="#2E3233"/><path d="M46 98a40 40 0 0 1 22-28" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/>
-      <rect x="16" y="110" width="138" height="11" rx="5.5" fill="var(--red)"/><path d="M40 132h90" stroke="#2E3233" stroke-width="4" stroke-linecap="round"/>
+    <div class="medal"><div class="ring"><svg viewBox="0 0 170 170" aria-hidden="true" fill="none" stroke="#2E3233" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
+      <path d="M32 108a53 53 0 0 1 106 0z" fill="#fff"/><path d="M85 55v-6"/><circle cx="85" cy="45" r="5" fill="#fff"/>
+      <path d="M50 96a38 38 0 0 1 20-27" stroke="var(--red)"/>
+      <path d="M20 108h130l-8 12H28z" fill="#fff"/><path d="M44 134h82"/>
+      <path d="M62 34c-4-6 4-10 0-16M108 34c-4-6 4-10 0-16" stroke="#9AA0A0" stroke-width="2.5"/>
+      <use href="#pin" x="124" y="50" width="22" height="30" style="color:var(--red)" stroke="none"/>
     </svg></div><a class="pill out" href="#cater">Book the truck</a></div>
   </div>
 </section>
+
 
 <section class="eats" id="eats" aria-labelledby="h-eats">
   <span class="outline" aria-hidden="true">Rueda Tacos</span>
   <h2 class="h2" id="h-eats">Rueda <em>eats</em> <span class="sample">Sample menu</span></h2>
   <article class="dish marb"><div class="art"><img src="cut/menu-plate.webp" alt="A steel plate of four tacos on printed Rueda paper" loading="lazy" style="--r:-14deg"></div>
     <div class="t"><h3 class="h3">The Street Plate</h3><p class="copy">Four tacos on hand-pressed corn tortillas with pickled onion, avocado and lime. The easy way to try a little of everything on the truck.</p><a class="pill out" href="#stops">Find the truck nearby</a></div></article>
-  <article class="dish flip"><div class="art"><img src="cut/platter.webp" alt="Tacos on a steel plate with lime and pickled onion" loading="lazy" style="--r:8deg"></div>
-    <div class="t"><h3 class="h3">Al Pastor Tacos</h3><p class="copy">Trompo pork shaved to order with pineapple, onion, cilantro and salsa verde, on corn tortillas pressed on the truck.</p><a class="pill out" href="#grab">Order ahead</a></div></article>
+  <article class="dish flip"><div class="art"><img class="tile" src="img/plate.webp" alt="Tacos with beef, melted cheese, cilantro and lime" loading="lazy" style="--r:5deg"></div>
+    <div class="t"><h3 class="h3">Birria Quesatacos</h3><p class="copy">Sundays only. Slow-braised beef and melted cheese in a griddled tortilla, with consomé on the side for dipping.</p><a class="pill out" href="#grab">Order ahead</a></div></article>
   <article class="dish"><div class="art"><div class="bowls"><img src="cut/bowl-verde.webp" alt="" loading="lazy"><img src="cut/bowl-roja.webp" alt="" loading="lazy"><img src="cut/bowl-mole.webp" alt="" loading="lazy"></div></div>
     <div class="t"><h3 class="h3">Salsa Verde, Roja &amp; Mole</h3><p class="copy">Three salsas made fresh on the truck every morning. Pick one with any order, or get all three as a flight.</p><a class="pill out" href="#stops">Find the truck nearby</a></div></article>
-  <article class="dish flip"><div class="art"><img src="cut/hero-food.webp" alt="Street Plate on printed Rueda paper with three salsas" loading="lazy" style="--r:-4deg"></div>
-    <div class="t"><h3 class="h3">The Full Spread</h3><p class="copy">The Street Plate with all three salsas on the side. Built for sharing, or for one very hungry person.</p></div></article>
-  <div class="blurdiv" aria-hidden="true"></div>
+  <article class="dish flip"><div class="art"><img class="tile" src="img/board.webp" alt="Carne asada tacos with herbs on a wooden board" loading="lazy" style="--r:-4deg"></div>
+    <div class="t"><h3 class="h3">Carne Asada</h3><p class="copy">Charred skirt steak with guacamole, onion and cilantro, sliced on the board and served straight from the window.</p><a class="pill out" href="#stops">Find the truck nearby</a></div></article>
+
 </section>
 
 <section class="stops" id="stops" aria-labelledby="h-stops">
   <p class="eb">Learn more about <em>where we park</em></p>
   <h2 class="h2" id="h-stops">This week's <em>stops</em></h2>
   <p class="copy">Tap a pin to see when the truck is parked there. <span class="sample">Sample schedule</span></p>
-  <div class="chart"><div class="frame"><svg class="map" viewBox="0 0 640 400" aria-hidden="true"><rect x="0" y="0" width="640" height="400" fill="#F2F0EB"/>
-<rect x="70" y="250" width="90" height="60" rx="3" fill="#E2EADF"/>
-<rect x="420" y="60" width="80" height="50" rx="3" fill="#E2EADF"/>
-<rect x="500" y="300" width="70" height="55" rx="3" fill="#E2EADF"/>
-<path d="M-10 120 C120 150 170 90 290 150 S470 250 650 210" fill="none" stroke="#DCE5E7" stroke-width="34"/>
-<path d="M-10 120 C120 150 170 90 290 150 S470 250 650 210" fill="none" stroke="#fff" stroke-width="26"/>
-<line x1="30" y1="0" x2="48" y2="400" stroke="#fff" stroke-width="5"/>
-<line x1="76" y1="0" x2="94" y2="400" stroke="#fff" stroke-width="3"/>
-<line x1="122" y1="0" x2="140" y2="400" stroke="#fff" stroke-width="3"/>
-<line x1="168" y1="0" x2="186" y2="400" stroke="#fff" stroke-width="5"/>
-<line x1="214" y1="0" x2="232" y2="400" stroke="#fff" stroke-width="3"/>
-<line x1="260" y1="0" x2="278" y2="400" stroke="#fff" stroke-width="3"/>
-<line x1="306" y1="0" x2="324" y2="400" stroke="#fff" stroke-width="5"/>
-<line x1="352" y1="0" x2="370" y2="400" stroke="#fff" stroke-width="3"/>
-<line x1="398" y1="0" x2="416" y2="400" stroke="#fff" stroke-width="3"/>
-<line x1="444" y1="0" x2="462" y2="400" stroke="#fff" stroke-width="5"/>
-<line x1="490" y1="0" x2="508" y2="400" stroke="#fff" stroke-width="3"/>
-<line x1="536" y1="0" x2="554" y2="400" stroke="#fff" stroke-width="3"/>
-<line x1="582" y1="0" x2="600" y2="400" stroke="#fff" stroke-width="5"/>
-<line x1="628" y1="0" x2="646" y2="400" stroke="#fff" stroke-width="3"/>
-<line x1="0" y1="24" x2="640" y2="10" stroke="#fff" stroke-width="5"/>
-<line x1="0" y1="66" x2="640" y2="52" stroke="#fff" stroke-width="3"/>
-<line x1="0" y1="108" x2="640" y2="94" stroke="#fff" stroke-width="3"/>
-<line x1="0" y1="150" x2="640" y2="136" stroke="#fff" stroke-width="5"/>
-<line x1="0" y1="192" x2="640" y2="178" stroke="#fff" stroke-width="3"/>
-<line x1="0" y1="234" x2="640" y2="220" stroke="#fff" stroke-width="3"/>
-<line x1="0" y1="276" x2="640" y2="262" stroke="#fff" stroke-width="5"/>
-<line x1="0" y1="318" x2="640" y2="304" stroke="#fff" stroke-width="3"/>
-<line x1="0" y1="360" x2="640" y2="346" stroke="#fff" stroke-width="3"/>
-<path d="M0 360 L640 40" stroke="#E6E1D6" stroke-width="9"/><path d="M0 360 L640 40" stroke="#fff" stroke-width="5"/>
-<text x="330" y="196" font-family="Montserrat,sans-serif" font-size="9" letter-spacing="4" fill="#D4212C" transform="rotate(14 330 196)">RIVERSIDE</text>
-<text x="80" y="290" font-family="Montserrat,sans-serif" font-size="9" letter-spacing="4" fill="#D4212C">CIVIC PARK</text><text x="512" y="340" font-family="Montserrat,sans-serif" font-size="9" letter-spacing="4" fill="#D4212C" font-size="8">MAPLE SQ</text>
-<text x="24" y="30" font-family="Gelasio,serif" font-size="11" fill="#2E3233" letter-spacing="1">EXAMPLE CITY</text><text x="24" y="44" font-family="Montserrat,sans-serif" font-size="7" fill="#717171" letter-spacing="1">SAMPLE MAP · NOT TO SCALE</text></svg><button class="mpin on" style="left:18.4375%;top:58.0%" data-n="1" aria-label="Stop 1: Farmers Market"><svg viewBox="0 0 24 32"><use href="#pin"/></svg><b>1</b></button><button class="mpin" style="left:46.875%;top:32.0%" data-n="2" aria-label="Stop 2: Riverside Brewing"><svg viewBox="0 0 24 32"><use href="#pin"/></svg><b>2</b></button><button class="mpin" style="left:81.25%;top:71.5%" data-n="3" aria-label="Stop 3: Maple Market Lot"><svg viewBox="0 0 24 32"><use href="#pin"/></svg><b>3</b></button><button class="mpin" style="left:70.625%;top:24.0%" data-n="4" aria-label="Stop 4: Medical Center Plaza"><svg viewBox="0 0 24 32"><use href="#pin"/></svg><b>4</b></button></div></div>
-  <div class="mcards" id="mcards"><div class="mcard on" data-n="1"><span class="eb">Today · Sun</span><h3>Farmers Market</h3><p>8 AM – 1 PM<br>Civic Center Lot</p><a class="pill out s" href="#">Directions</a></div><div class="mcard" data-n="2"><span class="eb">Sun &amp; Wed</span><h3>Riverside Brewing</h3><p>12 – 6 PM · Wed 4 – 9 PM<br>88 River Rd</p><a class="pill out s" href="#">Directions</a></div><div class="mcard" data-n="3"><span class="eb">Tue</span><h3>Maple Market Lot</h3><p>11 AM – 2:30 PM<br>450 Example Ave</p><a class="pill out s" href="#">Directions</a></div><div class="mcard" data-n="4"><span class="eb">Thu</span><h3>Medical Center Plaza</h3><p>11 AM – 2 PM<br>1200 Health Way</p><a class="pill out s" href="#">Directions</a></div></div>
+  <div class="stopwrap"><div class="chart"><div class="frame"><svg class="map" viewBox="0 0 640 400" aria-hidden="true"><rect width="640" height="400" fill="#F1F3F3"/><rect x="60" y="236" width="104" height="70" rx="6" fill="#E1EBDF"/><rect x="402" y="44" width="92" height="58" rx="6" fill="#E1EBDF"/><rect x="500" y="296" width="86" height="62" rx="6" fill="#E1EBDF"/><rect x="214" y="300" width="60" height="44" rx="6" fill="#E1EBDF"/><path d="M-10 112 C110 150 180 86 300 146 S480 248 650 206" fill="none" stroke="#D6E3E8" stroke-width="40"/><path d="M-10 112 C110 150 180 86 300 146 S480 248 650 206" fill="none" stroke="#E2ECF0" stroke-width="30"/><path d="M26 -5 L48 405" fill="none" stroke="#DCE1E1" stroke-width="6" stroke-linecap="round"/><path d="M26 -5 L48 405" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/><path d="M78 -5 L100 405" fill="none" stroke="#DCE1E1" stroke-width="6" stroke-linecap="round"/><path d="M78 -5 L100 405" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/><path d="M130 -5 L152 405" fill="none" stroke="#DCE1E1" stroke-width="6" stroke-linecap="round"/><path d="M130 -5 L152 405" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/><path d="M182 -5 L204 405" fill="none" stroke="#DCE1E1" stroke-width="6" stroke-linecap="round"/><path d="M182 -5 L204 405" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/><path d="M234 -5 L256 405" fill="none" stroke="#DCE1E1" stroke-width="6" stroke-linecap="round"/><path d="M234 -5 L256 405" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/><path d="M286 -5 L308 405" fill="none" stroke="#DCE1E1" stroke-width="6" stroke-linecap="round"/><path d="M286 -5 L308 405" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/><path d="M338 -5 L360 405" fill="none" stroke="#DCE1E1" stroke-width="6" stroke-linecap="round"/><path d="M338 -5 L360 405" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/><path d="M390 -5 L412 405" fill="none" stroke="#DCE1E1" stroke-width="6" stroke-linecap="round"/><path d="M390 -5 L412 405" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/><path d="M442 -5 L464 405" fill="none" stroke="#DCE1E1" stroke-width="6" stroke-linecap="round"/><path d="M442 -5 L464 405" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/><path d="M494 -5 L516 405" fill="none" stroke="#DCE1E1" stroke-width="6" stroke-linecap="round"/><path d="M494 -5 L516 405" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/><path d="M546 -5 L568 405" fill="none" stroke="#DCE1E1" stroke-width="6" stroke-linecap="round"/><path d="M546 -5 L568 405" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/><path d="M598 -5 L620 405" fill="none" stroke="#DCE1E1" stroke-width="6" stroke-linecap="round"/><path d="M598 -5 L620 405" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/><path d="M650 -5 L672 405" fill="none" stroke="#DCE1E1" stroke-width="6" stroke-linecap="round"/><path d="M650 -5 L672 405" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/><path d="M-5 20 L645 4" fill="none" stroke="#DCE1E1" stroke-width="5" stroke-linecap="round"/><path d="M-5 20 L645 4" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/><path d="M-5 60 L645 44" fill="none" stroke="#DCE1E1" stroke-width="5" stroke-linecap="round"/><path d="M-5 60 L645 44" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/><path d="M-5 100 L645 84" fill="none" stroke="#DCE1E1" stroke-width="5" stroke-linecap="round"/><path d="M-5 100 L645 84" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/><path d="M-5 140 L645 124" fill="none" stroke="#DCE1E1" stroke-width="5" stroke-linecap="round"/><path d="M-5 140 L645 124" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/><path d="M-5 180 L645 164" fill="none" stroke="#DCE1E1" stroke-width="5" stroke-linecap="round"/><path d="M-5 180 L645 164" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/><path d="M-5 220 L645 204" fill="none" stroke="#DCE1E1" stroke-width="5" stroke-linecap="round"/><path d="M-5 220 L645 204" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/><path d="M-5 260 L645 244" fill="none" stroke="#DCE1E1" stroke-width="5" stroke-linecap="round"/><path d="M-5 260 L645 244" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/><path d="M-5 300 L645 284" fill="none" stroke="#DCE1E1" stroke-width="5" stroke-linecap="round"/><path d="M-5 300 L645 284" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/><path d="M-5 340 L645 324" fill="none" stroke="#DCE1E1" stroke-width="5" stroke-linecap="round"/><path d="M-5 340 L645 324" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/><path d="M-5 380 L645 364" fill="none" stroke="#DCE1E1" stroke-width="5" stroke-linecap="round"/><path d="M-5 380 L645 364" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/><path d="M-5 330 C200 300 400 140 645 60" fill="none" stroke="#DCE1E1" stroke-width="12" stroke-linecap="round"/><path d="M-5 330 C200 300 400 140 645 60" fill="none" stroke="#fff" stroke-width="10" stroke-linecap="round"/><path d="M300 -5 L330 405" fill="none" stroke="#DCE1E1" stroke-width="11" stroke-linecap="round"/><path d="M300 -5 L330 405" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round"/><text x="352" y="210" font-size="9" font-family="Montserrat,sans-serif" font-weight="500" fill="#8A9090" letter-spacing="1" transform="rotate(16 352 210)">RIVERSIDE</text><text x="438" y="120" font-size="7.5" font-family="Montserrat,sans-serif" font-weight="500" fill="#8A9090" letter-spacing="1" transform="rotate(-22 438 120)">MAIN AVE</text><text x="78" y="276" font-size="7.5" font-family="Montserrat,sans-serif" font-weight="500" fill="#8A9090" letter-spacing="1">CIVIC PARK</text><text x="506" y="330" font-size="7.5" font-family="Montserrat,sans-serif" font-weight="500" fill="#8A9090" letter-spacing="1">MAPLE SQ</text><text x="22" y="30" font-family="Gelasio,serif" font-size="12" fill="#2E3233" letter-spacing="1.5">EXAMPLE CITY</text><text x="22" y="44" font-family="Montserrat,sans-serif" font-size="7" fill="#8A9090" letter-spacing="1">SAMPLE MAP</text></svg><button class="mpin on" style="left:18.4%;top:58.0%" data-n="1" aria-label="Stop 1: Farmers Market"><svg viewBox="0 0 24 32"><use href="#pin"/></svg><b>1</b></button><button class="mpin" style="left:44.1%;top:35.0%" data-n="2" aria-label="Stop 2: Riverside Brewing"><svg viewBox="0 0 24 32"><use href="#pin"/></svg><b>2</b></button><button class="mpin" style="left:81.2%;top:71.5%" data-n="3" aria-label="Stop 3: Maple Market Lot"><svg viewBox="0 0 24 32"><use href="#pin"/></svg><b>3</b></button><button class="mpin" style="left:70.6%;top:37.5%" data-n="4" aria-label="Stop 4: Medical Center Plaza"><svg viewBox="0 0 24 32"><use href="#pin"/></svg><b>4</b></button></div></div>
+  <div class="mcards" id="mcards"><div class="mcard on" data-n="1"><span class="eb">Today · Sun</span><h3>Farmers Market</h3><p>8 AM – 1 PM<br>Civic Center Lot</p><a class="pill out s" href="#">Directions</a></div><div class="mcard" data-n="2"><span class="eb">Sun &amp; Wed</span><h3>Riverside Brewing</h3><p>Sun 12 – 6 PM · Wed 4 – 9 PM<br>88 River Rd</p><a class="pill out s" href="#">Directions</a></div><div class="mcard" data-n="3"><span class="eb">Tue</span><h3>Maple Market Lot</h3><p>11 AM – 2:30 PM<br>450 Example Ave</p><a class="pill out s" href="#">Directions</a></div><div class="mcard" data-n="4"><span class="eb">Thu</span><h3>Medical Center Plaza</h3><p>11 AM – 2 PM<br>1200 Health Way</p><a class="pill out s" href="#">Directions</a></div></div></div>
 </section>
 
 <section class="cater" id="cater" aria-labelledby="h-cater">
@@ -410,22 +396,25 @@ button{font:inherit;border:0;background:none;cursor:pointer;color:inherit}
     <div><p class="eb">Cater with us</p><h2 class="h2" id="h-cater"><span class="l1">Cater with</span><span class="l2"><em>the truck</em></span></h2></div>
     <div><p class="copy">Weddings, office lunches, birthdays and backyard parties. We park, cook and serve tacos fresh off the plancha. Send your date and headcount and we'll get back to you.</p><a class="pill red" href="#" style="margin-top:20px">Cater with us</a></div>
   </div>
-  <div class="pics"><img src="cut/truck-bw.webp" alt="Customers ordering at the truck window" loading="lazy"><img src="cut/pastor.webp" alt="Two tacos held over the counter" loading="lazy"><img class="pop" src="cut/bowl-roja.webp" alt="" aria-hidden="true"></div>
+  <div class="pics"><img src="img/event-l.webp" alt="Guests sharing food at a long table" loading="lazy"><img src="img/hands.webp" alt="Two tacos held up, with pickled onion and crema" loading="lazy"></div>
 </section>
 
 <section class="grab" id="grab" aria-labelledby="h-grab">
   <svg class="torn top" style="color:#fff"><use href="#torn"/></svg>
   <div class="in">
-    <div class="phone" aria-hidden="true"><div class="app">
-      <div class="top"><svg><use href="#wheel"/></svg>Rueda <span style="color:var(--red)">Tacos</span></div>
+    <div class="phone" aria-hidden="true"><div class="scr">
+      <div class="stbar"><b>9:41</b><i class="isl"></i><span><svg viewBox="0 0 18 12"><path d="M1 11h2V8H1zM5 11h2V6H5zM9 11h2V4H9zM13 11h2V1h-2z" fill="currentColor"/></svg><svg viewBox="0 0 26 12"><rect x=".5" y=".5" width="22" height="11" rx="3" fill="none" stroke="currentColor"/><rect x="2" y="2" width="17" height="8" rx="1.6" fill="currentColor"/><path d="M24 4v4" stroke="currentColor"/></svg></span></div>
+      <div class="ph-hero"><img src="img/w1.webp" alt=""><div><small>Order ahead</small><b>Rueda Tacos</b></div></div>
       <div class="pick"><b>Open now</b>Pickup today at Farmers Market, until 1 PM</div>
-      <ul><li><img src="img/w1.webp" alt=""><span><b>Al pastor</b><small>$3.75</small></span><i>+</i></li>
-        <li><img src="img/w2.webp" alt=""><span><b>Carne asada</b><small>$4.25</small></span><i>+</i></li>
-        <li><img src="img/w4.webp" alt=""><span><b>Suadero</b><small>$4.00</small></span><i>+</i></li></ul>
-      <div class="bar"><span>Order ahead</span><span>2 items</span></div>
+      <ul><li><img src="img/w1.webp" alt=""><span><b>Al pastor</b><small>Pineapple, onion, salsa verde</small></span><em>$3.75</em><i>+</i></li>
+        <li><img src="img/w2.webp" alt=""><span><b>Carne asada</b><small>Steak, guacamole, cilantro</small></span><em>$4.25</em><i>+</i></li>
+        <li><img src="img/w4.webp" alt=""><span><b>Suadero</b><small>Brisket crisped on the plancha</small></span><em>$4.00</em><i>+</i></li>
+        <li><img src="img/w3.webp" alt=""><span><b>Birria quesataco</b><small>Sundays only</small></span><em>$4.50</em><i>+</i></li></ul>
+      <div class="bar"><span>View order · 3 items</span><span>$12.00</span></div>
     </div></div>
-    <div><h2 class="h2" id="h-grab"><em>Grab</em> &amp; go!</h2><p class="copy">Order ahead, then walk up to the window and grab your food. No line. <span class="sample">Sample prices</span></p>
-      <div class="btns"><a class="pill black" href="#"><small>Order online</small><b>Order ahead</b></a><a class="pill black" href="sms:+15555550148"><small>Or send a</small><b>Text order</b></a></div></div>
+    <div><h2
+ class="h2" id="h-grab"><em>Grab</em> &amp; go!</h2><p class="copy">Order ahead, then walk up to the window and grab your food. No line. <span class="sample">Sample prices</span></p>
+      <div class="btns"><a class="badge" href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M5 8h14l-1 13H6z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg><span><small>Order online</small><b>Order ahead</b></span></a><a class="badge" href="sms:+15555550148"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z"/></svg><span><small>Or send a</small><b>Text order</b></span></a></div></div>
   </div>
   <svg class="torn" style="color:#fff"><use href="#torn"/></svg>
 </section>
@@ -435,8 +424,8 @@ button{font:inherit;border:0;background:none;cursor:pointer;color:inherit}
     <div class="txt"><p class="eb">Text club</p><h2 class="h2" id="h-family">Join the Rueda<br><em>familia!</em></h2>
       <p class="copy">Get the week's stops, new specials and the Sunday birria heads-up by text, before anyone else. Reply STOP any time.</p>
       <a class="pill red" href="#mail">Join the familia!</a></div>
-    <div><div class="fcar"><div class="ftrack" id="ftrack"><img src="img/walkup-c.webp" alt="The Rueda truck parked with customers at the window" loading="lazy"><img src="img/w1.webp" alt="Al pastor tacos" loading="lazy"><img src="cut/event.webp" alt="Friends sharing food" loading="lazy"></div></div>
-      <div class="fctl"><button class="arr" id="fp" aria-label="Previous photo"><span><svg><use href="#la"/></svg></span></button><button class="arr" id="fn" aria-label="Next photo"><span><svg><use href="#ra"/></svg></span></button><div class="dash" id="fdash"><i class="on"></i><i></i><i></i></div></div></div>
+    <div><div class="fcar"><div class="ftrack" id="ftrack"><img src="img/suadero.webp" alt="Suadero crisping on the plancha" loading="lazy"><img src="img/w2.webp" alt="Carne asada tacos" loading="lazy"></div></div>
+      <div class="fctl"><button class="arr" id="fp" aria-label="Previous photo"><span><svg><use href="#la"/></svg></span></button><button class="arr" id="fn" aria-label="Next photo"><span><svg><use href="#ra"/></svg></span></button><div class="dash" id="fdash"><i class="on"></i><i></i></div></div></div>
   </div>
 </section>
 </main>
@@ -464,10 +453,12 @@ button{font:inherit;border:0;background:none;cursor:pointer;color:inherit}
   const go = k => {
     i = (k + slides.length) % slides.length; track.style.transform = `translateX(${-100 * i}%)`;
     dash.forEach((d, j) => d.classList.toggle("on", j === i)); cur.textContent = String(i + 1).padStart(2, "0");
-    hero.classList.toggle("on-dark", slides[i].classList.contains("photo"));
+    hero.classList.toggle("on-dark", slides[i].classList.contains("photo")); setHd();
     slides.forEach((s, j) => { const v = s.querySelector("video"); if (v) { if (j === i && !reduce) v.play().catch(() => {}); else v.pause(); } });
     clearTimeout(timer); if (!reduce) timer = setTimeout(() => go(i + 1), slides[i].querySelector("video") ? 7000 : 5500);
   };
+  const hd = document.getElementById("hd"); function setHd() { hd.classList.toggle("dark", scrollY < 40 && slides[i].classList.contains("photo")); }
+  addEventListener("scroll", setHd, { passive: true });
   document.getElementById("next").onclick = () => go(i + 1); document.getElementById("prev").onclick = () => go(i - 1);
   let x0 = null; hero.addEventListener("touchstart", e => x0 = e.touches[0].clientX, { passive: true });
   hero.addEventListener("touchend", e => { if (x0 === null) return; const dx = e.changedTouches[0].clientX - x0; if (Math.abs(dx) > 40) go(i + (dx < 0 ? 1 : -1)); x0 = null; });
@@ -484,13 +475,14 @@ button{font:inherit;border:0;background:none;cursor:pointer;color:inherit}
   const rail = [...document.querySelectorAll("#rail a")];
   const so = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) rail.forEach(a => a.classList.toggle("on", a.getAttribute("href") === "#" + e.target.id)); }), { rootMargin: "-45% 0px -50% 0px" });
   ["hero","ways","eats","stops","cater","grab","family"].forEach(id => so.observe(document.getElementById(id)));
+  const railEl = document.getElementById("rail"); new IntersectionObserver(es => es.forEach(e => railEl.classList.toggle("off", e.isIntersecting)), { rootMargin: "0px 0px -10% 0px" }).observe(document.querySelector("footer"));
   // map pins
   const pins = [...document.querySelectorAll(".mpin")], mc = [...document.querySelectorAll(".mcard")];
   pins.forEach(p => p.onclick = () => { pins.forEach(q => q.classList.toggle("on", q === p)); mc.forEach(c => { const on = c.dataset.n === p.dataset.n; c.classList.toggle("on", on); c.toggleAttribute("inert", !on); }); });
   mc.forEach(c => c.toggleAttribute("inert", !c.classList.contains("on")));
   // family carousel
   const ft = document.getElementById("ftrack"), fd = [...document.querySelectorAll("#fdash i")]; let f = 0;
-  const fgo = k => { f = (k + 3) % 3; const im = ft.children[f]; ft.style.transform = `translateX(${-(im.offsetLeft - ft.children[0].offsetLeft)}px)`; fd.forEach((d, j) => d.classList.toggle("on", j === f)); };
+  const fgo = k => { f = (k + 2) % 2; const im = ft.children[f]; ft.style.transform = `translateX(${-(im.offsetLeft - ft.children[0].offsetLeft)}px)`; fd.forEach((d, j) => d.classList.toggle("on", j === f)); };
   document.getElementById("fn").onclick = () => fgo(f + 1); document.getElementById("fp").onclick = () => fgo(f - 1);
 })();
 </script>
