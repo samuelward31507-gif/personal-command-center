@@ -125,3 +125,7 @@
 .ft-f{display:flex;flex-wrap:wrap;align-items:center;gap:18px 32px}
 .ft-f .ft-pages{flex:1}
 .ft-f>p{margin-left:auto}
+
+/* until Sam's video is set, the hero plays a build */
+.vsl-box .vsl-pre{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 0}
+.vsl-box.no-vsl .vsl-play,.vsl-box.no-vsl .vsl-c{display:none}
