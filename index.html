@@ -364,6 +364,12 @@ canvas.embers{position:absolute;inset:0;width:100%;height:100%;pointer-events:no
 .dish .t>*{opacity:0;transform:translateY(26px);transition:opacity .8s ease,transform 1s cubic-bezier(.2,.8,.2,1)}
 .dish.in .t>*{opacity:1;transform:none}.dish.in .t>:nth-child(1){transition-delay:.35s}.dish.in .t>:nth-child(2){transition-delay:.5s}.dish.in .t>:nth-child(3){transition-delay:.65s}
 @media (prefers-reduced-motion:reduce){.art-i{animation:none}.art-i g>*{stroke-dashoffset:0!important}.smoke i{animation:none}canvas.embers{display:none}[data-rv],.dish .t>*{opacity:1!important;transform:none!important;clip-path:none!important}.dish .art img{transform:rotate(var(--r,-6deg))!important;opacity:1}}
+.rise{position:absolute;inset:0;display:flex;justify-content:center;align-items:center;pointer-events:none;z-index:30;padding-top:var(--hh,60px)}
+@media (min-width:1000px){.rise{align-items:flex-end;padding:0 0 4vh}}
+.rise img{width:50vw;max-width:440px;margin:0 -9vw;transform:translateY(130%);opacity:0}
+.rise img:nth-child(2){position:relative;z-index:2}
+@media (min-width:1000px){.rise img{width:min(28vw,430px);margin:0 -1.5vw}}
+@media (prefers-reduced-motion:reduce){.rise{display:none}}
 </style></head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
@@ -386,11 +392,11 @@ canvas.embers{position:absolute;inset:0;width:100%;height:100%;pointer-events:no
   <a href="#hero" class="on"><span>Welcome</span></a><a href="#ways"><span>3 ways to Rueda</span></a><a href="#eats"><span>Rueda eats</span></a><a href="#stops"><span>Our stops</span></a><a href="#cater"><span>Catering</span></a><a href="#grab"><span>Grab &amp; go</span></a><a href="#family"><span>Text club</span></a>
 </nav>
 
-<div id="intro" aria-hidden="true"><video muted playsinline preload="none"></video><div class="mark"><svg><use href="#wheel"/></svg><span class="wm"><b>Rueda</b><i>Tacos</i></span></div><svg class="edge"><use href="#torn"/></svg></div>
 <main>
 <section class="hero" id="hero" aria-roledescription="carousel" aria-label="Featured">
   <div class="track" id="track">
     <div class="slide white s1" aria-label="1 of 5">
+      <div class="rise" id="rise" aria-hidden="true"><img width="1247" height="1188" src="cut/d-pastor.webp" alt=""><img width="1150" height="1300" src="cut/d-fish.webp" alt=""><img width="1165" height="1296" src="cut/d-birria.webp" alt=""></div>
       <div class="lock" id="lock"><h1 class="script-head"><span class="sa">Try our</span><span class="sb">Street Taco</span><span class="sc">Plate</span></h1>
         <p>Four tacos on hand-pressed tortillas with pickled onion, avocado and lime, plus pico and salsa verde made on the truck.</p>
         <a class="pill red" href="#eats">Learn more</a></div>
@@ -563,24 +569,26 @@ canvas.embers{position:absolute;inset:0;width:100%;height:100%;pointer-events:no
   hero.addEventListener("touchend", e => { if (x0 === null) return; const dx = e.changedTouches[0].clientX - x0; if (Math.abs(dx) > 40) go(i + (dx < 0 ? 1 : -1)); x0 = null; });
   const lock = document.getElementById("lock"), food = document.getElementById("food");
   let intro = false, D = 0;
-  const introEl = document.getElementById("intro");
+  const rise = document.getElementById("rise");
   if (!reduce) {
     intro = true;
     let seen = false; try { seen = sessionStorage.getItem("rueda-intro") === "1"; sessionStorage.setItem("rueda-intro", "1"); } catch (e) {}
-    if (seen) introEl.remove();
+    if (seen) rise.remove();
     else {
-      D = 2050;
-      const v = introEl.querySelector("video"), mark = introEl.querySelector(".mark");
-      const wipe = delay => { const a = introEl.animate([{ transform: "none" }, { transform: "translateY(calc(-100% - 100px))" }], { duration: 900, delay, easing: "cubic-bezier(.7,0,.25,1)", fill: "forwards" }); a.onfinish = () => introEl.remove(); };
-      const whl = mark.querySelector("svg"), wm = mark.querySelector(".wm");
-      whl.animate([{ transform: "translateX(-60vw) rotate(-900deg)" }, { transform: "translateX(-60vw) rotate(-900deg)", offset: .05 }, { transform: "none" }], { duration: 1150, easing: "cubic-bezier(.15,.7,.25,1)", fill: "backwards" });
-      wm.animate([{ clipPath: "inset(0 100% 0 0)", transform: "translateX(-12px)" }, { clipPath: "inset(0 0 0 0)", transform: "none" }], { duration: 650, delay: 850, easing: "cubic-bezier(.6,0,.2,1)", fill: "backwards" });
-      whl.animate([{ transform: "none" }, { transform: "rotate(18deg)" }, { transform: "none" }], { duration: 500, delay: 1150, easing: "ease-out" });
-      let clip = false; v.src = innerWidth < 700 ? "img/intro-m.mp4" : "img/intro.mp4"; v.load();
-      v.addEventListener("loadeddata", () => { if (clip) return; clip = true; introEl.classList.add("clip"); v.play().catch(() => {}); const nd = Math.round(v.duration * 1000) + 700, extra = nd - D; D = nd; [lock, food, ...lock.children].forEach(el => el.getAnimations().forEach(an => an.effect.updateTiming({ delay: an.effect.getTiming().delay + extra }))); clearTimeout(timer); timer = setTimeout(() => go(1), 8500 + D); }, { once: true });
-      v.addEventListener("ended", () => wipe(0));
-      setTimeout(() => { if (!clip) { v.removeAttribute("src"); v.load(); wipe(0); } }, 1500);
+      D = 1900;
+      [...rise.children].forEach((im, k) => {
+        const tilt = [-8, 3, 9][k];
+        im.animate([
+          { transform: `translateY(130%) rotate(${tilt + 10}deg)`, opacity: 1, offset: 0, easing: "cubic-bezier(.2,.85,.3,1)" },
+          { transform: `translateY(0) rotate(${tilt}deg)`, opacity: 1, offset: .4, easing: "linear" },
+          { transform: `translateY(-3%) rotate(${tilt}deg)`, opacity: 1, offset: .68, easing: "cubic-bezier(.55,0,.85,.35)" },
+          { transform: `translateY(160%) rotate(${tilt - 6}deg)`, opacity: 1, offset: 1 }
+        ], { duration: 1750, delay: k * 110, easing: "linear", fill: "both" });
+      });
+      setTimeout(() => rise.remove(), 2200);
     }
+  } else rise.remove();
+  if (!reduce) {
     const ease = "cubic-bezier(.2,.8,.2,1)", glide = "cubic-bezier(.65,0,.35,1)", desk = innerWidth >= 1000;
     const [h, para, pill] = [lock.querySelector("h1"), lock.querySelector("p"), lock.querySelector(".pill")];
     h.animate([{ opacity: 0, transform: "scale(.94)" }, { opacity: 1, transform: "none" }], { duration: 700, delay: D + 150, easing: ease, fill: "backwards" });
