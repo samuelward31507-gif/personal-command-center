@@ -32,7 +32,7 @@ button{font:inherit;border:0;background:none;cursor:pointer;color:inherit}
 .pill.black small{font:500 9px/1 var(--sans);letter-spacing:.8px;text-transform:uppercase;opacity:.75}.pill.black b{font:600 16px/1 var(--sans)}
 .pill.s{height:44px;padding:0 24px;font-size:12px;min-width:160px}
 .sample{display:inline-block;font:600 9px/1 var(--sans);letter-spacing:1px;text-transform:uppercase;color:var(--meta);border:1px solid #DADADA;border-radius:20px;padding:5px 8px;vertical-align:middle;background:#fff}
-.torn{display:block;width:100%;height:22px;position:absolute;left:0;bottom:-1px;z-index:5;pointer-events:none}
+.torn{display:block;width:100%;height:30px;position:absolute;left:0;bottom:-1px;z-index:5;pointer-events:none}
 .torn.top{top:-1px;bottom:auto;transform:scaleY(-1)}
 
 /* header */
@@ -51,14 +51,15 @@ button{font:inherit;border:0;background:none;cursor:pointer;color:inherit}
 .track{display:flex;height:100%;transition:transform .7s cubic-bezier(.65,0,.35,1)}
 .slide{flex:0 0 100%;height:100%;position:relative;overflow:hidden}
 .slide.white{background:#fff radial-gradient(#e7e9e9 1px,transparent 1.2px) 0 0/22px 22px}
-.s1 .lock{position:absolute;left:0;right:0;top:calc(var(--hh) + 18px);text-align:center;padding:0 22px;z-index:2}
+.s1{display:flex;flex-direction:column;align-items:center;padding:calc(var(--hh) + 16px) 0 calc(168px + env(safe-area-inset-bottom))}
+.s1 .lock{position:relative;text-align:center;padding:0 22px;z-index:2;flex:none}
 .script-head{color:var(--red);line-height:.85}
 .script-head .sa{display:block;font:800 italic 21px/1 var(--sans);letter-spacing:.5px;text-transform:uppercase}
 .script-head .sb{display:block;font:700 italic 56px/.95 var(--script);letter-spacing:-1.5px;margin-top:2px}
 .script-head .sc{display:block;font:800 italic 38px/1 var(--sans);text-transform:uppercase;letter-spacing:.5px;margin-top:2px}
 .s1 p{font:400 15px/1.4 var(--serif);max-width:34ch;margin:12px auto 0}
 .s1 .pill{margin-top:18px;height:50px}
-.s1 .food{position:absolute;z-index:1;width:min(104vw,500px);left:50%;bottom:calc(138px + env(safe-area-inset-bottom));transform:translateX(-46%) rotate(-4deg)}
+.s1 .food{position:relative;z-index:1;flex:1 1 0;min-height:0;width:100%;max-width:520px;height:auto;object-fit:contain;margin-top:10px;transform:rotate(-4deg)}
 .slide.photo::after{content:"";position:absolute;inset:0;background:rgba(0,0,0,.45)}
 .slide.photo img,.slide.photo video,.slide.bw img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .slide .c{position:absolute;inset:0;z-index:2;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:0 22px}
@@ -230,10 +231,11 @@ button{font:inherit;border:0;background:none;cursor:pointer;color:inherit}
   .hd .util::before{content:"";width:1px;height:22px;background:#cfcfcf}
   .hd .util .pill{height:44px;padding:0 28px}
   .hero{height:100vh;min-height:720px;max-height:1000px}
-  .s1 .lock{top:0;bottom:0;right:auto;width:50%;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:var(--hh) 40px 0 110px}
+  .s1{display:block;padding:0}
+  .s1 .lock{position:absolute;left:0;top:0;bottom:0;right:auto;width:50%;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:var(--hh) 40px 0 110px}
   .script-head .sa{font-size:30px}.script-head .sb{font-size:104px}.script-head .sc{font-size:66px}
   .s1 p{font-size:18px}.s1 .pill{height:56px}
-  .s1 .food{width:min(44vw,700px);left:auto;right:3%;bottom:auto;top:55%;transform:translateY(-46%) rotate(-4deg)}
+  .s1 .food{position:absolute;flex:none;margin:0;max-width:none;width:min(44vw,700px);left:auto;right:3%;bottom:auto;top:55%;transform:translateY(-46%) rotate(-4deg)}
   .slide.photo h2{font-size:48px}.slide.photo h2.script{font-size:96px}
   .slide.photo .eyebrow{font-size:24px}
   .pills{grid-template-columns:auto auto;width:auto}
@@ -244,7 +246,7 @@ button{font:inherit;border:0;background:none;cursor:pointer;color:inherit}
   .ctrl{bottom:44px;padding:0 40px}
   .count b{font-size:56px}.count small{font-size:15px}
   .scroll-more{display:inline-flex;align-items:center;position:absolute;left:50%;transform:translateX(-50%);bottom:0;height:44px;padding:0 30px;border-radius:30px;background:#fff;color:var(--red);font:500 11px/1 var(--sans);letter-spacing:1px;text-transform:uppercase;box-shadow:0 1px 3px rgba(0,0,0,.12)}
-  .torn{height:26px}
+  .torn{height:44px}
   .rail{display:flex;position:fixed;z-index:40;left:36px;top:50%;transform:translateY(-50%);flex-direction:column;align-items:center;gap:4px;transition:opacity .4s}
   .rail.off{opacity:0;pointer-events:none}
   .rail::before{content:"";position:absolute;top:22px;bottom:22px;left:50%;border-left:1.5px dotted #A9AEAE}
@@ -296,12 +298,20 @@ button{font:inherit;border:0;background:none;cursor:pointer;color:inherit}
   .pb{display:none}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}.dish .art img{opacity:1;transform:rotate(var(--r,-6deg))}.slide video{display:none}}
+#intro{position:fixed;inset:0;z-index:300;background:var(--red);color:#fff;display:grid;place-items:center;will-change:transform}
+#intro video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:none}
+#intro.clip video{display:block}#intro.clip .mark{display:none}
+#intro .mark{display:flex;align-items:center;gap:14px;font:500 40px/1 var(--serif);letter-spacing:-.5px}
+#intro .mark svg{width:58px;height:58px}
+#intro .edge{position:absolute;left:0;top:calc(100% - 1px);width:100%;height:56px;color:var(--red);transform:scaleY(-1)}
+@media (min-width:1000px){#intro .mark{font-size:64px;gap:20px}#intro .mark svg{width:92px;height:92px}#intro .edge{height:90px}}
+@media (prefers-reduced-motion:reduce){#intro{display:none}}
 </style></head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
   <symbol id="wheel" viewBox="0 0 34 34"><circle cx="17" cy="17" r="15.4" fill="none" stroke="currentColor" stroke-width="2.4"/><circle cx="17" cy="17" r="4.2" fill="currentColor"/><path d="M17 1.5v11M17 21.5v11M1.5 17h11M21.5 17h11M6 6l8 8M20 20l8 8M28 6l-8 8M14 20l-8 8" stroke="currentColor" stroke-width="2"/></symbol>
   <symbol id="pin" viewBox="0 0 24 32"><path d="M12 0C5.4 0 0 5.3 0 11.9 0 20.8 12 32 12 32s12-11.2 12-20.1C24 5.3 18.6 0 12 0z" fill="currentColor"/><circle cx="12" cy="11.5" r="6.5" fill="#fff"/></symbol>
-  <symbol id="torn" viewBox="0 0 1440 40" preserveAspectRatio="none"><path d="M0 40L0 11.2L2 11.1L4 13.6L6 14.4L8 13.6L10 12.7L12 12.6L14 12.1L16 13.5L18 15.2L20 13.1L22 12.7L24 12.3L26 11.5L28 12.0L30 11.2L32 11.0L34 9.6L36 7.9L38 8.8L40 7.4L42 6.8L44 6.5L46 6.8L48 7.1L50 8.0L52 9.8L54 9.5L56 11.3L58 13.5L60 14.1L62 15.7L64 18.0L66 18.8L68 18.3L70 17.2L72 17.4L74 17.8L76 16.8L78 17.7L80 15.3L82 15.1L84 13.2L86 12.0L88 11.3L90 9.8L92 10.0L94 8.0L96 6.5L98 6.6L100 6.4L102 7.1L104 7.9L106 8.5L108 11.7L110 10.7L112 11.1L114 12.3L116 10.9L118 14.0L120 15.2L122 15.0L124 15.3L126 13.2L128 14.9L130 16.0L132 14.9L134 14.9L136 15.0L138 14.4L140 13.7L142 14.1L144 13.9L146 13.1L148 14.3L150 14.0L152 13.4L154 12.9L156 14.7L158 13.7L160 14.7L162 12.4L164 13.0L166 13.3L168 13.0L170 13.4L172 13.3L174 13.0L176 12.5L178 14.1L180 16.4L182 16.0L184 16.4L186 15.3L188 15.5L190 15.0L192 15.8L194 15.8L196 16.4L198 17.5L200 15.6L202 16.1L204 14.3L206 16.1L208 15.7L210 16.6L212 16.3L214 16.4L216 14.6L218 15.1L220 16.1L222 18.6L224 18.3L226 18.2L228 18.2L230 18.8L232 18.4L234 19.6L236 20.7L238 19.3L240 21.5L242 22.2L244 20.5L246 21.0L248 19.6L250 20.6L252 20.1L254 20.9L256 20.8L258 21.6L260 21.7L262 21.0L264 20.4L266 20.0L268 18.8L270 19.2L272 20.0L274 19.2L276 21.6L278 21.0L280 20.0L282 19.1L284 20.2L286 22.1L288 24.6L290 24.0L292 24.8L294 22.4L296 22.2L298 21.8L300 19.8L302 21.1L304 22.1L306 20.8L308 21.1L310 19.9L312 19.2L314 17.7L316 15.9L318 15.5L320 15.7L322 15.7L324 17.1L326 17.4L328 17.7L330 17.4L332 19.5L334 19.8L336 18.3L338 18.9L340 18.8L342 18.9L344 18.5L346 17.4L348 17.6L350 18.0L352 17.1L354 18.5L356 17.7L358 17.3L361 16.5L363 15.4L365 15.5L367 16.2L369 16.7L371 16.6L373 17.6L375 16.7L377 15.6L379 15.6L381 15.6L383 16.0L385 17.2L387 16.8L389 16.6L391 15.8L393 14.7L395 15.8L397 15.4L399 15.9L401 15.2L403 15.8L405 14.8L407 13.3L409 12.3L411 11.7L413 11.3L415 11.0L417 12.1L419 11.9L421 11.5L423 11.8L425 11.4L427 10.9L429 12.1L431 11.2L433 11.4L435 12.4L437 11.8L439 11.8L441 11.9L443 12.3L445 11.7L447 11.5L449 11.3L451 11.2L453 12.5L455 11.2L457 12.0L459 11.5L461 12.3L463 12.8L465 13.6L467 10.7L469 12.9L471 10.8L473 10.3L475 9.4L477 7.8L479 8.4L481 9.0L483 8.4L485 6.8L487 6.1L489 5.4L491 5.1L493 7.5L495 7.4L497 6.4L499 8.0L501 10.0L503 10.1L505 9.5L507 8.6L509 9.8L511 10.9L513 10.8L515 10.2L517 9.9L519 10.5L521 9.2L523 8.8L525 8.5L527 9.1L529 8.1L531 8.1L533 7.0L535 8.9L537 9.0L539 9.2L541 8.7L543 10.2L545 10.4L547 11.4L549 10.6L551 11.9L553 13.1L555 14.3L557 12.3L559 11.9L561 11.0L563 10.2L565 8.8L567 8.3L569 8.8L571 10.8L573 11.4L575 14.3L577 13.8L579 16.4L581 15.1L583 12.7L585 13.5L587 12.9L589 11.1L591 11.9L593 11.0L595 10.8L597 9.8L599 11.0L601 12.0L603 12.1L605 11.4L607 11.3L609 10.3L611 10.8L613 9.0L615 11.5L617 10.6L619 10.9L621 11.2L623 10.6L625 13.3L627 11.8L629 12.6L631 12.3L633 12.7L635 11.1L637 9.5L639 10.1L641 9.5L643 12.0L645 12.9L647 14.1L649 12.9L651 12.8L653 12.7L655 12.7L657 12.9L659 14.0L661 13.4L663 14.6L665 13.7L667 14.3L669 14.2L671 12.2L673 11.3L675 10.7L677 13.4L679 15.7L681 17.2L683 16.6L685 16.0L687 17.2L689 17.0L691 15.8L693 16.0L695 14.6L697 14.5L699 15.6L701 14.3L703 15.5L705 15.7L707 14.8L709 14.8L711 12.2L713 12.9L715 12.2L717 13.3L719 13.0L721 12.4L723 11.9L725 11.8L727 10.8L729 9.6L731 10.3L733 10.0L735 8.7L737 9.0L739 10.7L741 10.3L743 11.2L745 11.7L747 12.2L749 11.9L751 12.7L753 12.3L755 11.8L757 11.6L759 11.1L761 11.4L763 9.9L765 11.7L767 9.1L769 9.0L771 9.3L773 8.9L775 9.7L777 10.7L779 9.3L781 11.1L783 11.2L785 10.3L787 9.4L789 8.0L791 9.7L793 11.0L795 12.2L797 10.4L799 9.6L801 6.9L803 8.1L805 9.9L807 10.5L809 9.7L811 10.7L813 12.0L815 11.3L817 10.9L819 8.5L821 8.7L823 9.4L825 9.0L827 10.3L829 11.3L831 12.4L833 12.5L835 13.3L837 13.9L839 13.1L841 11.7L843 12.7L845 12.7L847 13.7L849 14.5L851 12.8L853 13.2L855 11.7L857 12.7L859 15.9L861 16.6L863 17.1L865 17.2L867 17.3L869 15.6L871 16.8L873 18.2L875 18.1L877 17.2L879 19.6L881 19.1L883 18.9L885 17.9L887 17.5L889 18.2L891 18.2L893 17.8L895 17.9L897 17.7L899 15.8L901 15.8L903 14.5L905 14.1L907 11.7L909 13.2L911 12.7L913 11.8L915 12.4L917 11.2L919 13.0L921 12.6L923 12.3L925 13.8L927 13.5L929 13.5L931 12.5L933 13.6L935 14.2L937 14.1L939 12.7L941 14.4L943 14.6L945 14.2L947 13.7L949 13.3L951 13.9L953 13.3L955 12.6L957 11.5L959 10.1L961 9.3L963 9.8L965 9.6L967 11.8L969 10.8L971 11.7L973 11.4L975 9.8L977 10.4L979 9.0L981 8.0L983 8.2L985 9.7L987 11.2L989 9.1L991 9.8L993 8.4L995 7.8L997 8.4L999 8.7L1001 8.3L1003 8.0L1005 6.2L1007 8.4L1009 9.0L1011 9.3L1013 8.7L1015 9.4L1017 8.8L1019 9.6L1021 10.0L1023 11.2L1025 10.1L1027 10.5L1029 9.7L1031 9.5L1033 10.5L1035 9.2L1037 9.2L1039 9.1L1041 9.6L1043 10.1L1045 10.2L1047 10.1L1049 11.2L1051 9.5L1053 8.9L1055 8.6L1057 8.3L1059 6.4L1061 8.6L1063 7.9L1065 8.3L1067 8.6L1069 6.5L1071 6.8L1073 7.2L1075 8.1L1077 7.9L1079 9.0L1082 11.0L1084 10.9L1086 12.0L1088 12.3L1090 11.2L1092 12.3L1094 13.1L1096 13.5L1098 14.6L1100 14.1L1102 12.9L1104 12.6L1106 13.2L1108 13.5L1110 13.4L1112 12.6L1114 12.2L1116 12.1L1118 12.5L1120 14.2L1122 12.1L1124 12.9L1126 11.4L1128 11.7L1130 12.3L1132 11.4L1134 12.5L1136 11.8L1138 12.9L1140 13.2L1142 13.7L1144 13.6L1146 13.6L1148 13.8L1150 14.3L1152 13.8L1154 14.0L1156 14.1L1158 13.9L1160 13.4L1162 13.6L1164 15.0L1166 15.8L1168 19.3L1170 19.5L1172 18.3L1174 17.3L1176 17.5L1178 17.8L1180 18.1L1182 18.9L1184 18.2L1186 15.0L1188 15.6L1190 14.7L1192 14.3L1194 14.9L1196 16.3L1198 16.0L1200 16.3L1202 17.5L1204 17.0L1206 16.9L1208 18.6L1210 18.3L1212 17.7L1214 16.8L1216 16.4L1218 16.5L1220 17.8L1222 18.3L1224 18.3L1226 17.8L1228 19.4L1230 18.7L1232 16.6L1234 15.2L1236 15.4L1238 16.1L1240 17.1L1242 16.0L1244 16.9L1246 13.6L1248 14.2L1250 15.6L1252 16.0L1254 15.2L1256 16.1L1258 16.4L1260 16.3L1262 15.8L1264 18.0L1266 16.2L1268 16.0L1270 14.2L1272 13.9L1274 14.4L1276 15.4L1278 14.8L1280 16.2L1282 17.3L1284 16.7L1286 16.0L1288 15.0L1290 13.7L1292 14.5L1294 15.3L1296 15.7L1298 15.9L1300 15.0L1302 13.2L1304 13.0L1306 12.5L1308 11.6L1310 14.2L1312 14.2L1314 13.0L1316 14.0L1318 15.3L1320 14.8L1322 16.2L1324 17.4L1326 18.0L1328 17.7L1330 17.9L1332 18.6L1334 18.8L1336 19.9L1338 20.9L1340 20.1L1342 20.1L1344 18.7L1346 17.7L1348 19.4L1350 18.2L1352 18.4L1354 17.3L1356 16.2L1358 16.6L1360 13.0L1362 13.1L1364 14.4L1366 16.4L1368 18.1L1370 17.0L1372 14.1L1374 15.0L1376 13.0L1378 14.4L1380 13.6L1382 13.4L1384 14.0L1386 13.8L1388 15.2L1390 16.4L1392 17.2L1394 17.7L1396 19.2L1398 19.8L1400 20.8L1402 19.8L1404 19.2L1406 20.5L1408 21.4L1410 22.8L1412 23.4L1414 24.4L1416 24.8L1418 23.5L1420 23.0L1422 21.5L1424 21.8L1426 20.8L1428 22.0L1430 21.7L1432 23.1L1434 20.3L1436 20.1L1438 18.7L1440 16.9L1440 40ZM1101 6.0l45 0.2l-41 1.0ZM1016 12.0l38 0.1l-34 1.2ZM39 5.9l50 -0.8l-45 0.9ZM1390 12.0l32 -0.7l-29 1.4ZM1405 8.0l50 -0.5l-45 1.4ZM15 11.6l33 0.2l-30 1.3ZM652 7.1l23 0.2l-21 1.5ZM1210 5.6l44 0.7l-39 0.8ZM693 7.9l41 -0.8l-37 1.1ZM712 10.4l43 0.6l-39 1.0ZM873 5.2l47 0.9l-42 1.4ZM1060 8.0l56 0.4l-51 1.5ZM131 9.4l26 -0.7l-23 0.9ZM939 4.7l13 0.5l-12 1.1ZM696 4.7l11 -0.3l-10 1.4ZM415 8.5l28 -0.6l-25 1.2ZM321 8.1l23 -0.5l-20 0.7ZM357 9.5l39 0.3l-35 1.3ZM1405 7.8l34 0.5l-31 0.6ZM627 6.6l44 -1.0l-39 0.9ZM1350 5.3l49 0.5l-44 0.8ZM116 9.8l14 -0.9l-12 1.5ZM393 7.9l20 -0.4l-18 1.6ZM666 8.1l25 -1.0l-23 1.3ZM1418 5.6l42 0.1l-38 1.2ZM803 9.5l38 0.3l-34 0.9Z" fill="currentColor"/></symbol>
+  <symbol id="torn" viewBox="0 0 1440 40" preserveAspectRatio="none"><path d="M0 40L0 23.5L6 24.1L12 24.6L18 24.8L24 24.8L30 24.4L36 23.9L42 23.2L48 22.4L54 21.6L60 20.8L66 20.3L72 19.9L78 19.8L84 19.8L90 20.1L96 20.5L102 20.9L108 21.3L114 21.6L120 21.8L126 21.9L132 21.8L138 21.6L144 21.3L150 21.1L156 20.9L162 20.8L168 20.8L174 20.9L180 21.1L186 21.3L192 21.5L198 21.6L204 21.4L210 21.0L216 20.4L222 19.4L228 18.3L234 16.9L240 15.5L246 14.1L252 12.8L258 11.7L264 10.8L270 10.1L276 9.7L282 9.4L288 9.3L294 9.3L300 9.3L306 9.2L312 9.1L318 9.0L324 8.8L330 8.6L336 8.5L342 8.5L348 8.7L354 9.2L360 9.8L366 10.7L372 11.7L378 12.8L384 13.9L390 14.9L396 15.7L402 16.3L408 16.7L414 16.8L420 16.7L426 16.4L432 16.1L438 15.7L444 15.4L450 15.2L456 15.2L462 15.4L468 15.7L474 16.1L480 16.6L486 17.0L492 17.4L498 17.7L504 17.8L510 17.9L516 17.9L522 17.9L528 18.0L534 18.2L540 18.6L546 19.2L552 20.0L558 21.1L564 22.2L570 23.4L576 24.5L582 25.5L588 26.3L594 26.9L600 27.1L606 27.1L612 26.8L618 26.3L624 25.7L630 25.0L636 24.4L642 23.8L648 23.3L654 22.9L660 22.5L666 22.1L672 21.7L678 21.2L684 20.5L690 19.7L696 18.7L702 17.6L708 16.4L714 15.3L720 14.3L726 13.4L732 12.8L738 12.5L744 12.4L750 12.6L756 13.0L762 13.5L768 14.0L774 14.5L780 14.8L786 15.0L792 15.0L798 14.8L804 14.4L810 14.0L816 13.5L822 13.1L828 12.8L834 12.6L840 12.5L846 12.5L852 12.6L858 12.7L864 12.7L870 12.6L876 12.3L882 11.8L888 11.3L894 10.6L900 9.9L906 9.2L912 8.6L918 8.3L924 8.3L930 8.5L936 9.1L942 9.9L948 10.9L954 12.1L960 13.3L966 14.4L972 15.5L978 16.4L984 17.2L990 17.9L996 18.4L1002 18.9L1008 19.4L1014 20.0L1020 20.6L1026 21.3L1032 22.2L1038 23.0L1044 23.8L1050 24.5L1056 25.1L1062 25.4L1068 25.4L1074 25.1L1080 24.6L1086 23.9L1092 23.1L1098 22.3L1104 21.5L1110 20.8L1116 20.3L1122 20.0L1128 20.0L1134 20.1L1140 20.3L1146 20.7L1152 21.0L1158 21.2L1164 21.3L1170 21.3L1176 21.2L1182 20.9L1188 20.7L1194 20.4L1200 20.1L1206 20.0L1212 20.0L1218 20.2L1224 20.4L1230 20.7L1236 21.0L1242 21.1L1248 21.1L1254 20.8L1260 20.3L1266 19.5L1272 18.4L1278 17.2L1284 15.8L1290 14.4L1296 13.1L1302 12.0L1308 11.1L1314 10.3L1320 9.8L1326 9.5L1332 9.4L1338 9.3L1344 9.2L1350 9.1L1356 9.0L1362 8.8L1368 8.5L1374 8.3L1380 8.2L1386 8.1L1392 8.3L1398 8.7L1404 9.4L1410 10.2L1416 11.3L1422 12.4L1428 13.6L1434 14.7L1440 15.6L1440 40Z" fill="currentColor"/></symbol>
   <symbol id="la" viewBox="0 0 16 16"><path d="M10 3L5 8l5 5" fill="none" stroke="currentColor" stroke-width="1.8"/></symbol>
   <symbol id="ra" viewBox="0 0 16 16"><path d="M6 3l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.8"/></symbol>
 </defs></svg>
@@ -318,6 +328,7 @@ button{font:inherit;border:0;background:none;cursor:pointer;color:inherit}
   <a href="#hero" class="on"><span>Welcome</span></a><a href="#ways"><span>3 ways to Rueda</span></a><a href="#eats"><span>Rueda eats</span></a><a href="#stops"><span>Our stops</span></a><a href="#cater"><span>Catering</span></a><a href="#grab"><span>Grab &amp; go</span></a><a href="#family"><span>Text club</span></a>
 </nav>
 
+<div id="intro" aria-hidden="true"><video muted playsinline preload="auto"><source src="img/intro.mp4" type="video/mp4"></video><div class="mark"><svg><use href="#wheel"/></svg><span>Rueda Tacos</span></div><svg class="edge"><use href="#torn"/></svg></div>
 <main>
 <section class="hero" id="hero" aria-roledescription="carousel" aria-label="Featured">
   <div class="track" id="track">
@@ -383,7 +394,7 @@ button{font:inherit;border:0;background:none;cursor:pointer;color:inherit}
 <section class="eats" id="eats" aria-labelledby="h-eats">
   <span class="outline" aria-hidden="true">Rueda Tacos</span>
   <h2 class="h2" id="h-eats">Rueda <em>eats</em> <span class="sample">Sample menu</span></h2>
-  <article class="dish marb"><div class="art"><img width="1083" height="1100" src="cut/tacos-paper.webp" alt="Three crispy tacos with slaw and herbs on printed Rueda paper" loading="lazy" style="--r:-6deg"></div>
+  <article class="dish marb"><div class="art"><img width="1086" height="1100" src="cut/tacos-paper.webp" alt="Three crispy tacos with slaw and herbs on printed Rueda paper" loading="lazy" style="--r:-6deg"></div>
     <div class="t"><h3 class="h3">Crispy Fish Tacos</h3><p class="copy">Golden battered fish with crunchy slaw, crema and a fresh herb leaf on warm flour tortillas.</p><a class="pill out" href="#stops">Find the truck nearby</a></div></article>
   <article class="dish flip"><div class="art"><img width="1200" height="873" src="cut/board-pastor.webp" alt="Four al pastor tacos on a wooden board with lime and three salsas" loading="lazy" style="--r:6deg"></div>
     <div class="t"><h3 class="h3">Al Pastor Tacos</h3><p class="copy">Four al pastor tacos with grilled corn and cilantro, served on the board with lime wedges and three salsas on the side.</p><a class="pill out" href="#grab">Order ahead</a></div></article>
@@ -474,11 +485,37 @@ button{font:inherit;border:0;background:none;cursor:pointer;color:inherit}
   let x0 = null; hero.addEventListener("touchstart", e => x0 = e.touches[0].clientX, { passive: true });
   hero.addEventListener("touchend", e => { if (x0 === null) return; const dx = e.changedTouches[0].clientX - x0; if (Math.abs(dx) > 40) go(i + (dx < 0 ? 1 : -1)); x0 = null; });
   const lock = document.getElementById("lock"), food = document.getElementById("food");
-  if (!reduce && innerWidth >= 1000) {
-    lock.animate([{ transform: "translateX(50%)", opacity: 0 }, { transform: "translateX(50%)", opacity: 1, offset: .35 }, { transform: "translateX(0)", opacity: 1 }], { duration: 2400, easing: "cubic-bezier(.65,0,.35,1)", fill: "backwards" });
-    food.animate([{ transform: "translate(60%,-46%) rotate(8deg)", opacity: 0 }, { transform: "translate(60%,-46%) rotate(8deg)", opacity: 0, offset: .45 }, { transform: "translate(0,-46%) rotate(-4deg)", opacity: 1 }], { duration: 2400, easing: "cubic-bezier(.65,0,.35,1)", fill: "backwards" });
-  } else if (!reduce) food.animate([{ transform: "translateX(-46%) translateY(40px) rotate(4deg)", opacity: 0 }, { transform: "translateX(-46%) rotate(-4deg)", opacity: 1 }], { duration: 1100, delay: 300, easing: "cubic-bezier(.2,.8,.2,1)", fill: "backwards" });
-  go(0);
+  let intro = false, D = 0;
+  const introEl = document.getElementById("intro");
+  if (!reduce) {
+    intro = true;
+    let seen = false; try { seen = sessionStorage.getItem("rueda-intro") === "1"; sessionStorage.setItem("rueda-intro", "1"); } catch (e) {}
+    if (seen) introEl.remove();
+    else {
+      D = 1450;
+      const v = introEl.querySelector("video"), mark = introEl.querySelector(".mark");
+      const wipe = delay => { const a = introEl.animate([{ transform: "none" }, { transform: "translateY(calc(-100% - 100px))" }], { duration: 900, delay, easing: "cubic-bezier(.7,0,.25,1)", fill: "forwards" }); a.onfinish = () => introEl.remove(); };
+      mark.animate([{ opacity: 0, transform: "translateY(14px)" }, { opacity: 1, transform: "none" }], { duration: 600, delay: 100, easing: "cubic-bezier(.2,.8,.2,1)", fill: "backwards" });
+      mark.querySelector("svg").animate([{ transform: "rotate(-120deg)" }, { transform: "rotate(0)" }], { duration: 1300, delay: 100, easing: "cubic-bezier(.2,.8,.2,1)", fill: "backwards" });
+      let clip = false;
+      v.addEventListener("loadeddata", () => { if (clip) return; clip = true; introEl.classList.add("clip"); v.play().catch(() => {}); const nd = Math.round(v.duration * 1000) + 700, extra = nd - D; D = nd; [lock, food, ...lock.children].forEach(el => el.getAnimations().forEach(an => an.effect.updateTiming({ delay: an.effect.getTiming().delay + extra }))); clearTimeout(timer); timer = setTimeout(() => go(1), 8500 + D); }, { once: true });
+      v.addEventListener("ended", () => wipe(0));
+      setTimeout(() => { if (!clip) { v.querySelector("source")?.remove(); wipe(0); } }, 900);
+    }
+    const ease = "cubic-bezier(.2,.8,.2,1)", glide = "cubic-bezier(.65,0,.35,1)", desk = innerWidth >= 1000;
+    const [h, para, pill] = [lock.querySelector("h1"), lock.querySelector("p"), lock.querySelector(".pill")];
+    h.animate([{ opacity: 0, transform: "scale(.94)" }, { opacity: 1, transform: "none" }], { duration: 700, delay: D + 150, easing: ease, fill: "backwards" });
+    para.animate([{ opacity: 0, transform: "translateY(10px)" }, { opacity: 1, transform: "none" }], { duration: 600, delay: D + 650, easing: ease, fill: "backwards" });
+    pill.animate([{ opacity: 0, transform: "translateY(10px)" }, { opacity: 1, transform: "none" }], { duration: 600, delay: D + 950, easing: ease, fill: "backwards" });
+    if (desk) {
+      const r = h.getBoundingClientRect(), dx = innerWidth / 2 - (r.left + r.width / 2);
+      lock.animate([{ transform: `translateX(${dx}px)` }, { transform: "none" }], { duration: 1000, delay: D + 1700, easing: glide, fill: "backwards" });
+      food.animate([{ opacity: 0, filter: "blur(16px)", transform: "translate(10%,-46%) rotate(2deg) scale(1.05)" }, { opacity: 1, filter: "blur(0)", transform: "translate(0,-46%) rotate(-4deg)" }], { duration: 1200, delay: D + 1750, easing: glide, fill: "backwards" });
+    } else {
+      food.animate([{ opacity: 0, filter: "blur(14px)", transform: "translateY(24px) rotate(2deg) scale(1.04)" }, { opacity: 1, filter: "blur(0)", transform: "rotate(-4deg)" }], { duration: 1100, delay: D + 1150, easing: glide, fill: "backwards" });
+    }
+  }
+  go(0); if (intro) { clearTimeout(timer); timer = setTimeout(() => go(1), 8500 + D); }
   // dishes slide in
   const io = new IntersectionObserver(es => es.forEach(e => e.isIntersecting && (e.target.classList.add("in"), io.unobserve(e.target))), { rootMargin: "0px 0px -15% 0px" });
   document.querySelectorAll(".dish").forEach(d => io.observe(d));
