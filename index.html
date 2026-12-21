@@ -1,5 +1,10 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Street tacos off the plancha. Find today's stop, order ahead for pickup, or book the truck for your event.">
+<meta property="og:type" content="website"><meta property="og:title" content="Rueda Tacos · Street tacos, parked in your neighborhood">
+<meta property="og:description" content="Find today's stop, order ahead for pickup, or book the truck for your event.">
+<meta property="og:image" content="https://rueda-cousins.vercel.app/og.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image"><meta name="theme-color" content="#D4212C">
 <title>Rueda Tacos · Sample food truck</title>
 <meta name="robots" content="noindex, nofollow">
 <link rel="preload" href="cut/hero-plate.webp" as="image">
@@ -20,7 +25,7 @@ button{font:inherit;border:0;background:none;cursor:pointer;color:inherit}
 :focus-visible{outline:3px solid var(--red);outline-offset:3px}
 .h2{font:500 36px/.9 var(--serif);text-transform:uppercase;color:var(--ink);letter-spacing:-.2px}
 .h2 em{font-style:normal;color:var(--red)}
-.eb{font:500 11px/1.5 var(--sans);letter-spacing:1.2px;text-transform:uppercase;color:var(--body)}
+.eb{font:500 12px/1.5 var(--sans);letter-spacing:1.2px;text-transform:uppercase;color:var(--body)}
 .cater .eb{font-size:13px;font-weight:600;color:var(--red)}
 .eb em{font-style:normal;color:var(--red)}
 .h3{font:500 24px/1 var(--serif);letter-spacing:-.5px;color:var(--ink)}
@@ -30,9 +35,9 @@ button{font:inherit;border:0;background:none;cursor:pointer;color:inherit}
 .pill.red{background:var(--red);color:#fff}.pill.red:hover{background:var(--red-h)}
 .pill.out{background:#fff;color:var(--red);border:1px solid #D6D6D6}.pill.out:hover{border-color:var(--red)}
 .pill.black{background:#111;color:#fff;height:56px;min-width:210px;border-radius:12px;flex-direction:column;gap:3px;text-transform:none;letter-spacing:0}
-.pill.black small{font:500 9px/1 var(--sans);letter-spacing:.8px;text-transform:uppercase;opacity:.75}.pill.black b{font:600 16px/1 var(--sans)}
+.pill.black small{font:500 12px/1 var(--sans);letter-spacing:.8px;text-transform:uppercase;opacity:.75}.pill.black b{font:600 16px/1 var(--sans)}
 .pill.s{height:44px;padding:0 24px;font-size:12px;min-width:160px}
-.sample{display:inline-block;font:600 9px/1 var(--sans);letter-spacing:1px;text-transform:uppercase;color:var(--meta);border:1px solid #DADADA;border-radius:20px;padding:5px 8px;vertical-align:middle;background:#fff}
+.sample{display:inline-block;font:600 12px/1 var(--sans);letter-spacing:1px;text-transform:uppercase;color:var(--meta);border:1px solid #DADADA;border-radius:20px;padding:5px 8px;vertical-align:middle;background:#fff}
 .torn{display:block;width:100%;height:30px;position:absolute;left:0;bottom:-1px;z-index:5;pointer-events:none}
 .torn.top{top:-1px;bottom:auto;transform:scaleY(-1)}
 
@@ -45,7 +50,7 @@ button{font:inherit;border:0;background:none;cursor:pointer;color:inherit}
 .logo{display:flex;align-items:center;gap:8px;margin-right:auto;min-height:44px;color:var(--ink)}
 .logo .wm{display:flex;flex-direction:column}
 .logo b{font:700 italic 25px/.8 var(--script);color:var(--red);letter-spacing:-.8px}
-.logo i{font:800 italic 8px/1 var(--sans);letter-spacing:3.4px;text-transform:uppercase;color:var(--ink);align-self:flex-end;margin:4px -3px 0 0}
+.logo i{font:800 italic 12px/1 var(--sans);letter-spacing:3.4px;text-transform:uppercase;color:var(--ink);align-self:flex-end;margin:4px -3px 0 0}
 .logo .whl{will-change:transform}
 .logo svg{width:24px;height:24px;color:var(--red)}.logo em{font-style:normal;color:var(--red)}
 .nav,.hd .util{display:none}
@@ -144,7 +149,7 @@ section[id],[id].sec,#grab,#cater,#stops,#eats,#family,#mail,#ways{scroll-margin
 .chart svg.map{width:100%;height:auto}
 .mpin{position:absolute;width:44px;height:52px;margin:-48px 0 0 -22px;display:grid;place-items:start center;color:var(--red);transition:transform .25s}
 .mpin svg{width:26px;height:34px;filter:drop-shadow(0 2px 3px rgba(0,0,0,.3))}
-.mpin b{position:absolute;top:6px;width:100%;text-align:center;font:700 11px/1 var(--sans);color:var(--red)}
+.mpin b{position:absolute;top:6px;width:100%;text-align:center;font:700 12px/1 var(--sans);color:var(--red)}
 .mpin.on{transform:scale(1.25)}.mpin.on svg{color:#2E3233}.mpin.on b{color:#2E3233}
 .mcards{position:relative;max-width:420px;margin:24px auto 0;min-height:170px}
 .mcard{position:absolute;inset:0;background:#fff;border-radius:16px;box-shadow:0 10px 30px -10px rgba(0,0,0,.2);padding:20px;text-align:left;opacity:0;transform:translateY(10px);transition:opacity .35s,transform .35s;pointer-events:none}
@@ -169,11 +174,11 @@ section[id],[id].sec,#grab,#cater,#stops,#eats,#family,#mail,#ways{scroll-margin
 .screens{position:relative;flex:1;min-height:0}
 .pscr{position:absolute;inset:0;display:flex;flex-direction:column;opacity:0;transform:translateY(24px);transition:opacity .5s ease,transform .6s cubic-bezier(.2,.8,.2,1)}
 .pscr.on{opacity:1;transform:none}
-.ph-top{padding:46px 16px 10px}.ph-top b{display:block;font:600 16px/1.1 var(--sans);color:var(--ink)}.ph-top small{font:500 9px/1 var(--sans);color:var(--meta);letter-spacing:.6px;text-transform:uppercase}
+.ph-top{padding:46px 16px 10px}.ph-top b{display:block;font:600 16px/1.1 var(--sans);color:var(--ink)}.ph-top small{font:500 12px/1 var(--sans);color:var(--meta);letter-spacing:.6px;text-transform:uppercase}
 .ph-map{display:block;width:calc(100% - 24px);margin:4px 12px 0;border-radius:12px}
-.ph-card{margin:10px 12px 0;padding:12px;border-radius:12px;background:var(--mist);font-family:var(--sans)}.ph-card small{font:600 8.5px/1 var(--sans);letter-spacing:1px;text-transform:uppercase;color:#1F8A4C}.ph-card b{display:block;font:600 14px/1.2 var(--sans);color:var(--ink);margin-top:4px}.ph-card span{display:block;font:500 10px/1.3 var(--sans);color:var(--meta);margin-top:2px}.ph-card i{display:inline-block;margin-top:9px;font:600 9px/1 var(--sans);letter-spacing:.8px;text-transform:uppercase;font-style:normal;color:var(--red)}
-.ph-time{margin:12px 12px 0;padding:10px 12px;border-radius:10px;border:1px solid #E3E8E8;display:flex;justify-content:space-between;align-items:center;font-family:var(--sans)}.ph-time small{font:500 10px/1 var(--sans);color:var(--meta)}.ph-time b{font:600 12px/1 var(--sans);color:var(--ink)}
-.ph-done{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:0 22px;font-family:var(--sans)}.ph-done svg{width:64px;height:64px}.ph-done b{font:600 17px/1.2 var(--sans);color:var(--ink);margin-top:16px}.ph-done span{font:500 11px/1.4 var(--sans);color:var(--meta);margin-top:6px}
+.ph-card{margin:10px 12px 0;padding:12px;border-radius:12px;background:var(--mist);font-family:var(--sans)}.ph-card small{font:600 12px/1 var(--sans);letter-spacing:1px;text-transform:uppercase;color:#17703D}.ph-card b{display:block;font:600 14px/1.2 var(--sans);color:var(--ink);margin-top:4px}.ph-card span{display:block;font:500 12px/1.3 var(--sans);color:var(--meta);margin-top:2px}.ph-card i{display:inline-block;margin-top:9px;font:600 12px/1 var(--sans);letter-spacing:.8px;text-transform:uppercase;font-style:normal;color:var(--red)}
+.ph-time{margin:12px 12px 0;padding:10px 12px;border-radius:10px;border:1px solid #E3E8E8;display:flex;justify-content:space-between;align-items:center;font-family:var(--sans)}.ph-time small{font:500 12px/1 var(--sans);color:var(--meta)}.ph-time b{font:600 12px/1 var(--sans);color:var(--ink)}
+.ph-done{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:0 22px;font-family:var(--sans)}.ph-done svg{width:64px;height:64px}.ph-done b{font:600 17px/1.2 var(--sans);color:var(--ink);margin-top:16px}.ph-done span{font:500 12px/1.4 var(--sans);color:var(--meta);margin-top:6px}
 .gtxt{text-align:center}.steps{display:grid}.steps .st{grid-area:1/1;opacity:0;transform:translateY(26px);transition:opacity .5s ease,transform .7s cubic-bezier(.2,.8,.2,1);pointer-events:none}.steps .st.on{opacity:1;transform:none;pointer-events:auto}
 .gprog{display:none}
 .gprog circle{fill:#fff;stroke:#A9AEAE;stroke-width:1.5;stroke-dasharray:1.5 2.5;transition:.3s}.gprog circle.on{stroke:var(--red);stroke-dasharray:none;fill:#fff}
@@ -186,18 +191,18 @@ section[id],[id].sec,#grab,#cater,#stops,#eats,#family,#mail,#ways{scroll-margin
 .isl{position:absolute;left:50%;top:10px;width:84px;height:24px;margin-left:-42px;border-radius:14px;background:#000}
 .ph-hero{position:relative;height:150px;flex:none}.ph-hero img{width:100%;height:100%;object-fit:cover}
 .ph-hero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.45),rgba(0,0,0,0) 40%,rgba(0,0,0,.6))}
-.ph-hero div{position:absolute;z-index:1;left:16px;bottom:12px;color:#fff}.ph-hero small{display:block;font:600 9px/1 var(--sans);letter-spacing:1px;text-transform:uppercase;opacity:.85}.ph-hero b{font:500 22px/1.1 var(--serif)}
-.scr .pick{margin:10px 12px 0;background:var(--mist);border-radius:10px;padding:9px 10px;font:500 10px/1.35 var(--sans);color:var(--ink)}
-.scr .pick b{display:block;font-size:8.5px;letter-spacing:1px;text-transform:uppercase;color:#1F8A4C;margin-bottom:2px}
+.ph-hero div{position:absolute;z-index:1;left:16px;bottom:12px;color:#fff}.ph-hero small{display:block;font:600 12px/1 var(--sans);letter-spacing:1px;text-transform:uppercase;opacity:.85}.ph-hero b{font:500 22px/1.1 var(--serif)}
+.scr .pick{margin:10px 12px 0;background:var(--mist);border-radius:10px;padding:9px 10px;font:500 12px/1.35 var(--sans);color:var(--ink)}
+.scr .pick b{display:block;font-size:12px;letter-spacing:1px;text-transform:uppercase;color:#1F8A4C;margin-bottom:2px}
 .scr ul{list-style:none;margin:4px 12px 0}
 .scr li{display:grid;grid-template-columns:40px 1fr auto auto;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid #EEF1F1}
 .scr li img{width:40px;height:40px;border-radius:10px;object-fit:cover}
-.scr li b{display:block;font:600 11px/1.2 var(--sans);color:var(--ink)}.scr li small{display:block;font:500 9px/1.2 var(--sans);color:var(--meta);margin-top:2px}
-.scr li em{font:600 10px/1 var(--sans);font-style:normal;color:var(--ink)}
+.scr li b{display:block;font:600 12px/1.2 var(--sans);color:var(--ink)}.scr li small{display:block;font:500 12px/1.2 var(--sans);color:var(--meta);margin-top:2px}
+.scr li em{font:600 12px/1 var(--sans);font-style:normal;color:var(--ink)}
 .scr li i{width:22px;height:22px;border-radius:50%;background:var(--red);color:#fff;display:grid;place-items:center;font-style:normal;font-weight:600;font-size:13px}
-.scr .bar{margin:auto 12px 14px;height:44px;border-radius:22px;background:var(--red);color:#fff;display:flex;align-items:center;justify-content:space-between;padding:0 18px;font:600 10px/1 var(--sans);letter-spacing:.8px;text-transform:uppercase}
+.scr .bar{margin:auto 12px 14px;height:44px;border-radius:22px;background:var(--red);color:#fff;display:flex;align-items:center;justify-content:space-between;padding:0 18px;font:600 12px/1 var(--sans);letter-spacing:.8px;text-transform:uppercase}
 .badge{display:flex;align-items:center;gap:12px;width:240px;height:58px;padding:0 20px;border-radius:20px;background:#1D1D1D;color:#fff}
-.badge svg{width:22px;height:22px;flex:none}.badge small{display:block;font:500 9px/1 var(--sans);letter-spacing:.8px;text-transform:uppercase;opacity:.7}.badge b{display:block;font:600 17px/1.2 var(--sans)}
+.badge svg{width:22px;height:22px;flex:none}.badge small{display:block;font:500 12px/1 var(--sans);letter-spacing:.8px;text-transform:uppercase;opacity:.7}.badge b{display:block;font:600 17px/1.2 var(--sans)}
 
 .grab .h2{font-size:40px}.grab .h2 em{display:block}
 .grab .copy{margin-top:14px;max-width:34ch}
@@ -217,14 +222,14 @@ section[id],[id].sec,#grab,#cater,#stops,#eats,#family,#mail,#ways{scroll-margin
 
 /* footer */
 .mail{background:var(--red);color:#fff;padding:56px 22px;display:grid;gap:16px}
-.mail .h3,.mail .h3 em{color:#fff}.mail .h3 em{font-style:italic;font-family:var(--script)}.mail .copy{color:rgba(255,255,255,.88)}.mail label{color:rgba(255,255,255,.8)}
+.mail .h3,.mail .h3 em{color:#fff}.mail .h3 em{font-style:italic;font-family:var(--script)}.mail .copy{color:#fff}.mail label{color:rgba(255,255,255,.8)}
 .mail .row{border-color:#fff}.mail .pill.red{background:#2E3233}.mail .pill.red:hover{background:#111}
 .mail .h3{font:500 30px/1 var(--serif)}.mail .h3 em{display:block;font-style:italic;font-family:var(--script);font-size:1.15em;color:#fff}
 .mail form{display:grid;gap:8px}
 .mail label{font:500 12px/1.2 var(--sans);letter-spacing:1px;text-transform:uppercase;color:#fff}
 .mail .row{display:grid;grid-template-columns:1fr auto;border:1px solid #CFCFCF;border-radius:30px;background:#fff;padding:3px}
 .mail input{border:0;background:none;padding:0 16px;font:500 12px var(--sans);letter-spacing:1px;min-width:0;height:44px}
-.mail .pill{height:44px;padding:0 20px;font-size:11px}
+.mail .pill{height:44px;padding:0 20px;font-size:12px}
 .ft{padding:22px 22px 110px;display:grid;gap:14px}
 .ft nav{display:flex;flex-wrap:wrap;gap:0 20px}
 .ft nav a{font:500 12px/44px var(--sans);letter-spacing:1px;text-transform:uppercase;color:var(--body);min-width:44px}
@@ -232,17 +237,17 @@ section[id],[id].sec,#grab,#cater,#stops,#eats,#family,#mail,#ways{scroll-margin
 .ft .soc a{width:44px;height:44px;display:grid;place-items:center;color:var(--red)}
 .ft .soc svg{width:20px;height:20px}
 .ft .soc .ga{font:500 12px/44px var(--sans);letter-spacing:1px;text-transform:uppercase;color:var(--ink);width:auto;margin-left:8px}
-.ft small{font:400 11px/1.4 var(--sans);color:var(--meta)}
+.ft small{font:400 12px/1.4 var(--sans);color:var(--meta)}
 .pb{position:fixed;z-index:45;left:0;right:0;bottom:0;display:grid;grid-template-columns:1fr 1fr;gap:8px;background:#fff;border-top:1px solid #E6E6E6;padding:8px 10px calc(8px + env(safe-area-inset-bottom))}
-.pb a{height:48px;border-radius:30px;display:grid;place-items:center;font:500 11px/1 var(--sans);letter-spacing:1px;text-transform:uppercase}
-.pb a:first-child{border:1px solid #D6D6D6;color:var(--red)}.pb a:last-child{background:var(--red);color:#fff}
+.pb a,.pb button{height:48px;border-radius:30px;display:grid;place-items:center;font:500 12px/1 var(--sans);letter-spacing:1px;text-transform:uppercase}
+.pb a:first-child{border:1px solid #D6D6D6;color:var(--red)}.pb button{background:var(--red);color:#fff}
 
 @media (min-width:1000px){
   :root{--hh:96px}
   .hd{top:0}
   .hd .in{padding:0 40px}
   .burger,.hd .mob{display:none}
-  .logo{gap:12px}.logo svg{width:46px;height:46px}.logo b{font-size:40px;letter-spacing:-1.2px}.logo i{font-size:11px;letter-spacing:5.2px;margin-top:6px}
+  .logo{gap:12px}.logo svg{width:46px;height:46px}.logo b{font-size:40px;letter-spacing:-1.2px}.logo i{font-size:12px;letter-spacing:5.2px;margin-top:6px}
   .nav{display:flex;gap:26px;margin-left:auto}
   .nav a{font:500 12px/1 var(--sans);letter-spacing:1px;text-transform:uppercase;color:var(--body);min-height:44px;display:flex;align-items:center}
   .nav a:hover{color:var(--red)}
@@ -264,10 +269,10 @@ section[id],[id].sec,#grab,#cater,#stops,#eats,#family,#mail,#ways{scroll-margin
   .tag{right:40px}
   .ctrl{bottom:44px;padding:0 40px}
   .count b{font-size:44px}.count small{font-size:14px}
-  .scroll-more{display:inline-flex;align-items:center;position:absolute;left:50%;transform:translateX(-50%);bottom:0;height:44px;padding:0 30px;border-radius:30px;background:#fff;color:var(--red);font:500 11px/1 var(--sans);letter-spacing:1px;text-transform:uppercase;box-shadow:0 1px 3px rgba(0,0,0,.12)}
+  .scroll-more{display:inline-flex;align-items:center;position:absolute;left:50%;transform:translateX(-50%);bottom:0;height:44px;padding:0 30px;border-radius:30px;background:#fff;color:var(--red);font:500 12px/1 var(--sans);letter-spacing:1px;text-transform:uppercase;box-shadow:0 1px 3px rgba(0,0,0,.12)}
   .torn{height:44px}
   .rail{display:flex;position:fixed;z-index:40;left:36px;top:50%;transform:translateY(-50%);flex-direction:column;align-items:center;gap:4px;transition:opacity .4s}
-  .rail.off{opacity:0;pointer-events:none}
+  .rail.off,.rail.hide{opacity:0;pointer-events:none}
   .rail{padding:10px 6px;background:#fff;border-radius:12px;box-shadow:0 1px 3px rgba(0,0,0,.06)}
   .rail::before{content:"";position:absolute;left:6px;top:10px;width:44px;height:332px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='44' height='332' viewBox='0 0 44 332'%3E%3Cpath d='M17 8 Q11 16 17 22 Q29.5 46.0 26 70 Q14.0 94.0 18 118 Q30.5 142.0 27 166 Q15.0 190.0 19 214 Q30.5 238.0 26 262 Q15.0 286.0 20 310 Q26 318 20 324' fill='none' stroke='%23A9AEAE' stroke-width='1.5' stroke-dasharray='1.5 4' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat}
   .rail a:nth-of-type(1){transform:translateX(-5px)}
@@ -282,7 +287,7 @@ section[id],[id].sec,#grab,#cater,#stops,#eats,#family,#mail,#ways{scroll-margin
   .rail a::before{content:"";position:absolute;left:12px;top:12px;width:20px;height:20px;border-radius:50%;background:#fff;border:1.5px dotted #A9AEAE;box-sizing:border-box;transition:transform .3s}
   .rail a::after{content:"";position:relative;width:4px;height:4px;border-radius:50%;background:#A9AEAE}
   .rail a.on::before{border:1.5px solid var(--red);transform:scale(1.25)}.rail a.on::after{background:var(--red)}
-  .rail a span{position:absolute;left:44px;white-space:nowrap;font:500 11px/1 var(--sans);letter-spacing:1px;text-transform:uppercase;color:var(--red);background:#fff;padding:5px 8px;border-radius:3px;opacity:0;transform:translateX(-6px);transition:.3s;pointer-events:none}
+  .rail a span{position:absolute;left:44px;white-space:nowrap;font:500 12px/1 var(--sans);letter-spacing:1px;text-transform:uppercase;color:var(--red);background:#fff;padding:5px 8px;border-radius:3px;opacity:0;transform:translateX(-6px);transition:.3s;pointer-events:none}
   .rail a.on span{opacity:1;transform:none}
   .rail.quiet a span{opacity:0!important}
   .h2{font-size:48px;line-height:.88}
@@ -386,7 +391,104 @@ canvas.embers{position:absolute;inset:0;width:100%;height:100%;pointer-events:no
 .rise.over{position:fixed;z-index:310}
 @media (min-width:1000px){.rise img{width:min(28vw,430px);margin:0 -1.5vw}}
 @media (prefers-reduced-motion:reduce){.rise{display:none}}
-</style></head>
+
+.ph-wk{list-style:none;margin:8px 12px 0;padding:0;font-family:var(--sans)}.ph-wk li{display:grid;grid-template-columns:30px 1fr auto;gap:6px;align-items:center;padding:7px 2px;border-top:1px solid #EEF0F0;font:500 12px/1 var(--sans);color:var(--ink)}.ph-wk b{font-weight:700;color:var(--red);font-size:12px;letter-spacing:.4px;text-transform:uppercase}.ph-wk em{font-style:normal;color:var(--meta)}
+.ph-tot{margin:10px 12px 0;padding:10px 12px;border-radius:10px;background:var(--mist);display:grid;grid-template-columns:1fr auto;gap:5px;font:500 12px/1 var(--sans);color:var(--meta)}.ph-tot em{font-style:normal}.ph-tot b{color:var(--ink);font-weight:700;font-size:12px;padding-top:4px;border-top:1px solid #DDE3E3}
+.ph-pay{margin:8px 12px 0;display:flex;align-items:center;gap:8px;font:500 12px/1 var(--sans);color:var(--ink)}.ph-pay i{width:24px;height:16px;border-radius:3px;background:linear-gradient(135deg,#2B2B2B,#555)}
+.ph-done{flex:0 0 auto;padding:62px 22px 0}
+.ph-sms{margin:18px 14px 0;padding:10px 12px;border-radius:14px 14px 14px 4px;background:#E9E9EB;font-family:var(--sans)}.ph-sms small{display:block;font:600 12px/1 var(--sans);color:var(--meta);letter-spacing:.4px;margin-bottom:5px}.ph-sms p{font:500 12px/1.35 var(--sans);color:var(--ink);margin:0}
+.ph-sum{margin:10px 14px 0;display:flex;justify-content:space-between;gap:8px;font:500 12px/1.3 var(--sans);color:var(--meta)}.ph-sum b{color:var(--ink);white-space:nowrap}
+.phone{background:#C9202A!important;box-shadow:inset 0 0 0 1px rgba(0,0,0,.18),0 40px 70px -30px rgba(80,10,10,.45)!important}
+.phone::before,.phone::after{content:"";position:absolute;left:-3px;width:3px;border-radius:2px 0 0 2px;background:#A9161F}.phone::before{top:110px;height:44px}.phone::after{top:164px;height:44px}
+.gprog circle{stroke-dasharray:none!important;stroke:#A9AEAE;fill:#fff}.gprog circle.on{stroke:var(--red)!important;fill:var(--red)!important}
+.gdots{display:flex;justify-content:center;gap:6px;margin:14px 0 0}.gdots i{width:22px;height:3px;border-radius:2px;background:#C9CFCF;transition:background .3s,width .3s}.gdots i.on{background:var(--red);width:34px}
+@media (min-width:1000px){.gdots{display:none}}
+@media (max-width:999px){.grab .phone{transform:scale(.78)!important;margin-bottom:-122px!important}}
+.family .smoke,.grab .smoke{display:none}
+.grab .pin{background:radial-gradient(60% 50% at 40% 45%,#fff 0,rgba(255,255,255,0) 70%)}
+
+/* menu drawer */
+.menu{position:fixed;inset:0;z-index:400;background:var(--red);color:#fff;display:flex;flex-direction:column;padding:18px 22px calc(24px + env(safe-area-inset-bottom));opacity:0;transform:translateY(-12px);transition:opacity .28s,transform .35s cubic-bezier(.2,.8,.2,1)}
+.menu.open{opacity:1;transform:none}
+.menu[hidden]{display:none}
+.menu-top{display:flex;align-items:center;justify-content:space-between}
+.menu .wm b{font:700 italic 30px/1 var(--script);display:block}.menu .wm i{font:600 12px/1 var(--sans);letter-spacing:5px;text-transform:uppercase;font-style:normal;display:block;margin-top:2px}
+.menu-x{width:48px;height:48px;display:grid;place-items:center;border-radius:50%;color:inherit}.menu-x svg{width:22px;height:22px}
+.menu nav{display:flex;flex-direction:column;margin-top:44px}
+.menu nav a{font:500 30px/1.1 var(--serif);text-transform:uppercase;padding:14px 0;border-bottom:1px solid rgba(255,255,255,.22)}
+.menu-foot{margin-top:auto;display:grid;gap:16px;justify-items:start}
+.menu-foot .pill{margin:0;width:100%}.menu-foot a{font:600 16px/1 var(--sans)}
+.menu .sample{background:#fff;color:var(--ink)}
+button.pill{cursor:pointer;border:0}
+button.badge{cursor:pointer;border:0;font:inherit;text-align:left}
+.pb button{cursor:pointer;border:0}
+/* order sheet */
+.order{border:0;padding:0;margin:auto auto 0;width:100%;max-width:560px;max-height:92vh;border-radius:22px 22px 0 0;background:#fff;color:var(--ink);overflow:auto}
+@media (min-width:700px){.order{margin:auto;border-radius:22px;max-height:88vh}}
+.order::backdrop{background:rgba(20,22,23,.55)}
+.order[open]{animation:osheet .4s cubic-bezier(.2,.8,.2,1)}
+@keyframes osheet{from{transform:translateY(40px);opacity:0}}
+.o-in{padding:22px 22px calc(22px + env(safe-area-inset-bottom))}
+.o-top{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
+.o-top small{font:600 12px/1 var(--sans);letter-spacing:1px;text-transform:uppercase;color:var(--red)}
+.o-top h2{font:700 italic 34px/1.05 var(--script);margin-top:6px}
+.o-top p{font:400 14px/1.4 var(--sans);color:var(--body);margin-top:4px}
+.o-list{list-style:none;margin:18px 0 6px;padding:0}
+.o-list li{display:grid;grid-template-columns:60px 1fr auto;gap:14px;align-items:center;padding:12px 0;border-top:1px solid #E6EBEB}
+.o-list img{width:60px;height:60px;border-radius:12px;object-fit:cover}
+.o-list b{font:600 16px/1.2 var(--sans);display:block}.o-list small{font:400 13px/1.3 var(--sans);color:var(--body);display:block;margin-top:2px}.o-list em{font:600 14px/1 var(--sans);font-style:normal;display:block;margin-top:6px}
+.qty{display:flex;align-items:center;gap:6px}
+.qty button{width:44px;height:44px;border-radius:50%;border:1.5px solid #D5DBDB;background:#fff;font:500 20px/1 var(--sans);color:var(--ink);cursor:pointer}
+.qty button:last-child{background:var(--red);border-color:var(--red);color:#fff}
+.qty output{min-width:20px;text-align:center;font:600 16px/1 var(--sans)}
+.o-f{display:grid;gap:6px;font:600 13px/1.2 var(--sans);color:var(--ink);margin-top:14px}
+.o-f small{font-weight:400;color:var(--meta)}
+.o-f input,.o-f select,.o-f textarea{font:400 16px/1.3 var(--sans);color:var(--ink);border:1.5px solid #D5DBDB;border-radius:12px;padding:12px 14px;background:#fff;width:100%;min-height:48px}
+.o-f input:focus,.o-f select:focus,.o-f textarea:focus{outline:2px solid var(--red);outline-offset:1px;border-color:var(--red)}
+.o-row{display:grid;gap:0 12px}@media (min-width:560px){.o-row{grid-template-columns:1fr 1fr}}
+.o-err{color:var(--red);font:600 14px/1.3 var(--sans);margin-top:12px}
+.o-go{margin-top:18px;width:100%;height:56px;border:0;border-radius:30px;background:var(--red);color:#fff;display:flex;justify-content:space-between;align-items:center;padding:0 26px;font:600 14px/1 var(--sans);letter-spacing:1px;text-transform:uppercase;cursor:pointer}
+.o-note{font:400 13px/1.4 var(--sans);color:var(--meta);margin-top:12px}
+.o-done{text-align:center;padding:20px 0 4px}.o-done svg{width:64px;height:64px}.o-done h3{font:700 italic 30px/1.1 var(--script);margin-top:14px}.o-done p{font:400 15px/1.45 var(--sans);color:var(--body);margin-top:8px}
+/* catering form */
+.cform{margin-top:6px}.cform .pill{margin-top:18px;width:100%}
+.cform .o-f{color:var(--ink)}
+.cdone{margin-top:18px;padding:18px;border-radius:14px;background:var(--mist)}.cdone b{font:700 italic 24px/1.1 var(--script);color:var(--red)}.cdone p{font:400 15px/1.45 var(--sans);margin-top:6px}
+.grab{height:auto!important}.grab .pin{position:relative!important;height:auto!important;padding:96px 22px 80px!important}.gdots{display:flex!important;pointer-events:auto}.grab .gdots{position:relative;z-index:3}@media (min-width:1000px){.grab .pin{padding:120px 40px 110px!important}}
+.tform{margin-top:20px;max-width:440px}.trow{display:flex;gap:8px;margin-top:6px}.trow input{flex:1;font:400 16px/1.3 var(--sans);border:1.5px solid #D5DBDB;border-radius:30px;padding:0 18px;height:52px;min-width:0;background:#fff;color:var(--ink)}.trow .pill{margin:0;height:52px;padding:0 26px}
+.tchk{display:flex;gap:10px;align-items:flex-start;margin-top:12px;font:400 13px/1.45 var(--sans);color:var(--body)}.tchk input{width:20px;height:20px;flex:none;margin-top:1px;accent-color:var(--red)}.tchk a{text-decoration:underline}
+.family .cdone{max-width:440px}.mmsg{font:600 14px/1.3 var(--sans);color:#fff;margin-top:10px;min-height:1px}
+.trow input:focus{outline:2px solid var(--red);outline-offset:1px}
+.phone{--meta:#5F6566}
+</style><script>
+/* ===== CLIENT SETTINGS: change these per truck ===== */
+window.SITE = {
+  name: "Rueda Tacos",
+  phone: "+15555550148",            // used for every call and text link
+  phoneDisplay: "(555) 555-0148",
+  orderUrl: "",                     // client's Square / Toast online ordering link. Empty = built-in demo order screen
+  formEndpoint: "",                 // where catering, text club and email signups are POSTed (Cinder CRM or Formspree). Empty = demo only
+  taxRate: 0.0815,
+
+  // This week's stops: up to 4 (one per map pin). The first one is treated as "today" in the order screen.
+  stops: [
+    { when: "Today · Sun", place: "Farmers Market", hours: "8 AM – 1 PM", addr: "Civic Center Lot", until: "1 PM" },
+    { when: "Sun & Wed", place: "Riverside Brewing", hours: "Sun 12 – 6 PM · Wed 4 – 9 PM", addr: "88 River Rd" },
+    { when: "Tue", place: "Maple Market Lot", hours: "11 AM – 2:30 PM", addr: "450 Example Ave" },
+    { when: "Thu", place: "Medical Center Plaza", hours: "11 AM – 2 PM", addr: "1200 Health Way" }
+  ],
+
+  // What customers can order ahead (order screen). Prices in dollars.
+  menu: [
+    { name: "Al pastor", desc: "Pineapple, onion, salsa verde", price: 3.75, img: "img/w1.webp" },
+    { name: "Carne asada", desc: "Steak, guacamole, cilantro", price: 4.25, img: "img/w2.webp" },
+    { name: "Suadero", desc: "Brisket crisped on the plancha", price: 4.00, img: "img/w4.webp" },
+    { name: "Birria quesataco", desc: "Sundays only", price: 4.50, img: "img/w3.webp" }
+  ]
+  // The five featured dishes (photos + copy) are edited directly in the page: search for "FEATURED DISHES".
+};
+</script>
+</head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
   <symbol id="wheel" viewBox="0 0 34 34"><circle cx="17" cy="17" r="15.4" fill="none" stroke="currentColor" stroke-width="2.4"/><circle cx="17" cy="17" r="4.2" fill="currentColor"/><path d="M17 1.5v11M17 21.5v11M1.5 17h11M21.5 17h11M6 6l8 8M20 20l8 8M28 6l-8 8M14 20l-8 8" stroke="currentColor" stroke-width="2"/></symbol>
@@ -397,15 +499,20 @@ canvas.embers{position:absolute;inset:0;width:100%;height:100%;pointer-events:no
 </defs></svg>
 
 <header class="hd" id="hd"><div class="in">
-  <button class="burger" aria-label="Open menu"><i></i><i></i><i></i></button>
+  <button class="burger" id="burger" aria-label="Open menu" aria-expanded="false" aria-controls="menu"><i></i><i></i><i></i></button>
   <a class="logo" href="#hero" aria-label="Rueda Tacos, home"><svg class="whl"><use href="#wheel"/></svg><span class="wm"><b>Rueda</b><i>Tacos</i></span></a>
   <nav class="nav" aria-label="Main"><a href="#stops">Locations &amp; schedule</a><a href="#cater">Catering</a><a href="#family">Text club</a><a href="#grab">Order ahead</a></nav>
-  <div class="util">Order ahead for pickup:<a class="pill red" href="#grab">Order now</a></div>
-  <a class="pill red mob" href="#grab">Order now</a>
+  <div class="util">Order ahead for pickup:<button class="pill red" data-order>Order now</button></div>
+  <button class="pill red mob" data-order>Order now</button>
 </div></header>
 
+<div class="menu" id="menu" hidden>
+  <div class="menu-top"><span class="wm"><b>Rueda</b><i>Tacos</i></span><button class="menu-x" id="menuX" aria-label="Close menu"><svg viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19" stroke="currentColor" stroke-width="2"/></svg></button></div>
+  <nav aria-label="Menu"><a href="#stops">Locations &amp; schedule</a><a href="#eats">Menu</a><a href="#cater">Catering</a><a href="#family">Text club</a><a href="#grab">How ordering works</a></nav>
+  <div class="menu-foot"><button class="pill white" data-order>Order ahead</button><a href="tel:+15555550148">(555) 555-0148</a><span class="sample">Sample truck</span></div>
+</div>
 <nav class="rail" id="rail" aria-label="Sections">
-  <a href="#hero" class="on"><span>Welcome</span></a><a href="#ways"><span>3 ways to Rueda</span></a><a href="#eats"><span>Rueda eats</span></a><a href="#stops"><span>Our stops</span></a><a href="#cater"><span>Catering</span></a><a href="#grab"><span>Grab &amp; go</span></a><a href="#family"><span>Text club</span></a>
+  <a href="#hero" class="on"><span>Welcome</span></a><a href="#ways"><span>Get your tacos</span></a><a href="#eats"><span>Menu</span></a><a href="#stops"><span>Our stops</span></a><a href="#cater"><span>Catering</span></a><a href="#grab"><span>Order ahead</span></a><a href="#family"><span>Text club</span></a>
 </nav>
 
 <div id="intro" aria-hidden="true" hidden><div class="mark"><svg><use href="#wheel"/></svg><span class="wm"><b>Rueda</b><i>Tacos</i></span></div><svg class="edge"><use href="#torn"/></svg></div>
@@ -413,11 +520,11 @@ canvas.embers{position:absolute;inset:0;width:100%;height:100%;pointer-events:no
 <section class="hero" id="hero" aria-roledescription="carousel" aria-label="Featured">
   <div class="track" id="track">
     <div class="slide white s1" aria-label="1 of 5">
-      <div class="rise" id="rise" aria-hidden="true"><img width="1247" height="1188" src="cut/d-pastor.webp" alt=""><img width="1206" height="1300" src="cut/hero-plate.webp" alt=""><img width="1165" height="1296" src="cut/d-birria.webp" alt=""></div>
+      <div class="rise" id="rise" aria-hidden="true"><img width="1247" height="1188" src="cut/d-pastor.webp" alt=""><img width="1277" height="1300" src="cut/hero-plate.webp" alt=""><img width="1300" height="1048" src="cut/d-birria.webp" alt=""></div>
       <div class="lock" id="lock"><h1 class="script-head"><span class="sa">Try our</span><span class="sb">Street Taco</span><span class="sc">Plate</span></h1>
         <p>Four tacos on hand-pressed tortillas with pickled onion, avocado and lime, plus pico and salsa verde made on the truck.</p>
         <a class="pill red" href="#eats">Learn more</a></div>
-      <img width="1206" height="1300" class="food" id="food" src="cut/hero-plate.webp" alt="A steel plate of four tacos with pickled onion and avocado on Rueda paper, with pico and salsa verde">
+      <img width="1277" height="1300" class="food" id="food" src="cut/hero-plate.webp" alt="A steel plate of four tacos with pickled onion and avocado on Rueda paper, with pico and salsa verde">
     </div>
     <div class="slide bw truckslide" aria-label="2 of 5">
       <img width="2400" height="1350" src="img/truck-real.webp" alt="" style="object-position:50% 78%">
@@ -426,15 +533,15 @@ canvas.embers{position:absolute;inset:0;width:100%;height:100%;pointer-events:no
     <div class="slide photo" aria-label="3 of 5">
       <video muted loop playsinline preload="none" poster="img/loop-poster.jpg" aria-hidden="true"><source src="img/loop.mp4" type="video/mp4"></video>
       <div class="c"><p class="eyebrow">Off the plancha</p><h2 class="script">Al Pastor Tacos</h2><p>Pork off the trompo with pineapple, onion, cilantro and salsa verde.</p>
-        <div class="pills"><a class="pill white" href="#stops">Find the truck today</a><a class="pill red" href="#grab">Order ahead</a></div></div>
+        <div class="pills"><a class="pill white" href="#stops">Find the truck today</a><button class="pill red" data-order>Order ahead</button></div></div>
     </div>
     <div class="slide bw" aria-label="4 of 5">
       <img width="2800" height="1867" src="img/comal.webp" alt="" style="object-position:50% 62%">
-      <div class="c"><h2 class="h2">Get in on the fun<br><em>skip the line</em></h2><a class="pill red" href="#grab">Order ahead for pickup</a></div>
+      <div class="c"><h2 class="h2">Get in on the fun<br><em>skip the line</em></h2><button class="pill red" data-order>Order ahead for pickup</button></div>
     </div>
     <div class="slide photo" aria-label="5 of 5">
       <img width="2800" height="1867" src="img/dip.webp" alt="" style="object-position:58% 40%">
-      <div class="c"><h2>Now booking<br>weddings &amp; parties</h2><div class="pills" style="width:auto"><a class="pill red" href="#cater">Cater with us</a></div></div>
+      <div class="c"><h2>Now booking<br>weddings &amp; parties</h2><div class="pills" style="width:auto"><a class="pill red" href="#cform">Cater with us</a></div></div>
     </div>
   </div>
   <span class="tag"><span class="sample">Sample truck</span></span>
@@ -447,7 +554,7 @@ canvas.embers{position:absolute;inset:0;width:100%;height:100%;pointer-events:no
 </section>
 
 <section class="ways" id="ways" aria-labelledby="h-ways">
-  <h2 class="h2" id="h-ways"><em>3 ways</em> to Rueda</h2>
+  <h2 class="h2" id="h-ways">How to <em>get your tacos</em></h2>
   <div class="medals">
     <div class="medal"><div class="ring"><svg viewBox="0 0 170 170" aria-hidden="true" fill="none" stroke="#2E3233" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
       <use href="#pin" x="73" y="6" width="24" height="32" style="color:var(--red)" stroke="none"/>
@@ -474,16 +581,17 @@ canvas.embers{position:absolute;inset:0;width:100%;height:100%;pointer-events:no
 
 <section class="eats" id="eats" aria-labelledby="h-eats">
   <span class="outline" aria-hidden="true">Rueda Tacos</span>
-  <h2 class="h2" id="h-eats">Rueda <em>eats</em> <span class="sample">Sample menu</span></h2>
-  <article class="dish marb"><div class="art"><img width="1150" height="1300" src="cut/d-fish.webp" alt="Three crispy fish tacos with slaw, crema and lime on Rueda paper" loading="lazy" style="--r:-6deg"></div>
+  <!-- FEATURED DISHES: edit the five <article class="dish"> blocks below -->
+  <h2 class="h2" id="h-eats">Off the <em>plancha</em> <span class="sample">Sample menu</span></h2>
+  <article class="dish marb"><div class="art"><img width="1300" height="1040" src="cut/d-fish.webp" alt="Three crispy fish tacos with slaw, crema and lime on Rueda paper" loading="lazy" style="--r:-6deg"></div>
     <div class="t"><h3 class="h3">Crispy Fish Tacos</h3><p class="copy">Golden battered fish with crunchy slaw, crema and cilantro on warm tortillas, with a squeeze of lime.</p><a class="pill out" href="#stops">Find the truck nearby</a></div></article>
   <article class="dish flip"><div class="art"><img width="1247" height="1188" src="cut/d-pastor.webp" alt="Four al pastor tacos with pineapple and onion in a basket with salsa verde" loading="lazy" style="--r:5deg"></div>
     <div class="t"><h3 class="h3">Al Pastor Tacos</h3><p class="copy">Four al pastor tacos topped with pineapple, onion and cilantro, with salsa verde and lime on the side.</p><a class="pill out" href="#grab">Order ahead</a></div></article>
-  <article class="dish marb"><div class="art"><img width="962" height="1230" src="cut/d-trio.webp" alt="Asada, al pastor and chicken tacos with pico de gallo and lime" loading="lazy" style="--r:-7deg"></div>
+  <article class="dish marb"><div class="art"><img width="1300" height="1028" src="cut/d-trio.webp" alt="Asada, al pastor and chicken tacos with pico de gallo and lime" loading="lazy" style="--r:-7deg"></div>
     <div class="t"><h3 class="h3">The Taco Trio</h3><p class="copy">Asada, al pastor and chicken in one basket, each with onion and cilantro, plus pico and lime. The way to try the menu in one order.</p><a class="pill out" href="#stops">Find the truck nearby</a></div></article>
-  <article class="dish flip"><div class="art"><img width="1165" height="1296" src="cut/d-birria.webp" alt="Three birria tacos with a cup of consomé for dipping" loading="lazy" style="--r:6deg"></div>
+  <article class="dish flip"><div class="art"><img width="1300" height="1048" src="cut/d-birria.webp" alt="Three birria tacos with a cup of consomé for dipping" loading="lazy" style="--r:6deg"></div>
     <div class="t"><h3 class="h3">Birria Tacos <span class="sample">Sundays</span></h3><p class="copy">Crispy birria tacos packed with slow-braised beef, onion and cilantro, with a cup of consomé for dipping.</p><a class="pill out" href="#family">Get the Sunday text</a></div></article>
-  <article class="dish marb"><div class="art"><img width="1136" height="1300" src="cut/d-salsas.webp" alt="Pico de gallo, salsa verde and salsa roja with tortilla chips" loading="lazy" style="--r:-4deg"></div>
+  <article class="dish marb"><div class="art"><img width="1271" height="1294" src="cut/d-salsas.webp" alt="Pico de gallo, salsa verde and salsa roja with tortilla chips" loading="lazy" style="--r:-4deg"></div>
     <div class="t"><h3 class="h3">Chips &amp; Salsas</h3><p class="copy">Pico de gallo, salsa verde and salsa roja made on the truck every morning, with fresh tortilla chips.</p><a class="pill out" href="#stops">Find the truck nearby</a></div></article>
 
 </section>
@@ -499,9 +607,18 @@ canvas.embers{position:absolute;inset:0;width:100%;height:100%;pointer-events:no
 <section class="cater" id="cater" aria-labelledby="h-cater">
   <div class="head">
     <div><p class="eb">Cater with us</p><h2 class="h2" id="h-cater"><span class="l1">Cater with</span><span class="l2"><em>the truck</em></span></h2></div>
-    <div><p class="copy">Weddings, office lunches, birthdays and backyard parties. We park, cook and serve tacos fresh off the plancha. Send your date and headcount and we'll get back to you.</p><a class="pill red" href="tel:+15555550148" style="margin-top:20px">Cater with us</a></div>
+    <div><p class="copy">Weddings, office lunches, birthdays and backyard parties. We park, cook and serve tacos fresh off the plancha. Send your date and headcount and we'll get back to you within a day.</p>
+      <form class="cform" id="cform" novalidate>
+        <div class="o-row"><label class="o-f">Name<input name="n" autocomplete="name" required></label><label class="o-f">Phone or email<input name="c" required></label></div>
+        <div class="o-row"><label class="o-f">Event date<input name="d" type="date" required></label><label class="o-f">Guests<input name="g" type="number" min="10" inputmode="numeric" placeholder="e.g. 80" required></label></div>
+        <label class="o-f"><span>Anything else? <small>(optional)</small></span><textarea name="m" rows="3" placeholder="Venue, time, dietary needs"></textarea></label>
+        <p class="o-err" id="cerr" role="alert" hidden>Please fill in your name, contact, date and guest count.</p>
+        <button class="pill red" type="submit">Send catering request</button>
+        <p class="o-note">Or call <a href="tel:+15555550148">(555) 555-0148</a>. <span class="sample">Sample form</span></p>
+      </form>
+      <div class="cdone" id="cdone" hidden role="status"><b>Thanks! Request sent.</b><p>We'll get back to you within a day to confirm the menu and a quote.</p></div></div>
   </div>
-  <div class="pics"><img width="2400" height="1600" src="img/party.webp" alt="Guests at an outdoor table party with string lights" loading="lazy"><img width="2400" height="1600" src="img/hands2.webp" alt="Two loaded tacos held up, with pickled onion and crema" loading="lazy"></div>
+  <div class="pics"><img width="1400" height="933" src="img/tortillas.webp" alt="Tortillas warming on the flat-top at an event" loading="lazy"><img width="2400" height="1600" src="img/hands2.webp" alt="Two loaded tacos held up, with pickled onion and crema" loading="lazy"></div>
 </section>
 
 <section class="grab" id="grab" aria-labelledby="h-grab">
@@ -520,20 +637,33 @@ canvas.embers{position:absolute;inset:0;width:100%;height:100%;pointer-events:no
         <li><img width="800" height="800" src="img/w3.webp" alt=""><span><b>Birria quesataco</b><small>Sundays only</small></span><em>$4.50</em><i>+</i></li></ul>
       <div class="bar"><span>View order · 3 items</span><span>$12.00</span></div></div>
       <div class="pscr"><div class="ph-top"><b>Today's stop</b><small>Rueda Tacos</small></div>
-        <svg class="ph-map" viewBox="0 0 250 230" aria-hidden="true"><rect width="250" height="230" fill="#EEF1F1"/><path d="M0 70h250M0 160h250M60 0v230M170 0v230M0 230L250 20" stroke="#fff" stroke-width="10"/><rect x="74" y="84" width="82" height="62" rx="6" fill="#DCE8D9"/><rect x="184" y="174" width="56" height="44" rx="6" fill="#DCE8D9"/><circle cx="118" cy="112" r="26" fill="rgba(212,33,44,.14)"/><path d="M118 92c-9 0-16 7-16 16 0 12 16 26 16 26s16-14 16-26c0-9-7-16-16-16z" fill="#D4212C"/><circle cx="118" cy="108" r="5" fill="#fff"/></svg>
-        <div class="ph-card"><small>Parked now</small><b>Farmers Market</b><span>8 AM – 1 PM · Civic Center Lot</span><i>Directions</i></div></div>
+        <svg class="ph-map" viewBox="0 0 250 200" aria-hidden="true"><rect width="250" height="200" fill="#F2EFE9"/>
+<path d="M-10 46h270M-10 118h270M-10 170h270M40 -10v220M116 -10v220M196 -10v220" stroke="#fff" stroke-width="9"/>
+<path d="M-10 84h270M78 -10v220M156 -10v220M232 -10v220" stroke="#fff" stroke-width="4"/>
+<path d="M-10 200L250 10" stroke="#fff" stroke-width="13"/><path d="M-10 200L250 10" stroke="#D9DCDC" stroke-width="1.2" stroke-dasharray="6 6"/>
+<rect x="124" y="54" width="64" height="56" rx="5" fill="#CFE5C8"/><rect x="4" y="126" width="30" height="38" rx="4" fill="#CFE5C8"/><rect x="204" y="126" width="40" height="38" rx="4" fill="#D5E6F2"/>
+<g font-family="DM Sans,Montserrat,sans-serif" font-size="7" fill="#8A8F90" font-weight="600" letter-spacing=".3"><text x="128" y="64">CIVIC</text><text x="128" y="73">CENTER</text><text x="44" y="40">MAIN ST</text><text x="122" y="164" transform="rotate(-90 122 164)">5TH AVE</text></g>
+<path d="M58 152C70 132 92 128 100 118S112 104 132 100" fill="none" stroke="#2F6FED" stroke-width="3" stroke-linecap="round" stroke-dasharray="1 6"/>
+<circle cx="56" cy="154" r="9" fill="rgba(47,111,237,.18)"/><circle cx="56" cy="154" r="4.6" fill="#2F6FED" stroke="#fff" stroke-width="2"/>
+<circle cx="146" cy="94" r="22" fill="rgba(212,33,44,.14)"/><path d="M146 72c-9 0-16 7-16 16 0 12 16 24 16 24s16-12 16-24c0-9-7-16-16-16z" fill="#D4212C"/><circle cx="146" cy="88" r="5.4" fill="#fff"/></svg>
+        <div class="ph-card"><small>Parked now · 6 min walk</small><b>Farmers Market</b><span>8 AM – 1 PM · Civic Center Lot</span><i>Directions</i></div>
+        <ol class="ph-wk"><li><b>Tue</b><span>Brewery Row</span><em>4–9 PM</em></li><li><b>Wed</b><span>Tech Park</span><em>11–2</em></li><li><b>Thu</b><span>Riverside Lot</span><em>5–9 PM</em></li></ol></div>
       <div class="pscr"><div class="ph-top"><b>Your order</b><small>Pickup at the window</small></div>
         <ul><li><img width="800" height="800" src="img/w1.webp" alt=""><span><b>Al pastor</b><small>x1</small></span><em>$3.75</em></li><li><img width="800" height="800" src="img/w2.webp" alt=""><span><b>Carne asada</b><small>x1</small></span><em>$4.25</em></li><li><img width="800" height="800" src="img/w4.webp" alt=""><span><b>Suadero</b><small>x1</small></span><em>$4.00</em></li></ul>
-        <div class="ph-time"><small>Pickup time</small><b>12:15 PM</b></div>
-        <div class="bar"><span>Pay &amp; order</span><span>$12.00</span></div></div>
+        <div class="ph-tot"><span>Subtotal</span><em>$12.00</em><span>Tax</span><em>$0.98</em><b>Total</b><b>$12.98</b></div>
+        <div class="ph-time"><small>Pickup </small><b>12:15 PM · Farmers Market</b></div>
+        <div class="ph-pay"><i></i>Pay with card ending 4242</div>
+        <div class="bar"><span>Pay &amp; order</span><span>$12.98</span></div></div>
       <div class="pscr"><div class="ph-done"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="30" fill="#D4212C"/><path d="M19 33l9 9 18-19" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg><b>Your order is ready!</b><span>Order #42 · walk up to the window and grab it.</span></div>
+        <div class="ph-sms"><small>Text · 12:14 PM</small><p>Rueda Tacos: order #42 is ready at the window 🌮</p></div>
+        <div class="ph-sum"><span>Al pastor, carne asada, suadero</span><b>Paid $12.98</b></div>
         <div class="bar"><span>Got it</span><span>12:15</span></div></div>
     </div></div></div>
-    <div class="gtxt"><div class="steps"><div class="st on"><h2 class="h2" id="h-grab"><em>Grab</em> &amp; go!</h2><p class="copy">Order ahead, then walk up to the window and grab your food. No line. <span class="sample">Sample prices</span></p></div>
+    <div class="gtxt"><div class="steps"><div class="st on"><h2 class="h2" id="h-grab">Order <em>from your phone</em></h2><p class="copy">Order ahead, then walk up to the window and grab your food. No line. <span class="sample">Sample prices</span></p></div>
 <div class="st"><h2 class="h2">Find <em>today's stop</em></h2><p class="copy">See where the truck is parked today, with hours for every stop this week.</p></div>
 <div class="st"><h2 class="h2">Order <em>ahead</em></h2><p class="copy">Pick your tacos, pay on your phone and choose a pickup time that works.</p></div>
 <div class="st"><h2 class="h2">Skip <em>the line</em></h2><p class="copy">We text you when it's ready. Walk up to the window and grab it.</p></div></div>
-      <div class="btns"><a class="badge" href="#grab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M5 8h14l-1 13H6z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg><span><small>Order online</small><b>Order ahead</b></span></a><a class="badge" href="sms:+15555550148"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z"/></svg><span><small>Or send a</small><b>Text order</b></span></a></div></div>
+      <div class="gdots" aria-hidden="true"><i class="on"></i><i></i><i></i><i></i></div><div class="btns"><button class="badge" data-order><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M5 8h14l-1 13H6z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg><span><small>Order online</small><b>Order ahead</b></span></button><a class="badge" href="sms:+15555550148"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z"/></svg><span><small>Or send a</small><b>Text order</b></span></a></div></div>
     <svg class="gprog" viewBox="0 0 30 150" aria-hidden="true"><path d="M15 10C3 28 27 42 15 60S3 92 15 110 27 132 15 146" fill="none" stroke="#A9AEAE" stroke-width="1.5" stroke-dasharray="1.5 4" stroke-linecap="round"/><circle cx="15" cy="10" r="6"/><circle cx="15" cy="56" r="6"/><circle cx="15" cy="102" r="6"/><circle cx="15" cy="146" r="6"/></svg>
   </div>
   </div>
@@ -543,9 +673,12 @@ canvas.embers{position:absolute;inset:0;width:100%;height:100%;pointer-events:no
 <section class="family" id="family" aria-labelledby="h-family">
   <div class="smoke low" aria-hidden="true"><i></i></div>
   <div class="in">
-    <div class="txt"><p class="eb">Text club</p><h2 class="h2" id="h-family">Join the Rueda<br><em>familia!</em></h2>
+    <div class="txt"><p class="eb">Text club</p><h2 class="h2" id="h-family">Get the <br><em>Sunday text</em></h2>
       <p class="copy">Get the week's stops, new specials and the Sunday birria heads-up by text, before anyone else. Reply STOP any time.</p>
-      <a class="pill red" href="#mail">Join the familia!</a></div>
+      <form class="tform" id="tform" novalidate><label class="o-f" for="tph">Mobile number</label><div class="trow"><input id="tph" type="tel" autocomplete="tel" placeholder="(555) 555-0123" required><button class="pill red" type="submit">Join</button></div>
+        <label class="tchk"><input type="checkbox" id="tok" required><span>Yes, text me stops and specials from Rueda Tacos. Up to 4 messages a week. Msg &amp; data rates may apply. Reply STOP to cancel, HELP for help. <a href="sms-terms.html">SMS terms</a> · <a href="privacy.html">Privacy</a></span></label>
+        <p class="o-err" id="terr" role="alert" hidden>Enter your mobile number and tick the box to join.</p></form>
+      <div class="cdone" id="tdone" hidden role="status"><b>You're in.</b><p>Look out for a welcome text. Reply STOP any time.</p></div></div>
     <div><div class="fcar"><div class="ftrack" id="ftrack"><img width="1800" height="1500" src="img/window.webp" alt="A customer taking an order from the truck window" loading="lazy"><img width="1200" height="1000" src="img/suadero.webp" alt="Suadero crisping on the plancha" loading="lazy"></div></div>
       <div class="fctl"><button class="arr" id="fp" aria-label="Previous photo"><span><svg><use href="#la"/></svg></span></button><button class="arr" id="fn" aria-label="Next photo"><span><svg><use href="#ra"/></svg></span></button><div class="dash" id="fdash"><i class="on"></i><i></i></div></div></div>
   </div>
@@ -556,15 +689,37 @@ canvas.embers{position:absolute;inset:0;width:100%;height:100%;pointer-events:no
   <div class="mail" id="mail">
     <p class="h3">Join our <em>mailing list</em></p>
     <p class="copy">Stay in the loop on new menu items, catering dates and where the truck is headed next.</p>
-    <form onsubmit="event.preventDefault()"><label for="em">* Indicates a required field</label><div class="row"><input id="em" type="email" placeholder="ENTER YOUR EMAIL *" autocomplete="email" required><button class="pill red" type="submit">Subscribe now</button></div></form>
+    <form id="mform" novalidate><label for="em">* Indicates a required field</label><div class="row"><input id="em" type="email" placeholder="ENTER YOUR EMAIL *" autocomplete="email" required><button class="pill red" type="submit">Subscribe now</button></div><p class="mmsg" id="mmsg" role="status" aria-live="polite"></p></form>
   </div>
   <div class="ft">
-    <nav aria-label="Footer"><a href="tel:+15555550148">Contact</a><a href="#cater">Catering</a><a>Gift cards</a><a>Terms &amp; conditions</a><a>Privacy policy</a><a>Accessibility</a><a>SMS terms</a><a>Allergen info</a></nav>
-    <div class="soc"><a aria-label="Instagram"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor"/></svg></a><a aria-label="TikTok"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 3v11a4 4 0 1 1-4-4"/><path d="M14 3c.5 3 2.5 5 5.5 5"/></svg></a><a aria-label="Facebook"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 8h3V4h-3a4 4 0 0 0-4 4v3H7v4h3v6h4v-6h3l1-4h-4V8z"/></svg></a><a class="ga" href="sms:+15555550148">Text us</a></div>
-    <small>Fictional sample truck. Photos from Pexels and Unsplash. A Cinder Revenue Company template.</small>
+    <nav aria-label="Footer"><a href="#stops">Locations</a><a href="#eats">Menu</a><a href="#cater">Catering</a><a href="#family">Text club</a><a href="tel:+15555550148">Contact</a><a href="privacy.html">Privacy</a><a href="sms-terms.html">SMS terms</a></nav>
+    <small>Rueda Tacos is a fictional sample truck by Cinder Revenue Company. Photos are stock and studio sample shots.</small>
   </div>
 </footer>
-<nav class="pb" aria-label="Quick actions"><a href="#stops">Where we are</a><a href="#grab">Order now</a></nav>
+<dialog class="order" id="order" aria-labelledby="o-h">
+  <form method="dialog" class="o-in" id="oform">
+    <div class="o-top"><div><small>Order ahead · pickup</small><h2 id="o-h">Rueda Tacos</h2><p>Farmers Market, Civic Center Lot · open until 1 PM</p></div><button class="menu-x" value="close" formnovalidate aria-label="Close order"><svg viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19" stroke="currentColor" stroke-width="2"/></svg></button></div>
+    <div class="o-step" data-s="1">
+      <ul class="o-list">
+        <li data-p="3.75"><img src="img/w1.webp" alt="" width="800" height="800"><span><b>Al pastor</b><small>Pineapple, onion, salsa verde</small><em>$3.75</em></span><div class="qty"><button type="button" aria-label="Remove one al pastor">−</button><output>0</output><button type="button" aria-label="Add one al pastor">+</button></div></li>
+        <li data-p="4.25"><img src="img/w2.webp" alt="" width="800" height="800"><span><b>Carne asada</b><small>Steak, guacamole, cilantro</small><em>$4.25</em></span><div class="qty"><button type="button" aria-label="Remove one carne asada">−</button><output>0</output><button type="button" aria-label="Add one carne asada">+</button></div></li>
+        <li data-p="4.00"><img src="img/w4.webp" alt="" width="800" height="800"><span><b>Suadero</b><small>Brisket crisped on the plancha</small><em>$4.00</em></span><div class="qty"><button type="button" aria-label="Remove one suadero">−</button><output>0</output><button type="button" aria-label="Add one suadero">+</button></div></li>
+        <li data-p="4.50"><img src="img/w3.webp" alt="" width="800" height="800"><span><b>Birria quesataco</b><small>Sundays only</small><em>$4.50</em></span><div class="qty"><button type="button" aria-label="Remove one birria quesataco">−</button><output>0</output><button type="button" aria-label="Add one birria quesataco">+</button></div></li>
+      </ul>
+      <label class="o-f">Pickup time<select id="otime"><option>As soon as possible (about 15 min)</option><option>12:00 PM</option><option>12:15 PM</option><option>12:30 PM</option><option>12:45 PM</option></select></label>
+      <div class="o-row"><label class="o-f">Name<input id="oname" autocomplete="given-name" required></label><label class="o-f">Mobile, for your ready text<input id="ophone" type="tel" autocomplete="tel" required></label></div>
+      <p class="o-err" id="oerr" role="alert" hidden>Add at least one taco to place your order.</p>
+      <button type="submit" value="" class="o-go" id="ogo"><span>Place pickup order</span><span id="ototal">$0.00</span></button>
+      <p class="o-note"><span class="sample">Sample</span> On a live truck this connects to the owner's Square or Toast checkout.</p>
+    </div>
+    <div class="o-step o-done" data-s="2" hidden>
+      <svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="30" fill="#D4212C"/><path d="M19 33l9 9 18-19" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <h3>Order placed, <span id="dname"></span>.</h3><p id="dsum"></p><p>We'll text <b id="dphone"></b> when it's ready at the window.</p>
+      <button class="pill red" value="close">Done</button>
+    </div>
+  </form>
+</dialog>
+<nav class="pb" aria-label="Quick actions"><a href="#stops">Where we are</a><button data-order>Order now</button></nav>
 
 <script>
 (() => {
@@ -605,11 +760,11 @@ canvas.embers{position:absolute;inset:0;width:100%;height:100%;pointer-events:no
     else if (red) {
       introEl.hidden = false;
       const mark = introEl.querySelector(".mark"), whl = mark.querySelector("svg"), wm = mark.querySelector(".wm");
-      whl.animate([{ transform: "translateX(-60vw) rotate(-900deg)" }, { transform: "translateX(-60vw) rotate(-900deg)", offset: .05 }, { transform: "none" }], { duration: 900, easing: "cubic-bezier(.15,.7,.25,1)", fill: "backwards" });
-      wm.animate([{ clipPath: "inset(0 100% 0 0)", transform: "translateX(-12px)" }, { clipPath: "inset(0 0 0 0)", transform: "none" }], { duration: 500, delay: 650, easing: "cubic-bezier(.6,0,.2,1)", fill: "backwards" });
-      whl.animate([{ transform: "none" }, { transform: "rotate(18deg)" }, { transform: "none" }], { duration: 450, delay: 900, easing: "ease-out" });
+      whl.animate([{ transform: "translateX(-60vw) rotate(-900deg)" }, { transform: "translateX(-60vw) rotate(-900deg)", offset: .05 }, { transform: "none" }], { duration: 700, easing: "cubic-bezier(.15,.7,.25,1)", fill: "backwards" });
+      wm.animate([{ clipPath: "inset(0 100% 0 0)", transform: "translateX(-12px)" }, { clipPath: "inset(0 0 0 0)", transform: "none" }], { duration: 420, delay: 480, easing: "cubic-bezier(.6,0,.2,1)", fill: "backwards" });
+      whl.animate([{ transform: "none" }, { transform: "rotate(18deg)" }, { transform: "none" }], { duration: 380, delay: 700, easing: "ease-out" });
       // the baskets rise in front of the red and push it off; the middle plate lands as slide 1's food
-      const T0 = 1300, UP = 850, HOLD = 450, OUT = 800, push = "cubic-bezier(.22,.8,.3,1)";
+      const T0 = 950, UP = 750, HOLD = 220, OUT = 750, push = "cubic-bezier(.22,.8,.3,1)";
       rise.classList.add("over"); food.style.opacity = "0"; handed = true;
       const [l, mid, r] = rise.children, tot = UP + HOLD + OUT, below = im => `${innerHeight - im.offsetTop + 10}px`;
       [[l, -9], [r, 9]].forEach(([im, t], k) => im.animate([
@@ -623,8 +778,8 @@ canvas.embers{position:absolute;inset:0;width:100%;height:100%;pointer-events:no
       introEl.animate([{ transform: "none" }, { transform: `translateY(${-lift}px)` }], { duration: UP, delay: T0, easing: push, fill: "forwards" });
       introEl.animate([{ transform: "translateY(0)" }, { transform: "translateY(calc(-100vh - 160px))" }], { duration: 650, delay: T0 + UP * .5, easing: "cubic-bezier(.5,0,.75,0)", fill: "forwards", composite: "add" }).onfinish = () => introEl.remove();
       // where slide 1's plate actually draws (object-fit: contain)
-      const fr = food.getBoundingClientRect(), fw = food.offsetWidth, fh = food.offsetHeight, k2 = Math.min(fw / 1206, fh / 1300);
-      const tw = 1206 * k2, cx = fr.left + fr.width / 2, cy = fr.top + fr.height / 2;
+      const NW = food.naturalWidth || 1277, NH = food.naturalHeight || 1300, fr = food.getBoundingClientRect(), fw = food.offsetWidth, fh = food.offsetHeight, k2 = Math.min(fw / NW, fh / NH);
+      const tw = NW * k2, cx = fr.left + fr.width / 2, cy = fr.top + fr.height / 2;
       const mx = mid.offsetLeft + mid.offsetWidth / 2, my = mid.offsetTop + mid.offsetHeight / 2, sc = tw / mid.offsetWidth;
       mid.animate([
         { transform: `translateY(${below(mid)}) rotate(5deg)`, opacity: 1, easing: push },
@@ -681,12 +836,13 @@ canvas.embers{position:absolute;inset:0;width:100%;height:100%;pointer-events:no
     new IntersectionObserver(es => es.forEach(e => { const was = live; live = e.isIntersecting; if (live && !was) { size(); requestAnimationFrame(tick); } })).observe(cv);
   });
   // pinned grab & go story + smoke descent
-  const grab = document.getElementById("grab"), sts = [...grab.querySelectorAll(".st")], scs = [...grab.querySelectorAll(".pscr")], dots = [...grab.querySelectorAll(".gprog circle")];
-  let gi = -1, gq = 0;
-  const gupd = () => { gq = 0; const r = grab.getBoundingClientRect(), span = grab.offsetHeight - innerHeight, p = Math.min(1, Math.max(0, -r.top / span));
-    grab.style.setProperty("--p", p.toFixed(3)); const k = Math.min(3, Math.floor(p * 4 + .0001));
-    if (k !== gi) { gi = k; [sts, scs, dots].forEach(list => list.forEach((el, j) => el.classList.toggle("on", j === k))); } };
-  addEventListener("scroll", () => { if (!gq) gq = requestAnimationFrame(gupd); }, { passive: true }); gupd();
+  const grab = document.getElementById("grab"), sts = [...grab.querySelectorAll(".st")], scs = [...grab.querySelectorAll(".pscr")], dots = [...grab.querySelectorAll(".gprog circle, .gdots i")];
+  let gi = -1, gt = 0, seen = false;
+  const gset = k => { gi = k; grab.style.setProperty("--p", (k / 3).toFixed(3)); [sts, scs, dots].forEach(list => list.forEach((el, j) => el.classList.toggle("on", j % 4 === k))); };
+  const gnext = () => { clearTimeout(gt); if (matchMedia("(prefers-reduced-motion: reduce)").matches) return; gt = setTimeout(() => { gset((gi + 1) % 4); gnext(); }, 3200); };
+  dots.forEach((d, j) => { d.style.cursor = "pointer"; d.addEventListener("click", () => { gset(j % 4); gnext(); }); });
+  new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { if (!seen) { seen = true; gset(0); } gnext(); } else clearTimeout(gt); }), { threshold: .35 }).observe(grab);
+  gset(0);
   go(0); if (intro) { clearTimeout(timer); timer = setTimeout(() => go(1), 8500 + D); }
   // dishes slide in
   const io = new IntersectionObserver(es => es.forEach(e => e.isIntersecting && (e.target.classList.add("in"), io.unobserve(e.target))), { rootMargin: "0px 0px -15% 0px" });
@@ -696,6 +852,8 @@ canvas.embers{position:absolute;inset:0;width:100%;height:100%;pointer-events:no
   const so = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { rail.forEach(a => a.classList.toggle("on", a.getAttribute("href") === "#" + e.target.id)); document.getElementById("rail").classList.toggle("quiet", e.target.id === "eats"); } }), { rootMargin: "-45% 0px -50% 0px" });
   ["hero","ways","eats","stops","cater","grab","family"].forEach(id => so.observe(document.getElementById(id)));
   const railEl = document.getElementById("rail"); new IntersectionObserver(es => es.forEach(e => railEl.classList.toggle("off", e.isIntersecting)), { rootMargin: "0px 0px -10% 0px" }).observe(document.querySelector("footer"));
+  { const over = new Set(); const io = new IntersectionObserver(es => { es.forEach(e => e.isIntersecting ? over.add(e.target) : over.delete(e.target)); railEl.classList.toggle("hide", over.size > 0); }, { rootMargin: "-20% 0px -20% 0px" });
+    ["#hero", ".stopwrap"].forEach(q => { const el = document.querySelector(q); if (el) io.observe(el); }); }
   // map pins
   const pins = [...document.querySelectorAll(".mpin")], mc = [...document.querySelectorAll(".mcard")];
   pins.forEach(p => p.onclick = () => { pins.forEach(q => q.classList.toggle("on", q === p)); mc.forEach(c => { const on = c.dataset.n === p.dataset.n; c.classList.toggle("on", on); c.toggleAttribute("inert", !on); }); });
@@ -704,6 +862,72 @@ canvas.embers{position:absolute;inset:0;width:100%;height:100%;pointer-events:no
   const ft = document.getElementById("ftrack"), fd = [...document.querySelectorAll("#fdash i")]; let f = 0;
   const fgo = k => { f = (k + 2) % 2; const im = ft.children[f]; ft.style.transform = `translateX(${-(im.offsetLeft - ft.children[0].offsetLeft)}px)`; fd.forEach((d, j) => d.classList.toggle("on", j === f)); };
   document.getElementById("fn").onclick = () => fgo(f + 1); document.getElementById("fp").onclick = () => fgo(f - 1);
+})();
+</script>
+<script>
+(() => {
+  const S = window.SITE || {};
+  if (S.phone) { document.querySelectorAll('a[href^="tel:"]').forEach(a => { a.href = "tel:" + S.phone; if (/\(\d{3}\)/.test(a.textContent)) a.textContent = S.phoneDisplay; });
+    document.querySelectorAll('a[href^="sms:"]').forEach(a => a.href = "sms:" + S.phone); }
+  if (S.orderUrl) document.querySelectorAll("[data-order]").forEach(b => b.addEventListener("click", e => { e.stopImmediatePropagation(); e.preventDefault(); location.href = S.orderUrl; }, true));
+
+  const esc = t => String(t).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+  if (S.stops) { const mcs = [...document.querySelectorAll(".mcard")], pns = [...document.querySelectorAll(".mpin")];
+    S.stops.slice(0, mcs.length).forEach((st, k) => { const q = encodeURIComponent(st.place + " " + st.addr);
+      mcs[k].innerHTML = `<span class="eb">${esc(st.when)}</span><h3>${esc(st.place)}</h3><p>${esc(st.hours)}<br>${esc(st.addr)}</p><a class="pill out s" href="https://www.google.com/maps/search/?api=1&query=${q}" target="_blank" rel="noopener">Directions</a>`;
+      if (pns[k]) pns[k].setAttribute("aria-label", `Stop ${k + 1}: ${st.place}`); });
+    mcs.slice(S.stops.length).forEach((m, k) => { m.remove(); const p = pns[S.stops.length + k]; if (p) p.remove(); });
+    const t = S.stops[0]; const op = document.querySelector(".o-top p"); if (op && t) op.textContent = `${t.place}, ${t.addr}${t.until ? " · open until " + t.until : ""}`; }
+  if (S.menu) { const ul = document.querySelector(".o-list");
+    ul.innerHTML = S.menu.map(m => `<li data-p="${+m.price}"><img src="${esc(m.img)}" alt="" width="800" height="800"><span><b>${esc(m.name)}</b><small>${esc(m.desc)}</small><em>$${(+m.price).toFixed(2)}</em></span><div class="qty"><button type="button" aria-label="Remove one ${esc(m.name)}">−</button><output>0</output><button type="button" aria-label="Add one ${esc(m.name)}">+</button></div></li>`).join(""); }
+  if (S.name) document.querySelectorAll("#o-h").forEach(h => h.textContent = S.name);
+  window.sendLead = (kind, data) => S.formEndpoint ? fetch(S.formEndpoint, { method: "POST", headers: { "Content-Type": "application/json", Accept: "application/json" }, body: JSON.stringify({ kind, site: S.name, ...data }) }).catch(() => {}) : Promise.resolve();
+
+  const menu = document.getElementById("menu"), burger = document.getElementById("burger");
+  const openM = () => { menu.hidden = false; requestAnimationFrame(() => menu.classList.add("open")); burger.setAttribute("aria-expanded", "true"); document.body.style.overflow = "hidden"; document.getElementById("menuX").focus(); };
+  const closeM = () => { menu.classList.remove("open"); burger.setAttribute("aria-expanded", "false"); document.body.style.overflow = ""; setTimeout(() => menu.hidden = true, 300); burger.focus({ preventScroll: true }); };
+  burger.onclick = openM; document.getElementById("menuX").onclick = closeM;
+  menu.querySelectorAll("nav a").forEach(a => a.addEventListener("click", closeM));
+  addEventListener("keydown", e => { if (e.key === "Escape" && !menu.hidden) closeM(); });
+
+  const dlg = document.getElementById("order"), form = document.getElementById("oform");
+  const rows = [...dlg.querySelectorAll(".o-list li")], tot = document.getElementById("ototal"), err = document.getElementById("oerr");
+  const money = n => "$" + n.toFixed(2);
+  const sum = () => rows.reduce((t, r) => t + (+r.dataset.p) * (+r.querySelector("output").value), 0);
+  const upd = () => { tot.textContent = money(sum()); if (sum() > 0) err.hidden = true; };
+  rows.forEach(r => { const [m, p] = r.querySelectorAll("button"), o = r.querySelector("output");
+    m.onclick = () => { o.value = Math.max(0, +o.value - 1); upd(); }; p.onclick = () => { o.value = +o.value + 1; upd(); }; });
+  const step = n => dlg.querySelectorAll(".o-step").forEach(s => s.hidden = s.dataset.s != n);
+  document.querySelectorAll("[data-order]").forEach(b => b.addEventListener("click", e => { e.preventDefault(); if (!menu.hidden) closeM(); step(1); dlg.showModal(); }));
+  dlg.addEventListener("click", e => { if (e.target === dlg) dlg.close(); });
+  form.addEventListener("submit", e => {
+    if (e.submitter && e.submitter.value === "close") return;
+    e.preventDefault();
+    if (!(sum() > 0)) { err.hidden = false; return; }
+    if (!form.reportValidity()) return;
+    const items = rows.filter(r => +r.querySelector("output").value > 0).map(r => r.querySelector("output").value + " × " + r.querySelector("b").textContent);
+    const tax = sum() * ((window.SITE || {}).taxRate ?? 0.0815);
+    document.getElementById("dname").textContent = document.getElementById("oname").value.trim();
+    document.getElementById("dphone").textContent = document.getElementById("ophone").value.trim();
+    document.getElementById("dsum").textContent = items.join(", ") + " · " + money(sum() + tax) + " with tax · pickup " + document.getElementById("otime").value.replace(/ \(.*\)/, "").toLowerCase();
+    sendLead("order", { name: document.getElementById("oname").value, phone: document.getElementById("ophone").value, items, time: document.getElementById("otime").value });
+    step(2);
+  });
+
+  const cf = document.getElementById("cform"), cerr = document.getElementById("cerr");
+  cf.addEventListener("submit", e => { e.preventDefault();
+    if (![...cf.querySelectorAll("[required]")].every(i => i.value.trim() && i.checkValidity())) { cerr.hidden = false; return; }
+    sendLead("catering", Object.fromEntries(new FormData(cf))); cf.hidden = true; document.getElementById("cdone").hidden = false; });
+
+  const tf = document.getElementById("tform"), terr = document.getElementById("terr");
+  tf.addEventListener("submit", e => { e.preventDefault(); const ph = document.getElementById("tph").value.replace(/\D/g, "");
+    if (ph.length < 10 || !document.getElementById("tok").checked) { terr.hidden = false; return; }
+    sendLead("text-club", { phone: ph, consent: true }); tf.hidden = true; document.getElementById("tdone").hidden = false; });
+  const mf = document.getElementById("mform"), mm = document.getElementById("mmsg");
+  mf.addEventListener("submit", e => { e.preventDefault(); const em = document.getElementById("em");
+    if (!em.checkValidity() || !em.value) { mm.textContent = "Enter a valid email address."; em.focus(); return; }
+    sendLead("email", { email: em.value }); mm.textContent = "You're on the list. Check your inbox for a welcome email."; em.value = ""; });
+
 })();
 </script>
 </body></html>
