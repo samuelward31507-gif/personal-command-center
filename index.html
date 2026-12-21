@@ -18,7 +18,7 @@ body{font:16px/1.4 var(--serif);color:var(--body);background:#fff;-webkit-font-s
 a{color:inherit;text-decoration:none}img,video,svg{display:block}img{height:auto;max-width:100%}
 button{font:inherit;border:0;background:none;cursor:pointer;color:inherit}
 :focus-visible{outline:3px solid var(--red);outline-offset:3px}
-.h2{font:500 36px/.9 var(--serif);text-transform:uppercase;color:var(--ink);letter-spacing:.3px}
+.h2{font:500 36px/.9 var(--serif);text-transform:uppercase;color:var(--ink);letter-spacing:-.2px}
 .h2 em{font-style:normal;color:var(--red)}
 .eb{font:500 11px/1.5 var(--sans);letter-spacing:1.2px;text-transform:uppercase;color:var(--body)}
 .eb em{font-style:normal;color:var(--red)}
@@ -71,7 +71,8 @@ button{font:inherit;border:0;background:none;cursor:pointer;color:inherit}
 .pill.white{background:#fff;color:var(--red)}
 .slide.bw img{filter:grayscale(1) contrast(1.3) brightness(.92)}
 .slide.bw::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(255,255,255,.96) 0%,rgba(255,255,255,.85) 28%,rgba(255,255,255,0) 56%)}
-.slide.truckslide::after{background:linear-gradient(180deg,rgba(255,255,255,.97) 0%,rgba(255,255,255,.9) 30%,rgba(255,255,255,.55) 44%,rgba(255,255,255,0) 62%)}
+.slide.truckslide::after{background:linear-gradient(180deg,rgba(255,255,255,.95) 0%,rgba(255,255,255,.82) 28%,rgba(255,255,255,.4) 42%,rgba(255,255,255,0) 56%)}
+.slide.truckslide img{object-position:24% 70%!important}
 .slide.bw .c{justify-content:flex-start;padding-top:calc(var(--hh) + 50px)}
 .slide.bw .pill{margin-top:22px}
 .tag{position:absolute;z-index:6;right:12px;top:calc(var(--hh) + 12px)}
@@ -112,7 +113,7 @@ button{font:inherit;border:0;background:none;cursor:pointer;color:inherit}
 .dish.marb{background:url(img/marble.webp) center/cover}
 .dish .art{display:grid;place-items:center;position:relative;z-index:2}
 .dish .t{position:relative;z-index:2}
-.dish .art img{width:min(88vw,520px);filter:drop-shadow(0 26px 30px rgba(0,0,0,.22));transform:rotate(var(--r,-6deg)) translateY(26px);opacity:0;transition:transform 1.2s cubic-bezier(.2,.8,.2,1),opacity 1s}
+.dish .art img{width:min(80vw,520px);filter:drop-shadow(0 26px 30px rgba(0,0,0,.22));transform:rotate(var(--r,-6deg)) translateY(26px);opacity:0;transition:transform 1.2s cubic-bezier(.2,.8,.2,1),opacity 1s}
 .dish.in .art img{transform:rotate(var(--r,-6deg));opacity:1}
 .bowls{position:relative;width:min(80vw,420px);aspect-ratio:1}
 .dish .art img.salsas{width:min(84vw,460px)}
@@ -150,7 +151,7 @@ button{font:inherit;border:0;background:none;cursor:pointer;color:inherit}
 .cater .h2{margin-top:8px}.cater .h2 .l2{display:block}
 .cater .pics{position:relative;display:grid;grid-template-columns:1fr;gap:6px;margin:36px 14px 0}
 .cater .pics>img{width:100%;height:240px;object-fit:cover}
-.cater .pics>img:first-child{border-radius:14px 14px 0 0;filter:grayscale(1) contrast(1.25) brightness(.95)}
+.cater .pics>img:first-child{border-radius:14px 14px 0 0;filter:grayscale(1) contrast(1.45) brightness(.95)}
 .cater .pics>img:nth-child(2){border-radius:0 0 14px 14px}
 
 
@@ -237,6 +238,7 @@ button{font:inherit;border:0;background:none;cursor:pointer;color:inherit}
   .slide.photo .eyebrow{font-size:24px}
   .pills{grid-template-columns:auto auto;width:auto}
   .slide.bw .c{padding-top:calc(var(--hh) + 64px)}
+  .slide.truckslide img{object-position:50% 78%!important}
   .slide.bw h2{font-size:48px;line-height:.92}
   .tag{right:40px}
   .ctrl{bottom:44px;padding:0 40px}
@@ -323,7 +325,7 @@ button{font:inherit;border:0;background:none;cursor:pointer;color:inherit}
       <div class="lock" id="lock"><h1 class="script-head"><span class="sa">Try our</span><span class="sb">Street Taco</span><span class="sc">Plate</span></h1>
         <p>Four tacos on hand-pressed tortillas with pickled onion, avocado and lime, plus pico and salsa verde made on the truck.</p>
         <a class="pill red" href="#eats">Learn more</a></div>
-      <img width="1260" height="1256" class="food" id="food" src="cut/hero-food.webp" alt="A steel plate of tacos on printed Rueda paper, with pico and salsa verde">
+      <img width="1260" height="1236" class="food" id="food" src="cut/hero-food.webp" alt="A steel plate of tacos on printed Rueda paper, with pico and salsa verde">
     </div>
     <div class="slide bw truckslide" aria-label="2 of 5">
       <img width="2400" height="1350" src="img/truck-real.webp" alt="" style="object-position:50% 78%">
@@ -381,7 +383,7 @@ button{font:inherit;border:0;background:none;cursor:pointer;color:inherit}
 <section class="eats" id="eats" aria-labelledby="h-eats">
   <span class="outline" aria-hidden="true">Rueda Tacos</span>
   <h2 class="h2" id="h-eats">Rueda <em>eats</em> <span class="sample">Sample menu</span></h2>
-  <article class="dish marb"><div class="art"><img width="1099" height="1100" src="cut/tacos-paper.webp" alt="Three crispy tacos with slaw and herbs on printed Rueda paper" loading="lazy" style="--r:-6deg"></div>
+  <article class="dish marb"><div class="art"><img width="1083" height="1100" src="cut/tacos-paper.webp" alt="Three crispy tacos with slaw and herbs on printed Rueda paper" loading="lazy" style="--r:-6deg"></div>
     <div class="t"><h3 class="h3">Crispy Fish Tacos</h3><p class="copy">Golden battered fish with crunchy slaw, crema and a fresh herb leaf on warm flour tortillas.</p><a class="pill out" href="#stops">Find the truck nearby</a></div></article>
   <article class="dish flip"><div class="art"><img width="1200" height="873" src="cut/board-pastor.webp" alt="Four al pastor tacos on a wooden board with lime and three salsas" loading="lazy" style="--r:6deg"></div>
     <div class="t"><h3 class="h3">Al Pastor Tacos</h3><p class="copy">Four al pastor tacos with grilled corn and cilantro, served on the board with lime wedges and three salsas on the side.</p><a class="pill out" href="#grab">Order ahead</a></div></article>
