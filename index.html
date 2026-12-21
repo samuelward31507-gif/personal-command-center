@@ -204,13 +204,116 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
   .tour:last-child .ft{flex-direction:column;align-items:flex-end;text-align:right;border-top:0;padding-top:0}
   .tour h3{font-size:clamp(32px,3vw,46px)}
 }
+
+/* hero: masked line reveal + slow parallax */
+.hero h1 .ln{display:block;overflow:hidden;padding-bottom:.06em;margin-bottom:-.06em}
+.hero h1 .ln>span{display:block;transform:translateY(105%);transition:transform 1.15s var(--ease)}
+.hero h1 .ln+.ln>span{transition-delay:.12s}
+.loaded .hero h1 .ln>span{transform:none}
+.hero .in>div:first-child{opacity:1!important;transform:none!important}
+.hero .in>div:first-child>p,.hero .in>div:first-child>.go{opacity:0;transform:translateY(12px);transition:opacity .9s var(--ease) .55s,transform .9s var(--ease) .55s}
+.loaded .hero .in>div:first-child>p,.loaded .hero .in>div:first-child>.go{opacity:1;transform:none}
+.hero picture{position:absolute;inset:-6% 0;will-change:transform}
+/* where the tours start */
+.where{padding-top:clamp(72px,8vw,120px);padding-bottom:clamp(40px,5vw,72px)}
+.wh{display:grid;gap:40px;align-items:center}
+.towns{list-style:none;margin-top:30px;border-top:1px solid var(--line)}
+.towns button{position:relative;width:100%;display:flex;justify-content:space-between;align-items:baseline;gap:16px;padding:18px 0;border-bottom:1px solid var(--line);text-align:left;transition:padding .35s var(--ease)}
+.towns b{font:400 26px/1.15 var(--serif)}
+.towns span{color:var(--mut);font-size:14px}
+.towns button:hover,.towns button.on{padding-left:12px}
+.towns button.on b{color:#000}
+.towns button::before{content:"";position:absolute;left:0;top:50%;width:7px;height:7px;margin-top:-3px;border-radius:50%;background:var(--ink);transform:scale(0);transition:transform .3s var(--ease)}
+.towns button.on::before{transform:scale(1)}
+.towns button:hover,.towns button.on{padding-left:20px}
+.mapbox{position:relative;background:var(--stone);border-radius:4px;overflow:hidden}
+.mapbox svg{display:block;width:100%;height:auto}
+.mapbox .topo path{fill:none;stroke:#D9D2C8;stroke-width:1.2}
+.mapbox .road{fill:none;stroke:#fff;stroke-width:7;stroke-linecap:round}
+.mapbox .rl{font:600 11px var(--sans);letter-spacing:.12em;fill:#A39A90}
+.mapbox .peak path{fill:#8C847B}
+.mapbox .peak text{font:400 16px var(--serif);fill:#5f5852}.mapbox .peak .sm{font:500 11px var(--sans);fill:#9a928a}
+.mapbox .tw circle{fill:#B8AFA5}.mapbox .tw text{font:500 12px var(--sans);fill:#9a928a}
+.mpin{cursor:pointer;outline:none}
+.mpin .dot{fill:var(--ink);stroke:#fff;stroke-width:3;transition:transform .35s var(--ease)}
+.mpin .halo{fill:var(--ink);opacity:0;transform:scale(.4);transition:opacity .35s,transform .5s var(--ease)}
+.mpin text{font:400 20px var(--serif);fill:var(--ink)}
+.mpin:hover .dot,.mpin.on .dot{transform:scale(1.25)}
+.mpin.on .halo{opacity:.12;transform:scale(1)}
+.mpin:focus-visible .halo{opacity:.2;transform:scale(1)}
+.mnote{position:absolute;right:14px;bottom:10px;font-size:11.5px;color:#9a928a}
+@media (min-width:900px){.wh{grid-template-columns:5fr 7fr;gap:72px}}
+/* filter chips */
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:-24px 0 28px}
+.chips button{height:38px;padding:0 16px;border-radius:999px;font:500 14px/1 var(--sans);box-shadow:inset 0 0 0 1px var(--line);transition:background .25s,color .25s,box-shadow .25s}
+.chips button:hover{box-shadow:inset 0 0 0 1px var(--ink)}
+.chips button[aria-pressed="true"]{background:var(--ink);color:#fff;box-shadow:none}
+.tour.out{display:none}
+.tour.fade{opacity:0;transform:translateY(10px)}
+.tour{transition:opacity .45s var(--ease),transform .45s var(--ease),clip-path 1.3s var(--ease)}
+@media (min-width:900px){.tour:last-child{grid-column:auto;aspect-ratio:5/6}.tour.full{grid-column:1/-1;aspect-ratio:21/9}
+  .tour:last-child .bt{grid-template-columns:1fr;column-gap:0}.tour:last-child .ft{flex-direction:row;align-items:flex-end;text-align:left;border-top:1px solid rgba(255,255,255,.28);padding-top:18px}
+  .tour.full .bt{grid-template-columns:1fr auto;column-gap:60px}.tour.full .ft{flex-direction:column;align-items:flex-end;text-align:right;border-top:0;padding-top:0}}
+/* tour cards open from a mask */
+.tour{clip-path:inset(9% 5% 0 5% round 4px)}
+.tour img{transform:scale(1.14);transition:transform 1.6s var(--ease)}
+.tour.in{clip-path:inset(0 0 0 0 round 4px)}
+.tour.in img{transform:scale(1.03)}
+.tour.in:hover img{transform:scale(1.07)}
+.tour .num,.tour .bt{opacity:0;transform:translateY(14px);transition:opacity .9s var(--ease) .35s,transform .9s var(--ease) .35s}
+.tour.in .num,.tour.in .bt{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){.tour{clip-path:none}.tour .num,.tour .bt{opacity:1;transform:none}.hero h1 .ln>span{transform:none}.hero .in>div:first-child>p,.hero .in>div:first-child>.go{opacity:1;transform:none}}
+
+@media (max-width:699px){.mpin text,.mapbox .peak text{display:none}.mpin .dot{r:12}.mapbox .peak .sm,.mapbox .tw,.mapbox .rl{display:none}.mnote{position:static;display:block;padding:0 14px 10px;text-align:right}}
+
+/* opening: the rock becomes the giant as you scroll */
+.open{position:relative;height:300vh;background:#2a2723;color:#fff}
+.open .pin{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden}
+.open picture img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 55%}
+.open picture{position:absolute;inset:0;transform:scale(calc(1.08 - var(--p,0) * .08))}
+.open .gt{clip-path:inset(0 calc((1 - var(--w,0)) * 100%) 0 0)}
+.open .seam{position:absolute;top:0;bottom:0;left:calc(var(--w,0) * 100%);width:2px;margin-left:-1px;background:#fff;box-shadow:0 0 18px 4px rgba(255,255,255,.55);opacity:calc(var(--w,0) * (1 - var(--w,0)) * 4)}
+.open .pin::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.35) 0,rgba(0,0,0,0) 25%,rgba(0,0,0,calc(.1 + var(--e,0) * .55)) 100%);pointer-events:none}
+.open .cap{position:absolute;inset:0;display:grid;place-items:center;z-index:2;pointer-events:none}
+.open .cap p{grid-area:1/1;font:400 clamp(40px,6vw,96px)/1 var(--serif);letter-spacing:-.015em;text-align:center;text-shadow:0 2px 30px rgba(0,0,0,.35);padding:0 20px}
+.open .c1{opacity:calc(1 - var(--p,0) * 4);transform:translateY(calc(var(--p,0) * -60px))}
+.open .c2{opacity:calc(min(1, max(0, (var(--p,0) - .3) * 6)) * (1 - max(0, (var(--p,0) - .58) * 7)));transform:translateY(calc((.45 - var(--p,0)) * 60px))}
+.open .end{position:absolute;left:0;right:0;bottom:clamp(36px,7vh,80px);z-index:3;opacity:var(--e,0);transform:translateY(calc((1 - var(--e,0)) * 30px))}
+.open .end h1{font:400 clamp(42px,6.2vw,92px)/.98 var(--serif);letter-spacing:-.015em;max-width:12ch}
+.open .end p{margin-top:18px;max-width:42ch;color:rgba(255,255,255,.88)}
+.open .end .cta{margin-top:26px;display:flex;flex-wrap:wrap;gap:10px}
+.open .end{pointer-events:none}.open .end.live{pointer-events:auto}
+.open .tagc{position:absolute;z-index:4;right:clamp(20px,2.8vw,56px);top:calc(var(--hh) + 14px);color:#fff}
+.open .cue{position:absolute;left:50%;bottom:22px;z-index:3;transform:translateX(-50%);font:600 11px/1 var(--sans);letter-spacing:.2em;text-transform:uppercase;opacity:calc(.85 - var(--p,0) * 6);padding-bottom:26px}
+.open .cue::after{content:"";position:absolute;left:50%;bottom:0;width:1px;height:18px;background:#fff;animation:cue 1.8s var(--ease) infinite}
+@keyframes cue{0%{transform:scaleY(0);transform-origin:top}45%{transform:scaleY(1);transform-origin:top}55%{transform:scaleY(1);transform-origin:bottom}100%{transform:scaleY(0);transform-origin:bottom}}
+@media (max-width:759px){.open picture img{object-position:50% 40%}}
+/* guide */
+.guide{position:relative;min-height:100vh;min-height:100svh;color:#fff;display:flex;align-items:flex-end;overflow:hidden;isolation:isolate}
+.guide picture img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:60% 50%;z-index:-2}
+.guide::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,rgba(0,0,0,.55) 0,rgba(0,0,0,.15) 55%,rgba(0,0,0,0) 100%),linear-gradient(180deg,rgba(0,0,0,0) 50%,rgba(0,0,0,.45) 100%)}
+.guide .w{padding:120px 0 clamp(44px,8vh,90px)}
+.gt-in{max-width:620px}
+.guide h2{margin-top:20px;font:400 clamp(32px,3.8vw,56px)/1.08 var(--serif);letter-spacing:-.01em}
+.guide p{margin-top:20px;color:rgba(255,255,255,.88);max-width:46ch}
+.guide .nb{margin-top:34px;display:flex;gap:48px}
+.guide .nb b{display:block;font:400 40px/1 var(--serif);margin-bottom:6px}
+.guide .nb div{font-size:13.5px;color:rgba(255,255,255,.82)}
+/* the megalodon pair opens the page on desktop, so the section below keeps it for phone only */
+@media (min-width:760px){.rg.ph-only{display:none}}
+@media (prefers-reduced-motion:reduce){.open{height:auto}.open .pin{position:relative}.open .gt{clip-path:none}.open .cap,.open .seam,.open .cue{display:none}.open .end{opacity:1;transform:none;pointer-events:auto}.open .pin::after{background:linear-gradient(180deg,rgba(0,0,0,.3),rgba(0,0,0,.6))}}
+
+/* TikTok entry */
+.open .tt{position:absolute;z-index:4;left:clamp(20px,2.8vw,56px);top:calc(var(--hh) + 12px);display:inline-flex;align-items:center;gap:8px;height:34px;padding:0 14px 0 10px;border-radius:999px;background:rgba(0,0,0,.42);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);color:#fff;font:600 13px/1 var(--sans);opacity:calc(1 - var(--p,0) * 5)}
+.open .tt svg{width:16px;height:16px}
+@media (max-width:759px){.open .tagc{top:auto;bottom:70px;right:20px;opacity:calc(1 - var(--p,0) * 5)}}
 </style>
 </head>
 <body>
 <header class="hd" id="hd">
   <div class="w">
     <a class="brand" href="#top" aria-label="Petrified Giants Touring Company, home"><img src="img/logo.webp" alt="" width="34" height="34"><span>Petrified Giants<small>Touring Company</small></span></a>
-    <nav class="nav" aria-label="Main"><a href="#tours">Tours</a><a href="#see">What you&rsquo;ll see</a><a href="#know">Know before you go</a><a href="#reviews">Reviews</a><a href="tel:+17196547383">719-654-7383</a></nav>
+    <nav class="nav" aria-label="Main"><a href="#tours">Tours</a><a href="#where">Where we go</a><a href="#see">What you&rsquo;ll see</a><a href="#know">Know before you go</a><a href="#reviews">Reviews</a><a href="tel:+17196547383">719-654-7383</a></nav>
     <div class="r"><a class="pill bk" href="https://www.petrifiedgiants.com/book-online">Book<span class="lg">&nbsp;a tour</span></a><button class="mb" id="mb" aria-label="Open menu" aria-expanded="false" aria-controls="sheet"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M4 8h16M4 16h16"/></svg></button></div>
   </div>
 </header>
@@ -221,16 +324,30 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 </div>
 
 <main id="top">
-<section class="hero" aria-labelledby="h1">
-  <picture><source media="(max-width:759px)" srcset="img/hero-tall.webp"><img src="img/hero-wide.webp" alt="A man sitting on top of a huge rounded boulder against a blue Colorado sky" width="2880" height="1515" fetchpriority="high"></picture>
-  <span class="tagc">Homepage concept</span>
-  <div class="in"><div class="w">
-    <div>
+<section class="open" id="open" aria-labelledby="h1">
+  <div class="pin">
+    <picture class="rk"><source media="(max-width:759px)" srcset="img/profile-rock.webp"><img src="img/reclining-rock.webp" alt="Rounded granite boulders on a grassy hillside" width="1400" height="974" fetchpriority="high"></picture>
+    <picture class="gt" aria-hidden="true"><source media="(max-width:759px)" srcset="img/profile-giant.webp"><img src="img/reclining-giant.webp" alt="" width="1400" height="974"></picture>
+    <i class="seam" aria-hidden="true"></i>
+    <span class="tagc">Homepage concept</span>
+    <a class="tt" href="#tours"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M16.6 3c.4 2.1 1.7 3.5 3.9 3.7v3.1c-1.4.1-2.7-.3-3.9-1.1v6.1c0 3.6-2.7 5.9-5.8 5.9A5.6 5.6 0 0 1 5.2 15c0-3.4 2.9-6 6.6-5.5v3.2c-1.7-.4-3.3.6-3.3 2.3 0 1.4 1.1 2.4 2.4 2.4 1.5 0 2.5-1 2.5-2.9V3h3.2z"/></svg>Came from TikTok? Start here</a>
+    <div class="cap" aria-hidden="true"><p class="c1">Look at the rock.</p><p class="c2">Now look again.</p></div>
+    <div class="end"><div class="w">
       <h1 id="h1">Once you see it, you can&rsquo;t unsee it.</h1>
       <p>Guided walking and shuttle tours of the petrified giants in the rocks around Colorado Springs, Lake George and Florissant.</p>
-      <a class="go" href="#tours">See the five tours <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 8h10M9 4l4 4-4 4"/></svg></a>
-    </div>
-    <div class="st"><div><b>1.5M</b>views on one TikTok</div><div><b>5.0</b>on Google (2 reviews)</div></div>
+      <div class="cta"><a class="pill wt" href="#tours">See the five tours</a><a class="pill ol" href="https://www.petrifiedgiants.com/book-online">Book a tour</a></div>
+    </div></div>
+    <span class="cue" aria-hidden="true">Scroll</span>
+  </div>
+</section>
+
+<section class="guide" aria-labelledby="gd-h">
+  <picture><source media="(max-width:759px)" srcset="img/hero-tall.webp"><img src="img/hero-wide.webp" alt="Chad, the guide, sitting on top of a huge rounded boulder against a blue Colorado sky" width="2880" height="1515" loading="lazy"></picture>
+  <div class="w"><div class="gt-in">
+    <span class="lb">Your guide</span>
+    <h2 id="gd-h">&ldquo;I&rsquo;m just trying to be a bright light in a dark world.&rdquo;</h2>
+    <p>Our tours don&rsquo;t tell you what to believe. We show you what exists. A family-owned tour company in Colorado, and Chad is your guide.</p>
+    <div class="nb"><div><b>1.5M</b>views on one TikTok</div><div><b>5.0</b>on Google</div></div>
   </div></div>
 </section>
 
@@ -248,7 +365,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
           <div class="tg" role="group" aria-label="Show"><button type="button" aria-pressed="false" data-v="rock">The rock</button><button type="button" aria-pressed="true" data-v="giant">The giant</button></div></div>
         <figcaption><b>A head in profile</b><span>An unusual curve. Measurements that don&rsquo;t make sense.</span></figcaption>
       </figure>
-      <figure class="rg wide" data-rg>
+      <figure class="rg wide ph-only" data-rg>
         <div class="ph"><img src="img/reclining-rock.webp" alt="Rounded granite boulders on a grassy hillside" width="1400" height="974" loading="lazy"><img class="gi" src="img/reclining-giant.webp" alt="" width="1400" height="974" loading="lazy"><i class="seam"></i>
           <div class="tg" role="group" aria-label="Show"><button type="button" aria-pressed="false" data-v="rock">The rock</button><button type="button" aria-pressed="true" data-v="giant">The giant</button></div></div>
         <figcaption><b>A petrified megalodon</b><span>One of fourteen giants on Tour 4, The Giants of Land and Sea.</span></figcaption>
@@ -259,9 +376,8 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 
 <section class="sec stm" aria-labelledby="stm-h">
   <div class="w">
-    <div class="head c up"><span class="lb" id="stm-h">Who we are</span></div>
-    <blockquote class="up">&ldquo;Our tours don&rsquo;t tell you what to believe. We show you what exists.&rdquo;</blockquote>
-    <p class="by up">A family-owned tour company in Colorado. Chad is your guide.</p>
+    <div class="head c up"><span class="lb" id="stm-h">On every tour</span></div>
+    <h2 class="h2 up" style="text-align:center;margin-top:20px">Three kinds of giants.</h2>
     <div class="kinds up">
       <div><b>Petrified humanoids</b><span>Faces, heads and figures in the stone</span></div>
       <div><b>Petrified animals</b><span>Dragons, a ram, a mammoth and more</span></div>
@@ -270,27 +386,42 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
   </div>
 </section>
 
+<section class="sec where" id="where" aria-labelledby="wh-h">
+  <div class="w">
+    <div class="wh">
+      <div class="head up"><span class="lb">Where the tours start</span><h2 class="h2" id="wh-h">Three towns around Pikes Peak.</h2><p class="sub">Each tour leaves from its own spot. Pick a town to see the tours that start there.</p>
+        <ul class="towns">
+          <li><button type="button" data-town="cs"><b>Colorado Springs</b><span>Tours 1 and 5</span></button></li>
+          <li><button type="button" data-town="lg"><b>Lake George</b><span>Tours 2 and 4</span></button></li>
+          <li><button type="button" data-town="fl"><b>Florissant</b><span>Tour 3</span></button></li>
+        </ul></div>
+      <div class="mapbox up"><svg viewBox="0 0 1000 460" role="img" aria-label="Map of where the tours start: Colorado Springs, Lake George and Florissant, west of Colorado Springs around Pikes Peak"><g class="topo"><path d="M627 337 L627 341 L627 345 L624 348 L621 351 L618 353 L615 356 L610 357 L607 358 L602 358 L599 360 L595 360 L592 361 L588 362 L583 363 L578 364 L573 363 L569 361 L566 358 L564 354 L562 351 L561 348 L561 344 L561 341 L562 337 L564 334 L564 331 L564 328 L565 325 L567 322 L568 319 L571 316 L573 312 L577 310 L582 309 L587 309 L592 309 L596 311 L600 312 L604 314 L606 317 L609 319 L612 321 L615 323 L617 325 L621 328 L624 330 L625 334Z"/><path d="M662 337 L662 345 L656 351 L652 357 L645 362 L638 366 L634 371 L626 373 L620 377 L614 381 L608 386 L600 388 L592 391 L582 394 L573 393 L564 391 L555 388 L550 381 L545 375 L541 368 L537 362 L536 356 L537 349 L536 343 L535 337 L533 331 L533 325 L531 317 L531 309 L534 302 L540 296 L546 290 L557 289 L565 286 L574 284 L583 285 L592 288 L600 289 L607 292 L614 294 L620 298 L627 300 L636 302 L642 306 L650 310 L659 315 L661 322 L662 330Z"/><path d="M688 337 L684 347 L681 356 L672 364 L665 371 L658 378 L656 389 L647 395 L639 403 L629 410 L618 416 L605 421 L592 425 L578 422 L565 418 L552 414 L543 405 L532 399 L529 387 L522 380 L516 372 L513 364 L504 356 L501 347 L497 337 L493 327 L493 316 L493 305 L498 294 L504 283 L515 276 L529 272 L543 271 L556 268 L569 269 L580 269 L592 270 L603 267 L614 271 L626 272 L641 269 L653 273 L668 277 L677 285 L688 293 L693 304 L697 315 L696 326Z"/><path d="M710 337 L703 349 L700 361 L702 374 L698 387 L694 400 L683 411 L676 425 L664 437 L648 445 L630 452 L610 452 L592 450 L574 445 L559 436 L543 431 L531 422 L524 408 L508 404 L497 396 L487 386 L479 375 L462 365 L459 351 L446 337 L447 322 L454 308 L461 294 L469 281 L484 271 L499 263 L515 257 L534 257 L549 255 L561 246 L577 248 L592 239 L608 240 L626 234 L645 234 L664 237 L680 245 L697 253 L704 268 L714 281 L715 296 L719 310 L716 324Z"/><path d="M735 337 L738 353 L735 368 L736 385 L738 405 L730 422 L721 441 L703 453 L681 460 L659 468 L637 472 L613 468 L592 459 L572 459 L553 452 L538 440 L520 437 L503 430 L481 426 L466 415 L448 404 L430 391 L414 375 L415 356 L414 337 L414 319 L422 301 L440 287 L456 275 L470 262 L487 254 L507 249 L518 235 L536 231 L553 220 L570 207 L592 204 L615 196 L637 201 L663 200 L681 214 L698 227 L713 240 L721 258 L728 274 L734 290 L734 307 L729 323Z"/><path d="M778 337 L788 358 L791 380 L791 403 L780 424 L761 441 L742 458 L722 473 L692 476 L667 482 L641 484 L615 479 L592 477 L569 475 L547 470 L521 474 L498 468 L468 466 L447 453 L419 443 L400 426 L389 405 L384 382 L388 359 L387 337 L402 317 L412 299 L432 285 L446 270 L459 256 L466 237 L484 225 L495 204 L517 192 L538 177 L564 170 L592 162 L620 168 L647 172 L674 179 L691 200 L710 214 L720 235 L730 252 L736 271 L745 286 L765 300 L774 318Z"/><path d="M841 337 L846 364 L844 391 L821 413 L808 437 L782 454 L755 468 L729 480 L698 485 L672 492 L642 488 L618 499 L592 505 L563 511 L533 513 L500 515 L470 506 L435 501 L412 481 L390 461 L372 439 L368 412 L373 384 L378 360 L384 337 L389 316 L392 294 L400 274 L414 255 L422 233 L429 207 L450 189 L470 168 L498 156 L527 144 L559 136 L592 137 L623 146 L651 162 L678 171 L697 191 L712 211 L729 227 L757 236 L777 252 L796 270 L811 290 L823 313Z"/><path d="M876 337 L872 367 L857 394 L845 421 L818 442 L789 458 L754 467 L729 481 L705 494 L684 515 L653 520 L625 541 L592 551 L556 557 L516 563 L482 549 L446 539 L420 516 L399 491 L385 464 L373 438 L372 410 L371 385 L356 362 L366 337 L354 312 L355 287 L355 259 L360 231 L367 199 L386 173 L413 151 L446 135 L481 123 L519 119 L557 124 L592 133 L623 148 L654 152 L679 168 L703 183 L730 193 L766 197 L789 216 L819 232 L849 252 L872 277 L877 307Z"/><path d="M897 337 L881 368 L854 394 L846 422 L810 438 L802 467 L771 481 L750 503 L734 534 L705 557 L669 569 L633 589 L592 597 L548 600 L509 584 L468 577 L434 556 L411 526 L388 500 L373 472 L368 441 L348 418 L335 392 L326 365 L321 337 L301 307 L290 273 L302 241 L308 207 L326 174 L360 152 L403 141 L437 123 L481 123 L518 116 L556 122 L592 132 L626 128 L659 135 L693 142 L734 141 L773 148 L812 161 L848 180 L875 206 L898 236 L908 270 L908 304Z"/><path d="M905 337 L879 368 L861 395 L860 426 L845 454 L833 485 L817 518 L791 545 L762 573 L725 595 L687 622 L640 632 L592 627 L547 607 L503 602 L468 577 L440 548 L419 517 L384 503 L362 478 L336 455 L321 427 L281 404 L271 371 L246 337 L244 301 L244 263 L249 224 L278 192 L311 165 L359 151 L399 137 L439 125 L483 128 L518 117 L553 103 L592 100 L632 91 L673 96 L720 89 L768 94 L811 108 L848 133 L875 163 L893 198 L919 229 L922 267 L903 305Z"/></g><path class="road" d="M901 347 C861 287 768 271 748 221 S614 131 574 101 S465 159 435 179 S284 182 254 172 S176 147 156 127 L16 97"/><text class="rl" x="514" y="126">US 24</text><g class="peak" transform="translate(592 337)"><path d="M-9 7 L0 -9 L9 7Z"/><text y="28" text-anchor="middle">Pikes Peak</text><text class="sm" y="44" text-anchor="middle">14,115 ft</text></g><g class="mpin" data-town="cs" tabindex="0" role="button" aria-label="Show tours from Colorado Springs" transform="translate(901 347)"><circle class="halo" r="22"/><circle class="dot" r="7"/><text x="-18" y="5" text-anchor="end">Colorado Springs</text></g><g class="mpin" data-town="fl" tabindex="0" role="button" aria-label="Show tours from Florissant" transform="translate(254 172)"><circle class="halo" r="22"/><circle class="dot" r="7"/><text x="18" y="5" text-anchor="start">Florissant</text></g><g class="mpin" data-town="lg" tabindex="0" role="button" aria-label="Show tours from Lake George" transform="translate(156 127)"><circle class="halo" r="22"/><circle class="dot" r="7"/><text x="-18" y="5" text-anchor="end">Lake George</text></g><g class="tw" transform="translate(574 101)"><circle r="3.5"/><text x="10" y="-8">Woodland Park</text></g><g class="tw" transform="translate(435 179)"><circle r="3.5"/><text x="10" y="18">Divide</text></g></svg><span class="mnote">Illustrated map, not to scale</span></div>
+    </div>
+  </div>
+</section>
+
 <section class="sec tours" id="tours" aria-labelledby="tr-h">
   <div class="w">
     <div class="head up"><span class="lb">The tours</span><h2 class="h2" id="tr-h">Five tours. Three towns.</h2><p class="sub">Walking tours, riding tours and a bit of both. Prices are per person, booked and paid online.</p></div>
+    <div class="chips up" role="group" aria-label="Filter tours by town"><button type="button" data-f="all" aria-pressed="true">All five</button><button type="button" data-f="cs" aria-pressed="false">Colorado Springs</button><button type="button" data-f="lg" aria-pressed="false">Lake George</button><button type="button" data-f="fl" aria-pressed="false">Florissant</button></div>
     <div class="tl">
-      <a class="tour" href="https://www.petrifiedgiants.com/booking-calendar/petrified-giants-guided-tours-colorado-trees"><img src="img/boulder.webp" alt="A huge granite boulder balanced on a narrow neck of rock" width="1600" height="2133" loading="lazy" style="object-position:50% 35%"><i class="rv"></i>
+      <a class="tour" data-town="cs" href="https://www.petrifiedgiants.com/booking-calendar/petrified-giants-guided-tours-colorado-trees"><img src="img/boulder.webp" alt="A huge granite boulder balanced on a narrow neck of rock" width="1600" height="2133" loading="lazy" style="object-position:50% 35%">
         <span class="num">Tour 1 &middot; Colorado Springs</span>
         <div class="bt"><div class="lft"><h3>Petrified Giants Discovery Tour</h3><p class="tg">Where towering ancient giants shape an epic journey</p><p class="mt"><span>2 hr 30 min</span><i>/</i><span>Walking</span><i>/</i><span>Mon, Wed, Sat &middot; 9:00 AM</span></p></div>
           <div class="ft"><p class="pr"><b>From $115</b>Seniors &amp; vets $105 &middot; Kids $80</p><span class="pill wt">Book Tour 1</span></div></div></a>
-      <a class="tour" href="https://www.petrifiedgiants.com/booking-calendar/tour-2-the-ancient-giants-awakening"><img src="img/t2.webp" alt="A pale granite giant on a forested mountainside" width="1400" height="1393" loading="lazy"><i class="rv"></i>
+      <a class="tour" data-town="lg" href="https://www.petrifiedgiants.com/booking-calendar/tour-2-the-ancient-giants-awakening"><img src="img/t2.webp" alt="A pale granite giant on a forested mountainside" width="1400" height="1393" loading="lazy">
         <span class="num">Tour 2 &middot; Lake George</span>
         <div class="bt"><div class="lft"><h3>The Ancient Giants Awakening</h3><p class="tg">Not myths. Monuments. See what time tried to hide.</p><p class="mt"><span>4 hr 30 min</span><i>/</i><span>Riding, with photo stops</span><i>/</i><span>Mon, Wed, Sat &middot; 1:30 PM</span></p></div>
           <div class="ft"><p class="pr"><b>From $205</b>Seniors &amp; vets $195 &middot; Kids $145</p><span class="pill wt">Book Tour 2</span></div></div></a>
-      <a class="tour" href="https://www.petrifiedgiants.com/booking-calendar/tour-3-realm-of-the-petrified-titans"><img src="img/t3s.webp" alt="A tall rock spire among the pines" width="900" height="1200" loading="lazy" style="object-position:50% 30%"><i class="rv"></i>
+      <a class="tour" data-town="fl" href="https://www.petrifiedgiants.com/booking-calendar/tour-3-realm-of-the-petrified-titans"><img src="img/t3s.webp" alt="A tall rock spire among the pines" width="900" height="1200" loading="lazy" style="object-position:50% 30%">
         <span class="num">Tour 3 &middot; Florissant</span>
         <div class="bt"><div class="lft"><h3>Realm of the Petrified Titans</h3><p class="tg">Walk among the giants</p><p class="mt"><span>3 hr 30 min</span><i>/</i><span>Tue, Thu, Sun &middot; 8:00 AM</span></p></div>
           <div class="ft"><p class="pr"><b>From $160</b>Seniors &amp; vets $145 &middot; Kids $115</p><span class="pill wt">Book Tour 3</span></div></div></a>
-      <a class="tour" href="https://www.petrifiedgiants.com/booking-calendar/tour-4-the-giants-of-land-and-sea-tour"><img src="img/t4.webp" alt="Granite boulders stacked on a green hillside under a blue sky" width="1400" height="1050" loading="lazy"><i class="rv"></i>
+      <a class="tour" data-town="lg" href="https://www.petrifiedgiants.com/booking-calendar/tour-4-the-giants-of-land-and-sea-tour"><img src="img/t4.webp" alt="Granite boulders stacked on a green hillside under a blue sky" width="1400" height="1050" loading="lazy">
         <span class="num">Tour 4 &middot; Lake George</span>
         <div class="bt"><div class="lft"><h3>The Giants of Land and Sea</h3><p class="tg">A petrified family of five, an angel, a megalodon and a woolly mammoth</p><p class="mt"><span>3 hr 30 min</span><i>/</i><span>Riding, some walking</span><i>/</i><span>Tue, Thu, Sun &middot; 1:00 PM</span></p></div>
           <div class="ft"><p class="pr"><b>From $160</b>Seniors &amp; vets $145 &middot; Kids $115</p><span class="pill wt">Book Tour 4</span></div></div></a>
-      <a class="tour" href="https://www.petrifiedgiants.com/booking-calendar/tour-5-giants-in-plain-sight"><img src="img/t5.webp" alt="Red sandstone formations against a pale sky" width="1400" height="1369" loading="lazy"><i class="rv"></i>
+      <a class="tour" data-town="cs" href="https://www.petrifiedgiants.com/booking-calendar/tour-5-giants-in-plain-sight"><img src="img/t5.webp" alt="Red sandstone formations against a pale sky" width="1400" height="1369" loading="lazy">
         <span class="num">Tour 5 &middot; Colorado Springs</span>
         <div class="bt"><div class="lft"><h3>Giants in Plain Sight</h3><p class="tg">Once you see it&hellip; you can&rsquo;t unsee it</p><p class="mt"><span>4 hr 30 min</span><i>/</i><span>Walking + riding</span><i>/</i><span>Fridays &middot; 9:00 AM</span></p></div>
           <div class="ft"><p class="pr"><b>From $205</b>Seniors &amp; vets $195 &middot; Kids $145</p><span class="pill wt">Book Tour 5</span></div></div></a>
@@ -302,7 +433,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 <section class="sec proof" id="reviews" aria-labelledby="pr-h">
   <div class="w">
     <div class="head c up"><span class="lb">Seen on TikTok</span><h2 class="h2" id="pr-h">Millions have watched. Now come see it.</h2></div>
-    <div class="nums up"><div><b>1.5M</b><span>views on one TikTok</span></div><div><b>56K</b><span>followers</span></div><div><b>525K</b><span>likes</span></div></div>
+    <div class="nums up"><div><b data-n="1.5" data-u="M" data-d="1">1.5M</b><span>views on one TikTok</span></div><div><b data-n="56" data-u="K">56K</b><span>followers</span></div><div><b data-n="525" data-u="K">525K</b><span>likes</span></div></div>
     <div class="revs">
       <figure class="up"><span class="stars" aria-label="5 stars">&#9733;&#9733;&#9733;&#9733;&#9733;</span><blockquote>&ldquo;Worth your time to get out and let Chad blow your minds away! [&hellip;] But Chad went above and beyond to bring it all &lsquo;back to life&rsquo;.&rdquo;</blockquote><figcaption>Sarah B. &middot; Google &amp; GetYourGuide</figcaption></figure>
       <figure class="up"><span class="stars" aria-label="5 stars">&#9733;&#9733;&#9733;&#9733;&#9733;</span><blockquote>&ldquo;Friendly, fun and insightful. If you&rsquo;re looking for a unique afternoon outdoors, look no further. Thanks for the experience.&rdquo;</blockquote><figcaption>Brenson G. &middot; Google</figcaption></figure>
@@ -354,7 +485,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
   const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
   requestAnimationFrame(() => document.documentElement.classList.add("loaded"));
   // header turns solid after the hero
-  const hd = document.getElementById("hd"), hero = document.querySelector(".hero"); let q = 0;
+  const hd = document.getElementById("hd"), hero = document.querySelector(".open"); let q = 0;
   const hdu = () => { q = 0; hd.classList.toggle("solid", hero.getBoundingClientRect().bottom < 90); };
   addEventListener("scroll", () => { if (!q) q = requestAnimationFrame(hdu); }, { passive: true }); hdu();
   // menu sheet
@@ -376,6 +507,43 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
   const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } }), { rootMargin: "0px 0px -12% 0px" });
   document.querySelectorAll(".up,.tour").forEach(el => io.observe(el));
 })();
+</script>
+<script>
+(() => {
+  const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  // hero parallax
+  const pic = null, hero = null; let q = 0;
+  if (false) addEventListener("scroll", () => { if (q) return; q = requestAnimationFrame(() => { q = 0; const y = scrollY; if (y < hero.offsetHeight) pic.style.transform = `translateY(${y * .22}px)`; }); }, { passive: true });
+  // tour filter (chips, town list and map pins share one state)
+  const cards = [...document.querySelectorAll(".tour")], chips = [...document.querySelectorAll(".chips button")];
+  const towns = [...document.querySelectorAll(".towns button")], pins = [...document.querySelectorAll(".mpin")];
+  const layout = () => { const vis = cards.filter(c => !c.classList.contains("out")); cards.forEach(c => c.classList.remove("full")); if (vis.length % 2 === 1) vis[vis.length - 1].classList.add("full"); };
+  const filter = (t, scroll) => {
+    chips.forEach(b => b.setAttribute("aria-pressed", b.dataset.f === t));
+    towns.forEach(b => b.classList.toggle("on", b.dataset.town === t)); pins.forEach(p => p.classList.toggle("on", p.dataset.town === t));
+    cards.forEach(c => c.classList.add("fade"));
+    setTimeout(() => { cards.forEach(c => c.classList.toggle("out", t !== "all" && c.dataset.town !== t)); layout();
+      requestAnimationFrame(() => requestAnimationFrame(() => cards.forEach(c => { c.classList.remove("fade"); c.classList.add("in"); }))); }, still ? 0 : 220);
+    if (scroll) document.getElementById("tours").scrollIntoView({ behavior: still ? "auto" : "smooth" });
+  };
+  chips.forEach(b => b.addEventListener("click", () => filter(b.dataset.f)));
+  towns.forEach(b => { b.addEventListener("click", () => filter(b.dataset.town, true)); b.addEventListener("mouseenter", () => pins.forEach(p => p.classList.toggle("on", p.dataset.town === b.dataset.town))); });
+  pins.forEach(p => { const go = () => filter(p.dataset.town, true); p.addEventListener("click", go); p.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); go(); } });
+    p.addEventListener("mouseenter", () => { pins.forEach(x => x.classList.toggle("on", x === p)); towns.forEach(b => b.classList.toggle("on", b.dataset.town === p.dataset.town)); }); });
+  layout();
+  // count up
+  const fmt = (v, el) => (el.dataset.d ? v.toFixed(1) : Math.round(v)) + el.dataset.u;
+  new IntersectionObserver((es, io) => es.forEach(e => { if (!e.isIntersecting) return; io.disconnect(); if (still) return;
+    document.querySelectorAll("[data-n]").forEach(el => { const n = +el.dataset.n, t0 = performance.now(), D = 1400;
+      const f = t => { const k = Math.min(1, (t - t0) / D), e2 = 1 - Math.pow(1 - k, 3); el.textContent = fmt(n * e2, el); if (k < 1) requestAnimationFrame(f); }; el.textContent = fmt(0, el); requestAnimationFrame(f); }); }), { threshold: .5 }).observe(document.querySelector(".nums"));
+})();
+</script>
+<script>
+(() => { const o = document.getElementById("open"), end = o.querySelector(".end"); if (matchMedia("(prefers-reduced-motion: reduce)").matches) { o.style.setProperty("--w", 1); o.style.setProperty("--e", 1); return; }
+  let q = 0; const sm = x => { x = Math.min(1, Math.max(0, x)); return x * x * (3 - 2 * x); };
+  const f = () => { q = 0; const span = Math.max(1, o.offsetHeight - innerHeight), p = Math.min(1, Math.max(0, -o.getBoundingClientRect().top / span));
+    o.style.setProperty("--p", p.toFixed(4)); o.style.setProperty("--w", sm((p - .14) / .38).toFixed(4)); const e = sm((p - .62) / .2); o.style.setProperty("--e", e.toFixed(4)); end.classList.toggle("live", e > .5); };
+  addEventListener("scroll", () => { if (!q) q = requestAnimationFrame(f); }, { passive: true }); addEventListener("resize", f); f(); })();
 </script>
 </body>
 </html>
