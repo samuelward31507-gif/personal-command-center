@@ -28,7 +28,7 @@ button{font:inherit;border:0;background:none;cursor:pointer;color:inherit}
 .pill.out{background:#fff;color:var(--red);border:1px solid #D6D6D6}.pill.out:hover{border-color:var(--red)}
 .pill.black{background:#111;color:#fff;height:56px;min-width:210px;border-radius:12px;flex-direction:column;gap:3px;text-transform:none;letter-spacing:0}
 .pill.black small{font:500 9px/1 var(--sans);letter-spacing:.8px;text-transform:uppercase;opacity:.75}.pill.black b{font:600 16px/1 var(--sans)}
-.pill.s{height:44px;padding:0 24px;font-size:11px}
+.pill.s{height:44px;padding:0 24px;font-size:12px;min-width:160px}
 .sample{display:inline-block;font:600 9px/1 var(--sans);letter-spacing:1px;text-transform:uppercase;color:var(--meta);border:1px solid #DADADA;border-radius:20px;padding:5px 8px;vertical-align:middle;background:#fff}
 .torn{display:block;width:100%;height:22px;position:absolute;left:0;bottom:-1px;z-index:5;pointer-events:none}
 .torn.top{top:-1px;bottom:auto;transform:scaleY(-1)}
@@ -56,7 +56,7 @@ button{font:inherit;border:0;background:none;cursor:pointer;color:inherit}
 .script-head .sc{display:block;font:800 italic 38px/1 var(--sans);text-transform:uppercase;letter-spacing:.5px;margin-top:2px}
 .s1 p{font:400 15px/1.4 var(--serif);max-width:34ch;margin:12px auto 0}
 .s1 .pill{margin-top:18px;height:50px}
-.s1 .food{position:absolute;z-index:1;width:min(118vw,580px);left:50%;bottom:-3%;transform:translateX(-46%) rotate(-4deg)}
+.s1 .food{position:absolute;z-index:1;width:min(104vw,500px);left:50%;bottom:calc(138px + env(safe-area-inset-bottom));transform:translateX(-46%) rotate(-4deg)}
 .slide.photo::after{content:"";position:absolute;inset:0;background:rgba(0,0,0,.45)}
 .slide.photo img,.slide.photo video,.slide.bw img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .slide .c{position:absolute;inset:0;z-index:2;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:0 22px}
@@ -86,7 +86,7 @@ button{font:inherit;border:0;background:none;cursor:pointer;color:inherit}
 .dash{display:flex;gap:5px;margin-bottom:8px}
 .dash i{display:block;width:14px;height:2px;background:var(--red);transition:width .4s}
 .dash i.on{width:44px}
-.hero.on-dark .count{color:#fff}
+.hero.on-dark .count{color:#fff;text-shadow:0 1px 8px rgba(0,0,0,.45)}
 .scroll-more{display:none}
 
 /* section rail */
@@ -99,7 +99,7 @@ button{font:inherit;border:0;background:none;cursor:pointer;color:inherit}
 .ring{width:250px;height:250px;border-radius:50%;border:5px solid #EFEFEF;display:grid;place-items:center;position:relative;background:#fff}
 .ring::before{content:"";position:absolute;inset:12px;border-radius:50%;border:1px solid var(--red)}
 .ring svg{width:160px;height:160px;position:relative}
-.medal .pill{margin-top:28px;height:44px;min-width:220px;padding:0 26px;font-size:12px}
+.medal .pill{margin-top:28px;height:44px;width:234px;padding:0;font-size:12px}
 
 /* eats */
 .eats{position:relative;padding:60px 0 40px;overflow:hidden;background:#fff}
@@ -118,7 +118,7 @@ button{font:inherit;border:0;background:none;cursor:pointer;color:inherit}
 .bowls img:nth-child(1){left:30%;top:0}.bowls img:nth-child(2){left:2%;top:30%}.bowls img:nth-child(3){left:44%;top:46%}
 .dish .t{max-width:420px;margin:26px auto 0}
 .dish .t p{margin-top:14px}
-.dish .pill{margin-top:22px;height:44px;padding:0 26px;font-size:11px}
+.dish .pill{margin-top:22px;height:44px;min-width:234px;padding:0 26px;font-size:12px}
 
 /* blurred divider */
 
@@ -227,11 +227,11 @@ button{font:inherit;border:0;background:none;cursor:pointer;color:inherit}
   .script-head .sa{font-size:30px}.script-head .sb{font-size:104px}.script-head .sc{font-size:66px}
   .s1 p{font-size:18px}.s1 .pill{height:56px}
   .s1 .food{width:min(52vw,860px);left:auto;right:-4%;bottom:auto;top:52%;transform:translateY(-46%) rotate(-4deg)}
-  .slide.photo h2{font-size:52px}.slide.photo h2.script{font-size:96px}
+  .slide.photo h2{font-size:48px}.slide.photo h2.script{font-size:96px}
   .slide.photo .eyebrow{font-size:24px}
   .pills{grid-template-columns:auto auto;width:auto}
   .slide.bw .c{padding-top:calc(var(--hh) + 64px)}
-  .slide.bw h2{font-size:52px;line-height:.92}
+  .slide.bw h2{font-size:48px;line-height:.92}
   .tag{right:40px}
   .ctrl{bottom:44px;padding:0 40px}
   .count b{font-size:56px}.count small{font-size:15px}
@@ -244,16 +244,16 @@ button{font:inherit;border:0;background:none;cursor:pointer;color:inherit}
   .rail a::before{content:"";position:absolute;left:12px;top:12px;width:20px;height:20px;border-radius:50%;background:#fff;border:1.5px dotted #A9AEAE;box-sizing:border-box;transition:transform .3s}
   .rail a::after{content:"";position:relative;width:4px;height:4px;border-radius:50%;background:#A9AEAE}
   .rail a.on::before{border:1.5px solid var(--red);transform:scale(1.25)}.rail a.on::after{background:var(--red)}
-  .rail a span{position:absolute;left:44px;white-space:nowrap;font:500 11px/1 var(--sans);letter-spacing:1px;text-transform:uppercase;color:var(--red);background:#fff;padding:5px 8px;border-radius:3px;box-shadow:0 1px 4px rgba(0,0,0,.12);opacity:0;transform:translateX(-6px);transition:.3s;pointer-events:none}
+  .rail a span{position:absolute;left:44px;white-space:nowrap;font:500 11px/1 var(--sans);letter-spacing:1px;text-transform:uppercase;color:var(--red);background:#fff;padding:5px 8px;border-radius:3px;opacity:0;transform:translateX(-6px);transition:.3s;pointer-events:none}
   .rail a.on span{opacity:1;transform:none}
   .h2{font-size:48px;line-height:.92}
   .ways{padding:90px 40px 120px}.medals{grid-template-columns:repeat(3,auto);gap:40px;margin-top:50px}
   .ring{width:220px;height:220px}.ring svg{width:140px;height:140px}
   .eats{padding:100px 0 0}
-  .eats .outline{display:block;position:absolute;left:-60px;top:150px;font:500 250px/.8 var(--serif);color:transparent;-webkit-text-stroke:1.5px rgba(212,33,44,.7);text-transform:uppercase;writing-mode:vertical-rl;transform:rotate(180deg);pointer-events:none;z-index:1;user-select:none;letter-spacing:-6px;white-space:nowrap}
-  .eats>.h2{max-width:1180px;margin:0 auto;padding:0 40px 0 160px}
-  .dish{display:grid;grid-template-columns:1fr 1fr;gap:50px;align-items:center;max-width:1180px;margin:0 auto;padding:110px 40px 110px 200px;background:none!important}
-  .dish.marb{max-width:none;padding-left:max(200px,calc((100vw - 1180px)/2 + 200px));padding-right:max(40px,calc((100vw - 1180px)/2 + 40px));background:url(img/marble.webp) center/cover!important}
+  .eats .outline{display:block;position:absolute;left:96px;top:150px;font:500 250px/.8 var(--serif);color:transparent;-webkit-text-stroke:1.5px rgba(212,33,44,.7);text-transform:uppercase;writing-mode:vertical-rl;transform:rotate(180deg);pointer-events:none;z-index:1;user-select:none;letter-spacing:-6px;white-space:nowrap}
+  .eats>.h2{max-width:1180px;margin:0 auto;padding:0 40px 0 220px}
+  .dish{display:grid;grid-template-columns:1fr 1fr;gap:50px;align-items:center;max-width:1180px;margin:0 auto;padding:110px 40px 110px 260px;background:none!important}
+  .dish.marb{max-width:none;padding-left:max(260px,calc((100vw - 1180px)/2 + 260px));padding-right:max(40px,calc((100vw - 1180px)/2 + 40px));background:url(img/marble.webp) center/cover!important}
   .dish.flip .art{order:2}
   .dish .art img{width:min(36vw,520px)}
   .dish .art img.tile{width:min(28vw,400px)}
@@ -273,7 +273,7 @@ button{font:inherit;border:0;background:none;cursor:pointer;color:inherit}
   .grab .in{grid-template-columns:auto 380px;gap:60px;justify-content:center;align-items:center;justify-items:start}
   .grab .h2{font-size:48px}
   .family{padding:130px 0 120px}
-  .family .in{display:grid;grid-template-columns:420px 1fr;gap:60px;align-items:center;padding-left:max(40px,calc((100vw - 1280px)/2 + 40px))}
+  .family .in{display:grid;grid-template-columns:400px 1fr;gap:60px;align-items:center;padding-left:max(200px,calc((100vw - 1280px)/2 + 40px))}
   .family .txt{padding:0}
   .family .h2{font-size:48px}
   .fcar{margin:0}
@@ -372,14 +372,12 @@ button{font:inherit;border:0;background:none;cursor:pointer;color:inherit}
 <section class="eats" id="eats" aria-labelledby="h-eats">
   <span class="outline" aria-hidden="true">Rueda Tacos</span>
   <h2 class="h2" id="h-eats">Rueda <em>eats</em> <span class="sample">Sample menu</span></h2>
-  <article class="dish marb"><div class="art"><img src="cut/menu-plate.webp" alt="A steel plate of four tacos on printed Rueda paper" loading="lazy" style="--r:-14deg"></div>
-    <div class="t"><h3 class="h3">The Street Plate</h3><p class="copy">Four tacos on hand-pressed corn tortillas with pickled onion, avocado and lime. The easy way to try a little of everything on the truck.</p><a class="pill out" href="#stops">Find the truck nearby</a></div></article>
-  <article class="dish flip"><div class="art"><img class="tile" src="img/plate.webp" alt="Tacos with beef, melted cheese, cilantro and lime" loading="lazy" style="--r:5deg"></div>
-    <div class="t"><h3 class="h3">Birria Quesatacos</h3><p class="copy">Sundays only. Slow-braised beef and melted cheese in a griddled tortilla, with consomé on the side for dipping.</p><a class="pill out" href="#grab">Order ahead</a></div></article>
+  <article class="dish marb"><div class="art"><img src="cut/tacos-paper.webp" alt="Three crispy tacos with slaw and herbs on printed Rueda paper" loading="lazy" style="--r:-6deg"></div>
+    <div class="t"><h3 class="h3">Crispy Fish Tacos</h3><p class="copy">Golden battered fish with crunchy slaw, crema and a fresh herb leaf on warm flour tortillas.</p><a class="pill out" href="#stops">Find the truck nearby</a></div></article>
+  <article class="dish flip"><div class="art"><img src="cut/menu-plate.webp" alt="A steel plate of four tacos on printed Rueda paper" loading="lazy" style="--r:10deg"></div>
+    <div class="t"><h3 class="h3">The Street Plate</h3><p class="copy">Four tacos on hand-pressed corn tortillas with pickled onion, avocado and lime. The easy way to try a little of everything on the truck.</p><a class="pill out" href="#grab">Order ahead</a></div></article>
   <article class="dish"><div class="art"><div class="bowls"><img src="cut/bowl-verde.webp" alt="" loading="lazy"><img src="cut/bowl-roja.webp" alt="" loading="lazy"><img src="cut/bowl-mole.webp" alt="" loading="lazy"></div></div>
     <div class="t"><h3 class="h3">Salsa Verde, Roja &amp; Mole</h3><p class="copy">Three salsas made fresh on the truck every morning. Pick one with any order, or get all three as a flight.</p><a class="pill out" href="#stops">Find the truck nearby</a></div></article>
-  <article class="dish flip"><div class="art"><img class="tile" src="img/board.webp" alt="Carne asada tacos with herbs on a wooden board" loading="lazy" style="--r:-4deg"></div>
-    <div class="t"><h3 class="h3">Carne Asada</h3><p class="copy">Charred skirt steak with guacamole, onion and cilantro, sliced on the board and served straight from the window.</p><a class="pill out" href="#stops">Find the truck nearby</a></div></article>
 
 </section>
 
@@ -453,7 +451,7 @@ button{font:inherit;border:0;background:none;cursor:pointer;color:inherit}
   const go = k => {
     i = (k + slides.length) % slides.length; track.style.transform = `translateX(${-100 * i}%)`;
     dash.forEach((d, j) => d.classList.toggle("on", j === i)); cur.textContent = String(i + 1).padStart(2, "0");
-    hero.classList.toggle("on-dark", slides[i].classList.contains("photo")); setHd();
+    hero.classList.toggle("on-dark", slides[i].classList.contains("photo") || slides[i].classList.contains("bw")); setHd();
     slides.forEach((s, j) => { const v = s.querySelector("video"); if (v) { if (j === i && !reduce) v.play().catch(() => {}); else v.pause(); } });
     clearTimeout(timer); if (!reduce) timer = setTimeout(() => go(i + 1), slides[i].querySelector("video") ? 7000 : 5500);
   };
