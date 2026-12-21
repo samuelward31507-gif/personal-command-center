@@ -528,6 +528,72 @@ button.badge{cursor:pointer;border:0;font:inherit;text-align:left}
 @media (max-width:999px){.grab .win-sign,.grab .ledge,.grab .wawn{display:none}}
 @media (min-width:1000px) and (max-height:860px){.grab .win .phone{zoom:.82}}
 @media (min-width:1000px) and (max-height:740px){.grab .win .phone{zoom:.7}}
+
+/* ===== order section: Cousins mobile-app layout (measured), Rueda content ===== */
+.app{position:relative;background:#EDF2F2;padding:110px 0 48px}
+.app .tt{top:-1px;bottom:auto;transform:scaleY(-1)}
+.app-view{overflow:hidden;touch-action:pan-y}
+.app-track{display:flex;transition:transform .35s ease-in-out;will-change:transform}
+.aslide{flex:0 0 100%;min-width:0;padding:0 20px;display:flex;flex-direction:column}
+.ap-h{font:500 36px/33.12px var(--serif);letter-spacing:.5px;text-transform:uppercase;color:#2E3233;padding-top:40px;margin:0 0 30px;text-align:left}
+.ap-h .r{color:#D4212C}
+.ap-p{font:400 16px/19.2px var(--serif);color:#5C6566;margin:0;max-width:350px;text-align:left}
+.ap-p .sample{margin-left:6px;vertical-align:1px}
+.ap-ph{display:flex;justify-content:center}
+.ap-fr{position:relative;width:300px;height:584px;margin:32px 25px}
+.ap-fr::before{content:"";position:absolute;inset:0 9px;border-radius:46px;background:#D4212C;box-shadow:0 34px 50px -26px rgba(46,50,51,.5),0 14px 30px -18px rgba(46,50,51,.35)}
+.ap-fr .sb{position:absolute;width:5px;border-radius:3px;background:#B81B25}
+.ap-fr .sb.a{left:5px;top:118px;height:46px}.ap-fr .sb.b{left:5px;top:174px;height:46px}.ap-fr .sb.c{right:5px;top:150px;height:72px}
+.ap-scr{position:absolute;left:19px;top:10px;width:262px;height:564px;border-radius:30px;overflow:hidden;background:#fff}
+.ap-scr img{width:100%;height:100%;object-fit:cover;display:block}
+.ap-ctl{display:flex;align-items:center;gap:10px;padding:0 30px;margin-top:-2px}
+.ap-a{width:30px;height:30px;min-height:0;border-radius:30px;border:1px solid #E2E2E4;background:#fff;color:#D4212C;display:grid;place-items:center;cursor:pointer;padding:0}
+.ap-a svg{width:16px;height:16px}
+.ap-dots{display:flex;margin-left:30px}
+.ap-d{height:30px;min-height:0;width:30px;margin-right:10px;padding:0;border:0;background:none;cursor:pointer;display:flex;align-items:center;transition:width .3s ease-in-out}
+.ap-d i{display:block;width:100%;height:3px;background:#5C6566;transition:background .3s ease-in-out}
+.ap-d.on{width:90px}.ap-d.on i{background:#D4212C}
+.ap-d:focus-visible,.ap-a:focus-visible,.ap-rd:focus-visible{outline:none;box-shadow:0 0 0 1px #fff,0 0 0 3px #D4212C,0 0 0 6px #fff}
+.ap-btns{display:grid;gap:14px}
+.ap-btns.in{display:none}
+.ap-btns.shared{margin:60px 20px 0}
+.ap-b{display:grid;grid-template-columns:37px auto;column-gap:30px;align-items:center;justify-content:start;width:100%;max-width:350px;min-height:86px;padding:23px 49px 23px 30px;border-radius:20px;background:#1D1D1D;color:#fff;border:0;cursor:pointer;text-align:left;font:inherit}
+.ap-b svg{width:37px;height:37px}
+.ap-b small{display:block;font:500 12px/1.2 var(--sans);letter-spacing:1px;text-transform:uppercase;color:#fff}
+.ap-b b{display:block;font:500 24px/24px var(--serif);letter-spacing:-.5px;color:#fff;margin-top:4px}
+.ap-rail{display:none}
+@media (min-width:951px){
+  .app{padding:0;height:calc(100vh + 3000px)}
+  .app-pin{position:sticky;top:0;height:100vh;display:flex;align-items:center;justify-content:center;padding-top:var(--hh,96px)}
+  .app-view{overflow:visible;width:850px}
+  .app-track{display:block;position:relative;transform:none!important;transition:none}
+  .aslide{position:absolute;top:0;left:0;width:850px;padding:0;display:grid;grid-template-columns:425px 425px;align-items:start;opacity:0;visibility:hidden;transition:opacity .5s ease-in-out,visibility .5s ease-in-out}
+  .aslide.on{position:relative;opacity:1;visibility:visible}
+  .ap-ph{order:0;justify-content:flex-start;padding-left:0}
+  .ap-fr{margin:32px 25px}
+  .ap-tx{order:1;padding-top:32px}
+  .ap-h{font-size:48px;line-height:44.16px;letter-spacing:normal}
+  .ap-btns.in{display:grid;margin-top:130px}
+  .ap-ctl,.ap-btns.shared{display:none}
+  .ap-rail{display:block;position:absolute;right:max(40px,calc((100vw - 1440px) / 2 + 40px));top:50%;width:41px;height:314px;transform:translateY(-40%)}
+  .ap-rail svg{position:absolute;inset:0;width:41px;height:314px}
+  .ap-rd{position:absolute;width:28px;height:28px;min-height:0;padding:0;border:0;background:none;cursor:pointer;display:grid;place-items:center;margin-top:60px}
+  .ap-rd::before{content:"";position:absolute;width:22px;height:22px;border-radius:50%;border:1px dashed #81898A;background:#EDF2F2;box-sizing:border-box}
+  .ap-rd i{position:relative;width:8px;height:8px;border-radius:50%;background:#81898A;transform:scale(.5);transition:transform .3s,background .3s}
+  .ap-rd.on::before{border:1.5px solid #D4212C}.ap-rd.on i{background:#D4212C;transform:none}
+}
+@media (min-width:951px) and (max-height:820px){.app-view{zoom:.84}}
+@media (min-width:951px) and (max-height:700px){.app-view{zoom:.72}}
+@media (prefers-reduced-motion:reduce){.app-track,.aslide,.ap-d{transition:none!important}}
+
+.ap-fl{display:none}
+@media (min-width:951px){
+  .ap-fl{display:block;position:absolute;inset:0;pointer-events:none;z-index:0}
+  .ap-fl img{position:absolute;object-fit:contain;filter:grayscale(1) brightness(1.08) contrast(.9) blur(var(--bl,0px));opacity:.6;transform:translateY(calc((var(--ap,0) - .5) * var(--sp))) rotate(var(--rt));will-change:transform}
+  .app-view,.ap-rail{position:relative;z-index:1}
+  .ap-rail{position:absolute}
+}
+@media (prefers-reduced-motion:reduce){.ap-fl img{transform:rotate(var(--rt))!important}}
 </style><script>
 /* ===== CLIENT SETTINGS: change these per truck ===== */
 window.SITE = {
@@ -705,57 +771,32 @@ window.SITE = {
   </div>
 </section>
 
-<section class="grab" id="grab" aria-labelledby="h-grab">
-  <div class="awning" aria-hidden="true"></div>
-  <div class="pin">
-  <img class="ink ink-a" src="img/ink/float-6-salsa.webp" alt="" aria-hidden="true" width="200" height="200" loading="lazy">
-  <img class="ink ink-b" src="img/ink/float-3-lime.webp" alt="" aria-hidden="true" width="200" height="200" loading="lazy">
-  <img class="ink ink-c" src="img/ink/float-4-chili.webp" alt="" aria-hidden="true" width="200" height="200" loading="lazy">
-
-  <div class="smoke" aria-hidden="true"><i></i><i></i></div>
-  <div class="in">
-    <div class="win"><span class="wawn" aria-hidden="true"></span><span class="win-sign" aria-hidden="true">Order here</span><div class="phone" aria-hidden="true"><div class="scr">
-      <div class="stbar"><b>9:41</b><i class="isl"></i><span><svg viewBox="0 0 18 12"><path d="M1 11h2V8H1zM5 11h2V6H5zM9 11h2V4H9zM13 11h2V1h-2z" fill="currentColor"/></svg><svg viewBox="0 0 26 12"><rect x=".5" y=".5" width="22" height="11" rx="3" fill="none" stroke="currentColor"/><rect x="2" y="2" width="17" height="8" rx="1.6" fill="currentColor"/><path d="M24 4v4" stroke="currentColor"/></svg></span></div>
-      <div class="screens">
-      <div class="pscr on"><div class="ph-hero"><img width="800" height="800" src="img/w1.webp" alt=""><div><small>Order ahead</small><b>Rueda Tacos</b></div></div>
-      <div class="pick"><b>Open now</b>Pickup today at Farmers Market, until 1 PM</div>
-      <ul><li><img width="800" height="800" src="img/w1.webp" alt=""><span><b>Al pastor</b><small>Pineapple, onion, salsa verde</small></span><em>$3.75</em><i>+</i></li>
-        <li><img width="800" height="800" src="img/w2.webp" alt=""><span><b>Carne asada</b><small>Steak, guacamole, cilantro</small></span><em>$4.25</em><i>+</i></li>
-        <li><img width="800" height="800" src="img/w4.webp" alt=""><span><b>Suadero</b><small>Brisket crisped on the plancha</small></span><em>$4.00</em><i>+</i></li>
-        <li><img width="800" height="800" src="img/w3.webp" alt=""><span><b>Birria quesataco</b><small>Sundays only</small></span><em>$4.50</em><i>+</i></li></ul>
-      <div class="bar"><span>View order · 3 items</span><span>$12.00</span></div></div>
-      <div class="pscr"><div class="ph-top"><b>Today's stop</b><small>Rueda Tacos</small></div>
-        <svg class="ph-map" viewBox="0 0 250 200" aria-hidden="true"><rect width="250" height="200" fill="#F2EFE9"/>
-<path d="M-10 46h270M-10 118h270M-10 170h270M40 -10v220M116 -10v220M196 -10v220" stroke="#fff" stroke-width="9"/>
-<path d="M-10 84h270M78 -10v220M156 -10v220M232 -10v220" stroke="#fff" stroke-width="4"/>
-<path d="M-10 200L250 10" stroke="#fff" stroke-width="13"/><path d="M-10 200L250 10" stroke="#D9DCDC" stroke-width="1.2" stroke-dasharray="6 6"/>
-<rect x="124" y="54" width="64" height="56" rx="5" fill="#CFE5C8"/><rect x="4" y="126" width="30" height="38" rx="4" fill="#CFE5C8"/><rect x="204" y="126" width="40" height="38" rx="4" fill="#D5E6F2"/>
-<g font-family="DM Sans,Montserrat,sans-serif" font-size="7" fill="#8A8F90" font-weight="600" letter-spacing=".3"><text x="128" y="64">CIVIC</text><text x="128" y="73">CENTER</text><text x="44" y="40">MAIN ST</text><text x="122" y="164" transform="rotate(-90 122 164)">5TH AVE</text></g>
-<path d="M58 152C70 132 92 128 100 118S112 104 132 100" fill="none" stroke="#2F6FED" stroke-width="3" stroke-linecap="round" stroke-dasharray="1 6"/>
-<circle cx="56" cy="154" r="9" fill="rgba(47,111,237,.18)"/><circle cx="56" cy="154" r="4.6" fill="#2F6FED" stroke="#fff" stroke-width="2"/>
-<circle cx="146" cy="94" r="22" fill="rgba(212,33,44,.14)"/><path d="M146 72c-9 0-16 7-16 16 0 12 16 24 16 24s16-12 16-24c0-9-7-16-16-16z" fill="#D4212C"/><circle cx="146" cy="88" r="5.4" fill="#fff"/></svg>
-        <div class="ph-card"><small>Parked now · 6 min walk</small><b>Farmers Market</b><span>8 AM – 1 PM · Civic Center Lot</span><i>Directions</i></div>
-        <ol class="ph-wk"><li><b>Tue</b><span>Brewery Row</span><em>4–9 PM</em></li><li><b>Wed</b><span>Tech Park</span><em>11–2</em></li><li><b>Thu</b><span>Riverside Lot</span><em>5–9 PM</em></li></ol></div>
-      <div class="pscr"><div class="ph-top"><b>Your order</b><small>Pickup at the window</small></div>
-        <ul><li><img width="800" height="800" src="img/w1.webp" alt=""><span><b>Al pastor</b><small>x1</small></span><em>$3.75</em></li><li><img width="800" height="800" src="img/w2.webp" alt=""><span><b>Carne asada</b><small>x1</small></span><em>$4.25</em></li><li><img width="800" height="800" src="img/w4.webp" alt=""><span><b>Suadero</b><small>x1</small></span><em>$4.00</em></li></ul>
-        <div class="ph-tot"><span>Subtotal</span><em>$12.00</em><span>Tax</span><em>$0.98</em><b>Total</b><b>$12.98</b></div>
-        <div class="ph-time"><small>Pickup </small><b>12:15 PM · Farmers Market</b></div>
-        <div class="ph-pay"><i></i>Pay with card ending 4242</div>
-        <div class="bar"><span>Pay &amp; order</span><span>$12.98</span></div></div>
-      <div class="pscr"><div class="ph-done"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="30" fill="#D4212C"/><path d="M19 33l9 9 18-19" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg><b>Your order is ready!</b><span>Order #42 · walk up to the window and grab it.</span></div>
-        <div class="ph-sms"><small>Text · 12:14 PM</small><p>Rueda Tacos: order #42 is ready at the window 🌮</p></div>
-        <div class="ph-sum"><span>Al pastor, carne asada, suadero</span><b>Paid $12.98</b></div>
-        <div class="bar"><span>Got it</span><span>12:15</span></div></div>
-    </div></div></div><div class="ledge" aria-hidden="true"></div></div>
-    <div class="gtxt"><div class="steps"><div class="st on"><h2 class="h2" id="h-grab">Order <em>from your phone</em></h2><p class="copy">Order ahead, then walk up to the window and grab your food. No line. <span class="sample">Sample prices</span></p></div>
-<div class="st"><h2 class="h2">Find <em>today's stop</em></h2><p class="copy">See where the truck is parked today, with hours for every stop this week.</p></div>
-<div class="st"><h2 class="h2">Order <em>ahead</em></h2><p class="copy">Pick your tacos, pay on your phone and choose a pickup time that works.</p></div>
-<div class="st"><h2 class="h2">Skip <em>the line</em></h2><p class="copy">We text you when it's ready. Walk up to the window and grab it.</p></div></div>
-      <div class="gdots" aria-hidden="true"><i class="on"></i><i></i><i></i><i></i></div><div class="btns"><button class="badge" data-order><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M5 8h14l-1 13H6z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg><span><small>Order online</small><b>Order ahead</b></span></button><a class="badge" href="sms:+15555550148"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z"/></svg><span><small>Or send a</small><b>Text order</b></span></a></div></div>
-    <svg class="gprog" viewBox="0 0 30 150" aria-hidden="true"><path d="M15 10C3 28 27 42 15 60S3 92 15 110 27 132 15 146" fill="none" stroke="#A9AEAE" stroke-width="1.5" stroke-dasharray="1.5 4" stroke-linecap="round"/><circle cx="15" cy="10" r="6"/><circle cx="15" cy="56" r="6"/><circle cx="15" cy="102" r="6"/><circle cx="15" cy="146" r="6"/></svg>
+<section class="app" id="grab" aria-labelledby="h-grab" aria-roledescription="carousel">
+  <svg class="torn tt" style="color:#fff" aria-hidden="true"><use href="#torn"/></svg>
+  <div class="app-pin">
+    <div class="ap-fl" aria-hidden="true"><img src="img/ink/float-5-cilantro.webp" alt="" width="200" height="200" loading="lazy" style="left:9%;top:14%;width:130px;height:130px;--sp:-220px;--rt:140deg;--bl:5px;"><img src="img/ink/float-3-lime.webp" alt="" width="200" height="200" loading="lazy" style="left:12%;top:78%;width:70px;height:70px;--sp:160px;--rt:14deg;"><img src="img/ink/float-5-cilantro.webp" alt="" width="200" height="200" loading="lazy" style="left:6%;top:58%;width:96px;height:96px;--sp:90px;--rt:-18deg;--bl:2px;"><img src="img/ink/float-1-wheel.webp" alt="" width="200" height="200" loading="lazy" style="right:12%;top:10%;width:64px;height:64px;--sp:-120px;--rt:0deg;"><img src="img/ink/float-3-lime.webp" alt="" width="200" height="200" loading="lazy" style="right:17%;top:40%;width:90px;height:90px;--sp:240px;--rt:-30deg;--bl:4px;"><img src="img/ink/float-2-taco.webp" alt="" width="200" height="200" loading="lazy" style="right:7%;top:64%;width:88px;height:88px;--sp:-160px;--rt:-10deg;"><img src="img/ink/float-7-ticket.webp" alt="" width="200" height="200" loading="lazy" style="right:26%;top:82%;width:74px;height:74px;--sp:200px;--rt:9deg;--bl:3px;"></div>
+    <div class="app-view"><div class="app-track">
+    <div class="aslide on" role="group" aria-roledescription="slide" aria-label="1 of 4">
+      <div class="ap-tx"><h2 class="ap-h" id="h-grab"><span class="r">Order from</span><br>your phone</h2><p class="ap-p">Order ahead, then walk up to the window and grab your food. No line. <span class="sample">Sample prices</span></p><div class="ap-btns in"><button class="ap-b" type="button" data-order><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l-1 13H6z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg><span><small>Order online</small><b>Order ahead</b></span></button><a class="ap-b" href="sms:+15555550148"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg><span><small>Or send a</small><b>Text order</b></span></a></div></div>
+      <div class="ap-ph"><div class="ap-fr"><i class="sb a"></i><i class="sb b"></i><i class="sb c"></i><div class="ap-scr"><img src="img/app-menu.webp" width="750" height="1608" alt="Menu screen with al pastor, carne asada and suadero added to an order" loading="lazy"></div></div></div>
+    </div>
+<div class="aslide" role="group" aria-roledescription="slide" aria-label="2 of 4">
+      <div class="ap-tx"><h2 class="ap-h"><span class="r">Find today's</span><br>stop</h2><p class="ap-p">See where the truck is parked today, with hours for every stop this week.</p><div class="ap-btns in"><button class="ap-b" type="button" data-order><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l-1 13H6z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg><span><small>Order online</small><b>Order ahead</b></span></button><a class="ap-b" href="sms:+15555550148"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg><span><small>Or send a</small><b>Text order</b></span></a></div></div>
+      <div class="ap-ph"><div class="ap-fr"><i class="sb a"></i><i class="sb b"></i><i class="sb c"></i><div class="ap-scr"><img src="img/app-map.webp" width="750" height="1608" alt="Map screen showing the truck parked at the Farmers Market" loading="lazy"></div></div></div>
+    </div>
+<div class="aslide" role="group" aria-roledescription="slide" aria-label="3 of 4">
+      <div class="ap-tx"><h2 class="ap-h"><span class="r">Order</span><br>ahead</h2><p class="ap-p">Pick your tacos, pay on your phone and choose a pickup time that works.</p><div class="ap-btns in"><button class="ap-b" type="button" data-order><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l-1 13H6z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg><span><small>Order online</small><b>Order ahead</b></span></button><a class="ap-b" href="sms:+15555550148"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg><span><small>Or send a</small><b>Text order</b></span></a></div></div>
+      <div class="ap-ph"><div class="ap-fr"><i class="sb a"></i><i class="sb b"></i><i class="sb c"></i><div class="ap-scr"><img src="img/app-cart.webp" width="750" height="1608" alt="Order screen with subtotal, tax, pickup time and a pay button" loading="lazy"></div></div></div>
+    </div>
+<div class="aslide" role="group" aria-roledescription="slide" aria-label="4 of 4">
+      <div class="ap-tx"><h2 class="ap-h"><span class="r">Skip</span><br>the line</h2><p class="ap-p">We text you when it's ready. Walk up to the window and grab it.</p><div class="ap-btns in"><button class="ap-b" type="button" data-order><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l-1 13H6z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg><span><small>Order online</small><b>Order ahead</b></span></button><a class="ap-b" href="sms:+15555550148"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg><span><small>Or send a</small><b>Text order</b></span></a></div></div>
+      <div class="ap-ph"><div class="ap-fr"><i class="sb a"></i><i class="sb b"></i><i class="sb c"></i><div class="ap-scr"><img src="img/app-ready.webp" width="750" height="1608" alt="Order ready screen with the text message from the truck" loading="lazy"></div></div></div>
+    </div>
+    </div></div>
+    <div class="ap-ctl"><button class="ap-a" type="button" data-dir="-1" aria-label="Previous slide"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13 8H3M7 4L3 8l4 4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="ap-a" type="button" data-dir="1" aria-label="Next slide"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><div class="ap-dots"><button class="ap-d on" type="button" aria-label="Show Order from your phone" aria-current="true"><i></i></button><button class="ap-d" type="button" aria-label="Show Find today's stop"><i></i></button><button class="ap-d" type="button" aria-label="Show Order ahead"><i></i></button><button class="ap-d" type="button" aria-label="Show Skip the line"><i></i></button></div></div>
+    <div class="ap-btns shared"><button class="ap-b" type="button" data-order><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l-1 13H6z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg><span><small>Order online</small><b>Order ahead</b></span></button><a class="ap-b" href="sms:+15555550148"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg><span><small>Or send a</small><b>Text order</b></span></a></div>
+    <div class="ap-rail"><svg viewBox="0 0 41 314" aria-hidden="true"><path d="M17 0C5 40 29 70 17 110S5 180 17 220 29 280 17 314" fill="none" stroke="#81898A" stroke-width="1.2" stroke-dasharray="1.5 4" stroke-linecap="round"/></svg><button class="ap-rd on" type="button" style="top:0px;left:2px" aria-label="Go to Order from your phone"><i></i></button><button class="ap-rd" type="button" style="top:55px;left:10px" aria-label="Go to Find today's stop"><i></i></button><button class="ap-rd" type="button" style="top:110px;left:2px" aria-label="Go to Order ahead"><i></i></button><button class="ap-rd" type="button" style="top:165px;left:10px" aria-label="Go to Skip the line"><i></i></button></div>
   </div>
-  </div>
-  <svg class="torn" style="color:#fff"><use href="#torn"/></svg>
 </section>
 
 <section class="family" id="family" aria-labelledby="h-family">
@@ -923,15 +964,6 @@ window.SITE = {
       requestAnimationFrame(tick); };
     new IntersectionObserver(es => es.forEach(e => { const was = live; live = e.isIntersecting; if (live && !was) { size(); requestAnimationFrame(tick); } })).observe(cv);
   });
-  // pinned grab & go story + smoke descent
-  const grab = document.getElementById("grab"), sts = [...grab.querySelectorAll(".st")], scs = [...grab.querySelectorAll(".pscr")], dots = [...grab.querySelectorAll(".gprog circle, .gdots i")];
-  let gi = -1, gq = 0;
-  const gset = k => { if (k === gi) return; gi = k; [sts, scs, dots].forEach(list => list.forEach((el, j) => el.classList.toggle("on", j % 4 === k))); };
-  const span = () => Math.max(1, grab.offsetHeight - innerHeight);
-  const gupd = () => { gq = 0; const p = Math.min(1, Math.max(0, -grab.getBoundingClientRect().top / span())); grab.style.setProperty("--p", p.toFixed(3)); gset(Math.min(3, Math.floor(p * 4 + .0001))); };
-  addEventListener("scroll", () => { if (!gq) gq = requestAnimationFrame(gupd); }, { passive: true });
-  dots.forEach((d, j) => { d.style.cursor = "pointer"; d.addEventListener("click", () => scrollTo({ top: grab.getBoundingClientRect().top + scrollY + span() * ((j % 4) + .5) / 4, behavior: "smooth" })); });
-  gupd();
   go(0); if (intro) { clearTimeout(timer); timer = setTimeout(() => go(1), 8500 + D); }
   // dishes slide in
   const io = new IntersectionObserver(es => es.forEach(e => e.isIntersecting && (e.target.classList.add("in"), io.unobserve(e.target))), { rootMargin: "0px 0px -15% 0px" });
@@ -1024,20 +1056,34 @@ window.SITE = {
       size(); addEventListener("resize", size); addEventListener("load", size);
       new IntersectionObserver((es, io) => es.forEach(x => { if (x.isIntersecting) { v.classList.add("grow"); io.disconnect(); } }), { rootMargin: "0px 0px -25% 0px" }).observe(eats.querySelector(".dish") || v); } }
 
-  { const g = document.getElementById("grab"), red = matchMedia("(prefers-reduced-motion: reduce)").matches; let q = 0;
-    const f = () => { q = 0; const r = g.getBoundingClientRect(), h = innerHeight;
-      g.style.setProperty("--aw", red ? 1 : Math.min(1, Math.max(0, (h - r.top) / (h * .45))).toFixed(3));
-      g.style.setProperty("--ip", red ? 0 : Math.max(-1, Math.min(1, (h / 2 - (r.top + r.height / 2)) / h)).toFixed(3)); };
-    addEventListener("scroll", () => { if (!q) q = requestAnimationFrame(f); }, { passive: true }); f(); }
 
-  { const g = document.getElementById("grab"), ph = g.querySelector(".phone"), tx = g.querySelector(".gtxt"), bar = document.querySelector(".pb");
-    const fit = () => { if (innerWidth > 999) { g.style.removeProperty("--ps"); return; }
-      const nat = ph.offsetHeight, barH = bar && getComputedStyle(bar).display != "none" ? bar.offsetHeight : 0;
-      const s = Math.max(.44, Math.min(.78, (innerHeight - 72 - barH - tx.offsetHeight - 44) / nat));
-      g.style.setProperty("--ps", s.toFixed(3)); g.style.setProperty("--phh", nat + "px"); };
-    fit(); addEventListener("resize", fit); addEventListener("load", fit); }
 
   { const c = document.getElementById("cater"); if (c) new IntersectionObserver((es, io) => es.forEach(e => { if (e.isIntersecting) { c.classList.add("in"); io.disconnect(); } }), { rootMargin: "0px 0px -25% 0px" }).observe(c); }
+})();
+</script>
+
+<script>
+(() => { const app = document.getElementById("grab"); if (!app || !app.classList.contains("app")) return;
+  const track = app.querySelector(".app-track"), slides = [...app.querySelectorAll(".aslide")], dots = [...app.querySelectorAll(".ap-d")], rds = [...app.querySelectorAll(".ap-rd")];
+  const wide = matchMedia("(min-width:951px)"); let i = 0;
+  const set = k => { i = (k + 4) % 4;
+    slides.forEach((el, j) => { el.classList.toggle("on", j === i); el.inert = j !== i; });
+    [dots, rds].forEach(list => list.forEach((d, j) => { d.classList.toggle("on", j === i); j === i ? d.setAttribute("aria-current", "true") : d.removeAttribute("aria-current"); }));
+    track.style.transform = wide.matches ? "" : `translateX(${-i * 100}%)`; };
+  app.querySelectorAll(".ap-a").forEach(b => b.addEventListener("click", () => set(i + +b.dataset.dir)));
+  dots.forEach((d, j) => d.addEventListener("click", () => set(j)));
+  // swipe
+  let sx = 0, sy = 0, on = false; const view = app.querySelector(".app-view");
+  view.addEventListener("touchstart", e => { if (wide.matches) return; on = true; sx = e.touches[0].clientX; sy = e.touches[0].clientY; }, { passive: true });
+  view.addEventListener("touchend", e => { if (!on) return; on = false; const t = e.changedTouches[0], dx = t.clientX - sx, dy = t.clientY - sy;
+    if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.2) set(i + (dx < 0 ? 1 : -1)); }, { passive: true });
+  // desktop: pinned, ~750px of scroll per slide
+  const span = () => Math.max(1, app.offsetHeight - innerHeight);
+  let q = 0; const upd = () => { q = 0; if (!wide.matches) return; const p = Math.min(1, Math.max(0, -app.getBoundingClientRect().top / span())); app.style.setProperty("--ap", p.toFixed(4)); const k = Math.min(3, Math.floor(p * 4)); if (k !== i) set(k); };
+  addEventListener("scroll", () => { if (!q) q = requestAnimationFrame(upd); }, { passive: true });
+  rds.forEach((d, j) => d.addEventListener("click", () => scrollTo({ top: app.getBoundingClientRect().top + scrollY + span() * (j + .5) / 4, behavior: "smooth" })));
+  wide.addEventListener("change", () => { set(i); upd(); });
+  set(0); upd();
 })();
 </script>
 </body></html>
