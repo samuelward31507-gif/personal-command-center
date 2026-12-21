@@ -7,7 +7,7 @@ import { DocFrame } from "../../../doc-frame";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { DISCOVERY_FIELDS, discoveryCompleteness, EMAIL_PURPOSES, mailtoLink, type Discovery, type ProposalStatus, type ContractStatus, type EmailPurpose } from "@/lib/deal-workspace";
-import { DEAL_STAGES, STAGE_LABELS } from "@/lib/offers";
+import { stagesFor, stageLabel, type DealStage, type Track } from "@/lib/offers";
 import { offersFrom } from "@/lib/workspace";
 import { useWorkspace } from "../../../use-workspace";
 import { OUTCOME_LABELS, type CallOutcome } from "@/lib/call-outcomes";
@@ -20,7 +20,7 @@ import PayLink from "./pay-link";
 
 type DealTab = "discovery" | "proposal" | "agreement" | "kickoff" | "email";
 type Workspace = {
-  deal: { id: string; title: string; stage: string; serviceType: string; setupFee: number; monthlyFee: number; expectedCloseDate: string | null; lostReason: string; notes: string;
+  deal: { id: string; title: string; stage: string; track?: Track; serviceType: string; setupFee: number; monthlyFee: number; expectedCloseDate: string | null; lostReason: string; notes: string;
     discovery: Discovery; nextStep: string; nextStepAt: string | null; proposalStatus: ProposalStatus; proposalSentAt: string | null; proposalDecidedAt: string | null; agreementStatus: string;
     contractStatus: ContractStatus; contractSentAt: string | null; signedAt: string | null };
   contact: { id: string; name: string; company: string; phone: string; email: string; website: string; location: string } | null;
@@ -328,7 +328,7 @@ export default function DealWorkspacePage() {
       <div className="dw-id">
         <LogoOrAvatar name={contact?.company || deal.title} website={(contact as { website?: string | null } | null)?.website ?? null} size={44} />
         <div className="dw-id-text">
-          <div className="dw-title-row"><h2 className="dw-title">{contact?.company || deal.title}</h2><span className="lg-pill" data-tone={deal.stage === "won" ? "green" : deal.stage === "lost" ? "red" : "blue"}>{STAGE_LABELS[deal.stage as keyof typeof STAGE_LABELS] ?? deal.stage}</span></div>
+          <div className="dw-title-row"><h2 className="dw-title">{contact?.company || deal.title}</h2><span className="lg-pill" data-tone={deal.stage === "won" ? "green" : deal.stage === "lost" ? "red" : "blue"}>{stageLabel(deal.stage as DealStage, deal.track ?? "contractor")}</span></div>
           <div className="dw-meta">
             <span className="dw-meta-plan">{offer?.label ?? "Custom plan"}</span>
             {contact?.name && <span>{contact.name}</span>}
@@ -357,9 +357,9 @@ export default function DealWorkspacePage() {
     </header>
 
     <div className="dw-stages" aria-label="Stage">
-      {DEAL_STAGES.map((s, si) => {
-        const order = DEAL_STAGES.indexOf(s as typeof DEAL_STAGES[number]);
-        const cur = DEAL_STAGES.indexOf(deal.stage as typeof DEAL_STAGES[number]);
+      {stagesFor(deal.track ?? "contractor").map((s, si) => {
+        const order = stagesFor(deal.track ?? "contractor").indexOf(s);
+        const cur = stagesFor(deal.track ?? "contractor").indexOf(deal.stage as DealStage);
         const state = s === deal.stage ? "is-on" : deal.stage !== "lost" && order < cur && s !== "lost" ? "is-past" : "";
         const exit = s === "lost" || s === "nurture";
         return <button data-variant="primary" key={s} className={"dw-stage " + state + (exit ? " is-exit" : "") + (s === "lost" && si > 0 ? " is-first-exit" : "")} disabled={!!saving || s === deal.stage}
@@ -373,8 +373,8 @@ export default function DealWorkspacePage() {
               if (!at || !/^\d{4}-\d{2}-\d{2}$/.test(at)) return;
               void patch({ stage: s, nextStep: "Check back in", nextStepAt: at }, "stage", `Parked in Nurture. It comes back to Today on ${dateLabel(at)}.`); return;
             }
-            void patch({ stage: s }, "stage", `Moved to ${STAGE_LABELS[s]}.`);
-          }}>{state === "is-past" && <svg viewBox="0 0 16 16" aria-hidden="true" className="dw-tick"><path d="M3.5 8.5l3 3 6-7" /></svg>}{STAGE_LABELS[s]}</button>;
+            void patch({ stage: s }, "stage", `Moved to ${stageLabel(s, deal.track ?? "contractor")}.`);
+          }}>{state === "is-past" && <svg viewBox="0 0 16 16" aria-hidden="true" className="dw-tick"><path d="M3.5 8.5l3 3 6-7" /></svg>}{stageLabel(s, deal.track ?? "contractor")}</button>;
       })}
     </div>
     {deal.stage === "lost" && deal.lostReason && <p className="dw-muted">Lost: {deal.lostReason}</p>}

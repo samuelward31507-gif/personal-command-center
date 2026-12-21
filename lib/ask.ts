@@ -4,7 +4,7 @@
 // by the model; the founder confirms each change, and /api/ask/execute re-validates it.
 // Cinder never sends messages, places calls, drafts SMS, deletes records or marks money paid.
 
-export const ASK_STAGES = ["new", "qualified", "contacted", "interested", "meeting_booked", "meeting_held", "proposal", "negotiation", "won", "lost", "nurture"] as const;
+export const ASK_STAGES = ["new", "qualified", "contacted", "interested", "meeting_booked", "meeting_held", "proposal", "negotiation", "messaged", "mockup_sent", "options_sent", "won", "lost", "nurture"] as const;
 export const ASK_TIERS = {
   tier1: { serviceType: "tier1_speed_to_lead", label: "Never Miss a Lead", setupFee: 997, monthlyFee: 697 },
   tier2: { serviceType: "tier2_revenue_system", label: "Book & Close", setupFee: 1997, monthlyFee: 1497 },

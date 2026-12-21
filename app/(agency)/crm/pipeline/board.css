@@ -48,3 +48,29 @@
 @media (max-width: 700px) { .pb-page .pb-form { grid-template-columns: 1fr; } }
 @media (max-width: 1100px) { .pb-page .pb-rail { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
 @media (max-width: 640px) { .pb-page .pb-rail { display: flex; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; } .pb-page .pb-rail::-webkit-scrollbar { display: none; } .pb-page .pb-stop { flex: 0 0 auto; gap: 10px; } .pb-page .pb-stop-k { overflow: visible; } }
+
+/* Two tracks: Websites and Contractors */
+.pb-page .pb-track button { min-width: 112px; }
+.pb-page .pb-web { gap: 10px; }
+.pb-page .pb-star { color: var(--k-ink); font-weight: 500; font-variant-numeric: tabular-nums; }
+.pb-page .pb-star em { color: var(--k-g3); font-style: normal; font-weight: 400; }
+.pb-page .pb-flag { margin: 0 12px 10px; padding: 6px 9px; border-radius: 7px; background: #f4f6fa; color: var(--k-ink2); font-size: 12.5px; line-height: 1.35; }
+.pb-page .pb-flag.is-stale { background: #fff1f0; color: #b42318; }
+.pb-page .pb-warn { color: #b42318; }
+.pb-form-track { margin: 4px 0 18px; }
+.pb-form-track button { min-width: 120px; }
+.pb-web-fields { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 14px; margin: 6px 0 4px; padding: 14px 0 0; border: 0; border-top: 1px solid var(--k-line, #e6e8ec); min-width: 0; }
+.pb-web-fields legend { padding: 0 0 4px; font-size: 12.5px; font-weight: 600; color: var(--k-g3, #6b7280); }
+.pb-need { color: #b42318; font-weight: 400; }
+@media (max-width: 640px) { .pb-web-fields { grid-template-columns: 1fr; } }
+.pb-links { grid-template-columns: 1fr; }
+.pb-link-row { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 10px 12px; border-radius: 10px; background: #f7f8fa; }
+.pb-link-row div { display: grid; gap: 2px; min-width: 0; }
+.pb-link-row b { font-size: 14px; }
+.pb-link-row span { font-size: 13px; color: var(--k-g3, #6b7280); }
+.pb-link-row .u-btn { flex: none; }
+.pb-link-notes { margin: 0; padding: 0 12px 0 28px; font-size: 13px; color: var(--k-ink2, #374151); }
+.pb-close-builder { display: grid; gap: 10px; padding: 12px; border-radius: 10px; box-shadow: inset 0 0 0 1px var(--k-line, #e6e8ec); }
+.pb-opt { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 8px; }
+.pb-opt textarea { grid-column: 1 / -1; }
+.pb-made { margin: 0; font-size: 13px; word-break: break-all; }
