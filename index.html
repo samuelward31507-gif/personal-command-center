@@ -1,0 +1,620 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Concept · Petrified Giants Touring Company · Guided rock formation tours in Colorado</title>
+<meta name="description" content="Join Chad to spot faces, figures and animals in the rock formations around Colorado Springs, Lake George and Florissant.">
+<meta name="theme-color" content="#FFFFFF">
+<link rel="preload" as="font" type="font/woff2" href="fonts/archivo.woff2" crossorigin>
+<link rel="preload" as="image" href="img/chad-tall-800.webp" media="(max-width:760px)">
+<link rel="preload" as="image" imagesrcset="img/chad-1600.webp 1600w, img/chad-2880.webp 2880w" imagesizes="100vw" media="(min-width:761px)">
+<style>
+@font-face{font-family:"Archivo";src:url(fonts/archivo.woff2) format("woff2-variations");font-weight:100 900;font-stretch:62% 125%;font-display:swap}
+@font-face{font-family:"Instrument";src:url(fonts/instrument-italic.woff2) format("woff2");font-style:italic;font-display:swap}
+
+:root{
+  --white:#FFFFFF; --stone:#F4F1EC; --stone2:#ECE6DC; --ink:#17140F; --rust:#A13D24; --rust2:#86321D;
+  --mut:#5F5A54; --rule:rgba(23,20,15,.14);
+  --sans:"Archivo",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --serif:"Instrument","Cardo",Georgia,serif;
+  --g:20px; --max:1280px; --hh:56px; --ease:cubic-bezier(.22,1,.36,1);
+}
+@media (min-width:761px){:root{--g:56px;--hh:64px}}
+@media (min-width:1200px){:root{--g:64px}}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%;scroll-padding-top:var(--hh);scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{font:400 17px/1.5 var(--sans);font-stretch:100%;color:var(--ink);background:var(--white);-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;overflow-x:hidden}
+img{display:block;max-width:100%;height:auto}
+a{color:inherit}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+:focus-visible{outline:2px solid var(--rust);outline-offset:3px}
+.wrap{width:100%;max-width:calc(var(--max) + 2*var(--g));margin:0 auto;padding:0 var(--g)}
+.vh{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.skip:focus{position:fixed!important;left:12px;top:12px;width:auto;height:auto;clip:auto;z-index:100;background:#fff;padding:12px 16px}
+p{max-width:60ch}
+
+/* v1 type: poster grotesk + handwritten-feeling italic */
+.eyebrow{font:600 12px/1.3 var(--sans);font-stretch:112%;letter-spacing:.16em;text-transform:uppercase;color:var(--mut)}
+.poster{font-family:var(--sans);font-weight:850;font-stretch:118%;text-transform:uppercase;letter-spacing:-.025em;line-height:.88}
+.poster .b{display:block}
+.it{display:block;font-family:var(--serif);font-style:italic;font-weight:400;text-transform:none;letter-spacing:-.015em;font-stretch:100%;line-height:1}
+.h2{font-size:clamp(36px,10vw,44px)}
+.h2 .it{font-size:.86em;margin-top:.06em}
+@media (min-width:761px){.h2{font-size:clamp(52px,5.6vw,84px)}}
+
+.btn{white-space:nowrap;flex:none;display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:52px;padding:0 24px;border-radius:999px;background:var(--rust);color:#fff;font:600 16px/1 var(--sans);font-stretch:104%;text-decoration:none;transition:background .16s ease,transform .16s ease}
+.btn:hover{background:var(--rust2)}
+.btn:active{transform:scale(.98)}
+.btn span[aria-hidden]{transition:transform .16s ease}
+.btn:hover span[aria-hidden]{transform:translateX(2px)}
+.tlink{font-weight:600;color:var(--rust);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px;text-decoration-color:rgba(161,61,36,.45);transition:text-decoration-color .16s ease}
+.tlink:hover{text-decoration-color:var(--rust)}
+
+/* header */
+.hdr{position:sticky;top:0;z-index:40;height:var(--hh);background:rgba(255,255,255,.97);border-bottom:1px solid var(--rule)}
+.hdr .wrap{height:100%;display:flex;align-items:center;justify-content:space-between;gap:20px}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;min-height:44px}
+.pgm{width:34px;height:34px;color:var(--rust);flex:none}
+.pgm path,.pgm circle{stroke-width:4.5}
+.js .pgm .draw{stroke-dasharray:1;stroke-dashoffset:1;animation:dash .45s var(--ease) forwards}
+@keyframes dash{to{stroke-dashoffset:0}}
+.brand b{display:block;font:800 15px/1 var(--sans);font-stretch:118%;text-transform:uppercase;letter-spacing:.01em}
+.brand small{display:block;font:500 10.5px/1 var(--sans);letter-spacing:.16em;text-transform:uppercase;color:var(--mut);margin-top:4px}
+.nav{display:none;gap:32px;font-size:15px;font-weight:500}
+.nav a{text-decoration:none;padding:10px 0;border-bottom:1px solid transparent;transition:border-color .16s ease}
+.nav a:hover{border-color:currentColor}
+.hdr-cta{display:none}
+.menu-btn{width:48px;height:48px;display:grid;place-items:center;margin-right:-12px}
+.menu-btn svg{width:22px;height:22px}
+.sheet{position:fixed;inset:var(--hh) 0 auto 0;z-index:39;background:var(--white);border-bottom:1px solid var(--rule);padding:8px var(--g) 20px}
+.sheet[hidden]{display:none}
+.sheet a{display:flex;align-items:center;min-height:52px;border-bottom:1px solid var(--rule);text-decoration:none;font:600 18px/1 var(--sans)}
+.sheet a:last-child{border:0;color:var(--rust)}
+@media (min-width:900px){.nav{display:flex}.menu-btn{display:none}.hdr-cta{display:inline-flex;min-height:44px;padding:0 20px;font-size:15px}}
+
+/* HERO: the cover */
+.hero{position:relative;background:var(--stone)}
+.hero-photo{position:relative;overflow:hidden;height:clamp(220px,calc(100svh - var(--hh) - 372px),340px);background:#8fb1d8}
+.hero-photo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:46% 13%;transform:translate3d(0,var(--hy,0px),0) scale(var(--hs,1.04));transform-origin:50% 40%;will-change:transform}
+.hero-txt{position:relative;padding:18px var(--g) 28px}
+.hero .eyebrow{margin-bottom:12px}
+.hero h1{font-size:clamp(38px,12.6vw,50px)}
+.hero h1 .it{font-size:.74em;margin-top:.1em}
+.hero .lede{margin-top:12px;font-size:16.5px;line-height:1.45;color:#3a352f;max-width:34ch}
+.hero .btn{margin-top:16px;width:100%;min-height:54px}
+@media (min-width:761px){
+  .hero{height:clamp(560px,min(52.6vw,calc(100svh - var(--hh))),860px);background:#1a1714;color:#fff;overflow:hidden}
+  .hero-photo{position:absolute;inset:0;height:auto}
+  .hero-photo img{object-position:0% 42%;transform-origin:70% 40%}
+  .hero-photo::after{content:"";position:absolute;inset:0;pointer-events:none;background:
+     radial-gradient(ellipse 58% 72% at 12% 100%,rgba(12,10,8,.74) 0%,rgba(12,10,8,.5) 42%,rgba(12,10,8,0) 78%),
+     linear-gradient(0deg,rgba(12,10,8,.28) 0%,rgba(12,10,8,0) 30%)}
+  .hero-txt{position:absolute;left:0;right:0;bottom:0;padding:0 0 clamp(36px,6vh,64px)}
+  .hero-txt>div{max-width:calc(var(--max) + 2*var(--g));margin:0 auto;padding:0 var(--g)}
+  .hero .eyebrow{color:rgba(255,255,255,.82);margin-bottom:18px}
+  .hero h1{font-size:clamp(60px,6.8vw,112px);text-shadow:0 2px 30px rgba(0,0,0,.18)}
+  .hero h1 .it{font-size:.64em}
+  .hero .lede{color:rgba(255,255,255,.92);font-size:18px;margin-top:18px;max-width:36ch}
+  .hero .btn{width:auto;margin-top:26px}
+}
+
+/* MAP: the moment */
+.mapsec{padding:44px 0 52px;background:var(--white)}
+.map-head{display:flex;flex-direction:column;gap:10px}
+.map-head .sub{color:#3a352f;font-size:17px}
+.map-head .skip-all{align-self:flex-start;display:inline-flex;align-items:center;min-height:44px}
+.map-grid{display:grid;gap:18px}
+.plate{position:relative;background:var(--stone);border:1px solid var(--rule);border-radius:6px;overflow:hidden}
+.plate svg{display:block;width:100%;height:auto}
+.plate .contour{fill:none;stroke:rgba(23,20,15,.08);stroke-width:1}
+.plate .contour.k{stroke:rgba(23,20,15,.15)}
+.plate .forest{fill:rgba(85,96,63,.10)}
+.plate .lake{fill:rgba(85,110,120,.2)}
+.plate .draw-c{fill:none;stroke:rgba(161,61,36,.42);stroke-width:1.6;stroke-dasharray:1;stroke-dashoffset:0}
+.plate .peak path{fill:none;stroke:rgba(23,20,15,.4);stroke-width:1.5}
+.plate .peak text{font:600 13px var(--sans);fill:var(--mut);letter-spacing:.08em}
+.pin{cursor:pointer}
+.pin .hit{fill:transparent}
+.pin circle.o{fill:var(--white);stroke:var(--ink);stroke-width:2.2;transition:fill .18s ease,stroke .18s ease}
+.pin circle.c{fill:var(--ink);transition:fill .18s ease}
+.pin .lab{paint-order:stroke;stroke:var(--stone);stroke-width:7px;stroke-linejoin:round;font:800 19px var(--sans);font-stretch:112%;fill:var(--ink);text-transform:uppercase;letter-spacing:.02em;transition:fill .18s ease}
+.pin .cnt{paint-order:stroke;stroke:var(--stone);stroke-width:6px;stroke-linejoin:round;font:500 14px var(--sans);fill:var(--mut)}
+.pin .ring{fill:none;stroke:var(--rust);stroke-width:2.2;stroke-dasharray:1;stroke-dashoffset:1;opacity:0}
+.pin.on .ring{opacity:1;stroke-dashoffset:0;transition:stroke-dashoffset .3s var(--ease)}
+.pin.on circle.o{fill:var(--rust);stroke:var(--rust)}
+.pin.on circle.c{fill:#fff}
+.pin.on .lab{fill:var(--rust)}
+.pin:focus,.pin:focus-visible{outline:none}
+.pin:focus-visible circle.o{stroke:var(--rust);stroke-width:4}
+.plate-meta{padding:10px 14px;border-top:1px solid var(--rule);font-size:12.5px;color:var(--mut);max-width:none}
+.towns{list-style:none;border-top:1px solid var(--ink)}
+.town{width:100%;display:grid;grid-template-columns:1fr auto;align-items:center;gap:12px;min-height:68px;padding:12px 4px;border-bottom:1px solid var(--rule);text-align:left;transition:color .18s ease}
+.town b{display:block;font:800 21px/1.05 var(--sans);font-stretch:112%;text-transform:uppercase;letter-spacing:-.005em}
+.town small{display:block;font-size:14px;color:var(--mut);margin-top:4px}
+.town .dot{width:30px;height:30px;border-radius:50%;border:1.5px solid var(--ink);display:grid;place-items:center;transition:background .18s ease,border-color .18s ease}
+.town .dot::after{content:"";width:8px;height:8px;border-radius:50%;background:var(--ink);transition:background .18s ease}
+.town[aria-pressed="true"]{color:var(--rust)}
+.town[aria-pressed="true"] small{color:var(--rust)}
+.town[aria-pressed="true"] .dot{background:var(--rust);border-color:var(--rust)}
+.town[aria-pressed="true"] .dot::after{background:#fff}
+.tg{border-bottom:1px solid var(--rule)}
+.tg .town{border-bottom:0}
+.res{padding:2px 4px 20px}
+.js .res:not(.open){display:none}
+.js .res.open{animation:resIn .26s var(--ease) both}
+@keyframes resIn{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+.res ul{list-style:none;border-left:2px solid var(--rust);padding-left:14px}
+.res li{font:700 17px/1.25 var(--sans);font-stretch:104%;padding:5px 0}
+.res li span{display:block;font:500 13.5px/1.35 var(--sans);color:var(--mut);margin-top:2px}
+.res .btn{margin-top:14px;min-height:48px;font-size:15px}
+/* opening beats (JS only; everything is printed without it) */
+.js .plate.pre{transform:translateY(20px)}
+.js .plate.go{transform:none;transition:transform .52s var(--ease)}
+.js .plate.pre .draw-c{stroke-dashoffset:1}
+.js .plate.go .draw-c{stroke-dashoffset:0;transition:stroke-dashoffset .65s var(--ease) .1s}
+.js .plate.pre .pin .lab{opacity:0;transform:translateY(6px)}
+.js .plate.go .pin .lab{opacity:1;transform:none;transition:opacity .36s ease,transform .36s var(--ease)}
+.js .plate.go .pin:nth-of-type(1) .lab{transition-delay:.425s}
+.js .plate.go .pin:nth-of-type(2) .lab{transition-delay:.495s}
+.js .plate.go .pin:nth-of-type(3) .lab{transition-delay:.565s}
+.pin .lab{transform-box:fill-box}
+@media (max-width:760px){
+  .plate .pin .lab{font-size:26px}
+  .plate .pin .cnt{display:none}
+  .plate{margin:0 calc(-1*var(--g));border-radius:0;border-left:0;border-right:0}
+  .plate-meta{padding:10px var(--g)}
+  .plate .peak text{font-size:20px}
+  .plate .pin circle.o{r:18}
+}
+@media (min-width:761px){
+  .mapsec{padding:56px 0 104px}
+  .map-grid{grid-template-columns:repeat(12,minmax(0,1fr));grid-template-rows:auto 1fr;column-gap:32px;row-gap:28px;margin-top:0;align-items:start}
+  .map-head{grid-column:9/span 4;grid-row:1}
+  .map-head .h2{font-size:clamp(44px,4.6vw,66px)}
+  .map-head .sub{margin-top:12px;font-size:18px}
+  .plate{grid-column:1/span 8;grid-row:1/span 2}
+  .side{grid-column:9/span 4;grid-row:2}
+  .town{min-height:76px}
+  .town b{font-size:24px}
+  }
+
+/* TOURS */
+.tours{padding:56px 0 48px;background:var(--white);border-top:1px solid var(--rule)}
+.tours .sub{margin-top:12px;color:#3a352f}
+.filters{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:22px}
+.filters button{min-height:48px;padding:0 16px;border:1px solid var(--rule);border-radius:999px;font:600 15px/1.1 var(--sans);transition:background .16s ease,color .16s ease,border-color .16s ease}
+.filters button:hover{border-color:var(--ink)}
+.filters button[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:#fff}
+html:not(.js) .filters,html:not(.js) .count{display:none}
+.count{margin-top:16px;font-size:14px;color:var(--mut);min-height:1.4em}
+.tlist{list-style:none;margin-top:8px;border-top:2px solid var(--ink)}
+.tour{border-bottom:1px solid var(--ink)}
+.tour[hidden]{display:none!important}
+.trow{display:grid;grid-template-columns:76px minmax(0,1fr) auto;gap:14px;align-items:center;padding:16px 0 8px}
+.thumb{width:76px;height:76px;object-fit:cover;border-radius:4px;background:var(--stone)}
+.tno{font:600 11.5px/1.3 var(--sans);letter-spacing:.05em;text-transform:uppercase;color:var(--mut)}
+.tname{font:800 17px/1.15 var(--sans);font-stretch:108%;margin-top:3px;letter-spacing:-.005em}
+.tmeta{font-size:14px;color:#46423d;margin-top:4px;line-height:1.35}
+.tbuy{text-align:right;display:flex;flex-direction:column;align-items:flex-end;gap:2px}
+.price{font:800 19px/1 var(--sans);font-stretch:108%;font-variant-numeric:tabular-nums;white-space:nowrap}
+.price small{display:block;font:500 12px/1.2 var(--sans);color:var(--mut);margin-top:3px}
+.see{display:inline-flex;align-items:center;min-height:44px;padding:0 2px;font:600 15px/1 var(--sans);color:var(--rust);text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px;text-decoration-color:rgba(161,61,36,.45);white-space:nowrap}
+.see:hover{text-decoration-color:var(--rust)}
+.tmore{padding:0 0 10px 90px}
+.tmore summary{list-style:none;cursor:pointer;display:inline-flex;align-items:center;gap:6px;min-height:40px;font-size:14px;font-weight:600;color:var(--mut)}
+.tmore summary::-webkit-details-marker{display:none}
+.tmore summary::after{content:"+";font-weight:500;font-size:16px}
+.tmore[open] summary::after{content:"–"}
+.tmore dl{display:grid;grid-template-columns:auto 1fr;gap:4px 16px;font-size:14px;padding:2px 0 6px}
+.tmore dt{color:var(--mut)}.tmore dd{font-variant-numeric:tabular-nums}
+.tfoot{margin-top:18px;font-size:13.5px;color:var(--mut);max-width:70ch}
+.tmode{display:none}
+@media (max-width:359px){.trow{grid-template-columns:58px minmax(0,1fr)}.thumb{width:58px;height:58px}.tbuy{grid-column:2;flex-direction:row;align-items:center;justify-content:space-between;text-align:left}.tmore{padding-left:72px}}
+@media (min-width:761px){
+  .tours{padding:104px 0 96px}
+  .tours-head{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:24px;align-items:end}
+  .tours-head>div:first-child{grid-column:1/span 6}
+  .filters{grid-column:7/span 6;display:flex;justify-content:flex-end;margin:0}
+  .count{margin-top:36px}
+  .trow{grid-template-columns:148px minmax(0,1fr) 230px 140px 110px;gap:28px;padding:22px 0 8px}
+  .thumb{width:148px;height:108px}
+  .tname{font-size:24px}
+  .tmeta .m{display:none}
+  .tmode{display:block;font-size:15px;color:#46423d;line-height:1.35}
+  .tbuy{display:contents}
+  .price{font-size:22px;text-align:right}
+  .see{justify-self:end}
+  .tmore{padding:0 0 14px 176px}
+}
+
+/* LANDSCAPE BREAK */
+.land{position:relative;margin:0}
+.land img{width:100%;aspect-ratio:16/9;object-fit:cover;object-position:50% 55%}
+.land figcaption{position:absolute;left:var(--g);bottom:14px;font:600 11.5px/1 var(--sans);letter-spacing:.14em;text-transform:uppercase;color:#fff;text-shadow:0 1px 8px rgba(0,0,0,.4)}
+.js .land figcaption{opacity:0;transition:opacity .28s ease}
+.js .land.seen figcaption{opacity:1}
+@media (min-width:761px){.land img{aspect-ratio:auto;height:min(64vh,640px)}.land figcaption{bottom:22px}}
+
+/* CHAD + QUOTE on white */
+.chad{padding:52px 0 8px}
+.chad p{margin-top:14px;color:#3a352f;font-size:18px}
+.chad .tlink{display:inline-flex;align-items:center;min-height:44px;margin-top:8px}
+.said{padding:40px 0 56px}
+.said blockquote{font-family:var(--serif);font-style:italic;font-size:31px;line-height:1.12;letter-spacing:-.01em;max-width:22ch}
+.said .src{margin-top:18px;font-size:14px;color:var(--mut)}
+.said .src a{color:var(--ink)}
+@media (min-width:761px){
+  .chad{padding:104px 0 0}
+  .chad .grid,.said .grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:24px}
+  .chad .grid{align-items:end}
+  .chad .grid>*:first-child{grid-column:1/span 6}
+  .chad .grid>*:last-child{grid-column:8/span 5}
+  .chad p{margin-top:0;font-size:21px;line-height:1.45}
+  .said{padding:96px 0 112px}
+  .said figure{grid-column:3/span 9}
+  .said blockquote{font-size:52px}
+}
+
+/* KNOW BEFORE */
+.know{padding:48px 0 56px;border-top:1px solid var(--rule)}
+.know ol{list-style:none;margin-top:20px;border-top:2px solid var(--ink)}
+.know li{display:grid;grid-template-columns:30px 1fr;gap:8px;padding:18px 0;border-bottom:1px solid var(--rule)}
+.know li span{font:700 13px/1.75 var(--sans);color:var(--rust);font-variant-numeric:tabular-nums}
+.know .tlink{display:inline-flex;align-items:center;min-height:44px;margin-top:10px}
+@media (min-width:761px){
+  .know{padding:88px 0 104px}
+  .know .grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:24px}
+  .know .grid>div:first-child{grid-column:1/span 4}
+  .know ol{grid-column:6/span 7;margin-top:10px}
+  .know li{padding:22px 0;font-size:18px}
+}
+
+/* CLOSE + FOOTER */
+.close{background:var(--stone);padding:56px 0}
+.close p{margin-top:12px;color:#3a352f}
+.close .btn{margin-top:22px;width:100%}
+@media (min-width:761px){.close{padding:96px 0}.close .wrap{display:flex;align-items:flex-end;justify-content:space-between;gap:40px}.close .btn{margin:0;width:auto}}
+.ftr{background:var(--stone);border-top:1px solid var(--rule);padding:32px 0 calc(40px + env(safe-area-inset-bottom));font-size:15px}
+.ftr .grid{display:grid;gap:24px}
+.ftr ul{list-style:none;display:grid;gap:2px}
+.ftr a{display:inline-flex;min-height:36px;align-items:center;text-decoration:none}
+.ftr a:hover{text-decoration:underline;text-underline-offset:3px}
+.ftr h3{font:600 12px/1 var(--sans);letter-spacing:.12em;text-transform:uppercase;color:var(--mut);margin-bottom:6px}
+.ftr .fine{margin-top:28px;font-size:12.5px;color:var(--mut);max-width:none}
+@media (min-width:761px){.ftr .grid{grid-template-columns:2fr 1fr 1fr 1fr}}
+
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{transition:none!important;animation:none!important}
+  .js .pgm .draw{stroke-dashoffset:0}
+  .hero-photo img{transform:none!important}
+  .js .plate.pre{transform:none}
+  .js .plate.pre .draw-c{stroke-dashoffset:0}
+  .js .plate.pre .pin .lab{opacity:1;transform:none}
+  .js .res.open{animation:none}
+  .js .land figcaption{opacity:1}
+}
+</style>
+<script>document.documentElement.classList.add('js')</script>
+</head>
+<body>
+<a class="vh skip" href="#tours">Skip to the tour list</a>
+
+<header class="hdr">
+  <div class="wrap">
+    <a class="brand" href="#top" aria-label="Petrified Giants Touring Company, home">
+      <svg class="pgm" viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><circle class="draw" cx="50" cy="50" r="46" pathLength="1"/><path class="draw" pathLength="1" d="M63 7.5 L54 12 L49 21 L48 29 L44 34 L46 38 L38 49 L43 52 L41 56 L44 58 L41 62 L45 66 L43 72 L50 76 L54 84 L53 95.5"/><path class="draw" pathLength="1" d="M54 84 L66 79 L77 83 L90 70"/><path class="draw" pathLength="1" d="M53 30 L58 33"/></svg>
+      <span><b>Petrified Giants</b><small>Touring Company</small></span>
+    </a>
+    <nav class="nav" aria-label="Main">
+      <a href="#map">Where we go</a>
+      <a href="#tours">Tours</a>
+      <a href="#know">Know before you go</a>
+    </nav>
+    <a class="btn hdr-cta" href="#tours" data-all>Book a tour</a>
+    <button class="menu-btn" id="menuBtn" aria-label="Open menu" aria-expanded="false" aria-controls="sheet"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M4 8h16M4 16h16"/></svg></button>
+  </div>
+</header>
+<nav class="sheet" id="sheet" aria-label="Menu" hidden>
+  <a href="#map">Where we go</a>
+  <a href="#tours" data-all>Tours</a>
+  <a href="#know">Know before you go</a>
+  <a href="#tours" data-all>Compare the five tours →</a>
+</nav>
+
+<main id="top">
+
+<!-- 1. COVER -->
+<section class="hero" id="hero" aria-labelledby="h1">
+  <div class="hero-photo">
+    <picture>
+      <source media="(min-width:761px)" srcset="img/chad-1600.webp 1600w, img/chad-2880.webp 2880w" sizes="100vw" width="2880" height="1515">
+      <img id="heroImg" src="img/chad-tall-800.webp" srcset="img/chad-tall-800.webp 800w, img/chad-tall-1290.webp 1290w" sizes="100vw" width="1290" height="1720" alt="Chad, the guide, sitting on top of a huge balanced granite boulder against a blue Colorado sky" fetchpriority="high">
+    </picture>
+  </div>
+  <div class="hero-txt"><div>
+    <p class="eyebrow">Guided rock formation tours · Colorado</p>
+    <h1 class="poster" id="h1"><span class="b">Once you</span> <span class="b">see it,</span> <span class="it">you can’t unsee it.</span></h1>
+    <p class="lede">Join Chad to spot faces, figures and animals in the rock formations around Colorado Springs, Lake George and Florissant.</p>
+    <a class="btn" href="#tours" data-all id="heroCta">Compare the five tours <span aria-hidden="true">→</span></a>
+  </div></div>
+</section>
+
+<!-- 2. THE MAP -->
+<section class="mapsec" id="map" aria-labelledby="mapH">
+  <div class="wrap">
+    <div class="map-grid">
+    <div class="map-head">
+      <div>
+        <h2 class="poster h2" id="mapH"><span class="b">Five tours.</span><span class="it">Three towns.</span></h2>
+        <p class="sub">Choose where you want to explore.</p>
+      </div>
+      <a class="tlink skip-all" href="#tours" data-all>See all five tours</a>
+    </div>
+      <div class="plate pre" id="plate">
+        <svg viewBox="0 30 800 540" role="group" aria-label="Illustrated map of the three tour towns around Pikes Peak. Tour areas, not driving directions.">
+          <g aria-hidden="true">
+<path class="forest" d="M378.1 180.0L376.1 189.7L372.3 199.1L367.3 208.4L360.9 217.4L352.4 225.8L341.0 233.1L326.9 238.4L310.9 241.5L294.4 242.6L278.7 242.5L264.1 242.3L250.0 242.8L235.5 244.2L219.8 245.7L203.1 246.0L186.6 244.0L172.0 239.3L160.8 232.0L153.3 223.3L148.8 214.1L145.7 205.2L142.5 196.8L138.5 188.6L134.5 180.0L131.9 170.9L132.0 161.6L135.8 152.4L142.9 143.9L152.4 136.3L163.2 129.4L174.6 122.7L186.8 116.2L200.4 110.2L215.9 105.7L232.8 103.7L250.0 104.9L266.0 109.1L279.7 115.4L290.9 122.4L300.8 128.7L310.8 133.7L322.4 137.8L335.7 141.6L349.6 146.5L362.3 152.9L371.7 161.0L376.9 170.3L378.1 180.0Z"/>
+<path class="forest" d="M776.5 470.0L776.9 481.0L774.9 492.1L769.2 503.0L758.9 512.8L744.0 520.8L726.2 526.6L707.3 530.7L689.2 533.9L672.4 537.4L656.0 541.7L638.9 546.7L620.0 551.1L599.4 553.5L578.4 552.7L559.1 548.4L543.0 541.1L530.4 532.3L520.3 523.2L511.1 514.6L501.3 506.6L490.7 498.6L480.5 489.9L472.4 480.4L468.1 470.0L468.2 459.3L472.1 448.9L478.5 438.7L486.1 428.8L494.8 418.8L505.3 408.8L518.7 399.6L536.0 392.4L556.5 388.2L578.7 387.8L600.4 390.7L620.0 395.6L637.1 400.9L652.6 405.1L668.3 407.8L685.5 409.5L704.4 411.3L723.7 414.7L741.3 420.3L755.5 428.3L765.3 437.9L771.3 448.4L774.7 459.1L776.5 470.0Z"/>
+<path class="forest" d="M287.5 520.0L286.9 528.4L282.3 536.4L274.2 543.5L263.7 549.5L252.7 554.6L242.3 559.4L232.7 564.5L223.2 570.2L212.6 576.1L200.0 581.1L185.5 584.2L170.0 584.6L155.0 582.3L141.5 578.0L130.0 572.7L119.7 567.5L109.8 562.8L99.4 558.5L88.6 554.1L78.3 548.9L69.6 542.7L63.5 535.6L60.1 527.9L58.9 520.0L58.7 512.0L59.3 503.8L60.8 495.3L64.4 486.7L71.1 478.6L81.9 471.9L96.1 467.5L112.4 465.6L128.9 465.8L144.1 467.3L157.6 468.7L170.0 469.3L182.4 468.8L195.6 467.8L210.0 467.3L224.6 468.4L238.3 471.4L250.1 476.3L259.7 482.5L267.4 489.3L274.0 496.5L279.9 503.9L284.8 511.8L287.5 520.0Z"/>
+<path class="forest" d="M764.5 120.0L759.3 127.9L752.1 135.0L744.6 141.7L738.0 148.3L732.1 155.3L725.7 162.8L717.1 170.3L705.3 176.6L690.3 180.8L673.4 182.3L656.1 181.2L640.0 178.5L625.5 175.1L612.1 172.0L599.0 169.5L585.5 167.2L571.8 164.5L558.5 160.7L546.9 155.7L537.4 149.6L530.0 142.8L523.9 135.5L518.4 128.0L513.3 120.0L509.5 111.4L508.8 102.4L512.8 93.6L522.1 86.0L536.1 80.1L552.9 76.5L570.2 74.5L586.2 73.4L600.3 72.1L613.2 70.0L626.1 67.0L640.0 64.1L655.3 62.0L671.2 61.8L686.7 63.7L700.9 67.3L713.5 72.1L725.1 77.4L736.2 83.1L746.8 89.2L756.2 95.9L763.0 103.5L765.9 111.7L764.5 120.0Z"/>
+<path class="lake" d="M103.8 470.0L103.2 472.7L102.9 475.5L102.7 478.5L102.0 481.6L100.0 484.7L96.3 487.3L90.9 489.3L84.5 490.3L77.8 490.5L71.3 490.2L65.5 489.9L60.0 489.6L54.6 489.5L49.1 489.4L43.5 489.0L38.0 488.2L33.0 486.8L28.4 485.1L24.3 483.1L20.3 481.0L16.3 478.7L12.4 476.1L9.1 473.2L7.2 470.0L7.5 466.7L10.0 463.6L14.5 461.0L20.1 459.0L25.8 457.4L31.0 456.1L35.4 454.7L39.5 453.0L43.7 451.2L48.5 449.5L54.0 448.3L60.0 447.8L66.1 448.0L71.9 448.8L77.4 449.9L82.8 451.1L88.1 452.5L93.3 454.1L98.0 456.1L101.8 458.5L104.1 461.3L104.9 464.2L104.6 467.2L103.8 470.0Z"/>
+<path class="contour" d="M500.0 395.0L500.6 397.6L500.0 400.3L498.6 402.7L496.5 405.0L494.1 407.1L491.5 409.1L488.6 410.9L485.3 412.3L481.5 413.2L477.6 413.5L473.7 413.1L470.0 412.4L466.7 411.5L463.5 410.8L460.2 410.4L456.7 410.1L452.9 409.6L449.1 408.7L445.8 407.1L443.5 405.0L442.3 402.5L442.1 399.9L442.4 397.4L442.8 395.0L443.2 392.7L443.4 390.3L443.8 387.9L444.8 385.5L446.6 383.2L449.1 381.3L452.1 379.7L455.4 378.5L458.9 377.4L462.4 376.5L466.1 375.6L470.0 375.0L474.0 374.9L477.9 375.6L481.4 377.1L484.0 379.1L486.0 381.4L487.5 383.6L489.0 385.5L490.9 387.1L493.3 388.7L495.9 390.5L498.4 392.6L500.0 395.0Z"/>
+<path class="contour" d="M537.2 395.0L536.6 400.7L534.4 406.3L531.2 411.6L527.4 416.7L522.9 421.5L517.4 426.0L510.7 429.7L502.7 432.1L494.1 433.1L485.5 432.8L477.4 432.0L470.0 431.2L462.8 430.9L455.2 431.1L446.9 431.4L438.2 431.0L429.8 429.3L422.7 426.0L417.6 421.3L414.7 415.9L413.5 410.3L412.9 405.0L412.3 400.0L411.3 395.0L410.3 389.9L409.9 384.5L411.1 379.1L414.2 373.9L418.9 369.4L424.8 365.5L431.3 362.0L437.9 358.7L445.0 355.5L452.7 352.7L461.1 350.8L470.0 350.3L478.7 351.7L486.5 354.8L492.7 359.1L497.7 363.7L502.0 367.8L506.6 371.1L512.1 373.9L518.7 376.6L525.5 380.0L531.5 384.2L535.5 389.4L537.2 395.0Z"/>
+<path class="contour" d="M572.3 395.0L570.7 403.7L568.0 412.2L564.4 420.6L559.5 428.8L552.3 436.3L542.6 442.5L530.7 446.7L517.7 449.0L504.6 449.7L492.5 449.9L481.2 450.5L470.0 452.0L458.1 454.2L445.0 455.9L431.3 456.0L418.3 453.6L407.3 448.4L399.3 441.2L394.2 433.1L390.8 424.9L387.9 417.2L384.4 410.0L380.3 402.7L376.5 395.0L374.4 386.8L375.0 378.4L378.6 370.2L384.6 362.8L392.1 355.9L400.2 349.4L408.8 342.9L418.4 336.6L429.5 331.1L442.3 327.4L456.2 326.4L470.0 328.5L482.5 333.1L492.9 339.1L501.6 345.1L509.7 350.0L518.6 353.6L529.0 356.4L540.6 359.6L552.2 364.0L562.0 370.1L568.7 377.7L572.0 386.2L572.3 395.0Z"/>
+<path class="contour k" d="M606.0 395.0L605.7 406.7L603.9 418.5L599.5 430.1L591.4 440.8L579.2 449.8L563.7 456.2L546.7 460.4L530.1 463.0L514.7 465.6L500.4 469.1L485.9 473.9L470.0 478.9L452.4 482.7L433.8 483.3L416.2 480.0L401.2 472.9L389.8 463.3L381.5 452.8L374.8 442.8L367.9 433.6L359.9 424.8L351.4 415.8L344.0 405.8L339.3 395.0L338.6 383.7L341.8 372.5L347.7 361.9L355.0 351.6L363.0 341.3L371.9 330.9L382.9 320.8L396.9 312.2L414.0 306.6L433.1 305.0L452.4 307.6L470.0 313.3L485.1 320.2L498.2 326.3L510.8 330.5L524.7 333.0L540.5 334.9L557.5 337.8L573.9 342.9L587.6 350.6L597.2 360.5L602.8 371.7L605.3 383.4L606.0 395.0Z"/>
+<path class="contour" d="M642.6 395.0L643.9 410.0L640.9 424.9L632.2 438.9L617.8 450.8L599.5 460.0L579.8 466.8L561.0 472.5L544.0 478.8L528.0 486.6L511.2 495.6L492.0 504.2L470.0 510.0L446.6 511.0L424.3 506.6L405.0 497.7L389.5 486.1L377.1 474.2L365.6 463.3L353.3 453.5L339.8 444.1L326.2 434.0L314.5 422.2L306.9 409.0L304.2 395.0L305.6 380.8L309.5 366.9L314.4 352.9L320.2 338.5L327.9 323.7L339.4 309.6L356.0 297.9L377.6 290.3L402.3 288.1L427.3 290.8L450.2 296.5L470.0 302.9L487.6 307.5L505.0 309.5L524.1 309.6L545.3 309.7L567.5 311.9L588.5 317.5L606.0 326.8L619.0 338.8L627.8 352.3L634.0 366.3L638.9 380.5L642.6 395.0Z"/>
+<path class="contour" d="M682.2 395.0L681.0 413.2L672.0 430.4L656.2 445.4L636.2 457.8L615.6 468.1L597.0 478.0L580.6 489.2L564.7 502.3L546.7 516.1L524.6 528.3L498.4 536.0L470.0 537.1L442.5 531.5L418.3 521.1L398.1 508.5L380.5 496.4L363.3 485.9L344.9 476.8L325.3 467.6L306.2 456.8L290.3 443.7L279.3 428.4L273.5 411.9L271.5 395.0L271.2 377.9L271.4 360.2L273.0 341.6L278.1 322.5L289.5 304.5L308.8 289.6L335.2 280.1L365.7 276.8L396.4 278.8L424.2 283.3L448.3 287.4L470.0 288.8L491.7 287.1L515.6 283.8L541.8 281.6L568.9 283.0L594.2 289.1L615.7 299.8L632.6 313.4L646.0 328.6L657.5 344.2L668.1 360.3L677.0 377.2L682.2 395.0Z"/>
+<path class="contour" d="M716.9 395.0L708.2 415.5L692.0 433.9L672.5 449.8L653.7 464.3L638.0 479.3L624.7 496.1L610.7 514.9L592.5 533.7L567.7 549.2L536.9 558.3L503.1 559.3L470.0 552.9L440.4 541.9L414.8 529.7L391.5 518.9L368.2 510.3L343.4 502.9L317.8 494.5L293.5 483.5L273.2 469.3L258.3 452.3L248.2 433.9L240.6 414.7L233.7 395.0L227.0 374.1L222.7 351.7L224.5 328.5L235.9 306.6L258.3 288.8L289.7 277.1L325.8 272.1L361.5 272.1L393.2 273.7L420.3 273.7L444.9 270.2L470.0 263.7L497.9 256.5L528.6 252.0L560.2 252.7L589.8 259.3L615.5 271.0L637.3 285.6L656.5 301.4L674.7 317.7L692.1 334.8L707.0 353.5L716.2 373.8L716.9 395.0Z"/>
+<path class="contour k" d="M738.2 395.0L723.7 416.8L707.4 436.6L693.8 455.6L684.2 475.9L676.4 498.6L665.8 523.0L647.6 546.4L619.9 564.7L584.0 575.0L544.2 576.0L505.2 569.6L470.0 559.4L439.0 549.2L410.0 541.4L380.7 536.0L349.9 531.0L318.7 524.0L289.6 513.0L264.9 497.9L245.2 479.9L229.0 460.3L213.8 439.9L198.0 418.4L182.6 395.0L171.5 369.3L170.0 342.4L181.9 317.0L207.8 296.0L244.2 281.7L285.0 274.0L324.0 270.6L357.5 267.6L385.7 261.9L411.5 252.3L438.8 240.2L470.0 229.1L504.7 222.5L540.6 222.8L574.6 229.8L605.3 241.8L632.8 256.3L658.9 271.5L684.6 287.3L709.4 304.6L730.3 324.5L743.3 347.1L745.9 371.2L738.2 395.0Z"/>
+<path class="contour" d="M750.4 395.0L740.8 418.3L736.0 441.6L735.6 466.9L735.2 495.1L728.5 524.7L710.2 552.0L678.7 572.8L637.1 584.2L591.0 586.0L546.2 580.9L505.9 573.2L470.0 566.9L436.0 563.6L401.4 562.3L365.3 560.2L329.2 554.5L295.5 543.7L266.1 528.3L240.5 510.1L216.6 490.7L191.7 470.4L165.4 448.4L140.4 423.4L122.7 395.0L118.5 364.7L131.7 335.7L161.2 311.4L201.6 293.7L245.0 282.1L284.5 273.7L317.0 264.7L343.8 252.1L369.1 235.7L397.5 218.2L431.4 203.5L470.0 195.3L510.2 195.2L549.1 202.1L585.1 213.3L619.1 226.2L652.6 239.4L686.2 253.7L718.1 270.5L744.4 291.4L761.0 316.2L765.9 343.2L760.7 370.0L750.4 395.0Z"/>
+<path class="contour" d="M773.0 395.0L780.3 421.7L791.4 451.3L799.4 484.2L796.3 518.2L776.8 548.9L740.8 572.0L693.0 585.0L641.0 588.7L591.4 586.6L547.2 583.5L507.8 582.7L470.0 585.0L431.1 588.2L390.5 588.9L350.0 584.5L311.8 574.2L277.1 559.4L244.5 542.4L211.3 524.8L175.4 506.2L137.8 485.0L103.4 459.2L79.9 428.6L74.1 395.0L89.0 362.2L121.4 333.9L163.8 312.1L206.7 295.6L243.2 281.2L271.3 265.1L294.0 245.0L317.2 222.0L346.1 199.4L382.6 181.8L425.2 172.4L470.0 171.5L513.8 177.3L555.6 186.2L596.1 195.9L637.0 205.9L678.0 217.8L716.3 233.9L747.5 255.8L767.5 282.7L775.5 312.3L774.9 341.6L772.1 369.0L773.0 395.0Z"/>
+<path class="contour" d="M826.1 395.0L849.8 427.7L865.9 464.4L865.3 502.1L843.5 536.0L802.2 561.7L748.7 577.2L692.2 584.3L639.7 587.2L593.7 590.3L552.5 596.3L512.2 604.6L470.0 612.2L425.6 615.5L380.9 612.3L338.2 603.1L297.6 590.3L257.1 576.4L213.7 562.6L166.3 547.4L117.8 528.0L75.1 502.0L47.2 469.1L40.8 431.9L57.2 395.0L90.8 362.4L131.8 335.8L170.1 313.8L199.3 292.8L219.6 269.4L236.2 242.1L256.4 213.0L285.6 186.2L325.1 166.2L371.8 155.4L421.3 153.1L470.0 156.2L517.1 161.1L563.8 166.1L611.3 171.9L658.9 181.1L702.7 196.7L738.1 219.7L761.7 248.6L774.4 280.1L781.2 310.7L789.3 339.1L804.1 366.2L826.1 395.0Z"/>
+<path class="contour k" d="M907.8 395.0L930.6 434.6L930.9 475.7L905.6 513.0L859.3 542.0L801.7 561.4L743.1 573.6L690.6 582.9L645.3 593.5L604.2 606.8L562.7 621.1L517.8 632.6L470.0 638.1L421.4 636.5L373.9 629.5L327.1 620.5L278.4 612.0L224.9 603.8L166.6 593.4L108.4 576.4L59.1 550.1L28.3 514.6L21.8 473.5L38.4 432.1L70.2 395.0L105.6 363.6L134.3 336.2L152.2 308.9L161.8 278.7L171.0 245.0L188.1 210.7L218.2 180.5L261.0 158.3L312.0 145.6L365.7 140.4L418.5 139.2L470.0 138.5L521.8 137.7L575.0 138.8L628.0 145.6L676.5 161.1L716.0 185.4L744.1 215.8L763.5 247.8L780.5 277.8L802.6 304.9L833.7 331.3L871.7 360.4L907.8 395.0Z"/>
+<path class="contour" d="M988.4 395.0L987.9 439.6L959.0 480.7L909.1 513.9L850.1 538.5L793.1 557.1L744.0 574.1L702.0 592.7L662.7 613.2L620.6 632.8L573.5 647.6L522.4 655.2L470.0 655.9L418.1 652.9L365.5 650.0L309.1 649.0L246.4 648.2L178.8 643.2L112.8 628.5L58.8 601.3L26.1 562.6L18.9 517.2L33.4 471.5L59.2 430.4L83.9 395.0L98.6 363.0L101.6 330.5L99.0 294.5L100.5 255.5L115.3 217.0L147.0 183.8L193.3 159.2L247.9 143.5L304.6 133.9L360.0 126.5L414.4 118.9L470.0 111.7L527.7 108.6L585.3 113.7L638.2 129.5L682.0 154.9L715.9 185.5L744.0 215.9L773.7 242.7L811.9 265.9L860.5 289.2L914.0 317.2L960.9 352.7L988.4 395.0Z"/>
+<path class="contour" d="M1031.9 395.0L1000.3 440.6L949.7 479.0L893.5 509.7L842.3 535.6L800.0 560.6L763.6 587.0L726.9 613.9L684.6 638.0L635.2 655.7L581.0 665.8L525.4 670.3L470.0 673.4L412.9 678.8L350.3 687.1L280.2 694.6L205.3 694.8L133.7 681.6L76.3 652.4L41.9 609.8L32.2 560.3L41.0 511.2L56.2 467.5L65.5 429.8L62.3 395.0L48.4 358.7L33.2 318.5L28.1 275.3L41.6 233.3L75.4 197.0L124.8 169.3L181.5 149.2L239.1 133.5L294.9 118.6L350.5 103.3L408.6 90.0L470.0 83.4L531.9 87.7L589.2 104.1L638.1 129.6L679.0 158.3L717.3 184.2L761.2 204.6L816.3 221.3L881.8 239.5L949.0 265.3L1004.2 301.4L1034.0 346.4L1031.9 395.0Z"/>
+<path class="contour" d="M1027.7 395.0L980.6 439.0L932.1 476.0L891.0 509.0L858.4 541.6L828.8 575.0L794.9 607.4L752.0 635.3L700.4 655.9L643.9 669.5L586.6 679.6L529.6 691.0L470.0 706.8L403.5 725.5L328.2 741.1L248.0 745.4L172.3 732.1L112.2 699.9L75.0 653.3L60.3 600.6L59.4 550.0L59.4 506.2L49.4 468.7L26.0 433.2L-5.2 395.0L-31.9 351.8L-42.1 305.3L-28.7 259.9L7.2 220.3L57.8 188.2L114.1 162.3L169.7 139.1L223.6 115.9L278.8 93.1L338.7 74.6L403.7 65.6L470.0 69.7L532.1 86.4L586.7 110.3L635.2 134.2L684.5 152.1L742.5 162.8L813.5 170.4L893.7 182.4L971.8 205.6L1032.4 242.7L1062.9 291.1L1059.4 344.3L1027.7 395.0Z"/>
+<path class="contour k" d="M1002.4 395.0L966.5 437.7L939.1 477.2L918.0 516.3L895.4 555.6L863.8 592.6L820.1 623.9L766.8 647.9L709.6 666.4L653.2 684.1L597.4 706.0L538.1 733.3L470.0 762.3L391.5 784.7L307.6 791.3L228.4 776.3L165.0 740.4L123.2 690.5L100.3 636.7L85.9 587.7L67.2 547.0L35.7 512.6L-8.4 478.8L-55.5 440.2L-91.7 395.0L-105.1 345.5L-91.4 296.6L-55.0 252.8L-5.8 215.4L46.4 182.5L96.9 151.0L146.7 119.5L200.7 90.0L262.5 67.5L331.6 57.2L402.8 61.4L470.0 76.9L530.1 96.5L586.0 112.0L645.3 118.3L715.9 116.6L800.2 113.7L892.0 119.1L977.6 140.4L1041.2 179.4L1071.9 232.0L1068.9 290.1L1040.9 345.9L1002.4 395.0Z"/>
+<path class="contour" d="M210.0 200.0L210.1 201.8L209.8 203.5L209.1 205.3L207.8 206.8L205.9 208.1L203.6 209.1L201.2 209.7L198.9 210.2L196.7 210.8L194.6 211.5L192.4 212.3L190.0 213.0L187.4 213.4L184.7 213.2L182.2 212.5L180.1 211.4L178.5 210.0L177.2 208.5L176.1 207.1L174.8 205.8L173.5 204.6L172.1 203.2L171.1 201.7L170.6 200.0L170.6 198.3L171.1 196.6L171.9 195.0L172.9 193.4L174.0 191.8L175.3 190.2L177.0 188.7L179.2 187.6L181.9 186.9L184.7 186.8L187.5 187.3L190.0 188.1L192.2 188.9L194.2 189.6L196.2 190.1L198.4 190.3L200.8 190.6L203.3 191.2L205.5 192.1L207.3 193.3L208.6 194.9L209.4 196.5L209.8 198.3L210.0 200.0Z"/>
+<path class="contour" d="M236.1 200.0L235.9 204.0L234.1 207.9L230.9 211.3L226.8 214.2L222.5 216.6L218.4 218.9L214.6 221.4L210.9 224.1L206.7 226.9L201.8 229.3L196.1 230.8L190.0 231.0L184.1 229.9L178.8 227.8L174.3 225.3L170.3 222.8L166.4 220.5L162.3 218.5L158.0 216.4L154.0 213.9L150.6 210.9L148.2 207.5L146.9 203.8L146.4 200.0L146.3 196.2L146.5 192.2L147.1 188.2L148.5 184.0L151.2 180.1L155.4 176.9L161.0 174.8L167.4 173.9L173.8 174.0L179.8 174.7L185.1 175.4L190.0 175.7L194.9 175.4L200.1 174.9L205.7 174.7L211.5 175.2L216.8 176.7L221.5 179.0L225.2 182.0L228.3 185.3L230.9 188.7L233.2 192.3L235.1 196.0L236.1 200.0Z"/>
+<path class="contour" d="M259.7 200.0L256.8 205.9L252.8 211.2L248.6 216.2L244.9 221.1L241.6 226.4L238.0 232.0L233.2 237.5L226.6 242.2L218.2 245.4L208.7 246.5L199.0 245.7L190.0 243.7L181.9 241.1L174.4 238.8L167.1 236.9L159.5 235.2L151.8 233.2L144.4 230.4L137.8 226.7L132.6 222.1L128.4 217.0L125.0 211.6L121.9 206.0L119.0 200.0L116.9 193.6L116.5 186.9L118.7 180.3L124.0 174.6L131.8 170.2L141.2 167.5L150.9 166.1L159.9 165.2L167.8 164.2L175.0 162.6L182.2 160.5L190.0 158.2L198.5 156.7L207.5 156.6L216.1 157.9L224.1 160.6L231.2 164.2L237.7 168.2L243.9 172.4L249.8 177.0L255.1 182.0L258.9 187.7L260.5 193.8L259.7 200.0Z"/>
+<path class="contour k" d="M276.9 200.0L275.6 207.5L275.0 215.2L274.7 223.4L273.2 232.0L269.3 240.5L261.9 247.9L251.3 253.2L238.6 256.1L225.2 256.7L212.5 255.9L200.8 254.9L190.0 254.1L179.4 253.9L168.5 253.6L157.3 252.6L146.5 250.3L136.4 246.5L127.4 241.7L119.3 236.2L111.4 230.3L103.3 223.9L95.6 216.9L89.1 208.9L85.4 200.0L85.9 190.9L90.9 182.3L99.8 175.1L110.9 169.5L122.2 165.3L132.4 161.6L141.3 157.7L149.3 153.1L157.7 148.0L167.2 143.4L178.2 140.0L190.0 138.6L202.0 139.2L213.6 141.4L224.5 144.5L235.1 147.9L245.7 151.6L256.0 156.0L265.4 161.5L272.8 168.1L277.4 175.9L279.0 184.1L278.4 192.2L276.9 200.0Z"/>
+<path class="contour" d="M304.4 200.0L309.3 210.5L311.8 221.8L309.9 233.1L302.8 243.4L290.7 251.5L275.6 257.0L259.4 260.3L244.0 262.3L229.8 264.1L216.6 266.2L203.6 268.6L190.0 270.6L175.9 271.3L161.8 270.2L148.1 267.4L135.1 263.4L122.2 258.9L108.9 254.0L95.1 248.5L81.5 241.8L69.7 233.2L61.8 222.9L59.4 211.5L62.8 200.0L70.8 189.5L81.1 180.6L91.5 172.8L100.3 165.5L107.6 157.9L114.5 149.7L122.5 141.3L132.7 133.9L145.4 128.2L159.8 125.0L175.0 124.0L190.0 124.5L204.7 125.7L219.3 127.2L234.0 129.2L248.6 132.3L262.2 137.2L273.7 144.2L282.2 152.8L287.8 162.4L291.6 172.0L295.0 181.2L299.3 190.4L304.4 200.0Z"/>
+<path class="contour" d="M347.1 200.0L348.4 213.9L342.6 227.3L330.5 238.8L314.6 248.0L297.7 255.1L281.5 261.0L266.8 266.7L252.9 272.6L238.7 278.3L223.4 283.0L207.0 285.9L190.0 286.8L173.0 286.0L156.1 284.3L138.8 282.4L120.4 280.4L101.0 277.3L81.6 272.2L64.5 264.2L51.9 253.2L45.6 239.9L45.5 225.8L50.1 212.3L56.7 200.0L62.7 188.8L67.0 178.0L70.0 166.9L73.6 155.2L79.7 143.6L89.6 133.1L103.4 124.7L119.7 118.9L137.3 115.1L154.9 112.7L172.4 110.8L190.0 109.2L208.1 108.4L226.4 109.5L244.0 113.1L259.6 119.6L272.7 128.1L283.5 137.7L293.2 147.2L303.5 156.3L315.2 165.4L327.9 175.4L339.4 186.9L347.1 200.0Z"/>
+<path class="contour" d="M374.2 200.0L364.3 215.3L350.4 228.7L335.6 240.2L321.6 250.7L308.8 260.8L296.1 270.7L282.1 280.0L266.0 287.8L248.1 293.5L229.0 297.1L209.6 299.5L190.0 301.6L169.5 303.9L147.4 306.1L123.6 306.8L99.5 304.5L77.4 297.8L59.9 286.7L48.6 272.4L43.1 256.5L41.6 241.0L41.3 226.6L39.9 213.2L36.8 200.0L33.2 186.2L31.7 171.7L34.7 157.1L43.2 143.5L56.8 131.9L73.8 122.5L92.2 115.0L110.8 108.6L129.4 102.5L148.6 97.0L168.8 92.8L190.0 91.3L211.1 93.1L230.9 98.2L248.8 105.4L265.2 113.2L281.5 120.5L299.2 127.2L319.0 134.0L339.6 142.4L358.2 153.5L371.6 167.6L377.1 183.6L374.2 200.0Z"/>
+<path class="contour" d="M717.3 110.0L717.1 111.2L717.0 112.4L716.9 113.8L716.6 115.2L715.8 116.5L714.3 117.7L712.2 118.6L709.7 119.0L707.0 119.1L704.5 119.0L702.2 118.8L700.0 118.7L697.9 118.7L695.7 118.6L693.5 118.5L691.3 118.1L689.3 117.5L687.5 116.7L685.9 115.8L684.3 114.9L682.7 113.9L681.2 112.7L679.9 111.4L679.1 110.0L679.2 108.5L680.2 107.1L682.0 106.0L684.2 105.1L686.5 104.4L688.5 103.8L690.3 103.2L691.9 102.4L693.6 101.6L695.5 100.9L697.6 100.3L700.0 100.1L702.4 100.2L704.7 100.6L706.9 101.0L709.0 101.6L711.1 102.2L713.2 102.9L715.0 103.8L716.5 104.9L717.4 106.1L717.8 107.4L717.6 108.7L717.3 110.0Z"/>
+<path class="contour" d="M741.3 110.0L743.1 113.1L744.0 116.3L743.3 119.7L740.7 122.7L736.4 125.0L730.9 126.6L725.1 127.6L719.5 128.2L714.4 128.7L709.6 129.3L704.9 130.0L700.0 130.6L694.9 130.8L689.8 130.5L684.9 129.6L680.2 128.5L675.5 127.2L670.7 125.8L665.7 124.2L660.8 122.2L656.5 119.7L653.7 116.7L652.8 113.3L654.1 110.0L657.0 106.9L660.7 104.3L664.4 102.1L667.6 99.9L670.3 97.7L672.7 95.3L675.6 92.9L679.3 90.7L683.9 89.1L689.1 88.1L694.6 87.8L700.0 88.0L705.3 88.3L710.6 88.8L715.9 89.4L721.2 90.3L726.1 91.7L730.2 93.7L733.3 96.2L735.3 99.0L736.7 101.8L737.9 104.5L739.5 107.2L741.3 110.0Z"/>
+<path class="contour" d="M773.3 110.0L774.0 115.2L771.2 120.3L765.6 124.6L758.2 128.1L750.3 130.8L742.7 133.0L735.9 135.2L729.4 137.4L722.7 139.5L715.6 141.3L707.9 142.4L700.0 142.7L692.1 142.4L684.2 141.8L676.1 141.1L667.5 140.3L658.4 139.2L649.4 137.2L641.4 134.2L635.5 130.0L632.6 125.0L632.5 119.7L634.7 114.6L637.7 110.0L640.6 105.8L642.6 101.7L644.0 97.5L645.6 93.1L648.5 88.7L653.1 84.8L659.5 81.6L667.2 79.4L675.4 78.0L683.6 77.1L691.8 76.4L700.0 75.7L708.4 75.5L717.0 75.9L725.2 77.2L732.5 79.7L738.6 82.9L743.6 86.5L748.2 90.1L753.0 93.5L758.5 97.0L764.4 100.7L769.8 105.1L773.3 110.0Z"/>
+<path class="contour k" d="M799.8 110.0L794.4 116.7L786.9 122.5L778.8 127.6L771.3 132.2L764.3 136.6L757.5 140.9L749.9 145.0L741.2 148.4L731.5 150.9L721.1 152.5L710.6 153.5L700.0 154.4L688.9 155.5L676.9 156.4L664.0 156.7L651.0 155.7L639.0 152.8L629.5 147.9L623.4 141.7L620.4 134.7L619.6 127.9L619.4 121.6L618.7 115.8L617.0 110.0L615.1 104.0L614.3 97.6L615.9 91.2L620.5 85.3L627.8 80.2L637.1 76.1L647.0 72.8L657.1 70.0L667.2 67.3L677.6 64.9L688.5 63.1L700.0 62.4L711.4 63.2L722.2 65.5L731.9 68.6L740.7 72.0L749.6 75.2L759.2 78.1L769.9 81.1L781.0 84.8L791.1 89.7L798.4 95.8L801.4 102.8L799.8 110.0Z"/>
+<path class="contour" d="M812.3 110.0L806.7 117.6L801.5 124.6L796.5 131.5L790.8 138.2L783.4 144.4L774.0 149.8L763.0 154.2L751.2 157.7L739.2 160.9L727.0 164.3L714.2 168.0L700.0 171.6L684.3 174.1L667.9 174.5L652.2 172.2L638.7 167.2L628.3 160.3L620.8 152.7L615.0 145.1L609.3 138.2L602.8 131.7L595.4 125.1L588.5 117.9L583.9 110.0L583.0 101.7L586.4 93.6L593.4 86.2L602.6 79.7L612.7 73.9L623.0 68.5L633.6 63.4L645.0 58.7L657.6 54.9L671.5 52.8L685.9 52.5L700.0 53.7L713.3 55.8L726.0 57.7L739.2 59.1L753.6 60.0L769.6 61.2L786.0 63.7L801.1 68.2L812.6 75.0L819.1 83.4L820.3 92.6L817.4 101.7L812.3 110.0Z"/>
+<path class="contour" d="M829.1 110.0L828.0 119.1L824.8 128.0L818.8 136.5L809.8 144.1L798.9 150.8L787.2 156.9L775.5 163.0L763.8 169.5L751.0 176.4L736.3 182.9L719.0 187.9L700.0 190.1L680.7 188.8L662.9 184.5L647.7 178.0L634.7 170.9L622.7 164.2L610.4 158.3L596.9 152.6L582.9 146.4L570.2 139.0L560.8 130.1L556.2 120.2L556.8 110.0L561.5 100.2L568.5 91.0L576.4 82.4L584.9 74.2L594.2 66.3L605.4 59.1L619.1 53.2L634.8 49.2L651.7 47.2L668.5 46.6L684.4 46.4L700.0 45.5L716.2 43.6L734.2 41.2L754.2 39.5L775.2 39.9L794.9 43.4L811.1 50.2L822.1 59.5L828.0 70.2L830.0 81.0L830.0 91.2L829.6 100.8L829.1 110.0Z"/>
+<path class="draw-c" pathLength="1" d="M537.2 395.0L536.6 400.7L534.4 406.3L531.2 411.6L527.4 416.7L522.9 421.5L517.4 426.0L510.7 429.7L502.7 432.1L494.1 433.1L485.5 432.8L477.4 432.0L470.0 431.2L462.8 430.9L455.2 431.1L446.9 431.4L438.2 431.0L429.8 429.3L422.7 426.0L417.6 421.3L414.7 415.9L413.5 410.3L412.9 405.0L412.3 400.0L411.3 395.0L410.3 389.9L409.9 384.5L411.1 379.1L414.2 373.9L418.9 369.4L424.8 365.5L431.3 362.0L437.9 358.7L445.0 355.5L452.7 352.7L461.1 350.8L470.0 350.3L478.7 351.7L486.5 354.8L492.7 359.1L497.7 363.7L502.0 367.8L506.6 371.1L512.1 373.9L518.7 376.6L525.5 380.0L531.5 384.2L535.5 389.4L537.2 395.0Z"/>
+<path class="draw-c" pathLength="1" d="M572.3 395.0L570.7 403.7L568.0 412.2L564.4 420.6L559.5 428.8L552.3 436.3L542.6 442.5L530.7 446.7L517.7 449.0L504.6 449.7L492.5 449.9L481.2 450.5L470.0 452.0L458.1 454.2L445.0 455.9L431.3 456.0L418.3 453.6L407.3 448.4L399.3 441.2L394.2 433.1L390.8 424.9L387.9 417.2L384.4 410.0L380.3 402.7L376.5 395.0L374.4 386.8L375.0 378.4L378.6 370.2L384.6 362.8L392.1 355.9L400.2 349.4L408.8 342.9L418.4 336.6L429.5 331.1L442.3 327.4L456.2 326.4L470.0 328.5L482.5 333.1L492.9 339.1L501.6 345.1L509.7 350.0L518.6 353.6L529.0 356.4L540.6 359.6L552.2 364.0L562.0 370.1L568.7 377.7L572.0 386.2L572.3 395.0Z"/>
+<path class="draw-c" pathLength="1" d="M642.6 395.0L643.9 410.0L640.9 424.9L632.2 438.9L617.8 450.8L599.5 460.0L579.8 466.8L561.0 472.5L544.0 478.8L528.0 486.6L511.2 495.6L492.0 504.2L470.0 510.0L446.6 511.0L424.3 506.6L405.0 497.7L389.5 486.1L377.1 474.2L365.6 463.3L353.3 453.5L339.8 444.1L326.2 434.0L314.5 422.2L306.9 409.0L304.2 395.0L305.6 380.8L309.5 366.9L314.4 352.9L320.2 338.5L327.9 323.7L339.4 309.6L356.0 297.9L377.6 290.3L402.3 288.1L427.3 290.8L450.2 296.5L470.0 302.9L487.6 307.5L505.0 309.5L524.1 309.6L545.3 309.7L567.5 311.9L588.5 317.5L606.0 326.8L619.0 338.8L627.8 352.3L634.0 366.3L638.9 380.5L642.6 395.0Z"/>
+          </g>
+          <g class="peak" transform="translate(470 400)" aria-hidden="true">
+            <path d="M-46 30 L0 -38 L46 30"/>
+            <path d="M-14 -17 L0 -38 L14 -17 L6 -12 L0 -19 L-7 -12 Z" style="fill:rgba(23,20,15,.12);stroke:none"/>
+            <text x="0" y="56" text-anchor="middle">PIKES PEAK</text>
+          </g>
+          <g transform="translate(748 548)" opacity=".55" aria-hidden="true"><circle r="18" fill="none" stroke="rgba(23,20,15,.35)"/><path d="M0 -14 L4 0 L0 4 L-4 0Z" fill="#A13D24"/><text y="-24" text-anchor="middle" style="font:700 11px Archivo,sans-serif;fill:#17140F">N</text></g>
+          <g class="pin" data-t="cs" transform="translate(680 290)" role="button" tabindex="0" aria-pressed="false" aria-label="Colorado Springs, 2 tours"><path class="ring" pathLength="1" d="M41.9 0.0L40.5 5.4L38.4 10.5L35.6 15.4L31.3 19.7L25.5 22.8L18.9 24.5L12.3 25.4L6.2 26.4L0.0 28.2L-7.1 30.0L-14.9 30.8L-22.5 29.3L-28.4 25.4L-32.0 20.1L-33.8 14.6L-35.2 9.6L-36.7 4.9L-38.1 0.0L-38.3 -5.1L-36.7 -10.0L-33.7 -14.6L-30.0 -18.9L-25.9 -23.2L-21.1 -27.5L-15.0 -31.0L-7.7 -32.7L-0.0 -31.8L6.8 -29.0L12.4 -25.6L17.5 -22.7L23.0 -20.6L29.3 -18.5L35.5 -15.4L40.0 -10.9L42.1 -5.6L41.9 -0.0Z"/><circle class="hit" r="44"/><circle class="o" r="15"/><circle class="c" r="5"/><text class="lab" x="-26" y="-22" text-anchor="end">Colorado Springs</text><text class="cnt" x="0" y="54" text-anchor="middle">2 tours</text></g>
+          <g class="pin" data-t="fl" transform="translate(300 300)" role="button" tabindex="0" aria-pressed="false" aria-label="Florissant, 1 tour"><path class="ring" pathLength="1" d="M40.9 0.0L40.5 5.4L38.6 10.5L34.7 15.0L29.3 18.4L23.3 20.9L17.8 23.1L12.6 26.0L6.9 29.4L0.0 32.3L-7.8 33.2L-15.3 31.4L-21.2 27.6L-25.5 22.8L-28.9 18.2L-32.3 14.0L-35.6 9.7L-38.2 5.0L-39.1 0.0L-38.3 -5.1L-36.6 -10.0L-34.5 -15.0L-32.0 -20.1L-28.1 -25.1L-22.2 -28.8L-14.7 -30.4L-7.0 -29.7L-0.0 -27.7L6.1 -25.9L12.1 -24.9L18.8 -24.4L25.9 -23.2L32.4 -20.4L37.0 -16.0L39.6 -10.8L40.6 -5.4L40.9 -0.0Z"/><circle class="hit" r="44"/><circle class="o" r="15"/><circle class="c" r="5"/><text class="lab" x="0" y="50" text-anchor="middle">Florissant</text><text class="cnt" x="0" y="72" text-anchor="middle">1 tour</text></g>
+          <g class="pin" data-t="lg" transform="translate(150 430)" role="button" tabindex="0" aria-pressed="false" aria-label="Lake George, 2 tours"><path class="ring" pathLength="1" d="M41.2 0.0L39.9 5.3L36.4 9.9L31.8 13.8L27.3 17.2L23.4 20.9L19.5 25.3L14.4 29.8L7.7 32.9L0.0 33.7L-7.5 31.8L-13.8 28.5L-19.1 24.8L-24.0 21.4L-28.9 18.2L-33.4 14.5L-36.7 10.0L-38.3 5.1L-38.8 0.0L-38.9 -5.1L-38.7 -10.6L-37.5 -16.2L-34.0 -21.4L-28.1 -25.1L-20.5 -26.7L-12.9 -26.6L-6.1 -26.1L-0.0 -26.3L6.4 -27.2L13.6 -27.9L20.9 -27.2L27.5 -24.5L32.4 -20.4L35.9 -15.5L38.5 -10.5L40.5 -5.4L41.2 -0.0Z"/><circle class="hit" r="44"/><circle class="o" r="15"/><circle class="c" r="5"/><text class="lab" x="0" y="-30" text-anchor="middle">Lake George</text><text class="cnt" x="0" y="54" text-anchor="middle">2 tours</text></g>
+        </svg>
+        <p class="plate-meta">Illustrated tour areas · not to scale.</p>
+      </div>
+      <div class="side">
+        <div class="towns" role="group" aria-label="Choose a town">
+          <div class="tg">
+            <button class="town" type="button" data-t="cs" aria-pressed="false" aria-expanded="false" aria-controls="res-cs"><span><b>Colorado Springs</b><small>2 tours · Tours 1 and 5</small></span><span class="dot" aria-hidden="true"></span></button>
+            <div class="res" id="res-cs"><ul><li>Petrified Giants Discovery Tour<span>2 hr 30 min · Walking</span></li><li>Giants in Plain Sight<span>4 hr 30 min · Walking and shuttle</span></li></ul><a class="btn" href="#tours" data-go="cs">See tours in Colorado Springs <span aria-hidden="true">→</span></a></div>
+          </div>
+          <div class="tg">
+            <button class="town" type="button" data-t="lg" aria-pressed="false" aria-expanded="false" aria-controls="res-lg"><span><b>Lake George</b><small>2 tours · Tours 2 and 4</small></span><span class="dot" aria-hidden="true"></span></button>
+            <div class="res" id="res-lg"><ul><li>The Ancient Giants Awakening<span>4 hr 30 min · Shuttle, with photo stops</span></li><li>The Giants of Land and Sea<span>3 hr 30 min · Shuttle, some walking</span></li></ul><a class="btn" href="#tours" data-go="lg">See tours in Lake George <span aria-hidden="true">→</span></a></div>
+          </div>
+          <div class="tg">
+            <button class="town" type="button" data-t="fl" aria-pressed="false" aria-expanded="false" aria-controls="res-fl"><span><b>Florissant</b><small>1 tour · Tour 3</small></span><span class="dot" aria-hidden="true"></span></button>
+            <div class="res" id="res-fl"><ul><li>Realm of the Petrified Titans<span>3 hr 30 min</span></li></ul><a class="btn" href="#tours" data-go="fl">See tours in Florissant <span aria-hidden="true">→</span></a></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 3. TOURS -->
+<section class="tours" id="tours" aria-labelledby="toursH">
+  <div class="wrap">
+    <div class="tours-head">
+      <div>
+        <h2 class="poster h2" id="toursH"><span class="b">Pick a tour.</span><span class="it">Then pick a date.</span></h2>
+        <p class="sub">Compare the town, how long it takes and how you’ll get around.</p>
+      </div>
+      <div class="filters" role="group" aria-label="Filter tours by town">
+        <button type="button" data-f="all" aria-pressed="true">All five</button>
+        <button type="button" data-f="cs" aria-pressed="false">Colorado Springs</button>
+        <button type="button" data-f="lg" aria-pressed="false">Lake George</button>
+        <button type="button" data-f="fl" aria-pressed="false">Florissant</button>
+      </div>
+    </div>
+    <p class="count" id="count" role="status" aria-live="polite">Showing all 5 tours</p>
+    <ul class="tlist" id="tlist">
+      <li class="tour" data-town="cs">
+        <div class="trow">
+          <img class="thumb" src="img/tour1.webp" alt="" width="320" height="426" loading="lazy" decoding="async">
+          <div><p class="tno">Tour 1 · Colorado Springs</p><h3 class="tname">Petrified Giants Discovery Tour</h3><p class="tmeta">2 hr 30 min<span class="m"> · Walking</span></p></div>
+          <p class="tmode">Walking</p>
+          <div class="tbuy"><p class="price">$115<small>adult</small></p><a class="see" href="https://www.petrifiedgiants.com/booking-calendar/petrified-giants-guided-tours-colorado-trees" aria-label="See dates for Tour 1, Petrified Giants Discovery Tour">See dates</a></div>
+        </div>
+        <details class="tmore"><summary>Schedules and other prices</summary><dl><dt>Runs</dt><dd>Mon, Wed, Sat · 9:00 AM</dd><dt>Seniors 65+ &amp; vets</dt><dd>$105</dd><dt>Kids 12 and under</dt><dd>$80</dd></dl></details>
+      </li>
+      <li class="tour" data-town="lg">
+        <div class="trow">
+          <img class="thumb" src="img/tour2.webp" alt="" width="320" height="319" loading="lazy" decoding="async">
+          <div><p class="tno">Tour 2 · Lake George</p><h3 class="tname">The Ancient Giants Awakening</h3><p class="tmeta">4 hr 30 min<span class="m"> · Shuttle, with photo stops</span></p></div>
+          <p class="tmode">Shuttle, with photo stops</p>
+          <div class="tbuy"><p class="price">$205<small>adult</small></p><a class="see" href="https://www.petrifiedgiants.com/booking-calendar/tour-2-the-ancient-giants-awakening" aria-label="See dates for Tour 2, The Ancient Giants Awakening">See dates</a></div>
+        </div>
+        <details class="tmore"><summary>Schedules and other prices</summary><dl><dt>Runs</dt><dd>Mon, Wed, Sat · 1:30 PM</dd><dt>Seniors 65+ &amp; vets</dt><dd>$195</dd><dt>Kids 12 and under</dt><dd>$145</dd></dl></details>
+      </li>
+      <li class="tour" data-town="fl">
+        <div class="trow">
+          <img class="thumb" src="img/tour3.webp" alt="" width="320" height="426" loading="lazy" decoding="async">
+          <div><p class="tno">Tour 3 · Florissant</p><h3 class="tname">Realm of the Petrified Titans</h3><p class="tmeta">3 hr 30 min</p></div>
+          <p class="tmode"></p>
+          <div class="tbuy"><p class="price">$160<small>adult</small></p><a class="see" href="https://www.petrifiedgiants.com/booking-calendar/tour-3-realm-of-the-petrified-titans" aria-label="See dates for Tour 3, Realm of the Petrified Titans">See dates</a></div>
+        </div>
+        <details class="tmore"><summary>Schedules and other prices</summary><dl><dt>Runs</dt><dd>Tue, Thu, Sun · 8:00 AM</dd><dt>Seniors 65+ &amp; vets</dt><dd>$145</dd><dt>Kids 12 and under</dt><dd>$115</dd></dl></details>
+      </li>
+      <li class="tour" data-town="lg">
+        <div class="trow">
+          <img class="thumb" src="img/tour4.webp" alt="" width="320" height="240" loading="lazy" decoding="async">
+          <div><p class="tno">Tour 4 · Lake George</p><h3 class="tname">The Giants of Land and Sea</h3><p class="tmeta">3 hr 30 min<span class="m"> · Shuttle, some walking</span></p></div>
+          <p class="tmode">Shuttle, some walking</p>
+          <div class="tbuy"><p class="price">$160<small>adult</small></p><a class="see" href="https://www.petrifiedgiants.com/booking-calendar/tour-4-the-giants-of-land-and-sea-tour" aria-label="See dates for Tour 4, The Giants of Land and Sea">See dates</a></div>
+        </div>
+        <details class="tmore"><summary>Schedules and other prices</summary><dl><dt>Runs</dt><dd>Tue, Thu, Sun · 1:00 PM</dd><dt>Seniors 65+ &amp; vets</dt><dd>$145</dd><dt>Kids 12 and under</dt><dd>$115</dd></dl></details>
+      </li>
+      <li class="tour" data-town="cs">
+        <div class="trow">
+          <img class="thumb" src="img/tour5.webp" alt="" width="320" height="313" loading="lazy" decoding="async">
+          <div><p class="tno">Tour 5 · Colorado Springs</p><h3 class="tname">Giants in Plain Sight</h3><p class="tmeta">4 hr 30 min<span class="m"> · Walking and shuttle</span></p></div>
+          <p class="tmode">Walking and shuttle</p>
+          <div class="tbuy"><p class="price">$205<small>adult</small></p><a class="see" href="https://www.petrifiedgiants.com/booking-calendar/tour-5-giants-in-plain-sight" aria-label="See dates for Tour 5, Giants in Plain Sight">See dates</a></div>
+        </div>
+        <details class="tmore"><summary>Schedules and other prices</summary><dl><dt>Runs</dt><dd>Fridays · 9:00 AM</dd><dt>Seniors 65+ &amp; vets</dt><dd>$195</dd><dt>Kids 12 and under</dt><dd>$145</dd></dl></details>
+      </li>
+    
+    </ul>
+    <p class="tfoot">Adults are 13 and up. Prices are per person, before tax. Times are Mountain Time and can change with weather. Live dates and seats are on each tour’s calendar.</p>
+  </div>
+</section>
+
+<!-- 4. LANDSCAPE BREAK -->
+<figure class="land" id="land">
+  <picture>
+    <source media="(min-width:761px)" srcset="img/ridge-1200.webp 1200w, img/ridge-2400.webp 2400w" sizes="100vw">
+    <img src="img/ridge-1200.webp" srcset="img/ridge-1200.webp 1200w, img/ridge-2400.webp 2400w" sizes="100vw" width="2400" height="976" alt="Red sandstone rock formations with a natural arch against a blue sky" loading="lazy" decoding="async">
+  </picture>
+  <figcaption>Colorado rock formations</figcaption>
+</figure>
+
+<section class="chad" id="chad" aria-labelledby="chadH">
+  <div class="wrap grid">
+    <h2 class="poster h2" id="chadH">Meet Chad.</h2>
+    <div>
+      <p>Chad leads the tours and points out the shapes he sees in Colorado’s rocks. You might know him as @veilbreaker_1.</p>
+      <a class="tlink" href="https://www.tiktok.com/@veilbreaker_1" rel="noopener">Watch Chad on TikTok →</a>
+    </div>
+  </div>
+</section>
+
+<section class="said" aria-label="What a guest said">
+  <div class="wrap grid">
+    <figure>
+      <blockquote cite="https://www.getyourguide.com/en-gb/colorado-springs-l1181/colorado-springs-petrified-giants-tour-t1362359/">Worth your time to get out and let Chad blow your minds away! […] But Chad went above and beyond to bring it all “back to life”.</blockquote>
+      <figcaption class="src">Sarah, United States · Verified booking, September 25, 2026 · <a href="https://www.getyourguide.com/en-gb/colorado-springs-l1181/colorado-springs-petrified-giants-tour-t1362359/" rel="noopener">GetYourGuide</a></figcaption>
+    </figure>
+  </div>
+</section>
+
+<!-- 5. KNOW BEFORE YOU GO -->
+<section class="know" id="know" aria-labelledby="knowH">
+  <div class="wrap grid">
+    <div>
+      <h2 class="poster h2" id="knowH">Know before you&nbsp;go</h2>
+      <a class="tlink" href="https://www.petrifiedgiants.com/general-5" rel="noopener">Read the FAQ →</a>
+    </div>
+    <ol>
+      <li><span>01</span><p><b>Walking or shuttle.</b> Check how each tour gets around in the list above before you pick a trip.</p></li>
+      <li><span>02</span><p><b>What to bring.</b> A light to medium jacket, layers, sun protection, water and any medication you need. Wear tennis shoes or boots, not sandals.</p></li>
+      <li><span>03</span><p><b>Weather and booking.</b> Colorado weather changes fast. Check the forecast the day before, and read the weather and cancellation policies in the FAQ.</p></li>
+    </ol>
+  </div>
+</section>
+
+<section class="close" aria-labelledby="closeH">
+  <div class="wrap">
+    <div><h2 class="poster h2" id="closeH">See what you&nbsp;spot.</h2><p>Five guided tours across three Colorado towns.</p></div>
+    <a class="btn" href="#tours" data-all>Compare the five tours <span aria-hidden="true">→</span></a>
+  </div>
+</section>
+</main>
+
+<footer class="ftr">
+  <div class="wrap">
+    <div class="grid">
+      <div>
+        <a class="brand" href="#top" aria-label="Petrified Giants Touring Company, back to top"><svg class="pgm" viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><circle cx="50" cy="50" r="46"/><path d="M63 7.5 L54 12 L49 21 L48 29 L44 34 L46 38 L38 49 L43 52 L41 56 L44 58 L41 62 L45 66 L43 72 L50 76 L54 84 L53 95.5"/><path d="M54 84 L66 79 L77 83 L90 70"/><path d="M53 30 L58 33"/></svg><span><b>Petrified Giants</b><small>Touring Company</small></span></a>
+      </div>
+      <div><h3>Contact</h3><ul><li><a href="tel:+17196547383">719-654-7383</a></li><li><a href="mailto:tours@petrifiedgiants.com">tours@petrifiedgiants.com</a></li></ul></div>
+      <div><h3>Follow</h3><ul><li><a href="https://www.tiktok.com/@veilbreaker_1" rel="noopener">TikTok</a></li><li><a href="https://www.youtube.com/@PetrifiedGiantsTours" rel="noopener">YouTube</a></li></ul></div>
+      <div><h3>Info</h3><ul><li><a href="https://www.petrifiedgiants.com/general-5" rel="noopener">FAQ</a></li><li><a href="https://www.petrifiedgiants.com/disclaimer" rel="noopener">Disclaimer</a></li><li><a href="https://www.petrifiedgiants.com/privacy-policy" rel="noopener">Privacy policy</a></li></ul></div>
+    </div>
+    <p class="fine">© 2026 YHWH’s Petrified Giants Touring Company LLC. Guided tours in Colorado Springs and the surrounding area.</p>
+    <p class="fine">Homepage design concept by Cinder Revenue Company. Not the official site. Every tour links to the real booking calendar on petrifiedgiants.com.</p>
+  </div>
+</footer>
+
+<script>
+(()=>{
+const $=(s,c=document)=>c.querySelector(s),$$=(s,c=document)=>[...c.querySelectorAll(s)];
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const isDesk=()=>matchMedia('(min-width:761px)').matches;
+
+/* menu */
+const mb=$('#menuBtn'),sheet=$('#sheet');
+const setMenu=o=>{sheet.hidden=!o;mb.setAttribute('aria-expanded',String(o));mb.setAttribute('aria-label',o?'Close menu':'Open menu');};
+mb.addEventListener('click',()=>setMenu(sheet.hidden));
+$$('a',sheet).forEach(a=>a.addEventListener('click',()=>setMenu(false)));
+addEventListener('keydown',e=>{if(e.key==='Escape'&&!sheet.hidden){setMenu(false);mb.focus();}});
+
+/* cover: crop settles from 1.04 to 1 and drifts up as you start scrolling */
+const heroImg=$('#heroImg'),hero=$('#hero');
+if(reduce){heroImg.style.setProperty('--hs',1);}
+else{
+  let tick=false;
+  const upd=()=>{tick=false;const h=hero.offsetHeight||1;const p=Math.min(1,Math.max(0,scrollY/(h*.6)));
+    heroImg.style.setProperty('--hs',(1.04-.04*p).toFixed(4));heroImg.style.setProperty('--hy',(-(isDesk()?36:20)*p).toFixed(2)+'px');};
+  addEventListener('scroll',()=>{if(!tick){tick=true;requestAnimationFrame(upd);}},{passive:true});upd();
+}
+
+/* tour filter (shared by the map and the list) */
+const tours=$$('#tlist .tour'),count=$('#count'),fBtns=$$('.filters button');
+const names={cs:'Colorado Springs',lg:'Lake George',fl:'Florissant'};
+function filterTo(f){
+  fBtns.forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.f===f)));
+  let n=0;tours.forEach(t=>{const show=f==='all'||t.dataset.town===f;t.hidden=!show;if(show)n++;});
+  count.textContent=f==='all'?'Showing all 5 tours':`Showing ${n} tour${n===1?'':'s'} in ${names[f]}`;
+}
+fBtns.forEach(b=>b.addEventListener('click',()=>{filterTo(b.dataset.f);selectTown(b.dataset.f==='all'?null:b.dataset.f,false);}));
+$$('[data-all]').forEach(a=>a.addEventListener('click',()=>{filterTo('all');selectTown(null,false);}));
+
+/* map: pick a town. Result opens under that town's row; nothing scrolls, focus stays put */
+const pins=$$('.pin'),rows=$$('.town');
+function selectTown(t,fromMap=true){
+  pins.forEach(p=>{const on=p.dataset.t===t;p.classList.toggle('on',on);p.setAttribute('aria-pressed',String(on));});
+  rows.forEach(r=>{const on=r.dataset.t===t;r.setAttribute('aria-pressed',String(on));r.setAttribute('aria-expanded',String(on));$('#res-'+r.dataset.t).classList.toggle('open',on);});
+  if(fromMap)filterTo(t||'all');
+}
+pins.forEach(p=>{p.addEventListener('click',()=>selectTown(p.dataset.t));p.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();selectTown(p.dataset.t);}});});
+rows.forEach(r=>r.addEventListener('click',()=>selectTown(r.getAttribute('aria-pressed')==='true'?null:r.dataset.t)));
+$$('.res .btn').forEach(a=>a.addEventListener('click',()=>filterTo(a.dataset.go)));
+
+/* map opening: once per visit, when the plate reaches the lower part of the viewport */
+const plate=$('#plate');
+const open=()=>{plate.classList.add('go');plate.classList.remove('pre');};
+if(reduce||!('IntersectionObserver' in window)){open();}
+else{const io=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting)){open();io.disconnect();}},{rootMargin:'0px 0px -18% 0px'});io.observe(plate);}
+
+/* landscape caption: 280ms fade as it enters */
+const land=$('#land');
+if('IntersectionObserver' in window){const io2=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting)){land.classList.add('seen');io2.disconnect();}},{threshold:.35});io2.observe(land);}else land.classList.add('seen');
+})();
+</script>
+</body>
+</html>
