@@ -25,22 +25,18 @@
   const summary = document.getElementById('cake-summary');
   const copyStatus = document.getElementById('copy-status');
   const copyBtn = document.getElementById('cake-copy');
-  let selected=-1, myIdea=true, summaryText='', closing=false, closeTimer;
+  let selected=-1, myIdea=true, summaryText='', closing=false, closeTimer, returnFocus=opener;
   const reduce=matchMedia('(prefers-reduced-motion: reduce)');
-  function updateSelection(index){
-    selected=selected===index?-1:index;
-    applySelection();
-  }
   function applySelection(){
     options.forEach((button,i)=>{
-      button.setAttribute('aria-pressed',String(i===selected));
+      button.toggleAttribute('data-picked',i===selected);
       button.querySelector('.cake-option-status').textContent=i===selected?'✓':'+';
     });
     name.hidden=selected<0;
     name.textContent=selected<0?'':'Inspired by: '+styles[selected].name;
     announcement.textContent=selected<0?'No reference selected.':styles[selected].name+' selected.';
   }
-  options.forEach((button,i)=>{button.addEventListener('click',()=>updateSelection(i));button.addEventListener('keydown',e=>{
+  options.forEach((button,i)=>{button.addEventListener('click',()=>{selected=i;applySelection();openInquiry(button);});button.addEventListener('keydown',e=>{
     let next;
     if(e.key==='ArrowRight'||e.key==='ArrowDown')next=(i+1)%options.length;
     else if(e.key==='ArrowLeft'||e.key==='ArrowUp')next=(i+options.length-1)%options.length;
@@ -80,9 +76,8 @@
   }
   /* The chosen photo travels into its thumbnail. The clone is the whole picture, laid exactly over
      the gallery crop, then clipped and scaled to the thumbnail's crop, so neither end jumps. */
-  function flyReference(photo){
-    const box=photo.parentElement.getBoundingClientRect();
-    if(reduce.matches||innerWidth<801||box.width<40||box.bottom<0||box.top>innerHeight)return;
+  function flyReference(photo,box){
+    if(reduce.matches||innerWidth<801||!photo.naturalWidth||!box||box.width<40||box.bottom<0||box.top>innerHeight)return;
     clearFlight();
     const thumb=img.getBoundingClientRect(),panelRect=panel.getBoundingClientRect();
     const tx=thumb.left-(panelRect.left-(innerWidth-panel.offsetWidth)),ty=thumb.top;
@@ -96,15 +91,18 @@
     flightAnimation=flight.animate([
       {transform:'none',clipPath:`inset(${oy}px ${W-box.width-ox}px ${H-box.height-oy}px ${ox}px)`},
       {transform:`translate(${tx-cx*s-(box.left-ox)}px,${ty-cy*s-(box.top-oy)}px) scale(${s})`,clipPath:`inset(${cy}px ${cx}px ${cy}px ${cx}px)`}
-    ],{duration:580,easing:'cubic-bezier(.5,0,.12,1)',fill:'both'});
+    ],{duration:620,easing:'cubic-bezier(.5,0,.12,1)',fill:'both'});
     flightAnimation.finished.then(clearFlight).catch(()=>{});
   }
-  opener.addEventListener('click',()=>{
+  function openInquiry(trigger){
+    if(dialog.open||closing)return;returnFocus=trigger||opener;
     const source=selected>=0?options[selected].querySelector('.cake-image img'):null;
+    const box=source?.parentElement.getBoundingClientRect();
     myIdea=selected<0;reference();date.min=todayJackson();dialog.classList.remove('is-closing');closing=false;dialog.showModal();formView();
     if(!reduce.matches)dialog.querySelectorAll('#cake-dialog-title,#cake-dialog-description,#cake-form').forEach((el,i)=>el.animate([{opacity:0,transform:'translateY(9px)'},{opacity:1,transform:'translateY(0)'}],{duration:240,delay:80+i*35,easing:'cubic-bezier(.23,1,.32,1)'}));
-    if(source)flyReference(source);
-  });
+    if(source)flyReference(source,box);
+  }
+  opener.addEventListener('click',()=>openInquiry(opener));
   function closeSheet(){
     if(closing||!dialog.open)return;
     if(reduce.matches){dialog.close();return;}
@@ -115,7 +113,7 @@
   }
   dialog.querySelector('.dialog-close').addEventListener('click',closeSheet);
   dialog.addEventListener('cancel',e=>{e.preventDefault();closeSheet()});
-  dialog.addEventListener('close',()=>{clearFlight();clearTimeout(closeTimer);closing=false;dialog.classList.remove('is-closing');opener.focus({preventScroll:true})});
+  dialog.addEventListener('close',()=>{clearFlight();clearTimeout(closeTimer);closing=false;dialog.classList.remove('is-closing');returnFocus.focus({preventScroll:true})});
   dialog.addEventListener('click',e=>{if(e.target===dialog)closeSheet()});
   own.addEventListener('click',()=>{clearFlight();myIdea=!myIdea;reference()});
   date.addEventListener('input',()=>date.setCustomValidity(''));

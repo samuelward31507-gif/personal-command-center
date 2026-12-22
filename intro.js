@@ -17,7 +17,7 @@
     done=true;
     html.classList.remove('intro-pending','intro-run');
     anims.forEach(a=>a.cancel());
-    if(!capture)try{sessionStorage.setItem('triunfo-campaign-v32','1')}catch(e){}
+    if(!capture)try{sessionStorage.setItem('triunfo-campaign-v34','1')}catch(e){}
     window.removeEventListener('pointerdown',stop,{capture:true});
     window.removeEventListener('keydown',stop,{capture:true});
     document.removeEventListener('focusin',stop,{capture:true});
