@@ -39,7 +39,7 @@
 .pk.mid{box-shadow:0 0 0 1.5px var(--ink),0 24px 50px -24px rgba(23,24,26,.35)}
 .pk-n{display:flex;align-items:center;justify-content:space-between;gap:10px}
 .pk-n b{font:600 15px/1 var(--sans);letter-spacing:-.01em}
-.pk-n em{font:500 12px/1 var(--sans);font-style:normal;color:var(--t3)}
+.pk-n em{font:500 13px/1 var(--sans);font-style:normal;color:var(--t3)}
 .pk-p{margin-top:22px;display:flex;align-items:baseline;gap:8px}
 .pk-p strong{font:600 clamp(40px,3.4vw,52px)/1 var(--sans);letter-spacing:-.045em}
 .pk-p span{font:500 13px/1.2 var(--sans);color:var(--t3)}
@@ -49,7 +49,7 @@
 .pk-l li{position:relative;padding-left:26px;font-size:14.5px;line-height:1.45;color:var(--ink)}
 .pk-l li::before{content:"";position:absolute;left:0;top:3px;width:16px;height:16px;border-radius:50%;background:var(--tint) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4.5 8.2l2.2 2.2 4.8-4.9' fill='none' stroke='%23266df0' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/16px no-repeat}
 .pk-l li.all{font-weight:560;padding-left:0}.pk-l li.all::before{display:none}
-.pk-l li small{display:block;color:var(--t3);font-size:12.5px;margin-top:2px}
+.pk-l li small{display:block;color:var(--t3);font-size:13px;margin-top:2px}
 .pk .btn{margin-top:auto;width:100%}
 .pk-sp{flex:1;min-height:24px}
 .pk-m{margin-top:14px;font:500 12.5px/1.4 var(--sans);color:var(--t3);text-align:center}
@@ -75,9 +75,13 @@
 .mo>div:first-child{border-top:0}
 @media (min-width:900px){.mo>div{border-top:0;border-left:1px solid var(--line)}.mo>div:first-child{border-left:0}}
 .mo h3{font:600 17px/1.2 var(--sans);letter-spacing:-.015em;display:flex;justify-content:space-between;align-items:center;gap:10px}
-.mo h3 span{font:500 12px/1 var(--sans);color:var(--t3);padding:5px 8px;border-radius:6px;background:var(--panel)}
+.mo h3 span{font:500 13px/1 var(--sans);color:var(--t3);padding:5px 8px;border-radius:6px;background:var(--panel)}
 .mo p.d{margin-top:8px;color:var(--t2);font-size:14px;line-height:1.5}
-.mo .pk-l{margin-top:18px}
+.mo .pk-l{margin-top:12px}
+.mo-c{margin-top:20px;padding-top:18px;border-top:1px solid var(--line);font-size:15px;line-height:1.3;color:var(--t2)}
+.mo-c b{display:block;font:600 28px/1.15 var(--sans);letter-spacing:-.035em;color:var(--ink)}
+.mo-all{margin-top:22px;font-size:14.5px;font-weight:560;color:var(--ink)}
+.mo-g{margin-top:24px;font-size:13px;color:var(--t2)}
 /* pairing rail */
 .pair{margin-top:18px;display:grid;gap:10px}
 @media (min-width:900px){.pair{grid-template-columns:repeat(3,1fr)}}
@@ -95,6 +99,7 @@
 .sec{padding:clamp(56px,7vw,110px) 0 0}
 .pr-note b{color:var(--ink);font-weight:600}
 .pr-note{margin-top:14px;font-size:13px;color:var(--t3)}
+.sec>.w{border-left:0;border-right:0}
 </style>
 <script>document.documentElement.classList.add("js")</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://www.cinderrevenue.com/#org","name":"Cinder Revenue Company","url":"https://www.cinderrevenue.com/","logo":"https://www.cinderrevenue.com/assets/favicon.svg","areaServed":"US"},{"@type":"Service","@id":"https://www.cinderrevenue.com/sites#service","name":"Custom websites for small businesses","serviceType":"Website design and build","provider":{"@id":"https://www.cinderrevenue.com/#org"},"areaServed":"US","url":"https://www.cinderrevenue.com/sites","offers":[{"@type":"Offer","name":"Launch","price":"1000","priceCurrency":"USD"},{"@type":"Offer","name":"Signature","price":"1750","priceCurrency":"USD"},{"@type":"Offer","name":"Full Rig","price":"2500","priceCurrency":"USD"}]},{"@type":"FAQPage","mainEntity":[
@@ -187,15 +192,15 @@
       <div class="mo-from"><small>Plans from</small><b>$149</b><span>/mo</span></div>
     </div>
     <div class="mo" data-rv>
-      <div><h3>Care <span>with Launch</span></h3><p class="d">Your site stays online, safe and current.</p>
-        <ul class="pk-l"><li>Hosting and security</li><li>Your domain and a matching email address</li><li>Unlimited small edits, done within 48 hours</li><li>Weekly menu and schedule updates</li><li>Holiday and event pages, ready in time</li><li>A monthly report of visits and orders</li></ul></div>
-      <div><h3>Rolling <span>with Signature</span></h3><p class="d">Your site answers, books and keeps you found.</p>
-        <ul class="pk-l"><li class="all">Everything in Care, plus:</li><li>The chat assistant, running 24/7</li><li>Online booking, kept in sync with your calendar</li><li>Review requests sent after bookings and online orders</li><li>Search upkeep for Google and ChatGPT</li><li>Google Business Profile kept in sync with your site</li><li>QR signs and cards, designed and ready to print</li></ul></div>
-      <div><h3>Growth <span>with Full Rig</span></h3><p class="d">The systems that bring customers back.</p>
-        <ul class="pk-l"><li class="all">Everything in Rolling, plus:</li><li>Online ordering or your shop, kept running</li><li>Text club and email specials<small>Like &ldquo;we&rsquo;re parked here today.&rdquo; Texts up to your monthly allowance.</small></li><li>Instant follow-up on catering and big-job leads</li><li>A simple pipeline so no lead gets lost</li></ul></div>
+      <div><h3>Care <span>with Launch</span></h3><p class="d">Your site stays online, safe and current.</p><p class="mo-c"><b>2 changes</b> a month</p>
+        <p class="mo-g">Kept running</p><ul class="pk-l"><li>Hosting and security</li><li>Your domain and a matching email address</li><li>Changes live within 48 hours<small>New prices, photos, hours or a special.</small></li><li>A monthly report of visits and orders</li></ul></div>
+      <div><h3>Rolling <span>with Signature</span></h3><p class="d">Your site answers, books and gets you found.</p><p class="mo-c"><b>1 change</b> every week</p>
+        <p class="mo-all">Everything in Care, plus</p><p class="mo-g">Get found</p><ul class="pk-l"><li>AI search<small>Set up for ChatGPT and Google&rsquo;s AI answers, and kept up to date.</small></li><li>Google and Maps search upkeep</li><li>Your Google Business Profile, set up and kept current</li></ul><p class="mo-g">Answer and book</p><ul class="pk-l"><li>A chat assistant, running 24/7</li><li>Online booking with reminders</li><li>Holiday and event pages</li></ul><p class="mo-g">Build your reviews</p><ul class="pk-l"><li>Review requests after bookings and online orders</li><li>A tap-to-review card and QR signs for your counter</li></ul></div>
+      <div><h3>Growth <span>with Full Rig</span></h3><p class="d">The systems that bring customers back.</p><p class="mo-c"><b>2&ndash;3 changes</b> every week</p>
+        <p class="mo-all">Everything in Rolling, plus</p><p class="mo-g">Sell online</p><ul class="pk-l"><li>Online ordering or your shop, kept running</li><li>Custom orders with a live preview</li></ul><p class="mo-g">Never miss a lead</p><ul class="pk-l"><li>A text back when you miss a call</li><li>Instant follow-up on catering and big jobs</li><li>A simple pipeline of every lead</li></ul><p class="mo-g">Bring them back</p><ul class="pk-l"><li>Text club and email specials<small>Texts up to your monthly allowance.</small></li><li>A nudge to customers who haven&rsquo;t been back</li></ul><p class="mo-g">Know what works</p><ul class="pk-l"><li>A weekly report</li><li>A monthly AI search check<small>We ask ChatGPT and Google what your customers ask, and show you the answers.</small></li></ul></div>
     </div>
-    <p class="pr-note"><b>The extras are built in.</b> Chat, booking, review requests, text club: each one comes with a plan, not as a separate bill.</p>
-    <p class="pr-note">You get your exact monthly price in writing on your free consultation, before you pay anything.</p>
+    <p class="pr-note"><b>The extras are built in.</b> AI search, chat, booking, reviews, text club: each one comes with a plan, not as a separate bill.</p>
+    <p class="pr-note">One change is one request, like new prices, a photo swap or an added section. You get your exact monthly price in writing on your free consultation, before you pay anything.</p>
   </div>
 </section>
 
@@ -218,7 +223,9 @@
     <div class="faq-t"><span class="lb">Questions</span><h2 id="faq-h">About pricing.</h2></div>
     <div class="faq-l">
       <details name="faq"><summary>Why is there a setup fee and a monthly plan?</summary><div class="faq-a"><p>The setup fee pays for designing and building your site. The monthly plan keeps it hosted, up to date and its systems running after launch.</p></div></details>
-      <details name="faq"><summary>Do I pay extra for things like the chat assistant?</summary><div class="faq-a"><p>No. The chat assistant, online booking and review requests come with Rolling. Online ordering, your text club and lead follow-up come with Growth.</p></div></details>
+      <details name="faq"><summary>Do I pay extra for things like the chat assistant?</summary><div class="faq-a"><p>No. AI search, the chat assistant, online booking and review requests come with Rolling. Online ordering, missed-call texts, your text club and lead follow-up come with Growth.</p></div></details>
+      <details name="faq"><summary>What is AI search?</summary><div class="faq-a"><p>It&rsquo;s when someone asks ChatGPT or Google&rsquo;s AI for a place like yours. We make your menu, services, hours and area easy for those tools to read and keep them matching everywhere. Nobody can promise you a spot in the answer, so we check it and show you what comes up.</p></div></details>
+      <details name="faq"><summary>How many changes do I get?</summary><div class="faq-a"><p>Two a month on Care, one a week on Rolling, and two to three a week on Growth. Changes go live within 48 hours.</p></div></details>
       <details name="faq"><summary>What&rsquo;s the exact monthly price?</summary><div class="faq-a"><p>Plans start at $149/mo. Your exact plan depends on your package and what your site runs, and you get it in writing on your free consultation, before you pay anything.</p></div></details>
       <details name="faq"><summary>Which package do I need?</summary><div class="faq-a"><p>Most businesses know after a 15-minute call. Sam looks at what you do today and tells you which package fits, including when Launch is enough.</p></div></details>
       <details name="faq"><summary>What if I cancel the monthly plan?</summary><div class="faq-a"><p>After any minimum term, you can cancel any time. You keep your website. The monthly updates and services stop.</p></div></details>
