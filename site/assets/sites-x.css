@@ -1,7 +1,7 @@
 /* /sites v3 — the website offer, built richer than the main site.
    Sits on top of sites.css (frame, header, buttons, FAQ, booking, footer). Everything here is new. */
 :root{
-  --red:#e5484d;--amber:#f5a524;--grn:#1f9d55;--pur:#7c5cff;--sky:#0ea5e9;
+  --red:#e5484d;--amber:#0ea5e9;--grn:#1f9d55;--pur:#7c5cff;--sky:#0ea5e9;
   --dots:radial-gradient(rgba(23,24,26,.13) 1px,transparent 1.2px) 0 0/18px 18px;
   --win:0 0 0 1px rgba(23,24,26,.1),0 2px 4px rgba(23,24,26,.04),0 30px 70px -30px rgba(23,24,26,.35);
 }
@@ -568,7 +568,7 @@ main>section.nt+section,main>section+section.nt{border-top-color:#23252a}
 .sl-n b{display:block;font-weight:560;font-size:13.5px;line-height:1.25}
 .sl-n span{display:block;margin-top:3px;font-size:12px;color:var(--t3)}
 .on .sl-n{opacity:1;transform:none}
-.pin-n{position:absolute;width:24px;height:24px;border-radius:50%;background:#f5a524;color:#fff;font:600 12px/24px var(--sans);text-align:center;box-shadow:0 0 0 3px #fff,0 6px 14px -6px rgba(0,0,0,.4)}
+.pin-n{position:absolute;width:24px;height:24px;border-radius:50%;background:#266df0;color:#fff;font:600 12px/24px var(--sans);text-align:center;box-shadow:0 0 0 3px #fff,0 6px 14px -6px rgba(0,0,0,.4)}
 .cmt{position:absolute;width:210px;background:#fff;border-radius:12px;padding:11px 13px;font-size:13px;box-shadow:0 0 0 1px rgba(23,24,26,.08),0 18px 36px -18px rgba(23,24,26,.4)}
 .cmt b{display:block;font-weight:560;font-size:12px;color:var(--t3)}
 .cmt small{display:block;margin-top:8px;padding-top:7px;border-top:1px solid var(--ln);color:var(--grn);font-size:12px}
