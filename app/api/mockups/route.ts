@@ -52,7 +52,7 @@ export async function GET() {
 /**
  * POST { action: "add_lead", name, company?, email?, phone?, source?, partner_id?, booked_at? }
  * POST { action: "move", id, stage, sale_amount?, discount?, cleared_on?, lost_reason? }
- * POST { action: "update", id, mockup_link?, notes?, mockup_due_at?, website_price?, existing_client? }
+ * POST { action: "update", id, mockup_link?, mockup_video?, mockup_cover?, notes?, mockup_due_at?, website_price?, existing_client? }
  * POST { action: "claim", id, partner_id, source: "link" | "named", claimed_on? } — earliest claim wins
  * POST { action: "payment", id, amount, discount?, kind?, cleared_on? } — a later installment, as it clears
  * POST { action: "bounced", payment_id } — a recorded payment didn't clear: void its unpaid commissions (paid stay paid)
@@ -129,11 +129,15 @@ export async function POST(req: Request) {
     if (b?.action === "update") {
       const link = b.mockup_link === undefined ? undefined : cleanLink(b.mockup_link);
       if (link === null) return reply({ error: "The mockup link must be a full https:// address." }, 400);
+      const video = b.mockup_video === undefined ? undefined : cleanLink(b.mockup_video), cover = b.mockup_cover === undefined ? undefined : cleanLink(b.mockup_cover);
+      if (video === null || cover === null) return reply({ error: "The video and cover must be full https:// addresses." }, 400);
       const due = b.mockup_due_at === undefined ? undefined : dateOr(b.mockup_due_at, "");
       if (due === "") return reply({ error: "Pick a real due date." }, 400);
       const price = b.website_price === undefined || b.website_price === "" ? undefined : money(b.website_price);
       const [lead] = await sql`UPDATE public.website_leads SET updated_at = now(),
           mockup_link = coalesce(${link ?? null}, mockup_link),
+          mockup_video = coalesce(${video ?? null}, mockup_video),
+          mockup_cover = coalesce(${cover ?? null}, mockup_cover),
           notes = coalesce(${b.notes === undefined ? null : text(b.notes, 2000)}, notes),
           mockup_due_at = coalesce(${due ?? null}::timestamptz, mockup_due_at),
           website_price = coalesce(${price ?? null}, website_price),

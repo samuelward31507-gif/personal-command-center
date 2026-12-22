@@ -1,0 +1,64 @@
+/* Website mockups in the Interested column, and the viewer they open. */
+.ab-page .pb-col.has-mw { width: 316px; }
+.mw-card { cursor: default; padding: 6px 6px 8px; }
+.mw-card > *:not(.mw-cover) { margin-inline: 6px; }
+.mw-cover { position: relative; display: block; width: 100%; aspect-ratio: 16/10; padding: 0; border: 0; border-radius: 6px; overflow: hidden; background: #f0f0f2; cursor: pointer; }
+.mw-cover img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 0; display: block; }
+.mw-cover:focus-visible, .mw-name:focus-visible, .mw-link:focus-visible, .mw-box button:focus-visible, .mw-box a:focus-visible { outline: 2px solid #266df0; outline-offset: 2px; }
+.mw-play { position: absolute; left: 8px; bottom: 8px; width: 34px; height: 34px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 1px rgba(28,29,31,.1), 0 4px 12px rgba(28,29,31,.25); display: grid; place-items: center; transition: transform .15s; }
+.mw-play svg { width: 17px; height: 17px; fill: #1c1d1f; margin-left: 1px; }
+.mw-cover:hover .mw-play { transform: scale(1.08); }
+.mw-none { display: grid; place-items: center; height: 100%; font-size: 13px; color: #75777c; }
+.mw-name { border: 0; background: none; padding: 0; text-align: left; cursor: pointer; font-family: inherit; }
+.mw-card .ab-card-mid { align-items: center; justify-content: space-between; }
+.mw-st { display: inline-flex; align-items: center; height: 21px; padding: 0 7px; border-radius: 5px; font-size: 12px; font-weight: 500; background: #e6e7ea; color: #5c5e63; }
+.mw-st[data-st="sent"] { background: #dbe8fc; color: #1d5aa6; }
+.mw-st[data-st="approved"] { background: #e3f1d3; color: #376f11; }
+.mw-link { display: flex; align-items: center; gap: 6px; min-height: 28px; padding-top: 6px; border-top: 1px solid #f0f0f2; font-size: 12.5px; color: #1d5aa6 !important; text-decoration: none; }
+.mw-link span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mw-link:hover span { text-decoration: underline; text-underline-offset: 3px; }
+.mw-link svg, .mw-x svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.mw-scrim { position: fixed; inset: 0; z-index: 80; background: rgba(28,29,31,.42); display: grid; place-items: center; padding: 24px; overflow: auto; }
+.mw-box { width: min(1040px, 100%); max-height: calc(100dvh - 48px); overflow: auto; background: #fff; border-radius: 14px; box-shadow: 0 30px 80px -20px rgba(28,29,31,.5); outline: 0; color: #1c1d1f; }
+.mw-h { position: sticky; top: 0; z-index: 2; background: #fff; display: flex; align-items: center; gap: 16px; padding: 14px 16px 12px 20px; }
+.mw-h > div:first-child { flex: 1; min-width: 0; }
+.mw-h h2 { margin: 0; font-size: 17px; font-weight: 600; letter-spacing: -.015em; line-height: 1.25; }
+.mw-h p { margin: 2px 0 0; font-size: 13px; color: #5c5e63; }
+.mw-acts { display: flex; align-items: center; gap: 8px; }
+.mw-acts .co-b, .mw-b form .co-b { font-size: 13px; font-family: inherit; }
+.mw-x { width: 32px; height: 32px; border: 0; border-radius: 7px; background: none; color: #5c5e63; display: grid; place-items: center; cursor: pointer; }
+.mw-x:hover { background: #f4f4f5; }
+.mw-tabs { display: inline-flex; gap: 2px; margin: 0 20px 12px; padding: 3px; border-radius: 9px; background: #f4f4f5; }
+.mw-tabs button { height: 28px; padding: 0 12px; border: 0; border-radius: 7px; background: none; font: 500 13px/1 inherit; font-family: inherit; color: #5c5e63; cursor: pointer; }
+.mw-tabs button[aria-pressed="true"] { background: #fff; color: #1c1d1f; box-shadow: 0 0 0 1px rgba(28,29,31,.08), 0 1px 2px rgba(28,29,31,.08); }
+.mw-stage { margin: 0 20px; border-radius: 10px; overflow: hidden; background: #f4f4f5; box-shadow: 0 0 0 1px #e6e7ea; }
+.mw-stage video { display: block; width: 100%; max-height: 62dvh; background: #1c1d1f; }
+.mw-stage iframe { display: block; width: 100%; height: 60dvh; border: 0; background: #fff; }
+.mw-stage.is-phone { display: grid; place-items: center; padding: 18px 0; }
+.mw-stage.is-phone iframe { width: 390px; max-width: 100%; height: min(680px, 62dvh); border-radius: 22px; box-shadow: 0 0 0 5px #1c1d1f; }
+.mw-stage .mw-none { min-height: 180px; margin: 0; }
+.mw-err { margin: 12px 20px 0; padding: 9px 12px; border-radius: 8px; background: #f9e0e4; color: #b22d42; font-size: 13.5px; }
+.mw-b { padding: 16px 20px 20px; display: grid; gap: 16px; }
+.mw-steps { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.mw-steps button { height: 32px; padding: 0 12px; border: 1px solid #e4e4e7; border-radius: 8px; background: #fff; font: 500 13px/1 inherit; font-family: inherit; color: #1c1d1f; cursor: pointer; }
+.mw-steps button:hover:not(:disabled) { border-color: #b9bbc0; }
+.mw-steps button[aria-pressed="true"] { background: #1c1d1f; border-color: #1c1d1f; color: #fff; }
+.mw-steps a { margin-left: auto; font-size: 13px; color: #1d5aa6; text-underline-offset: 3px; }
+.mw-b form { display: grid; gap: 12px; justify-items: start; }
+.mw-b label { display: grid; gap: 5px; width: 100%; font-size: 13px; font-weight: 500; color: #5c5e63; }
+.mw-b textarea, .mw-b input { width: 100%; box-sizing: border-box; padding: 9px 11px; border: 1px solid #dcdde0; border-radius: 8px; font: 400 14px/1.5 inherit; font-family: inherit; color: #1c1d1f; background: #fff; }
+.mw-b details { width: 100%; }
+.mw-b summary { font-size: 13px; font-weight: 500; color: #5c5e63; cursor: pointer; }
+.mw-b details label { margin-top: 10px; }
+@media (max-width: 640px) {
+  .mw-scrim { padding: 0; place-items: end stretch; }
+  .mw-box { width: 100%; max-height: 94dvh; border-radius: 14px 14px 0 0; }
+  .mw-h { flex-wrap: wrap; gap: 10px; padding: 14px 16px 12px; }
+  .mw-h > div:first-child { flex: 1 1 100%; padding-right: 44px; }
+  .mw-x { position: absolute; top: 10px; right: 10px; width: 40px; height: 40px; }
+  .mw-acts { width: 100%; } .mw-acts .co-b { flex: 1; justify-content: center; height: 42px; }
+  .mw-tabs { margin: 0 16px 12px; display: flex; } .mw-tabs button { flex: 1; height: 36px; }
+  .mw-stage { margin: 0; border-radius: 0; }
+  .mw-b { padding: 16px; } .mw-steps button { flex: 1; height: 42px; padding: 0 6px; } .mw-steps a { margin: 6px 0; width: 100%; }
+  .mw-b textarea, .mw-b input { font-size: 16px; }
+}
