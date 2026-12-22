@@ -30,6 +30,8 @@ export default function StartPage() {
   }
 
   return <div className="st-page">
+    {/* A full page load on purpose: on cinderrevenue.com this page is proxied, and "/" is the marketing site. */}
+    {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
     <header className="st-top"><a href="/" aria-label={`${brand.businessName} home`}><BrandLogo mono className="st-logo" title={brand.businessName} /></a></header>
     <div className="st-main">
       {state === "done" ? <div className="st-done">

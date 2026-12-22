@@ -107,7 +107,7 @@ export function infoText(i: { firstName?: string; demoLink: string; slot1?: stri
   const ask = `Easiest is I show you live in 15 min. Does ${when} work? Or grab a time here: ${BOOKING_LINK}`;
   if (i.niche === "detailing") return `${hi} Here's how it works: ${i.demoLink}\n\nPast customers get a text when they're due and book themselves back in. Anyone who calls while you're mid-detail hears back in seconds. Happy customers get asked for a review. I set it up and run it, you don't touch the tech.\n\nWe start with one campaign to your past customers. If it doesn't book at least 3x what you pay, it's free.\n\n${ask}`;
   const visit = i.niche === "generator" ? "site visit" : "estimate";
-  return `${hi} Here's 30 seconds of what your customers get when you can't pick up: ${i.demoLink}\n\nMissed calls and forms get a text back in about 10 seconds, the ${visit} lands on your calendar, and every quote gets followed up until it's a yes or a no. I set it up and run it.\n\nIt starts with a free 15-minute audit. You keep what we find.\n\n${ask}`;
+  return `${hi} Here's 30 seconds of what your customers get when you can't pick up: ${i.demoLink}\n\nMissed calls and forms get a text back in about 10 seconds, the ${visit} lands on your calendar, and every quote gets followed up until it's a yes or a no. I set it up and run it.\n\nIt starts with a free 15-minute consultation. You keep what we find.\n\n${ask}`;
 }
 
 // ---- sending helpers ----

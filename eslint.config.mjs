@@ -23,6 +23,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // The marketing site is plain static files with vendored libraries, not part of this app.
+    "site/**",
   ]),
 ]);
 

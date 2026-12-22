@@ -391,6 +391,11 @@ function PriceListButton() { const { items, edit } = useCatalog(); return <butto
 
 /** Money reports, after Attio's dashboards: cards with a title and a small record tag, one chart each, Attio's palette. */
 const PAL = ["#266df0", "#9a6bf2", "#e86ba3", "#f5c33b", "#cfe85a", "#c9ccd1"];
+// Module scope: defined inside the report, React rebuilt every card on each render.
+function ReportCard({ t, tag, wide, children }: { t: string; tag: string; wide?: boolean; children: React.ReactNode }) {
+  return <section className={"k-rep" + (wide ? " wide" : "")}><header><b>{t}</b><span className="k-rep-tag"><i />{tag}</span></header>{children}</section>;
+}
+
 function MoneyReports({ pays, list, today, board }: { pays: Payment[]; list: InvoiceRow[]; today: string; board: { id: string; source: string }[] }) {
   const year = today.slice(0, 4), ytd = pays.filter(p => p.paid_on.startsWith(year)).reduce((a, p) => a + p.amount, 0);
   const months = Array.from({ length: 6 }, (_, k) => { const d = new Date(Date.parse(today.slice(0, 7) + "-15T12:00:00")); d.setMonth(d.getMonth() - (5 - k)); return d.toLocaleDateString("en-CA").slice(0, 7); });
@@ -408,18 +413,16 @@ function MoneyReports({ pays, list, today, board }: { pays: Payment[]; list: Inv
   const srcKeys = [...srcTot].sort((a, b) => b[1] - a[1]).map(x => x[0]).slice(0, 6);
   const stack = months.map(m => srcKeys.map(k => paidInv.filter(i => i.paid_at!.startsWith(m) && srcOf(i) === k).reduce((a, i) => a + i.total, 0)));
   const sMax = Math.max(1, ...stack.map(r => r.reduce((a, v) => a + v, 0)));
-  const Card = ({ t, tag, wide, children }: { t: string; tag: string; wide?: boolean; children: React.ReactNode }) =>
-    <section className={"k-rep" + (wide ? " wide" : "")}><header><b>{t}</b><span className="k-rep-tag"><i />{tag}</span></header>{children}</section>;
   return <div className="k-reps">
-    <Card t="Collected this year" tag="Payments"><div className="k-rep-big"><small>Single number · sum</small><strong>{usd(ytd)}</strong><span>{year}</span></div></Card>
-    <Card t="Paid by month" tag="Payments"><div className="k-rep-bars">{byMonth.map((v, i) => <div key={months[i]}><i style={{ height: `${Math.max(2, (v / mMax) * 100)}%` }} title={usd(v)} /><span>{new Date(months[i] + "-15T12:00:00").toLocaleDateString("en-US", { month: "short" })}</span></div>)}</div></Card>
-    <Card t="Money in by week" tag="Payments"><svg className="k-rep-line" viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Money in by week, last 10 weeks">
+    <ReportCard t="Collected this year" tag="Payments"><div className="k-rep-big"><small>Single number · sum</small><strong>{usd(ytd)}</strong><span>{year}</span></div></ReportCard>
+    <ReportCard t="Paid by month" tag="Payments"><div className="k-rep-bars">{byMonth.map((v, i) => <div key={months[i]}><i style={{ height: `${Math.max(2, (v / mMax) * 100)}%` }} title={usd(v)} /><span>{new Date(months[i] + "-15T12:00:00").toLocaleDateString("en-US", { month: "short" })}</span></div>)}</div></ReportCard>
+    <ReportCard t="Money in by week" tag="Payments"><svg className="k-rep-line" viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Money in by week, last 10 weeks">
       {[0.25, 0.5, 0.75].map(f => <line key={f} x1="0" x2={W} y1={H - 10 - f * (H - 24)} y2={H - 10 - f * (H - 24)} />)}
-      <polyline points={pts.map(p => p.join(",")).join(" ")} />{pts.map((p, i) => <circle key={i} cx={p[0]} cy={p[1]} r="2.6" />)}</svg></Card>
-    <Card t="How customers paid" tag="Payments">{parts.length ? <div className="k-rep-pie"><Donut size={132} total={String(pays.length)} label="payments" parts={parts} /><ul>{parts.map(p => <li key={p.label}><i style={{ background: p.color }} />{p.label}</li>)}</ul></div> : <p className="k-faint">No payments yet.</p>}</Card>
-    {srcKeys.length > 0 && <Card t="Money in by month, by lead source" tag="Invoices" wide><ul className="k-rep-key">{srcKeys.map((k, i) => <li key={k}><i style={{ background: PAL[i] }} />{k}</li>)}</ul>
-      <div className="k-rep-bars stacked">{stack.map((row, mi) => <div key={months[mi]}><div className="k-rep-stack" style={{ height: `${Math.max(2, (row.reduce((a, v) => a + v, 0) / sMax) * 100)}%` }}>{row.map((v, i) => v > 0 ? <i key={i} style={{ flexGrow: v, background: PAL[i] }} title={`${srcKeys[i]}: ${usd(v)}`} /> : null)}</div><span>{new Date(months[mi] + "-15T12:00:00").toLocaleDateString("en-US", { month: "short" })}</span></div>)}</div></Card>}
-    <Card t="Invoice funnel" tag="Invoices" wide><div className="k-rep-fun">{steps.map(([l, v], i) => <div key={l} style={{ ["--h" as string]: `${made ? Math.max(18, (v / made) * 100) : 0}%`, ["--h2" as string]: `${made ? Math.max(18, ((steps[i + 1]?.[1] ?? v) / made) * 100) : 0}%` }}>
-      <span className="k-rep-pill"><em>{made ? Math.round((v / made) * 100) : 0}%</em>{l} · {v}</span><i /></div>)}</div></Card>
+      <polyline points={pts.map(p => p.join(",")).join(" ")} />{pts.map((p, i) => <circle key={i} cx={p[0]} cy={p[1]} r="2.6" />)}</svg></ReportCard>
+    <ReportCard t="How customers paid" tag="Payments">{parts.length ? <div className="k-rep-pie"><Donut size={132} total={String(pays.length)} label="payments" parts={parts} /><ul>{parts.map(p => <li key={p.label}><i style={{ background: p.color }} />{p.label}</li>)}</ul></div> : <p className="k-faint">No payments yet.</p>}</ReportCard>
+    {srcKeys.length > 0 && <ReportCard t="Money in by month, by lead source" tag="Invoices" wide><ul className="k-rep-key">{srcKeys.map((k, i) => <li key={k}><i style={{ background: PAL[i] }} />{k}</li>)}</ul>
+      <div className="k-rep-bars stacked">{stack.map((row, mi) => <div key={months[mi]}><div className="k-rep-stack" style={{ height: `${Math.max(2, (row.reduce((a, v) => a + v, 0) / sMax) * 100)}%` }}>{row.map((v, i) => v > 0 ? <i key={i} style={{ flexGrow: v, background: PAL[i] }} title={`${srcKeys[i]}: ${usd(v)}`} /> : null)}</div><span>{new Date(months[mi] + "-15T12:00:00").toLocaleDateString("en-US", { month: "short" })}</span></div>)}</div></ReportCard>}
+    <ReportCard t="Invoice funnel" tag="Invoices" wide><div className="k-rep-fun">{steps.map(([l, v], i) => <div key={l} style={{ ["--h" as string]: `${made ? Math.max(18, (v / made) * 100) : 0}%`, ["--h2" as string]: `${made ? Math.max(18, ((steps[i + 1]?.[1] ?? v) / made) * 100) : 0}%` }}>
+      <span className="k-rep-pill"><em>{made ? Math.round((v / made) * 100) : 0}%</em>{l} · {v}</span><i /></div>)}</div></ReportCard>
   </div>;
 }

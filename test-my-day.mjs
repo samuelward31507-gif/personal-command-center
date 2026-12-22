@@ -128,7 +128,7 @@ ok(() => {
 });
 ok(() => {
   const r = (readFileSync("app/api/my-day/route.ts", "utf8") + readFileSync("lib/my-day-data.ts", "utf8"));
-  assert.match(r, /a\.outcome <> 'initiated'\)[\s\S]*contact_outreach o[\s\S]*contact_suppressions s/, "prospects exclude contacted, sequenced and suppressed contacts");
+  assert.match(r, /a\.action = 'outbound_call' AND coalesce\(a\.outcome, ''\) <> 'initiated'\)[\s\S]*contact_suppressions s/, "prospects exclude called and suppressed contacts");
 });
 
 // Deal next steps

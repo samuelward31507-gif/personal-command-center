@@ -14,8 +14,8 @@ const s = fillTemplate(DEFAULT_TEMPLATES.intro.subject, m), b = fillTemplate(DEF
 ok(() => assert.equal(s, "Foster Fence quotes"));
 ok(() => assert.match(b, /^Hi there,/));
 ok(() => assert.doesNotMatch(b, /https?:\/\//, "no clickable http link in the first email"));
-ok(() => assert.match(b, /\nSam\nCinder Revenue Company$/, "first email identifies the sender"));
-for (const track of [DEFAULT_TEMPLATES, DETAILING_TEMPLATES]) for (const template of Object.values(track)) ok(() => assert.match(template.body, /free(?: 15-minute)? audit|audit[^.]{0,65}free|reply "audit"/i));
+ok(() => assert.match(b, /\nSam\nCinder Revenue Company\n205-837-0211 · cinderrevenue\.com$/, "first email identifies the sender"));
+for (const track of [DEFAULT_TEMPLATES, DETAILING_TEMPLATES]) for (const template of Object.values(track)) ok(() => assert.doesNotMatch(template.body, /free(?: 15-min(?:ute)?)? audit/i, "it is a free consultation, never a free audit"));
 for (const track of [DEFAULT_TEMPLATES, DETAILING_TEMPLATES]) for (const template of Object.values(track)) ok(() => assert.doesNotMatch(template.subject, /^re\s*:/i));
 ok(() => assert.equal(fillTemplate(DEFAULT_TEMPLATES.breakup.subject, m), fillTemplate(DEFAULT_TEMPLATES.follow_up.subject, m), "every step stays in one thread"));
 ok(() => assert.doesNotMatch(b, /\{\w+\}/, "every fill-in is filled"));

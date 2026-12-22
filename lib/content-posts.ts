@@ -30,7 +30,7 @@ I build and watch every client's system myself. That means I only take on a few 
 What we do: every lead answered in 10 seconds, every quote chased to a yes or a no, past customers brought back. Done for you. No contract.` },
   { key: "p-founding", channel: "page", label: "The offer", body: `You don't pay a monthly fee until we book your first appointment.
 
-It starts with a free 15-minute audit of your business. You keep what we find.
+It starts with a free 15-minute consultation of your business. You keep what we find.
 
 No contract. You keep your number. If you're a contractor doing 20+ leads a month, book a 15-minute call. Link in bio.` },
   { key: "p-calc", channel: "page", label: "What it costs you", body: `Quick math for contractors:
