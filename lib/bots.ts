@@ -11,11 +11,11 @@ export type Job = { key: string; label: string; hint: string; mode: Mode; locked
 /** Every job a bot does, with its starting mode. Locked jobs always wait for Sam: they name a price or ask for money. */
 export const JOBS: Job[] = [
   { key: "find_leads", label: "Finding leads", hint: "New businesses added to your lists", mode: "auto" },
-  { key: "cold_email", label: "Cold emails", hint: "Your approved copy, from your inboxes", mode: "auto" },
+  { key: "cold_email", label: "Cold emails", hint: "Paused until a new message is picked", mode: "off" },
   { key: "group_post", label: "Facebook group posts", hint: "Posts in groups you've joined", mode: "auto" },
   { key: "first_dm", label: "First DMs", hint: "Instagram and Facebook messages to new people", mode: "auto", risk: "Meta can restrict accounts that message strangers. Watch for warnings." },
-  { key: "reply", label: "Replies", hint: "Answers when someone writes back", mode: "ask" },
-  { key: "follow_up", label: "Follow-ups", hint: "A nudge after a few quiet days", mode: "auto" },
+  { key: "reply", label: "Replies", hint: "On its own until they've seen their mockup. Then it asks you.", mode: "auto" },
+  { key: "follow_up", label: "Follow-ups", hint: "A nudge after a few quiet days. Asks you once they've seen their mockup.", mode: "auto" },
   { key: "mockup", label: "Sending mockups", hint: "The link and the note with it", mode: "ask" },
   { key: "review", label: "Review requests", hint: "After a client is happy", mode: "auto" },
   { key: "quote", label: "Quotes", hint: "Anything with a price in it", mode: "ask", locked: true },

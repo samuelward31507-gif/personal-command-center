@@ -7,6 +7,10 @@ export const nameKey = (s: string) => s.toLowerCase().replace(/&/g, "and").repla
 export async function paused(sql: Sql, owner: string): Promise<boolean> {
   return (await sql`SELECT 1 FROM public.automation_switches WHERE owner_id = ${owner} AND key = 'all' AND enabled = false` as unknown[]).length > 0;
 }
+/** They've seen their mockup and haven't paid, so anything we say now is selling. Sam OKs every one of those, whatever the job's setting. */
+export async function isSelling(sql: Sql, owner: string, business: string, contactId: string | null): Promise<boolean> {
+  return (await sql`SELECT 1 FROM public.website_leads WHERE owner_id = ${owner} AND stage IN ('sent', 'approved') AND ((${contactId}::uuid IS NOT NULL AND contact_id = ${contactId}::uuid) OR (${business}::text <> '' AND lower(trim(company)) = lower(trim(${business}::text)))) LIMIT 1` as unknown[]).length > 0;
+}
 /** True when Sam is handling this business himself. */
 export async function holdFor(sql: Sql, owner: string, business: string, contactId: string | null): Promise<boolean> {
   const key = nameKey(business);

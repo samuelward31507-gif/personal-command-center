@@ -1,5 +1,5 @@
 // Database side of the bot desk. Every function takes the sql handle, so tests can run them on a local Postgres.
-import { holdFor, paused } from "@/lib/holds";
+import { holdFor, isSelling, paused } from "@/lib/holds";
 import { JOBS, modeOf, copyProblem, type BotEvent, type BotMessage, type Mode } from "@/lib/bots";
 
 const CHANNEL_NAME: Record<string, string> = { email: "email", instagram: "Instagram", facebook: "Facebook", facebook_group: "Facebook group", tiktok: "TikTok", linkedin: "LinkedIn", text: "text", other: "outreach" };
@@ -87,7 +87,7 @@ export async function saveMessage(sql: Sql, owner: string, m: BotMessage): Promi
   const contactId = await findContact(sql, owner, m);
   if (await isStopped(sql, owner, { personKey: m.personKey, contactId, email: m.email })) return { ok: false, status: 409, error: "They asked not to be contacted. Nothing saved." };
   if (await holdFor(sql, owner, m.business, contactId)) return { ok: false, status: 409, error: "Sam is talking to them himself. Nothing saved." };
-  const auto = mode === "auto";
+  const auto = mode === "auto" && !(await isSelling(sql, owner, m.business, contactId));
   await sql`UPDATE public.bot_messages SET status = 'replaced', updated_at = now() WHERE owner_id = ${owner} AND person_key = ${m.personKey} AND channel = ${m.channel} AND status = 'waiting'`;
   const [r] = rows(await sql`INSERT INTO public.bot_messages (owner_id, bot, job, channel, business, person_key, contact_id, subject, body, original_body, reason, url, variant, status, approved_by, decided_at)
     VALUES (${owner}, ${m.bot}, ${m.job}, ${m.channel}, ${m.business}, ${m.personKey}, ${contactId}::uuid, ${m.subject}, ${m.body}, ${m.body}, ${m.reason}, ${m.url}, ${m.variant},

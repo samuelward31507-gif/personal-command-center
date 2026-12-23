@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import { modeOf, canSet, namesMoney, copyProblem, personKey, parseEvents, parseMessage, JOBS } from "./lib/bots.ts";
 let n = 0; const ok = f => { f(); n++; };
-ok(() => assert.equal(modeOf("cold_email", {}), "auto"));
+ok(() => assert.equal(modeOf("cold_email", {}), "off"));
 ok(() => assert.equal(modeOf("mockup", {}), "ask"));
 ok(() => assert.equal(modeOf("quote", { quote: "auto" }), "ask"));
 ok(() => assert.equal(modeOf("payment", { payment: "off" }), "off"));

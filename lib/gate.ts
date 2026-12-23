@@ -6,7 +6,7 @@ export const INBOX_DAILY = 40; // Sam's number per inbox, Dec 11 2026
 /** A first message this many people got without one answer is dead. It stops until someone rewrites it. */
 export const DEAD_AFTER = 150;
 
-export type Facts = { paused: boolean; stopped: boolean; mine: boolean; mode: "off" | "ask" | "auto"; channelResting: boolean; accountResting: string; sentTodayFromAccount: number; otherChannelThisWeek: string; bounced: boolean; deadVersion: boolean };
+export type Facts = { paused: boolean; stopped: boolean; mine: boolean; mode: "off" | "ask" | "auto"; channelResting: boolean; accountResting: string; sentTodayFromAccount: number; otherChannelThisWeek: string; bounced: boolean; deadVersion: boolean; selling: boolean };
 export type Try = { job: string; channel: string; text: string };
 /** Why a message may not go. Empty means it's clear. Plain words, because Sam and Grok both read them. */
 export function gate(t: Try, f: Facts): string[] {
@@ -16,6 +16,8 @@ export function gate(t: Try, f: Facts): string[] {
   if (f.mine) no.push("Sam is talking to them himself.");
   if (t.channel === "linkedin") no.push("LinkedIn is for research only.");
   if (f.mode === "off") no.push("Sam turned this job off.");
+  if (f.selling) no.push("They've seen their mockup, so Sam OKs what we say. Send it to him with queue_message.");
+  else if (f.mode === "ask") no.push("Sam OKs these first. Send it to him with queue_message.");
   if (f.channelResting) no.push("This channel showed a warning in the last 24 hours.");
   if (f.accountResting) no.push(f.accountResting + ".");
   if (t.channel === "email" && cold && f.sentTodayFromAccount >= INBOX_DAILY) no.push(`That inbox already sent ${f.sentTodayFromAccount} today. The limit is ${INBOX_DAILY}.`);

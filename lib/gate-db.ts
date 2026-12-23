@@ -2,7 +2,7 @@
 import { getHealth, getModes, isStopped, type Sql } from "@/lib/bots-db";
 import { modeOf, personKey } from "@/lib/bots";
 import { DEAD_AFTER, gate } from "@/lib/gate";
-import { nameKey, paused } from "@/lib/holds";
+import { isSelling, nameKey, paused } from "@/lib/holds";
 
 type Row = Record<string, unknown>;
 const rows = (r: unknown) => r as Row[];
@@ -47,7 +47,7 @@ export async function checkSends(sql: Sql, owner: string, asks: Ask[]) {
     const other = rows(await sql`SELECT channel, business FROM public.bot_events WHERE owner_id = ${owner} AND kind = 'sent' AND channel <> ${a.channel} AND occurred_at > now() - interval '7 days'
       AND (person_key = ${pk} OR (${cid}::uuid IS NOT NULL AND contact_id = ${cid}::uuid) OR (${a.business}::text <> '' AND lower(trim(business)) = lower(trim(${a.business}::text)))) LIMIT 1`);
     const why = gate(a, { paused: off, stopped: await isStopped(sql, owner, { personKey: pk, contactId: cid, email: a.email }), mine: names.has(nk) || Boolean(cid && ids.has(cid)), mode: modes[a.job] ?? modeOf(a.job, {}),
-      channelResting: health.channels.includes(a.channel), accountResting: health.accounts.find(x => x.account.toLowerCase() === acct)?.why ?? "", sentTodayFromAccount: used.get(acct) ?? 0,
+      selling: await isSelling(sql, owner, a.business, cid), channelResting: health.channels.includes(a.channel), accountResting: health.accounts.find(x => x.account.toLowerCase() === acct)?.why ?? "", sentTodayFromAccount: used.get(acct) ?? 0,
       otherChannelThisWeek: other[0] ? String(other[0].channel).replace("_", " ") : "", bounced: p?.bounced === true, deadVersion: Boolean(a.variant) && vers.some(v => v.version === a.variant && v.channel === a.channel && v.stopped) });
     if (!pk) why.push("Say who it's for: email, handle or business.");
     else if ((a.job === "cold_email" || a.job === "first_dm") && (seen.has(pk) || (nk && seen.has("n:" + nk)))) why.push("They're on this list twice.");
