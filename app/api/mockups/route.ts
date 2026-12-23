@@ -115,7 +115,7 @@ export async function POST(req: Request) {
       if (stage === "paid" && cur.stage !== "paid") {
         const r = await recordPayment(sql, o, id, { kind: "website", amount: money(b.sale_amount), discount: money(b.discount ?? 0), clearedAt, note: "Recorded when moved to Paid." });
         created = r.created; reason = r.reason;
-        after(() => wakeGrok("client_paid", String(lead.company || lead.name || "")));
+        after(() => wakeGrok("client_paid", String(lead.company || lead.name || ""), o));
       }
       return reply({ lead, commissionsCreated: created, reason });
     }

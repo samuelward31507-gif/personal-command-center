@@ -1,10 +1,12 @@
 // What needs doing right now, worked out by the CRM so Grok never has to guess. Pure ordering and wording; the queries are in work-db.ts.
 import type { Mode } from "@/lib/bots";
 
-export type Kind = "answer_reply" | "send_outbox" | "welcome_client" | "opened_mockup" | "prep_meeting" | "nudge_lead" | "mockup_materials" | "follow_up" | "client_update" | "review_request" | "referral_ask" | "late_payment" | "post_content" | "record_content" | "find_leads";
-export type WorkItem = { kind: Kind; job: string; contactId: string | null; business: string; channel: string; detail: string; since: string | null };
+export type Kind = "sam_asked" | "morning_rundown" | "answer_reply" | "send_outbox" | "welcome_client" | "opened_mockup" | "prep_meeting" | "nudge_lead" | "mockup_materials" | "follow_up" | "client_update" | "review_request" | "referral_ask" | "late_payment" | "post_content" | "record_content" | "find_leads";
+export type WorkItem = { kind: Kind; job: string; contactId: string | null; business: string; channel: string; detail: string; since: string | null; jobId?: string };
 
 const RULES: Record<Kind, { rank: number; bot: string; job: string; how: string }> = {
+  sam_asked: { rank: 0, bot: "Coach", job: "", how: "Sam asked for this himself. Call update_job with working, do it or hand it to the right bot, then update_job with done and what you did. If it means messaging someone, use queue_message. If you can't, say why with failed." },
+  morning_rundown: { rank: 6.5, bot: "Coach", job: "", how: "Three things to do today, who's waiting on Sam, today's calls. Ten lines at most. Save it with log_run: agent Coach, task Morning rundown, the lines in summary." },
   answer_reply: { rank: 1, bot: "Closer", job: "reply", how: "Read the conversation, then answer with queue_message." },
   send_outbox: { rank: 2, bot: "Closer", job: "", how: "Call get_outbox, send each one, then confirm_sent." },
   welcome_client: { rank: 3, bot: "Client", job: "reply", how: "They paid. Write the welcome: what happens next, what you need from them, and a time for the kickoff call." },
@@ -28,8 +30,8 @@ export function planWork(items: Omit<WorkItem, "job">[], modes: Record<string, M
   const seen = new Set<string>();
   const list = items.map(i => ({ ...i, job: RULES[i.kind].job })).filter(i => !i.job || modes[i.job] !== "off")
     .sort((a, b) => RULES[a.kind].rank - RULES[b.kind].rank || (a.since ?? "").localeCompare(b.since ?? ""))
-    .filter(i => { if (!i.contactId || i.kind === "prep_meeting" || i.kind === "mockup_materials") return true; if (seen.has(i.contactId)) return false; seen.add(i.contactId); return true; });
+    .filter(i => { if (!i.contactId || i.kind === "prep_meeting" || i.kind === "mockup_materials" || i.kind === "sam_asked") return true; if (seen.has(i.contactId)) return false; seen.add(i.contactId); return true; });
   const counts: Record<string, number> = {};
   for (const i of list) counts[i.kind] = (counts[i.kind] ?? 0) + 1;
-  return { total: list.length, counts, items: list.slice(0, limit).map(i => ({ do: i.kind, bot: RULES[i.kind].bot, ...(i.job ? { job: i.job, mode: modes[i.job] ?? "ask" } : {}), contactId: i.contactId, business: i.business, channel: i.channel, detail: i.detail, since: i.since, how: RULES[i.kind].how })) };
+  return { total: list.length, counts, items: list.slice(0, limit).map(i => ({ do: i.kind, bot: RULES[i.kind].bot, ...(i.job ? { job: i.job, mode: modes[i.job] ?? "ask" } : {}), ...(i.jobId ? { jobId: i.jobId } : {}), contactId: i.contactId, business: i.business, channel: i.channel, detail: i.detail, since: i.since, how: RULES[i.kind].how })) };
 }

@@ -66,7 +66,7 @@ async function handle(sql: Sql, pay: Payment, lead: Record<string, unknown>) {
       signed_at = COALESCE(signed_at, now()), paid_at = COALESCE(paid_at, ${clearedAt}::timestamptz), website_price = COALESCE(website_price, ${dollars})
     WHERE id = ${pay.leadId}::uuid AND owner_id = ${owner} AND stage NOT IN ('paid','live','lost')`;
   const r = await recordPayment(sql, owner, pay.leadId, { kind: "website", amount: dollars, discount: 0, clearedAt, note: `Paid on Stripe (${pay.ref}).` });
-  if (r.paymentId) await wakeGrok("client_paid");
+  if (r.paymentId) await wakeGrok("client_paid", "", owner);
   await sql`UPDATE public.stripe_events SET outcome = ${"moved_to_paid" + (r.created ? `:${r.created}_commissions` : "")} WHERE id = ${pay.eventId}`;
   await sendAlert({ subject: `Paid: ${name} paid ${usd(dollars)}`, lines: [
     `${name} paid the ${usd(dollars)} setup on Stripe. The lead is now in Paid and the payment is recorded.`,

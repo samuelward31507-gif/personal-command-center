@@ -46,7 +46,7 @@ export async function POST(request: Request) {
     if (b?.action === "handled" && b.key) { await markHandled(sql, o, b.key.slice(0, 220)); return json({ ok: true }); }
     if ((b?.action === "approve" || b?.action === "skip" || b?.action === "retry") && isUuid(b.id)) {
       const r = await decide(sql, o, b.id, b.action, typeof b.body === "string" ? b.body : undefined);
-      if (r.ok && b.action !== "skip") after(() => wakeGrok("message_approved"));
+      if (r.ok && b.action !== "skip") after(() => wakeGrok("message_approved", "", o));
       return json(r, r.ok ? 200 : 409);
     }
     return json({ error: "Nothing to do." }, 400);
