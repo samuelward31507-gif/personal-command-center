@@ -129,17 +129,17 @@ export async function listThreads(sql: Sql, owner: string, tab: "needs" | "waiti
       SELECT coalesce(contact_id::text, person_key) AS k, contact_id, business, person_key, channel, kind, body, occurred_at AS at, handled_at, NULL::text AS status, ''::text AS job
         FROM public.bot_events WHERE owner_id = ${owner} AND person_key <> '' AND kind IN ('sent', 'reply', 'stop', 'bounce')
       UNION ALL
-      SELECT coalesce(contact_id::text, person_key), contact_id, business, person_key, channel, 'draft', body, created_at, NULL, status, job
+      SELECT coalesce(contact_id::text, person_key), contact_id, business, person_key, channel, 'draft', body, created_at, NULL, CASE WHEN status = 'sending' AND claimed_at < now() - interval '1 hour' THEN 'stuck' ELSE status END, job
         FROM public.bot_messages WHERE owner_id = ${owner} AND status IN ('waiting', 'approved', 'sending')
     ), g AS (
       SELECT k, max(contact_id::text) AS contact_id, max(at) AS at, (array_agg(body ORDER BY at DESC) FILTER (WHERE kind <> 'draft'))[1] AS body, (array_agg(kind ORDER BY at DESC) FILTER (WHERE kind <> 'draft'))[1] AS last_kind,
         (array_agg(body ORDER BY at DESC))[1] AS any_body, (array_agg(channel ORDER BY at DESC))[1] AS channel, (array_agg(business ORDER BY at DESC) FILTER (WHERE business <> ''))[1] AS business, (array_agg(person_key ORDER BY at DESC))[1] AS person_key,
-        bool_or(kind = 'reply') AS replied, coalesce(bool_or(kind = 'stop'), false) AS stopped, coalesce(bool_or(status = 'waiting'), false) AS draft,
+        bool_or(kind = 'reply') AS replied, coalesce(bool_or(kind = 'stop'), false) AS stopped, coalesce(bool_or(status = 'waiting'), false) AS draft, coalesce(bool_or(status = 'stuck'), false) AS stuck,
         coalesce(max(at) FILTER (WHERE kind = 'reply' AND handled_at IS NULL) > coalesce(max(at) FILTER (WHERE kind = 'sent'), '-infinity'), false)
           AND NOT coalesce(bool_or(status IN ('approved', 'sending')), false) AS unanswered
       FROM items GROUP BY k
     ), t AS (
-      SELECT g.*, (draft OR (unanswered AND NOT stopped)) AS needs, coalesce(nullif(g.business, ''), nullif(c.company, ''), nullif(trim(concat_ws(' ', c.first_name, c.last_name)), ''), regexp_replace(g.person_key, '^[a-z_]+:', '')) AS name,
+      SELECT g.*, (draft OR stuck OR (unanswered AND NOT stopped)) AS needs, coalesce(nullif(g.business, ''), nullif(c.company, ''), nullif(trim(concat_ws(' ', c.first_name, c.last_name)), ''), regexp_replace(g.person_key, '^[a-z_]+:', '')) AS name,
         (SELECT w.stage FROM public.website_leads w WHERE w.owner_id = ${owner} AND w.contact_id::text = g.contact_id ORDER BY w.updated_at DESC LIMIT 1) AS stage
       FROM g LEFT JOIN public.contacts c ON c.id::text = g.contact_id AND c.owner_id = ${owner}
     )
@@ -152,7 +152,7 @@ export async function needsCount(sql: Sql, owner: string): Promise<number> { con
 export async function getThread(sql: Sql, owner: string, key: string) {
   const [events, messages] = await Promise.all([
     sql`SELECT id, kind, channel, account, body, url, business, person_key, contact_id, occurred_at AS at FROM (SELECT * FROM public.bot_events WHERE owner_id = ${owner} AND coalesce(contact_id::text, person_key) = ${key} ORDER BY occurred_at DESC LIMIT 100) e ORDER BY at`,
-    sql`SELECT id, bot, job, channel, subject, body, reason, url, status, business, person_key, contact_id, created_at AS at FROM public.bot_messages WHERE owner_id = ${owner} AND coalesce(contact_id::text, person_key) = ${key} AND status IN ('waiting', 'approved', 'sending') ORDER BY created_at`,
+    sql`SELECT id, bot, job, channel, subject, body, reason, url, status, coalesce(status = 'sending' AND claimed_at < now() - interval '1 hour', false) AS stuck, business, person_key, contact_id, created_at AS at FROM public.bot_messages WHERE owner_id = ${owner} AND coalesce(contact_id::text, person_key) = ${key} AND status IN ('waiting', 'approved', 'sending') ORDER BY created_at`,
   ]);
   return { events: rows(events), messages: rows(messages) };
 }

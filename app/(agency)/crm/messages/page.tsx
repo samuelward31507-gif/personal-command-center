@@ -9,7 +9,7 @@ import "./messages.css";
 type Tab = "needs" | "waiting" | "all";
 type Thread = { k: string; name: string; body: string | null; any_body: string; last_kind: string | null; channel: string; at: string; needs: boolean; draft: boolean; stopped: boolean; stage: string | null; needs_total: number };
 type Ev = { id: string; kind: string; channel: string; account: string; body: string; url: string; at: string };
-type Msg = { id: string; bot: string; job: string; channel: string; subject: string; body: string; reason: string; url: string; status: string; at: string };
+type Msg = { id: string; bot: string; job: string; channel: string; subject: string; body: string; reason: string; url: string; status: string; stuck: boolean; at: string };
 type Lead = { stage: string; mockup_link: string; mockup_cover: string; website_price: string | null; source: string; viewed_at: string | null };
 type Contact = { id: string; phone: string | null; email: string | null; website: string | null; location: string | null };
 type Detail = { events: Ev[]; messages: Msg[]; lead: Lead | null; contact: Contact | null };
@@ -108,9 +108,9 @@ function Conversation({ detail, thread, onDone }: { detail: Detail | null; threa
           {e.kind === "sent" || e.kind === "reply" ? <p className={e.kind === "sent" ? "mx-b me" : "mx-b"}>{e.body || "(no text saved)"}</p>
             : <span className="mx-day">{e.kind === "bounce" ? "That email bounced" : e.kind === "stop" ? "They asked you to stop. Nothing else will be sent." : e.body}</span>}
         </div>; })}
-        {going.map(m => <div key={m.id} className="mx-item"><p className="mx-b me going">{m.body}</p><span className="mx-status">{m.status === "approved" ? "Cleared. Grok sends it on its next check." : "Grok is sending this"}
+        {going.map(m => <div key={m.id} className="mx-item"><p className="mx-b me going">{m.body}</p><span className="mx-status">{m.status === "approved" ? "Cleared. Grok sends it on its next check." :  m.stuck ? "Grok took this over an hour ago and never confirmed it. Check the conversation before you resend." : "Grok is sending this"}
           {m.status === "approved" && <button type="button" disabled={busy} onClick={() => void act({ action: "skip", id: m.id })}>Cancel</button>}
-          {m.status === "sending" && Date.now() - Date.parse(m.at) > 3_600_000 && <button type="button" disabled={busy} onClick={() => void act({ action: "retry", id: m.id })}>Try again</button>}</span></div>)}
+          {m.stuck && <button type="button" disabled={busy} onClick={() => void act({ action: "retry", id: m.id })}>Send again</button>}</span></div>)}
       </div>
     </div>
     <footer className="mx-foot">
