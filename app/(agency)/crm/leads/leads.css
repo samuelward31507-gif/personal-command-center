@@ -7,7 +7,7 @@ body .lf-page .lf-add h2 { margin-bottom: 16px; }
 body .lf-page .lf-grid { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 28px; }
 body .lf-page .lf-label { margin: 0 0 10px; font-size: 12.5px; color: var(--u-muted); }
 body .lf-page .lf-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
-body .lf-page .lf-chip { height: 32px; padding: 0 12px; border-radius: 999px; border: 1px solid light-dark(rgba(18,20,23,.12), rgba(255,255,255,0.132)) !important; background: light-dark(var(--kx-ffffff), #131314) !important; color: var(--u-soft) !important; font: inherit; font-size: 13px; cursor: pointer; }
+body .lf-page .lf-chip { height: 32px; padding: 0 12px; border-radius: 999px; border: 1px solid light-dark(rgba(18,20,23,.12), rgba(255,255,255,0.132)) !important; background: light-dark(var(--kx-ffffff), #000) !important; color: var(--u-soft) !important; font: inherit; font-size: 13px; cursor: pointer; }
 body .lf-page .lf-chip.is-on { background: var(--u-text) !important; border-color: var(--u-text) !important; color: light-dark(var(--kx-ffffff), #111112) !important; }
 body .lf-page .lf-more { height: 34px; padding: 0 10px; border-radius: 9px; font: inherit; font-size: 13px; }
 body .lf-page .lf-cities { width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid light-dark(rgba(18,20,23,.14), rgba(255,255,255,0.154)); font: inherit; font-size: 14px; line-height: 1.6; resize: vertical; }

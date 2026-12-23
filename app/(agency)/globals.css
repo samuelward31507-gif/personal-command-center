@@ -297,7 +297,7 @@ button:not(.cal-home-submit):not(.primary-button):not(.btn-primary) { border-col
 .cal-home p, .cal-home small, .cal-home-footer, .cal-home-actions small { color:var(--kx-616a77) !important; }
 .cal-home-search, .cal-home-actions button { background:var(--mc-panel) !important; border-color:var(--kx-dcddda) !important; color:var(--kx-121417) !important; }
 .cal-home-search input { background:transparent !important; border:0 !important; }
-.cal-home-actions button:hover { background:light-dark(var(--kx-ffffff), #131314) !important; border-color:var(--kx-aeb2b7) !important; }
+.cal-home-actions button:hover { background:light-dark(var(--kx-ffffff), #000) !important; border-color:var(--kx-aeb2b7) !important; }
 .card, .panel, .stat-card, .table-wrap, .modal, .dropdown-menu, .empty-state { background:var(--mc-panel) !important; border-color:var(--kx-e7e7e4) !important; color:var(--kx-121417) !important; }
 table, th, td, .table-row, .list-row { border-color:var(--kx-e7e7e4) !important; }
 .muted, .text-muted, small { color:var(--kx-5f6875); }

@@ -1,6 +1,6 @@
 .mo{display:grid;grid-template-columns:1.6fr 1fr;gap:16px;margin:0 0 24px}
 @media(max-width:1000px){.mo{grid-template-columns:1fr}}
-.mo-card{border:1px solid light-dark(#ececee, #242427);border-radius:12px;background:light-dark(#fff, #131314);overflow:hidden}
+.mo-card{border:1px solid light-dark(#ececee, #242427);border-radius:12px;background:light-dark(#fff, #000);overflow:hidden}
 .mo-ch{display:flex;align-items:baseline;gap:8px;padding:14px 18px;border-bottom:1px solid light-dark(#f2f2f4, #242427)}.mo-ch b{font-size:14px;font-weight:600}.mo-ch span{color:light-dark(#a0a2a7, #94949d);font-size:12.5px}
 .mo-ch a{margin-left:auto;font-size:12.5px;color:light-dark(#75777c, #94949d)!important}
 .mo-body{padding:18px}
@@ -14,6 +14,6 @@
 .mo-step b{font-weight:600}.mo-step span{color:light-dark(#a0a2a7, #94949d)}.mo-step em{font-style:normal;font-weight:600;font-variant-numeric:tabular-nums}.mo-step small{color:light-dark(#a0a2a7, #94949d);font-size:12px;text-align:right}
 .mo-note{margin:14px 0 0;color:light-dark(#5c5e63, #a6a6ae);font-size:13px;line-height:1.5}.mo-note b{color:light-dark(#1c1d1f, #f1f1f3)}
 .mo-li{display:grid;grid-template-columns:1fr auto 70px;gap:12px;align-items:center;padding:11px 18px;border-bottom:1px solid light-dark(#f6f6f7, #242427);font-size:13px;color:inherit!important;text-decoration:none}
-.mo-li:hover{background:light-dark(#fafafa, #18181a)}.mo-li b{font-weight:600}.mo-li span{color:light-dark(#a0a2a7, #94949d);font-size:12px}.mo-li em{font-style:normal;font-weight:600;text-align:right}
+.mo-li:hover{background:light-dark(#fafafa, #0d0d0d)}.mo-li b{font-weight:600}.mo-li span{color:light-dark(#a0a2a7, #94949d);font-size:12px}.mo-li em{font-style:normal;font-weight:600;text-align:right}
 .mo-tag{font-size:11.5px;font-weight:500;border-radius:5px;padding:2px 7px;background:light-dark(#f4f4f5, #1d1d20);color:light-dark(#5c5e63, #a6a6ae)!important}.mo-tag.hi{background:light-dark(#1c1d1f, #f1f1f3);color:light-dark(#fff, #111112)!important}
 .mo-empty{padding:14px 18px;color:light-dark(#a0a2a7, #94949d);font-size:12.5px;margin:0}

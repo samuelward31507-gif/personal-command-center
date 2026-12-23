@@ -2,7 +2,7 @@
 .rc-body{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 340px}
 .rc-main{overflow:auto;min-width:0}
 .rc-hero{display:flex;align-items:center;gap:14px;padding:24px 28px 8px}
-.rc-hero>i{width:44px;height:44px;border-radius:10px;border:1px solid light-dark(#ededef, #242427);background:light-dark(#fafafa, #18181a);display:grid;place-items:center;font-style:normal;font-weight:700;color:light-dark(#6b6d73, #a6a6ae)}
+.rc-hero>i{width:44px;height:44px;border-radius:10px;border:1px solid light-dark(#ededef, #242427);background:light-dark(#fafafa, #0d0d0d);display:grid;place-items:center;font-style:normal;font-weight:700;color:light-dark(#6b6d73, #a6a6ae)}
 .rc-hero h1{margin:0;font-size:22px;font-weight:600;letter-spacing:-.02em}.rc-hero p{margin:3px 0 0;color:light-dark(#8b8d93, #94949d);font-size:13px}
 .rc-tabs{padding:0 20px;margin-top:10px}
 .rc-pane{padding:18px 28px 40px;max-width:820px}
@@ -13,8 +13,8 @@
 .rc-task>i{width:8px;height:8px;border-radius:50%;background:#a1a3a8;margin-top:6px;flex:0 0 8px}.rc-task>i.p-urgent{background:#e5484d}.rc-task>i.p-high{background:#f08a3c}
 .rc-task b{font-weight:500}.rc-task p{margin:3px 0 0;color:light-dark(#6b6d73, #a6a6ae);font-size:13px;white-space:pre-wrap;line-height:1.5}
 .rc-deal{display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid light-dark(#ededef, #242427);border-radius:10px;color:inherit!important;text-decoration:none;font-size:13.5px}
-.rc-deal:hover{background:light-dark(#fafafa, #18181a)}.rc-deal b{font-weight:500}.rc-deal span{margin-left:auto;font-weight:600}
-.rc-pre{white-space:pre-wrap;font:13px/1.6 inherit;color:light-dark(#45474d, #d6d6db);background:light-dark(#fafafa, #18181a);border:1px solid light-dark(#f0f0f2, #242427);border-radius:10px;padding:14px;margin:0}
+.rc-deal:hover{background:light-dark(#fafafa, #0d0d0d)}.rc-deal b{font-weight:500}.rc-deal span{margin-left:auto;font-weight:600}
+.rc-pre{white-space:pre-wrap;font:13px/1.6 inherit;color:light-dark(#45474d, #d6d6db);background:light-dark(#fafafa, #0d0d0d);border:1px solid light-dark(#f0f0f2, #242427);border-radius:10px;padding:14px;margin:0}
 .rc-side{border-left:1px solid light-dark(#ededef, #242427);overflow:auto;padding:18px 0}
 .rc-side h3{margin:0 18px 4px;font-size:12.5px;font-weight:500;color:light-dark(#8b8d93, #94949d)}
 .rc-side a{color:light-dark(#1d5aa6, #8eb8eb)}

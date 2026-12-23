@@ -96,7 +96,7 @@ html body .crm-app-shell .u-page :is(.u-fig-k, .v5-lab, .s5-leg, .pb-col-h) {
 }
 html body .crm-app-shell .cb-group { color: var(--desk-muted); }
 .crm-app-shell .cx-item[href="/crm/mailbox"] .cx-icon{color:#7362bb}.crm-app-shell .cx-item[href="/crm/pipeline"] .cx-icon{color:light-dark(#4273b4, #9eb8db)}.crm-app-shell .cx-item[href="/crm/finance"] .cx-icon{color:light-dark(#388168, #a3d7c5)}
-.crm-app-shell .od-shortcuts a:first-child{background:linear-gradient(115deg,light-dark(#f0edff, #1f193e),light-dark(#f7f8ff, #18181a))}.crm-app-shell .od-shortcuts a:nth-child(2){background:light-dark(#f6faf8, #18181a)}.crm-app-shell .od-shortcuts a:nth-child(3){background:light-dark(#f3f7fd, #18181a)}
+.crm-app-shell .od-shortcuts a:first-child{background:linear-gradient(115deg,light-dark(#f0edff, #1f193e),light-dark(#f7f8ff, #0d0d0d))}.crm-app-shell .od-shortcuts a:nth-child(2){background:light-dark(#f6faf8, #0d0d0d)}.crm-app-shell .od-shortcuts a:nth-child(3){background:light-dark(#f3f7fd, #0d0d0d)}
 
 .crm-app-shell .cx-item[href="/crm/needs-you"] .cx-icon { color: light-dark(#ab7425, #e7c492); }
 .crm-app-shell .cx-item[href="/crm/relationships"] .cx-icon { color: light-dark(#9666ad, #c4a9d1); }

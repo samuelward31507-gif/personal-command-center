@@ -15,7 +15,7 @@
 .ct-drawer .ct-legacy .crm-detail-section { padding: 0; box-shadow: none; background: transparent; }
 .ct-drawer .ct-legacy h3 { margin: 0 0 10px; font: 600 14px/20px var(--k-ff); letter-spacing: -.22px; color: var(--k-ink); text-transform: none; }
 .ct-drawer .ct-legacy :is(p, small, li, .crm-notes) { font-size: 13.5px; line-height: 21px; color: var(--k-g1); font-weight: 400; }
-.ct-drawer .ct-legacy :is(.crm-btn, .fo-btn, button):not(.u-btn) { display: inline-flex; align-items: center; height: 28px; padding: 0 10px; border: 0; border-radius: 7px; background: light-dark(var(--kx-ffffff), #131314); color: var(--k-ink2);
+.ct-drawer .ct-legacy :is(.crm-btn, .fo-btn, button):not(.u-btn) { display: inline-flex; align-items: center; height: 28px; padding: 0 10px; border: 0; border-radius: 7px; background: light-dark(var(--kx-ffffff), #000); color: var(--k-ink2);
   box-shadow: 0 0 0 1px var(--k-line2), var(--k-sh-btn); font: 500 13.5px/1 var(--k-ff); cursor: pointer; }
 .ct-drawer .ct-legacy :is(.crm-btn-primary, .fo-btn.primary) { background: var(--kx-232529); color: light-dark(var(--kx-ffffff), #111112); box-shadow: var(--k-sh-pri); }
 .ct-drawer .ct-legacy :is(input, textarea, select):not([type="checkbox"]):not([type="radio"]) { width: 100%; }

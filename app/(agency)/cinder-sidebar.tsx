@@ -23,6 +23,10 @@ const daily = [["needs-you", "Today", "sun", "/crm/needs-you"], ["messages", "Me
   ["client-success", "Clients", "briefcase", "/crm/client-success"], ["finance", "Money", "cash", "/crm/finance"], ["funnel", "Numbers", "chart", "/crm/numbers"], ["bots", "Bots", "bot", "/crm/bots"]] as const;
 const secondary = [["partners", "Referrals", "link", "/crm/referrals"], ["sequences", "Sequences", "sequences", "/crm/sequences"], ["practice", "Practice", "mic", "/crm/practice"]] as const;
 const LISTS = [["Call today", "/crm/flow?stage=call", "call"], ["In sequence", "/crm/flow?stage=sequence", "sequence"], ["Replied", "/crm/flow?stage=replied", "replied"], ["Not started", "/crm/flow?stage=new", "new"]] as const;
+// Desktop: five words across the top, and one screen that lists everything.
+const TOP = [["needs-you", "Today", "/crm/needs-you"], ["messages", "Messages", "/crm/messages"], ["pipeline", "Deals", "/crm/pipeline"], ["funnel", "Numbers", "/crm/numbers"], ["bots", "Bots", "/crm/bots"]] as const;
+const EVERYTHING = [["Today", "/crm/needs-you"], ["Messages", "/crm/messages"], ["Deals", "/crm/pipeline"], ["Calls", "/crm/call"], ["Calendar", "/crm/calendar"], ["Companies", "/crm/flow"], ["Clients", "/crm/client-success"], ["Money", "/crm/finance"],
+  ["Numbers", "/crm/numbers"], ["Bots", "/crm/bots"], ["Referrals", "/crm/referrals"], ["Sequences", "/crm/sequences"], ["Practice", "/crm/practice"], ["Speed", "/crm/speed"], ["Ask", "/crm/ask"], ["Settings", "/crm/settings"]] as const;
 const SECONDARY_PATHS = ["/crm/referrals", "/crm/partners", "/crm/sequences", "/crm/practice", "/crm/ask", "/crm/tasks", "/crm/operations", "/crm/workforce", "/crm/intelligence", "/crm/strategy"];
 
 function Icon({ name }: { name: string }) {
@@ -141,8 +145,23 @@ export default function CinderSidebar({ activeKey, mode, pathname = "/", onNavig
     return () => { on = false; clearInterval(t); };
   }, []);
 
+  const [all, setAll] = useState(false), [solid, setSolid] = useState(false);
+  useEffect(() => { const on = () => setSolid(window.scrollY > 40); on(); window.addEventListener("scroll", on, { passive: true }); return () => window.removeEventListener("scroll", on); }, [pathname]);
+  useEffect(() => { setAll(false); }, [pathname]);
+  useEffect(() => { if (!all) return; const k = (e: KeyboardEvent) => { if (e.key === "Escape") setAll(false); }; window.addEventListener("keydown", k); return () => window.removeEventListener("keydown", k); }, [all]);
+
   return <>
     <CommandBar />
+    <nav className={"tn" + (all ? " is-all" : "") + (solid ? " is-solid" : "")} aria-label="Main menu">
+      <Link href="/crm/needs-you" className="tn-mark" aria-label={wsName}><CinderMark ring="currentColor" ember="currentColor" /></Link>
+      {TOP.map(([key, label, href]) => <Link key={key} href={href} className={!all && isActive(key, href) ? "is-on" : ""} aria-current={isActive(key, href) ? "page" : undefined} onClick={() => setAll(false)}>{label}{key === "messages" && needs > 0 && <sup aria-label={`${needs} need you`}>{needs > 99 ? "99+" : needs}</sup>}</Link>)}
+      <button type="button" className={all ? "is-on" : ""} aria-expanded={all} onClick={() => setAll(a => !a)}>{all ? "Close" : "All pages"}{broken > 0 && !all && <sup aria-label={`${broken} client systems are down`}>{broken}</sup>}</button>
+      <button type="button" className="tn-find" onClick={() => window.dispatchEvent(new Event("cinder:command"))}>Search</button>
+    </nav>
+    {all && <div className="tn-all" role="dialog" aria-label="All pages">
+      <div className="tn-big">{EVERYTHING.map(([label, href], i) => <Link key={href} href={href} style={{ animationDelay: `${i * 14}ms` }} onClick={() => setAll(false)}>{label}{label === "Speed" && broken > 0 && <sup>{broken}</sup>}{label === "Messages" && needs > 0 && <sup>{needs}</sup>}</Link>)}</div>
+      <div className="tn-lists">{LISTS.map(([label, href, k]) => <Link key={href} href={href} onClick={() => setAll(false)}>{label}{counts[k] != null && ` ${counts[k]}`}</Link>)}{favs.slice(0, 6).map(f => <Link key={f.id} href={f.href} onClick={() => setAll(false)}>{f.name}</Link>)}</div>
+    </div>}
     <nav className="cx-bar" aria-label="Main">
       {daily.filter(([k]) => ["needs-you", "messages", "pipeline", "funnel"].includes(k)).map(([key, label, icon, href]) => <Link key={key} href={href} className={isActive(key, href) && !mobileOpen ? "is-on" : ""} aria-current={isActive(key, href) ? "page" : undefined} onClick={() => setMobileOpen(false)}>
         <Icon name={icon} />{key === "messages" && needs > 0 && <em>{needs > 99 ? "99+" : needs}</em>}<span>{label}</span></Link>)}

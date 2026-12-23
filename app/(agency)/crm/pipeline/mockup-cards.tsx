@@ -8,7 +8,7 @@ import Link from "next/link";
 import { cleanLink, stageLabel } from "@/lib/mockups";
 import "./mockup-cards.css";
 
-export type Mockup = { id: string; name: string; company: string; stage: string; notes: string; mockup_link: string; mockup_video?: string; mockup_cover?: string; website_price: number | string | null; stage_changed_at?: string };
+export type Mockup = { id: string; name: string; company: string; stage: string; notes: string; mockup_link: string; mockup_video?: string; mockup_cover?: string; website_price: number | string | null; stage_changed_at?: string; contact_id?: string | null; source?: string; partner_name?: string | null; received?: number | string };
 /** Still being won: these sit in Interested. Paid, live and lost ones stay on the Mockups page. */
 export const isInterested = (m: { stage: string }) => ["booked", "in_progress", "sent", "approved"].includes(m.stage);
 const STEPS = ["in_progress", "sent", "approved"] as const;
@@ -16,12 +16,15 @@ const usd = (n: number | string | null) => n == null || n === "" ? "" : "$" + Nu
 const host = (u: string) => { try { return new URL(u).hostname; } catch { return ""; } };
 const days = (iso?: string) => iso ? Math.max(0, Math.floor((Date.now() - Date.parse(iso)) / 86400000)) : 0;
 
-export function useMockups() {
+export function useMockups(keep: (m: { stage: string }) => boolean = isInterested) {
+  const [ready, setReady] = useState(false);
   const [mockups, setMockups] = useState<Mockup[]>([]);
   const [error, setError] = useState("");
   const load = useCallback(async () => {
-    try { const r = await fetch("/api/mockups", { cache: "no-store" }); const d = await r.json(); if (!r.ok) throw new Error(d.error); setMockups((d.leads ?? []).filter(isInterested)); }
+    try { const r = await fetch("/api/mockups", { cache: "no-store" }); const d = await r.json(); if (!r.ok) throw new Error(d.error); setMockups((d.leads ?? []).filter(keep)); setError(d.ready === false ? d.error : ""); }
     catch { setError("Couldn't load your website mockups. Refresh to try again."); }
+    finally { setReady(true); }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   useEffect(() => { void load(); }, [load]);
   const post = async (body: Record<string, unknown>) => {
@@ -33,7 +36,7 @@ export function useMockups() {
       await load(); return true;
     } catch { setError("Couldn't save. Check your connection and try again."); return false; }
   };
-  return { mockups, error, post };
+  return { mockups, setMockups, ready, error, setError, post };
 }
 
 export function MockupCard({ m, onOpen }: { m: Mockup; onOpen: () => void }) {

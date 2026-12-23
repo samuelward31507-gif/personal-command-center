@@ -8,6 +8,7 @@ import BookingAlerts from "./booking-alerts";
 import SectionTabs from "./section-tabs";
 import "./workspace-theme.css";
 import "./dark-shell.css";
+import "./stage.css";
 
 function pageTitle(pathname: string, view: string) {
   if (pathname.startsWith("/crm/leads")) return "Lead finder";

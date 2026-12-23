@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { namesMoney } from "@/lib/bots";
 import { stageLabel } from "@/lib/mockups";
+import { gsap, paint, shot, useEnter, useTints } from "../motion";
 import "./messages.css";
 
 type Tab = "needs" | "waiting" | "all";
@@ -61,7 +62,10 @@ export default function MessagesPage() {
   const current = threads?.find(t => t.k === open) ?? null;
   const after = async () => { setPhoneOpen(false); if (open) await loadThread(open); await loadList(); window.dispatchEvent(new Event("cinder:needs")); };
 
-  return <div className={"mx" + (phoneOpen ? " is-open" : "")}>
+  const tint = useTints([{ key: "x", name: current?.name ?? "", cover: detail?.lead?.mockup_cover }]).x, root = useRef<HTMLDivElement>(null);
+  useEnter(root, el => { if (threads) gsap.from(el.querySelectorAll(".mx-row"), { y: 22, opacity: 0, duration: 0.5, ease: "snap", stagger: 0.03 }); }, [threads === null, tab]);
+
+  return <div ref={root} className={"mx" + (phoneOpen ? " is-open" : "")} style={{ "--c": tint.bg, "--ci": tint.ink } as React.CSSProperties}>
     <section className="mx-list" aria-label="Conversations">
       <header><h1>Messages</h1></header>
       <input className="mx-search" type="search" value={q} onChange={e => setQ(e.target.value)} placeholder="Find a business" aria-label="Find a business" />
@@ -87,7 +91,7 @@ export default function MessagesPage() {
         <Conversation key={open} detail={detail} thread={current} onDone={after} />
       </> : threads !== null && <div className="mx-blank"><p>Pick a conversation to read it.</p></div>}
     </section>
-    {current && detail && <Side thread={current} detail={detail} />}
+    {current && detail && <Side key={current.k} thread={current} detail={detail} tint={tint} />}
   </div>;
 }
 
@@ -136,14 +140,15 @@ function Draft({ m, busy, act }: { m: Msg; busy: boolean; act: (b: unknown) => P
   </form>;
 }
 
-function Side({ thread, detail: { lead, contact } }: { thread: Thread; detail: Detail }) {
+function Side({ thread, detail: { lead, contact }, tint }: { thread: Thread; detail: Detail; tint: { bg: string; ink: string } }) {
+  const ref = useRef<HTMLElement>(null);
+  useEnter(ref, el => { gsap.fromTo(el, { clipPath: "inset(0 0 0 100%)" }, { clipPath: "inset(0% 0 0 0%)", duration: 0.8, ease: "wipe" }); gsap.from(".mx-shot", { x: innerWidth * 0.12, duration: 1.1, ease: "snap", delay: 0.1 }); }, []);
   const site = lead?.mockup_link || "", phone = contact?.phone || "";
-  return <aside className="mx-side" aria-label="Details">
+  return <aside className="mx-side" aria-label="Details" style={paint(tint)} ref={ref}>
     <h2>{thread.name}</h2>
     {contact?.location && <p className="mx-loc">{contact.location}</p>}
     {site && <a className="mx-shot" href={site} target="_blank" rel="noreferrer">
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      {lead?.mockup_cover && <img src={lead.mockup_cover} alt={`Mockup for ${thread.name}`} />}
+      {lead?.mockup_cover && <i role="img" aria-label={`Mockup for ${thread.name}`} style={shot(lead.mockup_cover)} />}
       <span>Their mockup<em>{lead?.viewed_at ? `Opened ${ago(lead.viewed_at) === "now" ? "just now" : ago(lead.viewed_at) + " ago"}`.replace(/(day|[A-Z][a-z]{2}( \d+)?) ago$/, "$1") : "Open"}</em></span></a>}
     <dl>
       <div><dt>Stage</dt><dd>{lead ? <><u className={TONE[lead.stage] ?? "n"} />{stageLabel(lead.stage)}</> : "Not in the pipeline"}</dd></div>

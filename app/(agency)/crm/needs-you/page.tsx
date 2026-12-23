@@ -1,6 +1,7 @@
 import Dashboard from "./dashboard";
+import { Stack } from "./stack";
 
-/** The dashboard: today's numbers against your targets, what's next, and how the funnel converts. */
+/** Today: one job at a time up top, then the rest of the day underneath. */
 export default function DashboardPage() {
-  return <Dashboard />;
+  return <><Stack /><Dashboard /></>;
 }

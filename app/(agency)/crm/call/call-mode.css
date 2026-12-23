@@ -60,7 +60,7 @@ html body main button.cm-tabbtn:hover { color: var(--kx-121417) !important; }
 html body main button.cm-tabbtn.is-on { color: var(--kx-121417) !important; border-bottom-color: var(--kx-22252a) !important; }
 .cm-body { min-height: 180px; }
 html body main .cm-muted { color: var(--kx-575f6b) !important; font-size: 13px; }
-.cm-verdict { padding: 12px 14px; border-radius: 10px; background: light-dark(var(--kx-ffffff), #131314); border: 1px solid var(--kx-d3d8df); color: var(--kx-955223); font-size: 14px; line-height: 1.5; margin-bottom: 14px; }
+.cm-verdict { padding: 12px 14px; border-radius: 10px; background: light-dark(var(--kx-ffffff), #000); border: 1px solid var(--kx-d3d8df); color: var(--kx-955223); font-size: 14px; line-height: 1.5; margin-bottom: 14px; }
 .cm-block { margin-bottom: 14px; }
 .cm-block ul { margin: 6px 0 0; padding-left: 18px; display: grid; gap: 4px; list-style: disc; }
 .cm-block li { font-size: 14px; line-height: 1.55; color: var(--kx-22252a); }

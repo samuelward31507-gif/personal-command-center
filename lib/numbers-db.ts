@@ -50,8 +50,15 @@ export async function loadNumbers(sql: Sql, owner: string, days: number) {
     sql`SELECT platform, count(*)::int AS posts, coalesce(sum(views), 0)::int AS views, coalesce(sum(comments), 0)::int AS comments, coalesce(sum(leads), 0)::int AS leads, count(views)::int AS measured FROM public.content_drafts
       WHERE owner_id = ${owner} AND status = 'posted' AND posted_at > now() - ${span}::interval GROUP BY platform ORDER BY 2 DESC`,
     sql`SELECT coalesce(sum(monthly_value) FILTER (WHERE status NOT IN ('churned', 'paused')), 0)::float AS monthly FROM public.client_success WHERE owner_id = ${owner}`,
+    // Every payment that has cleared this year: website payments and paid invoices.
+    sql`SELECT * FROM (
+        SELECT p.id::text AS id, coalesce(nullif(l.company, ''), l.name) AS name, coalesce(l.mockup_cover, '') AS cover, (p.amount - p.discount)::float AS amount, p.cleared_at AS at,
+          (SELECT e.channel FROM public.bot_events e WHERE e.owner_id = ${owner} AND e.contact_id = l.contact_id AND e.kind = 'sent' ORDER BY e.occurred_at LIMIT 1) AS channel
+        FROM public.website_lead_payments p JOIN public.website_leads l ON l.id = p.lead_id WHERE p.owner_id = ${owner} AND p.bounced_at IS NULL AND p.cleared_at >= date_trunc('year', now() AT TIME ZONE ${tz}) AT TIME ZONE ${tz} AND p.cleared_at <= now()
+        UNION ALL SELECT r.id::text, coalesce(nullif(c.company, ''), r.title), '', r.amount::float, r.paid_at::timestamptz, NULL FROM public.revenue_entries r LEFT JOIN public.contacts c ON c.id = r.contact_id AND c.owner_id = r.owner_id
+        WHERE r.owner_id = ${owner} AND r.status = 'paid' AND r.paid_at >= date_trunc('year', now() AT TIME ZONE ${tz})::date) x WHERE amount > 0 ORDER BY at LIMIT 400`,
   ]) as Row[][];
-  const [people, steps, daily, periods, inboxes, decisions, runs, content, monthly] = q;
+  const [people, steps, daily, periods, inboxes, decisions, runs, content, monthly, payments] = q;
   const period = (cur: boolean) => { const r = periods.find(x => x.cur === cur) ?? {}; return { sent: n(r.sent), replies: n(r.replies), leads: n(r.leads), won: n(r.won), cash: n(r.cash), calls: n(r.calls), meetings: n(r.meetings) }; };
   const cut = (f: "step" | "hour" | "dow") => steps.filter(r => r.kind === "sent" && r[f] !== null).map(r => ({ at: n(r[f]), sent: n(r.n), replies: n(r.replies) })).sort((a, b) => a.at - b.at);
   const speed = steps.find(r => r.kind === "reply" && r.step === null && r.hour === null && r.dow === null);
@@ -64,5 +71,6 @@ export async function loadNumbers(sql: Sql, owner: string, days: number) {
     runs: runs.map(r => ({ bot: String(r.bot), runs: n(r.runs), failed: n(r.failed), last: new Date(String(r.last)).toISOString() })),
     content: content.map(r => ({ platform: String(r.platform), posts: n(r.posts), views: n(r.views), comments: n(r.comments), leads: n(r.leads), measured: n(r.measured) })),
     monthly: n(monthly[0]?.monthly),
+    payments: payments.map(r => ({ id: String(r.id), name: String(r.name ?? ""), cover: String(r.cover ?? ""), amount: n(r.amount), at: new Date(String(r.at)).toISOString(), channel: r.channel ? String(r.channel) : null })),
   };
 }

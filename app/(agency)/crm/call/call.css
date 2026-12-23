@@ -154,7 +154,7 @@ body .dl-call .dl-if-sep { width: 1px; height: 16px; margin: 4px 2px 0; backgrou
 html body .dl-call .dl-dial { gap: 12px; }
 html body .dl-call .dl-dial .u-btn-lg { height: 48px !important; padding: 0 24px !important; font-size: 15.5px !important; border-radius: 12px !important; }
 html body .dl-call .dl-dial .dl-demo-text { height: 48px !important; padding: 0 18px !important; border-radius: 12px !important; font-size: 14.5px !important; font-weight: 600 !important;
-  background: light-dark(var(--kx-ffffff), #131314) !important; color: var(--kx-121417) !important; border: 1px solid var(--kx-d3d8df) !important; box-shadow: 0 1px 2px rgba(18,20,23,.05) !important; }
+  background: light-dark(var(--kx-ffffff), #000) !important; color: var(--kx-121417) !important; border: 1px solid var(--kx-d3d8df) !important; box-shadow: 0 1px 2px rgba(18,20,23,.05) !important; }
 html body .dl-call .dl-dial .dl-demo-text:hover { background: var(--kx-fafaf9) !important; border-color: var(--kx-c9cbc8) !important; }
 html body .dl-call .dl-dial .dl-demo-text kbd { background: var(--kx-f4f5f6) !important; border: 1px solid var(--kx-e3e4e1) !important; color: var(--kx-6f7988) !important; }
 html body .dl-call .dl-dial .dl-phone { margin-right: 6px; }

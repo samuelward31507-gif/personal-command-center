@@ -11,7 +11,7 @@
 .ab-tag[data-st="meeting_held"] { background: light-dark(#efdaf6, #34193e); color: light-dark(#922bae, #d495e5); }
 .ab-tag[data-st="proposal"] { background: light-dark(#fbf0c9, #3e3619); color: light-dark(#8a6100, #eed18b); }
 .ab-tag[data-st="negotiation"] { background: light-dark(#f8e3db, #3e2319); color: light-dark(#a3461a, #edac8d); }
-.ab-card { background: light-dark(#fff, #131314); border-radius: 9px; box-shadow: 0 0 0 1px light-dark(#e6e7ea, #242427), 0 1px 2px rgba(28,29,31,.05); padding: 10px 11px; display: flex; flex-direction: column; gap: 8px; cursor: grab; transition: box-shadow .12s, transform .12s; }
+.ab-card { background: light-dark(#fff, #000); border-radius: 9px; box-shadow: 0 0 0 1px light-dark(#e6e7ea, #242427), 0 1px 2px rgba(28,29,31,.05); padding: 10px 11px; display: flex; flex-direction: column; gap: 8px; cursor: grab; transition: box-shadow .12s, transform .12s; }
 .ab-card:hover { box-shadow: 0 0 0 1px light-dark(#d4d5d9, #33333a), 0 4px 12px -4px rgba(28,29,31,.12); }
 .ab-card.is-drag { opacity: .4; }
 .ab-card-top { display: flex; align-items: center; gap: 8px; min-width: 0; }

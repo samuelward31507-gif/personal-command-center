@@ -50,7 +50,7 @@
 .rel-page button,
 .rel-search input {
   border: 1px solid var(--desk-edge);
-  background: light-dark(white, #131314);
+  background: light-dark(white, #000);
   font: inherit;
 }
 .rel-search input {

@@ -8,7 +8,7 @@
   max-width: 1560px;
   min-height: 100vh;
   padding: 0 var(--pad) 56px;
-  background: light-dark(#fff, #131314);
+  background: light-dark(#fff, #000);
   color: var(--ink);
   font-family: var(--k-ff);
 }
@@ -189,7 +189,7 @@
   font: 500 12px/1.4 var(--k-ff);
   cursor: pointer;
   border: 1px solid var(--line);
-  background: light-dark(white, #131314);
+  background: light-dark(white, #000);
   color: var(--ink);
   border-radius: 5px;
   padding: 6px 10px;
@@ -249,7 +249,7 @@
   border-bottom: 1px solid var(--line);
 }
 .deliverable-line:hover:not(.column-head) {
-  background: light-dark(#f7f8f5, #18181a);
+  background: light-dark(#f7f8f5, #0d0d0d);
 }
 .deliverable-title {
   display: flex;
@@ -383,7 +383,7 @@
   padding: 14px;
   border: 1px solid var(--line);
   border-radius: 6px;
-  background: light-dark(#f8f9f6, #18181a);
+  background: light-dark(#f8f9f6, #0d0d0d);
 }
 .eng form label {
   font-size: 12px;
@@ -396,7 +396,7 @@
   padding: 7px;
   border: 1px solid light-dark(#b9bfb5, #33333a);
   border-radius: 4px;
-  background: light-dark(white, #131314);
+  background: light-dark(white, #000);
 }
 .eng form > button {
   justify-self: start;
