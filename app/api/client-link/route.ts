@@ -40,7 +40,9 @@ export async function GET(request: Request) {
     if (!row || row.status === "void") return reply({ error: "This link has been replaced. Ask Sam for the new one." }, 404);
     if (Date.parse(String(row.expires_at)) < Date.now()) return reply({ error: "This link has expired. Ask Sam for a new one." }, 410);
     const first = await sql`UPDATE public.website_lead_links SET viewed_at = now() WHERE id = ${row.id}::uuid AND viewed_at IS NULL RETURNING id`.catch(() => []);
-    if (first.length) after(() => wakeGrok("mockup_opened"));
+    // A new visit is one after half an hour away. The second visit is the one worth a call.
+    const again = await sql`UPDATE public.website_lead_links SET opens = opens + 1, last_opened_at = now() WHERE id = ${row.id}::uuid AND (last_opened_at IS NULL OR last_opened_at < now() - interval '30 minutes') RETURNING opens`.catch(() => []);
+    if (first.length || Number(again[0]?.opens) === 2) after(() => wakeGrok("mockup_opened", "", String(row.owner_id)));
     return reply(publicView(row));
   } catch (error) {
     console.error("Client link GET failed", { name: error instanceof Error ? error.name : typeof error });

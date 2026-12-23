@@ -1,6 +1,7 @@
 // The agent API: a narrow, read-mostly door into the command center for an outside agent (Grok Bot today,
 // possibly Claude later). The agent prepares; Sam decides and sends. Nothing here sends a message, changes a deal,
 // or touches the client app. Pure helpers only (no I/O), so the rules are unit tested.
+import { leadProblem } from "@/lib/gate";
 import { createHash, timingSafeEqual } from "node:crypto";
 
 /** Who wrote a brief or draft. Kept on the row so agent work never passes for Sam's own. */
@@ -220,7 +221,7 @@ export function parseProspects(body: unknown): { prospects: NewProspect[]; rejec
     const business = str(o.business, 200);
     const digits = str(o.phone, 40).replace(/\D/g, "");
     const ten = digits.length === 11 && digits.startsWith("1") ? digits.slice(1) : digits;
-    if (!business || ten.length !== 10 || seen.has(ten)) { rejected++; continue; }
+    if (!business || ten.length !== 10 || seen.has(ten) || leadProblem(business, str(o.notes, 500))) { rejected++; continue; }
     seen.add(ten);
     // Owners, not receptionists: a shop with more than 60 Google reviews is refused unless it's a hiring lead (those are emailed).
     const reviews = reviewCount(str(o.notes, 500));
@@ -253,6 +254,8 @@ export function parseEmailLeads(body: unknown): { leads: NewEmailLead[]; rejecte
     if (!(kind in EMAIL_LEAD_NICHE)) return no("list must be partner, restaurant_website or restaurant_reviews");
     const organization = str(o.organization, 200);
     if (!organization) return no("organization is required");
+    const junk = leadProblem(organization, str(o.notes, 500));
+    if (junk) return no(junk);
     const email = str(o.email, 200).toLowerCase();
     if (!EMAIL.test(email)) return no("a published email is required: these leads are emailed only");
     const type = str(o.email_type, 20).toLowerCase();
@@ -456,13 +459,28 @@ export const TOOLS = [
       bot: { type: "string", description: "Your name, for example Outreach" },
       events: { type: "array", minItems: 1, maxItems: 200, items: { type: "object", required: ["id", "kind", "channel"], properties: {
         id: { type: "string", description: "A stable id for this one thing, for example the Gmail message id" },
-        kind: { type: "string", enum: ["sent", "reply", "post", "bounce", "stop", "skipped", "warning"] },
+        kind: { type: "string", enum: ["sent", "reply", "auto_reply", "post", "bounce", "stop", "skipped", "warning"] },
+        mood: { type: "string", enum: ["interested", "question", "price", "later", "no", "confused", "partner"], description: "For replies: what they meant. no blocks all future messages. confused means they thought Sam was a customer. Closed-for-the-holidays and delivery notices are auto_reply, not reply." },
         channel: { type: "string", enum: ["email", "instagram", "facebook", "facebook_group", "tiktok", "linkedin", "text", "other"] },
         account: { type: "string", description: "The inbox or page it went from" },
         business: { type: "string" }, email: { type: "string" }, handle: { type: "string", description: "Their @handle or profile link" }, contactId: uuid,
         variant: { type: "string", description: "A short label for the version of the first message, for example menu-photo-v2. Lets Sam see which one works." }, niche: { type: "string", description: "Type of shop, for example bakery" },
         text: { type: "string", description: "What was said, word for word" }, url: { type: "string", description: "Link to the conversation or post" }, at: { type: "string", description: "When, as an ISO date and time" },
       } } } } },
+  },
+  {
+    name: "check_send", title: "Check before you send",
+    description: "Before sending any first message or follow-up yourself, send the list here, up to 100 at once. It answers ok or why not for each: they said stop, Sam is talking to them, the inbox hit its limit, they already heard from us this week, the message version is dead. Send only the ok ones, then log_events. Skipping this is breaking a rule.",
+    inputSchema: { type: "object", required: ["messages"], properties: { messages: { type: "array", minItems: 1, maxItems: 100, items: { type: "object", required: ["job", "channel", "text"], properties: {
+      job: { type: "string", enum: ["cold_email", "group_post", "first_dm", "reply", "follow_up", "mockup", "review"] }, channel: { type: "string", enum: ["email", "instagram", "facebook", "facebook_group", "tiktok", "text", "other"] },
+      account: { type: "string", description: "The inbox or page you'd send from" }, business: { type: "string" }, email: { type: "string" }, handle: { type: "string" }, contactId: uuid, variant: { type: "string" }, text: { type: "string", description: "The exact message" },
+    } } } } },
+    annotations: { readOnlyHint: true },
+  },
+  {
+    name: "sam_is_handling", title: "Leave someone to Sam",
+    description: "When Sam says he's talking to a business himself, send its name here. No bot can message them after that. Only Sam can undo it, in the CRM.",
+    inputSchema: { type: "object", required: ["businesses"], properties: { businesses: { type: "array", minItems: 1, maxItems: 50, items: { type: "string" } } } },
   },
   {
     name: "queue_message", title: "Write a message to send",
@@ -622,6 +640,8 @@ const s = (v: unknown) => (typeof v === "string" ? v : v === undefined || v === 
 export function toolCall(name: string, args: Record<string, unknown>): ToolCall | null {
   switch (name) {
     case "get_work": return { method: "GET", path: "/api/agent/work", query: args.limit ? { limit: s(args.limit) } : {} };
+    case "check_send": return { method: "POST", path: "/api/agent/check", body: args };
+    case "sam_is_handling": return { method: "POST", path: "/api/agent/holds", body: args };
     case "update_job": return { method: "POST", path: "/api/agent/job", body: args };
     case "get_playbook": return { method: "GET", path: "/api/agent/playbook", query: args.bot ? { bot: s(args.bot) } : {} };
     case "get_voice": return { method: "GET", path: "/api/agent/voice" };

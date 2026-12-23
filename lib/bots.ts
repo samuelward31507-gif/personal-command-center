@@ -1,8 +1,10 @@
 // The bot desk: pure rules for what Grok may do on its own, and the shape of what it reports. No I/O, so it is unit tested.
 export const CHANNELS = ["email", "instagram", "facebook", "facebook_group", "tiktok", "linkedin", "text", "other"] as const;
 export type Channel = (typeof CHANNELS)[number];
-export const KINDS = ["sent", "reply", "post", "bounce", "stop", "skipped", "warning"] as const;
+export const KINDS = ["sent", "reply", "auto_reply", "post", "bounce", "stop", "skipped", "warning"] as const;
 export type Kind = (typeof KINDS)[number];
+/** What a reply meant. "no" blocks them the same as stop. "confused" means they thought Sam was a customer. */
+export const MOODS = ["interested", "question", "price", "later", "no", "confused", "partner"] as const;
 export type Mode = "off" | "ask" | "auto";
 
 export type Job = { key: string; label: string; hint: string; mode: Mode; locked?: boolean; risk?: string };
@@ -12,7 +14,7 @@ export const JOBS: Job[] = [
   { key: "cold_email", label: "Cold emails", hint: "Your approved copy, from your inboxes", mode: "auto" },
   { key: "group_post", label: "Facebook group posts", hint: "Posts in groups you've joined", mode: "auto" },
   { key: "first_dm", label: "First DMs", hint: "Instagram and Facebook messages to new people", mode: "auto", risk: "Meta can restrict accounts that message strangers. Watch for warnings." },
-  { key: "reply", label: "Replies", hint: "Answers when someone writes back", mode: "auto" },
+  { key: "reply", label: "Replies", hint: "Answers when someone writes back", mode: "ask" },
   { key: "follow_up", label: "Follow-ups", hint: "A nudge after a few quiet days", mode: "auto" },
   { key: "mockup", label: "Sending mockups", hint: "The link and the note with it", mode: "ask" },
   { key: "review", label: "Review requests", hint: "After a client is happy", mode: "auto" },
@@ -60,7 +62,7 @@ const when = (v: unknown, now: Date) => {
   const d = typeof v === "string" ? new Date(v) : now;
   return Number.isNaN(d.getTime()) || d.getTime() > now.getTime() + 3_600_000 ? now : d;
 };
-export type BotEvent = { bot: string; kind: Kind; channel: Channel; account: string; business: string; email: string; personKey: string; contactId: string | null; body: string; url: string; variant: string; niche: string; key: string; at: string };
+export type BotEvent = { bot: string; kind: Kind; channel: Channel; account: string; business: string; email: string; personKey: string; contactId: string | null; body: string; url: string; variant: string; niche: string; key: string; at: string; mood: string };
 
 /** Up to 200 things a bot did, in one call. Each needs its own id, so sending the same log twice adds nothing. */
 export function parseEvents(input: unknown, now = new Date()): { events: BotEvent[]; rejected: { index: number; why: string }[] } | { error: string } {
@@ -80,7 +82,7 @@ export function parseEvents(input: unknown, now = new Date()): { events: BotEven
     const pk = personKey({ email, handle: str(e.handle, 200), business, channel });
     if (!pk && kind !== "post" && kind !== "warning") return void rejected.push({ index, why: "Say who: email, handle or business" });
     events.push({ bot, kind, channel, account: str(e.account, 120), business, email, personKey: pk, contactId: UUID.test(str(e.contactId, 40)) ? str(e.contactId, 40) : null,
-      body: str(e.text, 4000), url: link(e.url), variant: str(e.variant, 60), niche: str(e.niche, 60), key, at: when(e.at, now).toISOString() });
+      body: str(e.text, 4000), url: link(e.url), variant: str(e.variant, 60), niche: str(e.niche, 60), key, at: when(e.at, now).toISOString(), mood: kind === "reply" && (MOODS as readonly string[]).includes(str(e.mood, 20)) ? str(e.mood, 20) : "" });
   });
   return { events, rejected };
 }

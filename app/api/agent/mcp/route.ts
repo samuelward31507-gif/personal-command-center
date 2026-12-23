@@ -20,6 +20,8 @@ import { POST as messages } from "../messages/route";
 import { POST as outbox } from "../outbox/route";
 import { POST as sent } from "../sent/route";
 import { GET as work } from "../work/route";
+import { POST as check } from "../check/route";
+import { POST as holds } from "../holds/route";
 import { POST as job } from "../job/route";
 import { GET as playbook } from "../playbook/route";
 import { GET as voice } from "../voice/route";
@@ -30,7 +32,7 @@ export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 const HANDLERS: Record<string, (r: Request) => Promise<Response>> = {
-  "/api/agent/work": work, "/api/agent/job": job, "/api/agent/playbook": playbook, "/api/agent/voice": voice, "/api/agent/numbers": numbers, "/api/agent/jobs": jobs, "/api/agent/events": events, "/api/agent/messages": messages, "/api/agent/outbox": outbox, "/api/agent/sent": sent,
+  "/api/agent/work": work, "/api/agent/job": job, "/api/agent/check": check, "/api/agent/holds": holds, "/api/agent/playbook": playbook, "/api/agent/voice": voice, "/api/agent/numbers": numbers, "/api/agent/jobs": jobs, "/api/agent/events": events, "/api/agent/messages": messages, "/api/agent/outbox": outbox, "/api/agent/sent": sent,
   "/api/agent/call-list": callList, "/api/agent/prospect": prospect, "/api/agent/meetings": meetings,
   "/api/agent/brief": brief, "/api/agent/drafts": drafts,
   "/api/agent/my-texts": myTexts, "/api/agent/runs": runs,

@@ -1,4 +1,5 @@
 // Database side of the bot desk. Every function takes the sql handle, so tests can run them on a local Postgres.
+import { holdFor, paused } from "@/lib/holds";
 import { JOBS, modeOf, copyProblem, type BotEvent, type BotMessage, type Mode } from "@/lib/bots";
 
 const CHANNEL_NAME: Record<string, string> = { email: "email", instagram: "Instagram", facebook: "Facebook", facebook_group: "Facebook group", tiktok: "TikTok", linkedin: "LinkedIn", text: "text", other: "outreach" };
@@ -57,12 +58,14 @@ export async function logEvents(sql: Sql, owner: string, events: BotEvent[]) {
       await sql`UPDATE public.bot_events SET contact_id = ${contactId}::uuid WHERE owner_id = ${owner} AND person_key = ${e.personKey} AND contact_id IS NULL`;
       await sql`UPDATE public.bot_messages SET contact_id = ${contactId}::uuid WHERE owner_id = ${owner} AND person_key = ${e.personKey} AND contact_id IS NULL`;
     }
-    const r = rows(await sql`INSERT INTO public.bot_events (owner_id, bot, kind, channel, account, business, person_key, contact_id, body, url, variant, niche, event_key, occurred_at)
-      VALUES (${owner}, ${e.bot}, ${e.kind}, ${e.channel}, ${e.account}, ${e.business}, ${e.personKey}, ${contactId}::uuid, ${e.body}, ${e.url}, ${e.variant}, ${e.niche}, ${e.key}, ${e.at}::timestamptz)
+    const r = rows(await sql`INSERT INTO public.bot_events (owner_id, bot, kind, channel, account, business, person_key, contact_id, body, url, variant, niche, event_key, occurred_at, mood)
+      VALUES (${owner}, ${e.bot}, ${e.kind}, ${e.channel}, ${e.account}, ${e.business}, ${e.personKey}, ${contactId}::uuid, ${e.body}, ${e.url}, ${e.variant}, ${e.niche}, ${e.key}, ${e.at}::timestamptz, ${e.mood})
       ON CONFLICT (owner_id, event_key) DO NOTHING RETURNING id`);
     if (!r.length) continue;
     added++;
     if (e.kind === "reply") replies.push(e);
+    // "No thanks" counts as stop: it's saved as one, so every check that looks for a stop finds it.
+    if (e.kind === "reply" && e.mood === "no") await logEvents(sql, owner, [{ ...e, kind: "stop", mood: "", key: e.key + ":no", contactId }]);
     // They said stop: nothing already written for them may go out.
     if (e.kind === "stop") await sql`UPDATE public.bot_messages SET status = 'skipped', decided_at = now(), updated_at = now()
       WHERE owner_id = ${owner} AND status IN ('waiting', 'approved') AND (person_key = ${e.personKey} OR (${contactId}::uuid IS NOT NULL AND contact_id = ${contactId}::uuid))`;
@@ -83,6 +86,7 @@ export async function saveMessage(sql: Sql, owner: string, m: BotMessage): Promi
   if (mode === "off") return { ok: false, status: 409, error: "Sam has this job turned off. Nothing saved." };
   const contactId = await findContact(sql, owner, m);
   if (await isStopped(sql, owner, { personKey: m.personKey, contactId, email: m.email })) return { ok: false, status: 409, error: "They asked not to be contacted. Nothing saved." };
+  if (await holdFor(sql, owner, m.business, contactId)) return { ok: false, status: 409, error: "Sam is talking to them himself. Nothing saved." };
   const auto = mode === "auto";
   await sql`UPDATE public.bot_messages SET status = 'replaced', updated_at = now() WHERE owner_id = ${owner} AND person_key = ${m.personKey} AND channel = ${m.channel} AND status = 'waiting'`;
   const [r] = rows(await sql`INSERT INTO public.bot_messages (owner_id, bot, job, channel, business, person_key, contact_id, subject, body, original_body, reason, url, variant, status, approved_by, decided_at)
@@ -125,6 +129,7 @@ export async function getHealth(sql: Sql, owner: string): Promise<{ channels: st
 
 /** Hands Grok what is cleared to send. Claiming is one statement, so two bots can never pick up the same message. */
 export async function claimOutbox(sql: Sql, owner: string, limit: number) {
+  if (await paused(sql, owner)) return [];
   const modes = await getModes(sql, owner);
   const off = Object.keys(modes).filter(k => modes[k] === "off"), notAuto = Object.keys(modes).filter(k => modes[k] !== "auto");
   const { channels: resting } = await getHealth(sql, owner);

@@ -16,13 +16,15 @@ export async function dueWork(sql: Sql, owner: string): Promise<Omit<WorkItem, "
     SELECT p.*, (SELECT count(*)::int FROM e WHERE e.k = p.k AND e.kind = 'sent' AND e.occurred_at > coalesce(p.reply_at, '-infinity')) AS since_reply,
       (SELECT w.stage FROM public.website_leads w WHERE w.owner_id = ${owner} AND w.contact_id::text = p.cid ORDER BY w.updated_at DESC LIMIT 1) AS stage
     FROM p WHERE NOT closed
+      AND NOT EXISTS (SELECT 1 FROM public.bot_holds h WHERE h.owner_id = ${owner} AND h.released_at IS NULL AND (h.contact_id::text = p.cid OR h.business = p.business))
       AND NOT EXISTS (SELECT 1 FROM public.contact_suppressions s WHERE s.owner_id = ${owner} AND s.contact_id::text = p.cid)
       AND NOT EXISTS (SELECT 1 FROM public.bot_messages m WHERE m.owner_id = ${owner} AND m.status IN ('waiting', 'approved', 'sending') AND coalesce(m.contact_id::text, m.person_key) = p.k)
       AND ((open_reply_at > coalesce(sent_at, '-infinity')) OR sent_at < now() - interval '3 days')
     ORDER BY open_reply_at DESC NULLS LAST, sent_at LIMIT 600` as Row[];
   const [leads, meetings, late, content, outbox, fresh] = await Promise.all([
     sql`SELECT w.id, w.contact_id, w.company, w.name, w.stage, w.mockup_due_at, w.stage_changed_at, w.paid_at, w.live_at, w.created_at,
-        (SELECT max(l.viewed_at) FROM public.website_lead_links l WHERE l.owner_id = w.owner_id AND l.lead_id = w.id) AS viewed_at,
+        (SELECT max(coalesce(l.last_opened_at, l.viewed_at)) FROM public.website_lead_links l WHERE l.owner_id = w.owner_id AND l.lead_id = w.id) AS viewed_at,
+        (SELECT coalesce(sum(l.opens), 0)::int FROM public.website_lead_links l WHERE l.owner_id = w.owner_id AND l.lead_id = w.id) AS opens,
         (SELECT max(e.occurred_at) FROM public.bot_events e WHERE e.owner_id = w.owner_id AND e.contact_id = w.contact_id AND e.kind = 'sent') AS sent_at,
         (SELECT max(e.occurred_at) FROM public.bot_events e WHERE e.owner_id = w.owner_id AND e.contact_id = w.contact_id AND e.kind = 'reply') AS reply_at,
         (SELECT count(*)::int FROM public.bot_events e WHERE e.owner_id = w.owner_id AND e.contact_id = w.contact_id AND e.kind = 'sent' AND e.occurred_at > w.stage_changed_at) AS nudges,
@@ -30,6 +32,7 @@ export async function dueWork(sql: Sql, owner: string): Promise<Omit<WorkItem, "
         EXISTS (SELECT 1 FROM public.bot_messages m WHERE m.owner_id = w.owner_id AND m.contact_id = w.contact_id AND m.status IN ('waiting', 'approved', 'sending')) AS drafted,
         EXISTS (SELECT 1 FROM public.research_artifacts r WHERE r.owner_id = w.owner_id AND r.contact_id = w.contact_id AND r.status <> 'archived' AND r.created_at >= w.created_at - interval '1 day') AS brief
       FROM public.website_leads w WHERE w.owner_id = ${owner} AND w.stage <> 'lost' AND w.contact_id IS NOT NULL
+        AND NOT EXISTS (SELECT 1 FROM public.bot_holds h WHERE h.owner_id = w.owner_id AND h.released_at IS NULL AND (h.contact_id = w.contact_id OR h.business = w.company))
         AND NOT EXISTS (SELECT 1 FROM public.contact_suppressions s WHERE s.owner_id = w.owner_id AND s.contact_id = w.contact_id) LIMIT 300`,
     sql`SELECT e.contact_id, e.title, e.starts_at, c.company FROM public.calendar_events e JOIN public.contacts c ON c.id = e.contact_id AND c.owner_id = e.owner_id
       WHERE e.owner_id = ${owner} AND e.status = 'scheduled' AND e.event_type = 'meeting' AND e.starts_at > now() AND e.starts_at < now() + interval '36 hours'
@@ -58,7 +61,7 @@ export async function dueWork(sql: Sql, owner: string): Promise<Omit<WorkItem, "
     const who = l.company || l.name, quiet = Math.max(t(l.sent_at), t(l.stage_changed_at)), stage = String(l.stage);
     if (!l.brief && (stage === "booked" || stage === "in_progress")) add("mockup_materials", l.contact_id, who, l.mockup_due_at ? `Mockup due ${new Date(String(l.mockup_due_at)).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "America/Denver" })}.` : "They want a mockup.", l.created_at);
     if (l.drafted || t(l.reply_at) > t(l.sent_at)) continue;
-    if (stage === "sent" && l.viewed_at && t(l.viewed_at) > t(l.sent_at)) add("opened_mockup", l.contact_id, who, "They opened their mockup.", l.viewed_at);
+    if (stage === "sent" && l.viewed_at && t(l.viewed_at) > t(l.sent_at)) add("opened_mockup", l.contact_id, who, Number(l.opens) > 1 ? `They opened their mockup ${l.opens} times.` : "They opened their mockup.", l.viewed_at);
     else if ((stage === "sent" || stage === "approved") && now - quiet > 3 * day && Number(l.nudges) <= 2) add("nudge_lead", l.contact_id, who, stage === "sent" ? "Mockup sent, no answer yet." : "They said yes but haven't paid.", new Date(quiet));
     else if (stage === "paid" && l.paid_at && t(l.sent_at) < t(l.paid_at)) add("welcome_client", l.contact_id, who, "They paid.", l.paid_at);
     else if (stage === "paid" && now - quiet > 7 * day) add("client_update", l.contact_id, who, "A week since they last heard from you.", new Date(quiet));

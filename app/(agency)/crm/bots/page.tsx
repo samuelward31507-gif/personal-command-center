@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import type { Job, Mode } from "@/lib/bots";
 import { count, gsap, rise, useEnter } from "../motion";
+import { GrokDesk } from "./grok-desk";
 import "./bots.css";
 
 type Day = { day: string; sent: number; posts: number; replies: number };
@@ -48,6 +49,7 @@ function Loaded({ data, error, set }: { data: Data; error: string; set: (job: st
     <header><h1 className="dx">{quiet ? "Bots are quiet" : <><span>{today.sent.toLocaleString("en-US")}</span> <em>sent today</em></>}</h1>
       <p className="bz-say">{quiet ? "Counts start once Grok reports its first run here." : said} {data.needs > 0 && <Link href="/crm/messages">{data.needs} {data.needs === 1 ? "message needs" : "messages need"} you</Link>}</p></header>
     {error && <p className="cs-err" role="alert">{error}</p>}
+    <GrokDesk />
     {!quiet && <div className="bz-week" role="img" aria-label={`Messages sent each day: ${data.days.map(d => `${d.day} ${d.sent}`).join(", ")}`}>{data.days.map(d => <div key={d.day} className="bz-day" style={{ flexGrow: Math.max(d.sent, week * 0.05) }}><i style={d.sent ? { backgroundSize: `${100 / d.sent}% 100%` } : undefined} className={(d.sent ? "" : "is-none") + (d === today ? " is-now" : "")} /><span>{new Date(d.day + "T12:00:00").toLocaleDateString("en-US", { weekday: "short" })} {d.sent}</span></div>)}</div>}
     <div className="bz-cols">
       <section aria-label="What they can do alone"><h2 className="dx">What they can do alone</h2>
