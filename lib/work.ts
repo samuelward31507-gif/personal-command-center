@@ -1,0 +1,35 @@
+// What needs doing right now, worked out by the CRM so Grok never has to guess. Pure ordering and wording; the queries are in work-db.ts.
+import type { Mode } from "@/lib/bots";
+
+export type Kind = "answer_reply" | "send_outbox" | "welcome_client" | "opened_mockup" | "prep_meeting" | "nudge_lead" | "mockup_materials" | "follow_up" | "client_update" | "review_request" | "referral_ask" | "late_payment" | "post_content" | "record_content" | "find_leads";
+export type WorkItem = { kind: Kind; job: string; contactId: string | null; business: string; channel: string; detail: string; since: string | null };
+
+const RULES: Record<Kind, { rank: number; bot: string; job: string; how: string }> = {
+  answer_reply: { rank: 1, bot: "Closer", job: "reply", how: "Read the conversation, then answer with queue_message." },
+  send_outbox: { rank: 2, bot: "Closer", job: "", how: "Call get_outbox, send each one, then confirm_sent." },
+  welcome_client: { rank: 3, bot: "Client", job: "reply", how: "They paid. Write the welcome: what happens next, what you need from them, and a time for the kickoff call." },
+  opened_mockup: { rank: 4, bot: "Closer", job: "follow_up", how: "They looked at their mockup. Ask what they think, without saying you saw them open it." },
+  prep_meeting: { rank: 5, bot: "Coach", job: "", how: "Save a brief with save_brief: who they are, what's weak online, three questions, likely pushback." },
+  late_payment: { rank: 6, bot: "Client", job: "payment", how: "Write a friendly reminder. It waits for Sam." },
+  nudge_lead: { rank: 7, bot: "Closer", job: "follow_up", how: "They have a mockup and went quiet. One short, new reason to reply." },
+  mockup_materials: { rank: 8, bot: "Builder", job: "", how: "Collect photos, menu or services, prices, hours, reviews and links, with sources. Save them with save_brief." },
+  follow_up: { rank: 9, bot: "Outreach", job: "follow_up", how: "Follow up with something new. Two follow-ups at most." },
+  client_update: { rank: 10, bot: "Client", job: "reply", how: "Tell them what got done and what's next. Only what's true." },
+  review_request: { rank: 11, bot: "Client", job: "review", how: "Their site has been live a week. Ask how it's going, then for a review." },
+  referral_ask: { rank: 12, bot: "Client", job: "review", how: "Ask who else they know that could use this." },
+  post_content: { rank: 13, bot: "Outreach", job: "", how: "Get today's posts with get_content_queue, post them, then update_content." },
+  record_content: { rank: 14, bot: "Outreach", job: "", how: "Record views, comments and leads with update_content." },
+  find_leads: { rank: 15, bot: "Lister", job: "find_leads", how: "Not enough fresh leads for tomorrow. Find more with add_prospects or add_email_leads." },
+};
+export const ruleFor = (k: Kind) => RULES[k];
+
+/** Orders the work, drops jobs Sam turned off, and says how each one should go out. One item per person: the most important. */
+export function planWork(items: Omit<WorkItem, "job">[], modes: Record<string, Mode>, limit = 40) {
+  const seen = new Set<string>();
+  const list = items.map(i => ({ ...i, job: RULES[i.kind].job })).filter(i => !i.job || modes[i.job] !== "off")
+    .sort((a, b) => RULES[a.kind].rank - RULES[b.kind].rank || (a.since ?? "").localeCompare(b.since ?? ""))
+    .filter(i => { if (!i.contactId || i.kind === "prep_meeting" || i.kind === "mockup_materials") return true; if (seen.has(i.contactId)) return false; seen.add(i.contactId); return true; });
+  const counts: Record<string, number> = {};
+  for (const i of list) counts[i.kind] = (counts[i.kind] ?? 0) + 1;
+  return { total: list.length, counts, items: list.slice(0, limit).map(i => ({ do: i.kind, bot: RULES[i.kind].bot, ...(i.job ? { job: i.job, mode: modes[i.job] ?? "ask" } : {}), contactId: i.contactId, business: i.business, channel: i.channel, detail: i.detail, since: i.since, how: RULES[i.kind].how })) };
+}

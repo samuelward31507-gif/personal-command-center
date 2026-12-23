@@ -16,3 +16,12 @@ export async function pingGrok(which: "prep" | "closer", body: PingEvent): Promi
     console.error("Grok ping failed", which, e instanceof Error ? e.message.slice(0, 120) : e);
   }
 }
+
+/** The one general wake-up: something needs a bot now. It only says "look", so Grok reads the details with get_work. Off until the two settings exist. */
+export async function wakeGrok(why: "message_approved" | "mockup_opened" | "mockup_approved" | "client_paid", business = ""): Promise<void> {
+  const t = webhookTarget(process.env.GROK_WAKE_WEBHOOK_URL, process.env.GROK_WAKE_WEBHOOK_KEY);
+  if (!t) return;
+  try {
+    await fetch(t.url, { method: "POST", headers: { "Content-Type": "application/json", Authorization: `Bearer ${t.key}` }, body: JSON.stringify({ source: "cinder-command-center", event: why, business, next: "Call get_work." }), signal: AbortSignal.timeout(4000) });
+  } catch (e) { console.error("Grok wake failed", why, e instanceof Error ? e.message.slice(0, 120) : e); }
+}

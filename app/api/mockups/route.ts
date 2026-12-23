@@ -1,3 +1,5 @@
+import { after } from "next/server";
+import { wakeGrok } from "@/lib/agent-ping";
 import { neon } from "@neondatabase/serverless";
 import { getAllowedSession } from "@/lib/auth/server";
 import { cleanLink, isStage, moveProblem, mockupDueAt } from "@/lib/mockups";
@@ -113,6 +115,7 @@ export async function POST(req: Request) {
       if (stage === "paid" && cur.stage !== "paid") {
         const r = await recordPayment(sql, o, id, { kind: "website", amount: money(b.sale_amount), discount: money(b.discount ?? 0), clearedAt, note: "Recorded when moved to Paid." });
         created = r.created; reason = r.reason;
+        after(() => wakeGrok("client_paid", String(lead.company || lead.name || "")));
       }
       return reply({ lead, commissionsCreated: created, reason });
     }

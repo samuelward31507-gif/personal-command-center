@@ -32,7 +32,7 @@ export async function POST(request: Request) {
     // Every reply lands in Messages, whether or not they're in the CRM yet.
     const at = new Date().toISOString(), email = /@[^\s@]+\.[a-z]{2,}$/i.test(r.from) && !/\s/.test(r.from) ? r.from.toLowerCase() : "";
     const pk = personKey({ email, handle: email || /\s/.test(r.from) ? "" : r.from, business: r.from || who, channel: r.channel });
-    const { added } = await logEvents(g.sql, g.owner, [{ bot: "Grok", kind: "reply", channel: r.channel, account: "", business: who, email, personKey: pk, contactId: r.contactId, body: r.text, url: r.url,
+    const { added } = await logEvents(g.sql, g.owner, [{ bot: "Grok", kind: "reply", channel: r.channel, account: "", business: who, email, personKey: pk, contactId: r.contactId, body: r.text, url: r.url, variant: "", niche: "",
       key: "reply:" + createHash("sha256").update([pk, r.channel, r.text, at.slice(0, 10)].join("|")).digest("hex").slice(0, 32), at }]);
     if (!added) return agentJson({ logged, alerted: false, alreadyHad: true }, 200);
     const alerted = await sendAlert({

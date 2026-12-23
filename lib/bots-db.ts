@@ -1,6 +1,7 @@
 // Database side of the bot desk. Every function takes the sql handle, so tests can run them on a local Postgres.
 import { JOBS, modeOf, copyProblem, type BotEvent, type BotMessage, type Mode } from "@/lib/bots";
 
+const CHANNEL_NAME: Record<string, string> = { email: "email", instagram: "Instagram", facebook: "Facebook", facebook_group: "Facebook group", tiktok: "TikTok", linkedin: "LinkedIn", text: "text", other: "outreach" };
 type Row = Record<string, unknown>;
 export type Sql = (strings: TemplateStringsArray, ...values: unknown[]) => Promise<unknown>;
 const rows = (r: unknown) => r as Row[];
@@ -38,9 +39,26 @@ export async function isStopped(sql: Sql, owner: string, p: { personKey: string;
 export async function logEvents(sql: Sql, owner: string, events: BotEvent[]) {
   let added = 0; const replies: BotEvent[] = [];
   for (const e of events) {
-    const contactId = e.kind === "post" || e.kind === "warning" ? null : await findContact(sql, owner, e);
-    const r = rows(await sql`INSERT INTO public.bot_events (owner_id, bot, kind, channel, account, business, person_key, contact_id, body, url, event_key, occurred_at)
-      VALUES (${owner}, ${e.bot}, ${e.kind}, ${e.channel}, ${e.account}, ${e.business}, ${e.personKey}, ${contactId}::uuid, ${e.body}, ${e.url}, ${e.key}, ${e.at}::timestamptz)
+    let contactId = e.kind === "post" || e.kind === "warning" ? null : await findContact(sql, owner, e);
+    if (!contactId && e.personKey) { // the same person may already be tied to a contact by an earlier event
+      const [k] = rows(await sql`SELECT contact_id FROM public.bot_events WHERE owner_id = ${owner} AND person_key = ${e.personKey} AND contact_id IS NOT NULL LIMIT 1`);
+      if (k) contactId = String(k.contact_id);
+    }
+    // Someone new wrote back: they become a contact, so nobody who answered is ever only in Grok's files.
+    if (!contactId && e.kind === "reply") {
+      const name = e.business || e.email || e.personKey.replace(/^[a-z_]+:/, ""), handle = e.personKey.startsWith("instagram:") ? e.personKey.slice(10) : "", fb = e.personKey.startsWith("facebook:") ? e.personKey.slice(9) : "";
+      const [c] = rows(await sql`INSERT INTO public.contacts (owner_id, first_name, company, email, status, source, notes, instagram, facebook, niche)
+        SELECT ${owner}, '', ${name}, ${e.email}, 'prospect', ${"Grok: " + CHANNEL_NAME[e.channel]}, 'Added when they replied.', ${handle}, ${fb}, ${e.niche}
+        WHERE NOT EXISTS (SELECT 1 FROM public.bot_events WHERE owner_id = ${owner} AND event_key = ${e.key}) RETURNING id`);
+      if (c) contactId = String(c.id);
+    }
+    // Everything already logged for this person moves onto the same record.
+    if (contactId && e.personKey) {
+      await sql`UPDATE public.bot_events SET contact_id = ${contactId}::uuid WHERE owner_id = ${owner} AND person_key = ${e.personKey} AND contact_id IS NULL`;
+      await sql`UPDATE public.bot_messages SET contact_id = ${contactId}::uuid WHERE owner_id = ${owner} AND person_key = ${e.personKey} AND contact_id IS NULL`;
+    }
+    const r = rows(await sql`INSERT INTO public.bot_events (owner_id, bot, kind, channel, account, business, person_key, contact_id, body, url, variant, niche, event_key, occurred_at)
+      VALUES (${owner}, ${e.bot}, ${e.kind}, ${e.channel}, ${e.account}, ${e.business}, ${e.personKey}, ${contactId}::uuid, ${e.body}, ${e.url}, ${e.variant}, ${e.niche}, ${e.key}, ${e.at}::timestamptz)
       ON CONFLICT (owner_id, event_key) DO NOTHING RETURNING id`);
     if (!r.length) continue;
     added++;
@@ -67,8 +85,8 @@ export async function saveMessage(sql: Sql, owner: string, m: BotMessage): Promi
   if (await isStopped(sql, owner, { personKey: m.personKey, contactId, email: m.email })) return { ok: false, status: 409, error: "They asked not to be contacted. Nothing saved." };
   const auto = mode === "auto";
   await sql`UPDATE public.bot_messages SET status = 'replaced', updated_at = now() WHERE owner_id = ${owner} AND person_key = ${m.personKey} AND channel = ${m.channel} AND status = 'waiting'`;
-  const [r] = rows(await sql`INSERT INTO public.bot_messages (owner_id, bot, job, channel, business, person_key, contact_id, subject, body, original_body, reason, url, status, approved_by, decided_at)
-    VALUES (${owner}, ${m.bot}, ${m.job}, ${m.channel}, ${m.business}, ${m.personKey}, ${contactId}::uuid, ${m.subject}, ${m.body}, ${m.body}, ${m.reason}, ${m.url},
+  const [r] = rows(await sql`INSERT INTO public.bot_messages (owner_id, bot, job, channel, business, person_key, contact_id, subject, body, original_body, reason, url, variant, status, approved_by, decided_at)
+    VALUES (${owner}, ${m.bot}, ${m.job}, ${m.channel}, ${m.business}, ${m.personKey}, ${contactId}::uuid, ${m.subject}, ${m.body}, ${m.body}, ${m.reason}, ${m.url}, ${m.variant},
       ${auto ? "approved" : "waiting"}, ${auto ? "auto" : ""}, ${auto ? new Date().toISOString() : null}::timestamptz) RETURNING id, status`);
   return { ok: true, id: String(r.id), status: auto ? "approved" : "waiting" };
 }
@@ -93,12 +111,25 @@ export async function decide(sql: Sql, owner: string, id: string, action: "appro
   return r.length ? { ok: true } : { ok: false, error: "That one was already handled." };
 }
 
+/** Channels resting after a warning in the last 24 hours, and inboxes bouncing too much to keep using. */
+export async function getHealth(sql: Sql, owner: string): Promise<{ channels: string[]; accounts: { account: string; why: string }[] }> {
+  const [w, a] = await Promise.all([
+    sql`SELECT DISTINCT channel, account FROM public.bot_events WHERE owner_id = ${owner} AND kind = 'warning' AND occurred_at > now() - interval '24 hours'`,
+    sql`SELECT account, count(*) FILTER (WHERE kind = 'sent')::int AS sent, count(*) FILTER (WHERE kind = 'bounce')::int AS bounced FROM public.bot_events
+      WHERE owner_id = ${owner} AND channel = 'email' AND account <> '' AND kind IN ('sent', 'bounce') AND occurred_at > now() - interval '7 days' GROUP BY account`,
+  ]);
+  const accounts = rows(a).filter(r => Number(r.sent) >= 40 && Number(r.bounced) / Number(r.sent) >= 0.05).map(r => ({ account: String(r.account), why: `${r.bounced} of ${r.sent} emails bounced in the last 7 days` }));
+  for (const r of rows(w)) if (r.channel === "email" && r.account) accounts.push({ account: String(r.account), why: "It showed a warning in the last 24 hours" });
+  return { channels: [...new Set(rows(w).filter(r => !(r.channel === "email" && r.account)).map(r => String(r.channel)))], accounts };
+}
+
 /** Hands Grok what is cleared to send. Claiming is one statement, so two bots can never pick up the same message. */
 export async function claimOutbox(sql: Sql, owner: string, limit: number) {
   const modes = await getModes(sql, owner);
   const off = Object.keys(modes).filter(k => modes[k] === "off"), notAuto = Object.keys(modes).filter(k => modes[k] !== "auto");
+  const { channels: resting } = await getHealth(sql, owner);
   const got = rows(await sql`UPDATE public.bot_messages m SET status = 'sending', claimed_at = now(), updated_at = now()
-    WHERE m.id IN (SELECT id FROM public.bot_messages WHERE owner_id = ${owner} AND status = 'approved' AND NOT (job = ANY (${off}::text[]))
+    WHERE m.id IN (SELECT id FROM public.bot_messages WHERE owner_id = ${owner} AND status = 'approved' AND NOT (channel = ANY (${resting}::text[])) AND NOT (job = ANY (${off}::text[]))
         AND NOT (approved_by = 'auto' AND job = ANY (${notAuto}::text[]))
         AND NOT EXISTS (SELECT 1 FROM public.bot_events e WHERE e.owner_id = ${owner} AND e.kind = 'stop' AND e.person_key = bot_messages.person_key)
         AND NOT EXISTS (SELECT 1 FROM public.contact_suppressions s WHERE s.owner_id = ${owner} AND ((bot_messages.contact_id IS NOT NULL AND s.contact_id = bot_messages.contact_id) OR 'e:' || coalesce(s.email_normalized, '') = bot_messages.person_key))
@@ -117,8 +148,8 @@ export async function confirmSent(sql: Sql, owner: string, id: string, ok: boole
   }
   const [m] = rows(await sql`UPDATE public.bot_messages SET status = 'sent', sent_at = now(), updated_at = now() WHERE owner_id = ${owner} AND id = ${id}::uuid AND status = 'sending' RETURNING *`);
   if (!m) return false;
-  await sql`INSERT INTO public.bot_events (owner_id, bot, kind, channel, account, business, person_key, contact_id, body, url, event_key)
-    VALUES (${owner}, ${m.bot}, ${m.channel === "facebook_group" ? "post" : "sent"}, ${m.channel}, ${account}, ${m.business}, ${m.person_key}, ${m.contact_id}::uuid, ${m.body}, ${m.url}, ${"message:" + id}) ON CONFLICT (owner_id, event_key) DO NOTHING`;
+  await sql`INSERT INTO public.bot_events (owner_id, bot, kind, channel, account, business, person_key, contact_id, body, url, variant, event_key)
+    VALUES (${owner}, ${m.bot}, ${m.channel === "facebook_group" ? "post" : "sent"}, ${m.channel}, ${account}, ${m.business}, ${m.person_key}, ${m.contact_id}::uuid, ${m.body}, ${m.url}, ${m.variant}, ${"message:" + id}) ON CONFLICT (owner_id, event_key) DO NOTHING`;
   return true;
 }
 
@@ -162,7 +193,7 @@ export async function markHandled(sql: Sql, owner: string, key: string) {
 
 /** The numbers and feed on the Bots page, for the last seven days in Sam's time zone. */
 export async function botStats(sql: Sql, owner: string) {
-  const [days, accounts, feed] = await Promise.all([
+  const [days, accounts, feed, health] = await Promise.all([
     sql`SELECT to_char(d, 'YYYY-MM-DD') AS day, count(e.id) FILTER (WHERE e.kind = 'sent')::int AS sent, count(e.id) FILTER (WHERE e.kind = 'post')::int AS posts, count(e.id) FILTER (WHERE e.kind = 'reply')::int AS replies
       FROM generate_series((now() AT TIME ZONE 'America/Denver')::date - 6, (now() AT TIME ZONE 'America/Denver')::date, interval '1 day') d
       LEFT JOIN public.bot_events e ON e.owner_id = ${owner} AND (e.occurred_at AT TIME ZONE 'America/Denver')::date = d::date GROUP BY d ORDER BY d`,
@@ -170,6 +201,7 @@ export async function botStats(sql: Sql, owner: string) {
       WHERE owner_id = ${owner} AND account <> '' AND kind IN ('sent', 'bounce') AND (occurred_at AT TIME ZONE 'America/Denver')::date = (now() AT TIME ZONE 'America/Denver')::date GROUP BY 1, 2 ORDER BY 3 DESC LIMIT 12`,
     sql`SELECT * FROM (SELECT 'warning' AS type, bot, body AS title, '' AS note, occurred_at AS at FROM public.bot_events WHERE owner_id = ${owner} AND kind = 'warning' ORDER BY occurred_at DESC LIMIT 5) w
       UNION ALL SELECT * FROM (SELECT status, regexp_replace(agent_name, '^Grok:\\s*', ''), task_title, summary, created_at FROM public.agent_runs WHERE owner_id = ${owner} AND agent_name LIKE 'Grok:%' ORDER BY created_at DESC LIMIT 12) r ORDER BY at DESC LIMIT 14`,
+    getHealth(sql, owner),
   ]);
-  return { days: rows(days), accounts: rows(accounts), feed: rows(feed) };
+  return { days: rows(days), accounts: rows(accounts), feed: rows(feed), health };
 }

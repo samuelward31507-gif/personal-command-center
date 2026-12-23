@@ -14,6 +14,7 @@ function pageTitle(pathname: string, view: string) {
   if (pathname.startsWith("/crm/audits")) return "Audit report";
   if (pathname.startsWith("/crm/audit")) return "Business audit";
   if (pathname.startsWith("/crm/messages")) return "Messages";
+  if (pathname.startsWith("/crm/numbers")) return "Numbers";
   if (pathname.startsWith("/crm/bots")) return "Bots";
   if (pathname.startsWith("/crm/calendar")) return "Calendar";
   if (pathname.startsWith("/crm/ask")) return "Ask Cinder";

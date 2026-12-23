@@ -60,7 +60,7 @@ const when = (v: unknown, now: Date) => {
   const d = typeof v === "string" ? new Date(v) : now;
   return Number.isNaN(d.getTime()) || d.getTime() > now.getTime() + 3_600_000 ? now : d;
 };
-export type BotEvent = { bot: string; kind: Kind; channel: Channel; account: string; business: string; email: string; personKey: string; contactId: string | null; body: string; url: string; key: string; at: string };
+export type BotEvent = { bot: string; kind: Kind; channel: Channel; account: string; business: string; email: string; personKey: string; contactId: string | null; body: string; url: string; variant: string; niche: string; key: string; at: string };
 
 /** Up to 200 things a bot did, in one call. Each needs its own id, so sending the same log twice adds nothing. */
 export function parseEvents(input: unknown, now = new Date()): { events: BotEvent[]; rejected: { index: number; why: string }[] } | { error: string } {
@@ -80,12 +80,12 @@ export function parseEvents(input: unknown, now = new Date()): { events: BotEven
     const pk = personKey({ email, handle: str(e.handle, 200), business, channel });
     if (!pk && kind !== "post" && kind !== "warning") return void rejected.push({ index, why: "Say who: email, handle or business" });
     events.push({ bot, kind, channel, account: str(e.account, 120), business, email, personKey: pk, contactId: UUID.test(str(e.contactId, 40)) ? str(e.contactId, 40) : null,
-      body: str(e.text, 4000), url: link(e.url), key, at: when(e.at, now).toISOString() });
+      body: str(e.text, 4000), url: link(e.url), variant: str(e.variant, 60), niche: str(e.niche, 60), key, at: when(e.at, now).toISOString() });
   });
   return { events, rejected };
 }
 
-export type BotMessage = { bot: string; job: string; channel: Channel; business: string; email: string; personKey: string; contactId: string | null; subject: string; body: string; reason: string; url: string };
+export type BotMessage = { bot: string; job: string; channel: Channel; business: string; email: string; personKey: string; contactId: string | null; subject: string; body: string; reason: string; url: string; variant: string };
 export function parseMessage(input: unknown): { message: BotMessage } | { error: string } {
   const b = (input ?? {}) as Record<string, unknown>;
   const bot = str(b.bot, 40), channel = str(b.channel, 20) as Channel, body = str(b.text, 4000), business = str(b.business, 160), email = str(b.email, 200).toLowerCase();
@@ -101,5 +101,16 @@ export function parseMessage(input: unknown): { message: BotMessage } | { error:
   // Naming a price turns it into a quote, whatever job the bot picked.
   const money = namesMoney(`${str(b.subject, 200)} ${body}`);
   return { message: { bot, job: money && b.job !== "payment" ? "quote" : b.job, channel, business, email, personKey: pk, contactId: UUID.test(str(b.contactId, 40)) ? str(b.contactId, 40) : null,
-    subject: str(b.subject, 200), body, reason: str(b.reason, 300), url: link(b.url) } };
+    subject: str(b.subject, 200), body, reason: str(b.reason, 300), url: link(b.url), variant: str(b.variant, 60) } };
+}
+
+/** What a bot may do in the mockup pipeline: start a lead, mark it being made, mark it sent. Approved, paid and live are never a bot's call. */
+export const BOT_STAGES = ["booked", "in_progress", "sent"] as const;
+export function parseLead(input: unknown): { lead: { contactId: string | null; business: string; email: string; stage: (typeof BOT_STAGES)[number]; mockupLink: string; note: string } } | { error: string } {
+  const b = (input ?? {}) as Record<string, unknown>;
+  const stage = str(b.stage, 20) as (typeof BOT_STAGES)[number], contactId = UUID.test(str(b.contactId, 40)) ? str(b.contactId, 40) : null;
+  const business = str(b.business, 160), email = str(b.email, 200).toLowerCase();
+  if (!BOT_STAGES.includes(stage)) return { error: `stage must be one of ${BOT_STAGES.join(", ")}. Sam moves leads past that.` };
+  if (!contactId && !business) return { error: "Say who: contactId, or business." };
+  return { lead: { contactId, business, email, stage, mockupLink: link(b.mockupLink), note: str(b.note, 1000) } };
 }

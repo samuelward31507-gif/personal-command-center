@@ -1,3 +1,5 @@
+import { after } from "next/server";
+import { wakeGrok } from "@/lib/agent-ping";
 import { neon } from "@neondatabase/serverless";
 import { sendAlert } from "@/lib/notify";
 import { hashToken, isTokenShape, clientIp } from "@/lib/esign";
@@ -37,7 +39,8 @@ export async function GET(request: Request) {
     const { sql, row } = await load(token);
     if (!row || row.status === "void") return reply({ error: "This link has been replaced. Ask Sam for the new one." }, 404);
     if (Date.parse(String(row.expires_at)) < Date.now()) return reply({ error: "This link has expired. Ask Sam for a new one." }, 410);
-    await sql`UPDATE public.website_lead_links SET viewed_at = COALESCE(viewed_at, now()) WHERE id = ${row.id}::uuid`.catch(() => {});
+    const first = await sql`UPDATE public.website_lead_links SET viewed_at = now() WHERE id = ${row.id}::uuid AND viewed_at IS NULL RETURNING id`.catch(() => []);
+    if (first.length) after(() => wakeGrok("mockup_opened"));
     return reply(publicView(row));
   } catch (error) {
     console.error("Client link GET failed", { name: error instanceof Error ? error.name : typeof error });

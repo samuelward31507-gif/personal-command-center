@@ -16,6 +16,8 @@ CREATE TABLE IF NOT EXISTS public.bot_events (
   contact_id uuid REFERENCES public.contacts(id) ON DELETE SET NULL,
   body text NOT NULL DEFAULT '',
   url text NOT NULL DEFAULT '',
+  variant text NOT NULL DEFAULT '',
+  niche text NOT NULL DEFAULT '',
   event_key text NOT NULL,
   occurred_at timestamptz NOT NULL DEFAULT now(),
   handled_at timestamptz,
@@ -24,6 +26,7 @@ CREATE TABLE IF NOT EXISTS public.bot_events (
 );
 CREATE INDEX IF NOT EXISTS bot_events_owner_time ON public.bot_events (owner_id, occurred_at DESC);
 CREATE INDEX IF NOT EXISTS bot_events_person ON public.bot_events (owner_id, person_key, occurred_at DESC);
+CREATE INDEX IF NOT EXISTS bot_events_contact ON public.bot_events (owner_id, contact_id) WHERE contact_id IS NOT NULL;
 
 CREATE TABLE IF NOT EXISTS public.bot_messages (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -39,6 +42,7 @@ CREATE TABLE IF NOT EXISTS public.bot_messages (
   original_body text NOT NULL,
   reason text NOT NULL DEFAULT '',
   url text NOT NULL DEFAULT '',
+  variant text NOT NULL DEFAULT '',
   status text NOT NULL DEFAULT 'waiting' CHECK (status = ANY (ARRAY['waiting','approved','sending','sent','skipped','replaced']::text[])),
   approved_by text NOT NULL DEFAULT '' CHECK (approved_by = ANY (ARRAY['','sam','auto']::text[])),
   decided_at timestamptz,

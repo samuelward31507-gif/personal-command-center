@@ -20,10 +20,10 @@ type Props = {
 // Dec 23 (dark shell): one slim bar of icons for the places Sam works. Everything else sits under More.
 const daily = [["needs-you", "Today", "sun", "/crm/needs-you"], ["messages", "Messages", "chat", "/crm/messages"], ["pipeline", "Pipeline", "board", "/crm/pipeline"],
   ["call", "Call mode", "phone", "/crm/call"], ["calendar", "Calendar", "calendar", "/crm/calendar"], ["outreach", "Companies", "users", "/crm/flow"],
-  ["client-success", "Clients", "briefcase", "/crm/client-success"], ["finance", "Money", "cash", "/crm/finance"], ["bots", "Bots", "bot", "/crm/bots"]] as const;
-const secondary = [["funnel", "Reports", "chart", "/crm/funnel"], ["partners", "Referrals", "link", "/crm/referrals"], ["sequences", "Sequences", "sequences", "/crm/sequences"], ["practice", "Practice", "mic", "/crm/practice"]] as const;
+  ["client-success", "Clients", "briefcase", "/crm/client-success"], ["finance", "Money", "cash", "/crm/finance"], ["funnel", "Numbers", "chart", "/crm/numbers"], ["bots", "Bots", "bot", "/crm/bots"]] as const;
+const secondary = [["partners", "Referrals", "link", "/crm/referrals"], ["sequences", "Sequences", "sequences", "/crm/sequences"], ["practice", "Practice", "mic", "/crm/practice"]] as const;
 const LISTS = [["Call today", "/crm/flow?stage=call", "call"], ["In sequence", "/crm/flow?stage=sequence", "sequence"], ["Replied", "/crm/flow?stage=replied", "replied"], ["Not started", "/crm/flow?stage=new", "new"]] as const;
-const SECONDARY_PATHS = ["/crm/funnel", "/crm/scoreboard", "/crm/content", "/crm/referrals", "/crm/partners", "/crm/sequences", "/crm/practice", "/crm/ask", "/crm/tasks", "/crm/operations", "/crm/workforce", "/crm/intelligence", "/crm/strategy"];
+const SECONDARY_PATHS = ["/crm/referrals", "/crm/partners", "/crm/sequences", "/crm/practice", "/crm/ask", "/crm/tasks", "/crm/operations", "/crm/workforce", "/crm/intelligence", "/crm/strategy"];
 
 function Icon({ name }: { name: string }) {
   const paths: Record<string, React.ReactNode> = {
@@ -104,7 +104,7 @@ export default function CinderSidebar({ activeKey, mode, pathname = "/", onNavig
     if (key === "contacts") return pathname === "/crm" || ["/crm/leads", "/crm/preparation", "/crm/audit"].some(p => pathname.startsWith(p));
     if (key === "outreach") return pathname === "/crm" || ["/crm/flow", "/crm/leads", "/crm/preparation", "/crm/audit", "/crm/mailbox", "/crm/outbound", "/crm/outreach", "/crm/email", "/crm/linkedin", "/crm/relationships"].some(p => pathname.startsWith(p));
     if (key === "client-success") return ["/crm/client-success", "/crm/projects", "/crm/reports"].some(p => pathname.startsWith(p));
-    if (key === "funnel") return ["/crm/funnel", "/crm/scoreboard", "/crm/content", "/crm/groups"].some(p => pathname.startsWith(p));
+    if (key === "funnel") return ["/crm/numbers", "/crm/funnel", "/crm/scoreboard", "/crm/content", "/crm/groups"].some(p => pathname.startsWith(p));
     if (key === "partners") return pathname.startsWith("/crm/referrals") || pathname.startsWith("/crm/partners");
     if (key === "pipeline") return pathname.startsWith("/crm/pipeline") || pathname.startsWith("/crm/deals");
     if (key === "preparation") return pathname.startsWith("/crm/preparation") || pathname.startsWith("/crm/audit");
@@ -144,7 +144,7 @@ export default function CinderSidebar({ activeKey, mode, pathname = "/", onNavig
   return <>
     <CommandBar />
     <nav className="cx-bar" aria-label="Main">
-      {daily.filter(([k]) => ["needs-you", "messages", "pipeline", "bots"].includes(k)).map(([key, label, icon, href]) => <Link key={key} href={href} className={isActive(key, href) && !mobileOpen ? "is-on" : ""} aria-current={isActive(key, href) ? "page" : undefined} onClick={() => setMobileOpen(false)}>
+      {daily.filter(([k]) => ["needs-you", "messages", "pipeline", "funnel"].includes(k)).map(([key, label, icon, href]) => <Link key={key} href={href} className={isActive(key, href) && !mobileOpen ? "is-on" : ""} aria-current={isActive(key, href) ? "page" : undefined} onClick={() => setMobileOpen(false)}>
         <Icon name={icon} />{key === "messages" && needs > 0 && <em>{needs > 99 ? "99+" : needs}</em>}<span>{label}</span></Link>)}
       <button type="button" className={mobileOpen ? "is-on" : ""} aria-expanded={mobileOpen} onClick={() => setMobileOpen(o => !o)}><Icon name="more" /><span>More</span></button>
     </nav>
