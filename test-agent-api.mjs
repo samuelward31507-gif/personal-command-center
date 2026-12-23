@@ -138,7 +138,7 @@ dk(() => assert.ok("error" in parseContentUpdate({ id: C, status: "posted" })));
 dk(() => assert.equal(parseContentUpdate({ id: C, status: "posted", url: "https://facebook.com/p/1" }).update.status, "posted"));
 dk(() => assert.equal(parseContentUpdate({ id: C, views: 1200, comments: 4 }).update.status, null));
 dk(() => assert.ok("error" in parseContentUpdate({ id: C, views: -3 })));
-dk(() => assert.equal(handleRpc({ jsonrpc: "2.0", id: 10, method: "tools/list" }).reply.result.tools.length, 14));
+dk(() => assert.equal(handleRpc({ jsonrpc: "2.0", id: 10, method: "tools/list" }).reply.result.tools.length, 19));
 console.log(`agent dms, prospects, content: ${d} checks passed`);
 const { parseContactInfo } = await import("./lib/agent-api.ts");
 assert.ok("error" in parseContactInfo({ contactId: C, email: "bob@ridge.com" }));
