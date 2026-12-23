@@ -30,13 +30,13 @@ html body .crm-app-shell .cx-item.is-active {
 }
 html body .crm-app-shell .cx-item.is-active .cx-icon { color: inherit; }
 html body .crm-app-shell :focus-visible { outline-color: var(--desk-blue); }
-.crm-app-shell ::selection { background: #d9e4ff; color: var(--desk-ink); }
+.crm-app-shell ::selection { background: light-dark(#d9e4ff, #19243e); color: var(--desk-ink); }
 .crm-app-shell .od-work,
 .crm-app-shell .od-launch { border-radius: 9px; }
 .crm-app-shell .od-work > aside { background: var(--desk-rail); border-color: var(--desk-rule); }
 .crm-app-shell .od-person:hover,
 .crm-app-shell .od-tabs button:hover,
-.crm-app-shell .od-shortcuts a:hover { background: #f1f3f6; }
+.crm-app-shell .od-shortcuts a:hover { background: light-dark(#f1f3f6, #1d1d20); }
 .crm-app-shell .od-tabs button[aria-pressed=true] {
   background: var(--desk-selected);
   color: var(--desk-blue);
@@ -52,7 +52,7 @@ html body .crm-app-shell :focus-visible { outline-color: var(--desk-blue); }
 .crm-app-shell .od-shell .od-primary { background: var(--desk-blue); border-color: var(--desk-blue); }
 .crm-app-shell .od-shell .od-primary:hover:enabled { background: var(--k-blue-ink); }
 .crm-app-shell .od-warning { color: var(--desk-attention); border-left: 2px solid #cf9558; padding-left: 10px; }
-.crm-app-shell .od-shell [role=alert] { color: #a33940; }
+.crm-app-shell .od-shell [role=alert] { color: light-dark(#a33940, #dd9da1); }
 .crm-app-shell :is(time, td, .od-evidence) { font-variant-numeric: tabular-nums; }
 html body .crm-app-shell .crm-shell-main { background:var(--desk-paper); }
 html body .crm-app-shell :is(.u-page .u-card,.u-page .u-fig,.pb-deal,.u-block) { border-color:var(--desk-rule);border-radius:9px; }
@@ -95,13 +95,13 @@ html body .crm-app-shell .u-page :is(.u-fig-k, .v5-lab, .s5-leg, .pb-col-h) {
   letter-spacing: .005em;
 }
 html body .crm-app-shell .cb-group { color: var(--desk-muted); }
-.crm-app-shell .cx-item[href="/crm/mailbox"] .cx-icon{color:#7362bb}.crm-app-shell .cx-item[href="/crm/pipeline"] .cx-icon{color:#4273b4}.crm-app-shell .cx-item[href="/crm/finance"] .cx-icon{color:#388168}
-.crm-app-shell .od-shortcuts a:first-child{background:linear-gradient(115deg,#f0edff,#f7f8ff)}.crm-app-shell .od-shortcuts a:nth-child(2){background:#f6faf8}.crm-app-shell .od-shortcuts a:nth-child(3){background:#f3f7fd}
+.crm-app-shell .cx-item[href="/crm/mailbox"] .cx-icon{color:#7362bb}.crm-app-shell .cx-item[href="/crm/pipeline"] .cx-icon{color:light-dark(#4273b4, #9eb8db)}.crm-app-shell .cx-item[href="/crm/finance"] .cx-icon{color:light-dark(#388168, #a3d7c5)}
+.crm-app-shell .od-shortcuts a:first-child{background:linear-gradient(115deg,light-dark(#f0edff, #1f193e),light-dark(#f7f8ff, #18181a))}.crm-app-shell .od-shortcuts a:nth-child(2){background:light-dark(#f6faf8, #18181a)}.crm-app-shell .od-shortcuts a:nth-child(3){background:light-dark(#f3f7fd, #18181a)}
 
-.crm-app-shell .cx-item[href="/crm/needs-you"] .cx-icon { color: #ab7425; }
-.crm-app-shell .cx-item[href="/crm/relationships"] .cx-icon { color: #9666ad; }
-.crm-app-shell .cx-item[href="/crm/client-success"] .cx-icon { color: #387e70; }
-.crm-app-shell .cx-item[href="/crm/call"] .cx-icon { color: #526da7; }
+.crm-app-shell .cx-item[href="/crm/needs-you"] .cx-icon { color: light-dark(#ab7425, #e7c492); }
+.crm-app-shell .cx-item[href="/crm/relationships"] .cx-icon { color: light-dark(#9666ad, #c4a9d1); }
+.crm-app-shell .cx-item[href="/crm/client-success"] .cx-icon { color: light-dark(#387e70, #a3d6cc); }
+.crm-app-shell .cx-item[href="/crm/call"] .cx-icon { color: light-dark(#526da7, #a6b4d3); }
 .crm-app-shell .od-launch .od-shortcuts { margin: 12px 0; }
 .crm-app-shell .od-launch .od-shortcuts a { border-radius: 10px; padding: 18px; }
 .crm-app-shell .od-shortcuts b { letter-spacing: -.025em; }
@@ -110,11 +110,11 @@ html body .crm-app-shell .cb-group { color: var(--desk-muted); }
 .crm-app-shell .mb-window { box-shadow: 0 8px 28px -18px #5d6492; }
 
 /* Navigation stays visually quieter than the work on the canvas. */
-html body .crm-app-shell .cx-side.cx-side {background:#f6f7f4;border-color:#dfe1db}
-html body .crm-app-shell .cx-side.cx-side .cx-item {height:31px;color:#454943}
-html body .crm-app-shell .cx-side.cx-side .cx-item.is-active {background:#e4e8df;color:#20261e}
-html body .crm-app-shell .cx-side.cx-side .cx-item .cx-icon {color:#646b62}
-html body .crm-app-shell .cx-side.cx-side .cx-group {color:#656b63;margin-top:15px}
-html body .crm-app-shell .cx-side.cx-side .cx-avatar {background:#dce4d5;color:#33432b}
+html body .crm-app-shell .cx-side.cx-side {background:light-dark(#f6f7f4, #1d1d20);border-color:light-dark(#dfe1db, #33333a)}
+html body .crm-app-shell .cx-side.cx-side .cx-item {height:31px;color:light-dark(#454943, #d6d6db)}
+html body .crm-app-shell .cx-side.cx-side .cx-item.is-active {background:light-dark(#e4e8df, #33333a);color:light-dark(#20261e, #f1f1f3)}
+html body .crm-app-shell .cx-side.cx-side .cx-item .cx-icon {color:light-dark(#646b62, #a6a6ae)}
+html body .crm-app-shell .cx-side.cx-side .cx-group {color:light-dark(#656b63, #a6a6ae);margin-top:15px}
+html body .crm-app-shell .cx-side.cx-side .cx-avatar {background:light-dark(#dce4d5, #2b3522);color:light-dark(#33432b, #f1f1f3)}
 html body .crm-app-shell .cx-side.cx-side .cx-obj {filter:grayscale(.78);opacity:.83}
 html body .crm-app-shell .cx-side.cx-side .cx-item.is-active .cx-obj {filter:none;opacity:1}

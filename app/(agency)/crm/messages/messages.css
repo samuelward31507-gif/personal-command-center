@@ -1,0 +1,63 @@
+/* Messages: list, conversation, details. From the dark direction Sam picked on Dec 23. */
+.mx { display: grid; grid-template-columns: 300px minmax(0, 1fr) 400px; height: 100dvh; font-weight: 400; font-size: 14px; line-height: 1.45; letter-spacing: -.008em; color: var(--k-ink); }
+.mx > :nth-child(2):last-child { grid-column: 2 / -1; }
+.mx :is(h1, h2, p, dl, dd) { margin: 0; }
+.mx svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.mx-list { border-right: 1px solid var(--k-line2); display: flex; flex-direction: column; min-height: 0; background: var(--k-side); padding: 0 10px; }
+.mx-list > header { height: 56px; display: flex; align-items: center; padding: 0 8px; flex: none; }
+.mx-list h1 { font-size: 15px; font-weight: 600; letter-spacing: -.01em; }
+html body .mx .mx-search { height: 34px; margin: 0 4px 10px; padding: 0 11px; border: 1px solid var(--k-line2); border-radius: 8px; background: var(--k-card); color: var(--k-ink); font: 400 14px var(--k-ff); box-shadow: none; }
+.mx-search::placeholder { color: var(--k-g3); }
+.mx-tabs { display: flex; gap: 4px; padding: 0 4px 10px; flex: none; }
+.mx-tabs button { border: 0; background: none; padding: 6px 11px; border-radius: 7px; color: var(--k-g2); font: 500 13px var(--k-ff); cursor: pointer; }
+.mx-tabs button[aria-selected="true"] { background: var(--k-sel); color: var(--k-ink); }
+.mx-rows { overflow-y: auto; flex: 1; min-height: 0; padding-bottom: 20px; scrollbar-width: thin; scrollbar-color: var(--k-line3) transparent; }
+.mx-row { width: 100%; display: grid; grid-template-columns: 8px minmax(0, 1fr); gap: 9px; padding: 12px 10px 13px 6px; border: 0; border-radius: 9px; background: none; color: inherit; text-align: left; font: inherit; cursor: pointer; }
+.mx-row > span { min-width: 0; display: block; }
+.mx-row:hover { background: var(--k-hover); } .mx-row[aria-current="true"] { background: var(--k-sel); }
+.mx-row b { display: flex; justify-content: space-between; gap: 8px; font-weight: 600; } .mx-row em { font-style: normal; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mx-row time { font-weight: 400; font-size: 12.5px; color: var(--k-g3); flex: none; }
+.mx-prev { display: block; color: var(--k-g2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; margin-top: 1px; }
+.mx-row small { display: flex; align-items: center; gap: 6px; margin-top: 6px; font-size: 12.5px; color: var(--k-g2); }
+.mx-ready { margin-left: auto; color: var(--k-blue-ink); }
+.mx .dot { width: 7px; height: 7px; border-radius: 50%; margin-top: 7px; } .mx .dot.on { background: var(--k-blue); }
+.mx u { width: 7px; height: 7px; border-radius: 2px; display: block; flex: none; background: var(--k-g3); } .mx u.b { background: var(--k-blue); } .mx u.g { background: var(--k-green); }
+.mx-main { display: flex; flex-direction: column; min-width: 0; min-height: 0; background: var(--k-card); }
+.mx-main > header { height: 56px; flex: none; display: flex; align-items: center; gap: 10px; padding: 0 20px; border-bottom: 1px solid var(--k-line2); }
+.mx-main h2 { font-size: 15px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mx-chan { margin-left: auto; color: var(--k-g2); font-size: 13px; flex: none; }
+.mx-back { display: none; }
+.mx-thread { flex: 1; min-height: 0; overflow-y: auto; padding: 26px 34px 18px; scrollbar-width: thin; scrollbar-color: var(--k-line3) transparent; }
+.mx-stack { min-height: 100%; display: flex; flex-direction: column; justify-content: flex-end; gap: 9px; }
+.mx-item { display: flex; flex-direction: column; gap: 9px; }
+.mx-day { align-self: center; color: var(--k-g3); font-size: 12.5px; margin: 6px 0; text-align: center; }
+.mx-b { max-width: min(74%, 560px); width: fit-content; padding: 10px 14px; border-radius: 14px; border: 1px solid var(--k-line2); background: var(--k-panel); white-space: pre-wrap; overflow-wrap: anywhere; }
+.mx-b.me { align-self: flex-end; background: #2a2a2e; border-color: transparent; } .mx-b.going { opacity: .7; }
+.mx-status { align-self: flex-end; font-size: 12.5px; color: var(--k-g2); } .mx-status button { border: 0; background: none; color: var(--k-blue-ink); font: inherit; cursor: pointer; padding: 4px 0 4px 8px; }
+.mx-foot { padding: 0 24px 22px; flex: none; display: grid; gap: 10px; }
+.mx-box { border: 1px solid var(--k-line2); border-radius: 13px; background: var(--k-panel); padding: 14px 15px; }
+.mx-box:focus-within { border-color: var(--k-line3); }
+.mx-box small { display: block; color: var(--k-g2); font-size: 12.5px; margin-bottom: 6px; } .mx-box small strong { color: var(--k-red-ink); font-weight: 500; }
+.mx-box .mx-price { color: var(--k-amber-ink); margin: 8px 0 0; } .mx-subject { display: block; font-weight: 600; margin-bottom: 4px; }
+html body .mx .mx-box textarea { width: 100%; display: block; border: 0; outline: 0; box-shadow: none; resize: none; padding: 0; min-height: 42px; background: transparent; color: var(--k-ink); font: 400 14px/1.5 var(--k-ff); letter-spacing: -.008em; }
+.mx-box > div { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.mx-btn { height: 34px; padding: 0 14px; border-radius: 8px; display: inline-flex; align-items: center; justify-content: center; gap: 7px; border: 1px solid var(--k-line3); background: transparent; color: var(--k-ink); font: 500 13.5px var(--k-ff); text-decoration: none; cursor: pointer; transition: background .12s, transform .12s; }
+.mx-btn:hover { background: var(--k-hover); } .mx-btn:active { transform: scale(.97); } .mx-btn:disabled { opacity: .5; cursor: default; }
+.mx-btn.pri { background: var(--k-ink); border-color: var(--k-ink); color: #111112; font-weight: 600; } .mx-btn.pri:hover { background: #fff; }
+.mx-side { border-left: 1px solid var(--k-line2); background: var(--k-card); padding: 20px; overflow-y: auto; }
+.mx-side h2 { font-size: 23px; line-height: 1.2; letter-spacing: -.035em; font-weight: 620; } .mx-loc { color: var(--k-g2); margin-top: 3px !important; }
+.mx-shot { display: block; margin-top: 16px; border: 1px solid var(--k-line2); border-radius: 11px; overflow: hidden; color: inherit; text-decoration: none; }
+.mx-shot img { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; object-position: 50% 0; } .mx-shot span { display: flex; padding: 9px 12px; background: var(--k-panel); font-size: 13px; } .mx-shot em { margin-left: auto; font-style: normal; color: var(--k-g2); }
+.mx-side dl { margin: 16px 0 18px; } .mx-side dl div { display: grid; grid-template-columns: 104px minmax(0, 1fr); padding: 7px 0; } .mx-side dt { color: var(--k-g3); } .mx-side dd { font-weight: 500; display: flex; align-items: center; gap: 7px; overflow-wrap: anywhere; } .mx-side dd a { color: inherit; }
+.mx-empty { padding: 34px 12px; text-align: center; } .mx-empty p { color: var(--k-g2); margin-top: 4px; } .mx-blank { margin: auto; color: var(--k-g2); }
+.mx-error { color: var(--k-red-ink); font-size: 13px; padding: 4px 8px 10px; } .mx-error button { border: 0; background: none; color: var(--k-ink); font: inherit; text-decoration: underline; cursor: pointer; }
+.mx-skel { height: 76px; border-radius: 9px; background: var(--k-hover); margin-bottom: 6px; opacity: .6; }
+@media (max-width: 1240px) { .mx { grid-template-columns: 290px minmax(0, 1fr); } .mx-side { display: none; } }
+@media (max-width: 767px) {
+  .mx { display: block; height: calc(100dvh - 62px - env(safe-area-inset-bottom)); }
+  .mx-list { height: 100%; border: 0; padding: 0 8px; } .mx-list h1 { font-size: 22px; letter-spacing: -.03em; }
+  .mx-main { display: none; height: 100%; } .mx.is-open .mx-list { display: none; } .mx.is-open .mx-main { display: flex; }
+  .mx-main > header { padding: 0 14px 0 4px; } .mx-back { display: grid; place-items: center; width: 44px; height: 44px; border: 0; background: none; color: var(--k-ink); flex: none; } .mx-back svg { width: 20px; height: 20px; }
+  .mx-tabs button { min-height: 44px; padding: 0 14px; font-size: 14px; } html body .mx .mx-search { height: 44px; font-size: 16px; } html body .mx .mx-box textarea { font-size: 16px; }
+  .mx-thread { padding: 14px 14px 12px; } .mx-b { max-width: 86%; font-size: 15px; } .mx-foot { padding: 0 10px 10px; } .mx-btn { height: 44px; } .mx-box .mx-btn.pri { flex: 1; } .mx-row { font-size: 15px; }
+}

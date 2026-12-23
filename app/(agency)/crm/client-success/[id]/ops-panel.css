@@ -1,4 +1,4 @@
-.op-card { border: 1px solid var(--kx-e6e7ea); border-radius: 16px; background: var(--kx-ffffff); padding: 18px; margin-bottom: 18px; }
+.op-card { border: 1px solid var(--kx-e6e7ea); border-radius: 16px; background: light-dark(var(--kx-ffffff), #131314); padding: 18px; margin-bottom: 18px; }
 .op-clock { display: grid; gap: 10px; padding: 14px 16px; border-radius: 12px; background: var(--kx-fafafb); border: 1px solid var(--kx-e6e7ea); }
 .op-clock > div:first-child { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; }
 .op-clock small { font-size: 12.5px; color: var(--kx-575f6b); }

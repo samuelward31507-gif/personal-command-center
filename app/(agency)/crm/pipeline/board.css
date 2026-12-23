@@ -6,7 +6,7 @@
 .pb-page .pb-stop-k i { flex: 0 0 7px; }
 .pb-page .pb-stop-k i { width: 7px; height: 7px; border-radius: 50%; opacity: .45; }
 .pb-page .pb-stop-n { font: 500 13px/1 var(--k-ff); color: var(--k-g4); font-variant-numeric: tabular-nums; }
-.pb-page .pb-stop.has { background: var(--kx-ffffff); color: var(--k-ink2); box-shadow: 0 0 0 1px var(--k-line2), var(--k-sh-btn); }
+.pb-page .pb-stop.has { background: light-dark(var(--kx-ffffff), #131314); color: var(--k-ink2); box-shadow: 0 0 0 1px var(--k-line2), var(--k-sh-btn); }
 .pb-page .pb-stop.has .pb-stop-k i { opacity: 1; }
 .pb-page .pb-stop.has .pb-stop-n { color: var(--k-g2); }
 .pb-page .pb-rail.is-dragging .pb-stop { box-shadow: inset 0 0 0 1px dashed var(--k-line3); }

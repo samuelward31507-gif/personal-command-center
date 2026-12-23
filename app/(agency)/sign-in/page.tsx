@@ -28,7 +28,7 @@ export default function SignInPage() {
   }
 
   return <div style={{ minHeight: "100vh", display: "grid", placeItems: "center", padding: 24, background: "var(--kx-f6f6f4)", color: "var(--kx-121417)", fontFamily: "inherit" }}>
-    <section style={{ width: "100%", maxWidth: 380, background: "var(--kx-ffffff)", border: "1px solid var(--kx-f1f1ef)", borderRadius: 14, padding: "32px 28px" }}>
+    <section style={{ width: "100%", maxWidth: 380, background: "light-dark(var(--kx-ffffff), #131314)", border: "1px solid var(--kx-f1f1ef)", borderRadius: 14, padding: "32px 28px" }}>
       <div style={{ fontSize: 13, letterSpacing: ".02em", fontWeight: 600, color: "var(--kx-535a65)" }}>Cinder</div>
       <h1 style={{ fontSize: 24, fontWeight: 560, letterSpacing: "-0.02em", margin: "18px 0 6px", color: "var(--kx-121417)" }}>Sign in</h1>
       <div style={{ color: "var(--kx-656e7b)", fontSize: 14, marginBottom: 22 }}>Your agency workspace.</div>
@@ -43,5 +43,5 @@ export default function SignInPage() {
   </div>;
 }
 
-const labelStyle: React.CSSProperties = { display: "grid", gap: 6, fontSize: 13, fontWeight: 500, color: "#535a65" };
-const inputStyle: React.CSSProperties = { width: "100%", boxSizing: "border-box", border: "1px solid #e7e7e4", borderRadius: 9, padding: "10px 12px", fontSize: 15, background: "#f6f6f4", color: "#121417", outlineOffset: 2 };
+const labelStyle: React.CSSProperties = { display: "grid", gap: 6, fontSize: 13, fontWeight: 500, color: "light-dark(#535a65, #a6a6ae)" };
+const inputStyle: React.CSSProperties = { width: "100%", boxSizing: "border-box", border: "1px solid light-dark(#e7e7e4, #242427)", borderRadius: 9, padding: "10px 12px", fontSize: 15, background: "light-dark(#f6f6f4, #1d1d20)", color: "light-dark(#121417, #f1f1f3)", outlineOffset: 2 };

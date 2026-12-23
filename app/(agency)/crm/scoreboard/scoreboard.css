@@ -9,7 +9,7 @@ html body main p.sb-sub { margin: 0; font-size: 14px; color: var(--kx-656e7b) !i
 html body main .sb-muted { color: var(--kx-575f6b) !important; font-size: 13px; margin: 0; }
 .sb-err { color: var(--kx-a01717) !important; }
 
-.sb-goal { border: 1px solid var(--kx-f4f5f6); border-radius: 16px; padding: 22px 22px 18px; margin-bottom: 14px; background: radial-gradient(120% 140% at 0% 0%, var(--kx-ffffff) 0%, var(--mc-panel) 55%); }
+.sb-goal { border: 1px solid var(--kx-f4f5f6); border-radius: 16px; padding: 22px 22px 18px; margin-bottom: 14px; background: radial-gradient(120% 140% at 0% 0%, light-dark(var(--kx-ffffff), #131314) 0%, var(--mc-panel) 55%); }
 .sb-goal-top { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; }
 .sb-goal-num { margin-top: 6px; font-size: 34px; font-weight: 650; letter-spacing: -0.035em; font-variant-numeric: tabular-nums; }
 .sb-goal-num span { font-size: 15px; font-weight: 500; color: var(--kx-656e7b); letter-spacing: 0; }
@@ -19,10 +19,10 @@ html body main .sb-muted { color: var(--kx-575f6b) !important; font-size: 13px; 
 .sb-bar { position: relative; height: 10px; margin: 16px 0 10px; border-radius: 10px; background: var(--mc-raised); overflow: hidden; }
 .sb-bar i { position: absolute; top: 0; bottom: 0; }
 .sb-bar-paid { left: 0; background: var(--kx-22252a); border-radius: 10px; }
-.sb-bar-expected { background: repeating-linear-gradient(45deg, rgba(18,20,23,.225) 0 6px, rgba(18,20,23,.09) 6px 12px); }
+.sb-bar-expected { background: repeating-linear-gradient(45deg, light-dark(rgba(18,20,23,.225), rgba(255,255,255,0.248)) 0 6px, light-dark(rgba(18,20,23,.09), rgba(255,255,255,0.099)) 6px 12px); }
 .sb-goal-legend { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 12.5px; color: var(--kx-4c525c); }
 .sb-goal-legend i { display: inline-block; width: 8px; height: 8px; border-radius: 2px; margin-right: 6px; vertical-align: 0; }
-.sb-dot-paid { background: var(--kx-22252a); } .sb-dot-exp { background: rgba(34,37,42,.3); }
+.sb-dot-paid { background: var(--kx-22252a); } .sb-dot-exp { background: light-dark(rgba(34,37,42,.3), rgba(255,255,255,0.33)); }
 html body main p.sb-goal-need { margin: 14px 0 0; font-size: 14px; color: var(--kx-272a2f) !important; }
 .sb-goal-need strong { color: var(--kx-121417); }
 

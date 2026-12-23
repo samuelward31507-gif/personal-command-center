@@ -3,7 +3,7 @@
 .fn-steps li { display: grid; grid-template-columns: minmax(150px, 220px) 1fr 70px; gap: 14px; align-items: center; }
 .fn-label { display: flex; flex-direction: column; gap: 2px; }
 .fn-label span { font-size: 13px; color: var(--c-soft, var(--kx-59616d)); }
-.fn-bar { height: 14px; border-radius: 7px; background: rgba(18,20,23,.054); overflow: hidden; }
+.fn-bar { height: 14px; border-radius: 7px; background: light-dark(rgba(18,20,23,.054), rgba(255,255,255,0.059)); overflow: hidden; }
 .fn-bar i { display: block; height: 100%; background: var(--k-series-1); border-radius: 7px; }
 .fn-steps li:last-child .fn-bar i { background: var(--k-stage-won); }
 .fn-n { text-align: right; font-variant-numeric: tabular-nums; font-weight: 600; }

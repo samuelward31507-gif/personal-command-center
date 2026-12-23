@@ -11,7 +11,7 @@
 
 /* Tokens: retired. The Nov 20 overrides (blue as ink, one grey, flat greys) are replaced by the role tokens in cinder.css. */
 
-html body ::selection { background: rgba(28, 29, 31, .12); }
+html body ::selection { background: light-dark(rgba(28, 29, 31, .12), rgba(255,255,255,0.132)); }
 html body :focus-visible { outline: 2px solid var(--kx-1c1d1f); outline-offset: 2px; }
 
 /* ---------- Side rail ---------- */
@@ -25,7 +25,7 @@ html body .cx-side.is-collapsed .cx-ws-mark:not(.is-text):not(.is-img) svg { wid
 html body .cx-side.is-collapsed .cx-ws-mark:not(.is-text):not(.is-img) svg * { fill: var(--kx-1c1d1f) !important; stroke: none; }
 html body .cx-side.is-collapsed .cx-ws-mark.is-text { background: var(--kx-1c1d1f); }
 html body .cx-qa { margin-bottom: 16px; }
-html body .cx-qa-btn { height: 32px; padding: 0 10px; border-radius: 8px; background: var(--kx-ffffff); box-shadow: inset 0 0 0 1px var(--kx-d3d8df); color: var(--kx-5d6674); font: 400 14px/20px var(--k-ff); }
+html body .cx-qa-btn { height: 32px; padding: 0 10px; border-radius: 8px; background: light-dark(var(--kx-ffffff), #131314); box-shadow: inset 0 0 0 1px var(--kx-d3d8df); color: var(--kx-5d6674); font: 400 14px/20px var(--k-ff); }
 html body .cx-qa-btn:hover { box-shadow: inset 0 0 0 1px var(--kx-b5bdc9); }
 html body .cx-qa-btn .cx-icon { color: var(--kx-5d6674); }
 html body .cx-kbd { padding: 2px 5px; border-radius: 6px; background: var(--kx-f4f5f6); font: 500 12px/1 var(--k-mono); color: var(--kx-5d6674); }
@@ -39,7 +39,7 @@ html body .cx-item.is-active { background: var(--kx-eeeff1); color: var(--kx-1c1
 html body .cx-item.is-active .cx-icon { color: var(--kx-1c1d1f); }
 html body .cx-item:focus-visible { outline-offset: -2px; }
 /* Records keep Attio's colored tiles with a white glyph: the only color in the sidebar */
-html body .cx-obj { width: 16px; height: 16px; flex: 0 0 16px; border-radius: 4px; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .06); margin-left: 0; }
+html body .cx-obj { width: 16px; height: 16px; flex: 0 0 16px; border-radius: 4px; box-shadow: inset 0 0 0 1px light-dark(rgba(0, 0, 0, .06), rgba(255,255,255,0.066)); margin-left: 0; }
 html body .cx-obj svg { width: 11px; height: 11px; }
 html body .cx-group { height: 32px; margin-top: 16px; padding: 0 10px; font: 500 12px/16px var(--k-ff); letter-spacing: 0; color: var(--kx-5d6674); }
 html body .cx-fav-hint { margin: 2px 10px 0; font: 400 13px/18px var(--k-ff); color: var(--kx-5d6674); }
@@ -52,7 +52,7 @@ html body .cx-mobile-toggle { box-shadow: inset 0 0 0 1px var(--kx-d3d8df); widt
 /* ---------- Page header: a title, not a toolbar ---------- */
 html body .crm-shell-main > .topbar { border-bottom: 0; padding: 0 40px; }
 html body .u-page { padding-bottom: 96px; }
-html body .u-page > .u-head { position: static; min-height: 0; margin: 0; padding: 32px 40px 24px; background: var(--kx-ffffff); -webkit-backdrop-filter: none; backdrop-filter: none; border-bottom: 0; align-items: flex-start; }
+html body .u-page > .u-head { position: static; min-height: 0; margin: 0; padding: 32px 40px 24px; background: light-dark(var(--kx-ffffff), #131314); -webkit-backdrop-filter: none; backdrop-filter: none; border-bottom: 0; align-items: flex-start; }
 html body .u-page > :not(.u-head):not(.u-scrim):not(.ct-scrim):not(.td-shell) { margin-left: 40px; margin-right: 40px; }
 html body .u-page h1.u-title { font: 600 28px/34px var(--k-display); letter-spacing: -.015em; color: var(--kx-1c1d1f); }
 html body .u-page h1.u-title .u-dim { font: 400 15px/22px var(--k-ff); letter-spacing: -.006em; color: var(--kx-5d6674); }
@@ -89,7 +89,7 @@ html body .td-mt .what, html body .td-mt .t { color: var(--kx-5d6674); font-weig
 html body .td-empty { padding: 16px 12px; color: var(--kx-5d6674); font-size: 13px; border-bottom: 1px solid var(--kx-eeeff1); }
 
 html body .u-page .u-sheet, html body .surface-panel, html body .schedule-panel, html body .crm-detail-section, html body .hb-attn {
-  border-radius: 12px; box-shadow: none; border: 1px solid var(--kx-eeeff1); background: var(--kx-ffffff); }
+  border-radius: 12px; box-shadow: none; border: 1px solid var(--kx-eeeff1); background: light-dark(var(--kx-ffffff), #131314); }
 html body .panel-heading { border-bottom: 1px solid var(--kx-eeeff1); }
 html body .panel-heading p { font: 400 13px/18px var(--k-ff); color: var(--kx-5d6674); }
 
@@ -127,15 +127,15 @@ html body .crm-shell-main main :where(th) { font: 500 12px/16px var(--k-ff); col
 
 /* ---------- Buttons ---------- */
 html body :is(.u-btn, .crm-btn, .quiet-button, .pt-nudge-btn) {
-  height: 32px; padding: 0 14px; border-radius: 8px; background: var(--kx-ffffff); box-shadow: inset 0 0 0 1px var(--kx-d3d8df); color: var(--kx-1c1d1f);
+  height: 32px; padding: 0 14px; border-radius: 8px; background: light-dark(var(--kx-ffffff), #131314); box-shadow: inset 0 0 0 1px var(--kx-d3d8df); color: var(--kx-1c1d1f);
   font: 500 14px/20px var(--k-ff); letter-spacing: -.006em; transform: none; transition: background 120ms var(--k-ease), color 120ms var(--k-ease); }
 html body :is(.u-btn, .crm-btn, .quiet-button, .pt-nudge-btn):hover:not(:disabled) { background: var(--kx-f4f5f6); box-shadow: inset 0 0 0 1px var(--kx-d3d8df); }
 html body :is(.u-btn, .crm-btn, .quiet-button, .pt-nudge-btn):active:not(:disabled) { background: var(--kx-eeeff1); }
-html body .u-btn:disabled { opacity: 1; background: var(--kx-ffffff); color: var(--kx-8a919c); box-shadow: inset 0 0 0 1px var(--kx-eeeff1); }
+html body .u-btn:disabled { opacity: 1; background: light-dark(var(--kx-ffffff), #131314); color: var(--kx-8a919c); box-shadow: inset 0 0 0 1px var(--kx-eeeff1); }
 /* Primary actions are Attio's one blue button (".u-btn-light" is the historical name of the primary) */
 html body :is(.u-btn-light, .u-btn-go, .crm-btn-primary, .pipeline-primary, .task-primary, .outreach-primary, .ow-btn.primary, .ws-save:not(:disabled))
-  { background: var(--k-blue); color: var(--kx-ffffff); box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .08); border-color: transparent; }
-html body :is(.u-btn-light, .u-btn-go, .crm-btn-primary, .pipeline-primary, .task-primary, .outreach-primary, .ow-btn.primary):hover:not(:disabled) { background: var(--k-blue-ink); box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .08); }
+  { background: var(--k-blue); color: var(--kx-ffffff); box-shadow: inset 0 0 0 1px light-dark(rgba(0, 0, 0, .08), rgba(255,255,255,0.088)); border-color: transparent; }
+html body :is(.u-btn-light, .u-btn-go, .crm-btn-primary, .pipeline-primary, .task-primary, .outreach-primary, .ow-btn.primary):hover:not(:disabled) { background: var(--k-blue-ink); box-shadow: inset 0 0 0 1px light-dark(rgba(0, 0, 0, .08), rgba(255,255,255,0.088)); }
 html body :is(.u-btn-light, .u-btn-go, .crm-btn-primary, .pipeline-primary, .task-primary, .outreach-primary, .ow-btn.primary):active:not(:disabled) { background: var(--k-blue-ink); }
 html body :is(.u-btn-light, .u-btn-go):disabled { background: var(--kx-eeeff1); color: var(--kx-8a919c); box-shadow: none; }
 html body :is(.u-btn-bare, .text-action) { background: transparent; box-shadow: none; color: var(--kx-5d6674); padding: 0 8px; }
@@ -147,7 +147,7 @@ html body :is(.u-row, .td-mt, .pt-draft-acts) .u-btn:not(.u-btn-light):not(.u-bt
 html body :is(.u-row, .td-mt, .pt-draft-acts) .u-btn:not(.u-btn-light):not(.u-btn-go):hover:not(:disabled) { background: var(--kx-eeeff1); color: var(--kx-1c1d1f); }
 html body .u-seg { padding: 2px; background: var(--kx-f4f5f6); box-shadow: none; border-radius: 8px; }
 html body .u-seg > button { height: 28px; border-radius: 6px; color: var(--kx-5d6674); font: 500 14px/20px var(--k-ff); }
-html body .u-seg > button[aria-pressed="true"] { background: var(--kx-ffffff); color: var(--kx-1c1d1f); box-shadow: inset 0 0 0 1px var(--kx-d3d8df); }
+html body .u-seg > button[aria-pressed="true"] { background: light-dark(var(--kx-ffffff), #131314); color: var(--kx-1c1d1f); box-shadow: inset 0 0 0 1px var(--kx-d3d8df); }
 
 /* ---------- Inputs: 36px, ink focus, no blue ring ---------- */
 html body :is(input, textarea, select).u-field { height: 36px; padding: 0 12px; box-shadow: inset 0 0 0 1px var(--kx-d3d8df); font: 400 14px/20px var(--k-ff); }
@@ -188,9 +188,9 @@ html body .u-page .u-void { justify-items: center; max-width: 360px; margin: 96p
 html body .u-page .u-void h2 { font: 600 15px/20px var(--k-ff); }
 html body .u-page .u-void p { font: 400 13px/18px var(--k-ff); color: var(--kx-5d6674); }
 html body .u-page .u-flash { background: var(--kx-fafafb); box-shadow: inset 0 0 0 1px var(--kx-eeeff1); color: var(--kx-1c1d1f); }
-html body .u-page .u-flash.is-bad { background: var(--kx-ffffff); box-shadow: inset 0 0 0 1px var(--kx-eeeff1); color: var(--kx-c81e1e); }
+html body .u-page .u-flash.is-bad { background: light-dark(var(--kx-ffffff), #131314); box-shadow: inset 0 0 0 1px var(--kx-eeeff1); color: var(--kx-c81e1e); }
 html body :is(.u-dialog, .crm-modal, .calendar-modal) { border-radius: 12px; }
-html body :is(.u-scrim, .crm-modal-backdrop, .calendar-backdrop) { -webkit-backdrop-filter: none; backdrop-filter: none; background: rgba(28, 29, 31, .24); }
+html body :is(.u-scrim, .crm-modal-backdrop, .calendar-backdrop) { -webkit-backdrop-filter: none; backdrop-filter: none; background: light-dark(rgba(28, 29, 31, .24), rgba(255,255,255,0.264)); }
 
 /* ---------- Today and Ask ---------- */
 html body .td-hello, html body .ask-root .ask-hello { font: 600 28px/34px var(--k-display); letter-spacing: -.015em; }
@@ -251,7 +251,7 @@ html body .td8-sq i.on { background: var(--kx-1c1d1f); }
 html body .td8-split { display: flex; gap: 3px; height: 8px; margin-top: 16px; }
 html body .td8-split i { display: block; height: 100%; min-width: 6px; border-radius: 2px; background: var(--kx-1c1d1f); }
 html body .td8-keys { display: inline-flex; align-items: center; gap: 4px; }
-html body .td8-keys kbd, html body .td-sh kbd { display: inline-flex; align-items: center; justify-content: center; min-width: 20px; height: 20px; padding: 0 5px; border-radius: 6px; background: var(--kx-ffffff); box-shadow: inset 0 0 0 1px var(--kx-e6e7ea); font: 500 11.5px/1 var(--k-mono); color: var(--kx-5d6674); }
+html body .td8-keys kbd, html body .td-sh kbd { display: inline-flex; align-items: center; justify-content: center; min-width: 20px; height: 20px; padding: 0 5px; border-radius: 6px; background: light-dark(var(--kx-ffffff), #131314); box-shadow: inset 0 0 0 1px var(--kx-e6e7ea); font: 500 11.5px/1 var(--k-mono); color: var(--kx-5d6674); }
 html body .pt-draft.is-active { background: var(--kx-f4f5f6); box-shadow: inset 0 0 0 1px var(--kx-e6e7ea); border-radius: 10px; }
 @media (max-width: 1100px) { html body .td8-figs { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px 24px; } }
 @media (max-width: 767px) { html body .td8-fig .v { font-size: 24px; line-height: 30px; } html body .td8-keys { display: none; } }
@@ -317,7 +317,7 @@ html body .pb-deal.is-late .pb-foot-k { color: var(--k-red-ink); }
 /* Clients: onboarding cards */
 .cl-ob{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px;margin-top:12px}
 .cl-ob-card{display:flex;flex-direction:column;gap:10px;padding:16px;text-decoration:none;color:inherit;transition:border-color .15s}
-.cl-ob-card:hover{border-color:rgba(18,20,23,.2)}
+.cl-ob-card:hover{border-color:light-dark(rgba(18,20,23,.2), rgba(255,255,255,0.22))}
 .cl-ob-card:focus-visible{outline:2px solid var(--k-blue);outline-offset:2px}
 .cl-wk-text{margin:0;white-space:pre-wrap;font:inherit;font-size:13px;line-height:1.5;color:var(--kx-4a4f57);background:var(--kx-f6f7f9);border-radius:10px;padding:10px 12px;max-height:180px;overflow:auto}
 .cl-ob-card .u-btn{align-self:flex-start}
@@ -342,4 +342,4 @@ html body :is(.crm-btn-primary, .pipeline-primary, .task-primary, .outreach-prim
   background: var(--k-blue-ink) !important; border-color: var(--k-blue-ink) !important;
 }
 html body :is(.u-meter > i, .td8-meter i, .td8-sq i.on, .td8-split i, .hn-thumb .hn-bar i, .sb-mini-bar i, .outreach-progress span.done) { background: var(--k-series-1); }
-html body .u-legend i { background: var(--k-series-1); } html body .u-legend i.is-2 { background: #c9d8fb; }
+html body .u-legend i { background: var(--k-series-1); } html body .u-legend i.is-2 { background: light-dark(#c9d8fb, #19243e); }

@@ -14,8 +14,8 @@ type Web = { stats: { visitors: number; sessions: number; sources: { source: str
 
 /* Dec 3: calmer palette. Volume in light grey, what matters (owners reached) in ink, one blue for audits. */
 const DIM = "#d9dadf", INK = "#1c1d1f";
-const C = { ink: "#1c1d1f", g6: "#5c5e63", g5: "#75777c", g4: "#a0a2a7", g2: "#e6e7ea", g1: "#f4f4f5", bl: "#2563eb", gr: "#22a06b", or: "#f08a3c", pu: "#8b5cf6", rd: "#e5484d", te: "#14b8c4" };
-const TINTS: [string, string][] = [["#dbe8fc", "#1d5aa6"], ["#efdaf6", "#922bae"], ["#e3f1d3", "#376f11"], ["#f8e3db", "#a3461a"], ["#f9e0e4", "#b22d42"]];
+const C = { ink: "light-dark(#1c1d1f, #f1f1f3)", g6: "light-dark(#5c5e63, #a6a6ae)", g5: "light-dark(#75777c, #94949d)", g4: "light-dark(#a0a2a7, #8f8f98)", g2: "light-dark(#e6e7ea, #33333a)", g1: "light-dark(#f4f4f5, #1f1f22)", bl: "light-dark(#2563eb, #4d8dff)", gr: "#22a06b", or: "#f08a3c", pu: "#8b5cf6", rd: "#e5484d", te: "#14b8c4" };
+const TINTS: [string, string][] = [["blue"], ["purple"], ["green"], ["orange"], ["red"]].map(([c]) => [`var(--k-tag-${c}-bg)`, `var(--k-tag-${c}-fg)`]);
 const hash = (t: string) => [...t].reduce((a, c) => a + c.charCodeAt(0), 0);
 const initials = (t: string) => t.split(/\s+/).slice(0, 2).map(w => w[0] ?? "").join("").toUpperCase();
 const dur = (s: number) => (s >= 60 ? `${Math.floor(s / 60)}m ${s % 60}s` : `${s}s`);
@@ -36,7 +36,7 @@ function Combo({ days }: { days: Day[] }) {
     </g>)}
     <path d={cum.map((v, i) => `${i ? "L" : "M"}${X(i)} ${Y2(v)}`).join("")} fill="none" stroke={C.bl} strokeWidth="2" />
     {cum.map((v, i) => { const step = i === 0 || v !== cum[i - 1]; return <g key={i}>
-      <circle cx={X(i)} cy={Y2(v)} r={step ? 4.5 : 2.5} fill="#fff" stroke={C.bl} strokeWidth="2" />
+      <circle cx={X(i)} cy={Y2(v)} r={step ? 4.5 : 2.5} fill="light-dark(#fff, #131314)" stroke={C.bl} strokeWidth="2" />
       {i > 0 && v !== cum[i - 1] && <text x={X(i) - 12} y={Y2(v) - 9} className="aa-val aa-blue">{v}</text>}</g>; })}
     {days.map((d, i) => <text key={d.date} x={X(i)} y={H - 10} textAnchor="middle" className="aa-ax">{new Date(d.date + "T12:00:00").toLocaleDateString("en-US", { weekday: "short", day: "numeric" })}</text>)}
   </svg>;
@@ -82,7 +82,7 @@ export default function AttioAnalytics({ days, onDays }: { days: number; onDays:
 
   return <div className="aa" role="region" aria-label="Analytics">
     <header className="co-hd">
-      <div className="co-t"><span className="co-obj" style={{ background: "#232529" }} aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 19V11M12 19V5M19 19v-6" stroke="#fff" strokeWidth="2.6" strokeLinecap="round" /></svg></span>Reports</div>
+      <div className="co-t"><span className="co-obj" style={{ background: "light-dark(#232529, #f1f1f3)" }} aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 19V11M12 19V5M19 19v-6" stroke="#fff" strokeWidth="2.6" strokeLinecap="round" /></svg></span>Reports</div>
       <span className="co-sep" />
       {[7, 30, 90].map(n => <button key={n} type="button" className={"co-vw" + (days === n ? "" : " is-quiet")} onClick={() => onDays(n)}>Last {n} days</button>)}
     </header>

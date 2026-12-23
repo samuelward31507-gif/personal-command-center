@@ -6,7 +6,7 @@ html body .eo-title { display: flex; align-items: center; gap: 10px; flex-wrap: 
 html body .eo-title h2 { margin: 0; font: 600 15px/20px var(--k-ff); letter-spacing: -.01em; color: var(--k-ink); }
 html body .eo-chip { display: inline-flex; align-items: center; gap: 6px; height: 22px; padding: 0 8px; border: 1px solid var(--k-line2); border-radius: 999px; font: 500 12px/1 var(--k-ff); color: var(--k-ink2); text-decoration: none; }
 html body .eo-chip:hover { background: var(--k-wash); }
-html body .eo-chip i { width: 7px; height: 7px; border-radius: 50%; background: var(--k-g4, #c9cbd0); }
+html body .eo-chip i { width: 7px; height: 7px; border-radius: 50%; background: var(--k-g4, light-dark(#c9cbd0, #33333a)); }
 html body .eo-chip i[data-on="true"] { background: var(--k-green); }
 html body .eo-actions { display: flex; gap: 8px; }
 html body .eo-figs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }

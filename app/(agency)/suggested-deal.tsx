@@ -30,7 +30,7 @@ export default function SuggestedDeal({ deal, onDone }: { deal: SuggestedDealDat
     }
   }
 
-  return <div style={{ marginTop: 8, padding: "10px 12px", border: "1px solid var(--kx-dcddda)", background: "var(--kx-ffffff)", borderRadius: 10, display: "flex", gap: 10, alignItems: "center", flexWrap: "wrap" }}>
+  return <div style={{ marginTop: 8, padding: "10px 12px", border: "1px solid var(--kx-dcddda)", background: "light-dark(var(--kx-ffffff), #131314)", borderRadius: 10, display: "flex", gap: 10, alignItems: "center", flexWrap: "wrap" }}>
     <div style={{ flex: "1 1 220px", fontSize: 12.5, color: "var(--kx-121417)", lineHeight: 1.5 }}>
       <strong style={{ color: "var(--kx-121417)" }}>No deal yet.</strong> Create “{deal.title}” at {money(deal.setupFee)} setup + {money(deal.monthlyFee)}/mo
       <span style={{ color: "var(--kx-565e6a)" }}> · stage: {deal.stage.replaceAll("_", " ")} · list price, edit anytime</span>

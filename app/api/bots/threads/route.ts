@@ -1,0 +1,51 @@
+import { neon } from "@neondatabase/serverless";
+import { getAllowedSession } from "@/lib/auth/server";
+import { isUuid } from "@/lib/agent-api";
+import { decide, getThread, listThreads, markHandled } from "@/lib/bots-db";
+
+export const runtime = "nodejs";
+export const dynamic = "force-dynamic";
+
+const json = (b: unknown, status = 200) => Response.json(b, { status, headers: { "Cache-Control": "no-store" } });
+async function owner() {
+  const r = await getAllowedSession();
+  return r?.data?.session && r?.data?.user?.id ? String(r.data.user.id) : null;
+}
+const fail = (e: unknown) => { console.error("Bot desk failed", e instanceof Error ? e.message.slice(0, 200) : e); return json({ error: "Couldn't load this. Try again in a minute." }, 500); };
+
+/** GET: the list (?tab, ?q), or one conversation (?key) with the person's mockup. */
+export async function GET(request: Request) {
+  const o = await owner();
+  if (!o) return json({ error: "Unauthorized." }, 401);
+  const p = new URL(request.url).searchParams, key = (p.get("key") ?? "").slice(0, 220);
+  try {
+    const sql = neon(process.env.DATABASE_URL!);
+    if (!key) {
+      const tab = p.get("tab") === "all" ? "all" : p.get("tab") === "waiting" ? "waiting" : "needs";
+      const threads = await listThreads(sql, o, tab, (p.get("q") ?? "").trim().slice(0, 80));
+      return json({ threads });
+    }
+    const t = await getThread(sql, o, key);
+    const [lead] = isUuid(key) ? await sql`SELECT w.id, w.stage, w.mockup_link, w.mockup_cover, w.website_price, w.source, w.notes,
+        (SELECT max(l.viewed_at) FROM public.website_lead_links l WHERE l.owner_id = w.owner_id AND l.lead_id = w.id) AS viewed_at
+      FROM public.website_leads w WHERE w.owner_id = ${o} AND w.contact_id = ${key}::uuid ORDER BY w.updated_at DESC LIMIT 1` : [];
+    const [contact] = isUuid(key) ? await sql`SELECT id, company, first_name, last_name, phone, email, website, location FROM public.contacts WHERE owner_id = ${o} AND id = ${key}::uuid` : [];
+    return json({ ...t, lead: lead ?? null, contact: contact ?? null });
+  } catch (e) { return fail(e); }
+}
+
+/** POST: Sam's decision on a draft (approve, skip, retry), or that a reply is dealt with (handled). */
+export async function POST(request: Request) {
+  const o = await owner();
+  if (!o) return json({ error: "Unauthorized." }, 401);
+  const b = await request.json().catch(() => null) as { action?: string; id?: string; key?: string; body?: string } | null;
+  try {
+    const sql = neon(process.env.DATABASE_URL!);
+    if (b?.action === "handled" && b.key) { await markHandled(sql, o, b.key.slice(0, 220)); return json({ ok: true }); }
+    if ((b?.action === "approve" || b?.action === "skip" || b?.action === "retry") && isUuid(b.id)) {
+      const r = await decide(sql, o, b.id, b.action, typeof b.body === "string" ? b.body : undefined);
+      return json(r, r.ok ? 200 : 409);
+    }
+    return json({ error: "Nothing to do." }, 400);
+  } catch (e) { return fail(e); }
+}

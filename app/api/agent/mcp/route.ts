@@ -14,10 +14,17 @@ import { GET as content, POST as contentUpdate } from "../content/route";
 import { POST as contactInfo } from "../contact-info/route";
 import { GET as needsPhone } from "../needs-phone/route";
 
+import { GET as jobs } from "../jobs/route";
+import { POST as events } from "../events/route";
+import { POST as messages } from "../messages/route";
+import { POST as outbox } from "../outbox/route";
+import { POST as sent } from "../sent/route";
+
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 const HANDLERS: Record<string, (r: Request) => Promise<Response>> = {
+  "/api/agent/jobs": jobs, "/api/agent/events": events, "/api/agent/messages": messages, "/api/agent/outbox": outbox, "/api/agent/sent": sent,
   "/api/agent/call-list": callList, "/api/agent/prospect": prospect, "/api/agent/meetings": meetings,
   "/api/agent/brief": brief, "/api/agent/drafts": drafts,
   "/api/agent/my-texts": myTexts, "/api/agent/runs": runs,

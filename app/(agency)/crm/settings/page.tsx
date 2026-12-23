@@ -40,15 +40,15 @@ function GrokCard() {
     finally { setBusy(false); }
   }
   const when = (iso: string) => new Date(iso).toLocaleString("en-US", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
-  const box: React.CSSProperties = { flex: "1 1 260px", padding: "9px 12px", borderRadius: 9, border: "1px solid #dcddda", background: "#ffffff", color: "#121417", fontSize: 13, overflowWrap: "anywhere" };
-  const btn: React.CSSProperties = { height: 36, padding: "0 14px", borderRadius: 9, border: "1px solid #121417", background: "#121417", color: "#ffffff", fontWeight: 600, cursor: "pointer" };
+  const box: React.CSSProperties = { flex: "1 1 260px", padding: "9px 12px", borderRadius: 9, border: "1px solid light-dark(#dcddda, #33333a)", background: "light-dark(#ffffff, #131314)", color: "light-dark(#121417, #f1f1f3)", fontSize: 13, overflowWrap: "anywhere" };
+  const btn: React.CSSProperties = { height: 36, padding: "0 14px", borderRadius: 9, border: "1px solid light-dark(#121417, #f1f1f3)", background: "light-dark(#121417, #f1f1f3)", color: "light-dark(#ffffff, #111112)", fontWeight: 600, cursor: "pointer" };
   return <section style={CARD}>
     <h2 style={{ fontSize: 18, margin: 0 }}>Grok Bot</h2>
     <p style={{ color: "var(--kx-4c525c)", fontSize: 13, margin: "6px 0 14px" }}>Lets your Grok Bots read your call list, prospects, meetings and content plan, and save briefs, drafts and leads for you to review. Nothing they do here sends a message.</p>
     <p style={{ fontSize: 12.5, fontWeight: 600, margin: "0 0 6px" }}>Server address</p>
     <div style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center", marginBottom: 14 }}>
       <code style={box}>{url}</code>
-      <button type="button" style={{ ...btn, background: "var(--kx-ffffff)", color: "var(--kx-121417)", border: "1px solid var(--kx-dcddda)" }} onClick={() => copy("url", url)}>{copied === "url" ? "Copied" : "Copy"}</button>
+      <button type="button" style={{ ...btn, background: "light-dark(var(--kx-ffffff), #131314)", color: "var(--kx-121417)", border: "1px solid var(--kx-dcddda)" }} onClick={() => copy("url", url)}>{copied === "url" ? "Copied" : "Copy"}</button>
     </div>
     <p style={{ fontSize: 12.5, fontWeight: 600, margin: "0 0 6px" }}>Key</p>
     {fresh ? <>
@@ -73,7 +73,7 @@ function LeadFormLink() {
     <h2 style={{ fontSize: 18, margin: 0 }}>Your lead form</h2>
     <p style={{ color: "var(--kx-4c525c)", fontSize: 13, margin: "6px 0 14px" }}>Anyone who fills this out lands in Contacts as a lead, with a follow-up for today and an urgent task to call them. Nothing is sent to them automatically.</p>
     <div style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center" }}>
-      <code style={{ flex: "1 1 260px", padding: "9px 12px", borderRadius: 9, border: "1px solid var(--kx-dcddda)", background: "var(--kx-ffffff)", color: "var(--kx-121417)", fontSize: 13 }}>{url || "/start"}</code>
+      <code style={{ flex: "1 1 260px", padding: "9px 12px", borderRadius: 9, border: "1px solid var(--kx-dcddda)", background: "light-dark(var(--kx-ffffff), #131314)", color: "var(--kx-121417)", fontSize: 13 }}>{url || "/start"}</code>
       <button data-variant="primary" onClick={() => { void copyText(url).then(() => { setCopied(true); setTimeout(() => setCopied(false), 1400); }); }}
         style={{ height: 36, padding: "0 14px", borderRadius: 9, border: "1px solid var(--kx-121417)", background: "var(--kx-121417)", color: "var(--kx-ffffff)", fontWeight: 600, cursor: "pointer" }}>{copied ? "Copied" : "Copy link"}</button>
       <Link href="/start" target="_blank" rel="noreferrer" style={{ color: "var(--kx-2b2f35)", fontSize: 13 }}>Open ↗</Link>
@@ -134,7 +134,7 @@ function SundayReview() {
     } catch (e) { setNote(e instanceof Error ? e.message : "Couldn't send it."); }
     finally { setBusy(false); void load(); }
   }
-  const btn = { height: 36, padding: "0 14px", borderRadius: 9, border: "1px solid #dcddda", background: "#f1f1ef", color: "#121417", cursor: "pointer" } as const;
+  const btn = { height: 36, padding: "0 14px", borderRadius: 9, border: "1px solid light-dark(#dcddda, #33333a)", background: "light-dark(#f1f1ef, #1d1d20)", color: "light-dark(#121417, #f1f1f3)", cursor: "pointer" } as const;
   const last = data?.runs?.[0];
   return <section style={CARD}>
     <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12, flexWrap: "wrap" }}>
@@ -251,6 +251,6 @@ export default function SettingsPage() {
   );
 }
 
-const CARD: React.CSSProperties = { marginTop: 18, border: "1px solid #e7e7e4", borderRadius: 16, background: "#ffffff", padding: 22 };
+const CARD: React.CSSProperties = { marginTop: 18, border: "1px solid light-dark(#e7e7e4, #242427)", borderRadius: 16, background: "light-dark(#ffffff, #131314)", padding: 22 };
 type Tab = "business" | "automations" | "account";
 const TABS: { key: Tab; label: string }[] = [{ key: "business", label: "Offers and goals" }, { key: "automations", label: "Automations" }, { key: "account", label: "Account" }];

@@ -7,11 +7,14 @@ import CinderSidebar from "../cinder-sidebar";
 import BookingAlerts from "./booking-alerts";
 import SectionTabs from "./section-tabs";
 import "./workspace-theme.css";
+import "./dark-shell.css";
 
 function pageTitle(pathname: string, view: string) {
   if (pathname.startsWith("/crm/leads")) return "Lead finder";
   if (pathname.startsWith("/crm/audits")) return "Audit report";
   if (pathname.startsWith("/crm/audit")) return "Business audit";
+  if (pathname.startsWith("/crm/messages")) return "Messages";
+  if (pathname.startsWith("/crm/bots")) return "Bots";
   if (pathname.startsWith("/crm/calendar")) return "Calendar";
   if (pathname.startsWith("/crm/ask")) return "Ask Cinder";
   if (pathname.startsWith("/crm/needs-you")) return "Today";

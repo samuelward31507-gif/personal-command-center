@@ -28,7 +28,7 @@ export default function RecapSent({ dealId }: { dealId: string }) {
           if (r) setS(r); setBusy(false);
         }}>{busy ? "Saving…" : "Mark recap sent"}</button>Starts the follow-ups after the consultation.
       </p>
-      {!s.canSend && <p className="dw-hint" style={{ margin: "8px 0 0", color: "#b45309" }}>{NO_REACH(s.linked)}</p>}
+      {!s.canSend && <p className="dw-hint" style={{ margin: "8px 0 0", color: "light-dark(#b45309, #eeb68b)" }}>{NO_REACH(s.linked)}</p>}
     </div>
   );
 }

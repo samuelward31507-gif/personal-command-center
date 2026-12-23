@@ -17,36 +17,19 @@ type Props = {
   onNavigate?: (key: string) => void;
 };
 
-// Dec 1 (simplified): nine places. Pages that belong together sit as tabs at the top of their parent (see
-// crm/section-tabs.tsx), so Email drafts, Channels, Write a message and Follow-ups are all "Outreach"; Lead finder and
-// Research live under Prospects; Delivery and Reports under Clients; Content under Numbers. Ask Cinder is Quick actions.
-// Dec 3 (Attio shell): places to work, then records (objects), then saved lists with live counts.
-const daily = [["needs-you", "Today", "sun", "/crm/needs-you"], ["call", "Call mode", "phone", "/crm/call"],
-  ["calendar", "Calendar", "calendar", "/crm/calendar"], ["funnel", "Reports", "chart", "/crm/funnel"], ["sequences", "Sequences", "sequences", "/crm/sequences"]] as const;
-// Records: [key, label, tile glyph, href, tile color]
-const records = [["outreach", "Companies", "building", "/crm/flow", "#3b82f6"], ["pipeline", "Deals", "dollar", "/crm/pipeline", "var(--k-series-8)"],
-  ["client-success", "Clients", "check", "/crm/client-success", "var(--k-series-4)"], ["finance", "Money", "cash", "/crm/finance", "var(--k-green)"], ["partners", "Referrals", "people", "/crm/referrals", "#7c3aed"]] as const;
-// Less frequent; also reachable from Quick actions (⌘K).
-const secondary = [
-  ["practice", "Practice", "mic", "/crm/practice"],
-] as const;
+// Dec 23 (dark shell): one slim bar of icons for the places Sam works. Everything else sits under More.
+const daily = [["needs-you", "Today", "sun", "/crm/needs-you"], ["messages", "Messages", "chat", "/crm/messages"], ["pipeline", "Pipeline", "board", "/crm/pipeline"],
+  ["call", "Call mode", "phone", "/crm/call"], ["calendar", "Calendar", "calendar", "/crm/calendar"], ["outreach", "Companies", "users", "/crm/flow"],
+  ["client-success", "Clients", "briefcase", "/crm/client-success"], ["finance", "Money", "cash", "/crm/finance"], ["bots", "Bots", "bot", "/crm/bots"]] as const;
+const secondary = [["funnel", "Reports", "chart", "/crm/funnel"], ["partners", "Referrals", "link", "/crm/referrals"], ["sequences", "Sequences", "sequences", "/crm/sequences"], ["practice", "Practice", "mic", "/crm/practice"]] as const;
 const LISTS = [["Call today", "/crm/flow?stage=call", "call"], ["In sequence", "/crm/flow?stage=sequence", "sequence"], ["Replied", "/crm/flow?stage=replied", "replied"], ["Not started", "/crm/flow?stage=new", "new"]] as const;
-const SECONDARY_PATHS = ["/crm/practice", "/crm/ask", "/crm/tasks", "/crm/operations", "/crm/workforce", "/crm/intelligence", "/crm/strategy"];
-
-function ObjIcon({ name }: { name: string }) {
-  const p: Record<string, React.ReactNode> = {
-    person: <><circle cx="12" cy="9" r="3.4" fill="#fff" /><path d="M5.5 19c.6-3.4 3.1-5.2 6.5-5.2s5.9 1.8 6.5 5.2Z" fill="#fff" /></>,
-    people: <><circle cx="9" cy="9.5" r="2.8" fill="#fff" /><circle cx="15.5" cy="9" r="2.4" fill="#fff" opacity=".8" /><path d="M3.8 18.5c.5-2.9 2.6-4.5 5.2-4.5s4.7 1.6 5.2 4.5Z" fill="#fff" /><path d="M14.6 13.9c2.4-.2 4.4 1.3 5 4.6h-4.2" fill="#fff" opacity=".8" /></>,
-    building: <path d="M5 20V6.5L12 4l7 2.5V20h-5v-4h-4v4Z" fill="#fff" />,
-    dollar: <path d="M12 5v14M15.5 8.2c-.6-.9-1.8-1.5-3.4-1.5-2 0-3.4 1-3.4 2.5s1.3 2.1 3.4 2.6 3.5 1.1 3.5 2.7-1.4 2.7-3.5 2.7c-1.7 0-3-.6-3.7-1.6" fill="none" stroke="#fff" strokeWidth="2.3" strokeLinecap="round" />,
-    check: <path d="m6 12.5 4 4 8-9" fill="none" stroke="#fff" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" />,
-    cash: <><rect x="4" y="7" width="16" height="11" rx="2" fill="none" stroke="#fff" strokeWidth="2.2" /><circle cx="12" cy="12.5" r="2" fill="#fff" /></>,
-  };
-  return <svg viewBox="0 0 24 24" aria-hidden="true">{p[name]}</svg>;
-}
+const SECONDARY_PATHS = ["/crm/funnel", "/crm/scoreboard", "/crm/content", "/crm/referrals", "/crm/partners", "/crm/sequences", "/crm/practice", "/crm/ask", "/crm/tasks", "/crm/operations", "/crm/workforce", "/crm/intelligence", "/crm/strategy"];
 
 function Icon({ name }: { name: string }) {
   const paths: Record<string, React.ReactNode> = {
+    board: <path d="M4 5h4v14H4zM10 5h4v9h-4zM16 5h4v6h-4z"/>,
+    cash: <><path d="M3 6h18v12H3z"/><circle cx="12" cy="12" r="2.6"/></>,
+    bot: <><rect x="4" y="8" width="16" height="11" rx="3"/><path d="M12 8V4M9 13v1.5M15 13v1.5"/></>,
     more: <><circle cx="5" cy="12" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="19" cy="12" r="1.4"/></>,
     sun: <><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></>,
     inbox: <><path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.5 5h13L22 12v6a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-6Z"/></>,
@@ -93,7 +76,7 @@ export default function CinderSidebar({ activeKey, mode, pathname = "/", onNavig
   const custom = !!ws.logoUrl || !/^cinder\b/i.test(ws.businessName.trim());
   useEffect(() => { applyAccent(ws.accentColor); if (custom) document.title = ws.shortName || ws.businessName; }, [ws.accentColor, ws.shortName, ws.businessName, custom]);
   const { favs } = useFavorites();
-  const [pinned, setCollapsed] = useState(false);
+  const [pinned, setCollapsed] = useState(true);
   // Dec 10: between 768 and 1280 px the sidebar becomes the 56 px icon rail on its own, so wide pages (Sequences) keep their layout.
   const [autoRail, setAutoRail] = useState(false);
   useEffect(() => {
@@ -101,15 +84,15 @@ export default function CinderSidebar({ activeKey, mode, pathname = "/", onNavig
     const on = () => setAutoRail(mq.matches); on();
     mq.addEventListener("change", on); return () => mq.removeEventListener("change", on);
   }, []);
-  const collapsed = pinned || autoRail;
   const [mobileOpen, setMobileOpen] = useState(false);
+  const collapsed = (pinned || autoRail) && !mobileOpen;
   const inSecondary = SECONDARY_PATHS.some(p => pathname.startsWith(p));
   const [moreOpen, setMoreOpen] = useState(false);
   useEffect(() => {
     try { setMoreOpen(inSecondary || localStorage.getItem("cinder.sidebar.more") === "1"); } catch { setMoreOpen(inSecondary); }
   }, [inSecondary]);
   const toggleMore = () => setMoreOpen(o => { try { localStorage.setItem("cinder.sidebar.more", o ? "0" : "1"); } catch { /* ignore */ } return !o; });
-  useEffect(() => { try { setCollapsed(localStorage.getItem("cinder.sidebar.collapsed") === "1"); } catch { /* storage unavailable */ } }, []);
+  useEffect(() => { try { setCollapsed(localStorage.getItem("cinder.sidebar.collapsed") !== "0"); } catch { /* storage unavailable */ } }, []);
   useEffect(() => { document.documentElement.classList.toggle("cx-rail-mode", collapsed); }, [collapsed]);
   const toggle = () => setCollapsed(c => { try { localStorage.setItem("cinder.sidebar.collapsed", c ? "0" : "1"); } catch { /* ignore */ } return !c; });
 
@@ -142,6 +125,13 @@ export default function CinderSidebar({ activeKey, mode, pathname = "/", onNavig
       for (const l of j.leads as { stage: string }[]) c[l.stage] = (c[l.stage] ?? 0) + 1; setCounts(c);
     }).catch(() => {});
   }, []);
+  const [needs, setNeeds] = useState(0);
+  useEffect(() => {
+    const check = () => fetch("/api/bots?count=1", { cache: "no-store" }).then(r => r.ok ? r.json() : null).then(j => { if (j) setNeeds(Number(j.needs) || 0); }).catch(() => {});
+    void check(); const t = setInterval(() => { if (document.visibilityState === "visible") void check(); }, 60_000);
+    window.addEventListener("cinder:needs", check);
+    return () => { clearInterval(t); window.removeEventListener("cinder:needs", check); };
+  }, []);
   const [broken, setBroken] = useState(0);
   useEffect(() => {
     let on = true;
@@ -153,9 +143,11 @@ export default function CinderSidebar({ activeKey, mode, pathname = "/", onNavig
 
   return <>
     <CommandBar />
-    <button type="button" className="cx-mobile-toggle" aria-label={mobileOpen ? "Close navigation" : "Open navigation"} aria-expanded={mobileOpen} onClick={() => setMobileOpen(o => !o)}>
-      <Icon name="rail" />
-    </button>
+    <nav className="cx-bar" aria-label="Main">
+      {daily.filter(([k]) => ["needs-you", "messages", "pipeline", "bots"].includes(k)).map(([key, label, icon, href]) => <Link key={key} href={href} className={isActive(key, href) && !mobileOpen ? "is-on" : ""} aria-current={isActive(key, href) ? "page" : undefined} onClick={() => setMobileOpen(false)}>
+        <Icon name={icon} />{key === "messages" && needs > 0 && <em>{needs > 99 ? "99+" : needs}</em>}<span>{label}</span></Link>)}
+      <button type="button" className={mobileOpen ? "is-on" : ""} aria-expanded={mobileOpen} onClick={() => setMobileOpen(o => !o)}><Icon name="more" /><span>More</span></button>
+    </nav>
     {mobileOpen && <button type="button" className="cx-scrim" aria-label="Close navigation" onClick={() => setMobileOpen(false)} />}
     <aside className={"cx-side" + (collapsed ? " is-collapsed" : "") + (mobileOpen ? " is-open" : "")} aria-label="Navigation">
       <div className="cx-top">
@@ -175,10 +167,7 @@ export default function CinderSidebar({ activeKey, mode, pathname = "/", onNavig
         </Link>
       </div>
 
-      <nav className="cx-nav" aria-label="Daily">{daily.map(([key, label, icon, href]) => link(key, label, href, <Icon name={icon} />))}</nav>
-      <div className="cx-group">Records</div>
-      <nav className="cx-nav" aria-label="Records">{records.map(([key, label, glyph, href, color]) => link(key, label, href, <span className="cx-obj" style={{ background: color }}><ObjIcon name={glyph} /></span>))}</nav>
-
+      <nav className="cx-nav" aria-label="Daily">{daily.map(([key, label, icon, href]) => link(key, label, href, <Icon name={icon} />, key === "messages" && needs ? <span className="cx-count cx-count-new" aria-label={`${needs} need you`}>{needs > 99 ? "99+" : needs}</span> : undefined))}</nav>
       {!collapsed && <>
         <div className="cx-group">Prospect lists</div>
         <nav className="cx-nav" aria-label="Lists">{LISTS.map(([label, href, k]) => <Link key={href} href={href} onClick={() => setMobileOpen(false)} className="cx-item">

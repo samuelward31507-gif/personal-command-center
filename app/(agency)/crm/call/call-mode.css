@@ -60,7 +60,7 @@ html body main button.cm-tabbtn:hover { color: var(--kx-121417) !important; }
 html body main button.cm-tabbtn.is-on { color: var(--kx-121417) !important; border-bottom-color: var(--kx-22252a) !important; }
 .cm-body { min-height: 180px; }
 html body main .cm-muted { color: var(--kx-575f6b) !important; font-size: 13px; }
-.cm-verdict { padding: 12px 14px; border-radius: 10px; background: var(--kx-ffffff); border: 1px solid var(--kx-d3d8df); color: var(--kx-955223); font-size: 14px; line-height: 1.5; margin-bottom: 14px; }
+.cm-verdict { padding: 12px 14px; border-radius: 10px; background: light-dark(var(--kx-ffffff), #131314); border: 1px solid var(--kx-d3d8df); color: var(--kx-955223); font-size: 14px; line-height: 1.5; margin-bottom: 14px; }
 .cm-block { margin-bottom: 14px; }
 .cm-block ul { margin: 6px 0 0; padding-left: 18px; display: grid; gap: 4px; list-style: disc; }
 .cm-block li { font-size: 14px; line-height: 1.55; color: var(--kx-22252a); }
@@ -86,7 +86,7 @@ html body main button.cm-out {
   border: 1px solid var(--mc-line-2) !important; background: var(--mc-raised) !important; color: var(--kx-1e2024) !important; font: inherit; font-size: 13px; font-weight: 550; cursor: pointer;
 }
 html body main button.cm-out:hover:not(:disabled) { border-color: var(--kx-a5a9af) !important; background: var(--mc-hover) !important; color: var(--kx-121417) !important; }
-html body main button.cm-out.is-good { color: var(--kx-2a2d32) !important; border-color: rgba(18,20,23,.2) !important; }
+html body main button.cm-out.is-good { color: var(--kx-2a2d32) !important; border-color: light-dark(rgba(18,20,23,.2), rgba(255,255,255,0.22)) !important; }
 html body main button.cm-out.is-bad { color: var(--kx-a01717) !important; border-color: var(--kx-efe5e5) !important; }
 html body main button.cm-out:disabled { opacity: .5; }
 .cm-nav { display: flex; justify-content: space-between; margin-top: 14px; }
@@ -98,7 +98,7 @@ html body main button.cm-out:disabled { opacity: .5; }
 .cm-row { display: flex; gap: 8px; flex-wrap: wrap; }
 .cm-right { justify-content: flex-end; }
 
-.cm-scrim { position: fixed; inset: 0; z-index: 90; display: grid; place-items: center; padding: 20px; background: rgba(18,20,23,.264); -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); }
+.cm-scrim { position: fixed; inset: 0; z-index: 90; display: grid; place-items: center; padding: 20px; background: light-dark(rgba(18,20,23,.264), rgba(0,0,0,.6)); -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); }
 .cm-dialog { width: min(480px, 100%); padding: 22px; border-radius: 16px; border: 1px solid var(--mc-line-2); background: var(--mc-panel); box-shadow: 0 30px 80px -20px rgba(18,20,23,.256); }
 html body main .cm-dialog h3 { margin: 0 0 14px; font-size: 16px !important; }
 .cm-when { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 10px; margin-bottom: 12px; }
@@ -113,7 +113,7 @@ html body main .cm-dialog h3 { margin: 0 0 14px; font-size: 16px !important; }
 }
 
 /* Notes + outcomes stay pinned while the brief scrolls */
-.cm-dock { position: static; bottom: 0; z-index: 5; margin: 18px -24px -20px; padding: 14px 24px 16px; background: linear-gradient(180deg, rgba(18,20,23,.368), var(--mc-panel) 18px); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); border-top: 1px solid var(--mc-raised); border-radius: 0 0 16px 16px; }
+.cm-dock { position: static; bottom: 0; z-index: 5; margin: 18px -24px -20px; padding: 14px 24px 16px; background: linear-gradient(180deg, light-dark(rgba(18,20,23,.368), rgba(255,255,255,0.405)), var(--mc-panel) 18px); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); border-top: 1px solid var(--mc-raised); border-radius: 0 0 16px 16px; }
 .cm-dock .cm-notes { margin: 0 0 10px; }
 .cm-dock .cm-nav { margin-top: 10px; }
 
@@ -127,7 +127,7 @@ html body main .cm-dialog h3 { margin: 0 0 14px; font-size: 16px !important; }
 /* Callback search */
 .cm-page .cm-find{position:relative;margin:0 0 14px}
 .cm-page .cm-find input{width:100%;box-sizing:border-box;font:inherit;font-size:16px;padding:11px 14px;border-radius:10px;border:1px solid var(--mc-hover)!important;background:var(--mc-bg)!important;color:var(--kx-121417)!important}
-.cm-page .cm-find input:focus{outline:2px solid rgba(18,20,23,.3);outline-offset:1px}
+.cm-page .cm-find input:focus{outline:2px solid light-dark(rgba(18,20,23,.3), rgba(255,255,255,0.33));outline-offset:1px}
 .cm-page .cm-find-results{position:absolute;z-index:20;left:0;right:0;top:calc(100% + 4px);background:var(--mc-panel)!important;border:1px solid var(--mc-hover);border-radius:10px;overflow:hidden;box-shadow:0 12px 30px rgba(18,20,23,.144)}
 .cm-page .cm-find-row.cm-find-row{display:flex;flex-direction:column;align-items:flex-start;gap:2px;width:100%;text-align:left;padding:10px 14px;border:0!important;border-bottom:1px solid var(--mc-raised)!important;border-radius:0!important;background:transparent!important;color:var(--kx-121417)!important;cursor:pointer;min-height:44px}
 .cm-page .cm-find-row.cm-find-row:hover,.cm-page .cm-find-row.cm-find-row:focus-visible{background:var(--mc-raised)!important}
@@ -145,7 +145,7 @@ html body main .cm-dialog h3 { margin: 0 0 14px; font-size: 16px !important; }
 .cm-page .cm-local.is-late i { background: var(--kx-a32014); }
 .cm-page p.cm-lastnote.cm-lastnote { flex-basis: 100%; margin: 2px 0 0; padding: 8px 10px; border-left: 2px solid var(--kx-121417); background: var(--mc-bg) !important; color: var(--kx-272a2f) !important; font-size: 13px; line-height: 1.5; white-space: pre-wrap; }
 .cm-page .cm-outgroup { display: grid; gap: 6px; margin-top: 8px; }
-.cm-page .cm-draft { margin: 0 0 14px; padding: 14px; border: 1px solid rgba(18,20,23,.225); border-radius: 12px; background: var(--kx-fafafb); display: grid; gap: 10px; }
+.cm-page .cm-draft { margin: 0 0 14px; padding: 14px; border: 1px solid light-dark(rgba(18,20,23,.225), rgba(255,255,255,0.248)); border-radius: 12px; background: var(--kx-fafafb); display: grid; gap: 10px; }
 .cm-page .cm-draft-head { display: grid; gap: 2px; }
 .cm-page .cm-draft-head b { color: var(--kx-121417); font-size: 14px; }
 .cm-page .cm-draft-head span, .cm-page .cm-draft-subject { color: var(--kx-535a65); font-size: 12.5px; }

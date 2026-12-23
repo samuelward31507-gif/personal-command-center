@@ -1,5 +1,8 @@
 import { parseReply } from "@/lib/agent-api";
 import { agentGuard, agentJson } from "@/lib/agent-route";
+import { personKey } from "@/lib/bots";
+import { logEvents } from "@/lib/bots-db";
+import { createHash } from "node:crypto";
 import { sendAlert } from "@/lib/notify";
 
 export const runtime = "nodejs";
@@ -26,10 +29,16 @@ export async function POST(request: Request) {
       await g.sql`UPDATE public.contacts SET updated_at = now() WHERE id = ${r.contactId}::uuid AND owner_id = ${g.owner}`;
       logged = true;
     }
+    // Every reply lands in Messages, whether or not they're in the CRM yet.
+    const at = new Date().toISOString(), email = /@[^\s@]+\.[a-z]{2,}$/i.test(r.from) && !/\s/.test(r.from) ? r.from.toLowerCase() : "";
+    const pk = personKey({ email, handle: email || /\s/.test(r.from) ? "" : r.from, business: r.from || who, channel: r.channel });
+    const { added } = await logEvents(g.sql, g.owner, [{ bot: "Grok", kind: "reply", channel: r.channel, account: "", business: who, email, personKey: pk, contactId: r.contactId, body: r.text, url: r.url,
+      key: "reply:" + createHash("sha256").update([pk, r.channel, r.text, at.slice(0, 10)].join("|")).digest("hex").slice(0, 32), at }]);
+    if (!added) return agentJson({ logged, alerted: false, alreadyHad: true }, 200);
     const alerted = await sendAlert({
       subject: `${who || "Someone"} replied on ${LABEL[r.channel]}`,
-      lines: [`"${r.text.slice(0, 400)}"`, r.url ? `Conversation: ${r.url}` : "", logged ? "" : "They're not in the CRM yet. Add them if they're a real lead."].filter(Boolean),
-      link: { label: logged ? "Open them" : "Open contacts", path: logged ? `/crm?contact=${r.contactId}` : "/crm" },
+      lines: [`"${r.text.slice(0, 400)}"`, r.url ? `Conversation: ${r.url}` : "", logged ? "" : "They're in Messages, but not matched to a contact yet."].filter(Boolean),
+      link: { label: logged ? "Open them" : "Open Messages", path: logged ? `/crm?contact=${r.contactId}` : "/crm/messages" },
     });
     return agentJson({ logged, alerted }, 201);
   } catch (e) {

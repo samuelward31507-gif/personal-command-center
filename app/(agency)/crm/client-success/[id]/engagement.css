@@ -1,14 +1,14 @@
 .crm-app-shell .hb-page:has(.eng-tabs) {
   --pad: clamp(20px, 3vw, 44px);
-  --ink: #222421;
-  --muted: #606560;
-  --line: #dddfda;
+  --ink: light-dark(#222421, #f1f1f3);
+  --muted: light-dark(#606560, #a6a6ae);
+  --line: light-dark(#dddfda, #33333a);
   margin: 0 auto;
   width: 100%;
   max-width: 1560px;
   min-height: 100vh;
   padding: 0 var(--pad) 56px;
-  background: #fff;
+  background: light-dark(#fff, #131314);
   color: var(--ink);
   font-family: var(--k-ff);
 }
@@ -45,10 +45,10 @@
   display: grid;
   place-items: center;
   flex: none;
-  border: 1px solid #d4dbcd;
+  border: 1px solid light-dark(#d4dbcd, #47533c);
   border-radius: 12px;
-  background: #e7ede2;
-  color: #354630;
+  background: light-dark(#e7ede2, #242427);
+  color: light-dark(#354630, #d6d6db);
   font-family: "Cinder Inter Display", var(--k-ff);
   font-weight: 600;
 }
@@ -75,9 +75,9 @@
   height: 33px;
 }
 .crm-app-shell .hb-page .hb-primary {
-  background: #272b28;
-  color: white;
-  border-color: #272b28;
+  background: light-dark(#272b28, #f1f1f3);
+  color: light-dark(white, #111112);
+  border-color: light-dark(#272b28, #f1f1f3);
 }
 .eng-tabs {
   display: flex;
@@ -153,15 +153,15 @@
 }
 .stage-name {
   --dot: #62789f;
-  background: #f0f3f7;
-  color: #40516a;
+  background: light-dark(#f0f3f7, #1d1d20);
+  color: light-dark(#40516a, #acbacd);
   padding: 3px 9px;
   border-radius: 20px;
 }
 .eng-decision {
-  border: 1px solid #e3d9c6;
+  border: 1px solid light-dark(#e3d9c6, #604f2f);
   border-radius: 8px;
-  background: #faf8f2;
+  background: light-dark(#faf8f2, #1d1d20);
   padding: 20px 23px;
 }
 .eng .revision-label {
@@ -169,7 +169,7 @@
   align-items: center;
   gap: 7px;
   --dot: #b7772e;
-  color: #86551f;
+  color: light-dark(#86551f, #e6bf93);
 }
 .crm-app-shell .hb-page .eng-decision h2 {
   font:
@@ -181,7 +181,7 @@
 .eng-decision blockquote {
   font: 400 14px/1.6 var(--k-ff);
   margin: 0 0 15px;
-  color: #474b43;
+  color: light-dark(#474b43, #d6d6db);
   max-width: 65ch;
 }
 .eng :where(button:not(dialog button)),
@@ -189,16 +189,16 @@
   font: 500 12px/1.4 var(--k-ff);
   cursor: pointer;
   border: 1px solid var(--line);
-  background: white;
+  background: light-dark(white, #131314);
   color: var(--ink);
   border-radius: 5px;
   padding: 6px 10px;
   text-decoration: none;
 }
 .eng .eng-decision > button {
-  background: #30352f;
+  background: light-dark(#30352f, #f1f1f3);
   color: white;
-  border-color: #30352f;
+  border-color: light-dark(#30352f, #f1f1f3);
 }
 .eng-decision button span {
   margin-left: 6px;
@@ -237,7 +237,7 @@
   display: none;
 }
 .eng .column-head {
-  background: #f6f7f4;
+  background: light-dark(#f6f7f4, #1d1d20);
   border-block: 1px solid var(--line);
   padding-block: 7px;
   cursor: default;
@@ -249,7 +249,7 @@
   border-bottom: 1px solid var(--line);
 }
 .deliverable-line:hover:not(.column-head) {
-  background: #f7f8f5;
+  background: light-dark(#f7f8f5, #18181a);
 }
 .deliverable-title {
   display: flex;
@@ -272,7 +272,7 @@
 }
 .deliverable-title .chevron {
   font-size: 19px;
-  color: #727a70;
+  color: light-dark(#727a70, #a6a6ae);
 }
 .deliverable-detail[open] .chevron {
   transform: rotate(90deg);
@@ -283,11 +283,11 @@
 }
 .eng-status[data-status="Blocked"] {
   --dot: #b56c25;
-  color: #88531e;
+  color: light-dark(#88531e, #e7bd92);
 }
 .eng-status[data-status="Complete"] {
   --dot: #468468;
-  color: #356851;
+  color: light-dark(#356851, #a7d2bf);
 }
 .eng-status[data-status="In progress"] {
   --dot: #5b78a7;
@@ -327,7 +327,7 @@
 }
 .eng aside h2 {
   margin: 0 0 14px;
-  color: #343833;
+  color: light-dark(#343833, #f1f1f3);
   font-size: 13px;
   font-weight: 600;
 }
@@ -383,7 +383,7 @@
   padding: 14px;
   border: 1px solid var(--line);
   border-radius: 6px;
-  background: #f8f9f6;
+  background: light-dark(#f8f9f6, #18181a);
 }
 .eng form label {
   font-size: 12px;
@@ -394,9 +394,9 @@
   margin-top: 4px;
   font: inherit;
   padding: 7px;
-  border: 1px solid #b9bfb5;
+  border: 1px solid light-dark(#b9bfb5, #33333a);
   border-radius: 4px;
-  background: white;
+  background: light-dark(white, #131314);
 }
 .eng form > button {
   justify-self: start;
@@ -488,7 +488,7 @@
 .eng-phase li {
   flex: 1;
   min-width: 0;
-  border-top: 3px solid #e5e8e2;
+  border-top: 3px solid light-dark(#e5e8e2, #242427);
   padding-top: 6px;
   font: 500 12px/1.4 var(--k-ff);
   color: var(--muted);
@@ -498,7 +498,7 @@
 }
 .eng-phase li[aria-current="step"] {
   border-color: #394a35;
-  color: #2d3a2a;
+  color: light-dark(#2d3a2a, #f1f1f3);
   font-weight: 600;
 }
 .eng-project .phase-progress {
@@ -554,7 +554,7 @@
 .eng-handoff dd { margin: 4px 0 0; overflow-wrap: anywhere; font-size: 13px; font-weight: 550; }
 .eng-handoff dd > :is(time, small) { display: block; }
 .eng-handoff dd small, .eng-handoff dd :is(a, button) + time { margin-top: 3px; color: var(--k-g2); font-size: 12px; font-weight: 400; }
-.eng-handoff .eng-blocked { color: #8c441c; font-size: 12px; }
+.eng-handoff .eng-blocked { color: light-dark(#8c441c, #e9b090); font-size: 12px; }
 .eng .eng-milestone-link { color: inherit; background: none; padding: 0; border: 0; font: inherit; cursor: pointer; text-align: start; text-decoration: underline; text-underline-offset: 3px; }
 .eng .eng-milestone-link:focus-visible { outline: 2px solid var(--k-blue); outline-offset: 3px; }
 .eng-milestone { scroll-margin-block: 70px; }
@@ -567,10 +567,10 @@
 /* Handoff facts: label above value so long milestones never collide. */
 .eng-handoff > div { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; min-width: 0; padding: 12px 16px; }
 .eng-handoff > div:first-child { padding-left: 0; }
-.eng-handoff dt { font-size: 12px; color: #75777c; }
+.eng-handoff dt { font-size: 12px; color: light-dark(#75777c, #94949d); }
 .eng-handoff dd { margin: 0; display: flex; align-items: baseline; gap: 8px; min-width: 0; max-width: 100%; font-weight: 500; }
 .eng-handoff .eng-milestone-link { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 100%; }
-.eng-handoff time { color: #75777c; font-weight: 400; white-space: nowrap; }
+.eng-handoff time { color: light-dark(#75777c, #94949d); font-weight: 400; white-space: nowrap; }
 @media (max-width: 720px) {
   .eng-handoff { grid-template-columns: 1fr !important; }
   .eng-handoff > div { padding: 10px 0; border-left: 0 !important; }
