@@ -217,3 +217,8 @@ html body .crm-app-shell.crm-app-shell .cw-connect > :is(i, span:first-child:emp
 }
 html body .crm-app-shell.crm-app-shell .co-t .co-obj { display: none; }
 @media (max-width: 767px) { .ck:not(.ck-none):has(.ck-list) :is(.ck-num, .ck-outs, .ck-notes, .ck-nav, .ck-mail) { display: none !important; } }
+.crm-app-shell:has(.tn-all) :is(.fw-pick, .cs-side, .ck-top) { visibility: hidden; }
+.cd .cal-block.cal-block { container-type: size; padding: 5px 9px; } @container (max-height: 40px) { .cd .cal-block-time.cal-block-time { display: none; } }
+@media (max-width: 767px) { .cd-list button { grid-template-columns: 112px minmax(0, 1fr) !important; } }
+.cd .cal-band.cal-band { container-type: size; padding: 6px 9px; } @container (max-height: 40px) { .cd .cal-band-time.cal-band-time { display: none; } .cd .cal-band-label.cal-band-label { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } } html body .crm-app-shell .cd .cal-tg-col.is-today.is-today { border: 0 !important; box-shadow: none !important; outline: 0; }
+@media (max-width: 767px) { .nm-wall.nm-wall { margin-bottom: 44px; } }
