@@ -70,7 +70,7 @@ html body .u-page > .u-head.s5-top { padding: 26px 40px 20px; border-bottom: 1px
 html body .db-page .v5 h1.v5-h1, html body .db-page h1.v5-h1 { font: 600 24px/1.2 var(--k-display, var(--k-ff)); letter-spacing: -.02em; color: var(--k-ink); }
 html body .db-page .v5-sub { font: 400 14px/1.45 var(--k-ff); color: var(--k-g2); }
 html body .db-page .v5 .b5 { height: 30px; border-radius: 7px; font: 500 13.5px/1 var(--k-ff); }
-html body .db-page .v5 .b5.pri { background: var(--k-blue); border-color: var(--k-blue); color: #fff; }
+html body .db-page .v5 .b5.pri { background: var(--k-blue); border-color: var(--k-blue); color: light-dark(#fff, #000); }
 html body .db-page .v5 .b5.pri:hover { background: var(--k-blue-ink); }
 html body .db-page .db-fn { margin: 6px 0 0; }
 html body .db-page .db-fn .nd-funnel { margin-top: 0; }

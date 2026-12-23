@@ -160,12 +160,11 @@ export default function CinderSidebar({ activeKey, mode, pathname = "/", onNavig
     </nav>
     {all && <div className="tn-all" role="dialog" aria-label="All pages">
       <div className="tn-big">{EVERYTHING.map(([label, href], i) => <Link key={href} href={href} style={{ animationDelay: `${i * 14}ms` }} onClick={() => setAll(false)}>{label}{label === "Speed" && broken > 0 && <sup>{broken}</sup>}{label === "Messages" && needs > 0 && <sup>{needs}</sup>}</Link>)}</div>
-      <div className="tn-lists">{LISTS.map(([label, href, k]) => <Link key={href} href={href} onClick={() => setAll(false)}>{label}{counts[k] != null && ` ${counts[k]}`}</Link>)}{favs.slice(0, 6).map(f => <Link key={f.id} href={f.href} onClick={() => setAll(false)}>{f.name}</Link>)}</div>
+      <div className="tn-lists"><button type="button" className="tn-seek" onClick={() => { setAll(false); window.dispatchEvent(new Event("cinder:command")); }}>Search</button>{LISTS.map(([label, href, k]) => <Link key={href} href={href} onClick={() => setAll(false)}>{label}{counts[k] != null && ` ${counts[k]}`}</Link>)}{favs.slice(0, 6).map(f => <Link key={f.id} href={f.href} onClick={() => setAll(false)}>{f.name}</Link>)}</div>
     </div>}
     <nav className="cx-bar" aria-label="Main">
-      {daily.filter(([k]) => ["needs-you", "messages", "pipeline", "funnel"].includes(k)).map(([key, label, icon, href]) => <Link key={key} href={href} className={isActive(key, href) && !mobileOpen ? "is-on" : ""} aria-current={isActive(key, href) ? "page" : undefined} onClick={() => setMobileOpen(false)}>
-        <Icon name={icon} />{key === "messages" && needs > 0 && <em>{needs > 99 ? "99+" : needs}</em>}<span>{label}</span></Link>)}
-      <button type="button" className={mobileOpen ? "is-on" : ""} aria-expanded={mobileOpen} onClick={() => setMobileOpen(o => !o)}><Icon name="more" /><span>More</span></button>
+      {([["needs-you", "Today", "/crm/needs-you"], ["messages", "Messages", "/crm/messages"], ["pipeline", "Deals", "/crm/pipeline"], ["funnel", "Numbers", "/crm/numbers"]] as const).map(([key, label, href]) => <Link key={key} href={href} className={isActive(key, href) && !all ? "is-on" : ""} aria-current={isActive(key, href) ? "page" : undefined} onClick={() => setAll(false)}>{label}{key === "messages" && needs > 0 && <sup aria-label={`${needs} need you`}>{needs > 99 ? "99+" : needs}</sup>}</Link>)}
+      <button type="button" className={all ? "is-on" : ""} aria-expanded={all} onClick={() => setAll(a => !a)}>{all ? "Close" : "All"}</button>
     </nav>
     {mobileOpen && <button type="button" className="cx-scrim" aria-label="Close navigation" onClick={() => setMobileOpen(false)} />}
     <aside className={"cx-side" + (collapsed ? " is-collapsed" : "") + (mobileOpen ? " is-open" : "")} aria-label="Navigation">

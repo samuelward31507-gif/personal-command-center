@@ -203,7 +203,7 @@ html body .dl-call .dl-q-dot { width: 6px; height: 6px; border-radius: 50%; flex
 html body .dl-call .dl-q-dot.is-new { background: var(--k-blue); }
 html body .dl-call .dl-q-dot.is-due { background: var(--k-stage-nurture); }
 html body .dl-call .dl-q-dot.is-late { background: var(--k-series-7); }
-html body .dl-call .dl-out.is-win { background: var(--k-blue) !important; border-color: var(--k-blue) !important; color: #fff !important; }
+html body .dl-call .dl-out.is-win { background: var(--k-blue) !important; border-color: var(--k-blue) !important; color: light-dark(#fff, #000); }
 html body .dl-call .dl-out.is-win:hover:not(:disabled) { background: var(--k-blue-ink) !important; }
 html body .dl-call .dl-out.is-win kbd { background: rgba(255,255,255,.18); border-color: transparent; color: #fff; }
 html body .dl-call .dl-dock { border-radius: 12px; border-color: var(--k-line2); box-shadow: 0 -8px 24px -12px rgba(23,24,26,.14), 0 12px 32px -16px rgba(23,24,26,.12); }

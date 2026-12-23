@@ -71,13 +71,13 @@ function Panel({ job, tint, word }: { job: Job; tint: ReturnType<typeof useTints
   }, []);
   useEffect(() => {
     const el = ref.current; if (!word || !el || still()) return;
-    const c = gsap.context(() => { gsap.to(".tk-shot, .tk-name", { y: innerHeight, duration: 0.6, ease: "wipe" }); rise(big.current, { duration: 0.6, delay: 0.32 }, "chars"); gsap.fromTo(big.current, { fontStretch: "75%" }, { fontStretch: "94%", duration: 0.9, ease: "snap", delay: 0.4 }); }, el);
+    const c = gsap.context(() => { gsap.to(".tk-shot, .tk-name", { y: innerHeight, duration: 0.6, ease: "wipe" }); const w = rise(big.current, { duration: 0.6, delay: 0.32 }, "chars"); gsap.fromTo([big.current, w], { fontStretch: "75%" }, { fontStretch: "94%", duration: 0.9, ease: "snap", delay: 0.4 }); }, el);
     return () => c.revert();
   }, [word]);
   return <div className="tk-pan" style={paint(tint)} ref={ref}>
     <span className="tk-when">{job.when}</span>
-    {job.cover ? <div className={"tk-shot" + (word && still() ? " is-off" : "")} role="img" aria-label={`${job.name}'s mockup`} style={shot(job.cover)} /> : <div className="tk-name dx">{job.name}</div>}
-    {word && <b className="tk-word dx" ref={big} role="status">{word}</b>}
+    {job.cover ? <div className={"tk-shot" + (word && still() ? " is-off" : "")} role="img" aria-label={`${job.name}'s mockup`} style={shot(job.cover)} /> : <div className="tk-name dx" style={{ "--len": Math.max(5, ...job.name.split(/\s+/).map(w => w.length)) } as React.CSSProperties}>{job.name}</div>}
+    {word && <b className="tk-word dx" style={{ "--len": Math.max(5, ...word.split(/\s+/).map(w => w.length)) } as React.CSSProperties} ref={big} role="status">{word}</b>}
   </div>;
 }
 

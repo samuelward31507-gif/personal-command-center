@@ -134,7 +134,7 @@ html body :is(.u-btn, .crm-btn, .quiet-button, .pt-nudge-btn):active:not(:disabl
 html body .u-btn:disabled { opacity: 1; background: light-dark(var(--kx-ffffff), #000); color: var(--kx-8a919c); box-shadow: inset 0 0 0 1px var(--kx-eeeff1); }
 /* Primary actions are Attio's one blue button (".u-btn-light" is the historical name of the primary) */
 html body :is(.u-btn-light, .u-btn-go, .crm-btn-primary, .pipeline-primary, .task-primary, .outreach-primary, .ow-btn.primary, .ws-save:not(:disabled))
-  { background: var(--k-blue); color: var(--kx-ffffff); box-shadow: inset 0 0 0 1px light-dark(rgba(0, 0, 0, .08), rgba(255,255,255,0.088)); border-color: transparent; }
+  { background: var(--k-blue); color: light-dark(#fff, #000); box-shadow: inset 0 0 0 1px light-dark(rgba(0, 0, 0, .08), rgba(255,255,255,0.088)); border-color: transparent; }
 html body :is(.u-btn-light, .u-btn-go, .crm-btn-primary, .pipeline-primary, .task-primary, .outreach-primary, .ow-btn.primary):hover:not(:disabled) { background: var(--k-blue-ink); box-shadow: inset 0 0 0 1px light-dark(rgba(0, 0, 0, .08), rgba(255,255,255,0.088)); }
 html body :is(.u-btn-light, .u-btn-go, .crm-btn-primary, .pipeline-primary, .task-primary, .outreach-primary, .ow-btn.primary):active:not(:disabled) { background: var(--k-blue-ink); }
 html body :is(.u-btn-light, .u-btn-go):disabled { background: var(--kx-eeeff1); color: var(--kx-8a919c); box-shadow: none; }
@@ -297,7 +297,7 @@ html body .u-page table.u-table tfoot.u-tfoot b { font-weight: 500; color: var(-
 html body .u-page h1.u-title { font: 600 20px/1.2 var(--k-ff); letter-spacing: -.015em; color: var(--k-ink); }
 html body .u-page h1.u-title .u-dim, html body .u-page .u-sub { font: 400 14px/1.45 var(--k-ff); color: var(--k-g2); }
 html body .u-btn { height: 30px; border-radius: 7px; padding: 0 11px; font: 500 13.5px/1 var(--k-ff); box-shadow: none; }
-html body .u-btn-dark, html body .u-btn-primary, html body .u-btn.is-primary { background: var(--k-blue); border: 1px solid var(--k-blue); color: var(--kx-ffffff); }
+html body .u-btn-dark, html body .u-btn-primary, html body .u-btn.is-primary { background: var(--k-blue); border: 1px solid var(--k-blue); color: light-dark(#fff, #000); }
 html body .u-page .u-block, html body .u-page .td-card, html body .u-page .u-card { background: var(--k-card); border: 1px solid var(--k-line2); border-radius: 10px; }
 html body .u-page .u-block { padding: 16px 18px; margin-top: 16px; }
 html body .u-page .u-h2, html body .u-page .td-sh { font: 500 13.5px/1.3 var(--k-ff); letter-spacing: -.01em; }
@@ -323,7 +323,7 @@ html body .pb-deal.is-late .pb-foot-k { color: var(--k-red-ink); }
 .cl-ob-card .u-btn{align-self:flex-start}
 
 /* Dec 1 (Attio): prospect record drawer: blue Meeting booked, activity as a timeline */
-html body .ct-drawer .ct-out.is-win { background: var(--k-blue); color: #fff; box-shadow: none; }
+html body .ct-drawer .ct-out.is-win { background: var(--k-blue); color: light-dark(#fff, #000); box-shadow: none; }
 html body .ct-drawer .ct-out.is-win:hover { background: var(--k-blue-ink); }
 html body .ct-drawer .ct-log { position: relative; }
 html body .ct-drawer .ct-log::before { content: ""; position: absolute; left: 4px; top: 16px; bottom: 16px; width: 1px; background: var(--k-line2); }
@@ -336,7 +336,7 @@ html body .ct-drawer .ct-log li p { color: var(--k-ink2); }
 /* Dec 1 (Attio): one primary color everywhere. Every screen's own "primary" button class is the blue, and the
    single-value meters and progress bars use the series blue instead of ink. */
 html body :is(.crm-btn-primary, .pipeline-primary, .task-primary, .outreach-primary, .fo-btn.primary, .rp-primary, .ops-primary, .ws-save:not(:disabled), .ow-btn.primary, .sd-btn.p, .sb-cta, .ask-btn-primary, .crm-step-btn.crm-step-next, .td-ask-send, .ask-send:not(.is-stop)) {
-  background: var(--k-blue) !important; border-color: var(--k-blue) !important; color: #fff !important; box-shadow: none !important;
+  background: var(--k-blue) !important; border-color: var(--k-blue) !important; color: light-dark(#fff, #000); box-shadow: none !important;
 }
 html body :is(.crm-btn-primary, .pipeline-primary, .task-primary, .outreach-primary, .fo-btn.primary, .rp-primary, .ops-primary, .ws-save:not(:disabled), .ow-btn.primary, .sd-btn.p, .sb-cta, .ask-btn-primary, .crm-step-btn.crm-step-next, .td-ask-send, .ask-send:not(.is-stop)):hover:not(:disabled) {
   background: var(--k-blue-ink) !important; border-color: var(--k-blue-ink) !important;

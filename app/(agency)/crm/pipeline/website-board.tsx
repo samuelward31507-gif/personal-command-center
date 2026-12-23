@@ -132,6 +132,6 @@ function Won({ m, amount, tint, onDone }: { m: Mockup; amount: number; tint: Tin
   const ref = useRef<HTMLButtonElement>(null);
   useTintedMenu(true);
   useEffect(() => { const t = setTimeout(onDone, 3600); return () => clearTimeout(t); }, [onDone]);
-  useEnter(ref, el => { gsap.fromTo(el, { clipPath: "inset(0 0 100% 0)" }, { clipPath: "inset(0 0 0% 0)", duration: 0.7, ease: "wipe" }); rise(el.querySelector("b"), { stagger: 0.045, delay: 0.4 }, "chars"); gsap.fromTo(el.querySelector("b"), { fontStretch: "75%" }, { fontStretch: "110%", duration: 1.2, ease: "snap", delay: 0.5 }); rise(el.querySelector("p"), { delay: 0.6 }); gsap.to(el, { clipPath: "inset(100% 0 0% 0)", duration: 0.6, ease: "wipe", delay: 2.9 }); }, []);
+  useEnter(ref, el => { gsap.fromTo(el, { clipPath: "inset(0 0 100% 0)" }, { clipPath: "inset(0 0 0% 0)", duration: 0.7, ease: "wipe" }); const b = el.querySelector("b"), w = rise(b, { stagger: 0.045, delay: 0.4 }, "chars"); gsap.fromTo([b, w], { fontStretch: "75%" }, { fontStretch: "110%", duration: 1.2, ease: "snap", delay: 0.5 }); rise(el.querySelector("p"), { delay: 0.6 }); gsap.to(el, { clipPath: "inset(100% 0 0% 0)", duration: 0.6, ease: "wipe", delay: 2.9 }); }, []);
   return <button type="button" className="ww" style={paint(tint)} ref={ref} onClick={onDone} aria-label={`${nameOf(m)} paid ${usd(amount)}. Close.`}><p>{nameOf(m)} is in. {usd(amount)} cleared.</p><b className="dx">Paid</b></button>;
 }

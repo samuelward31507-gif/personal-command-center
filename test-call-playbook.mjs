@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-const { SCRIPTS, fillLine, VOICEMAIL, GATEKEEPER, CLOSE } = await import("./lib/call-playbook.ts");
+const { scriptBeats, SCRIPTS, fillLine, VOICEMAIL, GATEKEEPER, CLOSE } = await import("./lib/call-playbook.ts");
 let n = 0; const ok = f => { f(); n++; };
 for (const t of ["trades", "generator", "detailing"]) {
   const s = SCRIPTS[t];
@@ -27,6 +27,11 @@ ok(() => assert.ok(SCRIPTS.trades.objections.some(o => o.key === "w" && /busy/.t
 ok(() => assert.ok(SCRIPTS.detailing.objections.some(o => o.key === "w" && /booked out/.test(o.label))));
 ok(() => assert.match(fillLine(SCRIPTS.trades.close, "trades", "Mark", { company: "Ridge Fence" }), /15 minutes/));
 ok(() => assert.match(SCRIPTS.trades.open, /just Sam with Cinder/));
+for (const [k, x] of Object.entries(SCRIPTS)) ok(() => { // the on-screen beats keep every word of the script
+  const words = t => t.replace(/[^A-Za-z0-9']+/g, " ").trim().toLowerCase().split(" ");
+  const said = scriptBeats(x.pitch).flatMap(b => words(b.text)), all = new Set(words(x.pitch));
+  assert.ok(said.length > 20 && said.every(w => all.has(w)), k); assert.ok(said.length > words(x.pitch).length * .8, `${k}: nothing dropped`);
+});
 console.log(`Call playbook checks passed (${n} assertions).`);
 
 // Each track offers two paths into the same free consultation.

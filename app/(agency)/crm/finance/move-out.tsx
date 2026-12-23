@@ -2,7 +2,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { STAGE_PROBABILITY } from "@/lib/offers";
-import "./move-out.css";
+import { nameTint, paint } from "../motion";
 
 type Deal = { id: string; title: string; company: string; stage: string; monthlyFee: number; probability?: number | null };
 const usd = (n: number) => "$" + Math.round(n).toLocaleString("en-US");
@@ -21,27 +21,17 @@ export function MoveOut({ goal, mrr }: { goal: number; mrr: number }) {
   const coming = [...open].sort((a, b) => p(b) * b.monthlyFee - p(a) * a.monthlyFee).slice(0, 5);
   // Ladder: typical deal size from open deals (or the top plan), how many clients to the goal.
   const typical = open.length ? Math.round(max / open.length) : 1497;
-  const rungs = Math.max(1, Math.min(8, Math.ceil(Math.max(0, goal - mrr) / Math.max(1, typical)) + (mrr > 0 ? 1 : 0)));
   const rate = held && held.held >= 4 ? held.won / held.held : null;
   const need = Math.ceil(Math.max(0, goal - mrr) / Math.max(1, typical));
-  return <div className="mo">
-    <section className="mo-card">
-      <div className="mo-ch"><b>Move-out goal</b><span>monthly recurring you need</span></div>
-      <div className="mo-body">
-        <div className="mo-big"><b>{usd(mrr)}</b><span>of {usd(goal)} a month</span></div>
-        <div className="mo-bar"><u style={{ width: Math.min(100, ((mrr + likely) / goal) * 100) + "%" }} /><i style={{ width: Math.min(100, (mrr / goal) * 100) + "%" }} /></div>
-        <div className="mo-leg"><span><i className="a" />Signed {usd(mrr)}</span><span><i className="b" />If your {open.length} open deals close: {usd(likely)} likely · {usd(max)} max</span></div>
-        <div className="mo-ladder">{Array.from({ length: rungs }, (_, i) => { const at = Math.min(goal, (i + 1) * typical); const done = mrr >= at;
-          return <div key={i} className={"mo-step" + (done ? " is-done" : "")}><i /><div><b>Client {i + 1}</b><span> · about {usd(typical)}/mo</span></div><em>{usd(at)}</em><small>{at >= goal ? "Moved out" : `${Math.round((at / goal) * 100)}% of goal`}</small></div>; })}</div>
-        <p className="mo-note">{rate != null ? <>You close {Math.round(rate * 100)}% of held audits, so {need} more clients takes about <b>{Math.ceil(need / Math.max(rate, 0.01))} held audits</b>.</>
-          : <>No close rate yet ({held?.held ?? 0} audits held, {held?.won ?? 0} won). If 1 in 4 audits closes, {need} clients takes <b>{need * 4} held audits</b>.</>}</p>
-      </div>
-    </section>
-    <section className="mo-card">
-      <div className="mo-ch"><b>Coming in</b><span>deals most likely to pay</span><Link href="/crm/pipeline">Deals</Link></div>
-      {deals === null ? <p className="mo-empty">Loading…</p> : coming.length === 0 ? <p className="mo-empty">No open deals. Booked audits show up here.</p> :
-        coming.map(d => <Link key={d.id} href={`/crm/deals/${d.id}`} className="mo-li"><div><b>{d.company || d.title.split(" — ")[0]}</b><span> · {STAGE_LABEL[d.stage]}</span></div>
-          <span className={"mo-tag" + (p(d) >= 0.5 ? " hi" : "")}>{Math.round(p(d) * 100)}%</span><em>{usd(d.monthlyFee)}</em></Link>)}
-    </section>
-  </div>;
+  const full = Math.max(goal, mrr, 1), slots = Math.max(1, Math.min(12, need));
+  return <section className="pg-sec mo2" aria-label="Move-out goal">
+    <h2 className="dx">{mrr >= goal ? "You can move out" : `${need} more ${need === 1 ? "client" : "clients"} and you can move out`}</h2>
+    <p className="pg-say">{usd(goal)} a month is the number. You have {usd(mrr)}{open.length ? `, and your ${open.length} open ${open.length === 1 ? "deal is" : "deals are"} worth ${usd(max)} more` : ""}. {rate != null ? `You close ${Math.round(rate * 100)}% of held meetings, so plan on ${Math.ceil(need / Math.max(rate, 0.01))} more.` : need > 0 ? `If 1 in 4 meetings closes, that's ${need * 4} meetings.` : ""}</p>
+    <div className="mo2-strip" role="img" aria-label={`${usd(mrr)} of ${usd(goal)} a month`}>
+      {mrr > 0 && <div className="is-in" style={{ flexGrow: mrr / full }}><b className="dx">{usd(mrr)}</b></div>}
+      {Array.from({ length: mrr >= goal ? 0 : slots }, (_, i) => { const d = coming[i]; return d ? <Link key={d.id} href={`/crm/deals/${d.id}`} style={{ flexGrow: (goal - mrr) / full / slots, ...paint(nameTint(d.company || d.title)) }}><b className="dx">{d.company || d.title.split(" — ")[0]}</b><span>{STAGE_LABEL[d.stage]}, {Math.round(p(d) * 100)}% likely</span></Link>
+        : <div key={i} style={{ flexGrow: (goal - mrr) / full / slots }}><b className="dx">{usd(typical)}</b><span>Client {i + 1}</span></div>; })}
+    </div>
+    {likely > 0 && <p className="pg-note">Weighing each deal by its odds, {usd(likely)} a month is likely.</p>}
+  </section>;
 }

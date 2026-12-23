@@ -1,6 +1,7 @@
 import { neon } from "@neondatabase/serverless";
 import { getAllowedSession } from "@/lib/auth/server";
 import { weightedPipeline } from "@/lib/offers";
+import { websitePayments } from "@/lib/website-cash";
 export const runtime="nodejs";
 export const dynamic="force-dynamic";
 function db(){if(!process.env.DATABASE_URL)throw new Error("DATABASE_URL is not configured.");return neon(process.env.DATABASE_URL);}
@@ -15,7 +16,8 @@ const revenueStatuses=new Set(["expected","paid","overdue","cancelled"]);
 const expenseCategories=new Set(["software","marketing","contractor","telecom","hosting","education","equipment","travel","fees","taxes","other"]);
 export async function GET(){
  try{const owner=await userId();if(!owner)return fail("Unauthorized",401);const sql=db();
- const [rev,exp,projectRunRate,contractedRunRate,openPipeline,byStage]=await Promise.all([
+ const [web,rev,exp,projectRunRate,contractedRunRate,openPipeline,byStage]=await Promise.all([
+ websitePayments(sql,owner),
  sql`SELECT r.id,r.title,r.revenue_type,r.amount,r.status,r.due_date,r.paid_at,r.notes,r.contact_id,r.deal_id,r.project_id,r.created_at,trim(concat_ws(' ',c.first_name,c.last_name)) AS contact_name,d.title AS deal_title,p.name AS project_name FROM public.revenue_entries r LEFT JOIN public.contacts c ON c.id=r.contact_id AND c.owner_id=r.owner_id LEFT JOIN public.deals d ON d.id=r.deal_id AND d.owner_id=r.owner_id LEFT JOIN public.projects p ON p.id=r.project_id AND p.owner_id=r.owner_id WHERE r.owner_id=${owner} ORDER BY CASE WHEN r.status='overdue' THEN 0 WHEN r.status='expected' THEN 1 ELSE 2 END,r.due_date ASC NULLS LAST,r.created_at DESC LIMIT 1000`,
  sql`SELECT id,title,category,amount,expense_date,recurring,notes,created_at FROM public.business_expenses WHERE owner_id=${owner} ORDER BY expense_date DESC,created_at DESC LIMIT 1000`,
  sql`SELECT COALESCE(SUM(monthly_value),0) AS mrr FROM public.projects WHERE owner_id=${owner} AND status IN ('onboarding','in_progress','blocked','review')`,
@@ -25,7 +27,9 @@ export async function GET(){
  ]);
  const now=new Date(),todayKey=now.getFullYear()+"-"+String(now.getMonth()+1).padStart(2,"0")+"-"+String(now.getDate()).padStart(2,"0"),month=todayKey.slice(0,7);
  const dateOnly=(v:unknown):string|null=>v==null?null:v instanceof Date?v.toISOString().slice(0,10):String(v).slice(0,10);
- const revenue=rev.map((r:any)=>{const dueDate=dateOnly(r.due_date),paidAt=dateOnly(r.paid_at);const overdue=r.status==="overdue"||(r.status==="expected"&&dueDate!==null&&dueDate<todayKey);return {...r,amount:Number(r.amount),due_date:dueDate,paid_at:paidAt,status:overdue?"overdue":r.status};});
+ const revenue:any[]=rev.map((r:any)=>{const dueDate=dateOnly(r.due_date),paidAt=dateOnly(r.paid_at);const overdue=r.status==="overdue"||(r.status==="expected"&&dueDate!==null&&dueDate<todayKey);return {...r,amount:Number(r.amount),due_date:dueDate,paid_at:paidAt,status:overdue?"overdue":r.status};});
+ // Websites paid in Deals live in their own table; they count here as paid, and are changed there.
+ for(const p of web)revenue.push({id:"web:"+p.id,title:"Website",revenue_type:"one_time",amount:p.amount,status:"paid",due_date:null,paid_at:p.paidAt,notes:"",contact_id:null,deal_id:null,project_id:null,created_at:p.paidAt,contact_name:p.name,deal_title:null,project_name:null,website:true});
  const expenses=exp.map((r:any)=>({...r,amount:Number(r.amount),expense_date:dateOnly(r.expense_date)}));
  const paidRevenue=revenue.filter((r:any)=>r.status==="paid"&&r.paid_at?.startsWith(month)).reduce((s:number,r:any)=>s+r.amount,0);
  const setupRevenue=revenue.filter((r:any)=>r.status==="paid"&&r.revenue_type==="setup_fee"&&r.paid_at?.startsWith(month)).reduce((s:number,r:any)=>s+r.amount,0);

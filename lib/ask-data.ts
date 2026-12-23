@@ -117,7 +117,7 @@ export async function runAskTool(sql: Sql, owner: string, ctx: AskRequestContext
               coalesce(sum(amount) FILTER (WHERE status = 'overdue' OR status = 'expected' AND due_date < ${ctx.today}::date),0)::float AS overdue_amt,
               coalesce(sum(amount) FILTER (WHERE status = 'expected' AND due_date BETWEEN ${ctx.today}::date AND ${in30}::date),0)::float AS due30
             FROM public.revenue_entries WHERE owner_id = ${owner}`,
-        sql`SELECT coalesce(sum(amount),0)::float AS amt FROM public.revenue_entries WHERE owner_id = ${owner} AND status = 'paid' AND paid_at >= ${monthStart}::date`,
+        sql`SELECT ((SELECT coalesce(sum(amount),0) FROM public.revenue_entries WHERE owner_id = ${owner} AND status = 'paid' AND paid_at >= ${monthStart}::date) + (SELECT coalesce(sum(amount - discount),0) FROM public.website_lead_payments WHERE owner_id = ${owner} AND bounced_at IS NULL AND cleared_at <= now() AND cleared_at >= ${monthStart}::date))::float AS amt`,
         sql`SELECT coalesce(sum(amount),0)::float AS amt FROM public.business_expenses WHERE owner_id = ${owner} AND expense_date >= ${monthStart}::date`,
         sql`SELECT count(*)::int AS open, count(*) FILTER (WHERE due_at < ${ctx.dayEnd}::timestamptz)::int AS due FROM public.tasks WHERE owner_id = ${owner} AND status NOT IN ('done','cancelled')`,
         sql`SELECT count(*)::int AS active, count(*) FILTER (WHERE status = 'blocked')::int AS blocked FROM public.projects WHERE owner_id = ${owner} AND status NOT IN ('completed','cancelled','on_hold')`,

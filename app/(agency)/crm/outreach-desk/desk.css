@@ -59,7 +59,7 @@ html body .od-timeline small{font:400 12px/16px var(--k-ff);color:var(--k-g3)}
 html body .od-timeline span{font:400 13.5px/19px var(--k-ff);color:var(--k-ink);text-transform:none}
 html body .od-dot{position:absolute;left:0;top:4px;width:9px;height:9px;border-radius:50%;background:var(--k-g4,light-dark(#c9cbd0, #33333a));box-shadow:0 0 0 3px var(--k-side)}
 html body .od-dot.is-email{background:var(--k-series-1)}html body .od-dot.is-call{background:var(--k-series-5)}html body .od-dot.is-sms,html body .od-dot.is-text{background:var(--k-series-2)}html body .od-dot.is-linkedin{background:var(--k-series-6)}
-html body .od-shell .od-primary{background:var(--k-blue);border-color:var(--k-blue);color:#fff;height:32px;padding:0 12px;border-radius:7px}
+html body .od-shell .od-primary{background:var(--k-blue);border-color:var(--k-blue);color: light-dark(#fff, #000);height:32px;padding:0 12px;border-radius:7px}
 html body .od-shell .od-primary:hover:not(:disabled){background:var(--k-blue-ink)}
 @media(max-width:1100px){html body .od-detail{grid-template-columns:1fr}html body .od-evidence{grid-column:1;grid-row:auto;border-left:0;border-top:1px solid var(--k-line)}}
 @media(max-width:767px){html body .od-shell{padding:64px 16px 24px}html body .od-recordhead,html body .od-compose,html body .od-next,html body .od-evidence{padding-left:16px;padding-right:16px}}

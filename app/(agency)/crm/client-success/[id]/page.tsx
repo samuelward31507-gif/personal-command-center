@@ -2,9 +2,9 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import { nameTint, paint } from "../../motion";
 import { useParams } from "next/navigation";
 import "./hub.css";
-import { Logo } from "../../../ui/logo";
 import ScopeChanges from "../../../scope-changes/panel";
 import OpsPanel from "./ops-panel";
 import LivePanel from "./live-panel";
@@ -84,15 +84,15 @@ export default function ClientHubPage() {
   const stageIdx = STAGES.findIndex(([k]) => k === s.stage.key);
 
   return <main className="hb-page">
-    <div className="record-path"><Link href="/crm/client-success">Clients</Link><span aria-hidden="true">/</span><span>{c.name}</span></div>
-    <header className="hb-head">
-      <div className="record-identity"><Logo name={c.name} website={c.website} size={48}/><div>
+    <header className="hb-head" style={paint(nameTint(c.name))}>
+      <div><div>
         <h1>{c.name}</h1>
-        <p className="hb-sub">{[c.plan, c.location].filter(Boolean).join(" · ") || "Client record"}</p>
+        <p className="hb-sub">{[c.plan, c.location].filter(Boolean).join(", ") || "Client record"}</p>
       </div></div>
       <div className="hb-head-acts">
         {c.dealId && <Link className="hb-btn" href={`/crm/deals/${c.dealId}`}>Deal &amp; agreement</Link>}
         <Link className="hb-btn" href={`/crm/reports?project=${c.id}`}>Monthly report</Link>
+        <Link className="hb-btn" href="/crm/client-success">All clients</Link>
         <button type="button" className="hb-btn hb-primary" onClick={() => { setDetails(true); setPortalFocus(n => n + 1); }}>Manage client portal</button>
       </div>
     </header>

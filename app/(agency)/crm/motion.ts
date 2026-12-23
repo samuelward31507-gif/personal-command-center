@@ -22,15 +22,25 @@ export function useEnter(ref: RefObject<HTMLElement | null>, play: (root: HTMLEl
     let ctx: gsap.Context | null = null, gone = false;
     const run = () => { if (!gone) ctx = gsap.context(() => play(el), el); };
     if (document.fonts.status === "loaded") run(); else void document.fonts.ready.then(run);
-    return () => { gone = true; ctx?.revert(); };
+    return () => { gone = true; ctx?.revert(); settle(el); };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, deps);
 }
-/** Type rises line by line (or letter by letter) out of a mask, then the text goes back to being plain text. */
-export function rise(el: Element | null, o: gsap.TweenVars = {}, by: "lines" | "chars" = "lines") {
-  if (!el) return;
-  const s = SplitText.create(el, { type: by, mask: by, linesClass: "ln", charsClass: "ch" });
-  gsap.from(by === "lines" ? s.lines : s.chars, { yPercent: 145, duration: 0.75, ease: "snap", stagger: by === "lines" ? 0.07 : 0.04, ...o, onComplete: () => s.revert() });
+/** Type rises line by line (or letter by letter) out of a mask. It animates a copy laid over the real text, so live data can change the words underneath at any moment. */
+export function rise(el: Element | null, o: gsap.TweenVars = {}, by: "lines" | "chars" = "lines"): HTMLElement | null {
+  if (!(el instanceof HTMLElement) || !el.parentElement || !el.textContent?.trim()) return null;
+  const copy = el.cloneNode(true) as HTMLElement, box = getComputedStyle(el);
+  copy.removeAttribute("id"); copy.setAttribute("aria-hidden", "true"); copy.dataset.rise = "";
+  Object.assign(copy.style, { position: "absolute", top: `${el.offsetTop}px`, left: `${el.offsetLeft}px`, right: "auto", bottom: "auto", width: `${el.offsetWidth + 1}px`, margin: "0", pointerEvents: "none", display: box.display === "inline" ? "inline-block" : box.display });
+  el.parentElement.append(copy);
+  el.style.opacity = "0";
+  const s = SplitText.create(copy, { type: by, mask: by, linesClass: "ln", charsClass: "ch" });
+  gsap.from(by === "lines" ? s.lines : s.chars, { yPercent: 145, duration: 0.75, ease: "snap", stagger: by === "lines" ? 0.07 : 0.04, ...o, onComplete: () => { el.style.opacity = ""; copy.remove(); } });
+  return copy;
+}
+/** Takes the copies away and shows the real text, when a screen changes before its entrance finishes. */
+function settle(root: HTMLElement) {
+  root.querySelectorAll<HTMLElement>("[data-rise]").forEach(c => { c.parentElement?.querySelectorAll<HTMLElement>(":scope > *").forEach(x => { if (x.style.opacity === "0") x.style.opacity = ""; }); c.remove(); });
 }
 /** Counts a figure up to its value. */
 export function count(el: Element | null, to: number, show: (n: number) => string, o: gsap.TweenVars = {}) {

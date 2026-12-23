@@ -64,5 +64,5 @@ html body .mb-page .mb-head h1 { margin: 0 0 4px; font: 600 20px/26px var(--k-ff
 html body .mb-page .mb-head p { margin: 0; font-size: 14px; color: var(--k-g2); }
 html body .mb-head .mb-tools { display: flex; gap: 8px; margin: 0; }
 html body .mb-head .mb-tools a { display: inline-flex; align-items: center; height: 30px; padding: 0 10px; border: 1px solid var(--k-line2); border-radius: 7px; background: var(--k-card); color: var(--k-ink); font: 500 13px/1 var(--k-ff); }
-html body .mb-head .mb-tools a:first-child { background: var(--k-blue); border-color: var(--k-blue); color: #fff; }
+html body .mb-head .mb-tools a:first-child { background: var(--k-blue); border-color: var(--k-blue); color: light-dark(#fff, #000); }
 html body .mb-page .mb-window { box-shadow: none; }

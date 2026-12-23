@@ -230,3 +230,22 @@ export function fillLine(line: string, track: Track, first?: string | null, lead
     .replace(/\{company\}/g, lead?.company?.trim() || "your business")
     .replace("{price}", SCRIPTS[track].price);
 }
+
+export type Beat = { cue: string; text: string; answer: boolean };
+/** Breaks a pitch into what you say before each pause, and what you say to each answer, so it can be read mid-call. No words change. */
+export function scriptBeats(pitch: string): Beat[] {
+  const out: Beat[] = [];
+  const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
+  pitch.split(/\s*\.\.\.\s*(?=\()/).forEach(chunk => {
+    const m = /^\(([^)]+)\)\s*/.exec(chunk), cue = m ? cap(m[1].replace(/,?\s*then$/i, "").trim()) + "." : "";
+    let rest = m ? chunk.slice(m[0].length) : chunk;
+    const answers: Beat[] = [], re = /(?:^|\s)(?:\.\.\.\s*)?((?:If [^:"]{4,60})|(?:[A-Z][a-z]+(?: or [A-Z][a-z]+)?)):\s*"([^"]+)"/g;
+    let first = -1, a: RegExpExecArray | null;
+    while ((a = re.exec(rest))) { if (first < 0) first = a.index; answers.push({ cue: /^If /.test(a[1]) ? a[1] : `If they say ${a[1].charAt(0) === "G" ? a[1] : a[1].charAt(0).toLowerCase() + a[1].slice(1)}`, text: a[2], answer: true }); }
+    if (first >= 0) rest = rest.slice(0, first);
+    rest = rest.replace(/\s*\.\.\.\s*$/, "").trim();
+    if (rest) out.push({ cue, text: rest, answer: false });
+    out.push(...answers);
+  });
+  return out;
+}
