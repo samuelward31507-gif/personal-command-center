@@ -27,21 +27,21 @@ export default function SignInPage() {
     }
   }
 
-  return <div style={{ minHeight: "100vh", display: "grid", placeItems: "center", padding: 24, background: "var(--kx-f6f6f4)", color: "var(--kx-121417)", fontFamily: "inherit" }}>
-    <section style={{ width: "100%", maxWidth: 380, background: "light-dark(var(--kx-ffffff), #131314)", border: "1px solid var(--kx-f1f1ef)", borderRadius: 14, padding: "32px 28px" }}>
-      <div style={{ fontSize: 13, letterSpacing: ".02em", fontWeight: 600, color: "var(--kx-535a65)" }}>Cinder</div>
-      <h1 style={{ fontSize: 24, fontWeight: 560, letterSpacing: "-0.02em", margin: "18px 0 6px", color: "var(--kx-121417)" }}>Sign in</h1>
-      <div style={{ color: "var(--kx-656e7b)", fontSize: 14, marginBottom: 22 }}>Your agency workspace.</div>
+  return <div style={{ minHeight: "100vh", display: "grid", placeItems: "center", padding: 24, background: "#000", color: "#f3f3f5", fontFamily: "inherit" }}>
+    <section style={{ width: "100%", maxWidth: 380, background: "#000", border: 0, borderRadius: 14, padding: "32px 28px" }}>
+      <div style={{ fontSize: 13, letterSpacing: ".02em", fontWeight: 600, color: "#a3a3ab" }}>Cinder</div>
+      <h1 style={{ fontSize: 24, fontWeight: 560, letterSpacing: "-0.02em", margin: "18px 0 6px", color: "#f3f3f5" }}>Sign in</h1>
+      <div style={{ color: "#a3a3ab", fontSize: 14, marginBottom: 22 }}>Your agency workspace.</div>
       <form onSubmit={submit} style={{ display: "grid", gap: 14 }}>
         <label style={labelStyle}>Email<input required type="email" autoComplete="email" value={email} onChange={e => setEmail(e.target.value)} style={inputStyle} /></label>
         <label style={labelStyle}>Password<input required minLength={8} type="password" autoComplete="current-password" value={password} onChange={e => setPassword(e.target.value)} style={inputStyle} /></label>
-        {error && <div role="alert" style={{ color: "var(--kx-2a2d32)", fontSize: 13 }}>{error}</div>}
-        <button disabled={busy} type="submit" data-variant="primary" style={{ border: 0, borderRadius: 9, padding: "11px 16px", background: "var(--kx-121417)", color: "var(--kx-f6f6f4)", fontWeight: 600, fontSize: 14, cursor: busy ? "wait" : "pointer", marginTop: 4 }}>{busy ? "Signing in…" : "Sign in"}</button>
+        {error && <div role="alert" style={{ color: "#f08a84", fontSize: 13 }}>{error}</div>}
+        <button disabled={busy} type="submit" data-variant="primary" style={{ border: 0, borderRadius: 9, padding: "11px 16px", background: "#f3f3f5", color: "#000", fontWeight: 600, fontSize: 14, cursor: busy ? "wait" : "pointer", marginTop: 4 }}>{busy ? "Signing in…" : "Sign in"}</button>
       </form>
-      {process.env.NEXT_PUBLIC_VERCEL_ENV !== "production" && <div style={{ fontSize: 12, color: "var(--kx-828890)", marginTop: 22 }}>Preview environment. Keep production data out of this workspace.</div>}
+      {process.env.NEXT_PUBLIC_VERCEL_ENV !== "production" && <div style={{ fontSize: 12, color: "#85858e", marginTop: 22 }}>Preview environment. Keep production data out of this workspace.</div>}
     </section>
   </div>;
 }
 
-const labelStyle: React.CSSProperties = { display: "grid", gap: 6, fontSize: 13, fontWeight: 500, color: "light-dark(#535a65, #a6a6ae)" };
-const inputStyle: React.CSSProperties = { width: "100%", boxSizing: "border-box", border: "1px solid light-dark(#e7e7e4, #242427)", borderRadius: 9, padding: "10px 12px", fontSize: 15, background: "light-dark(#f6f6f4, #1d1d20)", color: "light-dark(#121417, #f1f1f3)", outlineOffset: 2 };
+const labelStyle: React.CSSProperties = { display: "grid", gap: 6, fontSize: 13, fontWeight: 500, color: "#a3a3ab" };
+const inputStyle: React.CSSProperties = { width: "100%", boxSizing: "border-box", border: "1px solid #242428", borderRadius: 9, padding: "10px 12px", fontSize: 15, background: "#141416", color: "#f3f3f5", outlineOffset: 2 };

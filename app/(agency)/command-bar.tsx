@@ -34,7 +34,7 @@ const usd = (n: number) => "$" + Math.round(n).toLocaleString("en-US");
 const isQuestion = (t: string) => /\?\s*$/.test(t) || /^(who|what|when|where|why|how|which|did|do|does|is|are|can|should|show)\b/i.test(t);
 
 /** The bar at the bottom of every page: find anyone, do something about them, ask a question or give Grok a job. The menu sits in the same piece. ⌘K / Ctrl+K puts the cursor in it. */
-export default function CommandBar({ children }: { children?: ReactNode }) {
+export default function CommandBar({ children, pop = false }: { children?: ReactNode; pop?: boolean }) {
   const router = useRouter(), input = useRef<HTMLInputElement>(null), box = useRef<HTMLDivElement>(null);
   const [open, setOpen] = useState(false), [q, setQ] = useState(""), [sel, setSel] = useState(0), [records, setRecords] = useState<Item[] | null>(null), [slim, setSlim] = useState(false);
   const [note, setNote] = useState<{ say: string; job?: string } | null>(null), [busy, setBusy] = useState(false);
@@ -104,7 +104,7 @@ export default function CommandBar({ children }: { children?: ReactNode }) {
   useEffect(() => { if (!note) return; const x = setTimeout(() => setNote(null), 6000); return () => clearTimeout(x); }, [note]);
 
   let lastGroup = "";
-  return <div className={"bar-wrap" + (open ? " is-open" : "") + (slim ? " is-slim" : "")} ref={box}>
+  return <div className={"bar-wrap" + (pop ? " is-pop" : "") + (open ? " is-open" : "") + (slim ? " is-slim" : "")} ref={box}>
     {open && <div className="cb-list" role="listbox" id="cb-list" aria-label="Results">
       {t && records === null && <div className="cb-empty">Looking</div>}
       {results.map((it, i) => { const head = it.group !== lastGroup ? (lastGroup = it.group) : ""; return <div key={it.id}>{head && <div className="cb-group">{head}</div>}
@@ -114,7 +114,7 @@ export default function CommandBar({ children }: { children?: ReactNode }) {
     {note && <p className="bar-note" role="status">{note.say}{note.job && <button type="button" onClick={async () => { const id = note.job; setNote(null); await fetch("/api/bots/jobs", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ cancel: id }) }).catch(() => null); }}>Undo</button>}</p>}
     <div className="bar">
       <form className="bar-q" role="search" onSubmit={e => { e.preventDefault(); if (open && (t || sel)) void go(results[sel]); else input.current?.focus(); }}>
-        <input ref={input} className="cb-input" value={q} placeholder="Search, ask, or give Grok a job" aria-label="Search, ask, or give Grok a job" autoComplete="off" enterKeyHint="go" role="combobox" aria-expanded={open} aria-controls="cb-list" aria-activedescendant={open && results[sel] ? "cb-" + results[sel].id : undefined}
+        <input ref={input} className="cb-input" tabIndex={pop && !open ? -1 : undefined} aria-hidden={pop && !open ? true : undefined} value={q} placeholder="Search, ask, or give Grok a job" aria-label="Search, ask, or give Grok a job" autoComplete="off" enterKeyHint="go" role="combobox" aria-expanded={open} aria-controls="cb-list" aria-activedescendant={open && results[sel] ? "cb-" + results[sel].id : undefined}
           onFocus={show} onChange={e => { setQ(e.target.value); if (!open) show(); }}
           onKeyDown={e => { if (e.key === "ArrowDown") { e.preventDefault(); setSel(s => Math.min(results.length - 1, s + 1)); } else if (e.key === "ArrowUp") { e.preventDefault(); setSel(s => Math.max(0, s - 1)); } else if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); close(); } }} />
         <button type="submit" className={t ? "is-on" : ""} aria-label="Go"><I n="up" /></button>

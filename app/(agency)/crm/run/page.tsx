@@ -58,7 +58,7 @@ export default function Run() {
   const [cards, setCards] = useState<Card[] | null>(null), [build, setBuild] = useState<L[]>([]), [next, setNext] = useState<StackMeeting | null>(null), [failed, setFailed] = useState(false);
   const [at, setAt] = useState(0), [text, setText] = useState(""), [out, setOut] = useState<Out | null>(null), [err, setErr] = useState(""), [tally, setTally] = useState({ sent: 0, later: 0 }), [time, setTime] = useState(0), [copied, setCopied] = useState(false), [share, setShare] = useState(false);
   const pending = useRef<Out | null>(null), cur = cards?.[at] ?? null, done = !!cards && at >= cards.length;
-  const load = useCallback(async () => { setFailed(false); const d = await deck(); if (!d) { setFailed(true); return; } began.current = Date.now(); setCards(d.cards); setBuild(d.build); setNext(d.next); setAt(0); setTally({ sent: 0, later: 0 }); }, []);
+  const load = useCallback(async () => { setFailed(false); const d = await deck(); if (!d) { setFailed(true); return; } began.current = Date.now(); const who = new URLSearchParams(window.location.search).get("who"); setCards(who ? [...d.cards].sort((a, b) => Number(b.k === who) - Number(a.k === who)) : d.cards); setBuild(d.build); setNext(d.next); setAt(0); setTally({ sent: 0, later: 0 }); }, []);
   // eslint-disable-next-line react-hooks/set-state-in-effect -- loads from the server
   useEffect(() => { void load(); setShare(typeof navigator.share === "function" && matchMedia("(pointer: coarse)").matches); }, [load]);
 
