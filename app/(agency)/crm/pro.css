@@ -342,3 +342,4 @@ html:has(.crm-app-shell) { -webkit-tap-highlight-color: transparent; -webkit-tex
   .bar-wrap::before { height: 130px; }
 }
 .crm-app-shell .run[aria-busy="true"]::after { content: ""; position: absolute; left: 28px; right: 28px; top: 108px; height: 150px; background: linear-gradient(#1c1c20, #1c1c20) 0 0 / 34% 14px no-repeat, linear-gradient(#1c1c20, #1c1c20) 0 40px / 78% 34px no-repeat, linear-gradient(#1c1c20, #1c1c20) 0 88px / 52% 34px no-repeat; animation: wait-in .3s .18s both; } @media (max-width: 767px) { .crm-app-shell .run[aria-busy="true"]::after { left: 20px; right: 20px; top: 90px; } }
+html body .crm-app-shell .ck.ck-none { justify-content: flex-start; } .ck.ck-none .ck-warm { flex: 1 0 auto; }

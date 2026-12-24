@@ -27,3 +27,8 @@ export async function pull(url: string, page: string): Promise<Response> {
 }
 /** Something was just answered or changed, so what was loaded ahead is old. */
 export const chill = (part: string) => { for (const u of [...ahead.keys()]) if (u.includes(part)) ahead.delete(u); };
+/** Everyone waiting and every open deal arrive in one answer, so opening any of them has something to show. */
+export function warmPeople() {
+  const u = "/api/bots/threads?go=1"; warm([u]);
+  void ahead.get(u)?.r.then(r => r?.clone().json() as Promise<{ full?: Record<string, unknown> }> | undefined).then(j => { for (const [k, d] of Object.entries(j?.full ?? {})) box.set("client." + k, d); }).catch(() => {});
+}

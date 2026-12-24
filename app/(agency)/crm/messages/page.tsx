@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { localCover } from "../motion";
 import { I, Ring, stageName, Th, useRows } from "../pro";
-import { pull, useKept } from "../kept";
+import { keep, peek, pull, useKept } from "../kept";
 import { NewMessage } from "./new-message";
 import { Thread as Conversation, type Detail } from "./thread";
 import "./messages.css";
@@ -46,13 +46,13 @@ export default function MessagesPage() {
   }, [tab, q]);
   const loadThread = useCallback(async (key: string) => {
     wanted.current = key;
-    try { const d = await get<Detail>(`/api/bots/threads?key=${encodeURIComponent(key)}`); if (wanted.current === key) setDetail(d); }
+    try { const d = await get<Detail>(`/api/bots/threads?key=${encodeURIComponent(key)}`); keep("client." + key, d); if (wanted.current === key) setDetail(d); }
     catch (e) { if (wanted.current === key) setError(e instanceof Error ? e.message : "Couldn't load this."); }
   }, []);
 
   useEffect(() => { const t = setTimeout(() => void loadList(), q ? 200 : 0); return () => clearTimeout(t); }, [loadList, q]);
   useEffect(() => { const t = setInterval(() => { if (document.visibilityState === "visible") void loadList(); }, 30_000); return () => clearInterval(t); }, [loadList]);
-  useEffect(() => { setDetail(null); if (open) void loadThread(open); else wanted.current = null; }, [open, loadThread]);
+  useEffect(() => { setDetail(open ? peek<Detail>("client." + open) ?? null : null); if (open) void loadThread(open); else wanted.current = null; }, [open, loadThread]);
 
   const current = [...(threads ?? []), ...rest].find(t => t.k === open) ?? null;
   const after = async () => { setPhoneOpen(false); if (open) await loadThread(open); await loadList(); window.dispatchEvent(new Event("cinder:needs")); };

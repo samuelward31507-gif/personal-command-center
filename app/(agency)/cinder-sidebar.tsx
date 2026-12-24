@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { chill, keepLeads, warm } from "./crm/kept";
+import { chill, keepLeads, warm, warmPeople } from "./crm/kept";
 import CommandBar from "./command-bar";
 import { applyAccent, useWorkspace } from "./use-workspace";
 import { useFavorites } from "./ui/parts";
@@ -44,7 +44,7 @@ export default function CinderSidebar({ pathname = "/" }: Props) {
     const slow = () => { void get<{ leads: Parameters<typeof keepLeads>[0] }>("/api/mockups").then(j => { if (j) keepLeads(j.leads); }); void get<{ broken: number }>("/api/speed?summary=1").then(j => { if (j) setBroken(Number(j.broken) || 0); }); };
     check(); slow();
     const a = setInterval(() => { if (document.visibilityState === "visible") check(); }, 60_000), b = setInterval(() => { if (document.visibilityState === "visible") slow(); }, 180_000);
-    const changed = () => { check(); chill("/api/bots/threads"); chill("/api/mockups"); setTimeout(() => warm(["/api/bots/threads?go=1"]), 900); };
+    const changed = () => { check(); chill("/api/bots/threads"); chill("/api/mockups"); setTimeout(warmPeople, 900); };
     window.addEventListener("cinder:needs", changed);
     return () => { clearInterval(a); clearInterval(b); window.removeEventListener("cinder:needs", changed); };
   }, []);
@@ -54,8 +54,9 @@ export default function CinderSidebar({ pathname = "/" }: Props) {
     const now = new Date(), end = new Date(now); end.setHours(0, 0, 0, 0); end.setDate(end.getDate() + 1); const next = new Date(end); next.setDate(next.getDate() + 1);
     const day = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`, q = new URLSearchParams({ today: day, dayEnd: end.toISOString(), windowEnd: next.toISOString(), prospects: "100" });
     const from = new Date(now), late = new Date(now); from.setHours(0, 0, 0, 0); late.setHours(23, 59, 59, 999); const tm = `${end.getFullYear()}-${String(end.getMonth() + 1).padStart(2, "0")}-${String(end.getDate()).padStart(2, "0")}`;
+    warmPeople();
     const at = window.location.pathname, on = (p: string) => at.startsWith(p);
-    warm([...(on("/crm/messages") ? [] : ["/api/bots/threads?tab=needs&q=", "/api/bots/threads?tab=waiting"]), ...(on("/crm/numbers") ? [] : ["/api/numbers/outreach?days=30"]), ...(on("/crm/call") ? [] : ["/api/my-day?" + q, "/api/contacts"]), ...(on("/crm/hq") ? [] : ["/api/home"]), "/api/bots/threads?go=1", "/api/mockups", "/api/bots", "/api/bots/jobs", "/api/bots/holds", `/api/calendar-events?from=${day}&to=${tm}&fromAt=${encodeURIComponent(from.toISOString())}&toAt=${encodeURIComponent(late.toISOString())}`]);
+    warm([...(on("/crm/messages") ? [] : ["/api/bots/threads?tab=needs&q=", "/api/bots/threads?tab=waiting"]), ...(on("/crm/numbers") ? [] : ["/api/numbers/outreach?days=30"]), ...(on("/crm/call") ? [] : ["/api/my-day?" + q, "/api/contacts"]), ...(on("/crm/hq") ? [] : ["/api/home"]), "/api/mockups", "/api/bots", "/api/bots/jobs", "/api/bots/holds", `/api/calendar-events?from=${day}&to=${tm}&fromAt=${encodeURIComponent(from.toISOString())}&toAt=${encodeURIComponent(late.toISOString())}`]);
   }, 1200); return () => clearTimeout(t); }, []);
   // eslint-disable-next-line react-hooks/set-state-in-effect -- a new page closes the menu
   useEffect(() => { setAll(false); setTap(null); }, [pathname]);
