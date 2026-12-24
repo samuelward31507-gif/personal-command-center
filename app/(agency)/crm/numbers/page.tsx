@@ -44,7 +44,7 @@ const REPORTS: Report[] = [
   { key: "channels", label: "Channels", build: d => groupReport(d.channels, n => CHANNEL[n] ?? plain(n), (r, m) => m ? `${r.name} pays best` : `${r.name} answers most`, "Fills in when Grok reports its first messages.") },
   { key: "funnel", label: "First message to paid", build: d => { const t = d.funnel[0].n, end = d.funnel[d.funnel.length - 1]; return t ? { figure: end.n, show: num, say: `of ${many(t, "person", "people")} first messaged in the last ${d.days} days became ${end.n === 1 ? "a client" : "clients"}.`, cols: ["People", "Of the last step"], rows: d.funnel.map((s, i) => ({ name: s.label, bar: s.n / t, cells: [num(s.n), i ? rate(s.ofPrevious) : ""] })) } : { head: "Nothing yet", say: "Fills in when Grok reports its first messages." }; } },
   { key: "versions", label: "Best message", build: d => ({ ...groupReport(d.versions, plain, r => r.name, "Grok labels each version it sends, and they get compared here."), ...(d.versions.length ? { head: d.verdict.winner ? plain(d.verdict.winner) : "No winner yet", say: d.verdict.say } : {}) }) },
-  { key: "shops", label: "Types of shop", build: d => groupReport(d.niches, plain, (r, m) => m ? `${r.name} pays best` : `${r.name} answers most`, "Shows up once your leads have a type.") },
+  { key: "shops", label: "Types of shop", build: d => groupReport(d.niches, plain, (r, m) => r.name.endsWith("s") ? `${r.name} ${m ? "pay best" : "answer most"}` : `${r.name} ${m ? "pays best" : "answers most"}`, "Shows up once your leads have a type.") },
   { key: "time", label: "Best time", build: d => rates(d.hours.map(h => ({ name: hour(h.at), ...h })), n => `Send at ${n}`, "Fills in when Grok reports its first messages.") },
   { key: "day", label: "Best day", build: d => rates(d.weekdays.map(h => ({ name: DAYS[h.at], ...h })), n => `${n}s win`, "Fills in when Grok reports its first messages.") },
   { key: "follow", label: "Follow-ups", build: d => { const t = sum(d.steps, s => s.replies), later = sum(d.steps.filter(s => s.at > 1), s => s.replies), max = Math.max(1, ...d.steps.map(s => s.replies)); return t ? { figure: Math.round(later / t * 100), show: n => Math.round(n) + "%", say: "of your replies came after the first message.", cols: ["Sent", "Replies"], rows: d.steps.map(s => ({ name: STEP[s.at], bar: s.replies / max, cells: [num(s.sent), num(s.replies)] })) } : { head: "Nothing yet", say: "Fills in once people start answering." }; } },
@@ -69,7 +69,8 @@ export default function NumbersPage() {
     <div className="pbody" aria-busy={!d}>
       {error && <p className="cs-err pin" role="alert">{error} <button type="button" onClick={() => void load(days)}>Try again</button></p>}
       {(bad.length > 0 || ready.length > 0) && <div className="palert">{bad.map(b => <p key={b}><I n="warn" />{b}</p>)}{ready.length > 0 && <p><I n="ok" /><span>You sent the last 20 without changing a word: {ready.join(", ")}. <Link href="/crm/bots">Set to Automatic</Link></span></p>}</div>}
-      {d && <div className="pnm"><Collected d={d} />{["month", "channels", "funnel", "versions", "shops", "time", "day", "follow", "speed", "inbox", "bots"].map(k => <Block key={k} r={REPORTS.find(x => x.key === k)!} d={d} />)}</div>}
+      {d && <Story d={d} />}
+      {d && <div className="pnm">{["channels", "shops"].map(k => <Block key={k} r={REPORTS.find(x => x.key === k)!} d={d} />)}<Collected d={d} />{["month", "versions", "time", "day", "follow", "speed", "inbox", "bots"].map(k => <Block key={k} r={REPORTS.find(x => x.key === k)!} d={d} />)}</div>}
     </div>
   </div>;
 }
@@ -77,7 +78,19 @@ export default function NumbersPage() {
 function Block({ r, d }: { r: Report; d: NumbersView }) {
   const v = r.build(d), rows = v.rows ?? [], head = v.figure !== undefined ? (v.show ?? num)(v.figure) : v.head ?? "";
   return <section id={"r-" + r.key} className={rows.length ? "" : "is-empty"}><h2>{r.label}</h2><p className="big">{head}</p><p className="say">{v.say}</p>
-    {rows.length > 0 && <table><thead><tr><th />{v.cols!.map(c => <th key={c}>{c}</th>)}</tr></thead><tbody>{rows.map(x => <tr key={x.name} className={(x.dim ? "is-dim" : "") + (x.bad ? " is-bad" : "")}><td><span>{x.name}</span>{x.bar > 0 && <i style={{ "--w": Math.max(0.02, x.bar) } as React.CSSProperties} />}</td>{x.cells.map((c, i) => <td key={i}>{c}</td>)}</tr>)}</tbody></table>}
+    {rows.length > 0 && <table><thead><tr><th />{v.cols!.map(c => <th key={c}>{c}</th>)}</tr></thead><tbody>{rows.map(x => <tr key={x.name} className={(x.dim ? "is-dim" : "") + (x.bad ? " is-bad" : "") + (x.bar > 0 && x.bar === Math.max(...rows.map(y => y.bar)) ? " is-top" : "")}><td><span>{x.name}</span>{x.bar > 0 && <i style={{ "--w": Math.max(0.02, x.bar) } as React.CSSProperties} />}</td>{x.cells.map((c, i) => <td key={i}>{c}</td>)}</tr>)}</tbody></table>}
+  </section>;
+}
+
+/** The whole business in one line, then every day behind it. */
+function Story({ d }: { d: NumbersView }) {
+  const ppl = d.funnel[0].n, back = d.funnel[1].n, w = d.deals, live = d.daily.findIndex(x => x.sent || x.replies), daily = d.daily.slice(live < 0 ? 0 : Math.min(live, Math.max(0, d.daily.length - 14))), top = Math.max(1, ...daily.map(x => x.sent)), [at, setAt] = useState<number | null>(null), pick = at === null ? null : daily[at];
+  const when = (day: string) => new Date(day + "T12:00:00").toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" });
+  const steps: [string, number, string][] = [["People messaged", ppl, ""], ["Wrote back", back, ppl ? rate(back / ppl) : ""], ["Wanted a homepage", w.wanted, ""], ["Got it", w.got, ""], ["Said yes", w.yes, ""], ["Paid", w.paid, ""]];
+  return <section className="pstory" id="r-funnel" aria-label="From first message to paid">
+    <ol>{steps.map(([label, n, note], i) => <li key={label} className={n ? "" : "is-zero"}><b>{num(n)}</b><span>{label}{note && <em>{note}</em>}</span>{i < 5 && <I n="next" />}</li>)}</ol>
+    <div className="pdays" role="img" aria-label={`Messages sent each day for ${daily.length} days. The busiest day had ${num(top)}.`} onPointerLeave={() => setAt(null)}>{daily.map((x, i) => <span key={x.day} className={at === i ? "is-at" : ""} onPointerEnter={() => setAt(i)}><i style={{ height: `${x.sent ? Math.max(3, x.sent / top * 100) : 0}%` }} />{x.replies > 0 && <u />}</span>)}</div>
+    <p className="pdays-l"><span>{when(daily[0]?.day ?? "2026-01-01")}</span><span>{pick ? <><b>{when(pick.day)}</b> {many(pick.sent, "message")} sent, {num(pick.replies)} wrote back</> : <><u />Someone wrote back</>}</span><span>Today</span></p>
   </section>;
 }
 

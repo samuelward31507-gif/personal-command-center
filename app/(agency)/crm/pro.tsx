@@ -1,7 +1,7 @@
 "use client";
 
 // Shared pieces of the CRM's look: line icons, stage rings, the small square picture, one-line rows and the panel that slides open beside them.
-import { useEffect, useRef, type CSSProperties, type ReactNode } from "react";
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { localCover } from "./motion";
 
 const P: Record<string, ReactNode> = {
@@ -13,7 +13,7 @@ const P: Record<string, ReactNode> = {
   set: <><path d="M2 5h6M11.500 5H14M2 11h2.500M8 11h6" /><circle cx="9.700" cy="5" r="1.700" /><circle cx="6.200" cy="11" r="1.700" /></>, mail: <path d="M2 3.500h12v9H2zM2.300 4 8 8.500 13.700 4" />,
   doc: <path d="M4 2h5.500L12.500 5v9H4zM9.300 2v3.200h3.200" />, link: <path d="M9.500 3h3.500v3.500M13 3 7.500 8.500M11.500 9.500V13H3V4.500h3.500" />, clock: <><circle cx="8" cy="8" r="5.700" /><path d="M8 4.700V8l2.200 1.500" /></>,
   eye: <><path d="M1.700 8S4 3.700 8 3.700 14.300 8 14.300 8 12 12.300 8 12.300 1.700 8 1.700 8z" /><circle cx="8" cy="8" r="1.800" /></>, pin: <><path d="M8 14s4.500-4 4.500-7.300a4.500 4.500 0 0 0-9 0C3.500 10 8 14 8 14z" /><circle cx="8" cy="6.600" r="1.400" /></>,
-  up: <path d="M8 13V3.500M4 7l4-3.700L12 7" />, ok: <path d="m3 8.500 3.300 3.300L13 5" />, back: <path d="M10 3 5 8l5 5" />, pen: <path d="m3 13 .600-2.600L11 3l2 2-7.400 7.400z" />, warn: <path d="M8 2.500 14 13H2zM8 6.500v3M8 11.300v.010" />,
+  next: <path d="m6 3 5 5-5 5" />, up: <path d="M8 13V3.500M4 7l4-3.700L12 7" />, ok: <path d="m3 8.500 3.300 3.300L13 5" />, back: <path d="M10 3 5 8l5 5" />, pen: <path d="m3 13 .600-2.600L11 3l2 2-7.400 7.400z" />, warn: <path d="M8 2.500 14 13H2zM8 6.500v3M8 11.300v.010" />,
   list: <path d="M2.500 4h11M2.500 8h11M2.500 12h11" />, more: <path d="M3.500 8h.010M8 8h.010M12.500 8h.010" strokeWidth="2.200" />, bolt: <path d="M9 1.800 3.500 9H8l-1 5.200L12.500 7H8z" />, share: <><circle cx="4" cy="8" r="1.700" /><circle cx="12" cy="4" r="1.700" /><circle cx="12" cy="12" r="1.700" /><path d="m5.500 7.200 5-2.400M5.500 8.800l5 2.400" /></>,
 };
 export const I = ({ n }: { n: string }) => <svg className="pi" viewBox="0 0 16 16" aria-hidden="true">{P[n] ?? P.doc}</svg>;
@@ -26,6 +26,19 @@ const RING: Record<string, [string, number]> = { booked: ["#808080", 0], in_prog
 export function Ring({ stage }: { stage: string }) {
   const [c, f] = RING[stage] ?? RING.booked;
   return <svg className="pst" viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="7" r="5.700" fill="none" stroke={c} strokeWidth="1.400" strokeDasharray={f ? undefined : "2.200 1.900"} />{f > 0 && <circle cx="7" cy="7" r="1.800" fill="none" stroke={c} strokeWidth="3.600" strokeDasharray={`${f * 11.31} 12`} transform="rotate(-90 7 7)" />}</svg>;
+}
+/** A homepage as its picture. When there's a film of it, the film plays while you point at the card, or on its own with `play`. */
+export function Film({ cover, video, alt = "", play = false }: { cover: string; video?: string | null; alt?: string; play?: boolean }) {
+  const box = useRef<HTMLSpanElement>(null), [on, setOn] = useState(false), [ready, setReady] = useState(false), src = localCover(video);
+  useEffect(() => {
+    if (!src || still()) return;
+    if (play) { setOn(true); return; }
+    const card = box.current?.closest("button, a"); if (!card || !window.matchMedia("(hover: hover)").matches) return;
+    let t = 0; const enter = () => { t = window.setTimeout(() => setOn(true), 120); }, leave = () => { clearTimeout(t); setOn(false); setReady(false); };
+    card.addEventListener("pointerenter", enter); card.addEventListener("pointerleave", leave);
+    return () => { clearTimeout(t); card.removeEventListener("pointerenter", enter); card.removeEventListener("pointerleave", leave); };
+  }, [src, play]);
+  return <span className="pfilm" ref={box}><img src={localCover(cover)} alt={alt} draggable={false} />{on && <video src={src} muted loop autoPlay playsInline aria-hidden="true" className={ready ? "is-on" : ""} onPlaying={() => setReady(true)} />}</span>;
 }
 /** A client's mockup as a tiny square, or their first letter. */
 export const Th = ({ name, cover, me }: { name: string; cover?: string | null; me?: boolean }) => <span className={"pth" + (me ? " is-me" : "")} aria-hidden="true" style={cover ? { backgroundImage: `url("${localCover(cover)}")` } as CSSProperties : undefined}>{cover ? "" : (name.trim()[0] ?? "?").toUpperCase()}</span>;

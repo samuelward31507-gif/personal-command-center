@@ -4,8 +4,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { cleanLink, moveProblem } from "@/lib/mockups";
-import { Flip, gsap, localCover, still } from "../motion";
-import { I, Ring, Split, stageName, Th, useRows } from "../pro";
+import { Flip, gsap, still } from "../motion";
+import { Film, I, Ring, Split, stageName, Th, useRows } from "../pro";
 import { MockupViewer, useMockups, type Mockup } from "./mockup-cards";
 
 const COLS = [["booked", "Wants a mockup"], ["in_progress", "In design"], ["sent", "Mockup sent"], ["approved", "Said yes"], ["paid", "Paid"]] as const;
@@ -61,9 +61,9 @@ export function WebsiteBoard({ onAutomations }: { onAutomations: () => void }) {
     {mw.error && !editing && <p className="cs-err pin" role="alert">{mw.error}</p>}
     <div className="pbody" ref={rows} aria-busy={!mw.ready}>
       {mw.ready && !mw.mockups.length && !mw.error && <p className="pin pnone">No websites yet. The first one shows up as soon as someone says yes to a homepage.</p>}
-      {mw.ready && mw.mockups.length > 0 && (mode === "board" ? <div className="wb-cols">{cols.map(c => <section key={c.k} className={"wb-col" + (over === c.k ? " is-over" : "")} data-k={c.k} aria-label={c.label}>
+      {mw.ready && mw.mockups.length > 0 && (mode === "board" ? <div className="wb-cols" style={{ gridTemplateColumns: cols.map(c => c.items.length ? "minmax(208px, 1fr)" : over === c.k ? "minmax(168px, .5fr)" : "minmax(148px, .32fr)").join(" ") }}>{cols.map(c => <section key={c.k} className={"wb-col" + (over === c.k ? " is-over" : "") + (c.items.length ? c.items.length > 6 ? " is-many" : "" : " is-none")} data-k={c.k} aria-label={c.label}>
         <header><Ring stage={c.k} /><b>{c.label}</b><span>{c.items.length || ""}</span>{c.sum > 0 && <span className="r">{usd(c.sum)}</span>}</header>
-        {c.items.map(m => <button key={m.id} type="button" data-row className="wb-card" data-flip-id={m.id} aria-current={open === m.id} onPointerDown={e => grab(e, m)} onClick={() => setOpen(m.id)}>{m.mockup_cover && <img src={localCover(m.mockup_cover)} alt="" draggable={false} />}<span><b>{nameOf(m)}</b><em>{price(m) ? usd(price(m)) : ""}</em></span><small><span>{NEXT[m.stage]}</span><em>{age(m.stage_changed_at)}</em></small></button>)}
+        {c.items.map(m => <button key={m.id} type="button" data-row className="wb-card" data-flip-id={m.id} aria-current={open === m.id} onPointerDown={e => grab(e, m)} onClick={() => setOpen(m.id)}>{m.mockup_cover && <Film cover={m.mockup_cover} video={m.mockup_video} />}<span><b>{nameOf(m)}</b><em>{price(m) ? usd(price(m)) : ""}</em></span><small><span>{NEXT[m.stage]}</span><em>{age(m.stage_changed_at)}</em></small></button>)}
       </section>)}</div>
         : <div className="ptab"><div className="prow is-head"><i /><span>Client</span><span>Stage</span><span>Next</span><span className="e">Price</span><span>Came from</span><span className="e">In this stage</span></div>
           {[...cols].reverse().flatMap(c => c.items).map(m => <button key={m.id} type="button" data-row className="prow" aria-current={open === m.id} onClick={() => setOpen(m.id)}><Th name={nameOf(m)} cover={m.mockup_cover} /><b>{nameOf(m)}</b><span className="s"><Ring stage={m.stage} />{stageName(m.stage)}</span><span>{NEXT[m.stage]}</span><span className="e">{price(m) ? usd(price(m)) : ""}</span><span>{from(m)}</span><span className="e">{age(m.stage_changed_at)}</span></button>)}</div>)}
@@ -82,7 +82,7 @@ function Client({ m, onClose, onEdit, onMove }: { m: Mockup; onClose: () => void
     <div className="phd"><button type="button" className="pib is-back" aria-label="Back" onClick={onClose}><I n="back" /></button><span className="cr">Deals</span><b>{name}</b>{m.contact_id && <Link className="pbt r" href={`/crm?contact=${m.contact_id}`}>Full record</Link>}<button type="button" className={"pib is-x" + (m.contact_id ? "" : " r")} aria-label="Close" onClick={onClose}><I n="x" /></button></div>
     <div className="pbody"><div className="pdoc"><h2>{name}</h2>
       <div className="ppr"><span><Ring stage={m.stage} />{stageName(m.stage)}</span><span><I n="money" />{price(m) ? usd(price(m)) : "No price yet"}</span><span><I n="clock" />{age(m.stage_changed_at)}</span>{m.company && m.name && m.name !== m.company && <span><I n="people" />{m.name}</span>}{from(m) && <span><I n="share" />{from(m)}</span>}</div>
-      {m.mockup_cover && <a className="pshot" href={link || undefined} target="_blank" rel="noreferrer"><img src={localCover(m.mockup_cover)} alt={`${name}'s homepage`} /><span><I n="link" />Homepage mockup</span></a>}
+      {m.mockup_cover && <a className="pshot" href={link || undefined} target="_blank" rel="noreferrer"><Film cover={m.mockup_cover} video={m.mockup_video} alt={`${name}'s homepage`} play /><span><I n="link" />Homepage mockup</span></a>}
       <h3>Move it along</h3><div className="pstep" role="group" aria-label="Stage">{COLS.map(([k, label], x) => <button key={k} type="button" aria-pressed={x === i} onClick={() => onMove(k)}><Ring stage={k} />{label}{x === i && <I n="ok" />}</button>)}</div>
       {m.notes && <><h3>Notes</h3><p className="pnote">{m.notes}</p></>}</div></div>
     <div className="pcomp"><p><b>Next:</b> {NEXT[m.stage].toLowerCase()}</p><footer>{link && <button type="button" className="pbt" onClick={() => void navigator.clipboard.writeText(link).then(() => { setCopied(true); setTimeout(() => setCopied(false), 1600); }).catch(() => {})}>{copied ? "Copied" : "Copy link"}</button>}<button type="button" className="pbt" onClick={onEdit}><I n="pen" />{m.mockup_video ? "Video and notes" : "Edit"}</button>{next && <button type="button" className="pbt is-p r" onClick={() => onMove(next[0])}>{next[0] === "paid" ? "They paid" : `Move to ${next[1]}`}</button>}</footer></div>

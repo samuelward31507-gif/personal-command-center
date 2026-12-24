@@ -9,7 +9,7 @@ import { Thread as Conversation, type Detail } from "./thread";
 import "./messages.css";
 
 type Tab = "needs" | "waiting" | "all";
-type Thread = { k: string; name: string; body: string | null; any_body: string; last_kind: string | null; channel: string; at: string; needs: boolean; draft: boolean; stopped: boolean; stage: string | null; needs_total: number };
+type Thread = { k: string; name: string; body: string | null; said?: string | null; any_body: string; last_kind: string | null; channel: string; at: string; needs: boolean; draft: boolean; stopped: boolean; stage: string | null; needs_total: number };
 
 const CHANNEL: Record<string, string> = { email: "Email", instagram: "Instagram", facebook: "Facebook", facebook_group: "Facebook group", tiktok: "TikTok", linkedin: "LinkedIn", text: "Text", other: "Other" };
 const ago = (iso: string) => {
@@ -24,7 +24,7 @@ export default function MessagesPage() {
   const [tab, setTab] = useState<Tab>("needs");
   const [q, setQ] = useState("");
   const [threads, setThreads] = useState<Thread[] | null>(null);
-  const [needs, setNeeds] = useState(0);
+  const [needs, setNeeds] = useState(0), [rest, setRest] = useState<Thread[]>([]);
   const [open, setOpen] = useState<string | null>(null);
   const [phoneOpen, setPhoneOpen] = useState(false);
   const [detail, setDetail] = useState<Detail | null>(null);
@@ -34,10 +34,11 @@ export default function MessagesPage() {
 
   const loadList = useCallback(async () => {
     try {
-      const j = await get<{ threads: Thread[] }>(`/api/bots/threads?tab=${tab}&q=${encodeURIComponent(q)}`);
-      setThreads(j.threads); setError("");
+      // Under the few who need him, everyone else who wrote back, so the page is never one line and a blank.
+      const [j, w] = await Promise.all([get<{ threads: Thread[] }>(`/api/bots/threads?tab=${tab}&q=${encodeURIComponent(q)}`), tab === "needs" && !q ? get<{ threads: Thread[] }>("/api/bots/threads?tab=waiting").catch(() => ({ threads: [] })) : { threads: [] as Thread[] }]);
+      setThreads(j.threads); setRest(w.threads); setError("");
       if (tab !== "waiting" && !q) setNeeds(j.threads[0]?.needs_total ?? 0);
-      setOpen(o => (o && j.threads.some(t => t.k === o)) ? o : j.threads[0]?.k ?? null);
+      setOpen(o => (o && [...j.threads, ...w.threads].some(t => t.k === o)) ? o : j.threads[0]?.k ?? w.threads[0]?.k ?? null);
     } catch (e) { setError(e instanceof Error ? e.message : "Couldn't load this."); setThreads(t => t ?? []); }
   }, [tab, q]);
   const loadThread = useCallback(async (key: string) => {
@@ -50,11 +51,14 @@ export default function MessagesPage() {
   useEffect(() => { const t = setInterval(() => { if (document.visibilityState === "visible") void loadList(); }, 30_000); return () => clearInterval(t); }, [loadList]);
   useEffect(() => { setDetail(null); if (open) void loadThread(open); else wanted.current = null; }, [open, loadThread]);
 
-  const current = threads?.find(t => t.k === open) ?? null;
+  const current = [...(threads ?? []), ...rest].find(t => t.k === open) ?? null;
   const after = async () => { setPhoneOpen(false); if (open) await loadThread(open); await loadList(); window.dispatchEvent(new Event("cinder:needs")); };
 
   const rows = useRows(threads !== null, tab), lead = detail?.lead ?? null, contact = detail?.contact ?? null, site = lead?.mockup_link || "";
   const opened = lead?.viewed_at ? ago(lead.viewed_at) : "";
+
+  const line = (t: Thread) => <button key={t.k} type="button" data-row className="prow is-msg mx-row" aria-current={t.k === open && !writing} onClick={() => { setWriting(false); setOpen(t.k); setPhoneOpen(true); }}>
+          <i className={t.needs ? "pdot" : ""} /><Th name={t.name} cover={t.k === open ? lead?.mockup_cover : null} /><b>{t.name}</b><time>{ago(t.at)}</time><span className="t">{t.stopped ? "Asked to stop" : <>{!t.needs && t.said ? t.said : <>{t.last_kind === "sent" ? "You: " : ""}{t.body ?? t.any_body}</>}</>}</span>{t.draft && <span className="k">Draft</span>}</button>;
 
   return <div className={"mx psp is-open" + (phoneOpen ? " is-read" : "")}>
     <section className="psp-l" aria-label="Conversations">
@@ -62,9 +66,9 @@ export default function MessagesPage() {
       <label className="pfind"><I n="find" /><input type="search" value={q} onChange={e => setQ(e.target.value)} placeholder="Find a business" aria-label="Find a business" /></label>
       {error && <p className="cs-err pin" role="alert">{error} <button type="button" onClick={() => void loadList()}>Try again</button></p>}
       <div className="pbody" ref={rows} aria-busy={threads === null}>
-        {threads?.map(t => <button key={t.k} type="button" data-row className="prow is-msg mx-row" aria-current={t.k === open && !writing} onClick={() => { setWriting(false); setOpen(t.k); setPhoneOpen(true); }}>
-          <i className={t.needs ? "pdot" : ""} /><Th name={t.name} cover={t.k === open ? lead?.mockup_cover : null} /><b>{t.name}</b><time>{ago(t.at)}</time><span className="t">{t.stopped ? "Asked to stop" : <>{t.last_kind === "sent" ? "You: " : ""}{t.body ?? t.any_body}</>}</span>{t.draft && <span className="k">Draft</span>}</button>)}
+        {threads?.map(line)}
         {threads?.length === 0 && !error && <p className="pin pnone">{q ? "Nobody by that name. Try fewer letters." : tab === "needs" ? "You're all caught up." : "Conversations show up once a bot sends or gets a message."}</p>}
+        {rest.length > 0 && <><h2 className="pgh">Waiting on them<span>{rest.length}</span></h2>{rest.map(line)}</>}
       </div>
     </section>
     <section className="psp-r" aria-label="Conversation"><div>{writing ? <NewMessage onClose={() => { setWriting(false); setPhoneOpen(false); }} onSent={async key => { setWriting(false); setQ(""); setOpen(key); setTab("all"); if (tab === "all") await loadList(); }} /> : current ? <>

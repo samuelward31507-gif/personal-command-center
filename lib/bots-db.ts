@@ -226,7 +226,7 @@ export async function listThreads(sql: Sql, owner: string, tab: "needs" | "waiti
     ), g AS (
       SELECT k, max(contact_id::text) AS contact_id, max(at) AS at, (array_agg(body ORDER BY at DESC) FILTER (WHERE kind <> 'draft'))[1] AS body, (array_agg(kind ORDER BY at DESC) FILTER (WHERE kind <> 'draft'))[1] AS last_kind,
         (array_agg(body ORDER BY at DESC))[1] AS any_body, (array_agg(channel ORDER BY at DESC))[1] AS channel, (array_agg(business ORDER BY at DESC) FILTER (WHERE business <> ''))[1] AS business, (array_agg(person_key ORDER BY at DESC))[1] AS person_key,
-        bool_or(kind = 'reply') AS replied, coalesce(bool_or(kind = 'stop'), false) AS stopped, coalesce(bool_or(status = 'waiting'), false) AS draft, coalesce(bool_or(status = 'stuck'), false) AS stuck,
+        (array_agg(body ORDER BY at DESC) FILTER (WHERE kind = 'reply'))[1] AS said, bool_or(kind = 'reply') AS replied, coalesce(bool_or(kind = 'stop'), false) AS stopped, coalesce(bool_or(status = 'waiting'), false) AS draft, coalesce(bool_or(status = 'stuck'), false) AS stuck,
         coalesce(max(at) FILTER (WHERE kind = 'reply' AND handled_at IS NULL) > coalesce(max(at) FILTER (WHERE kind = 'sent'), '-infinity'), false)
           AND NOT coalesce(bool_or(status IN ('approved', 'sending')), false) AS unanswered
       FROM items GROUP BY k

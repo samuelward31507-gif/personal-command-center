@@ -4,17 +4,19 @@
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { buildStack, type Job, type StackLead, type StackMeeting, type StackThread } from "@/lib/today-stack";
-import { localCover } from "../motion";
 import { Thread, type Detail } from "../messages/thread";
-import { I, Ring, Split, stageName, Th, useRows } from "../pro";
+import { Film, I, Ring, Split, stageName, Th, useRows } from "../pro";
 
 type Feed = { type: string; bot: string; title: string; note: string; at: string };
-type Data = { jobs: Job[]; threads: Record<string, StackThread & { channel: string; needs: boolean }>; leads: Record<string, StackLead & { website_price?: string | null }>; meetings: StackMeeting[]; feed: Feed[]; sent: number; replies: number };
+type Data = { jobs: Job[]; threads: Record<string, StackThread & { channel: string; needs: boolean }>; leads: Record<string, StackLead & { website_price?: string | null; mockup_video?: string }>; meetings: StackMeeting[]; feed: Feed[]; sent: number; replies: number };
 const get = async <T,>(url: string): Promise<T | null> => { try { const r = await fetch(url, { cache: "no-store" }); return r.ok ? await r.json() as T : null; } catch { return null; } };
 const day = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 const clock = (iso: string) => new Date(iso).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" });
 const tidy = (s: string) => /^[a-z0-9_]+$/i.test(s) && s.includes("_") ? (s.charAt(0).toUpperCase() + s.slice(1)).replace(/_/g, " ") : s;
 const short = (s: string) => s.replace(/ min ago$/, "m").replace(/ hr ago$/, "h").replace(/ days? ago$/, "d").replace("Just now", "now").replace(/^Today, /, "").replace(/^Quiet (\d+) days$/, "$1d");
+
+/** What a homepage is waiting on, in a few words. */
+const DO: Record<string, string> = { booked: "Start it", in_progress: "Finish and send it", sent: "Ask what they think", approved: "Send the agreement" };
 
 export function Today({ onReport }: { onReport: () => void }) {
   const [d, setD] = useState<Data | null>(null), [failed, setFailed] = useState(false), [open, setOpen] = useState<string | null>(null), [note, setNote] = useState("");
@@ -31,6 +33,7 @@ export function Today({ onReport }: { onReport: () => void }) {
   useEffect(() => { void load(); const t = setInterval(() => { if (document.visibilityState === "visible" && !(document.activeElement instanceof HTMLTextAreaElement)) void load(); }, 60_000); return () => clearInterval(t); }, [load]);
   // On a wide screen the first person is already open, so there's never an empty half.
   useEffect(() => { if (d && open === null && innerWidth > 1100 && d.jobs[0]) setOpen(d.jobs[0].key); }, [d]); // eslint-disable-line react-hooks/exhaustive-deps
+  const people = d?.jobs.filter(j => !d.leads[j.key]) ?? [], homes = d?.jobs.filter(j => d.leads[j.key]) ?? [];
   const ref = useRows(!!d), job = d?.jobs.find(j => j.key === open) ?? null, meet = d?.meetings.find(m => "m" + m.id === open) ?? null;
   const close = useCallback(() => setOpen(""), []);
   const done = async (say: string) => {
@@ -45,8 +48,10 @@ export function Today({ onReport }: { onReport: () => void }) {
       {d && <>
         <h2 className="pgh">Needs you<span>{d.jobs.length || ""}</span></h2>
         {d.jobs.length === 0 && <p className="pin pnone">Nobody&apos;s waiting on you. <Link href="/crm/call">Start calling</Link></p>}
-        {d.jobs.map(j => { const l = d.leads[j.key]; return <button key={j.key} type="button" data-row className="prow is-feed" aria-current={open === j.key} onClick={() => setOpen(j.key)}>
-          <i className="pdot" /><Th name={j.name} cover={j.cover} /><b>{j.name}</b><span className="k">{j.draft ? "Draft ready" : l ? stageName(l.stage) : "Reply"}</span><span className="t">{j.said || j.head}</span><time>{short(j.when)}</time></button>; })}
+        {people.map(j => <button key={j.key} type="button" data-row className="prow is-feed" aria-current={open === j.key} onClick={() => setOpen(j.key)}>
+          <i className="pdot" /><Th name={j.name} cover={j.cover} /><b>{j.name}</b><span className="k">{j.draft ? "Draft ready" : "Reply"}</span><span className="t">{j.said || j.head}</span><time>{short(j.when)}</time></button>)}
+        {homes.length > 0 && <div className="phomes">{homes.map(j => { const l = d.leads[j.key]; return <button key={j.key} type="button" data-row className="phome is-job" aria-current={open === j.key} onClick={() => setOpen(j.key)}>
+          {j.cover ? <Film cover={j.cover} video={l.mockup_video} /> : <span className="pfilm is-blank">{j.name.charAt(0)}</span>}<b>{j.name}</b><span><Ring stage={l.stage} />{DO[l.stage] ?? stageName(l.stage)}</span></button>; })}</div>}
         <h2 className="pgh">On the calendar<span>{d.meetings.length || ""}</span></h2>
         {d.meetings.length === 0 && <p className="pin pnone">Nothing booked today.</p>}
         {d.meetings.map(m => <button key={m.id} type="button" data-row className="prow is-feed" aria-current={open === "m" + m.id} onClick={() => setOpen("m" + m.id)}><i /><span className="pth is-ic"><I n={m.type === "call" || m.contactId ? "phone" : "cal"} /></span><b>{m.contactCompany || m.contactName || m.title}</b><span className="k" /><span className="t">{m.title}</span><time>{clock(m.startsAt)}</time></button>)}
@@ -71,7 +76,7 @@ function JobPanel({ job, d, onClose, onDone }: { job: Job; d: Data; onClose: () 
     <div className="phd"><button type="button" className="pib is-back" aria-label="Back" onClick={onClose}><I n="back" /></button><span className="cr">Today</span><b>{job.name}</b>{(l?.contact_id || (t && /^[0-9a-f-]{36}$/.test(t.k))) && <Link className="pbt r" href={`/crm?contact=${l?.contact_id ?? t!.k}`}>Full record</Link>}<button type="button" className="pib is-x" aria-label="Close" onClick={onClose}><I n="x" /></button></div>
     <div className="pbody">
       <div className="pdoc"><h2>{job.name}</h2><div className="ppr">{stage && <span><Ring stage={stage} />{stageName(stage)}</span>}{l?.website_price && <span><I n="money" />${Number(l.website_price).toLocaleString("en-US")}</span>}<span><I n="clock" />{job.when}</span></div>
-        {job.cover && <a className="pshot" href={link || undefined} target="_blank" rel="noreferrer"><img src={localCover(job.cover)} alt={`${job.name}'s homepage`} /><span><I n="link" />Homepage mockup</span></a>}
+        {job.cover && <a className="pshot" href={link || undefined} target="_blank" rel="noreferrer"><Film cover={job.cover} video={l?.mockup_video} alt={`${job.name}'s homepage`} play /><span><I n="link" />Homepage mockup</span></a>}
         {!t && <p className="pnote">{job.said}</p>}</div>
       {t && <Thread detail={t as unknown as Detail} thread={t} cover={job.cover} onDone={() => onDone("Sent to Grok")} />}
     </div>

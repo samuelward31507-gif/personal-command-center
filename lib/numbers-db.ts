@@ -57,8 +57,11 @@ export async function loadNumbers(sql: Sql, owner: string, days: number) {
         FROM public.website_lead_payments p JOIN public.website_leads l ON l.id = p.lead_id WHERE p.owner_id = ${owner} AND p.bounced_at IS NULL AND p.cleared_at >= date_trunc('year', now() AT TIME ZONE ${tz}) AT TIME ZONE ${tz} AND p.cleared_at <= now()
         UNION ALL SELECT r.id::text, coalesce(nullif(c.company, ''), r.title), '', r.amount::float, r.paid_at::timestamptz, NULL FROM public.revenue_entries r LEFT JOIN public.contacts c ON c.id = r.contact_id AND c.owner_id = r.owner_id
         WHERE r.owner_id = ${owner} AND r.status = 'paid' AND r.paid_at >= date_trunc('year', now() AT TIME ZONE ${tz})::date) x WHERE amount > 0 ORDER BY at LIMIT 400`,
+    // Every website deal started in the window, wherever it came from.
+    sql`SELECT count(*)::int AS wanted, count(*) FILTER (WHERE stage IN ('sent', 'approved', 'paid', 'live'))::int AS got, count(*) FILTER (WHERE stage IN ('approved', 'paid', 'live'))::int AS yes, count(*) FILTER (WHERE paid_at IS NOT NULL)::int AS paid
+      FROM public.website_leads WHERE owner_id = ${owner} AND created_at > now() - ${span}::interval`,
   ]) as Row[][];
-  const [people, steps, daily, periods, inboxes, decisions, runs, content, monthly, payments] = q;
+  const [people, steps, daily, periods, inboxes, decisions, runs, content, monthly, payments, deals] = q;
   const period = (cur: boolean) => { const r = periods.find(x => x.cur === cur) ?? {}; return { sent: n(r.sent), replies: n(r.replies), leads: n(r.leads), won: n(r.won), cash: n(r.cash), calls: n(r.calls), meetings: n(r.meetings) }; };
   const cut = (f: "step" | "hour" | "dow") => steps.filter(r => r.kind === "sent" && r[f] !== null).map(r => ({ at: n(r[f]), sent: n(r.n), replies: n(r.replies) })).sort((a, b) => a.at - b.at);
   const speed = steps.find(r => r.kind === "reply" && r.step === null && r.hour === null && r.dow === null);
@@ -70,7 +73,7 @@ export async function loadNumbers(sql: Sql, owner: string, days: number) {
     decisions: decisions.map(r => ({ job: String(r.job), auto: n(r.auto), approved: n(r.approved), edited: n(r.edited), skipped: n(r.skipped), streak: n(r.streak) })) as Decision[],
     runs: runs.map(r => ({ bot: String(r.bot), runs: n(r.runs), failed: n(r.failed), last: new Date(String(r.last)).toISOString() })),
     content: content.map(r => ({ platform: String(r.platform), posts: n(r.posts), views: n(r.views), comments: n(r.comments), leads: n(r.leads), measured: n(r.measured) })),
-    monthly: n(monthly[0]?.monthly),
+    monthly: n(monthly[0]?.monthly), deals: { wanted: n(deals[0]?.wanted), got: n(deals[0]?.got), yes: n(deals[0]?.yes), paid: n(deals[0]?.paid) },
     payments: payments.map(r => ({ id: String(r.id), name: String(r.name ?? ""), cover: String(r.cover ?? ""), amount: n(r.amount), at: new Date(String(r.at)).toISOString(), channel: r.channel ? String(r.channel) : null })),
   };
 }
