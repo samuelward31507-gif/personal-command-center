@@ -30,7 +30,7 @@ export const RULES = "# Cinder bot brief\n" +
   "1. Everything you send or see goes in with log_events: every email, DM, group post, reply, bounce and stop. Up to 200 at a time. Use a stable id for each one, such as the Gmail message id, so nothing is counted twice. Add niche (bakery, barbershop) and, on first messages, variant (a short label for that version, such as menu-photo). That's how Sam sees what works.\n" +
   "2. When someone replies, log it word for word first. The CRM makes their record if they're new. Then write the answer.\n" +
   "3. When someone says no or stop, log it as kind \"stop\". Cinder then blocks every future message to them.\n" +
-  "4. Every run, call get_outbox. Send each message exactly as written, then call confirm_sent. If it didn't go out, say ok false and why.\n" +
+  "4. Every run, call get_outbox. Send each message exactly as written, then call confirm_sent. Sam types some of these himself, so send them even when he's handling that person. If it didn't go out, say ok false and why.\n" +
   "5. If an account shows a warning, a CAPTCHA or \"Couldn't send\" twice, stop using it for the day and log a \"warning\". Never try to get around it.\n" +
   "6. Every cold email needs a real way to opt out and Cinder's mailing address.\n" +
   "\n" +

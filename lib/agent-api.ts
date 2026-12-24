@@ -425,7 +425,7 @@ export const TOOLS = [
   },
   {
     name: "get_voice", title: "How Sam changes your drafts",
-    description: "What you wrote next to what Sam sent instead, plus the ones he sent untouched and the ones he skipped. Read it before writing messages and copy how he actually writes. Never reuse a price or a fact from one person's message in another's.",
+    description: "Messages Sam typed himself (samWrote, the best guide to his voice), what you wrote next to what he sent instead, plus the ones he sent untouched and the ones he skipped. Read it before writing messages and copy how he actually writes. Never reuse a price or a fact from one person's message in another's.",
     inputSchema: { type: "object", properties: {} },
     annotations: { readOnlyHint: true },
   },
@@ -496,7 +496,7 @@ export const TOOLS = [
   },
   {
     name: "get_outbox", title: "Pick up messages cleared to send",
-    description: "Messages Sam approved, or that are on auto. Taking one marks it as yours, so nobody else sends it. Send each exactly as written, from the account you've been talking to them on, then call confirm_sent for every one.",
+    description: "Messages Sam approved, or that are on auto. Taking one marks it as yours, so nobody else sends it. When it says from: Sam wrote this himself, send it even if he's handling that person. Send each exactly as written, in the same conversation, from the account you've been talking to them on, then call confirm_sent for every one.",
     inputSchema: { type: "object", properties: { limit: { type: "integer", minimum: 1, maximum: 50, description: "Default 20" } } },
   },
   {

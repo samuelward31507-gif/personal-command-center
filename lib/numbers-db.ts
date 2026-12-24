@@ -41,7 +41,7 @@ export async function loadNumbers(sql: Sql, owner: string, days: number) {
         WHERE at > now() - ${span}::interval * 2 AND at <= now()) y GROUP BY cur`,
     sql`SELECT account, count(*) FILTER (WHERE kind = 'sent')::int AS sent, count(*) FILTER (WHERE kind = 'bounce')::int AS bounced FROM public.bot_events
       WHERE owner_id = ${owner} AND channel = 'email' AND account <> '' AND occurred_at > now() - ${span}::interval GROUP BY account HAVING count(*) FILTER (WHERE kind = 'sent') > 0 ORDER BY 2 DESC LIMIT 12`,
-    sql`WITH m AS (SELECT job, status, approved_by, body IS DISTINCT FROM original_body AS edited, decided_at, status IN ('approved', 'sending', 'sent') AS ok FROM public.bot_messages WHERE owner_id = ${owner} AND decided_at IS NOT NULL AND status <> 'replaced'),
+    sql`WITH m AS (SELECT job, status, approved_by, body IS DISTINCT FROM original_body AS edited, decided_at, status IN ('approved', 'sending', 'sent') AS ok FROM public.bot_messages WHERE owner_id = ${owner} AND decided_at IS NOT NULL AND status <> 'replaced' AND bot <> 'Sam'),
       o AS (SELECT job, row_number() OVER (PARTITION BY job ORDER BY decided_at DESC) AS r, ok AND NOT edited AS clean FROM m WHERE approved_by <> 'auto')
       SELECT job, count(*) FILTER (WHERE approved_by = 'auto' AND ok)::int AS auto, count(*) FILTER (WHERE approved_by = 'sam' AND ok)::int AS approved, count(*) FILTER (WHERE approved_by = 'sam' AND ok AND edited)::int AS edited, count(*) FILTER (WHERE status = 'skipped')::int AS skipped,
         coalesce((SELECT min(r) - 1 FROM o WHERE o.job = m.job AND NOT clean), (SELECT count(*) FROM o WHERE o.job = m.job))::int AS streak FROM m GROUP BY job`,

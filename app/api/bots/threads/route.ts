@@ -3,7 +3,7 @@ import { getAllowedSession } from "@/lib/auth/server";
 import { after } from "next/server";
 import { isUuid } from "@/lib/agent-api";
 import { wakeGrok } from "@/lib/agent-ping";
-import { decide, getThread, listThreads, markHandled } from "@/lib/bots-db";
+import { decide, getThread, listThreads, markHandled, write } from "@/lib/bots-db";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -36,7 +36,7 @@ export async function GET(request: Request) {
   } catch (e) { return fail(e); }
 }
 
-/** POST: Sam's decision on a draft (approve, skip, retry), or that a reply is dealt with (handled). */
+/** POST: Sam's decision on a draft (approve, skip, retry), that a reply is dealt with (handled), or a message he typed himself (write). */
 export async function POST(request: Request) {
   const o = await owner();
   if (!o) return json({ error: "Unauthorized." }, 401);
@@ -44,6 +44,11 @@ export async function POST(request: Request) {
   try {
     const sql = neon(process.env.DATABASE_URL!);
     if (b?.action === "handled" && b.key) { await markHandled(sql, o, b.key.slice(0, 220)); return json({ ok: true }); }
+    if (b?.action === "write" && b.key && typeof b.body === "string") {
+      const r = await write(sql, o, b.key.slice(0, 220), b.body);
+      if (r.ok) after(() => wakeGrok("message_approved", "", o));
+      return json(r, r.ok ? 200 : 409);
+    }
     if ((b?.action === "approve" || b?.action === "skip" || b?.action === "retry") && isUuid(b.id)) {
       const r = await decide(sql, o, b.id, b.action, typeof b.body === "string" ? b.body : undefined);
       if (r.ok && b.action !== "skip") after(() => wakeGrok("message_approved", "", o));

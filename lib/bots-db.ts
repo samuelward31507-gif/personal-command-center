@@ -115,6 +115,31 @@ export async function decide(sql: Sql, owner: string, id: string, action: "appro
   return r.length ? { ok: true } : { ok: false, error: "That one was already handled." };
 }
 
+/** Something Sam typed himself. It goes to whoever this conversation is with, on the channel they last wrote on, and Grok sends it word for word.
+ *  Only a stop or the main switch blocks it: holds and job settings are rules for bots, not for him. */
+export async function write(sql: Sql, owner: string, key: string, body: string): Promise<{ ok: boolean; error?: string }> {
+  const text = body.trim().slice(0, 4000);
+  if (!text) return { ok: false, error: "The message is empty." };
+  const bad = copyProblem(text); if (bad) return { ok: false, error: bad };
+  const [t] = rows(await sql`SELECT channel, person_key, contact_id, business, url FROM (
+      SELECT CASE WHEN channel = 'facebook_group' THEN 'facebook' ELSE channel END AS channel, person_key, contact_id, business, url, occurred_at AS at, (kind = 'reply')::int AS theirs FROM public.bot_events WHERE owner_id = ${owner} AND person_key <> '' AND kind IN ('sent', 'reply') AND coalesce(contact_id::text, person_key) = ${key}
+      UNION ALL SELECT channel, person_key, contact_id, business, url, created_at, 0 FROM public.bot_messages WHERE owner_id = ${owner} AND coalesce(contact_id::text, person_key) = ${key}
+    ) x ORDER BY theirs DESC, at DESC LIMIT 1`);
+  if (!t) return { ok: false, error: "There's no conversation here to answer." };
+  const pk = String(t.person_key), contactId = t.contact_id ? String(t.contact_id) : null;
+  const [u] = t.url ? [t] : rows(await sql`SELECT url FROM public.bot_events WHERE owner_id = ${owner} AND person_key = ${pk} AND url <> '' ORDER BY occurred_at DESC LIMIT 1`);
+  if (await paused(sql, owner)) return { ok: false, error: "You stopped all sending. Turn it back on in Bots first." };
+  if (await isStopped(sql, owner, { personKey: pk, contactId, email: pk.startsWith("e:") ? pk.slice(2) : "" })) return { ok: false, error: "They asked not to be contacted." };
+  const same = rows(await sql`SELECT 1 FROM public.bot_messages WHERE owner_id = ${owner} AND person_key = ${pk} AND body = ${text} AND status IN ('approved', 'sending') LIMIT 1`);
+  if (same.length) return { ok: true }; // a double tap
+  const [s] = t.channel === "email" ? rows(await sql`SELECT subject FROM public.bot_messages WHERE owner_id = ${owner} AND person_key = ${pk} AND subject <> '' ORDER BY created_at DESC LIMIT 1`) : [];
+  const about = String(s?.subject || t.business || "your website").replace(/^(re:\s*)+/i, ""), subject = t.channel === "email" ? `Re: ${about}` : "";
+  await sql`UPDATE public.bot_messages SET status = 'replaced', updated_at = now() WHERE owner_id = ${owner} AND person_key = ${pk} AND status IN ('waiting', 'approved') AND bot <> 'Sam'`;
+  await sql`INSERT INTO public.bot_messages (owner_id, bot, job, channel, business, person_key, contact_id, subject, body, original_body, reason, url, status, approved_by, decided_at)
+    VALUES (${owner}, 'Sam', 'reply', ${t.channel}, ${t.business}, ${pk}, ${contactId}::uuid, ${subject}, ${text}, ${text}, 'Sam wrote this himself', ${u?.url ?? ""}, 'approved', 'sam', now())`;
+  return { ok: true };
+}
+
 /** Channels resting after a warning in the last 24 hours, and inboxes bouncing too much to keep using. */
 export async function getHealth(sql: Sql, owner: string): Promise<{ channels: string[]; accounts: { account: string; why: string }[] }> {
   const [w, a] = await Promise.all([
@@ -134,13 +159,13 @@ export async function claimOutbox(sql: Sql, owner: string, limit: number) {
   const off = Object.keys(modes).filter(k => modes[k] === "off"), notAuto = Object.keys(modes).filter(k => modes[k] !== "auto");
   const { channels: resting } = await getHealth(sql, owner);
   const got = rows(await sql`UPDATE public.bot_messages m SET status = 'sending', claimed_at = now(), updated_at = now()
-    WHERE m.id IN (SELECT id FROM public.bot_messages WHERE owner_id = ${owner} AND status = 'approved' AND NOT (channel = ANY (${resting}::text[])) AND NOT (job = ANY (${off}::text[]))
+    WHERE m.id IN (SELECT id FROM public.bot_messages WHERE owner_id = ${owner} AND status = 'approved' AND NOT (channel = ANY (${resting}::text[])) AND (bot = 'Sam' OR NOT (job = ANY (${off}::text[])))
         AND NOT (approved_by = 'auto' AND job = ANY (${notAuto}::text[]))
         AND NOT EXISTS (SELECT 1 FROM public.bot_events e WHERE e.owner_id = ${owner} AND e.kind = 'stop' AND e.person_key = bot_messages.person_key)
         AND NOT EXISTS (SELECT 1 FROM public.contact_suppressions s WHERE s.owner_id = ${owner} AND ((bot_messages.contact_id IS NOT NULL AND s.contact_id = bot_messages.contact_id) OR 'e:' || coalesce(s.email_normalized, '') = bot_messages.person_key))
       ORDER BY CASE WHEN job = 'reply' THEN 0 ELSE 1 END, decided_at LIMIT ${limit} FOR UPDATE SKIP LOCKED)
-    RETURNING m.id, m.job, m.channel, m.business, m.person_key, m.subject, m.body, m.url`);
-  return got.map(r => ({ id: String(r.id), job: String(r.job), channel: String(r.channel), business: String(r.business), to: String(r.person_key).replace(/^[a-z_]+:/, ""), subject: String(r.subject), text: String(r.body), url: String(r.url) }));
+    RETURNING m.id, m.bot, m.job, m.channel, m.business, m.person_key, m.subject, m.body, m.url`);
+  return got.map(r => ({ id: String(r.id), job: String(r.job), channel: String(r.channel), business: String(r.business), to: String(r.person_key).replace(/^[a-z_]+:/, ""), subject: String(r.subject), text: String(r.body), url: String(r.url), ...(r.bot === "Sam" ? { from: "Sam wrote this himself" } : {}) }));
 }
 
 /** Grok confirms a send (or that it failed). A send is also logged as an event, so the thread and the counts match. */

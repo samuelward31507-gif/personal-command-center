@@ -62,10 +62,11 @@ export async function peopleContext(sql: Sql, owner: string, ids: string[]): Pro
 export async function voice(sql: Sql, owner: string) {
   const [changed, kept, skipped] = await Promise.all([
     sql`SELECT job, channel, original_body, body FROM public.bot_messages WHERE owner_id = ${owner} AND approved_by = 'sam' AND body <> original_body ORDER BY decided_at DESC LIMIT 20`,
-    sql`SELECT job, channel, body FROM public.bot_messages WHERE owner_id = ${owner} AND approved_by = 'sam' AND body = original_body ORDER BY decided_at DESC LIMIT 10`,
+    sql`SELECT job, channel, body FROM public.bot_messages WHERE owner_id = ${owner} AND approved_by = 'sam' AND body = original_body AND bot <> 'Sam' ORDER BY decided_at DESC LIMIT 10`,
     sql`SELECT job, channel, body FROM public.bot_messages WHERE owner_id = ${owner} AND status = 'skipped' AND approved_by = '' AND NOT EXISTS (SELECT 1 FROM public.bot_events e WHERE e.owner_id = bot_messages.owner_id AND e.kind = 'stop' AND e.person_key = bot_messages.person_key) ORDER BY decided_at DESC LIMIT 10`,
   ]);
-  return { changed: rows(changed).map(r => ({ job: r.job, channel: r.channel, youWrote: r.original_body, samSent: r.body })), sentAsWritten: rows(kept).map(r => ({ job: r.job, channel: r.channel, text: r.body })), skipped: rows(skipped).map(r => ({ job: r.job, channel: r.channel, text: r.body })) };
+  const own = rows(await sql`SELECT channel, body FROM public.bot_messages WHERE owner_id = ${owner} AND bot = 'Sam' ORDER BY decided_at DESC LIMIT 20`);
+  return { samWrote: own.map(r => ({ channel: r.channel, text: r.body })), changed: rows(changed).map(r => ({ job: r.job, channel: r.channel, youWrote: r.original_body, samSent: r.body })), sentAsWritten: rows(kept).map(r => ({ job: r.job, channel: r.channel, text: r.body })), skipped: rows(skipped).map(r => ({ job: r.job, channel: r.channel, text: r.body })) };
 }
 
 export async function signal(sql: Sql, owner: string, direction: "wake" | "check_in", event: string, ok = true, detail = "") {
