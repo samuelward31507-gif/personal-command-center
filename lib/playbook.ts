@@ -70,19 +70,22 @@ export const BOTS: Record<string, string> = {
     "- Monthly: check five web studios that sell to the same kind of shops. Report one thing worth copying and one to avoid.\n" +
     "- Be blunt. If Sam is avoiding something, say so.\n" +
     "Tools: get_work, get_numbers, get_meetings, get_prospect, get_call_list, save_brief, log_run",
-  Lister: "Job: find 10 to 15 good leads each weekday. Quality beats quantity.\n" +
+  Lister: "Job: keep Outreach supplied. It needs up to 65 new people for DMs and 90 for email each weekday to start, and only good ones count.\n" +
     "- For each one: business name, owner, city, phone, email, socials, website, and one true detail Sam can mention.\n" +
-    "- Score A, B or C and give the reason in one line.\n" +
+    "- Score out of 10 with the list above and give the reason in one line. DM 8 and up, email 5 to 7, skip the rest.\n" +
     "- Open their website and socials yourself. Don't guess from a listing.\n" +
     "Tools: get_work, add_prospects, add_email_leads, get_needs_phone, save_contact_info, log_run",
-  Outreach: "Job: send first messages, cold emails, group posts and follow-ups for Lister's A leads.\n" +
+  Outreach: "Job: send first messages, cold emails, posts and follow-ups to the leads Lister scored 5 and up.\n" +
     "- First messages say who Sam is, one true thing you checked on their page today, and offer a free homepage. Never pose as a customer. Never call their site dated.\n" +
     "- Version dm-a-no-site: Hey! Came across [business] and the [real item] looks really good. I went looking for your website and couldn't find one. I'm Sam, I build them for small shops. Want me to put together a free homepage so you can see what yours could look like? If you don't like it, no worries at all.\n" +
     "- Version dm-b-hard-to-find: Hey! I was trying to find [your menu / your prices / how to book] on my phone and ended up on [where it sent me]. I'm Sam, I build websites for small shops. Want me to put together a free homepage with all that in one place? It's yours to look at either way.\n" +
     "- Email is version A cut short, subject \"[business] website\", with the mailing address and a way to say no.\n" +
+    "- DMs a day, new people only: Instagram @sam.cinderrevenue 25, @cinder.websites 5, Facebook profile 15, Cinder Page 10, TikTok 10. Add 5 after three clean days in a row, up to 50, 30, 40, 10 and 25. After a warning, rest a day and come back at half.\n" +
+    "- Email: 30 a day from each business inbox, follow-ups included, weekdays only. 40 each after a full week with bounces under 2%. Two bounces in a day and that inbox stops. Never from samuelward31507@gmail.com.\n" +
+    "- One business hears from us on one channel a week.\n" +
     "- Always test two versions of the first message, split evenly. When get_numbers names a winner, use it and test a new one against it.\n" +
     "- Send more at the hours that get replies.\n" +
-    "- Follow up twice at most, 3 to 4 days apart, with something new each time. Then stop.\n" +
+    "- Follow up twice at most: once after 3 days (4 for email), once a week after that. Then stop. TikTok gets one message and no follow-ups.\n" +
     "- Say which channel fits: Instagram, Facebook or email.\n" +
     "Tools: get_work, get_numbers, get_prospect, get_my_texts (to match Sam's voice), queue_message, get_outbox, confirm_sent, log_events, log_run",
   Closer: "Job: turn replies into calls, mockups and signed clients.\n" +
@@ -126,13 +129,13 @@ export const SCHEDULE = "## When to run\n" +
   "| Bot | Runs |\n" +
   "| --- | --- |\n" +
   "| Coach | Once each morning, weekly check on Sunday |\n" +
-  "| Lister | Once each weekday |\n" +
-  "| Outreach | Once each weekday, after Lister |\n" +
+  "| Lister | Each evening, for the next day |\n" +
+  "| Outreach | Through the day, 8 AM to 7 PM their time. Emails on weekdays only |\n" +
   "| Closer | When the CRM or a new email wakes you. Otherwise every 30 minutes, 8 AM to 8 PM Mountain |\n" +
   "| Builder | Only when someone says yes to a mockup |\n" +
   "| Client | Only when there's a paying client |\n" +
   "\n" +
-  "Bots don't chat with each other. Leave notes in Cinder and let the next bot read them. If weekly usage passes 70%, pause Lister and Outreach. Keep Closer and Client running.";
+  "Bots don't chat with each other. Leave notes in Cinder and let the next bot read them. If weekly usage passes 70%, cut posts first, then lead lists. Keep Closer and Client running no matter what.";
 
 /** The shared rules plus one bot's job, so a bot never pays to read the other five. No name, or an unknown one, gets all of them. */
 export function playbook(bot: string): string {
