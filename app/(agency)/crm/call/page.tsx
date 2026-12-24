@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
+import { Ring, stageName, Th } from "../pro";
 import { CALL_MODE_GROUPS, CONVERSATIONS, OUTCOME_LABELS, ATTEMPT_LIMIT, type CallOutcome } from "@/lib/call-outcomes";
 import { buildDraft, contactFirstName, INFO_EMAIL_STYLES } from "@/lib/call-drafts";
 import { localCallInfo } from "@/lib/local-time";
@@ -431,8 +432,8 @@ export default function CallModePage() {
   </div>;
 
   if (!contact) return <div className="ck ck-none" ref={root}>
-    {listOpen ? list : <><h1 className="dx">That&apos;s the whole list</h1><p>{logged.length ? `${logged.length} call${logged.length === 1 ? "" : "s"} logged. ` : ""}Add more people, or research the ones you have so tomorrow starts full.</p>
-      <div className="ck-acts"><button type="button" className="tk-btn" onClick={addMore}>Add 20 more</button><Link href="/crm/leads">Find new leads</Link><Link href="/crm">Open contacts</Link><button type="button" onClick={() => setListOpen(true)}>Find someone</button></div></>}
+    {listOpen ? list : <><div className="ck-over"><h1 className="dx">You&apos;re through the list</h1><p>{logged.length ? `${logged.length} call${logged.length === 1 ? "" : "s"} logged. ` : ""}The people below already wrote back, so they know who you are.</p>
+      <div className="ck-acts"><button type="button" className="tk-btn" onClick={addMore}>Add 20 more</button><Link href="/crm/leads">Find new leads</Link><Link href="/crm/practice">Practice a call</Link><button type="button" onClick={() => setListOpen(true)}>Find someone</button></div></div><Warm /></>}
     {after}{score}
   </div>;
 
@@ -575,4 +576,13 @@ function ScoutBrief({ content, updatedAt }: { content: string; updatedAt: string
     {part("Not verified") && <div className="ck-col"><h3>Not verified</h3>{list(part("Not verified"))}</div>}
     <p>Researched by Grok, {when}. Check before you quote it.</p>
   </div>;
+}
+
+/** Everyone who wrote back, for when the call list is done. Nobody here is a stranger. */
+type WarmRow = { k: string; name: string; said?: string | null; any_body: string; at: string; stage: string | null; stopped: boolean };
+function Warm() {
+  const [list, setList] = useState<WarmRow[] | null>(null);
+  useEffect(() => { void Promise.all(["needs", "waiting"].map(t => fetch(`/api/bots/threads?tab=${t}`, { cache: "no-store" }).then(r => r.ok ? r.json() as Promise<{ threads: WarmRow[] }> : null).catch(() => null))).then(r => { const seen = new Set<string>(); setList(r.flatMap(x => x?.threads ?? []).filter(t => /^[0-9a-f-]{36}$/.test(t.k) && !t.stopped && t.said && !seen.has(t.k) && seen.add(t.k)).slice(0, 14)); }); }, []);
+  if (!list) return <div className="ck-warm" aria-busy="true" />;
+  return <div className="ck-warm">{list.length ? <><h2>They wrote back<span>{list.length}</span></h2>{list.map(t => <Link key={t.k} className="prow is-warm" href={`/crm/client/${t.k}`}><Th name={t.name} /><b>{t.name}</b><span className="t">{t.said}</span>{t.stage && <span className="s"><Ring stage={t.stage} />{stageName(t.stage)}</span>}</Link>)}</> : <p className="pnone">Nobody has written back yet. They show up here as soon as they do.</p>}</div>;
 }

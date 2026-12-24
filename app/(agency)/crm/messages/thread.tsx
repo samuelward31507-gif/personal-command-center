@@ -7,8 +7,8 @@ import { I, Th } from "../pro";
 
 export type Ev = { id: string; kind: string; channel: string; account: string; body: string; url: string; at: string };
 export type Msg = { id: string; bot: string; job: string; channel: string; subject: string; body: string; reason: string; url: string; status: string; stuck: boolean; at: string };
-export type Lead = { stage: string; mockup_link: string; mockup_cover: string; website_price: string | null; source: string; viewed_at: string | null };
-export type Contact = { id: string; phone: string | null; email: string | null; website: string | null; location: string | null };
+export type Lead = { stage: string; mockup_link: string; mockup_cover: string; mockup_video?: string; stage_changed_at?: string; company?: string; name?: string; id?: string; notes?: string; website_price: string | null; source: string; viewed_at: string | null };
+export type Contact = { id: string; company?: string | null; first_name?: string | null; last_name?: string | null; phone: string | null; email: string | null; website: string | null; location: string | null };
 export type Detail = { events: Ev[]; messages: Msg[]; lead: Lead | null; contact: Contact | null };
 
 const stamp = (iso: string) => { const d = new Date(iso), t = new Date(), time = d.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" }); return d.toDateString() === t.toDateString() ? time : d.toLocaleDateString("en-US", { month: "short", day: "numeric" }) + ", " + time; };

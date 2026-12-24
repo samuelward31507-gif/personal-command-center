@@ -28,7 +28,7 @@ export async function GET(request: Request) {
       return json({ threads });
     }
     const t = await getThread(sql, o, key);
-    const [lead] = isUuid(key) ? await sql`SELECT w.id, w.stage, w.mockup_link, w.mockup_cover, w.website_price, w.source, w.notes,
+    const [lead] = isUuid(key) ? await sql`SELECT w.id, w.stage, w.mockup_link, w.mockup_cover, w.mockup_video, w.stage_changed_at, w.company, w.name, w.website_price, w.source, w.notes,
         (SELECT max(l.viewed_at) FROM public.website_lead_links l WHERE l.owner_id = w.owner_id AND l.lead_id = w.id) AS viewed_at
       FROM public.website_leads w WHERE w.owner_id = ${o} AND w.contact_id = ${key}::uuid ORDER BY w.updated_at DESC LIMIT 1` : [];
     const [contact] = isUuid(key) ? await sql`SELECT id, company, first_name, last_name, phone, email, website, location FROM public.contacts WHERE owner_id = ${o} AND id = ${key}::uuid` : [];

@@ -252,6 +252,17 @@ export async function markHandled(sql: Sql, owner: string, key: string) {
   await sql`UPDATE public.bot_events SET handled_at = now() WHERE owner_id = ${owner} AND kind = 'reply' AND handled_at IS NULL AND coalesce(contact_id::text, person_key) = ${key}`;
 }
 
+/** One day, mark by mark: everything that went out or came in, and every report a bot made. Mountain time. */
+export async function botDay(sql: Sql, owner: string, day: string) {
+  const [marks, runs] = await Promise.all([
+    sql`SELECT kind, channel, business, coalesce(contact_id::text, person_key) AS k, left(body, 160) AS body, occurred_at AS at, (extract(epoch FROM (occurred_at AT TIME ZONE 'America/Denver') - ${day}::date) / 60)::int AS min FROM public.bot_events
+      WHERE owner_id = ${owner} AND kind IN ('sent', 'reply', 'post', 'warning', 'bounce', 'stop') AND (occurred_at AT TIME ZONE 'America/Denver')::date = ${day}::date ORDER BY occurred_at LIMIT 1500`,
+    sql`SELECT regexp_replace(agent_name, '^Grok:\\s*', '') AS bot, status, task_title AS title, summary AS note, created_at AS at, (extract(epoch FROM (created_at AT TIME ZONE 'America/Denver') - ${day}::date) / 60)::int AS min FROM public.agent_runs
+      WHERE owner_id = ${owner} AND agent_name LIKE 'Grok:%' AND (created_at AT TIME ZONE 'America/Denver')::date = ${day}::date ORDER BY created_at LIMIT 200`,
+  ]);
+  return { marks: rows(marks), runs: rows(runs) };
+}
+
 /** The numbers and feed on the Bots page, for the last seven days in Sam's time zone. */
 export async function botStats(sql: Sql, owner: string) {
   const [days, accounts, feed, health] = await Promise.all([

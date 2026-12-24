@@ -8,14 +8,14 @@ import { Flip, gsap, still } from "../motion";
 import { Film, I, Ring, Split, stageName, Th, useRows } from "../pro";
 import { MockupViewer, useMockups, type Mockup } from "./mockup-cards";
 
-const COLS = [["booked", "Wants a mockup"], ["in_progress", "In design"], ["sent", "Mockup sent"], ["approved", "Said yes"], ["paid", "Paid"]] as const;
+export const COLS = [["booked", "Wants a mockup"], ["in_progress", "In design"], ["sent", "Mockup sent"], ["approved", "Said yes"], ["paid", "Paid"]] as const;
 const SOURCE: Record<string, string> = { referral: "Referral", website: "Your website", cold_call: "Cold call", other: "" };
 const usd = (n: number) => "$" + Math.round(n).toLocaleString("en-US");
 const price = (m: Mockup) => Number(m.stage === "paid" || m.stage === "live" ? m.received || m.website_price : m.website_price) || 0;
-const nameOf = (m: Mockup) => m.company || m.name;
+const nameOf = (m: Pick<Mockup, "company" | "name">) => m.company || m.name;
 const colOf = (s: string) => (s === "live" ? "paid" : s);
-const age = (iso?: string) => { const d = iso ? Math.max(0, Math.floor((Date.now() - Date.parse(iso)) / 86400000)) : 0; return d === 0 ? "Today" : d === 1 ? "1 day" : `${d} days`; };
-const NEXT: Record<string, string> = { booked: "Collect photos and info", in_progress: "Finish the homepage", sent: "Ask what they think", approved: "Get the agreement signed", paid: "Launch it", live: "Keep it running" };
+export const age = (iso?: string) => { const d = iso ? Math.max(0, Math.floor((Date.now() - Date.parse(iso)) / 86400000)) : 0; return d === 0 ? "Today" : d === 1 ? "1 day" : `${d} days`; };
+export const NEXT: Record<string, string> = { booked: "Collect photos and info", in_progress: "Finish the homepage", sent: "Ask what they think", approved: "Get the agreement signed", paid: "Launch it", live: "Keep it running" };
 
 export function WebsiteBoard({ onAutomations }: { onAutomations: () => void }) {
   const mw = useMockups(m => m.stage !== "lost"), [open, setOpen] = useState<string | null>(null), [mode, setMode] = useState<"board" | "table">("board"), [edit, setEdit] = useState<string | null>(null), [pay, setPay] = useState<Mockup | null>(null), [won, setWon] = useState(""), [over, setOver] = useState<string | null>(null);
@@ -79,7 +79,7 @@ const from = (m: Mockup) => m.partner_name ? `Referred by ${m.partner_name}` : S
 function Client({ m, onClose, onEdit, onMove }: { m: Mockup; onClose: () => void; onEdit: () => void; onMove: (stage: string) => void }) {
   const name = nameOf(m), link = cleanLink(m.mockup_link) || "", [copied, setCopied] = useState(false), i = COLS.findIndex(([k]) => k === colOf(m.stage)), next = i >= 0 && i < COLS.length - 1 ? COLS[i + 1] : null;
   return <>
-    <div className="phd"><button type="button" className="pib is-back" aria-label="Back" onClick={onClose}><I n="back" /></button><span className="cr">Deals</span><b>{name}</b>{m.contact_id && <Link className="pbt r" href={`/crm?contact=${m.contact_id}`}>Full record</Link>}<button type="button" className={"pib is-x" + (m.contact_id ? "" : " r")} aria-label="Close" onClick={onClose}><I n="x" /></button></div>
+    <div className="phd"><button type="button" className="pib is-back" aria-label="Back" onClick={onClose}><I n="back" /></button><span className="cr">Deals</span><b>{name}</b>{m.contact_id && <Link className="pbt r" href={`/crm/client/${m.contact_id}`}>Open page</Link>}<button type="button" className={"pib is-x" + (m.contact_id ? "" : " r")} aria-label="Close" onClick={onClose}><I n="x" /></button></div>
     <div className="pbody"><div className="pdoc"><h2>{name}</h2>
       <div className="ppr"><span><Ring stage={m.stage} />{stageName(m.stage)}</span><span><I n="money" />{price(m) ? usd(price(m)) : "No price yet"}</span><span><I n="clock" />{age(m.stage_changed_at)}</span>{m.company && m.name && m.name !== m.company && <span><I n="people" />{m.name}</span>}{from(m) && <span><I n="share" />{from(m)}</span>}</div>
       {m.mockup_cover && <a className="pshot" href={link || undefined} target="_blank" rel="noreferrer"><Film cover={m.mockup_cover} video={m.mockup_video} alt={`${name}'s homepage`} play /><span><I n="link" />Homepage mockup</span></a>}
@@ -89,7 +89,7 @@ function Client({ m, onClose, onEdit, onMove }: { m: Mockup; onClose: () => void
   </>;
 }
 
-function Payment({ m, onClose, save, error }: { m: Mockup; onClose: () => void; save: (amount: number) => Promise<boolean>; error: string }) {
+export function Payment({ m, onClose, save, error }: { m: Pick<Mockup, "company" | "name" | "website_price">; onClose: () => void; save: (amount: number) => Promise<boolean>; error: string }) {
   const [v, setV] = useState(m.website_price ? String(Number(m.website_price)) : ""), [busy, setBusy] = useState(false), [bad, setBad] = useState("");
   useEffect(() => { const k = (e: KeyboardEvent) => { if (e.key === "Escape") { e.stopImmediatePropagation(); onClose(); } }; window.addEventListener("keydown", k, true); return () => window.removeEventListener("keydown", k, true); }, [onClose]);
   const n = Number(v.replace(/[$,\s]/g, ""));

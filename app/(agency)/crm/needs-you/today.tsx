@@ -73,7 +73,7 @@ function JobPanel({ job, d, onClose, onDone }: { job: Job; d: Data; onClose: () 
     await onDone(m.do === "sent" ? "Marked as sent" : "Done");
   };
   return <>
-    <div className="phd"><button type="button" className="pib is-back" aria-label="Back" onClick={onClose}><I n="back" /></button><span className="cr">Today</span><b>{job.name}</b>{(l?.contact_id || (t && /^[0-9a-f-]{36}$/.test(t.k))) && <Link className="pbt r" href={`/crm?contact=${l?.contact_id ?? t!.k}`}>Full record</Link>}<button type="button" className="pib is-x" aria-label="Close" onClick={onClose}><I n="x" /></button></div>
+    <div className="phd"><button type="button" className="pib is-back" aria-label="Back" onClick={onClose}><I n="back" /></button><span className="cr">Today</span><b>{job.name}</b>{(l?.contact_id || (t && /^[0-9a-f-]{36}$/.test(t.k))) && <Link className="pbt r" href={`/crm/client/${l?.contact_id ?? t!.k}`}>Open page</Link>}<button type="button" className="pib is-x" aria-label="Close" onClick={onClose}><I n="x" /></button></div>
     <div className="pbody">
       <div className="pdoc"><h2>{job.name}</h2><div className="ppr">{stage && <span><Ring stage={stage} />{stageName(stage)}</span>}{l?.website_price && <span><I n="money" />${Number(l.website_price).toLocaleString("en-US")}</span>}<span><I n="clock" />{job.when}</span></div>
         {job.cover && <a className="pshot" href={link || undefined} target="_blank" rel="noreferrer"><Film cover={job.cover} video={l?.mockup_video} alt={`${job.name}'s homepage`} play /><span><I n="link" />Homepage mockup</span></a>}
@@ -85,7 +85,7 @@ function JobPanel({ job, d, onClose, onDone }: { job: Job; d: Data; onClose: () 
 }
 
 function Meeting({ m, onClose }: { m: StackMeeting; onClose: () => void }) {
-  const who = m.contactCompany || m.contactName || m.title, href = m.dealId ? `/crm/deals/${m.dealId}` : m.contactId ? `/crm?contact=${m.contactId}` : "/crm/calendar";
+  const who = m.contactCompany || m.contactName || m.title, href = m.dealId ? `/crm/deals/${m.dealId}` : m.contactId ? `/crm/client/${m.contactId}` : "/crm/calendar";
   return <><div className="phd"><button type="button" className="pib is-back" aria-label="Back" onClick={onClose}><I n="back" /></button><span className="cr">Calendar</span><b>{who}</b><button type="button" className="pib is-x r" aria-label="Close" onClick={onClose}><I n="x" /></button></div>
     <div className="pbody"><div className="pdoc"><h2>{who}</h2><div className="ppr"><span><I n="clock" />{clock(m.startsAt)}</span>{m.contactName && m.contactName !== who && <span><I n="people" />{m.contactName}</span>}</div><p className="pnote">{m.title}</p></div></div>
     <div className="pcomp"><footer><Link className="pbt" href="/crm/calendar">Open calendar</Link><Link className="pbt is-p r" href={href}>{m.contactId || m.dealId ? "Open their record" : "Open"}</Link></footer></div></>;

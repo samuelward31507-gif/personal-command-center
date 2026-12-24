@@ -8,15 +8,15 @@ const SAY = { open: "Waiting for Grok", working: "Working on it", done: "Done", 
 const post = (url: string, body: unknown) => fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) }).catch(() => null);
 
 /** Sam's side of the link: hand Grok a job, take people off its list, see which messages work, stop everything. */
-export function GrokDesk() {
+export function GrokDesk({ part }: { part: "ask" | "rules" }) {
   const [desk, setDesk] = useState<Desk | null>(null), [guard, setGuard] = useState<Guard | null>(null);
   const [ask, setAsk] = useState(""), [mine, setMine] = useState(""), [busy, setBusy] = useState(false), [error, setError] = useState("");
   const load = useCallback(async () => {
-    const [a, b] = await Promise.all(["/api/bots/jobs", "/api/bots/holds"].map(u => fetch(u, { cache: "no-store" }).then(r => (r.ok ? r.json() : null)).catch(() => null)));
+    const [a, b] = await Promise.all([part === "ask" ? "/api/bots/jobs" : "", part === "rules" ? "/api/bots/holds" : ""].map(u => !u ? null : fetch(u, { cache: "no-store" }).then(r => (r.ok ? r.json() : null)).catch(() => null)));
     if (a) setDesk(a);
     if (b) setGuard(b);
-    if (!a || !b) setError("Couldn't load your Grok jobs. Refresh to try again.");
-  }, []);
+    if (!a && !b) setError("Couldn't load your Grok jobs. Refresh to try again.");
+  }, [part]);
   // eslint-disable-next-line react-hooks/set-state-in-effect -- loads from the server
   useEffect(() => { void load(); const t = setInterval(() => { if (document.visibilityState === "visible") void load(); }, 20_000); return () => clearInterval(t); }, [load]);
   const act = async (url: string, body: unknown) => {
@@ -27,10 +27,10 @@ export function GrokDesk() {
     await load(); return true;
   };
   const stop = () => { if (!guard) return; if (!guard.stopped && !window.confirm("Stop every automatic send, from Grok and the CRM? Nothing goes out until you turn it back on.")) return; void act("/api/sequences", { key: "all", enabled: guard.stopped }); };
-  return <section className="gk" aria-label="Grok">
-    <form className="gk-ask" onSubmit={async e => { e.preventDefault(); if (ask.trim() && await act("/api/bots/jobs", { ask })) setAsk(""); }}>
+  return <section className={"gk is-" + part} aria-label={part === "ask" ? "Give Grok a job" : "Your rules"}>
+    {part === "ask" && <form className="gk-ask" onSubmit={async e => { e.preventDefault(); if (ask.trim() && await act("/api/bots/jobs", { ask })) setAsk(""); }}>
       <textarea value={ask} rows={2} maxLength={2000} aria-label="Give Grok a job" placeholder="Give Grok a job" onChange={e => setAsk(e.target.value)} onKeyDown={e => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); e.currentTarget.form?.requestSubmit(); } }} />
-      <button type="submit" disabled={busy || !ask.trim()}>Give it to Grok</button></form>
+      <button type="submit" disabled={busy || !ask.trim()}>Give it to Grok</button></form>}
     {error && <p className="cs-err" role="alert">{error}</p>}
     {desk && <p className={"gk-link is-" + desk.link.state} role="status">{desk.link.say}{desk.link.state !== "off" && !desk.instant ? " It picks up new jobs on its next check." : ""}</p>}
     {desk && desk.jobs.length > 0 && <ul className="gk-jobs">{desk.jobs.map(j => <li key={j.id} className={"is-" + j.status}><b>{j.ask}</b><span>{SAY[j.status]}{j.bot && j.status !== "open" ? `, ${j.bot}` : ""}</span>

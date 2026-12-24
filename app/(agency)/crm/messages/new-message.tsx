@@ -6,8 +6,8 @@ import { namesMoney } from "@/lib/bots";
 import { I } from "../pro";
 
 const WHERE = [["instagram", "Instagram"], ["facebook", "Facebook"], ["tiktok", "TikTok"], ["email", "Email"]] as const;
-export function NewMessage({ onClose, onSent }: { onClose: () => void; onSent: (key: string) => Promise<void> }) {
-  const [f, setF] = useState({ business: "", channel: "instagram", to: "", subject: "", body: "" }), [busy, setBusy] = useState(false), [err, setErr] = useState(""), form = useRef<HTMLFormElement>(null);
+export function NewMessage({ business = "", onClose, onSent }: { business?: string; onClose: () => void; onSent: (key: string) => Promise<void> }) {
+  const [f, setF] = useState({ business, channel: "instagram", to: "", subject: "", body: "" }), [busy, setBusy] = useState(false), [err, setErr] = useState(""), form = useRef<HTMLFormElement>(null);
   const set = (k: keyof typeof f) => (e: { target: { value: string } }) => setF(x => ({ ...x, [k]: e.target.value })), mail = f.channel === "email";
   const send = async () => {
     setBusy(true); setErr("");
