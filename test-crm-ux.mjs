@@ -10,7 +10,7 @@ ok(() => assert.ok(!matches({ label: "Money", hint: "Page", keywords: "revenue" 
 ok(() => assert.ok(matches({ label: "Add a deal", hint: "New opportunity", keywords: "new create" }, "NEW DEAL"), "case-insensitive"));
 ok(() => assert.match(bar, /\(e\.metaKey \|\| e\.ctrlKey\) && e\.key\.toLowerCase\(\) === "k"/, "Cmd-K and Ctrl-K open it"));
 ok(() => assert.match(bar, /"\/crm\?new=1"/) && assert.match(bar, /"\/crm\/pipeline\?new=1"/), "quick-add actions use the existing new-record deep links");
-ok(() => assert.match(readFileSync("app/(agency)/cinder-sidebar.tsx", "utf8"), /<CommandBar \/>/, "mounted once, in the sidebar shared by every signed-in page"));
+ok(() => assert.match(readFileSync("app/(agency)/cinder-sidebar.tsx", "utf8"), /<CommandBar>/, "mounted once, in the sidebar shared by every signed-in page"));
 const q = readFileSync("app/(agency)/my-day-queue.tsx", "utf8");
 ok(() => assert.deepEqual(quickActions("task:1"), { done: true, snooze: true }));
 ok(() => assert.deepEqual(quickActions("milestone:1"), { done: true, snooze: true }));

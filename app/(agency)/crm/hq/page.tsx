@@ -1,96 +1,90 @@
 "use client";
 
-// The front door. Every site we're building, playing at full size, over the whole business on one live line.
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+// Home. Cash collected today, the month against last month, who's waiting, and what to sell next. Everything on it is money or something to do about money.
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { CinderMark } from "../../cinder-brand";
-import { keepLeads, keptLeads } from "../kept";
+import type { Home, HomeDeal } from "@/lib/home-db";
 import { count, gsap, still } from "../motion";
-import type { Mockup } from "../pipeline/mockup-cards";
-import { Film, Ring, stageName } from "../pro";
+import { Film, I, stageName, Th } from "../pro";
 
-type Mark = { kind: string; channel: string; business: string; body: string; k: string; min: number };
-type Nums = { funnel: { n: number }[]; deals: { wanted: number; got: number; yes: number; paid: number }; payments: { amount: number }[] };
-const PLACES = [["Today", "/crm/needs-you"], ["Deals", "/crm/pipeline"], ["Messages", "/crm/messages"], ["Calls", "/crm/call"], ["Numbers", "/crm/numbers"], ["Bots", "/crm/bots"]] as const;
-const NEXT: Record<string, string> = { booked: "Collect photos and info", in_progress: "Finish the homepage", sent: "Ask what they think", approved: "Get the agreement signed", paid: "Launch it", live: "Keep it running" };
-const HOLD = 9000, get = <T,>(u: string) => fetch(u, { cache: "no-store" }).then(r => r.ok ? r.json() as Promise<T> : null).catch(() => null);
-const num = (n: number) => Math.round(n).toLocaleString("en-US"), usd = (n: number) => "$" + num(n), hour = (h: number) => `${h % 12 || 12} ${h < 12 || h === 24 ? "AM" : "PM"}`;
-const denver = () => { const p = new Intl.DateTimeFormat("en-US", { timeZone: "America/Denver", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).formatToParts(new Date()), n = (t: string) => Number(p.find(x => x.type === t)!.value); return n("hour") * 60 + n("minute"); };
-const dayKey = (back: number) => new Intl.DateTimeFormat("en-CA", { timeZone: "America/Denver" }).format(new Date(Date.now() - back * 86_400_000));
-const EMPTY: Mark[] = [], show = (m: Mockup) => m.stage !== "lost" && !!m.mockup_cover;
-let opened = false; // the full opening plays once per visit; after that it's quick
+type Wait = { k: string; name: string; said?: string | null; body?: string | null; at: string };
+type Rest = { waiting: Wait[]; calls: number; first: string };
+const get = <T,>(u: string) => fetch(u, { cache: "no-store" }).then(r => r.ok ? r.json() as Promise<T> : null).catch(() => null);
+const usd = (n: number) => "$" + Math.round(n).toLocaleString("en-US"), key = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+const ago = (iso: string | null) => { const m = iso ? Math.max(1, Math.round((Date.now() - Date.parse(iso)) / 60000)) : 0; return !m ? "" : m < 60 ? `${m} min` : m < 1440 ? `${Math.round(m / 60)} hr` : `${Math.round(m / 1440)} ${Math.round(m / 1440) === 1 ? "day" : "days"}`; };
+const people = (n: number) => `${n} ${n === 1 ? "person" : "people"}`, clients = (n: number) => `${n} ${n === 1 ? "client" : "clients"}`;
+const PLACE: Record<string, string> = { instagram: "Instagram", facebook: "Facebook", facebook_group: "Facebook groups", tiktok: "TikTok", email: "Email", linkedin: "LinkedIn", x: "X" };
+const deciding = (d: HomeDeal) => d.stage === "sent" || d.stage === "approved", page = (x: { contactId: string | null; id: string }) => x.contactId ? `/crm/client/${x.contactId}` : `/crm/pipeline?client=${x.id}`;
+let kept: Home | null = null, rest0: Rest | null = null, opened = false; // back on this page, it draws at once; the full opening plays once per visit
 
-// Six at most, closest to a yes first, so the front door never turns into a list. The rest live in Deals.
-const NEAR = ["approved", "sent", "in_progress", "booked", "paid"];
-const near = (m: Mockup) => { const i = NEAR.indexOf(m.stage); return i < 0 ? 9 : i; };
-const front = (all: Mockup[]) => all.filter(show).sort((a, b) => near(a) - near(b)).slice(0, 6);
+/** This month as one line, last month behind it, edge to edge. */
+function Line({ now, last }: { now: number[]; last: number[] }) {
+  const n = now.length, top = Math.max(1, now[n - 1] ?? 0, last[n - 1] ?? 0) * 1.07, X = (i: number) => (n < 2 ? 1 : i / (n - 1)) * 100, Y = (v: number) => 100 - v / top * 100;
+  const path = (a: number[]) => n < 2 ? `M0,${Y(a[0] ?? 0)} L100,${Y(a[0] ?? 0)}` : a.map((v, i) => `${i ? "L" : "M"}${X(i).toFixed(3)},${Y(v).toFixed(2)}`).join(" ");
+  return <div className="hm-ch" aria-hidden="true"><div className="hm-in"><svg viewBox="0 0 100 100" preserveAspectRatio="none" fill="none"><path className="is-last" d={path(last)} vectorEffect="non-scaling-stroke" /><path d={path(now)} vectorEffect="non-scaling-stroke" /></svg></div><s style={{ top: `${Y(now[n - 1] ?? 0)}%` }} /></div>;
+}
 
-export default function Hq() {
-  const router = useRouter(), root = useRef<HTMLDivElement>(null), aim = useRef(0); // brushing past a name on the way to the picture must not change it
-  const [leads, setLeads] = useState<Mockup[]>(() => front(keptLeads())), [at, setAt] = useState(0), [was, setWas] = useState<Mockup | null>(null), [held, setHeld] = useState(false);
-  const [nums, setNums] = useState<Nums | null>(null), [day, setDay] = useState<{ marks: Mark[]; today: boolean } | null>(null), [needs, setNeeds] = useState(0), [now, setNow] = useState(denver), [clock, setClock] = useState("");
+export default function HomePage() {
+  const root = useRef<HTMLDivElement>(null), big = useRef<HTMLHeadingElement>(null), was = useRef<number | null>(null);
+  const [d, setD] = useState<Home | null>(kept), [r, setR] = useState<Rest | null>(rest0), [failed, setFailed] = useState(false), [landed, setLanded] = useState<{ name: string; amount: number } | null>(null);
   const load = useCallback(async () => {
-    const [m, n, d, b] = await Promise.all([get<{ leads: Mockup[] }>("/api/mockups"), get<Nums>("/api/numbers/outreach?days=30"), get<{ marks: Mark[] }>(`/api/bots?day=${dayKey(0)}`), get<{ needs: number }>("/api/bots?count=1")]);
-    if (m) { keepLeads(m.leads); setLeads(front(m.leads)); } if (n) setNums(n); if (b) setNeeds(Number(b.needs) || 0);
-    if (d && d.marks.length >= 8) setDay({ marks: d.marks, today: true }); else { const y = await get<{ marks: Mark[] }>(`/api/bots?day=${dayKey(1)}`); setDay(y?.marks.length ? { marks: y.marks, today: false } : { marks: d?.marks ?? [], today: true }); }
+    const now = new Date(), end = new Date(now); end.setHours(0, 0, 0, 0); end.setDate(end.getDate() + 1); const next = new Date(end); next.setDate(next.getDate() + 1);
+    const [h, w, m] = await Promise.all([get<Home>("/api/home"), get<{ threads: Wait[] }>("/api/bots/threads?tab=needs"), get<{ items: { callable?: boolean; group: string; contact?: { id: string; name?: string; company?: string } | null }[] }>(`/api/my-day?today=${key(now)}&dayEnd=${encodeURIComponent(end.toISOString())}&windowEnd=${encodeURIComponent(next.toISOString())}&prospects=100`)]);
+    if (h) { if (kept && h.today > kept.today && h.payments[0]) { const seen = new Set(kept.payments.map(p => p.id)), p = h.payments.find(x => !seen.has(x.id)) ?? h.payments[0]; setLanded({ name: p.name, amount: h.today - kept.today }); } kept = h; setD(h); }
+    setFailed(!h);
+    if (w || m) { const seen = new Map<string, string>(); for (const i of m?.items ?? []) if (i.callable && i.contact && ["revenue", "prospects", "deals"].includes(i.group) && !seen.has(i.contact.id)) seen.set(i.contact.id, i.contact.company || i.contact.name || ""); rest0 = { waiting: w?.threads ?? rest0?.waiting ?? [], calls: seen.size, first: [...seen.values()][0] ?? "" }; setR(rest0); }
   }, []);
   // eslint-disable-next-line react-hooks/set-state-in-effect -- loads from the server
-  useEffect(() => { void load(); const t = setInterval(() => { if (document.visibilityState === "visible") void load(); }, 30_000); return () => clearInterval(t); }, [load]);
-  useEffect(() => { const tick = () => { setNow(denver()); setClock(new Date().toLocaleString("en-US", { weekday: "long", hour: "numeric", minute: "2-digit" })); }; tick(); const t = setInterval(tick, 10_000); return () => clearInterval(t); }, []);
+  useEffect(() => { void load(); const t = setInterval(() => { if (document.visibilityState === "visible") void load(); }, 30_000), f = () => { if (document.visibilityState === "visible") void load(); }; document.addEventListener("visibilitychange", f); return () => { clearInterval(t); document.removeEventListener("visibilitychange", f); }; }, [load]);
+  useEffect(() => { if (!landed) return; const t = setTimeout(() => setLanded(null), 7000); return () => clearTimeout(t); }, [landed]);
 
-  // One site after another. Pointing at a name holds it there.
-  const cur = leads[Math.min(at, Math.max(0, leads.length - 1))] ?? null;
-  const go = useCallback((i: number) => { setAt(a => { if (i === a) return a; setWas(leads[a] ?? null); return i; }); }, [leads]);
-  useEffect(() => { if (held || leads.length < 2) return; const t = setTimeout(() => go((at + 1) % leads.length), HOLD); return () => clearTimeout(t); }, [at, held, leads.length, go]);
-  useEffect(() => { if (cur?.contact_id) router.prefetch(`/crm/client/${cur.contact_id}`); }, [cur, router]);
+  // The number climbs and the month draws itself. When a payment lands while this is open, it climbs again from where it was.
+  const ready = !!d;
   useLayoutEffect(() => {
-    const el = root.current; if (!el || !was || still()) return;
+    if (!d || !big.current) return; const from = was.current; was.current = d.today; if (still() || from === d.today) return;
+    if (from === null) { if (!opened) count(big.current, d.today, usd, { duration: 1.5, ease: "power3.out" }); return; }
+    const v = { n: from }, el = big.current; gsap.to(v, { n: d.today, duration: 1.1, ease: "power3.out", onUpdate: () => { el.textContent = usd(v.n); }, onComplete: () => { el.textContent = usd(d.today); } });
+    gsap.fromTo(root.current!.querySelector(".hm-ch s"), { scale: 2.6 }, { scale: 1, duration: 1.1, ease: "snap" });
+  }, [d]);
+  useLayoutEffect(() => {
+    const el = root.current; if (!ready || !el || still()) return; const quick = opened; opened = true;
     const c = gsap.context(() => {
-      gsap.fromTo(".hq-new", { clipPath: "inset(0% 0% 0% 100%)" }, { clipPath: "inset(0% 0% 0% 0%)", duration: 1.05, ease: "wipe", onComplete: () => setWas(null) });
-      gsap.fromTo(".hq-new .pfilm > *", { xPercent: 14 }, { xPercent: 0, duration: 1.05, ease: "wipe" });
-      gsap.fromTo(".hq-old", { xPercent: 0 }, { xPercent: -14, duration: 1.05, ease: "wipe" });
-      gsap.fromTo(".hq-name > *", { yPercent: 105 }, { yPercent: 0, duration: 0.8, ease: "snap", delay: 0.25 });
-      gsap.fromTo(".hq-meta > *", { y: 14, opacity: 0 }, { y: 0, opacity: 1, duration: 0.5, ease: "snap", delay: 0.42, stagger: 0.06 });
+      gsap.fromTo(".hm-in", { clipPath: "inset(-10% 100% -10% 0%)" }, { clipPath: "inset(-10% 0% -10% 0%)", duration: quick ? 0.6 : 1.5, ease: "power2.inOut", clearProps: "clipPath" });
+      gsap.fromTo(".hm-ch s", { scale: 0 }, { scale: 1, duration: 0.5, ease: "snap", delay: quick ? 0.5 : 1.35 });
+      if (!quick) gsap.fromTo(".hm-up", { y: 22, opacity: 0 }, { y: 0, opacity: 1, duration: 0.7, ease: "snap", stagger: 0.055, delay: 0.25, clearProps: "transform,opacity" });
     }, el);
     return () => c.revert();
-  }, [at]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [ready]);
 
-  const marks = day?.marks ?? EMPTY, end = day?.today ? now : 1440, span = useMemo(() => { const a = marks.map(m => m.min), lo = Math.min(480, ...a), hi = Math.max(1200, day?.today ? now : 0, ...a); return [Math.floor(lo / 60) * 60, Math.min(1440, Math.ceil((hi + 1) / 60) * 60)]; }, [marks, day?.today]); // eslint-disable-line react-hooks/exhaustive-deps
-  const X = (m: number) => (m - span[0]) / (span[1] - span[0]) * 100, head = day?.today ? X(end) : 100;
-  const sent = marks.filter(m => m.kind === "sent" || m.kind === "post").length, back = marks.filter(m => m.kind === "reply"), last = back[back.length - 1];
-  const line: [string, number, (n: number) => string][] = nums ? [["people messaged", nums.funnel[0].n, num], ["wrote back", nums.funnel[1].n, num], ["wanted a homepage", nums.deals.wanted, num], ["got it", nums.deals.got, num], ["said yes", nums.deals.yes, num], ["collected", nums.payments.reduce((a, p) => a + p.amount, 0), usd]] : [];
-  const ready = !!nums && !!day, sig = line.map(l => l[1]).join();
-  // The opening: the day runs across the screen up to this minute, and the numbers climb with it.
-  useLayoutEffect(() => {
-    const el = root.current; if (!el || !ready || still()) return;
-    const quick = opened; opened = true; const T = quick ? 0.7 : 1.9;
-    const c = gsap.context(() => {
-      gsap.fromTo(".hq-run", { clipPath: "inset(-20% 100% -20% 0%)" }, { clipPath: "inset(-20% 0% -20% 0%)", duration: T, ease: "power2.inOut", clearProps: "clipPath" });
-      gsap.fromTo(".hq-head", { left: "0%" }, { left: `${head}%`, duration: T * Math.max(0.3, head / 100), ease: "power2.inOut" });
-      if (!quick) { gsap.fromTo(".hq-stage", { clipPath: "inset(0% 0% 100% 0%)" }, { clipPath: "inset(0% 0% 0% 0%)", duration: 1.2, ease: "wipe", clearProps: "clipPath" }); gsap.fromTo(".hq-line li", { y: 26, opacity: 0 }, { y: 0, opacity: 1, duration: 0.7, ease: "snap", stagger: 0.07, delay: 0.25 }); gsap.fromTo(".hq-name > *", { yPercent: 105 }, { yPercent: 0, duration: 0.95, ease: "snap", delay: 0.6 }); }
-      el.querySelectorAll(".hq-line b").forEach((b, i) => { if (line[i]) count(b, line[i][1], line[i][2], { duration: T, ease: "power2.inOut" }); });
-    }, el);
-    return () => c.revert();
-  }, [ready]); // eslint-disable-line react-hooks/exhaustive-deps
-
-  const nameOf = (m: Mockup) => m.company || m.name, href = cur?.contact_id ? `/crm/client/${cur.contact_id}` : "/crm/pipeline";
-  return <div className="hq" ref={root}>
-    <nav className="hq-nav" aria-label="Go to"><span className="hq-mark"><CinderMark ring="currentColor" ember="currentColor" /></span>{PLACES.map(([l, h]) => <Link key={h} href={h} transitionTypes={["leave-hq"]}>{l}{l === "Messages" && needs > 0 && <em>{needs}</em>}</Link>)}<time suppressHydrationWarning>{clock}</time>{needs > 0 && <Link className="hq-clear" href="/crm/run" transitionTypes={["leave-hq"]}>See who&apos;s waiting</Link>}</nav>
-    <section className="hq-top">
-      <div className="hq-who">
-        {cur ? <><h1 className="hq-name" key={cur.id}><span>{nameOf(cur)}</span></h1>
-          <div className="hq-meta"><p><Ring stage={cur.stage} />{stageName(cur.stage)}</p><p className="is-next">{NEXT[cur.stage]}</p><Link className="hq-go" href={href}>Open</Link></div>
-          <ol className="hq-list" onPointerLeave={() => setHeld(false)}>{leads.map((m, i) => <li key={m.id}><button type="button" aria-current={m === cur} onPointerEnter={() => { clearTimeout(aim.current); aim.current = window.setTimeout(() => { setHeld(true); go(i); }, 130); }} onPointerLeave={() => clearTimeout(aim.current)} onFocus={() => go(i)} onClick={() => { if (m.contact_id) router.push(`/crm/client/${m.contact_id}`); }}>{nameOf(m)}{m === cur && <i key={at + String(held)} className={held ? "is-held" : ""} style={{ animationDuration: `${HOLD}ms` }} />}</button></li>)}</ol></>
-          : ready && <><h1 className="hq-name"><span>Nobody&apos;s site is on the table yet</span></h1><div className="hq-meta"><p className="is-next">The first yes shows up here.</p></div></>}
-      </div>
-      <Link className="hq-stage" href={href} aria-label={cur ? `Open ${nameOf(cur)}` : "Deals"} tabIndex={-1}>{was?.mockup_cover && <span className="hq-old"><Film cover={was.mockup_cover} /></span>}{cur?.mockup_cover && <span className="hq-new" key={cur.id}><Film cover={cur.mockup_cover} video={cur.mockup_video} play id={cur.contact_id} /></span>}</Link>
-    </section>
-    <ol className="hq-line" aria-label="Last 30 days">{line.map(([l, n, f]) => <li key={l} className={n ? "" : "is-zero"}><b key={sig}>{f(n)}</b><span>{l}</span></li>)}</ol>
-    <section className="hq-day" aria-label="Today's activity">
-      <p><b>{day ? day.today ? "Today" : "Yesterday" : ""}</b>{day && <span>{num(sent)} out, {num(back.length)} back</span>}{last && <q>{last.business}: {last.body}</q>}</p>
-      <div className="hq-track"><div className="hq-run">{marks.map((m, i) => <i key={i} className={"is-" + m.kind} style={{ left: `${X(m.min)}%` }} />)}</div>{day?.today && <s className="hq-head" style={{ left: `${head}%` }} />}</div>
-      <div className="hq-hours" aria-hidden="true">{Array.from({ length: Math.floor((span[1] - span[0]) / 120) + 1 }, (_, i) => span[0] + i * 120).map(m => <span key={m} style={{ left: `${X(m)}%` }}>{hour(m / 60)}</span>)}</div>
-    </section>
+  if (!d) return <div className="hm" aria-busy={!failed}>{failed && <p className="hm-bad" role="alert">Couldn&apos;t load your numbers. <button type="button" onClick={() => void load()}>Try again</button></p>}</div>;
+  const open = d.deals.filter(deciding), worth = open.reduce((a, x) => a + x.price, 0), unpriced = open.filter(x => !x.price).length, diff = d.month - d.lastSame, near = open.find(x => x.price) ?? open[0], wait = r?.waiting ?? [], ready2 = d.deals.find(x => x.stage === "in_progress" && x.link);
+  type Row = { k: string; href: string; title: string; sub: string; amount?: string };
+  const todo: Row[] = [
+    ...(d.today === 0 && near ? [{ k: "close", href: page(near), title: `Close ${near.name}`, sub: near.stage === "approved" ? "They said yes" : `Has had the mockup ${ago(near.since)}`, amount: near.price ? usd(near.price) : undefined }] : []),
+    ...(wait.length ? [{ k: "answer", href: "/crm/run", title: `Answer ${people(wait.length)}`, sub: `${wait[0].name} wrote ${ago(wait[0].at)} ago` }] : []),
+    ...(r ? [r.calls ? { k: "call", href: "/crm/call", title: `Call ${people(r.calls)}`, sub: r.first ? `${r.first} is first` : "Your list is ready" } : { k: "call", href: "/crm/leads", title: "Find people to call", sub: "Your call list is empty" }] : []),
+    ...(d.sell.length ? [{ k: "sell", href: page(d.sell[0]), title: `Sell more to ${clients(d.sell.length)}`, sub: `${d.sell[0].name}: ${d.sell[0].label.toLowerCase().replace("ai ", "AI ").replace("crm", "CRM")}` }] : []),
+    ...(ready2 ? [{ k: "send", href: page(ready2), title: `Send ${ready2.name} their site`, sub: "It's built and they haven't seen it" }] : []),
+  ];
+  const stats = [{ k: "open", href: "/crm/pipeline", title: "Deals open", sub: open.length ? `${people(open.length)} deciding${unpriced ? `, ${unpriced} with no price` : ""}` : "Nobody's deciding right now", amount: worth ? usd(worth) : open.length ? "" : "$0" }, { k: "monthly", href: "/crm/numbers", title: "Monthly revenue", sub: d.clients ? `${d.onPlan} of ${clients(d.clients)} on a plan` : "Starts with your first client", amount: usd(d.monthly) }];
+  const row = (x: Row) => <li key={x.k} className={"hm-up is-" + x.k}><Link href={x.href}><div><b>{x.title}</b><span>{x.sub}</span></div>{x.amount && <em>{x.amount}</em>}<I n="next" /></Link></li>;
+  const sites = (xs: HomeDeal[]) => <ul className="hm-si">{xs.map(x => <li key={x.id}><Link href={page(x)}>{x.cover ? <Film cover={x.cover} video={x.video} id={x.contactId} /> : <span className="hm-nt">No mockup yet</span>}<b>{x.name}</b><span><i>{stageName(x.stage)}, </i>{ago(x.since)}</span>{x.price > 0 && <em>{usd(x.price)}</em>}</Link></li>)}</ul>;
+  const sell = <ul className="hm-nx">{d.sell.slice(0, 5).map(x => <li key={x.id}><Link href={page(x)}><Th name={x.name} cover={x.cover} /><div><p>{x.name}</p><b>{x.label}</b><span>{x.why}</span></div><I n="next" /></Link></li>)}</ul>;
+  // Before the first payment there is no line to draw, so the sites waiting to close take its place.
+  const fresh = d.month === 0 && !d.last.some(Boolean) && d.deals.length > 0;
+  const bots = d.bots.length > 0 && <section className={"hm-pl" + (fresh ? "" : " is-more")}><h2>Bots today</h2><ul>{d.bots.slice(0, 5).map(b => <li key={b.channel}><Link href="/crm/bots"><b>{PLACE[b.channel] ?? b.channel}</b><span>{b.sent} sent{b.back ? `, ${b.back} wrote back` : ""}{b.warned ? ", got a warning" : ""}</span></Link></li>)}</ul></section>;
+  return <div className={"hm" + (fresh ? " is-fresh" : "")} ref={root}>
+    <header className="hm-hd"><p>Cash collected today</p><h1 ref={big} aria-label={usd(d.today)}>{usd(d.today)}</h1>
+      <p className="hm-dl" role="status">{landed ? <i key="l" className="is-up">{usd(landed.amount)} just in from {landed.name}</i> : <><b>{usd(d.month)}</b> in {d.monthName}{(d.month > 0 || d.lastSame > 0) && diff !== 0 && <i className={diff > 0 ? "is-up" : ""}>{usd(Math.abs(diff))} {diff > 0 ? "ahead" : "behind"}<span>{diff > 0 ? " of " : " "}{d.lastName}</span></i>}</>}</p></header>
+    <dl className="hm-st">{stats.map(x => <div key={x.k} className="hm-up"><Link href={x.href}><dt>{x.title}</dt><dd>{x.amount || open.length}</dd><span>{x.sub}</span></Link></div>)}<div className="hm-up"><Link href="/crm/pipeline"><dt>Clients</dt><dd>{d.clients}</dd><span>{d.clients ? d.clients - d.onPlan ? `${d.clients - d.onPlan} without a plan` : "Everyone's on a plan" : "None yet"}</span></Link></div></dl>
+    {fresh ? <section className="hm-big hm-up" aria-label="Deals open">{sites(d.deals.slice(0, 6))}</section> : <Line now={d.line} last={d.last} />}
+    <div className="hm-lo">
+      <section><h2 className="is-wide">Next</h2><ul className="hm-rw">{todo.map(row)}{stats.map(row)}</ul></section>
+      <section className="is-wide"><h2>Waiting on you</h2>{wait.length ? <ul className="hm-wt">{wait.slice(0, 3).map(w => <li key={w.k} className="hm-up"><Link href="/crm/run"><b>{w.name}</b><time>{ago(w.at)}</time><span>{w.said || w.body}</span></Link></li>)}</ul> : r && <p className="hm-no">Nobody right now.</p>}</section>
+      {d.sell.length > 0 && <section className="is-sell"><h2>Sell next</h2>{sell}</section>}
+      {!fresh && d.deals.length > 0 && <section className={"is-deals" + (d.sell.length ? " is-more" : "")}><h2>Deals open</h2>{sites(d.deals.slice(0, 8))}</section>}
+      {d.payments.length > 0 && <section className="is-more hm-pl"><h2>Collected today</h2><ul>{d.payments.map(p => <li key={p.id}><b>{p.name}</b>{p.at && <span>{new Date(p.at).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" })}</span>}<em>{usd(p.amount)}</em></li>)}</ul></section>}
+      {bots}
+    </div>
   </div>;
 }

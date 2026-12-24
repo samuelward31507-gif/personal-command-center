@@ -9,6 +9,7 @@ import { Paid } from "../../paid";
 import { Film, I, Ring, stageName, Th } from "../../pro";
 import { Thread, type Detail, type Lead } from "../../messages/thread";
 import { age, COLS, NEXT, Payment } from "../../pipeline/website-board";
+import { Offers } from "../offers";
 import "../../messages/messages.css";
 
 type Holds = { holds: { id: string; business: string; contact_id: string | null }[] };
@@ -24,6 +25,8 @@ export default function ClientPage() {
     setError(""); setD(j); setFull(true); const nm = key(j.contact?.company || j.lead?.company || ""); if (h) setHold(h.holds.find(x => x.contact_id === id || (nm && key(x.business) === nm))?.id ?? null);
   }, [id]);
   useEffect(() => { void load(); const t = setInterval(() => { if (document.visibilityState === "visible" && !(document.activeElement instanceof HTMLTextAreaElement)) void load(); }, 45_000); return () => clearInterval(t); }, [load]);
+  // "They paid" and "Message them" in the bar land here with the right thing already open.
+  useEffect(() => { if (!full) return; const h = window.location.hash; if (!h) return; window.history.replaceState(null, "", window.location.pathname); if (h === "#paid") setPay(true); if (h === "#write") document.querySelector<HTMLTextAreaElement>(".pcl-r textarea")?.focus(); }, [full]);
   const say = (s: string) => { setNote(s); setTimeout(() => setNote(""), 2200); };
   const send = async (url: string, body: unknown, done: string) => { setBusy(true); setError(""); const r = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) }).catch(() => null), j = await r?.json().catch(() => ({})); setBusy(false); if (!r?.ok) { setError(j?.error || "That didn't save. Try again."); return false; } await load(); say(done); window.dispatchEvent(new Event("cinder:needs")); return true; };
   if (!d) return <div className="pg0"><div className="phd"><Link className="cr" href="/crm/pipeline">Deals</Link></div><div className="pbody" aria-busy={!error}>{error && <p className="cs-err pin" role="alert">{error} <button type="button" onClick={() => void load()}>Try again</button></p>}</div></div>;
@@ -40,6 +43,7 @@ export default function ClientPage() {
         {l?.mockup_cover ? <a className="pcl-film" href={link || undefined} target="_blank" rel="noreferrer" aria-label={`Open ${name}'s homepage`}><Film cover={l.mockup_cover} video={l.mockup_video} alt={`${name}'s homepage`} play id={id} />{link && <span><I n="link" />Open the site</span>}</a> : <div className="pcl-film is-blank"><Th name={name} /><p>{l ? "Their homepage shows up here once it's made." : "No website deal yet."}</p></div>}
         {l && <><div className="pcl-steps" role="group" aria-label="Stage">{COLS.map(([k, label], i) => <button key={k} type="button" disabled={busy} aria-pressed={i === at} className={i < at ? "is-past" : ""} onClick={() => move(k)}><i />{label}</button>)}</div>
           <div className="pcl-next"><p><span>Next</span>{NEXT[l.stage]}</p>{link && <button type="button" className="pbt" onClick={() => void navigator.clipboard.writeText(link).then(() => say("Link copied")).catch(() => {})}>Copy link</button>}{next && <button type="button" className="pbt is-p" disabled={busy} onClick={() => move(next[0])}>{next[0] === "paid" ? "They paid" : `Move to ${next[1]}`}</button>}</div></>}
+        {l && (l.stage === "paid" || l.stage === "live") && <Offers lead={l.id} />}
         <dl className="pcl-facts">{facts.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
         {l?.notes && <div className="pcl-notes"><h2>Notes</h2><p>{l.notes}</p></div>}
       </div>

@@ -76,6 +76,12 @@ export async function POST(req: Request) {
       const [lead] = await sql`INSERT INTO public.website_leads (owner_id, name, company, email, phone, source, booked_at, mockup_due_at, notes)
         VALUES (${o}, ${name}, ${company}, ${text(b.email, 200).toLowerCase()}, ${text(b.phone, 40)}, ${source}, ${bookedAt}::timestamptz, ${mockupDueAt(bookedAt, hours)}::timestamptz, ${text(b.notes, 2000)})
         RETURNING *`;
+      // Every deal has a business record, so it gets a page and counts in the funnel.
+      const who = company || name;
+      const [known] = await sql`SELECT id FROM public.contacts WHERE owner_id = ${o} AND lower(trim(company)) = ${who.toLowerCase()} ORDER BY created_at LIMIT 1`;
+      const [person] = known ? [known] : await sql`INSERT INTO public.contacts (owner_id, first_name, company, email, phone, status, source, notes) VALUES (${o}, ${name}, ${who}, ${text(b.email, 200).toLowerCase()}, ${text(b.phone, 40)}, 'prospect', 'Deals', 'Added from their deal.') RETURNING id`;
+      await sql`UPDATE public.website_leads SET contact_id = ${String(person.id)}::uuid WHERE id = ${String(lead.id)}::uuid AND owner_id = ${o}`;
+      lead.contact_id = person.id;
       const pid = typeof b.partner_id === "string" && UUID.test(b.partner_id) ? b.partner_id : null;
       if (pid) await sql`INSERT INTO public.referral_claims (owner_id, lead_id, partner_id, source, claimed_at)
         SELECT ${o}, ${String(lead.id)}::uuid, id, 'named', ${bookedAt}::timestamptz FROM public.referral_partners WHERE id = ${pid}::uuid AND owner_id = ${o}

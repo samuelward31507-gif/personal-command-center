@@ -1,3 +1,4 @@
+import { monthlyRevenue } from "@/lib/home-db";
 import type { Sql } from "@/lib/bots-db";
 import { shopType, type Decision, type Person } from "@/lib/numbers";
 
@@ -49,7 +50,7 @@ export async function loadNumbers(sql: Sql, owner: string, days: number) {
       WHERE owner_id = ${owner} AND agent_name LIKE 'Grok:%' AND created_at > now() - ${span}::interval GROUP BY 1 ORDER BY 2 DESC LIMIT 12`,
     sql`SELECT platform, count(*)::int AS posts, coalesce(sum(views), 0)::int AS views, coalesce(sum(comments), 0)::int AS comments, coalesce(sum(leads), 0)::int AS leads, count(views)::int AS measured FROM public.content_drafts
       WHERE owner_id = ${owner} AND status = 'posted' AND posted_at > now() - ${span}::interval GROUP BY platform ORDER BY 2 DESC`,
-    sql`SELECT coalesce(sum(monthly_value) FILTER (WHERE status NOT IN ('churned', 'paused')), 0)::float AS monthly FROM public.client_success WHERE owner_id = ${owner}`,
+    monthlyRevenue(sql, owner).then(m => [{ monthly: m }]),
     // Every payment that has cleared this year: website payments and paid invoices.
     sql`SELECT * FROM (
         SELECT p.id::text AS id, coalesce(nullif(l.company, ''), l.name) AS name, coalesce(l.mockup_cover, '') AS cover, (p.amount - p.discount)::float AS amount, p.cleared_at AS at,
