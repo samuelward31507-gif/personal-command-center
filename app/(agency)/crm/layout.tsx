@@ -1,6 +1,6 @@
 "use client";
 
-import { Suspense } from "react";
+import { Suspense, ViewTransition } from "react";
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 import CinderSidebar from "../cinder-sidebar";
@@ -22,6 +22,7 @@ function pageTitle(pathname: string, view: string) {
   if (pathname.startsWith("/crm/calendar")) return "Calendar";
   if (pathname.startsWith("/crm/ask")) return "Ask Cinder";
   if (pathname.startsWith("/crm/needs-you")) return "Today";
+  if (pathname.startsWith("/crm/hq")) return "HQ";
   if (pathname.startsWith("/crm/call")) return "Call";
   if (pathname.startsWith("/crm/outbound")) return "Outbound";
   if (pathname.startsWith("/crm/mailbox")) return "Email drafts";
@@ -69,7 +70,7 @@ function CrmLayoutContent({ children }: { children: React.ReactNode }) {
           
         </header>
         <SectionTabs pathname={pathname} />
-        {children}
+        <ViewTransition key={pathname} enter={{ "leave-hq": "none", default: "page" }} exit={{ "leave-hq": "none", default: "page" }} default="none"><div className="px-page">{children}</div></ViewTransition>
       </section></div>
       <BookingAlerts />
     </div>

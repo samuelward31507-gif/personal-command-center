@@ -11,5 +11,5 @@ const VIEWS: Record<string, string> = {
 /** Home is your day: Cinder opens on Today, the prioritized action list. Ask Cinder lives at /crm/ask. */
 export default async function Home({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const view = (await searchParams).view;
-  redirect(VIEWS[typeof view === "string" ? view : ""] ?? "/crm/needs-you");
+  redirect(VIEWS[typeof view === "string" ? view : ""] ?? "/crm/hq");
 }

@@ -5,6 +5,7 @@ import Link from "next/link";
 import { JOBS } from "@/lib/bots";
 import type { NumbersView } from "@/lib/numbers-view";
 import type { Group } from "@/lib/numbers";
+import { count, still } from "../motion";
 import { I, Th } from "../pro";
 import "./numbers.css";
 
@@ -82,14 +83,17 @@ function Block({ r, d }: { r: Report; d: NumbersView }) {
   </section>;
 }
 
+/** A figure that climbs to its value when it arrives or changes. */
+function Climb({ n }: { n: number }) { const el = useRef<HTMLElement>(null); useEffect(() => { if (!still()) count(el.current, n, num, { duration: 1.1 }); }, [n]); return <b ref={el}>{num(n)}</b>; }
+
 /** The whole business in one line, then every day behind it. */
 function Story({ d }: { d: NumbersView }) {
   const ppl = d.funnel[0].n, back = d.funnel[1].n, w = d.deals, live = d.daily.findIndex(x => x.sent || x.replies), daily = d.daily.slice(live < 0 ? 0 : Math.min(live, Math.max(0, d.daily.length - 14))), top = Math.max(1, ...daily.map(x => x.sent)), [at, setAt] = useState<number | null>(null), pick = at === null ? null : daily[at];
   const when = (day: string) => new Date(day + "T12:00:00").toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" });
   const steps: [string, number, string][] = [["People messaged", ppl, ""], ["Wrote back", back, ppl ? rate(back / ppl) : ""], ["Wanted a homepage", w.wanted, ""], ["Got it", w.got, ""], ["Said yes", w.yes, ""], ["Paid", w.paid, ""]];
   return <section className="pstory" id="r-funnel" aria-label="From first message to paid">
-    <ol>{steps.map(([label, n, note], i) => <li key={label} className={n ? "" : "is-zero"}><b>{num(n)}</b><span>{label}{note && <em>{note}</em>}</span>{i < 5 && <I n="next" />}</li>)}</ol>
-    <div className="pdays" role="img" aria-label={`Messages sent each day for ${daily.length} days. The busiest day had ${num(top)}.`} onPointerLeave={() => setAt(null)}>{daily.map((x, i) => <span key={x.day} className={at === i ? "is-at" : ""} onPointerEnter={() => setAt(i)}><i style={{ height: `${x.sent ? Math.max(3, x.sent / top * 100) : 0}%` }} />{x.replies > 0 && <u />}</span>)}</div>
+    <ol>{steps.map(([label, n, note], i) => <li key={label} className={n ? "" : "is-zero"}><Climb n={n} /><span>{label}{note && <em>{note}</em>}</span>{i < 5 && <I n="next" />}</li>)}</ol>
+    <div className="pdays" role="img" aria-label={`Messages sent each day for ${daily.length} days. The busiest day had ${num(top)}.`} onPointerLeave={() => setAt(null)}>{daily.map((x, i) => <span key={x.day} className={at === i ? "is-at" : ""} onPointerEnter={() => setAt(i)}><i style={{ height: `${x.sent ? Math.max(3, x.sent / top * 100) : 0}%`, animationDelay: `${i * 22}ms` }} />{x.replies > 0 && <u />}</span>)}</div>
     <p className="pdays-l"><span>{when(daily[0]?.day ?? "2026-01-01")}</span><span>{pick ? <><b>{when(pick.day)}</b> {many(pick.sent, "message")} sent, {num(pick.replies)} wrote back</> : <><u />Someone wrote back</>}</span><span>Today</span></p>
   </section>;
 }

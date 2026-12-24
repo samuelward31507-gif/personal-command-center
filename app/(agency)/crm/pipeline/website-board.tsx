@@ -3,9 +3,11 @@
 // Every website deal, as a board or a table. Click one and it opens beside the board. Drag a card to move it.
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { cleanLink, moveProblem } from "@/lib/mockups";
 import { Flip, gsap, still } from "../motion";
 import { Film, I, Ring, Split, stageName, Th, useRows } from "../pro";
+import { Paid } from "../paid";
 import { MockupViewer, useMockups, type Mockup } from "./mockup-cards";
 
 export const COLS = [["booked", "Wants a mockup"], ["in_progress", "In design"], ["sent", "Mockup sent"], ["approved", "Said yes"], ["paid", "Paid"]] as const;
@@ -18,7 +20,7 @@ export const age = (iso?: string) => { const d = iso ? Math.max(0, Math.floor((D
 export const NEXT: Record<string, string> = { booked: "Collect photos and info", in_progress: "Finish the homepage", sent: "Ask what they think", approved: "Get the agreement signed", paid: "Launch it", live: "Keep it running" };
 
 export function WebsiteBoard({ onAutomations }: { onAutomations: () => void }) {
-  const mw = useMockups(m => m.stage !== "lost"), [open, setOpen] = useState<string | null>(null), [mode, setMode] = useState<"board" | "table">("board"), [edit, setEdit] = useState<string | null>(null), [pay, setPay] = useState<Mockup | null>(null), [won, setWon] = useState(""), [over, setOver] = useState<string | null>(null);
+  const router = useRouter(), mw = useMockups(m => m.stage !== "lost"), [open, setOpen] = useState<string | null>(null), [mode, setMode] = useState<"board" | "table">("board"), [edit, setEdit] = useState<string | null>(null), [pay, setPay] = useState<Mockup | null>(null), [won, setWon] = useState<{ name: string; amount: number; cover?: string; video?: string } | null>(null), [over, setOver] = useState<string | null>(null);
   const flip = useRef<Flip.FlipState | null>(null), rows = useRows(mw.ready, mode);
   useEffect(() => { const id = new URLSearchParams(window.location.search).get("client"); if (id) setOpen(id); try { if (localStorage.getItem("cinder.deals") === "table") setMode("table"); } catch { /* private window */ } }, []);
   useEffect(() => { const on = (e: Event) => setOpen((e as CustomEvent<string>).detail); window.addEventListener("cinder:client", on); return () => window.removeEventListener("cinder:client", on); }, []);
@@ -63,14 +65,14 @@ export function WebsiteBoard({ onAutomations }: { onAutomations: () => void }) {
       {mw.ready && !mw.mockups.length && !mw.error && <p className="pin pnone">No websites yet. The first one shows up as soon as someone says yes to a homepage.</p>}
       {mw.ready && mw.mockups.length > 0 && (mode === "board" ? <div className="wb-cols" style={{ gridTemplateColumns: cols.map(c => c.items.length ? "minmax(208px, 1fr)" : over === c.k ? "minmax(168px, .5fr)" : "minmax(148px, .32fr)").join(" ") }}>{cols.map(c => <section key={c.k} className={"wb-col" + (over === c.k ? " is-over" : "") + (c.items.length ? c.items.length > 6 ? " is-many" : "" : " is-none")} data-k={c.k} aria-label={c.label}>
         <header><Ring stage={c.k} /><b>{c.label}</b><span>{c.items.length || ""}</span>{c.sum > 0 && <span className="r">{usd(c.sum)}</span>}</header>
-        {c.items.map(m => <button key={m.id} type="button" data-row className="wb-card" data-flip-id={m.id} aria-current={open === m.id} onPointerDown={e => grab(e, m)} onClick={() => setOpen(m.id)}>{m.mockup_cover && <Film cover={m.mockup_cover} video={m.mockup_video} />}<span><b>{nameOf(m)}</b><em>{price(m) ? usd(price(m)) : ""}</em></span><small><span>{NEXT[m.stage]}</span><em>{age(m.stage_changed_at)}</em></small></button>)}
+        {c.items.map(m => <button key={m.id} type="button" data-row className="wb-card" data-flip-id={m.id} aria-current={open === m.id} onPointerDown={e => grab(e, m)} onPointerEnter={() => { if (m.contact_id) router.prefetch(`/crm/client/${m.contact_id}`); }} onClick={() => { if (m.contact_id) router.push(`/crm/client/${m.contact_id}`); else setOpen(m.id); }}>{m.mockup_cover && <Film cover={m.mockup_cover} video={m.mockup_video} id={m.contact_id} />}<span><b>{nameOf(m)}</b><em>{price(m) ? usd(price(m)) : ""}</em></span><small><span>{NEXT[m.stage]}</span><em>{age(m.stage_changed_at)}</em></small></button>)}
       </section>)}</div>
         : <div className="ptab"><div className="prow is-head"><i /><span>Client</span><span>Stage</span><span>Next</span><span className="e">Price</span><span>Came from</span><span className="e">In this stage</span></div>
           {[...cols].reverse().flatMap(c => c.items).map(m => <button key={m.id} type="button" data-row className="prow" aria-current={open === m.id} onClick={() => setOpen(m.id)}><Th name={nameOf(m)} cover={m.mockup_cover} /><b>{nameOf(m)}</b><span className="s"><Ring stage={m.stage} />{stageName(m.stage)}</span><span>{NEXT[m.stage]}</span><span className="e">{price(m) ? usd(price(m)) : ""}</span><span>{from(m)}</span><span className="e">{age(m.stage_changed_at)}</span></button>)}</div>)}
     </div>
-    {won && <p className="ptoast" role="status"><I n="ok" />{won}</p>}
+    {won && <Paid {...won} onDone={() => setWon(null)} />}
     {editing && <MockupViewer key={editing.id} m={editing} error={mw.error} onClose={() => setEdit(null)} post={mw.post} />}
-    {pay && <Payment m={pay} onClose={() => setPay(null)} save={async amount => { const ok = await mw.post({ action: "move", id: pay.id, stage: "paid", sale_amount: amount }); if (ok) { setWon(`${nameOf(pay)} paid ${usd(amount)}`); setTimeout(() => setWon(""), 3600); setPay(null); } return ok; }} error={mw.error} />}
+    {pay && <Payment m={pay} onClose={() => setPay(null)} save={async amount => { const ok = await mw.post({ action: "move", id: pay.id, stage: "paid", sale_amount: amount }); if (ok) { setWon({ name: nameOf(pay), amount, cover: pay.mockup_cover, video: pay.mockup_video }); setPay(null); } return ok; }} error={mw.error} />}
   </Split>;
 }
 const from = (m: Mockup) => m.partner_name ? `Referred by ${m.partner_name}` : SOURCE[m.source ?? ""] || "";

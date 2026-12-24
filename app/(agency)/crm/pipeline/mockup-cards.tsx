@@ -2,6 +2,7 @@
 
 // Website mockups inside the Pipeline's Interested column: a cover, the walkthrough video and the live demo link.
 // They live in website_leads (the mockup pipeline). This is a second view of the same rows, so moving one here moves it there.
+import { keepLeads, keptLeads } from "../kept";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import Link from "next/link";
@@ -17,11 +18,11 @@ const host = (u: string) => { try { return new URL(u).hostname; } catch { return
 const days = (iso?: string) => iso ? Math.max(0, Math.floor((Date.now() - Date.parse(iso)) / 86400000)) : 0;
 
 export function useMockups(keep: (m: { stage: string }) => boolean = isInterested) {
-  const [ready, setReady] = useState(false);
-  const [mockups, setMockups] = useState<Mockup[]>([]);
+  const [mockups, setMockups] = useState<Mockup[]>(() => keptLeads().filter(keep));
+  const [ready, setReady] = useState(mockups.length > 0);
   const [error, setError] = useState("");
   const load = useCallback(async () => {
-    try { const r = await fetch("/api/mockups", { cache: "no-store" }); const d = await r.json(); if (!r.ok) throw new Error(d.error); setMockups((d.leads ?? []).filter(keep)); setError(d.ready === false ? d.error : ""); }
+    try { const r = await fetch("/api/mockups", { cache: "no-store" }); const d = await r.json(); if (!r.ok) throw new Error(d.error); keepLeads(d.leads ?? []); setMockups((d.leads ?? []).filter(keep)); setError(d.ready === false ? d.error : ""); }
     catch { setError("Couldn't load your website mockups. Refresh to try again."); }
     finally { setReady(true); }
     // eslint-disable-next-line react-hooks/exhaustive-deps

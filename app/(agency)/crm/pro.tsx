@@ -1,7 +1,7 @@
 "use client";
 
 // Shared pieces of the CRM's look: line icons, stage rings, the small square picture, one-line rows and the panel that slides open beside them.
-import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { useEffect, useRef, useState, ViewTransition, type CSSProperties, type ReactNode } from "react";
 import { localCover } from "./motion";
 
 const P: Record<string, ReactNode> = {
@@ -28,7 +28,7 @@ export function Ring({ stage }: { stage: string }) {
   return <svg className="pst" viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="7" r="5.700" fill="none" stroke={c} strokeWidth="1.400" strokeDasharray={f ? undefined : "2.200 1.900"} />{f > 0 && <circle cx="7" cy="7" r="1.800" fill="none" stroke={c} strokeWidth="3.600" strokeDasharray={`${f * 11.31} 12`} transform="rotate(-90 7 7)" />}</svg>;
 }
 /** A homepage as its picture. When there's a film of it, the film plays while you point at the card, or on its own with `play`. */
-export function Film({ cover, video, alt = "", play = false }: { cover: string; video?: string | null; alt?: string; play?: boolean }) {
+export function Film({ cover, video, alt = "", play = false, id }: { cover: string; video?: string | null; alt?: string; play?: boolean; id?: string | null }) {
   const box = useRef<HTMLSpanElement>(null), [on, setOn] = useState(false), [ready, setReady] = useState(false), src = localCover(video);
   useEffect(() => {
     if (!src || still()) return;
@@ -38,7 +38,9 @@ export function Film({ cover, video, alt = "", play = false }: { cover: string; 
     card.addEventListener("pointerenter", enter); card.addEventListener("pointerleave", leave);
     return () => { clearTimeout(t); card.removeEventListener("pointerenter", enter); card.removeEventListener("pointerleave", leave); };
   }, [src, play]);
-  return <span className="pfilm" ref={box}><img src={localCover(cover)} alt={alt} draggable={false} />{on && <video src={src} muted loop autoPlay playsInline aria-hidden="true" className={ready ? "is-on" : ""} onPlaying={() => setReady(true)} />}</span>;
+  const film = <span className="pfilm" ref={box}><img src={localCover(cover)} alt={alt} draggable={false} />{on && <video src={src} muted loop autoPlay playsInline aria-hidden="true" className={ready ? "is-on" : ""} onPlaying={() => setReady(true)} />}</span>;
+  // With an id, the same site on the next page is the same object: it moves there instead of being swapped.
+  return id ? <ViewTransition name={`site-${id}`} share="site" default="none">{film}</ViewTransition> : film;
 }
 /** A client's mockup as a tiny square, or their first letter. */
 export const Th = ({ name, cover, me }: { name: string; cover?: string | null; me?: boolean }) => <span className={"pth" + (me ? " is-me" : "")} aria-hidden="true" style={cover ? { backgroundImage: `url("${localCover(cover)}")` } as CSSProperties : undefined}>{cover ? "" : (name.trim()[0] ?? "?").toUpperCase()}</span>;

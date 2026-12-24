@@ -4,6 +4,8 @@
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
+import { keptFor } from "../../kept";
+import { Paid } from "../../paid";
 import { Film, I, Ring, stageName, Th } from "../../pro";
 import { Thread, type Detail, type Lead } from "../../messages/thread";
 import { age, COLS, NEXT, Payment } from "../../pipeline/website-board";
@@ -15,11 +17,11 @@ const usd = (n: number) => "$" + Math.round(n).toLocaleString("en-US");
 const FROM: Record<string, string> = { referral: "Referral", website: "Your website", cold_call: "Cold call" };
 
 export default function ClientPage() {
-  const { id } = useParams<{ id: string }>(), [d, setD] = useState<Detail | null>(null), [error, setError] = useState(""), [note, setNote] = useState(""), [pay, setPay] = useState(false), [busy, setBusy] = useState(false), [hold, setHold] = useState<string | null | undefined>(undefined);
+  const { id } = useParams<{ id: string }>(), [d, setD] = useState<Detail | null>(() => { const l = keptFor(id); return l && { events: [], messages: [], lead: { ...l, mockup_cover: l.mockup_cover ?? "", website_price: l.website_price == null ? null : String(l.website_price), source: l.source ?? "", viewed_at: null }, contact: null }; }), [full, setFull] = useState(false), [won, setWon] = useState<{ name: string; amount: number; cover?: string; video?: string } | null>(null), [error, setError] = useState(""), [note, setNote] = useState(""), [pay, setPay] = useState(false), [busy, setBusy] = useState(false), [hold, setHold] = useState<string | null | undefined>(undefined);
   const load = useCallback(async () => {
     const [r, h] = await Promise.all([fetch(`/api/bots/threads?key=${encodeURIComponent(id)}`, { cache: "no-store" }).catch(() => null), fetch("/api/bots/holds", { cache: "no-store" }).then(x => x.ok ? x.json() as Promise<Holds> : null).catch(() => null)]);
     const j = await r?.json().catch(() => null) as Detail | null; if (!r?.ok || !j) { setError("Couldn't load this client."); return; }
-    setError(""); setD(j); const nm = key(j.contact?.company || j.lead?.company || ""); if (h) setHold(h.holds.find(x => x.contact_id === id || (nm && key(x.business) === nm))?.id ?? null);
+    setError(""); setD(j); setFull(true); const nm = key(j.contact?.company || j.lead?.company || ""); if (h) setHold(h.holds.find(x => x.contact_id === id || (nm && key(x.business) === nm))?.id ?? null);
   }, [id]);
   useEffect(() => { void load(); const t = setInterval(() => { if (document.visibilityState === "visible" && !(document.activeElement instanceof HTMLTextAreaElement)) void load(); }, 45_000); return () => clearInterval(t); }, [load]);
   const say = (s: string) => { setNote(s); setTimeout(() => setNote(""), 2200); };
@@ -35,7 +37,7 @@ export default function ClientPage() {
       <div className="pbody">
         {error && <p className="cs-err pin" role="alert">{error}</p>}
         <div className="pcl-top"><h1>{name}</h1>{l && <p><Ring stage={l.stage} />{stageName(l.stage)}{l.stage_changed_at && <span>{age(l.stage_changed_at) === "Today" ? "since today" : `for ${age(l.stage_changed_at)}`}</span>}</p>}</div>
-        {l?.mockup_cover ? <a className="pcl-film" href={link || undefined} target="_blank" rel="noreferrer" aria-label={`Open ${name}'s homepage`}><Film cover={l.mockup_cover} video={l.mockup_video} alt={`${name}'s homepage`} play />{link && <span><I n="link" />Open the site</span>}</a> : <div className="pcl-film is-blank"><Th name={name} /><p>{l ? "Their homepage shows up here once it's made." : "No website deal yet."}</p></div>}
+        {l?.mockup_cover ? <a className="pcl-film" href={link || undefined} target="_blank" rel="noreferrer" aria-label={`Open ${name}'s homepage`}><Film cover={l.mockup_cover} video={l.mockup_video} alt={`${name}'s homepage`} play id={id} />{link && <span><I n="link" />Open the site</span>}</a> : <div className="pcl-film is-blank"><Th name={name} /><p>{l ? "Their homepage shows up here once it's made." : "No website deal yet."}</p></div>}
         {l && <><div className="pcl-steps" role="group" aria-label="Stage">{COLS.map(([k, label], i) => <button key={k} type="button" disabled={busy} aria-pressed={i === at} className={i < at ? "is-past" : ""} onClick={() => move(k)}><i />{label}</button>)}</div>
           <div className="pcl-next"><p><span>Next</span>{NEXT[l.stage]}</p>{link && <button type="button" className="pbt" onClick={() => void navigator.clipboard.writeText(link).then(() => say("Link copied")).catch(() => {})}>Copy link</button>}{next && <button type="button" className="pbt is-p" disabled={busy} onClick={() => move(next[0])}>{next[0] === "paid" ? "They paid" : `Move to ${next[1]}`}</button>}</div></>}
         <dl className="pcl-facts">{facts.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
@@ -44,9 +46,10 @@ export default function ClientPage() {
     </section>
     <section className="pcl-r" aria-label="Conversation">
       <div className="phd"><b>Conversation</b>{hold !== undefined && <button type="button" className="pbt r" disabled={busy} aria-pressed={!!hold} onClick={() => void (hold ? send("/api/bots/holds", { release: hold }, "Grok can message them again") : send("/api/bots/holds", { business: name }, "Grok will leave them to you"))}><I n={hold ? "people" : "bot"} />{hold ? "You're handling them" : "Grok can message them"}</button>}</div>
-      <div className="pbody">{d.events.length + d.messages.length === 0 && <div className="pcl-none"><p>No messages with them in here yet.</p><Link className="pbt is-p" href={`/crm/messages?new=${encodeURIComponent(name)}`}><I n="pen" />Start a conversation</Link></div>}<Thread detail={d} thread={{ k: id, name, needs }} cover={l?.mockup_cover} onDone={async () => { await load(); say("Done"); window.dispatchEvent(new Event("cinder:needs")); }} /></div>
+      <div className="pbody">{full && d.events.length + d.messages.length === 0 && <div className="pcl-none"><p>No messages with them in here yet.</p><Link className="pbt is-p" href={`/crm/messages?new=${encodeURIComponent(name)}`}><I n="pen" />Start a conversation</Link></div>}<Thread detail={d} thread={{ k: id, name, needs }} cover={l?.mockup_cover} onDone={async () => { await load(); say("Done"); window.dispatchEvent(new Event("cinder:needs")); }} /></div>
     </section>
     {note && <p className="ptoast" role="status"><I n="ok" />{note}</p>}
-    {pay && l && <Payment m={{ company: name, name, website_price: l.website_price }} error={error} onClose={() => setPay(false)} save={async amount => { const ok = await send("/api/mockups", { action: "move", id: l.id, stage: "paid", sale_amount: amount }, `${name} paid ${usd(amount)}`); if (ok) setPay(false); return ok; }} />}
+    {won && <Paid {...won} onDone={() => setWon(null)} />}
+    {pay && l && <Payment m={{ company: name, name, website_price: l.website_price }} error={error} onClose={() => setPay(false)} save={async amount => { const ok = await send("/api/mockups", { action: "move", id: l.id, stage: "paid", sale_amount: amount }, "Saved"); if (ok) { setPay(false); setWon({ name, amount, cover: l.mockup_cover, video: l.mockup_video }); } return ok; }} />}
   </div>;
 }

@@ -19,7 +19,7 @@ export default function SignInPage() {
     try {
       const result = await authClient.signIn.email({ email, password });
       if (result.error) throw new Error(result.error.message || "That email and password didn't match.");
-      window.location.assign("/crm/needs-you");
+      window.location.assign("/crm/hq");
     } catch (err) {
       setError(err instanceof Error ? err.message : "Couldn't sign in. Please try again.");
     } finally {
