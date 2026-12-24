@@ -1,10 +1,11 @@
 "use client";
 
-// Every website deal as a picture of the site. Drag one across; when money lands, the screen says so.
-import { useEffect, useMemo, useRef, useState } from "react";
+// Every website deal, as a board or a table. Click one and it opens beside the board. Drag a card to move it.
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
-import { cleanLink, moveProblem, stageLabel } from "@/lib/mockups";
-import { count, Flip, gsap, nameTint, paint, readCovers, rise, shot, still, useEnter, useTintedMenu, useTints, type Tint } from "../motion";
+import { cleanLink, moveProblem } from "@/lib/mockups";
+import { Flip, gsap, localCover, still } from "../motion";
+import { I, Ring, Split, stageName, Th, useRows } from "../pro";
 import { MockupViewer, useMockups, type Mockup } from "./mockup-cards";
 
 const COLS = [["booked", "Wants a mockup"], ["in_progress", "In design"], ["sent", "Mockup sent"], ["approved", "Said yes"], ["paid", "Paid"]] as const;
@@ -14,33 +15,16 @@ const price = (m: Mockup) => Number(m.stage === "paid" || m.stage === "live" ? m
 const nameOf = (m: Mockup) => m.company || m.name;
 const colOf = (s: string) => (s === "live" ? "paid" : s);
 const age = (iso?: string) => { const d = iso ? Math.max(0, Math.floor((Date.now() - Date.parse(iso)) / 86400000)) : 0; return d === 0 ? "Today" : d === 1 ? "1 day" : `${d} days`; };
-type Box = { top: number; left: number; right: number; bottom: number; width: number };
-const clip = (b: Box) => `inset(${b.top}px ${innerWidth - b.right}px ${innerHeight - b.bottom}px ${b.left}px)`;
+const NEXT: Record<string, string> = { booked: "Collect photos and info", in_progress: "Finish the homepage", sent: "Ask what they think", approved: "Get the agreement signed", paid: "Launch it", live: "Keep it running" };
 
 export function WebsiteBoard({ onAutomations }: { onAutomations: () => void }) {
-  const mw = useMockups(m => m.stage !== "lost");
-  const [shown, setShown] = useState(false);
-  const [open, setOpen] = useState<{ id: string; from: Box | null } | null>(null);
-  const [edit, setEdit] = useState<string | null>(null);
-  const [pay, setPay] = useState<Mockup | null>(null);
-  const [won, setWon] = useState<{ m: Mockup; amount: number } | null>(null);
-  const [over, setOver] = useState<string | null>(null);
-  const root = useRef<HTMLDivElement>(null), flip = useRef<Flip.FlipState | null>(null);
-  const tints = useTints(mw.mockups.map(m => ({ key: m.id, name: nameOf(m), cover: m.mockup_cover })));
-  const tint = (m: Mockup) => tints[m.id] ?? nameTint(nameOf(m));
-  useEffect(() => { if (mw.ready && !shown) void readCovers(mw.mockups.map(m => m.mockup_cover)).then(() => setShown(true)); }, [mw.ready, mw.mockups, shown]);
-
+  const mw = useMockups(m => m.stage !== "lost"), [open, setOpen] = useState<string | null>(null), [mode, setMode] = useState<"board" | "table">("board"), [edit, setEdit] = useState<string | null>(null), [pay, setPay] = useState<Mockup | null>(null), [won, setWon] = useState(""), [over, setOver] = useState<string | null>(null);
+  const flip = useRef<Flip.FlipState | null>(null), rows = useRows(mw.ready, mode);
+  useEffect(() => { const id = new URLSearchParams(window.location.search).get("client"); if (id) setOpen(id); try { if (localStorage.getItem("cinder.deals") === "table") setMode("table"); } catch { /* private window */ } }, []);
+  useEffect(() => { const on = (e: Event) => setOpen((e as CustomEvent<string>).detail); window.addEventListener("cinder:client", on); return () => window.removeEventListener("cinder:client", on); }, []);
+  const show = (m: "board" | "table") => { setMode(m); try { localStorage.setItem("cinder.deals", m); } catch { /* private window */ } }, close = useCallback(() => setOpen(null), []);
   const cols = useMemo(() => COLS.map(([k, label]) => { const items = mw.mockups.filter(m => colOf(m.stage) === k); return { k, label, items, sum: items.reduce((a, m) => a + price(m), 0) }; }), [mw.mockups]);
-
-  // The cards are dealt out from one stack.
-  useEnter(root, el => {
-    if (!shown) return;
-    const u = innerWidth / 90, cx = innerWidth / 2, cy = innerHeight * 0.6;
-    el.querySelectorAll<HTMLElement>(".wb-card").forEach((c, i) => { const r = c.getBoundingClientRect(); gsap.from(c, { x: cx - r.left - r.width / 2, y: cy - r.top - r.height / 2, rotation: (i % 5 - 2) * 4, scale: 1.25, duration: 0.95, ease: "snap", delay: 0.1 + i * 0.03, clearProps: "transform" }); });
-    el.querySelectorAll<HTMLElement>(".wb-col h2").forEach((h, i) => count(h, Number(h.dataset.n), h.dataset.usd ? usd : n => String(Math.round(n)), { delay: 0.3 + i * 0.05 }));
-    gsap.from(el.querySelectorAll(".wb-col > header"), { opacity: 0, y: u, duration: 0.4, ease: "snap", stagger: 0.04, delay: 0.2 });
-  }, [shown]);
-  useEffect(() => { const s = flip.current; flip.current = null; if (s) Flip.from(s, { targets: ".wb-card", duration: 0.6, ease: "snap" }); }, [mw.mockups]);
+  useEffect(() => { const s = flip.current; flip.current = null; if (s) Flip.from(s, { targets: ".wb-card", duration: 0.35, ease: "snap" }); }, [mw.mockups]);
 
   const move = async (m: Mockup, stage: string) => {
     if (colOf(m.stage) === stage) return;
@@ -50,15 +34,14 @@ export function WebsiteBoard({ onAutomations }: { onAutomations: () => void }) {
     mw.setMockups(l => l.map(x => x.id === m.id ? { ...x, stage } : x));
     if (!await mw.post({ action: "move", id: m.id, stage })) mw.setMockups(before);
   };
-
   // Pick a card up and drop it in another column. A tap opens it.
   const grab = (e: React.PointerEvent<HTMLElement>, m: Mockup) => {
     if (e.button !== 0 || e.pointerType === "touch") return;
-    const el = e.currentTarget, x0 = e.clientX, y0 = e.clientY; let px = x0, on = false, to: string | null = null;
+    const el = e.currentTarget, x0 = e.clientX, y0 = e.clientY; let on = false, to: string | null = null;
     const drag = (v: PointerEvent) => {
       const dx = v.clientX - x0, dy = v.clientY - y0;
       if (!on) { if (Math.hypot(dx, dy) < 6) return; on = true; el.classList.add("is-up"); }
-      gsap.set(el, { x: dx, y: dy }); gsap.to(el, { rotation: gsap.utils.clamp(-8, 8, (v.clientX - px) * 0.7), scale: 1.04, duration: 0.25, overwrite: "auto" }); px = v.clientX;
+      gsap.set(el, { x: dx, y: dy });
       to = [...document.querySelectorAll<HTMLElement>(".wb-col")].find(c => { const r = c.getBoundingClientRect(); return v.clientX >= r.left && v.clientX <= r.right; })?.dataset.k ?? null; setOver(to);
     };
     const drop = () => {
@@ -66,72 +49,52 @@ export function WebsiteBoard({ onAutomations }: { onAutomations: () => void }) {
       if (!on) return;
       el.addEventListener("click", c => { c.stopPropagation(); c.preventDefault(); }, { capture: true, once: true });
       const done = () => { el.classList.remove("is-up"); gsap.set(el, { clearProps: "transform" }); };
-      if (to && to !== colOf(m.stage) && to !== "paid") { const s = Flip.getState(".wb-card"); gsap.killTweensOf(el); done(); void move(m, to); flip.current = still() ? null : s; }
-      else { gsap.killTweensOf(el); gsap.to(el, { x: 0, y: 0, rotation: 0, scale: 1, duration: 0.5, ease: "snap", onComplete: done }); if (to === "paid") void move(m, "paid"); }
+      if (to && to !== colOf(m.stage) && to !== "paid") { const s = Flip.getState(".wb-card"); done(); void move(m, to); flip.current = still() ? null : s; }
+      else { gsap.to(el, { x: 0, y: 0, duration: 0.3, ease: "snap", onComplete: done }); if (to === "paid") void move(m, "paid"); }
     };
     window.addEventListener("pointermove", drag); window.addEventListener("pointerup", drop); window.addEventListener("pointercancel", drop);
   };
 
-  const current = open ? mw.mockups.find(m => m.id === open.id) : null, editing = edit ? mw.mockups.find(m => m.id === edit) : null;
-  return <div className="wb" ref={root}>
-    <div className="cs-side"><button type="button" onClick={onAutomations}>Automation deals</button><Link href="/crm/referrals/mockups">Add a website deal</Link></div>
-    {mw.error && !editing && <p className="cs-err" role="alert">{mw.error}</p>}
-    {shown && <div className="wb-cols">{cols.map(c => <section key={c.k} className={"wb-col" + (over === c.k ? " is-over" : "")} data-k={c.k} aria-label={c.label}>
-      <header><p>{c.label}{c.sum > 0 && ` ${c.items.length}`}</p><h2 className="dx" data-n={c.sum || c.items.length} data-usd={c.sum > 0 || undefined}>{c.sum > 0 ? usd(c.sum) : c.items.length}</h2></header>
-      {c.items.map(m => <button key={m.id} type="button" className="wb-card" data-flip-id={m.id} onPointerDown={e => grab(e, m)} onClick={e => { const p = e.currentTarget.querySelector(".wb-pic")!.getBoundingClientRect(); setOpen({ id: m.id, from: { top: p.top, left: p.left, right: p.right, bottom: p.bottom, width: p.width } }); }}>
-        <span className="wb-pic dx" style={{ ...paint(tint(m)), ...shot(m.mockup_cover) }}>{!m.mockup_cover && nameOf(m)}</span>
-        <span className="wb-meta"><span>{m.mockup_cover ? nameOf(m) : m.stage === "live" ? "Live" : ""}</span><span>{price(m) ? usd(price(m)) : age(m.stage_changed_at)}</span></span></button>)}
-    </section>)}</div>}
-    {shown && !mw.mockups.length && !mw.error && <div className="wb-zero"><h1 className="dx">No websites yet</h1><p>Your first one shows up here as soon as someone says yes to a mockup.</p></div>}
-    {current && !editing && <Client key={current.id} m={current} tint={tint(current)} from={open!.from} onClose={() => setOpen(null)} onEdit={() => setEdit(current.id)} onMove={s => void move(current, s)} />}
+  const current = open ? mw.mockups.find(m => m.id === open) ?? null : null, editing = edit ? mw.mockups.find(m => m.id === edit) : null, openSum = cols.filter(c => c.k !== "paid").reduce((a, c) => a + c.sum, 0);
+  return <Split onClose={close} label="Client" panel={current ? <Client key={current.id} m={current} onClose={close} onEdit={() => setEdit(current.id)} onMove={s => void move(current, s)} /> : null}>
+    <div className="phd"><h1>Deals</h1><div className="pseg" role="group" aria-label="View"><button type="button" aria-pressed={mode === "board"} onClick={() => show("board")}>Board</button><button type="button" aria-pressed={mode === "table"} onClick={() => show("table")}>Table</button></div>{openSum > 0 && <span className="hide-s">{usd(openSum)} open</span>}<button type="button" className="pbt r hide-s" onClick={onAutomations}>Automation deals</button><Link className="pbt is-q" href="/crm/referrals/mockups"><I n="plus" />Add</Link></div>
+    {mw.error && !editing && <p className="cs-err pin" role="alert">{mw.error}</p>}
+    <div className="pbody" ref={rows} aria-busy={!mw.ready}>
+      {mw.ready && !mw.mockups.length && !mw.error && <p className="pin pnone">No websites yet. The first one shows up as soon as someone says yes to a homepage.</p>}
+      {mw.ready && mw.mockups.length > 0 && (mode === "board" ? <div className="wb-cols">{cols.map(c => <section key={c.k} className={"wb-col" + (over === c.k ? " is-over" : "")} data-k={c.k} aria-label={c.label}>
+        <header><Ring stage={c.k} /><b>{c.label}</b><span>{c.items.length || ""}</span>{c.sum > 0 && <span className="r">{usd(c.sum)}</span>}</header>
+        {c.items.map(m => <button key={m.id} type="button" data-row className="wb-card" data-flip-id={m.id} aria-current={open === m.id} onPointerDown={e => grab(e, m)} onClick={() => setOpen(m.id)}>{m.mockup_cover && <img src={localCover(m.mockup_cover)} alt="" draggable={false} />}<span><b>{nameOf(m)}</b><em>{price(m) ? usd(price(m)) : ""}</em></span><small><span>{NEXT[m.stage]}</span><em>{age(m.stage_changed_at)}</em></small></button>)}
+      </section>)}</div>
+        : <div className="ptab"><div className="prow is-head"><i /><span>Client</span><span>Stage</span><span>Next</span><span className="e">Price</span><span>Came from</span><span className="e">In this stage</span></div>
+          {[...cols].reverse().flatMap(c => c.items).map(m => <button key={m.id} type="button" data-row className="prow" aria-current={open === m.id} onClick={() => setOpen(m.id)}><Th name={nameOf(m)} cover={m.mockup_cover} /><b>{nameOf(m)}</b><span className="s"><Ring stage={m.stage} />{stageName(m.stage)}</span><span>{NEXT[m.stage]}</span><span className="e">{price(m) ? usd(price(m)) : ""}</span><span>{from(m)}</span><span className="e">{age(m.stage_changed_at)}</span></button>)}</div>)}
+    </div>
+    {won && <p className="ptoast" role="status"><I n="ok" />{won}</p>}
     {editing && <MockupViewer key={editing.id} m={editing} error={mw.error} onClose={() => setEdit(null)} post={mw.post} />}
-    {pay && <Payment m={pay} tint={tint(pay)} onClose={() => setPay(null)} save={async amount => { const ok = await mw.post({ action: "move", id: pay.id, stage: "paid", sale_amount: amount }); if (ok) { setOpen(null); setWon({ m: pay, amount }); setPay(null); } return ok; }} error={mw.error} />}
-    {won && <Won {...won} tint={tint(won.m)} onDone={() => setWon(null)} />}
-  </div>;
+    {pay && <Payment m={pay} onClose={() => setPay(null)} save={async amount => { const ok = await mw.post({ action: "move", id: pay.id, stage: "paid", sale_amount: amount }); if (ok) { setWon(`${nameOf(pay)} paid ${usd(amount)}`); setTimeout(() => setWon(""), 3600); setPay(null); } return ok; }} error={mw.error} />}
+  </Split>;
+}
+const from = (m: Mockup) => m.partner_name ? `Referred by ${m.partner_name}` : SOURCE[m.source ?? ""] || "";
+
+/** One client beside the board: what stage, what's next, their homepage and the notes. */
+function Client({ m, onClose, onEdit, onMove }: { m: Mockup; onClose: () => void; onEdit: () => void; onMove: (stage: string) => void }) {
+  const name = nameOf(m), link = cleanLink(m.mockup_link) || "", [copied, setCopied] = useState(false), i = COLS.findIndex(([k]) => k === colOf(m.stage)), next = i >= 0 && i < COLS.length - 1 ? COLS[i + 1] : null;
+  return <>
+    <div className="phd"><button type="button" className="pib is-back" aria-label="Back" onClick={onClose}><I n="back" /></button><span className="cr">Deals</span><b>{name}</b>{m.contact_id && <Link className="pbt r" href={`/crm?contact=${m.contact_id}`}>Full record</Link>}<button type="button" className={"pib is-x" + (m.contact_id ? "" : " r")} aria-label="Close" onClick={onClose}><I n="x" /></button></div>
+    <div className="pbody"><div className="pdoc"><h2>{name}</h2>
+      <div className="ppr"><span><Ring stage={m.stage} />{stageName(m.stage)}</span><span><I n="money" />{price(m) ? usd(price(m)) : "No price yet"}</span><span><I n="clock" />{age(m.stage_changed_at)}</span>{m.company && m.name && m.name !== m.company && <span><I n="people" />{m.name}</span>}{from(m) && <span><I n="share" />{from(m)}</span>}</div>
+      {m.mockup_cover && <a className="pshot" href={link || undefined} target="_blank" rel="noreferrer"><img src={localCover(m.mockup_cover)} alt={`${name}'s homepage`} /><span><I n="link" />Homepage mockup</span></a>}
+      <h3>Move it along</h3><div className="pstep" role="group" aria-label="Stage">{COLS.map(([k, label], x) => <button key={k} type="button" aria-pressed={x === i} onClick={() => onMove(k)}><Ring stage={k} />{label}{x === i && <I n="ok" />}</button>)}</div>
+      {m.notes && <><h3>Notes</h3><p className="pnote">{m.notes}</p></>}</div></div>
+    <div className="pcomp"><p><b>Next:</b> {NEXT[m.stage].toLowerCase()}</p><footer>{link && <button type="button" className="pbt" onClick={() => void navigator.clipboard.writeText(link).then(() => { setCopied(true); setTimeout(() => setCopied(false), 1600); }).catch(() => {})}>{copied ? "Copied" : "Copy link"}</button>}<button type="button" className="pbt" onClick={onEdit}><I n="pen" />{m.mockup_video ? "Video and notes" : "Edit"}</button>{next && <button type="button" className="pbt is-p r" onClick={() => onMove(next[0])}>{next[0] === "paid" ? "They paid" : `Move to ${next[1]}`}</button>}</footer></div>
+  </>;
 }
 
-/** One client: their colour fills the screen and their mockup grows out of the card. */
-function Client({ m, tint, from, onClose, onEdit, onMove }: { m: Mockup; tint: Tint; from: Box | null; onClose: () => void; onEdit: () => void; onMove: (stage: string) => void }) {
-  const ref = useRef<HTMLDivElement>(null), name = nameOf(m), link = cleanLink(m.mockup_link) || "", [copied, setCopied] = useState(false);
-  useTintedMenu(true);
-  useEffect(() => { const back = document.activeElement as HTMLElement | null; ref.current?.focus(); const k = (e: KeyboardEvent) => { if (e.key === "Escape") onClose(); }; window.addEventListener("keydown", k); document.body.style.overflow = "hidden"; return () => { window.removeEventListener("keydown", k); document.body.style.overflow = ""; back?.focus?.(); };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-  useEnter(ref, el => {
-    if (from) { gsap.fromTo(el, { clipPath: clip(from) }, { clipPath: "inset(0px 0px 0px 0px)", duration: 0.8, ease: "wipe", clearProps: "clipPath" }); const im = el.querySelector(".wc-shot"); if (im) { const r = im.getBoundingClientRect(); gsap.from(im, { x: from.left - r.left, y: from.top - r.top, scale: from.width / r.width, transformOrigin: "0 0", duration: 0.8, ease: "wipe" }); } }
-    rise(el.querySelector("h1"), { duration: 0.7, stagger: 0.018, delay: 0.42 }, "chars");
-    gsap.from(el.querySelectorAll(".wc-row, .wc-figs > div, .wc-acts"), { opacity: 0, y: 14, duration: 0.5, ease: "snap", stagger: 0.045, delay: 0.62 });
-  }, []);
-  const i = COLS.findIndex(([k]) => k === colOf(m.stage)), next = i >= 0 && i < COLS.length - 1 ? COLS[i + 1] : null, src = m.partner_name ? `Referred by ${m.partner_name}` : SOURCE[m.source ?? ""] || "";
-  return <div className="wc" style={paint(tint)} ref={ref} role="dialog" aria-modal="true" aria-label={name} tabIndex={-1}>
-    <button type="button" className="wc-x" onClick={onClose}>Close</button>
-    <h1 className={"dx" + (name.length > 22 ? " is-long" : "")}>{name}</h1>
-    <div className="wc-body"><div className="wc-info">
-      <div className="wc-figs"><div><b className="dx">{price(m) ? usd(price(m)) : "No price"}</b><span>{m.stage === "paid" || m.stage === "live" ? "paid so far" : price(m) ? "quoted" : "set yet"}</span></div><div><b className="dx">{age(m.stage_changed_at)}</b><span>{stageLabel(m.stage).toLowerCase()}</span></div></div>
-      <dl>{m.company && m.name && m.name !== m.company && <div className="wc-row"><dt>Person</dt><dd>{m.name}</dd></div>}{src && <div className="wc-row"><dt>From</dt><dd>{src}</dd></div>}{m.notes && <div className="wc-row"><dt>Notes</dt><dd>{m.notes}</dd></div>}</dl>
-      <div className="wc-acts">{next && <button type="button" className="wc-btn" onClick={() => onMove(next[0])}>{next[0] === "paid" ? "They paid" : `Move to ${next[1]}`}</button>}{link && <a href={link} target="_blank" rel="noreferrer">Open the site</a>}{link && <button type="button" onClick={() => void navigator.clipboard.writeText(link).then(() => { setCopied(true); setTimeout(() => setCopied(false), 1600); }).catch(() => {})}>{copied ? "Copied" : "Copy link"}</button>}<button type="button" onClick={onEdit}>{m.mockup_video ? "Video and notes" : "Edit"}</button>{m.contact_id && <Link href={`/crm?contact=${m.contact_id}`}>Full record</Link>}</div>
-    </div>{m.mockup_cover && <div className="wc-shot" role="img" aria-label={`${name}'s mockup`} style={shot(m.mockup_cover)} />}</div>
-  </div>;
-}
-
-function Payment({ m, tint, onClose, save, error }: { m: Mockup; tint: Tint; onClose: () => void; save: (amount: number) => Promise<boolean>; error: string }) {
+function Payment({ m, onClose, save, error }: { m: Mockup; onClose: () => void; save: (amount: number) => Promise<boolean>; error: string }) {
   const [v, setV] = useState(m.website_price ? String(Number(m.website_price)) : ""), [busy, setBusy] = useState(false), [bad, setBad] = useState("");
-  const ref = useRef<HTMLFormElement>(null);
   useEffect(() => { const k = (e: KeyboardEvent) => { if (e.key === "Escape") { e.stopImmediatePropagation(); onClose(); } }; window.addEventListener("keydown", k, true); return () => window.removeEventListener("keydown", k, true); }, [onClose]);
-  useEnter(ref, el => { gsap.fromTo(el, { clipPath: "inset(100% 0 0 0)" }, { clipPath: "inset(0% 0 0 0)", duration: 0.6, ease: "wipe" }); }, []);
   const n = Number(v.replace(/[$,\s]/g, ""));
-  return <form className="wp" style={paint(tint)} ref={ref} role="dialog" aria-modal="true" aria-label="Record the payment" onSubmit={async e => { e.preventDefault(); const p = moveProblem("paid", { saleAmount: n }); if (p) { setBad(p); return; } setBusy(true); await save(n); setBusy(false); }}>
-    <label className="dx" htmlFor="wp-n">How much did {nameOf(m)} pay?</label>
-    <div className="wp-in dx">$<input id="wp-n" className="dx" autoFocus inputMode="decimal" value={v} onChange={e => { setV(e.target.value); setBad(""); }} /></div>
-    <p>Only count money that has cleared. This records the payment in your numbers.</p>{(bad || error) && <p role="alert"><b>{bad || error}</b></p>}
-    <div className="wc-acts"><button type="submit" className="wc-btn" disabled={busy}>{busy ? "Saving…" : "They paid"}</button><button type="button" onClick={onClose}>Cancel</button></div>
-  </form>;
-}
-
-function Won({ m, amount, tint, onDone }: { m: Mockup; amount: number; tint: Tint; onDone: () => void }) {
-  const ref = useRef<HTMLButtonElement>(null);
-  useTintedMenu(true);
-  useEffect(() => { const t = setTimeout(onDone, 3600); return () => clearTimeout(t); }, [onDone]);
-  useEnter(ref, el => { gsap.fromTo(el, { clipPath: "inset(0 0 100% 0)" }, { clipPath: "inset(0 0 0% 0)", duration: 0.7, ease: "wipe" }); const b = el.querySelector("b"), w = rise(b, { stagger: 0.045, delay: 0.4 }, "chars"); gsap.fromTo([b, w], { fontStretch: "75%" }, { fontStretch: "110%", duration: 1.2, ease: "snap", delay: 0.5 }); rise(el.querySelector("p"), { delay: 0.6 }); gsap.to(el, { clipPath: "inset(100% 0 0% 0)", duration: 0.6, ease: "wipe", delay: 2.9 }); }, []);
-  return <button type="button" className="ww" style={paint(tint)} ref={ref} onClick={onDone} aria-label={`${nameOf(m)} paid ${usd(amount)}. Close.`}><p>{nameOf(m)} is in. {usd(amount)} cleared.</p><b className="dx">Paid</b></button>;
+  return <div className="pscrim" onClick={e => { if (e.target === e.currentTarget) onClose(); }}><form className="pdlg" role="dialog" aria-modal="true" aria-label="Record the payment" onSubmit={async e => { e.preventDefault(); const p = moveProblem("paid", { saleAmount: n }); if (p) { setBad(p); return; } setBusy(true); await save(n); setBusy(false); }}>
+    <label htmlFor="wp-n">How much did {nameOf(m)} pay?</label><div className="wp-in">$<input id="wp-n" autoFocus inputMode="decimal" value={v} onChange={e => { setV(e.target.value); setBad(""); }} /></div>
+    <p>Only count money that has cleared. It goes into your numbers.</p>{(bad || error) && <p className="cs-err" role="alert">{bad || error}</p>}
+    <footer><button type="button" className="pbt" onClick={onClose}>Cancel</button><button type="submit" className="pbt is-p r" disabled={busy}>{busy ? "Saving" : "They paid"}</button></footer></form></div>;
 }

@@ -1,6 +1,6 @@
 .mo{display:grid;grid-template-columns:1.6fr 1fr;gap:16px;margin:0 0 24px}
 @media(max-width:1000px){.mo{grid-template-columns:1fr}}
-.mo-card{border:1px solid light-dark(#ececee, #242427);border-radius:12px;background:light-dark(#fff, #000);overflow:hidden}
+.mo-card{border:1px solid light-dark(#ececee, #242427);border-radius:12px;background:light-dark(#fff, #151515);overflow:hidden}
 .mo-ch{display:flex;align-items:baseline;gap:8px;padding:14px 18px;border-bottom:1px solid light-dark(#f2f2f4, #242427)}.mo-ch b{font-size:14px;font-weight:600}.mo-ch span{color:light-dark(#a0a2a7, #94949d);font-size:12.5px}
 .mo-ch a{margin-left:auto;font-size:12.5px;color:light-dark(#75777c, #94949d)!important}
 .mo-body{padding:18px}

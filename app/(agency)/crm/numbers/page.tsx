@@ -1,12 +1,11 @@
 "use client";
 
-import { Suspense, useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { useSearchParams } from "next/navigation";
 import { JOBS } from "@/lib/bots";
 import type { NumbersView } from "@/lib/numbers-view";
 import type { Group } from "@/lib/numbers";
-import { count, Flip, gsap, paint, readCovers, rise, shot, still, useEnter, useTints } from "../motion";
+import { I, Th } from "../pro";
 import "./numbers.css";
 
 const CHANNEL: Record<string, string> = { email: "Email", instagram: "Instagram", facebook: "Facebook", facebook_group: "Facebook groups", tiktok: "TikTok", linkedin: "LinkedIn", text: "Text", other: "Other" };
@@ -54,67 +53,43 @@ const REPORTS: Report[] = [
   { key: "bots", label: "Bots and posts", build: d => { const t = sum(d.runs, r => r.runs), f = sum(d.runs, r => r.failed), max = Math.max(1, ...d.runs.map(r => r.runs)); return { figure: t, show: num, say: `bot ${t === 1 ? "run" : "runs"} in ${d.days} days. ${f ? `${num(f)} failed.` : t ? "None failed." : ""}`, cols: ["Count", "Result"], rows: [...d.runs.map(r => ({ name: r.bot, bar: r.runs / max, cells: [num(r.runs), r.failed ? `${num(r.failed)} failed` : "All good"], bad: r.failed > 0 })), ...d.content.map(c => ({ name: `${plain(c.platform)} posts`, bar: 0, cells: [num(c.posts), c.measured ? many(c.leads, "lead") : "Not measured"] })), ...d.decisions.map(x => ({ name: JOBS.find(j => j.key === x.job)?.label ?? plain(x.job), bar: 0, cells: [num(x.approved + x.auto), x.edited ? `${num(x.edited)} edited` : "Sent as written"] }))] }; } },
 ];
 
-/** One question at a time: a big answer, the reason under it, and the picture that proves it. */
-function Numbers() {
-  const asked = useSearchParams().get("report");
-  const [days, setDays] = useState(30), [d, setD] = useState<NumbersView | null>(null), [error, setError] = useState(""), [key, setKey] = useState(REPORTS.some(r => r.key === asked) ? asked! : "collected");
-  const flip = useRef<Flip.FlipState | null>(null);
+/** Every report on one page: the answer, one line of why, and the rows behind it. */
+export default function NumbersPage() {
+  const [days, setDays] = useState(30), [d, setD] = useState<NumbersView | null>(null), [error, setError] = useState("");
   const load = useCallback(async (n: number) => {
-    try { const r = await fetch(`/api/numbers/outreach?days=${n}`, { cache: "no-store" }); const j = await r.json().catch(() => ({})) as NumbersView & { error?: string }; if (!r.ok) throw new Error(j.error || "Couldn't load your numbers."); await readCovers(j.payments.map(p => p.cover)); setD(j); setError(""); }
+    try { const r = await fetch(`/api/numbers/outreach?days=${n}`, { cache: "no-store" }); const j = await r.json().catch(() => ({})) as NumbersView & { error?: string }; if (!r.ok) throw new Error(j.error || "Couldn't load your numbers."); setD(j); setError(""); }
     catch (e) { setError(e instanceof Error ? e.message : "Couldn't load your numbers."); }
   }, []);
   useEffect(() => { void load(days); }, [days, load]);
-  const pickReport = (k: string) => { flip.current = !still() && document.querySelector(".nm-blk") ? Flip.getState(".nm-blk") : null; setKey(k); window.history.replaceState(null, "", "?report=" + k); };
-  useEffect(() => { const s = flip.current; flip.current = null; if (s && document.querySelector(".nm-blk")) Flip.from(s, { targets: ".nm-blk", duration: 0.95, ease: "wipe", stagger: 0.03 }); }, [key]);
-  const r = REPORTS.find(x => x.key === key)!, view = d ? r.build(d) : null;
+  useEffect(() => { if (!d) return; const k = new URLSearchParams(window.location.search).get("report"); if (k) document.getElementById("r-" + k)?.scrollIntoView(); }, [d === null]); // eslint-disable-line react-hooks/exhaustive-deps
   const bad = d ? [...d.health.accounts.map(a => `${a.account}: ${a.why.charAt(0).toLowerCase() + a.why.slice(1)}. Grok is told to stop using it.`), ...d.health.channels.map(c => `${CHANNEL[c]} is resting for 24 hours after a warning.`)] : [];
   const ready = (d?.readyForAuto ?? []).map(j => JOBS.find(x => x.key === j)?.label ?? j);
-  return <div className="nm">
-    <div className="cs-side">{view?.ranged !== false && <div role="radiogroup" aria-label="Time range">{RANGES.map(([n, l]) => <button key={n} type="button" role="radio" aria-checked={days === n} onClick={() => setDays(n)}>{l}</button>)}</div>}<Link href="/crm/funnel">Call report</Link><Link href="/crm/content">Content</Link></div>
-    {error && <p className="cs-err" role="alert">{error} <button type="button" onClick={() => void load(days)}>Try again</button></p>}
-    {d && view && <Answer key={key + d.days} view={view} d={d} report={key} />}
-    {(bad.length > 0 || ready.length > 0) && <div className="nm-notes">{bad.map(b => <p key={b}>{b}</p>)}{ready.length > 0 && <p>You sent the last 20 without changing a word: {ready.join(", ")}. <Link href="/crm/bots">Set to Automatic</Link></p>}</div>}
-    <nav className="nm-reps" aria-label="Reports">{REPORTS.map(x => <button key={x.key} type="button" aria-pressed={x.key === key} onClick={() => pickReport(x.key)}>{x.label}</button>)}</nav>
-  </div>;
-}
-export default function NumbersPage() { return <Suspense><Numbers /></Suspense>; }
-
-function Answer({ view, d, report }: { view: ReturnType<Report["build"]>; d: NumbersView; report: string }) {
-  const ref = useRef<HTMLDivElement>(null), wide = report === "collected";
-  useEnter(ref, el => {
-    const h = el.querySelector("h1")!;
-    if (view.figure !== undefined) { count(h, view.figure, view.show ?? num, { duration: wide ? 1.4 : 0.9 }); if (wide) gsap.fromTo(h, { fontStretch: "75%" }, { fontStretch: h.style.fontStretch || "75%", duration: 1.6, ease: "snap" }); }
-    else rise(h);
-    rise(el.querySelector(".nm-say"), { delay: 0.25 });
-    if (wide) { el.querySelectorAll<HTMLElement>(".nm-wall .nm-blk").forEach((b, i) => gsap.from(b, { y: -innerHeight, duration: 0.5, ease: "power3.in", delay: 0.2 + Math.min(i, 14) * 0.09 })); }
-    gsap.from(el.querySelectorAll(".nm-row"), { opacity: 0, y: 14, duration: 0.5, ease: "snap", stagger: 0.04, delay: 0.15 });
-    gsap.from(el.querySelectorAll(".nm-bar i"), { scaleX: 0, transformOrigin: "0 50%", duration: 0.8, ease: "wipe", stagger: 0.04, delay: 0.2 });
-  }, []);
-  const text = view.figure !== undefined ? (view.show ?? num)(view.figure) : view.head ?? "";
-  const share = d.goal.amount ? Math.min(1, sum(d.payments, p => p.amount) / d.goal.amount) : 0;
-  return <div className={"nm-a" + (wide ? " is-wide" : "")} ref={ref}>
-    <h1 className={"dx" + (view.figure === undefined ? " is-words" : "")} style={wide ? { fontStretch: `${Math.round(75 + share * 40)}%` } : undefined}>{text}</h1>
-    <p className="nm-say">{view.say}</p>
-    {wide ? <Wall d={d} /> : view.rows && <div className="nm-rows" role="table" style={{ "--n": view.cols!.length } as React.CSSProperties}>
-      <div className="nm-row is-head" role="row"><span role="columnheader" /><span aria-hidden="true" />{view.cols!.map(c => <span key={c} role="columnheader">{c}</span>)}</div>
-      {view.rows.map(x => <div key={x.name} className={"nm-row" + (x.dim ? " is-dim" : "") + (x.bad ? " is-bad" : "")} role="row"><b className="dx" role="cell">{x.name}</b><span className="nm-bar" aria-hidden="true">{report === "channels" ? <Paid d={d} channel={x.name} bar={x.bar} /> : x.bar > 0 && <i style={{ width: `${Math.max(1, x.bar * 100)}%` }} />}</span>{x.cells.map((c, i) => <span key={i} className="dx" role="cell">{c}</span>)}</div>)}
-    </div>}
+  return <div className="pg0">
+    <div className="phd"><h1>Numbers</h1><div className="pseg" role="group" aria-label="Time range">{RANGES.map(([n, l]) => <button key={n} type="button" aria-pressed={days === n} onClick={() => setDays(n)}>{l}</button>)}</div><Link className="pbt r hide-s" href="/crm/funnel">Call report</Link><Link className="pbt hide-s" href="/crm/content">Content</Link></div>
+    <div className="pbody" aria-busy={!d}>
+      {error && <p className="cs-err pin" role="alert">{error} <button type="button" onClick={() => void load(days)}>Try again</button></p>}
+      {(bad.length > 0 || ready.length > 0) && <div className="palert">{bad.map(b => <p key={b}><I n="warn" />{b}</p>)}{ready.length > 0 && <p><I n="ok" /><span>You sent the last 20 without changing a word: {ready.join(", ")}. <Link href="/crm/bots">Set to Automatic</Link></span></p>}</div>}
+      {d && <div className="pnm"><Collected d={d} />{["month", "channels", "funnel", "versions", "shops", "time", "day", "follow", "speed", "inbox", "bots"].map(k => <Block key={k} r={REPORTS.find(x => x.key === k)!} d={d} />)}</div>}
+    </div>
   </div>;
 }
 
-/** Each payment is a block as wide as the money, showing the site it paid for. What's left of the goal stays empty. */
-function Wall({ d }: { d: NumbersView }) {
-  const tints = useTints(d.payments.map(p => ({ key: p.id, name: p.name, cover: p.cover }))), total = sum(d.payments, p => p.amount), full = Math.max(d.goal.amount, total, 1), left = Math.max(0, d.goal.amount - total);
-  const months = d.payments.reduce<{ m: string; at: number }[]>((a, p, i) => { const m = new Date(p.at).toLocaleDateString("en-US", { month: "long" }), at = sum(d.payments.slice(0, i), x => x.amount) / full * 100; return a.some(x => x.m === m) || (a.length && at - a[a.length - 1].at < 7) ? a : [...a, { m, at }]; }, []);
-  return <div className="nm-wall" role="img" aria-label={`${usd(total)} collected of ${usd(d.goal.amount)}`}>
-    {d.payments.map(p => <div key={p.id} className="nm-blk" data-flip-id={p.id} title={`${p.name}, ${usd(p.amount)}`} style={{ width: `${p.amount / full * 100}%`, ...paint(tints[p.id]), ...shot(p.cover) }}>{!p.cover && p.amount / full > .045 && <b className="dx">{num(p.amount)}</b>}</div>)}
-    {left > 0 && <div className="nm-left"><b className="dx">{usd(left)} to go</b></div>}
-    {months.map(m => <span key={m.m} className="nm-mon" style={{ left: `${m.at}%` }}>{m.m}</span>)}
-  </div>;
+function Block({ r, d }: { r: Report; d: NumbersView }) {
+  const v = r.build(d), rows = v.rows ?? [], head = v.figure !== undefined ? (v.show ?? num)(v.figure) : v.head ?? "";
+  return <section id={"r-" + r.key} className={rows.length ? "" : "is-empty"}><h2>{r.label}</h2><p className="big">{head}</p><p className="say">{v.say}</p>
+    {rows.length > 0 && <table><thead><tr><th />{v.cols!.map(c => <th key={c}>{c}</th>)}</tr></thead><tbody>{rows.map(x => <tr key={x.name} className={(x.dim ? "is-dim" : "") + (x.bad ? " is-bad" : "")}><td><span>{x.name}</span>{x.bar > 0 && <i style={{ "--w": Math.max(0.02, x.bar) } as React.CSSProperties} />}</td>{x.cells.map((c, i) => <td key={i}>{c}</td>)}</tr>)}</tbody></table>}
+  </section>;
 }
-function Paid({ d, channel, bar }: { d: NumbersView; channel: string; bar: number }) {
-  const from = Date.now() - d.days * 86400000, all = d.payments.filter(p => p.channel && Date.parse(p.at) >= from), mine = all.filter(p => (CHANNEL[p.channel!] ?? "") === channel), tints = useTints(mine.map(p => ({ key: p.id, name: p.name, cover: p.cover })));
-  const total = Math.max(1, sum(mine, p => p.amount));
-  if (!mine.length) return bar > 0 ? <i style={{ width: `${Math.max(1, bar * 100)}%` }} /> : null;
-  return <>{mine.map(p => <span key={p.id} className="nm-blk" data-flip-id={p.id} title={`${p.name}, ${usd(p.amount)}`} style={{ width: `${p.amount / total * bar * 100}%`, ...paint(tints[p.id]), ...shot(p.cover) }} />)}</>;
+
+/** Money in, drawn as steps climbing toward the goal. */
+function Collected({ d }: { d: NumbersView }) {
+  const r = REPORTS[0].build(d), line = useRef<SVGPathElement>(null), pays = [...d.payments].sort((a, b) => Date.parse(String(a.at)) - Date.parse(String(b.at))), end = new Date(d.goal.by + "T23:59:59").getTime(), now = Date.now();
+  const first = pays.length ? Date.parse(String(pays[0].at)) : now - 90 * 86400000, a = Math.min(first - 5 * 86400000, now - 60 * 86400000), b = Math.max(end, now), w = 640, h = 150, top = Math.max(d.goal.amount, sum(pays, p => p.amount), 1), X = (t: number) => (t - a) / (b - a) * w, Y = (v: number) => h - v / top * h;
+  const steps = pays.reduce<{ d: string; t: number }>((s, p) => ({ t: s.t + p.amount, d: s.d + `H${X(Date.parse(String(p.at))).toFixed(1)}V${Y(s.t + p.amount).toFixed(1)}` }), { d: `M0 ${h}`, t: 0 }), path = steps.d + `H${X(Math.min(now, b)).toFixed(1)}`;
+  const months: Date[] = []; for (let m = new Date(new Date(a).getFullYear(), new Date(a).getMonth() + 1, 1); m.getTime() < b; m = new Date(m.getFullYear(), m.getMonth() + 1, 1)) months.push(m);
+  useEffect(() => { const el = line.current; if (el && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) el.animate([{ strokeDasharray: "1", strokeDashoffset: "1" }, { strokeDasharray: "1", strokeDashoffset: "0" }], { duration: 900, easing: "cubic-bezier(.22,1,.36,1)" }); }, []);
+  return <section id="r-collected" className="is-money"><h2>Collected</h2><p className="big">{usd(steps.t)}</p><p className="say">{r.say}</p>
+    <svg viewBox={`0 0 ${w} ${h + 20}`} role="img" aria-label={`${usd(steps.t)} collected toward ${usd(d.goal.amount)}`}>{[0, .5].map(k => <path key={k} d={`M0 ${h * k}H${w}`} stroke="#1f1f1f" />)}<path d={`M0 ${h}L${X(end)} ${Y(d.goal.amount)}`} stroke="#3d3d3d" strokeDasharray="2 5" fill="none" /><path ref={line} d={path} pathLength={1} stroke="#ececec" strokeWidth="1.600" fill="none" /><circle cx={X(Math.min(now, b))} cy={Y(steps.t)} r="3" fill="#ececec" />{months.slice(-4).map(m => <text key={m.toISOString()} x={X(m.getTime())} y={h + 17}>{m.toLocaleDateString("en-US", { month: "short" })}</text>)}</svg>
+    {pays.length > 0 && <div className="ppays">{[...pays].reverse().slice(0, 6).map((p, i) => <div key={i} className="prow"><Th name={p.name} cover={p.cover} /><b>{p.name}</b><time>{new Date(String(p.at)).toLocaleDateString("en-US", { month: "short", day: "numeric" })}</time><span className="e">{usd(p.amount)}</span></div>)}</div>}
+  </section>;
 }

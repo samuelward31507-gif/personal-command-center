@@ -8,7 +8,7 @@
   max-width: 1560px;
   min-height: 100vh;
   padding: 0 var(--pad) 56px;
-  background: light-dark(#fff, #000);
+  background: light-dark(#fff, #151515);
   color: var(--ink);
   font-family: var(--k-ff);
 }

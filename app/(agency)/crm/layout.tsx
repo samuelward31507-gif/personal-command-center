@@ -10,6 +10,7 @@ import "./workspace-theme.css";
 import "./dark-shell.css";
 import "./stage.css";
 import "./system.css";
+import "./pro.css";
 
 function pageTitle(pathname: string, view: string) {
   if (pathname.startsWith("/crm/leads")) return "Lead finder";
@@ -62,14 +63,14 @@ function CrmLayoutContent({ children }: { children: React.ReactNode }) {
   return (
     <div className="app-shell crm-app-shell">
       <CinderSidebar activeKey={view} mode="crm" pathname={pathname} />
-      <section className="main-panel crm-shell-main">
+      <div className="px-main"><section className="main-panel crm-shell-main">
         <header className="topbar">
           <div className="breadcrumbs"><strong>{title}</strong></div>
           
         </header>
         <SectionTabs pathname={pathname} />
         {children}
-      </section>
+      </section></div>
       <BookingAlerts />
     </div>
   );

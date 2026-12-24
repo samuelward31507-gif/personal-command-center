@@ -1,9 +1,9 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import type { Job, Mode } from "@/lib/bots";
-import { count, gsap, rise, useEnter } from "../motion";
+import { I } from "../pro";
 import { GrokDesk } from "./grok-desk";
 import "./bots.css";
 
@@ -28,38 +28,19 @@ export default function BotsPage() {
     const r = await fetch("/api/bots", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ job, mode }) }).catch(() => null);
     if (!r?.ok) { setData(before); setError("That didn't save. Try again."); }
   };
-  if (!data) return <div className="bz">{error ? <p className="cs-err" role="alert">{error} <button type="button" onClick={() => void load()}>Try again</button></p> : <div aria-busy="true" />}</div>;
-  return <Loaded data={data} error={error} set={set} />;
-}
-
-/** The week as a strip of lines, one per message sent, then what each bot may do and what it did. */
-function Loaded({ data, error, set }: { data: Data; error: string; set: (job: string, mode: Mode) => Promise<void> }) {
-  const ref = useRef<HTMLDivElement>(null);
-  const today = data.days[data.days.length - 1], sum = (k: "sent" | "replies") => data.days.reduce((a, d) => a + d[k], 0), week = sum("sent");
-  const quiet = !data.days.some(d => d.sent || d.posts || d.replies);
-  useEnter(ref, el => {
-    const h = el.querySelector("h1")!;
-    if (quiet) rise(h); else count(h.querySelector("span"), today.sent, n => Math.round(n).toLocaleString("en-US"), { duration: 1.3 });
-    rise(el.querySelector(".bz-say"), { delay: 0.3 });
-    gsap.from(el.querySelectorAll(".bz-day i"), { clipPath: "inset(0 100% 0 0)", duration: 0.5, ease: "power2.out", stagger: 0.12, delay: 0.15 });
-    gsap.from(el.querySelectorAll(".bz-job, .bz-feed li"), { opacity: 0, y: 14, duration: 0.5, ease: "snap", stagger: 0.03, delay: 0.35 });
-  }, []);
-  const said = [today.replies ? `${today.replies} ${today.replies === 1 ? "person" : "people"} wrote back today.` : "", today.posts ? `${today.posts} group ${today.posts === 1 ? "post" : "posts"} went up.` : "", week ? `${week.toLocaleString("en-US")} sent and ${sum("replies").toLocaleString("en-US")} answered this week.` : ""].filter(Boolean).join(" ");
-  return <div className="bz" ref={ref}>
-    <header><h1 className="dx">{quiet ? "Bots are quiet" : <><span>{today.sent.toLocaleString("en-US")}</span> <em>sent today</em></>}</h1>
-      <p className="bz-say">{quiet ? "Counts start once Grok reports its first run here." : said} {data.needs > 0 && <Link href="/crm/messages">{data.needs} {data.needs === 1 ? "message needs" : "messages need"} you</Link>}</p></header>
-    {error && <p className="cs-err" role="alert">{error}</p>}
-    <GrokDesk />
-    {!quiet && <div className="bz-week" role="img" aria-label={`Messages sent each day: ${data.days.map(d => `${d.day} ${d.sent}`).join(", ")}`}>{data.days.map(d => <div key={d.day} className="bz-day" style={{ flexGrow: Math.max(d.sent, week * 0.05) }}><i style={d.sent ? { backgroundSize: `${100 / d.sent}% 100%` } : undefined} className={(d.sent ? "" : "is-none") + (d === today ? " is-now" : "")} /><span>{new Date(d.day + "T12:00:00").toLocaleDateString("en-US", { weekday: "short" })} {d.sent}</span></div>)}</div>}
-    <div className="bz-cols">
-      <section aria-label="What they can do alone"><h2 className="dx">What they can do alone</h2>
-        {data.jobs.map(j => <div key={j.key} className="bz-job"><div><b>{j.label}</b><p>{j.locked ? "Always waits for you. It involves money." : j.mode === "auto" && j.risk ? j.risk : j.hint}</p></div>
-          <div className="bz-pick" role="radiogroup" aria-label={j.label}>{MODES.filter(([m]) => !(j.locked && m === "auto")).map(([m, l]) => <button key={m} type="button" role="radio" aria-checked={j.mode === m} onClick={() => void set(j.key, m)}>{l}</button>)}</div></div>)}
-      </section>
-      <section aria-label="What they've done"><h2 className="dx">What they&apos;ve done</h2>
-        {data.accounts.length > 0 && <ul className="bz-acc">{data.accounts.map(a => <li key={a.account + a.channel}><span>{a.account}</span><b>{a.sent} today</b>{a.bounces > 0 && <em>{a.bounces} bounced</em>}</li>)}</ul>}
-        {data.feed.length ? <ol className="bz-feed">{data.feed.map((f, i) => <li key={i} className={f.type === "failed" || f.type === "warning" ? "is-bad" : ""}><b className="dx">{tidy(f.title)}</b><time>{f.bot}, {when(f.at)}</time>{f.note && <p>{f.note}</p>}</li>)}</ol> : <p>Nothing yet.</p>}
-      </section>
+  const today = data?.days[data.days.length - 1], sum = (k: "sent" | "replies") => (data?.days ?? []).reduce((a, d) => a + d[k], 0), max = Math.max(1, ...(data?.days ?? []).map(d => d.sent));
+  return <div className="pg0">
+    <div className="phd"><h1>Bots</h1>{today && <span>{today.sent.toLocaleString("en-US")} sent today, {today.replies} wrote back</span>}{data && data.needs > 0 && <Link className="pbt r" href="/crm/messages">{data.needs} {data.needs === 1 ? "message needs" : "messages need"} you</Link>}</div>
+    <div className="pbody" aria-busy={!data}>
+      {error && <p className="cs-err pin" role="alert">{error} <button type="button" onClick={() => void load()}>Try again</button></p>}
+      <GrokDesk />
+      {data && <div className="pnm is-bots">
+        <section><h2>What they can do alone</h2><div className="pjobs">{data.jobs.map(j => <div key={j.key} className="pjob"><div><b>{j.label}</b><p>{j.locked ? "Always waits for you. It involves money." : j.mode === "auto" && j.risk ? j.risk : j.hint}</p></div><div className="pseg" role="radiogroup" aria-label={j.label}>{MODES.filter(([m]) => !(j.locked && m === "auto")).map(([m, l]) => <button key={m} type="button" role="radio" aria-checked={j.mode === m} onClick={() => void set(j.key, m)}>{l}</button>)}</div></div>)}</div></section>
+        <section><h2>This week</h2><p className="big">{sum("sent").toLocaleString("en-US")}</p><p className="say">messages sent, {sum("replies").toLocaleString("en-US")} answered.</p>
+          <table><tbody>{data.days.map(d => <tr key={d.day}><td><span>{d === today ? "Today" : new Date(d.day + "T12:00:00").toLocaleDateString("en-US", { weekday: "long" })}</span>{d.sent > 0 && <i style={{ "--w": Math.max(0.02, d.sent / max) } as React.CSSProperties} />}</td><td>{d.sent}</td><td>{d.replies || ""}</td></tr>)}</tbody></table>
+          {data.accounts.length > 0 && <><h2 className="mt">Accounts today</h2><table><tbody>{data.accounts.map(a => <tr key={a.account + a.channel} className={a.bounces ? "is-bad" : ""}><td><span>{a.account}</span></td><td>{a.sent}</td><td>{a.bounces ? `${a.bounces} bounced` : ""}</td></tr>)}</tbody></table></>}</section>
+        <section className="is-wide"><h2>What they&apos;ve done</h2>{data.feed.length ? <div>{data.feed.map((f, i) => <div key={i} className={"prow is-log" + (f.type === "failed" || f.type === "warning" ? " is-bad" : "")}><span className="pth is-ic"><I n={f.type === "failed" || f.type === "warning" ? "warn" : "ok"} /></span><b>{tidy(f.title)}</b><span>{f.bot}</span><span className="t">{f.note}</span><time>{when(f.at)}</time></div>)}</div> : <p className="say">Nothing yet.</p>}</section>
+      </div>}
     </div>
   </div>;
 }

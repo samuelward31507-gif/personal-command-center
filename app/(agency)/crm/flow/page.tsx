@@ -10,9 +10,9 @@ type Stage = Lead["stage"] | "all";
 
 const STAGE: Record<Lead["stage"], { label: string; tone: string }> = {
   new: { label: "Not started", tone: "gray" }, sequence: { label: "In sequence", tone: "blue" }, call: { label: "Call today", tone: "orange" },
-  replied: { label: "Replied", tone: "purple" }, booked: { label: "Audit booked", tone: "green" }, done: { label: "Done", tone: "gray" },
+  replied: { label: "Replied", tone: "purple" }, booked: { label: "Call booked", tone: "green" }, done: { label: "Done", tone: "gray" },
 };
-const VIEWS: [Stage, string][] = [["all", "All companies"], ["call", "Call today"], ["sequence", "In sequence"], ["replied", "Replied"], ["new", "Not started"], ["booked", "Audit booked"], ["done", "Done"]];
+const VIEWS: [Stage, string][] = [["all", "All companies"], ["call", "Call today"], ["sequence", "In sequence"], ["replied", "Replied"], ["new", "Not started"], ["booked", "Call booked"], ["done", "Done"]];
 /** 4 calls and 3 emails over 14 days. Emails send themselves; calls are yours. */
 const PLAN: ("C" | "E")[] = ["C", "E", "C", "E", "C", "E", "C"];
 const day = (iso: string | null) => {
