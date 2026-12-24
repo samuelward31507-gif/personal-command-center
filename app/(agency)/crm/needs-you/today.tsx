@@ -42,7 +42,7 @@ export function Today({ onReport }: { onReport: () => void }) {
   };
 
   return <Split onClose={close} label="Details" panel={job && d ? <JobPanel key={job.key} job={job} d={d} onClose={close} onDone={done} /> : meet ? <Meeting m={meet} onClose={close} /> : null}>
-    <div className="phd"><h1>Today</h1><span>{new Date().toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" })}</span><button type="button" className="pbt r" onClick={onReport}>Day report</button></div>
+    <div className="phd"><h1>Today</h1><span>{new Date().toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" })}</span><button type="button" className="pbt r" onClick={onReport}>Day report</button>{(d?.jobs.length ?? 0) > 0 && <Link className="pbt is-p" href="/crm/run">Go through them</Link>}</div>
     <div className="pbody" ref={ref} aria-busy={!d}>
       {failed && <p className="cs-err pin">Couldn&apos;t load today. <button type="button" onClick={() => void load()}>Try again</button></p>}
       {d && <>

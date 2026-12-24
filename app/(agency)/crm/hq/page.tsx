@@ -76,7 +76,7 @@ export default function Hq() {
 
   const nameOf = (m: Mockup) => m.company || m.name, href = cur?.contact_id ? `/crm/client/${cur.contact_id}` : "/crm/pipeline";
   return <div className="hq" ref={root}>
-    <nav className="hq-nav" aria-label="Go to"><span className="hq-mark"><CinderMark ring="currentColor" ember="currentColor" /></span>{PLACES.map(([l, h]) => <Link key={h} href={h} transitionTypes={["leave-hq"]}>{l}{l === "Messages" && needs > 0 && <em>{needs}</em>}</Link>)}<time suppressHydrationWarning>{clock}</time></nav>
+    <nav className="hq-nav" aria-label="Go to"><span className="hq-mark"><CinderMark ring="currentColor" ember="currentColor" /></span>{PLACES.map(([l, h]) => <Link key={h} href={h} transitionTypes={["leave-hq"]}>{l}{l === "Messages" && needs > 0 && <em>{needs}</em>}</Link>)}<time suppressHydrationWarning>{clock}</time>{needs > 0 && <Link className="hq-clear" href="/crm/run" transitionTypes={["leave-hq"]}>See who&apos;s waiting</Link>}</nav>
     <section className="hq-top">
       <div className="hq-who">
         {cur ? <><h1 className="hq-name" key={cur.id}><span>{nameOf(cur)}</span></h1>
