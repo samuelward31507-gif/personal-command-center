@@ -322,3 +322,5 @@ html body .crm-app-shell :is(.px-main, .px-page, .ask-page, .ask-shell, .crm-she
   .hm-big { grid-column: 1 / -1; align-self: center; padding: 18px clamp(28px, 3.800vw, 72px); min-width: 0; } .hm-big .hm-si { gap: clamp(16px, 1.500vw, 28px); } html body .crm-app-shell .hm-big .hm-si li { display: block; max-width: 34vh; }
   .hm.is-fresh .hm-pl li a { display: flex; align-items: center; gap: 12px; height: 46px; } .hm.is-fresh .hm-pl b { font-size: 20px; font-weight: 500; letter-spacing: -.018em; color: var(--a); } .hm.is-fresh .hm-pl span { margin-left: auto; white-space: nowrap; } }
 @media (max-width: 767px) { .hm-big { margin: 26px 0 14px; } }
+@media (max-width: 767px) { html body .crm-app-shell .cb-item.cb-item { row-gap: 0; } }
+.pof b { white-space: nowrap; }
