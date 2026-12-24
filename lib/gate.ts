@@ -6,7 +6,16 @@ export const INBOX_DAILY = 40; // Sam's number per inbox, Dec 11 2026
 /** A first message this many people got without one answer is dead. It stops until someone rewrites it. */
 export const DEAD_AFTER = 150;
 
-export type Facts = { paused: boolean; stopped: boolean; mine: boolean; mode: "off" | "ask" | "auto"; channelResting: boolean; accountResting: string; sentTodayFromAccount: number; otherChannelThisWeek: string; bounced: boolean; deadVersion: boolean; selling: boolean };
+/** New people one account may message in a day: where it starts and the most it ever reaches. Sam's numbers, Dec 23 2026. */
+const DM: Record<string, [number, number]> = { instagram: [25, 50], facebook: [15, 30], tiktok: [10, 25] };
+const DM_ACCOUNT: Record<string, [number, number]> = { "@cinder.websites": [5, 30], "cinder page": [10, 40] };
+/** Five more after every three clean days. After a warning it starts again from half. null means no limit for that channel. */
+export function dmLimit(channel: string, account: string, cleanDays: number, warned: boolean): number | null {
+  const d = DM_ACCOUNT[account.trim().toLowerCase()] ?? DM[channel]; if (!d || !DM[channel]) return null;
+  return Math.min(d[1], (warned ? Math.ceil(d[0] / 2) : d[0]) + 5 * Math.floor(Math.max(0, cleanDays) / 3));
+}
+
+export type Facts = { paused: boolean; stopped: boolean; mine: boolean; mode: "off" | "ask" | "auto"; channelResting: boolean; accountResting: string; sentTodayFromAccount: number; otherChannelThisWeek: string; bounced: boolean; deadVersion: boolean; selling: boolean; newToday?: number; dmLimit?: number | null };
 export type Try = { job: string; channel: string; text: string };
 /** Why a message may not go. Empty means it's clear. Plain words, because Sam and Grok both read them. */
 export function gate(t: Try, f: Facts): string[] {
@@ -21,6 +30,7 @@ export function gate(t: Try, f: Facts): string[] {
   if (f.channelResting) no.push("This channel showed a warning in the last 24 hours.");
   if (f.accountResting) no.push(f.accountResting + ".");
   if (t.channel === "email" && cold && f.sentTodayFromAccount >= INBOX_DAILY) no.push(`That inbox already sent ${f.sentTodayFromAccount} today. The limit is ${INBOX_DAILY}.`);
+  if (t.job === "first_dm" && f.dmLimit != null && (f.newToday ?? 0) >= f.dmLimit) no.push(`That account already messaged ${f.newToday} new people today. Its limit right now is ${f.dmLimit}. Stop first messages on it until tomorrow.`);
   if (t.channel === "email" && f.bounced) no.push("Their email bounced.");
   if (cold && f.otherChannelThisWeek) no.push(`They got a message on ${f.otherChannelThisWeek} this week.`);
   if (cold && f.deadVersion) no.push(`${DEAD_AFTER} people got this version and nobody answered. Write a new one for Sam to approve.`);

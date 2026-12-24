@@ -49,11 +49,25 @@ const str = (v: unknown, max: number) => (typeof v === "string" ? v.trim().slice
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const link = (v: unknown) => { const u = str(v, 500); return /^https:\/\/[^\s]+$/i.test(u) ? u : ""; };
 
+/** First parts of a link that aren't anybody's name. Without this, everyone reached by a chat link becomes the same person. */
+const NOT_A_NAME = new Set(["direct", "messages", "message", "t", "groups", "group", "p", "reel", "reels", "stories", "tv", "share", "sharer", "people", "pages", "pg", "profile.php", "permalink.php", "story.php", "search", "explore", "marketplace", "events", "watch", "photo", "photos", "video", "in", "company", "feed", "inbox", "home", "me", "business"]);
+/** The username in whatever a bot sends: a handle, a profile link or a chat link. "" when the link names nobody. */
+export function handleOf(raw: string): string {
+  const h = raw.trim().toLowerCase().replace(/^https?:\/\//, "").replace(/^(www\.|m\.|web\.|business\.)?(instagram|facebook|fb|tiktok|linkedin|messenger)\.com\/?/, "").replace(/^m\.me\//, "").replace(/#.*$/, "");
+  const [path, query = ""] = h.split("?"), parts = path.split("/").map(x => x.replace(/^@/, "").trim()).filter(Boolean), first = parts[0] ?? "";
+  if (!NOT_A_NAME.has(first)) return first;
+  if (first === "profile.php") return /(?:^|&)id=(\d+)/.exec(query)?.[1] ?? "";
+  if (first === "people" || first === "pages" || first === "pg") return parts.slice(1).reverse().find(x => /^\d{5,}$/.test(x)) ?? (first === "people" ? "" : parts[1] ?? "");
+  if (first === "p" && parts[1] && /-\d{5,}$/.test(parts[1])) return /(\d{5,})$/.exec(parts[1])![1];
+  if (first === "in" || first === "company") return parts[1] ?? "";
+  return "";
+}
+
 /** One key per person: the email, else the handle on that channel, else the business name. Keeps a conversation together. */
 export function personKey(p: { email?: string; handle?: string; business?: string; channel?: string }): string {
   const email = (p.email ?? "").trim().toLowerCase();
   if (/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/.test(email)) return "e:" + email.slice(0, 200);
-  const handle = (p.handle ?? "").trim().toLowerCase().replace(/^https?:\/\/(www\.|m\.)?(instagram|facebook|tiktok|linkedin)\.com\//, "").replace(/^@/, "").replace(/[/?#].*$/, "");
+  const handle = handleOf(p.handle ?? "");
   if (handle) return `${p.channel === "facebook_group" ? "facebook" : p.channel || "h"}:${handle}`.slice(0, 200);
   const name = (p.business ?? "").toLowerCase().replace(/&/g, "and").replace(/[^a-z0-9]+/g, " ").trim();
   return name ? "b:" + name.slice(0, 200) : "";

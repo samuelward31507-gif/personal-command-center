@@ -1,6 +1,6 @@
 // Database side of the bot desk. Every function takes the sql handle, so tests can run them on a local Postgres.
-import { holdFor, isSelling, paused } from "@/lib/holds";
-import { JOBS, modeOf, copyProblem, type BotEvent, type BotMessage, type Mode } from "@/lib/bots";
+import { holdFor, isSelling, nameKey, paused } from "@/lib/holds";
+import { JOBS, modeOf, copyProblem, type BotEvent, type BotMessage, type Mode, handleOf, personKey } from "@/lib/bots";
 
 const CHANNEL_NAME: Record<string, string> = { email: "email", instagram: "Instagram", facebook: "Facebook", facebook_group: "Facebook group", tiktok: "TikTok", linkedin: "LinkedIn", text: "text", other: "outreach" };
 type Row = Record<string, unknown>;
@@ -25,9 +25,10 @@ async function findContact(sql: Sql, owner: string, p: { contactId: string | nul
 }
 
 /** True when they asked to be left alone: the do-not-contact list, or a stop any bot has logged. */
-export async function isStopped(sql: Sql, owner: string, p: { personKey: string; contactId: string | null; email: string }): Promise<boolean> {
+export async function isStopped(sql: Sql, owner: string, p: { personKey: string; contactId: string | null; email: string; business?: string }): Promise<boolean> {
+  const name = nameKey(p.business ?? ""); // a no belongs to the business, however we reach them next
   const [r] = rows(await sql`SELECT
-      EXISTS (SELECT 1 FROM public.bot_events WHERE owner_id = ${owner} AND kind = 'stop' AND (person_key = ${p.personKey} OR (${p.contactId}::uuid IS NOT NULL AND contact_id = ${p.contactId}::uuid)))
+      EXISTS (SELECT 1 FROM public.bot_events WHERE owner_id = ${owner} AND kind = 'stop' AND (person_key = ${p.personKey} OR (${name}::text <> '' AND trim(regexp_replace(regexp_replace(replace(lower(business), '&', 'and'), '[''’]', '', 'g'), '[^a-z0-9]+', ' ', 'g')) = ${name}::text) OR (${p.contactId}::uuid IS NOT NULL AND contact_id = ${p.contactId}::uuid)))
       OR EXISTS (SELECT 1 FROM public.contact_suppressions s WHERE s.owner_id = ${owner} AND (
         (${p.contactId}::uuid IS NOT NULL AND s.contact_id = ${p.contactId}::uuid)
         OR (${p.email}::text <> '' AND coalesce(s.email_normalized, '') = ${p.email}::text)
@@ -39,7 +40,13 @@ export async function isStopped(sql: Sql, owner: string, p: { personKey: string;
 
 export async function logEvents(sql: Sql, owner: string, events: BotEvent[]) {
   let added = 0; const replies: BotEvent[] = [];
-  for (const e of events) {
+  for (const raw of events) {
+    const e = { ...raw };
+    // Only a business name to go on: if we already know exactly one profile by that name on this channel, it's them.
+    if (e.personKey.startsWith("b:") && e.business) {
+      const known = rows(await sql`SELECT DISTINCT person_key FROM public.bot_events WHERE owner_id = ${owner} AND channel = ${e.channel} AND person_key <> '' AND person_key NOT LIKE 'b:%' AND trim(regexp_replace(regexp_replace(replace(lower(business), '&', 'and'), '[''’]', '', 'g'), '[^a-z0-9]+', ' ', 'g')) = ${nameKey(e.business)} LIMIT 2`);
+      if (known.length === 1) e.personKey = String(known[0].person_key);
+    }
     let contactId = e.kind === "post" || e.kind === "warning" ? null : await findContact(sql, owner, e);
     if (!contactId && e.personKey) { // the same person may already be tied to a contact by an earlier event
       const [k] = rows(await sql`SELECT contact_id FROM public.bot_events WHERE owner_id = ${owner} AND person_key = ${e.personKey} AND contact_id IS NOT NULL LIMIT 1`);
@@ -85,7 +92,7 @@ export async function saveMessage(sql: Sql, owner: string, m: BotMessage): Promi
   const mode = (await getModes(sql, owner))[m.job];
   if (mode === "off") return { ok: false, status: 409, error: "Sam has this job turned off. Nothing saved." };
   const contactId = await findContact(sql, owner, m);
-  if (await isStopped(sql, owner, { personKey: m.personKey, contactId, email: m.email })) return { ok: false, status: 409, error: "They asked not to be contacted. Nothing saved." };
+  if (await isStopped(sql, owner, { personKey: m.personKey, contactId, email: m.email, business: m.business })) return { ok: false, status: 409, error: "They asked not to be contacted. Nothing saved." };
   if (await holdFor(sql, owner, m.business, contactId)) return { ok: false, status: 409, error: "Sam is talking to them himself. Nothing saved." };
   const auto = mode === "auto" && !(await isSelling(sql, owner, m.business, contactId));
   await sql`UPDATE public.bot_messages SET status = 'replaced', updated_at = now() WHERE owner_id = ${owner} AND person_key = ${m.personKey} AND channel = ${m.channel} AND status = 'waiting'`;
@@ -105,12 +112,12 @@ export async function decide(sql: Sql, owner: string, id: string, action: "appro
     const r = rows(await sql`UPDATE public.bot_messages SET status = 'skipped', decided_at = now(), updated_at = now() WHERE owner_id = ${owner} AND id = ${id}::uuid AND status IN ('waiting', 'approved') RETURNING id`);
     return r.length ? { ok: true } : { ok: false, error: "That one was already handled." };
   }
-  const [m] = rows(await sql`SELECT m.body, m.person_key, m.contact_id, CASE WHEN m.person_key LIKE 'e:%' THEN substr(m.person_key, 3) ELSE '' END AS email FROM public.bot_messages m WHERE owner_id = ${owner} AND id = ${id}::uuid AND status = 'waiting'`);
+  const [m] = rows(await sql`SELECT m.body, m.business, m.person_key, m.contact_id, CASE WHEN m.person_key LIKE 'e:%' THEN substr(m.person_key, 3) ELSE '' END AS email FROM public.bot_messages m WHERE owner_id = ${owner} AND id = ${id}::uuid AND status = 'waiting'`);
   if (!m) return { ok: false, error: "That one was already handled." };
   const text = (body ?? String(m.body)).trim().slice(0, 4000);
   if (!text) return { ok: false, error: "The message is empty." };
   const bad = copyProblem(text); if (bad) return { ok: false, error: bad };
-  if (await isStopped(sql, owner, { personKey: String(m.person_key), contactId: m.contact_id ? String(m.contact_id) : null, email: String(m.email) })) return { ok: false, error: "They asked not to be contacted." };
+  if (await isStopped(sql, owner, { personKey: String(m.person_key), contactId: m.contact_id ? String(m.contact_id) : null, email: String(m.email), business: String(m.business) })) return { ok: false, error: "They asked not to be contacted." };
   const r = rows(await sql`UPDATE public.bot_messages SET status = 'approved', approved_by = 'sam', body = ${text}, decided_at = now(), updated_at = now() WHERE owner_id = ${owner} AND id = ${id}::uuid AND status = 'waiting' RETURNING id`);
   return r.length ? { ok: true } : { ok: false, error: "That one was already handled." };
 }
@@ -129,7 +136,7 @@ export async function write(sql: Sql, owner: string, key: string, body: string):
   const pk = String(t.person_key), contactId = t.contact_id ? String(t.contact_id) : null;
   const [u] = t.url ? [t] : rows(await sql`SELECT url FROM public.bot_events WHERE owner_id = ${owner} AND person_key = ${pk} AND url <> '' ORDER BY occurred_at DESC LIMIT 1`);
   if (await paused(sql, owner)) return { ok: false, error: "You stopped all sending. Turn it back on in Bots first." };
-  if (await isStopped(sql, owner, { personKey: pk, contactId, email: pk.startsWith("e:") ? pk.slice(2) : "" })) return { ok: false, error: "They asked not to be contacted." };
+  if (await isStopped(sql, owner, { personKey: pk, contactId, email: pk.startsWith("e:") ? pk.slice(2) : "", business: String(t.business) })) return { ok: false, error: "They asked not to be contacted." };
   const same = rows(await sql`SELECT 1 FROM public.bot_messages WHERE owner_id = ${owner} AND person_key = ${pk} AND body = ${text} AND status IN ('approved', 'sending') LIMIT 1`);
   if (same.length) return { ok: true }; // a double tap
   const [s] = t.channel === "email" ? rows(await sql`SELECT subject FROM public.bot_messages WHERE owner_id = ${owner} AND person_key = ${pk} AND subject <> '' ORDER BY created_at DESC LIMIT 1`) : [];
@@ -138,6 +145,30 @@ export async function write(sql: Sql, owner: string, key: string, body: string):
   await sql`INSERT INTO public.bot_messages (owner_id, bot, job, channel, business, person_key, contact_id, subject, body, original_body, reason, url, status, approved_by, decided_at)
     VALUES (${owner}, 'Sam', 'reply', ${t.channel}, ${t.business}, ${pk}, ${contactId}::uuid, ${subject}, ${text}, ${text}, 'Sam wrote this himself', ${u?.url ?? ""}, 'approved', 'sam', now())`;
   return { ok: true };
+}
+
+export type NewMessage = { business: string; channel: string; to: string; subject: string; body: string };
+/** Sam writes to someone new. Same rules as write(): only a stop or the main switch blocks it. */
+export async function start(sql: Sql, owner: string, m: NewMessage): Promise<{ ok: true; key: string } | { ok: false; error: string }> {
+  const business = m.business.trim().slice(0, 160), to = m.to.trim().slice(0, 200), text = m.body.trim().slice(0, 4000), subject = m.subject.trim().slice(0, 200), email = m.channel === "email" ? to.toLowerCase() : "";
+  if (!["instagram", "facebook", "tiktok", "email"].includes(m.channel)) return { ok: false, error: "Pick where to send it." };
+  if (!business) return { ok: false, error: "Add the business name." };
+  if (email ? !/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/.test(email) : !handleOf(to) || /\s/.test(to)) return { ok: false, error: m.channel === "email" ? "Add their email address." : "Add their username, or the link to their profile." };
+  if (m.channel === "email" && !subject) return { ok: false, error: "Add a subject." };
+  if (!text) return { ok: false, error: "Write the message first." };
+  const bad = copyProblem(`${text}`) || copyProblem(subject); if (bad) return { ok: false, error: bad };
+  if (await paused(sql, owner)) return { ok: false, error: "You stopped all sending. Turn it back on in Bots first." };
+  const pk = personKey({ email, handle: email ? "" : to, business, channel: m.channel });
+  const [known] = rows(await sql`SELECT contact_id FROM public.bot_events WHERE owner_id = ${owner} AND person_key = ${pk} AND contact_id IS NOT NULL LIMIT 1`);
+  const contactId = known ? String(known.contact_id) : await findContact(sql, owner, { contactId: null, email, business });
+  if (await isStopped(sql, owner, { personKey: pk, contactId, email, business })) return { ok: false, error: "They asked not to be contacted." };
+  const same = rows(await sql`SELECT 1 FROM public.bot_messages WHERE owner_id = ${owner} AND person_key = ${pk} AND body = ${text} AND status IN ('approved', 'sending') LIMIT 1`);
+  if (!same.length) {
+    await sql`UPDATE public.bot_messages SET status = 'replaced', updated_at = now() WHERE owner_id = ${owner} AND person_key = ${pk} AND status IN ('waiting', 'approved') AND bot <> 'Sam'`;
+    await sql`INSERT INTO public.bot_messages (owner_id, bot, job, channel, business, person_key, contact_id, subject, body, original_body, reason, url, status, approved_by, decided_at)
+      VALUES (${owner}, 'Sam', ${email ? "cold_email" : "first_dm"}, ${m.channel}, ${business}, ${pk}, ${contactId}::uuid, ${email ? subject : ""}, ${text}, ${text}, 'Sam wrote this himself', ${/^https:\/\/[^\s]+$/i.test(to) ? to : ""}, 'approved', 'sam', now())`;
+  }
+  return { ok: true, key: contactId ?? pk };
 }
 
 /** Channels resting after a warning in the last 24 hours, and inboxes bouncing too much to keep using. */

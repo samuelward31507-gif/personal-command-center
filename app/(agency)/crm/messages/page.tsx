@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { localCover } from "../motion";
 import { I, Ring, stageName, Th, useRows } from "../pro";
+import { NewMessage } from "./new-message";
 import { Thread as Conversation, type Detail } from "./thread";
 import "./messages.css";
 
@@ -29,6 +30,7 @@ export default function MessagesPage() {
   const [detail, setDetail] = useState<Detail | null>(null);
   const [error, setError] = useState("");
   const wanted = useRef<string | null>(null);
+  const [writing, setWriting] = useState(false);
 
   const loadList = useCallback(async () => {
     try {
@@ -56,16 +58,16 @@ export default function MessagesPage() {
 
   return <div className={"mx psp is-open" + (phoneOpen ? " is-read" : "")}>
     <section className="psp-l" aria-label="Conversations">
-      <div className="phd"><h1>Messages</h1><div className="pseg" role="tablist" aria-label="Show">{(["needs", "waiting", "all"] as Tab[]).map(t => <button key={t} type="button" role="tab" aria-selected={tab === t} onClick={() => { setTab(t); setThreads(null); }}>{t === "needs" ? <>Needs you{needs ? ` ${needs}` : ""}</> : t === "waiting" ? "Waiting" : "All"}</button>)}</div></div>
+      <div className="phd"><h1>Messages</h1><div className="pseg" role="tablist" aria-label="Show">{(["needs", "waiting", "all"] as Tab[]).map(t => <button key={t} type="button" role="tab" aria-selected={tab === t} onClick={() => { setTab(t); setThreads(null); }}>{t === "needs" ? <>Needs you{needs ? ` ${needs}` : ""}</> : t === "waiting" ? "Waiting" : "All"}</button>)}</div><button type="button" className="pbt r pnew-b" aria-label="New message" onClick={() => { setWriting(true); setPhoneOpen(true); }}><I n="pen" /><span>New</span></button></div>
       <label className="pfind"><I n="find" /><input type="search" value={q} onChange={e => setQ(e.target.value)} placeholder="Find a business" aria-label="Find a business" /></label>
       {error && <p className="cs-err pin" role="alert">{error} <button type="button" onClick={() => void loadList()}>Try again</button></p>}
       <div className="pbody" ref={rows} aria-busy={threads === null}>
-        {threads?.map(t => <button key={t.k} type="button" data-row className="prow is-msg mx-row" aria-current={t.k === open} onClick={() => { setOpen(t.k); setPhoneOpen(true); }}>
+        {threads?.map(t => <button key={t.k} type="button" data-row className="prow is-msg mx-row" aria-current={t.k === open && !writing} onClick={() => { setWriting(false); setOpen(t.k); setPhoneOpen(true); }}>
           <i className={t.needs ? "pdot" : ""} /><Th name={t.name} cover={t.k === open ? lead?.mockup_cover : null} /><b>{t.name}</b><time>{ago(t.at)}</time><span className="t">{t.stopped ? "Asked to stop" : <>{t.last_kind === "sent" ? "You: " : ""}{t.body ?? t.any_body}</>}</span>{t.draft && <span className="k">Draft</span>}</button>)}
         {threads?.length === 0 && !error && <p className="pin pnone">{q ? "Nobody by that name. Try fewer letters." : tab === "needs" ? "You're all caught up." : "Conversations show up once a bot sends or gets a message."}</p>}
       </div>
     </section>
-    <section className="psp-r" aria-label="Conversation"><div>{current ? <>
+    <section className="psp-r" aria-label="Conversation"><div>{writing ? <NewMessage onClose={() => { setWriting(false); setPhoneOpen(false); }} onSent={async key => { setWriting(false); setQ(""); setOpen(key); setTab("all"); if (tab === "all") await loadList(); }} /> : current ? <>
       <div className="phd"><button type="button" className="pib is-back" aria-label="Back to messages" onClick={() => setPhoneOpen(false)}><I n="back" /></button><b>{current.name}</b><span>{CHANNEL[current.channel]}</span>{contact?.phone && <a className="pbt r" href={`tel:${contact.phone}`}><I n="phone" />Call</a>}{contact && <Link className={"pbt" + (contact.phone ? "" : " r")} href={`/crm?contact=${contact.id}`}>Full record</Link>}</div>
       <div className="pbody" key={current.k}><div className="pdoc"><h2>{current.name}</h2><div className="ppr">{lead && <span><Ring stage={lead.stage} />{stageName(lead.stage)}</span>}{lead?.website_price && <span><I n="money" />${Number(lead.website_price).toLocaleString("en-US")}</span>}{contact?.location && <span><I n="pin" />{contact.location}</span>}{contact?.email && <span><I n="mail" />{contact.email}</span>}{contact?.phone && <span><I n="phone" />{contact.phone}</span>}{detail && !contact && <span>Not matched to a contact yet</span>}</div>
         {site && <a className="pshot" href={site} target="_blank" rel="noreferrer">{lead?.mockup_cover && <img src={localCover(lead.mockup_cover)} alt={`${current.name}'s homepage`} />}<span><I n="link" />Homepage mockup{opened && <em>Opened {opened === "now" ? "just now" : /\d[mh]$/.test(opened) ? opened + " ago" : opened}</em>}</span></a>}</div>

@@ -18,6 +18,9 @@ ok(() => assert.match(copyProblem("AI can help you"), /AI/));
 ok(() => assert.equal(copyProblem("Hey, love the food. Aim high!"), ""));
 ok(() => assert.equal(personKey({ email: " Joe@X.com " }), "e:joe@x.com"));
 ok(() => assert.equal(personKey({ handle: "https://www.instagram.com/JoesTacos/?hl=en", channel: "instagram" }), "instagram:joestacos"));
+for (const [h, ch, want] of [["https://www.instagram.com/direct/t/17843/", "instagram", "b:joes"], ["https://www.facebook.com/messages/t/100089", "facebook", "b:joes"], ["https://www.facebook.com/people/Joes-BBQ/61550012345/", "facebook", "facebook:61550012345"],
+  ["facebook.com/profile.php?id=100012345&sk=about", "facebook", "facebook:100012345"], ["https://www.facebook.com/p/Joes-Barber-100063712345/", "facebook", "facebook:100063712345"], ["https://www.linkedin.com/in/joe-smith/", "linkedin", "linkedin:joe-smith"],
+  ["https://www.instagram.com/p/Cx12ab/", "instagram", "b:joes"], ["https://m.facebook.com/JoesBBQ?mibextid=x", "facebook", "facebook:joesbbq"], ["@Joes.BBQ", "instagram", "instagram:joes.bbq"], ["https://www.tiktok.com/@joes/video/1", "tiktok", "tiktok:joes"]]) ok(() => assert.equal(personKey({ handle: h, business: "Joes", channel: ch }), want, h));
 ok(() => assert.equal(personKey({ business: "Joe's Tacos & Co" }), "b:joe s tacos and co"));
 ok(() => { const r = parseEvents({ bot: "Outreach", events: [{ id: "a", kind: "sent", channel: "email", email: "a@b.co", text: "hi" }, { id: "b", kind: "sent", channel: "email" }, { kind: "sent", channel: "email", email: "a@b.co" }, { id: "p", kind: "post", channel: "facebook_group", text: "x" }] }); assert.equal(r.events.length, 2); assert.equal(r.rejected.length, 2); });
 ok(() => assert.ok("error" in parseEvents({ bot: "x", events: Array(201).fill({}) })));

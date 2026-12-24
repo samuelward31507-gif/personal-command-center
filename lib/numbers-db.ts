@@ -1,5 +1,5 @@
 import type { Sql } from "@/lib/bots-db";
-import type { Decision, Person } from "@/lib/numbers";
+import { shopType, type Decision, type Person } from "@/lib/numbers";
 
 type Row = Record<string, unknown>;
 const n = (v: unknown) => Number(v ?? 0) || 0;
@@ -63,7 +63,7 @@ export async function loadNumbers(sql: Sql, owner: string, days: number) {
   const cut = (f: "step" | "hour" | "dow") => steps.filter(r => r.kind === "sent" && r[f] !== null).map(r => ({ at: n(r[f]), sent: n(r.n), replies: n(r.replies) })).sort((a, b) => a.at - b.at);
   const speed = steps.find(r => r.kind === "reply" && r.step === null && r.hour === null && r.dow === null);
   return {
-    people: people.map(r => ({ k: String(r.k), channel: String(r.channel), account: String(r.account), variant: String(r.variant), niche: String(r.niche), firstAt: new Date(String(r.first_at)).toISOString(), replied: r.replied === true, stopped: r.stopped === true, stage: r.stage && r.stage !== "lost" ? String(r.stage) : r.stage ? "lost" : null, won: r.won === true, cash: n(r.cash) })) as Person[],
+    people: people.map(r => ({ k: String(r.k), channel: String(r.channel), account: String(r.account), variant: String(r.variant), niche: shopType(String(r.niche)), firstAt: new Date(String(r.first_at)).toISOString(), replied: r.replied === true, stopped: r.stopped === true, stage: r.stage && r.stage !== "lost" ? String(r.stage) : r.stage ? "lost" : null, won: r.won === true, cash: n(r.cash) })) as Person[],
     steps: cut("step"), hours: cut("hour"), weekdays: cut("dow"), answerMinutes: speed?.mins == null ? null : Math.round(Number(speed.mins)),
     daily: daily.map(r => ({ day: String(r.day), sent: n(r.sent), replies: n(r.replies), posts: n(r.posts) })), now: period(true), before: period(false),
     inboxes: inboxes.map(r => ({ account: String(r.account), sent: n(r.sent), bounced: n(r.bounced) })),

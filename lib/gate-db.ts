@@ -1,7 +1,7 @@
 // Gathers what the send check needs. Takes the sql handle, so tests can run it on a local Postgres.
 import { getHealth, getModes, isStopped, type Sql } from "@/lib/bots-db";
 import { modeOf, personKey } from "@/lib/bots";
-import { DEAD_AFTER, gate } from "@/lib/gate";
+import { DEAD_AFTER, dmLimit, gate } from "@/lib/gate";
 import { isSelling, nameKey, paused } from "@/lib/holds";
 
 type Row = Record<string, unknown>;
@@ -34,8 +34,14 @@ export async function versions(sql: Sql, owner: string) {
 export type Ask = { job: string; channel: string; account: string; business: string; email: string; handle: string; contactId: string | null; text: string; variant: string };
 /** Checks up to 100 messages at once. Everything shared is read once. */
 export async function checkSends(sql: Sql, owner: string, asks: Ask[]) {
-  const [off, modes, health, holds, vers, today] = await Promise.all([paused(sql, owner), getModes(sql, owner), getHealth(sql, owner), listHolds(sql, owner), versions(sql, owner),
-    sql`SELECT lower(account) AS a, count(*)::int AS n FROM public.bot_events WHERE owner_id = ${owner} AND kind = 'sent' AND channel = 'email' AND (occurred_at AT TIME ZONE 'America/Denver')::date = (now() AT TIME ZONE 'America/Denver')::date GROUP BY 1`]);
+  const [off, modes, health, holds, vers, today, dms] = await Promise.all([paused(sql, owner), getModes(sql, owner), getHealth(sql, owner), listHolds(sql, owner), versions(sql, owner),
+    sql`SELECT lower(account) AS a, count(*)::int AS n FROM public.bot_events WHERE owner_id = ${owner} AND kind = 'sent' AND channel = 'email' AND (occurred_at AT TIME ZONE 'America/Denver')::date = (now() AT TIME ZONE 'America/Denver')::date GROUP BY 1`,
+    // Per channel: how long each account has been sending, its last warning, and how many new people it messaged today.
+    sql`WITH f AS (SELECT DISTINCT ON (channel, person_key) channel, lower(account) AS a, occurred_at AS at FROM public.bot_events WHERE owner_id = ${owner} AND kind = 'sent' AND channel IN ('instagram', 'facebook', 'tiktok') AND person_key <> '' ORDER BY channel, person_key, occurred_at)
+      SELECT f.channel, f.a, count(*) FILTER (WHERE (at AT TIME ZONE 'America/Denver')::date = (now() AT TIME ZONE 'America/Denver')::date)::int AS today, extract(day FROM now() - min(at))::int AS days,
+        (SELECT extract(day FROM now() - max(w.occurred_at))::int FROM public.bot_events w WHERE w.owner_id = ${owner} AND w.kind = 'warning' AND w.channel = f.channel AND (w.account = '' OR lower(w.account) = f.a OR f.a = '') AND w.occurred_at > now() - interval '30 days') AS warned FROM f GROUP BY 1, 2`]);
+  const dm = (channel: string, acct: string) => { const mine = rows(dms).filter(r => r.channel === channel && (r.a === acct || r.a === "" || !acct)), w = mine.map(r => r.warned).filter(x => x != null).map(Number); return { newToday: mine.reduce((n, r) => n + Number(r.today), 0), dmLimit: dmLimit(channel, acct, w.length ? Math.min(...w) - 1 : Math.max(0, ...mine.filter(r => r.a === acct).map(r => Number(r.days))), w.length > 0) }; };
+  const fresh = new Map<string, number>();
   const used = new Map(rows(today).map(r => [String(r.a), Number(r.n)])), names = new Set(holds.map(h => nameKey(String(h.business)))), ids = new Set(holds.map(h => String(h.contact_id ?? ""))), out: { ok: boolean; why: string[] }[] = [];
   const seen = new Set<string>();
   for (const a of asks) {
@@ -46,12 +52,12 @@ export async function checkSends(sql: Sql, owner: string, asks: Ask[]) {
     const cid = a.contactId ?? (p?.cid ? String(p.cid) : p?.by_email ? String(p.by_email) : null), nk = nameKey(a.business);
     const other = rows(await sql`SELECT channel, business FROM public.bot_events WHERE owner_id = ${owner} AND kind = 'sent' AND channel <> ${a.channel} AND occurred_at > now() - interval '7 days'
       AND (person_key = ${pk} OR (${cid}::uuid IS NOT NULL AND contact_id = ${cid}::uuid) OR (${a.business}::text <> '' AND lower(trim(business)) = lower(trim(${a.business}::text)))) LIMIT 1`);
-    const why = gate(a, { paused: off, stopped: await isStopped(sql, owner, { personKey: pk, contactId: cid, email: a.email }), mine: names.has(nk) || Boolean(cid && ids.has(cid)), mode: modes[a.job] ?? modeOf(a.job, {}),
+    const why = gate(a, { paused: off, stopped: await isStopped(sql, owner, { personKey: pk, contactId: cid, email: a.email, business: a.business }), mine: names.has(nk) || Boolean(cid && ids.has(cid)), mode: modes[a.job] ?? modeOf(a.job, {}),
       selling: await isSelling(sql, owner, a.business, cid), channelResting: health.channels.includes(a.channel), accountResting: health.accounts.find(x => x.account.toLowerCase() === acct)?.why ?? "", sentTodayFromAccount: used.get(acct) ?? 0,
-      otherChannelThisWeek: other[0] ? String(other[0].channel).replace("_", " ") : "", bounced: p?.bounced === true, deadVersion: Boolean(a.variant) && vers.some(v => v.version === a.variant && v.channel === a.channel && v.stopped) });
+      otherChannelThisWeek: other[0] ? String(other[0].channel).replace("_", " ") : "", bounced: p?.bounced === true, ...(d => ({ dmLimit: d.dmLimit, newToday: d.newToday + (fresh.get(a.channel + acct) ?? 0) }))(dm(a.channel, acct)), deadVersion: Boolean(a.variant) && vers.some(v => v.version === a.variant && v.channel === a.channel && v.stopped) });
     if (!pk) why.push("Say who it's for: email, handle or business.");
     else if ((a.job === "cold_email" || a.job === "first_dm") && (seen.has(pk) || (nk && seen.has("n:" + nk)))) why.push("They're on this list twice.");
-    if (!why.length) { seen.add(pk); if (nk) seen.add("n:" + nk); if (a.channel === "email") used.set(acct, (used.get(acct) ?? 0) + 1); }
+    if (!why.length) { seen.add(pk); if (nk) seen.add("n:" + nk); if (a.channel === "email") used.set(acct, (used.get(acct) ?? 0) + 1); if (a.job === "first_dm") fresh.set(a.channel + acct, (fresh.get(a.channel + acct) ?? 0) + 1); }
     out.push({ ok: !why.length, why });
   }
   return out;

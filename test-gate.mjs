@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import { register } from "node:module";
 register("./test-alias-hooks.mjs", import.meta.url);
-const { gate, leadProblem, INBOX_DAILY } = await import("./lib/gate.ts");
+const { gate, leadProblem, INBOX_DAILY, dmLimit } = await import("./lib/gate.ts");
 const { linkState, parseAsk, parseUpdate, wakeProblem } = await import("./lib/grok.ts");
 const { parseEvents } = await import("./lib/bots.ts");
 let n = 0; const ok = f => { f(); n++; };
@@ -22,4 +22,6 @@ ok(() => assert.match(wakeProblem(400), /paused/)); ok(() => assert.ok("error" i
 ok(() => assert.ok("error" in parseUpdate({ jobId: id, status: "done" }))); ok(() => assert.equal(parseUpdate({ jobId: id, status: "done", result: "Sent", url: "javascript:x" }).update.url, ""));
 ok(() => assert.equal(parseEvents({ bot: "x", events: [{ id: "1", kind: "reply", channel: "instagram", handle: "@a", mood: "price" }] }).events[0].mood, "price"));
 ok(() => assert.equal(parseEvents({ bot: "x", events: [{ id: "1", kind: "auto_reply", channel: "email", email: "a@b.co", mood: "no" }] }).events[0].mood, ""));
+ok(() => assert.equal(dmLimit("instagram", "@sam.cinderrevenue", 0, false), 25)); ok(() => assert.equal(dmLimit("instagram", "", 3, false), 30)); ok(() => assert.equal(dmLimit("instagram", "", 99, false), 50)); ok(() => assert.equal(dmLimit("instagram", "", -1, true), 13)); ok(() => assert.equal(dmLimit("instagram", "@Cinder.Websites", 0, false), 5)); ok(() => assert.equal(dmLimit("email", "", 0, false), null));
+const dm = { job: "first_dm", channel: "instagram" }; ok(() => assert.match(g({ newToday: 25, dmLimit: 25 }, dm)[0], /limit right now is 25/)); ok(() => assert.deepEqual(g({ newToday: 24, dmLimit: 25 }, dm), [])); ok(() => assert.deepEqual(g({ newToday: 99, dmLimit: 25 }, { ...dm, job: "reply" }), []));
 console.log(`send check and Grok link: ${n} checks passed`);

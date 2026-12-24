@@ -24,3 +24,6 @@ ok(() => assert.equal(planWork([W("follow_up", "1"), W("answer_reply", "1")], mo
 ok(() => assert.equal(planWork(Array.from({ length: 60 }, (_, i) => W("follow_up", String(i))), modes, 10).items.length, 10));
 ok(() => assert.ok("error" in parseLead({ business: "x", stage: "paid" }))); ok(() => assert.ok("lead" in parseLead({ business: "x", stage: "booked" })));
 console.log(`${n} number checks passed`);
+{ const { shopType } = await import("./lib/numbers.ts");
+  for (const [a, b] of [["food_truck", "Food trucks"], ["Food truck / tacos", "Food trucks"], ["Food truck wrap shop", "Partners"], ["Hair Salon / Barber", "Barbers and salons"], ["Bakery & cafe", "Bakeries and sweets"], ["Specialty Cafe", "Coffee and cafes"], ["Tacos / Mexican", "Restaurants"], ["Independent bike shop", "Local shops"], ["Paint-your-own pottery & art studio", "Makers and studios"], ["zzz", "Other"], ["", ""]]) assert.equal(shopType(a), b, a);
+  console.log("shop types: 11 checks passed"); }
