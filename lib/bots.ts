@@ -39,6 +39,7 @@ export const namesMoney = (text: string) => /\$\s?\d|\b\d[\d,.]*\s?(dollars|buck
 /** Sam's standing copy rules. Returns what is wrong, or "" when it's fine. */
 export function copyProblem(text: string): string {
   if (/free\s+audit/i.test(text)) return "Say \"free consultation\", not \"free audit\".";
+  if (/\[[^\]\n]{2,80}\](?!\()/.test(text)) return "There's an unfilled blank in the message.";
   if (/^\s*(hi|hey|hello)\s+\[|\{\{|\[(name|business|first name|company)\]/i.test(text)) return "There's an unfilled blank in the message.";
   if (/^\W*(ai|artificial intelligence)\b/i.test(text)) return "Don't open with AI. Say what it does for them.";
   return "";

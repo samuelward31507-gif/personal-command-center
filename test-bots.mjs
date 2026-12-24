@@ -28,4 +28,5 @@ ok(() => assert.equal(m({ url: "javascript:alert(1)" }).message.url, ""));
 ok(() => assert.ok("error" in m({ job: "find_leads" })));
 ok(() => assert.ok("error" in m({ channel: "email", email: "a@b.co" })));
 ok(() => assert.equal(new Set(JOBS.map(j => j.key)).size, JOBS.length));
+ok(() => assert.ok("error" in m({ text: "I was trying to find [your menu / your prices] on my phone" })));
 console.log(`${n} bot rule checks passed`);
