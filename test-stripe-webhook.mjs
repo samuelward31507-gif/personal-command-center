@@ -3,7 +3,7 @@
 import assert from "node:assert/strict";
 import { createHmac } from "node:crypto";
 import { readFileSync } from "node:fs";
-import { verifyStripeSignature, paymentFromEvent, decidePayment } from "./lib/stripe-webhook.ts";
+import { verifyStripeSignature, paymentFromEvent, renewalFromEvent, launchMatches, decidePayment } from "./lib/stripe-webhook.ts";
 let n = 0; const ok = f => { f(); n++; };
 const secret = "whsec_test_only", body = '{"id":"evt_1"}', t = 1_800_000_000;
 const sign = (b, ts = t, s = secret) => `t=${ts},v1=${createHmac("sha256", s).update(`${ts}.${b}`).digest("hex")}`;
@@ -45,4 +45,17 @@ ok(() => assert.doesNotMatch(route, /DELETE\b/i));
 ok(() => assert.doesNotMatch(route, /(sk|rk|whsec)_(live|test)_[A-Za-z0-9]/, "no keys in code"));
 const pay = readFileSync("lib/stripe-pay.ts", "utf8");
 ok(() => assert.match(pay, /restrictions\[completed_sessions\]\[limit\]": "1",\n\s*"after_completion/, "a lead's setup link can be paid once"));
+// Launch day and every month after
+const day = { stage: "paid", rest: 399.5, monthly: 99, asked: true, done: false };
+ok(() => assert.equal(launchMatches(usd(49850), day), true));
+ok(() => assert.equal(launchMatches(usd(39950), day), false, "has to be the rest plus the first month"));
+ok(() => assert.equal(launchMatches(usd(49850), { ...day, asked: false }), false, "Sam asks first"));
+ok(() => assert.equal(launchMatches(usd(49850), { ...day, done: true }), false, "once"));
+ok(() => assert.equal(launchMatches(usd(49850), { ...day, stage: "approved" }), false, "not before they've started"));
+const inv = (o = {}, type = "invoice.paid") => ({ id: "evt_i", type, data: { object: { id: "in_1", billing_reason: "subscription_cycle", amount_paid: 9900, amount_due: 9900, currency: "usd", parent: { subscription_details: { metadata: { website_lead_id: lead } } }, ...o } } });
+ok(() => assert.equal(renewalFromEvent(inv()).cents, 9900)); ok(() => assert.equal(renewalFromEvent(inv()).ok, true));
+ok(() => assert.equal(renewalFromEvent(inv({ parent: undefined, subscription_details: { metadata: { website_lead_id: lead } } })).leadId, lead, "Stripe's older shape"));
+ok(() => assert.equal(renewalFromEvent(inv({ billing_reason: "subscription_create" })), null, "the first month is in the launch payment"));
+ok(() => assert.equal(renewalFromEvent(inv({}, "invoice.payment_failed")).ok, false));
+ok(() => assert.equal(renewalFromEvent(inv({ parent: undefined })), null, "someone else's subscription"));
 console.log(`Stripe payment checks passed (${n} assertions).`);

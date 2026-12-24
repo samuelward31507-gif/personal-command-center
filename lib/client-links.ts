@@ -3,7 +3,10 @@
 /** Parts of a site a client can leave a note on. "Anything else" catches the rest. */
 export const REVIEW_SECTIONS = ["Top of the page", "Services and prices", "Photos", "Booking or ordering", "Hours and location", "Words and spelling", "Anything else"] as const;
 export type ReviewNote = { section: string; text: string };
-export type CloseOption = { name: string; setup: number; monthly: number; includes: string[] };
+/** `now` is what they pay to start, when it isn't the whole build price. The rest is due when the site is ready. */
+export type CloseOption = { name: string; setup: number; now?: number; monthly: number; includes: string[] };
+export const dueNow = (o: CloseOption) => o.now ?? o.setup;
+export const dueAtLaunch = (o: CloseOption) => Math.round((o.setup - dueNow(o)) * 100) / 100;
 export type ReviewResponse = { kind: "review"; action: "changes" | "approve"; notes: ReviewNote[]; name: string; at: string };
 export type CloseResponse = { kind: "close"; option: CloseOption; name: string; email: string; agreed: true; agreementUrl: string; ip: string; userAgent: string; at: string };
 
@@ -28,9 +31,11 @@ export function cleanOptions(input: unknown): { ok: CloseOption[] } | { error: s
     const setup = money(o.setup), monthly = o.monthly === undefined || o.monthly === null || o.monthly === "" ? 0 : money(o.monthly);
     if (setup === null || setup < 1) return { error: `Type the setup price for "${name}".` };
     if (monthly === null) return { error: `The monthly price for "${name}" isn't a number.` };
+    const now = o.now === undefined || o.now === null || o.now === "" ? setup : money(o.now);
+    if (now === null || now < 1 || now > setup) return { error: `What they pay today for "${name}" has to be between $1 and the build price.` };
     const includes = (Array.isArray(o.includes) ? o.includes : typeof o.includes === "string" ? o.includes.split("\n") : [])
       .map(x => String(x).trim().slice(0, 120)).filter(Boolean).slice(0, 8);
-    out.push({ name, setup, monthly, includes });
+    out.push({ name, setup, ...(now < setup ? { now } : {}), monthly, includes });
   }
   return out.length ? { ok: out } : { error: "Add at least one option with a name and a setup price." };
 }

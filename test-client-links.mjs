@@ -2,7 +2,8 @@
 // Mockup review and one-link close: input checks, and the server rules that protect money and approvals.
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { cleanOptions, cleanNotes, checkReview, checkClose, httpsUrl, REVIEW_SECTIONS } from "./lib/client-links.ts";
+import { cleanOptions, cleanNotes, checkReview, checkClose, dueAtLaunch, dueNow, httpsUrl, REVIEW_SECTIONS } from "./lib/client-links.ts";
+import { agreementText } from "./lib/website-agreement.ts";
 
 let n = 0; const ok = f => { f(); n++; };
 
@@ -57,5 +58,17 @@ ok(() => assert.match(own, /owner_id = \$\{me\}/, "only his own leads"));
 const mig = readFileSync("db/migrations/0118_website_lead_links.sql", "utf8");
 ok(() => assert.doesNotMatch(mig, /\bDROP\b|^\s*DELETE\b|^\s*UPDATE\b/im, "additive"));
 ok(() => assert.match(mig, /token_hash text NOT NULL/));
+
+// Half now, half at launch, and what the agreement says about it
+const half = cleanOptions([{ name: "Full store", setup: 799, now: 399.5, monthly: 99, includes: ["Shop"] }]).ok[0];
+ok(() => assert.equal(dueNow(half), 399.5)); ok(() => assert.equal(dueAtLaunch(half), 399.5));
+ok(() => assert.equal(dueAtLaunch(cleanOptions([{ name: "W", setup: 700 }]).ok[0]), 0, "all of it today when Sam doesn't split it"));
+ok(() => assert.match(cleanOptions([{ name: "W", setup: 700, now: 900 }]).error, /between/));
+ok(() => assert.match(cleanOptions([{ name: "W", setup: 700, now: 0 }]).error, /between/));
+ok(() => assert.match(agreementText("Shop", half), /\$799 to build it\. \$399\.50 today, and \$399\.50 when it's ready to go live\. Then \$99 a month/));
+ok(() => assert.doesNotMatch(agreementText("Shop", { ...half, monthly: 0 }), /a month|month to month/, "no monthly, no monthly terms"));
+ok(() => assert.match(own, /!agreementUrl && !APPROVED/, "no link goes out on wording Sam hasn't approved"));
+ok(() => assert.match(pub, /AND status = 'open' RETURNING id/, "a deal is signed once"));
+ok(() => assert.match(pub, /const o = signed\?\.option/, "the signed option decides the amount, never the browser"));
 
 console.log(`Client link checks passed (${n} assertions).`);

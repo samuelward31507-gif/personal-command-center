@@ -9,6 +9,7 @@ import { Paid } from "../../paid";
 import { Film, I, Ring, stageName, Th } from "../../pro";
 import { Thread, type Detail, type Lead } from "../../messages/thread";
 import { age, COLS, NEXT, Payment } from "../../pipeline/website-board";
+import { CloseLink } from "../close-link";
 import { Offers } from "../offers";
 import "../../messages/messages.css";
 
@@ -43,6 +44,7 @@ export default function ClientPage() {
         {l?.mockup_cover ? <a className="pcl-film" href={link || undefined} target="_blank" rel="noreferrer" aria-label={`Open ${name}'s homepage`}><Film cover={l.mockup_cover} video={l.mockup_video} alt={`${name}'s homepage`} play id={id} />{link && <span><I n="link" />Open the site</span>}</a> : <div className="pcl-film is-blank"><Th name={name} /><p>{l ? "Their homepage shows up here once it's made." : "No website deal yet."}</p></div>}
         {l && <><div className="pcl-steps" role="group" aria-label="Stage">{COLS.map(([k, label], i) => <button key={k} type="button" disabled={busy} aria-pressed={i === at} className={i < at ? "is-past" : ""} onClick={() => move(k)}><i />{label}</button>)}</div>
           <div className="pcl-next"><p><span>Next</span>{NEXT[l.stage]}</p>{link && <button type="button" className="pbt" onClick={() => void navigator.clipboard.writeText(link).then(() => say("Link copied")).catch(() => {})}>Copy link</button>}{next && <button type="button" className="pbt is-p" disabled={busy} onClick={() => move(next[0])}>{next[0] === "paid" ? "They paid" : `Move to ${next[1]}`}</button>}</div></>}
+        {l && at >= 0 && <CloseLink key={l.id} lead={l.id} stage={l.stage} name={name} price={price} />}
         {l && (l.stage === "paid" || l.stage === "live") && <Offers lead={l.id} />}
         <dl className="pcl-facts">{facts.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
         {l?.notes && <div className="pcl-notes"><h2>Notes</h2><p>{l.notes}</p></div>}

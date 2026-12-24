@@ -2,9 +2,11 @@ import { after } from "next/server";
 import { wakeGrok } from "@/lib/agent-ping";
 import { neon } from "@neondatabase/serverless";
 import { sendAlert } from "@/lib/notify";
-import { hashToken, isTokenShape, clientIp } from "@/lib/esign";
-import { checkReview, checkClose, type CloseOption } from "@/lib/client-links";
-import { createLeadPayLink, stripeReady, toCents } from "@/lib/stripe-pay";
+import { contentHash, hashToken, isTokenShape, clientIp } from "@/lib/esign";
+import { AGREEMENT_VERSION, agreementText, websiteAgreement } from "@/lib/website-agreement";
+import { publicOrigin } from "@/lib/kickoff-link";
+import { checkReview, checkClose, dueAtLaunch, dueNow, type CloseOption } from "@/lib/client-links";
+import { createLaunchPayLink, createLeadPayLink, stripeReady, toCents } from "@/lib/stripe-pay";
 import { webhookReady } from "@/lib/stripe-webhook";
 
 export const runtime = "nodejs";
@@ -15,7 +17,7 @@ const usd = (n: number) => "$" + Number(n).toLocaleString("en-US");
 
 async function load(token: string) {
   const sql = neon(process.env.DATABASE_URL!);
-  const rows = await sql`SELECT k.id, k.owner_id, k.lead_id, k.kind, k.status, k.payload, k.responses, k.expires_at, l.stage, l.email
+  const rows = await sql`SELECT k.id, k.owner_id, k.lead_id, k.kind, k.status, k.payload, k.responses, k.expires_at, l.stage, l.email, l.mockup_cover, l.mockup_video
     FROM public.website_lead_links k JOIN public.website_leads l ON l.id = k.lead_id AND l.owner_id = k.owner_id
     WHERE k.token_hash = ${hashToken(token)} LIMIT 1`;
   return { sql, row: rows[0] };
@@ -27,7 +29,10 @@ const publicView = (row: Record<string, unknown>) => {
   return { kind: row.kind, status: row.status, business: p.business ?? "", mockupUrl: p.mockupUrl ?? "",
     options: row.kind === "close" ? p.options ?? [] : undefined, agreementUrl: row.kind === "close" ? p.agreementUrl ?? "" : undefined,
     rounds: responses.filter(r => r.action === "changes").length,
-    chosen: row.kind === "close" && last ? (last.option as CloseOption | undefined)?.name ?? null : null };
+    chosen: row.kind === "close" && last ? (last.option as CloseOption | undefined)?.name ?? null : null,
+    ...(row.kind === "close" ? { cover: row.mockup_cover ?? "", video: row.mockup_video ?? "", picked: last?.option ?? null, signedBy: last?.name ?? "", signedAt: last?.at ?? "",
+      paid: row.stage === "paid" || row.stage === "live", launch: !!p.launch, launchPaid: !!p.launchPaid,
+      agreements: p.agreementUrl ? [] : ((last ? [last.option] : p.options ?? []) as CloseOption[]).map(o => websiteAgreement(String(p.business ?? ""), o)) } : {}) };
 };
 
 /** GET /api/client-link?token=… — public: what this review or close link shows. */
@@ -90,14 +95,29 @@ export async function POST(request: Request) {
     }
 
     // Close link
+    const back = `${publicOrigin(request.url)}/choose/${token}?paid=1`;
+    const signed = row.status === "chosen" ? (Array.isArray(row.responses) ? row.responses as { index?: number; option?: CloseOption }[] : []).at(-1) : null;
+    if (body?.pay === true) {
+      // Already signed: finish the first payment, or on launch day pay the rest and start the monthly. The signed option decides the amount.
+      const o = signed?.option; if (!o) return reply({ error: "Pick an option and sign first." }, 400);
+      if (!stripeReady()) return reply({ error: "Payment isn't ready yet. Text Sam and he'll sort it out." }, 503);
+      const started = row.stage === "paid" || row.stage === "live", label = `${business}: ${o.name}`, rest = Math.round(dueAtLaunch(o) * 100), monthly = Math.round(o.monthly * 100);
+      if (started && (!p.launch || p.launchPaid || rest + monthly <= 0)) return reply({ error: "There's nothing to pay right now." }, 409);
+      const made = await (started ? createLaunchPayLink({ restCents: rest, monthlyCents: monthly, label, leadId: String(row.lead_id), linkId: String(row.id), back })
+        : createLeadPayLink({ cents: Math.round(dueNow(o) * 100), label, leadId: String(row.lead_id), linkId: String(row.id), option: Number(signed?.index) || 0, back })).catch(() => null);
+      return made ? reply({ ok: true, payUrl: made.url }) : reply({ error: "Payment didn't open. Try again, or text Sam." }, 502);
+    }
+    if (signed) return reply({ error: "This is already signed. Refresh the page to finish paying." }, 409);
     if (row.stage === "paid" || row.stage === "live") return reply({ error: "This is already paid. Thank you." }, 409);
     const options = Array.isArray(p.options) ? p.options as CloseOption[] : [];
     const c = checkClose(body, options.length);
     if ("error" in c) return reply({ error: c.error }, 400);
     const option = options[c.ok.index];
     const entry = { kind: "close", index: c.ok.index, option, name: c.ok.name, email: c.ok.email, agreed: true, agreementUrl: String(p.agreementUrl || ""),
+      ...(p.agreementUrl ? {} : { agreementVersion: AGREEMENT_VERSION, agreementHash: contentHash(agreementText(business === "A client" ? "" : business, option)), agreementText: agreementText(business === "A client" ? "" : business, option) }),
       ip: clientIp(request.headers.get("x-forwarded-for")), userAgent: String(request.headers.get("user-agent") || "").slice(0, 300), at };
-    await sql`UPDATE public.website_lead_links SET status = 'chosen', responses = responses || ${JSON.stringify([entry])}::jsonb, responded_at = now(), updated_at = now() WHERE id = ${row.id}::uuid`;
+    const [won] = await sql`UPDATE public.website_lead_links SET status = 'chosen', responses = responses || ${JSON.stringify([entry])}::jsonb, responded_at = now(), updated_at = now() WHERE id = ${row.id}::uuid AND status = 'open' RETURNING id`;
+    if (!won) return reply({ error: "This is already signed. Refresh the page to finish paying." }, 409);
     // Accepting the agreement on the close link is the same as Sam moving the lead to Approved; the price is what they picked.
     await sql`UPDATE public.website_leads SET website_price = ${option.setup}, updated_at = now(),
         email = CASE WHEN email = '' THEN ${c.ok.email} ELSE email END,
@@ -107,11 +127,11 @@ export async function POST(request: Request) {
       WHERE id = ${row.lead_id}::uuid AND owner_id = ${row.owner_id}`;
     let payUrl: string | null = null;
     if (stripeReady()) {
-      const cents = toCents(option.setup);
-      if (cents) payUrl = (await createLeadPayLink({ cents, label: `${business}: ${option.name} setup`, leadId: String(row.lead_id), linkId: String(row.id), option: c.ok.index }).catch(() => null))?.url ?? null;
+      const cents = toCents(dueNow(option));
+      if (cents) payUrl = (await createLeadPayLink({ cents, label: `${business}: ${option.name}`, leadId: String(row.lead_id), linkId: String(row.id), option: c.ok.index, back }).catch(() => null))?.url ?? null;
     }
     await sendAlert({ subject: `Chosen: ${business} picked ${option.name}`, lines: [
-      `${c.ok.name} (${c.ok.email}) accepted your agreement and picked ${option.name}: ${usd(option.setup)} setup${option.monthly ? ` + ${usd(option.monthly)}/mo` : ""}.`,
+      `${c.ok.name} (${c.ok.email}) accepted your agreement and picked ${option.name}: ${usd(option.setup)}${dueAtLaunch(option) > 0 ? ` (${usd(dueNow(option))} today)` : ""}${option.monthly ? ` + ${usd(option.monthly)}/mo` : ""}.`,
       payUrl ? (webhookReady() ? "They were sent to Stripe to pay the setup. The lead moves to Paid by itself when the payment goes through." : "They were sent to Stripe to pay the setup. Move the lead to Paid when the payment shows in Stripe.") : "Stripe isn't connected, so no payment link was made. Send them one yourself.",
     ], link }).catch(() => false);
     return reply({ ok: true, payUrl, intakeUrl: null });

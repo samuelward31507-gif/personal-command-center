@@ -1,76 +1,79 @@
 "use client";
 
-import { useEffect, useState } from "react";
+// The one page a client pays on. Their own site first, then what it costs, their name, and Stripe. The same link brings them back on launch day.
+import { useEffect, useRef, useState } from "react";
 import { useParams } from "next/navigation";
 import { BrandLogo } from "../../cinder-brand";
-import type { CloseOption } from "@/lib/client-links";
-import "../../client-link.css";
+import { dueAtLaunch, dueNow, type CloseOption } from "@/lib/client-links";
+import type { Clause } from "@/lib/website-agreement";
 
-type View = { kind: "close"; status: "open" | "chosen"; business: string; mockupUrl: string; options: CloseOption[]; agreementUrl: string; chosen: string | null };
-const usd = (n: number) => new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", maximumFractionDigits: n % 1 ? 2 : 0 }).format(n);
+type View = { status: "open" | "chosen"; business: string; mockupUrl: string; options: CloseOption[]; agreementUrl: string; agreements: Clause[][]; cover: string; video: string; picked: CloseOption | null; signedBy: string; signedAt: string; paid: boolean; launch: boolean; launchPaid: boolean };
+const usd = (n: number) => "$" + n.toLocaleString("en-US", { minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2 });
+const day = (iso: string) => new Date(iso).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" });
 
-/** Public one-link close: pick an option, accept the agreement, then pay the setup on Stripe. No password. */
-export default function ChoosePage() {
+export default function ClosePage() {
   const { token } = useParams<{ token: string }>();
-  const [view, setView] = useState<View | null>(null);
-  const [error, setError] = useState("");
-  const [pick, setPick] = useState<number | null>(null);
-  const [form, setForm] = useState({ name: "", email: "", agree: false });
-  const [state, setState] = useState<"idle" | "sending" | "done">("idle");
-  const [formError, setFormError] = useState("");
-  const [after, setAfter] = useState<{ payUrl: string | null; intakeUrl: string | null } | null>(null);
+  const [v, setV] = useState<View | null>(null), [gone, setGone] = useState(""), [pick, setPick] = useState(0), [name, setName] = useState(""), [email, setEmail] = useState(""), [agree, setAgree] = useState(false), [read, setRead] = useState(false), [busy, setBusy] = useState(false), [err, setErr] = useState(""), [back, setBack] = useState(false);
+  const film = useRef<HTMLVideoElement>(null), [playing, setPlaying] = useState(false);
+  const load = async () => { const r = await fetch("/api/client-link?token=" + encodeURIComponent(token), { cache: "no-store" }).catch(() => null), j = await r?.json().catch(() => ({})) as (View & { error?: string }) | undefined; if (!r?.ok || !j) setGone(j?.error || "This page didn't load. Check your connection and try again."); else { setV(j); setGone(""); } return j; };
+  // eslint-disable-next-line react-hooks/set-state-in-effect, react-hooks/exhaustive-deps -- loads from the server once
+  useEffect(() => { setBack(new URLSearchParams(window.location.search).get("paid") === "1"); void load(); }, [token]);
+  // Coming back from Stripe, the payment is confirmed a moment later. Check a few times, then leave it.
+  useEffect(() => { if (!back || !v || (v.paid && (!v.launch || v.launchPaid))) return; let n = 0; const t = setInterval(() => { if (++n > 8) clearInterval(t); else void load(); }, 2500); return () => clearInterval(t); }, [back, v?.paid, v?.launchPaid]); // eslint-disable-line react-hooks/exhaustive-deps
+  // Safari can bring this page back from memory after Stripe, with the button still spinning.
+  useEffect(() => { const f = (e: PageTransitionEvent) => { if (e.persisted) { setBusy(false); void load(); } }; window.addEventListener("pageshow", f); return () => window.removeEventListener("pageshow", f); }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
-  useEffect(() => {
-    fetch("/api/client-link?token=" + encodeURIComponent(token), { cache: "no-store" })
-      .then(async r => { const d = await r.json().catch(() => ({})); if (!r.ok) throw new Error(d.error || "This link isn't valid."); setView(d); if (d.options?.length === 1) setPick(0); })
-      .catch(e => setError(e instanceof Error ? e.message : "This link isn't valid."));
-  }, [token]);
+  const post = async (body: Record<string, unknown>) => {
+    setBusy(true); setErr(""); const r = await fetch("/api/client-link", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ token, ...body }) }).catch(() => null), j = await r?.json().catch(() => ({})) as { error?: string; payUrl?: string | null } | undefined;
+    if (!r?.ok) { setErr(j?.error || "That didn't go through. Check your connection and try again."); setBusy(false); return; }
+    if (j?.payUrl) { window.location.assign(j.payUrl); return; } await load(); setBusy(false);
+  };
+  const sign = (e: React.FormEvent) => {
+    e.preventDefault(); if (busy) return;
+    if (name.trim().length < 2) { setErr("Type your full name to sign."); document.getElementById("x-name")?.focus(); return; }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email.trim())) { setErr("Add your email so your receipt reaches you."); document.getElementById("x-email")?.focus(); return; }
+    if (!agree) { setErr("Tick the box to agree."); return; }
+    void post({ option: pick, name: name.trim(), email: email.trim(), agree: true });
+  };
 
-  async function submit(e: React.FormEvent) {
-    e.preventDefault(); setFormError("");
-    if (pick === null) { setFormError("Pick one of the options."); return; }
-    setState("sending");
-    try {
-      const r = await fetch("/api/client-link", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ token, option: pick, ...form }) });
-      const d = await r.json().catch(() => ({}));
-      if (!r.ok) throw new Error(d.error || "Something went wrong. Please try again.");
-      setAfter({ payUrl: d.payUrl ?? null, intakeUrl: d.intakeUrl ?? null }); setState("done");
-      if (d.payUrl) window.location.assign(d.payUrl);
-    } catch (err) { setFormError(err instanceof Error ? err.message : "Something went wrong."); setState("idle"); }
-  }
+  if (!v) return <main className="x is-alone" aria-busy={!gone}>{gone && <div><BrandLogo mono className="x-logo" title="Cinder Revenue Company" /><h1>{gone}</h1></div>}</main>;
+  const signed = v.status === "chosen" && !!v.picked, o = signed ? v.picked! : v.options[pick], now = dueNow(o), rest = dueAtLaunch(o), first = rest + o.monthly, who = v.business || "you", clauses = v.agreements[signed ? 0 : pick];
+  const state = !signed ? "sign" : v.launch && v.paid ? (v.launchPaid ? "live" : back ? "checking" : "launch") : v.paid ? "in" : back ? "checking" : "pay";
+  const list = <ul className="x-get">{o.includes.map(x => <li key={x}>{x}</li>)}</ul>;
+  const terms = v.agreementUrl ? <a className="x-more" href={v.agreementUrl} target="_blank" rel="noreferrer">Read the agreement</a> : clauses && <><button type="button" className="x-more" aria-expanded={read} aria-controls="x-terms" onClick={() => setRead(!read)}>{read ? "Close the agreement" : "Read the agreement"}</button>{read && <div className="x-terms" id="x-terms">{clauses.map(c => <section key={c.title}><h3>{c.title}</h3><p>{c.text}</p></section>)}</div>}</>;
+  const row = (k: string, val: string, sub = "") => <div className={k === "Today" ? "is-now" : ""}><dt>{k}{sub && <small>{sub}</small>}</dt><dd>{val}</dd></div>;
 
-  const chosen = pick !== null && view ? view.options[pick] : null;
-  return <div className="cl-page">
-    <header className="cl-top"><BrandLogo mono className="cl-logo" title="Cinder Revenue Company" /></header>
-    <main className="cl-main">
-      {!view ? <p className="cl-muted">{error || "Loading…"}</p>
-      : state === "done" ? <section className="cl-done">
-          <h1>{after?.payUrl ? "Taking you to payment…" : "You're all set."}</h1>
-          <p>{after?.payUrl ? "If it doesn't open, use the button below." : "Sam will send your payment link by text or email shortly."}</p>
-          {after?.payUrl && <a className="cl-btn cl-go" href={after.payUrl}>Pay the setup</a>}
-          {after?.intakeUrl && <p className="cl-muted" style={{ marginTop: 18 }}>Next, send us your photos, menu and hours: <a href={after.intakeUrl}>open the intake form</a>.</p>}
-        </section>
-      : view.status === "chosen" ? <section className="cl-done"><h1>You picked {view.chosen}.</h1><p>Thanks. If you haven&rsquo;t paid the setup yet, Sam will send you the payment link.</p></section>
-      : <form onSubmit={submit} noValidate>
-        <p className="cl-kicker">{view.business || "Your website"}</p>
-        <h1>Pick your option</h1>
-        <p className="cl-lead">The setup is paid once, up front. Revisions until you love it, and you see the site before it goes live.{view.mockupUrl && <> <a href={view.mockupUrl} target="_blank" rel="noopener noreferrer">See your preview again</a>.</>}</p>
-        <div className="cl-opts" role="radiogroup" aria-label="Options">{view.options.map((o, i) => <button type="button" role="radio" aria-checked={pick === i} key={i} className={"cl-opt" + (pick === i ? " is-on" : "")} onClick={() => setPick(i)}>
-          <span className="cl-opt-name">{o.name}</span>
-          <span className="cl-opt-price"><b>{usd(o.setup)}</b> setup{o.monthly > 0 && <> + <b>{usd(o.monthly)}</b>/mo</>}</span>
-          {o.includes.length > 0 && <ul>{o.includes.map((x, j) => <li key={j}>{x}</li>)}</ul>}
-        </button>)}</div>
-        <section className="cl-card">
-          <div className="cl-row2">
-            <label className="cl-lab">Your full name<input required value={form.name} onChange={e => setForm({ ...form, name: e.target.value })} autoComplete="name" /></label>
-            <label className="cl-lab">Email for your receipt<input required type="email" value={form.email} onChange={e => setForm({ ...form, email: e.target.value })} autoComplete="email" /></label>
-          </div>
-          <label className="cl-check"><input type="checkbox" checked={form.agree} onChange={e => setForm({ ...form, agree: e.target.checked })} /><span>I&rsquo;ve read and accept the <a href={view.agreementUrl} target="_blank" rel="noopener noreferrer">website agreement</a>. Typing my name above is my acceptance.</span></label>
-          {formError && <p className="cl-err" role="alert">{formError}</p>}
-          <button type="submit" className="cl-btn cl-go" disabled={state === "sending"}>{state === "sending" ? "One moment…" : chosen ? `Accept and pay ${usd(chosen.setup)} setup` : "Accept and continue to payment"}</button>
-          <p className="cl-fine">Payment goes through Stripe, so card details never touch us. Your name, email, the time and the option you picked are saved as your acceptance.</p>
-        </section>
-      </form>}
-    </main>
-  </div>;
+  return <main className="x">
+    <section className="x-site" aria-label={`${who}'s new website`}>
+      {v.cover ? <a href={v.mockupUrl || undefined} target="_blank" rel="noreferrer" aria-label="Open your site">
+        {/* eslint-disable-next-line @next/next/no-img-element -- the client's own picture, already sized */}
+        <img src={v.cover} alt={`${who}'s new homepage`} />{v.video && <video ref={film} src={v.video} muted loop playsInline autoPlay preload="metadata" aria-hidden="true" className={playing ? "is-on" : ""} onPlaying={() => setPlaying(true)} />}
+      </a> : <div className="x-blank">{who}</div>}
+      {v.mockupUrl && <a className="x-open" href={v.mockupUrl} target="_blank" rel="noreferrer">Open your site</a>}
+    </section>
+    <section className="x-pay">
+      <header><BrandLogo mono className="x-logo" title="Cinder Revenue Company" /><span>For {who}</span></header>
+      {state === "sign" ? <form onSubmit={sign} noValidate>
+        <h1>This one&rsquo;s yours.</h1>
+        {v.options.length > 1 ? <div className="x-opts" role="radiogroup" aria-label="Pick one">{v.options.map((x, i) => <button key={i} type="button" role="radio" aria-checked={pick === i} onClick={() => { setPick(i); setErr(""); }}><i /><b>{x.name}</b><span>{usd(x.setup)}</span>{x.monthly > 0 && <small>{usd(x.monthly)} a month</small>}</button>)}</div> : <p className="x-name">{o.name}</p>}
+        {list}
+        <dl className="x-sum">{row("Today", usd(now))}{rest > 0 && row("When it's ready to go live", usd(rest))}{o.monthly > 0 && row("Every month after that", usd(o.monthly), "Cancel anytime with 30 days' notice")}</dl>
+        {terms}
+        <label className="x-sig" htmlFor="x-name"><span>Type your full name to sign</span><input id="x-name" value={name} onChange={e => { setName(e.target.value); setErr(""); }} autoComplete="name" autoCapitalize="words" maxLength={120} placeholder=" " /><i aria-hidden="true">{name}</i></label>
+        <label className="x-in" htmlFor="x-email"><span>Email for your receipt</span><input id="x-email" type="email" inputMode="email" value={email} onChange={e => { setEmail(e.target.value); setErr(""); }} autoComplete="email" maxLength={200} /></label>
+        <label className="x-ok"><input type="checkbox" checked={agree} onChange={e => { setAgree(e.target.checked); setErr(""); }} /><span>I&rsquo;ve read the agreement and I agree to it. My typed name is my signature.</span></label>
+        {err && <p className="x-err" role="alert">{err}</p>}
+        <button type="submit" className="x-go" disabled={busy}>{busy ? "Opening payment" : `Sign and pay ${usd(now)}`}</button>
+        <p className="x-fine">You pay on Stripe. Apple Pay, Google Pay or card.</p>
+      </form> : <div className="x-after">
+        <h1>{state === "pay" ? "Signed. One step left." : state === "in" ? "You're in." : state === "launch" ? "Your site is ready." : state === "live" ? "That's everything." : "Thank you."}</h1>
+        <p>{state === "pay" ? `Pay ${usd(now)} and Sam gets started.` : state === "in" ? `Your payment came through and Sam is building the full site.${rest > 0 || o.monthly > 0 ? " Nothing else is due until it's ready." : ""}` : state === "launch" ? (rest > 0 && o.monthly > 0 ? "Pay the rest and your first month, and it goes live." : rest > 0 ? "Pay the rest and it goes live." : "Start your monthly and it goes live.") : state === "live" ? "Sam is putting your site live. He'll text you when it's up." : "Stripe is confirming your payment. Your receipt comes by email."}</p>
+        {(state === "pay" || state === "launch") && <><dl className="x-sum">{state === "pay" ? <>{row("Today", usd(now))}{rest > 0 && row("When it's ready to go live", usd(rest))}{o.monthly > 0 && row("Every month after that", usd(o.monthly))}</> : <>{rest > 0 && row("Rest of the build", usd(rest))}{o.monthly > 0 && row("First month", usd(o.monthly))}{rest > 0 && o.monthly > 0 && row("Today", usd(first))}{o.monthly > 0 && row("Then every month", usd(o.monthly))}</>}</dl>
+          {err && <p className="x-err" role="alert">{err}</p>}<button type="button" className="x-go" disabled={busy} onClick={() => void post({ pay: true })}>{busy ? "Opening payment" : `Pay ${usd(state === "pay" ? now : first)}`}</button><p className="x-fine">You pay on Stripe. Apple Pay, Google Pay or card.</p></>}
+        {v.signedBy && <div className="x-signed"><i>{v.signedBy}</i><span>Signed {v.signedAt && day(v.signedAt)}</span></div>}
+        {terms}
+      </div>}
+      <footer>Questions? Text Sam at <a href="sms:+12058370211">205-837-0211</a></footer>
+    </section>
+  </main>;
 }

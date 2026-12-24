@@ -15,7 +15,7 @@ export function verifyStripeSignature(rawBody: string, header: string | null, se
   return sigs.some(s => { const got = Buffer.from(s); return got.length === want.length && timingSafeEqual(got, want); });
 }
 
-export type Payment = { eventId: string; type: string; leadId: string; cents: number; currency: string; email: string; ref: string };
+export type Payment = { eventId: string; type: string; leadId: string; cents: number; currency: string; email: string; ref: string; step?: "launch" };
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 /** A paid Checkout Session from one of our lead setup links, or null for anything else (unpaid, refunds, other links). */
@@ -30,8 +30,24 @@ export function paymentFromEvent(e: unknown): Payment | null {
   if (!UUID.test(leadId) || !Number.isInteger(cents) || cents <= 0) return null;
   const details = (s.customer_details ?? {}) as Record<string, unknown>;
   return { eventId: ev.id, type: String(ev.type), leadId: leadId.toLowerCase(), cents, currency: String(s.currency ?? "usd").toLowerCase(),
-    email: String(details.email ?? "").slice(0, 200), ref: String(s.payment_intent ?? s.id ?? "").slice(0, 120) };
+    email: String(details.email ?? "").slice(0, 200), ref: String(s.payment_intent ?? s.id ?? "").slice(0, 120), ...(meta.step === "launch" ? { step: "launch" as const } : {}) };
 }
+
+/** A monthly renewal that went through or failed. The first month is part of the launch payment, so only later ones count here. */
+export function renewalFromEvent(e: unknown): (Payment & { ok: boolean }) | null {
+  const ev = e as { id?: unknown; type?: unknown; data?: { object?: Record<string, unknown> } }, type = String(ev?.type);
+  if (typeof ev?.id !== "string" || !["invoice.paid", "invoice.payment_failed"].includes(type)) return null;
+  const v = ev.data?.object ?? {}; if (v.billing_reason !== "subscription_cycle") return null;
+  // Stripe moved this field in 2025, so both places are read.
+  const parent = (v.parent as { subscription_details?: { metadata?: Record<string, unknown> } } | undefined)?.subscription_details, old = v.subscription_details as { metadata?: Record<string, unknown> } | undefined;
+  const leadId = String((parent?.metadata ?? old?.metadata ?? {}).website_lead_id ?? ""), good = type === "invoice.paid", cents = Number(good ? v.amount_paid : v.amount_due);
+  if (!UUID.test(leadId) || !Number.isInteger(cents) || cents <= 0) return null;
+  return { eventId: ev.id, type, leadId: leadId.toLowerCase(), cents, currency: String(v.currency ?? "usd").toLowerCase(), email: String(v.customer_email ?? "").slice(0, 200), ref: String(v.id ?? "").slice(0, 120), ok: good };
+}
+
+/** Launch day only counts if it's exactly the rest plus the first month, the client already started, and it hasn't been paid. */
+export const launchMatches = (p: Pick<Payment, "cents" | "currency">, l: { stage: string; rest: number; monthly: number; asked: boolean; done: boolean }) =>
+  p.currency === "usd" && ["paid", "live"].includes(l.stage) && l.asked && !l.done && Math.round((l.rest + l.monthly) * 100) === p.cents;
 
 export type LeadForPayment = { stage: string; chosenSetup: number | null };
 export type PaymentAction = "move_to_paid" | "needs_check";
