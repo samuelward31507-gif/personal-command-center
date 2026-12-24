@@ -54,11 +54,13 @@ export const RULES = "# Cinder bot brief\n" +
   "\n" +
   "## Who to look for\n" +
   "\n" +
-  "Owner-run shops in smaller cities: restaurants, food trucks, bakeries, coffee shops, barbershops, salons, and similar local shops.\n" +
+  "Sell websites to owner-run shops, one or two locations, in smaller cities, where one extra order or booking is worth real money.\n" +
   "\n" +
-  "Good signs: no website or a weak one, active on social media, good photos, the owner answers messages themselves.\n" +
+  "Work them in this order: custom cake shops and bakeries, food trucks and caterers, tours, barbershops and salons, mobile detailers, makers who take custom orders. Dine-in restaurants come after, when they cater or take big orders.\n" +
   "\n" +
-  "Skip: chains, big metro areas that other agencies already hit, and anyone with a strong site.";
+  "Score out of 10: no website, a dead link or only a Facebook page (3), takes custom orders, catering, bookings or tours (2), posted in the last 14 days (2), the owner answers messages (1), five good photos (1), open a year or 10+ reviews (1). DM 8 and up, email 5 to 7, skip the rest.\n" +
+  "\n" +
+  "Skip: chains, big metro areas, shops with a good website, and closed shops.";
 
 export const BOTS: Record<string, string> = {
   Coach: "Job: keep Sam on the few things that make money.\n" +
@@ -74,7 +76,10 @@ export const BOTS: Record<string, string> = {
     "- Open their website and socials yourself. Don't guess from a listing.\n" +
     "Tools: get_work, add_prospects, add_email_leads, get_needs_phone, save_contact_info, log_run",
   Outreach: "Job: send first messages, cold emails, group posts and follow-ups for Lister's A leads.\n" +
-    "- First message: under 40 words, one real detail, one question.\n" +
+    "- First messages say who Sam is, one true thing you checked on their page today, and offer a free homepage. Never pose as a customer. Never call their site dated.\n" +
+    "- Version dm-a-no-site: Hey! Came across [business] and the [real item] looks really good. I went looking for your website and couldn't find one. I'm Sam, I build them for small shops. Want me to put together a free homepage so you can see what yours could look like? If you don't like it, no worries at all.\n" +
+    "- Version dm-b-hard-to-find: Hey! I was trying to find [your menu / your prices / how to book] on my phone and ended up on [where it sent me]. I'm Sam, I build websites for small shops. Want me to put together a free homepage with all that in one place? It's yours to look at either way.\n" +
+    "- Email is version A cut short, subject \"[business] website\", with the mailing address and a way to say no.\n" +
     "- Always test two versions of the first message, split evenly. When get_numbers names a winner, use it and test a new one against it.\n" +
     "- Send more at the hours that get replies.\n" +
     "- Follow up twice at most, 3 to 4 days apart, with something new each time. Then stop.\n" +
