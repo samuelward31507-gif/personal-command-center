@@ -5,11 +5,12 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react
 import Link from "next/link";
 import type { Home, HomeDeal } from "@/lib/home-db";
 import { count, gsap, still } from "../motion";
+import { pull } from "../kept";
 import { Film, I, stageName, Th } from "../pro";
 
 type Wait = { k: string; name: string; said?: string | null; body?: string | null; at: string };
 type Rest = { waiting: Wait[]; calls: number; first: string };
-const get = <T,>(u: string) => fetch(u, { cache: "no-store" }).then(r => r.ok ? r.json() as Promise<T> : null).catch(() => null);
+const get = <T,>(u: string) => pull(u, "home").then(r => r.ok ? r.json() as Promise<T> : null).catch(() => null);
 const usd = (n: number) => "$" + Math.round(n).toLocaleString("en-US"), key = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 const ago = (iso: string | null) => { const m = iso ? Math.max(1, Math.round((Date.now() - Date.parse(iso)) / 60000)) : 0; return !m ? "" : m < 60 ? `${m} min` : m < 1440 ? `${Math.round(m / 60)} hr` : `${Math.round(m / 1440)} ${Math.round(m / 1440) === 1 ? "day" : "days"}`; };
 const people = (n: number) => `${n} ${n === 1 ? "person" : "people"}`, clients = (n: number) => `${n} ${n === 1 ? "client" : "clients"}`;
@@ -51,7 +52,7 @@ export default function HomePage() {
     const c = gsap.context(() => {
       gsap.fromTo(".hm-in", { clipPath: "inset(-10% 100% -10% 0%)" }, { clipPath: "inset(-10% 0% -10% 0%)", duration: quick ? 0.6 : 1.5, ease: "power2.inOut", clearProps: "clipPath" });
       gsap.fromTo(".hm-ch s", { scale: 0 }, { scale: 1, duration: 0.5, ease: "snap", delay: quick ? 0.5 : 1.35 });
-      if (!quick) gsap.fromTo(".hm-up", { y: 22, opacity: 0 }, { y: 0, opacity: 1, duration: 0.7, ease: "snap", stagger: 0.055, delay: 0.25, clearProps: "transform,opacity" });
+      if (!quick) gsap.fromTo(".hm-up", { y: 22, opacity: 0 }, { y: 0, opacity: 1, duration: 0.4, ease: "snap", stagger: 0.02, clearProps: "transform,opacity" });
     }, el);
     return () => c.revert();
   }, [ready]);

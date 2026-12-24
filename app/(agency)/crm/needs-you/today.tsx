@@ -5,11 +5,12 @@ import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { buildStack, type Job, type StackLead, type StackMeeting, type StackThread } from "@/lib/today-stack";
 import { Thread, type Detail } from "../messages/thread";
+import { pull, useKept } from "../kept";
 import { Film, I, Ring, Split, stageName, Th, useRows } from "../pro";
 
 type Feed = { type: string; bot: string; title: string; note: string; at: string };
 type Data = { jobs: Job[]; threads: Record<string, StackThread & { channel: string; needs: boolean }>; leads: Record<string, StackLead & { website_price?: string | null; mockup_video?: string }>; meetings: StackMeeting[]; feed: Feed[]; sent: number; replies: number };
-const get = async <T,>(url: string): Promise<T | null> => { try { const r = await fetch(url, { cache: "no-store" }); return r.ok ? await r.json() as T : null; } catch { return null; } };
+const get = async <T,>(url: string): Promise<T | null> => { try { const r = await pull(url, "today"); return r.ok ? await r.json() as T : null; } catch { return null; } };
 const day = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 const clock = (iso: string) => new Date(iso).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" });
 const tidy = (s: string) => /^[a-z0-9_]+$/i.test(s) && s.includes("_") ? (s.charAt(0).toUpperCase() + s.slice(1)).replace(/_/g, " ") : s;
@@ -19,13 +20,13 @@ const short = (s: string) => s.replace(/ min ago$/, "m").replace(/ hr ago$/, "h"
 const DO: Record<string, string> = { booked: "Start it", in_progress: "Finish and send it", sent: "Ask what they think", approved: "Send the agreement" };
 
 export function Today({ onReport }: { onReport: () => void }) {
-  const [d, setD] = useState<Data | null>(null), [failed, setFailed] = useState(false), [open, setOpen] = useState<string | null>(null), [note, setNote] = useState("");
+  const [d, setD] = useKept<Data | null>("today", null), [failed, setFailed] = useState(false), [open, setOpen] = useState<string | null>(null), [note, setNote] = useState("");
   const load = useCallback(async () => {
     const now = new Date(), start = new Date(now), end = new Date(now); start.setHours(0, 0, 0, 0); end.setHours(23, 59, 59, 999); const next = new Date(start); next.setDate(next.getDate() + 1);
-    const [t, m, c, b] = await Promise.all([get<{ threads: (StackThread & { channel: string; needs: boolean })[] }>("/api/bots/threads?tab=needs"), get<{ leads: StackLead[] }>("/api/mockups"),
+    const [t, m, c, b] = await Promise.all([get<{ threads: (StackThread & { channel: string; needs: boolean })[]; full: Record<string, Pick<StackThread, "events" | "messages" | "lead">> }>("/api/bots/threads?go=1"), get<{ leads: StackLead[] }>("/api/mockups"),
       get<{ events: StackMeeting[] }>(`/api/calendar-events?from=${day(start)}&to=${day(next)}&fromAt=${encodeURIComponent(start.toISOString())}&toAt=${encodeURIComponent(end.toISOString())}`), get<{ feed: Feed[]; days: { sent: number; replies: number }[] }>("/api/bots")]);
     if (!t && !m) { setFailed(true); return; }
-    const full = await Promise.all((t?.threads ?? []).slice(0, 12).map(async x => ({ ...x, ...(await get<Pick<StackThread, "events" | "messages" | "lead">>(`/api/bots/threads?key=${encodeURIComponent(x.k)}`) ?? { events: [], messages: [], lead: null }) })));
+    const full = (t?.threads ?? []).slice(0, 12).map(x => ({ ...x, ...(t?.full[x.k] ?? { events: [], messages: [], lead: null }) }));
     const meetings = (c?.events ?? []).filter(e => e.status !== "cancelled" && Date.parse(e.startsAt) >= start.getTime() && Date.parse(e.startsAt) <= end.getTime()).sort((x, y) => Date.parse(x.startsAt) - Date.parse(y.startsAt)), last = b?.days?.[b.days.length - 1];
     setFailed(false);
     setD({ jobs: buildStack(full, m?.leads ?? [], [], Date.now(), 14), threads: Object.fromEntries(full.map(x => ["t" + x.k, x])), leads: Object.fromEntries((m?.leads ?? []).map(l => ["l" + l.id, l])), meetings, feed: b?.feed ?? [], sent: last?.sent ?? 0, replies: last?.replies ?? 0 });
@@ -34,7 +35,7 @@ export function Today({ onReport }: { onReport: () => void }) {
   // On a wide screen the first person is already open, so there's never an empty half.
   useEffect(() => { if (d && open === null && innerWidth > 1100 && d.jobs[0]) setOpen(d.jobs[0].key); }, [d]); // eslint-disable-line react-hooks/exhaustive-deps
   const people = d?.jobs.filter(j => !d.leads[j.key]) ?? [], homes = d?.jobs.filter(j => d.leads[j.key]) ?? [];
-  const ref = useRows(!!d), job = d?.jobs.find(j => j.key === open) ?? null, meet = d?.meetings.find(m => "m" + m.id === open) ?? null;
+  const ref = useRows(!!d, "", true), job = d?.jobs.find(j => j.key === open) ?? null, meet = d?.meetings.find(m => "m" + m.id === open) ?? null;
   const close = useCallback(() => setOpen(""), []);
   const done = async (say: string) => {
     if (!d) return; const i = d.jobs.findIndex(j => j.key === open), next = d.jobs[i + 1] ?? d.jobs[i - 1];

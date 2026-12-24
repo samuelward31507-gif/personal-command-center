@@ -324,3 +324,21 @@ html body .crm-app-shell :is(.px-main, .px-page, .ask-page, .ask-shell, .crm-she
 @media (max-width: 767px) { .hm-big { margin: 26px 0 14px; } }
 @media (max-width: 767px) { html body .crm-app-shell .cb-item.cb-item { row-gap: 0; } }
 .pof b { white-space: nowrap; }
+
+/* ==================== Dec 24 evening: nothing flashes, nothing jumps ==================== */
+/* A tab swaps in place, like a phone app. Only opening a client moves. The bar is never part of the page's fade. */
+::view-transition-old(.page) { animation: none; display: none; } ::view-transition-new(.page) { animation: vt-in .2s var(--ease) both; } @keyframes vt-in { from { opacity: 0; } }
+::view-transition-group(bar) { z-index: 90; animation: none; } ::view-transition-old(bar) { display: none; } ::view-transition-new(bar) { animation: none; opacity: 1; }
+html:has(.crm-app-shell) { -webkit-tap-highlight-color: transparent; -webkit-text-size-adjust: 100%; } .crm-app-shell :is(a, button) { touch-action: manipulation; }
+.crm-app-shell video::-webkit-media-controls { display: none !important; } .crm-app-shell video::-webkit-media-controls-start-playback-button { display: none !important; -webkit-appearance: none; }
+/* The shape of what's coming, only if it takes a moment. */
+.pg0 > .pbody[aria-busy="true"]:not(:has(> *)), .mx .pbody[aria-busy="true"], .psp-l > .pbody[aria-busy="true"], .hm[aria-busy="true"], html body .crm-app-shell .ck.is-wait, .ck-warm[aria-busy="true"] { min-height: 420px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='330' height='62'%3E%3Cg fill='%231c1c20'%3E%3Crect x='16' y='14' width='34' height='34' rx='9'/%3E%3Crect x='62' y='17' width='132' height='10' rx='5'/%3E%3Crect x='62' y='35' width='238' height='10' rx='5'/%3E%3C/g%3E%3C/svg%3E") 0 8px repeat-y; -webkit-mask: linear-gradient(#000, #0000 380px); mask: linear-gradient(#000, #0000 380px); animation: wait-in .3s .18s both; } .hm[aria-busy="true"] { background-position: 8px 190px; }
+@keyframes wait-in { from { opacity: 0; } }
+.pdays.is-still i { animation: none !important; }
+.crm-cold { position: fixed; inset: 0; background: #000; } .crm-cold i { position: absolute; left: 50%; bottom: 20px; width: min(1000px, calc(100vw - 48px)); height: 58px; transform: translateX(-50%); border-radius: 29px; background: #141416; }
+@media (max-width: 767px) {
+  .crm-cold i { width: calc(100vw - 20px); height: 104px; border-radius: 28px; bottom: calc(10px + env(safe-area-inset-bottom)); }
+  .bar-wrap.is-kb { bottom: calc(var(--kb, 0px) + 6px); } .bar-wrap.is-kb .bar-nav { display: none; } html body .crm-app-shell .bar-wrap.is-kb .cb-list.cb-list { max-height: calc(var(--see) - 90px - env(safe-area-inset-top)); }
+  .bar-wrap::before { height: 130px; }
+}
+.crm-app-shell .run[aria-busy="true"]::after { content: ""; position: absolute; left: 28px; right: 28px; top: 108px; height: 150px; background: linear-gradient(#1c1c20, #1c1c20) 0 0 / 34% 14px no-repeat, linear-gradient(#1c1c20, #1c1c20) 0 40px / 78% 34px no-repeat, linear-gradient(#1c1c20, #1c1c20) 0 88px / 52% 34px no-repeat; animation: wait-in .3s .18s both; } @media (max-width: 767px) { .crm-app-shell .run[aria-busy="true"]::after { left: 20px; right: 20px; top: 90px; } }

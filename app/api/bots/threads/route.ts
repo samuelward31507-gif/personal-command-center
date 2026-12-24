@@ -1,4 +1,4 @@
-import { neon } from "@neondatabase/serverless";
+import { neon, type NeonQueryFunction } from "@neondatabase/serverless";
 import { getAllowedSession } from "@/lib/auth/server";
 import { after } from "next/server";
 import { isUuid } from "@/lib/agent-api";
@@ -15,24 +15,35 @@ async function owner() {
 }
 const fail = (e: unknown) => { console.error("Bot desk failed", e instanceof Error ? e.message.slice(0, 200) : e); return json({ error: "Couldn't load this. Try again in a minute." }, 500); };
 
-/** GET: the list (?tab, ?q), or one conversation (?key) with the person's mockup. */
+type Q = NeonQueryFunction<false, false>;
+/** One conversation with the person's mockup and contact details. */
+async function detail(sql: Q, o: string, key: string) {
+  const [t, leads, contacts] = await Promise.all([getThread(sql, o, key),
+    isUuid(key) ? sql`SELECT w.id, w.stage, w.mockup_link, w.mockup_cover, w.mockup_video, w.stage_changed_at, w.company, w.name, w.website_price, w.source, w.notes,
+        (SELECT max(l.viewed_at) FROM public.website_lead_links l WHERE l.owner_id = w.owner_id AND l.lead_id = w.id) AS viewed_at
+      FROM public.website_leads w WHERE w.owner_id = ${o} AND w.contact_id = ${key}::uuid ORDER BY w.updated_at DESC LIMIT 1` : [],
+    isUuid(key) ? sql`SELECT id, company, first_name, last_name, phone, email, website, location FROM public.contacts WHERE owner_id = ${o} AND id = ${key}::uuid` : []]);
+  return { ...t, lead: (leads as unknown[])[0] ?? null, contact: (contacts as unknown[])[0] ?? null };
+}
+
+/** GET: the list (?tab, ?q), one conversation (?key), or everyone Sam goes through in one go (?go=1): the people waiting plus every open deal. */
 export async function GET(request: Request) {
   const o = await owner();
   if (!o) return json({ error: "Unauthorized." }, 401);
   const p = new URL(request.url).searchParams, key = (p.get("key") ?? "").slice(0, 220);
   try {
     const sql = neon(process.env.DATABASE_URL!);
+    if (p.get("go")) {
+      const [threads, open] = await Promise.all([listThreads(sql, o, "needs", ""), sql`SELECT contact_id::text AS k FROM public.website_leads WHERE owner_id = ${o} AND contact_id IS NOT NULL AND stage IN ('booked', 'in_progress', 'sent', 'approved') ORDER BY stage_changed_at DESC LIMIT 30`]);
+      const keys = [...new Set([...threads.slice(0, 25).map(t => String(t.k)), ...(open as { k: string }[]).map(x => x.k)])], full = await Promise.all(keys.map(async k => [k, await detail(sql, o, k)] as const));
+      return json({ threads, full: Object.fromEntries(full) });
+    }
     if (!key) {
       const tab = p.get("tab") === "all" ? "all" : p.get("tab") === "waiting" ? "waiting" : "needs";
       const threads = await listThreads(sql, o, tab, (p.get("q") ?? "").trim().slice(0, 80));
       return json({ threads });
     }
-    const t = await getThread(sql, o, key);
-    const [lead] = isUuid(key) ? await sql`SELECT w.id, w.stage, w.mockup_link, w.mockup_cover, w.mockup_video, w.stage_changed_at, w.company, w.name, w.website_price, w.source, w.notes,
-        (SELECT max(l.viewed_at) FROM public.website_lead_links l WHERE l.owner_id = w.owner_id AND l.lead_id = w.id) AS viewed_at
-      FROM public.website_leads w WHERE w.owner_id = ${o} AND w.contact_id = ${key}::uuid ORDER BY w.updated_at DESC LIMIT 1` : [];
-    const [contact] = isUuid(key) ? await sql`SELECT id, company, first_name, last_name, phone, email, website, location FROM public.contacts WHERE owner_id = ${o} AND id = ${key}::uuid` : [];
-    return json({ ...t, lead: lead ?? null, contact: contact ?? null });
+    return json(await detail(sql, o, key));
   } catch (e) { return fail(e); }
 }
 

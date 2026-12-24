@@ -1,5 +1,6 @@
 "use client";
 
+import { keep, peek, pull, useKept } from "../kept";
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { JOBS } from "@/lib/bots";
@@ -56,9 +57,9 @@ const REPORTS: Report[] = [
 
 /** Every report on one page: the answer, one line of why, and the rows behind it. */
 export default function NumbersPage() {
-  const [days, setDays] = useState(30), [d, setD] = useState<NumbersView | null>(null), [error, setError] = useState("");
+  const [days, setDays] = useKept("numbers.days", 30), [d, setD] = useKept<NumbersView | null>("numbers", null), [error, setError] = useState("");
   const load = useCallback(async (n: number) => {
-    try { const r = await fetch(`/api/numbers/outreach?days=${n}`, { cache: "no-store" }); const j = await r.json().catch(() => ({})) as NumbersView & { error?: string }; if (!r.ok) throw new Error(j.error || "Couldn't load your numbers."); setD(j); setError(""); }
+    try { const r = await pull(`/api/numbers/outreach?days=${n}`, "numbers"); const j = await r.json().catch(() => ({})) as NumbersView & { error?: string }; if (!r.ok) throw new Error(j.error || "Couldn't load your numbers."); setD(j); setError(""); }
     catch (e) { setError(e instanceof Error ? e.message : "Couldn't load your numbers."); }
   }, []);
   useEffect(() => { void load(days); }, [days, load]);
@@ -84,7 +85,7 @@ function Block({ r, d }: { r: Report; d: NumbersView }) {
 }
 
 /** A figure that climbs to its value when it arrives or changes. */
-function Climb({ n }: { n: number }) { const el = useRef<HTMLElement>(null); useEffect(() => { if (!still()) count(el.current, n, num, { duration: 1.1 }); }, [n]); return <b ref={el}>{num(n)}</b>; }
+function Climb({ n, id }: { n: number; id: string }) { const el = useRef<HTMLElement>(null); const was = useRef(peek<number>("climb." + id) ?? n); useEffect(() => { const from = was.current; was.current = n; keep("climb." + id, n); if (from === n || still()) return; count(el.current, n, num, { duration: 0.7 }, from); }, [n, id]); return <b ref={el}>{num(n)}</b>; }
 
 /** The whole business in one line, then every day behind it. */
 function Story({ d }: { d: NumbersView }) {
@@ -92,8 +93,8 @@ function Story({ d }: { d: NumbersView }) {
   const when = (day: string) => new Date(day + "T12:00:00").toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" });
   const steps: [string, number, string][] = [["People messaged", ppl, ""], ["Wrote back", back, ppl ? rate(back / ppl) : ""], ["Wanted a homepage", w.wanted, ""], ["Got it", w.got, ""], ["Said yes", w.yes, ""], ["Paid", w.paid, ""]];
   return <section className="pstory" id="r-funnel" aria-label="From first message to paid">
-    <ol>{steps.map(([label, n, note], i) => <li key={label} className={n ? "" : "is-zero"}><Climb n={n} /><span>{label}{note && <em>{note}</em>}</span>{i < 5 && <I n="next" />}</li>)}</ol>
-    <div className="pdays" role="img" aria-label={`Messages sent each day for ${daily.length} days. The busiest day had ${num(top)}.`} onPointerLeave={() => setAt(null)}>{daily.map((x, i) => <span key={x.day} className={at === i ? "is-at" : ""} onPointerEnter={() => setAt(i)}><i style={{ height: `${x.sent ? Math.max(3, x.sent / top * 100) : 0}%`, animationDelay: `${i * 22}ms` }} />{x.replies > 0 && <u />}</span>)}</div>
+    <ol>{steps.map(([label, n, note], i) => <li key={label} className={n ? "" : "is-zero"}><Climb n={n} id={label} /><span>{label}{note && <em>{note}</em>}</span>{i < 5 && <I n="next" />}</li>)}</ol>
+    <div className={"pdays is-still"} role="img" aria-label={`Messages sent each day for ${daily.length} days. The busiest day had ${num(top)}.`} onPointerLeave={() => setAt(null)}>{daily.map((x, i) => <span key={x.day} className={at === i ? "is-at" : ""} onPointerEnter={() => setAt(i)}><i style={{ height: `${x.sent ? Math.max(3, x.sent / top * 100) : 0}%`, animationDelay: `${i * 22}ms` }} />{x.replies > 0 && <u />}</span>)}</div>
     <p className="pdays-l"><span>{when(daily[0]?.day ?? "2026-01-01")}</span><span>{pick ? <><b>{when(pick.day)}</b> {many(pick.sent, "message")} sent, {num(pick.replies)} wrote back</> : <><u />Someone wrote back</>}</span><span>Today</span></p>
   </section>;
 }

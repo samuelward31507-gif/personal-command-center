@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { keepLeads } from "./crm/kept";
+import { chill, keepLeads, warm } from "./crm/kept";
 import CommandBar from "./command-bar";
 import { applyAccent, useWorkspace } from "./use-workspace";
 import { useFavorites } from "./ui/parts";
@@ -36,7 +36,7 @@ export default function CinderSidebar({ pathname = "/" }: Props) {
   const ws = useWorkspace(), view = useSearchParams().get("view"), { favs } = useFavorites();
   const custom = !!ws.logoUrl || !/^cinder\b/i.test(ws.businessName.trim());
   useEffect(() => { applyAccent(ws.accentColor); if (custom) document.title = ws.shortName || ws.businessName; }, [ws.accentColor, ws.shortName, ws.businessName, custom]);
-  const place = placeOf(pathname), [all, setAll] = useState(false);
+  const place = placeOf(pathname), [all, setAll] = useState(false), [tap, setTap] = useState<string | null>(null);
   const [counts, setCounts] = useState<Record<string, number>>({}), [needs, setNeeds] = useState(0), [broken, setBroken] = useState(0);
   useEffect(() => {
     void get<{ leads: { stage: string }[] }>("/api/flow").then(j => { const c: Record<string, number> = {}; for (const l of j?.leads ?? []) c[l.stage] = (c[l.stage] ?? 0) + 1; setCounts(c); });
@@ -44,12 +44,21 @@ export default function CinderSidebar({ pathname = "/" }: Props) {
     const slow = () => { void get<{ leads: Parameters<typeof keepLeads>[0] }>("/api/mockups").then(j => { if (j) keepLeads(j.leads); }); void get<{ broken: number }>("/api/speed?summary=1").then(j => { if (j) setBroken(Number(j.broken) || 0); }); };
     check(); slow();
     const a = setInterval(() => { if (document.visibilityState === "visible") check(); }, 60_000), b = setInterval(() => { if (document.visibilityState === "visible") slow(); }, 180_000);
-    window.addEventListener("cinder:needs", check);
-    return () => { clearInterval(a); clearInterval(b); window.removeEventListener("cinder:needs", check); };
+    const changed = () => { check(); chill("/api/bots/threads"); chill("/api/mockups"); setTimeout(() => warm(["/api/bots/threads?go=1"]), 900); };
+    window.addEventListener("cinder:needs", changed);
+    return () => { clearInterval(a); clearInterval(b); window.removeEventListener("cinder:needs", changed); };
   }, []);
 
+  // The other tabs load quietly once this page has settled, so the first tap has something to show.
+  useEffect(() => { const t = setTimeout(() => {
+    const now = new Date(), end = new Date(now); end.setHours(0, 0, 0, 0); end.setDate(end.getDate() + 1); const next = new Date(end); next.setDate(next.getDate() + 1);
+    const day = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`, q = new URLSearchParams({ today: day, dayEnd: end.toISOString(), windowEnd: next.toISOString(), prospects: "100" });
+    const from = new Date(now), late = new Date(now); from.setHours(0, 0, 0, 0); late.setHours(23, 59, 59, 999); const tm = `${end.getFullYear()}-${String(end.getMonth() + 1).padStart(2, "0")}-${String(end.getDate()).padStart(2, "0")}`;
+    const at = window.location.pathname, on = (p: string) => at.startsWith(p);
+    warm([...(on("/crm/messages") ? [] : ["/api/bots/threads?tab=needs&q=", "/api/bots/threads?tab=waiting"]), ...(on("/crm/numbers") ? [] : ["/api/numbers/outreach?days=30"]), ...(on("/crm/call") ? [] : ["/api/my-day?" + q, "/api/contacts"]), ...(on("/crm/hq") ? [] : ["/api/home"]), "/api/bots/threads?go=1", "/api/mockups", "/api/bots", "/api/bots/jobs", "/api/bots/holds", `/api/calendar-events?from=${day}&to=${tm}&fromAt=${encodeURIComponent(from.toISOString())}&toAt=${encodeURIComponent(late.toISOString())}`]);
+  }, 1200); return () => clearTimeout(t); }, []);
   // eslint-disable-next-line react-hooks/set-state-in-effect -- a new page closes the menu
-  useEffect(() => { setAll(false); }, [pathname]);
+  useEffect(() => { setAll(false); setTap(null); }, [pathname]);
   useEffect(() => { if (!all) return; const k = (e: KeyboardEvent) => { if (e.key === "Escape") setAll(false); }; window.addEventListener("keydown", k); return () => window.removeEventListener("keydown", k); }, [all]);
   const badge = (key: string) => key === "messages" && needs ? needs : key === "clients" && broken ? broken : 0;
   const pageOn = (href: string) => { const [h, q] = href.split("?"); if (q) return under(pathname, h) && q === `view=${view}`; if (h === "/crm/pipeline" && view === "automations") return false; return under(pathname, h) && !place?.pages.some(([, o]) => !o.includes("?") && o.length > h.length && under(pathname, o)); };
@@ -58,7 +67,7 @@ export default function CinderSidebar({ pathname = "/" }: Props) {
   return <>
     <CommandBar>
       <nav className="bar-nav" aria-label="Main menu">
-        {MENU.map(([key, label, href, icon]) => { const on = !all && here === key; return <Link key={key} href={href} className={on ? "is-on" : ""} aria-current={here === key ? "page" : undefined} aria-label={badge(key) ? `${label}, ${badge(key)} need you` : label} onClick={() => setAll(false)}><I n={icon} /><span>{label}</span>{badge(key) > 0 && <u />}</Link>; })}
+        {MENU.map(([key, label, href, icon]) => { const on = !all && (tap ?? here) === key; return <Link key={key} href={href} prefetch transitionTypes={["tab"]} className={on ? "is-on" : ""} aria-current={here === key ? "page" : undefined} aria-label={badge(key) ? `${label}, ${badge(key)} need you` : label} onClick={() => { setAll(false); if (here !== key) setTap(key); else window.scrollTo({ top: 0, behavior: "smooth" }); }}><I n={icon} /><span>{label}</span>{badge(key) > 0 && <u />}</Link>; })}
         <button type="button" className={all || !here ? "is-on" : ""} aria-expanded={all} aria-label="More" onClick={() => setAll(a => !a)}><I n={all ? "x" : "more"} /><span>{all ? "Close" : "More"}</span>{!all && broken > 0 && <u />}</button>
       </nav>
     </CommandBar>

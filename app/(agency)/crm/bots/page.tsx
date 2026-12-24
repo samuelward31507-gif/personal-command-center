@@ -1,5 +1,6 @@
 "use client";
 
+import { keep, peek, pull, useKept } from "../kept";
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import type { Job, Mode } from "@/lib/bots";
@@ -13,10 +14,10 @@ const MODES: [Mode, string][] = [["off", "Off"], ["ask", "Ask me"], ["auto", "Au
 
 /** Give Grok a job, watch the day happen, and set what each bot may do without asking. */
 export default function BotsPage() {
-  const [data, setData] = useState<Data | null>(null);
+  const [data, setData] = useKept<Data | null>("bots", null);
   const [error, setError] = useState("");
   const load = useCallback(async () => {
-    try { const r = await fetch("/api/bots", { cache: "no-store" }); const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.error || "Couldn't load your bots."); setData(j); setError(""); }
+    try { const r = await pull("/api/bots", "bots"); const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.error || "Couldn't load your bots."); const last = j.days?.[j.days.length - 1]?.day; if (last && j.today && (peek<{ day: string }>("bots.day")?.day ?? last) === last) keep("bots.day", { day: last, ...j.today }); setData(j); setError(""); }
     catch (e) { setError(e instanceof Error ? e.message : "Couldn't load your bots."); }
   }, []);
   useEffect(() => { void load(); const t = setInterval(() => { if (document.visibilityState === "visible") void load(); }, 60_000); return () => clearInterval(t); }, [load]);

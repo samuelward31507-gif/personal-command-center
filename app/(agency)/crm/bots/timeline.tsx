@@ -1,6 +1,7 @@
 "use client";
 
 // The bots' day as tracks, the way an editor shows a film: every message, answer, post and report where it happened.
+import { useKept } from "../kept";
 import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { I } from "../pro";
@@ -17,7 +18,7 @@ const many = (n: number, one: string, more = one + "s") => `${n.toLocaleString("
 const nowMin = () => { const p = new Intl.DateTimeFormat("en-US", { timeZone: "America/Denver", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).formatToParts(new Date()); return Number(p.find(x => x.type === "hour")!.value) * 60 + Number(p.find(x => x.type === "minute")!.value); };
 
 export function Timeline({ days }: { days: Day[] }) {
-  const last = days[days.length - 1]?.day ?? "", [day, setDay] = useState(last), [d, setD] = useState<{ day: string; marks: Mark[]; runs: Run[] } | null>(null), [at, setAt] = useState<{ x: number; say: React.ReactNode } | null>(null), [open, setOpen] = useState<number | null>(null), was = useRef("");
+  const last = days[days.length - 1]?.day ?? "", [day, setDay] = useState(last), [d, setD] = useKept<{ day: string; marks: Mark[]; runs: Run[] } | null>("bots.day", null), [at, setAt] = useState<{ x: number; say: React.ReactNode } | null>(null), [open, setOpen] = useState<number | null>(null), was = useRef("");
   const live = day === last;
   useEffect(() => {
     let on = true; const load = () => fetch(`/api/bots?day=${day}`, { cache: "no-store" }).then(r => r.ok ? r.json() : null).then(j => { if (on && j) setD({ day, ...j }); }).catch(() => {});

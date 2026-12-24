@@ -23,7 +23,7 @@ export async function GET(request: Request) {
     const day = new URL(request.url).searchParams.get("day");
     if (day) return /^\d{4}-\d{2}-\d{2}$/.test(day) ? json(await botDay(sql, o, day)) : json({ error: "Pick a day." }, 400);
     const [modes, stats, needs] = await Promise.all([getModes(sql, o), botStats(sql, o), needsCount(sql, o)]);
-    return json({ jobs: JOBS.map(j => ({ ...j, mode: modes[j.key] })), ...stats, needs });
+    return json({ jobs: JOBS.map(j => ({ ...j, mode: modes[j.key] })), ...stats, needs, today: await botDay(sql, o, String(stats.days[stats.days.length - 1]?.day ?? "")).catch(() => null) });
   } catch (e) { return fail(e); }
 }
 

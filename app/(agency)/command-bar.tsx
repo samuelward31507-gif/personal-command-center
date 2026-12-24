@@ -63,12 +63,20 @@ export default function CommandBar({ children }: { children?: ReactNode }) {
   // On a phone the box tucks away while he scrolls down or types somewhere else, and comes back when he scrolls up.
   useEffect(() => {
     let last = window.scrollY, off = 0;
-    const scroll = () => { const y = window.scrollY; if (innerWidth > 767) return; if (y < 24) setSlim(false); else if (y > last + 6) setSlim(true); else if (y < last - 10) setSlim(false); last = y; };
+    const scroll = () => { const y = window.scrollY; if (innerWidth > 767) return; if (y < 0 || y + innerHeight > document.documentElement.scrollHeight - 30) return; if (y < 24) setSlim(false); else if (y > last + 6) setSlim(true); else if (y < last - 10) setSlim(false); last = y; };
     const typing = (e: FocusEvent) => { const t = e.target as HTMLElement; if (t === input.current) return; clearTimeout(off); document.documentElement.classList.toggle("is-typing", t.matches?.("textarea, input:not([type=checkbox]):not([type=radio])")); };
     const done = () => { off = window.setTimeout(() => document.documentElement.classList.remove("is-typing"), 80); };
     window.addEventListener("scroll", scroll, { passive: true }); document.addEventListener("focusin", typing); document.addEventListener("focusout", done);
     return () => { clearTimeout(off); window.removeEventListener("scroll", scroll); document.removeEventListener("focusin", typing); document.removeEventListener("focusout", done); document.documentElement.classList.remove("is-typing"); };
   }, []);
+
+  // On an iPhone the keyboard covers fixed things instead of pushing them up, so the bar is moved to sit right on top of it.
+  useEffect(() => {
+    const v = window.visualViewport; if (!v || !open || innerWidth > 767) return; const el = box.current;
+    const fit = () => { const kb = Math.max(0, innerHeight - v.height - v.offsetTop); el?.style.setProperty("--kb", kb > 60 ? `${kb}px` : "0px"); el?.style.setProperty("--see", `${v.height}px`); el?.classList.toggle("is-kb", kb > 60); };
+    fit(); v.addEventListener("resize", fit); v.addEventListener("scroll", fit);
+    return () => { v.removeEventListener("resize", fit); v.removeEventListener("scroll", fit); el?.style.removeProperty("--kb"); el?.style.removeProperty("--see"); el?.classList.remove("is-kb"); };
+  }, [open]);
 
   const t = q.trim();
   const results = useMemo((): Item[] => {

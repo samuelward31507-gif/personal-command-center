@@ -21,7 +21,7 @@ export const NEXT: Record<string, string> = { booked: "Collect photos and info",
 
 export function WebsiteBoard({ onAutomations }: { onAutomations: () => void }) {
   const router = useRouter(), mw = useMockups(m => m.stage !== "lost"), [open, setOpen] = useState<string | null>(null), [mode, setMode] = useState<"board" | "table">("board"), [edit, setEdit] = useState<string | null>(null), [pay, setPay] = useState<Mockup | null>(null), [won, setWon] = useState<{ name: string; amount: number; cover?: string; video?: string } | null>(null), [over, setOver] = useState<string | null>(null);
-  const flip = useRef<Flip.FlipState | null>(null), rows = useRows(mw.ready, mode);
+  const flip = useRef<Flip.FlipState | null>(null), rows = useRows(mw.ready, mode, true);
   useEffect(() => { const id = new URLSearchParams(window.location.search).get("client"); if (id) setOpen(id); try { if (localStorage.getItem("cinder.deals") === "table") setMode("table"); } catch { /* private window */ } }, []);
   useEffect(() => { const on = (e: Event) => setOpen((e as CustomEvent<string>).detail); window.addEventListener("cinder:client", on); return () => window.removeEventListener("cinder:client", on); }, []);
   const show = (m: "board" | "table") => { setMode(m); try { localStorage.setItem("cinder.deals", m); } catch { /* private window */ } }, close = useCallback(() => setOpen(null), []);

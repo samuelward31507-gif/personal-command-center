@@ -4,7 +4,7 @@
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
-import { keptFor } from "../../kept";
+import { keep, keptFor, peek } from "../../kept";
 import { Paid } from "../../paid";
 import { Film, I, Ring, stageName, Th } from "../../pro";
 import { Thread, type Detail, type Lead } from "../../messages/thread";
@@ -18,11 +18,11 @@ const usd = (n: number) => "$" + Math.round(n).toLocaleString("en-US");
 const FROM: Record<string, string> = { referral: "Referral", website: "Your website", cold_call: "Cold call" };
 
 export default function ClientPage() {
-  const { id } = useParams<{ id: string }>(), [d, setD] = useState<Detail | null>(() => { const l = keptFor(id); return l && { events: [], messages: [], lead: { ...l, mockup_cover: l.mockup_cover ?? "", website_price: l.website_price == null ? null : String(l.website_price), source: l.source ?? "", viewed_at: null }, contact: null }; }), [full, setFull] = useState(false), [won, setWon] = useState<{ name: string; amount: number; cover?: string; video?: string } | null>(null), [error, setError] = useState(""), [note, setNote] = useState(""), [pay, setPay] = useState(false), [busy, setBusy] = useState(false), [hold, setHold] = useState<string | null | undefined>(undefined);
+  const { id } = useParams<{ id: string }>(), [d, setD] = useState<Detail | null>(() => { const had = peek<Detail>("client." + id); if (had) return had; const l = keptFor(id); return l && { events: [], messages: [], lead: { ...l, mockup_cover: l.mockup_cover ?? "", website_price: l.website_price == null ? null : String(l.website_price), source: l.source ?? "", viewed_at: null }, contact: null }; }), [full, setFull] = useState(false), [won, setWon] = useState<{ name: string; amount: number; cover?: string; video?: string } | null>(null), [error, setError] = useState(""), [note, setNote] = useState(""), [pay, setPay] = useState(false), [busy, setBusy] = useState(false), [hold, setHold] = useState<string | null | undefined>(undefined);
   const load = useCallback(async () => {
     const [r, h] = await Promise.all([fetch(`/api/bots/threads?key=${encodeURIComponent(id)}`, { cache: "no-store" }).catch(() => null), fetch("/api/bots/holds", { cache: "no-store" }).then(x => x.ok ? x.json() as Promise<Holds> : null).catch(() => null)]);
     const j = await r?.json().catch(() => null) as Detail | null; if (!r?.ok || !j) { setError("Couldn't load this client."); return; }
-    setError(""); setD(j); setFull(true); const nm = key(j.contact?.company || j.lead?.company || ""); if (h) setHold(h.holds.find(x => x.contact_id === id || (nm && key(x.business) === nm))?.id ?? null);
+    setError(""); setD(j); keep("client." + id, j); setFull(true); const nm = key(j.contact?.company || j.lead?.company || ""); if (h) setHold(h.holds.find(x => x.contact_id === id || (nm && key(x.business) === nm))?.id ?? null);
   }, [id]);
   useEffect(() => { void load(); const t = setInterval(() => { if (document.visibilityState === "visible" && !(document.activeElement instanceof HTMLTextAreaElement)) void load(); }, 45_000); return () => clearInterval(t); }, [load]);
   // "They paid" and "Message them" in the bar land here with the right thing already open.

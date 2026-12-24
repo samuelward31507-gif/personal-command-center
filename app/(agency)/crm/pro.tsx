@@ -48,10 +48,10 @@ export const Th = ({ name, cover, me }: { name: string; cover?: string | null; m
 const still = () => typeof window === "undefined" || window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 export const EASE = "cubic-bezier(.22,1,.36,1)";
 export const move = (el: Element | null | undefined, kf: Keyframe[], ms = 320, delay = 0) => { if (el && !still()) el.animate(kf, { duration: ms, delay, easing: EASE, fill: "backwards" }); };
-/** Rows arrive one after another, once, when the list is first ready. */
-export function useRows(ready: boolean, key = "") {
+/** Rows arrive one after another when the list is first ready. The main tabs stay still: a tap just shows the page. */
+export function useRows(ready: boolean, key = "", still = false) {
   const ref = useRef<HTMLDivElement>(null);
-  useEffect(() => { if (ready) ref.current?.querySelectorAll("[data-row]").forEach((e, i) => { if (i < 26) move(e, [{ opacity: 0, transform: "translateY(6px)" }, { opacity: 1, transform: "none" }], 300, Math.min(i, 16) * 16); }); }, [ready, key]);
+  useEffect(() => { if (ready && !still) ref.current?.querySelectorAll("[data-row]").forEach((e, i) => { if (i < 26) move(e, [{ opacity: 0, transform: "translateY(6px)" }, { opacity: 1, transform: "none" }], 300, Math.min(i, 16) * 16); }); }, [ready, key, still]);
   return ref;
 }
 /** The page with a panel that opens beside it. On a phone the panel takes the whole screen. */

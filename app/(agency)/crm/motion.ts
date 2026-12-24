@@ -43,9 +43,9 @@ function settle(root: HTMLElement) {
   root.querySelectorAll<HTMLElement>("[data-rise]").forEach(c => { c.parentElement?.querySelectorAll<HTMLElement>(":scope > *").forEach(x => { if (x.style.opacity === "0") x.style.opacity = ""; }); c.remove(); });
 }
 /** Counts a figure up to its value. */
-export function count(el: Element | null, to: number, show: (n: number) => string, o: gsap.TweenVars = {}) {
+export function count(el: Element | null, to: number, show: (n: number) => string, o: gsap.TweenVars = {}, from = 0) {
   if (!el) return;
-  const v = { n: 0 };
+  const v = { n: from };
   gsap.to(v, { n: to, duration: 0.9, ease: "snap", ...o, onUpdate: () => { el.textContent = show(v.n); }, onComplete: () => { el.textContent = show(to); } });
 }
 

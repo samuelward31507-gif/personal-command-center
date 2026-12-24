@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { localCover } from "../motion";
 import { I, Ring, stageName, Th, useRows } from "../pro";
+import { pull, useKept } from "../kept";
 import { NewMessage } from "./new-message";
 import { Thread as Conversation, type Detail } from "./thread";
 import "./messages.css";
@@ -17,14 +18,14 @@ const ago = (iso: string) => {
   if (m < 1) return "now"; if (m < 60) return `${m}m`; if (m < 1440) return `${Math.round(m / 60)}h`;
   return m < 10080 ? new Date(iso).toLocaleDateString("en-US", { weekday: "short" }) : new Date(iso).toLocaleDateString("en-US", { month: "short", day: "numeric" });
 };
-const get = async <T,>(url: string): Promise<T> => { const r = await fetch(url, { cache: "no-store" }); const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.error || "Couldn't load this."); return j as T; };
+const get = async <T,>(url: string): Promise<T> => { const r = await pull(url, "messages"); const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.error || "Couldn't load this."); return j as T; };
 
 /** Every conversation the bots are in, on one screen. Sam reads, edits if he wants, and taps Send. */
 export default function MessagesPage() {
-  const [tab, setTab] = useState<Tab>("needs");
+  const [tab, setTab] = useKept<Tab>("messages.tab", "needs");
   const [q, setQ] = useState("");
-  const [threads, setThreads] = useState<Thread[] | null>(null);
-  const [needs, setNeeds] = useState(0), [rest, setRest] = useState<Thread[]>([]);
+  const [threads, setThreads] = useKept<Thread[] | null>("messages", null);
+  const [needs, setNeeds] = useKept("messages.needs", 0), [rest, setRest] = useKept<Thread[]>("messages.rest", []);
   const [open, setOpen] = useState<string | null>(null);
   const [phoneOpen, setPhoneOpen] = useState(false);
   const [detail, setDetail] = useState<Detail | null>(null);
@@ -56,7 +57,7 @@ export default function MessagesPage() {
   const current = [...(threads ?? []), ...rest].find(t => t.k === open) ?? null;
   const after = async () => { setPhoneOpen(false); if (open) await loadThread(open); await loadList(); window.dispatchEvent(new Event("cinder:needs")); };
 
-  const rows = useRows(threads !== null, tab), lead = detail?.lead ?? null, contact = detail?.contact ?? null, site = lead?.mockup_link || "";
+  const rows = useRows(threads !== null, tab, true), lead = detail?.lead ?? null, contact = detail?.contact ?? null, site = lead?.mockup_link || "";
   const opened = lead?.viewed_at ? ago(lead.viewed_at) : "";
 
   const line = (t: Thread) => <button key={t.k} type="button" data-row className="prow is-msg mx-row" aria-current={t.k === open && !writing} onClick={() => { setWriting(false); setOpen(t.k); setPhoneOpen(true); }}>

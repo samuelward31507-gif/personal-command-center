@@ -22,6 +22,7 @@ import SpeedLoom from "./speed-loom";
 
 /** Outcomes that roll straight into the next dial when auto-dial is on. */
 const AUTO_NEXT: string[] = ["no_answer", "voicemail", "gatekeeper", "wrong_number", "not_interested", "not_a_fit"];
+import { keep, peek, pull, useKept } from "../kept";
 import { gsap, nameTint, rise, useEnter } from "../motion";
 
 type Contact = { id: string; name: string; company: string; phone: string; email?: string; website?: string; location?: string; notes?: string; status?: string; lastContact?: string; lastTouchAt?: string; lastTouchOutcome?: string; lastNote?: string; attempts?: number; niche?: string };
@@ -40,7 +41,7 @@ export default function CallModePage() {
   const [queue, setQueue] = useState<QueueItem[]>([]);
   const [contacts, setContacts] = useState<Record<string, Contact>>({});
   const [index, setIndex] = useState(0);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(() => !peek("call.empty"));
   const [error, setError] = useState("");
   const [audit, setAudit] = useState<Audit | null | undefined>(undefined);
   const [scout, setScout] = useState<{ id: string; content: string; updatedAt: string } | null>(null);
@@ -76,7 +77,7 @@ export default function CallModePage() {
   const [mailAfter, setMailAfter] = useState<{ id: string; name: string; company: string; email: string; location?: string; niche?: string } | null>(null);
   const [gmail, setGmail] = useState<{ connected: boolean; email: string | null } | null>(null);
   useEffect(() => { fetch("/api/gmail", { cache: "no-store" }).then(r => (r.ok ? r.json() : null)).then(setGmail).catch(() => setGmail(null)); }, []);
-  const [stats, setStats] = useState<{ dials: number; conversations: number; meetings: number } | null>(null);
+  const [stats, setStats] = useKept<{ dials: number; conversations: number; meetings: number } | null>("call.stats", null);
   const [clock, setClock] = useState(() => new Date());
   const [when, setWhen] = useState({ date: "", time: "10:00", minutes: "30" });
   const [auditing, setAuditing] = useState<{ done: number; total: number; current: string } | null>(null);
@@ -93,13 +94,14 @@ export default function CallModePage() {
   const [extra, setExtra] = useState(() => { try { return Number(localStorage.getItem("cinder.callExtra." + localKey(new Date()))) || 0; } catch { return 0; } });
   const addMore = () => { const n = extra + 20; setExtra(n); try { localStorage.setItem("cinder.callExtra." + localKey(new Date()), String(n)); } catch { /* fine */ } };
   const load = useCallback(async () => {
-    setLoading(true); setError("");
+    // An empty list can redraw at once. A real one waits, so he never dials someone who was just taken off.
+    if (!peek("call.empty")) setLoading(true); setError("");
     try {
       const now = new Date();
       const tomorrow = new Date(now); tomorrow.setHours(0, 0, 0, 0); tomorrow.setDate(tomorrow.getDate() + 1);
       const dayAfter = new Date(tomorrow); dayAfter.setDate(dayAfter.getDate() + 1);
       const q = new URLSearchParams({ today: localKey(now), dayEnd: tomorrow.toISOString(), windowEnd: dayAfter.toISOString(), prospects: String(base + extra) });
-      const [dayRes, cRes] = await Promise.all([fetch("/api/my-day?" + q, { cache: "no-store" }), fetch("/api/contacts", { cache: "no-store" })]);
+      const [dayRes, cRes] = await Promise.all([pull("/api/my-day?" + q, "call"), pull("/api/contacts", "call")]);
       if (dayRes.status === 401) throw new Error("Sign in to start calling.");
       const day = await dayRes.json().catch(() => ({}));
       const c = await cRes.json().catch(() => ({}));
@@ -123,6 +125,7 @@ export default function CallModePage() {
       void followUps; let room = once.length;
       const today = once.filter(i => i.group !== "prospects" || room-- > 0);
       setQueue(today.filter(i => mode === "new" ? i.group === "prospects" : mode === "warm" ? i.group !== "prospects" : true));
+      keep("call.empty", today.length === 0);
       setContacts(byId);
       setIndex(0);
     } catch (e) { setError(e instanceof Error ? e.message : "Could not build the call list."); }
@@ -399,7 +402,7 @@ export default function CallModePage() {
     const r = el.querySelector(".ck-r"); if (r) { gsap.fromTo(r, { clipPath: "inset(100% 0 0 0)" }, { clipPath: "inset(0% 0 0 0)", duration: 0.75, ease: "wipe" }); gsap.from(r.querySelectorAll(".ck-num, .ck-out"), { opacity: 0, y: 20, duration: 0.5, ease: "snap", stagger: 0.025, delay: 0.35 }); }
   }, [loading, contact?.id]);
 
-  if (loading) return <div className="ck" aria-busy="true"><p className="ck-wait" role="status">Building your call list</p></div>;
+  if (loading) return <div className="ck is-wait" aria-busy="true"><p className="sr-only" role="status">Building your call list</p></div>;
   if (error) return <div className="ck ck-none"><h1 className="dx">{error}</h1><p><button type="button" className="tk-btn" onClick={() => void load()}>Try again</button></p></div>;
 
   const dials = stats?.dials ?? 0;
@@ -581,8 +584,8 @@ function ScoutBrief({ content, updatedAt }: { content: string; updatedAt: string
 /** Everyone who wrote back, for when the call list is done. Nobody here is a stranger. */
 type WarmRow = { k: string; name: string; said?: string | null; any_body: string; at: string; stage: string | null; stopped: boolean };
 function Warm() {
-  const [list, setList] = useState<WarmRow[] | null>(null);
-  useEffect(() => { void Promise.all(["needs", "waiting"].map(t => fetch(`/api/bots/threads?tab=${t}`, { cache: "no-store" }).then(r => r.ok ? r.json() as Promise<{ threads: WarmRow[] }> : null).catch(() => null))).then(r => { const seen = new Set<string>(); setList(r.flatMap(x => x?.threads ?? []).filter(t => /^[0-9a-f-]{36}$/.test(t.k) && !t.stopped && t.said && !seen.has(t.k) && seen.add(t.k)).slice(0, 14)); }); }, []);
+  const [list, setList] = useKept<WarmRow[] | null>("call.warm", null);
+  useEffect(() => { void Promise.all(["needs", "waiting"].map(t => pull(`/api/bots/threads?tab=${t}${t === "needs" ? "&q=" : ""}`, "call").then(r => r.ok ? r.json() as Promise<{ threads: WarmRow[] }> : null).catch(() => null))).then(r => { const seen = new Set<string>(); setList(r.flatMap(x => x?.threads ?? []).filter(t => /^[0-9a-f-]{36}$/.test(t.k) && !t.stopped && t.said && !seen.has(t.k) && seen.add(t.k)).slice(0, 14)); }); }, []);
   if (!list) return <div className="ck-warm" aria-busy="true" />;
   return <div className="ck-warm">{list.length ? <><h2>They wrote back<span>{list.length}</span></h2>{list.map(t => <Link key={t.k} className="prow is-warm" href={`/crm/client/${t.k}`}><Th name={t.name} /><b>{t.name}</b><span className="t">{t.said}</span>{t.stage && <span className="s"><Ring stage={t.stage} />{stageName(t.stage)}</span>}</Link>)}</> : <p className="pnone">Nobody has written back yet. They show up here as soon as they do.</p>}</div>;
 }

@@ -1,6 +1,7 @@
 "use client";
 
 // The run: everyone waiting on Sam, one at a time and full screen. What they said is the headline, the answer is already written, and one key sends it.
+import { pull } from "../kept";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -18,7 +19,7 @@ type L = StackLead & { website_price?: string | null; mockup_video?: string };
 type Card = { key: string; k: string; name: string; said: string; quiet: boolean; where: string; when: string; at: number; before: Ev[]; url: string; text: string; why: string; draftId: string; via: "draft" | "write" | "copy"; stage: string; leadId: string; cover: string; video?: string; built: boolean };
 type Out = { card: Card; text: string; body: Record<string, unknown>; timer: number };
 
-const get = async <X,>(u: string): Promise<X | null> => { try { const r = await fetch(u, { cache: "no-store" }); return r.ok ? await r.json() as X : null; } catch { return null; } };
+const get = async <X,>(u: string): Promise<X | null> => { try { const r = await pull(u, "run"); return r.ok ? await r.json() as X : null; } catch { return null; } };
 const PLACE: Record<string, string> = { instagram: "Instagram", facebook: "Facebook", facebook_group: "Facebook", tiktok: "TikTok", email: "email", linkedin: "LinkedIn", x: "X", sms: "text" };
 const place = (c: string) => PLACE[c] ?? c, clock = (iso: string) => new Date(iso).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" });
 const ago = (iso: string) => { const m = Math.max(1, Math.round((Date.now() - Date.parse(iso)) / 60000)); return m < 60 ? `${m} min ago` : m < 1440 ? `${Math.round(m / 60)} hr ago` : `${Math.round(m / 1440)} ${Math.round(m / 1440) === 1 ? "day" : "days"} ago`; };
@@ -28,10 +29,9 @@ const UNDO = 5000;
 
 async function deck(): Promise<{ cards: Card[]; build: L[]; next: StackMeeting | null } | null> {
   const now = new Date(), start = new Date(now), end = new Date(now); start.setHours(0, 0, 0, 0); end.setHours(23, 59, 59, 999); const tm = new Date(start); tm.setDate(tm.getDate() + 1);
-  const [t, m, c] = await Promise.all([get<{ threads: T[] }>("/api/bots/threads?tab=needs"), get<{ leads: L[] }>("/api/mockups"), get<{ events: StackMeeting[] }>(`/api/calendar-events?from=${day(start)}&to=${day(tm)}&fromAt=${encodeURIComponent(start.toISOString())}&toAt=${encodeURIComponent(end.toISOString())}`)]);
+  const [t, m, c] = await Promise.all([get<{ threads: T[]; full: Record<string, Pick<T, "events" | "messages" | "lead">> }>("/api/bots/threads?go=1"), get<{ leads: L[] }>("/api/mockups"), get<{ events: StackMeeting[] }>(`/api/calendar-events?from=${day(start)}&to=${day(tm)}&fromAt=${encodeURIComponent(start.toISOString())}&toAt=${encodeURIComponent(end.toISOString())}`)]);
   if (!t || !m) return null;
-  type D = Pick<T, "events" | "messages" | "lead">; const one = (k: string) => get<D>(`/api/bots/threads?key=${encodeURIComponent(k)}`);
-  const full = (await Promise.all(t.threads.slice(0, 25).map(async x => { const d = await one(x.k); return d && { ...x, ...d }; }))).filter((x): x is T => !!x);
+  const full = t.threads.flatMap(x => (t.full[x.k] ? [{ ...x, ...t.full[x.k] }] : []));
   const leads = m.leads, byKey = new Map(full.map(x => ["t" + x.k, x])), byLead = new Map(leads.map(l => ["l" + l.id, l])), cards: Card[] = [], build: L[] = [];
   for (const j of buildStack(full, leads, [], Date.now(), 60)) {
     const x = byKey.get(j.key);
@@ -43,7 +43,7 @@ async function deck(): Promise<{ cards: Card[]; build: L[]; next: StackMeeting |
     }
     const l = byLead.get(j.key); if (!l) continue;
     const line = nudgeFor({ said: "", stage: l.stage, link: l.mockup_link }); if (!line.text) { build.push(l); continue; }
-    const d = l.contact_id ? await one(l.contact_id) : null, talk = d?.events.filter(e => (e.kind === "sent" || e.kind === "reply") && e.body) ?? [], stopped = d?.events.some(e => e.kind === "stop"); if (stopped) continue;
+    const d = l.contact_id ? t.full[l.contact_id] ?? null : null, talk = d?.events.filter(e => (e.kind === "sent" || e.kind === "reply") && e.body) ?? [], stopped = d?.events.some(e => e.kind === "stop"); if (stopped) continue;
     if (d?.messages.some(q => q.status === "approved" || q.status === "sending")) continue; // something's already on its way to them
     cards.push({ key: j.key, k: l.contact_id ?? "", name: j.name, said: "", quiet: true, where: talk.length ? place(talk[talk.length - 1].channel) : "", when: j.when, at: 0, before: talk.slice(-4), url: [...(d?.events ?? [])].reverse().find(e => e.url)?.url ?? "", ...line, draftId: "", via: talk.length ? "write" : "copy", stage: l.stage, leadId: l.id, cover: l.mockup_cover ?? "", video: l.mockup_video, built: l.stage === "booked" || l.stage === "in_progress" });
   }
@@ -115,9 +115,9 @@ export default function Run() {
   useLayoutEffect(() => {
     const el = root.current; if (!el || !id || still()) return;
     const c = gsap.context(() => {
-      gsap.fromTo(".run-w > i", { yPercent: 112 }, { yPercent: 0, duration: 0.85, ease: "snap", stagger: { amount: 0.26 }, delay: 0.05 });
-      gsap.fromTo(".run-in", { y: 26, opacity: 0 }, { y: 0, opacity: 1, duration: 0.6, ease: "snap", stagger: 0.07, delay: 0.3 });
-      gsap.fromTo(".run-film", { clipPath: "inset(100% 0% 0% 0%)" }, { clipPath: "inset(0% 0% 0% 0%)", duration: 0.95, ease: "wipe", clearProps: "clipPath" });
+      gsap.fromTo(".run-w > i", { yPercent: 112 }, { yPercent: 0, duration: 0.5, ease: "snap", stagger: { amount: 0.1 } });
+      gsap.fromTo(".run-in", { y: 26, opacity: 0 }, { y: 0, opacity: 1, duration: 0.35, ease: "snap", stagger: 0.02, delay: 0.04 });
+      gsap.fromTo(".run-film", { clipPath: "inset(100% 0% 0% 0%)" }, { clipPath: "inset(0% 0% 0% 0%)", duration: 0.6, ease: "wipe", clearProps: "clipPath" });
     }, el);
     return () => c.revert();
   }, [id]);
@@ -125,7 +125,7 @@ export default function Run() {
   const words = (s: string) => s.split(/\s+/).filter(Boolean).map((w, i) => <span key={i}><span className="run-w"><i>{w}</i></span>{" "}</span>);
   const head = cur ? cur.said && !cur.quiet ? cur.said : cur.stage && cur.via !== "draft" ? HEAD[cur.stage] ?? "They wrote back." : cur.via === "draft" ? "Grok wants your okay." : "They wrote back." : "", size = head.length < 34 ? "xl" : head.length < 80 ? "l" : head.length < 170 ? "m" : "s";
   const left = cards ? Math.max(0, cards.length - at) : 0, money = useMemo(() => namesMoney(text), [text]);
-  return <div className="run" ref={root}>
+  return <div className="run" ref={root} aria-busy={!cards && !failed}>
     <header className="run-top"><Link href="/crm/hq" className="hq-mark" aria-label="Home" transitionTypes={["leave-hq"]}><CinderMark ring="currentColor" ember="currentColor" /></Link>
       <div className="run-bar" aria-hidden="true">{cards?.map((c, i) => <i key={c.key} className={i < at ? "is-past" : i === at ? "is-on" : ""} />)}</div>
       <span aria-live="polite">{cards ? left ? `${left} left` : "" : ""}</span><Link className="run-x" href="/crm/hq" transitionTypes={["leave-hq"]}>Close</Link></header>

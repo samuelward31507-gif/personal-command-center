@@ -1,4 +1,5 @@
 "use client";
+import { pull } from "../kept";
 import { useCallback, useEffect, useState } from "react";
 
 type Job = { id: string; ask: string; status: "open" | "working" | "done" | "failed"; bot: string; result: string; url: string; at: string };
@@ -12,7 +13,7 @@ export function GrokDesk({ part }: { part: "ask" | "rules" }) {
   const [desk, setDesk] = useState<Desk | null>(null), [guard, setGuard] = useState<Guard | null>(null);
   const [ask, setAsk] = useState(""), [mine, setMine] = useState(""), [busy, setBusy] = useState(false), [error, setError] = useState("");
   const load = useCallback(async () => {
-    const [a, b] = await Promise.all([part === "ask" ? "/api/bots/jobs" : "", part === "rules" ? "/api/bots/holds" : ""].map(u => !u ? null : fetch(u, { cache: "no-store" }).then(r => (r.ok ? r.json() : null)).catch(() => null)));
+    const [a, b] = await Promise.all([part === "ask" ? "/api/bots/jobs" : "", part === "rules" ? "/api/bots/holds" : ""].map(u => !u ? null : pull(u, "bots").then(r => (r.ok ? r.json() : null)).catch(() => null)));
     if (a) setDesk(a);
     if (b) setGuard(b);
     if (!a && !b) setError("Couldn't load your Grok jobs. Refresh to try again.");
