@@ -23,10 +23,10 @@
   $$(".bkr-book,.bh .b1").forEach(function (b) { b.addEventListener("pointermove", function (e) { if (e.pointerType !== "mouse") return; var r = b.getBoundingClientRect(); b.style.setProperty("--glow-x", e.clientX - r.left + "px"); b.style.setProperty("--glow-y", e.clientY - r.top + "px"); }); });
 
   // Showcase: five views, five seconds each. The first sign of interest stops it for good.
-  var box = $(".bh-w"), f = $("iframe", box), tabs = $$("[role=tab]", box), glow = $$(".bh-e i", box), at = 0, bar, auto = !CALM.matches, ready = false;
+  var box = $(".bh-w"), f = $("iframe", box), tabs = $$("[role=tab]", box), at = 0, bar, auto = !CALM.matches, ready = false;
   function tell(o) { if (f.contentWindow) f.contentWindow.postMessage(o, location.origin); }
   function show(i, focus) {
-    at = i; tabs.forEach(function (t, k) { t.setAttribute("aria-selected", k === i); t.tabIndex = k === i ? 0 : -1; }); glow.forEach(function (g, k) { g.classList.toggle("on", k === i); });
+    at = i; tabs.forEach(function (t, k) { t.setAttribute("aria-selected", k === i); t.tabIndex = k === i ? 0 : -1; });
     if (focus) tabs[i].focus({ preventScroll: true });
     if (bar) { bar.onfinish = null; bar.cancel(); bar = null; }
     tell({ cinderGo: i, auto: auto, calm: CALM.matches });

@@ -1,8 +1,20 @@
-/* the product window inside the ember panel: the tabs above it replace its own menu */
+/* The homepage's product window: dark, and driven by the tabs on the page around it. */
+:root{--ink:#f4efe8;--ink-2:#e4ded5;--tx-2:#c2bab0;--tx-3:#a39a90;--ln-1:rgba(255,255,255,.08);--ln-2:rgba(255,255,255,.06);--sf:#171717;--sf-2:#171717;--sf-3:#1f1e1d;--ember:#f4efe8;--ember-tx:#f4efe8;--ember-tint:#262422;--r-tx:#d8cfc4;--el-1:inset 0 0 0 1px rgba(255,255,255,.08)}
 html,body{background:transparent}
-.frame{background:#1a1512;box-shadow:0 0 0 1px rgba(255,255,255,.1),0 40px 80px -30px rgba(0,0,0,.7)}.fr-top i{background:rgba(255,255,255,.2)}
-@media(min-width:601px){.stage{width:980px}.demo,.frame .demo{width:964px;height:660px}.sb{display:none}.d-body{grid-template-columns:minmax(0,1fr) 272px}.sc{padding:22px 24px}.q .tr{grid-template-columns:1.25fr 1.35fr .7fr .9fr 1.35fr}.fixbar .s{display:none}}
+.frame{background:#1b1a19;box-shadow:inset 0 0 0 1px rgba(255,255,255,.1)}.fr-top i{background:rgba(255,255,255,.2)}
+.demo,.frame .demo,.d-top,.tabs,.ff,.sc{background:#111}.frame .demo{box-shadow:inset 0 0 0 1px rgba(255,255,255,.06)}.ws{filter:brightness(0) invert(.94)}.d-top .crumb .sep{color:#6f6860}
+.sample{background:#1f1e1d}.sample:before{background:#a39a90}
+.ch,.kpi,.inv,.cd,.tb,.fixbar{background:#171717}.tr.th,.tf,.ff-tot{background:#1c1b1a}.thread{background:#131313}.cd-ring{box-shadow:0 0 0 1px rgba(244,239,232,.62),0 0 0 4px rgba(244,239,232,.08)}
+.ic,.ic.o{color:#a39a90}.av{background:#262422;color:#c2bab0;box-shadow:none}.av.k{background:#f4efe8;color:#111}.avs .av{box-shadow:0 0 0 2px #111}
+.demo .chip.c-r,.demo .chip.c-a,.demo .chip.c-n,.demo .chip.c-o{background:transparent;box-shadow:inset 0 0 0 1px rgba(255,255,255,.13);color:#c2bab0}.demo .chip.c-g,.demo .chip.c-b,.demo .chip.c-f{background:#282624;color:#f4efe8}.demo .chip.c-k{background:#f4efe8;color:#111}.demo .chip.c-e,.demo .drop .chip.c-e{background:#f4efe8;color:#111;box-shadow:0 4px 12px -4px rgba(0,0,0,.7)}.demo .drop .chip.c-o{background:#1f1e1d}
+#chs .bl{stroke:rgba(255,255,255,.14)}#chs .gd{stroke:rgba(255,255,255,.09)}#chs .ar{fill:rgba(244,239,232,.05)}#chs .pt{fill:#171717}#chs .hz{stroke:#57534d}#chs .hz.e{stroke:#a39a90}.lg-i .lg-h{background:repeating-linear-gradient(45deg,#6f6860 0 1px,transparent 1px 4px);box-shadow:inset 0 0 0 1px #6f6860}
+.fixbar .bt{background:#262422;box-shadow:none}.tg{background:#34322f}.tg i{box-shadow:none}.hb{background:rgba(255,255,255,.08)}.hb i{background:#7c776f}
+.bub.out{background:#f4efe8;color:#111}.bub.in{background:#232120}.dot{background:#1f1e1d}.dot.dn,.dot.gd{background:#f4efe8;color:#111}
+.cur svg path{fill:#fff;stroke:#111}.tap{background:rgba(244,239,232,.2);box-shadow:inset 0 0 0 1.5px rgba(244,239,232,.5)}
+/* the right column eases between views instead of snapping */
+.ff .tg,.ff .tg i{transition:background .3s,transform .3s}
+@media(min-width:601px){.stage{width:980px}.demo,.frame .demo{width:964px;height:660px}.sb{display:none}.d-body{grid-template-columns:minmax(0,1fr) 288px}.sc{padding:22px 24px}.fixbar .s{display:none}.q .tr{grid-template-columns:128px minmax(0,1fr) 54px 82px 138px;column-gap:12px}.q .tr>:nth-child(5){white-space:nowrap}.cd .r3{white-space:nowrap;letter-spacing:-.015em}.q .mt{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}}
 @media(max-width:600px){.frame{border-radius:18px}}
-@media(min-width:601px){.d-body{grid-template-columns:minmax(0,1fr) 288px}.q .tr{grid-template-columns:128px minmax(0,1fr) 54px 82px 138px;column-gap:12px}.q .tr>:nth-child(5){white-space:nowrap}.cd .r3{white-space:nowrap;letter-spacing:-.015em}.q .mt{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}}
-.pc{display:none!important}.sc{background:#fff}
-.tab{position:relative;overflow:hidden;cursor:pointer}.tab.on{background:#1c1d1f}.tabs.run .tab.on::after{content:"";position:absolute;left:0;right:0;bottom:0;height:3px;background:#c4622d;transform-origin:left;animation:tb-p 5s linear both}@keyframes tb-p{from{transform:scaleX(0)}}@media(prefers-reduced-motion:reduce){.tabs.run .tab.on::after{display:none}}
+.pc{display:none!important}
+.tab{position:relative;overflow:hidden;cursor:pointer}.tab.on{background:#f4efe8;color:#000}.tabs.run .tab.on::after{content:"";position:absolute;left:0;right:0;bottom:0;height:3px;background:#7c776f;transform-origin:left;animation:tb-p 5s linear both}@keyframes tb-p{from{transform:scaleX(0)}}
+@media(prefers-reduced-motion:reduce){.tabs.run .tab.on::after{display:none}.ff .tg,.ff .tg i{transition:none}}

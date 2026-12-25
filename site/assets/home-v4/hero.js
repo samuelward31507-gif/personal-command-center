@@ -33,7 +33,7 @@ const ic=(n,cls='')=>`<svg viewBox="0 0 16 16" fill="none" stroke="currentColor"
 const icq=(n,c)=>`<span class="ic">${ic(n)}</span>`; // v3: monochrome line icons, no colour squares
 // ---------- data: workspace 'Cinder Revenue' (sample people and jobs, Nov 2026) ----------
 const PARTS=[['found','Getting found','globe','#2f6fe4','Fine',''],['desk','Front desk','phone','#138a5b','$2,400/mo','bad'],['cal','Calendar','cal','#7650dc','11 hrs/wk',''],
- ['quotes','Quotes','file','#b77400','$3,100/mo','bad'],['work','The work','wrench','#0d7d96','Fine',''],['money','Money','dollar','#e0602f','$14,600 late',''],['after','After the job','star','#cf3a72','$900/mo','']];
+ ['quotes','Quotes','file','#b77400','$3,100/mo','bad'],['work','The work','wrench','#0d7d96','Fine',''],['money','Money','dollar','#a39a90','$14,600 late',''],['after','After the job','star','#cf3a72','$900/mo','']];
 const AVC={LO:['#fde8f0','#ad2559'],KB:['#e9f0fe','#2459c0'],JP:['#e2f5ea','#0d7550'],OD:['#fff3d1','#8f5b00'],GL:['#efe9fd','#6238b5'],DR:['#dff3f7','#0a6a80'],TB:['#e9f0fe','#2459c0'],HF:['#fdeee7','#b3461c'],CM:['#efe9fd','#6238b5'],MH:['#e2f5ea','#0d7550'],PS:['#fde8f0','#ad2559'],SW:['#1c1d1f','#fff'],S:['#1c1d1f','#fff'],M:['#e6e8eb','#2a2b2e']};
 const av=(k,cls='av')=>`<span class="${cls}${k=='S'?' k':''}">${k}</span>`; // v3: neutral avatars
 const QUOTES=[['LO','Lena Ortiz','Horizontal cedar, 160 ft','$7,800','9 days ago','c-a','Viewed 3 times','c-g','Day 2 check-in sent'],
@@ -55,7 +55,7 @@ $('#sb').innerHTML=`<div class="sb-hl" id="sbhl"></div><div class="srch" data-t=
  `<div class="sb-ft">${av('M')}<span class="who">Mike<small>Owner</small></span></div>`;
 $('#ff').innerHTML=`<div class="ff-h"><b>Fix first</b><span><span class="sw" id="ffn">0 of 3 on</span></span></div>`+FIX.map(f=>`<div class="cd" data-t="card-${f[0]}"><div class="cd-ring"></div><div class="r1">${icq(f[2],f[3])}<b>${f[1]}</b><span class="am">${f[4]}</span></div><div class="r2">${f[5]}</div><div class="r3">${ic('bolt')}<span>${f[6]}</span><span class="tg" style="margin-left:auto"><i></i></span></div></div>`).join('')+
  `<div class="ff-tot"><div><small>Leaking a month</small><b><span class="sw" id="fft1">$6,400</span></b></div><div style="text-align:right"><small>By hand</small><b><span class="sw" id="fft2">11 hrs/wk</span></b></div></div>
- <div class="ff-also"><div class="sl">Also in the audit</div><div class="row">${icq('dollar','#e0602f')}<span>Money</span><span class="chip c-a">$14,600 waiting</span></div><div class="row">${icq('star','#cf3a72')}<span>After the job</span><span class="chip c-n">$900/mo</span></div></div>`;
+ <div class="ff-also"><div class="sl">Also in the audit</div><div class="row">${icq('dollar','#a39a90')}<span>Money</span><span class="chip c-a">$14,600 waiting</span></div><div class="row">${icq('star','#cf3a72')}<span>After the job</span><span class="chip c-n">$900/mo</span></div></div>`;
 const tabs=[['audit','Audit'],['quotes','Quotes'],['desk','Calls'],['cal','Calendar'],['money','Money']];
 $('#tabs').innerHTML=tabs.map(t=>`<span class="tab" data-t="tab-${t[0]}">${t[1]}</span>`).join('');
 const fixbar=(id,t,s)=>`<div class="fixbar"><span class="bt">${ic('bolt')}</span><span class="t">${t}</span><span class="s">${s}</span><span class="tgw" data-t="tg-${id}"><span class="tg" id="tg-${id}"><i></i></span></span></div>`;
@@ -76,7 +76,7 @@ $('#mn').innerHTML=`
 </section>
 <section class="sc calls" id="sD"><div class="sh"><div><h3>8 calls missed after hours</h3><div class="ds">12 calls after 5 PM and on weekends. 8 got no answer.</div></div><div class="rt"><span class="chip c-r">$2,400 a month</span></div></div>
  <div class="tb"><div class="tr th"><span>Caller</span><span>When</span><span>What happened</span></div>
- ${CALLS.map((c,i)=>`<div class="tr" data-r="d"><span class="nm">${c[0]=='missed'?`<span class="ic" style="background:#f1f2f4;color:var(--ink);width:24px;height:24px;border-radius:50%">${ic('missed')}</span>`:av(c[0])}<span>${c[1]} <span style="color:var(--tx-3)">· ${c[2]}</span></span></span><span class="mt">${c[3]}</span><span>${chipsw('ds'+i,[c[4],c[5]])}</span></div>`+(i==0?`<div class="thread" id="thr"><div class="bub out" id="b1">Hi, this is Cinder Revenue. Sorry we missed your call. What can we help with?<small>Sent 7:42 PM, 4 seconds after the call</small></div><div class="bub in" id="b2">Cedar fence, about 120 ft. Could someone look Thursday?<small>7:46 PM</small></div></div>`:'')).join('')}
+ ${CALLS.map((c,i)=>`<div class="tr" data-r="d"><span class="nm">${c[0]=='missed'?`<span class="ic" style="background:#262422;color:var(--ink);width:24px;height:24px;border-radius:50%">${ic('missed')}</span>`:av(c[0])}<span>${c[1]} <span style="color:var(--tx-3)">· ${c[2]}</span></span></span><span class="mt">${c[3]}</span><span>${chipsw('ds'+i,[c[4],c[5]])}</span></div>`+(i==0?`<div class="thread" id="thr"><div class="bub out" id="b1">Hi, this is Cinder Revenue. Sorry we missed your call. What can we help with?<small>Sent 7:42 PM, 4 seconds after the call</small></div><div class="bub in" id="b2">Cedar fence, about 120 ft. Could someone look Thursday?<small>7:46 PM</small></div></div>`:'')).join('')}
  </div>
  ${fixbar('d','A text back in seconds','From your number, day or night.')}
 </section>
@@ -110,7 +110,7 @@ function buildChart(){const bx=$('#bars');const w=bx.clientWidth,h=bx.clientHeig
  const X=i=>pad+c/2+i*(c+gap),Y=v=>10+(100-v)/100*(h-20);CH={w,h,X,Y};let d=`M${X(0)} ${Y(100)}`;
  for(let i=1;i<n;i++){const x0=X(i-1),x1=X(i),y0=Y(BARS[i-1][0]),y1=Y(BARS[i][0]),m=(x1-x0);d+=` C${x0+m*.42} ${y0} ${x0+m*.42} ${y1} ${x1} ${y1}`}
  const hatch=(i,cls)=>{const x0=X(i-1),x1=X(i),y0=Y(BARS[i-1][0]),y1=Y(BARS[i][0]);return `<rect class="${cls}" id="ht${i}" x="${x0}" y="${y0}" width="${x1-x0}" height="${y1-y0}"/>`};
- $('#chs').setAttribute('viewBox',`0 0 ${w} ${h}`);$('#chs').innerHTML=`<defs><pattern id="hp" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path d="M0 0v6" stroke="#c4c7cc" stroke-width="1"/></pattern><pattern id="hpe" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path d="M0 0v6" stroke="#e0602f" stroke-width="1"/></pattern>
+ $('#chs').setAttribute('viewBox',`0 0 ${w} ${h}`);$('#chs').innerHTML=`<defs><pattern id="hp" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path d="M0 0v6" stroke="#57534d" stroke-width="1"/></pattern><pattern id="hpe" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path d="M0 0v6" stroke="#a39a90" stroke-width="1"/></pattern>
  <clipPath id="chc"><rect id="chcr" x="0" y="0" width="0" height="${h}"/></clipPath></defs>
  <path d="M0 ${h-.5}H${w}" class="bl"/>${BARS.map((b,i)=>`<path class="gd" d="M${X(i)} ${Y(b[0])}V${h}"/>`).join('')}
  ${hatch(1,'hz e')}${hatch(3,'hz')}
@@ -137,7 +137,7 @@ function morphSeq(el,t,seq,reset=1e9){ // text/chip morph: old out 160ms e-in (-
  const nx=marks[i+1];if(nx&&t>=nx[0]-160){const k=p(t,nx[0]-160,160,E.in);o=Math.min(o,1-k);y=-2*k}
  st(el,{opacity:o,transform:`translateY(${y}px)`})}
 function toggle(el,t,ts,reset=1e9){if(!el)return;let k=t<ts?0:t<reset?p(t,ts,200,E.out):1-p(t,reset,200,E.out);const big=el.offsetWidth>30;const dx=(big?12:12)*k;
- st(el.firstElementChild,{transform:`translateX(${dx}px)`});el.style.background=k>.5?(el.closest('.fixbar')?'#e0602f':'#1c1d1f'):'#d5d8dd'}
+ st(el.firstElementChild,{transform:`translateX(${dx}px)`,background:k>.5?'#111':'#a39a90'});el.style.background=k>.5?'#f4efe8':'#34322f'}
 function press(el,t,tp){if(!el)return;const s=t>=tp&&t<tp+90?1-.02*p(t,tp,90,E.in):t>=tp+90&&t<tp+230?.98+.02*p(t,tp+90,140,E.out):1;el.style.transform=s<1?`scale(${s})`:''}
 // ---------- render ----------
 function render(t){
@@ -169,7 +169,7 @@ function render(t){
  // calendar
  $$('#sC [data-r]').forEach((r,i)=>{const k=p(t,9600+i*60,550);st(r,{opacity:t<11650?k:1,transform:`translateY(${8*(1-(t<11650?k:1))}px)`})});
  toggle($('#tg-c'),t,10400,13650);
- let tot=0;TASKS.forEach((k,i)=>{const s=t<13650?p(t,10600+i*80,550):0;const v=k[1]*(1-s*.9);tot+=v;st($('#hb'+i),{width:(v/4.5*100)+'%',background:s>.5?'#1c1d1f':'#8b9098'});
+ let tot=0;TASKS.forEach((k,i)=>{const s=t<13650?p(t,10600+i*80,550):0;const v=k[1]*(1-s*.9);tot+=v;st($('#hb'+i),{width:(v/4.5*100)+'%',background:s>.5?'#f4efe8':'#7c776f'});
   $('#hh'+i).textContent=(Math.round(v*10)/10)+' h';morph($('#cs'+i),t,10600+i*80,'<span class="chip c-f">Runs itself</span>',13650)});
  $('#ctot').textContent=(Math.round(tot*10)/10)+' h a week';morph($('#ch-c'),t,11000,'<span class="chip c-k">About 1 hour a week</span>',13650);
  // money
@@ -208,7 +208,7 @@ function render(t){
   for(let i=1;i<W.length;i++){const [a]=W[i-1],[b,ta]=W[i];const d=Math.hypot(b[0]-a[0],b[1]-a[1]);const prevP=W[i-1][2]!=null?o2w(W[i-1][2])+220:-1e9;const dur=Math.max(380,Math.min(Math.max(560,Math.min(1150,420+.62*d)),ta-prevP));const t0=ta-dur;
    if(T>=t0&&T<ta){const kx=p(T,t0,dur,E.inout),ky=p(T,t0,dur,E.y);x=a[0]+(b[0]-a[0])*kx;y=a[1]+(b[1]-a[1])*ky;break}if(T>=ta){x=b[0];y=b[1]}}
   let cs=1;for(const w of D_WP){if(w[2]==null)continue;const tp=w[2];if(t>=tp&&t<tp+90)cs=1-.12*p(t,tp,90,E.in);else if(t>=tp+90&&t<tp+230)cs=.88+.12*p(t,tp+90,140,E.out);
-   const m=M[w[0]];if(m){press(m.el,t,tp);const an=o2w(tp)-170;if(T>=an-80&&T<an+420){if(m.el.classList.contains('si'))m.el.style.background='rgba(255,255,255,.7)';if(m.el.classList.contains('cd'))m.el.style.boxShadow='0 0 0 1px rgba(16,18,22,.12),0 2px 6px -2px rgba(16,18,22,.1)'}}}
+   const m=M[w[0]];if(m){press(m.el,t,tp);const an=o2w(tp)-170;if(T>=an-80&&T<an+420){if(m.el.classList.contains('si'))m.el.style.background='rgba(255,255,255,.7)';if(m.el.classList.contains('cd'))m.el.style.boxShadow='inset 0 0 0 1px rgba(255,255,255,.2)'}}}
   st(cur,{transform:`translate(${x-2}px,${y-2}px)`,opacity:P.has('nocur')?0:1});cur.firstElementChild.style.transform=`scale(${cs})`;}
 }
 // ---------- playback (site-wide rule) ----------
