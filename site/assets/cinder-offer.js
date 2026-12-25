@@ -1,6 +1,7 @@
 /* Holiday offer: 25% off the one-time website setup price. One card on desktop, a bottom sheet on phones.
    Timing comes from real visits (Dec 2026): half of desktop visitors leave within 13 seconds, so it opens at 8 seconds,
-   every time the site is opened or refreshed. Closing it or clicking Book keeps it away for the rest of that visit.
+   every time the site is opened or refreshed. Closing it leaves a small bar in the bottom left, on every page, that
+   opens it again. Closing the bar hides it for that visit, and so does clicking Book.
    It turns itself off after December 31, 2026 (Mountain time). To preview it any time before then: add ?offer=show */
 (function () {
   var END = Date.UTC(2027, 0, 1, 7), KEY = "cinder.offer";
@@ -9,7 +10,7 @@
   var set = function (o) { try { sessionStorage.setItem(KEY, JSON.stringify(Object.assign(get(), o))); } catch (e) { /* private mode */ } };
   var track = function (l) { if (window.cinderTrack) window.cinderTrack("click", { label: l }); };
   // Every time the site is opened or refreshed it starts fresh. Moving between pages inside the site is one visit.
-  try { var nav = performance.getEntriesByType("navigation")[0], inside = document.referrer && new URL(document.referrer).host === location.host; if ((nav && nav.type === "reload") || (!inside && !(nav && nav.type === "back_forward"))) { sessionStorage.removeItem(KEY); sessionStorage.removeItem("cinder.offer.t"); } } catch (e) { /* storage blocked */ }
+  try { var nav = performance.getEntriesByType("navigation")[0], inside = document.referrer && new URL(document.referrer).host === location.host; if ((nav && nav.type === "reload") || (!inside && !(nav && nav.type === "back_forward"))) { sessionStorage.removeItem(KEY); sessionStorage.removeItem("cinder.offer.t"); sessionStorage.removeItem("cinder.offer.hide"); } } catch (e) { /* storage blocked */ }
   var force = /[?&]offer=show\b/.test(location.search), s = get(), d, shown = false, t0 = Date.now();
   // Anyone already heading to the calendar has said yes, so leave them alone.
   document.addEventListener("click", function (e) { var a = e.target.closest && e.target.closest('a[href*="/book"],a[href$="#book"],a[href*="cal.com"]'); if (a) set({ booked: 1 }); });
@@ -21,8 +22,12 @@
   var OUT = "cubic-bezier(.23,1,.32,1)", GLIDE = "cubic-bezier(.32,.72,0,1)", closing = false;
   var SITES = [["li", "Little Italy Pizza", "#f3d9d3"], ["rd", "Rueda Tacos", "#dce8d0"], ["pg", "Petrified Giants", "#cfe0f3"]];
 
+  // What the 25% covers. "websites" is what Sam has approved; "everything" is written and waiting for his OK.
+  var SCOPE = "websites", ALL = SCOPE === "everything" || /[?&]scope=everything\b/.test(location.search) && /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
   var CSS = '.cof{box-sizing:border-box;width:min(960px,calc(100vw - 48px));max-width:none;max-height:calc(100dvh - 32px);margin:auto;padding:0;border:0;border-radius:18px;background:#fff;color:#121417;overflow:hidden;font-family:"Inter",InterVariable,"Inter Variable",system-ui,sans-serif;box-shadow:0 0 0 1px rgb(18 20 23/.12),0 32px 72px -20px rgb(18 20 23/.38)}.cof *{box-sizing:border-box}.cof:focus{outline:none}.cof :focus-visible{outline:2px solid #266df0;outline-offset:2px}'
     + 'html.cof-on .cc-t{display:none!important}'
+    + '.cof-k{position:fixed;left:22px;bottom:22px;z-index:9990;display:flex;align-items:center;height:52px;border-radius:26px;background:#121417;color:#fff;font-family:"Inter",InterVariable,"Inter Variable",system-ui,sans-serif;box-shadow:0 0 0 1px rgb(255 255 255/.16),0 14px 30px -12px rgb(18 20 23/.5);transition:background-color .16s,scale .16s cubic-bezier(.23,1,.32,1),bottom .4s cubic-bezier(.23,1,.32,1)}.cof-k *{box-sizing:border-box}.cof-k button{appearance:none;margin:0;border:0;background:none;color:inherit;font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}.cof-k button:focus-visible{outline:2px solid #fff;outline-offset:-5px;border-radius:26px}html.cc-open .cof-k{visibility:hidden}'
+    + '.cof-k .cof-ko{display:flex;align-items:center;gap:12px;height:52px;padding:0 0 0 22px;white-space:nowrap}.cof-ko b{font-size:18px;line-height:1;font-weight:600;letter-spacing:-.035em}.cof-ko span{font-size:14px;line-height:1;letter-spacing:-.005em;color:#a9acb3}.cof-k .cof-kx{display:grid;place-items:center;width:48px;height:52px;padding:0 4px 0 0;color:#8f9299;transition:color .15s}.cof-k .cof-kx:hover{color:#fff}@media(hover:hover){.cof-k:has(.cof-ko:hover){background:#24272c}}.cof-k:has(.cof-ko:active){scale:.975}@media(max-width:560px){.cof-k{left:14px;bottom:14px}}@media(max-width:340px){.cof-ko span{display:none}}@media(max-width:760px){html:has(.sticky.on) .cof-k{bottom:calc(76px + env(safe-area-inset-bottom))}}'
     + '.cof::backdrop{background:rgb(18 20 23/.48);animation:cof-f .3s ease-out}.cof.out::backdrop{opacity:0;transition:opacity .4s ease-in-out}@keyframes cof-f{from{opacity:0}}'
     + '.cof-g{display:grid;grid-template-columns:400px 1fr;min-height:456px}.cof-t{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;padding:40px}.cof h2{margin:0;font-size:18px;line-height:1.35;font-weight:500;letter-spacing:-.015em;color:#121417}.cof h2 b{display:block;margin:0 0 18px -5px;font-size:96px;line-height:1.1;height:1.02em;font-weight:600;letter-spacing:-.06em;white-space:nowrap}.cof h2 span{display:block}'
     + '.cof .cof-d{position:relative;display:inline-block;height:1.1em;line-height:1.1;vertical-align:top;clip-path:inset(0 -.15em)}.cof .cof-d>i{font-style:normal;visibility:hidden}.cof .cof-d>em{position:absolute;left:50%;top:0;display:block;font-style:normal;will-change:transform;transform:translate(-50%,0)}.cof .cof-d>em>u{display:block;height:1.1em;text-align:center;text-decoration:none}'
@@ -41,12 +46,26 @@
 
   function style() { if (styled) return; styled = true; var st = document.createElement("style"); st.textContent = CSS; document.head.appendChild(st); }
 
+  // Real days left, counted on Mountain time. The last day says so.
+  function ends() { var n = Math.floor((END - Date.now()) / 864e5); return n < 1 ? "Ends tonight" : n < 2 ? "Ends tomorrow" : "Ends in " + n + " days"; }
+  // The bar that stays in the bottom left once the popup is closed.
+  var bar;
+  function dock() {
+    if (bar || ses("cinder.offer.hide")) return; style(); root.classList.add("cof-on");
+    bar = document.createElement("div"); bar.className = "cof-k"; bar.setAttribute("role", "region"); bar.setAttribute("aria-label", "Holiday offer");
+    bar.innerHTML = '<button type="button" class="cof-ko" aria-label="25% off. ' + ends() + '. Open the offer"><b>25% off</b><span>' + ends() + '</span></button><button type="button" class="cof-kx" aria-label="Hide the offer"><svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3.5 3.5l9 9M12.5 3.5l-9 9"/></svg></button>';
+    document.body.appendChild(bar);
+    if (!CALM) bar.animate([{ opacity: 0, transform: "translateY(20px)" }, { opacity: 1, transform: "none" }], { duration: 420, easing: OUT });
+    bar.querySelector(".cof-ko").onclick = function () { track("Holiday offer: reopened"); present(true); };
+    bar.querySelector(".cof-kx").onclick = function () { ses("cinder.offer.hide", "1"); track("Holiday offer: bar hidden"); root.classList.remove("cof-on"); var b = bar; bar = null; if (CALM) return b.remove(); b.animate([{ opacity: 1, transform: "none" }, { opacity: 0, transform: "translateY(10px)" }], { duration: 170, easing: "ease-out", fill: "forwards" }).onfinish = function () { b.remove(); }; };
+  }
+
   function build() {
     if (d) d.remove(); style(); closing = false;
-    d = document.createElement("dialog"); d.className = "cof"; d.tabIndex = -1; d.setAttribute("aria-label", "25% off your new website if you book a call by December 31");
+    d = document.createElement("dialog"); d.className = "cof"; d.tabIndex = -1; d.setAttribute("aria-label", "25% off " + (ALL ? "everything we build" : "your new website") + " if you book a call by December 31");
     d.innerHTML = '<button class="cof-x" type="button" aria-label="Close"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M3.5 3.5l9 9M12.5 3.5l-9 9"/></svg></button>'
-      + '<div class="cof-g"><div class="cof-t"><h2><b role="img" aria-label="25% off">' + digit(2, 0) + digit(5, 2) + '% off</b><span class="cof-r">your new website, if you<br>book a call by December 31.</span></h2>'
-      + '<p class="cof-p cof-r">Sites from <s class="cof-s" style="text-decoration:none">$1,000</s><strong role="img" aria-label="$750"><span class="cof-y" style="display:inline-block">$</span>' + digit(7, 7) + digit(5, 5) + digit(0, 0) + '</strong></p>'
+      + '<div class="cof-g"><div class="cof-t"><h2><b role="img" aria-label="25% off">' + digit(2, 0) + digit(5, 2) + '% off</b><span class="cof-r">' + (ALL ? "everything we build, if you" : "your new website, if you") + '<br>book a call by December 31.</span></h2>'
+      + '<p class="cof-p cof-r">' + (ALL ? "Websites" : "Sites") + ' from <s class="cof-s" style="text-decoration:none">$1,000</s><strong role="img" aria-label="$750"><span class="cof-y" style="display:inline-block">$</span>' + digit(7, 7) + digit(5, 5) + digit(0, 0) + '</strong></p>'
       + '<a class="cof-b cof-r" data-track="Book: holiday offer" href="/book?offer=holiday25">Book your free consultation</a>'
       + '<p class="cof-n cof-r">' + (PHONE.matches ? "15 minutes with Sam. 25% comes off the one-time setup price. Monthly plans stay the same. Sites shown are design concepts." : "15 minutes with Sam. No obligation. The 25% comes off the one-time setup price. Monthly plans stay the same.") + '</p></div>'
       + '<div class="cof-v" aria-hidden="true">' + SITES.map(function (x) {
@@ -55,7 +74,7 @@
     document.body.appendChild(d);
     d.addEventListener("click", function (e) { if (e.target === d || e.target.closest(".cof-x")) hide(); });
     d.addEventListener("cancel", function (e) { if (!closing) { e.preventDefault(); hide(); } });
-    d.addEventListener("close", function () { root.classList.remove("cof-on"); document.documentElement.style.overflow = ""; set({ closed: Date.now() }); });
+    d.addEventListener("close", function () { root.style.overflow = ""; set({ closed: Date.now() }); if (bar) { bar.style.visibility = ""; bar.querySelector("button").focus({ preventScroll: true }); } else dock(); });
     drag();
   }
 
@@ -104,16 +123,16 @@
   }
 
   function busy() { var a = document.activeElement; return document.hidden || document.fullscreenElement || document.querySelector("dialog[open]") || (a && /^(INPUT|TEXTAREA|SELECT|IFRAME)$/.test(a.tagName)); }
-  function present() {
+  function present(again) {
     build();
     // Wait for the first picture so nothing pops in late, but never longer than 1.2 seconds.
     var ready = [].slice.call(d.querySelectorAll(".cof-c:nth-of-type(1) img")).map(function (i) { return i.decode ? i.decode().catch(function () {}) : 0; }), done = false;
-    var open = function () { if (done) return; done = true; if (busy()) { d.remove(); d = null; shown = false; return; } root.classList.add("cof-on"); root.style.overflow = "hidden"; d.showModal(); d.focus({ preventScroll: true }); play(); stop(); track("Holiday offer: shown"); };
+    var open = function () { if (done) return; done = true; if (!again && busy()) { d.remove(); d = null; shown = false; return; } root.classList.add("cof-on"); root.style.overflow = "hidden"; d.showModal(); d.focus({ preventScroll: true }); play(); if (bar) bar.style.visibility = "hidden"; if (!again) { stop(); track("Holiday offer: shown"); } };
     Promise.all(ready).then(open); setTimeout(open, 1200);
   }
   function show() { if (shown || busy() || (!force && get().booked)) return; shown = true; present(); }
 
-  if (!force && s.closed) return; // closed already on this visit
+  if (!force && s.closed) { if (document.body) dock(); else addEventListener("DOMContentLoaded", dock); return; } // closed once this visit: just the bar
   root.classList.add("cof-on"); style(); // one nudge at a time: the chat hint waits while the offer is up
 
   // The clock runs across pages, so clicking around does not start the wait again.
