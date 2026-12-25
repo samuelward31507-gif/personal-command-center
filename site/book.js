@@ -13,6 +13,15 @@
     else ref = sessionStorage.getItem("cinder_ref") || "";
   } catch (e) { /* storage blocked: the URL value above still applies */ }
   if (ref && box) { var fb = box.querySelector(".cal-fallback a"); if (fb) fb.href += (fb.href.indexOf("?") < 0 ? "?" : "&") + "metadata%5Bref%5D=" + encodeURIComponent(ref); }
+  // Arrived from the holiday offer: say it is saved, and put it on the booking so Sam sees it on the calendar.
+  try {
+    if (/[?&]offer=holiday25\b/.test(location.search)) sessionStorage.setItem("cinder_offer", "holiday25");
+    if (sessionStorage.getItem("cinder_offer") === "holiday25" && Date.now() < Date.UTC(2027, 0, 1, 7)) {
+      window.cinderBookNotes = "HOLIDAY OFFER: 25% off the one-time website setup price (from the website offer, book by Dec 31, 2026). " + (window.cinderBookNotes || "");
+      var h1 = document.querySelector("h1");
+      if (h1 && /^\/book(\.html)?$/.test(location.pathname)) { var op = document.createElement("p"); op.textContent = "Your 25% off is saved. Pick a time."; op.style.cssText = "display:inline-block;margin:0 0 18px;padding:8px 12px;border:1px solid #121417;border-radius:8px;background:#fff;color:#121417;font-size:14px;font-weight:500;line-height:1.3"; h1.parentNode.insertBefore(op, h1); }
+    }
+  } catch (e) { /* storage blocked: the calendar still works */ }
   function loadCal() {
     if (loaded || !box) return;
     loaded = true;
