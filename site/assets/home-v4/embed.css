@@ -1,0 +1,6 @@
+/* the product window inside the ember panel: the tabs above it replace its own menu */
+html,body{background:transparent}
+.frame{background:#1a1512;box-shadow:0 0 0 1px rgba(255,255,255,.1),0 40px 80px -30px rgba(0,0,0,.7)}.fr-top i{background:rgba(255,255,255,.2)}
+@media(min-width:601px){.stage{width:980px}.demo,.frame .demo{width:964px;height:660px}.sb{display:none}.d-body{grid-template-columns:minmax(0,1fr) 272px}.sc{padding:22px 24px}.q .tr{grid-template-columns:1.25fr 1.35fr .7fr .9fr 1.35fr}.fixbar .s{display:none}}
+@media(max-width:600px){.frame{border-radius:18px}}
+@media(min-width:601px){.d-body{grid-template-columns:minmax(0,1fr) 288px}.q .tr{grid-template-columns:128px minmax(0,1fr) 54px 82px 138px;column-gap:12px}.q .tr>:nth-child(5){white-space:nowrap}.cd .r3{white-space:nowrap;letter-spacing:-.015em}.q .mt{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}}
