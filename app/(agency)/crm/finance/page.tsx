@@ -4,7 +4,7 @@ import { MoveOut } from "./move-out";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { compactUsd } from "../../ui/charts";
-import { count, gsap, rise, useEnter } from "../motion";
+import { count, rise, useEnter, enter } from "../motion";
 import Owed, { type OwedData } from "./owed";
 
 type Revenue = { id: string; title: string; revenue_type: string; amount: number; status: string; due_date: string | null; paid_at: string | null; notes: string; contact_name: string; deal_title: string; project_name: string; created_at?: string; website?: boolean };
@@ -109,8 +109,8 @@ export default function MoneyPage() {
     if (loading) return;
     count(el.querySelector("h1 span"), collectedNow, usd, { duration: 1.1 });
     rise(el.querySelector(".pg-say"), { delay: 0.25 });
-    gsap.from(el.querySelectorAll(".my-m i"), { scaleY: 0, transformOrigin: "0 100%", duration: 0.7, ease: "wipe", stagger: 0.025, delay: 0.2 });
-    gsap.from(el.querySelectorAll(".my-eq > div"), { opacity: 0, y: 20, duration: 0.5, ease: "snap", stagger: 0.05, delay: 0.4 });
+    enter(el.querySelectorAll(".my-m i"), { scaleY: 0, transformOrigin: "0 100%", duration: 0.7, ease: "wipe", stagger: 0.025, delay: 0.2 });
+    enter(el.querySelectorAll(".my-eq > div"), { opacity: 0, y: 20, duration: 0.5, ease: "snap", stagger: 0.05, delay: 0.4 });
   }, [loading]);
   return <div className="u-page pg" role="region" aria-label="Money" ref={root}>
     <div className="cs-side"><div role="radiogroup" aria-label="Time range">{([6, 12] as const).map(n => <button key={n} type="button" role="radio" aria-checked={range === n} onClick={() => setRange(n)}>{n} months</button>)}</div><button type="button" onClick={() => setAdding("expense")}>Log a cost</button><button type="button" className="is-main" onClick={() => setAdding("revenue")}>Record payment</button></div>

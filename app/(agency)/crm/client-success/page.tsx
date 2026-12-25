@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import "./clients.css";
-import { gsap, paint, rise, shot, useEnter, useTints } from "../motion";
+import { paint, rise, shot, useEnter, useTints, enter } from "../motion";
 
 type Project = { id: string; name: string; clientName: string; contactName: string; status: string; monthlyValue: number; milestoneCount: number; doneMilestones: number; targetDate?: string | null; startDate?: string | null };
 type Account = { id: string; client_name: string; service_name: string | null; status: string; renewal_date: string | null; next_review_date: string | null; health_score: number; monthly_value: number | string; goals: string | null; results: string | null; risk_notes: string | null; project_id: string | null; contact_id: string | null };
@@ -98,7 +98,7 @@ export default function ClientsPage() {
   useEnter(root, el => {
     if (!ready) return;
     rise(el.querySelector(".pg-h h1")); rise(el.querySelector(".pg-say"), { delay: 0.25 });
-    gsap.from(el.querySelectorAll(".clw"), { y: innerHeight * 0.5, rotation: i => (i % 3 - 1) * 3, duration: 0.85, ease: "snap", stagger: 0.05, delay: 0.1, clearProps: "transform" });
+    enter(el.querySelectorAll(".clw"), { y: innerHeight * 0.5, rotation: i => (i % 3 - 1) * 3, duration: 0.85, ease: "snap", stagger: 0.05, delay: 0.1, clearProps: "transform" });
   }, [ready]);
   return <div className="u-page pg" role="region" aria-label="Clients" ref={root}>
     <div className="cs-side"><Link href="/crm/projects">Delivery</Link><Link href="/crm/reports">Reports</Link><button type="button" onClick={() => setTicketForm(true)}>Log an issue</button>{rows.length > 0 && <button type="button" className="is-main" onClick={() => setEditing("new")}>Track a client</button>}</div>

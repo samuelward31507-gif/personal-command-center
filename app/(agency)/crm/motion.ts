@@ -110,3 +110,6 @@ export const paint = (t: Tint) => ({ backgroundColor: t.bg, color: t.ink });
 export const shot = (cover?: string | null) => (cover ? { backgroundImage: `url("${localCover(cover).replace(/["\\\n]/g, "")}")` } : {});
 /** Turns the menu white while a client's colour is behind it. */
 export function useTintedMenu(on: boolean) { useEffect(() => { document.documentElement.classList.toggle("cs-tint", on); return () => document.documentElement.classList.remove("cs-tint"); }, [on]); }
+
+/** An entrance for whatever is on the page. Nothing there, nothing to do. */
+export const enter = (found: Iterable<Element>, vars: gsap.TweenVars) => { const all = [...found]; if (all.length) gsap.from(all, vars); };

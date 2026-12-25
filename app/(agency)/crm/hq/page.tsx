@@ -45,13 +45,14 @@ export default function HomePage() {
     if (!d || !big.current) return; const from = was.current; was.current = d.today; if (still() || from === d.today) return;
     if (from === null) { if (!opened) count(big.current, d.today, usd, { duration: 1.5, ease: "power3.out" }); return; }
     const v = { n: from }, el = big.current; gsap.to(v, { n: d.today, duration: 1.1, ease: "power3.out", onUpdate: () => { el.textContent = usd(v.n); }, onComplete: () => { el.textContent = usd(d.today); } });
-    gsap.fromTo(root.current!.querySelector(".hm-ch s"), { scale: 2.6 }, { scale: 1, duration: 1.1, ease: "snap" });
+    const dot = root.current!.querySelector(".hm-ch s"); if (dot) gsap.fromTo(dot, { scale: 2.6 }, { scale: 1, duration: 1.1, ease: "snap" });
   }, [d]);
   useLayoutEffect(() => {
     const el = root.current; if (!ready || !el || still()) return; const quick = opened; opened = true;
     const c = gsap.context(() => {
-      gsap.fromTo(".hm-in", { clipPath: "inset(-10% 100% -10% 0%)" }, { clipPath: "inset(-10% 0% -10% 0%)", duration: quick ? 0.6 : 1.5, ease: "power2.inOut", clearProps: "clipPath" });
-      gsap.fromTo(".hm-ch s", { scale: 0 }, { scale: 1, duration: 0.5, ease: "snap", delay: quick ? 0.5 : 1.35 });
+      const line = el.querySelector(".hm-in"), dot = el.querySelector(".hm-ch s"); // no chart until money has come in
+      if (line) gsap.fromTo(line, { clipPath: "inset(-10% 100% -10% 0%)" }, { clipPath: "inset(-10% 0% -10% 0%)", duration: quick ? 0.6 : 1.5, ease: "power2.inOut", clearProps: "clipPath" });
+      if (dot) gsap.fromTo(dot, { scale: 0 }, { scale: 1, duration: 0.5, ease: "snap", delay: quick ? 0.5 : 1.35 });
       if (!quick) gsap.fromTo(".hm-up", { y: 22, opacity: 0 }, { y: 0, opacity: 1, duration: 0.4, ease: "snap", stagger: 0.02, clearProps: "transform,opacity" });
     }, el);
     return () => c.revert();

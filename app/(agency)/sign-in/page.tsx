@@ -28,7 +28,7 @@ export default function SignInPage() {
   }
 
   return <div className="si-dark" style={{ minHeight: "100vh", display: "grid", placeItems: "center", padding: 24, background: "#000", color: "#f3f3f5", fontFamily: "inherit" }}>
-    <style>{"html,body{background:#000}html body .si-dark input,html body .si-dark input:-webkit-autofill{background:#141416!important;color:#f3f3f5!important;border-color:#242428!important;caret-color:#f3f3f5;font-size:16px!important;-webkit-text-fill-color:#f3f3f5;box-shadow:0 0 0 40px #141416 inset!important}html body .si-dark input:focus{border-color:#93a9de!important}"}</style>
+    <style>{"html,html body{background:#000!important;color-scheme:dark}html body .si-dark input,html body .si-dark input:-webkit-autofill{background:#141416!important;color:#f3f3f5!important;border-color:#242428!important;caret-color:#f3f3f5;font-size:16px!important;-webkit-text-fill-color:#f3f3f5;box-shadow:0 0 0 40px #141416 inset!important}html body .si-dark input:focus{border-color:#93a9de!important}"}</style>
     <section style={{ width: "100%", maxWidth: 380, background: "#000", border: 0, borderRadius: 14, padding: "32px 28px" }}>
       <div style={{ fontSize: 13, letterSpacing: ".02em", fontWeight: 600, color: "#a3a3ab" }}>Cinder</div>
       <h1 style={{ fontSize: 24, fontWeight: 560, letterSpacing: "-0.02em", margin: "18px 0 6px", color: "#f3f3f5" }}>Sign in</h1>

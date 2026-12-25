@@ -23,7 +23,7 @@ import SpeedLoom from "./speed-loom";
 /** Outcomes that roll straight into the next dial when auto-dial is on. */
 const AUTO_NEXT: string[] = ["no_answer", "voicemail", "gatekeeper", "wrong_number", "not_interested", "not_a_fit"];
 import { keep, peek, pull, useKept } from "../kept";
-import { gsap, nameTint, rise, useEnter } from "../motion";
+import { gsap, nameTint, rise, useEnter, enter } from "../motion";
 
 type Contact = { id: string; name: string; company: string; phone: string; email?: string; website?: string; location?: string; notes?: string; status?: string; lastContact?: string; lastTouchAt?: string; lastTouchOutcome?: string; lastNote?: string; attempts?: number; niche?: string };
 type Audit = { id: string; content: string; createdAt: string };
@@ -398,8 +398,8 @@ export default function CallModePage() {
   useEnter(root, el => {
     if (loading) return;
     rise(el.querySelector(".ck-l h1"));
-    gsap.from(el.querySelectorAll(".ck-meta, .ck-facts, .ck-say > *, .ck-ifs, .ck-more > *"), { opacity: 0, y: 16, duration: 0.5, ease: "snap", stagger: 0.04, delay: 0.2 });
-    const r = el.querySelector(".ck-r"); if (r) { gsap.fromTo(r, { clipPath: "inset(100% 0 0 0)" }, { clipPath: "inset(0% 0 0 0)", duration: 0.75, ease: "wipe" }); gsap.from(r.querySelectorAll(".ck-num, .ck-out"), { opacity: 0, y: 20, duration: 0.5, ease: "snap", stagger: 0.025, delay: 0.35 }); }
+    enter(el.querySelectorAll(".ck-meta, .ck-facts, .ck-say > *, .ck-ifs, .ck-more > *"), { opacity: 0, y: 16, duration: 0.5, ease: "snap", stagger: 0.04, delay: 0.2 });
+    const r = el.querySelector(".ck-r"); if (r) { gsap.fromTo(r, { clipPath: "inset(100% 0 0 0)" }, { clipPath: "inset(0% 0 0 0)", duration: 0.75, ease: "wipe" }); enter(r.querySelectorAll(".ck-num, .ck-out"), { opacity: 0, y: 20, duration: 0.5, ease: "snap", stagger: 0.025, delay: 0.35 }); }
   }, [loading, contact?.id]);
 
   if (loading) return <div className="ck is-wait" aria-busy="true"><p className="sr-only" role="status">Building your call list</p></div>;

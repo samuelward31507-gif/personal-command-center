@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { gsap, nameTint, paint, rise, useEnter } from "../motion";
+import { nameTint, paint, rise, useEnter, enter } from "../motion";
 import "./calendar.css";
 import CalendarViews, { isAllDay, type CalendarEvent, type EventType, type EventStatus } from "./views";
 import { routineFor } from "@/lib/routine";
@@ -81,8 +81,8 @@ export default function CalendarPage(){
  async function changeStatus(e:CalendarEvent,status:EventStatus){const r=await fetch("/api/calendar-events",{method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify({id:e.id,status})});if(!r.ok){setError("Could not update event status.");return}setEvents(old=>old.map(x=>x.id===e.id?{...x,status}:x))}
  async function openPrep(e:CalendarEvent){setPrep(null);setPrepError("");setPrepLoading(true);try{const r=await fetch("/api/meeting-prep?eventId="+encodeURIComponent(e.id),{cache:"no-store"});const data=await r.json().catch(()=>({}));if(!r.ok)throw new Error(data.error||"Could not load meeting brief.");setPrep(data as MeetingPrep)}catch(err){setPrepError(err instanceof Error?err.message:"Could not load meeting brief.")}finally{setPrepLoading(false)}}
  const root=useRef<HTMLElement>(null);
- useEnter(root,el=>{rise(el.querySelector(".cd-h h1"));gsap.from(el.querySelectorAll(".cal-tg-dayhead"),{opacity:0,y:24,duration:.5,ease:"snap",stagger:.04,delay:.1});gsap.from(el.querySelectorAll(".cd-side > *"),{opacity:0,x:24,duration:.55,ease:"snap",stagger:.06,delay:.2})},[]);
- useEnter(root,el=>{if(!loading)gsap.from(el.querySelectorAll(".cal-block, .cal-ev, .cal-tg-ev"),{clipPath:"inset(0 0 100% 0)",duration:.55,ease:"wipe",stagger:.012})},[loading,range.from,range.to]);
+ useEnter(root,el=>{rise(el.querySelector(".cd-h h1"));enter(el.querySelectorAll(".cal-tg-dayhead"),{opacity:0,y:24,duration:.5,ease:"snap",stagger:.04,delay:.1});enter(el.querySelectorAll(".cd-side > *"),{opacity:0,x:24,duration:.55,ease:"snap",stagger:.06,delay:.2})},[]);
+ useEnter(root,el=>{if(!loading)enter(el.querySelectorAll(".cal-block, .cal-ev, .cal-tg-ev"),{clipPath:"inset(0 0 100% 0)",duration:.55,ease:"wipe",stagger:.012})},[loading,range.from,range.to]);
  const today=new Date(),nowMs=today.getTime(),wkStart=startOfWeek(anchor),wkEnd=addDays(wkStart,7);
  const inWeek=events.filter(e=>e.status!=="cancelled"&&new Date(e.startsAt)>=wkStart&&new Date(e.startsAt)<wkEnd),meetings=inWeek.filter(e=>e.type==="meeting").length;
  const blocks=Array.from({length:7},(_,k)=>routineFor(addDays(wkStart,k))).flat().filter(b=>b.kind==="dial"),doneBlocks=blocks.filter(b=>b.endsAt.getTime()<nowMs).length;
