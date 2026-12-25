@@ -10,6 +10,7 @@ import { Film, I, PLACE_NAME, placeIcon, Ring, stageName, Th } from "../../pro";
 import { toast } from "../../toast";
 import { Thread, type Detail, type Lead } from "../../messages/thread";
 import { age, COLS, NEXT, Payment } from "../../pipeline/website-board";
+import { ClientSite } from "../client-site";
 import { CloseLink } from "../close-link";
 import { Offers } from "../offers";
 import "../../messages/messages.css";
@@ -47,6 +48,7 @@ export default function ClientPage() {
         {l && <><div className="pcl-steps" role="group" aria-label="Stage">{COLS.map(([k, label], i) => <button key={k} type="button" disabled={busy} aria-pressed={i === at} className={i < at ? "is-past" : ""} onClick={() => move(k)}><i />{label}</button>)}</div>
           <div className="pcl-next"><p><span>Next</span>{NEXT[l.stage]}</p>{link && <button type="button" className="pbt" onClick={() => void navigator.clipboard.writeText(link).then(() => say("Link copied")).catch(() => {})}>Copy link</button>}{next && <button type="button" className="pbt is-p" disabled={busy} onClick={() => move(next[0])}>{next[0] === "paid" ? "They paid" : `Move to ${next[1]}`}</button>}</div></>}
         {l && at >= 0 && <CloseLink key={l.id} lead={l.id} stage={l.stage} name={name} price={price} />}
+        {l && (l.stage === "paid" || l.stage === "live") && <ClientSite key={"s" + l.id + l.stage} lead={l.id} name={name} busy={busy} onLive={() => void send("/api/mockups", { action: "move", id: l.id, stage: "live" }, `${name} is live`)} />}
         {l && (l.stage === "paid" || l.stage === "live") && <Offers lead={l.id} />}
         <dl className="pcl-facts">{facts.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
         {l?.notes && <div className="pcl-notes"><h2>Notes</h2><p>{l.notes}</p></div>}

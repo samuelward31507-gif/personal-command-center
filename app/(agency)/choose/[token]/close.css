@@ -36,3 +36,5 @@ html body .x .x-go { width: 100%; height: 58px; margin-top: 14px; padding: 0; bo
 html body .x p, html body .x span, html body .x dt, html body .x dd, html body .x li, html body .x small, html body .x b { color: inherit; }
 .x-sum dd, html body .x .x-sum dd { color: var(--t); } html body .x .x-sum .is-now dt { color: var(--t); } html body .x .x-err { color: #f08a84; }
 html body .x :is(.x-fine, .x-terms p, .x-opts small) { color: var(--d); }
+
+html body .x a.x-go { display: flex; align-items: center; justify-content: center; text-decoration: none; }

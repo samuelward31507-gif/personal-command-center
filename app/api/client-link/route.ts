@@ -8,6 +8,7 @@ import { publicOrigin } from "@/lib/kickoff-link";
 import { checkReview, checkClose, dueAtLaunch, dueNow, type CloseOption } from "@/lib/client-links";
 import { createLaunchPayLink, createLeadPayLink, stripeReady, toCents } from "@/lib/stripe-pay";
 import { webhookReady } from "@/lib/stripe-webhook";
+import { ensureSite } from "@/lib/client-site-db";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -48,7 +49,9 @@ export async function GET(request: Request) {
     // A new visit is one after half an hour away. The second visit is the one worth a call.
     const again = await sql`UPDATE public.website_lead_links SET opens = opens + 1, last_opened_at = now() WHERE id = ${row.id}::uuid AND (last_opened_at IS NULL OR last_opened_at < now() - interval '30 minutes') RETURNING opens`.catch(() => []);
     if (first.length || Number(again[0]?.opens) === 2) after(() => wakeGrok("mockup_opened", "", String(row.owner_id)));
-    return reply(publicView(row));
+    // Once they've paid, this page hands them on to their own page.
+    const page = row.kind === "close" && (row.stage === "paid" || row.stage === "live") ? await ensureSite(sql, String(row.owner_id), String(row.lead_id)).catch(() => null) : null;
+    return reply({ ...publicView(row), ...(page ? { page: "/my/" + page } : {}) });
   } catch (error) {
     console.error("Client link GET failed", { name: error instanceof Error ? error.name : typeof error });
     return reply({ error: "Couldn't load this page. Try again." }, 500);

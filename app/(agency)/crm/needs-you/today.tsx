@@ -35,7 +35,7 @@ export function Today({ onReport }: { onReport: () => void }) {
   useEffect(() => { void load(); const t = setInterval(() => { if (document.visibilityState === "visible" && !(document.activeElement instanceof HTMLTextAreaElement)) void load(); }, 60_000); return () => clearInterval(t); }, [load]);
   // On a wide screen the first person is already open, so there's never an empty half.
   useEffect(() => { if (d && open === null && innerWidth > 1100 && d.jobs[0]) setOpen(d.jobs[0].key); }, [d]); // eslint-disable-line react-hooks/exhaustive-deps
-  const people = d?.jobs.filter(j => !d.leads[j.key]) ?? [], homes = d?.jobs.filter(j => d.leads[j.key]) ?? [];
+  const people = d?.jobs.filter(j => !d.leads[j.key] || d.leads[j.key].asks) ?? [], homes = d?.jobs.filter(j => d.leads[j.key] && !d.leads[j.key].asks) ?? [];
   const ref = useRows(!!d, "", true), job = d?.jobs.find(j => j.key === open) ?? null, meet = d?.meetings.find(m => "m" + m.id === open) ?? null;
   const close = useCallback(() => setOpen(""), []);
   const done = async (say = "") => {
@@ -51,7 +51,7 @@ export function Today({ onReport }: { onReport: () => void }) {
         <h2 className="pgh">Needs you<span>{d.jobs.length || ""}</span></h2>
         {d.jobs.length === 0 && <p className="pin pnone">Nobody&apos;s waiting on you. <Link href="/crm/call">Start calling</Link></p>}
         {people.map(j => <button key={j.key} type="button" data-row className="prow is-feed" aria-current={open === j.key} onClick={() => setOpen(j.key)}>
-          <i className="pdot" /><Th name={j.name} cover={j.cover} /><b>{j.name}</b><span className="k">{j.draft ? "Draft ready" : "Reply"}</span><span className="t">{j.said || j.head}</span><time>{short(j.when)}</time></button>)}
+          <i className="pdot" /><Th name={j.name} cover={j.cover} /><b>{j.name}</b><span className="k">{d.leads[j.key]?.asks ? "Change" : j.draft ? "Draft ready" : "Reply"}</span><span className="t">{j.said || j.head}</span><time>{short(j.when)}</time></button>)}
         {homes.length > 0 && <div className="phomes">{homes.map(j => { const l = d.leads[j.key]; return <button key={j.key} type="button" data-row className="phome is-job" aria-current={open === j.key} onClick={() => setOpen(j.key)}>
           {j.cover ? <Film cover={j.cover} video={l.mockup_video} /> : <span className="pfilm is-blank">{j.name.charAt(0)}</span>}<b>{j.name}</b><span><Ring stage={l.stage} />{DO[l.stage] ?? stageName(l.stage)}</span></button>; })}</div>}
         <h2 className="pgh">On the calendar<span>{d.meetings.length || ""}</span></h2>

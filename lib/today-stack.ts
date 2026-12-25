@@ -2,7 +2,7 @@
 import { cleanLink, dueLabel, isOverdue } from "@/lib/mockups";
 
 export type StackThread = { k: string; name: string; body: string | null; at: string; draft: boolean; events: { kind: string; body: string; url: string }[]; messages: { id: string; body: string; reason: string; status: string; stuck: boolean }[]; lead: { stage: string; mockup_link: string; mockup_cover: string } | null };
-export type StackLead = { id: string; contact_id: string | null; name: string; company: string; stage: string; mockup_link: string; mockup_cover?: string | null; mockup_due_at: string | null; notes?: string | null; stage_changed_at?: string | null };
+export type StackLead = { id: string; contact_id: string | null; name: string; company: string; stage: string; mockup_link: string; mockup_cover?: string | null; mockup_due_at: string | null; notes?: string | null; stage_changed_at?: string | null; asks?: number; ask?: string | null; ask_at?: string | null };
 export type StackMeeting = { id: string; title: string; startsAt: string; status: string; outcome?: string | null; type?: string; contactId: string | null; dealId: string | null; contactName: string; contactCompany?: string };
 export type Job = { key: string; name: string; head: string; said: string; draft: string; when: string; cover: string; main: { do: "approve" | "handled" | "sent"; id: string; label: string } | null; open: { label: string; href: string } | null; copy: string | null };
 
@@ -28,6 +28,7 @@ export function buildStack(threads: StackThread[], leads: StackLead[], meetings:
   for (const l of leads) {
     if (l.contact_id && busy.has(l.contact_id)) continue;
     const name = l.company || l.name, link = cleanLink(l.mockup_link) || "", quiet = quietDays(l.stage_changed_at, now), base = { key: "l" + l.id, name, draft: "", cover: l.mockup_cover ?? "", copy: link || null, open: link ? { label: "Open the mockup", href: link } : { label: "Add their mockup", href: "/crm/referrals/mockups?lead=" + l.id } };
+    if (l.asks && l.ask) { out.push({ ...base, rank: 1.5, head: l.asks > 1 ? `${name} wants ${l.asks} changes` : `${name} wants a change`, said: l.ask, when: l.ask_at ? ago(l.ask_at, now) : "", main: null, copy: null, open: { label: "Open their page", href: l.contact_id ? `/crm/client/${l.contact_id}` : `/crm/referrals/mockups?lead=${l.id}` } }); continue; }
     if (l.stage === "approved") out.push({ ...base, rank: 3, head: `Get ${name} signed`, said: `They said yes${quiet ? ` ${quiet} ${quiet === 1 ? "day" : "days"} ago` : " today"}. Send the agreement and the payment link.`, when: "Said yes", main: null });
     else if (l.stage === "booked" || l.stage === "in_progress") { const late = isOverdue(l, now), due = l.mockup_due_at ? dueLabel(l.mockup_due_at, now) : ""; out.push({ ...base, rank: late ? 4 : 5, head: link ? `Send ${name} their mockup` : `Finish ${own(name)} mockup`, said: [due ? due + "." : "", l.notes?.trim()].filter(Boolean).join(" ") || "Not sent yet.", when: link ? "Ready to send" : "In design", main: link ? { do: "sent", id: l.id, label: "I sent it" } : null }); }
     else if (l.stage === "sent" && quiet >= 3) out.push({ ...base, rank: 6 - Math.min(quiet, 30) / 100, head: `Check on ${name}`, said: l.notes?.trim() || "You sent the mockup and nothing has changed since.", when: `Quiet ${quiet} days`, main: null });

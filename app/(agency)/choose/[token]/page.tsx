@@ -7,7 +7,7 @@ import { BrandLogo } from "../../cinder-brand";
 import { dueAtLaunch, dueNow, type CloseOption } from "@/lib/client-links";
 import type { Clause } from "@/lib/website-agreement";
 
-type View = { status: "open" | "chosen"; business: string; mockupUrl: string; options: CloseOption[]; agreementUrl: string; agreements: Clause[][]; cover: string; video: string; picked: CloseOption | null; signedBy: string; signedAt: string; paid: boolean; launch: boolean; launchPaid: boolean };
+type View = { status: "open" | "chosen"; business: string; mockupUrl: string; options: CloseOption[]; agreementUrl: string; agreements: Clause[][]; cover: string; video: string; picked: CloseOption | null; signedBy: string; signedAt: string; paid: boolean; launch: boolean; launchPaid: boolean; page?: string };
 const usd = (n: number) => "$" + n.toLocaleString("en-US", { minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2 });
 const day = (iso: string) => new Date(iso).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" });
 
@@ -73,9 +73,10 @@ export default function ClosePage() {
         <p className="x-fine">You pay on Stripe. Apple Pay, Google Pay or card.</p>
       </form> : <div className="x-after">
         <h1>{state === "pay" ? "Signed. One step left." : state === "in" ? "You're in." : state === "launch" ? "Your site is ready." : state === "live" ? "That's everything." : "Thank you."}</h1>
-        <p>{state === "pay" ? `Pay ${usd(now)} and Sam gets started.` : state === "in" ? `Your payment came through and Sam is building the full site.${rest > 0 || o.monthly > 0 ? " Nothing else is due until it's ready." : ""}` : state === "launch" ? (rest > 0 && o.monthly > 0 ? "Pay the rest and your first month, and it goes live." : rest > 0 ? "Pay the rest and it goes live." : "Start your monthly and it goes live.") : state === "live" ? "Sam is putting your site live. He'll text you when it's up." : "Stripe is confirming your payment. Your receipt comes by email."}</p>
+        <p>{state === "pay" ? `Pay ${usd(now)} and Sam gets started.` : state === "in" ? `Your payment came through. Send Sam your photos and details and he builds the full site.${rest > 0 || o.monthly > 0 ? " Nothing else is due until it's ready." : ""}` : state === "launch" ? (rest > 0 && o.monthly > 0 ? "Pay the rest and your first month, and it goes live." : rest > 0 ? "Pay the rest and it goes live." : "Start your monthly and it goes live.") : state === "live" ? "Sam is putting your site live. He'll text you when it's up." : "Stripe is confirming your payment. Your receipt comes by email."}</p>
         {(state === "pay" || state === "launch") && <><dl className="x-sum">{state === "pay" ? <>{row("Today", usd(now))}{rest > 0 && row("When it's ready to go live", usd(rest))}{o.monthly > 0 && row("Every month after that", usd(o.monthly))}</> : <>{rest > 0 && row("Rest of the build", usd(rest))}{o.monthly > 0 && row("First month", usd(o.monthly))}{rest > 0 && o.monthly > 0 && row("Today", usd(first))}{o.monthly > 0 && row("Then every month", usd(o.monthly))}</>}</dl>
           {err && <p className="x-err" role="alert">{err}</p>}<button type="button" className="x-go" disabled={busy} onClick={() => void post({ pay: true })}>{busy ? "Opening payment" : `Pay ${usd(state === "pay" ? now : first)}`}</button><p className="x-fine">You pay on Stripe. Apple Pay, Google Pay or card.</p></>}
+        {v.page && (state === "in" || state === "live") && <a className="x-go" href={v.page}>{state === "in" ? "Send your photos and details" : "Open your page"}</a>}
         {v.signedBy && <div className="x-signed"><i>{v.signedBy}</i><span>Signed {v.signedAt && day(v.signedAt)}</span></div>}
         {terms}
       </div>}
