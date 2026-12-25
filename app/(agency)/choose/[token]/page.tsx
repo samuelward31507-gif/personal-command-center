@@ -14,7 +14,7 @@ const day = (iso: string) => new Date(iso).toLocaleDateString("en-US", { month: 
 export default function ClosePage() {
   const { token } = useParams<{ token: string }>();
   const [v, setV] = useState<View | null>(null), [gone, setGone] = useState(""), [pick, setPick] = useState(0), [name, setName] = useState(""), [email, setEmail] = useState(""), [agree, setAgree] = useState(false), [read, setRead] = useState(false), [busy, setBusy] = useState(false), [err, setErr] = useState(""), [back, setBack] = useState(false);
-  const film = useRef<HTMLVideoElement>(null), [playing, setPlaying] = useState(false);
+  const film = useRef<HTMLVideoElement>(null), [playing, setPlaying] = useState(false), [lap, setLap] = useState(0);
   const load = async () => { const r = await fetch("/api/client-link?token=" + encodeURIComponent(token), { cache: "no-store" }).catch(() => null), j = await r?.json().catch(() => ({})) as (View & { error?: string }) | undefined; if (!r?.ok || !j) setGone(j?.error || "This page didn't load. Check your connection and try again."); else { setV(j); setGone(""); } return j; };
   // eslint-disable-next-line react-hooks/set-state-in-effect, react-hooks/exhaustive-deps -- loads from the server once
   useEffect(() => { setBack(new URLSearchParams(window.location.search).get("paid") === "1"); void load(); }, [token]);
@@ -22,6 +22,9 @@ export default function ClosePage() {
   useEffect(() => { if (!back || !v || (v.paid && (!v.launch || v.launchPaid))) return; let n = 0; const t = setInterval(() => { if (++n > 8) clearInterval(t); else void load(); }, 2500); return () => clearInterval(t); }, [back, v?.paid, v?.launchPaid]); // eslint-disable-line react-hooks/exhaustive-deps
   // Safari can bring this page back from memory after Stripe, with the button still spinning.
   useEffect(() => { const f = (e: PageTransitionEvent) => { if (e.persisted) { setBusy(false); void load(); } }; window.addEventListener("pageshow", f); return () => window.removeEventListener("pageshow", f); }, []); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Their homepage holds still first. Then the film scrolls through the site, and it comes back to the homepage before the next lap.
+  useEffect(() => { if (!v?.video) return; const t = setTimeout(() => { void film.current?.play().catch(() => {}); }, 3000); return () => clearTimeout(t); }, [v?.video, lap]);
 
   const post = async (body: Record<string, unknown>) => {
     setBusy(true); setErr(""); const r = await fetch("/api/client-link", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ token, ...body }) }).catch(() => null), j = await r?.json().catch(() => ({})) as { error?: string; payUrl?: string | null } | undefined;
@@ -47,7 +50,7 @@ export default function ClosePage() {
     <section className="x-site" aria-label={`${who}'s new website`}>
       {v.cover ? <a href={v.mockupUrl || undefined} target="_blank" rel="noreferrer" aria-label="Open your site">
         {/* eslint-disable-next-line @next/next/no-img-element -- the client's own picture, already sized */}
-        <img src={v.cover} alt={`${who}'s new homepage`} />{v.video && <video ref={film} src={v.video} muted loop playsInline autoPlay preload="metadata" aria-hidden="true" className={playing ? "is-on" : ""} onPlaying={() => setPlaying(true)} />}
+        <img src={v.cover} alt={`${who}'s new homepage`} />{v.video && <video ref={film} src={v.video} muted playsInline preload="auto" aria-hidden="true" className={playing ? "is-on" : ""} onPlaying={() => setPlaying(true)} onEnded={() => { setPlaying(false); setLap(n => n + 1); }} />}
       </a> : <div className="x-blank">{who}</div>}
       <div className="x-cap"><span>{who}</span>{v.mockupUrl && <a href={v.mockupUrl} target="_blank" rel="noreferrer">Open your site</a>}</div>
     </section>
