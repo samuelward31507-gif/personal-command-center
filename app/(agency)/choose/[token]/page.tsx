@@ -39,7 +39,7 @@ export default function ClosePage() {
   if (!v) return <main className="x is-alone" aria-busy={!gone}>{gone && <div><BrandLogo mono className="x-logo" title="Cinder Revenue Company" /><h1>{gone}</h1></div>}</main>;
   const signed = v.status === "chosen" && !!v.picked, o = signed ? v.picked! : v.options[pick], now = dueNow(o), rest = dueAtLaunch(o), first = rest + o.monthly, who = v.business || "you", clauses = v.agreements[signed ? 0 : pick];
   const state = !signed ? "sign" : v.launch && v.paid ? (v.launchPaid ? "live" : back ? "checking" : "launch") : v.paid ? "in" : back ? "checking" : "pay";
-  const list = <ul className="x-get">{o.includes.map(x => <li key={x}>{x}</li>)}</ul>;
+  const gets = (x: CloseOption) => x.includes.length > 0 && <ul className="x-get">{x.includes.map(y => <li key={y}>{y}</li>)}</ul>;
   const terms = v.agreementUrl ? <a className="x-more" href={v.agreementUrl} target="_blank" rel="noreferrer">Read the agreement</a> : clauses && <><button type="button" className="x-more" aria-expanded={read} aria-controls="x-terms" onClick={() => setRead(!read)}>{read ? "Close the agreement" : "Read the agreement"}</button>{read && <div className="x-terms" id="x-terms">{clauses.map(c => <section key={c.title}><h3>{c.title}</h3><p>{c.text}</p></section>)}</div>}</>;
   const row = (k: string, val: string, sub = "") => <div className={k === "Today" ? "is-now" : ""}><dt>{k}{sub && <small>{sub}</small>}</dt><dd>{val}</dd></div>;
 
@@ -49,21 +49,24 @@ export default function ClosePage() {
         {/* eslint-disable-next-line @next/next/no-img-element -- the client's own picture, already sized */}
         <img src={v.cover} alt={`${who}'s new homepage`} />{v.video && <video ref={film} src={v.video} muted loop playsInline autoPlay preload="metadata" aria-hidden="true" className={playing ? "is-on" : ""} onPlaying={() => setPlaying(true)} />}
       </a> : <div className="x-blank">{who}</div>}
-      {v.mockupUrl && <a className="x-open" href={v.mockupUrl} target="_blank" rel="noreferrer">Open your site</a>}
+      <div className="x-cap"><span>{who}</span>{v.mockupUrl && <a href={v.mockupUrl} target="_blank" rel="noreferrer">Open your site</a>}</div>
     </section>
     <section className="x-pay">
-      <header><BrandLogo mono className="x-logo" title="Cinder Revenue Company" /><span>For {who}</span></header>
+      <header><BrandLogo mono className="x-logo" title="Cinder Revenue Company" /><span>Cinder Revenue Company</span></header>
       {state === "sign" ? <form onSubmit={sign} noValidate>
         <h1>This one&rsquo;s yours.</h1>
-        {v.options.length > 1 ? <div className="x-opts" role="radiogroup" aria-label="Pick one">{v.options.map((x, i) => <button key={i} type="button" role="radio" aria-checked={pick === i} onClick={() => { setPick(i); setErr(""); }}><i /><b>{x.name}</b><span>{usd(x.setup)}</span>{x.monthly > 0 && <small>{usd(x.monthly)} a month</small>}</button>)}</div> : <p className="x-name">{o.name}</p>}
-        {list}
+        <div className="x-opts" role={v.options.length > 1 ? "radiogroup" : undefined} aria-label={v.options.length > 1 ? "Pick one" : undefined}>{v.options.map((x, i) => {
+          const face = <>{v.options.length > 1 && <i />}<b>{x.name}</b><span>{usd(x.setup)}</span>{x.monthly > 0 && <small>{usd(x.monthly)} a month</small>}</>;
+          return <div key={i} className={"x-opt" + (v.options.length > 1 ? "" : " is-one") + (pick === i ? " is-on" : "")}>{v.options.length > 1 ? <button type="button" role="radio" aria-checked={pick === i} onClick={() => { setPick(i); setErr(""); }}>{face}</button> : <div className="x-face">{face}</div>}<div className="x-fold" aria-hidden={pick !== i}><div>{gets(x)}</div></div></div>; })}</div>
         <dl className="x-sum">{row("Today", usd(now))}{rest > 0 && row("When it's ready to go live", usd(rest))}{o.monthly > 0 && row("Every month after that", usd(o.monthly), "Cancel anytime with 30 days' notice")}</dl>
         {terms}
-        <label className="x-sig" htmlFor="x-name"><span>Type your full name to sign</span><input id="x-name" value={name} onChange={e => { setName(e.target.value); setErr(""); }} autoComplete="name" autoCapitalize="words" maxLength={120} placeholder=" " /><i aria-hidden="true">{name}</i></label>
-        <label className="x-in" htmlFor="x-email"><span>Email for your receipt</span><input id="x-email" type="email" inputMode="email" value={email} onChange={e => { setEmail(e.target.value); setErr(""); }} autoComplete="email" maxLength={200} /></label>
+        <div className="x-who">
+          <label className="x-in" htmlFor="x-name"><span>Type your full name to sign</span><input id="x-name" value={name} onChange={e => { setName(e.target.value); setErr(""); }} autoComplete="name" autoCapitalize="words" maxLength={120} /></label>
+          {name.trim() && <i className="x-ink" aria-hidden="true">{name}</i>}
+          <label className="x-in" htmlFor="x-email"><span>Email for your receipt</span><input id="x-email" type="email" inputMode="email" value={email} onChange={e => { setEmail(e.target.value); setErr(""); }} autoComplete="email" maxLength={200} /></label>
+        </div>
         <label className="x-ok"><input type="checkbox" checked={agree} onChange={e => { setAgree(e.target.checked); setErr(""); }} /><span>I&rsquo;ve read the agreement and I agree to it. My typed name is my signature.</span></label>
-        {err && <p className="x-err" role="alert">{err}</p>}
-        <button type="submit" className="x-go" disabled={busy}>{busy ? "Opening payment" : `Sign and pay ${usd(now)}`}</button>
+        <div className="x-end">{err && <p className="x-err" role="alert">{err}</p>}<button type="submit" className="x-go" disabled={busy}>{busy ? "Opening payment" : `Sign and pay ${usd(now)}`}</button></div>
         <p className="x-fine">You pay on Stripe. Apple Pay, Google Pay or card.</p>
       </form> : <div className="x-after">
         <h1>{state === "pay" ? "Signed. One step left." : state === "in" ? "You're in." : state === "launch" ? "Your site is ready." : state === "live" ? "That's everything." : "Thank you."}</h1>
