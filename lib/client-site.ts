@@ -27,6 +27,11 @@ export function owed(o: CloseOption | null, launchPaid: boolean): { rest: number
   const rest = Math.round((o.setup - (o.now ?? o.setup)) * 100) / 100, total = Math.round((rest + o.monthly) * 100) / 100;
   return total > 0 ? { rest, monthly: o.monthly, total } : null;
 }
+/** Two halves of one website price need two names, or it looks like they paid twice. Newest first in, newest first out. */
+export function payNames(list: { kind: string }[], split: boolean): string[] {
+  let n = list.filter(p => p.kind !== "monthly").length;
+  return list.map(p => { if (p.kind === "monthly") return "Monthly"; n -= 1; return !split ? "Website" : n === 0 ? "Deposit" : n === 1 ? "Launch balance" : "Website"; });
+}
 /** Changes left this month. Null means there's no limit to show: the site isn't live yet, or Sam hasn't set one. */
 export const changesLeft = (perMonth: number | null, used: number, live: boolean) => (live && perMonth !== null ? Math.max(0, perMonth - used) : null);
 

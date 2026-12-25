@@ -83,7 +83,7 @@ export default function CinderSidebar({ pathname = "/" }: Props) {
           {sub && <div className="px-sub">{p.pages.map(([label, href]) => <Link key={href} href={href} className={pageOn(href) ? "is-on" : ""}>{label}</Link>)}</div>}
         </div>; })}
       </nav>
-      {open.length > 0 && <><h3>Open deals</h3><nav aria-label="Open deals">{open.slice(0, 7).map(l => <Link key={l.id} href={l.contact_id ? `/crm/client/${l.contact_id}` : `/crm/pipeline?client=${l.id}`} className={"px-li is-deal" + (l.contact_id && pathname === `/crm/client/${l.contact_id}` ? " is-on" : "")}><Th name={l.company || l.name} cover={l.mockup_cover} /><span>{l.company || l.name}</span><Ring stage={l.stage} /></Link>)}</nav></>}
+      {open.length > 0 && <><h3>Open deals</h3><nav aria-label="Open deals">{open.slice(0, 7).map(l => <Link key={l.id} href={l.contact_id ? `/crm/client/${l.contact_id}` : `/crm/pipeline?client=${l.id}`} title={l.company || l.name} className={"px-li is-deal" + (l.contact_id && pathname === `/crm/client/${l.contact_id}` ? " is-on" : "")}><Th name={l.company || l.name} cover={l.mockup_cover} /><span>{l.company || l.name}</span><Ring stage={l.stage} /></Link>)}</nav></>}
       <Link href="/crm/settings" className={"px-li is-last" + (pathname.startsWith("/crm/settings") ? " is-on" : "")}><I n="set" /><span>Settings</span></Link>
     </aside>
   </>;

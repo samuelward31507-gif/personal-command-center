@@ -1,6 +1,7 @@
 "use client";
 
 // Every website deal, as a board or a table. Click one and it opens beside the board. Drag a card to move it.
+import { openDeals } from "@/lib/open-deals";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -57,7 +58,7 @@ export function WebsiteBoard({ onAutomations }: { onAutomations: () => void }) {
     window.addEventListener("pointermove", drag); window.addEventListener("pointerup", drop); window.addEventListener("pointercancel", drop);
   };
 
-  const current = open ? mw.mockups.find(m => m.id === open) ?? null : null, editing = edit ? mw.mockups.find(m => m.id === edit) : null, openSum = cols.filter(c => c.k !== "paid").reduce((a, c) => a + c.sum, 0);
+  const current = open ? mw.mockups.find(m => m.id === open) ?? null : null, editing = edit ? mw.mockups.find(m => m.id === edit) : null, openSum = openDeals(mw.mockups.map(m => ({ stage: m.stage, price: m.website_price }))).total;
   return <Split onClose={close} label="Client" panel={current ? <Client key={current.id} m={current} onClose={close} onEdit={() => setEdit(current.id)} onMove={s => void move(current, s)} /> : null}>
     <div className="phd"><h1>Deals</h1><div className="pseg" role="group" aria-label="View"><button type="button" aria-pressed={mode === "board"} onClick={() => show("board")}>Board</button><button type="button" aria-pressed={mode === "table"} onClick={() => show("table")}>Table</button></div>{openSum > 0 && <span className="hide-s">{usd(openSum)} open</span>}<button type="button" className="pbt r hide-s" onClick={onAutomations}>Automation deals</button><Link className="pbt is-q" href="/crm/referrals/mockups"><I n="plus" />Add</Link></div>
     {mw.error && !editing && <p className="cs-err pin" role="alert">{mw.error}</p>}

@@ -119,7 +119,8 @@ export function JobsScreen({ d, biz, project, api, toast, reload, go, wide, view
   const [sel, setSel] = useState<string | null>(null);
   // Saved views, after Attio's "All Companies ▾": a named search + filters + columns, shared by everyone in the business.
   type Saved = { name: string; q: string; src: string; lane: string; who: string; cols: string };
-  const saved: Saved[] = useMemo(() => { try { const v = JSON.parse(String(d.setup?.views ?? "[]")); return Array.isArray(v) ? v : []; } catch { return []; } }, [d.setup?.views]);
+  const views = d.setup?.views;
+  const saved: Saved[] = useMemo(() => { try { const v = JSON.parse(String(views ?? "[]")); return Array.isArray(v) ? v : []; } catch { return []; } }, [views]);
   const [viewName, setViewName] = useState("all");
   const [who, setWho] = useState<"all" | Who>("all");
   const [drag, setDrag] = useState<string | null>(null), [over, setOver] = useState<Lane | null>(null);

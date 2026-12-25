@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState, type InputHTMLAttributes, typ
 import type { Setup, Where } from "@/lib/client-site";
 
 export type Shot = { id: string; kind: string; name: string; mime: string; url?: string };
-export type View = { business: string; where: Where; setupDone: boolean; siteUrl: string; cover: string; video: string; setup: Setup; files: Shot[]; edits: { id: string; body: string; status: "received" | "working" | "done"; at: string }[]; perMonth: number | null; left: number | null; canAsk: boolean; numbers: { counting: boolean; visits: number; calls: number; leads: number }; monthly: number; owed: { rest: number; monthly: number; total: number } | null; payments: { kind: string; amount: number; at: string }[] };
+export type View = { business: string; where: Where; setupDone: boolean; siteUrl: string; cover: string; video: string; setup: Setup; files: Shot[]; edits: { id: string; body: string; status: "received" | "working" | "done"; at: string }[]; perMonth: number | null; left: number | null; canAsk: boolean; numbers: { counting: boolean; visits: number; calls: number; leads: number }; monthly: number; owed: { rest: number; monthly: number; total: number } | null; payments: { name: string; kind: string; amount: number; at: string }[] };
 export const usd = (n: number) => "$" + n.toLocaleString("en-US", { minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2 });
 
 export const post = async <T,>(token: string, body: Record<string, unknown>): Promise<T> => {

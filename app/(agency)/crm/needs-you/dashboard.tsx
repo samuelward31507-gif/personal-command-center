@@ -346,7 +346,6 @@ export default function Dashboard() {
     return [...first, ...q.filter(i => !seen.has(i.contact!.id))];
   })().sort((x, y) => Number(/Audit:\s*No fit/i.test(x.why)) - Number(/Audit:\s*No fit/i.test(y.why)));
   const calls = ranked.slice(0, 6);
-  firstDraft.current = drafts[0]?.onClick ?? null;
   const skip = (k: string) => { if (k.startsWith("radar:")) skipRadar(k); setDoneKeys(d => ({ ...d, [k]: true })); };
   const firstCall = calls[0];
   const men = (name: string, href: string, website?: string) => <Link key={href + name} className="td-men" href={href}><Logo name={name} website={website} size={18} />{name}</Link>;
@@ -380,7 +379,7 @@ export default function Dashboard() {
   const hello = greeting === "Late night" ? "Late night" : `Good ${greeting.toLowerCase()}`;
   const askHref = (q: string) => `/crm/ask?q=${encodeURIComponent(q)}`;
   const shownDrafts = allTodo ? drafts : drafts.slice(0, 5);
-  kb.current = { n: shownDrafts.length, open: i => { const h = shownDrafts[i]?.href; if (h) window.location.href = h; } };
+  const keys = () => { firstDraft.current = drafts[0]?.onClick ?? null; kb.current = { n: shownDrafts.length, open: i => { const h = shownDrafts[i]?.href; if (h) window.location.href = h; } }; };
   const attention = (alerts ?? []).map(alert => ({
     ...alert,
     area: ["billing", "invoice_overdue", "renewal", "account_review"].includes(alert.kind) ? "Accounts" : ["report_open", "upsell", "quote_follow_up"].includes(alert.kind) ? "Sales" : "Delivery",
@@ -422,6 +421,7 @@ export default function Dashboard() {
   const shortAgo = (iso: string | null) => { if (!iso) return "—"; const d = Math.floor((Date.now() - Date.parse(iso)) / 86400000); return d <= 0 ? "Today" : d === 1 ? "1d" : d + "d"; };
 
   return <div className="u-page db-page co-flat" role="region" aria-label="Today">
+    <After run={keys} />
     <div className="daily-bar"><span>Today</span><nav aria-label="Daily actions"><Link href="/crm/ask">Ask Cinder</Link><Link href="/crm/call">Start calling</Link></nav></div>
     <header className="desk-title"><div><h1>{now.toLocaleDateString("en-US",{weekday:"long",month:"long",day:"numeric",timeZone:ws.timezone})}</h1><p className="desk-brief">{dayPlan}</p></div>
       <Link href="/crm/calendar" className="desk-agenda"><span className="day-calendar" aria-hidden="true"><small>{(next ? new Date(next.startsAt) : now).toLocaleString("en-US",{month:"short",timeZone:ws.timezone})}</small><b>{(next ? new Date(next.startsAt) : now).toLocaleString("en-US",{day:"numeric",timeZone:ws.timezone})}</b></span><div><small>{next ? "Next meeting" : "Calendar"}</small><strong>{next ? next.title : events === null ? "Loading schedule…" : "No meetings scheduled"}</strong>{next && <time>{when(next).day || "Today"} · {when(next).t}</time>}</div><span aria-hidden="true">↗</span></Link>
@@ -538,3 +538,6 @@ export default function Dashboard() {
     </div>}
   </div>;
 }
+
+/** Runs after each draw, so the keyboard always acts on the list that's on screen. */
+function After({ run }: { run: () => void }) { useEffect(() => { run(); }); return null; }

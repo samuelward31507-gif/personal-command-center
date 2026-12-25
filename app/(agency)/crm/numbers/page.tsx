@@ -29,7 +29,9 @@ const change = (now: number, before: number, days: number) => !before ? "" : now
 const groupReport = (rows: Group[], label: (s: string) => string, winner: (r: Group, money: boolean) => string, empty: string, extra = "") => {
   if (!rows.length) return { head: "Nothing yet", say: empty };
   const fair = rows.filter(r => r.people >= 20), money = rows.some(r => r.cash > 0), best = [...(money ? rows : fair)].sort((a, b) => money ? b.cash - a.cash : (b.rate ?? 0) - (a.rate ?? 0))[0], top = Math.max(1, ...rows.map(r => money ? r.cash : r.rate ?? 0)) , topRate = Math.max(0.001, ...fair.map(r => r.rate ?? 0));
-  return { head: best && (best.cash || best.rate) ? winner({ ...best, name: label(best.name) }, money) : "Too early to say",
+  // One client or two replies is a story, not a pattern. Below three it only says what happened.
+  const sure = !!best && (money ? best.won >= 3 : best.replied >= 3);
+  return { head: sure ? winner({ ...best, name: label(best.name) }, money) : best?.cash ? `${label(best.name)} brought in ${usd(best.cash)}` : "Too early to say",
     say: best && (best.cash || best.rate) ? `${label(best.name)}: ${many(best.people, "person", "people")} messaged, ${many(best.replied, "reply", "replies")}${best.cash ? `, ${usd(best.cash)} in` : ""}.${extra}` : `Give each one 20 people first.${extra}`,
     cols: ["People", "Replied", "Clients", "Money"], rows: rows.map(r => ({ name: label(r.name), bar: money ? r.cash / top : r.people >= 20 ? (r.rate ?? 0) / topRate : 0, cells: [num(r.people), r.people >= 20 ? rate(r.rate) : "–", num(r.won), r.cash ? usd(r.cash) : "–"], dim: r.people < 20 && !r.cash })) };
 };

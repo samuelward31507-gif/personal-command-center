@@ -115,9 +115,10 @@ export default function Run() {
   useLayoutEffect(() => {
     const el = root.current; if (!el || !id || still()) return;
     const c = gsap.context(() => {
-      gsap.fromTo(".run-w > i", { yPercent: 112 }, { yPercent: 0, duration: 0.5, ease: "snap", stagger: { amount: 0.1 } });
-      gsap.fromTo(".run-in", { y: 26, opacity: 0 }, { y: 0, opacity: 1, duration: 0.35, ease: "snap", stagger: 0.02, delay: 0.04 });
-      gsap.fromTo(".run-film", { clipPath: "inset(100% 0% 0% 0%)" }, { clipPath: "inset(0% 0% 0% 0%)", duration: 0.6, ease: "wipe", clearProps: "clipPath" });
+      const go = (sel: string, from: gsap.TweenVars, to: gsap.TweenVars) => { const all = document.querySelectorAll(sel); if (all.length) gsap.fromTo(all, from, to); };
+      go(".run-w > i", { yPercent: 112 }, { yPercent: 0, duration: 0.5, ease: "snap", stagger: { amount: 0.1 } });
+      go(".run-in", { y: 26, opacity: 0 }, { y: 0, opacity: 1, duration: 0.35, ease: "snap", stagger: 0.02, delay: 0.04 });
+      go(".run-film", { clipPath: "inset(100% 0% 0% 0%)" }, { clipPath: "inset(0% 0% 0% 0%)", duration: 0.6, ease: "wipe", clearProps: "clipPath" });
     }, el);
     return () => c.revert();
   }, [id]);

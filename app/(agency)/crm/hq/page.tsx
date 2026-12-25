@@ -1,6 +1,7 @@
 "use client";
 
 // Home. Cash collected today, the month against last month, who's waiting, and what to sell next. Everything on it is money or something to do about money.
+import { openDeals } from "@/lib/open-deals";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import Link from "next/link";
 import type { Home, HomeDeal } from "@/lib/home-db";
@@ -59,7 +60,7 @@ export default function HomePage() {
   }, [ready]);
 
   if (!d) return <div className="hm" aria-busy={!failed}>{failed && <p className="hm-bad" role="alert">Couldn&apos;t load your numbers. <button type="button" onClick={() => void load()}>Try again</button></p>}</div>;
-  const open = d.deals.filter(deciding), worth = d.deals.reduce((a, x) => a + x.price, 0), unpriced = d.deals.filter(x => !x.price).length, diff = d.month - d.lastSame, near = open.find(x => x.price) ?? open[0], wait = r?.waiting ?? [], ready2 = d.deals.find(x => x.stage === "in_progress" && x.link);
+  const open = d.deals.filter(deciding), { total: worth, unpriced } = openDeals(d.deals), diff = d.month - d.lastSame, near = open.find(x => x.price) ?? open[0], wait = r?.waiting ?? [], ready2 = d.deals.find(x => x.stage === "in_progress" && x.link);
   type Row = { k: string; href: string; title: string; sub: string; amount?: string };
   const todo: Row[] = [
     ...(d.today === 0 && near ? [{ k: "close", href: page(near), title: `Close ${near.name}`, sub: near.stage === "approved" ? "They said yes" : `Has had the mockup ${ago(near.since)}`, amount: near.price ? usd(near.price) : undefined }] : []),
