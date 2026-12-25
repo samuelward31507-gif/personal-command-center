@@ -12,33 +12,91 @@
   document.addEventListener("click", function (e) { var a = e.target.closest && e.target.closest('a[href*="/book"],a[href$="#book"],a[href*="cal.com"]'); if (a) set({ booked: 1 }); });
   if (!force && (s.booked || (s.closed && Date.now() - s.closed < 7 * DAY))) return;
 
-  var CSS = '.cof{box-sizing:border-box;width:min(880px,calc(100vw - 48px));max-width:none;max-height:calc(100dvh - 32px);margin:auto;padding:0;border:1px solid #121417;border-radius:16px;background:#fff;color:#121417;overflow:hidden;font-family:"Inter",InterVariable,"Inter Variable",system-ui,sans-serif;box-shadow:0 24px 64px -16px rgb(18 20 23/.3)}.cof *{box-sizing:border-box}'
-    + '.cof::backdrop{background:rgb(18 20 23/.42)}.cof[open]{animation:cof-in .32s cubic-bezier(.23,1,.32,1)}.cof[open]::backdrop{animation:cof-f .24s ease-out}@keyframes cof-in{from{opacity:0;transform:translateY(12px) scale(.98)}}@keyframes cof-f{from{opacity:0}}'
-    + '.cof-g{display:grid;grid-template-columns:1fr 1fr}.cof-t{display:flex;flex-direction:column;align-items:flex-start;padding:40px 36px 32px}.cof h2{margin:0;font-size:17px;line-height:1.35;font-weight:500;letter-spacing:-.01em;color:#121417;text-wrap:balance}.cof h2 b{display:block;margin:0 0 14px -4px;font-size:88px;line-height:.9;font-weight:600;letter-spacing:-.065em}'
-    + '.cof-p{margin:20px 0 0;padding:14px 0;width:100%;border-block:1px solid #e6e7ea;display:flex;align-items:baseline;gap:10px;font-size:15px;color:#5c5f66}.cof-p s{color:#75777d}.cof-p strong{font-size:22px;font-weight:600;letter-spacing:-.03em;color:#121417}'
-    + '.cof-b{display:flex;align-items:center;justify-content:center;width:100%;height:50px;margin-top:22px;border-radius:10px;background:#121417;color:#fff!important;font-size:16px;font-weight:600;letter-spacing:-.01em;text-decoration:none;transition:background-color .15s,transform .14s cubic-bezier(.23,1,.32,1)}.cof-b:hover{background:#2a2d33}.cof-b:active{transform:scale(.98)}'
-    + '.cof-n{margin:14px 0 0;font-size:13px;line-height:1.45;color:#5c5f66}.cof-x{position:absolute;z-index:2;top:12px;right:12px;display:grid;place-items:center;width:44px;height:44px;padding:0;border:1px solid #d9dbdf;border-radius:10px;background:#fff;color:#121417;cursor:pointer;transition:background-color .15s}.cof-x:hover{background:#f2f3f5}.cof:focus{outline:none}.cof :focus-visible{outline:2px solid #266df0;outline-offset:2px}'
-    + '.cof-v{position:relative;overflow:hidden;background:#f2f3f5;border-left:1px solid #e6e7ea}.cof-v img{position:absolute;display:block;border:1px solid #121417;background:#fff}.cof-w{left:36px;top:76px;width:620px;height:auto;border-radius:10px}.cof-m{right:36px;bottom:-46px;width:148px;height:auto;border-radius:20px;box-shadow:0 12px 28px -8px rgb(18 20 23/.35)}'
-    + '@media(max-width:760px){.cof{width:100%;margin:auto 0 0;border-width:1px 0 0;border-radius:20px 20px 0 0}.cof[open]{animation-name:cof-up}@keyframes cof-up{from{transform:translateY(100%)}}.cof-g{display:block}.cof-v{display:none}.cof-t{padding:28px 20px calc(20px + env(safe-area-inset-bottom))}.cof h2 b{font-size:72px;margin-bottom:12px}.cof h2{font-size:18px;padding-right:8px}.cof-p{margin-top:16px;padding:12px 0}.cof-b{margin-top:18px;height:54px;font-size:17px}}'
-    + '@media(prefers-reduced-motion:reduce){.cof[open],.cof[open]::backdrop{animation:none}}';
+  var CALM = matchMedia("(prefers-reduced-motion:reduce)").matches, PHONE = matchMedia("(max-width:760px)");
+  var OUT = "cubic-bezier(.23,1,.32,1)", GLIDE = "cubic-bezier(.32,.72,0,1)", closing = false;
+  var SITES = [["li", "Little Italy Pizza", "#f3d9d3"], ["rd", "Rueda Tacos", "#dce8d0"], ["pg", "Petrified Giants", "#cfe0f3"]];
+
+  var CSS = '.cof{box-sizing:border-box;width:min(960px,calc(100vw - 48px));max-width:none;max-height:calc(100dvh - 32px);margin:auto;padding:0;border:0;border-radius:18px;background:#fff;color:#121417;overflow:hidden;font-family:"Inter",InterVariable,"Inter Variable",system-ui,sans-serif;box-shadow:0 0 0 1px rgb(18 20 23/.12),0 32px 72px -20px rgb(18 20 23/.38)}.cof *{box-sizing:border-box}.cof:focus{outline:none}.cof :focus-visible{outline:2px solid #266df0;outline-offset:2px}'
+    + '.cof::backdrop{background:rgb(18 20 23/.48);animation:cof-f .3s ease-out}.cof.out::backdrop{opacity:0;transition:opacity .2s ease-out}@keyframes cof-f{from{opacity:0}}'
+    + '.cof-g{display:grid;grid-template-columns:400px 1fr;min-height:456px}.cof-t{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;padding:40px}.cof h2{margin:0;font-size:18px;line-height:1.35;font-weight:500;letter-spacing:-.015em;color:#121417}.cof h2 b{display:block;margin:0 0 18px -5px;font-size:96px;line-height:1.1;height:1.02em;font-weight:600;letter-spacing:-.06em;white-space:nowrap}.cof h2 span{display:block}'
+    + '.cof .cof-d{position:relative;display:inline-block;height:1.1em;line-height:1.1;vertical-align:top;clip-path:inset(0 -.15em)}.cof .cof-d>i{font-style:normal;visibility:hidden}.cof .cof-d>em{position:absolute;left:50%;top:0;display:block;font-style:normal;will-change:transform;transform:translate(-50%,0)}.cof .cof-d>em>u{display:block;height:1.1em;text-align:center;text-decoration:none}'
+    + '.cof-p{margin:24px 0 0;padding:16px 0;width:100%;border-block:1px solid #e6e7ea;display:flex;align-items:center;gap:10px;font-size:15px;line-height:1.1;color:#5c5f66}.cof-s{position:relative;color:#6b6e75;font-size:17px;letter-spacing:-.02em}.cof-s::after{content:"";position:absolute;left:-2px;right:-2px;top:50%;height:1.5px;background:#121417;transform-origin:0 50%;transform:scaleX(var(--k,1))}.cof-p strong{font-size:30px;font-weight:600;letter-spacing:-.045em;color:#121417;margin-left:auto;white-space:nowrap}'
+    + '.cof-b{display:flex;align-items:center;justify-content:center;width:100%;height:52px;margin-top:24px;border-radius:12px;background:#121417;color:#fff!important;font-size:16px;font-weight:600;letter-spacing:-.01em;text-decoration:none;transition:background-color .15s,scale .14s cubic-bezier(.23,1,.32,1)}.cof-b:hover{background:#2a2d33}.cof-b:active{scale:.975}'
+    + '.cof-n{margin:14px 0 0;font-size:13px;line-height:1.45;color:#5c5f66}.cof-x{position:absolute;z-index:5;top:12px;right:12px;display:grid;place-items:center;width:44px;height:44px;padding:0;border:0;border-radius:12px;background:#fff;color:#121417;cursor:pointer;transition:background-color .15s,scale .14s cubic-bezier(.23,1,.32,1)}.cof-x:hover{background:#eceef0}.cof-x:active{scale:.94}'
+    + '.cof-v{position:relative;overflow:hidden;background:#cfe0f3}.cof-c,.cof-i{position:absolute;inset:0;will-change:transform}.cof-c{overflow:hidden}.cof-c img{position:absolute;display:block;will-change:transform}.cof-l{position:absolute;left:28px;top:24px;margin:0;font-size:14px;line-height:20px;font-weight:600;letter-spacing:-.01em;color:#121417}.cof-l small{display:block;font-size:13px;font-weight:400;color:#43474e}'
+    + '.cof-w{left:28px;top:92px;width:700px;height:auto;border-radius:12px;box-shadow:0 0 0 1px rgb(18 20 23/.14),0 24px 48px -20px rgb(18 20 23/.4)}.cof-m{right:32px;top:196px;width:156px;height:auto;border-radius:24px;box-shadow:0 0 0 5px #121417,0 24px 40px -12px rgb(18 20 23/.5)}.cof-h{display:none}'
+    + '@media(max-width:880px) and (min-width:761px){.cof-g{grid-template-columns:360px 1fr}.cof-t{padding:32px}.cof h2 b{font-size:84px}}'
+    + '@media(max-width:760px){.cof{width:100%;margin:auto 0 0;border-radius:22px 22px 0 0}.cof-g{display:flex;flex-direction:column-reverse;min-height:0}.cof-v{height:196px;flex:none;touch-action:none}.cof-h{display:block;position:absolute;z-index:4;left:50%;top:8px;width:40px;height:5px;margin-left:-20px;border-radius:3px;background:rgb(18 20 23/.32)}.cof-l{left:20px;top:24px}.cof-w{left:20px;top:80px;width:min(74vw,420px);border-radius:9px}.cof-m{right:24px;top:72px;width:96px;border-radius:15px;box-shadow:0 0 0 3px #121417,0 16px 28px -8px rgb(18 20 23/.5)}'
+    + '.cof-t{padding:22px 20px calc(18px + env(safe-area-inset-bottom))}.cof h2{font-size:18px}.cof h2 b{font-size:80px;margin:0 0 10px -4px}.cof-p{margin-top:16px;padding:12px 0}.cof-b{margin-top:16px;height:54px;font-size:17px}}@media(max-width:760px) and (max-height:600px){.cof-v{height:64px}.cof-c{display:none}}@media(min-width:761px) and (max-height:500px){.cof{overflow-y:auto}.cof-g{min-height:0}.cof-t{padding:18px 28px}.cof h2 b{font-size:60px;margin-bottom:6px}.cof h2{font-size:16px}.cof-p{margin-top:10px;padding:8px 0}.cof-b{margin-top:12px;height:46px}.cof-n{margin-top:8px}}';
+
+  // A digit that rolls. It keeps the width of the number it lands on, so nothing shifts when it stops.
+  function digit(n, from) { var c = "<u>&nbsp;</u>", v = from; for (;;) { c += "<u>" + v + "</u>"; if (v === n) break; v = (v + 1) % 10; } return '<span class="cof-d" style="display:inline-block"><i>' + n + '</i><em>' + c + "</em></span>"; }
 
   function build() {
     var st = document.createElement("style"); st.textContent = CSS; document.head.appendChild(st);
-    d = document.createElement("dialog"); d.className = "cof"; d.tabIndex = -1; d.setAttribute("aria-labelledby", "cof-h");
-    d.innerHTML = '<button class="cof-x" type="button" aria-label="Close"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M3.5 3.5l9 9M12.5 3.5l-9 9"/></svg></button>'
-      + '<div class="cof-g"><div class="cof-t"><h2 id="cof-h"><b>25% off</b>your new website, if you book a call by December 31.</h2>'
-      + '<p class="cof-p">Sites from <s>$1,000</s> <strong>$750</strong></p>'
-      + '<a class="cof-b" data-track="Book: holiday offer" href="/book?offer=holiday25">Book your free consultation</a>'
-      + '<p class="cof-n">15 minutes with Sam. No obligation. The 25% comes off the one-time setup price. Monthly plans stay the same.</p></div>'
-      + '<div class="cof-v" aria-hidden="true"><img class="cof-w" src="/media/sites/pg-home.webp" alt=""><img class="cof-m" src="/media/sites/rdp-hero.webp" alt=""></div></div>';
+    d = document.createElement("dialog"); d.className = "cof"; d.tabIndex = -1; d.setAttribute("aria-label", "25% off your new website if you book a call by December 31");
+    d.innerHTML = '<button class="cof-x" type="button" aria-label="Close"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M3.5 3.5l9 9M12.5 3.5l-9 9"/></svg></button>'
+      + '<div class="cof-g"><div class="cof-t"><h2><b role="img" aria-label="25% off">' + digit(2, 0) + digit(5, 2) + '% off</b><span class="cof-r">your new website, if you<br>book a call by December 31.</span></h2>'
+      + '<p class="cof-p cof-r">Sites from <s class="cof-s" style="text-decoration:none">$1,000</s><strong role="img" aria-label="$750"><span class="cof-y" style="display:inline-block">$</span>' + digit(7, 7) + digit(5, 5) + digit(0, 0) + '</strong></p>'
+      + '<a class="cof-b cof-r" data-track="Book: holiday offer" href="/book?offer=holiday25">Book your free consultation</a>'
+      + '<p class="cof-n cof-r">15 minutes with Sam. No obligation. The 25% comes off the one-time setup price. Monthly plans stay the same.</p></div>'
+      + '<div class="cof-v" aria-hidden="true"><i class="cof-h"></i>' + SITES.map(function (x) {
+        return '<div class="cof-c"><div class="cof-i" style="background:' + x[2] + '"><p class="cof-l">' + x[1] + '<small>Design concept</small></p><img class="cof-w" src="/media/offer/' + x[0] + '-w.webp" width="1240" height="741" alt=""><img class="cof-m" src="/media/offer/' + x[0] + '-p.webp" width="400" height="860" alt=""></div></div>';
+      }).join("") + "</div></div>";
     document.body.appendChild(d);
-    d.addEventListener("click", function (e) { if (e.target === d || e.target.closest(".cof-x")) d.close(); });
+    d.addEventListener("click", function (e) { if (e.target === d || e.target.closest(".cof-x")) hide(); });
+    d.addEventListener("cancel", function (e) { if (!closing) { e.preventDefault(); hide(); } });
     d.addEventListener("close", function () { document.documentElement.style.overflow = ""; set({ closed: Date.now() }); });
+    drag();
   }
+
+  // Every move is on one timeline: the sheet arrives, the numbers roll, the old price is crossed out, then the sites pass through once and rest.
+  function play() {
+    var q = function (c) { return [].slice.call(d.querySelectorAll(c)); }, go = function (el, k, ms, at, ease) { return el.animate(k, { duration: ms, delay: at, easing: ease || OUT, fill: "both" }); };
+    if (CALM) { q(".cof-d>em").forEach(function (e) { e.style.transform = "translate(-50%," + -1.1 * (e.children.length - 1) + "em)"; }); q(".cof-c").forEach(function (c, i) { if (i) c.style.display = "none"; }); return; }
+    if (PHONE.matches) go(d, [{ transform: "translateY(100%)" }, { transform: "none" }], 520, 0, GLIDE);
+    else go(d, [{ opacity: 0, transform: "translateY(20px) scale(.97)" }, { opacity: 1, transform: "none" }], 420, 0);
+    q(".cof-d>em").forEach(function (e, i) { go(e, [{ transform: "translate(-50%,0)" }, { transform: "translate(-50%," + -1.1 * (e.children.length - 1) + "em)" }], i < 2 ? 900 + i * 140 : 620, i < 2 ? 120 : 980 + (i - 2) * 70, GLIDE); });
+    go(d.querySelector(".cof-y"), [{ opacity: 0, transform: "translateY(10px)" }, { opacity: 1, transform: "none" }], 420, 940);
+    q(".cof-r").forEach(function (e, i) { go(e, [{ opacity: 0, transform: "translateY(14px)" }, { opacity: 1, transform: "none" }], 460, 160 + i * 50); });
+    var line = document.createElement("style"); line.textContent = "@keyframes cof-k{from{transform:scaleX(0)}}.cof-s::after{animation:cof-k .42s " + GLIDE + " .72s both}"; d.appendChild(line);
+    var step = 2700, first = 240;
+    q(".cof-c").forEach(function (c, i, all) {
+      var at = i ? first + i * step : first, w = c.querySelector(".cof-w"), m = c.querySelector(".cof-m"), l = c.querySelector(".cof-l");
+      if (i) {
+        go(c, [{ transform: "translateY(100%)" }, { transform: "none" }], 900, at, GLIDE);
+        go(all[i - 1].firstChild, [{ transform: "none" }, { transform: "translateY(-32%)" }], 900, at, GLIDE);
+      } else go(l, [{ opacity: 0 }, { opacity: 1 }], 400, at);
+      go(w, [{ transform: "translateY(" + (i ? 90 : 160) + "px)" }, { transform: "none" }], 1050, at, GLIDE);
+      go(m, [{ transform: "translateY(" + (i ? 200 : 300) + "px)" }, { transform: "none" }], 1200, at + 70, GLIDE);
+    });
+  }
+
+  function hide(y, v) {
+    if (closing) return; closing = true; d.classList.add("out");
+    if (CALM) return d.close();
+    var a = PHONE.matches ? d.animate([{ transform: "translateY(" + (y || 0) + "px)" }, { transform: "translateY(100%)" }], { duration: v > .8 ? 180 : 260, easing: GLIDE, fill: "forwards" })
+      : d.animate([{ opacity: 1, transform: "none" }, { opacity: 0, transform: "translateY(8px) scale(.985)" }], { duration: 180, easing: "ease-out", fill: "forwards" });
+    a.onfinish = function () { d.close(); };
+  }
+
+  // Phones: pull the sheet down to close it. It follows the finger and lets go with the speed it had.
+  function drag() {
+    var v = d.querySelector(".cof-v"), y0 = 0, y = 0, t = 0, vel = 0, on = false;
+    v.addEventListener("pointerdown", function (e) { if (!PHONE.matches || closing) return; on = true; y0 = e.clientY; y = vel = 0; t = e.timeStamp; v.setPointerCapture(e.pointerId); d.getAnimations().forEach(function (a) { a.finish(); a.cancel(); }); });
+    v.addEventListener("pointermove", function (e) { if (!on) return; var n = e.clientY - y0; n = n < 0 ? 0 : n; vel = (n - y) / Math.max(1, e.timeStamp - t); t = e.timeStamp; y = n; d.style.transform = "translateY(" + y + "px)"; });
+    var end = function () { if (!on) return; on = false; if (y > 110 || vel > .5) return hide(y, vel); if (y) d.animate([{ transform: "translateY(" + y + "px)" }, { transform: "none" }], { duration: 320, easing: GLIDE }); d.style.transform = ""; };
+    v.addEventListener("pointerup", end); v.addEventListener("pointercancel", end);
+  }
+
   function busy() { var a = document.activeElement; return document.hidden || document.fullscreenElement || document.querySelector("dialog[open]") || (a && /^(INPUT|TEXTAREA|SELECT|IFRAME)$/.test(a.tagName)); }
   function show() {
     if (shown || busy() || (!force && get().booked)) return;
-    shown = true; build(); document.documentElement.style.overflow = "hidden"; d.showModal(); d.focus({ preventScroll: true }); track("Holiday offer: shown"); stop();
+    shown = true; stop(); build();
+    // Wait for the first picture so nothing pops in late, but never longer than 1.2 seconds.
+    var ready = [].slice.call(d.querySelectorAll(".cof-c:nth-of-type(1) img")).map(function (i) { return i.decode ? i.decode().catch(function () {}) : 0; }), done = false;
+    var open = function () { if (done) return; done = true; if (busy()) { d.remove(); return; } document.documentElement.style.overflow = "hidden"; d.showModal(); d.focus({ preventScroll: true }); play(); track("Holiday offer: shown"); };
+    Promise.all(ready).then(open); setTimeout(open, 1200);
   }
   var tick = setInterval(function () {
     var sec = (Date.now() - t0) / 1000, far = scrollY / Math.max(1, document.documentElement.scrollHeight - innerHeight);
