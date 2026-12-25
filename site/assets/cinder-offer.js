@@ -24,10 +24,11 @@
     + '.cof-b{display:flex;align-items:center;justify-content:center;width:100%;height:52px;margin-top:24px;border-radius:12px;background:#121417;color:#fff!important;font-size:16px;font-weight:600;letter-spacing:-.01em;text-decoration:none;transition:background-color .15s,scale .14s cubic-bezier(.23,1,.32,1)}.cof-b:hover{background:#2a2d33}.cof-b:active{scale:.975}'
     + '.cof-n{margin:14px 0 0;font-size:13px;line-height:1.45;color:#5c5f66}.cof-x{position:absolute;z-index:5;top:12px;right:12px;display:grid;place-items:center;width:44px;height:44px;padding:0;border:0;border-radius:12px;background:#fff;color:#121417;cursor:pointer;transition:background-color .15s,scale .14s cubic-bezier(.23,1,.32,1)}.cof-x:hover{background:#eceef0}.cof-x:active{scale:.94}'
     + '.cof-v{position:relative;overflow:hidden;background:#cfe0f3}.cof-c,.cof-i{position:absolute;inset:0;will-change:transform}.cof-c{overflow:hidden}.cof-c img{position:absolute;display:block;will-change:transform}.cof-l{position:absolute;left:28px;top:24px;margin:0;font-size:14px;line-height:20px;font-weight:600;letter-spacing:-.01em;color:#121417}.cof-l small{display:block;font-size:13px;font-weight:400;color:#43474e}'
-    + '.cof-w{left:28px;top:92px;width:700px;height:auto;border-radius:12px;box-shadow:0 0 0 1px rgb(18 20 23/.14),0 24px 48px -20px rgb(18 20 23/.4)}.cof-m{right:32px;top:196px;width:156px;height:auto;border-radius:24px;box-shadow:0 0 0 5px #121417,0 24px 40px -12px rgb(18 20 23/.5)}.cof-h{display:none}'
+    + '.cof-w{left:28px;top:92px;width:700px;height:auto;border-radius:12px;box-shadow:0 0 0 1px rgb(18 20 23/.14),0 24px 48px -20px rgb(18 20 23/.4)}.cof-m{right:32px;top:196px;width:156px;height:auto;border-radius:24px;box-shadow:0 0 0 5px #121417,0 24px 40px -12px rgb(18 20 23/.5)}'
     + '@media(max-width:880px) and (min-width:761px){.cof-g{grid-template-columns:360px 1fr}.cof-t{padding:32px}.cof h2 b{font-size:84px}}'
-    + '@media(max-width:760px){.cof{width:100%;margin:auto 0 0;border-radius:22px 22px 0 0}.cof-g{display:flex;flex-direction:column-reverse;min-height:0}.cof-v{height:196px;flex:none;touch-action:none}.cof-h{display:block;position:absolute;z-index:4;left:50%;top:8px;width:40px;height:5px;margin-left:-20px;border-radius:3px;background:rgb(18 20 23/.32)}.cof-l{left:20px;top:24px}.cof-w{left:20px;top:80px;width:min(74vw,420px);border-radius:9px}.cof-m{right:24px;top:72px;width:96px;border-radius:15px;box-shadow:0 0 0 3px #121417,0 16px 28px -8px rgb(18 20 23/.5)}'
-    + '.cof-t{padding:22px 20px calc(18px + env(safe-area-inset-bottom))}.cof h2{font-size:18px}.cof h2 b{font-size:80px;margin:0 0 10px -4px}.cof-p{margin-top:16px;padding:12px 0}.cof-b{margin-top:16px;height:54px;font-size:17px}}@media(max-width:760px) and (max-height:600px){.cof-v{height:64px}.cof-c{display:none}}@media(min-width:761px) and (max-height:500px){.cof{overflow-y:auto}.cof-g{min-height:0}.cof-t{padding:18px 28px}.cof h2 b{font-size:60px;margin-bottom:6px}.cof h2{font-size:16px}.cof-p{margin-top:10px;padding:8px 0}.cof-b{margin-top:12px;height:46px}.cof-n{margin-top:8px}}';
+    + '@media(max-width:760px){.cof{width:calc(100% - 20px);max-width:440px;margin:auto auto calc(10px + env(safe-area-inset-bottom));border-radius:28px;box-shadow:0 24px 60px -12px rgb(18 20 23/.45)}.cof-g{display:flex;flex-direction:column-reverse;min-height:0}.cof-v{aspect-ratio:1240/704;height:auto;flex:none;touch-action:none;background:#eceef0}.cof-v::after{content:"";position:absolute;inset:auto 0 0;z-index:3;height:1px;background:rgb(18 20 23/.1)}.cof-w{left:0;top:0;width:100%;height:100%;object-fit:cover;object-position:50% 0;border-radius:0;box-shadow:none}[src*="/li-"].cof-w{object-position:50% 100%}.cof-l{display:none}'
+    + '.cof-x{top:calc(min(100vw - 20px,440px)*.5677 + 14px);right:14px;border-radius:50%;background:none}.cof-x:hover{background:none}.cof-x::before{content:"";position:absolute;inset:4px;border-radius:50%;background:#eff0f2}.cof-x svg{position:relative;width:14px;height:14px}'
+    + '.cof-t{padding:20px 22px 20px;align-items:stretch}.cof h2{font-size:18px;line-height:1.35}.cof h2 b{font-size:min(80px,21vw);margin:0 0 8px -5px}.cof-p{margin-top:16px;padding:0;border:0;justify-content:flex-start;gap:8px;font-size:17px}.cof-s{font-size:17px}.cof-p strong{margin-left:0;font-size:24px}.cof-b{margin-top:18px;height:56px;border-radius:16px;font-size:17px}.cof-n{margin-top:14px;font-size:13px;text-align:center;text-wrap:balance}}@media(max-width:760px) and (max-height:600px){.cof-v{display:none}.cof-x{top:14px}.cof-t{padding-top:22px}}@media(min-width:761px) and (max-height:500px){.cof{overflow-y:auto}.cof-g{min-height:0}.cof-t{padding:18px 28px}.cof h2 b{font-size:60px;margin-bottom:6px}.cof h2{font-size:16px}.cof-p{margin-top:10px;padding:8px 0}.cof-b{margin-top:12px;height:46px}.cof-n{margin-top:8px}}';
 
   // A digit that rolls. It keeps the width of the number it lands on, so nothing shifts when it stops.
   function digit(n, from) { var c = "<u>&nbsp;</u>", v = from; for (;;) { c += "<u>" + v + "</u>"; if (v === n) break; v = (v + 1) % 10; } return '<span class="cof-d" style="display:inline-block"><i>' + n + '</i><em>' + c + "</em></span>"; }
@@ -39,9 +40,9 @@
       + '<div class="cof-g"><div class="cof-t"><h2><b role="img" aria-label="25% off">' + digit(2, 0) + digit(5, 2) + '% off</b><span class="cof-r">your new website, if you<br>book a call by December 31.</span></h2>'
       + '<p class="cof-p cof-r">Sites from <s class="cof-s" style="text-decoration:none">$1,000</s><strong role="img" aria-label="$750"><span class="cof-y" style="display:inline-block">$</span>' + digit(7, 7) + digit(5, 5) + digit(0, 0) + '</strong></p>'
       + '<a class="cof-b cof-r" data-track="Book: holiday offer" href="/book?offer=holiday25">Book your free consultation</a>'
-      + '<p class="cof-n cof-r">15 minutes with Sam. No obligation. The 25% comes off the one-time setup price. Monthly plans stay the same.</p></div>'
-      + '<div class="cof-v" aria-hidden="true"><i class="cof-h"></i>' + SITES.map(function (x) {
-        return '<div class="cof-c"><div class="cof-i" style="background:' + x[2] + '"><p class="cof-l">' + x[1] + '<small>Design concept</small></p><img class="cof-w" src="/media/offer/' + x[0] + '-w.webp" width="1240" height="741" alt=""><img class="cof-m" src="/media/offer/' + x[0] + '-p.webp" width="400" height="860" alt=""></div></div>';
+      + '<p class="cof-n cof-r">' + (PHONE.matches ? "15 minutes with Sam. 25% comes off the one-time setup price. Monthly plans stay the same. Sites shown are design concepts." : "15 minutes with Sam. No obligation. The 25% comes off the one-time setup price. Monthly plans stay the same.") + '</p></div>'
+      + '<div class="cof-v" aria-hidden="true">' + SITES.map(function (x) {
+        return '<div class="cof-c"><div class="cof-i" style="background:' + x[2] + '"><p class="cof-l">' + x[1] + '<small>Design concept</small></p><img class="cof-w" src="/media/offer/' + x[0] + '-w.webp" width="1240" height="741" alt="">' + (PHONE.matches ? "" : '<img class="cof-m" src="/media/offer/' + x[0] + '-p.webp" width="400" height="860" alt="">') + "</div></div>";
       }).join("") + "</div></div>";
     document.body.appendChild(d);
     d.addEventListener("click", function (e) { if (e.target === d || e.target.closest(".cof-x")) hide(); });
@@ -54,7 +55,7 @@
   function play() {
     var q = function (c) { return [].slice.call(d.querySelectorAll(c)); }, go = function (el, k, ms, at, ease) { return el.animate(k, { duration: ms, delay: at, easing: ease || OUT, fill: "both" }); };
     if (CALM) { q(".cof-d>em").forEach(function (e) { e.style.transform = "translate(-50%," + -1.1 * (e.children.length - 1) + "em)"; }); q(".cof-c").forEach(function (c, i) { if (i) c.style.display = "none"; }); return; }
-    if (PHONE.matches) go(d, [{ transform: "translateY(100%)" }, { transform: "none" }], 520, 0, GLIDE);
+    if (PHONE.matches) go(d, [{ transform: "translateY(calc(100% + 40px))" }, { transform: "none" }], 560, 0, GLIDE);
     else go(d, [{ opacity: 0, transform: "translateY(20px) scale(.97)" }, { opacity: 1, transform: "none" }], 420, 0);
     q(".cof-d>em").forEach(function (e, i) { go(e, [{ transform: "translate(-50%,0)" }, { transform: "translate(-50%," + -1.1 * (e.children.length - 1) + "em)" }], i < 2 ? 900 + i * 140 : 620, i < 2 ? 120 : 980 + (i - 2) * 70, GLIDE); });
     go(d.querySelector(".cof-y"), [{ opacity: 0, transform: "translateY(10px)" }, { opacity: 1, transform: "none" }], 420, 940);
@@ -63,6 +64,11 @@
     var step = 2700, first = 240;
     q(".cof-c").forEach(function (c, i, all) {
       var at = i ? first + i * step : first, w = c.querySelector(".cof-w"), m = c.querySelector(".cof-m"), l = c.querySelector(".cof-l");
+      if (PHONE.matches) { // one picture at a time, passing sideways
+        if (!i) return void go(w, [{ transform: "scale(1.08)" }, { transform: "none" }], 1100, 80, GLIDE);
+        go(c, [{ transform: "translateX(100%)" }, { transform: "none" }], 800, at, GLIDE);
+        return void go(all[i - 1].firstChild, [{ transform: "none" }, { transform: "translateX(-28%)" }], 800, at, GLIDE);
+      }
       if (i) {
         go(c, [{ transform: "translateY(100%)" }, { transform: "none" }], 900, at, GLIDE);
         go(all[i - 1].firstChild, [{ transform: "none" }, { transform: "translateY(-32%)" }], 900, at, GLIDE);
@@ -75,7 +81,7 @@
   function hide(y, v) {
     if (closing) return; closing = true; d.classList.add("out");
     if (CALM) return d.close();
-    var a = PHONE.matches ? d.animate([{ transform: "translateY(" + (y || 0) + "px)" }, { transform: "translateY(100%)" }], { duration: v > .8 ? 180 : 260, easing: GLIDE, fill: "forwards" })
+    var a = PHONE.matches ? d.animate([{ transform: "translateY(" + (y || 0) + "px)" }, { transform: "translateY(calc(100% + 40px))" }], { duration: v > .8 ? 180 : 260, easing: GLIDE, fill: "forwards" })
       : d.animate([{ opacity: 1, transform: "none" }, { opacity: 0, transform: "translateY(8px) scale(.985)" }], { duration: 180, easing: "ease-out", fill: "forwards" });
     a.onfinish = function () { d.close(); };
   }
