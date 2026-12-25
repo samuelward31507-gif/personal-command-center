@@ -3,7 +3,7 @@ import { getAllowedSession } from "@/lib/auth/server";
 import { after } from "next/server";
 import { isUuid } from "@/lib/agent-api";
 import { wakeGrok } from "@/lib/agent-ping";
-import { decide, getThread, listThreads, start, write } from "@/lib/bots-db";
+import { decide, getThread, isStopped, listThreads, start, write } from "@/lib/bots-db";
 import { dealFromChat, finish, takeBack, unfinish } from "@/lib/deal-from-chat";
 import { loadWorkspace } from "@/lib/workspace-data";
 
@@ -25,7 +25,9 @@ async function detail(sql: Q, o: string, key: string) {
         (SELECT max(l.viewed_at) FROM public.website_lead_links l WHERE l.owner_id = w.owner_id AND l.lead_id = w.id) AS viewed_at
       FROM public.website_leads w WHERE w.owner_id = ${o} AND w.contact_id = ${key}::uuid ORDER BY w.updated_at DESC LIMIT 1` : [],
     isUuid(key) ? sql`SELECT id, company, first_name, last_name, phone, email, website, location FROM public.contacts WHERE owner_id = ${o} AND id = ${key}::uuid` : []]);
-  return { ...t, lead: (leads as unknown[])[0] ?? null, contact: (contacts as unknown[])[0] ?? null };
+  // Asked fresh every time, so the screen and the send check can never disagree about who said stop.
+  const last = [...t.events, ...t.messages].at(-1), stopped = await isStopped(sql, o, { personKey: String(last?.person_key ?? key), contactId: isUuid(key) ? key : null, email: String(last?.person_key ?? "").startsWith("e:") ? String(last?.person_key).slice(2) : "", business: String(last?.business ?? "") });
+  return { ...t, stopped, lead: (leads as unknown[])[0] ?? null, contact: (contacts as unknown[])[0] ?? null };
 }
 
 /** GET: the list (?tab, ?q), one conversation (?key), or everyone Sam goes through in one go (?go=1): the people waiting plus every open deal. */

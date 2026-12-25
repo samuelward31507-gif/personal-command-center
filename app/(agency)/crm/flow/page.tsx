@@ -4,7 +4,7 @@ import Link from "next/link";
 import { gsap, nameTint, paint, rise, useEnter } from "../motion";
 
 type Touch = { k: "C" | "E"; at: string; label: string };
-type Lead = { id: string; company: string; location: string; niche: string; phone: string; email: string; grade: string; kind: "linkedin" | "warm" | "cold"; hiring: string; angle: string;
+type Lead = { plan?: boolean; id: string; company: string; location: string; niche: string; phone: string; email: string; grade: string; kind: "linkedin" | "warm" | "cold"; hiring: string; angle: string;
   stage: "new" | "sequence" | "call" | "replied" | "booked" | "done"; touches: Touch[]; next: { label: string; at: string | null; who: "you" | "auto" | null } };
 type Stage = Lead["stage"] | "all";
 
@@ -21,13 +21,14 @@ const day = (iso: string | null) => {
   return diff === 0 ? "today" : diff === 1 ? "tomorrow" : diff < 0 ? `${-diff} day${diff === -1 ? "" : "s"} late` : d.toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" });
 };
 const short = (iso: string) => new Date(iso).toLocaleDateString("en-US", { month: "short", day: "numeric" });
-const lastTouch = (l: Lead) => { const t = l.touches[l.touches.length - 1]; return t ? `${t.k === "C" ? t.label.charAt(0).toUpperCase() + t.label.slice(1) : t.label} · ${short(t.at)}` : "Never"; };
+const lastTouch = (l: Lead) => { const t = l.touches[l.touches.length - 1]; return t ? `${t.k === "C" ? t.label.charAt(0).toUpperCase() + t.label.slice(1) : t.label} · ${short(t.at)}` : l.stage === "replied" ? "They wrote first" : "Never"; };
 
 function seq(l: Lead) {
   const done = l.touches.slice(-7);
   let c = done.filter(t => t.k === "C").length, e = done.filter(t => t.k === "E").length;
   const rest: ("C" | "E")[] = [];
   for (const k of PLAN) { if (k === "C") { if (c > 0) c--; else rest.push("C"); } else { if (e > 0) e--; else rest.push("E"); } }
+  if (l.plan === false) return done.map(() => "d"); // the bots have these, so there's no call plan to draw
   const open = l.stage === "sequence" || l.stage === "call" || l.stage === "new";
   return [...done.map(() => "d"), ...rest.slice(0, Math.max(0, 7 - done.length)).map((_, i) => (open && i === 0 ? "n" : "t"))];
 }
@@ -66,7 +67,7 @@ export default function CompaniesPage() {
   useEnter(side, el => { gsap.fromTo(el, { clipPath: "inset(0 0 0 100%)" }, { clipPath: "inset(0 0 0 0%)", duration: 0.6, ease: "wipe" }); rise(el.querySelector("h2"), { delay: 0.2, stagger: 0.02 }, "chars"); }, [pick?.id]);
   const head = !ready ? "" : stage === "call" ? n("call") ? `${n("call")} to call today` : "Nobody to call" : stage === "all" ? `${n("all").toLocaleString("en-US")} companies` : `${n(stage).toLocaleString("en-US")} ${STAGE[stage].label.toLowerCase()}`;
   return <div className={"fw" + (pick ? " has-pick" : "")} role="region" aria-label="Companies" ref={root}>
-    {!pick && <div className="cs-side"><Link href="/crm">Everyone</Link><Link href="/crm/mailbox">Email drafts</Link><Link href="/crm/leads">Find leads</Link><Link className="is-main" href="/crm/call">Start calling</Link></div>}
+    {!pick && <div className="cs-side"><Link href="/crm/leads">Find leads</Link><Link href="/crm">Everyone</Link><Link href="/crm/mailbox">Email drafts</Link><Link className="is-main" href="/crm/call">Start calling</Link></div>}
     <header><h1 className="dx">{head}</h1>
       <nav aria-label="Stage">{VIEWS.map(([k, l]) => <button key={k} type="button" aria-pressed={stage === k} onClick={() => pickStage(k)}>{l.replace(" companies", "")}{n(k) > 0 && <sup>{n(k).toLocaleString("en-US")}</sup>}</button>)}</nav>
       <div className="fw-tools"><input type="search" placeholder="Search companies" value={q} onChange={e => setQ(e.target.value)} aria-label="Search companies" />

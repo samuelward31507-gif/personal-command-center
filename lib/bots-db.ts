@@ -1,5 +1,6 @@
 // Database side of the bot desk. Every function takes the sql handle, so tests can run them on a local Postgres.
 import { holdFor, isSelling, nameKey, paused } from "@/lib/holds";
+import { plainNote, plainTitle } from "@/lib/plain-note";
 import { JOBS, modeOf, copyProblem, type BotEvent, type BotMessage, type Mode, handleOf, personKey } from "@/lib/bots";
 
 const CHANNEL_NAME: Record<string, string> = { email: "email", instagram: "Instagram", facebook: "Facebook", facebook_group: "Facebook group", tiktok: "TikTok", linkedin: "LinkedIn", text: "text", other: "outreach" };
@@ -223,15 +224,19 @@ export async function listThreads(sql: Sql, owner: string, tab: "needs" | "waiti
       UNION ALL
       SELECT coalesce(contact_id::text, person_key), contact_id, business, person_key, channel, 'draft', body, created_at, NULL, CASE WHEN status = 'sending' AND claimed_at < now() - interval '1 hour' THEN 'stuck' ELSE status END, job
         FROM public.bot_messages WHERE owner_id = ${owner} AND status IN ('waiting', 'approved', 'sending')
-    ), g AS (
+    ), g0 AS (
       SELECT k, max(contact_id::text) AS contact_id, max(at) AS at, (array_agg(body ORDER BY at DESC) FILTER (WHERE kind <> 'draft'))[1] AS body, (array_agg(kind ORDER BY at DESC) FILTER (WHERE kind <> 'draft'))[1] AS last_kind,
         (array_agg(body ORDER BY at DESC))[1] AS any_body, (array_agg(channel ORDER BY at DESC))[1] AS channel, (array_agg(business ORDER BY at DESC) FILTER (WHERE business <> ''))[1] AS business, (array_agg(person_key ORDER BY at DESC))[1] AS person_key,
         (array_agg(body ORDER BY at DESC) FILTER (WHERE kind = 'reply'))[1] AS said, bool_or(kind = 'reply') AS replied, coalesce(bool_or(kind = 'stop'), false) AS stopped, coalesce(bool_or(status = 'waiting'), false) AS draft, coalesce(bool_or(status = 'stuck'), false) AS stuck,
         coalesce(max(at) FILTER (WHERE kind = 'reply' AND handled_at IS NULL) > coalesce(max(at) FILTER (WHERE kind = 'sent'), '-infinity'), false)
           AND NOT coalesce(bool_or(status IN ('approved', 'sending')), false) AS unanswered
       FROM items GROUP BY k
+    ), g AS (
+      -- A stop holds however it was recorded: in a conversation, or on the do-not-contact list.
+      SELECT g0.k, g0.contact_id, g0.at, g0.body, g0.last_kind, g0.any_body, g0.channel, g0.business, g0.person_key, g0.said, g0.replied, g0.draft, g0.stuck, g0.unanswered,
+        (g0.stopped OR EXISTS (SELECT 1 FROM public.contact_suppressions s WHERE s.owner_id = ${owner} AND s.contact_id::text = g0.contact_id)) AS stopped FROM g0
     ), t AS (
-      SELECT g.*, (draft OR stuck OR (unanswered AND NOT stopped)) AS needs, coalesce(nullif(g.business, ''), nullif(c.company, ''), nullif(trim(concat_ws(' ', c.first_name, c.last_name)), ''), regexp_replace(g.person_key, '^[a-z_]+:', '')) AS name,
+      SELECT g.*, ((draft OR stuck OR unanswered) AND NOT g.stopped) AS needs, coalesce(nullif(g.business, ''), nullif(c.company, ''), nullif(trim(concat_ws(' ', c.first_name, c.last_name)), ''), regexp_replace(g.person_key, '^[a-z_]+:', '')) AS name,
         (SELECT w.stage FROM public.website_leads w WHERE w.owner_id = ${owner} AND w.contact_id::text = g.contact_id ORDER BY w.updated_at DESC LIMIT 1) AS stage
       FROM g LEFT JOIN public.contacts c ON c.id::text = g.contact_id AND c.owner_id = ${owner}
     )
@@ -252,6 +257,7 @@ export async function markHandled(sql: Sql, owner: string, key: string) {
   await sql`UPDATE public.bot_events SET handled_at = now() WHERE owner_id = ${owner} AND kind = 'reply' AND handled_at IS NULL AND coalesce(contact_id::text, person_key) = ${key}`;
 }
 
+const plain = (r: Row): Row => ({ ...r, title: plainTitle(String(r.title ?? "")), note: r.note ? plainNote(String(r.note)) : "" });
 /** One day, mark by mark: everything that went out or came in, and every report a bot made. Mountain time. */
 export async function botDay(sql: Sql, owner: string, day: string) {
   const [marks, runs] = await Promise.all([
@@ -260,7 +266,7 @@ export async function botDay(sql: Sql, owner: string, day: string) {
     sql`SELECT regexp_replace(agent_name, '^Grok:\\s*', '') AS bot, status, task_title AS title, summary AS note, created_at AS at, (extract(epoch FROM (created_at AT TIME ZONE 'America/Denver') - ${day}::date) / 60)::int AS min FROM public.agent_runs
       WHERE owner_id = ${owner} AND agent_name LIKE 'Grok:%' AND (created_at AT TIME ZONE 'America/Denver')::date = ${day}::date ORDER BY created_at LIMIT 200`,
   ]);
-  return { marks: rows(marks), runs: rows(runs) };
+  return { marks: rows(marks), runs: rows(runs).map(plain) };
 }
 
 /** The numbers and feed on the Bots page, for the last seven days in Sam's time zone. */
@@ -275,5 +281,5 @@ export async function botStats(sql: Sql, owner: string) {
       UNION ALL SELECT * FROM (SELECT status, regexp_replace(agent_name, '^Grok:\\s*', ''), task_title, summary, created_at FROM public.agent_runs WHERE owner_id = ${owner} AND agent_name LIKE 'Grok:%' ORDER BY created_at DESC LIMIT 12) r ORDER BY at DESC LIMIT 14`,
     getHealth(sql, owner),
   ]);
-  return { days: rows(days), accounts: rows(accounts), feed: rows(feed), health };
+  return { days: rows(days), accounts: rows(accounts), feed: rows(feed).map(plain), health };
 }

@@ -9,6 +9,7 @@ import { cleanLink, moveProblem } from "@/lib/mockups";
 import { Flip, gsap, still } from "../motion";
 import { Film, I, PLACE_NAME, placeIcon, Ring, Split, stageName, Th, useRows } from "../pro";
 import { Paid } from "../paid";
+import { NewDeal } from "./new-deal";
 import { MockupViewer, useMockups, type Mockup } from "./mockup-cards";
 
 export const COLS = [["booked", "Wants a mockup"], ["in_progress", "In design"], ["sent", "Mockup sent"], ["approved", "Said yes"], ["paid", "Paid"]] as const;
@@ -21,7 +22,7 @@ export const age = (iso?: string) => { const d = iso ? Math.max(0, Math.floor((D
 export const NEXT: Record<string, string> = { booked: "Collect photos and info", in_progress: "Finish the homepage", sent: "Ask what they think", approved: "Get the agreement signed", paid: "Launch it", live: "Keep it running" };
 
 export function WebsiteBoard({ onAutomations }: { onAutomations: () => void }) {
-  const router = useRouter(), mw = useMockups(m => m.stage !== "lost"), [open, setOpen] = useState<string | null>(null), [mode, setMode] = useState<"board" | "table">("board"), [edit, setEdit] = useState<string | null>(null), [pay, setPay] = useState<Mockup | null>(null), [won, setWon] = useState<{ name: string; amount: number; cover?: string; video?: string } | null>(null), [over, setOver] = useState<string | null>(null);
+  const router = useRouter(), mw = useMockups(m => m.stage !== "lost"), [open, setOpen] = useState<string | null>(null), [mode, setMode] = useState<"board" | "table">("board"), [edit, setEdit] = useState<string | null>(null), [adding, setAdding] = useState(false), [pay, setPay] = useState<Mockup | null>(null), [won, setWon] = useState<{ name: string; amount: number; cover?: string; video?: string } | null>(null), [over, setOver] = useState<string | null>(null);
   const flip = useRef<Flip.FlipState | null>(null), rows = useRows(mw.ready, mode, true);
   useEffect(() => { const id = new URLSearchParams(window.location.search).get("client"); if (id) setOpen(id); try { if (localStorage.getItem("cinder.deals") === "table") setMode("table"); } catch { /* private window */ } }, []);
   useEffect(() => { const on = (e: Event) => setOpen((e as CustomEvent<string>).detail); window.addEventListener("cinder:client", on); return () => window.removeEventListener("cinder:client", on); }, []);
@@ -60,7 +61,7 @@ export function WebsiteBoard({ onAutomations }: { onAutomations: () => void }) {
 
   const current = open ? mw.mockups.find(m => m.id === open) ?? null : null, editing = edit ? mw.mockups.find(m => m.id === edit) : null, openSum = openDeals(mw.mockups.map(m => ({ stage: m.stage, price: m.website_price }))).total;
   return <Split onClose={close} label="Client" panel={current ? <Client key={current.id} m={current} onClose={close} onEdit={() => setEdit(current.id)} onMove={s => void move(current, s)} /> : null}>
-    <div className="phd"><h1>Deals</h1><div className="pseg" role="group" aria-label="View"><button type="button" aria-pressed={mode === "board"} onClick={() => show("board")}>Board</button><button type="button" aria-pressed={mode === "table"} onClick={() => show("table")}>Table</button></div>{openSum > 0 && <span className="hide-s">{usd(openSum)} open</span>}<button type="button" className="pbt r hide-s" onClick={onAutomations}>Automation deals</button><Link className="pbt is-q" href="/crm/referrals/mockups"><I n="plus" />Add</Link></div>
+    <div className="phd"><h1>Deals</h1><div className="pseg" role="group" aria-label="View"><button type="button" aria-pressed={mode === "board"} onClick={() => show("board")}>Board</button><button type="button" aria-pressed={mode === "table"} onClick={() => show("table")}>Table</button></div>{openSum > 0 && <span className="hide-s">{usd(openSum)} open</span>}<button type="button" className="pbt r hide-s" onClick={onAutomations}>Automation deals</button><button type="button" className="pbt is-q" onClick={() => setAdding(true)}><I n="plus" />Add</button></div>
     {mw.error && !editing && <p className="cs-err pin" role="alert">{mw.error}</p>}
     <div className="pbody" ref={rows} aria-busy={!mw.ready}>
       {mw.ready && !mw.mockups.length && !mw.error && <p className="pin pnone">No websites yet. The first one shows up as soon as someone says yes to a homepage.</p>}
@@ -71,6 +72,7 @@ export function WebsiteBoard({ onAutomations }: { onAutomations: () => void }) {
         : <div className="ptab"><div className="prow is-head"><i /><span>Client</span><span>Stage</span><span>Next</span><span className="e">Price</span><span>Came from</span><span className="e">In this stage</span></div>
           {[...cols].reverse().flatMap(c => c.items).map(m => <button key={m.id} type="button" data-row className="prow" aria-current={open === m.id} onClick={() => setOpen(m.id)}><Th name={nameOf(m)} cover={m.mockup_cover} /><b>{nameOf(m)}</b><span className="s"><Ring stage={m.stage} />{stageName(m.stage)}</span><span>{NEXT[m.stage]}</span><span className="e">{price(m) ? usd(price(m)) : ""}</span><span>{from(m)}</span><span className="e">{age(m.stage_changed_at)}</span></button>)}</div>)}
     </div>
+    {adding && <NewDeal onClose={() => setAdding(false)} onSave={async f => { const ok = await mw.post({ action: "add_lead", ...f }); if (ok) setAdding(false); return ok; }} />}
     {won && <Paid {...won} onDone={() => setWon(null)} />}
     {editing && <MockupViewer key={editing.id} m={editing} error={mw.error} onClose={() => setEdit(null)} post={mw.post} />}
     {pay && <Payment m={pay} onClose={() => setPay(null)} save={async amount => { const ok = await mw.post({ action: "move", id: pay.id, stage: "paid", sale_amount: amount }); if (ok) { setWon({ name: nameOf(pay), amount, cover: pay.mockup_cover, video: pay.mockup_video }); setPay(null); } return ok; }} error={mw.error} />}

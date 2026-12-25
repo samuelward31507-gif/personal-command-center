@@ -3,6 +3,7 @@
 // One conversation, and the reply waiting under it. Used by Messages and by Today.
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { namesMoney } from "@/lib/bots";
+import { plainNote } from "@/lib/plain-note";
 import { I, Th } from "../pro";
 import { toast } from "../toast";
 import { chill } from "../kept";
@@ -11,7 +12,7 @@ export type Ev = { id: string; kind: string; channel: string; account: string; b
 export type Msg = { id: string; bot: string; job: string; channel: string; subject: string; body: string; reason: string; url: string; status: string; stuck: boolean; at: string };
 export type Lead = { stage: string; mockup_link: string; mockup_cover: string; mockup_video?: string; stage_changed_at?: string; company?: string; name?: string; id?: string; notes?: string; website_price: string | null; source: string; viewed_at: string | null };
 export type Contact = { id: string; company?: string | null; first_name?: string | null; last_name?: string | null; phone: string | null; email: string | null; website: string | null; location: string | null };
-export type Detail = { events: Ev[]; messages: Msg[]; lead: Lead | null; contact: Contact | null };
+export type Detail = { events: Ev[]; messages: Msg[]; stopped?: boolean; lead: Lead | null; contact: Contact | null };
 
 const stamp = (iso: string) => { const d = new Date(iso), t = new Date(), time = d.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" }); return d.toDateString() === t.toDateString() ? time : d.toLocaleDateString("en-US", { month: "short", day: "numeric" }) + ", " + time; };
 /** Put a line in the reply box of the conversation that's open. Nothing is sent. */
@@ -49,7 +50,7 @@ export function Thread({ detail, thread, cover, onDone, tools }: Omit<Props, "de
   return <>
     <div className="mx-thread"><div className="pth-list" ref={end}>
       {detail.events.map(e => e.kind === "sent" || e.kind === "reply" ? <div key={e.id} className="pmsg"><Th name={e.kind === "sent" ? "S" : thread.name} cover={e.kind === "sent" ? null : cover} me={e.kind === "sent"} /><div><b>{e.kind === "sent" ? "You" : thread.name}</b><time>{stamp(e.at)}</time><p>{e.body || "(no text saved)"}</p></div></div>
-        : <p key={e.id} className="plog"><I n={e.kind === "bounce" || e.kind === "stop" || e.kind === "warning" ? "warn" : "clock"} />{e.kind === "bounce" ? "That email bounced" : e.kind === "stop" ? "They asked you to stop. Nothing else will be sent." : e.kind === "auto_reply" ? "Automatic reply: " + e.body : e.body}<time>{stamp(e.at)}</time></p>)}
+        : <p key={e.id} className="plog"><I n={e.kind === "bounce" || e.kind === "stop" || e.kind === "warning" ? "warn" : "clock"} />{e.kind === "bounce" ? "That email bounced" : e.kind === "stop" ? "They asked you to stop. Nothing else will be sent." : e.kind === "auto_reply" ? "Automatic reply: " + e.body : e.kind === "skipped" && !detail.stopped && /asked not to be contacted/i.test(e.body) ? "Grok held back a reply by mistake. They never asked you to stop, so you can answer them." : plainNote(e.body)}<time>{stamp(e.at)}</time></p>)}
       {going.map(m => <div key={m.id} className="pmsg is-going"><Th name="S" me /><div><b>You</b><time>{m.status === "approved" ? "Grok sends it on its next check" : m.stuck ? "Not confirmed" : "Sending"}</time><p>{m.body}</p>
         {m.stuck && <p className="pnote">Grok took this over an hour ago and never confirmed it. Check the conversation before you resend.</p>}
         {m.status === "approved" && <button type="button" className="ptx" disabled={busy} onClick={() => void act({ action: "skip", id: m.id })}>Cancel</button>}{m.stuck && <button type="button" className="ptx" disabled={busy} onClick={() => void act({ action: "retry", id: m.id })}>Send again</button>}</div></div>)}
@@ -61,12 +62,13 @@ export function Thread({ detail, thread, cover, onDone, tools }: Omit<Props, "de
 
 /** The draft that's waiting, or an empty box to write in. */
 export function Reply({ detail, thread, onDone, tools }: Props & { tools?: ReactNode }) {
-  const { busy, act, err } = useAct({ thread, onDone }), waiting = detail.messages.filter(m => m.status === "waiting"), going = detail.messages.filter(m => m.status !== "waiting"), link = [...detail.events].reverse().find(e => e.url)?.url, stopped = detail.events.some(e => e.kind === "stop"), lastChannel = detail.events.at(-1)?.channel;
+  const { busy, act, err } = useAct({ thread, onDone }), waiting = detail.messages.filter(m => m.status === "waiting"), going = detail.messages.filter(m => m.status !== "waiting"), link = [...detail.events].reverse().find(e => e.url)?.url, stopped = detail.stopped ?? detail.events.some(e => e.kind === "stop"), lastChannel = detail.events.at(-1)?.channel;
+  if (stopped) return <div className="pfoot"><p className="pstop" role="note"><I n="warn" /><span><b>They asked not to be contacted</b>Nobody can message them from here, and Grok won&apos;t either.</span></p></div>;
   return <div className="pfoot">
-    {!stopped && tools}
+    {tools}
     {err && <p className="cs-err" role="alert">{err}</p>}
     {waiting.map(m => <Draft key={m.id} m={m} busy={busy} act={act} threadKey={thread.k} />)}
-    {!waiting.length && !stopped && detail.events.length + going.length > 0 && <Write key={thread.k} name={thread.name} link={link} busy={busy} act={act} threadKey={thread.k} needs={thread.needs && !going.length} email={lastChannel === "email"} />}
+    {!waiting.length && detail.events.length + going.length > 0 && <Write key={thread.k} name={thread.name} link={link} busy={busy} act={act} threadKey={thread.k} needs={thread.needs && !going.length} email={lastChannel === "email"} />}
   </div>;
 }
 

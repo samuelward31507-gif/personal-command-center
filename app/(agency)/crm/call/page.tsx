@@ -93,6 +93,7 @@ export default function CallModePage() {
   const [base, setBase] = useState(100);
   const [extra, setExtra] = useState(() => { try { return Number(localStorage.getItem("cinder.callExtra." + localKey(new Date()))) || 0; } catch { return 0; } });
   const addMore = () => { const n = extra + 20; setExtra(n); try { localStorage.setItem("cinder.callExtra." + localKey(new Date()), String(n)); } catch { /* fine */ } };
+  const [emailOnly, setEmailOnly] = useState(0);
   const load = useCallback(async () => {
     // An empty list can redraw at once. A real one waits, so he never dials someone who was just taken off.
     if (!peek("call.empty")) setLoading(true); setError("");
@@ -106,6 +107,7 @@ export default function CallModePage() {
       const day = await dayRes.json().catch(() => ({}));
       const c = await cRes.json().catch(() => ({}));
       if (!dayRes.ok) throw new Error(day.error || "Could not build the call list.");
+      setEmailOnly(Number(day.emailOnly) || 0);
       const items: QueueItem[] = (day.items ?? []).filter((i: QueueItem) => i.callable && i.contact && ["revenue", "prospects", "deals"].includes(i.group));
       const byId: Record<string, Contact> = Object.fromEntries((c.contacts ?? []).map((x: Contact) => [x.id, x]));
       // New prospects: whoever is at a good time to call right now goes first (owners off the job: early morning,
@@ -435,7 +437,7 @@ export default function CallModePage() {
   </div>;
 
   if (!contact) return <div className="ck ck-none" ref={root}>
-    {listOpen ? list : <><div className="ck-over"><h1 className="dx">You&apos;re through the list</h1><p>{logged.length ? `${logged.length} call${logged.length === 1 ? "" : "s"} logged. ` : ""}The people below already wrote back, so they know who you are.</p>
+    {listOpen ? list : <><div className="ck-over"><h1 className="dx">You&apos;re through the list</h1><p>{logged.length ? `${logged.length} call${logged.length === 1 ? "" : "s"} logged. ` : ""}The people below already wrote back, so they know who you are.</p>{emailOnly > 0 && <p>{emailOnly.toLocaleString("en-US")} more {emailOnly === 1 ? "company has" : "companies have"} a phone number, but {emailOnly === 1 ? "it's" : "they're"} set to email only, so {emailOnly === 1 ? "it isn't" : "they're not"} on this list. <Link href="/crm/flow?stage=all">See them</Link></p>}
       <div className="ck-acts"><button type="button" className="tk-btn" onClick={addMore}>Add 20 more</button><Link href="/crm/leads">Find new leads</Link><Link href="/crm/practice">Practice a call</Link><button type="button" onClick={() => setListOpen(true)}>Find someone</button></div></div><Warm /></>}
     {after}{score}
   </div>;

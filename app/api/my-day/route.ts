@@ -1,3 +1,4 @@
+import { EMAIL_ONLY } from "@/lib/call-rules";
 import { warmCalls } from "@/lib/gate-db";
 import { neon } from "@neondatabase/serverless";
 import { getAllowedSession } from "@/lib/auth/server";
@@ -42,7 +43,9 @@ export async function GET(request: Request) {
         lastActivity: null, due: null, href: `/crm/call?contact=${w.id}`, contact: { id: String(w.id), name, company: String(w.company ?? ""), phone: String(w.phone), website: String(w.website ?? "") }, callable: true };
     });
     const hot = new Set(warm.map(w => w.contact!.id));
-    return Response.json({ items: [...warm, ...items.filter(i => !i.contact || !hot.has(i.contact.id))], groups: GROUP_LABELS, generatedAt: now }, { headers: { "Cache-Control": "no-store" } });
+    // Why the list can be empty while Companies is full: these have a number but are emailed only.
+    const [kept] = await db()`SELECT count(*)::int AS n FROM public.contacts c WHERE c.owner_id = ${user.id} AND coalesce(c.phone, '') <> '' AND c.niche = ANY (${EMAIL_ONLY}::text[]) AND c.status IN ('lead','contact','prospect') AND NOT EXISTS (SELECT 1 FROM public.contact_suppressions s WHERE s.owner_id = c.owner_id AND s.contact_id = c.id)`.catch(() => []);
+    return Response.json({ emailOnly: Number(kept?.n ?? 0), items: [...warm, ...items.filter(i => !i.contact || !hot.has(i.contact.id))], groups: GROUP_LABELS, generatedAt: now }, { headers: { "Cache-Control": "no-store" } });
   } catch (error) {
     console.error("My Day queue failed", { name: error instanceof Error ? error.name : typeof error, message: error instanceof Error ? error.message.slice(0, 200) : "" });
     return fail("Could not build today's queue.", 500);
