@@ -3,7 +3,9 @@ import { getAllowedSession } from "@/lib/auth/server";
 import { after } from "next/server";
 import { isUuid } from "@/lib/agent-api";
 import { wakeGrok } from "@/lib/agent-ping";
-import { decide, getThread, listThreads, markHandled, start, write } from "@/lib/bots-db";
+import { decide, getThread, listThreads, start, write } from "@/lib/bots-db";
+import { dealFromChat, finish, takeBack, unfinish } from "@/lib/deal-from-chat";
+import { loadWorkspace } from "@/lib/workspace-data";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -47,14 +49,17 @@ export async function GET(request: Request) {
   } catch (e) { return fail(e); }
 }
 
-/** POST: Sam's decision on a draft (approve, skip, retry), that a reply is dealt with (handled), or a message he typed himself (write). */
+/** POST: Sam's decision on a draft (approve, skip, retry), that a reply is dealt with (handled, and unhandled to undo it), a message he typed himself (write), taking one back (undo), or making them a deal (deal). */
 export async function POST(request: Request) {
   const o = await owner();
   if (!o) return json({ error: "Unauthorized." }, 401);
-  const b = await request.json().catch(() => null) as { action?: string; id?: string; key?: string; body?: string; business?: string; channel?: string; to?: string; subject?: string } | null;
+  const b = await request.json().catch(() => null) as { action?: string; id?: string; key?: string; body?: string; business?: string; channel?: string; to?: string; subject?: string; replies?: unknown; drafts?: unknown } | null;
   try {
     const sql = neon(process.env.DATABASE_URL!);
-    if (b?.action === "handled" && b.key) { await markHandled(sql, o, b.key.slice(0, 220)); return json({ ok: true }); }
+    if (b?.action === "handled" && b.key) return json({ ok: true, ...await finish(sql, o, b.key.slice(0, 220)) });
+    if (b?.action === "unhandled") { const ids = (v: unknown) => (Array.isArray(v) ? v.map(String) : []); await unfinish(sql, o, ids(b.replies), ids(b.drafts)); return json({ ok: true }); }
+    if (b?.action === "undo" && isUuid(b.id)) { const r = await takeBack(sql, o, b.id); return json(r, r.ok ? 200 : 409); }
+    if (b?.action === "deal" && b.key) { const r = await dealFromChat(sql, o, b.key.slice(0, 220), (await loadWorkspace(o)).mockupDueHours); return json(r, r.ok ? 200 : 409); }
     if (b?.action === "start") {
       const s = (v: unknown) => (typeof v === "string" ? v : ""), r = await start(sql, o, { business: s(b.business), channel: s(b.channel), to: s(b.to), subject: s(b.subject), body: s(b.body) });
       if (r.ok) after(() => wakeGrok("message_approved", "", o));

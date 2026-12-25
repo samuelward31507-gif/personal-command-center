@@ -8,6 +8,7 @@ import CommandBar from "./command-bar";
 import { applyAccent, useWorkspace } from "./use-workspace";
 import { useFavorites } from "./ui/parts";
 import { I, Ring, Th } from "./crm/pro";
+import { Toasts } from "./crm/toast";
 
 type Lead = Parameters<typeof keepLeads>[0][number];
 type Props = { activeKey: string; mode: "home" | "crm"; pathname?: string; onNavigate?: (key: string) => void };
@@ -70,6 +71,7 @@ export default function CinderSidebar({ pathname = "/" }: Props) {
 
   if (!home) return <>
     <CommandBar pop />
+    <Toasts />
     <div className="px-mbar"><button type="button" aria-label="Menu" aria-expanded={side} aria-controls="px-side" onClick={() => setSide(true)}><i /><i />{needs > 0 && <u />}</button></div>
     {side && <button type="button" className="px-veil" aria-label="Close menu" onClick={() => setSide(false)} />}
     <aside className={"px-side" + (side ? " is-open" : "")} id="px-side" aria-label="Menu">
@@ -92,6 +94,7 @@ export default function CinderSidebar({ pathname = "/" }: Props) {
         <button type="button" className={all || !here ? "is-on" : ""} aria-expanded={all} aria-label="More" onClick={() => setAll(a => !a)}><I n={all ? "x" : "more"} /><span>{all ? "Close" : "More"}</span>{!all && broken > 0 && <u />}</button>
       </nav>
     </CommandBar>
+    <Toasts />
     {all && <div className="px-all" role="dialog" aria-label="All pages"><div>
       {[...PLACES].sort((x, y) => Number(y === place) - Number(x === place)).map(p => <section key={p.key}><h3>{p.label}</h3>{p.pages.map(([label, href]) => <Link key={href} href={href} className={pageOn(href) ? "is-on" : ""} onClick={() => setAll(false)}>{label}{href === "/crm/messages" && needs > 0 && <em>{needs}</em>}</Link>)}</section>)}
       <section><h3>Lists</h3>{LISTS.map(([label, href, k]) => <Link key={href} href={href} onClick={() => setAll(false)}>{label}{counts[k] != null && <em>{counts[k]}</em>}</Link>)}</section>

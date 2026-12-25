@@ -1,8 +1,9 @@
 "use client";
+import Link from "next/link";
 import { pull } from "../kept";
 import { useCallback, useEffect, useState } from "react";
 
-type Job = { id: string; ask: string; status: "open" | "working" | "done" | "failed"; bot: string; result: string; url: string; at: string };
+type Job = { id: string; ask: string; status: "open" | "working" | "done" | "failed"; bot: string; result: string; url: string; at: string; contact_id?: string | null; business?: string | null };
 type Desk = { jobs: Job[]; link: { state: "off" | "ok" | "quiet" | "broken"; say: string }; instant: boolean };
 type Guard = { holds: { id: string; business: string }[]; versions: { version: string; channel: string; people: number; answered: number; interested: number; tookUsForACustomer: number; stopped: boolean }[]; stopped: boolean };
 const SAY = { open: "Waiting for Grok", working: "Working on it", done: "Done", failed: "Couldn't do it" };
@@ -34,7 +35,7 @@ export function GrokDesk({ part }: { part: "ask" | "rules" }) {
       <button type="submit" disabled={busy || !ask.trim()}>Give it to Grok</button></form>}
     {error && <p className="cs-err" role="alert">{error}</p>}
     {desk && <p className={"gk-link is-" + desk.link.state} role="status">{desk.link.say}{desk.link.state !== "off" && !desk.instant ? " It picks up new jobs on its next check." : ""}</p>}
-    {desk && desk.jobs.length > 0 && <ul className="gk-jobs">{desk.jobs.map(j => <li key={j.id} className={"is-" + j.status}><b>{j.ask}</b><span>{SAY[j.status]}{j.bot && j.status !== "open" ? `, ${j.bot}` : ""}</span>
+    {desk && desk.jobs.length > 0 && <ul className="gk-jobs">{desk.jobs.map(j => <li key={j.id} className={"is-" + j.status}><b>{j.ask}</b><span>{SAY[j.status]}{j.bot && j.status !== "open" ? `, ${j.bot}` : ""}{j.contact_id && j.business && <>, <Link href={`/crm/client/${j.contact_id}`}>{j.business}</Link></>}</span>
       {j.result && <p>{j.result}{j.url && <> <a href={j.url} target="_blank" rel="noopener noreferrer">Open it</a></>}</p>}
       {(j.status === "open" || j.status === "working") && <button type="button" disabled={busy} onClick={() => void act("/api/bots/jobs", { cancel: j.id })}>Cancel</button>}</li>)}</ul>}
     {guard && <div className="gk-two">

@@ -124,7 +124,7 @@ export async function decide(sql: Sql, owner: string, id: string, action: "appro
 
 /** Something Sam typed himself. It goes to whoever this conversation is with, on the channel they last wrote on, and Grok sends it word for word.
  *  Only a stop or the main switch blocks it: holds and job settings are rules for bots, not for him. */
-export async function write(sql: Sql, owner: string, key: string, body: string): Promise<{ ok: boolean; error?: string }> {
+export async function write(sql: Sql, owner: string, key: string, body: string): Promise<{ ok: boolean; error?: string; id?: string }> {
   const text = body.trim().slice(0, 4000);
   if (!text) return { ok: false, error: "The message is empty." };
   const bad = copyProblem(text); if (bad) return { ok: false, error: bad };
@@ -142,9 +142,9 @@ export async function write(sql: Sql, owner: string, key: string, body: string):
   const [s] = t.channel === "email" ? rows(await sql`SELECT subject FROM public.bot_messages WHERE owner_id = ${owner} AND person_key = ${pk} AND subject <> '' ORDER BY created_at DESC LIMIT 1`) : [];
   const about = String(s?.subject || t.business || "your website").replace(/^(re:\s*)+/i, ""), subject = t.channel === "email" ? `Re: ${about}` : "";
   await sql`UPDATE public.bot_messages SET status = 'replaced', updated_at = now() WHERE owner_id = ${owner} AND person_key = ${pk} AND status IN ('waiting', 'approved') AND bot <> 'Sam'`;
-  await sql`INSERT INTO public.bot_messages (owner_id, bot, job, channel, business, person_key, contact_id, subject, body, original_body, reason, url, status, approved_by, decided_at)
-    VALUES (${owner}, 'Sam', 'reply', ${t.channel}, ${t.business}, ${pk}, ${contactId}::uuid, ${subject}, ${text}, ${text}, 'Sam wrote this himself', ${u?.url ?? ""}, 'approved', 'sam', now())`;
-  return { ok: true };
+  const [made] = rows(await sql`INSERT INTO public.bot_messages (owner_id, bot, job, channel, business, person_key, contact_id, subject, body, original_body, reason, url, status, approved_by, decided_at)
+    VALUES (${owner}, 'Sam', 'reply', ${t.channel}, ${t.business}, ${pk}, ${contactId}::uuid, ${subject}, ${text}, ${text}, 'Sam wrote this himself', ${u?.url ?? ""}, 'approved', 'sam', now()) RETURNING id`);
+  return { ok: true, id: String(made.id) };
 }
 
 export type NewMessage = { business: string; channel: string; to: string; subject: string; body: string };

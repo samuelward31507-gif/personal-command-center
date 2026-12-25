@@ -9,7 +9,7 @@ import Link from "next/link";
 import { cleanLink, stageLabel } from "@/lib/mockups";
 import "./mockup-cards.css";
 
-export type Mockup = { id: string; name: string; company: string; stage: string; notes: string; mockup_link: string; mockup_video?: string; mockup_cover?: string; website_price: number | string | null; stage_changed_at?: string; contact_id?: string | null; source?: string; partner_name?: string | null; received?: number | string };
+export type Mockup = { id: string; name: string; company: string; stage: string; notes: string; mockup_link: string; mockup_video?: string; mockup_cover?: string; website_price: number | string | null; stage_changed_at?: string; contact_id?: string | null; source?: string; origin?: string | null; partner_name?: string | null; received?: number | string };
 /** Still being won: these sit in Interested. Paid, live and lost ones stay on the Mockups page. */
 export const isInterested = (m: { stage: string }) => ["booked", "in_progress", "sent", "approved"].includes(m.stage);
 const STEPS = ["in_progress", "sent", "approved"] as const;

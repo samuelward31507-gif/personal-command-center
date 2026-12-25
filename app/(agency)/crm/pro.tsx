@@ -14,10 +14,14 @@ const P: Record<string, ReactNode> = {
   doc: <path d="M4 2h5.500L12.500 5v9H4zM9.300 2v3.200h3.200" />, link: <path d="M9.500 3h3.500v3.500M13 3 7.500 8.500M11.500 9.500V13H3V4.500h3.500" />, clock: <><circle cx="8" cy="8" r="5.700" /><path d="M8 4.700V8l2.200 1.500" /></>,
   eye: <><path d="M1.700 8S4 3.700 8 3.700 14.300 8 14.300 8 12 12.300 8 12.300 1.700 8 1.700 8z" /><circle cx="8" cy="8" r="1.800" /></>, pin: <><path d="M8 14s4.500-4 4.500-7.300a4.500 4.500 0 0 0-9 0C3.500 10 8 14 8 14z" /><circle cx="8" cy="6.600" r="1.400" /></>,
   next: <path d="m6 3 5 5-5 5" />, up: <path d="M8 13V3.500M4 7l4-3.700L12 7" />, ok: <path d="m3 8.500 3.300 3.300L13 5" />, back: <path d="M10 3 5 8l5 5" />, pen: <path d="m3 13 .600-2.600L11 3l2 2-7.400 7.400z" />, warn: <path d="M8 2.500 14 13H2zM8 6.500v3M8 11.300v.010" />,
+  instagram: <><rect x="2.700" y="2.700" width="10.600" height="10.600" rx="3.200" /><circle cx="8" cy="8" r="2.500" /><path d="M11.200 4.800h.010" strokeWidth="1.800" /></>, facebook: <path d="M11.300 2.500H10A2.300 2.300 0 0 0 7.700 4.800V14M5.300 7.500h5" />, tiktok: <><circle cx="6" cy="11" r="2.300" /><path d="M8.300 11V2.500c.3 2 1.700 3.200 3.700 3.400" /></>,
   list: <path d="M2.500 4h11M2.500 8h11M2.500 12h11" />, more: <path d="M3.500 8h.010M8 8h.010M12.500 8h.010" strokeWidth="2.200" />, bolt: <path d="M9 1.800 3.500 9H8l-1 5.200L12.500 7H8z" />, share: <><circle cx="4" cy="8" r="1.700" /><circle cx="12" cy="4" r="1.700" /><circle cx="12" cy="12" r="1.700" /><path d="m5.500 7.200 5-2.400M5.500 8.800l5 2.400" /></>,
 };
 export const I = ({ n }: { n: string }) => <svg className="pi" viewBox="0 0 16 16" aria-hidden="true">{P[n] ?? P.doc}</svg>;
 
+/** Where a deal or a conversation started. */
+export const PLACE_NAME: Record<string, string> = { instagram: "Instagram", facebook: "Facebook", facebook_group: "Facebook group", tiktok: "TikTok", email: "Email", linkedin: "LinkedIn", text: "Text" };
+export const placeIcon = (c: string) => (c.startsWith("facebook") ? "facebook" : c === "instagram" || c === "tiktok" ? c : c === "email" ? "mail" : "chat");
 /** One name for each stage, everywhere Sam sees one. */
 const STAGE: Record<string, string> = { booked: "Wants a mockup", in_progress: "In design", sent: "Mockup sent", approved: "Said yes", paid: "Paid", live: "Live", lost: "Lost" };
 export const stageName = (s: string) => STAGE[s] ?? s;

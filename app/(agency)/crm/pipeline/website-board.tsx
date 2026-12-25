@@ -6,7 +6,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { cleanLink, moveProblem } from "@/lib/mockups";
 import { Flip, gsap, still } from "../motion";
-import { Film, I, Ring, Split, stageName, Th, useRows } from "../pro";
+import { Film, I, PLACE_NAME, placeIcon, Ring, Split, stageName, Th, useRows } from "../pro";
 import { Paid } from "../paid";
 import { MockupViewer, useMockups, type Mockup } from "./mockup-cards";
 
@@ -65,7 +65,7 @@ export function WebsiteBoard({ onAutomations }: { onAutomations: () => void }) {
       {mw.ready && !mw.mockups.length && !mw.error && <p className="pin pnone">No websites yet. The first one shows up as soon as someone says yes to a homepage.</p>}
       {mw.ready && mw.mockups.length > 0 && (mode === "board" ? <div className="wb-cols" style={{ gridTemplateColumns: cols.map(c => c.items.length ? "minmax(208px, 1fr)" : over === c.k ? "minmax(168px, .5fr)" : "minmax(148px, .32fr)").join(" ") }}>{cols.map(c => <section key={c.k} className={"wb-col" + (over === c.k ? " is-over" : "") + (c.items.length ? c.items.length > 6 ? " is-many" : "" : " is-none")} data-k={c.k} aria-label={c.label}>
         <header><Ring stage={c.k} /><b>{c.label}</b><span>{c.items.length || ""}</span>{c.sum > 0 && <span className="r">{usd(c.sum)}</span>}</header>
-        {c.items.map(m => <button key={m.id} type="button" data-row className="wb-card" data-flip-id={m.id} aria-current={open === m.id} onPointerDown={e => grab(e, m)} onPointerEnter={() => { if (m.contact_id) router.prefetch(`/crm/client/${m.contact_id}`); }} onClick={() => { if (m.contact_id) router.push(`/crm/client/${m.contact_id}`); else setOpen(m.id); }}>{m.mockup_cover && <Film cover={m.mockup_cover} video={m.mockup_video} id={m.contact_id} />}<span><b>{nameOf(m)}</b><em>{price(m) ? usd(price(m)) : ""}</em></span><small><span>{NEXT[m.stage]}</span><em>{age(m.stage_changed_at)}</em></small></button>)}
+        {c.items.map(m => <button key={m.id} type="button" data-row className="wb-card" data-flip-id={m.id} aria-current={open === m.id} onPointerDown={e => grab(e, m)} onPointerEnter={() => { if (m.contact_id) router.prefetch(`/crm/client/${m.contact_id}`); }} onClick={() => { if (m.contact_id) router.push(`/crm/client/${m.contact_id}`); else setOpen(m.id); }}>{m.mockup_cover && <Film cover={m.mockup_cover} video={m.mockup_video} id={m.contact_id} />}<span><b>{nameOf(m)}</b><em>{price(m) ? usd(price(m)) : ""}</em></span><small>{m.origin && <i title={`From ${PLACE_NAME[m.origin] ?? "a message"}`}><I n={placeIcon(m.origin)} /></i>}<span>{NEXT[m.stage]}</span><em>{age(m.stage_changed_at)}</em></small></button>)}
       </section>)}</div>
         : <div className="ptab"><div className="prow is-head"><i /><span>Client</span><span>Stage</span><span>Next</span><span className="e">Price</span><span>Came from</span><span className="e">In this stage</span></div>
           {[...cols].reverse().flatMap(c => c.items).map(m => <button key={m.id} type="button" data-row className="prow" aria-current={open === m.id} onClick={() => setOpen(m.id)}><Th name={nameOf(m)} cover={m.mockup_cover} /><b>{nameOf(m)}</b><span className="s"><Ring stage={m.stage} />{stageName(m.stage)}</span><span>{NEXT[m.stage]}</span><span className="e">{price(m) ? usd(price(m)) : ""}</span><span>{from(m)}</span><span className="e">{age(m.stage_changed_at)}</span></button>)}</div>)}
@@ -75,7 +75,7 @@ export function WebsiteBoard({ onAutomations }: { onAutomations: () => void }) {
     {pay && <Payment m={pay} onClose={() => setPay(null)} save={async amount => { const ok = await mw.post({ action: "move", id: pay.id, stage: "paid", sale_amount: amount }); if (ok) { setWon({ name: nameOf(pay), amount, cover: pay.mockup_cover, video: pay.mockup_video }); setPay(null); } return ok; }} error={mw.error} />}
   </Split>;
 }
-const from = (m: Mockup) => m.partner_name ? `Referred by ${m.partner_name}` : SOURCE[m.source ?? ""] || "";
+const from = (m: Mockup) => m.partner_name ? `Referred by ${m.partner_name}` : (m.origin && PLACE_NAME[m.origin]) || SOURCE[m.source ?? ""] || "";
 
 /** One client beside the board: what stage, what's next, their homepage and the notes. */
 function Client({ m, onClose, onEdit, onMove }: { m: Mockup; onClose: () => void; onEdit: () => void; onMove: (stage: string) => void }) {

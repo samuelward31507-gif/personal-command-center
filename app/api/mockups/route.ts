@@ -35,7 +35,8 @@ export async function GET() {
   try {
     const [leads, partners] = await Promise.all([
       sql`SELECT l.*, w.partner_id, w.partner_name, w.claim_source, w.claims,
-            coalesce((SELECT sum(amount - discount) FROM public.website_lead_payments p WHERE p.lead_id = l.id AND p.kind = 'website' AND p.bounced_at IS NULL), 0) AS received
+            coalesce((SELECT sum(amount - discount) FROM public.website_lead_payments p WHERE p.lead_id = l.id AND p.kind = 'website' AND p.bounced_at IS NULL), 0) AS received,
+            (SELECT e.channel FROM public.bot_events e WHERE e.owner_id = l.owner_id AND e.contact_id = l.contact_id AND e.kind IN ('sent', 'reply') ORDER BY e.occurred_at LIMIT 1) AS origin
           FROM public.website_leads l
           LEFT JOIN LATERAL (SELECT c.partner_id, rp.name AS partner_name, c.source AS claim_source, count(*) OVER () AS claims
             FROM public.referral_claims c JOIN public.referral_partners rp ON rp.id = c.partner_id

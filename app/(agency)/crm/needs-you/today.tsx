@@ -6,6 +6,7 @@ import Link from "next/link";
 import { buildStack, type Job, type StackLead, type StackMeeting, type StackThread } from "@/lib/today-stack";
 import { Thread, type Detail } from "../messages/thread";
 import { pull, useKept } from "../kept";
+import { toast } from "../toast";
 import { Film, I, Ring, Split, stageName, Th, useRows } from "../pro";
 
 type Feed = { type: string; bot: string; title: string; note: string; at: string };
@@ -20,7 +21,7 @@ const short = (s: string) => s.replace(/ min ago$/, "m").replace(/ hr ago$/, "h"
 const DO: Record<string, string> = { booked: "Start it", in_progress: "Finish and send it", sent: "Ask what they think", approved: "Send the agreement" };
 
 export function Today({ onReport }: { onReport: () => void }) {
-  const [d, setD] = useKept<Data | null>("today", null), [failed, setFailed] = useState(false), [open, setOpen] = useState<string | null>(null), [note, setNote] = useState("");
+  const [d, setD] = useKept<Data | null>("today", null), [failed, setFailed] = useState(false), [open, setOpen] = useState<string | null>(null);
   const load = useCallback(async () => {
     const now = new Date(), start = new Date(now), end = new Date(now); start.setHours(0, 0, 0, 0); end.setHours(23, 59, 59, 999); const next = new Date(start); next.setDate(next.getDate() + 1);
     const [t, m, c, b] = await Promise.all([get<{ threads: (StackThread & { channel: string; needs: boolean })[]; full: Record<string, Pick<StackThread, "events" | "messages" | "lead">> }>("/api/bots/threads?go=1"), get<{ leads: StackLead[] }>("/api/mockups"),
@@ -37,9 +38,9 @@ export function Today({ onReport }: { onReport: () => void }) {
   const people = d?.jobs.filter(j => !d.leads[j.key]) ?? [], homes = d?.jobs.filter(j => d.leads[j.key]) ?? [];
   const ref = useRows(!!d, "", true), job = d?.jobs.find(j => j.key === open) ?? null, meet = d?.meetings.find(m => "m" + m.id === open) ?? null;
   const close = useCallback(() => setOpen(""), []);
-  const done = async (say: string) => {
+  const done = async (say = "") => {
     if (!d) return; const i = d.jobs.findIndex(j => j.key === open), next = d.jobs[i + 1] ?? d.jobs[i - 1];
-    setNote(say); setTimeout(() => setNote(""), 2200); setOpen(next && innerWidth > 767 ? next.key : ""); window.dispatchEvent(new Event("cinder:needs")); await load();
+    if (say) toast(say); setOpen(next && innerWidth > 767 ? next.key : ""); window.dispatchEvent(new Event("cinder:needs")); await load();
   };
 
   return <Split onClose={close} label="Details" panel={job && d ? <JobPanel key={job.key} job={job} d={d} onClose={close} onDone={done} /> : meet ? <Meeting m={meet} onClose={close} /> : null}>
@@ -61,11 +62,10 @@ export function Today({ onReport }: { onReport: () => void }) {
         {d.feed.slice(0, 20).map((f, i) => <Link key={i} href="/crm/bots" data-row className={"prow is-feed is-dim" + (f.type === "failed" || f.type === "warning" ? " is-bad" : "")}><i /><span className="pth is-ic"><I n={f.type === "failed" || f.type === "warning" ? "warn" : "ok"} /></span><b>{tidy(f.title)}</b><span className="k">{f.bot}</span><span className="t">{f.note}</span><time>{Date.now() - Date.parse(f.at) < 72_000_000 ? clock(f.at) : new Date(f.at).toLocaleDateString("en-US", { month: "short", day: "numeric" })}</time></Link>)}
       </>}
     </div>
-    {note && <p className="ptoast" role="status"><I n="ok" />{note}</p>}
   </Split>;
 }
 
-function JobPanel({ job, d, onClose, onDone }: { job: Job; d: Data; onClose: () => void; onDone: (say: string) => Promise<void> }) {
+function JobPanel({ job, d, onClose, onDone }: { job: Job; d: Data; onClose: () => void; onDone: (say?: string) => Promise<void> }) {
   const t = d.threads[job.key], l = d.leads[job.key], lead = t?.lead ?? null, stage = l?.stage ?? lead?.stage, link = job.copy || lead?.mockup_link || "", [busy, setBusy] = useState(false), [err, setErr] = useState(""), [copied, setCopied] = useState(false);
   const act = async () => {
     const m = job.main; if (!m || busy) return; setBusy(true); setErr("");
@@ -79,7 +79,7 @@ function JobPanel({ job, d, onClose, onDone }: { job: Job; d: Data; onClose: () 
       <div className="pdoc"><h2>{job.name}</h2><div className="ppr">{stage && <span><Ring stage={stage} />{stageName(stage)}</span>}{l?.website_price && <span><I n="money" />${Number(l.website_price).toLocaleString("en-US")}</span>}<span><I n="clock" />{job.when}</span></div>
         {job.cover && <a className="pshot" href={link || undefined} target="_blank" rel="noreferrer"><Film cover={job.cover} video={l?.mockup_video} alt={`${job.name}'s homepage`} play /><span><I n="link" />Homepage mockup</span></a>}
         {!t && <p className="pnote">{job.said}</p>}</div>
-      {t && <Thread detail={t as unknown as Detail} thread={t} cover={job.cover} onDone={() => onDone("Sent to Grok")} />}
+      {t && <Thread detail={t as unknown as Detail} thread={t} cover={job.cover} onDone={() => onDone()} />}
     </div>
     {!t && <div className="pcomp"><p><b>{job.head}</b></p>{err && <p className="cs-err" role="alert">{err}</p>}<footer>{job.copy && <button type="button" className="pbt" onClick={() => void navigator.clipboard.writeText(job.copy!).then(() => { setCopied(true); setTimeout(() => setCopied(false), 1600); }).catch(() => {})}>{copied ? "Copied" : "Copy link"}</button>}{job.open && (job.open.href.startsWith("/") ? <Link className={"pbt" + (job.main ? "" : " is-p")} href={job.open.href}>{job.open.label}</Link> : <a className={"pbt" + (job.main ? "" : " is-p")} href={job.open.href} target="_blank" rel="noreferrer">{job.open.label}</a>)}{job.main && <button type="button" className="pbt is-p r" disabled={busy} onClick={() => void act()}>{busy ? "Saving" : job.main.label}</button>}</footer></div>}
   </>;
