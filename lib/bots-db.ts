@@ -89,13 +89,14 @@ export async function logEvents(sql: Sql, owner: string, events: BotEvent[]) {
 }
 
 export type SaveResult = { ok: true; id: string; status: "waiting" | "approved" } | { ok: false; status: 409; error: string };
-export async function saveMessage(sql: Sql, owner: string, m: BotMessage): Promise<SaveResult> {
+export async function saveMessage(sql: Sql, owner: string, m: BotMessage, opts: { wait?: boolean } = {}): Promise<SaveResult> {
   const mode = (await getModes(sql, owner))[m.job];
   if (mode === "off") return { ok: false, status: 409, error: "Sam has this job turned off. Nothing saved." };
   const contactId = await findContact(sql, owner, m);
   if (await isStopped(sql, owner, { personKey: m.personKey, contactId, email: m.email, business: m.business })) return { ok: false, status: 409, error: "They asked not to be contacted. Nothing saved." };
   if (await holdFor(sql, owner, m.business, contactId)) return { ok: false, status: 409, error: "Sam is talking to them himself. Nothing saved." };
-  const auto = mode === "auto" && !(await isSelling(sql, owner, m.business, contactId));
+  if (opts.wait && rows(await sql`SELECT 1 FROM public.bot_messages WHERE owner_id = ${owner} AND person_key = ${m.personKey} AND status IN ('waiting', 'approved', 'sending') LIMIT 1`).length) return { ok: false, status: 409, error: "Sam already has a message to them waiting. Try the check-in again tomorrow." };
+  const auto = !opts.wait && mode === "auto" && !(await isSelling(sql, owner, m.business, contactId));
   await sql`UPDATE public.bot_messages SET status = 'replaced', updated_at = now() WHERE owner_id = ${owner} AND person_key = ${m.personKey} AND channel = ${m.channel} AND status = 'waiting'`;
   const [r] = rows(await sql`INSERT INTO public.bot_messages (owner_id, bot, job, channel, business, person_key, contact_id, subject, body, original_body, reason, url, variant, status, approved_by, decided_at)
     VALUES (${owner}, ${m.bot}, ${m.job}, ${m.channel}, ${m.business}, ${m.personKey}, ${contactId}::uuid, ${m.subject}, ${m.body}, ${m.body}, ${m.reason}, ${m.url}, ${m.variant},

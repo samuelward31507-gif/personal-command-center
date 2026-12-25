@@ -1,5 +1,6 @@
 import { agentGuard, agentJson } from "@/lib/agent-route";
 import { parseLead } from "@/lib/bots";
+import { launchedClients } from "@/lib/post-launch-db";
 import { listLeads, saveLead } from "@/lib/work-db";
 import { loadWorkspace } from "@/lib/workspace-data";
 
@@ -11,7 +12,9 @@ export async function GET(request: Request) {
   const g = await agentGuard(request);
   if (g instanceof Response) return g;
   try {
-    return agentJson({ leads: await listLeads(g.sql, g.owner) });
+    const [leads, live] = await Promise.all([listLeads(g.sql, g.owner), launchedClients(g.sql, g.owner)]), by = new Map(live.map(l => [l.leadId, l]));
+    // Launched clients carry their launch day, live address and seven check-ins. Nobody else has those fields.
+    return agentJson({ leads: leads.map(l => { const x = by.get(String(l.id)); return x ? { ...l, launched_at: x.launched_at, live_url: x.live_url, post_launch_steps: x.post_launch_steps } : l; }) });
   } catch (e) {
     console.error("Agent leads failed", e instanceof Error ? e.message.slice(0, 200) : e);
     return agentJson({ error: "Could not load the pipeline." }, 500);

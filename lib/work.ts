@@ -1,7 +1,7 @@
 // What needs doing right now, worked out by the CRM so Grok never has to guess. Pure ordering and wording; the queries are in work-db.ts.
 import type { Mode } from "@/lib/bots";
 
-export type Kind = "sam_asked" | "morning_rundown" | "answer_reply" | "send_outbox" | "welcome_client" | "opened_mockup" | "prep_meeting" | "nudge_lead" | "mockup_materials" | "follow_up" | "client_update" | "review_request" | "referral_ask" | "late_payment" | "post_content" | "record_content" | "find_leads";
+export type Kind = "sam_asked" | "morning_rundown" | "answer_reply" | "send_outbox" | "welcome_client" | "opened_mockup" | "prep_meeting" | "nudge_lead" | "mockup_materials" | "follow_up" | "client_update" | "review_request" | "referral_ask" | "post_launch" | "late_payment" | "post_content" | "record_content" | "find_leads";
 export type WorkItem = { kind: Kind; job: string; contactId: string | null; business: string; channel: string; detail: string; since: string | null; jobId?: string };
 
 const RULES: Record<Kind, { rank: number; bot: string; job: string; how: string }> = {
@@ -17,6 +17,7 @@ const RULES: Record<Kind, { rank: number; bot: string; job: string; how: string 
   mockup_materials: { rank: 8, bot: "Builder", job: "", how: "Collect photos, menu or services, prices, hours, reviews and links, with sources. Save them with save_brief." },
   follow_up: { rank: 9, bot: "Outreach", job: "follow_up", how: "Follow up with something new. Two follow-ups at most." },
   client_update: { rank: 10, bot: "Client", job: "reply", how: "Tell them what got done and what's next. Only what's true." },
+  post_launch: { rank: 6.7, bot: "Client", job: "follow_up", how: "A check-in after launch. If you mention a number, get it from get_site_stats first and use only that. Then queue_message with contactId and post_launch_step." },
   review_request: { rank: 11, bot: "Client", job: "review", how: "Their site has been live a week. Ask how it's going, then for a review." },
   referral_ask: { rank: 12, bot: "Client", job: "review", how: "Ask who else they know that could use this." },
   post_content: { rank: 13, bot: "Outreach", job: "", how: "Get today's posts with get_content_queue, post them, then update_content." },

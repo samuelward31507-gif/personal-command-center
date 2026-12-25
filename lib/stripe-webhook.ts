@@ -15,7 +15,7 @@ export function verifyStripeSignature(rawBody: string, header: string | null, se
   return sigs.some(s => { const got = Buffer.from(s); return got.length === want.length && timingSafeEqual(got, want); });
 }
 
-export type Payment = { eventId: string; type: string; leadId: string; cents: number; currency: string; email: string; ref: string; step?: "launch" };
+export type Payment = { eventId: string; type: string; leadId: string; cents: number; currency: string; email: string; ref: string; step?: "launch" | "addon"; serviceId?: string; subscription?: string };
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 /** A paid Checkout Session from one of our lead setup links, or null for anything else (unpaid, refunds, other links). */
@@ -30,7 +30,8 @@ export function paymentFromEvent(e: unknown): Payment | null {
   if (!UUID.test(leadId) || !Number.isInteger(cents) || cents <= 0) return null;
   const details = (s.customer_details ?? {}) as Record<string, unknown>;
   return { eventId: ev.id, type: String(ev.type), leadId: leadId.toLowerCase(), cents, currency: String(s.currency ?? "usd").toLowerCase(),
-    email: String(details.email ?? "").slice(0, 200), ref: String(s.payment_intent ?? s.id ?? "").slice(0, 120), ...(meta.step === "launch" ? { step: "launch" as const } : {}) };
+    email: String(details.email ?? "").slice(0, 200), ref: String(s.payment_intent ?? s.id ?? "").slice(0, 120), ...(typeof s.subscription === "string" ? { subscription: s.subscription } : {}),
+    ...(meta.step === "launch" ? { step: "launch" as const } : meta.step === "addon" && UUID.test(String(meta.service_id ?? "")) ? { step: "addon" as const, serviceId: String(meta.service_id).toLowerCase() } : {}) };
 }
 
 /** A monthly renewal that went through or failed. The first month is part of the launch payment, so only later ones count here. */
@@ -48,6 +49,9 @@ export function renewalFromEvent(e: unknown): (Payment & { ok: boolean }) | null
 /** Launch day only counts if it's exactly the rest plus the first month, the client already started, and it hasn't been paid. */
 export const launchMatches = (p: Pick<Payment, "cents" | "currency">, l: { stage: string; rest: number; monthly: number; asked: boolean; done: boolean }) =>
   p.currency === "usd" && ["paid", "live"].includes(l.stage) && l.asked && !l.done && Math.round((l.rest + l.monthly) * 100) === p.cents;
+
+/** An add-on bought on its own only counts if it's exactly the price Sam offered and it isn't already running. */
+export const addonMatches = (p: Pick<Payment, "cents" | "currency">, s: { status: string; monthly: number } | null) => !!s && p.currency === "usd" && ["offered", "approving"].includes(s.status) && Math.round(s.monthly * 100) === p.cents;
 
 export type LeadForPayment = { stage: string; chosenSetup: number | null };
 export type PaymentAction = "move_to_paid" | "needs_check";

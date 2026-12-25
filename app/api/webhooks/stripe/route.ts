@@ -1,6 +1,6 @@
 import { wakeGrok } from "@/lib/agent-ping";
 import { neon, type NeonQueryFunction } from "@neondatabase/serverless";
-import { verifyStripeSignature, webhookReady, paymentFromEvent, renewalFromEvent, launchMatches, decidePayment, type Payment } from "@/lib/stripe-webhook";
+import { verifyStripeSignature, webhookReady, paymentFromEvent, renewalFromEvent, launchMatches, addonMatches, decidePayment, type Payment } from "@/lib/stripe-webhook";
 import { recordPayment } from "@/lib/referrals-run";
 import { sendAlert } from "@/lib/notify";
 
@@ -37,7 +37,7 @@ export async function POST(request: Request) {
     await sendAlert({ subject: `Stripe payment of ${usd(dollars)} for a lead that isn't in the CRM`, lines: [`A payment came in tagged with a lead the CRM can't find. Check Stripe (${pay.ref}).`] });
     return ok();
   }
-  try { return renewal ? await renew(sql, renewal, lead) : pay.step === "launch" ? await launch(sql, pay, lead) : await handle(sql, pay, lead); }
+  try { return renewal ? await renew(sql, renewal, lead) : pay.step === "launch" ? await launch(sql, pay, lead) : pay.step === "addon" ? await addon(sql, pay, lead) : await handle(sql, pay, lead); }
   catch (e) {
     // Leave the event open so Stripe's retry gets another go, and tell Sam.
     const why = e instanceof Error ? e.message.slice(0, 200) : "unknown";
@@ -88,6 +88,8 @@ async function launch(sql: Sql, pay: Payment, lead: Record<string, unknown>) {
   // Marked first: if anything after this fails and Stripe sends it again, the money can't be counted twice.
   const at = new Date().toISOString(), mark = await sql`UPDATE public.website_lead_links SET payload = payload || ${JSON.stringify({ launchPaid: at })}::jsonb, updated_at = now() WHERE id = ${String(k!.id)}::uuid AND NOT (payload ? 'launchPaid') RETURNING id`;
   if (!mark.length) return ok({ received: true, duplicate: true });
+  // Remembered so an add-on goes on this same plan later.
+  if (pay.subscription) await sql`UPDATE public.client_sites SET stripe_subscription = ${pay.subscription}, updated_at = now() WHERE lead_id = ${pay.leadId}::uuid AND owner_id = ${owner}`;
   if (rest > 0) await recordPayment(sql, owner, pay.leadId, { kind: "website", amount: rest, discount: 0, clearedAt: at, note: `Rest of the build, paid on Stripe (${pay.ref}).` });
   if (monthly > 0) {
     await recordPayment(sql, owner, pay.leadId, { kind: "monthly", amount: monthly, discount: 0, clearedAt: at, note: `First month, paid on Stripe (${pay.ref}).` });
@@ -96,6 +98,23 @@ async function launch(sql: Sql, pay: Payment, lead: Record<string, unknown>) {
   await sql`UPDATE public.stripe_events SET outcome = 'launch_paid' WHERE id = ${pay.eventId}`;
   await wakeGrok("client_paid", "", owner);
   await sendAlert({ subject: `Launch paid: ${name} paid ${usd(dollars)}`, lines: [`${name} paid ${usd(dollars)}${monthly ? `. ${usd(monthly)} a month is now running` : ""}. You can put their site live.`], link });
+  return ok();
+}
+
+/** An add-on for a client who had no monthly plan: their first month came in, so it's on. */
+async function addon(sql: Sql, pay: Payment, lead: Record<string, unknown>) {
+  const dollars = pay.cents / 100, owner = String(lead.owner_id), name = String(lead.company || lead.name || "A client"), link = { label: "Open the lead", path: `/crm/referrals/mockups?lead=${pay.leadId}` };
+  const [s] = await sql`SELECT id, name, status, monthly::float AS monthly FROM public.client_services WHERE id = ${pay.serviceId ?? null}::uuid AND lead_id = ${pay.leadId}::uuid AND owner_id = ${owner}`;
+  if (!addonMatches(pay, s ? { status: String(s.status), monthly: Number(s.monthly) } : null)) {
+    await sql`UPDATE public.stripe_events SET outcome = 'needs_check' WHERE id = ${pay.eventId}`;
+    await sendAlert({ subject: `Check this: ${usd(dollars)} from ${name}`, lines: [`${name} paid ${usd(dollars)} for an add-on (${pay.ref}), but it didn't match what you offered. Nothing was changed.`], link });
+    return ok();
+  }
+  const on = await sql`UPDATE public.client_services SET status = 'active', started_at = now(), approved_at = coalesce(approved_at, now()), stripe_subscription = ${pay.subscription ?? ""}, updated_at = now() WHERE id = ${pay.serviceId!}::uuid AND status IN ('offered', 'approving') RETURNING id`;
+  if (!on.length) return ok({ received: true, duplicate: true });
+  await recordPayment(sql, owner, pay.leadId, { kind: "monthly", amount: dollars, discount: 0, clearedAt: new Date().toISOString(), note: `First month of ${s.name}, paid on Stripe (${pay.ref}).` });
+  await sql`UPDATE public.stripe_events SET outcome = 'addon_paid' WHERE id = ${pay.eventId}`;
+  await sendAlert({ subject: `${name} added ${s.name}`, lines: [`They paid ${usd(dollars)} for the first month. ${usd(dollars)} a month is now running. Time to set it up.`], link });
   return ok();
 }
 

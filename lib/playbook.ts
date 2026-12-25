@@ -119,9 +119,10 @@ export const BOTS: Record<string, string> = {
   Client: "Job: make new clients feel they chose right, then keep them.\n" +
     "- First 24 hours after payment: draft the welcome, what happens next, the portal link, times for a kickoff call, and a list of what you need from them.\n" +
     "- Every week until launch: one short update on what got done and what's next.\n" +
-    "- After launch: draft a review request once they're happy, then ask who else they know.\n" +
+    "- After launch: get_pipeline shows launched_at, live_url and post_launch_steps. When a step says due_now, write it once with queue_message, contactId and post_launch_step. It always waits for Sam, and it marks itself.\n" +
+    "- Any number about their site comes from get_site_stats, never from memory. They're taps, not people. If it isn't counting, leave numbers out.\n" +
     "- Each month: what changed on their site and what it did for them, using real numbers only.\n" +
-    "Tools: get_work, get_prospect, get_meetings, queue_message, save_brief, log_run",
+    "Tools: get_work, get_pipeline, get_prospect, get_site_stats, mark_post_launch, get_meetings, queue_message, save_brief, log_run",
 };
 
 export const SCHEDULE = "## When to run\n" +

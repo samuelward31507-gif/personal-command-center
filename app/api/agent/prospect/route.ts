@@ -1,5 +1,6 @@
 import { isUuid } from "@/lib/agent-api";
 import { agentGuard, agentJson } from "@/lib/agent-route";
+import { launchedClients } from "@/lib/post-launch-db";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -14,11 +15,13 @@ export async function GET(request: Request) {
     const [c] = await g.sql`SELECT id, first_name, last_name, company, role, phone, website, location, status, source, notes, follow_up_at, instagram, facebook, created_at
       FROM public.contacts WHERE owner_id = ${g.owner} AND id = ${id}::uuid` as Record<string, unknown>[];
     if (!c) return agentJson({ error: "No prospect with that id." }, 404);
-    const [activities, research, suppressed] = await Promise.all([
+    const [activities, research, suppressed, live, services] = await Promise.all([
       g.sql`SELECT channel, action, outcome, notes, occurred_at FROM public.contact_activities WHERE owner_id = ${g.owner} AND contact_id = ${id}::uuid ORDER BY occurred_at DESC LIMIT 25`,
       g.sql`SELECT id, artifact_type, title, author, status, confidence, left(content, 4000) AS content, updated_at FROM public.research_artifacts
         WHERE owner_id = ${g.owner} AND contact_id = ${id}::uuid AND status <> 'archived' ORDER BY updated_at DESC LIMIT 6`,
       g.sql`SELECT 1 FROM public.contact_suppressions WHERE owner_id = ${g.owner} AND contact_id = ${id}::uuid LIMIT 1`,
+      launchedClients(g.sql, g.owner, { contactId: id as string }),
+      g.sql`SELECT s.name, s.monthly::float AS monthly, s.started_at FROM public.client_services s JOIN public.website_leads l ON l.id = s.lead_id WHERE s.owner_id = ${g.owner} AND l.contact_id = ${id}::uuid AND s.status = 'active' ORDER BY s.started_at`,
     ]);
     return agentJson({
       prospect: {
@@ -27,6 +30,7 @@ export async function GET(request: Request) {
         source: String(c.source ?? ""), notes: String(c.notes ?? "").slice(0, 2000), followUpOn: c.follow_up_at ? String(c.follow_up_at).slice(0, 10) : null,
         instagram: String(c.instagram ?? ""), facebook: String(c.facebook ?? ""), doNotContact: suppressed.length > 0,
       },
+      ...(live[0] ? { launched_at: live[0].launched_at, live_url: live[0].live_url, post_launch_steps: live[0].post_launch_steps, services: services.map(s => ({ name: String(s.name), monthly: Number(s.monthly), started_at: new Date(String(s.started_at)).toISOString() })) } : {}),
       activities: activities.map(a => ({ channel: String(a.channel), action: String(a.action), outcome: String(a.outcome), notes: String(a.notes ?? "").slice(0, 500), at: new Date(String(a.occurred_at)).toISOString() })),
       research: research.map(r => ({ id: String(r.id), type: String(r.artifact_type), title: String(r.title), author: String(r.author), status: String(r.status), confidence: String(r.confidence), content: String(r.content ?? ""), updatedAt: new Date(String(r.updated_at)).toISOString() })),
     });

@@ -49,7 +49,7 @@ export default function ClientPage() {
           <div className="pcl-next"><p><span>Next</span>{NEXT[l.stage]}</p>{link && <button type="button" className="pbt" onClick={() => void navigator.clipboard.writeText(link).then(() => say("Link copied")).catch(() => {})}>Copy link</button>}{next && <button type="button" className="pbt is-p" disabled={busy} onClick={() => move(next[0])}>{next[0] === "paid" ? "They paid" : `Move to ${next[1]}`}</button>}</div></>}
         {l && at >= 0 && <CloseLink key={l.id} lead={l.id} stage={l.stage} name={name} price={price} />}
         {l && (l.stage === "paid" || l.stage === "live") && <ClientSite key={"s" + l.id + l.stage} lead={l.id} name={name} busy={busy} onLive={() => void send("/api/mockups", { action: "move", id: l.id, stage: "live" }, `${name} is live`)} />}
-        {l && (l.stage === "paid" || l.stage === "live") && <Offers lead={l.id} />}
+        {l && (l.stage === "paid" || l.stage === "live") && <Offers lead={l.id} name={name} live={l.stage === "live"} />}
         <dl className="pcl-facts">{facts.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
         {l?.notes && <div className="pcl-notes"><h2>Notes</h2><p>{l.notes}</p></div>}
       </div>

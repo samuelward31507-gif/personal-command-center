@@ -13,11 +13,11 @@ export function toCents(v: unknown): number | null {
 // A local stand-in for Stripe can be used by tests. Anything that isn't this computer is ignored.
 const API = /^http:\/\/localhost:\d+$/.test(process.env.STRIPE_TEST_HOST ?? "") ? process.env.STRIPE_TEST_HOST! : "https://api.stripe.com";
 
-async function stripe(path: string, form: Record<string, string>, idempotencyKey?: string) {
-  const res = await fetch(`${API}/v1/${path}`, {
-    method: "POST",
+async function stripe(path: string, form: Record<string, string>, idempotencyKey?: string, method: "POST" | "GET" | "DELETE" = "POST") {
+  const q = new URLSearchParams(form).toString(), res = await fetch(`${API}/v1/${path}${method === "GET" && q ? "?" + q : ""}`, {
+    method, cache: "no-store",
     headers: { Authorization: `Bearer ${process.env.STRIPE_SECRET_KEY?.trim()}`, "Content-Type": "application/x-www-form-urlencoded", ...(idempotencyKey ? { "Idempotency-Key": idempotencyKey } : {}) },
-    body: new URLSearchParams(form).toString(),
+    ...(method === "GET" ? {} : { body: q }),
   });
   const j = await res.json().catch(() => ({}));
   if (!res.ok) throw new Error(j?.error?.message ? `Stripe said: ${String(j.error.message).slice(0, 200)}` : "Stripe didn't accept it.");
@@ -104,4 +104,36 @@ export async function createLaunchPayLink(o: { restCents: number; monthlyCents: 
   } else form["payment_intent_data[metadata][website_lead_id]"] = o.leadId;
   const link = await stripe("payment_links", { ...form, "metadata[website_lead_id]": o.leadId, "metadata[step]": "launch", "restrictions[completed_sessions][limit]": "1", "after_completion[type]": "redirect", "after_completion[redirect][url]": o.back }, `${key}-link`);
   return { url: String(link.url), id: String(link.id) };
+}
+
+export type Plan = { id: string; nextBill: string | null; monthly: number; ok: boolean; has: Record<string, string> };
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+/** The monthly plan this client already pays, read from Stripe. Null means there isn't one. `ok` is false when their card needs fixing first. */
+export async function clientPlan(leadId: string, saved = ""): Promise<Plan | null> {
+  if (!UUID.test(leadId)) return null;
+  type Item = { id?: string; metadata?: Record<string, string>; quantity?: number; current_period_end?: number; price?: { unit_amount?: number; currency?: string; recurring?: { interval?: string } } };
+  type Sub = { id: string; status: string; cancel_at_period_end?: boolean; current_period_end?: number; metadata?: Record<string, string>; items?: { data?: Item[] } };
+  // The lead id has to be on the plan itself, so one client's add-on can never land on another's card.
+  const mine = (x: Sub | null) => x && x.metadata?.website_lead_id?.toLowerCase() === leadId.toLowerCase() && x.metadata?.service_id === undefined && !["canceled", "incomplete", "incomplete_expired"].includes(x.status) ? x : null;
+  let sub: Sub | null = /^sub_\w+$/.test(saved) ? mine(await stripe(`subscriptions/${saved}`, {}, undefined, "GET") as unknown as Sub) : null;
+  if (!sub) sub = ((await stripe("subscriptions/search", { query: `metadata['website_lead_id']:'${leadId.toLowerCase()}'`, limit: "20" }, undefined, "GET")).data as Sub[] ?? []).map(mine).find(Boolean) ?? null;
+  if (!sub) return null;
+  const items = sub.items?.data ?? [], end = sub.current_period_end ?? items[0]?.current_period_end, monthly = items.filter(i => i.price?.recurring?.interval === "month").reduce((a, i) => a + (i.price?.unit_amount ?? 0) * (i.quantity ?? 1), 0) / 100;
+  return { id: sub.id, nextBill: end ? new Date(end * 1000).toISOString() : null, monthly, ok: ["active", "trialing"].includes(sub.status) && !sub.cancel_at_period_end, has: Object.fromEntries(items.filter(i => i.metadata?.service_id && i.id).map(i => [i.metadata!.service_id, i.id!])) };
+}
+/** Puts an add-on on the plan they already pay. Nothing is charged now: it starts with their next bill. The same service can never be added twice. */
+export async function addToPlan(o: { plan: string; cents: number; label: string; leadId: string; serviceId: string }): Promise<string> {
+  const key = `addon-${o.serviceId}`, price = await stripe("prices", { currency: "usd", unit_amount: String(o.cents), "recurring[interval]": "month", "product_data[name]": o.label.slice(0, 120), "metadata[website_lead_id]": o.leadId, "metadata[service_id]": o.serviceId }, `${key}-price`);
+  return String((await stripe("subscription_items", { subscription: o.plan, price: String(price.id), quantity: "1", proration_behavior: "none", "metadata[service_id]": o.serviceId }, `${key}-item`)).id);
+}
+/** For a client with no monthly plan yet: their first month now, then every month. */
+export async function createAddonPayLink(o: { cents: number; label: string; leadId: string; serviceId: string; back: string }): Promise<{ url: string }> {
+  const key = `addon-${o.serviceId}`, price = await stripe("prices", { currency: "usd", unit_amount: String(o.cents), "recurring[interval]": "month", "product_data[name]": o.label.slice(0, 120), "metadata[website_lead_id]": o.leadId, "metadata[service_id]": o.serviceId }, `${key}-price`);
+  const link = await stripe("payment_links", { "line_items[0][price]": String(price.id), "line_items[0][quantity]": "1", "metadata[website_lead_id]": o.leadId, "metadata[step]": "addon", "metadata[service_id]": o.serviceId, "subscription_data[metadata][website_lead_id]": o.leadId, "subscription_data[metadata][service_id]": o.serviceId, "restrictions[completed_sessions][limit]": "1", "after_completion[type]": "redirect", "after_completion[redirect][url]": o.back }, `${key}-link`);
+  return { url: String(link.url) };
+}
+/** Stops billing for one add-on. Everything else they pay stays as it is. */
+export async function stopAddon(o: { item: string; subscription: string }): Promise<void> {
+  if (/^si_\w+$/.test(o.item)) await stripe(`subscription_items/${o.item}`, { proration_behavior: "none" }, undefined, "DELETE");
+  else if (/^sub_\w+$/.test(o.subscription)) await stripe(`subscriptions/${o.subscription}`, {}, undefined, "DELETE");
 }

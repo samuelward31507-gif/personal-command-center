@@ -1,5 +1,6 @@
 import type { Sql } from "@/lib/bots-db";
 import type { Kind, WorkItem } from "@/lib/work";
+import { launchedClients } from "@/lib/post-launch-db";
 
 type Row = Record<string, unknown>;
 /** Everything due right now across replies, mockups, clients, calls and content. Anyone who said stop is left out. */
@@ -57,6 +58,7 @@ export async function dueWork(sql: Sql, owner: string): Promise<Omit<WorkItem, "
     else if (p.cid && inPipeline.has(String(p.cid))) continue; // the mockup rules below own these
     else if (p.reply_at ? Number(p.since_reply) <= 2 && now - t(p.sent_at) > 4 * day : Number(p.sent) <= 2) { if (cold++ < 40) add("follow_up", p.cid, name, p.reply_at ? "They replied before, then went quiet." : `Message ${Number(p.sent) + 1} of 3. No reply yet.`, p.sent_at, ch); }
   }
+  const due = new Map((await launchedClients(sql, owner)).flatMap(c => { const s = c.post_launch_steps.find(x => x.due_now); return s ? [[c.leadId, s.step] as const] : []; }));
   for (const l of leads ?? []) {
     const who = l.company || l.name, quiet = Math.max(t(l.sent_at), t(l.stage_changed_at)), stage = String(l.stage);
     if (!l.brief && (stage === "booked" || stage === "in_progress")) add("mockup_materials", l.contact_id, who, l.mockup_due_at ? `Mockup due ${new Date(String(l.mockup_due_at)).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "America/Denver" })}.` : "They want a mockup.", l.created_at);
@@ -65,6 +67,8 @@ export async function dueWork(sql: Sql, owner: string): Promise<Omit<WorkItem, "
     else if ((stage === "sent" || stage === "approved") && now - quiet > 3 * day && Number(l.nudges) <= 2) add("nudge_lead", l.contact_id, who, stage === "sent" ? "Mockup sent, no answer yet." : "They said yes but haven't paid.", new Date(quiet));
     else if (stage === "paid" && l.paid_at && t(l.sent_at) < t(l.paid_at)) add("welcome_client", l.contact_id, who, "They paid.", l.paid_at);
     else if (stage === "paid" && now - quiet > 7 * day) add("client_update", l.contact_id, who, "A week since they last heard from you.", new Date(quiet));
+    else if (stage === "live" && due.has(String(l.id))) add("post_launch", l.contact_id, who, `${due.get(String(l.id))} is due.`, l.live_at);
+    else if (stage === "live" && now - t(l.sent_at) < 3 * day) continue; // they just heard from us
     else if (stage === "live" && l.live_at && Number(l.reviews) === 0 && now - t(l.live_at) > 7 * day) add("review_request", l.contact_id, who, "Live for a week.", l.live_at);
     else if (stage === "live" && l.live_at && Number(l.reviews) === 1 && now - t(l.live_at) > 21 * day && now - t(l.sent_at) > 7 * day) add("referral_ask", l.contact_id, who, "Live for three weeks.", l.live_at);
   }

@@ -4,6 +4,8 @@
 import { leadProblem } from "@/lib/gate";
 import { createHash, timingSafeEqual } from "node:crypto";
 
+/** The same seven as lib/post-launch.ts; a test keeps them in step. */
+export const STEP_KEYS = ["day_0", "day_3", "day_7", "day_14", "day_30", "day_33", "day_60"];
 /** Who wrote a brief or draft. Kept on the row so agent work never passes for Sam's own. */
 export const AGENT_AUTHOR = "grok";
 /** Requests per hour, all routes together. A runaway routine hits this, not the database. */
@@ -357,6 +359,8 @@ export function openApi(baseUrl: string) {
     paths: {
       "/api/agent/call-list": { get: { summary: "Prospects to call on a date, ranked as Sam's call mode ranks them", parameters: [date], responses: ok("{ date, prospects: [{ id, business, phone, website, location, why, hasAudit, hasScoutBrief }] }") } },
       "/api/agent/prospect": { get: { summary: "One prospect: details, the last 25 activities, existing research", parameters: [{ name: "id", in: "query", required: true, schema: id }], responses: ok("{ prospect, activities, research }") } },
+      "/api/agent/site-stats": { get: { summary: "What a launched client's site did in the last 7, 14 or 30 days", parameters: [{ name: "contactId", in: "query", required: true, schema: id }, { name: "days", in: "query", required: true, schema: { type: "integer", enum: [7, 14, 30] } }], responses: ok("{ business, launched_at, live_url, days, counting, counted_since, visits, events, note }") } },
+      "/api/agent/post-launch": { post: { summary: "Mark one of a launched client's seven check-ins", requestBody: { required: true, content: { "application/json": { schema: { type: "object", required: ["contactId", "step", "status"], properties: { contactId: id, step: { enum: STEP_KEYS }, status: { enum: ["pending", "queued", "sent", "skipped"] }, note: { type: "string" } } } } } }, responses: ok("{ post_launch_steps }") } },
       "/api/agent/meetings": { get: { summary: "Booked meetings on a date, with the prospect", parameters: [date], responses: ok("{ date, meetings: [{ id, title, startsAt, endsAt, prospectId, business, phone, website, hasBrief }] }") } },
       "/api/agent/brief": { post: {
         summary: "Save a research brief on a prospect (call_brief) or for a meeting (meeting_brief). One per prospect per type per day; a second call the same day replaces it.",
@@ -437,9 +441,20 @@ export const TOOLS = [
   },
   {
     name: "get_pipeline", title: "The mockup pipeline",
-    description: "Everyone who wants or has a mockup: their stage, link, due date, and whether they've opened it.",
+    description: "Everyone who wants or has a mockup: their stage, link, due date, and whether they've opened it. Launched clients also carry launched_at, live_url and post_launch_steps. When a step says due_now, write it with queue_message and post_launch_step.",
     inputSchema: { type: "object", properties: {} },
     annotations: { readOnlyHint: true },
+  },
+  {
+    name: "get_site_stats", title: "What a client's site really did",
+    description: "Real counts from a launched client's site for the last 7, 14 or 30 days: page_view, call_click, directions_click, book_or_order_click and form_submit. Call this before any check-in that mentions a number, and use only these. They count taps, not people. If counting is false, mention no numbers.",
+    inputSchema: { type: "object", required: ["contactId", "days"], properties: { contactId: uuid, days: { type: "integer", enum: [7, 14, 30] } } },
+    annotations: { readOnlyHint: true },
+  },
+  {
+    name: "mark_post_launch", title: "Mark a check-in after launch",
+    description: "Say where one of a launched client's seven check-ins stands. You rarely need it: queue_message with post_launch_step marks itself queued, then sent or skipped when Sam decides. Use this for one that was handled another way, or to skip one that no longer fits.",
+    inputSchema: { type: "object", required: ["contactId", "step", "status"], properties: { contactId: uuid, step: { type: "string", enum: STEP_KEYS }, status: { type: "string", enum: ["pending", "queued", "sent", "skipped"] }, note: { type: "string" } } },
   },
   {
     name: "save_lead", title: "Start or move a mockup lead",
@@ -491,6 +506,7 @@ export const TOOLS = [
       business: { type: "string" }, email: { type: "string" }, handle: { type: "string" }, contactId: uuid,
       subject: { type: "string", description: "Email only" }, text: { type: "string", description: "The message, ready to send. No blanks to fill in." },
       variant: { type: "string", description: "A short label for this version of the message" },
+      post_launch_step: { type: "string", enum: STEP_KEYS, description: "Only for a check-in after launch, with contactId. Each one can be written once, and it always waits for Sam." },
       reason: { type: "string", description: "One short line on why now" }, url: { type: "string", description: "Link to the conversation" },
     } },
   },
@@ -647,6 +663,8 @@ export function toolCall(name: string, args: Record<string, unknown>): ToolCall 
     case "get_voice": return { method: "GET", path: "/api/agent/voice" };
     case "get_numbers": return { method: "GET", path: "/api/agent/numbers", query: args.days ? { days: s(args.days) } : {} };
     case "get_pipeline": return { method: "GET", path: "/api/agent/leads" };
+    case "get_site_stats": return { method: "GET", path: "/api/agent/site-stats", query: { contactId: s(args.contactId), ...(args.days ? { days: s(args.days) } : {}) } };
+    case "mark_post_launch": return { method: "POST", path: "/api/agent/post-launch", body: args };
     case "save_lead": return { method: "POST", path: "/api/agent/leads", body: args };
     case "get_jobs": return { method: "GET", path: "/api/agent/jobs" };
     case "log_events": return { method: "POST", path: "/api/agent/events", body: args };

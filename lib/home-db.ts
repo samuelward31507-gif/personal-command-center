@@ -13,7 +13,8 @@ export type Home = {
 
 /** Money every client pays each month: plans and add-ons sold on a deal, plus any client kept on the Clients page who isn't already counted. */
 export async function monthlyRevenue(sql: Sql, owner: string): Promise<number> {
-  const [r] = await sql`SELECT (SELECT coalesce(sum(o.monthly), 0) FROM public.client_offers o JOIN public.website_leads l ON l.id = o.lead_id WHERE o.owner_id = ${owner} AND o.status = 'sold' AND l.stage <> 'lost')
+  // Add-ons approved on a link count too, on top of whatever plan is under them.
+  const [r] = await sql`SELECT (SELECT coalesce(sum(v.monthly), 0) FROM public.client_services v JOIN public.website_leads l ON l.id = v.lead_id WHERE v.owner_id = ${owner} AND v.status = 'active' AND l.stage <> 'lost') + (SELECT coalesce(sum(o.monthly), 0) FROM public.client_offers o JOIN public.website_leads l ON l.id = o.lead_id WHERE o.owner_id = ${owner} AND o.status = 'sold' AND l.stage <> 'lost')
       + (SELECT coalesce(sum(c.monthly_value), 0) FROM public.client_success c WHERE c.owner_id = ${owner} AND c.status NOT IN ('churned', 'paused')
           AND NOT EXISTS (SELECT 1 FROM public.client_offers o JOIN public.website_leads l ON l.id = o.lead_id WHERE o.owner_id = ${owner} AND o.status = 'sold' AND o.monthly > 0 AND l.stage <> 'lost' AND l.contact_id = c.contact_id)) AS m` as Row[];
   return n(r?.m);
@@ -30,7 +31,7 @@ export async function loadHome(sql: Sql, owner: string): Promise<Home> {
       ) x WHERE amount > 0 AND d >= (date_trunc('month', now() AT TIME ZONE ${TZ}) - interval '1 month')::date AND d <= (now() AT TIME ZONE ${TZ})::date ORDER BY d DESC, at DESC NULLS LAST`,
     sql`SELECT l.id, l.contact_id, coalesce(nullif(l.company, ''), l.name) AS name, l.stage, l.website_price, l.mockup_cover, l.mockup_video, l.mockup_link, l.stage_changed_at, l.paid_at, l.live_at, c.niche
       FROM public.website_leads l LEFT JOIN public.contacts c ON c.id = l.contact_id WHERE l.owner_id = ${owner} AND l.stage <> 'lost' ORDER BY l.stage_changed_at DESC LIMIT 500`,
-    sql`SELECT lead_id, offer, status, monthly FROM public.client_offers WHERE owner_id = ${owner}`,
+    sql`SELECT lead_id, offer, status, monthly FROM public.client_offers WHERE owner_id = ${owner} UNION ALL SELECT lead_id, offer, 'sold', monthly FROM public.client_services WHERE owner_id = ${owner} AND status = 'active' AND offer <> ''`,
     monthlyRevenue(sql, owner),
     sql`SELECT channel, count(*) FILTER (WHERE kind IN ('sent', 'post'))::int AS sent, count(*) FILTER (WHERE kind = 'reply')::int AS back, bool_or(kind = 'warning') AS warned FROM public.bot_events
       WHERE owner_id = ${owner} AND kind IN ('sent', 'post', 'reply', 'warning') AND (occurred_at AT TIME ZONE ${TZ})::date = (now() AT TIME ZONE ${TZ})::date GROUP BY channel ORDER BY 2 DESC`,
