@@ -2,7 +2,7 @@
 // Sam has to approve this wording before a close link can use it: set APPROVED to true only on his word.
 import type { CloseOption } from "./client-links";
 
-export const APPROVED = false;
+export const APPROVED = true; // Sam, Dec 24 2026: "deploy, agreement's good"
 export const AGREEMENT_VERSION = "website-2026-12-24";
 export type Clause = { title: string; text: string };
 const usd = (n: number) => "$" + n.toLocaleString("en-US", { minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2 });
