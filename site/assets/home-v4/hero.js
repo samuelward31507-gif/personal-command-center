@@ -143,8 +143,7 @@ function press(el,t,tp){if(!el)return;const s=t>=tp&&t<tp+90?1-.02*p(t,tp,90,E.i
 function render(t){
  const T=((t%L)+L)%L;t=w2o(T);
  {const S=[[0,0,0],[0,1650,1],[0,1900,2],[3,2350,0],[3,3700,1],[3,4300,3],[3,4650,5],[1,5300,0],[1,5400,1],[1,6500,2],[1,7400,3],[1,7600,4],[1,7800,5],[2,9500,0],[2,10400,1],[2,10800,3],[2,11000,4],[4,11650,0],[4,12700,1],[4,12850,3],[4,13000,5],[0,13650,0]];
-  let c=S[0];for(const x of S)if(t>=x[1])c=x;const key=c[0]*10+c[2];if(key!==window.__sk){window.__sk=key}
-  let si=0;for(let i=0;i<5;i++)if(T>=GO[i])si=i;const at=si<4||T<GO[5]?si:0;const sk=at+'|'+playing;if(sk!==window.__tk){window.__tk=sk;try{parent.postMessage({cinderTab:at,ms:GO[at+1]-GO[at],on:T>=GO[5]?0:T-GO[at],playing},'*')}catch(e){}}}
+  let c=S[0];for(const x of S)if(t>=x[1])c=x;const key=c[0]*10+c[2];if(key!==window.__sk){window.__sk=key}}
  // scenes
  for(const id of ['sA','sQ','sD','sC','sM']){const el=$('#'+id);let o=0,y=0;
   for(const [sid,a,b] of SCN){if(sid!==id)continue;if(t>=a&&t<b){const kin=a<0?1:p(t,a+80,320);o=kin;y=6*(1-kin);if(t>=b-160){o=Math.min(o,1-p(t,b-160,160,E.in))}}}
@@ -218,20 +217,28 @@ const rm=P.has('rm'); // Sam: the walkthrough always plays on its own; the pause
 const POSTER=Math.round(o2w(1650))+1400;
 playing=!rm;let visible=true,base=performance.now(),tNow=rm?POSTER:0,raf=0;
 function setBtn(){pci.innerHTML=ic(playing?'pause':'play');pc.setAttribute('aria-label',playing?'Pause demo':'Play demo')}
-function loop(now){if(!playing||!visible){raf=0;return}tNow=(now-base)%L;render(tNow);raf=requestAnimationFrame(loop)}
-function start(){if(!raf&&playing&&visible){base=performance.now()-tNow;raf=requestAnimationFrame(loop)}}
+// v4: the page picks the view. A view plays its part, holds on the finished picture, and only runs its last beat (the cursor
+// moving on) when the page is about to change views by itself.
+const HOLD=[1650,4650,8150,11480,13480].map(x=>o2w(x)),HLEN=[2600,2300,2200,2300,2000],IDS=['sA','sQ','sD','sC','sM'];let view=0,from=-1,t00=performance.now(),stay=true,calm=false,off=0;
+function frame(now){const e=now-t00,h=HOLD[view]-GO[view],dur=GO[view+1]-GO[view],x=5000-dur;let T=e<h||stay?Math.min(e,h):e<h+HLEN[view]+x?h:e-x;if(calm)T=h;T=Math.min(GO[view]+Math.max(T,1),GO[view+1]-1);
+ render(T);const k=calm||from<0?1:Math.min(1,e/400);IDS.forEach((id,i)=>st($('#'+id),{opacity:i===view?k:i===from&&k<1?1:0,visibility:i===view||(i===from&&k<1)?'visible':'hidden',transform:'none',zIndex:i===view?2:1}));}
+function loop(now){if(!visible){raf=0;off=off||now;return}if(off){t00+=now-off;off=0}frame(now);raf=requestAnimationFrame(loop)}
+function start(){if(!raf&&visible)raf=requestAnimationFrame(loop)}
 let justShown=false;
 pc.addEventListener('click',e=>{e.stopPropagation();if(justShown){justShown=false;return}playing=!playing;stage.classList.remove('rm');setBtn();window.__tk=null;render(tNow);if(playing)start()});
 stage.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse'){justShown=!stage.classList.contains('show-ctl')&&!stage.classList.contains('rm');stage.classList.add('show-ctl');clearTimeout(stage._h);stage._h=setTimeout(()=>stage.classList.remove('show-ctl'),3000)}});
 new IntersectionObserver(es=>{visible=es[0].isIntersecting;if(visible)start()},{threshold:0}).observe(stage);
 document.addEventListener('visibilitychange',()=>{visible=!document.hidden;if(visible)start()});
-addEventListener('resize',()=>{measure();render(tNow)});
+addEventListener('resize',()=>{measure();frame(performance.now())});
 document.fonts.ready.then(()=>{measure();
  if(P.has('ctl'))stage.classList.add('show-ctl');
  if(rm){stage.classList.add('rm');playing=false;render(POSTER);$('#cur').style.opacity=0;setBtn();return}
  if(P.has('seeko'))P.set('seek',Math.round(o2w(+P.get('seeko'))));if(P.has('seek')){playing=false;tNow=+P.get('seek');render(tNow);setBtn();return}
- setBtn();if(!P.has('nointro')){const fr=$('.frame');fr.animate([{opacity:0,transform:'translateY(12px)'},{opacity:1,transform:'none'}],{duration:800,easing:'cubic-bezier(.2,0,0,1)'});$$('.si,.srch',demo).forEach((e,i)=>e.animate([{opacity:0,transform:'translateX(-6px)'},{opacity:1,transform:'none'}],{duration:550,delay:200+i*80,easing:'cubic-bezier(.2,0,0,1)',fill:'backwards'}))}start()});
-addEventListener('message',e=>{const d=e.data;if(!d||d.cinderGo==null)return;tNow=GO[d.cinderGo]+(d.cinderGo?0:1);window.__tk=null;base=performance.now()-tNow;render(tNow);if(!playing){render(tNow+2400)}});
-$$('.tab').forEach((e,i)=>{e.style.cursor='pointer';e.addEventListener('click',()=>{tNow=GO[i]+1;base=performance.now()-tNow;render(tNow)})});
+ setBtn();parent.postMessage({cinderReady:1},'*');start()});
+addEventListener('message',e=>{const d=e.data;if(e.source!==parent||!d)return;
+ if(d.cinderPing)parent.postMessage({cinderReady:1},'*');
+ if(d.cinderStay){stay=true;$('#tabs').classList.remove('run')}
+ if(d.cinderGo!=null){if(d.cinderGo!==view||from<0){from=d.cinderGo===view?-1:view;view=d.cinderGo}else from=-1;stay=!d.auto;calm=!!d.calm;t00=performance.now();off=0;const b=$('#tabs');b.classList.remove('run');b.offsetWidth;if(d.auto)b.classList.add('run');if(!raf)frame(t00);start()}});
+$$('.tab').forEach((e,i)=>e.addEventListener('click',()=>parent.postMessage({cinderTap:i},'*')));document.addEventListener('pointerdown',e=>{if(!e.target.closest('.tab')&&!stay)parent.postMessage({cinderTap:-1},'*')});
 window.__seek=t=>{playing=false;tNow=t;render(t)};window.__L=L;window.__o2w=o2w;
 })();
