@@ -1,6 +1,5 @@
 // The page a website client gets after paying. Pure rules; no I/O.
-import type { CloseOption } from "./client-links.ts";
-import { dueAtLaunch } from "./client-links.ts";
+import type { CloseOption } from "./client-links";
 
 export type Setup = { mockupPhotos?: boolean; phone?: string; address?: string; hours?: string; booking?: string; menu?: string; domain?: "have" | "get" | "later"; domainName?: string; domainAt?: string; step?: number };
 const line = (v: unknown, max: number) => (typeof v === "string" ? v.replace(/[\u0000-\u0009\u000b-\u001f\u007f]/g, " ").trim().slice(0, max) : undefined);
@@ -25,7 +24,7 @@ export const stepOf = (w: Where) => (w === "building" ? 1 : w === "live" ? 3 : 2
 /** What's left to pay before it goes live. Nothing once launch is paid, and never a number that isn't in what they signed. */
 export function owed(o: CloseOption | null, launchPaid: boolean): { rest: number; monthly: number; total: number } | null {
   if (!o || launchPaid) return null;
-  const rest = dueAtLaunch(o), total = Math.round((rest + o.monthly) * 100) / 100;
+  const rest = Math.round((o.setup - (o.now ?? o.setup)) * 100) / 100, total = Math.round((rest + o.monthly) * 100) / 100;
   return total > 0 ? { rest, monthly: o.monthly, total } : null;
 }
 /** Changes left this month. Null means there's no limit to show: the site isn't live yet, or Sam hasn't set one. */
