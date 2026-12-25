@@ -127,7 +127,7 @@ export default function MoneyPage() {
     {!empty && s && <section className="my-eq" aria-label={`${monthName(thisMonth, true)} after tax`}>{([["Collected", s.collected, ""], ["Costs", s.spent, "−"], ["Tax set aside", s.taxSetAside, "−"], ["Yours", s.takeHome, "="]] as const).map(([k, v, op]) => <div key={k}><b className="dx"><em>{op}</em>{usd(v)}</b><span>{k === "Tax set aside" ? <Link href="/crm/settings">{k}, {plan?.taxPct ?? 28}%</Link> : k}</span></div>)}</section>}
 
     <MoveOut goal={MOVE_OUT_MRR} mrr={mrr} />
-    {f && f.goal > 0 && <p className="pg-note">{usd(f.collected)} of {usd(f.goal)} by {dayLabel(f.goalBy)}.{" " + goalWords(f, new Date().toLocaleDateString("en-CA"))} <Link href="/crm/numbers">See the payments</Link></p>}
+    {f && f.goal > 0 && <p className="pg-note my-goal"><span><b>{usd(f.collected)}</b> of {usd(f.goal)} by {dayLabel(f.goalBy)}.</span> <span>{goalWords(f, new Date().toLocaleDateString("en-CA"))}</span> <Link href="/crm/numbers">See the payments</Link></p>}
 
     {byCategory.length > 0 && <section className="pg-sec"><h2 className="dx">Where costs go</h2><div className="nm-rows" style={{ "--n": 1 } as React.CSSProperties}>{byCategory.slice(0, 8).map(([c, v]) => <div key={c} className="nm-row"><b className="dx">{cap(c)}</b><span className="nm-bar"><i style={{ width: `${v / catMax * 100}%` }} /></span><span className="dx">{usd(v)}</span></div>)}</div></section>}
     <section className="pg-sec"><Owed onChange={() => setTick(t => t + 1)} onData={onOwed} /></section>

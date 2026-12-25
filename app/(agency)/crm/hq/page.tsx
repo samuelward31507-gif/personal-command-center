@@ -61,6 +61,7 @@ export default function HomePage() {
 
   if (!d) return <div className="hm" aria-busy={!failed}>{failed && <p className="hm-bad" role="alert">Couldn&apos;t load your numbers. <button type="button" onClick={() => void load()}>Try again</button></p>}</div>;
   const open = d.deals.filter(deciding), { total: worth, unpriced } = openDeals(d.deals), diff = d.month - d.lastSame, near = open.find(x => x.price) ?? open[0], wait = r?.waiting ?? [], ready2 = d.deals.find(x => x.stage === "in_progress" && x.link);
+  const NEXT_ROWS = 4; // the same four on a computer and on a phone
   type Row = { k: string; href: string; title: string; sub: string; amount?: string };
   const todo: Row[] = [
     ...(d.today === 0 && near ? [{ k: "close", href: page(near), title: `Close ${near.name}`, sub: near.stage === "approved" ? "They said yes" : `Has had the mockup ${ago(near.since)}`, amount: near.price ? usd(near.price) : undefined }] : []),
@@ -70,8 +71,8 @@ export default function HomePage() {
     ...(ready2 ? [{ k: "send", href: page(ready2), title: `Send ${ready2.name} their site`, sub: "It's built and they haven't seen it" }] : []),
   ];
   const stats = [{ k: "open", href: "/crm/pipeline", title: "Deals open", sub: d.deals.length ? `${d.deals.length} open${unpriced ? `, ${unpriced} with no price` : ""}` : "None open right now", amount: worth ? usd(worth) : d.deals.length ? "" : "$0" }, { k: "monthly", href: "/crm/numbers", title: "Monthly revenue", sub: d.clients ? `${d.onPlan} of ${clients(d.clients)} on a plan` : "Starts with your first client", amount: usd(d.monthly) }];
-  const row = (x: Row) => <li key={x.k} className={"hm-up is-" + x.k}><Link href={x.href}><div><b>{x.title}</b><span>{x.sub}</span></div>{x.amount && <em>{x.amount}</em>}<I n="next" /></Link></li>;
-  const sites = (xs: HomeDeal[]) => <ul className="hm-si">{xs.map(x => <li key={x.id}><Link href={page(x)}>{x.cover ? <Film cover={x.cover} video={x.video} id={x.contactId} /> : <span className="hm-nt">No mockup yet</span>}<b>{x.name}</b><span><i>{stageName(x.stage)}, </i>{ago(x.since)}</span>{x.price > 0 && <em>{usd(x.price)}</em>}</Link></li>)}</ul>;
+  const row = (x: Row) => <li key={x.k} className={"hm-up is-" + x.k}><Link href={x.href} title={x.title}><div><b>{x.title}</b><span>{x.sub}</span></div>{x.amount && <em>{x.amount}</em>}<I n="next" /></Link></li>;
+  const sites = (xs: HomeDeal[]) => <ul className="hm-si">{xs.map(x => <li key={x.id}><Link href={page(x)} title={x.name}>{x.cover ? <Film cover={x.cover} video={x.video} id={x.contactId} /> : <span className="hm-nt">No mockup yet</span>}<b>{x.name}</b><p><span><i>{stageName(x.stage)}, </i>{ago(x.since)}</span>{x.price > 0 && <em>{usd(x.price)}</em>}</p></Link></li>)}</ul>;
   const sell = <ul className="hm-nx">{d.sell.slice(0, 5).map(x => <li key={x.id}><Link href={page(x)}><Th name={x.name} cover={x.cover} /><div><p>{x.name}</p><b>{x.label}</b><span>{x.why}</span></div><I n="next" /></Link></li>)}</ul>;
   // Before the first payment there is no line to draw, so the sites waiting to close take its place.
   const fresh = d.month === 0 && !d.last.some(Boolean) && d.deals.length > 0;
@@ -82,8 +83,8 @@ export default function HomePage() {
     <dl className="hm-st">{stats.map(x => <div key={x.k} className="hm-up"><Link href={x.href}><dt>{x.title}</dt><dd>{x.amount || d.deals.length}</dd><span>{x.sub}</span></Link></div>)}<div className="hm-up"><Link href="/crm/pipeline"><dt>Clients</dt><dd>{d.clients}</dd><span>{d.clients ? d.clients - d.onPlan ? `${d.clients - d.onPlan} without a plan` : "Everyone's on a plan" : "None yet"}</span></Link></div></dl>
     {fresh ? <section className="hm-big hm-up" aria-label="Deals open">{sites(d.deals.slice(0, 6))}</section> : <Line now={d.line} last={d.last} />}
     <div className="hm-lo">
-      <section><h2 className="is-wide">Next</h2><ul className="hm-rw">{todo.map(row)}{stats.map(row)}</ul></section>
-      <section className="is-wide"><h2>Waiting on you</h2>{wait.length ? <ul className="hm-wt">{wait.slice(0, 3).map(w => <li key={w.k} className="hm-up"><Link href={`/crm/run?who=${encodeURIComponent(w.k)}`}><b>{w.name}</b><time>{ago(w.at)}</time><span>{w.said || w.body}</span></Link></li>)}</ul> : r && <p className="hm-no">Nobody right now.</p>}</section>
+      <section><h2 className="is-wide">Next</h2><ul className="hm-rw">{todo.slice(0, NEXT_ROWS).map(row)}</ul><ul className="hm-rw is-stats">{stats.map(row)}</ul></section>
+      <section className="is-wide"><h2>Waiting on you</h2>{wait.length ? <ul className="hm-wt">{wait.slice(0, 3).map(w => <li key={w.k} className="hm-up"><Link href={`/crm/run?who=${encodeURIComponent(w.k)}`} title={w.name}><b>{w.name}</b><time>{ago(w.at)}</time><span>{w.said || w.body}</span></Link></li>)}</ul> : r && <p className="hm-no">Nobody right now.</p>}</section>
       {d.sell.length > 0 && <section className="is-sell"><h2>Sell next</h2>{sell}</section>}
       {!fresh && d.deals.length > 0 && <section className={"is-deals" + (d.sell.length ? " is-more" : "")}><h2>Deals open</h2>{sites(d.deals.slice(0, 8))}</section>}
       {d.payments.length > 0 && <section className="is-more hm-pl"><h2>Collected today</h2><ul>{d.payments.map(p => <li key={p.id}><b>{p.name}</b>{p.at && <span>{new Date(p.at).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" })}</span>}<em>{usd(p.amount)}</em></li>)}</ul></section>}

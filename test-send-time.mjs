@@ -1,0 +1,11 @@
+import assert from "node:assert/strict";
+import { sendHour, ENOUGH_REPLIES } from "./lib/send-time.ts";
+const h = (at, sent, replies) => ({ at, sent, replies });
+assert.equal(ENOUGH_REPLIES, 100);
+assert.equal(sendHour([]).at, null);
+assert.equal(sendHour([h(2, 40, 20), h(10, 200, 30)]).at, null, "50 replies is too few");
+assert.equal(sendHour([h(2, 40, 39), h(10, 700, 61), h(15, 100, 5)]).at, 10, "2 AM never wins, even when it answers best");
+assert.equal(sendHour([h(2, 200, 100)]).at, null, "nothing in the daytime means no tip");
+assert.equal(sendHour([h(7, 50, 50), h(20, 50, 50), h(8, 50, 1)]).at, 8);
+assert.equal(sendHour([h(9, 19, 19), h(11, 300, 90)]).at, 11, "19 messages is too few to trust");
+console.log("send-time: ok");

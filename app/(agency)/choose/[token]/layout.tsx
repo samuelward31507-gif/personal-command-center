@@ -3,5 +3,5 @@ import type { ReactNode } from "react";
 import "./close.css";
 
 export const metadata: Metadata = { title: "Your website", robots: { index: false, follow: false } };
-export const viewport: Viewport = { themeColor: "#000000", colorScheme: "dark", width: "device-width", initialScale: 1, viewportFit: "cover" };
-export default function CloseLayout({ children }: { children: ReactNode }) { return <><style href="close-black" precedence="low">{"html,body{background:#000}"}</style>{children}</>; }
+export const viewport: Viewport = { themeColor: "#09090b", colorScheme: "dark", width: "device-width", initialScale: 1, viewportFit: "cover" };
+export default function CloseLayout({ children }: { children: ReactNode }) { return <><style href="close-black" precedence="low">{"html,body{background:#09090b}"}</style>{children}</>; }

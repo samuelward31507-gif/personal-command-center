@@ -39,5 +39,29 @@ def conv(s):
         out.append(part)
     return ''.join(out)
 def units(s): return re.sub(r'(?<![\w#.-])(-?)(\d*\.?\d+)u(?![\w-])',lambda m:f"calc({m[1]}{m[2]} * var(--u))",s)
-for n in ('stage','system'): open(CRM+n+'.css','w').write(units(conv(open(f'/tmp/pro/{n}.src.css').read())))
-open(CRM+'pro.css','w').write(open('/tmp/pro/pro.src.css').read())
+
+# Dec 24, the finish-line pass: four dark layers, four inks, three meanings, hairlines, three weights. Every sheet goes through here, so no page can drift.
+MEAN={'#6aa5ff':'#5e8bff','#93a9de':'#5e8bff','#c9d5f3':'#a9c0ff','#dce9ff':'#a9c0ff','#4fb87f':'#6fb78e','#7cc09a':'#6fb78e','#f08a84':'#e5534b','#ee7670':'#e5534b','#45b0b5':'#a1a1aa'}
+def craft(s):
+    def hx(role):
+        def f(m):
+            h=m[0].lower()
+            if h in MEAN: return MEAN[h]
+            v=h[1:]; v=''.join(c*2 for c in v) if len(v)==3 else v
+            r,g,b=(int(v[i:i+2],16) for i in (0,2,4)); t=max(r,g,b)
+            if t-min(r,g,b)>14: return h
+            if role=='bg': return '#09090b' if t<=0x0b else '#111114' if t<=0x14 else '#16161a' if t<=0x1b else '#1c1c22' if t<=0x2b else '#26262d' if t<=0x3c else '#f4f4f5' if 0xe0<=t<0xff else h
+            if role=='line': return 'rgb(255 255 255 / .06)' if t<=0x30 and t>4 else 'rgb(255 255 255 / .12)' if 0x30<t<=0x48 else '#09090b' if t<=4 else h
+            return '#09090b' if t<=0x22 else '#71717a' if t<=0x6f else '#8b8b94' if t<=0x94 else '#a1a1aa' if t<=0xbf else '#f4f4f5' if t<0xff else h
+        return f
+    H=re.compile(r'#(?:[0-9a-fA-F]{6}|[0-9a-fA-F]{3})(?![0-9a-fA-F])')
+    def decl(m):
+        p,v=m[1],m[2]; q=p.lower()
+        if 'url(' in v: return m[0]
+        role='line' if q.startswith(('border','box-shadow','outline','--ln','--k-line')) else 'bg' if q.startswith(('background','--b','--l0','--l1','--l2','--l3','--k-bg','--k-card','--k-side','--k-wash','--k-panel','--k-hover','--k-sel')) and not q.startswith('--blue') else 'ink'
+        return p+':'+H.sub(hx(role),v)
+    s=re.sub(r'(?<![\w#.-])(--?[\w-]+|[a-z][a-z-]*)\s*:(?!:)([^;{}]*)',lambda m:decl(m) if '#' in m[2] else m[0],s)
+    w=lambda n:'400' if n<=460 else '500' if n<=565 else '600'
+    s=re.sub(r'(font: )(\d{3})(?= )',lambda m:m[1]+w(int(m[2])),s); return re.sub(r'(font-weight: ?)(\d{3})',lambda m:m[1]+w(int(m[2])),s)
+for n in ('stage','system'): open(CRM+n+'.css','w').write(craft(units(conv(open(f'/tmp/pro/{n}.src.css').read()))))
+open(CRM+'pro.css','w').write(craft(open('/tmp/pro/pro.src.css').read()))

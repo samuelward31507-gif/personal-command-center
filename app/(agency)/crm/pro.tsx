@@ -26,7 +26,7 @@ export const placeIcon = (c: string) => (c.startsWith("facebook") ? "facebook" :
 const STAGE: Record<string, string> = { booked: "Wants a mockup", in_progress: "In design", sent: "Mockup sent", approved: "Said yes", paid: "Paid", live: "Live", lost: "Lost" };
 export const stageName = (s: string) => STAGE[s] ?? s;
 /** How far along a website is, as a ring that fills up. */
-const RING: Record<string, [string, number]> = { booked: ["#808080", 0], in_progress: ["#45b0b5", .25], sent: ["#6aa5ff", .5], approved: ["#db82ad", .75], paid: ["#4fb87f", 1], live: ["#4fb87f", 1], lost: ["#5c5c5c", 0] };
+const RING: Record<string, [string, number]> = { booked: ["#71717a", 0], in_progress: ["#a1a1aa", .25], sent: ["#5e8bff", .5], approved: ["#6fb78e", .75], paid: ["#6fb78e", 1], live: ["#6fb78e", 1], lost: ["#71717a", 0] };
 export function Ring({ stage }: { stage: string }) {
   const [c, f] = RING[stage] ?? RING.booked;
   return <svg className="pst" viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="7" r="5.700" fill="none" stroke={c} strokeWidth="1.400" strokeDasharray={f ? undefined : "2.200 1.900"} />{f > 0 && <circle cx="7" cy="7" r="1.800" fill="none" stroke={c} strokeWidth="3.600" strokeDasharray={`${f * 11.31} 12`} transform="rotate(-90 7 7)" />}</svg>;

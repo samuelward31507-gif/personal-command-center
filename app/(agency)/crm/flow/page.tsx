@@ -23,14 +23,12 @@ const day = (iso: string | null) => {
 const short = (iso: string) => new Date(iso).toLocaleDateString("en-US", { month: "short", day: "numeric" });
 const lastTouch = (l: Lead) => { const t = l.touches[l.touches.length - 1]; return t ? `${t.k === "C" ? t.label.charAt(0).toUpperCase() + t.label.slice(1) : t.label} · ${short(t.at)}` : l.stage === "replied" ? "They wrote first" : "Never"; };
 
-function seq(l: Lead) {
-  const done = l.touches.slice(-7);
-  let c = done.filter(t => t.k === "C").length, e = done.filter(t => t.k === "E").length;
-  const rest: ("C" | "E")[] = [];
-  for (const k of PLAN) { if (k === "C") { if (c > 0) c--; else rest.push("C"); } else { if (e > 0) e--; else rest.push("E"); } }
-  if (l.plan === false) return done.map(() => "d"); // the bots have these, so there's no call plan to draw
-  const open = l.stage === "sequence" || l.stage === "call" || l.stage === "new";
-  return [...done.map(() => "d"), ...rest.slice(0, Math.max(0, 7 - done.length)).map((_, i) => (open && i === 0 ? "n" : "t"))];
+/** How far through the plan they are. The bots' leads have no call plan, so those only count what was sent. */
+function Seq({ l }: { l: Lead }) {
+  const sent = l.touches.length, plan = l.plan !== false && l.stage !== "done", of = Math.max(PLAN.length, sent), calls = l.touches.filter(t => t.k === "C").length;
+  if (!sent) return <span className="fw-seq is-none" title={plan ? `Not started. The plan is ${PLAN.length} calls and emails over 14 days.` : "Nothing sent yet"}>{plan ? `0 of ${PLAN.length}` : "None yet"}</span>;
+  const tip = [calls && `${calls} ${calls === 1 ? "call" : "calls"}`, sent - calls && `${sent - calls} ${sent - calls === 1 ? "message" : "messages"}`].filter(Boolean).join(" and ") + (plan ? `, out of ${of} planned` : " sent so far");
+  return <span className="fw-seq" title={tip} aria-label={tip}>{plan ? <><i style={{ "--w": sent / of } as React.CSSProperties} />{sent} of {of}</> : `${sent} sent`}</span>;
 }
 
 export default function CompaniesPage() {
@@ -75,9 +73,10 @@ export default function CompaniesPage() {
         <button type="button" aria-pressed={grade === "A"} onClick={() => setGrade(g => (g === "A" ? "" : "A"))}>Grade A only</button></div></header>
     {err && <p className="cs-err" role="alert">{err}</p>}
     <div className="fw-rows" role="list">{ready && list.length === 0 && <p>No companies here. {stage !== "all" && <button type="button" onClick={() => pickStage("all")}>Show everyone</button>}</p>}
-      {list.slice(0, 300).map(l => <button key={l.id} type="button" role="listitem" className="fw-row" aria-current={pick?.id === l.id} onClick={() => { setSel(x => (x === l.id ? null : l.id)); setTab("overview"); setLogMsg(""); }}>
+      {list.length > 0 && <div className="fw-row is-head" aria-hidden="true"><span>Company</span><span>Progress</span><span>Next step</span><span>Last contact</span></div>}
+      {list.slice(0, 300).map(l => <button key={l.id} type="button" role="listitem" className="fw-row" title={l.company} aria-current={pick?.id === l.id} onClick={() => { setSel(x => (x === l.id ? null : l.id)); setTab("overview"); setLogMsg(""); }}>
         <span className="fw-co"><b className="dx">{l.company}</b><small>{[l.location, l.grade && `Grade ${l.grade}`, l.hiring && `Hiring: ${l.hiring}`].filter(Boolean).join(", ")}</small></span>
-        <span className="fw-seq" aria-label={`${l.touches.length} touches so far`}>{seq(l).map((x, i) => <i key={i} className={"is-" + x} />)}</span>
+        <Seq l={l} />
         <span className="fw-next"><b>{l.next.label}</b><small>{l.next.at ? day(l.next.at) : ""}{l.next.who === "auto" ? (l.next.at ? ", sends itself" : "Sends itself") : ""}</small></span>
         <span className="fw-last">{lastTouch(l).replace(" · ", ", ")}</span></button>)}
       {list.length > 300 && <p>Showing the first 300. Search to narrow it down.</p>}</div>

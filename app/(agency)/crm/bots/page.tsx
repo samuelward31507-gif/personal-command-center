@@ -29,7 +29,7 @@ export default function BotsPage() {
   };
   const today = data?.days[data.days.length - 1];
   return <div className="pg0">
-    <div className="phd"><h1>Bots</h1>{today && <span>{today.sent.toLocaleString("en-US")} sent today, {today.replies} wrote back</span>}{data && data.needs > 0 && <Link className="pbt r" href="/crm/messages">{data.needs} {data.needs === 1 ? "message needs" : "messages need"} you</Link>}</div>
+    <div className="phd"><h1>Bots</h1>{today && <span className="hide-s">{today.sent.toLocaleString("en-US")} sent today, {today.replies} wrote back</span>}{data && data.needs > 0 && <Link className="pbt r" href="/crm/messages">{data.needs} {data.needs === 1 ? "message needs" : "messages need"} you</Link>}</div>
     <div className="pbody" aria-busy={!data}>
       {error && <p className="cs-err pin" role="alert">{error} <button type="button" onClick={() => void load()}>Try again</button></p>}
       <GrokDesk part="ask" />
