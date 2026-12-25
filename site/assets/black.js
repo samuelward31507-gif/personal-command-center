@@ -17,6 +17,9 @@
   var hero = $(".bh"), rail = $(".bkr");
   new IntersectionObserver(function (e) { rail.classList.toggle("off", !e[0].isIntersecting); }, { rootMargin: "-200px 0px 0px" }).observe(hero);
 
+  // The opening blur runs once. Reaching into the hero, or its end, retires it so it can never replay.
+  var done = function () { hero.classList.remove("in"); hero.removeEventListener("focusin", done); }; hero.addEventListener("focusin", done); setTimeout(done, 1600);
+
   $$(".bkr-book,.bh .b1").forEach(function (b) { b.addEventListener("pointermove", function (e) { if (e.pointerType !== "mouse") return; var r = b.getBoundingClientRect(); b.style.setProperty("--glow-x", e.clientX - r.left + "px"); b.style.setProperty("--glow-y", e.clientY - r.top + "px"); }); });
 
   // Showcase: five views, five seconds each. The first sign of interest stops it for good.
