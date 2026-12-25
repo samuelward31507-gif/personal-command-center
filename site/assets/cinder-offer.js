@@ -1,23 +1,29 @@
 /* Holiday offer: 25% off the one-time website setup price. One card on desktop, a bottom sheet on phones.
-   Shows once, after someone has actually looked around. Closing it hides it for 7 days, booking hides it for good.
+   Timing comes from real visits (Dec 2026): half of desktop visitors leave within 13 seconds, so it opens at 8 seconds,
+   every time the site is opened or refreshed. Closing it or clicking Book keeps it away for the rest of that visit.
    It turns itself off after December 31, 2026 (Mountain time). To preview it any time before then: add ?offer=show */
 (function () {
-  var END = Date.UTC(2027, 0, 1, 7), KEY = "cinder.offer", DAY = 864e5;
+  var END = Date.UTC(2027, 0, 1, 7), KEY = "cinder.offer";
   if (Date.now() >= END || !("HTMLDialogElement" in window)) return;
-  var get = function () { try { return JSON.parse(localStorage.getItem(KEY) || "{}"); } catch (e) { return {}; } };
-  var set = function (o) { try { localStorage.setItem(KEY, JSON.stringify(Object.assign(get(), o))); } catch (e) { /* private mode */ } };
+  var get = function () { try { return JSON.parse(sessionStorage.getItem(KEY) || "{}"); } catch (e) { return {}; } };
+  var set = function (o) { try { sessionStorage.setItem(KEY, JSON.stringify(Object.assign(get(), o))); } catch (e) { /* private mode */ } };
   var track = function (l) { if (window.cinderTrack) window.cinderTrack("click", { label: l }); };
+  // Every time the site is opened or refreshed it starts fresh. Moving between pages inside the site is one visit.
+  try { var nav = performance.getEntriesByType("navigation")[0], inside = document.referrer && new URL(document.referrer).host === location.host; if ((nav && nav.type === "reload") || (!inside && !(nav && nav.type === "back_forward"))) { sessionStorage.removeItem(KEY); sessionStorage.removeItem("cinder.offer.t"); } } catch (e) { /* storage blocked */ }
   var force = /[?&]offer=show\b/.test(location.search), s = get(), d, shown = false, t0 = Date.now();
   // Anyone already heading to the calendar has said yes, so leave them alone.
   document.addEventListener("click", function (e) { var a = e.target.closest && e.target.closest('a[href*="/book"],a[href$="#book"],a[href*="cal.com"]'); if (a) set({ booked: 1 }); });
-  if (!force && (s.booked || (s.closed && Date.now() - s.closed < 7 * DAY))) return;
+  if (!force && s.booked) return;
+  var ses = function (k, v) { try { if (v === undefined) return sessionStorage.getItem(k); sessionStorage.setItem(k, v); } catch (e) { return null; } };
+  var styled = false, root = document.documentElement;
 
   var CALM = matchMedia("(prefers-reduced-motion:reduce)").matches, PHONE = matchMedia("(max-width:760px)");
   var OUT = "cubic-bezier(.23,1,.32,1)", GLIDE = "cubic-bezier(.32,.72,0,1)", closing = false;
   var SITES = [["li", "Little Italy Pizza", "#f3d9d3"], ["rd", "Rueda Tacos", "#dce8d0"], ["pg", "Petrified Giants", "#cfe0f3"]];
 
   var CSS = '.cof{box-sizing:border-box;width:min(960px,calc(100vw - 48px));max-width:none;max-height:calc(100dvh - 32px);margin:auto;padding:0;border:0;border-radius:18px;background:#fff;color:#121417;overflow:hidden;font-family:"Inter",InterVariable,"Inter Variable",system-ui,sans-serif;box-shadow:0 0 0 1px rgb(18 20 23/.12),0 32px 72px -20px rgb(18 20 23/.38)}.cof *{box-sizing:border-box}.cof:focus{outline:none}.cof :focus-visible{outline:2px solid #266df0;outline-offset:2px}'
-    + '.cof::backdrop{background:rgb(18 20 23/.48);animation:cof-f .3s ease-out}.cof.out::backdrop{opacity:0;transition:opacity .2s ease-out}@keyframes cof-f{from{opacity:0}}'
+    + 'html.cof-on .cc-t{display:none!important}'
+    + '.cof::backdrop{background:rgb(18 20 23/.48);animation:cof-f .3s ease-out}.cof.out::backdrop{opacity:0;transition:opacity .4s ease-in-out}@keyframes cof-f{from{opacity:0}}'
     + '.cof-g{display:grid;grid-template-columns:400px 1fr;min-height:456px}.cof-t{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;padding:40px}.cof h2{margin:0;font-size:18px;line-height:1.35;font-weight:500;letter-spacing:-.015em;color:#121417}.cof h2 b{display:block;margin:0 0 18px -5px;font-size:96px;line-height:1.1;height:1.02em;font-weight:600;letter-spacing:-.06em;white-space:nowrap}.cof h2 span{display:block}'
     + '.cof .cof-d{position:relative;display:inline-block;height:1.1em;line-height:1.1;vertical-align:top;clip-path:inset(0 -.15em)}.cof .cof-d>i{font-style:normal;visibility:hidden}.cof .cof-d>em{position:absolute;left:50%;top:0;display:block;font-style:normal;will-change:transform;transform:translate(-50%,0)}.cof .cof-d>em>u{display:block;height:1.1em;text-align:center;text-decoration:none}'
     + '.cof-p{margin:24px 0 0;padding:16px 0;width:100%;border-block:1px solid #e6e7ea;display:flex;align-items:center;gap:10px;font-size:15px;line-height:1.1;color:#5c5f66}.cof-s{position:relative;color:#6b6e75;font-size:17px;letter-spacing:-.02em}.cof-s::after{content:"";position:absolute;left:-2px;right:-2px;top:50%;height:1.5px;background:#121417;transform-origin:0 50%;transform:scaleX(var(--k,1))}.cof-p strong{font-size:30px;font-weight:600;letter-spacing:-.045em;color:#121417;margin-left:auto;white-space:nowrap}'
@@ -33,8 +39,10 @@
   // A digit that rolls. It keeps the width of the number it lands on, so nothing shifts when it stops.
   function digit(n, from) { var c = "<u>&nbsp;</u>", v = from; for (;;) { c += "<u>" + v + "</u>"; if (v === n) break; v = (v + 1) % 10; } return '<span class="cof-d" style="display:inline-block"><i>' + n + '</i><em>' + c + "</em></span>"; }
 
+  function style() { if (styled) return; styled = true; var st = document.createElement("style"); st.textContent = CSS; document.head.appendChild(st); }
+
   function build() {
-    var st = document.createElement("style"); st.textContent = CSS; document.head.appendChild(st);
+    if (d) d.remove(); style(); closing = false;
     d = document.createElement("dialog"); d.className = "cof"; d.tabIndex = -1; d.setAttribute("aria-label", "25% off your new website if you book a call by December 31");
     d.innerHTML = '<button class="cof-x" type="button" aria-label="Close"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M3.5 3.5l9 9M12.5 3.5l-9 9"/></svg></button>'
       + '<div class="cof-g"><div class="cof-t"><h2><b role="img" aria-label="25% off">' + digit(2, 0) + digit(5, 2) + '% off</b><span class="cof-r">your new website, if you<br>book a call by December 31.</span></h2>'
@@ -47,7 +55,7 @@
     document.body.appendChild(d);
     d.addEventListener("click", function (e) { if (e.target === d || e.target.closest(".cof-x")) hide(); });
     d.addEventListener("cancel", function (e) { if (!closing) { e.preventDefault(); hide(); } });
-    d.addEventListener("close", function () { document.documentElement.style.overflow = ""; set({ closed: Date.now() }); });
+    d.addEventListener("close", function () { root.classList.remove("cof-on"); document.documentElement.style.overflow = ""; set({ closed: Date.now() }); });
     drag();
   }
 
@@ -79,10 +87,10 @@
   }
 
   function hide(y, v) {
-    if (closing) return; closing = true; d.classList.add("out");
+    if (closing) return; closing = true; d.classList.add("out"); track("Holiday offer: closed");
     if (CALM) return d.close();
-    var a = PHONE.matches ? d.animate([{ transform: "translateY(" + (y || 0) + "px)" }, { transform: "translateY(calc(100% + 40px))" }], { duration: v > .8 ? 180 : 260, easing: GLIDE, fill: "forwards" })
-      : d.animate([{ opacity: 1, transform: "none" }, { opacity: 0, transform: "translateY(8px) scale(.985)" }], { duration: 180, easing: "ease-out", fill: "forwards" });
+    var a = PHONE.matches ? d.animate([{ transform: "translateY(" + (y || 0) + "px)" }, { transform: "translateY(calc(100% + 40px))" }], { duration: v > .8 ? 180 : 280, easing: GLIDE, fill: "forwards" })
+      : d.animate([{ opacity: 1, transform: "none" }, { opacity: 0, transform: "translateY(10px) scale(.98)" }], { duration: 200, easing: "ease-out", fill: "forwards" });
     a.onfinish = function () { d.close(); };
   }
 
@@ -96,19 +104,25 @@
   }
 
   function busy() { var a = document.activeElement; return document.hidden || document.fullscreenElement || document.querySelector("dialog[open]") || (a && /^(INPUT|TEXTAREA|SELECT|IFRAME)$/.test(a.tagName)); }
-  function show() {
-    if (shown || busy() || (!force && get().booked)) return;
-    shown = true; stop(); build();
+  function present() {
+    build();
     // Wait for the first picture so nothing pops in late, but never longer than 1.2 seconds.
     var ready = [].slice.call(d.querySelectorAll(".cof-c:nth-of-type(1) img")).map(function (i) { return i.decode ? i.decode().catch(function () {}) : 0; }), done = false;
-    var open = function () { if (done) return; done = true; if (busy()) { d.remove(); return; } document.documentElement.style.overflow = "hidden"; d.showModal(); d.focus({ preventScroll: true }); play(); track("Holiday offer: shown"); };
+    var open = function () { if (done) return; done = true; if (busy()) { d.remove(); d = null; shown = false; return; } root.classList.add("cof-on"); root.style.overflow = "hidden"; d.showModal(); d.focus({ preventScroll: true }); play(); stop(); track("Holiday offer: shown"); };
     Promise.all(ready).then(open); setTimeout(open, 1200);
   }
+  function show() { if (shown || busy() || (!force && get().booked)) return; shown = true; present(); }
+
+  if (!force && s.closed) return; // closed already on this visit
+  root.classList.add("cof-on"); style(); // one nudge at a time: the chat hint waits while the offer is up
+
+  // The clock runs across pages, so clicking around does not start the wait again.
+  var t1 = +ses("cinder.offer.t"); if (!t1) ses("cinder.offer.t", t1 = t0);
   var tick = setInterval(function () {
-    var sec = (Date.now() - t0) / 1000, far = scrollY / Math.max(1, document.documentElement.scrollHeight - innerHeight);
-    if (force ? sec > .4 : (sec > 12 && far > .25) || sec > 35) show();
-  }, 500);
-  var leave = function (e) { if (!e.relatedTarget && e.clientY <= 0 && Date.now() - t0 > 6000) show(); };
+    var here = (Date.now() - t0) / 1000, all = (Date.now() - t1) / 1000;
+    if (force ? here > .4 : here > 2 && all > 8) show();
+  }, 400);
+  var leave = function (e) { if (!e.relatedTarget && e.clientY <= 0 && Date.now() - t0 > 4000) show(); };
   function stop() { clearInterval(tick); document.removeEventListener("mouseout", leave); }
   if (matchMedia("(hover:hover)").matches) document.addEventListener("mouseout", leave);
 })();
