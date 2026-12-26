@@ -6,7 +6,7 @@ const postcss = require('postcss'), vp = require('postcss-value-parser'), sp = r
 const oklch = converter('oklch'), rgb = converter('rgb');
 const ROOT = path.resolve(__dirname, '../..'), SITE = ROOT + '/site', REF = 'b0a3a9eb'; // the live light site
 const git = f => execSync(`git -C ${ROOT} show ${REF}:site/${f}`, { maxBuffer: 5e7 }).toString();
-const V = '?v=24';
+const V = '?v=26';
 
 /* ---------- colour: every light colour has one dark, monochrome answer, chosen by what it paints ---------- */
 const BONE = [244, 239, 232], WARM = [163, 154, 144];
@@ -88,9 +88,9 @@ function build(files, inline, dom, words, name) {
     if (/(^|[\s>])main(?![\w-])/.test(s)) return s;
     return ':where(main) ' + s;
   };
-  // The page is narrower than the window by the side menu, and from 1440 px by the right rail too. Wide breakpoints move with it.
+  // The page is narrower than the window by the side menu. Wide breakpoints move with it.
   const move = (p, by) => p.replace(/(max|min)-width:\s*(\d+)px/g, (m, k, n) => +n >= 944 && +n < 1600 ? `${k}-width:${+n + by}px` : m), wide = p => /(max|min)-width:\s*(9[4-9]\d|1[0-5]\d\d)px/.test(p);
-  const shift = p => p.split(',').map(q => wide(q) ? `${move(q.trim(), 236)} and (max-width:1439px),${move(q.trim(), 472)} and (min-width:1440px)` : q.trim()).join(',');
+  const shift = p => p.split(',').map(q => wide(q) ? move(q.trim(), 236) : q.trim()).join(',');
   const frames = new Set();
   function rule(n, into) {
     const sels = n.selectors.filter(keep).filter(s => !/^(body|html)?\s*\.?(top|nav|fo|mnu|drw|skip)(?![\w-])/.test(s)); if (!sels.length) return;
@@ -169,11 +169,11 @@ function page(f) {
   main = main.split(/(<script[\s\S]*?<\/script>)/).map(p => p.startsWith('<script') ? PATCH.script(p, recolor) : inlineColors(p)).join('');
   main = PATCH.after(main, ctx).replace('<main id="main"', `<main id="main" class="sb${sites ? ' st' : ''} p-${name}"`);
   let head = h.slice(0, h.indexOf('<body')).replace(/<style[^>]*>[\s\S]*?<\/style>/g, '').replace(/<link[^>]*(fonts\.googleapis|fonts\.gstatic|rel="stylesheet"|as="font"|as="style")[^>]*>\s*/g, '').replace(/<noscript>\s*<\/noscript>/g, '').replace(/<meta name="(theme-color|color-scheme)"[^>]*>/g, '');
-  head = head.replace('</head>', `<meta name="theme-color" content="#000000"><link rel="preload" href="/assets/fonts/InterVariable-latin.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/assets/fonts/Newsreader-latin.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/assets/black.css?v=31"><link rel="stylesheet" href="/assets/p/${name}.css${V}"><link rel="stylesheet" href="/assets/sub.css${V}">${/class="fx /.test(main) ? `<link rel="stylesheet" href="/assets/build.css${V}">` : ""}</head>`);
+  head = head.replace('</head>', `<meta name="theme-color" content="#000000"><link rel="preload" href="/assets/fonts/InterVariable-latin.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/assets/fonts/Newsreader-latin.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/assets/black.css?v=32"><link rel="stylesheet" href="/assets/p/${name}.css${V}"><link rel="stylesheet" href="/assets/sub.css${V}">${/class="fx /.test(main) ? `<link rel="stylesheet" href="/assets/build.css${V}">` : ""}</head>`);
   head = head.replace(/<html([^>]*)>/, '<html lang="en">');
   head = PATCH.head(head, ctx).replace(/\/assets\/favicon\.svg/g, '/icon/favicon.svg?v=2').replace('/favicon.ico"', '/favicon.ico?v=2"').replace('/icon/apple-touch-icon.png"', '/icon/apple-touch-icon.png?v=2"').replace(/\/og\.jpg"/g, '/og.jpg?v=2"');
   main = PATCH.logo(main); scripts = scripts.map(PATCH.logo);
-  const out = `${head}<body>${shell(url)}${main}${FOOT}${scripts.map(s => PATCH.script(s, recolor)).join('')}<script src="/assets/black.js?v=31" defer></script><script src="/assets/cinder-ask.js?v=1" defer></script>${/data-video-slot/.test(main) ? '<script src="/assets/media-stage.js?v=2" defer></script>' : ''}${/class="fx /.test(main) ? `<script src="/assets/build.js${V}" defer></script>` : ""}<script src="/t.js" defer></script><script src="/assets/cinder-offer.js?v=15" defer></script></body></html>\n`;
+  const out = `${head}<body>${shell(url)}${main}${FOOT}${scripts.map(s => PATCH.script(s, recolor)).join('')}<script src="/assets/black.js?v=32" defer></script><script src="/assets/cinder-ask.js?v=1" defer></script>${/data-video-slot/.test(main) ? '<script src="/assets/media-stage.js?v=2" defer></script>' : ''}${/class="fx /.test(main) ? `<script src="/assets/build.js${V}" defer></script>` : ""}<script src="/t.js" defer></script><script src="/assets/cinder-offer.js?v=16" defer></script></body></html>\n`;
   fs.writeFileSync(`${SITE}/${f}`, PATCH.say(out)); return [name, size, out.length];
 }
 const list = execSync(`git -C ${ROOT} ls-tree -r --name-only ${REF} site`).toString().split('\n').map(x => x.slice(5)).filter(x => /^(sites\/)?[a-z0-9-]+\.html$/.test(x) && !/^(index|patterns)\.html$/.test(x));

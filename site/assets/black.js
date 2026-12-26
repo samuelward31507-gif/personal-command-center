@@ -1,4 +1,4 @@
-/* The shell on every page: the drawer, the right rail, the button glow. On the homepage, also the tabs that drive the product window. */
+/* The shell on every page: the drawer, the bar that follows you, the button glow. On the homepage, also the tabs that drive the product window. */
 (function () {
   var $ = function (q, r) { return (r || document).querySelector(q); }, $$ = function (q, r) { return [].slice.call((r || document).querySelectorAll(q)); };
   var CALM = matchMedia("(prefers-reduced-motion:reduce)");
@@ -25,13 +25,19 @@
   function askCinder() { if (sd.classList.contains("open")) menu(false); if (window.cinderAskToggle) window.cinderAskToggle(); }
   ask.onclick = askCinder; addEventListener("keydown", function (e) { if ((e.metaKey || e.ctrlKey) && !e.altKey && !e.shiftKey && e.key.toLowerCase() === "k") { e.preventDefault(); if (!$("dialog[open]:not(.ask-d)")) askCinder(); } });
 
-  var hero = $(".bh"), rail = $(".bkr");
-  if (hero) new IntersectionObserver(function (e) { rail.classList.toggle("off", !e[0].isIntersecting); }, { rootMargin: "-200px 0px 0px" }).observe(hero);
+  // One white button on screen at a time. The bar comes down when the page's own has scrolled away, and leaves when the next one arrives.
+  var bar0 = $(".tpb"), root = document.documentElement, own = $$("main a.b1[data-cta],main .btn.b1[data-cta],main .b1[href^='/book']"), seen = new Set(), past = false;
+  if (bar0) {
+    $("b", bar0).textContent = (function () { var c = $(".bks nav [aria-current]"); return c && c.getAttribute("href") !== "/" ? c.textContent.trim() : "Cinder Revenue"; })();
+    var turn = function () { var on = past && !seen.size; bar0.classList.toggle("on", on); bar0.inert = !on; root.classList.toggle("cta-in", seen.size > 0); };
+    var eye = new IntersectionObserver(function (es) { es.forEach(function (e) { e.isIntersecting ? seen.add(e.target) : seen.delete(e.target); }); turn(); }, { rootMargin: "-56px 0px 0px" }); own.forEach(function (b) { eye.observe(b); });
+    var far = function () { var p = scrollY > 420; if (p !== past) { past = p; turn(); } }; addEventListener("scroll", far, { passive: true }); far();
+  }
 
   // The opening plays on load, once. When each part lands its animation is switched off, so nothing can ever start it again.
   $$(".bh-t>*,.bh-w,.ak-hct>*,.ak-hst>*,.ih-i>*,.vh-t>*").forEach(function (e) { e.addEventListener("animationend", function (v) { if (v.target === e) e.style.animation = "none"; }); });
 
-  $$(".bkr-book,a.b1,.btn.b1").forEach(function (b) { b.addEventListener("pointermove", function (e) { if (e.pointerType !== "mouse") return; var r = b.getBoundingClientRect(); b.style.setProperty("--glow-x", e.clientX - r.left + "px"); b.style.setProperty("--glow-y", e.clientY - r.top + "px"); }); });
+  $$(".tpb-b,a.b1,.btn.b1").forEach(function (b) { b.addEventListener("pointermove", function (e) { if (e.pointerType !== "mouse") return; var r = b.getBoundingClientRect(); b.style.setProperty("--glow-x", e.clientX - r.left + "px"); b.style.setProperty("--glow-y", e.clientY - r.top + "px"); }); });
 
   // The menu opens where you are.
   var here = $(".bks nav [aria-current]"), nv = $(".bks nav"); if (here && here.offsetTop > nv.clientHeight - 60) nv.scrollTop = here.offsetTop - nv.clientHeight / 2;

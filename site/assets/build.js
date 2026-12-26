@@ -28,12 +28,11 @@
     show(); auto(box, function () { if (done) { done = false; at = 0; show(); return 1700; } if (at < 2) { at++; show(); return 2000; } done = true; show(); return 5200; });
   });
 
-  // Drag between the old first screen and the new one. It moves once to show that it can.
+  // Two whole windows. The slider hands the space from the old site to the new one, and moves once to show that it can.
   $$("[data-sl]").forEach(function (box) {
-    var r = $("input", box), set = function (v) { box.style.setProperty("--v", v + "%"); }, moved = CALM; set(50);
-    r.addEventListener("input", function () { moved = true; set(r.value); });
-    box.addEventListener("pointerdown", function () { moved = true; }, true);
-    if (!CALM) { var io = false; seen(box, function (v) { if (!v || io) return; io = true; var t0 = performance.now() + 700; (function f(t) { if (moved) return; var k = Math.min(1, Math.max(0, (t - t0) / 3000)), x = 50 + 28 * Math.sin(k * Math.PI * 2) * (1 - k * .35); set(x); r.value = x; if (k < 1) requestAnimationFrame(f); })(performance.now()); }, .5); }
+    var r = $(".sl-c input", box.parentNode), moved = CALM, io = false, set = function (v) { box.style.setProperty("--k", v / 100); r.value = v; };
+    r.addEventListener("input", function () { moved = true; box.style.setProperty("--k", r.value / 100); }); r.addEventListener("pointerdown", function () { moved = true; });
+    if (!CALM && innerWidth > 860) { set(12); seen(box, function (v) { if (!v || io) return; io = true; var t0 = performance.now() + 1100; (function f(t) { if (moved) return; var k = Math.min(1, Math.max(0, (t - t0) / 1500)); set(12 + 76 * (1 - Math.pow(1 - k, 4))); if (k < 1) requestAnimationFrame(f); })(performance.now()); }, .5); }
   });
 
   // Signals run along the lines only while the drawing is on screen.

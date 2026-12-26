@@ -65,7 +65,7 @@ $('#mn').innerHTML=`
  <div class="ch"><div class="ch-h"><span class="lg-i"><i class="lg-l"></i>Leads still in</span><span class="lg-i"><i class="lg-h"></i>Lost at this step</span><span style="margin-left:auto" class="m-hide">Leads, Nov 1 – Nov 30</span></div>
  <div class="bars" id="bars"><svg id="chs" aria-hidden="true"></svg>
   <div class="drop" id="dr1"><span class="chip c-e">29 got no answer</span></div><div class="drop" id="dr3"><span class="chip c-o">19 quotes went quiet</span></div></div>
- <div class="xl">${BARS.map((b,i)=>`<div>${b[1]}<b id="xn${i}">0</b></div>`).join('')}</div></div>
+ <div class="xl">${BARS.map((b,i)=>`<div><span class="xl-l">${b[1]}</span><span class="xl-s">${['Leads','Answered','Booked','Signed','Paid'][i]}</span><b id="xn${i}">0</b></div>`).join('')}</div></div>
  <div class="kpis"><div class="kpi"><small>Lead to paid job</small><b id="k1">34%</b></div><div class="kpi"><small>Average job</small><b id="k2">$2,400</b></div><div class="kpi"><small>Leaking a month</small><b id="k3">$6,400</b></div></div>
 </section>
 <section class="sc q" id="sQ"><div class="sh"><div><h3>13 quotes never followed up</h3><div class="ds">Sent, sometimes opened, then nothing. Most were never a no.</div></div><div class="rt"><span class="chip c-r">$3,100 a month</span></div></div>
