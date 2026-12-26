@@ -56,7 +56,7 @@ $('#sb').innerHTML=`<div class="sb-hl" id="sbhl"></div><div class="srch" data-t=
 $('#ff').innerHTML=`<div class="ff-h"><b>Fix first</b><span><span class="sw" id="ffn">0 of 3 on</span></span></div>`+FIX.map(f=>`<div class="cd" data-t="card-${f[0]}"><div class="cd-ring"></div><div class="r1">${icq(f[2],f[3])}<b>${f[1]}</b><span class="am">${f[4]}</span></div><div class="r2">${f[5]}</div><div class="r3">${ic('bolt')}<span>${f[6]}</span><span class="tg" style="margin-left:auto"><i></i></span></div></div>`).join('')+
  `<div class="ff-tot"><div><small>Leaking a month</small><b><span class="sw" id="fft1">$6,400</span></b></div><div style="text-align:right"><small>By hand</small><b><span class="sw" id="fft2">11 hrs/wk</span></b></div></div>
  <div class="ff-also"><div class="sl">Also in the audit</div><div class="row">${icq('dollar','#a39a90')}<span>Money</span><span class="chip c-a">$14,600 waiting</span></div><div class="row">${icq('star','#cf3a72')}<span>After the job</span><span class="chip c-n">$900/mo</span></div></div>`;
-const tabs=[['audit','Audit'],['quotes','Quotes'],['desk','Calls'],['cal','Calendar'],['money','Money']];
+const tabs=[['audit','Overview'],['quotes','Quotes'],['desk','Missed calls'],['cal','Calendar'],['money','Getting paid']];
 $('#tabs').innerHTML=tabs.map(t=>`<span class="tab" data-t="tab-${t[0]}">${t[1]}</span>`).join('');
 const fixbar=(id,t,s)=>`<div class="fixbar"><span class="bt">${ic('bolt')}</span><span class="t">${t}</span><span class="s">${s}</span><span class="tgw" data-t="tg-${id}"><span class="tg" id="tg-${id}"><i></i></span></span></div>`;
 const chipsw=(id,a,b)=>`<span class="sw" id="${id}"><span class="chip ${a[0]}">${a[1]}</span></span>`;
@@ -220,7 +220,7 @@ function setBtn(){pci.innerHTML=ic(playing?'pause':'play');pc.setAttribute('aria
 // v4: the page picks the view. A view plays its part, holds on the finished picture, and only runs its last beat (the cursor
 // moving on) when the page is about to change views by itself.
 const HOLD=[1650,4650,8150,11480,13480].map(x=>o2w(x)),HLEN=[2600,2300,2200,2300,2000],IDS=['sA','sQ','sD','sC','sM'];let seen=false,view=0,from=-1,t00=performance.now(),stay=true,calm=false,off=0;
-function frame(now){const e=now-t00,h=HOLD[view]-GO[view],dur=GO[view+1]-GO[view],x=5000-dur;let T=e<h||stay?(view===0&&seen?h:Math.min(e,h)):e<h+HLEN[view]+x?h:e-x;if(calm)T=h;T=Math.min(GO[view]+Math.max(T,1),GO[view+1]-1);
+function frame(now){const e=now-t00,h=HOLD[view]-GO[view],dur=GO[view+1]-GO[view],x=9000-dur;let T=e<h||stay?(view===0&&seen?h:Math.min(e,h)):e<h+HLEN[view]+x?h:e-x;if(calm)T=h;T=Math.min(GO[view]+Math.max(T,1),GO[view+1]-1);
  render(T);const k=calm||from<0?1:Math.min(1,e/400);IDS.forEach((id,i)=>st($('#'+id),{opacity:i===view?k:i===from&&k<1?1:0,visibility:i===view||(i===from&&k<1)?'visible':'hidden',transform:'none',zIndex:i===view?2:1}));}
 function loop(now){if(!visible){raf=0;off=off||now;return}if(off){t00+=now-off;off=0}frame(now);raf=requestAnimationFrame(loop)}
 function start(){if(!raf&&visible)raf=requestAnimationFrame(loop)}
@@ -238,7 +238,7 @@ document.fonts.ready.then(()=>{measure();
 addEventListener('message',e=>{const d=e.data;if(e.source!==parent||!d)return;
  if(d.cinderPing)parent.postMessage({cinderReady:1},'*');
  if(d.cinderStay){stay=true;$('#tabs').classList.remove('run')}
- if(d.cinderGo!=null){if(d.cinderGo)seen=true;if(d.cinderGo!==view||from<0){from=d.cinderGo===view?-1:view;view=d.cinderGo}else from=-1;stay=!d.auto;calm=!!d.calm;t00=performance.now();off=0;const b=$('#tabs');b.classList.remove('run');b.offsetWidth;if(d.auto)b.classList.add('run');if(!raf)frame(t00);start()}});
+ if(d.cinderGo!=null){if(d.cinderGo)seen=true;if(d.cinderGo!==view||from<0){from=d.cinderGo===view?-1:view;view=d.cinderGo}else from=-1;stay=!d.auto;calm=!!d.calm;t00=performance.now();off=0;const b=$('#tabs');b.classList.remove('run');b.offsetWidth;if(d.auto)b.classList.add('run');if(!raf)frame(t00);start();const on=$$('.tab')[view];if(b.scrollWidth>b.clientWidth)b.scrollTo({left:on.offsetLeft-(b.clientWidth-on.offsetWidth)/2,behavior:calm?'auto':'smooth'})}});
 $$('.tab').forEach((e,i)=>e.addEventListener('click',()=>parent.postMessage({cinderTap:i},'*')));document.addEventListener('pointerdown',e=>{if(!e.target.closest('.tab')&&!stay)parent.postMessage({cinderTap:-1},'*')});
 window.__seek=t=>{playing=false;tNow=t;render(t)};window.__L=L;window.__o2w=o2w;
 })();

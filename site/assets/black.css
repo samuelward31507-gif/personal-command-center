@@ -53,10 +53,9 @@ html body .bh h1{margin:26px 0 0;max-width:11.2em;font-family:"Newsreader Cinder
 .bh{padding:clamp(56px,9vh,104px) 0 96px;margin-left:var(--sdw)}
 .bh-t{padding:0 28px}.bh-w{width:min(880px,calc(100% - 64px));height:clamp(480px,62vh,580px);margin:clamp(40px,6.2vh,64px) auto 0;padding:20px 42px 0;border-radius:30px}.bh-f{margin-top:20px}
 /* the offer card has its own spot at the foot of the menu; the links scroll above it */
-.bks{z-index:50}html body .cof-k.cof-k,html body .cof-k.cof-k.cof-sm:not(:hover):not(:has(:focus-visible)){left:12px;bottom:14px;width:212px;overflow:visible}html body .cof-k.cof-k .cof-kh,html body .cof-k.cof-k.cof-sm:not(:hover):not(:has(:focus-visible)) .cof-kh{width:200px;grid-template-rows:1fr;opacity:1}html body .cof-k.cof-k.cof-sm:not(:hover):not(:has(:focus-visible)) .cof-kt i{opacity:1;scale:none}html body .cof-k.cof-k.cof-sm:not(:hover):not(:has(:focus-visible)) .cof-kx{translate:none}
-html:has(.cof-k) .bks{padding-bottom:226px}html:has(.cof-k) .bks nav{border-bottom:1px solid var(--hair)}html:has(.cof-k) .bks-in{border:0}
+.bks{z-index:50}
+html:has(.cof-k) .bks nav{border-bottom:1px solid var(--hair)}html:has(.cof-k) .bks-in{border:0}
 }
-@media(min-width:1180px) and (max-height:800px){html body .cof-k.cof-k .cof-kh{display:none}html body .cof-k.cof-k .cof-kt i{display:none}html body .cof-k.cof-k .cof-kx{top:17px}html:has(.cof-k) .bks{padding-bottom:104px}}
 @media(max-width:1439px){.bkr{display:none}}
 @media(max-width:1179px){
 .bkt{position:sticky;top:0;z-index:10001;box-sizing:border-box;display:flex;align-items:center;height:60px;padding:0 12px 0 6px;background:#000;border-bottom:1px solid var(--hair)}.bkt-m{appearance:none;display:grid;place-items:center;width:44px;height:44px;padding:0;border:0;background:none;color:var(--bone);cursor:pointer}.bkt-m span{position:relative;width:20px;height:20px}
@@ -82,12 +81,19 @@ html body .cc-p{right:22px;bottom:22px;background:#111;color:#f4efe8;box-shadow:
 @media(min-width:1180px) and (max-height:860px){.bks-h{height:52px}.ask{height:36px;margin-bottom:4px}.bks nav a{min-height:26px;padding-block:2px}.gb,.bks .k a{min-height:22px;padding-block:1px}.gx{height:26px}.bks p{margin:9px 8px 1px}.bks .s{margin-top:5px}.bks-in{height:38px}}
 
 /* with the offer card at its foot the menu tightens instead of pushing Company out of view */
-@media(min-width:1180px) and (max-height:1000px){html:has(.cof-k) .bks-h{height:52px}html:has(.cof-k) .ask{height:36px;margin-bottom:4px}html:has(.cof-k) .bks nav a{min-height:26px;padding-block:2px}html:has(.cof-k) .gb,html:has(.cof-k) .bks .k a{min-height:22px;padding-block:1px}html:has(.cof-k) .gx{height:26px}html:has(.cof-k) .bks p{margin:9px 8px 1px}html:has(.cof-k) .bks .s{margin-top:5px}html:has(.cof-k) .bks-in{height:38px}html:has(.cof-k) .bks nav{padding-bottom:4px}html:has(.cof-k) .bks p{margin-top:6px}html:has(.cof-k) .bks{padding-bottom:218px}}
-@media(min-width:1180px) and (max-height:860px){html body .cof-k.cof-k .cof-kh{display:none}html body .cof-k.cof-k .cof-kt{height:52px;padding-top:7px}html body .cof-k.cof-k .cof-kt b{font-size:20px;line-height:22px}html body .cof-k.cof-k .cof-kt span{font-size:12px;line-height:15px}html body .cof-k.cof-k .cof-kt i{display:none}html body .cof-k.cof-k .cof-kx{top:10px}html:has(.cof-k) .bks{padding-bottom:80px}}
+@media(min-width:1180px) and (max-height:1000px){html:has(.cof-k) .bks-h{height:52px}html:has(.cof-k) .ask{height:36px;margin-bottom:4px}html:has(.cof-k) .bks nav a{min-height:26px;padding-block:2px}html:has(.cof-k) .gb,html:has(.cof-k) .bks .k a{min-height:22px;padding-block:1px}html:has(.cof-k) .gx{height:26px}html:has(.cof-k) .bks p{margin:9px 8px 1px}html:has(.cof-k) .bks .s{margin-top:5px}html:has(.cof-k) .bks-in{height:38px}html:has(.cof-k) .bks nav{padding-bottom:4px}html:has(.cof-k) .bks p{margin-top:6px}}
 
 /* wide screens: the page keeps to the track between the side menu and the right rail, so nothing slides under the button */
 @media(min-width:1440px){:root:has(main.sb){--rr:236px}.bh{padding-right:236px}}
 
 @media(max-width:700px){.bh h1{max-width:none;font-size:clamp(32px,9.35vw,44px);text-wrap:wrap}}
 /* the menu ends above the offer card at any window height, scrolls to its last link, and shows when there is more */
-@media(min-width:1180px){html:has(.cof-k) body .bks.bks{padding-bottom:var(--cofh,226px)}.bks nav{scrollbar-width:thin;scrollbar-color:rgb(255 255 255/.16) transparent;scroll-padding:12px}.bks nav::-webkit-scrollbar{display:block;width:6px}.bks nav::-webkit-scrollbar-thumb{border-radius:6px;background:rgb(255 255 255/.16)}.bks nav.more{-webkit-mask:linear-gradient(#000 calc(100% - 36px),transparent);mask:linear-gradient(#000 calc(100% - 36px),transparent)}html:has(.cof-k) .bks nav.nav,html:has(.cof-k) .bks nav{border-bottom:0;padding-bottom:16px}}
+@media(min-width:1180px){html:has(.cof-k) body .bks.bks{padding-bottom:var(--cofh,72px)}.bks nav{scrollbar-width:thin;scrollbar-color:rgb(255 255 255/.16) transparent;scroll-padding:12px}.bks nav::-webkit-scrollbar{display:block;width:6px}.bks nav::-webkit-scrollbar-thumb{border-radius:6px;background:rgb(255 255 255/.16)}.bks nav.more{-webkit-mask:linear-gradient(#000 calc(100% - 36px),transparent);mask:linear-gradient(#000 calc(100% - 36px),transparent)}html:has(.cof-k) .bks nav.nav,html:has(.cof-k) .bks nav{border-bottom:0;padding-bottom:16px}}
+/* What it is, how it works, why it helps you. One hairline row, the same everywhere: under the hero tabs, under the leaks, under every build page. */
+.b3{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.18fr) minmax(0,1fr);text-align:left}.b3>div{padding:22px 28px 26px 0}.b3>div+div{padding-left:28px;border-left:1px solid rgb(255 255 255/.08)}.b3>div:last-child{padding-right:0}
+html body :is(.b3 h3,.b3c dt){margin:0;font:400 11px/16px "Geist Mono",ui-monospace,monospace;letter-spacing:.07em;text-transform:uppercase;color:#a39a90}.b3 h3 i{margin-right:9px;font-style:normal;color:#8d867d}
+html body :is(.b3 p,.b3 li,.b3c dd,.b3c li){margin:0;font:400 15px/1.45 Inter,InterVariable,system-ui,sans-serif;letter-spacing:-.006em;color:#e4ded5;text-wrap:pretty}.b3 h3+*{margin-top:11px!important}
+:is(.b3,.b3c) ol{margin:0;padding:0;list-style:none;counter-reset:b}:is(.b3,.b3c) li{display:grid;grid-template-columns:20px minmax(0,1fr);counter-increment:b}:is(.b3,.b3c) li+li{margin-top:5px!important}:is(.b3,.b3c) li::before{content:counter(b);font:400 11.5px/1.9 "Geist Mono",ui-monospace,monospace;color:#a39a90}
+.bh-x{display:grid;width:min(880px,calc(100% - 64px));margin:28px auto 0;border-top:1px solid rgb(255 255 255/.08)}.bh-x>.b3,.lk-l>.b3{grid-area:1/1;opacity:0;visibility:hidden;transition:opacity .2s ease,visibility 0s .2s}.bh-x>.on,.lk-l>.on{opacity:1;visibility:visible;transition:opacity .2s ease .06s}
+@media(max-width:900px){.b3{grid-template-columns:minmax(0,1fr);align-content:start}.b3>div,.b3>div+div{padding:18px 0 20px;border-left:0}.b3>div+div{border-top:1px solid rgb(255 255 255/.08)}}@media(max-width:700px){.bh-x{width:auto;margin:24px 16px 0}}
+@media(prefers-reduced-motion:reduce){.bh-x>.b3,.lk-l>.b3{transition:none!important}}

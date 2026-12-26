@@ -20,6 +20,9 @@ const HERO = {
   'whats-new': h => { const st = [...h.matchAll(/<div><b>([^<]*)<\/b><span>([^<]*)<\/span><\/div>/g)]; return `<section class="ak-hc xwn-h"><div class="w ak-hci"><div class="ak-hct">${h.match(/<div class="w xwn-hi">([\s\S]*?)<div class="xwn-hs">/)[1]}</div></div>${stage(`<div class="lg big">${st.map(x => `<div><b>${x[1]}</b><span>${x[2]}</span></div>`).join('')}</div>`)}</section>`; },
   questions: h => { const a = h.indexOf('<label'), b = h.indexOf('</section>'); return `<section class="ak-hc xqa-h"><div class="w ak-hci"><div class="ak-hct">${h.slice(h.indexOf('xqa-hi">') + 8, a)}</div></div>${stage('<div class="xqa-st">' + h.slice(a, b).replace(/<\/div>\s*$/, '') + '</div>')}</section>`; },
 };
+// the 32 build pages: what it is, how it works, why it helps you. The words live in beats.json.
+const BEATS = require('./beats.json'), esc = s => s.replace(/&/g, '&amp;');
+const beats = ([a, b, c]) => `<div class="b3 b3p w"><div><h3><i>01</i>What it is</h3><p>${esc(a)}</p></div><div><h3><i>02</i>How it works</h3><ol>${b.map(x => `<li>${esc(x)}</li>`).join('')}</ol></div><div><h3><i>03</i>Why it helps you</h3><p>${esc(c)}</p></div></div>`;
 const SAY = 'Websites have set packages. Everything else is quoted for what you need.';
 module.exports = {
   GROUP,
@@ -88,6 +91,7 @@ module.exports = {
     m = m.replace(/<(p|span) class="(lb|ak-dk|xj-lab d|xrp-dk|x(?:ab|au|cy|ct|ag|cb|dl|sg|ib|ju|lm|qv|ot|mw|wf)-k)"/g, '<$1 class="$2 eb"');
     m = m.replace(/<nav class="crumb"/g, '<nav class="crumb eb"');
     m = m.replace(/window\.cinderChatOpen(&&|&amp;&amp;)(window\.)?cinderChatOpen\(\)/g, 'window.cinderAsk$1cinderAsk()').replace('>Open the chat<', '>Ask Cinder<');
+    if (BEATS[c.name] && !c.sites) { const j = m.indexOf('</section>') + 10; m = m.slice(0, j) + beats(BEATS[c.name]) + m.slice(j); }
     // the film slots outside the homepage
     if (c.name === 'follow-up') m = m.replace('<div class="ak-hsv"', '<div class="ak-hsv" data-video-slot="quote-followup" data-video-label="A quote being followed up. Example business, sample data."');
     if (c.name === 'sites-index') m = m.replace('<div class="vh-w" data-rot', '<div class="vh-w" data-video-slot="sites-reel" data-video-label="Three recent website concepts" data-rot');

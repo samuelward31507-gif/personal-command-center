@@ -20,19 +20,18 @@
   var SAVED = "", signed = function () { if (SAVED) return SAVED; try { return localStorage.getItem("cinder.offer.signed") || ""; } catch (e) { return ""; } };
   var styled = false, root = document.documentElement;
 
-  var CALM = matchMedia("(prefers-reduced-motion:reduce)").matches, PHONE = matchMedia("(max-width:760px)");
-  var OUT = "cubic-bezier(.23,1,.32,1)", GLIDE = "cubic-bezier(.32,.72,0,1)", closing = false;
-  var SITES = [["li", "Little Italy Pizza"], ["rd", "Rueda Tacos"], ["pg", "Petrified Giants"]];
+  var CALM = matchMedia("(prefers-reduced-motion:reduce)").matches;
+  var OUT = "cubic-bezier(.23,1,.32,1)", closing = false;
 
   // What the 25% covers. Sam approved "everything" on Dec 25, 2026: the one-time setup price only, never the monthly.
   var SCOPE = "everything", ALL = SCOPE === "everything" || /[?&]scope=everything\b/.test(location.search) && /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
   var CSS = '.cof{box-sizing:border-box;width:min(460px,calc(100vw - 32px));max-width:none;max-height:calc(100dvh - 32px);margin:auto;padding:36px 36px 32px;border:1px solid rgb(255 255 255/.12);border-radius:24px;background:#0d0d0d;color:#f4efe8;overflow:hidden auto;font-family:Inter,InterVariable,system-ui,sans-serif;box-shadow:inset 0 1px rgb(255 255 255/.07),0 40px 90px -20px #000}.cof *{box-sizing:border-box}.cof:focus{outline:none}.cof :focus-visible{outline:3px solid rgb(244 239 232/.85);outline-offset:3px}'
     + '.bkr,.bkt{transition:opacity .22s,visibility .25s}html.cof-m .bkr:not(.off),html.cof-m .bkt{opacity:.25}'
-    + '.cof-k{position:fixed;left:22px;bottom:22px;z-index:9990;width:280px;border-radius:20px;background:#121417;color:#fff;font-family:"Inter",InterVariable,"Inter Variable",system-ui,sans-serif;box-shadow:0 0 0 1px rgb(255 255 255/.14),0 28px 56px -18px rgb(10 12 16/.6);transform-origin:0 100%;transition:bottom .4s cubic-bezier(.23,1,.32,1)}.cof-k *{box-sizing:border-box}.cof-k button{appearance:none;margin:0;border:0;background:none;color:inherit;font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}.cof-k button:focus-visible{outline:2px solid #fff;outline-offset:-4px;border-radius:18px}'
-    + '.cof-k .cof-ko{display:block;width:100%;padding:6px;text-align:left}.cof-kh{display:grid;grid-template-rows:1fr;transition:grid-template-rows .46s cubic-bezier(.32,.72,0,1),opacity .3s}.cof-kv{position:relative;isolation:isolate;display:block;min-height:0;overflow:hidden;border-radius:14px}.cof-kv::before{content:"";display:block;width:100%;aspect-ratio:1240/741}.cof-kv img{position:absolute;left:0;top:0;width:100%;height:auto;aspect-ratio:1240/741;object-fit:cover;object-position:50% 0;will-change:transform}'
-    + '.cof-kt{position:relative;display:block;height:66px;padding:12px 10px 0}.cof-kt b{display:block;font-size:27px;line-height:28px;font-weight:600;letter-spacing:-.055em}.cof-kt span{display:block;margin-top:2px;font-size:13.5px;line-height:18px;letter-spacing:-.005em;color:#b0b3ba}.cof-kt i{position:absolute;right:8px;top:15px;display:grid;place-items:center;width:38px;height:38px;border-radius:50%;background:#fff;color:#121417;transition:opacity .25s,scale .3s cubic-bezier(.23,1,.32,1)}.cof-k .cof-kx{position:absolute;z-index:3;right:7px;top:7px;display:grid;place-items:center;width:44px;height:44px;padding:0;color:#fff}.cof-kx::before{content:"";position:absolute;inset:7px;border-radius:50%;background:rgb(18 20 23/.78);transition:background-color .15s}.cof-kx:hover::before{background:#3a3e45}.cof-kx svg{position:relative}'
-    + '@media(min-width:761px) and (min-height:621px){.cof-k{transition:bottom .4s cubic-bezier(.23,1,.32,1),width .46s cubic-bezier(.32,.72,0,1)}.cof-kh{width:268px}.cof-k.cof-sm:not(:hover):not(:has(:focus-visible)){width:186px;overflow:hidden}.cof-k.cof-sm:not(:hover):not(:has(:focus-visible)) .cof-kh{grid-template-rows:0fr;opacity:0}.cof-k.cof-sm:not(:hover):not(:has(:focus-visible)) .cof-kt i{opacity:0;scale:.6}.cof-k.cof-sm .cof-kx{transition:translate .46s cubic-bezier(.32,.72,0,1)}.cof-k.cof-sm:not(:hover):not(:has(:focus-visible)) .cof-kx{translate:0 10px}.cof-ko:hover .cof-kt i{scale:1.08}.cof-ko:active .cof-kt i{scale:.94}}'
-    + '@media(max-width:760px),(max-height:620px){.cof-k{left:14px;bottom:14px;width:auto;border-radius:18px}.cof-k .cof-ko{display:flex;align-items:center;gap:12px;height:68px;padding:6px 46px 6px 6px}.cof-kh{display:block;flex:none;width:94px}.cof-kv{border-radius:12px}.cof-kt{height:auto;padding:0;white-space:nowrap}.cof-kt b{font-size:21px;line-height:24px;letter-spacing:-.05em}.cof-kt span{margin-top:1px;font-size:13px;line-height:17px}.cof-kt i{display:none}.cof-k .cof-kx{right:2px;top:12px;color:#a9acb3}.cof-kx::before{display:none}.cof-k:has(.cof-ko:active){scale:.98}}@media(max-width:360px){.cof-kh{width:0;margin-left:-4px;visibility:hidden}}@media(max-width:760px){html:has(.sticky.on) .cof-k{bottom:calc(76px + env(safe-area-inset-bottom))}}'
+    // the small bar: the bottom row of the logo. A smoked-glass bar, and the dot beside it that closes it.
+    + '.cof-k{position:fixed;left:16px;bottom:16px;z-index:9990;display:flex;align-items:center;gap:7px;font-family:Inter,InterVariable,system-ui,sans-serif;transition:bottom .4s cubic-bezier(.23,1,.32,1)}.cof-k button{appearance:none;box-sizing:border-box;position:relative;margin:0;border:1px solid transparent;height:44px;color:#f4efe8;font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent;background:linear-gradient(180deg,rgb(246 240 232/.13),rgb(246 240 232/0) 46%) padding-box,linear-gradient(78deg,#0b0d11 8%,#14171d 48%,#2b3038 100%) padding-box,linear-gradient(78deg,#4b5059,#8f9196 45%,#efe9e1) border-box;box-shadow:0 14px 30px -12px #000}'
+    + '.cof-k .cof-ko{display:flex;align-items:baseline;gap:9px;padding:0 16px;border-radius:10px;line-height:42px;white-space:nowrap;text-align:left}.cof-ko b{font-size:14.5px;font-weight:600;letter-spacing:-.015em}.cof-ko span{font-size:12.5px;letter-spacing:-.003em;color:#b9b4ad}.cof-k .cof-kx{display:grid;place-items:center;flex:none;width:44px;padding:0;border-radius:50%;color:#cfcac3}.cof-k button:focus-visible{outline:2px solid #f4efe8;outline-offset:3px}@media(hover:hover){.cof-ko:hover span,.cof-kx:hover{color:#f4efe8}}.cof-k button:active{scale:.98}'
+    + '@media(min-width:1180px){.cof-k{left:12px;bottom:14px;width:212px;gap:6px}.cof-k button{height:40px}.cof-k .cof-ko{flex:1;gap:7px;padding:0 0 0 12px;line-height:38px}.cof-k .cof-kx{width:40px}.cof-ko span{font-size:12px}}'
+    + '@media(max-width:760px){html:has(.sticky.on) .cof-k{bottom:calc(76px + env(safe-area-inset-bottom))}}'
     + '.cof::backdrop{background:rgb(0 0 0/.86);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);animation:cof-f .22s cubic-bezier(.22,1,.36,1)}.cof.out::backdrop{opacity:0;transition:opacity .18s ease-out}@keyframes cof-f{from{opacity:0}}'
     + '.cof-e{margin:0;padding-right:40px;font:400 11px/16px "Geist Mono",ui-monospace,monospace;letter-spacing:.06em;color:#a39a90}.cof h2{margin:18px 0 0;font:340 72px/.95 "Newsreader Cinder",Newsreader,Georgia,serif;letter-spacing:-.035em;font-optical-sizing:auto;color:#f4efe8;white-space:nowrap}.cof-u{margin:12px 0 0;font-size:16.5px;line-height:1.45;letter-spacing:-.008em;color:#a39a90;text-wrap:balance}'
     + '.cof-s{display:grid}.cof-s>*{grid-area:1/1;min-width:0;transition:opacity .3s ease,visibility 0s .3s;opacity:0;visibility:hidden}.cof-s>.on{opacity:1;visibility:visible;transition:opacity .3s ease}.cof-2{display:flex;flex-direction:column;justify-content:center}.cof .cof-2 h2{margin:0;font-size:46px;line-height:1.02;white-space:normal;text-wrap:balance}.cof-2 .cof-t{display:grid;place-items:center;width:44px;height:44px;margin-bottom:22px;border-radius:50%;background:#f4efe8;color:#0d0d0d}'
@@ -46,33 +45,18 @@
 
   // Real days left, counted on Mountain time. The last day says so.
   function ends() { var n = Math.floor((END - Date.now()) / 864e5); return n < 1 ? "Ends tonight" : n < 2 ? "Ends tomorrow" : "Ends in " + n + " days"; }
-  // The card that stays in the bottom left once the popup is closed. The sites pass through it once and rest; pointing at it
-  // plays them again. On a computer it folds down to one line when the page scrolls, so it never sits on top of the reading.
-  var bar, turn, began = 0;
-  function dock(from) {
+  // The bar that stays in the bottom left once the popup is closed.
+  var bar;
+  function dock() {
     if (bar || ses("cinder.offer.hide")) return; style(); root.classList.add("cof-on");
-    bar = document.createElement("div"); bar.className = "cof-k"; bar.setAttribute("role", "region"); bar.setAttribute("aria-label", "Holiday offer");
-    bar.innerHTML = '<button type="button" class="cof-ko" aria-label="25% off ' + (ALL ? "everything we build" : "your new website") + ". " + ends() + '. Open the offer"><span class="cof-kh"><span class="cof-kv">'
-      + SITES.map(function (x) { return '<img src="/media/offer/' + x[0] + (x[0] === "li" ? (PHONE.matches ? "-t" : "-s") : "-w") + '.webp" width="1240" height="741" alt="" draggable="false">'; }).join("")
-      + '</span></span><span class="cof-kt"><b>25% off</b><span>' + ends() + '</span><i aria-hidden="true"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8h10M8.8 3.8 13 8l-4.2 4.2"/></svg></i></span></button><button type="button" class="cof-kx" aria-label="Hide the offer"><svg width="11" height="11" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M3 3l10 10M13 3 3 13"/></svg></button>';
+    bar = document.createElement("div"); bar.className = "cof-k"; bar.setAttribute("role", "region"); bar.setAttribute("aria-label", "Year-end offer");
+    bar.innerHTML = '<button type="button" class="cof-ko" aria-label="25% off ' + (ALL ? "everything we build" : "your new website") + ". " + ends() + '. Open the offer"><b>25% off</b><span>' + ends() + '</span></button><button type="button" class="cof-kx" aria-label="Hide the offer"><svg width="11" height="11" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><path d="M3 3l10 10M13 3 3 13"/></svg></button>';
     document.body.appendChild(bar);
     var room = function () { root.style.setProperty("--cofh", bar ? Math.ceil(bar.offsetHeight + parseFloat(getComputedStyle(bar).bottom || 0) + 12) + "px" : "0px"); };
     room(); if (window.ResizeObserver) new ResizeObserver(room).observe(bar); addEventListener("resize", room);
-    var pics = [].slice.call(bar.querySelectorAll("img")), at = began ? Math.max(0, Math.min(2, Math.floor((Date.now() - began - 240) / 2700))) : 0, left = 3, timer;
-    pics.forEach(function (p, i) { p.style.transform = i === at ? "none" : "translateY(100%)"; });
-    var next = function () {
-      if (!bar || document.hidden || CALM) return; var a = pics[at], b = pics[at = (at + 1) % 3], o = { duration: 760, easing: GLIDE, fill: "forwards" };
-      b.style.zIndex = 2; a.style.zIndex = 1; pics[(at + 1) % 3].style.zIndex = 0;
-      a.animate([{ transform: "none" }, { transform: "translateY(-34%)" }], o); b.animate([{ transform: "translateY(100%)" }, { transform: "none" }], o);
-    };
-    turn = function (n) { left = Math.max(left, n); if (!timer) timer = setInterval(function () { if (!bar || left-- <= 0) { clearInterval(timer); timer = 0; left = 0; return; } next(); }, 2400); };
-    turn(3); bar.addEventListener("pointerenter", function (e) { if (e.pointerType === "mouse") { if (!timer) next(); turn(3); } });
-    var fold = function () { if (bar) bar.classList.toggle("cof-sm", scrollY > 260); else removeEventListener("scroll", fold); }; addEventListener("scroll", fold, { passive: true }); fold();
-    if (!CALM) { var c = bar.getBoundingClientRect();
-      bar.animate(from ? [{ transform: "translate(" + (from.left - c.left) + "px," + (from.bottom - c.bottom) + "px) scale(" + from.width / c.width + ")", opacity: 0 }, { opacity: 1, offset: .22 }, { transform: "none", opacity: 1 }] : [{ opacity: 0, transform: "translateY(24px)" }, { opacity: 1, transform: "none" }], { duration: from ? 620 : 460, easing: from ? GLIDE : OUT });
-    }
+    if (!CALM) bar.animate([{ opacity: 0, transform: "translateY(12px)" }, { opacity: 1, transform: "none" }], { duration: 320, easing: OUT });
     bar.querySelector(".cof-ko").onclick = function () { track("Holiday offer: reopened"); present(true); };
-    bar.querySelector(".cof-kx").onclick = function () { ses("cinder.offer.hide", "1"); track("Holiday offer: card hidden"); root.classList.remove("cof-on"); var b = bar; bar = null; if (CALM) return b.remove(); b.animate([{ opacity: 1, transform: "none" }, { opacity: 0, transform: "translateY(12px) scale(.97)" }], { duration: 180, easing: "ease-out", fill: "forwards" }).onfinish = function () { b.remove(); }; };
+    bar.querySelector(".cof-kx").onclick = function () { ses("cinder.offer.hide", "1"); track("Holiday offer: card hidden"); root.classList.remove("cof-on"); var b = bar; bar = null; if (CALM) return b.remove(); b.animate([{ opacity: 1, transform: "none" }, { opacity: 0, transform: "translateY(8px)" }], { duration: 180, easing: "ease-out", fill: "forwards" }).onfinish = function () { b.remove(); }; };
   }
 
   function build() {
@@ -129,7 +113,7 @@
   function present(again) {
     build();
     var done = false;
-    var open = function () { if (done) return; done = true; if (!again && busy()) { d.remove(); d = null; shown = false; return; } root.classList.add("cof-on"); root.style.overflow = "hidden"; root.classList.add("cof-m"); dispatchEvent(new Event("cinder:offer")); d.showModal(); d.focus({ preventScroll: true }); began = Date.now(); play(); if (bar) bar.style.visibility = "hidden"; if (!again) { stop(); track("Holiday offer: shown"); } };
+    var open = function () { if (done) return; done = true; if (!again && busy()) { d.remove(); d = null; shown = false; return; } root.classList.add("cof-on"); root.style.overflow = "hidden"; root.classList.add("cof-m"); dispatchEvent(new Event("cinder:offer")); d.showModal(); d.focus({ preventScroll: true }); play(); if (bar) bar.style.visibility = "hidden"; if (!again) { stop(); track("Holiday offer: shown"); } };
     open();
   }
   function show() { if (shown || busy() || (!force && get().booked)) return; shown = true; present(); }

@@ -10,13 +10,13 @@
     function show(i, focus) { on = i; t.forEach(function (b, k) { b.setAttribute("aria-selected", k === i); b.tabIndex = k === i ? 0 : -1; }); [panels, extra].forEach(function (g) { (g || []).forEach(function (p, k) { p.classList.toggle("on", k === i); p.inert = k !== i; }); });
       var r = $(".mt", box), c = t[i]; if (r.scrollWidth > r.clientWidth) r.scrollTo({ left: c.offsetLeft - (r.clientWidth - c.offsetWidth) / 2, behavior: CALM ? "auto" : "smooth" }); if (focus) c.focus({ preventScroll: true }); }
     function stop() { live = false; clearTimeout(timer); }
-    function go() { clearTimeout(timer); if (live && vis) timer = setTimeout(function () { show((on + 1) % t.length); if (++turns >= t.length) stop(); else go(); }, 5200); }
+    function go() { clearTimeout(timer); if (live && vis) timer = setTimeout(function () { show((on + 1) % t.length); if (++turns >= t.length) stop(); else go(); }, 9000); }
     t.forEach(function (b, i) { b.addEventListener("click", function () { stop(); show(i); }); b.addEventListener("keydown", function (e) { var k = { ArrowRight: 1, ArrowLeft: t.length - 1 }[e.key]; if (!k) return; e.preventDefault(); stop(); show((on + k) % t.length, true); }); });
     if (live) { ["pointerdown", "keydown"].forEach(function (v) { addEventListener(v, stop, { capture: true, passive: true }); }); box.addEventListener("pointerenter", stop); addEventListener("cinder:offer", stop); seen(box, function (v) { vis = v; go(); }, .5); }
     show(0);
   }
   var lk = $("[data-leaks]"), pt = $("[data-parts]");
-  tabs(lk, $$(".lk-p", lk), $$(".lk-r"), true); tabs(pt, $$(".wb-p", pt), null, false);
+  tabs(lk, $$(".lk-p", lk), $$(".lk-l>.b3"), true); tabs(pt, $$(".wb-p", pt), null, false);
 
   // One missed call, step by step. The words are always there; only the light moves.
   var tm = $(".tm"), st = $$(":scope>li", tm), at = -1, clock;

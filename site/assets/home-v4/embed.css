@@ -16,8 +16,9 @@ html,body{background:transparent}
 @media(min-width:601px){.stage{width:980px}.demo,.frame .demo{width:964px;height:660px}.sb{display:none}.d-body{grid-template-columns:minmax(0,1fr) 288px}.sc{padding:22px 24px}.fixbar .s{display:none}.q .tr{grid-template-columns:128px minmax(0,1fr) 54px 82px 138px;column-gap:12px}.q .tr>:nth-child(5){white-space:nowrap}.cd .r3{white-space:nowrap;letter-spacing:-.015em}.q .mt{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}}
 @media(max-width:600px){.frame{border-radius:18px}}
 .pc{display:none!important}
-.tab{position:relative;overflow:hidden;cursor:pointer}.tab.on{background:#f4efe8;color:#000}.tabs.run .tab.on::after{content:"";position:absolute;left:0;right:0;bottom:0;height:3px;background:#8a847c;transform-origin:left;animation:tb-p 5s linear both}@keyframes tb-p{from{transform:scaleX(0)}}
+.tab{position:relative;overflow:hidden;cursor:pointer}.tab.on{background:#f4efe8;color:#000}.tabs.run .tab.on::after{content:"";position:absolute;left:0;right:0;bottom:0;height:3px;background:#8a847c;transform-origin:left;animation:tb-p 9s linear both}@keyframes tb-p{from{transform:scaleX(0)}}
 @media(prefers-reduced-motion:reduce){.tabs.run .tab.on::after{display:none}.ff .tg,.ff .tg i{transition:none}}
 
 /* glass logo: shown as drawn */
 img.ws{filter:none!important;object-fit:contain}
+@media(max-width:600px){.tabs{overflow:auto hidden;scrollbar-width:none;grid-template-columns:none}.tabs::-webkit-scrollbar{display:none}.tabs .tab{flex:none;width:auto;min-width:0;padding-inline:13px}}
