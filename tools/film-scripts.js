@@ -44,20 +44,21 @@
     const mk = c => { const e = document.createElement('i'); e.style.cssText = c; F.appendChild(e); return e; };
     this.l = mk('position:absolute;left:0;top:0;border-radius:2px;background:linear-gradient(90deg,rgb(255 255 255/.25),#fff);transform-origin:0 0;z-index:3;' + (m ? 'width:2px;height:1px;background:linear-gradient(180deg,rgb(255 255 255/.25),#fff)' : 'height:2px;width:1px'));
     this.o = mk('position:absolute;left:0;top:0;width:15px;height:15px;margin:-7.5px;border-radius:50%;background:#fff;box-shadow:0 0 0 6px rgb(255 255 255/.16),0 0 30px 6px rgb(255 255 255/.45);z-index:4');
-    const q = $('.ev-q', D[0]); this.q = q.lastChild; this.qt = q.lastChild.textContent; q.style.minWidth = q.offsetWidth + 'px';
+    const q = $('.ev-q', D[0]), tx = document.createRange(); tx.selectNodeContents(q.lastChild); const a = tx.getBoundingClientRect(), qb = q.getBoundingClientRect(); this.ca = document.createElement('i'); this.ca.style.cssText = `position:absolute;left:${a.right - qb.left + 2}px;top:${a.top - qb.top + 1}px;width:1.5px;height:${a.height - 2}px;background:#fafafa;opacity:0`; q.style.position = 'relative'; q.appendChild(this.ca);
+    const c0 = $('.ev-c', D[0]), cb = c0.getBoundingClientRect(), rows = this.K[0].k.slice(1).map(e => e.getBoundingClientRect()), y0 = Math.min(...rows.map(e => e.top)) - cb.top, y1 = Math.max(...rows.map(e => e.bottom)) - cb.top; this.pk = document.createElement('i'); this.pk.style.cssText = `position:absolute;left:8px;right:8px;top:${y0 - 5}px;height:${y1 - y0 + 10}px;border-radius:9px;background:rgb(255 255 255/.08);box-shadow:inset 0 0 0 1px rgb(255 255 255/.2);opacity:0;pointer-events:none`; c0.appendChild(this.pk);
   }, at(t) {
     // the board is always populated: what hasn't happened yet waits at 40%, and lights up when the camera gets there
-    const { A, G, P, Q, qt } = this; let p = 0; for (let i = 1; i < 4; i++) p += seg(t, A[i] - G, G); const back = seg(t, 11.5, 1.75), rest = seg(t, 11.7, 1.3); p = p * (1 - back);
+    const { A, G, P, Q } = this; let p = 0; for (let i = 1; i < 4; i++) p += seg(t, A[i] - G, G); const back = seg(t, 11.5, 1.75), rest = seg(t, 11.7, 1.3); p = p * (1 - back);
     const i = Math.min(2, Math.floor(p)), k = p - i, x = mix(P[i][0], P[i + 1][0], k), y = mix(P[i][1], P[i + 1][1], k); this.o.style.transform = `translate(${x}px,${y}px)`;
     this.l.style.transform = this.m ? `translate(${P[0][0] - 1}px,${P[0][1]}px) scaleY(${y - P[0][1]})` : `translate(${P[0][0]}px,${P[0][1] - 1}px) scaleX(${x - P[0][0]})`;
-    const n0 = Math.round(qt.length * (t < 1.15 ? 1 : t < 1.6 ? 1 - (t - 1.15) / .45 : cl((t - 1.75) / .95))); this.q.textContent = qt.slice(0, n0) || '\u00a0';
+    this.ca.style.opacity = t > .5 && t < 2.1 && ((t - .5) % .8) < .45 ? 1 : 0; const pick = seg(t, 1.95, .35) - seg(t, 2.75, .6); this.pk.style.opacity = pick; this.pk.style.transform = `scale(${mix(.97, 1, seg(t, 1.95, .35))})`;
     this.K.forEach((c, n) => {
       const on = n ? seg(t, A[n] - .5, .6) * (1 - rest) : 1, now = n ? seg(t, A[n] - .5, .6) - seg(t, (A[n + 1] || 12.4) - .8, .7) : 1 - seg(t, A[1] - .8, .7) + seg(t, 12.2, .9);
       c.e.style.opacity = now; c.h.forEach(e => { e.style.opacity = mix(.5, 1, on); });
-      c.k.forEach((e, j) => { const s = n ? seg(t, A[n] - .3 + j * .34, .55) : j ? 1 - seg(t, 1.2, .4) + seg(t, 2.6 + j * .26, .5) : 1, v = n ? s * (1 - rest) : s; e.style.opacity = mix(Q, 1, cl(v)); e.style.transform = `translateY(${(-4 * Math.sin(Math.PI * cl(s)) * (n ? 1 - rest : j && t > 2.6 ? 1 : 0)).toFixed(2)}px)`; });
+      c.k.forEach((e, j) => { const s = n ? seg(t, A[n] - .3 + j * .34, .55) : 1, v = n ? s * (1 - rest) : s; e.style.opacity = mix(Q, 1, cl(v)); e.style.transform = `translateY(${(-4 * Math.sin(Math.PI * cl(s)) * (n ? 1 - rest : 0)).toFixed(2)}px)`; });
     });
-    return t < .7 || t > 13.5 ? 0 : t;
-  }, cam(b, m) { const D = $$('.ev-f>div', b), z = m ? 1.17 : 1.35; return [[.75, D[0], z, 1.7], [2.6, D[1], z, 1.75], [5.3, D[2], z, 1.75], [8, D[3], z, 1.75], [11.45, null, 1, 1.95]]; } };
+    return t < .4 || t > 13.5 ? 0 : t;
+  }, cam(b, m) { const D = $$('.ev-f>div', b), z = m ? 1.17 : 1.35; return [[.1, D[0], z, 2.45], [2.6, D[1], z, 1.75], [5.3, D[2], z, 1.75], [8, D[3], z, 1.75], [11.45, null, 1, 1.95]]; } };
 
   // Three concepts, each scrolled slowly, one after the other. No cursor.
   S['sites-reel'] = { T: 14, init(b, m) {
@@ -80,7 +81,7 @@
       // the order panel is one solid card: it slides in, shrinks to the confirmation, slides out. It is never see-through.
       const c = w.offsetWidth / (k === 'd' ? 1900 : 640), RA = (k === 'd' ? [581, 69, 738, 996] : [0, 110, 640, 1262]).map(v => v * c), RB = (k === 'd' ? [581, 301, 738, 532] : [0, 642, 640, 730]).map(v => v * c), P = document.createElement('div'), rd = (k === 'd' ? 27 : 42) * c; P.style.cssText = `position:absolute;overflow:hidden;background:#fff;visibility:hidden;border-radius:${k === 'd' ? rd + 'px' : rd + 'px ' + rd + 'px 0 0'}`; w.appendChild(P);
       const M = [1, 2, 3, 4, 5].map(n => { const r = n < 5 ? RA : RB, i = document.createElement('img'); i.src = `/__film/ru-${k}${n}.webp`; i.style.cssText = `position:absolute;left:${-r[0]}px;top:${-r[1]}px;width:${w.offsetWidth}px;height:${w.offsetHeight}px;max-width:none;border-radius:0;transition:none;visibility:hidden${n < 5 ? '' : `;clip-path:inset(${RB[1] + 1}px ${w.offsetWidth - RB[0] - RB[2] + 1}px ${Math.max(0, w.offsetHeight - RB[1] - RB[3] + 1)}px ${RB[0] + 1}px round ${rd + 2}px)`}`; P.appendChild(i); all.push(i.decode()); return i; });
-      return { w, s, B, S0, dim, P, M, RA, RB, h: w.offsetHeight }; };
+      return { w, s, B, S0, dim, P, M, RA, RB, rd: rd + 2, hd: (k === 'd' ? 152 : 214) * c, h: w.offsetHeight }; };
     const dw = document.createElement('div'), cs = getComputedStyle(d); dw.style.cssText = `position:relative;width:${d.offsetWidth}px;height:${d.offsetHeight}px;overflow:hidden;border-radius:${cs.borderRadius};box-shadow:${cs.boxShadow}`; d.replaceWith(dw);
     const im = $('img', pw), ph = document.createElement('div'); ph.style.cssText = `position:relative;height:${im.offsetHeight}px;overflow:hidden;border-radius:${getComputedStyle(im).borderRadius}`; pw.replaceChildren(ph);
     this.d = pane(dw, 'rueda.webp', 'd', 9.6); this.p = pane(ph, 'rueda-m.webp', 'p', 8.4); this.ks = dw.offsetWidth / 1440; this.kp = ph.offsetWidth / 390; this.dw = dw; this.pw = pw;
@@ -93,9 +94,9 @@
     const go = seg(t, 2.05, 1.25) - seg(t, 11.5, 1.4), pane = (o, y, k) => { o.s.style.transform = `translateY(${(-go * y * k).toFixed(2)}px)`; o.B.style.opacity = cl(go * 14); };
     pane(this.d, 3960, this.ks); pane(this.p, 5040, this.kp);
     const s0 = seg(t, 3.25, .25) - seg(t, 11.35, .15), up = seg(t, 4.62, .42), sh = seg(t, 8.85, .34), off = seg(t, 10.7, .4), dim = seg(t, 4.6, .28) - seg(t, 10.72, .3), v = t < 4.62 || off >= 1 ? -1 : t < 6.05 ? 0 : t < 6.6 ? 1 : t < 7.45 ? 2 : t < 8.85 ? 3 : 4;
-    [this.d, this.p].forEach(o => { o.S0.style.opacity = s0; o.dim.style.opacity = .548 * dim; o.P.style.visibility = v < 0 ? 'hidden' : 'visible'; o.M.forEach((im, i) => { im.style.visibility = i === v ? 'visible' : 'hidden'; }); const r = o.RA.map((a, i) => mix(a, o.RB[i], sh)), y = r[1] + (o.h - r[1]) * (1 - up + off); o.P.style.left = r[0] + 'px'; o.P.style.top = y + 'px'; o.P.style.width = r[2] + 'px'; o.P.style.height = r[3] + 'px'; });
+    [this.d, this.p].forEach(o => { o.S0.style.opacity = s0; o.dim.style.opacity = .548 * dim; o.P.style.visibility = v < 0 ? 'hidden' : 'visible'; o.M.forEach((im, i) => { im.style.visibility = i === v ? 'visible' : 'hidden'; }); const wipe = seg(t, 9.14, .34), R = o.RB; o.M[4].style.clipPath = `inset(${R[1] + 1}px ${o.w.offsetWidth - R[0] - R[2] + 1}px ${Math.max(0, o.w.offsetHeight - R[1] - mix(o.hd, R[3], wipe) + 1)}px ${R[0] + 1}px round ${wipe < 1 ? 0 : o.rd}px)`; const r = o.RA.map((a, i) => mix(a, o.RB[i], sh)), y = r[1] + (o.h - r[1]) * (1 - up + off); o.P.style.left = r[0] + 'px'; o.P.style.top = y + 'px'; o.P.style.width = r[2] + 'px'; o.P.style.height = r[3] + 'px'; });
     const n = t < 2.05 || t > 11.7 ? 0 : t < 4.6 ? 1 : t < 8.85 ? 2 : 3; if (n !== this.n) { this.n = n; this.L.forEach((l, i) => l.classList.toggle('now', i === n)); }
-    return [go.toFixed(4), s0.toFixed(2), up.toFixed(3), sh.toFixed(3), off.toFixed(3), dim.toFixed(3), v, n, this.r1(t), this.u ? this.u(t) : ''].join('|');
+    return [go.toFixed(4), s0.toFixed(2), up.toFixed(3), sh.toFixed(3), off.toFixed(3), dim.toFixed(3), seg(t, 9.14, .34).toFixed(3), v, n, this.r1(t), this.u ? this.u(t) : ''].join('|');
   }, cam(b, m) { const D = this.R, box = (x, y, w, h) => { const a = D(x, y), z = D(x + w, y + h); return [a[0], a[1], z[0] - a[0], z[1] - a[1]]; }, B = b.getBoundingClientRect(), pr = this.pw.getBoundingClientRect(), both = (x, y, h) => { const r = box(x, y, 100, h); return [r[0], r[1], pr.right - B.left - r[0], r[3]]; }; return m ? [[3.9, this.pw, 1.3], [10.5, null]] : [[1, box(400, 0, 420, 260), 1.35], [2.5, box(60, 60, 1300, 760), 1.06], [3.75, box(1040, 0, 400, 300), 1.35], [5, both(440, 0, 640), 1.24], [7.7, both(440, 330, 530), 1.3], [9, both(430, 150, 560), 1.22], [10.4, null]]; } };
 
   // One phone, touch only: the menu scrolls, an order slides up.
