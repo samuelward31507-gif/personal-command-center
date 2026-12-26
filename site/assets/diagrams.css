@@ -1,0 +1,81 @@
+/* The six pages that open with a product drawing: referrals, service reminders, custom agents, win-backs, tool connections, follow-up.
+   Stage 0A0A0B, node 111113, inner surface 18181B. Rims are lit from the top left. Lines are silver with an arrow at the end they point to. Loaded last. */
+.stg,.f-fu{--cx:rgb(212 212 216/.62);--cw:1.6px;--n1:#111113;--n2:#18181b;--n3:#232327;--rim:linear-gradient(165deg,rgb(255 255 255/.34),rgb(255 255 255/.1) 34%,rgb(255 255 255/.07) 70%,rgb(255 255 255/.16));--rimh:linear-gradient(165deg,rgb(255 255 255/.95),rgb(255 255 255/.42) 38%,rgb(255 255 255/.26) 72%,rgb(255 255 255/.55))}
+html body main .fx .stg,html body main .f-fu .fs{background:radial-gradient(ellipse 62% 70% at 50% 0%,rgb(255 255 255/.05),transparent 72%),#0a0a0b;box-shadow:inset 0 0 0 1px rgb(255 255 255/.1),inset 0 1px 0 rgb(255 255 255/.2)}
+/* nodes */
+html body main .fx.fx .stg .z-gr .z-nd.z-u,html body main .fx.fx .stg .wb-c>div,html body main .fx.fx .stg :is(.y-ic,.y-id) p,html body main .fx.fx .stg .y-ib,html body main .f-fu .fu .rl button,html body main .f-fu .fu-m{border:1px solid transparent!important;background:linear-gradient(180deg,#151518,var(--n1) 60%) padding-box,var(--rim) border-box!important;box-shadow:0 18px 34px -18px #000,0 2px 0 -1px #000!important}
+/* the one that matters right now */
+html body main .fx.fx .stg .z-gr .z-nd.z-u.z-hi,html body main .fx.fx .stg .wb-c>div:has(.now),html body main .fx.fx .stg .y-ib,html body main .fx.fx .stg .y-ic p.on,html body main .f-fu .fu .rl .now button{background:linear-gradient(180deg,#222226,var(--n2) 55%) padding-box,var(--rimh) border-box!important;box-shadow:0 0 0 5px rgb(255 255 255/.045),0 0 44px -6px rgb(255 255 255/.13),0 22px 40px -18px #000!important}
+html body main .fx.fx .stg .y-id p.on{background:linear-gradient(180deg,#1b1b1f,#141417) padding-box,var(--rimh) border-box!important}
+html body main .fx.fx .stg .z-nd .ntg{background:var(--n3)!important;border-color:rgb(255 255 255/.12)!important}
+/* what sits inside a node */
+html body main .fx.fx .stg .ms,html body main .f-fu .fu .ms{background:var(--n2)!important;box-shadow:inset 0 0 0 1px rgb(255 255 255/.12),inset 0 1px 0 rgb(255 255 255/.06);color:#e4e4e7!important}html body main .fx.fx .stg .ms.z-me{background:#2a2a2f!important;box-shadow:inset 0 0 0 1px rgb(255 255 255/.16),inset 0 1px 0 rgb(255 255 255/.12);color:#fafafa!important}
+.stg .u-r{border-color:rgb(255 255 255/.1);color:#a1a1aa}.stg :is(.u-ln,.u-ask,.u-ev){background:#0a0a0b}.stg .u-ask{box-shadow:inset 0 0 0 1px rgb(255 255 255/.34)}
+.stg .u-ev time{background:var(--n3);box-shadow:inset 0 0 0 1px rgb(255 255 255/.16);color:#a1a1aa}html body main .fx.fx .stg .u-ev time b{color:#fafafa}
+.stg .u-ft{background:#0a0a0b;box-shadow:inset 0 0 0 1px rgb(255 255 255/.24);color:#fafafa}.stg .y-ib .u-hd em{background:#fafafa;box-shadow:none;font-weight:500;color:#09090b}
+.stg .u-mo i{background:#1b1b1f}.stg .u-mo .p i{background:#46464d}.stg .u-mo .n i{background:#fafafa}
+/* lines, and the arrow that says which way they run */
+html body main .stg .z-gr .ln,html body main .fx.fx .stg .y-ig>svg path:not(.pu){stroke:var(--cx)!important;stroke-width:1.6!important;vector-effect:non-scaling-stroke}html body main .stg .z-gr .ln.dt{stroke-dasharray:4 4}
+.stg .z-pt{width:9px;height:9px;margin:-4.5px;background:#0a0a0b;box-shadow:inset 0 0 0 1.6px #d4d4d8}
+.stg .z-pe{width:9px;height:10px;margin:-5px 0 0 -9px;border-radius:0;background:#e4e4e7;box-shadow:none;clip-path:polygon(0 0,100% 50%,0 100%,24% 50%)}.stg .z-pe.z-dn{margin:-10px 0 0 -4.5px;rotate:90deg}.stg .z-pe.z-up{margin:0 0 0 -4.5px;rotate:-90deg}
+.stg .z-lb{background:var(--n2)!important;box-shadow:inset 0 0 0 1px rgb(255 255 255/.26)!important;color:#e4e4e7!important}
+.stg .z-gr .pu,.stg .y-ig .pu{stroke-width:2.2!important}
+@media(min-width:861px){
+.y-ic p,.y-id p{position:relative}.stg .y-ic p::after,.stg .y-ib::after{content:"";position:absolute;z-index:2;right:-5px;top:calc(50% - 4.5px);width:9px;height:9px;border-radius:50%;background:#0a0a0b;box-shadow:inset 0 0 0 1.6px #d4d4d8}
+.stg .y-id p::before,.stg .y-ib::before{content:"";position:absolute;z-index:2;right:100%;top:calc(50% - 5px);width:9px;height:10px;background:#e4e4e7;clip-path:polygon(0 0,100% 50%,0 100%,24% 50%)}
+.y-ib{position:relative}
+}
+/* what hasn't happened yet waits, it doesn't vanish */
+html body main .fx.fx .stg.z-live [data-on]:not(.on),html body main .fx.fx .stg .z-live [data-on]:not(.on){opacity:.38!important;visibility:visible!important;translate:none!important;transform:none!important}html body main .fx.fx .stg :is(.z-live,.z-live *)[data-on]{transition:opacity .5s cubic-bezier(.22,1,.36,1),background .4s!important}
+/* win-backs */
+.stg .wb-c>div+div::before{height:var(--cw);background:var(--cx)}.stg .wb-c>div+div::after{left:-10px;top:calc(50% - 4.5px);width:9px;height:10px;border-radius:0;background:#e4e4e7;box-shadow:none;clip-path:polygon(0 0,100% 50%,0 100%,24% 50%)}
+.stg .wb-d .on{background:#3a3a41}.stg .wb-d i{box-shadow:inset 0 0 0 1px rgb(255 255 255/.14)}.stg .wb-l2 span{border-bottom-color:rgb(212 212 216/.5)}
+/* follow-up: one rail, and the message hangs from the day it goes out */
+html body main .f-fu .fu.pap{padding:22px 24px 20px;background:none!important;box-shadow:none!important}html body main .f-fu .fs{padding:6px 6px var(--strip)}
+html body main .f-fu .fu .pill{background:#fafafa!important;box-shadow:none!important;font-weight:500;color:#09090b!important}
+html body main .f-fu .fu .rl{gap:0 42px;margin:20px 0 0}html body main .f-fu .fu .rl button{position:relative;min-height:138px}
+html body main .f-fu .fu .rl li::before{right:-42px!important;top:calc(50% - .8px)!important;width:42px;height:var(--cw);background:var(--cx)!important}
+html body main .f-fu .fu .rl li:not(:last-child)::after{content:""!important;display:block!important;left:auto!important;right:-42px!important;top:calc(50% - 5px)!important;bottom:auto!important;width:9px!important;height:10px!important;background:#e4e4e7!important;transform-origin:50% 50%!important;clip-path:polygon(0 0,100% 50%,0 100%,24% 50%);transform:none!important;transition:none!important}
+html body main .f-fu .fu .rl :is(.now,.z-past) i{background:#3f3f46!important;color:#fafafa}
+html body main .f-fu .fu .rl .now button::before{content:"";position:absolute;left:calc(50% - .8px);top:100%;width:var(--cw);height:34px;background:rgb(228 228 231/.9)}html body main .f-fu .fu .rl .now button::after{content:"";position:absolute;left:calc(50% - 4.5px);top:calc(100% + 26px);width:9px;height:10px;background:#fafafa;clip-path:polygon(0 0,100% 50%,0 100%,24% 50%);rotate:90deg}
+html body main .f-fu .fu .fu-b{display:block;position:relative;min-height:0;margin:35px 0 0;padding:0;border:0}
+html body main .f-fu .fu .fu-m{min-height:64px;padding:0 20px;border-radius:15px;align-items:center}html body main .f-fu .fu .fu-m .ms{padding:0 330px 0 0;border-radius:0;background:none!important;box-shadow:none;font-size:15px;line-height:21px;color:#fafafa!important}
+html body main .f-fu .fu .fu-a{position:absolute;right:14px;top:0;bottom:0;display:flex;align-items:center;gap:10px}html body main .f-fu .fu .fu-a [data-rep]{order:-1;border-radius:12px;padding:9px 13px;font-size:14px;line-height:19px}html body main .f-fu .fu .fu-a .dk,html body main .f-fu .fu.stopped .fu-a .dk{height:36px;min-height:36px;padding:0 15px;background:var(--n3)!important;box-shadow:inset 0 0 0 1px rgb(255 255 255/.2)!important;white-space:nowrap;width:auto;font-size:13.5px;color:#fafafa!important}
+html body main .f-fu .fu>.z-sn{position:absolute;left:30px;bottom:22px;margin:0}
+/* ---- phones: the whole drawing on the first screen ---- */
+@media(max-width:860px){
+html body main .stg:has(>.dots .z-u){padding:12px!important}
+.stg .z-gr:has(.z-u){display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:26px 12px;height:auto}
+html body main .fx.fx .stg .z-gr .z-nd.z-u{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;grid-column:1/-1;gap:8px 8px;align-content:start;width:auto;margin:0!important;padding:11px 13px 12px;border-radius:14px}
+html body main .fx.fx .stg .z-gr .z-nd.z-u>*{grid-column:1/-1;margin:0!important}html body main .fx.fx .stg .z-gr .z-nd.z-u>b{grid-column:1;grid-row:1;font-size:20px!important;line-height:24px!important}html body main .fx.fx .stg .z-gr .z-nd.z-u>.ntg{grid-column:2;grid-row:1}
+html body main .stg .z-u .u-r{padding:4px 0!important}html body main .stg .z-u .u-r+.u-r{margin-top:-8px!important}html body main .stg .z-u .u-t+.u-t{margin-top:-3px!important}html body main .stg .z-u :is(.u-q,.ms){font-size:13px!important;line-height:18px!important}html body main .stg .z-u .ms{padding:8px 11px}.stg .z-u .u-st{font-size:14px;line-height:14px}.stg .z-u .u-c{padding:0}.stg .z-u .u-ln{line-height:30px!important}
+/* line in, with its arrow */
+html body main .fx.fx .stg .z-gr .z-u::before,html body main .fx.fx .stg .z-gr .z-u::after{content:none;animation:none;box-shadow:none}
+html body main .fx.fx .stg .z-gr .z-u+.z-u::before{content:"";position:absolute;left:var(--lx,50%);top:-27px;width:var(--cw);height:26px;translate:-50% 0;margin:0;background:var(--cx)}
+html body main .fx.fx .stg .z-gr .z-u+.z-u::after{content:"";position:absolute;left:var(--lx,50%);top:-11px;width:9px;height:10px;margin:0;translate:-50% 0;rotate:90deg;border-radius:0;background:#e4e4e7;clip-path:polygon(0 0,100% 50%,0 100%,24% 50%)}
+/* two ways out: one line in, square turns to each side */
+html body main .fx.fx .stg :is(.g-mr .z-u:nth-of-type(n+4),.g-ag .z-u:nth-of-type(n+3)){grid-column:auto}
+html body main .fx.fx .stg :is(.g-mr .z-u:nth-of-type(4),.g-ag .z-u:nth-of-type(3))::before{left:50%!important;width:calc(50% + var(--hg) + 1.6px);translate:0 0!important;background:linear-gradient(var(--cx),var(--cx)) 100% 0/var(--cw) 13px no-repeat,linear-gradient(var(--cx),var(--cx)) 0 12px/100% var(--cw) no-repeat,linear-gradient(var(--cx),var(--cx)) 0 100%/var(--cw) 13px no-repeat}
+html body main .fx.fx .stg :is(.g-mr .z-u:nth-of-type(5),.g-ag .z-u:nth-of-type(4))::before{left:calc(var(--hg)*-1 - .8px)!important;width:calc(50% + var(--hg));translate:0 0!important;background:linear-gradient(var(--cx),var(--cx)) 0 12px/100% var(--cw) no-repeat,linear-gradient(var(--cx),var(--cx)) 100% 100%/var(--cw) 13px no-repeat}
+.stg .g-ag{--hg:6px}.stg .g-mr{--hg:11px;column-gap:22px!important}
+/* service reminders: the first two sit side by side */
+html body main .fx.fx .stg .g-mr .z-u:nth-of-type(-n+2){grid-column:auto}html body main .fx.fx .stg .g-mr .z-u:nth-of-type(3){--lx:calc(75% + 5px)}
+html body main .fx.fx .stg .g-mr .z-u:nth-of-type(2)::before{left:-23px!important;top:50%!important;width:22px;height:var(--cw);translate:0 -50%!important}html body main .fx.fx .stg .g-mr .z-u:nth-of-type(2)::after{left:-10px!important;top:50%!important;translate:0 -50%!important;rotate:0deg}
+html body main .fx.fx .stg :is(.g-mr .z-u:nth-of-type(n):not(:nth-of-type(3)),.g-ag .z-u:nth-of-type(n+3)){padding:10px 11px 11px}html body main .fx.fx .stg :is(.g-mr .z-u:not(:nth-of-type(3)),.g-ag .z-u:nth-of-type(n+3)) .ntg{display:none!important}html body main .fx.fx .stg :is(.g-mr .z-u:not(:nth-of-type(3)),.g-ag .z-u:nth-of-type(n+3))>b{grid-column:1/-1!important;font-size:19px!important}
+.stg .g-mr .u-mo{gap:3px}.stg .g-mr .u-mo i{height:22px;margin-bottom:4px}
+.stg .g-ag .z-u:nth-of-type(1) .u-c,.stg .g-ag .z-u:nth-of-type(2) .u-r:nth-of-type(5),.stg .g-ag .z-u:nth-of-type(3) .u-c span:not(.on){display:none}
+/* win-backs, tool connections */
+.stg .wb-c>div+div::before{height:20px;width:var(--cw)}.stg .wb-c>div+div::after{left:calc(50% - 4.5px);top:-11px;rotate:90deg}
+.stg .y-ib{margin:34px 0!important;padding:13px 16px 13px!important}.stg .y-ib .u-hd{padding-bottom:9px}.stg .y-ib .u-r{padding:6px 0!important}.stg .y-ib::before{height:20px!important;width:var(--cw)!important;background:var(--cx)!important}.stg .y-ib::after{height:16px!important;width:var(--cw)!important;background:var(--cx)!important}
+.stg :is(.y-ic,.y-id){position:relative}.stg .y-ic::after{content:"";position:absolute;left:16.6%;right:16.6%;top:100%;height:14px;border:solid var(--cx);border-width:0 var(--cw) var(--cw);border-radius:0 0 9px 9px}.stg .y-id::before{content:"";position:absolute;left:25%;right:25%;bottom:100%;height:18px;border:solid var(--cx);border-width:var(--cw) var(--cw) 0;border-radius:9px 9px 0 0}
+.stg .y-ib p:first-child::before,.stg .y-id p:nth-child(-n+2)::after{content:"";position:absolute;z-index:2;left:calc(50% - 4.5px);top:-11px;width:9px;height:10px;rotate:90deg;background:#e4e4e7;clip-path:polygon(0 0,100% 50%,0 100%,24% 50%)}.stg .y-id p{position:relative}
+/* follow-up: the rail runs down the icons; the message hangs off the left edge of the day it belongs to */
+html body main .f-fu .fs{padding:var(--strip) 0 4px!important}html body main .f-fu .fu.pap{padding:0 12px 34px 26px}
+html body main .f-fu .fu .fu-h{gap:2px 12px}html body main .f-fu .fu .rl{gap:18px 0;margin:12px 0 0}html body main .f-fu .fu .rl button{height:62px;min-height:0;padding:9px 12px;align-content:center;align-items:center}
+html body main .f-fu .fu .rl li::before{left:30px!important;right:auto!important;top:100%!important;width:var(--cw);height:18px}html body main .f-fu .fu .rl li:not(:last-child)::after{left:26.3px!important;right:auto!important;top:calc(100% + 8px)!important;rotate:90deg}
+html body main .f-fu .fu .rl button i{grid-row:1/4;align-self:center}html body main .f-fu .fu .rl li{--n:0}html body main .f-fu .fu .rl li:nth-child(2){--n:1}html body main .f-fu .fu .rl li:nth-child(3){--n:2}html body main .f-fu .fu .rl li:nth-child(4){--n:3}
+html body main .f-fu .fu .rl .now button::before{left:-14px;top:50%;width:13px;height:calc(31px + (3 - var(--n))*80px + 14px + 32px);background:none;border:solid rgb(228 228 231/.9);border-width:var(--cw) 0 var(--cw) var(--cw);border-radius:9px 0 0 9px}
+html body main .f-fu .fu .rl .now button::after{left:-9px;top:calc(50% + 31px + (3 - var(--n))*80px + 14px + 32px - 5.8px);rotate:0deg}
+html body main .f-fu .fu .fu-b{margin:14px 0 0}html body main .f-fu .fu .fu-m{height:64px;min-height:0;padding:0 14px}html body main .f-fu .fu .fu-m .ms{padding:0;font-size:14px;line-height:19px}
+html body main .f-fu .fu .fu-a{position:static;justify-content:flex-end;margin-top:10px;min-height:38px;height:38px}html body main .f-fu .fu>.z-sn{left:26px;bottom:8px}
+}

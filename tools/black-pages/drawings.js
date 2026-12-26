@@ -34,20 +34,19 @@ PG.__draw = {
     { id: 'b', x: 35.75, w: 28.5, y: 116, h: 232, c: 'z-u', i: 'link', k: 'Sent by text', t: 'Her own link', ui: `<p class="ms z-me">So glad, Sarah! If a friend is looking for a teacher, this is yours to share.</p><p class="u-ln">${icon('link')}yourstudio.com/sarah</p>` },
     { id: 'c', x: 71.5, w: 28.5, y: 116, h: 232, c: 'z-u', i: 'user', k: 'Arrives warm', t: 'New inquiry', ui: who('T', 'Tom R.', 'Sent by Sarah') + `<p class="ms">Sarah says you&rsquo;re great with shy kids.</p>` + tk('Reply sent, two times offered') }],
     [['a', 'b'], ['b', 'c'], ['c', 'a', 'under']], { html: `<em class="z-lb z-lbi" style="left:50%;top:276px">${icon('heart')}Thank-you note to Sarah, the same day</em>` }),
-  'maintenance-reminders': graph('mr', 404, [
-    { id: 'a', x: 0, w: 21, y: 106, h: 212, c: 'z-u', i: 'check', k: 'Start', t: 'Last visit', ui: row('Omar H.', 'Check-up') + row('When', 'Sep 4') + tk('Next date set') },
-    { id: 'b', x: 27, w: 19, y: 106, h: 212, c: 'z-u', i: 'time', k: 'Six months', t: 'It gets close', ui: `<p class="u-mo">${['S', 'O', 'N', 'D', 'J', 'F', 'M'].map((m, i) => `<span class="${i < 5 ? 'p' : i === 5 ? 'n' : ''}"><i></i>${m}</span>`).join('')}</p><p class="u-q">Two weeks out, it starts.</p>` },
-    { id: 'c', x: 52, w: 22, y: 106, h: 212, c: 'z-u z-hi', i: 'send', k: 'They get', t: 'A reminder', ui: `<p class="ms z-me">Hi Omar, you&rsquo;re due for a check-up. Any of these work?</p>` + chip(['Wed 9:00', 'Thu 2:30'], 0) },
-    { id: 'd', x: 80, w: 20, y: 106, h: 212, c: 'z-u', i: 'cal', k: 'One tap', t: 'Rebooked', ui: `<p class="u-ev"><time>Wed<b>4</b></time><span><b>9:00 AM</b>Omar H.</span></p>` + tk('On your calendar') + tk('Reminders stop') },
-    { id: 'e', x: 52, w: 22, y: 338, h: 128, c: 'z-u', i: 'moon', k: 'Or', t: 'No reply', ui: `<p class="u-q">People get busy. It waits four days.</p>` },
-    { id: 'f', x: 80, w: 20, y: 338, h: 128, c: 'z-u', i: 'bell', k: 'Then', t: 'One more', ui: `<p class="u-q">Never a third.</p>` }],
-    [['a', 'b', ' dot'], ['b', 'c'], ['c', 'd'], ['c', 'e', 'down'], ['e', 'f']], { html: '<p class="z-cap">Every kind of visit runs on its own clock. <span>You set it once.</span></p>' }),
-  'custom-agents': graph('ag', 384, [
-    { id: 'a', x: 0, w: 26, y: 192, h: 296, c: 'z-u', i: 'mail', k: 'When', t: 'An order comes in', ui: who('J', 'Juniper Cafe', 'Email, 7:42 AM') + `<p class="u-q">&ldquo;Same as last time, but can we get twelve bags of the house blend? Thursday if you can.&rdquo;</p>` + chip(['Email', 'Text', 'Voicemail'], 0) },
-    { id: 'b', x: 34.5, w: 29, y: 192, h: 348, c: 'z-u z-hi', i: 'bolt', k: 'The agent', t: 'Follows your rules', ui: row('House blend', '12 bags') + row('Price', 'Their wholesale sheet') + row('In stock', 'Yes') + row('Deliver', 'Thursday') + row('Terms', 'On file') + `<p class="u-ask">${icon('eye')}Over $1,000, or a new account?</p>` },
-    { id: 'c', x: 72, w: 28, y: 92, h: 176, c: 'z-u', i: 'user', k: 'If so', t: 'It asks you', ui: `<p class="u-q">&ldquo;Big one from Juniper. Okay to send?&rdquo;</p>` + chip(['Yes, send it', 'Not this one'], 0) },
-    { id: 'd', x: 72, w: 28, y: 296, h: 168, c: 'z-u', i: 'check', k: 'If not', t: 'It just does it', ui: tk('Order written up') + tk('Delivery booked, Thursday') + tk('Every step written down') }],
-    [['a', 'b'], ['b', 'c'], ['b', 'd'], ['c', 'd', 'down']], { html: lb(86, 196, 'You say yes') }),
+  'maintenance-reminders': graph('mr', 412, [
+    { id: 'a', x: 0, w: 20.5, y: 206, h: 216, c: 'z-u', i: 'check', k: 'Start', t: 'Last visit', ui: row('Omar H.', 'Check-up') + row('When', 'Sep 4') + tk('Next date set') },
+    { id: 'b', x: 26, w: 20, y: 206, h: 216, c: 'z-u', i: 'time', k: 'Six months', t: 'It gets close', ui: `<p class="u-mo">${['S', 'O', 'N', 'D', 'J', 'F', 'M'].map((m, i) => `<span class="${i < 5 ? 'p' : i === 5 ? 'n' : ''}"><i></i>${m}</span>`).join('')}</p><p class="u-q">Two weeks out, it starts.</p>` },
+    { id: 'c', x: 51.5, w: 21.5, y: 206, h: 216, c: 'z-u z-hi', i: 'send', k: 'They get', t: 'A reminder', ui: `<p class="ms z-me">Hi Omar, you&rsquo;re due for a check-up. Any of these work?</p>` + chip(['Wed 9:00', 'Thu 2:30'], 0) },
+    { id: 'd', x: 78.5, w: 21.5, y: 96, h: 192, c: 'z-u', i: 'cal', k: 'One tap', t: 'Rebooked', ui: `<p class="u-ev"><time>Wed<b>4</b></time><span><b>9:00 AM</b>Omar H.</span></p>` + tk('On your calendar') + tk('Reminders stop') },
+    { id: 'e', x: 78.5, w: 21.5, y: 316, h: 192, c: 'z-u', i: 'moon', k: 'Or', t: 'No reply', ui: row('Waits', 'Four days') + row('Then', 'One more') + tk('Never a third') }],
+    [['a', 'b'], ['b', 'c'], ['c', 'd', 'ell'], ['c', 'e', 'ell']]),
+  'custom-agents': graph('ag', 402, [
+    { id: 'a', x: 0, w: 26, y: 201, h: 296, c: 'z-u', i: 'mail', k: 'When', t: 'An order comes in', ui: who('J', 'Juniper Cafe', 'Email, 7:42 AM') + `<p class="u-q">&ldquo;Same as last time, but can we get twelve bags of the house blend? Thursday if you can.&rdquo;</p>` + chip(['Email', 'Text', 'Voicemail'], 0) },
+    { id: 'b', x: 34.5, w: 29, y: 201, h: 352, c: 'z-u z-hi', i: 'bolt', k: 'The agent', t: 'Follows your rules', ui: row('House blend', '12 bags') + row('Price', 'Their wholesale sheet') + row('In stock', 'Yes') + row('Deliver', 'Thursday') + row('Terms', 'On file') + `<p class="u-ask">${icon('eye')}Over $1,000, or a new account?</p>` },
+    { id: 'c', x: 72, w: 28, y: 85, h: 170, c: 'z-u', i: 'user', k: 'If so', t: 'It asks you', ui: `<p class="u-q">&ldquo;Big one from Juniper. Okay to send?&rdquo;</p>` + chip(['Yes, send it', 'Not this one'], 0) },
+    { id: 'd', x: 72, w: 28, y: 314, h: 176, c: 'z-u', i: 'check', k: 'If not', t: 'It just does it', ui: tk('Order written up') + tk('Delivery booked, Thursday') + tk('Every step written down') }],
+    [['a', 'b'], ['b', 'c', 'ell'], ['b', 'd', 'ell'], ['c', 'd', 'down']], { html: lb(86, 197, 'You say yes') }),
 };
 const swap = (s, k, g) => { let hit = 0, src = PG[s][k], i = src.indexOf('<div class="dots"><div class="z-gr'); if (i < 0) throw Error('no drawing to replace: ' + s); const j = src.indexOf('</div></div>', src.lastIndexOf('class="z-nd')); PG[s][k] = src.slice(0, i) + g + '</div>'; };
 for (const [s, [k, h, nodes, links, more]] of Object.entries(D)) swap(s, k, graph(s.replace(/-/g, ''), h, nodes, links, more));
