@@ -18,15 +18,12 @@
   $$(".gb,.gx", sd).forEach(function (b) { b.onclick = function () { var o = b.getAttribute("aria-expanded") !== "true"; if (o) $$(".gb,.gx", sd).forEach(function (x) { x.setAttribute("aria-expanded", "false"); }); b.setAttribute("aria-expanded", o); }; });
 
   // Ask Cinder: the pill or the shortcut opens the assistant. On a phone the menu steps out of the way first.
-  var ask = $(".ask"); if (!/Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent)) $("kbd", ask).textContent = "Ctrl K"; if (matchMedia("(hover:none)").matches) $("kbd", ask).hidden = true;
+  var ask = $(".ask"), os = (navigator.userAgentData && navigator.userAgentData.platform) || navigator.platform || ""; if (/Win|Linux|CrOS/i.test(os)) $("kbd", ask).textContent = "Ctrl K"; if (matchMedia("(hover:none)").matches) $("kbd", ask).hidden = true;
   function chat() { if (sd.classList.contains("open")) menu(false); if (window.cinderChatToggle) window.cinderChatToggle(); }
   ask.onclick = chat; addEventListener("keydown", function (e) { if ((e.metaKey || e.ctrlKey) && !e.altKey && !e.shiftKey && e.key.toLowerCase() === "k") { e.preventDefault(); if (!$("dialog[open]")) chat(); } });
 
-  var hero = $(".bh,main>section"), rail = $(".bkr");
+  var hero = $(".bh"), rail = $(".bkr");
   if (hero) new IntersectionObserver(function (e) { rail.classList.toggle("off", !e[0].isIntersecting); }, { rootMargin: "-200px 0px 0px" }).observe(hero);
-
-  // On the other pages the rail steps back to its button as soon as you scroll.
-  if (!$(".bh")) { var sl = function () { rail.classList.toggle("sl", scrollY > 60); }; addEventListener("scroll", sl, { passive: true }); sl(); }
 
   // The opening plays on load, once. When each part lands its animation is switched off, so nothing can ever start it again.
   $$(".bh-t>*,.bh-w,.ak-hct>*,.ak-hst>*,.ih-i>*,.vh-t>*").forEach(function (e) { e.addEventListener("animationend", function (v) { if (v.target === e) e.style.animation = "none"; }); });
