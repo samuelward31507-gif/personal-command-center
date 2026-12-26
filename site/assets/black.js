@@ -87,7 +87,7 @@
 
   // Showcase: five views, nine seconds each. It goes round once, then rests on the first. The first sign of interest stops it for good.
   var box = $(".bh-w"); if (!box) return;
-  var f = $("iframe", box), tabs = $$("[role=tab]", box), art = $$(".bh-e img", box), at = 0, bar, cap = $$(".bh-x>.cp"), auto = !CALM.matches, ready = false;
+  var f = $("iframe", box), tabs = $$("[role=tab]", box), art = $$(".bh-e img", box), at = 0, bar, cap = $$(".bh-x>.cp"), auto = false, ready = false, poster = true; box.__vsReady = true;
   function tell(o) { if (f.contentWindow) f.contentWindow.postMessage(o, location.origin); }
   // Backdrops (one, or one per view) stay stacked in the panel. They load once the page is up, so the first change never flashes.
   function load(g) { if (g.dataset.src) { g.src = g.dataset.src; g.removeAttribute("data-src"); } }
@@ -96,14 +96,15 @@
     at = i; tabs.forEach(function (t, k) { t.setAttribute("aria-selected", k === i); t.tabIndex = k === i ? 0 : -1; }); if (art[1]) { load(art[i]); art.forEach(function (g, k) { g.classList.toggle("on", k === i); }); }
     cap.forEach(function (c, k) { c.classList.toggle("on", k === i); }); if (focus) tabs[i].focus({ preventScroll: true });
     if (bar) { bar.onfinish = null; bar.cancel(); bar = null; }
-    tell({ cinderGo: i, auto: auto, calm: CALM.matches });
+    tell({ cinderGo: i, auto: auto, calm: poster || CALM.matches });
     if (!auto) return;
     bar = $("i", tabs[i]).animate([{ transform: "scaleX(0)" }, { transform: "scaleX(1)" }], { duration: 9000, easing: "linear", fill: "forwards" });
-    bar.onfinish = function () { if (at === 4) auto = false; show((at + 1) % 5); }; if (document.hidden) bar.pause();
+    bar.onfinish = function () { if (at === 4) { auto = false; box.dispatchEvent(new CustomEvent("vs:end")); return; } show(at + 1); }; if (document.hidden) bar.pause();
   }
-  function stop() { if (!auto) return; auto = false; if (bar) { bar.onfinish = null; bar.cancel(); bar = null; } tell({ cinderStay: 1 }); }
-  box.addEventListener("pointerenter", function (e) { if (e.pointerType === "mouse") stop(); }); box.addEventListener("pointerdown", stop); box.addEventListener("focusin", stop);
-  var cx = $(".bh-x"); if (cx) { cx.addEventListener("pointerenter", stop); cx.addEventListener("pointerdown", stop); }
+  // The play button on the frame runs the tour. Picking a tab takes over from it.
+  box.addEventListener("vs:play", function (e) { poster = false; auto = true; show(e.detail.fresh ? 0 : at); });
+  box.addEventListener("vs:pause", function () { auto = false; if (bar) { bar.onfinish = null; bar.cancel(); bar = null; } tell({ cinderStay: 1 }); });
+  function stop() { poster = false; box.dispatchEvent(new CustomEvent("vs:hand")); if (!auto) return; auto = false; if (bar) { bar.onfinish = null; bar.cancel(); bar = null; } tell({ cinderStay: 1 }); }
   tabs.forEach(function (t, i) {
     t.addEventListener("click", function () { stop(); show(i); });
     t.addEventListener("keydown", function (e) { var k = { ArrowRight: 1, ArrowLeft: 4 }[e.key]; if (!k) return; e.preventDefault(); stop(); show((at + k) % 5, true); });
@@ -113,7 +114,7 @@
     var d = e.data; if (e.source !== f.contentWindow || !d) return;
     if (d.cinderHero) f.style.height = d.cinderHero + "px";
     if (d.cinderReady && !ready) { ready = true; show(0); }
-    if (d.cinderTap != null) { stop(); if (d.cinderTap >= 0) show(d.cinderTap); }
+    if (d.cinderTap != null) { if (d.cinderTap >= 0) { stop(); show(d.cinderTap); } else box.dispatchEvent(new CustomEvent("vs:tap")); }
   });
   tell({ cinderPing: 1 });
 })();

@@ -56,8 +56,8 @@ $('#sb').innerHTML=`<div class="sb-hl" id="sbhl"></div><div class="srch" data-t=
 $('#ff').innerHTML=`<div class="ff-h"><b>Fix first</b><span><span class="sw" id="ffn">0 of 3 on</span></span></div>`+FIX.map(f=>`<div class="cd" data-t="card-${f[0]}"><div class="cd-ring"></div><div class="r1">${icq(f[2],f[3])}<b>${f[1]}</b><span class="am">${f[4]}</span></div><div class="r2">${f[5]}</div><div class="r3">${ic('bolt')}<span>${f[6]}</span><span class="tg" style="margin-left:auto"><i></i></span></div></div>`).join('')+
  `<div class="ff-tot"><div><small>Leaking a month</small><b><span class="sw" id="fft1">$6,400</span></b></div><div style="text-align:right"><small>By hand</small><b><span class="sw" id="fft2">11 hrs/wk</span></b></div></div>
  <div class="ff-also"><div class="sl">Also found</div><div class="row">${icq('dollar','#a1a1aa')}<span>Money</span><span class="chip c-a">$14,600 waiting</span></div><div class="row">${icq('star','#cf3a72')}<span>After the job</span><span class="chip c-n">$900/mo</span></div></div>`;
-const tabs=[['audit','Overview'],['quotes','Quotes'],['desk','Missed calls'],['cal','Calendar'],['money','Getting paid']];
-$('#tabs').innerHTML=tabs.map(t=>`<span class="tab" data-t="tab-${t[0]}">${t[1]}</span>`).join('');
+const tabs=[['audit','Overview'],['quotes','Quotes'],['desk','Missed calls','Calls'],['cal','Calendar'],['money','Getting paid','Paid']];
+$('#tabs').innerHTML=tabs.map(t=>`<span class="tab" data-t="tab-${t[0]}">${t[2]?`<i class="tl">${t[1]}</i><i class="ts">${t[2]}</i>`:t[1]}</span>`).join('');
 const fixbar=(id,t,s)=>`<div class="fixbar"><span class="bt">${ic('bolt')}</span><span class="t">${t}</span><span class="s">${s}</span><span class="tgw" data-t="tg-${id}"><span class="tg" id="tg-${id}"><i></i></span></span></div>`;
 const chipsw=(id,a,b)=>`<span class="sw" id="${id}"><span class="chip ${a[0]}">${a[1]}</span></span>`;
 $('#mn').innerHTML=`

@@ -13,13 +13,16 @@
     function go() { clearTimeout(timer); if (live && vis) timer = setTimeout(function () { show((on + 1) % t.length); if (++turns >= t.length) stop(); else go(); }, 9000); }
     t.forEach(function (b, i) { b.addEventListener("click", function () { stop(); show(i); }); b.addEventListener("keydown", function (e) { var k = { ArrowRight: 1, ArrowLeft: t.length - 1 }[e.key]; if (!k) return; e.preventDefault(); stop(); show((on + k) % t.length, true); }); });
     if (live) { ["pointerdown", "keydown"].forEach(function (v) { addEventListener(v, stop, { capture: true, passive: true }); }); box.addEventListener("pointerenter", stop); addEventListener("cinder:offer", stop); seen(box, function (v) { vis = v; go(); }, .5); }
-    show(0);
+    show(0); if (box.dataset.videoSlot) { var off = onPlay(box, function () { if (on >= t.length - 1) return 0; show(on + 1); return 3800; }, function () { show(0); }); t.forEach(function (b) { b.addEventListener("click", off); }); }
   }
+  // A screen inside a video frame waits for Play. tick returns the wait before the next step, or 0 when it is finished.
+  function onPlay(slot, tick, fresh) { var id; slot.__vsReady = true; function next() { clearTimeout(id); var w = tick(); if (w) id = setTimeout(next, w); else slot.dispatchEvent(new CustomEvent("vs:end")); }
+    slot.addEventListener("vs:play", function (e) { clearTimeout(id); if (e.detail.fresh) fresh(); id = setTimeout(next, e.detail.fresh ? 1500 : 500); }); slot.addEventListener("vs:pause", function () { clearTimeout(id); }); return function () { clearTimeout(id); slot.dispatchEvent(new CustomEvent("vs:hand")); }; }
   var lk = $("[data-leaks]"), pt = $("[data-parts]");
   tabs(lk, $$(".lk-p", lk), $$(".lk-l>.tk"), true); tabs(pt, $$(".wb-p", pt), null, false);
 
   // One missed call, step by step. The words are always there; only the light moves.
-  var tm = $(".tm"), st = $$(":scope>li", tm), at = -1, clock;
+  var tm = $(".tm"), st = $$(":scope>li", tm), at = -1;
   // The step that is happening now, large.
   var nw = $(".nw"), now = 0;
   function tell(i) {
@@ -28,20 +31,19 @@
     if (!CALM && nw.animate) nw.animate([{ opacity: 0, transform: "translateY(6px)" }, { opacity: 1, transform: "none" }], { duration: 380, easing: "cubic-bezier(.22,1,.36,1)" });
   }
   function paint(i) { tm.classList.toggle("zero", i < 0); tm.style.setProperty("--p", i < 0 ? 0 : i / (innerWidth < 900 ? st.length - 1 : st.length)); st.forEach(function (l, k) { l.classList.toggle("on", k <= i); }); tell(i < 0 ? 0 : i); }
-  function walk() { at = at >= st.length ? -1 : at + 1; if (at < st.length) paint(at); clock = setTimeout(walk, at < 0 ? 350 : at >= st.length - 1 ? 3200 : 1700); }
-  if (CALM) paint(st.length - 1); else seen(tm, function (on) { clearTimeout(clock); if (on) walk(); });
+  paint(4); onPlay(tm.closest("[data-video-slot]"), function () { if (at >= st.length - 1) return 0; paint(++at); return at === st.length - 1 ? 2400 : 1700; }, function () { at = 0; paint(0); });
 
   // The board: the lit card moves one column at a time.
-  var jb = $(".jb"), cols = $$(".jc", jb), pos = 0, tick;
+  var jb = $(".jb"), cols = $$(".jc", jb), pos = 0;
   function move() {
-    var k = $("[data-mv]", jb), a = k.getBoundingClientRect(), to = cols[pos = (pos + 1) % 5]; to.insertBefore(k, $(".jk", to));
+    var one = cols[0].offsetWidth > jb.clientWidth - 8, k = $("[data-mv]", jb), a = k.getBoundingClientRect(), to = cols[pos = (pos + 1) % 5]; to.insertBefore(k, $(".jk", to));
     var others = $$(".jk", to).filter(function (x) { return x !== k; }), b = k.getBoundingClientRect(), g = "cubic-bezier(.32,.72,0,1)"; $(".ag", k).textContent = "Just now";
     cols.forEach(function (c) { $("em", c).textContent = $$(".jk", c).length; });
+    if (one) { jb.scrollTo({ left: to.offsetLeft - cols[0].offsetLeft, behavior: "smooth" }); return; } // on a phone the board turns to where the card went
     k.style.position = "relative"; k.style.zIndex = 2; k.animate([{ transform: "translate(" + (a.left - b.left) + "px," + (a.top - b.top) + "px)" }, { transform: "none" }], { duration: 640, easing: g });
     others.forEach(function (x) { x.animate([{ transform: "translateY(-" + (b.height + 8) + "px)" }, { transform: "none" }], { duration: 640, easing: g }); });
-    tick = setTimeout(move, 2600);
   }
-  if (!CALM && jb.animate) seen(jb, function (on) { clearTimeout(tick); if (on) tick = setTimeout(move, 1400); });
+  var left = 0; onPlay(jb.closest("[data-video-slot]"), function () { if (!left--) return 0; move(); return 2300; }, function () { left = 4 - pos || 5; });
 
   // Fifteen minutes go by once.
   var ck = $(".ck"), done = CALM;

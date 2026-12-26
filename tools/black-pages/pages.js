@@ -82,47 +82,32 @@ const FOLLOW = `<section class="upd"><div class="w upd-g"><h2>Follow what we&rsq
 const packs = s => s.replace(/There are no packages\. We build what your audit calls for, only if you want it\./g, SAY + ' And only if you want it.').replace(/There are no packages\. We build what your audit calls for( and nothing else)?\./g, SAY)
     .replace(/there are no packages\. we build what your audit calls for( and nothing else)?\./g, SAY.toLowerCase())
     .replace('nothing else. No packages. Some', `nothing else. ${SAY} Some`).replace('<b>No packages</b><span>You get what your audit calls for.</span>', `<b>Clear pricing</b><span>${SAY}</span>`);
-// /everything, by pillar
-function everything(m) {
-  const swap = (a, b, x) => { const i = m.indexOf(a), j = m.indexOf(b, i); if (i < 0 || j < 0) throw Error('everything lost: ' + a); m = m.slice(0, i) + x + m.slice(j); };
-  const say = (a, b) => { if (!m.includes(a)) throw Error('everything lost: ' + a); m = m.split(a).join(b); };
-  const old = n => { const i = m.indexOf(`<div class="mi ${n}`); if (i < 0) throw Error('no picture ' + n); let d = 0; for (const k of m.slice(i).matchAll(/<div\b|<\/div>/g)) { d += k[0] === '</div>' ? -1 : 1; if (!d) return m.slice(i, i + k.index + 6); } };
-  const pic = { presence: old('mi-se').replace('service company near me', 'coffee shop near me').replace('Cinder Revenue', 'Your business').replace('Open now. Installs, repairs, service.', 'Open now. Order, book or call.') + old('mi-rv'),
-    marketing: old('mi-th').replace('Looking for a quote? Pick a time that works.', 'What can we help with?') + '<div class="mi mi-th"><p>Website chat, 9:10 PM</p><p>Are you open Sunday?</p><p class="me">Yes, 10 to 4. Want me to hold a spot?</p></div>',
-    sales: old('mi-doc').replace('Estimate, new install', 'Quote, new project') + old('mi-wk').replace(/>Estimate</g, '>Consult<').replace(/>Job</g, '>Booked<'),
-    operations: old('mi-inv').replace('The day the job ends', 'The day the work is done') + old('mi-rp') };
-  say('in eight parts of your business', 'in four parts of your business'); say('32 builds, eight parts', '32 builds, four parts'); say('Eight parts of a business.', 'Four parts of a business.');
-  swap('<div class="bo-b">', '</div></div></div></section>', '<div class="bo-b">' + PIL.P.map(p => `<div class="bo-c"><div class="bo-h"><b>${p.name}</b><i>${p.items.length}</i></div>${p.items.map(x => PIL.link(x)).join('')}</div>`).join('') + '</div>');
-  swap('<section class="pt pt-grid">', '<section class="bn">', ''); // said the same thing as the section under it
-  const on = { '/answering': 1, '/follow-up': 1, '/invoicing': 1, '/reviews': 1 };
-  swap('<div class="pk-b">', '<div class="pk-f">', '<div class="pk-b">' + PIL.P.map(p => `<div class="pk-r"><span>${p.name}</span><div>${p.items.map(x => on[x[0]] ? `<i class="on">${x[1]}</i>` : '<i></i>').join('')}</div></div>`).join('') + '</div>');
-  swap('<div class="bn-g">', '</div></section>', '<div class="plr-g">' + PIL.P.map((p, i) => `<article class="plr" id="${p.id}"><p class="plr-w"><em>Why it matters for any business</em><span>${p.why}</span></p><div class="plr-t"><i>0${i + 1} / 04</i><h3>${p.name}</h3><nav aria-label="${p.name}">${p.items.map(x => PIL.link(x)).join('')}</nav></div><div class="plr-v" aria-hidden="true"><img class="gls" src="/backdrops/glass-${i + 1}.webp" width="1280" height="720" alt="" loading="lazy">${pic[p.id]}</div></article>`).join('') + '</div><p class="plr-n">Example businesses, sample data</p>');
-  return m;
-}
 module.exports = {
   GROUP,
   // one answer about packages, on every page and in the search-engine copy of the questions
   say: s => ANY.reduce((x, [a, b]) => x.split(a).join(b), WORDS.reduce((x, [a, b]) => x.split(a).join(b), packs(s)).replace(/(<div class="pl9-c g[^"]*"><p><b>)Money</g, '$1Getting paid<')),
   logo: s => s.replace(MARK, '$1$2 viewBox="0 0 64 64"><image href="/assets/cinder-logo.svg?v=2" width="64" height="64"/></svg>'),
+  fresh: n => !!(FLAG[n] && FLAG[n].fresh),
   head(h, c) {
+    const F = !c.sites && FLAG[c.name];
+    if (F && F.meta) { const was = h.match(/name="description" content="([^"]*)"/)[1]; h = h.split(was).join(F.meta); }
     if (c.name === 'pricing') h = h.replace(/No packages and no price list\. A free consultation, then a written plan and a quote for only what your business needs\./g, 'Set prices for websites. For everything else, a free consultation, then a written plan and a quote for only what your business needs.');
     return h;
   },
   before(m, c) {
     // the four pillars, wherever a page lists what we build
     m = m.replace(/<div class="pl9-g">[\s\S]*?<\/a><\/div><\/div><\/div>(?=<\/div><\/section>)/, () => `<div class="pl9-g">${PIL.P.map(p => `<div class="pl9-c${p.items.some(x => x[0] === c.url) ? ' cur' : ''}"><p><b>${p.name}</b><em>${p.items.length}</em></p><div>${p.items.map(x => PIL.link(x, x[0] === c.url ? ' class="on"' : '')).join('')}</div></div>`).join('')}</div>`);
-    if (c.name === 'everything') m = everything(m);
     if (FLAG[c.name] && !c.sites) { // its own three sections first, then only the old parts that still say something new
       const all = m.match(/<section[\s\S]*?<\/section>/g), F = FLAG[c.name];
       const old = F.keep.map(k => { const x = all.find(s => (s.match(/^<section class="([^"]*)"/) || [, ''])[1].concat(' ').startsWith(k)); if (!x) throw Error(c.name + ' has no section ' + k); return x; }).map(x => (F.swap || []).reduce((s, [a, b]) => { if (all.join('').indexOf(a) < 0) throw Error(c.name + ' lost: ' + a); return s.split(a).join(b); }, x));
       // the scripts that play the kept parts live beside the sections, not in them: bring them along
-      const run = (m.replace(/<section[\s\S]*?<\/section>/g, '').match(/<script[\s\S]*?<\/script>/g) || []).join('');
-      m = '<main id="main"><section class="fx0"></section><section class="fx fx2"><!--two--></section><section class="fx fx3"><!--three--></section>' + old.join('') + '<!--close-->' + run + '</main>';
+      const run = F.fresh ? '' : (m.replace(/<section[\s\S]*?<\/section>/g, '').match(/<script[\s\S]*?<\/script>/g) || []).join('');
+      m = '<main id="main"><section class="fx0"></section><section class="fx fx2"><!--two--></section><section class="fx fx3"><!--three--></section>' + (F.four ? '<section class="fx fx3"><!--four--></section>' : '') + old.join('') + '<!--close-->' + run + '</main>';
     }
     m = m.replace(/<section class="cl"[\s\S]*?<\/section>/, '<!--close-->').replace(/(<h1[^>]*>)([\s\S]*?)(<\/h1>)/, (x, a, t, b) => a + t.replace(/<br>/g, ' <br>') + b);
     if (c.name === 'day') { const t = [...m.matchAll(/<div class="ak-sob"[^>]*><p class="ak-lab">\d+<\/p><h3>([^<]*)<\/h3><p>([^<]*)<\/p>/g)].map(x => [x[1], x[2]]); m = first(m, h => `<section class="ak-hc xdy-h"><div class="w ak-hci">${words(h)}</div>${stage(ledger(t).replace('class="lg"', 'class="lg tm"'))}</section>`); }
     else if (HERO[c.name] && !FLAG[c.name]) m = first(m, HERO[c.name]);
-    if (c.name === 'job-updates') { // the drifting dots stay for the script; the words move out in front of them
+    if (c.name === 'job-updates' && !FLAG[c.name]) { // the drifting dots stay for the script; the words move out in front of them
       const msgs = [...m.matchAll(/<div class="xju-st \w"><i><\/i><p>([^<]*)<\/p><div class="xju-n">([\s\S]*?)<\/div>/g)].slice(0, 5);
       const i = m.indexOf('<section'), j = m.indexOf('</section>') + 10, h = m.slice(i, j), h1 = h.match(/<h1[\s\S]*?<\/h1>/)[0], sub = h.match(/<p class="xj-sub">([\s\S]*?)<\/p>/)[1], cta = CTA(h);
       const hero = `<section class="ak-hc xj-n"><div class="w ak-hci"><div class="ak-hct"><a class="hm-p" href="/everything">Job updates<i></i></a>${h1}<p>${sub}</p>${cta}</div></div>${stage(`<div class="tln" aria-hidden="true">${msgs.map(x => `<div><i></i><em>${x[1]}</em><p>${x[2]}</p></div>`).join('')}</div><p class="lg-n">Example business, sample data</p>`)}</section>`;
@@ -182,8 +167,9 @@ module.exports = {
     if (c.name === 'whats-new') m = m.replace('<section class="ld s-cl"', () => FOLLOW + '<section class="ld s-cl"');
     // the film slots outside the homepage
     if (c.name === 'follow-up') m = m.replace('<div class="ak-hsv"', '<div class="ak-hsv" data-video-slot="quote-followup" data-video-label="A quote being followed up. Example business, sample data."');
-    if (c.name === 'sites-index') m = m.replace('<div class="vh-w" data-rot', '<div class="vh-w" data-video-slot="sites-reel" data-video-label="Three recent website concepts" data-rot');
-    if (FLAG[c.name] && !c.sites) m = m.replace('<section class="fx0"></section>', () => FLAG[c.name].hero).replace('<!--two-->', () => FLAG[c.name].two).replace('<!--three-->', () => FLAG[c.name].three);
+    if (c.name === 'sites-index') m = m.replace('<div class="vh-w" data-rot', '<div class="vh-w" data-video-slot="sites-reel" data-video-label="Three recent website concepts" data-reel=".rot-t button" data-rot');
+    if (FLAG[c.name] && !c.sites) m = m.replace('<section class="fx0"></section>', () => FLAG[c.name].hero).replace('<!--two-->', () => FLAG[c.name].two).replace('<!--three-->', () => FLAG[c.name].three).replace('<!--four-->', () => FLAG[c.name].four || '');
+    if (c.name === 'reviews') m = m.replace(/(<section class="xv-t"[\s\S]*?<div class="xv-tv")/, '$1 data-video-slot="reviews-record" data-video-label="One customer, from asked to reviewed. Example business, sample data." data-reel=".xv-jr>.ak-card"');
     return m;
   },
   script: s => s.replace("b.forEach((e,k)=>e.addEventListener('click',()=>{held=true;run();go(k)}));", "b.forEach((e,k)=>e.addEventListener('click',()=>{held=true;run();go(k)}));\n['pointerdown','keydown'].forEach(v=>addEventListener(v,()=>{if(!held){held=true;run()}},{capture:true,passive:true}));addEventListener('cinder:offer',()=>{if(!held){held=true;run()}});").replace(/\/book\.js\?v=\w+/, '/book.js?v=o2'),

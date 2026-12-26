@@ -3,6 +3,12 @@
   var $$ = function (q, r) { return [].slice.call((r || document).querySelectorAll(q)); }, $ = function (q, r) { return (r || document).querySelector(q); };
   var CALM = matchMedia("(prefers-reduced-motion:reduce)").matches;
   var seen = function (el, f, t) { new IntersectionObserver(function (e) { f(e[e.length - 1].isIntersecting); }, { threshold: t || .4 }).observe(el); };
+  // A box inside a video frame waits for Play. "fresh" starts it over; tick returns how long to wait, or 0 when it is finished.
+  function onPlay(slot, box, tick, fresh) { var id; slot.__vsReady = true;
+    function next() { clearTimeout(id); var w = tick(); if (w) id = setTimeout(next, w); else slot.dispatchEvent(new CustomEvent("vs:end")); }
+    slot.addEventListener("vs:play", function (e) { clearTimeout(id); if (e.detail.fresh) fresh(); id = setTimeout(next, e.detail.fresh ? 1700 : 500); });
+    slot.addEventListener("vs:pause", function () { clearTimeout(id); });
+    box.addEventListener("click", function (e) { if (e.target.closest("button,input") && !e.target.closest(".vs-p,.vs-c")) { clearTimeout(id); slot.dispatchEvent(new CustomEvent("vs:hand")); } }); return function () { clearTimeout(id); }; }
   // runs on its own while visible; the first pointer, key or the offer popup stops it for good
   function auto(box, tick) { if (CALM) return function () {}; var off = false, id, vis = false;
     function next() { clearTimeout(id); if (!off && vis) id = setTimeout(function () { var w = document.hidden ? 1000 : tick(); next.w = w; next(); }, next.w || 1200); }
@@ -13,9 +19,11 @@
   $$("[data-run]").forEach(function (box) {
     var n = +box.dataset.run, ms = +box.dataset.ms || 2000, seq = (box.dataset.seq || Array.from({ length: n }, function (x, i) { return i; }).join()).split(",").map(Number), at = 0, bits = $$("[data-on]", box), keys = $$("[data-to]", box);
     var has = function (r, i) { return r[0] === "=" ? i === +r.slice(1) : r.indexOf("-") > 0 ? i >= +r.split("-")[0] && i <= +r.split("-")[1] : i >= +r; };
-    function go(i) { at = i; bits.forEach(function (e) { e.classList.toggle("on", has(e.dataset.on, i)); }); keys.forEach(function (k) { var t = +k.dataset.to; k.classList.toggle("now", t === i); k.classList.toggle("z-past", t < i); k.setAttribute("aria-pressed", t === i); }); }
+    function go(i) { at = i; box.dataset.at = i; bits.forEach(function (e) { e.classList.toggle("on", has(e.dataset.on, i)); }); keys.forEach(function (k) { var t = +k.dataset.to; k.classList.toggle("now", t === i); k.classList.toggle("z-past", t < i); k.setAttribute("aria-pressed", t === i); }); }
     keys.forEach(function (k) { k.addEventListener("click", function () { go(+k.dataset.to); }); });
-    box.classList.add("z-live"); go(CALM && !keys.length ? n - 1 : seq[0]);
+    box.classList.add("z-live"); var slot = box.closest("[data-video-slot]");
+    if (slot) { go(box.dataset.poster ? +box.dataset.poster : seq[seq.length - 1]); onPlay(slot, box, function () { var k = seq.indexOf(at) + 1; if (k >= seq.length) return 0; go(seq[k]); return k === seq.length - 1 ? ms * 1.4 : ms; }, function () { go(seq[0]); }); return; }
+    go(CALM && !keys.length ? n - 1 : seq[0]);
     auto(box, function () { var k = (seq.indexOf(at) + 1) % seq.length; go(seq[k]); return k === seq.length - 1 ? ms * 2 : ms; });
   });
 
@@ -25,6 +33,7 @@
     function show() { d.forEach(function (b, i) { var l = b.parentNode, s = $("[data-s]", b); l.classList.toggle("z-past", i < at); l.classList.toggle("now", i === at); l.classList.toggle("cut", done && i > at); b.setAttribute("aria-pressed", i === at); s.textContent = i <= at ? "Sent" : done ? "Cancelled" : ""; }); m.forEach(function (p, i) { p.classList.toggle("on", i === at); }); box.classList.toggle("stopped", done); rep.classList.toggle("on", done); st.textContent = done ? "Stopped. Jordan replied" : "Waiting"; btn.textContent = done ? "Start over" : "Reply as the customer"; }
     d.forEach(function (b, i) { b.addEventListener("click", function () { at = i; done = false; show(); }); });
     btn.addEventListener("click", function () { if (done) { at = 0; done = false; } else done = true; show(); });
+    var slot = box.closest("[data-video-slot]"); if (slot) { show(); onPlay(slot, box, function () { if (done) return 0; if (at < 2) { at++; show(); return 2000; } done = true; show(); return 2600; }, function () { at = 0; done = false; show(); }); return; }
     show(); auto(box, function () { if (done) { done = false; at = 0; show(); return 1700; } if (at < 2) { at++; show(); return 2000; } done = true; show(); return 5200; });
   });
 
