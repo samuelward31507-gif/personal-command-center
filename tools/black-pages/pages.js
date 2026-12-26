@@ -57,6 +57,28 @@ const WORDS = [["Every build Cinder makes for service businesses, in eight parts
   ["The audit will show where it","The consultation will show where it"],
   ["what your audit calls for","what your consultation shows you need"],
   [">The audit<",">The consultation<"]];
+// any business, any size, any niche. Runs last, on the finished page.
+const ANY = [
+  ['Built for businesses that quote jobs.', 'Built for any business.'],
+  ['For owner-run service businesses that sell estimates and quotes. The leaks look the same in every one: missed calls, slow replies, quotes nobody chases.', 'Any size, any niche. The leaks look alike whatever you sell: missed calls and messages, slow replies, quiet quotes and busywork done by hand.'],
+  ['For owner-run service businesses that sell estimates and quotes. It works for any business that quotes jobs.', 'Done-for-you systems for any business, any size, any niche. We build it, test it and maintain it for you.'],
+  ['If you quote before you work, it fits.', 'If people contact your business, it fits.'], ['None of it depends on what you install or fix.', 'None of it depends on what you sell.'],
+  ['You quote before you work.', 'People ask before they buy.'], ['An estimate or a proposal comes before the job.', 'A price, a table, an opening or a time.'],
+  ['Invoices go out after the job.', 'Invoices go out late.'], ['Sometimes days after.', 'Sometimes days after the work is done.'],
+  ['From the site visit to a signed quote.', 'One example: from a site visit to a signed quote.'],
+  ['One system, whatever you install or fix.', 'One system, whatever you sell.'], ['If you quote jobs, it fits.', 'Any size, any niche. Fifteen minutes will tell you.'],
+  ['finds what&rsquo;s costing service businesses jobs, then fixes it.', 'finds what&rsquo;s costing your business customers and hours, then fixes it. Any size, any niche.'],
+  ['finds what is costing service businesses jobs, then fixes it.', 'finds what is costing a business customers and hours, then fixes it. Any size, any niche.'],
+  ['Working with service businesses anywhere in the US.', 'Working with any business, any size, any niche, anywhere in the US.'], ['Most service businesses already get enough leads.', 'More leads won&rsquo;t fix a leak.'],
+  ['Cinder works with service businesses anywhere in the US.', 'Cinder works with any business, any size, any niche, anywhere in the US.'],
+  ['consultation of your service business.', 'consultation for any business, any size, any niche.'],
+  ['Why service businesses lose work', 'Why businesses of every size lose work'], ['A service business has always been two jobs.', 'A business has always been two jobs.'], ['Most shops only have someone', 'Most only have someone'],
+  // who runs the software: we do
+  ['Every lead, estimate, quote and invoice, with what needs you at the top. On your phone or your desk.</p>', 'You never configure, manage or run software. We do. The app is optional, there on your phone if you ever want to glance at what Cinder did.</p>'],
+  ['using your own price list. You check it and send it.</p>', 'using your own price list. We set up and run the software. You just OK the price before it goes out.</p>'],
+  ['What we&rsquo;ve shipped to the app lately.', 'What we&rsquo;ve built lately.'], ['What we have shipped to the app lately.', 'What we have built lately.'], ['What is new | Cinder', 'Updates | Cinder'], ['"name":"What is new"', '"name":"Updates"'], ['"name":"What\u2019s new"', '"name":"Updates"'], ['<b>What&rsquo;s new</b>', '<b>Updates</b>'],
+];
+const FOLLOW = `<section class="upd"><div class="w upd-g"><h2>Follow what we&rsquo;re building <span>+ practical AI tips for your business.</span></h2><form class="upd-f" novalidate><label for="upd-e">Email</label><div><input id="upd-e" name="email" type="email" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false" placeholder="you@yourbusiness.com" required><button type="submit">Sign up</button></div><input class="upd-x" name="fax" tabindex="-1" autocomplete="off" aria-hidden="true"><p class="upd-n" role="status">Occasional emails. Unsubscribe anytime. <a href="/privacy">Privacy</a></p></form></div><script src="/assets/updates.js?v=1" defer></script></section>`;
 const packs = s => s.replace(/There are no packages\. We build what your audit calls for, only if you want it\./g, SAY + ' And only if you want it.').replace(/There are no packages\. We build what your audit calls for( and nothing else)?\./g, SAY)
     .replace(/there are no packages\. we build what your audit calls for( and nothing else)?\./g, SAY.toLowerCase())
     .replace('nothing else. No packages. Some', `nothing else. ${SAY} Some`).replace('<b>No packages</b><span>You get what your audit calls for.</span>', `<b>Clear pricing</b><span>${SAY}</span>`);
@@ -80,7 +102,7 @@ function everything(m) {
 module.exports = {
   GROUP,
   // one answer about packages, on every page and in the search-engine copy of the questions
-  say: s => WORDS.reduce((x, [a, b]) => x.split(a).join(b), packs(s)).replace(/(<div class="pl9-c g[^"]*"><p><b>)Money</g, '$1Getting paid<'),
+  say: s => ANY.reduce((x, [a, b]) => x.split(a).join(b), WORDS.reduce((x, [a, b]) => x.split(a).join(b), packs(s)).replace(/(<div class="pl9-c g[^"]*"><p><b>)Money</g, '$1Getting paid<')),
   logo: s => s.replace(MARK, '$1$2 viewBox="0 0 64 64"><image href="/assets/cinder-logo.svg?v=2" width="64" height="64"/></svg>'),
   head(h, c) {
     if (c.name === 'pricing') h = h.replace(/No packages and no price list\. A free consultation, then a written plan and a quote for only what your business needs\./g, 'Set prices for websites. For everything else, a free consultation, then a written plan and a quote for only what your business needs.');
@@ -157,6 +179,7 @@ module.exports = {
     m = m.replace(/<(p|span) class="(lb|ak-dk|xj-lab d|xrp-dk|x(?:ab|au|cy|ct|ag|cb|dl|sg|ib|ju|lm|qv|ot|mw|wf)-k)"/g, '<$1 class="$2 eb"');
     m = m.replace(/<nav class="crumb"/g, '<nav class="crumb eb"');
     m = m.replace(/window\.cinderChatOpen(&&|&amp;&amp;)(window\.)?cinderChatOpen\(\)/g, 'window.cinderAsk$1cinderAsk()').replace('>Open the chat<', '>Ask Cinder<');
+    if (c.name === 'whats-new') m = m.replace('<section class="ld s-cl"', () => FOLLOW + '<section class="ld s-cl"');
     // the film slots outside the homepage
     if (c.name === 'follow-up') m = m.replace('<div class="ak-hsv"', '<div class="ak-hsv" data-video-slot="quote-followup" data-video-label="A quote being followed up. Example business, sample data."');
     if (c.name === 'sites-index') m = m.replace('<div class="vh-w" data-rot', '<div class="vh-w" data-video-slot="sites-reel" data-video-label="Three recent website concepts" data-rot');

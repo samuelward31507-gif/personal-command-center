@@ -36,15 +36,15 @@ const PARTS=[['found','Getting found','globe','#2f6fe4','Fine',''],['desk','Fron
  ['quotes','Quotes','file','#b77400','$3,100/mo','bad'],['work','The work','wrench','#0d7d96','Fine',''],['money','Money','dollar','#a1a1aa','$14,600 late',''],['after','After the job','star','#cf3a72','$900/mo','']];
 const AVC={LO:['#f4f4f5','#ad2559'],KB:['#f4f4f5','#2459c0'],JP:['#e4e4e7','#0d7550'],OD:['#fff3d1','#8f5b00'],GL:['#f4f4f5','#6238b5'],DR:['#f4f4f5','#0a6a80'],TB:['#f4f4f5','#2459c0'],HF:['#f4f4f5','#b3461c'],CM:['#f4f4f5','#6238b5'],MH:['#e4e4e7','#0d7550'],PS:['#f4f4f5','#ad2559'],SW:['#1f1f23','#fff'],S:['#1f1f23','#fff'],M:['#e4e4e7','#27272a']};
 const av=(k,cls='av')=>`<span class="${cls}${k=='S'?' k':''}">${k}</span>`; // v3: neutral avatars
-const QUOTES=[['LO','Lena Ortiz','Horizontal cedar, 160 ft','$7,800','9 days ago','c-a','Viewed 3 times','c-g','Day 2 check-in sent'],
- ['KB','Kyle Brandt','Chain link, 220 ft','$5,200','12 days ago','c-n','No reply','c-b','Day 5 check-in today'],
- ['JP','Jen Park','Vinyl privacy, 2 gates','$4,650','6 days ago','c-n','Not opened','c-g','Day 2 check-in sent'],
- ['OD','Omar Diaz','Ranch rail, 300 ft','$6,900','15 days ago','c-a','Viewed once','c-b','Day 5 check-in today'],
- ['GL','Grace Lee','Gate repair and new post','$1,180','4 days ago','c-n','No reply','c-g','Day 2 check-in sent'],
- ['DR','Dana Ruiz','Cedar picket, 96 ft','$3,950','8 days ago','c-n','No reply','c-b','Day 5 check-in today']];
+const QUOTES=[['LO','Lena Ortiz','Restaurant · catering','$7,800','9 days ago','c-a','Viewed 3 times','c-g','Day 2 check-in sent'],
+ ['KB','Kyle Brandt','Home service · roof','$5,200','12 days ago','c-n','No reply','c-b','Day 5 check-in today'],
+ ['JP','Jen Park','Studio · brand refresh','$4,650','6 days ago','c-n','Not opened','c-g','Day 2 check-in sent'],
+ ['OD','Omar Diaz','B2B · onboarding','$6,900','15 days ago','c-a','Viewed once','c-b','Day 5 check-in today'],
+ ['GL','Grace Lee','Salon · bridal party','$1,180','4 days ago','c-n','No reply','c-g','Day 2 check-in sent'],
+ ['DR','Dana Ruiz','Bakery · wedding cakes','$3,950','8 days ago','c-n','No reply','c-b','Day 5 check-in today']];
 const CALLS=[['missed','(719) 555-0142','New number','Sat 7:42 PM','c-r','No call back'],['missed','(719) 555-0187','New number','Sun 10:03 AM','c-r','No call back'],
  ['TB','Tom Becker','Customer','Mon 6:31 PM','c-n','Called back next day'],['missed','(719) 555-0163','New number','Thu 8:04 PM','c-r','No call back'],['GL','Grace Lee','Customer','Fri 9:18 PM','c-n','Voicemail']];
-const TASKS=[['Scheduling and rescheduling',4.5],['Reminder texts the night before',2.5],['Typing jobs into the calendar twice',2],['Confirming crews and drive times',1.5],['Chasing no-shows',.5]];
+const TASKS=[['Scheduling and rescheduling',4.5],['Reminder texts the night before',2.5],['Typing bookings in twice',2],['Confirming staff and times',1.5],['Chasing no-shows',.5]];
 const INV=[['CM','Carla Mendez','#1039','$4,400','9 days'],['MH','Marcus Hill','#1044','$2,300','4 days'],['PS','Priya Shah','#1046','$1,800','2 days']];
 const FIX=[['quotes','Quotes','file','#b77400','$3,100/mo','13 quotes never followed up','Check-ins on day two and five'],['desk','Front desk','phone','#138a5b','$2,400/mo','8 calls missed after hours','A text back in seconds'],['cal','Calendar','cal','#7650dc','11 hrs/wk','Scheduling and reminders by hand','Booking that runs itself']];
 const BARS=[[100,'Leads in'],[71,'Got an answer'],[58,'Booked'],[39,'Quote signed'],[34,'Paid']];
@@ -76,7 +76,7 @@ $('#mn').innerHTML=`
 </section>
 <section class="sc calls" id="sD"><div class="sh"><div><h3>8 calls missed after hours</h3><div class="ds">12 calls after 5 PM and on weekends. 8 got no answer.</div></div><div class="rt"><span class="chip c-r">$2,400 a month</span></div></div>
  <div class="tb"><div class="tr th"><span>Caller</span><span>When</span><span>What happened</span></div>
- ${CALLS.map((c,i)=>`<div class="tr" data-r="d"><span class="nm">${c[0]=='missed'?`<span class="ic" style="background:#27272a;color:var(--ink);width:24px;height:24px;border-radius:50%">${ic('missed')}</span>`:av(c[0])}<span>${c[1]} <span style="color:var(--tx-3)">· ${c[2]}</span></span></span><span class="mt">${c[3]}</span><span>${chipsw('ds'+i,[c[4],c[5]])}</span></div>`+(i==0?`<div class="thread" id="thr"><div class="bub out" id="b1">Hi, this is Cinder Revenue. Sorry we missed your call. What can we help with?<small>Sent 7:42 PM, 4 seconds after the call</small></div><div class="bub in" id="b2">Cedar fence, about 120 ft. Could someone look Thursday?<small>7:46 PM</small></div></div>`:'')).join('')}
+ ${CALLS.map((c,i)=>`<div class="tr" data-r="d"><span class="nm">${c[0]=='missed'?`<span class="ic" style="background:#27272a;color:var(--ink);width:24px;height:24px;border-radius:50%">${ic('missed')}</span>`:av(c[0])}<span>${c[1]} <span style="color:var(--tx-3)">· ${c[2]}</span></span></span><span class="mt">${c[3]}</span><span>${chipsw('ds'+i,[c[4],c[5]])}</span></div>`+(i==0?`<div class="thread" id="thr"><div class="bub out" id="b1">Hi, this is Cinder Revenue. Sorry we missed your call. What can we help with?<small>Sent 7:42 PM, 4 seconds after the call</small></div><div class="bub in" id="b2">Catering for 60 next month. Could we talk Thursday?<small>7:46 PM</small></div></div>`:'')).join('')}
  </div>
  ${fixbar('d','A text back in seconds','From your number, day or night.')}
 </section>
