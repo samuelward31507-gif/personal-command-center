@@ -62,3 +62,11 @@ Phones get the portrait cut. A frame much narrower than its film (some tablets) 
 | websites-hero | /websites | One cursor through the Rueda Tacos concept: the stop, catering, an order. |
 | websites-phone | /websites | A food truck concept on a phone: the menu, then an order. |
 | win-backs | /win-backs | A quiet member hearing from the studio and coming back. |
+
+## How the films are shot (26 Dec)
+
+- `tools/film-record.py` draws each working screen at 2.6x and films it at 2x with one heavy camera: eased pushes up to 1.35x on a computer (1.08x on narrow frames, 1.14x on a phone), slow pans, the rest slightly out of focus, a dissolve back to the start. The last frame is the first frame, so the loop has no cut.
+- The camera follows whatever step the screen has just turned on. A film with its own story lists its moves in `cam()` in `tools/film-scripts.js`.
+- `--draft` renders a small, fast version for checking the moves. `--only desktop` or `--only mobile` renders one cut. Files stay under 7.5 MB on a computer and 3 MB on a phone, and nothing downloads until someone presses play.
+- After changing a page's screen, re-record its film, then run `node tools/films.mjs`.
+

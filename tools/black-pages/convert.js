@@ -6,7 +6,7 @@ const postcss = require('postcss'), vp = require('postcss-value-parser'), sp = r
 const oklch = converter('oklch'), rgb = converter('rgb');
 const ROOT = path.resolve(__dirname, '../..'), SITE = ROOT + '/site', REF = 'b0a3a9eb'; // the live light site
 const git = f => execSync(`git -C ${ROOT} show ${REF}:site/${f}`, { maxBuffer: 5e7 }).toString();
-const V = '?v=32';
+const V = '?v=33';
 
 /* ---------- colour: every light colour has one dark, monochrome answer, chosen by what it paints ---------- */
 const BONE = [250, 250, 250], WARM = [161, 161, 170];
