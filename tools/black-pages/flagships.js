@@ -22,7 +22,7 @@ function graph(name, h, nodes, links) {
     const x1 = (A.x + A.w) * 10, x2 = B.x * 10, m = (x1 + x2) / 2; return A.y === B.y ? `M${x1} ${A.y}H${x2}` : `M${x1} ${A.y}C${m} ${A.y} ${m} ${B.y} ${x2} ${B.y}`;
   });
   const draw = c => d.map((p, i) => `<path class="${c}"${c === 'ln' ? '' : ` pathLength="100" style="--i:${i}"`} d="${p}"/>`).join('');
-  return `<div class="dots"><div class="z-gr g-${name}" style="--h:${h}px"><svg viewBox="0 0 1000 ${h}" preserveAspectRatio="none" aria-hidden="true">${draw('ln')}${draw('pu gl')}${draw('pu')}</svg>${nodes.map(n => `<${n.href ? `a href="${n.href}"` : 'div'} class="z-nd${n.c ? ' ' + n.c : ''}" style="--x:${n.x}%;--w:${n.w}%;--y:${n.y}px;--nh:${n.h || 108}px">${tag(n.i, n.k)}<b>${n.t}</b>${n.s ? `<span>${n.s}</span>` : ''}${n.href ? ic.arrow : ''}</${n.href ? 'a' : 'div'}>`).join('')}</div></div>`;
+  return `<div class="dots"><div class="z-gr g-${name}" style="--h:${h}px"><svg viewBox="0 0 1000 ${h}" preserveAspectRatio="none" aria-hidden="true">${draw('ln')}${draw('pu')}</svg>${nodes.map(n => `<${n.href ? `a href="${n.href}"` : 'div'} class="z-nd${n.c ? ' ' + n.c : ''}" style="--x:${n.x}%;--w:${n.w}%;--y:${n.y}px;--nh:${n.h || 108}px">${tag(n.i, n.k)}<b>${n.t}</b>${n.s ? `<span>${n.s}</span>` : ''}${n.href ? ic.arrow : ''}</${n.href ? 'a' : 'div'}>`).join('')}</div></div>`;
 }
 const PG = {};
 

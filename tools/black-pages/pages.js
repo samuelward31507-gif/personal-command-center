@@ -72,7 +72,9 @@ module.exports = {
     if (FLAG[c.name] && !c.sites) { // its own three sections first, then only the old parts that still say something new
       const all = m.match(/<section[\s\S]*?<\/section>/g), F = FLAG[c.name];
       const old = F.keep.map(k => { const x = all.find(s => (s.match(/^<section class="([^"]*)"/) || [, ''])[1].concat(' ').startsWith(k)); if (!x) throw Error(c.name + ' has no section ' + k); return x; }).map(x => (F.swap || []).reduce((s, [a, b]) => { if (all.join('').indexOf(a) < 0) throw Error(c.name + ' lost: ' + a); return s.split(a).join(b); }, x));
-      m = '<main id="main"><section class="fx0"></section><section class="fx fx2"><!--two--></section><section class="fx fx3"><!--three--></section>' + old.join('') + '<!--close--></main>';
+      // the scripts that play the kept parts live beside the sections, not in them: bring them along
+      const run = (m.replace(/<section[\s\S]*?<\/section>/g, '').match(/<script[\s\S]*?<\/script>/g) || []).join('');
+      m = '<main id="main"><section class="fx0"></section><section class="fx fx2"><!--two--></section><section class="fx fx3"><!--three--></section>' + old.join('') + '<!--close-->' + run + '</main>';
     }
     m = m.replace(/<section class="cl"[\s\S]*?<\/section>/, '<!--close-->').replace(/(<h1[^>]*>)([\s\S]*?)(<\/h1>)/, (x, a, t, b) => a + t.replace(/<br>/g, ' <br>') + b);
     if (c.name === 'day') { const t = [...m.matchAll(/<div class="ak-sob"[^>]*><p class="ak-lab">\d+<\/p><h3>([^<]*)<\/h3><p>([^<]*)<\/p>/g)].map(x => [x[1], x[2]]); m = first(m, h => `<section class="ak-hc xdy-h"><div class="w ak-hci">${words(h)}</div>${stage(ledger(t).replace('class="lg"', 'class="lg tm"'))}</section>`); }

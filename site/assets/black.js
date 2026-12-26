@@ -35,9 +35,48 @@
   }
 
   // The opening plays on load, once. When each part lands its animation is switched off, so nothing can ever start it again.
-  $$(".bh-t>*,.bh-w,.ak-hct>*,.ak-hst>*,.ih-i>*,.vh-t>*").forEach(function (e) { e.addEventListener("animationend", function (v) { if (v.target === e) e.style.animation = "none"; }); });
+  addEventListener("animationend", function (v) { if (v.animationName === "cr-i") v.target.classList.add("in0"); });
 
-  $$(".tpb-b,a.b1,.btn.b1").forEach(function (b) { b.addEventListener("pointermove", function (e) { if (e.pointerType !== "mouse") return; var r = b.getBoundingClientRect(); b.style.setProperty("--glow-x", e.clientX - r.left + "px"); b.style.setProperty("--glow-y", e.clientY - r.top + "px"); }); });
+  // Everything below the first screen arrives once, a step apart: number, headline, words, picture.
+  (function () {
+    if (CALM.matches || !window.IntersectionObserver || !document.body.animate) return;
+    var all = [], H = innerHeight, first = $("main>section"), io, last = 0;
+    $$("main>section").forEach(function (s) {
+      if (s === first) return;
+      var add = function (e, deep) {
+        var k = [].filter.call(e.children, function (c) { return c.tagName !== "SCRIPT" && c.getClientRects().length; });
+        if (deep && k.length && k.length < 6 && (e.matches(".w,.lw") || $("h2,.ak-t", e) && !e.matches(".mst,.fs,.sp-v,.dots") && !$("[role=tablist],[data-run],form,.mst,.dots", e))) return k.forEach(function (c) { add(c, deep - 1); });
+        if (e.getBoundingClientRect().top > H * .96) all.push(e);
+      };
+      [].forEach.call(s.children, function (c) { if (c.getClientRects().length) add(c, 2); });
+    });
+    function show(e, d) {
+      if (!e.classList.contains("pre")) return; io.unobserve(e); e.classList.remove("pre"); if (d < 0) return;
+      var r = e.getBoundingClientRect(), f = { opacity: 0, transform: "translateY(12px)" }; if (r.height < innerHeight * 1.5) f.filter = "blur(4px)";
+      e.animate([f, {}], { duration: 550, delay: d, easing: "cubic-bezier(.22,1,.36,1)", fill: "backwards" });
+    }
+    io = new IntersectionObserver(function (es) {
+      var now = performance.now();
+      es.filter(function (x) { return x.isIntersecting ? x.intersectionRatio >= .12 || x.intersectionRect.height > innerHeight * .25 : x.boundingClientRect.bottom < 0; }).sort(function (a, b) { return all.indexOf(a.target) - all.indexOf(b.target); }).forEach(function (x) {
+        if (!x.isIntersecting) return show(x.target, -1); var at = Math.max(now, last + 60); last = at; show(x.target, at - now); });
+    }, { threshold: [0, .12, .3] });
+    all.forEach(function (e) { e.classList.add("pre"); io.observe(e); });
+    var open = function () { all.forEach(function (e) { show(e, -1); }); }; addEventListener("beforeprint", open);
+    document.addEventListener("focusin", function (v) { all.forEach(function (e) { if (e.contains(v.target)) show(e, -1); }); });
+  })();
+
+  // Tab strips: one highlight glides to the open tab. A strip with more to see fades at that edge.
+  $$(".bh-g,.mt,.cb-t,.rot-t").forEach(function (g) {
+    var l = document.createElement("span"), was; l.className = "gl now0"; l.setAttribute("aria-hidden", "true"); g.insertBefore(l, g.firstChild); g.classList.add("gld");
+    function put(still) {
+      var b = $("button[aria-selected=true],button[aria-pressed=true]", g); if (!b) return; l.classList.toggle("now0", !!still || !was); l.style.width = g.scrollWidth + "px";
+      l.style.clipPath = "inset(" + b.offsetTop + "px " + (g.scrollWidth - b.offsetLeft - b.offsetWidth) + "px " + (g.clientHeight - b.offsetTop - b.offsetHeight) + "px " + b.offsetLeft + "px round 99px)"; was = b;
+    }
+    function edge() { g.classList.toggle("r", g.scrollLeft + g.clientWidth < g.scrollWidth - 3); g.classList.toggle("l", g.scrollLeft > 3); }
+    new MutationObserver(function () { put(); }).observe(g, { subtree: true, attributes: true, attributeFilter: ["aria-selected", "aria-pressed"] });
+    if (window.ResizeObserver) new ResizeObserver(function () { l.style.width = 0; put(true); edge(); }).observe(g); if (document.fonts) document.fonts.ready.then(function () { put(true); edge(); });
+    g.addEventListener("scroll", edge, { passive: true }); put(true); edge();
+  });
 
   // The menu opens where you are.
   var here = $(".bks nav [aria-current]"), nv = $(".bks nav"); if (here && here.offsetTop > nv.clientHeight - 60) nv.scrollTop = here.offsetTop - nv.clientHeight / 2;

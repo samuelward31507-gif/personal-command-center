@@ -6,13 +6,13 @@ const postcss = require('postcss'), vp = require('postcss-value-parser'), sp = r
 const oklch = converter('oklch'), rgb = converter('rgb');
 const ROOT = path.resolve(__dirname, '../..'), SITE = ROOT + '/site', REF = 'b0a3a9eb'; // the live light site
 const git = f => execSync(`git -C ${ROOT} show ${REF}:site/${f}`, { maxBuffer: 5e7 }).toString();
-const V = '?v=26';
+const V = '?v=27';
 
 /* ---------- colour: every light colour has one dark, monochrome answer, chosen by what it paints ---------- */
-const BONE = [244, 239, 232], WARM = [163, 154, 144];
+const BONE = [250, 250, 250], WARM = [161, 161, 170];
 const lerp = (P, x) => { for (let i = 1; i < P.length; i++) if (x >= P[i][0]) { const [a, A] = P[i - 1], [b, B] = P[i], t = (x - b) / (a - b); return A.map((v, k) => Math.round(B[k] + (v - B[k]) * t)); } return P[P.length - 1][1]; };
-const PANEL = [[1, [18, 18, 18]], [.975, [20, 20, 20]], [.96, [24, 24, 24]], [.92, [24, 24, 24]], [.85, [34, 34, 34]], [.7, [48, 47, 46]], [.45, [40, 39, 38]], [.3, [34, 34, 36]], [0, [18, 18, 18]]];
-const MARK = [[1, [17, 17, 17]], [.975, [24, 24, 25]], [.93, [40, 40, 41]], [.85, [58, 56, 54]], [.7, [96, 91, 86]], [.5, [150, 143, 134]], [.3, [230, 224, 216]], [0, BONE]];
+const PANEL = [[1, [17, 17, 19]], [.975, [17, 17, 19]], [.96, [24, 24, 27]], [.92, [24, 24, 27]], [.85, [39, 39, 42]], [.7, [52, 52, 58]], [.45, [45, 45, 50]], [.3, [39, 39, 42]], [0, [17, 17, 19]]];
+const MARK = [[1, [17, 17, 19]], [.975, [24, 24, 27]], [.93, [39, 39, 42]], [.85, [63, 63, 70]], [.7, [113, 113, 122]], [.5, [161, 161, 170]], [.3, [228, 228, 231]], [0, BONE]];
 const css = (c, a) => a >= .995 ? '#' + c.map(v => v.toString(16).padStart(2, '0')).join('') : `rgb(${c.join(' ')}/${+a.toFixed(3)})`;
 function info(s) { let c; try { c = color(s); } catch (e) { } if (!c) return null; const o = oklch(c), a = c.alpha ?? 1; return { L: o.l, C: o.c || 0, H: o.h || 0, a, sat: (o.c || 0) > .045 }; }
 function paint(s, use) {
@@ -21,11 +21,11 @@ function paint(s, use) {
   if (use === 'text') {
     if (sat) return css(L > .86 ? WARM : BONE, a < .6 ? .6 : 1);
     if (a < 1) return css(BONE, Math.max(L > .6 ? a * 1.15 : a, .55) > 1 ? 1 : Math.max(a, .55));
-    return css(L < .47 || L > .93 ? BONE : L < .62 ? WARM : [146, 138, 129], 1);
+    return css(L < .47 || L > .93 ? BONE : L < .62 ? WARM : [113, 113, 122], 1);
   }
   if (use === 'line') {
-    if (sat) return `rgb(244 239 232/${L > .85 ? .16 : +(.34 * a).toFixed(2)})`;
-    if (L > .985 && a > .5) return '#111';
+    if (sat) return `rgb(250 250 250/${L > .85 ? .16 : +(.34 * a).toFixed(2)})`;
+    if (L > .985 && a > .5) return '#111113';
     if (L < .45 && a < .5) return `rgb(255 255 255/${+Math.min(.3, Math.max(.07, a * 1.15)).toFixed(3)})`;
     if (L > .5 && a < .5) return `rgb(255 255 255/${+a.toFixed(3)})`;
     return `rgb(255 255 255/${L > .9 ? .08 : L > .8 ? .13 : L > .6 ? .2 : .28})`;
@@ -36,8 +36,8 @@ function paint(s, use) {
   // panel and mark
   if (!sat && L < .45 && a < .4) return `rgb(255 255 255/${+(a * 1.2).toFixed(3)})`;
   if (L > .9 && a < .45) return `rgb(255 255 255/${+(a * (a > .2 ? .4 : 1)).toFixed(3)})`;
-  if (use === 'mark') { if (sat) return css(L > .86 ? [42, 42, 43] : L > .75 ? [138, 132, 124] : L > .66 ? BONE : L > .5 ? [217, 211, 202] : [180, 173, 163], a); return css(lerp(MARK, L), a); }
-  if (sat) return css(L > .86 ? [24, 24, 24] : [34, 34, 34], a);
+  if (use === 'mark') { if (sat) return css(L > .86 ? [39, 39, 42] : L > .75 ? [113, 113, 122] : L > .66 ? BONE : L > .5 ? [212, 212, 216] : [161, 161, 170], a); return css(lerp(MARK, L), a); }
+  if (sat) return css(L > .86 ? [24, 24, 27] : [39, 39, 42], a);
   return css(lerp(PANEL, L), a);
 }
 const COLOR = /^(#[0-9a-f]{3,8}|rgba?|hsla?|white|black)$/i, isColor = n => n.type === 'word' ? /^#[0-9a-f]{3,8}$/i.test(n.value) || /^(white|black|red|green|blue|orange)$/i.test(n.value) : n.type === 'function' && /^(rgba?|hsla?)$/i.test(n.value);
@@ -48,7 +48,7 @@ function recolor(value, use) {
   const v = vp(value);
   v.walk(n => {
     if (n.type === 'function' && n.value === 'url') { // little inline icons carry their own colours
-      const t = n.nodes[0]; if (t && /^data:image\/svg/.test(t.value)) t.value = t.value.replace(/(stroke|fill)='(%23[0-9a-f]{3,6})'/gi, (m, k, c) => `${k}='%23${k === 'stroke' ? 'f4efe8' : '222224'}'`); return false;
+      const t = n.nodes[0]; if (t && /^data:image\/svg/.test(t.value)) t.value = t.value.replace(/(stroke|fill)='(%23[0-9a-f]{3,6})'/gi, (m, k, c) => `${k}='%23${k === 'stroke' ? 'fafafa' : '27272a'}'`); return false;
     }
     if (n.type === 'function' && /^(calc|min|max|clamp)$/.test(n.value)) return false; // a number with a colour's name
     if (n.type === 'function' && n.value === 'var') { const k = n.nodes[0]; if (k && VARS.has(k.value) && SUF[use]) k.value += SUF[use]; if (n.nodes[2]) n.nodes.slice(2).forEach(x => { if (isColor(x)) { x.value = paint(vp.stringify(x), use); x.type = 'word'; x.nodes = undefined; } }); return false; }
@@ -110,7 +110,7 @@ function build(files, inline, dom, words, name) {
       });
       // a card catches light on its top edge
       if (r.nodes?.length) { const g = k => r.nodes.filter(d => d.prop === k).pop(), bg = g('background') || g('background-color'), rad = g('border-radius'), sh = g('box-shadow'), bd = g('border');
-        if (bg && /^#(12|14|15|16|18)[0-9a-f]{4}$/.test(bg.value) && rad && parseFloat(rad.value) >= 10 && !/999|50%/.test(rad.value)) { if (sh && sh.value !== 'none' && !/inset/.test(sh.value) && !/var\(/.test(sh.value)) sh.value += ',inset 0 1px rgb(255 255 255/.08)'; else if (!sh && bd && !/^(0|none)/.test(bd.value)) r.append({ prop: 'box-shadow', value: 'inset 0 1px rgb(255 255 255/.08)' }); }
+        if (bg && /^#(11|12|14|15|16|18)[0-9a-f]{4}$/.test(bg.value) && rad && parseFloat(rad.value) >= 10 && !/999|50%/.test(rad.value)) { if (sh && sh.value !== 'none' && !/inset/.test(sh.value) && !/var\(/.test(sh.value)) sh.value += ',inset 0 1px rgb(255 255 255/.08)'; else if (!sh && bd && !/^(0|none)/.test(bd.value)) r.append({ prop: 'box-shadow', value: 'inset 0 1px rgb(255 255 255/.08)' }); }
         into.append(r); }
     });
   }
@@ -169,11 +169,11 @@ function page(f) {
   main = main.split(/(<script[\s\S]*?<\/script>)/).map(p => p.startsWith('<script') ? PATCH.script(p, recolor) : inlineColors(p)).join('');
   main = PATCH.after(main, ctx).replace('<main id="main"', `<main id="main" class="sb${sites ? ' st' : ''} p-${name}"`);
   let head = h.slice(0, h.indexOf('<body')).replace(/<style[^>]*>[\s\S]*?<\/style>/g, '').replace(/<link[^>]*(fonts\.googleapis|fonts\.gstatic|rel="stylesheet"|as="font"|as="style")[^>]*>\s*/g, '').replace(/<noscript>\s*<\/noscript>/g, '').replace(/<meta name="(theme-color|color-scheme)"[^>]*>/g, '');
-  head = head.replace('</head>', `<meta name="theme-color" content="#000000"><link rel="preload" href="/assets/fonts/InterVariable-latin.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/assets/fonts/Newsreader-latin.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/assets/black.css?v=32"><link rel="stylesheet" href="/assets/p/${name}.css${V}"><link rel="stylesheet" href="/assets/sub.css${V}">${/class="fx /.test(main) ? `<link rel="stylesheet" href="/assets/build.css${V}">` : ""}</head>`);
+  head = head.replace('</head>', `<meta name="theme-color" content="#000000"><link rel="preload" href="/assets/fonts/InterVariable-latin.woff2?v=3" as="font" type="font/woff2" crossorigin><link rel="preload" href="/assets/fonts/Newsreader-latin.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/assets/black.css?v=33"><link rel="stylesheet" href="/assets/p/${name}.css${V}"><link rel="stylesheet" href="/assets/sub.css${V}">${/class="fx /.test(main) ? `<link rel="stylesheet" href="/assets/build.css${V}">` : ""}<link rel="stylesheet" href="/assets/craft.css?v=1"></head>`);
   head = head.replace(/<html([^>]*)>/, '<html lang="en">');
   head = PATCH.head(head, ctx).replace(/\/assets\/favicon\.svg/g, '/icon/favicon.svg?v=2').replace('/favicon.ico"', '/favicon.ico?v=2"').replace('/icon/apple-touch-icon.png"', '/icon/apple-touch-icon.png?v=2"').replace(/\/og\.jpg"/g, '/og.jpg?v=2"');
   main = PATCH.logo(main); scripts = scripts.map(PATCH.logo);
-  const out = `${head}<body>${shell(url)}${main}${FOOT}${scripts.map(s => PATCH.script(s, recolor)).join('')}<script src="/assets/black.js?v=32" defer></script><script src="/assets/cinder-ask.js?v=1" defer></script>${/data-video-slot/.test(main) ? '<script src="/assets/media-stage.js?v=2" defer></script>' : ''}${/class="fx /.test(main) ? `<script src="/assets/build.js${V}" defer></script>` : ""}<script src="/t.js" defer></script><script src="/assets/cinder-offer.js?v=16" defer></script></body></html>\n`;
+  const out = `${head}<body>${shell(url)}${main}${FOOT}${scripts.map(s => PATCH.script(s, recolor)).join('')}<script src="/assets/black.js?v=33" defer></script><script src="/assets/cinder-ask.js?v=2" defer></script>${/data-video-slot/.test(main) ? '<script src="/assets/media-stage.js?v=3" defer></script>' : ''}${/class="fx /.test(main) ? `<script src="/assets/build.js${V}" defer></script>` : ""}<script src="/t.js" defer></script><script src="/assets/cinder-offer.js?v=17" defer></script></body></html>\n`;
   fs.writeFileSync(`${SITE}/${f}`, PATCH.say(out)); return [name, size, out.length];
 }
 const list = execSync(`git -C ${ROOT} ls-tree -r --name-only ${REF} site`).toString().split('\n').map(x => x.slice(5)).filter(x => /^(sites\/)?[a-z0-9-]+\.html$/.test(x) && !/^(index|patterns)\.html$/.test(x));

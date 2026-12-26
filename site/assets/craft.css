@@ -1,0 +1,67 @@
+/* The last word on type, buttons and motion, on every page. Loaded after everything else. Colours: 000, 0A0A0B, 111113, 18181B, FAFAFA, A1A1AA, 71717A. */
+:root{--in:cubic-bezier(.22,1,.36,1);--serif-c:"Newsreader Cinder",Newsreader,Georgia,serif}
+html{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;text-rendering:optimizeLegibility}
+*,::before,::after{font-variant-numeric:tabular-nums!important}
+body,body :not(svg,svg *){font-feature-settings:"cv02","cv03","cv04","cv11"!important}
+/* headlines */
+html body :is(main h1,main h2,main .ak-t,main .st-t,main .bn-h,main .nx-t){font-family:var(--serif-c)!important;font-weight:400!important;letter-spacing:-.03em!important;font-optical-sizing:auto;color:#fafafa;text-wrap:balance}
+html body main h1{line-height:1.04!important}html body main :is(h2,.ak-t,.bn-h,.nx-t){font-size:clamp(2rem,3.6vw,3rem);line-height:1.08!important}
+html body main .bh h1,html body main .fx-t.z-mid h1,html body main .fu-t h1,html body main .f-rv .fx-t h1{font-size:clamp(2.5rem,5vw,4.25rem)!important}
+html body main .s-cl h2,html body main .s-wd h2,html body main .ld h2{font-size:clamp(2rem,3.6vw,3rem)!important}html body main .z-sp h2{font-size:clamp(2rem,3vw,2.75rem)!important}
+html body main .ad h2{font-size:28px!important;line-height:1.16!important}@media(max-width:700px){html body main .ad h2{font-size:clamp(20px,6.5vw,27px)!important}}
+html body main :is(h2,.ak-t)>span{color:#71717a!important;font-weight:inherit!important;letter-spacing:inherit!important}
+main :is(blockquote,.nt p,.z-q,.z-big,.wb-t h3,.ck h3,.iv-t h3,.rp-l,.cb-p h3,.z-bn h3,.ad-a,.ad-n){font-weight:400!important}
+/* reading text */
+html body main :is(.bh .sub,.bd,.sc-d,.fx-hd p,.co p,.z-bn p,.tk p,.wb-t p,.led span,.lk-r p,.fa details p,.ak-tbh>p,.ak-bt>p,.sp-t>p:not(.eb,.lb),.vh-t>p:not(.v-note)),html body main :is(.fx-t,.ak-hct,.ak-hst,.ih-i)>p:not(.eb,.lb){max-width:52ch;font-size:16px;line-height:1.55;letter-spacing:-.011em}
+html body main :is(.bh .sub,.bd,.sc-d,.fx-hd p,.co p,.z-bn p,.led span,.wb-t p),html body main :is(.fx-t,.ak-hct,.ak-hst,.ih-i)>p:not(.eb,.lb){color:#a1a1aa}
+html body main .co p,html body main .led span{font-size:15px}html body main .cp p{font-size:16px}
+/* numbers and eyebrows */
+html body :is(.lx,main.sb .lx,main .eb,.fo h4){font-family:"Geist Mono",ui-monospace,monospace!important;font-size:11px!important;letter-spacing:.08em!important;text-transform:uppercase}html body .lx,html body .fo h4{color:#71717a!important}html body main .eb{color:#71717a!important}html body main .eb>b,html body main .crumb.eb>span{color:#fafafa!important}
+/* the white button: flat white, up a pixel, down a touch */
+html body :is(.tpb-b,main a.b1,main .btn.b1,.bkt-b){background:#fff!important;color:#09090b!important;box-shadow:none!important;filter:none!important;transition:background-color .15s,color .15s,box-shadow .15s,transform .15s var(--in)!important}
+html body :is(.tpb-b,main a.b1,main .btn.b1,.bkt-b)::before{display:none!important}
+html.cta-in body .bkt .bkt-b{background:none!important;color:#fafafa!important;box-shadow:inset 0 0 0 1px rgb(255 255 255/.16)!important}
+html body main :is(.b2,.btn.b2):not(.cta *){transition:background-color .15s,box-shadow .15s,transform .15s var(--in)!important}
+@media(hover:hover){html body :is(.tpb-b,main a.b1,main .btn.b1,.bkt-b):hover{background:#e4e4e7!important;transform:translateY(-1px)!important}html.cta-in body .bkt .bkt-b:hover{background:rgb(255 255 255/.06)!important}html body main :is(.bh-c,.cl,.sc-b) .b2:hover{opacity:1;background:#18181b;box-shadow:inset 0 0 0 1px rgb(255 255 255/.16);transform:translateY(-1px)}}
+html body :is(.tpb-b,main a.b1,main .btn.b1,.bkt-b,.bh-c .b2,.cl .b2,.sc-b .b2):active{transform:scale(.98)!important;transition-duration:.09s!important}
+/* menu */
+.bks nav a,.gb,.gx,.ask,.bks-in,.bks-em{transition:background-color .12s ease,color .12s ease!important}.gb{border-radius:8px}.bks nav a{border-radius:8px}
+@media(hover:hover){.bks nav a:hover,.gb:hover{background:rgb(255 255 255/.05);color:#fafafa}.gb:hover{background-clip:padding-box}.bks nav .lg-l a:hover{background:none}}
+.bks nav{padding-bottom:52px!important}
+/* the bar */
+.tpb{background:rgb(0 0 0/.72);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border-bottom:1px solid rgb(255 255 255/.06);translate:none;opacity:0;transform:translateY(-6px);transition:opacity .2s ease,transform .2s var(--in),visibility 0s .2s}.tpb.on{opacity:1;transform:none;transition:opacity .2s ease,transform .2s var(--in)}
+/* tabs: one highlight that slides, panels that cross over */
+.gl{position:absolute;z-index:0;left:0;top:0;height:100%;border-radius:inherit;background:#fafafa;pointer-events:none;clip-path:inset(4px 100% 4px 4px round 99px);transition:clip-path .22s var(--in)}.gl.now0{transition:none}
+.gld{position:relative!important}html body .gld>button{position:relative;z-index:1;transition:color .22s ease-out,background-color .15s!important}html body .gld>button:is([aria-selected=true],[aria-pressed=true]){background:none!important;color:#09090b!important}
+.mt{scroll-padding:24px}.mt.r{-webkit-mask:linear-gradient(90deg,#000 calc(100% - 44px),transparent);mask:linear-gradient(90deg,#000 calc(100% - 44px),transparent)}.mt.l{-webkit-mask:linear-gradient(270deg,#000 calc(100% - 44px),transparent);mask:linear-gradient(270deg,#000 calc(100% - 44px),transparent)}.mt.l.r{-webkit-mask:linear-gradient(90deg,transparent,#000 44px calc(100% - 44px),transparent);mask:linear-gradient(90deg,transparent,#000 44px calc(100% - 44px),transparent)}
+.lk-s>*,.lk-l>*,.wb-s>*,.bh-x>.cp{transform:translateY(4px);transition:opacity .22s ease-out,transform 0s .22s,visibility 0s .22s!important}.lk-s>.on,.lk-l>.on,.wb-s>.on,.bh-x>.on{transform:none;transition:opacity .22s ease-out,transform .22s ease-out,visibility 0s!important}
+.fx [data-on]{transition:opacity .22s ease-out,translate .22s ease-out,visibility 0s}.fx .z-live [data-on]:not(.on){translate:0 4px;transition:opacity .22s ease-out,visibility 0s .22s,translate 0s .22s}
+/* cards answer the pointer with their edge */
+.jk,.q-r,.ru,.ex,.mc,main.sb .pc article,main.sb .ak-card,.z-bn>div{transition:box-shadow .15s,border-color .15s}
+@media(hover:hover){.jk:hover,.q-r:hover{box-shadow:inset 0 0 0 1px rgb(255 255 255/.16)}.z-bn>div:hover{box-shadow:inset 0 0 0 1px rgb(255 255 255/.16)}}
+/* flowcharts: dots on black that dissolve, one quiet pill, a hairline that breathes */
+.dots{position:relative;isolation:isolate;padding:28px 0}.dots::before{content:"";position:absolute;z-index:-1;inset:-44px -32px;background:radial-gradient(rgb(255 255 255/.07) 1px,transparent 1px) 50% 50%/24px 24px;-webkit-mask-image:radial-gradient(ellipse 75% 75% at 50% 50%,#000 55%,transparent 100%);mask-image:radial-gradient(ellipse 75% 75% at 50% 50%,#000 55%,transparent 100%);pointer-events:none}
+html body main .dots :is(.z-nd,.fl-n button){border:1px solid rgb(255 255 255/.08);background:#111113;box-shadow:none!important;transition:border-color .15s,background-color .15s}
+html body main .dots :is(.z-nd.z-hi,.fl-n .now){border-color:rgb(255 255 255/.24);background:#18181b}
+@media(hover:hover){html body main .dots :is(.z-nd,.fl-n button):hover{border-color:rgb(255 255 255/.16)}html body main .dots :is(.z-nd.z-hi,.fl-n .now):hover{border-color:rgb(255 255 255/.32)}}
+html body main .dots .ntg{height:22px;padding:0 8px 0 7px;gap:5px;border:1px solid rgb(255 255 255/.08);background:rgb(255 255 255/.05);box-shadow:none;color:#a1a1aa!important}html body main .dots .ntg svg{width:12px;height:12px}html body main .dots .ntg em{line-height:20px;letter-spacing:.06em}
+html body main .dots .z-nd b{font-weight:550}html body main .dots .g-ho .z-nd b{font-weight:400}
+.z-gr .ln{stroke:rgb(255 255 255/.14);stroke-width:1}.z-gr .pu{stroke:rgb(255 255 255/.38);stroke-width:1;stroke-dasharray:26 174;stroke-dashoffset:26;animation:gr-q 7.2s linear infinite;animation-delay:calc(var(--i)*.8s)}@keyframes gr-q{0%{stroke-dashoffset:26}45%,100%{stroke-dashoffset:-101}}
+html body main .fl-n button+button::before{background:rgb(255 255 255/.14)!important}html body main .fl-n button+button::after{height:1px;margin-top:0;background:linear-gradient(90deg,transparent,rgb(255 255 255/.38),transparent) no-repeat -22px 0/20px 100%;animation-duration:5.4s}
+html body main .fl.dots{padding:28px 0}
+@media(max-width:860px){.dots,html body main .fl.dots{padding:12px 0}.dots::before{inset:-28px -20px}html body main .dots .z-nd+.z-nd::before{background:rgb(255 255 255/.14)}}
+/* arrival: once, on the same curve everywhere */
+.pre{opacity:0!important}
+@media(prefers-reduced-motion:no-preference){@keyframes cr-i{from{opacity:0;transform:translateY(12px);filter:blur(4px)}}
+.bh-t>*,.bh-w,.fx-t>*,.fx>.fs,.fx .rv>.rv-c,.fx .rp>.rp-p,.fx .cb>.cb-v,main.sb :is(.ak-hct,.ak-hst,.ih-i,.vh-t)>*,main.sb>section:first-child :is(.ak-hsv,.ak-hcb,.ih-pi,.vh-w){animation:cr-i .55s var(--in) both!important}
+:is(.bh-t,.fx-t,.ak-hct,.ak-hst,.ih-i,.vh-t)>:nth-child(2){animation-delay:.06s!important}:is(.bh-t,.fx-t,.ak-hct,.ak-hst,.ih-i,.vh-t)>:nth-child(3){animation-delay:.12s!important}:is(.bh-t,.fx-t,.ak-hct,.ak-hst,.ih-i,.vh-t)>:nth-child(n+4){animation-delay:.18s!important}
+html body :is(.bh-w,.fx>.fs,.rv>.rv-c,.rp>.rp-p,.cb>.cb-v,main.sb>section:first-child :is(.ak-hsv,.ak-hcb,.ih-pi,.vh-w)){animation-delay:.24s!important}html body .in0{animation:none!important}}
+/* phones: the frame sits inside the screen with the same margin on both sides */
+@media(max-width:700px){.bh-w{width:auto;height:auto;margin:32px 16px 0;padding:10px;border-radius:26px}.bh-f{border-radius:18px;overflow:hidden}.bh-f iframe{width:100%}.s-au .mt{gap:0}.s-au .mt button{flex:none;padding:0 9px;font-size:12px;letter-spacing:-.012em}.mt.r{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 26px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 26px),transparent)}.s-tl li{font-size:14.5px}}
+@media(prefers-reduced-motion:reduce){.gl,.lk-s>*,.lk-l>*,.wb-s>*,.bh-x>.cp,.tpb,.tpb.on,.fx [data-on],html body .gld>button,html body :is(.tpb-b,main a.b1,main .btn.b1,.bkt-b){transition:none!important}.lk-s>*,.lk-l>*,.wb-s>*,.bh-x>.cp,.tpb{transform:none}html body :is(.tpb-b,main a.b1,main .btn.b1,.bkt-b):is(:hover,:active){transform:none!important}}
+/* labels that say a picture is an example stay readable */
+html body main :is(.z-sn,.sd-n,.fb em,.ru-h em,.lg-n){color:#a1a1aa}html body main :is(.pap,.rp-p) .z-sn{color:#52525b}
+html body main .fl-n button:is(.z-past,.now)::before{background:rgb(255 255 255/.34)!important}
+/* small example cards show all of themselves */
+main .ak-vg .ak-mc{max-height:none}
+main .ak-mct .ak-mcb{display:block;height:auto;border-top:0}main .xv-jr .ak-card b{margin:0}

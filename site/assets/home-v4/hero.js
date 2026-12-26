@@ -33,8 +33,8 @@ const ic=(n,cls='')=>`<svg viewBox="0 0 16 16" fill="none" stroke="currentColor"
 const icq=(n,c)=>`<span class="ic">${ic(n)}</span>`; // v3: monochrome line icons, no colour squares
 // ---------- data: workspace 'Cinder Revenue' (sample people and jobs, Nov 2026) ----------
 const PARTS=[['found','Getting found','globe','#2f6fe4','Fine',''],['desk','Front desk','phone','#138a5b','$2,400/mo','bad'],['cal','Calendar','cal','#7650dc','11 hrs/wk',''],
- ['quotes','Quotes','file','#b77400','$3,100/mo','bad'],['work','The work','wrench','#0d7d96','Fine',''],['money','Money','dollar','#a39a90','$14,600 late',''],['after','After the job','star','#cf3a72','$900/mo','']];
-const AVC={LO:['#fde8f0','#ad2559'],KB:['#e9f0fe','#2459c0'],JP:['#e2f5ea','#0d7550'],OD:['#fff3d1','#8f5b00'],GL:['#efe9fd','#6238b5'],DR:['#dff3f7','#0a6a80'],TB:['#e9f0fe','#2459c0'],HF:['#fdeee7','#b3461c'],CM:['#efe9fd','#6238b5'],MH:['#e2f5ea','#0d7550'],PS:['#fde8f0','#ad2559'],SW:['#1c1d1f','#fff'],S:['#1c1d1f','#fff'],M:['#e6e8eb','#2a2b2e']};
+ ['quotes','Quotes','file','#b77400','$3,100/mo','bad'],['work','The work','wrench','#0d7d96','Fine',''],['money','Money','dollar','#a1a1aa','$14,600 late',''],['after','After the job','star','#cf3a72','$900/mo','']];
+const AVC={LO:['#f4f4f5','#ad2559'],KB:['#f4f4f5','#2459c0'],JP:['#e4e4e7','#0d7550'],OD:['#fff3d1','#8f5b00'],GL:['#f4f4f5','#6238b5'],DR:['#f4f4f5','#0a6a80'],TB:['#f4f4f5','#2459c0'],HF:['#f4f4f5','#b3461c'],CM:['#f4f4f5','#6238b5'],MH:['#e4e4e7','#0d7550'],PS:['#f4f4f5','#ad2559'],SW:['#1f1f23','#fff'],S:['#1f1f23','#fff'],M:['#e4e4e7','#27272a']};
 const av=(k,cls='av')=>`<span class="${cls}${k=='S'?' k':''}">${k}</span>`; // v3: neutral avatars
 const QUOTES=[['LO','Lena Ortiz','Horizontal cedar, 160 ft','$7,800','9 days ago','c-a','Viewed 3 times','c-g','Day 2 check-in sent'],
  ['KB','Kyle Brandt','Chain link, 220 ft','$5,200','12 days ago','c-n','No reply','c-b','Day 5 check-in today'],
@@ -55,7 +55,7 @@ $('#sb').innerHTML=`<div class="sb-hl" id="sbhl"></div><div class="srch" data-t=
  `<div class="sb-ft">${av('M')}<span class="who">Mike<small>Owner</small></span></div>`;
 $('#ff').innerHTML=`<div class="ff-h"><b>Fix first</b><span><span class="sw" id="ffn">0 of 3 on</span></span></div>`+FIX.map(f=>`<div class="cd" data-t="card-${f[0]}"><div class="cd-ring"></div><div class="r1">${icq(f[2],f[3])}<b>${f[1]}</b><span class="am">${f[4]}</span></div><div class="r2">${f[5]}</div><div class="r3">${ic('bolt')}<span>${f[6]}</span><span class="tg" style="margin-left:auto"><i></i></span></div></div>`).join('')+
  `<div class="ff-tot"><div><small>Leaking a month</small><b><span class="sw" id="fft1">$6,400</span></b></div><div style="text-align:right"><small>By hand</small><b><span class="sw" id="fft2">11 hrs/wk</span></b></div></div>
- <div class="ff-also"><div class="sl">Also found</div><div class="row">${icq('dollar','#a39a90')}<span>Money</span><span class="chip c-a">$14,600 waiting</span></div><div class="row">${icq('star','#cf3a72')}<span>After the job</span><span class="chip c-n">$900/mo</span></div></div>`;
+ <div class="ff-also"><div class="sl">Also found</div><div class="row">${icq('dollar','#a1a1aa')}<span>Money</span><span class="chip c-a">$14,600 waiting</span></div><div class="row">${icq('star','#cf3a72')}<span>After the job</span><span class="chip c-n">$900/mo</span></div></div>`;
 const tabs=[['audit','Overview'],['quotes','Quotes'],['desk','Missed calls'],['cal','Calendar'],['money','Getting paid']];
 $('#tabs').innerHTML=tabs.map(t=>`<span class="tab" data-t="tab-${t[0]}">${t[1]}</span>`).join('');
 const fixbar=(id,t,s)=>`<div class="fixbar"><span class="bt">${ic('bolt')}</span><span class="t">${t}</span><span class="s">${s}</span><span class="tgw" data-t="tg-${id}"><span class="tg" id="tg-${id}"><i></i></span></span></div>`;
@@ -76,7 +76,7 @@ $('#mn').innerHTML=`
 </section>
 <section class="sc calls" id="sD"><div class="sh"><div><h3>8 calls missed after hours</h3><div class="ds">12 calls after 5 PM and on weekends. 8 got no answer.</div></div><div class="rt"><span class="chip c-r">$2,400 a month</span></div></div>
  <div class="tb"><div class="tr th"><span>Caller</span><span>When</span><span>What happened</span></div>
- ${CALLS.map((c,i)=>`<div class="tr" data-r="d"><span class="nm">${c[0]=='missed'?`<span class="ic" style="background:#262422;color:var(--ink);width:24px;height:24px;border-radius:50%">${ic('missed')}</span>`:av(c[0])}<span>${c[1]} <span style="color:var(--tx-3)">· ${c[2]}</span></span></span><span class="mt">${c[3]}</span><span>${chipsw('ds'+i,[c[4],c[5]])}</span></div>`+(i==0?`<div class="thread" id="thr"><div class="bub out" id="b1">Hi, this is Cinder Revenue. Sorry we missed your call. What can we help with?<small>Sent 7:42 PM, 4 seconds after the call</small></div><div class="bub in" id="b2">Cedar fence, about 120 ft. Could someone look Thursday?<small>7:46 PM</small></div></div>`:'')).join('')}
+ ${CALLS.map((c,i)=>`<div class="tr" data-r="d"><span class="nm">${c[0]=='missed'?`<span class="ic" style="background:#27272a;color:var(--ink);width:24px;height:24px;border-radius:50%">${ic('missed')}</span>`:av(c[0])}<span>${c[1]} <span style="color:var(--tx-3)">· ${c[2]}</span></span></span><span class="mt">${c[3]}</span><span>${chipsw('ds'+i,[c[4],c[5]])}</span></div>`+(i==0?`<div class="thread" id="thr"><div class="bub out" id="b1">Hi, this is Cinder Revenue. Sorry we missed your call. What can we help with?<small>Sent 7:42 PM, 4 seconds after the call</small></div><div class="bub in" id="b2">Cedar fence, about 120 ft. Could someone look Thursday?<small>7:46 PM</small></div></div>`:'')).join('')}
  </div>
  ${fixbar('d','A text back in seconds','From your number, day or night.')}
 </section>
@@ -98,7 +98,7 @@ $('#mn').innerHTML=`
  ${fixbar('m','An invoice the day the job ends','Reminders follow until it is paid.')}
 </section>`;
 // palette
-$('#pall').innerHTML=`<div id="pl0"><div class="pal-g">Recent</div><div class="pal-r on">${icq('grid','#62666d')}Where the jobs went<span class="k">Overview</span></div><div class="pal-r">${icq('file','#b77400')}13 quotes never followed up<span class="k">Quotes</span></div><div class="pal-r">${icq('phone','#138a5b')}8 calls missed after hours<span class="k">Front desk</span></div></div>
+$('#pall').innerHTML=`<div id="pl0"><div class="pal-g">Recent</div><div class="pal-r on">${icq('grid','#71717a')}Where the jobs went<span class="k">Overview</span></div><div class="pal-r">${icq('file','#b77400')}13 quotes never followed up<span class="k">Quotes</span></div><div class="pal-r">${icq('phone','#138a5b')}8 calls missed after hours<span class="k">Front desk</span></div></div>
 <div id="pl1" style="display:none"><div class="pal-g">Audit findings</div><div class="pal-r on" id="plr">${icq('cal','#7650dc')}<span><b style="font-weight:600">Sched</b>uling and reminders by hand</span><span class="k">Calendar · Enter</span></div><div class="pal-r">${icq('cal','#7650dc')}<span><b style="font-weight:600">Sched</b>ule a site visit</span><span class="k">Action</span></div></div>`;
 // ---------- easing ----------
 function bez(x1,y1,x2,y2){return function(x){if(x<=0)return 0;if(x>=1)return 1;let t=x;for(let i=0;i<8;i++){const cx=3*x1*t*(1-t)**2+3*x2*t*t*(1-t)+t**3-x;const d=3*x1*(1-t)**2+6*(x2-x1)*t*(1-t)+3*(1-x2)*t*t;if(Math.abs(d)<1e-6)break;t-=cx/d;t=Math.min(1,Math.max(0,t))}return 3*y1*t*(1-t)**2+3*y2*t*t*(1-t)+t**3}}
@@ -110,7 +110,7 @@ function buildChart(){const bx=$('#bars');const w=bx.clientWidth,h=bx.clientHeig
  const X=i=>pad+c/2+i*(c+gap),Y=v=>10+(100-v)/100*(h-20);CH={w,h,X,Y};let d=`M${X(0)} ${Y(100)}`;
  for(let i=1;i<n;i++){const x0=X(i-1),x1=X(i),y0=Y(BARS[i-1][0]),y1=Y(BARS[i][0]),m=(x1-x0);d+=` C${x0+m*.42} ${y0} ${x0+m*.42} ${y1} ${x1} ${y1}`}
  const hatch=(i,cls)=>{const x0=X(i-1),x1=X(i),y0=Y(BARS[i-1][0]),y1=Y(BARS[i][0]);return `<rect class="${cls}" id="ht${i}" x="${x0}" y="${y0}" width="${x1-x0}" height="${y1-y0}"/>`};
- $('#chs').setAttribute('viewBox',`0 0 ${w} ${h}`);$('#chs').innerHTML=`<defs><pattern id="hp" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path d="M0 0v6" stroke="#57534d" stroke-width="1"/></pattern><pattern id="hpe" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path d="M0 0v6" stroke="#a39a90" stroke-width="1"/></pattern>
+ $('#chs').setAttribute('viewBox',`0 0 ${w} ${h}`);$('#chs').innerHTML=`<defs><pattern id="hp" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path d="M0 0v6" stroke="#52525b" stroke-width="1"/></pattern><pattern id="hpe" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path d="M0 0v6" stroke="#a1a1aa" stroke-width="1"/></pattern>
  <clipPath id="chc"><rect id="chcr" x="0" y="0" width="0" height="${h}"/></clipPath></defs>
  <path d="M0 ${h-.5}H${w}" class="bl"/>${BARS.map((b,i)=>`<path class="gd" d="M${X(i)} ${Y(b[0])}V${h}"/>`).join('')}
  ${hatch(1,'hz e')}${hatch(3,'hz')}
@@ -137,7 +137,7 @@ function morphSeq(el,t,seq,reset=1e9){ // text/chip morph: old out 160ms e-in (-
  const nx=marks[i+1];if(nx&&t>=nx[0]-160){const k=p(t,nx[0]-160,160,E.in);o=Math.min(o,1-k);y=-2*k}
  st(el,{opacity:o,transform:`translateY(${y}px)`})}
 function toggle(el,t,ts,reset=1e9){if(!el)return;let k=t<ts?0:t<reset?p(t,ts,200,E.out):1-p(t,reset,200,E.out);const big=el.offsetWidth>30;const dx=(big?12:12)*k;
- st(el.firstElementChild,{transform:`translateX(${dx}px)`,background:k>.5?'#111':'#a39a90'});el.style.background=k>.5?'#f4efe8':'#34322f'}
+ st(el.firstElementChild,{transform:`translateX(${dx}px)`,background:k>.5?'#111113':'#a1a1aa'});el.style.background=k>.5?'#fafafa':'#3f3f46'}
 function press(el,t,tp){if(!el)return;const s=t>=tp&&t<tp+90?1-.02*p(t,tp,90,E.in):t>=tp+90&&t<tp+230?.98+.02*p(t,tp+90,140,E.out):1;el.style.transform=s<1?`scale(${s})`:''}
 // ---------- render ----------
 function render(t){
@@ -146,7 +146,7 @@ function render(t){
   let c=S[0];for(const x of S)if(t>=x[1])c=x;const key=c[0]*10+c[2];if(key!==window.__sk){window.__sk=key}}
  // scenes
  for(const id of ['sA','sQ','sD','sC','sM']){const el=$('#'+id);let o=0,y=0;
-  for(const [sid,a,b] of SCN){if(sid!==id)continue;if(t>=a&&t<b){const kin=a<0?1:p(t,a+80,320);o=kin;y=6*(1-kin);if(t>=b-160){o=Math.min(o,1-p(t,b-160,160,E.in))}}}
+  for(const [sid,a,b] of SCN){if(sid!==id)continue;if(t>=a&&t<b){const kin=a<0?1:p(t,a+60,220);o=kin;y=4*(1-kin);if(t>=b-160){o=Math.min(o,1-p(t,b-160,160,E.in))}}}
   st(el,{opacity:o,transform:`translateY(${y}px)`,visibility:o>0.001?'visible':'hidden'})}
  // chart
  const H=$('#bars').clientHeight-8;const grow=t<13650;
@@ -169,7 +169,7 @@ function render(t){
  // calendar
  $$('#sC [data-r]').forEach((r,i)=>{const k=p(t,9600+i*60,550);st(r,{opacity:1,transform:`translateY(${8*(1-(1))}px)`})});
  toggle($('#tg-c'),t,10400,13650);
- let tot=0;TASKS.forEach((k,i)=>{const s=t<13650?p(t,10600+i*80,550):0;const v=k[1]*(1-s*.9);tot+=v;st($('#hb'+i),{width:(v/4.5*100)+'%',background:s>.5?'#f4efe8':'#7c776f'});
+ let tot=0;TASKS.forEach((k,i)=>{const s=t<13650?p(t,10600+i*80,550):0;const v=k[1]*(1-s*.9);tot+=v;st($('#hb'+i),{width:(v/4.5*100)+'%',background:s>.5?'#fafafa':'#71717a'});
   $('#hh'+i).textContent=(Math.round(v*10)/10)+' h';morph($('#cs'+i),t,10600+i*80,'<span class="chip c-f">Runs itself</span>',13650)});
  $('#ctot').textContent=(Math.round(tot*10)/10)+' h a week';morph($('#ch-c'),t,11000,'<span class="chip c-k">About 1 hour a week</span>',13650);
  // money
@@ -194,7 +194,7 @@ function render(t){
  // palette (desktop only)
  const po=t<-1?(t<9500?p(t,8450,200):1-p(t,9500,160,E.in)):0;st($('#pal'),{opacity:po,transform:`scale(${.98+.02*Math.min(1,po)}) translateY(${(1-po)*-4}px)`});st($('#scrim'),{opacity:po});
  const n=tyT.filter(x=>t>=x).length;const ty=$('#palty');const tyh=n?TYPE.slice(0,n):'<span class="ph">Search or jump to</span>';if(ty._h!==tyh){ty.innerHTML=tyh;ty._h=tyh}ty.classList.toggle('cr',t>=8600&&t<9500&&Math.floor((t-8600)/530)%2==0||(t>=8720&&t<tyT[4]+120));
- const f1=t>=tyT[2]+60;$('#pl0').style.display=f1?'none':'';$('#pl1').style.display=f1?'':'none';st($('#pl1'),{opacity:p(t,tyT[2]+60,200)});const plr=$('#plr');plr.style.transform=t>=9450&&t<9540?'scale(.99)':'';plr.style.background=t>=9450&&t<9600?'#e6e8eb':'';
+ const f1=t>=tyT[2]+60;$('#pl0').style.display=f1?'none':'';$('#pl1').style.display=f1?'':'none';st($('#pl1'),{opacity:p(t,tyT[2]+60,200)});const plr=$('#plr');plr.style.transform=t>=9450&&t<9540?'scale(.99)':'';plr.style.background=t>=9450&&t<9600?'#e4e4e7':'';
  // hover tints (80ms before arrival)
  $$('.si',demo).forEach(e=>e.style.background='');$$('.cd',demo).forEach(e=>e.style.boxShadow='');
  // cursor / tap
