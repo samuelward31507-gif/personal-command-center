@@ -8,7 +8,7 @@
    "sound": false,
    "webm": false,
    "poster": true,
-   "v": "tqo0vq",
+   "v": "tqo6oz",
    "mobile": {
     "w": 716,
     "h": 1300,
@@ -62,7 +62,7 @@
    "sound": false,
    "webm": false,
    "poster": true,
-   "v": "tqo0vq",
+   "v": "tqo6oz",
    "mobile": {
     "w": 716,
     "h": 2004,
@@ -98,7 +98,7 @@
    "sound": false,
    "webm": false,
    "poster": true,
-   "v": "tqo0vq",
+   "v": "tqo6oz",
    "mobile": {
     "w": 732,
     "h": 1352,
@@ -134,7 +134,7 @@
    "sound": false,
    "webm": false,
    "poster": true,
-   "v": "tqo0vq",
+   "v": "tqo6oz",
    "mobile": {
     "w": 732,
     "h": 1492,
@@ -224,7 +224,7 @@
    "sound": false,
    "webm": false,
    "poster": true,
-   "v": "tqo0vq",
+   "v": "tqo6oz",
    "mobile": {
     "w": 724,
     "h": 1562,
@@ -332,7 +332,7 @@
    "sound": false,
    "webm": false,
    "poster": true,
-   "v": "tqo0vq",
+   "v": "tqo6oz",
    "mobile": {
     "w": 732,
     "h": 1820,
@@ -363,15 +363,15 @@
   "quote-followup": {
    "page": "/follow-up",
    "w": 2240,
-   "h": 958,
+   "h": 796,
    "d": 11,
    "sound": false,
    "webm": false,
    "poster": true,
-   "v": "tqo0vq",
+   "v": "tqo6oz",
    "mobile": {
     "w": 732,
-    "h": 1604,
+    "h": 1196,
     "d": 11,
     "sound": false,
     "webm": false,
@@ -422,10 +422,10 @@
    "sound": false,
    "webm": false,
    "poster": true,
-   "v": "tqo0vq",
+   "v": "tqo6oz",
    "mobile": {
     "w": 724,
-    "h": 1224,
+    "h": 1146,
     "d": 10,
     "sound": false,
     "webm": false,
@@ -476,7 +476,7 @@
    "sound": false,
    "webm": false,
    "poster": true,
-   "v": "tqo0vq",
+   "v": "tqo6oz",
    "mobile": {
     "w": 724,
     "h": 1598,
@@ -674,7 +674,7 @@
    "sound": false,
    "webm": false,
    "poster": true,
-   "v": "tqo0vq",
+   "v": "tqo6oz",
    "mobile": {
     "w": 780,
     "h": 1826,
@@ -728,7 +728,7 @@
    "sound": false,
    "webm": false,
    "poster": true,
-   "v": "tqo0vq",
+   "v": "tqo6oz",
    "mobile": {
     "w": 716,
     "h": 1150,
@@ -794,13 +794,13 @@
   },
   "websites-hero": {
    "page": "/websites",
-   "w": 1712,
-   "h": 1124,
+   "w": 1664,
+   "h": 1102,
    "d": 14,
    "sound": false,
    "webm": false,
    "poster": true,
-   "v": "tqo0vq",
+   "v": "tqo6oz",
    "mobile": {
     "w": 732,
     "h": 1644,
@@ -836,7 +836,7 @@
    "sound": false,
    "webm": false,
    "poster": true,
-   "v": "tqo0vq",
+   "v": "tqo6oz",
    "mobile": {
     "w": 724,
     "h": 1222,

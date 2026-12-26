@@ -67,6 +67,6 @@ Phones get the portrait cut. A frame much narrower than its film (some tablets) 
 
 - `tools/film-record.py` draws each working screen at 2.6x and films it at 2x with one heavy camera: eased pushes up to 1.35x on a computer (1.08x on narrow frames, 1.14x on a phone), slow pans, the rest slightly out of focus, a dissolve back to the start. The last frame is the first frame, so the loop has no cut.
 - The camera follows whatever step the screen has just turned on. A film with its own story lists its moves in `cam()` in `tools/film-scripts.js`.
-- `--draft` renders a small, fast version for checking the moves. `--only desktop` or `--only mobile` renders one cut. Files stay under 7.5 MB on a computer and 3 MB on a phone, and nothing downloads until someone presses play.
+- `--draft` renders a small, fast version for checking the moves. `--only desktop` or `--only mobile` renders one cut. Files stay under 3.5 MB on a computer and 1.8 MB on a phone (`--master` also keeps the uncompressed cut), and nothing downloads until someone presses play.
 - After changing a page's screen, re-record its film, then run `node tools/films.mjs`.
 

@@ -39,7 +39,11 @@ def squeeze(src, fin, secs, phone):  # as sharp as the size allows: constant qua
     run(*SLOW, '-crf', '20', '-movflags', '+faststart', str(fin))
     if fin.stat().st_size <= top: return 20
     rate, log = int(top * 8 / secs * .985), str(fin) + '.log'
-    for n in (1, 2): run(*SLOW, '-b:v', str(rate), '-pass', str(n), '-passlogfile', log, *(['-f', 'null', '/dev/null'] if n == 1 else ['-movflags', '+faststart', str(fin)]))
+    run(*SLOW, '-b:v', str(rate), '-pass', '1', '-passlogfile', log, '-f', 'null', '/dev/null')
+    for _ in range(3):  # the second pass can land a little over: aim lower until it fits
+        run(*SLOW, '-b:v', str(rate), '-pass', '2', '-passlogfile', log, '-movflags', '+faststart', str(fin))
+        if fin.stat().st_size <= top: break
+        rate = int(rate * top / fin.stat().st_size * .985)
     for x in Path(fin.parent).glob(Path(log).name + '*'): x.unlink()
     return f'2-pass {rate // 1000}k'
 def moves(log, W, H, phone, end):  # one camera move per step, never two on top of each other

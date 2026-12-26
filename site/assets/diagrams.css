@@ -27,6 +27,7 @@ html body main .stg .z-gr .ln,html body main .fx.fx .stg .y-ig>svg path:not(.pu)
 }
 /* what hasn't happened yet waits, it doesn't vanish */
 html body main .fx.fx .stg.z-live [data-on]:not(.on),html body main .fx.fx .stg .z-live [data-on]:not(.on){opacity:.38!important;visibility:visible!important;translate:none!important;transform:none!important}html body main .fx.fx .stg :is(.z-live,.z-live *)[data-on]{transition:opacity .5s cubic-bezier(.22,1,.36,1),background .4s!important}
+@media(min-width:861px){html body main .fx.fx .hC-m .stg>.z-sn{position:absolute;left:34px;bottom:20px;margin:0!important}}
 /* win-backs */
 .stg .wb-c>div+div::before{height:var(--cw);background:var(--cx)}.stg .wb-c>div+div::after{left:-10px;top:calc(50% - 4.5px);width:9px;height:10px;border-radius:0;background:#e4e4e7;box-shadow:none;clip-path:polygon(0 0,100% 50%,0 100%,24% 50%)}
 .stg .wb-d .on{background:#3a3a41}.stg .wb-d i{box-shadow:inset 0 0 0 1px rgb(255 255 255/.14)}.stg .wb-l2 span{border-bottom-color:rgb(212 212 216/.5)}
@@ -66,7 +67,7 @@ html body main .fx.fx .stg :is(.g-mr .z-u:nth-of-type(n):not(:nth-of-type(3)),.g
 .stg .g-ag .z-u:nth-of-type(1) .u-c,.stg .g-ag .z-u:nth-of-type(2) .u-r:nth-of-type(5),.stg .g-ag .z-u:nth-of-type(3) .u-c span:not(.on){display:none}
 /* win-backs, tool connections */
 .stg .wb-c>div+div::before{height:20px;width:var(--cw)}.stg .wb-c>div+div::after{left:calc(50% - 4.5px);top:-11px;rotate:90deg}
-.stg .y-ib{margin:34px 0!important;padding:13px 16px 13px!important}.stg .y-ib .u-hd{padding-bottom:9px}.stg .y-ib .u-r{padding:6px 0!important}.stg .y-ib::before{height:20px!important;width:var(--cw)!important;background:var(--cx)!important}.stg .y-ib::after{height:16px!important;width:var(--cw)!important;background:var(--cx)!important}
+.stg .y-id p{min-height:56px!important}.stg .y-ib{margin:31px 0!important;padding:13px 16px 13px!important}.stg .y-ib .u-hd{padding-bottom:9px}.stg .y-ib .u-r{padding:6px 0!important}.stg .y-ib::before{height:20px!important;width:var(--cw)!important;background:var(--cx)!important}.stg .y-ib::after{height:16px!important;width:var(--cw)!important;background:var(--cx)!important}
 .stg :is(.y-ic,.y-id){position:relative}.stg .y-ic::after{content:"";position:absolute;left:16.6%;right:16.6%;top:100%;height:14px;border:solid var(--cx);border-width:0 var(--cw) var(--cw);border-radius:0 0 9px 9px}.stg .y-id::before{content:"";position:absolute;left:25%;right:25%;bottom:100%;height:18px;border:solid var(--cx);border-width:var(--cw) var(--cw) 0;border-radius:9px 9px 0 0}
 .stg .y-ib p:first-child::before,.stg .y-id p:nth-child(-n+2)::after{content:"";position:absolute;z-index:2;left:calc(50% - 4.5px);top:-11px;width:9px;height:10px;rotate:90deg;background:#e4e4e7;clip-path:polygon(0 0,100% 50%,0 100%,24% 50%)}.stg .y-id p{position:relative}
 /* follow-up: the rail runs down the icons; the message hangs off the left edge of the day it belongs to */
@@ -79,3 +80,6 @@ html body main .f-fu .fu .rl .now button::after{left:-9px;top:calc(50% + 31px + 
 html body main .f-fu .fu .fu-b{margin:14px 0 0}html body main .f-fu .fu .fu-m{height:64px;min-height:0;padding:0 14px}html body main .f-fu .fu .fu-m .ms{padding:0;font-size:14px;line-height:19px}
 html body main .f-fu .fu .fu-a{position:static;justify-content:flex-end;margin-top:10px;min-height:38px;height:38px}html body main .f-fu .fu>.z-sn{left:26px;bottom:8px}
 }
+/* the film takes the frame's corners */
+html body main .fx.fx .stg[data-video-slot].has-film{overflow:hidden!important;border-radius:22px!important}html body main .fx.fx .stg[data-video-slot].has-film video{border-radius:22px}
+@media(max-width:860px){html body main .fx.fx .stg[data-video-slot].has-film,html body main .fx.fx .stg[data-video-slot].has-film video{border-radius:20px!important}}
