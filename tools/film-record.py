@@ -1,70 +1,123 @@
-"""Records the films for the site, one exact frame at a time, from the working screens themselves.
-   python3 tools/film-record.py [--at http://localhost:8114] [--only desktop|mobile] [--scale 2] [--out site/assets/video] slot slot ...
-   Each film opens on the poster, plays once and comes back to the poster, so it loops without a seam. 60 fps, no sound.
-   Needs playwright, Pillow and ffmpeg. Then run: node tools/films.mjs"""
-import argparse, io, json, math, os, subprocess, time, base64
+"""Records the films for the site from the working screens: every picture is exact, and a camera moves over them.
+   python3 tools/film-record.py [--at http://localhost:8114] [--only desktop|mobile] [--out site/assets/video] slot slot ...
+   The screen is drawn larger than the film, one step of its own clock at a time. The camera then pushes in to what is happening (up to 1.35x), pans to
+   the next thing, and lets the rest fall slightly out of focus; the window and the glass behind it move at different speeds. It opens and closes on the
+   poster, so it loops without a cut. 60 fps, no sound. Needs playwright, opencv, numpy and ffmpeg. Then run: node tools/films.mjs"""
+import argparse, json, os, subprocess, time, base64
 from pathlib import Path
-from PIL import Image
+import cv2, numpy as np
 from playwright.sync_api import sync_playwright
 R = Path(__file__).resolve().parent.parent
-a = argparse.ArgumentParser(); a.add_argument('--at', default='http://localhost:8114'); a.add_argument('--only', default=''); a.add_argument('--scale', type=float, default=2); a.add_argument('--out', default=str(R / 'site/assets/video')); a.add_argument('--fps', type=int, default=60); a.add_argument('slots', nargs='*'); a = a.parse_args()
+a = argparse.ArgumentParser(); a.add_argument('--at', default='http://localhost:8114'); a.add_argument('--only', default=''); a.add_argument('--out', default=str(R / 'site/assets/video')); a.add_argument('--draft', action='store_true'); a.add_argument('slots', nargs='*'); a = a.parse_args()
 S = json.load(open(R / 'site/assets/video/manifest.json'))['slots']; CLOCK = (R / 'tools/film-clock.js').read_text() + (R / 'tools/film-scripts.js').read_text(); OUT = Path(a.out); OUT.mkdir(parents=True, exist_ok=True)
-HOLD, END, LO, HI = 1.0, 1.2, 8.6, 13.6
-# camera: how far in (or across, in px) the window moves by the middle of the film. Everything else is locked.
-CAM = {'hero-tour': (1.04, -10, 0), 'what-we-build': (1.03, -14, -14), 'websites-hero': (1.05, 0, -6), 'websites-phone': (1.02, 0, 0), 'website-chat': (1.03, -12, 0), 'booking-rules': (1.05, 8, 0), 'invoicing-paid': (1.02, 0, -10), 'reports-eye': (1.03, 0, 0), 'lead-vetting': (1.02, -14, 0), 'job-photos': (1.02, -16, 0), 'custom-builds-week': (1.02, -14, 0), 'quote-followup-thread': (1.02, 0, -8)}
+FPS, HOLD, END, LO, HI = 60, 1.0, 1.7, 9.0, 14.0
+SRC, DST = (1.3, 1) if a.draft else (2.6, 2)   # drawn at, and shown at
+REAL = ('hero-tour', 'sites-reel', 'websites-hero')  # these size themselves by the window, so they get a real one
 FIND = "const b=document.querySelector(`[data-video-slot=\"${s}\"]`),h=b.dataset.host&&b.querySelector(b.dataset.host)||b;"
 X264 = ['-c:v', 'libx264', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-color_range', 'tv']
-CSS = "[data-go]{visibility:hidden!important}.vs-d,.vs-p,.vs-c,#cs,[data-cinder-ask],.ofr,.of-t{display:none!important}*{caret-color:transparent!important}"
-def film(b, s, page, phone):  # a tall window keeps long frames in view; two frames size themselves by the window, so they get the real one
+CSS = "[data-go]{visibility:hidden!important}.vs-d,.vs-p,.vs-c,#cs,[data-cinder-ask],.cof-k,.ofr,.of-t{display:none!important}*{caret-color:transparent!important}.cur{transition:transform .72s cubic-bezier(.62,.02,.2,1),opacity .2s!important}"
+# what the screen is showing right now: the part its own script has just turned on
+FOCUS = """window.__focus=(b,h)=>{const H=h.getBoundingClientRect(),d=b.matches('[data-run]')?b:b.querySelector('[data-run]');let L=[],key='';
+if(d&&d.dataset.at!==undefined){const n=d.dataset.at;key='d'+n;L=[...d.querySelectorAll('[data-on],[data-to],[data-lit]')].filter(e=>e.dataset.on===n||e.dataset.on==='='+n||e.dataset.to===n||e.dataset.lit===n)}
+else if(b.dataset.reel){const v=[...b.querySelectorAll(b.dataset.reel)].filter(e=>e.classList.contains('rl-i')&&!e.classList.contains('rl-o'));key='r'+v.length;L=v.slice(-1)}
+else{const n=b.querySelector('.rl .now');if(n){key='f'+[...n.parentNode.children].indexOf(n)+(b.querySelector('.stopped')?'x':'');L=b.querySelector('.stopped')?[...b.querySelectorAll('.fu-b,.fu-h')]:[n]}}
+let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const e of L){if(getComputedStyle(e).visibility==='hidden')continue;const r=e.getBoundingClientRect();if(r.width<2)continue;x0=Math.min(x0,r.left);y0=Math.min(y0,r.top);x1=Math.max(x1,r.right);y1=Math.max(y1,r.bottom)}
+x0=Math.max(x0,H.left);y0=Math.max(y0,H.top);x1=Math.min(x1,H.right);y1=Math.min(y1,H.bottom);return x1>x0&&y1>y0?[key,[x0-H.left,y0-H.top,x1-x0,y1-y0]]:[key,null]};
+window.__rect=(e,h)=>{if(!e)return null;if(Array.isArray(e)&&typeof e[0]==='number')return e;const H=h.getBoundingClientRect(),q=[].concat(e).map(x=>x.getBoundingClientRect()),l=Math.min(...q.map(r=>r.left)),t=Math.min(...q.map(r=>r.top));return [l-H.left,t-H.top,Math.max(...q.map(r=>r.right))-l,Math.max(...q.map(r=>r.bottom))-t]};"""
+def moves(log, W, H, phone, end):  # one camera move per step, never two on top of each other
+    out, last = [(0, None, 1)], -9
+    for t, r in log:
+        t = max(t + HOLD - .12, HOLD + .25)
+        if r is None: continue
+        if t - last < 1.15 and len(out) > 1 and out[-1][1]:
+            p = out[-1][1]; x, y = min(p[0], r[0]), min(p[1], r[1]); out[-1] = (out[-1][0], [x, y, max(p[0] + p[2], r[0] + r[2]) - x, max(p[1] + p[3], r[1] + r[3]) - y], out[-1][2])
+        else: out.append((t, r, 1.14 if phone else 1.17 if W < 640 else 1.35)); last = t
+    return out + [(end, None, 1)]
+def aim(r, zmax, W, H, phone):
+    if r is None: return W / 2, H / 2, 1.0, W, H
+    z = max(1.05, min(zmax, (.96 if phone else .74) * W / r[2], .8 * H / r[3])) if zmax > 1.02 else 1; cx, cy = r[0] + r[2] / 2, r[1] + r[3] / 2
+    return cx * .86 + W / 2 * .14, cy * .86 + H / 2 * .14, z, r[2], r[3]
+def film(b, s, page, phone):
     W, H = (390, 844) if phone else (1440, 900); t0 = time.time()
-    c = b.new_context(viewport={'width': W, 'height': H if s in ('hero-tour', 'sites-reel') and not phone else H + 700}, is_mobile=phone, has_touch=phone, device_scale_factor=a.scale); g = c.new_page()
-    g.add_init_script("localStorage.setItem('cinder.offer.signed','1')"); g.add_init_script(CLOCK)
+    c = b.new_context(viewport={'width': W, 'height': H if s in REAL and not phone else H + 700}, is_mobile=phone, has_touch=phone, device_scale_factor=2); g = c.new_page()
+    g.add_init_script("localStorage.setItem('cinder.offer.signed','1')"); g.add_init_script(CLOCK); g.add_init_script(FOCUS)
     g.route('**/assets/video/manifest.json*', lambda r: r.fulfill(json={'slots': {}}))
     g.route('**/__film/*', lambda r: r.fulfill(path=str(R / 'tools/film-src' / r.request.url.split('/')[-1])))
     def dry(k):
-        return g.evaluate("([s,k])=>{" + FIND + "__film.on(k);b.querySelector('.vs-p').click();let n=0;while(b.dataset.vs==='playing'&&n<3000){__film.step(b,1000/60);n++}return n/60}", [s, k])
+        return g.evaluate("([s,k])=>{" + FIND + "__film.on(k);b.querySelector('.vs-p').click();let n=0,L=[],q='';while(b.dataset.vs==='playing'&&n<3000){__film.step(b,1000/60);n++;const f=__focus(b,h);if(f[0]!==q&&f[1]){q=f[0];L.push([n/60,f[1]])}}return [n/60,L]}", [s, k])
     def load():
-        g.goto(a.at + page + ('?' if '?' not in page else '&') + 'film=1'); g.add_style_tag(content=CSS); g.wait_for_load_state('networkidle'); g.wait_for_timeout(500)
-        r = g.evaluate("s=>{" + FIND + "h.scrollIntoView({block:'center',behavior:'instant'});}", s); g.wait_for_timeout(1300)
+        g.goto(a.at + page + '?film=1'); g.add_style_tag(content=CSS); g.wait_for_load_state('networkidle'); g.wait_for_timeout(500)
+        g.evaluate("s=>{" + FIND + "h.scrollIntoView({block:'center',behavior:'instant'});}", s); g.wait_for_timeout(1300)
         g.evaluate("""s=>{%s for(const x of document.querySelectorAll('body *')){const p=getComputedStyle(x).position;if((p==='fixed'||p==='sticky')&&!h.contains(x)&&!x.contains(h))x.style.setProperty('visibility','hidden','important')}}""" % FIND, s)
-    load(); own = g.evaluate("s=>(window.__scripts[s]||{}).T||0", s); k = 1
+    load(); own = g.evaluate("s=>(window.__scripts[s]||{}).T||0", s); k = 1; T = 0; log = []
     if not own:
-        T = dry(1); want = min(max(T, LO - HOLD - END), HI - HOLD - END)
-        if abs(want - T) > .05: k = want / T; load(); T = dry(k)
+        T, log = dry(1); want = min(max(T, LO - HOLD - END), HI - HOLD - END)
+        if abs(want - T) > .05: k = want / T; load(); T, log = dry(k)
         load()
-    q = g.evaluate("s=>{" + FIND + "const r=h.getBoundingClientRect();return {x:r.x+scrollX,y:r.y+scrollY,width:r.width,height:r.height,rad:getComputedStyle(h).borderRadius}}", s)
-    ev = lambda v: int(v * a.scale) // 2 * 2; vw, vh = ev(q['width']), ev(q['height']); name = s + ('-mobile' if phone else '')
-    x0, y0 = round(q['x'] * a.scale) / a.scale, round(q['y'] * a.scale) / a.scale
-    cdp = c.new_cdp_session(g); clip = {'x': x0, 'y': y0, 'width': vw / a.scale, 'height': vh / a.scale, 'scale': a.scale}
+    q = g.evaluate("s=>{" + FIND + "const r=h.getBoundingClientRect();return {x:r.x+scrollX,y:r.y+scrollY,w:r.width,h:r.height}}", s)
+    vw, vh = [int(v * DST) // 2 * 2 for v in (q['w'], q['h'])]; fw, fh = vw / DST, vh / DST; name = s + ('-mobile' if phone else '')
+    cdp = c.new_cdp_session(g); clip = {'x': q['x'], 'y': q['y'], 'width': fw, 'height': fh, 'scale': SRC}
     def shot(f='jpeg'):
-        return base64.b64decode(cdp.send('Page.captureScreenshot', {'format': f, **({'quality': 96} if f == 'jpeg' else {}), 'clip': clip, 'captureBeyondViewport': False, 'optimizeForSpeed': f == 'jpeg'})['data'])
-    g.evaluate("([s,k])=>{" + FIND + "__film.on(k);window.__b=b;window.__w=h!==b?h.firstElementChild:b.querySelector(':scope>.bh-f,:scope>.fw,:scope>.wd,:scope>.y-win')||b}", [s, k])
-    # the corners are cut by the frame on the page, so the film itself is square
-    g.evaluate("s=>{" + FIND + "h.style.borderRadius='0'}", s)
-    if own: g.evaluate("async([s,m])=>{window.__sc=window.__scripts[s];await __sc.init(__b,m);await new Promise(r=>__raf(r))}", [s, phone]); g.wait_for_timeout(300); g.evaluate('__sc.at(0,__b)')
-    cam = CAM.get(s); total = round((own or HOLD + T + END) * a.fps); tmp = OUT / f'.{name}.part.mp4'
-    first = Image.open(io.BytesIO(shot('png'))).convert('RGB').crop((0, 0, vw, vh)); 
-    p = subprocess.Popen(['ffmpeg', '-v', 'error', '-y', '-f', 'image2pipe', '-c:v', 'mjpeg', '-framerate', str(a.fps), '-i', '-', '-an', '-vf', f'format=gbrp,crop={vw}:{vh}:0:0,scale=out_range=tv:out_color_matrix=bt709:flags=accurate_rnd+full_chroma_int+bicubic,format=yuv420p', '-r', str(a.fps), *X264, '-preset', 'ultrafast', '-crf', '8', str(tmp)], stdin=subprocess.PIPE)
-    last = shot(); shots = 0; tail = []
+        d = cdp.send('Page.captureScreenshot', {'format': f, **({'quality': 97} if f == 'jpeg' else {}), 'clip': clip, 'captureBeyondViewport': False, 'optimizeForSpeed': f == 'jpeg'})['data']
+        return cv2.imdecode(np.frombuffer(base64.b64decode(d), np.uint8), cv2.IMREAD_COLOR)
+    g.evaluate("([s,k])=>{" + FIND + "__film.on(k);window.__b=b;window.__h=h;h.style.borderRadius='0'}", [s, k])
+    cams = moves(log, fw, fh, phone, HOLD + T - .05)
+    if own:
+        cams = g.evaluate("async([s,m])=>{window.__sc=window.__scripts[s];await __sc.init(__b,m);await new Promise(r=>__raf(r));return (__sc.cam?__sc.cam(__b,m):[]).map(x=>[x[0],__rect(x[1],__h),x[2]||1])}", [s, phone]); cams = [(0, None, 1)] + [tuple(x) for x in cams]; g.wait_for_timeout(300); g.evaluate('__sc.at(0,__b)')
+    total = round((own or HOLD + T + END) * FPS); src = shot('png'); sh, sw = src.shape[:2]
+    # the window and what is behind it, so they can move apart
+    win = None if phone else g.evaluate("()=>{const w=__h===__b&&__b.querySelector(':scope>.bh-f,:scope>.fw,:scope>.wd,:scope>.y-win');if(!w||[...__b.querySelectorAll('button,[role=tab]')].some(x=>!w.contains(x)&&!x.matches('.vs-p,.vs-c')))return null;const H=__h.getBoundingClientRect(),r=w.getBoundingClientRect();if(r.width>H.width*.985)return null;return [r.left-H.left,r.top-H.top,r.width,Math.min(r.height,H.bottom-r.top),parseFloat(getComputedStyle(w).borderRadius)||0]}")
+    if win:
+        g.evaluate("()=>{const w=__b.querySelector(':scope>.bh-f,:scope>.fw,:scope>.wd,:scope>.y-win');w.style.setProperty('visibility','hidden','important');w.dataset.hid='1';for(const e of w.querySelectorAll('*'))e.style.setProperty('visibility','hidden','important');for(const e of __b.querySelectorAll('.cur'))e.style.opacity=0}"); plate = shot('png')
+        g.evaluate("()=>{const w=__b.querySelector('[data-hid]');w.style.removeProperty('visibility');for(const e of w.querySelectorAll('*'))e.style.removeProperty('visibility');for(const e of __b.querySelectorAll('.cur'))e.style.opacity=1}"); src = shot('png')
+        x, y, w, hh, rad = [v * SRC for v in win]; alpha = np.zeros((sh, sw), np.uint8); x0, y0, x1, y1, r = round(x), round(y), round(x + w) - 1, round(y + hh) - 1, max(1, round(rad))
+        cv2.rectangle(alpha, (x0 + r, y0), (x1 - r, y1), 255, -1); cv2.rectangle(alpha, (x0, y0 + r), (x1, y1 - r), 255, -1)
+        for X in (x0 + r, x1 - r):
+            for Y in (y0 + r, y1 - r): cv2.circle(alpha, (X, Y), r, 255, -1, cv2.LINE_AA)
+        q4 = cv2.resize(alpha, None, fx=.25, fy=.25, interpolation=cv2.INTER_AREA); shade = cv2.resize(cv2.GaussianBlur(np.roll(q4, int(7 * SRC / 2), 0), (0, 0), 7 * SRC), (sw, sh)); plate = cv2.multiply(plate, cv2.cvtColor(255 - (shade * .5).astype(np.uint8), cv2.COLOR_GRAY2BGR), scale=1 / 255)
+    gy, gx = np.mgrid[0:vh // 4, 0:vw // 4].astype(np.float32) * 4
+    def view(img, cx, cy, z, flags=cv2.INTER_CUBIC):
+        hw, hh_ = fw / 2 / z, fh / 2 / z; cx, cy = min(max(cx, hw), fw - hw), min(max(cy, hh_), fh - hh_); m = DST / SRC * z
+        return cv2.warpAffine(img, np.float32([[m, 0, vw / 2 - cx * DST * z + (m - 1) / 2], [0, m, vh / 2 - cy * DST * z + (m - 1) / 2]]), (vw, vh), flags=flags, borderMode=cv2.BORDER_REPLICATE), cx, cy
+    def frame(img, st):
+        cx, cy, z, rw, rh = st; out, X, Y = view(img, cx, cy, z)
+        if win:
+            zb = 1 + (z - 1) * .45; bg, _, _ = view(plate, fw / 2 + (X - fw / 2) * .45, fh / 2 + (Y - fh / 2) * .45, zb, cv2.INTER_LINEAR); al, _, _ = view(alpha, cx, cy, z, cv2.INTER_LINEAR); f = al.astype(np.float32) / 255; out = cv2.blendLinear(out, bg, f, 1 - f)
+        d = min(1, max(0, (z - 1.07) / .2)); d = d * d * (3 - 2 * d)
+        if d > .01:  # what the camera is not looking at goes soft and a little darker
+            ox, oy = (cx - X) * z * DST + vw / 2, (cy - Y) * z * DST + vh / 2; ax, ay = max(rw * z * DST * .62, vw * .2), max(rh * z * DST * .72, vh * .26)
+            e = np.sqrt(((gx - ox) / ax) ** 2 + ((gy - oy) / ay) ** 2); m = np.clip((1.75 - e) / .75, 0, 1); m = cv2.resize((1 - d * (1 - m * m * (3 - 2 * m))).astype(np.float32), (vw, vh))
+            soft = cv2.resize(out, (vw // 4, vh // 4), interpolation=cv2.INTER_AREA); soft = cv2.resize(cv2.convertScaleAbs(cv2.GaussianBlur(soft, (0, 0), 1.15 * DST / 2), alpha=.8), (vw, vh), interpolation=cv2.INTER_CUBIC); out = cv2.blendLinear(out, soft, m, 1 - m)
+        return out
+    tmp = OUT / f'.{name}.part.mp4'
+    p = subprocess.Popen(['ffmpeg', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', f'{vw}x{vh}', '-framerate', str(FPS), '-i', '-', '-an', '-vf', 'scale=out_range=tv:out_color_matrix=bt709:flags=accurate_rnd+full_chroma_int+bicubic,format=yuv420p', *X264, '-preset', 'ultrafast', '-crf', '9', str(tmp)], stdin=subprocess.PIPE)
+    st = np.array(aim(None, 1, fw, fh, phone), float); v = np.zeros(5); w0 = 4.6; first = frame(src, st); before = src; shots = 0; prev = None; n0 = round(HOLD * FPS)
     for n in range(total):
-        if not own and n == round(HOLD * a.fps): g.evaluate("__b.querySelector('.vs-p').click()")
-        ch = g.evaluate("([z,x,y,m,t])=>{let d=__film.step(__b,m);if(t>=0){const k=__sc.at(t,__b);d=d||k!==window.__k;window.__k=k}if(z)__w.style.transform=`translate(${x}px,${y}px) scale(${z})`;return d}", [*( (lambda e: (1 + (cam[0] - 1) * e, cam[1] * e, cam[2] * e))((1 - math.cos(2 * math.pi * n / total)) / 2) if cam and not phone else (0, 0, 0)), 1000 / a.fps, n / a.fps if own else -1])
-        if n and (ch or cam and not phone): last = shot(); shots += 1
-        if n < total - 12: p.stdin.write(last)
-        else:
-            e = (n - (total - 12) + 1) / 12; o = io.BytesIO(); im = Image.open(io.BytesIO(last)).convert('RGB').crop((0, 0, vw, vh)); Image.blend(im, first, e).save(o, 'JPEG', quality=96, subsampling=0); p.stdin.write(o.getvalue())
+        t = n / FPS
+        if not own and n == n0: before = src; g.evaluate("__b.querySelector('.vs-p').click()")
+        ch = g.evaluate("([m,t])=>{let d=__film.step(__b,m);if(t>=0){const k=__sc.at(t,__b);d=d||k!==window.__k;window.__k=k}return d}", [1000 / FPS, t if own else -1])
+        if n and ch: src = shot(); shots += 1
+        tgt = [x for x in cams if x[0] <= t][-1]; goal = np.array(aim(tgt[1], tgt[2], fw, fh, phone))
+        for _ in range(4): v += ((goal - st) * w0 * w0 - 2 * w0 * v) / (FPS * 4); st = st + v / (FPS * 4)  # a heavy camera: eases in, never overshoots
+        e = (n - n0) / 30 if not own else 1
+        img = src if e >= 1 or n < n0 else cv2.addWeighted(src, e * e * (3 - 2 * e), before, 1 - e * e * (3 - 2 * e), 0)  # rewind to the start as a dissolve, not a cut
+        still = prev is not None and not ch and e >= 1 and np.abs(v).max() < .02 and n < total - 24
+        if not still: prev = frame(img, st if np.abs(goal - st).max() > .01 else goal)
+        o = prev
+        if n >= total - 24: e = (n - (total - 24) + 1) / 24; o = cv2.addWeighted(first, e, prev, 1 - e, 0)
+        p.stdin.write(cv2.cvtColor(o, cv2.COLOR_BGR2RGB).tobytes())
     p.stdin.close(); assert p.wait() == 0, name
-    # as sharp as the size allows: about 3 MB on a computer, 1.5 MB on a phone
+    # as sharp as the size allows: about 4 MB on a computer, 2 MB on a phone
     fin = OUT / f'.{name}.fin.mp4'
-    for crf in (19, 22, 25, 28, 30):
-        subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', str(tmp), '-an', *X264, '-pix_fmt', 'yuv420p', '-preset', 'slow' if crf == 19 else 'medium', '-tune', 'animation', '-crf', str(crf), '-movflags', '+faststart', str(fin)], check=True)
-        if fin.stat().st_size < (1.6e6 if phone else 3.2e6): break
-    tmp.unlink(); os.replace(fin, OUT / f'{name}.mp4'); first.save(OUT / f'{name}.webp', quality=90, method=6); c.close()
-    print(f"{name} {vw}x{vh} {total / a.fps:.1f}s k={k:.2f} shots={shots} crf={crf} {(OUT / f'{name}.mp4').stat().st_size / 1e6:.2f}MB in {time.time() - t0:.0f}s", flush=True)
+    for crf in (20, 24, 28, 31):
+        subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', str(tmp), '-an', *X264, '-pix_fmt', 'yuv420p', '-preset', 'ultrafast' if a.draft else 'medium', '-crf', str(crf), '-movflags', '+faststart', str(fin)], check=True)
+        if a.draft or fin.stat().st_size < (2.1e6 if phone else 4.2e6): break
+    tmp.unlink(); os.replace(fin, OUT / f'{name}.mp4'); cv2.imwrite(str(OUT / f'{name}.webp'), first, [cv2.IMWRITE_WEBP_QUALITY, 90]); c.close()
+    print(f"{name} {vw}x{vh} {total / FPS:.1f}s k={k:.2f} moves={len(cams) - 1} shots={shots} crf={crf} {(OUT / f'{name}.mp4').stat().st_size / 1e6:.2f}MB in {time.time() - t0:.0f}s", flush=True)
 with sync_playwright() as pw:
     b = pw.chromium.launch()
     for s in a.slots or list(S):
         for phone in (False, True):
             if a.only and a.only != ('mobile' if phone else 'desktop'): continue
             try: film(b, s, S[s]['page'], phone)
-            except Exception as e: print('FAILED', s, phone, str(e)[:300], flush=True)
+            except Exception as e: print('FAILED', s, phone, str(e)[:400], flush=True)

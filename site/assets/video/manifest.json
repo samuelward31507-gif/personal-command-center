@@ -4,6 +4,7 @@
    "page": "/",
    "w": 2160,
    "h": 1116,
+   "d": 14,
    "sound": false,
    "webm": false,
    "poster": true,
@@ -11,6 +12,7 @@
    "mobile": {
     "w": 716,
     "h": 1224,
+    "d": 14,
     "sound": false,
     "webm": false,
     "poster": true
@@ -20,6 +22,7 @@
    "page": "/",
    "w": 2240,
    "h": 1120,
+   "d": 14,
    "sound": false,
    "webm": false,
    "poster": true,
@@ -27,6 +30,7 @@
    "mobile": {
     "w": 716,
     "h": 1632,
+    "d": 14,
     "sound": false,
     "webm": false,
     "poster": true
@@ -36,6 +40,7 @@
    "page": "/",
    "w": 2240,
    "h": 960,
+   "d": 11,
    "sound": false,
    "webm": false,
    "poster": true,
@@ -43,6 +48,7 @@
    "mobile": {
     "w": 716,
     "h": 876,
+    "d": 11,
     "sound": false,
     "webm": false,
     "poster": true
@@ -52,6 +58,7 @@
    "page": "/",
    "w": 2240,
    "h": 1234,
+   "d": 14,
    "sound": false,
    "webm": false,
    "poster": true,
@@ -59,6 +66,7 @@
    "mobile": {
     "w": 716,
     "h": 1944,
+    "d": 14,
     "sound": false,
     "webm": false,
     "poster": true
@@ -68,6 +76,7 @@
    "page": "/after-hours",
    "w": 880,
    "h": 530,
+   "d": 11,
    "sound": false,
    "webm": false,
    "poster": true,
@@ -75,6 +84,7 @@
    "mobile": {
     "w": 700,
     "h": 594,
+    "d": 11,
     "sound": false,
     "webm": false,
     "poster": true
@@ -84,6 +94,7 @@
    "page": "/answering",
    "w": 2240,
    "h": 922,
+   "d": 13,
    "sound": false,
    "webm": false,
    "poster": true,
@@ -91,6 +102,7 @@
    "mobile": {
     "w": 732,
     "h": 1248,
+    "d": 12,
     "sound": false,
     "webm": false,
     "poster": true
@@ -100,6 +112,7 @@
    "page": "/answering",
    "w": 2240,
    "h": 820,
+   "d": 14,
    "sound": false,
    "webm": false,
    "poster": true,
@@ -107,6 +120,7 @@
    "mobile": {
     "w": 700,
     "h": 988,
+    "d": 14,
     "sound": false,
     "webm": false,
     "poster": true
@@ -116,6 +130,7 @@
    "page": "/booking",
    "w": 2240,
    "h": 962,
+   "d": 9,
    "sound": false,
    "webm": false,
    "poster": true,
@@ -123,6 +138,7 @@
    "mobile": {
     "w": 732,
     "h": 1388,
+    "d": 9,
     "sound": false,
     "webm": false,
     "poster": true
@@ -132,6 +148,7 @@
    "page": "/booking",
    "w": 1232,
    "h": 920,
+   "d": 9,
    "sound": false,
    "webm": false,
    "poster": true,
@@ -139,6 +156,7 @@
    "mobile": {
     "w": 700,
     "h": 786,
+    "d": 9,
     "sound": false,
     "webm": false,
     "poster": true
@@ -148,6 +166,7 @@
    "page": "/bookkeeping",
    "w": 2408,
    "h": 976,
+   "d": 10,
    "sound": false,
    "webm": false,
    "poster": true,
@@ -155,6 +174,7 @@
    "mobile": {
     "w": 780,
     "h": 960,
+    "d": 10,
     "sound": false,
     "webm": false,
     "poster": true
@@ -164,6 +184,7 @@
    "page": "/bookkeeping",
    "w": 1232,
    "h": 920,
+   "d": 10,
    "sound": false,
    "webm": false,
    "poster": true,
@@ -171,6 +192,7 @@
    "mobile": {
     "w": 700,
     "h": 1240,
+    "d": 10,
     "sound": false,
     "webm": false,
     "poster": true
@@ -180,6 +202,7 @@
    "page": "/call-review",
    "w": 2408,
    "h": 770,
+   "d": 11,
    "sound": false,
    "webm": false,
    "poster": true,
@@ -187,6 +210,7 @@
    "mobile": {
     "w": 780,
     "h": 838,
+    "d": 11,
     "sound": false,
     "webm": false,
     "poster": true
@@ -196,6 +220,7 @@
    "page": "/campaigns",
    "w": 2240,
    "h": 606,
+   "d": 11,
    "sound": false,
    "webm": false,
    "poster": true,
@@ -203,6 +228,7 @@
    "mobile": {
     "w": 700,
     "h": 1418,
+    "d": 11,
     "sound": false,
     "webm": false,
     "poster": true
@@ -212,6 +238,7 @@
    "page": "/custom-agents",
    "w": 1232,
    "h": 954,
+   "d": 11,
    "sound": false,
    "webm": false,
    "poster": true,
@@ -219,6 +246,7 @@
    "mobile": {
     "w": 700,
     "h": 1144,
+    "d": 11,
     "sound": false,
     "webm": false,
     "poster": true
@@ -228,6 +256,7 @@
    "page": "/custom-builds",
    "w": 2240,
    "h": 886,
+   "d": 10,
    "sound": false,
    "webm": false,
    "poster": true,
@@ -235,6 +264,7 @@
    "mobile": {
     "w": 700,
     "h": 2366,
+    "d": 10,
     "sound": false,
     "webm": false,
     "poster": true
@@ -244,6 +274,7 @@
    "page": "/custom-builds",
    "w": 2240,
    "h": 464,
+   "d": 9,
    "sound": false,
    "webm": false,
    "poster": true,
@@ -251,6 +282,7 @@
    "mobile": {
     "w": 700,
     "h": 760,
+    "d": 9,
     "sound": false,
     "webm": false,
     "poster": true
@@ -260,6 +292,7 @@
    "page": "/dispatch",
    "w": 2240,
    "h": 638,
+   "d": 10,
    "sound": false,
    "webm": false,
    "poster": true,
@@ -267,6 +300,7 @@
    "mobile": {
     "w": 700,
     "h": 940,
+    "d": 9,
     "sound": false,
     "webm": false,
     "poster": true
@@ -276,6 +310,7 @@
    "page": "/estimates",
    "w": 1240,
    "h": 860,
+   "d": 11,
    "sound": false,
    "webm": false,
    "poster": true,
@@ -283,6 +318,7 @@
    "mobile": {
     "w": 732,
     "h": 1220,
+    "d": 11,
     "sound": false,
     "webm": false,
     "poster": true
@@ -292,6 +328,7 @@
    "page": "/everything",
    "w": 2240,
    "h": 876,
+   "d": 13,
    "sound": false,
    "webm": false,
    "poster": true,
@@ -299,6 +336,7 @@
    "mobile": {
     "w": 732,
     "h": 1944,
+    "d": 13,
     "sound": false,
     "webm": false,
     "poster": true
@@ -308,6 +346,7 @@
    "page": "/field-notes",
    "w": 2408,
    "h": 826,
+   "d": 11,
    "sound": false,
    "webm": false,
    "poster": true,
@@ -315,6 +354,7 @@
    "mobile": {
     "w": 780,
     "h": 1412,
+    "d": 11,
     "sound": false,
     "webm": false,
     "poster": true
@@ -324,6 +364,7 @@
    "page": "/follow-up",
    "w": 2240,
    "h": 812,
+   "d": 11,
    "sound": false,
    "webm": false,
    "poster": true,
@@ -331,6 +372,7 @@
    "mobile": {
     "w": 732,
     "h": 1148,
+    "d": 11,
     "sound": false,
     "webm": false,
     "poster": true
@@ -340,6 +382,7 @@
    "page": "/follow-up",
    "w": 1232,
    "h": 920,
+   "d": 9,
    "sound": false,
    "webm": false,
    "poster": true,
@@ -347,6 +390,7 @@
    "mobile": {
     "w": 700,
     "h": 828,
+    "d": 9,
     "sound": false,
     "webm": false,
     "poster": true
@@ -356,6 +400,7 @@
    "page": "/hiring",
    "w": 2408,
    "h": 958,
+   "d": 9,
    "sound": false,
    "webm": false,
    "poster": true,
@@ -363,6 +408,7 @@
    "mobile": {
     "w": 780,
     "h": 1306,
+    "d": 9,
     "sound": false,
     "webm": false,
     "poster": true
@@ -372,6 +418,7 @@
    "page": "/integrations",
    "w": 2240,
    "h": 678,
+   "d": 10,
    "sound": false,
    "webm": false,
    "poster": true,
@@ -379,6 +426,7 @@
    "mobile": {
     "w": 700,
     "h": 1100,
+    "d": 10,
     "sound": false,
     "webm": false,
     "poster": true
@@ -388,6 +436,7 @@
    "page": "/invoicing",
    "w": 2240,
    "h": 950,
+   "d": 14,
    "sound": false,
    "webm": false,
    "poster": true,
@@ -395,6 +444,7 @@
    "mobile": {
     "w": 732,
     "h": 1310,
+    "d": 13,
     "sound": false,
     "webm": false,
     "poster": true
@@ -404,6 +454,7 @@
    "page": "/invoicing",
    "w": 2240,
    "h": 546,
+   "d": 9,
    "sound": false,
    "webm": false,
    "poster": true,
@@ -411,6 +462,7 @@
    "mobile": {
     "w": 700,
     "h": 646,
+    "d": 9,
     "sound": false,
     "webm": false,
     "poster": true
@@ -420,6 +472,7 @@
    "page": "/job-photos",
    "w": 2240,
    "h": 714,
+   "d": 11,
    "sound": false,
    "webm": false,
    "poster": true,
@@ -427,6 +480,7 @@
    "mobile": {
     "w": 732,
     "h": 1586,
+    "d": 11,
     "sound": false,
     "webm": false,
     "poster": true
@@ -436,6 +490,7 @@
    "page": "/job-updates",
    "w": 2240,
    "h": 642,
+   "d": 11,
    "sound": false,
    "webm": false,
    "poster": true,
@@ -443,6 +498,7 @@
    "mobile": {
     "w": 732,
     "h": 1294,
+    "d": 10,
     "sound": false,
     "webm": false,
     "poster": true
@@ -452,6 +508,7 @@
    "page": "/lead-vetting",
    "w": 2240,
    "h": 716,
+   "d": 14,
    "sound": false,
    "webm": false,
    "poster": true,
@@ -459,6 +516,7 @@
    "mobile": {
     "w": 700,
     "h": 1410,
+    "d": 13,
     "sound": false,
     "webm": false,
     "poster": true
@@ -468,6 +526,7 @@
    "page": "/local-search",
    "w": 916,
    "h": 982,
+   "d": 10,
    "sound": false,
    "webm": false,
    "poster": true,
@@ -475,6 +534,7 @@
    "mobile": {
     "w": 700,
     "h": 966,
+    "d": 10,
     "sound": false,
     "webm": false,
     "poster": true
@@ -484,6 +544,7 @@
    "page": "/maintenance-reminders",
    "w": 1232,
    "h": 958,
+   "d": 9,
    "sound": false,
    "webm": false,
    "poster": true,
@@ -491,6 +552,7 @@
    "mobile": {
     "w": 700,
     "h": 866,
+    "d": 9,
     "sound": false,
     "webm": false,
     "poster": true
@@ -500,6 +562,7 @@
    "page": "/phone-agent",
    "w": 1240,
    "h": 1250,
+   "d": 12,
    "sound": false,
    "webm": false,
    "poster": true,
@@ -507,6 +570,7 @@
    "mobile": {
     "w": 732,
     "h": 1384,
+    "d": 12,
     "sound": false,
     "webm": false,
     "poster": true
@@ -516,6 +580,7 @@
    "page": "/proposals",
    "w": 2240,
    "h": 834,
+   "d": 11,
    "sound": false,
    "webm": false,
    "poster": true,
@@ -523,6 +588,7 @@
    "mobile": {
     "w": 700,
     "h": 1778,
+    "d": 11,
     "sound": false,
     "webm": false,
     "poster": true
@@ -532,6 +598,7 @@
    "page": "/referrals",
    "w": 1232,
    "h": 920,
+   "d": 10,
    "sound": false,
    "webm": false,
    "poster": true,
@@ -539,6 +606,7 @@
    "mobile": {
     "w": 700,
     "h": 886,
+    "d": 10,
     "sound": false,
     "webm": false,
     "poster": true
@@ -548,6 +616,7 @@
    "page": "/reminders",
    "w": 2240,
    "h": 474,
+   "d": 12,
    "sound": false,
    "webm": false,
    "poster": true,
@@ -555,6 +624,7 @@
    "mobile": {
     "w": 700,
     "h": 926,
+    "d": 11,
     "sound": false,
     "webm": false,
     "poster": true
@@ -564,6 +634,7 @@
    "page": "/reports",
    "w": 1142,
    "h": 1078,
+   "d": 9,
    "sound": false,
    "webm": false,
    "poster": true,
@@ -571,6 +642,7 @@
    "mobile": {
     "w": 732,
     "h": 1084,
+    "d": 9,
     "sound": false,
     "webm": false,
     "poster": true
@@ -580,6 +652,7 @@
    "page": "/reports",
    "w": 1232,
    "h": 920,
+   "d": 13,
    "sound": false,
    "webm": false,
    "poster": true,
@@ -587,6 +660,7 @@
    "mobile": {
     "w": 700,
     "h": 758,
+    "d": 13,
     "sound": false,
     "webm": false,
     "poster": true
@@ -596,6 +670,7 @@
    "page": "/review-replies",
    "w": 2408,
    "h": 836,
+   "d": 13,
    "sound": false,
    "webm": false,
    "poster": true,
@@ -603,6 +678,7 @@
    "mobile": {
     "w": 780,
     "h": 1710,
+    "d": 13,
     "sound": false,
     "webm": false,
     "poster": true
@@ -612,6 +688,7 @@
    "page": "/reviews",
    "w": 872,
    "h": 1006,
+   "d": 9,
    "sound": false,
    "webm": false,
    "poster": true,
@@ -619,6 +696,7 @@
    "mobile": {
     "w": 732,
     "h": 968,
+    "d": 9,
     "sound": false,
     "webm": false,
     "poster": true
@@ -628,6 +706,7 @@
    "page": "/reviews",
    "w": 998,
    "h": 560,
+   "d": 9,
    "sound": false,
    "webm": false,
    "poster": true,
@@ -635,6 +714,7 @@
    "mobile": {
     "w": 636,
     "h": 560,
+    "d": 9,
     "sound": false,
     "webm": false,
     "poster": true
@@ -644,6 +724,7 @@
    "page": "/sites",
    "w": 1260,
    "h": 1386,
+   "d": 14,
    "sound": false,
    "webm": false,
    "poster": true,
@@ -651,6 +732,7 @@
    "mobile": {
     "w": 716,
     "h": 1058,
+    "d": 14,
     "sound": false,
     "webm": false,
     "poster": true
@@ -660,6 +742,7 @@
    "page": "/social-messages",
    "w": 2408,
    "h": 1022,
+   "d": 11,
    "sound": false,
    "webm": false,
    "poster": true,
@@ -667,6 +750,7 @@
    "mobile": {
     "w": 780,
     "h": 1820,
+    "d": 11,
     "sound": false,
     "webm": false,
     "poster": true
@@ -676,6 +760,7 @@
    "page": "/team-assistant",
    "w": 910,
    "h": 1088,
+   "d": 10,
    "sound": false,
    "webm": false,
    "poster": true,
@@ -683,6 +768,7 @@
    "mobile": {
     "w": 700,
     "h": 736,
+    "d": 10,
     "sound": false,
     "webm": false,
     "poster": true
@@ -692,6 +778,7 @@
    "page": "/website-chat",
    "w": 2408,
    "h": 1086,
+   "d": 11,
    "sound": false,
    "webm": false,
    "poster": true,
@@ -699,6 +786,7 @@
    "mobile": {
     "w": 780,
     "h": 1132,
+    "d": 11,
     "sound": false,
     "webm": false,
     "poster": true
@@ -708,6 +796,7 @@
    "page": "/websites",
    "w": 2240,
    "h": 1286,
+   "d": 13,
    "sound": false,
    "webm": false,
    "poster": true,
@@ -715,6 +804,7 @@
    "mobile": {
     "w": 732,
     "h": 1516,
+    "d": 13,
     "sound": false,
     "webm": false,
     "poster": true
@@ -724,6 +814,7 @@
    "page": "/websites",
    "w": 1232,
    "h": 940,
+   "d": 11,
    "sound": false,
    "webm": false,
    "poster": true,
@@ -731,6 +822,7 @@
    "mobile": {
     "w": 700,
     "h": 980,
+    "d": 11,
     "sound": false,
     "webm": false,
     "poster": true
@@ -740,6 +832,7 @@
    "page": "/win-backs",
    "w": 2240,
    "h": 832,
+   "d": 12,
    "sound": false,
    "webm": false,
    "poster": true,
@@ -747,6 +840,7 @@
    "mobile": {
     "w": 700,
     "h": 856,
+    "d": 11,
     "sound": false,
     "webm": false,
     "poster": true

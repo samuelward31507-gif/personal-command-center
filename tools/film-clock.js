@@ -6,7 +6,7 @@
   window.clearTimeout = i => { Q.delete(i); R.ct.call(window, i); }; window.setInterval = (f, d = 0, ...a) => { if (!on) return R.si.call(window, f, d, ...a); Q.set(++id, { at: t + Math.max(1, +d || 1) * K, f, a, ev: Math.max(1, +d || 1) * K }); return id; }; window.clearInterval = i => { Q.delete(i); R.ci.call(window, i); };
   window.requestAnimationFrame = f => { if (!on) return R.raf.call(window, f); F.set(++id, f); return id; }; window.cancelAnimationFrame = i => { F.delete(i); R.caf.call(window, i); };
   performance.now = () => on ? base + t : R.now(); Date.now = () => on ? dbase + t : R.date();
-  const anims = box => { let live = 0; for (const a of box.getAnimations({ subtree: true })) { if (!A.has(a)) { A.set(a, t - (a.__s ? 0 : Math.max(0, +a.currentTime || 0))); a.pause(); } const e = a.effect.getComputedTiming(), c = t - A.get(a); if (c >= e.endTime) { a.finish(); A.delete(a); live++; } else { a.currentTime = c; if (!(e.delay > c && e.fill === 'none')) live++; } } return live; };
+  const anims = box => { let live = 0; for (const a of box.getAnimations({ subtree: true })) { if (!A.has(a)) { if (a.playState === 'finished') continue; A.set(a, t - (a.__s ? 0 : Math.max(0, +a.currentTime || 0))); a.pause(); } const e = a.effect.getComputedTiming(), c = t - A.get(a); if (c >= e.endTime) { a.finish(); A.delete(a); live++; } else { a.currentTime = c; if (!(e.delay > c && e.fill === 'none')) live++; } } return live; };
   window.__raf = f => R.raf.call(window, f);
   const kids = box => [...box.querySelectorAll('iframe')].map(f => { try { return f.contentWindow.__film && [f.contentWindow.__film, f.contentDocument.documentElement]; } catch (e) { return null; } }).filter(Boolean);
   window.__film = {

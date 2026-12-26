@@ -1,6 +1,6 @@
 // One drawing per page, each with its own shape (tools/check-patterns.js fails on two alike). Shapes come from the film shot list, section 7.
 // n(id, x %, w %, y px, icon, tag, title, line, class, height px)
-module.exports = (PG, { graph, head }) => {
+module.exports = (PG, { graph, head, icon }) => {
 const n = (id, x, w, y, i, k, t, s = '', c = '', h) => ({ id, x, w, y, i, k, t, s, c, ...(h ? { h } : {}) });
 const lb = (x, y, t) => `<em class="z-lb" style="left:${x}%;top:${y}px">${t}</em>`;
 const D = {
@@ -27,10 +27,27 @@ const D = {
 'integrations': ['three', 420, [n('a', 0, 20, 70, 'globe', 'From', 'Website form', '', '', 88), n('b', 0, 20, 210, 'phone', 'From', 'Phone and text', '', '', 88), n('c', 0, 20, 350, 'heart', 'From', 'Instagram', '', '', 88), n('r', 34, 25, 210, 'user', 'Written once', 'One record', 'Nina B., trial class', 'z-hi z-rec', 132), ...[['cal', 'Calendar'], ['card', 'Your books'], ['mail', 'Email list'], ['bell', 'Reminders']].map((x, i) => n('t' + i, 73, 22, 54 + i * 104, x[0], 'Updated', x[1], '', 'z-sm', 78))], [['a', 'r'], ['b', 'r'], ['c', 'r'], ...[0, 1, 2, 3].map(i => ['r', 't' + i])], { lines: '<path class="ln" d="M962 16h14q10 0 10 10v368q0 10-10 10h-14"/>', html: '<em class="z-lb z-vt" style="left:99.6%;top:210px">Your tools</em>' }],
 };
 // heroes that open with the drawing
+const row = (a, b) => `<p class="u-r"><span>${a}</span><b>${b}</b></p>`, chip = (l, on) => `<p class="u-c">${l.map((x, i) => `<span${i === on ? ' class="on"' : ''}>${x}</span>`).join('')}</p>`, who = (l, a, b) => `<p class="u-w"><i>${l}</i><b>${a}</b><span>${b}</span></p>`, tk = x => `<p class="u-t">${icon('check')}${x}</p>`;
 PG.__draw = {
-  referrals: graph('rf', 230, [n('a', 0, 25, 70, 'heart', 'Asked once', 'Happy customer', 'After a five-star review', 'z-hi'), n('b', 37.5, 25, 70, 'link', 'They share', 'Referral link', 'With their name on it'), n('c', 75, 25, 70, 'user', 'Arrives warm', 'New enquiry', 'You know who sent them')], [['a', 'b'], ['b', 'c'], ['c', 'a', 'under']], { html: lb(50, 168, 'Thank-you, the same day') }),
-  'maintenance-reminders': graph('mr', 330, [n('a', 0, 17, 80, 'check', 'Start', 'Last visit', 'The next date is set'), n('b', 39, 15, 80, 'time', 'It gets close', 'Due window', 'Two weeks out'), n('c', 60, 17, 80, 'send', 'They get', 'A reminder', 'With open times', 'z-hi'), n('d', 83, 17, 80, 'cal', 'One tap', 'Rebooked', 'And it starts again'), n('e', 60, 17, 262, 'moon', 'Or', 'No reply', 'People get busy'), n('f', 83, 17, 262, 'bell', 'Then', 'One more', 'Never a third')], [['a', 'b', ' dot'], ['b', 'c'], ['c', 'd'], ['c', 'e', 'down'], ['e', 'f']], { html: lb(28, 80, 'Six months') }),
-  'custom-agents': graph('ag', 486, [n('a', 33, 34, 50, 'mail', 'When', 'An order comes in', 'Email, text or voicemail', '', 92), n('b', 33, 34, 178, 'list', 'It knows', 'Your rules', 'Prices, stock and who gets terms', 'z-hi', 92), n('c', 33, 34, 308, 'user', 'Over $1,000', 'You say yes or no', '', 'z-hx', 96), n('d', 33, 34, 438, 'check', 'Then', 'Done, and written down', 'Order up, delivery booked', '', 92), n('e', 78, 22, 308, 'stop', 'If not', 'You say no', 'It learns the rule', 'z-sd', 92)], [['a', 'b', 'down'], ['b', 'c', 'down'], ['c', 'd', 'down'], ['c', 'e'], ['e', 'b', 'ret2 dot']]),
+  referrals: graph('rf', 312, [
+    { id: 'a', x: 0, w: 28.5, y: 116, h: 232, c: 'z-u z-hi', i: 'heart', k: 'Asked once', t: 'A happy customer', ui: `<p class="u-st">${'<i>&#9733;</i>'.repeat(5)}</p><p class="u-q">&ldquo;Two years of piano lessons, and she still can&rsquo;t wait for Tuesdays.&rdquo;</p>` + who('S', 'Sarah K.', 'Reviewed on Sunday') },
+    { id: 'b', x: 35.75, w: 28.5, y: 116, h: 232, c: 'z-u', i: 'link', k: 'Sent by text', t: 'Her own link', ui: `<p class="ms z-me">So glad, Sarah! If a friend is looking for a teacher, this is yours to share.</p><p class="u-ln">${icon('link')}yourstudio.com/sarah</p>` },
+    { id: 'c', x: 71.5, w: 28.5, y: 116, h: 232, c: 'z-u', i: 'user', k: 'Arrives warm', t: 'New inquiry', ui: who('T', 'Tom R.', 'Sent by Sarah') + `<p class="ms">Sarah says you&rsquo;re great with shy kids.</p>` + tk('Reply sent, two times offered') }],
+    [['a', 'b'], ['b', 'c'], ['c', 'a', 'under']], { html: `<em class="z-lb z-lbi" style="left:50%;top:276px">${icon('heart')}Thank-you note to Sarah, the same day</em>` }),
+  'maintenance-reminders': graph('mr', 404, [
+    { id: 'a', x: 0, w: 21, y: 106, h: 212, c: 'z-u', i: 'check', k: 'Start', t: 'Last visit', ui: row('Omar H.', 'Check-up') + row('When', 'Sep 4') + tk('Next date set') },
+    { id: 'b', x: 27, w: 19, y: 106, h: 212, c: 'z-u', i: 'time', k: 'Six months', t: 'It gets close', ui: `<p class="u-mo">${['S', 'O', 'N', 'D', 'J', 'F', 'M'].map((m, i) => `<span class="${i < 5 ? 'p' : i === 5 ? 'n' : ''}"><i></i>${m}</span>`).join('')}</p><p class="u-q">Two weeks out, it starts.</p>` },
+    { id: 'c', x: 52, w: 22, y: 106, h: 212, c: 'z-u z-hi', i: 'send', k: 'They get', t: 'A reminder', ui: `<p class="ms z-me">Hi Omar, you&rsquo;re due for a check-up. Any of these work?</p>` + chip(['Wed 9:00', 'Thu 2:30'], 0) },
+    { id: 'd', x: 80, w: 20, y: 106, h: 212, c: 'z-u', i: 'cal', k: 'One tap', t: 'Rebooked', ui: `<p class="u-ev"><time>Wed<b>4</b></time><span><b>9:00 AM</b>Omar H.</span></p>` + tk('On your calendar') + tk('Reminders stop') },
+    { id: 'e', x: 52, w: 22, y: 338, h: 128, c: 'z-u', i: 'moon', k: 'Or', t: 'No reply', ui: `<p class="u-q">People get busy. It waits four days.</p>` },
+    { id: 'f', x: 80, w: 20, y: 338, h: 128, c: 'z-u', i: 'bell', k: 'Then', t: 'One more', ui: `<p class="u-q">Never a third.</p>` }],
+    [['a', 'b', ' dot'], ['b', 'c'], ['c', 'd'], ['c', 'e', 'down'], ['e', 'f']], { html: '<p class="z-cap">Every kind of visit runs on its own clock. <span>You set it once.</span></p>' }),
+  'custom-agents': graph('ag', 384, [
+    { id: 'a', x: 0, w: 26, y: 192, h: 296, c: 'z-u', i: 'mail', k: 'When', t: 'An order comes in', ui: who('J', 'Juniper Cafe', 'Email, 7:42 AM') + `<p class="u-q">&ldquo;Same as last time, but can we get twelve bags of the house blend? Thursday if you can.&rdquo;</p>` + chip(['Email', 'Text', 'Voicemail'], 0) },
+    { id: 'b', x: 34.5, w: 29, y: 192, h: 348, c: 'z-u z-hi', i: 'bolt', k: 'The agent', t: 'Follows your rules', ui: row('House blend', '12 bags') + row('Price', 'Their wholesale sheet') + row('In stock', 'Yes') + row('Deliver', 'Thursday') + row('Terms', 'On file') + `<p class="u-ask">${icon('eye')}Over $1,000, or a new account?</p>` },
+    { id: 'c', x: 72, w: 28, y: 92, h: 176, c: 'z-u', i: 'user', k: 'If so', t: 'It asks you', ui: `<p class="u-q">&ldquo;Big one from Juniper. Okay to send?&rdquo;</p>` + chip(['Yes, send it', 'Not this one'], 0) },
+    { id: 'd', x: 72, w: 28, y: 296, h: 168, c: 'z-u', i: 'check', k: 'If not', t: 'It just does it', ui: tk('Order written up') + tk('Delivery booked, Thursday') + tk('Every step written down') }],
+    [['a', 'b'], ['b', 'c'], ['b', 'd'], ['c', 'd', 'down']], { html: lb(86, 196, 'You say yes') }),
 };
 const swap = (s, k, g) => { let hit = 0, src = PG[s][k], i = src.indexOf('<div class="dots"><div class="z-gr'); if (i < 0) throw Error('no drawing to replace: ' + s); const j = src.indexOf('</div></div>', src.lastIndexOf('class="z-nd')); PG[s][k] = src.slice(0, i) + g + '</div>'; };
 for (const [s, [k, h, nodes, links, more]] of Object.entries(D)) swap(s, k, graph(s.replace(/-/g, ''), h, nodes, links, more));
