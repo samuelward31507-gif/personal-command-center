@@ -40,21 +40,23 @@
 
   function stage(box, film) {
     var host = box.dataset.host && box.querySelector(box.dataset.host) || box, name = box.dataset.videoSlot, label = box.dataset.videoLabel || "Example business, sample data", state = "idle", v = null, cut = film && (PHONE ? film.mobile : film);
-    if (cut && cut.w && cut.h) {
+    // a film made for a wide frame keeps its words readable: in a much narrower one, or a tile of another shape, the working screen plays instead
+    if (cut && cut.w && cut.h && host.clientWidth >= cut.w / 2 * .72 && (host === box || Math.abs(host.clientWidth * cut.h / host.clientHeight / cut.w - 1) < .08)) {
       var base = DIR + name + (PHONE ? "-mobile" : ""), q = film.v ? "?v=" + film.v : "";
-      v = document.createElement("video"); v.playsInline = true; v.setAttribute("playsinline", ""); v.muted = !cut.sound; v.preload = "none"; v.width = cut.w; v.height = cut.h; v.setAttribute("aria-label", label); v.tabIndex = -1;
+      v = document.createElement("video"); v.playsInline = true; v.setAttribute("playsinline", ""); v.muted = true; v.loop = true; v.preload = "none"; v.width = cut.w; v.height = cut.h; v.setAttribute("aria-label", label); v.tabIndex = -1;
       (cut.webm ? ["webm", "mp4"] : ["mp4"]).forEach(function (t) { var e = document.createElement("source"); e.src = base + "." + t + q; e.type = "video/" + t; v.appendChild(e); });
       [].forEach.call(host.children, function (c) { c.hidden = true; c.inert = true; [].forEach.call(c.querySelectorAll("iframe"), function (f) { f.remove(); }); });
       host.style.setProperty("--film", cut.w + "/" + cut.h); host.classList.add("has-film"); box.removeAttribute("role"); host.appendChild(v);
       new IntersectionObserver(function (e, o) { if (!e[e.length - 1].isIntersecting) return; o.disconnect(); if (cut.poster) v.poster = base + ".webp" + q; else v.preload = "metadata"; }, { rootMargin: (PHONE ? 300 : 600) + "px 0px" }).observe(box);
-      v.addEventListener("ended", function () { set("ended"); }); v.addEventListener("error", function () { set("idle"); }, true);
+      v.addEventListener("error", function () { set("idle"); }, true);
     } else if (!box.__vsReady && !(box.dataset.reel && reel(box))) return;
     var big = button("vs-p", "play", "Play: " + label), small = button("vs-c", "pause", "Pause"), dim = document.createElement("span"); dim.className = "vs-d"; dim.setAttribute("aria-hidden", "true");
     host.classList.add("vs"); if (getComputedStyle(host).position === "static") host.style.position = "relative"; host.append(dim, big, small);
+    if (v) { var rep = button("vs-c vs-r", "again", "Start again"); host.appendChild(rep); rep.addEventListener("click", function (e) { e.stopPropagation(); v.currentTime = 0; play(); }); }
     var win = v || host === box && box.querySelector(":scope>.bh-f,:scope>.fw,:scope>.wd,:scope>.y-win"); if (win) win.classList.add("vs-in");
     function set(s) { state = s; if (s !== "playing") window.cinderFilm.cut(box); box.dataset.vs = host.dataset.vs = s; small.innerHTML = s === "ended" ? I.again : I.pause; small.setAttribute("aria-label", s === "ended" ? "Play again" : "Pause"); big.tabIndex = s === "idle" || s === "paused" ? 0 : -1; }
     function play() {
-      stages.forEach(function (o) { if (o !== me) o.pause(); }); var fresh = state !== "paused", had = document.activeElement === big; set("playing"); if (had) small.focus({ preventScroll: true });
+      stages.forEach(function (o) { if (o !== me) o.pause(); }); var fresh = state !== "paused" && state !== "playing", had = document.activeElement === big; set("playing"); if (had) small.focus({ preventScroll: true });
       if (v) { if (fresh) v.currentTime = 0; var p = v.play(); if (p) p.catch(function () { set("paused"); }); } else say(box, "vs:play", { fresh: fresh });
     }
     function pause() { if (state !== "playing") return; set("paused"); if (v) v.pause(); else say(box, "vs:pause"); }

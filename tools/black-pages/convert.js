@@ -174,7 +174,7 @@ function page(f) {
   head = head.replace(/<html([^>]*)>/, '<html lang="en">');
   head = PATCH.head(head, ctx).replace(/\/assets\/favicon\.svg/g, '/icon/favicon.svg?v=2').replace('/favicon.ico"', '/favicon.ico?v=2"').replace('/icon/apple-touch-icon.png"', '/icon/apple-touch-icon.png?v=2"').replace(/\/og\.jpg"/g, '/og.jpg?v=2"');
   main = PATCH.logo(main); scripts = scripts.map(PATCH.logo);
-  const out = `${head}<body>${shell(url)}${main}${FOOT}${scripts.map(s => PATCH.script(s, recolor)).join('')}<script src="/assets/black.js?v=34" defer></script><script src="/assets/cinder-ask.js?v=2" defer></script>${/data-video-slot/.test(main) ? '<script src="/assets/media-stage.js?v=5" defer></script>' : ''}${/class="fx /.test(main) ? `<script src="/assets/build.js${V}" defer></script>` : ""}<script src="/t.js" defer></script><script src="/assets/cinder-offer.js?v=17" defer></script></body></html>\n`;
+  const out = `${head}<body>${shell(url)}${main}${FOOT}${scripts.map(s => PATCH.script(s, recolor)).join('')}<script src="/assets/black.js?v=35" defer></script><script src="/assets/cinder-ask.js?v=2" defer></script>${/data-video-slot/.test(main) ? '<script src="/assets/media-stage.js?v=5" defer></script>' : ''}${/class="fx /.test(main) ? `<script src="/assets/build.js${V}" defer></script>` : ""}<script src="/t.js" defer></script><script src="/assets/cinder-offer.js?v=17" defer></script></body></html>\n`;
   fs.writeFileSync(`${SITE}/${f}`, PATCH.say(out)); return [name, size, out.length];
 }
 const list = execSync(`git -C ${ROOT} ls-tree -r --name-only ${REF} site`).toString().split('\n').map(x => x.slice(5)).filter(x => /^(sites\/)?[a-z0-9-]+\.html$/.test(x) && !/^(index|patterns)\.html$/.test(x));

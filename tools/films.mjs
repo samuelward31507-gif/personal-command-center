@@ -14,6 +14,5 @@ for (const f of [...files].sort()) {
   const h = createHash("md5").update(readFileSync(DIR + "/" + f)).digest("hex"); if (seen[h]) stop(`${n} and ${seen[h]} are the same film.`); seen[h] = n; Object.assign(slots[n], cut(n), { v: Math.round(statSync(DIR + "/" + f).mtimeMs / 1000).toString(36) });
   if (files.has(n + "-mobile.mp4")) slots[n].mobile = cut(n + "-mobile"); else console.log(n + ": no " + n + "-mobile.mp4, so phones keep the working screen");
   if (files.has(n + "-watch.mp4")) slots[n].watch = probe(n + "-watch.mp4").d;
-  if (slots[n].w <= slots[n].h) console.log(n + ": this one is portrait. The desktop film should be wide."); if (!slots[n].poster) console.log(n + ": no " + n + ".webp still");
 }
 writeFileSync(DIR + "/manifest.json", JSON.stringify({ slots }, null, 1) + "\n"); console.log(Object.keys(slots).length + " frames named, " + Object.values(slots).filter(s => s.w).length + " with a film file");

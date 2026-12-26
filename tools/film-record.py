@@ -14,10 +14,10 @@ HOLD, END, LO, HI = 1.0, 1.2, 8.6, 13.6
 CAM = {'hero-tour': (1.04, -10, 0), 'what-we-build': (1.03, -14, -14), 'websites-hero': (1.05, 0, -6), 'websites-phone': (1.02, 0, 0), 'website-chat': (1.03, -12, 0), 'booking-rules': (1.05, 8, 0), 'invoicing-paid': (1.02, 0, -10), 'reports-eye': (1.03, 0, 0), 'lead-vetting': (1.02, -14, 0), 'job-photos': (1.02, -16, 0), 'custom-builds-week': (1.02, -14, 0), 'quote-followup-thread': (1.02, 0, -8)}
 FIND = "const b=document.querySelector(`[data-video-slot=\"${s}\"]`),h=b.dataset.host&&b.querySelector(b.dataset.host)||b;"
 X264 = ['-c:v', 'libx264', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-color_range', 'tv']
-CSS = ".vs-d,.vs-p,.vs-c,#cs,[data-cinder-ask],.ofr,.of-t{display:none!important}*{caret-color:transparent!important}"
-def film(b, s, page, phone):
+CSS = "[data-go]{visibility:hidden!important}.vs-d,.vs-p,.vs-c,#cs,[data-cinder-ask],.ofr,.of-t{display:none!important}*{caret-color:transparent!important}"
+def film(b, s, page, phone):  # a tall window keeps long frames in view; two frames size themselves by the window, so they get the real one
     W, H = (390, 844) if phone else (1440, 900); t0 = time.time()
-    c = b.new_context(viewport={'width': W, 'height': H + 700}, is_mobile=phone, has_touch=phone, device_scale_factor=a.scale); g = c.new_page()
+    c = b.new_context(viewport={'width': W, 'height': H if s in ('hero-tour', 'sites-reel') and not phone else H + 700}, is_mobile=phone, has_touch=phone, device_scale_factor=a.scale); g = c.new_page()
     g.add_init_script("localStorage.setItem('cinder.offer.signed','1')"); g.add_init_script(CLOCK)
     g.route('**/assets/video/manifest.json*', lambda r: r.fulfill(json={'slots': {}}))
     g.route('**/__film/*', lambda r: r.fulfill(path=str(R / 'tools/film-src' / r.request.url.split('/')[-1])))

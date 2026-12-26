@@ -1,145 +1,756 @@
 {
  "slots": {
   "hero-tour": {
-   "page": "/"
+   "page": "/",
+   "w": 2160,
+   "h": 1116,
+   "sound": false,
+   "webm": false,
+   "poster": true,
+   "v": "tqngzq",
+   "mobile": {
+    "w": 716,
+    "h": 1224,
+    "sound": false,
+    "webm": false,
+    "poster": true
+   }
   },
   "missed-call": {
-   "page": "/"
+   "page": "/",
+   "w": 2240,
+   "h": 1120,
+   "sound": false,
+   "webm": false,
+   "poster": true,
+   "v": "tqnd9c",
+   "mobile": {
+    "w": 716,
+    "h": 1632,
+    "sound": false,
+    "webm": false,
+    "poster": true
+   }
   },
   "job-board": {
-   "page": "/"
+   "page": "/",
+   "w": 2240,
+   "h": 960,
+   "sound": false,
+   "webm": false,
+   "poster": true,
+   "v": "tqndd3",
+   "mobile": {
+    "w": 716,
+    "h": 876,
+    "sound": false,
+    "webm": false,
+    "poster": true
+   }
   },
   "what-we-build": {
-   "page": "/"
+   "page": "/",
+   "w": 2240,
+   "h": 1234,
+   "sound": false,
+   "webm": false,
+   "poster": true,
+   "v": "tqng2j",
+   "mobile": {
+    "w": 716,
+    "h": 1944,
+    "sound": false,
+    "webm": false,
+    "poster": true
+   }
   },
   "after-hours": {
-   "page": "/after-hours"
+   "page": "/after-hours",
+   "w": 880,
+   "h": 530,
+   "sound": false,
+   "webm": false,
+   "poster": true,
+   "v": "tqne7o",
+   "mobile": {
+    "w": 700,
+    "h": 594,
+    "sound": false,
+    "webm": false,
+    "poster": true
+   }
   },
   "answering": {
-   "page": "/answering"
+   "page": "/answering",
+   "w": 2240,
+   "h": 922,
+   "sound": false,
+   "webm": false,
+   "poster": true,
+   "v": "tqnecj",
+   "mobile": {
+    "w": 732,
+    "h": 1248,
+    "sound": false,
+    "webm": false,
+    "poster": true
+   }
   },
   "answering-flow": {
-   "page": "/answering"
+   "page": "/answering",
+   "w": 2240,
+   "h": 820,
+   "sound": false,
+   "webm": false,
+   "poster": true,
+   "v": "tqnee5",
+   "mobile": {
+    "w": 700,
+    "h": 988,
+    "sound": false,
+    "webm": false,
+    "poster": true
+   }
   },
   "booking": {
-   "page": "/booking"
+   "page": "/booking",
+   "w": 2240,
+   "h": 962,
+   "sound": false,
+   "webm": false,
+   "poster": true,
+   "v": "tqnei7",
+   "mobile": {
+    "w": 732,
+    "h": 1388,
+    "sound": false,
+    "webm": false,
+    "poster": true
+   }
   },
   "booking-rules": {
-   "page": "/booking"
+   "page": "/booking",
+   "w": 1232,
+   "h": 920,
+   "sound": false,
+   "webm": false,
+   "poster": true,
+   "v": "tqneha",
+   "mobile": {
+    "w": 700,
+    "h": 786,
+    "sound": false,
+    "webm": false,
+    "poster": true
+   }
   },
   "bookkeeping": {
-   "page": "/bookkeeping"
+   "page": "/bookkeeping",
+   "w": 2408,
+   "h": 976,
+   "sound": false,
+   "webm": false,
+   "poster": true,
+   "v": "tqneld",
+   "mobile": {
+    "w": 780,
+    "h": 960,
+    "sound": false,
+    "webm": false,
+    "poster": true
+   }
   },
   "bookkeeping-receipt": {
-   "page": "/bookkeeping"
+   "page": "/bookkeeping",
+   "w": 1232,
+   "h": 920,
+   "sound": false,
+   "webm": false,
+   "poster": true,
+   "v": "tqneis",
+   "mobile": {
+    "w": 700,
+    "h": 1240,
+    "sound": false,
+    "webm": false,
+    "poster": true
+   }
   },
   "call-review": {
-   "page": "/call-review"
+   "page": "/call-review",
+   "w": 2408,
+   "h": 770,
+   "sound": false,
+   "webm": false,
+   "poster": true,
+   "v": "tqnenc",
+   "mobile": {
+    "w": 780,
+    "h": 838,
+    "sound": false,
+    "webm": false,
+    "poster": true
+   }
   },
   "campaigns": {
-   "page": "/campaigns"
+   "page": "/campaigns",
+   "w": 2240,
+   "h": 606,
+   "sound": false,
+   "webm": false,
+   "poster": true,
+   "v": "tqnekf",
+   "mobile": {
+    "w": 700,
+    "h": 1418,
+    "sound": false,
+    "webm": false,
+    "poster": true
+   }
   },
   "custom-agents": {
-   "page": "/custom-agents"
+   "page": "/custom-agents",
+   "w": 1232,
+   "h": 954,
+   "sound": false,
+   "webm": false,
+   "poster": true,
+   "v": "tqneop",
+   "mobile": {
+    "w": 700,
+    "h": 1144,
+    "sound": false,
+    "webm": false,
+    "poster": true
+   }
   },
   "custom-builds-scope": {
-   "page": "/custom-builds"
+   "page": "/custom-builds",
+   "w": 2240,
+   "h": 886,
+   "sound": false,
+   "webm": false,
+   "poster": true,
+   "v": "tqneml",
+   "mobile": {
+    "w": 700,
+    "h": 2366,
+    "sound": false,
+    "webm": false,
+    "poster": true
+   }
   },
   "custom-builds-week": {
-   "page": "/custom-builds"
+   "page": "/custom-builds",
+   "w": 2240,
+   "h": 464,
+   "sound": false,
+   "webm": false,
+   "poster": true,
+   "v": "tqnera",
+   "mobile": {
+    "w": 700,
+    "h": 760,
+    "sound": false,
+    "webm": false,
+    "poster": true
+   }
   },
   "dispatch": {
-   "page": "/dispatch"
+   "page": "/dispatch",
+   "w": 2240,
+   "h": 638,
+   "sound": false,
+   "webm": false,
+   "poster": true,
+   "v": "tqnfv1",
+   "mobile": {
+    "w": 700,
+    "h": 940,
+    "sound": false,
+    "webm": false,
+    "poster": true
+   }
   },
   "estimates": {
-   "page": "/estimates"
+   "page": "/estimates",
+   "w": 1240,
+   "h": 860,
+   "sound": false,
+   "webm": false,
+   "poster": true,
+   "v": "tqnesu",
+   "mobile": {
+    "w": 732,
+    "h": 1220,
+    "sound": false,
+    "webm": false,
+    "poster": true
+   }
   },
   "everything-hero": {
-   "page": "/everything"
+   "page": "/everything",
+   "w": 2240,
+   "h": 876,
+   "sound": false,
+   "webm": false,
+   "poster": true,
+   "v": "tqne3p",
+   "mobile": {
+    "w": 732,
+    "h": 1944,
+    "sound": false,
+    "webm": false,
+    "poster": true
+   }
   },
   "field-notes": {
-   "page": "/field-notes"
+   "page": "/field-notes",
+   "w": 2408,
+   "h": 826,
+   "sound": false,
+   "webm": false,
+   "poster": true,
+   "v": "tqneqf",
+   "mobile": {
+    "w": 780,
+    "h": 1412,
+    "sound": false,
+    "webm": false,
+    "poster": true
+   }
   },
   "quote-followup": {
-   "page": "/follow-up"
+   "page": "/follow-up",
+   "w": 2240,
+   "h": 812,
+   "sound": false,
+   "webm": false,
+   "poster": true,
+   "v": "tqnhns",
+   "mobile": {
+    "w": 732,
+    "h": 1148,
+    "sound": false,
+    "webm": false,
+    "poster": true
+   }
   },
   "quote-followup-thread": {
-   "page": "/follow-up"
+   "page": "/follow-up",
+   "w": 1232,
+   "h": 920,
+   "sound": false,
+   "webm": false,
+   "poster": true,
+   "v": "tqnet2",
+   "mobile": {
+    "w": 700,
+    "h": 828,
+    "sound": false,
+    "webm": false,
+    "poster": true
+   }
   },
   "hiring": {
-   "page": "/hiring"
+   "page": "/hiring",
+   "w": 2408,
+   "h": 958,
+   "sound": false,
+   "webm": false,
+   "poster": true,
+   "v": "tqnez5",
+   "mobile": {
+    "w": 780,
+    "h": 1306,
+    "sound": false,
+    "webm": false,
+    "poster": true
+   }
   },
   "integrations": {
-   "page": "/integrations"
+   "page": "/integrations",
+   "w": 2240,
+   "h": 678,
+   "sound": false,
+   "webm": false,
+   "poster": true,
+   "v": "tqneum",
+   "mobile": {
+    "w": 700,
+    "h": 1100,
+    "sound": false,
+    "webm": false,
+    "poster": true
+   }
   },
   "invoicing": {
-   "page": "/invoicing"
+   "page": "/invoicing",
+   "w": 2240,
+   "h": 950,
+   "sound": false,
+   "webm": false,
+   "poster": true,
+   "v": "tqnf56",
+   "mobile": {
+    "w": 732,
+    "h": 1310,
+    "sound": false,
+    "webm": false,
+    "poster": true
+   }
   },
   "invoicing-paid": {
-   "page": "/invoicing"
+   "page": "/invoicing",
+   "w": 2240,
+   "h": 546,
+   "sound": false,
+   "webm": false,
+   "poster": true,
+   "v": "tqnexb",
+   "mobile": {
+    "w": 700,
+    "h": 646,
+    "sound": false,
+    "webm": false,
+    "poster": true
+   }
   },
   "job-photos": {
-   "page": "/job-photos"
+   "page": "/job-photos",
+   "w": 2240,
+   "h": 714,
+   "sound": false,
+   "webm": false,
+   "poster": true,
+   "v": "tqnfa4",
+   "mobile": {
+    "w": 732,
+    "h": 1586,
+    "sound": false,
+    "webm": false,
+    "poster": true
+   }
   },
   "job-updates": {
-   "page": "/job-updates"
+   "page": "/job-updates",
+   "w": 2240,
+   "h": 642,
+   "sound": false,
+   "webm": false,
+   "poster": true,
+   "v": "tqneza",
+   "mobile": {
+    "w": 732,
+    "h": 1294,
+    "sound": false,
+    "webm": false,
+    "poster": true
+   }
   },
   "lead-vetting": {
-   "page": "/lead-vetting"
+   "page": "/lead-vetting",
+   "w": 2240,
+   "h": 716,
+   "sound": false,
+   "webm": false,
+   "poster": true,
+   "v": "tqnfez",
+   "mobile": {
+    "w": 700,
+    "h": 1410,
+    "sound": false,
+    "webm": false,
+    "poster": true
+   }
   },
   "local-search": {
-   "page": "/local-search"
+   "page": "/local-search",
+   "w": 916,
+   "h": 982,
+   "sound": false,
+   "webm": false,
+   "poster": true,
+   "v": "tqnf0z",
+   "mobile": {
+    "w": 700,
+    "h": 966,
+    "sound": false,
+    "webm": false,
+    "poster": true
+   }
   },
   "maintenance-reminders": {
-   "page": "/maintenance-reminders"
+   "page": "/maintenance-reminders",
+   "w": 1232,
+   "h": 958,
+   "sound": false,
+   "webm": false,
+   "poster": true,
+   "v": "tqnfgi",
+   "mobile": {
+    "w": 700,
+    "h": 866,
+    "sound": false,
+    "webm": false,
+    "poster": true
+   }
   },
   "phone-agent": {
-   "page": "/phone-agent"
+   "page": "/phone-agent",
+   "w": 1240,
+   "h": 1250,
+   "sound": false,
+   "webm": false,
+   "poster": true,
+   "v": "tqnf2u",
+   "mobile": {
+    "w": 732,
+    "h": 1384,
+    "sound": false,
+    "webm": false,
+    "poster": true
+   }
   },
   "proposals": {
-   "page": "/proposals"
+   "page": "/proposals",
+   "w": 2240,
+   "h": 834,
+   "sound": false,
+   "webm": false,
+   "poster": true,
+   "v": "tqnfht",
+   "mobile": {
+    "w": 700,
+    "h": 1778,
+    "sound": false,
+    "webm": false,
+    "poster": true
+   }
   },
   "referrals": {
-   "page": "/referrals"
+   "page": "/referrals",
+   "w": 1232,
+   "h": 920,
+   "sound": false,
+   "webm": false,
+   "poster": true,
+   "v": "tqnf4l",
+   "mobile": {
+    "w": 700,
+    "h": 886,
+    "sound": false,
+    "webm": false,
+    "poster": true
+   }
   },
   "reminders": {
-   "page": "/reminders"
+   "page": "/reminders",
+   "w": 2240,
+   "h": 474,
+   "sound": false,
+   "webm": false,
+   "poster": true,
+   "v": "tqnfj8",
+   "mobile": {
+    "w": 700,
+    "h": 926,
+    "sound": false,
+    "webm": false,
+    "poster": true
+   }
   },
   "reports-brief": {
-   "page": "/reports"
+   "page": "/reports",
+   "w": 1142,
+   "h": 1078,
+   "sound": false,
+   "webm": false,
+   "poster": true,
+   "v": "tqnf6z",
+   "mobile": {
+    "w": 732,
+    "h": 1084,
+    "sound": false,
+    "webm": false,
+    "poster": true
+   }
   },
   "reports-eye": {
-   "page": "/reports"
+   "page": "/reports",
+   "w": 1232,
+   "h": 920,
+   "sound": false,
+   "webm": false,
+   "poster": true,
+   "v": "tqnfls",
+   "mobile": {
+    "w": 700,
+    "h": 758,
+    "sound": false,
+    "webm": false,
+    "poster": true
+   }
   },
   "review-replies": {
-   "page": "/review-replies"
+   "page": "/review-replies",
+   "w": 2408,
+   "h": 836,
+   "sound": false,
+   "webm": false,
+   "poster": true,
+   "v": "tqnf9y",
+   "mobile": {
+    "w": 780,
+    "h": 1710,
+    "sound": false,
+    "webm": false,
+    "poster": true
+   }
   },
   "reviews-ask": {
-   "page": "/reviews"
+   "page": "/reviews",
+   "w": 872,
+   "h": 1006,
+   "sound": false,
+   "webm": false,
+   "poster": true,
+   "v": "tqnfnf",
+   "mobile": {
+    "w": 732,
+    "h": 968,
+    "sound": false,
+    "webm": false,
+    "poster": true
+   }
   },
   "reviews-record": {
-   "page": "/reviews"
+   "page": "/reviews",
+   "w": 998,
+   "h": 560,
+   "sound": false,
+   "webm": false,
+   "poster": true,
+   "v": "tqnfbd",
+   "mobile": {
+    "w": 636,
+    "h": 560,
+    "sound": false,
+    "webm": false,
+    "poster": true
+   }
   },
   "sites-reel": {
-   "page": "/sites"
+   "page": "/sites",
+   "w": 1260,
+   "h": 1386,
+   "sound": false,
+   "webm": false,
+   "poster": true,
+   "v": "tqngwt",
+   "mobile": {
+    "w": 716,
+    "h": 1058,
+    "sound": false,
+    "webm": false,
+    "poster": true
+   }
   },
   "social-messages": {
-   "page": "/social-messages"
+   "page": "/social-messages",
+   "w": 2408,
+   "h": 1022,
+   "sound": false,
+   "webm": false,
+   "poster": true,
+   "v": "tqnfpi",
+   "mobile": {
+    "w": 780,
+    "h": 1820,
+    "sound": false,
+    "webm": false,
+    "poster": true
+   }
   },
   "team-assistant": {
-   "page": "/team-assistant"
+   "page": "/team-assistant",
+   "w": 910,
+   "h": 1088,
+   "sound": false,
+   "webm": false,
+   "poster": true,
+   "v": "tqnfcj",
+   "mobile": {
+    "w": 700,
+    "h": 736,
+    "sound": false,
+    "webm": false,
+    "poster": true
+   }
   },
   "website-chat": {
-   "page": "/website-chat"
+   "page": "/website-chat",
+   "w": 2408,
+   "h": 1086,
+   "sound": false,
+   "webm": false,
+   "poster": true,
+   "v": "tqnfsj",
+   "mobile": {
+    "w": 780,
+    "h": 1132,
+    "sound": false,
+    "webm": false,
+    "poster": true
+   }
   },
   "websites-hero": {
-   "page": "/websites"
+   "page": "/websites",
+   "w": 2240,
+   "h": 1286,
+   "sound": false,
+   "webm": false,
+   "poster": true,
+   "v": "tqne44",
+   "mobile": {
+    "w": 732,
+    "h": 1516,
+    "sound": false,
+    "webm": false,
+    "poster": true
+   }
   },
   "websites-phone": {
-   "page": "/websites"
+   "page": "/websites",
+   "w": 1232,
+   "h": 940,
+   "sound": false,
+   "webm": false,
+   "poster": true,
+   "v": "tqne8u",
+   "mobile": {
+    "w": 700,
+    "h": 980,
+    "sound": false,
+    "webm": false,
+    "poster": true
+   }
   },
   "win-backs": {
-   "page": "/win-backs"
+   "page": "/win-backs",
+   "w": 2240,
+   "h": 832,
+   "sound": false,
+   "webm": false,
+   "poster": true,
+   "v": "tqnfep",
+   "mobile": {
+    "w": 700,
+    "h": 856,
+    "sound": false,
+    "webm": false,
+    "poster": true
+   }
   }
  }
 }

@@ -108,4 +108,9 @@ html body .vs-c{right:14px;bottom:14px;display:grid;place-items:center;width:40p
 @media(max-width:700px){html body .vs-p{width:64px;height:64px;margin:-32px 0 0 -32px}html body .vs-p svg{width:24px;height:24px}.bh-w[data-vs=idle]>.vs-d{inset:0;pointer-events:none}}
 @media(prefers-reduced-motion:reduce){.vs-d,html body .vs-p,html body .vs-c,.vs-in,.rl-i{transition:none!important}.vs:hover>:is(.vs-p,.vs-in){transform:none!important;scale:none!important}}
 /* a film keeps its own shape, whatever frame it lands in */
-[data-video-slot]>[hidden]{display:none!important}html body main [data-video-slot].has-film{display:block;padding:0!important;height:auto!important;min-height:0!important;aspect-ratio:var(--film,16/9);border-radius:24px;background:#0a0a0b;overflow:hidden}.has-film>video{display:block;width:100%;height:100%;object-fit:contain}.has-film>.gls{display:none!important}@media(max-width:700px){html body main [data-video-slot].has-film{border-radius:20px;margin-inline:0!important}}
+:is([data-video-slot],.has-film)>[hidden]{display:none!important}html body main [data-video-slot].has-film{display:block;padding:0!important;height:auto!important;min-height:0!important;aspect-ratio:var(--film,16/9);border-radius:24px;background:#0a0a0b;overflow:hidden}.has-film>video{display:block;width:100%;height:100%;object-fit:contain}.has-film>.gls{display:none!important}@media(max-width:700px){html body main [data-video-slot].has-film{border-radius:20px}}
+html body .vs-r{right:62px}
+/* a film inside one tile of a hero, and films that run to the edge of the page */
+html body main .has-film:not([data-video-slot]){display:block;padding:0!important;height:auto!important;min-height:0!important;aspect-ratio:var(--film,16/9);align-self:start}html body main :is(.hE,.bleed,.crw,.d3:not(.y-f),.stg)[data-video-slot].has-film{border-radius:0;background:#000}
+/* changing part: the old one is gone before the new one arrives */
+.wb-s>.wb-p{transition:opacity .13s ease-out,visibility 0s .13s!important}.wb-s>.wb-p.on{transition:opacity .34s cubic-bezier(.22,1,.36,1) .12s,visibility 0s .12s!important}
