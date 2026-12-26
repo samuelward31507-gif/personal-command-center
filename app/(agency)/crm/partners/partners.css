@@ -5,7 +5,7 @@
 .pt-kind h3 { margin: 0; font-size: 1rem; }
 .pt-kind p { margin: 0; line-height: 1.45; }
 .pt-kind summary { cursor: pointer; font-weight: 600; }
-.pt-pitch { margin-top: 6px !important; padding: 10px; border-radius: 8px; background: var(--u-soft, rgba(18,20,23,.016)); }
+.pt-pitch { margin-top: 6px !important; padding: 10px; border-radius: 8px; background: var(--u-soft, light-dark(rgba(18,20,23,.016), rgba(255,255,255,0.018))); }
 .pt-acts { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: auto; }
 .pt-form { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 10px; margin: 18px 0; padding: 16px; border: 1px solid var(--u-line, var(--kx-1f2226)); border-radius: 12px; }
 .pt-form .pt-wide { grid-column: 1 / -1; }

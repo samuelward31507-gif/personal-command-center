@@ -86,25 +86,16 @@ ok(() => assert.equal(estimatesToPayFor(997, 6000, 30), 1));
 ok(() => assert.equal(estimatesToPayFor(997, 3000, 25), 2));
 ok(() => assert.equal(estimatesToPayFor(997, 0, 30), null));
 
-// Website copy (site alignment SOW)
-import { readFileSync, readdirSync, statSync } from "node:fs";
-// The site is several pages generated from one source: the offer lives on Pricing, the product truth on Product.
-const home = ["site/index.html", "site/product.html", "site/pricing.html"].map(f => readFileSync(f, "utf8")).join("\n");
-ok(() => assert.match(home, /or your next month is free/));
-ok(() => assert.match(home, /Never Miss a Lead/), "tier 1 name stays");
-ok(() => assert.match(home, /Book &amp; Close/), "tier 2 name stays");
-ok(() => assert.doesNotMatch(home, /\$697<\/b>\/month|\$1,497<\/b>\/month/), "no published monthly prices; every build is priced from the audit");
-ok(() => assert.doesNotMatch(home, /Full Front Office/), "no plan that depends on voice answering until it ships");
-ok(() => assert.match(home, /Does it answer calls by voice\?<\/summary><p>Not today\./), "honest about voice");
-ok(() => assert.doesNotMatch(home, /included when it releases|Voice answering is rolling out/), "no promise of voice answering before it ships");
-ok(() => assert.doesNotMatch(home, /Add-on: Reactivation|\$497<\/b>\/month/), "reactivation is included in the plans, not sold as an add-on");
-ok(() => assert.doesNotMatch(home, /Detailers|Reactivation Sprint|Repeat Revenue/), "no detailer packages");
-ok(() => assert.match(home, /at least 5 booked appointments in your first 30 days live, or at least 3 if you get 10 to 29 new leads a month/));
-ok(() => assert.doesNotMatch(home, /[Ff]ounding|half-price|50% off|Spots left/), "no founding offer on the site");
-ok(() => assert.match(home, /No contract\. Cancel by text\. You keep your number\. You own your data\./));
-const walk = d => readdirSync(d).flatMap(f => { const p = d + "/" + f; return statSync(p).isDirectory() ? walk(p) : [p]; });
-const text = walk("site").filter(f => /\.(html|js|xml|txt|md)$/.test(f)).map(f => readFileSync(f, "utf8")).join("\n");
-for (const bad of [/3-month/i, /initial term/i, /once the system is live/i, /pest/i, /98%/, /under a minute/i, /two weeks/i, /Estimate Sprint/, /3-Estimate/, /Pool builders/, /21 days/])
-  ok(() => assert.doesNotMatch(text, bad), "banned on the site: " + bad);
+// The current public offer starts with a free audit and an individually priced quote.
+import { readFileSync } from "node:fs";
+const home = readFileSync("site/index.html", "utf8");
+const pricing = readFileSync("site/pricing.html", "utf8");
+const audit = readFileSync("site/free-audit.html", "utf8");
+ok(() => assert.match(home, /No\. There are no packages/));
+ok(() => assert.match(pricing, /From audit to quote/));
+ok(() => assert.match(pricing, /the quote covers only that/));
+ok(() => assert.match(audit, /A full audit of your business, free/));
+ok(() => assert.doesNotMatch(home + pricing + audit, /or your next month is free|monthly fee starts (?:on|with|after) (?:the )?first booked|60-second first reply/i));
+ok(() => assert.doesNotMatch(pricing, /Full Front Office|Never Miss a Lead|Book &amp; Close|half-price|50% off/i));
 
 console.log(`Founding offer checks passed (${n} assertions).`);

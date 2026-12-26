@@ -22,7 +22,7 @@
 .ow-btn:hover:not(:disabled) { border-color: var(--kx-a0a4aa); }
 .ow-btn.primary { background: var(--kx-121417); color: var(--mc-panel); border-color: var(--kx-121417); font-weight: 600; }
 .ow-btn:disabled { opacity: .55; cursor: default; }
-.ow-modal { position: fixed; inset: 0; background: rgba(18,20,23,.22); display: grid; place-items: center; z-index: 60; padding: 16px; }
+.ow-modal { position: fixed; inset: 0; background: light-dark(rgba(18,20,23,.22), rgba(0,0,0,.6)); display: grid; place-items: center; z-index: 60; padding: 16px; }
 .ow-dialog { width: min(420px, 100%); background: var(--mc-panel); border: 1px solid var(--mc-line-2); border-radius: 14px; padding: 20px; }
 .ow-dialog h3 { margin: 0 0 8px; font-size: 17px; }
 .ow-dialog p { margin: 0 0 14px; font-size: 13.5px; color: var(--kx-4c525c); line-height: 1.5; }

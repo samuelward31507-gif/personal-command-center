@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
+import { QuoteAction } from "../../audit/quote-action";
 import { AuditReport, type AuditView } from "../../audit/audit-report";
 
 type Artifact = { id: string; title: string; content: string; sourceUrls: string[]; confidence: string; contactId: string | null; dealId: string | null; company: string; contactName: string; createdAt: string; type: string };
@@ -25,7 +26,7 @@ export default function AuditViewPage() {
       <Link href="/crm/preparation" style={{ color: "var(--u-muted)", fontSize: 13, textDecoration: "none" }}>Back to Research</Link>
       <div style={{ display: "flex", gap: 14, fontSize: 13 }}>
         {a.contactId && <Link href={`/crm?contact=${a.contactId}`} style={{ color: "var(--kx-2a2e34)", textDecoration: "none" }}>Contact record</Link>}
-        {a.dealId && <Link href={`/crm/deals/${a.dealId}`} style={{ color: "var(--kx-2a2e34)", textDecoration: "none" }}>Deal</Link>}
+        <QuoteAction auditId={a.id} dealId={a.dealId} />
         {a.contactId && <Link href={`/crm/audit?contact=${a.contactId}`} style={{ color: "var(--kx-2a2e34)", textDecoration: "none" }}>Run a fresh audit</Link>}
       </div>
     </div>

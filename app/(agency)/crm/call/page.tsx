@@ -1,14 +1,14 @@
 "use client";
 
-import { Logo } from "../../ui/logo";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
+import { Ring, stageName, Th } from "../pro";
 import { CALL_MODE_GROUPS, CONVERSATIONS, OUTCOME_LABELS, ATTEMPT_LIMIT, type CallOutcome } from "@/lib/call-outcomes";
 import { buildDraft, contactFirstName, INFO_EMAIL_STYLES } from "@/lib/call-drafts";
 import { localCallInfo } from "@/lib/local-time";
 import { cityOf } from "@/lib/call-script";
 import { openerFor } from "@/lib/openers";
-import { SCRIPTS, CLOSE, VOICEMAIL, GATEKEEPER, fillLine, type Track } from "@/lib/call-playbook";
+import { scriptBeats, SCRIPTS, CLOSE, VOICEMAIL, HIRING_VOICEMAIL, GATEKEEPER, fillLine, type Track } from "@/lib/call-playbook";
 import { reportSection } from "@/lib/business-audit";
 import AuditCard from "../../ui/audit-card";
 import { suggestOffer } from "@/lib/offers";
@@ -22,9 +22,8 @@ import SpeedLoom from "./speed-loom";
 
 /** Outcomes that roll straight into the next dial when auto-dial is on. */
 const AUTO_NEXT: string[] = ["no_answer", "voicemail", "gatekeeper", "wrong_number", "not_interested", "not_a_fit"];
-import "./call.css";
-import "./attio-call.css";
-import "../flow/flow.css";
+import { keep, peek, pull, useKept } from "../kept";
+import { gsap, nameTint, rise, useEnter, enter } from "../motion";
 
 type Contact = { id: string; name: string; company: string; phone: string; email?: string; website?: string; location?: string; notes?: string; status?: string; lastContact?: string; lastTouchAt?: string; lastTouchOutcome?: string; lastNote?: string; attempts?: number; niche?: string };
 type Audit = { id: string; content: string; createdAt: string };
@@ -42,7 +41,7 @@ export default function CallModePage() {
   const [queue, setQueue] = useState<QueueItem[]>([]);
   const [contacts, setContacts] = useState<Record<string, Contact>>({});
   const [index, setIndex] = useState(0);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(() => !peek("call.empty"));
   const [error, setError] = useState("");
   const [audit, setAudit] = useState<Audit | null | undefined>(undefined);
   const [scout, setScout] = useState<{ id: string; content: string; updatedAt: string } | null>(null);
@@ -78,7 +77,7 @@ export default function CallModePage() {
   const [mailAfter, setMailAfter] = useState<{ id: string; name: string; company: string; email: string; location?: string; niche?: string } | null>(null);
   const [gmail, setGmail] = useState<{ connected: boolean; email: string | null } | null>(null);
   useEffect(() => { fetch("/api/gmail", { cache: "no-store" }).then(r => (r.ok ? r.json() : null)).then(setGmail).catch(() => setGmail(null)); }, []);
-  const [stats, setStats] = useState<{ dials: number; conversations: number; meetings: number } | null>(null);
+  const [stats, setStats] = useKept<{ dials: number; conversations: number; meetings: number } | null>("call.stats", null);
   const [clock, setClock] = useState(() => new Date());
   const [when, setWhen] = useState({ date: "", time: "10:00", minutes: "30" });
   const [auditing, setAuditing] = useState<{ done: number; total: number; current: string } | null>(null);
@@ -94,18 +93,21 @@ export default function CallModePage() {
   const [base, setBase] = useState(100);
   const [extra, setExtra] = useState(() => { try { return Number(localStorage.getItem("cinder.callExtra." + localKey(new Date()))) || 0; } catch { return 0; } });
   const addMore = () => { const n = extra + 20; setExtra(n); try { localStorage.setItem("cinder.callExtra." + localKey(new Date()), String(n)); } catch { /* fine */ } };
+  const [emailOnly, setEmailOnly] = useState(0);
   const load = useCallback(async () => {
-    setLoading(true); setError("");
+    // An empty list can redraw at once. A real one waits, so he never dials someone who was just taken off.
+    if (!peek("call.empty")) setLoading(true); setError("");
     try {
       const now = new Date();
       const tomorrow = new Date(now); tomorrow.setHours(0, 0, 0, 0); tomorrow.setDate(tomorrow.getDate() + 1);
       const dayAfter = new Date(tomorrow); dayAfter.setDate(dayAfter.getDate() + 1);
       const q = new URLSearchParams({ today: localKey(now), dayEnd: tomorrow.toISOString(), windowEnd: dayAfter.toISOString(), prospects: String(base + extra) });
-      const [dayRes, cRes] = await Promise.all([fetch("/api/my-day?" + q, { cache: "no-store" }), fetch("/api/contacts", { cache: "no-store" })]);
+      const [dayRes, cRes] = await Promise.all([pull("/api/my-day?" + q, "call"), pull("/api/contacts", "call")]);
       if (dayRes.status === 401) throw new Error("Sign in to start calling.");
       const day = await dayRes.json().catch(() => ({}));
       const c = await cRes.json().catch(() => ({}));
       if (!dayRes.ok) throw new Error(day.error || "Could not build the call list.");
+      setEmailOnly(Number(day.emailOnly) || 0);
       const items: QueueItem[] = (day.items ?? []).filter((i: QueueItem) => i.callable && i.contact && ["revenue", "prospects", "deals"].includes(i.group));
       const byId: Record<string, Contact> = Object.fromEntries((c.contacts ?? []).map((x: Contact) => [x.id, x]));
       // New prospects: whoever is at a good time to call right now goes first (owners off the job: early morning,
@@ -121,9 +123,11 @@ export default function CallModePage() {
       // The server already took off the prospects first-called today, so the new ones it sends are what's left of the
       // daily number. Follow-ups count toward it too: drop that many new prospects from the end.
       const followUps = once.filter(i => i.group !== "prospects").length;
-      let room = Math.max(0, once.length - followUps * 2);
+      // Dec 8 2026: follow-ups no longer eat into the day's 100 new prospects; the new ones are always the full number.
+      void followUps; let room = once.length;
       const today = once.filter(i => i.group !== "prospects" || room-- > 0);
       setQueue(today.filter(i => mode === "new" ? i.group === "prospects" : mode === "warm" ? i.group !== "prospects" : true));
+      keep("call.empty", today.length === 0);
       setContacts(byId);
       setIndex(0);
     } catch (e) { setError(e instanceof Error ? e.message : "Could not build the call list."); }
@@ -150,7 +154,7 @@ export default function CallModePage() {
   // On a phone the answer replaces the script far above the button you tapped: bring it into view so the tap visibly works.
   useEffect(() => {
     if (!say || typeof window === "undefined" || window.innerWidth > 900) return;
-    requestAnimationFrame(() => document.querySelector(".dl-call .dl-say")?.scrollIntoView({ block: "start", behavior: "smooth" }));
+    requestAnimationFrame(() => document.querySelector(".ck-say")?.scrollIntoView({ block: "start", behavior: "smooth" }));
   }, [say]);
   const matches = useMemo(() => {
     const t = search.trim().toLowerCase();
@@ -248,7 +252,7 @@ export default function CallModePage() {
       if (autoDial && !picked && AUTO_NEXT.includes(outcome)) pendingDial.current = true;
       const parkedNote = data.parked ? ` · ${ATTEMPT_LIMIT} tries with no answer, so they're parked for 30 days` : data.attempts ? ` · try ${data.attempts} of ${ATTEMPT_LIMIT}` : "";
       const emailNote = data.emailed?.from ? ` · intro email sent from ${data.emailed.from}` : "";
-      setFlash({ ok: true, text: `${who}: ${data.label}${data.nextFollowUp ? ` · back on ${data.nextFollowUp}` : ""}${parkedNote}${emailNote}`, deal: data.suggestedDeal || null });
+      setFlash({ ok: true, text: `${who}: ${data.label}${data.nextFollowUp ? `. Back on ${new Date(String(data.nextFollowUp).slice(0, 10) + "T12:00:00").toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" })}` : ""}${parkedNote}${emailNote}`, deal: data.suggestedDeal || null });
       if (picked) {
         // A callback: drop them from today's list too so they never come back up by mistake.
         const id = picked;
@@ -389,242 +393,129 @@ export default function CallModePage() {
   const last = contact?.lastTouchOutcome ? `${OUTCOME_LABELS[contact.lastTouchOutcome as CallOutcome] ?? contact.lastTouchOutcome}${contact.lastTouchAt ? `, ${shortDate(contact.lastTouchAt)}` : ""}` : "Never called";
   const unaudited = queue.slice(index).filter(q => q.contact && !/Audit:/.test(q.why)).length;
 
-  if (loading) return <div className="u-page dl-call" role="region" aria-label="Call mode"><p className="u-note" role="status">Building your call list…</p></div>;
-  if (error) return <div className="u-page dl-call" role="region" aria-label="Call mode"><div className="u-void"><h2>{error}</h2><button className="u-btn u-btn-light" onClick={() => void load()}>Try again</button></div></div>;
+  const root = useRef<HTMLDivElement>(null);
+  const [listOpen, setListOpen] = useState(false);
+  const tint = nameTint(who || "Cinder");
+  useEffect(() => { setListOpen(false); }, [contact?.id]);
+  useEnter(root, el => {
+    if (loading) return;
+    rise(el.querySelector(".ck-l h1"));
+    enter(el.querySelectorAll(".ck-meta, .ck-facts, .ck-say > *, .ck-ifs, .ck-more > *"), { opacity: 0, y: 16, duration: 0.5, ease: "snap", stagger: 0.04, delay: 0.2 });
+    const r = el.querySelector(".ck-r"); if (r) { gsap.fromTo(r, { clipPath: "inset(100% 0 0 0)" }, { clipPath: "inset(0% 0 0 0)", duration: 0.75, ease: "wipe" }); enter(r.querySelectorAll(".ck-num, .ck-out"), { opacity: 0, y: 20, duration: 0.5, ease: "snap", stagger: 0.025, delay: 0.35 }); }
+  }, [loading, contact?.id]);
 
-  return <div className="u-page dl-call co-flat" role="region" aria-label="Call mode">
-    <header className="co-hd">
-      <div className="co-t"><span className="co-obj" style={{ background: "#22a06b" }} aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 4h3l1.5 4-2 1.5a10 10 0 0 0 5 5l1.5-2 4 1.5v3a2 2 0 0 1-2 2A15 15 0 0 1 5 6a2 2 0 0 1 2-2Z" fill="#fff" /></svg></span>Call mode</div>
-      <span className="co-sep" /><span className="co-vw is-quiet">Today&apos;s list · {queue.length} left</span>
-      <div className="co-r"><Link className="co-b" href="/crm/flow?stage=call">See the list</Link></div>
-    </header>
-    <div className="dl-top">
-      <div className="dl-score" aria-label="Today's numbers">
-        <div><span className="u-fig-k">Dials today</span><b className="u-num">{stats?.dials ?? 0}<small> / {target}</small></b><div className="u-meter"><i style={{ width: Math.min(100, ((stats?.dials ?? 0) / target) * 100) + "%" }} /></div></div>
-        <div><span className="u-fig-k">Conversations</span><b className="u-num">{stats?.conversations ?? 0}</b><span className="dl-sub">{stats?.dials ? `${Math.round((stats.conversations / stats.dials) * 100)}% of dials` : "of today's dials"}</span></div>
-        <div><span className="u-fig-k">Meetings</span><b className="u-num" >{stats?.meetings ?? 0}</b><span className="dl-sub">{stats?.conversations ? `from ${stats.conversations} conversation${stats.conversations === 1 ? "" : "s"}` : "booked today"}</span></div>
-        <div><span className="u-fig-k">Left in list</span><b className="u-num">{queue.length}</b><span className="dl-sub">{Math.max(0, target - (stats?.dials ?? 0))} dials to the target</span></div>
-        {session && (() => { const mins = Math.max(1, Math.round((clock.getTime() - session.start) / 60000)); return <div><span className="u-fig-k">This session</span><b className="u-num">{session.dials}<small> in {mins < 60 ? `${mins}m` : `${Math.floor(mins / 60)}h ${mins % 60}m`}</small></b><span className="dl-pace">{mins >= 10 ? `${Math.round(session.dials / (mins / 60))}/hr pace` : "pace after 10 min"}</span></div>; })()}
+  if (loading) return <div className="ck is-wait" aria-busy="true"><p className="sr-only" role="status">Building your call list</p></div>;
+  if (error) return <div className="ck ck-none"><h1 className="dx">{error}</h1><p><button type="button" className="tk-btn" onClick={() => void load()}>Try again</button></p></div>;
+
+  const dials = stats?.dials ?? 0;
+  const after = (flash || draft || textCtx) && <div className="ck-after">
+    {flash && <p className={"ck-flash" + (flash.ok ? "" : " is-bad")} role="status">{flash.text}</p>}
+    {flash?.deal && <SuggestedDeal key={flash.text} deal={flash.deal} />}
+    {draft && <div className="ck-draft">
+      <b>{draft.title}</b><p>Copy it and send it from your phone.</p>
+      {draft.subject && <p>Subject: {draft.subject}</p>}
+      <textarea className="u-field" rows={draft.channel === "email" ? 7 : 4} value={draft.body} onChange={e => setDraft({ ...draft, body: e.target.value })} aria-label="Message draft" />
+      <div className="ck-acts"><button type="button" className="tk-btn" onClick={() => void copyDraft()}>{copied ? "Copied" : "Copy"}</button><button type="button" onClick={() => void markSent()}>Mark as sent</button><button type="button" onClick={() => setDraft(null)}>Dismiss</button></div>
+    </div>}
+    {mailAfter && <CallEmail key={mailAfter.id} who={mailAfter} ws={wsp} gmail={gmail} onClose={() => setMailAfter(null)} />}
+    {textCtx && <TextDraft key={textCtx.contactId + textCtx.ctx.callAt} ctx={textCtx.ctx} contactId={textCtx.contactId} who={textCtx.who} primaryClass="u-btn u-btn-light" quietClass="u-btn" />}
+  </div>;
+  const score = <div className="ck-score">
+    <div className="ck-ticks" role="img" aria-label={`${dials} of ${target} dials today`}><i style={{ width: `${Math.min(100, dials / target * 100)}%`, backgroundSize: `${100 / Math.max(1, Math.min(dials, target))}% 100%` }} /><i style={{ backgroundSize: `${100 / Math.max(1, target - Math.min(dials, target))}% 100%` }} /></div>
+    <p><b>{dials} of {target} dials</b><span>{stats?.conversations ?? 0} {stats?.conversations === 1 ? "conversation" : "conversations"}</span><span>{stats?.meetings ?? 0} {stats?.meetings === 1 ? "meeting" : "meetings"}</span>
+      {session && (() => { const m = Math.max(1, Math.round((clock.getTime() - session.start) / 60000)); return m >= 10 ? <span>{Math.round(session.dials / (m / 60))} an hour</span> : null; })()}</p>
+  </div>;
+  const list = <div className="ck-list">
+    <div className="ck-find"><input type="search" inputMode="search" autoFocus value={search} onChange={e => setSearch(e.target.value)} placeholder="Find a name, company or number" aria-label="Find a contact by name, company or phone number" />
+      <div role="group" aria-label="Who to call">{([["all", "Everyone", "Warm leads first, then new prospects"], ["warm", "Warm", "Callbacks, interested and send-info only"], ["new", "New", "Only people you have never called"]] as const).map(([k, l, t]) => <button key={k} type="button" aria-pressed={mode === k} title={t} onClick={() => chooseMode(k)}>{l}</button>)}<button type="button" onClick={() => void load()}>Refresh</button></div></div>
+    <div className="ck-names">{search.trim().length >= 2
+      ? matches.length ? matches.map(c => <button type="button" key={c.id} onClick={() => { pick(c.id); setListOpen(false); }}><b className="dx">{c.company || c.name}</b><span>{[c.company ? c.name : "", c.phone].filter(Boolean).join(", ")}</span></button>) : <p>Nobody matches &quot;{search.trim()}&quot;.</p>
+      : <>{queue.map((q, i) => <button type="button" key={q.id} aria-current={i === index && !picked} onClick={() => { setPicked(null); setIndex(i); setListOpen(false); }}><b className="dx">{q.contact?.company || q.contact?.name}</b><span>{q.group === "prospects" ? "New" : q.status === "overdue" ? "Overdue follow-up" : "Follow-up"}{/Audit:/.test(q.why) ? ", researched" : ""}</span></button>)}
+        {queue.length === 0 && <p>Today&apos;s list is done.</p>}
+        <div className="ck-acts"><button type="button" onClick={addMore}>Add 20 more</button>{unaudited > 0 && <button type="button" disabled={!!auditing} onClick={() => void auditRest()}>{auditing ? `Researching ${auditing.done} of ${auditing.total}` : `Research the next ${Math.min(10, unaudited)}`}</button>}<Link href="/crm/flow?stage=call">Open in Companies</Link></div></>}</div>
+    {logged.length > 0 && <div className="ck-logged"><b>Logged this session</b>{logged.slice(0, 8).map((l, i) => <p key={i}>{l.name}<span>{l.outcome}</span></p>)}</div>}
+  </div>;
+
+  if (!contact) return <div className="ck ck-none" ref={root}>
+    {listOpen ? list : <><div className="ck-over"><h1 className="dx">You&apos;re through the list</h1><p>{logged.length ? `${logged.length} call${logged.length === 1 ? "" : "s"} logged. ` : ""}The people below already wrote back, so they know who you are.</p>{emailOnly > 0 && <p>{emailOnly.toLocaleString("en-US")} more {emailOnly === 1 ? "company has" : "companies have"} a phone number, but {emailOnly === 1 ? "it's" : "they're"} set to email only, so {emailOnly === 1 ? "it isn't" : "they're not"} on this list. <Link href="/crm/flow?stage=all">See them</Link></p>}
+      <div className="ck-acts"><button type="button" className="tk-btn" onClick={addMore}>Add 20 more</button><Link href="/crm/leads">Find new leads</Link><Link href="/crm/practice">Practice a call</Link><button type="button" onClick={() => setListOpen(true)}>Find someone</button></div></div><Warm /></>}
+    {after}{score}
+  </div>;
+
+  const f = (line: string) => fillLine(line, track, playFirst, { niche: contact.niche, company: contact.company });
+  const ob = play.objections.find(o => o.id === say), sd = play.sides?.find(x => x.id === side);
+  const extras = [["voicemail", "Voicemail"], ["gatekeeper", "Gatekeeper"]] as const;
+  const href = "tel:" + (contact.phone || "").replace(/[^+\d]/g, "");
+  const note = contact.lastNote ?? "";
+  const gate = contact.lastTouchOutcome === "gatekeeper" || /Gatekeeper answered/i.test(note);
+  const grab = (k: string) => note.match(new RegExp(k + ":\\s*([^.\\n]+)", "i"))?.[1]?.trim() ?? "";
+  const grade = /Lead grade:\s*([ABC])\b/.exec(contact.notes ?? "")?.[1], hires = /Hiring:\s*([^\n·]+?)(?:\s+(https?:\/\/\S+))?(?:\n|·|$)/.exec(contact.notes ?? "");
+  return <div className="ck" role="region" aria-label="Call mode" ref={root} style={{ "--c": tint.bg, "--ci": tint.ink } as React.CSSProperties}>
+    <section className="ck-l">
+      {listOpen ? list : <>
+      <p className="ck-pos">{picked ? <>Callback <button type="button" onClick={() => setPicked(null)}>Back to my list</button></> : `${index + 1} of ${queue.length}, ${item?.group === "prospects" ? "new" : item?.status === "overdue" ? "overdue follow-up" : "follow-up"}`}</p>
+      <h1 className={"dx" + (who.length > 24 ? " is-long" : "")} key={contact.id}>{who}</h1>
+      <div className="ck-meta">
+        {contact.name && contact.name !== contact.company && <span>{contact.name}</span>}
+        {contact.location && cityOf(contact.location) && <span>{contact.location}</span>}
+        {lt && <span className={"is-" + lt.window} title={lt.window === "good" ? "Good time: owners are usually off the job" : lt.window === "late" ? "Too early or too late to call" : "During the work day"}>{lt.time} there{lt.window === "good" ? ", good time" : lt.window === "late" ? ", bad time" : ""}</span>}
+        {grade && <span title={grade === "A" ? "Pays for leads or is hiring for the phones: call first" : "Fits the ICP, no paid leads found"}>Grade {grade}</span>}
+        {hires && (hires[2] ? <a href={hires[2]} target="_blank" rel="noreferrer">Hiring: {hires[1].trim()}</a> : <span>Hiring: {hires[1].trim()}</span>)}
+        {contact.website && <a href={/^https?:/.test(contact.website) ? contact.website : "https://" + contact.website} target="_blank" rel="noreferrer">Website</a>}
+        <Link href={`/crm?contact=${contact.id}`}>Open record</Link>
       </div>
-      <div className="u-head-actions">
-        {unaudited > 0 && <button className="u-btn" disabled={!!auditing} onClick={() => void auditRest()}>
-          {auditing ? `Researching ${auditing.done}/${auditing.total}${auditing.current ? `, ${auditing.current}` : ""}` : `Research the next ${Math.min(10, unaudited)}`}</button>}
-        <button className="u-btn u-btn-bare" aria-pressed={autoDial} title="After no answer, voicemail, gatekeeper, wrong number or a quick no, the next call opens by itself" onClick={toggleAuto}>Auto-dial {autoDial ? "on" : "off"}</button>
-        <div className="u-seg" role="group" aria-label="Who to call">
-          <button type="button" aria-pressed={mode === "all"} title="Warm leads first, then new prospects" onClick={() => chooseMode("all")}>Everyone</button>
-          <button type="button" aria-pressed={mode === "warm"} title="Callbacks, interested and send-info only" onClick={() => chooseMode("warm")}>Warm</button>
-          <button type="button" aria-pressed={mode === "new"} title="Only people you have never called" onClick={() => chooseMode("new")}>New</button>
-        </div>
-        <button className="u-btn u-btn-bare" onClick={() => void load()}>Refresh list</button>
+      {after}
+      <p className="ck-facts">{!picked && item ? item.why.replace(/ — /g, ", ").replace(/ · /g, ". ") + ". " : ""}{last === "Never called" ? "Never called." : `Last time: ${last}.`}{contact.attempts ? ` ${contact.attempts} of ${ATTEMPT_LIMIT} tries with no answer.` : ""}{note && !gate ? ` "${note}"` : ""}</p>
+      {gate && <div className="ck-gate"><p><b>Gatekeeper last time{grab("Gatekeeper answered") ? `: ${grab("Gatekeeper answered")}` : ""}.</b> {grab("Ask for") || grab("Name") ? `Ask for ${grab("Ask for") || grab("Name")}.` : "Ask for the owner by name."}{grab("Best time") ? ` Best time: ${grab("Best time")}.` : ""}</p>{grab("Direct line") && <button type="button" className="tk-btn" onClick={() => dial(grab("Direct line"))}>Call direct line {grab("Direct line")}</button>}</div>}
+
+      <div className={"ck-say" + (say ? " is-say" : "")} aria-label="What to say">
+        {say === null ? <>
+          <p className="ck-open">{f(play.open)}</p>
+          {scriptBeats(f(play.pitch)).map((b, i) => <p key={i} className={b.answer ? "ck-if" : ""}>{b.cue && <em>{b.cue}</em>}{b.text}</p>)}
+          {play.sides && <div className="ck-fork"><div role="group" aria-label="Which one hits them harder">{play.sides.map(x => <button type="button" key={x.id} aria-pressed={side === x.id} onClick={() => setSide(v => (v === x.id ? null : x.id))}>{x.label}<kbd>{x.key.toUpperCase()}</kbd></button>)}</div>
+            {sd ? <>{sd.probe.map((q, i) => <p key={i}>{i > 0 && <em>Let them talk.</em>}{f(q)}</p>)}<p><em>Let them talk.</em>{f(sd.mirror)}</p><p>{f(sd.fix)}</p></> : <p className="ck-hint">Let them answer, then tap their side.</p>}</div>}
+          <p className="ck-close">{f(sd?.close ?? play.close ?? CLOSE)} <button type="button" onClick={() => setSay("close")}>What they get</button></p>
+          <div className="ck-dig"><em>After they book</em>{play.dig.map((q, i) => <p key={i}>{f(q)}</p>)}</div>
+        </> : <div role="status" key={say}>
+          <em>{ob ? `If they say "${ob.label}"` : say === "close" ? "What they get" : say === "voicemail" ? "Voicemail" : "Gatekeeper"}</em>
+          {ob ? <><p className="ck-open">{f(ob.say)}</p>{ob.then && !/^then the close\.?$/i.test(ob.then.trim()) && <p>{f(ob.then)}</p>}{ob.then && /the close/i.test(ob.then) && <p>{f(play.close ?? CLOSE)}</p>}</>
+            : say === "close" ? <><p className="ck-open">{f(play.guarantee)}</p><p>{f(play.close ?? CLOSE)}</p></>
+            : say === "voicemail" ? <p className="ck-open">{(() => { const role = /Hiring:\s*([^\n(·]+)/.exec(contact.notes ?? "")?.[1]?.trim(); return role ? f(HIRING_VOICEMAIL.replaceAll("{role}", role.split("/")[0].trim().toLowerCase())) : f(VOICEMAIL[track]); })()}</p>
+            : <p className="ck-open">{f(GATEKEEPER)}</p>}
+          <button type="button" className="ck-back" onClick={() => setSay(null)}>Back to the script</button>
+        </div>}
       </div>
-    </div>
+      <div className="ck-ifs" role="group" aria-label="If they say">{play.objections.map(o => <button type="button" key={o.id} aria-pressed={say === o.id} onClick={() => setSay(v => (v === o.id ? null : o.id))}>{o.label}<kbd>{o.key}</kbd></button>)}{extras.map(([id, label]) => <button type="button" key={id} aria-pressed={say === id} onClick={() => setSay(v => (v === id ? null : id))}>{label}</button>)}</div>
 
-    {ready && countdown === null && contact && <div className="dl-auto" role="status">
-      <span>Next call: <b>{contact.company || contact.name}</b>. Press <kbd>Enter</kbd> to call.</span>
-      {/* A real link: Safari only lets a page start a call from a link or button the user activates. Enter on the focused link counts. */}
-      <a ref={readyLink} className="u-btn u-btn-light" href={"tel:" + (contact.phone || "").replace(/[^+\d]/g, "")} onClick={() => noteLaunch()}>Call now</a>
-      <button type="button" className="u-btn u-btn-bare" onClick={() => setReady(false)}>Not now (Esc)</button>
-    </div>}
-
-    {countdown !== null && contact && <div className="dl-auto" role="status">
-      <span>Calling <b>{contact.company || contact.name}</b> in {countdown}…</span>
-      <button type="button" className="u-btn u-btn-light" onClick={() => dial()}>Call now</button>
-      <button type="button" className="u-btn u-btn-bare" onClick={() => setCountdown(null)}>Stop (Esc)</button>
-    </div>}
-
-    {(flash || draft || textCtx) && <div className="dl-after">
-      {flash && <p className={"u-flash" + (flash.ok ? "" : " is-bad")} role="status">{flash.text}</p>}
-      {flash?.deal && <SuggestedDeal key={flash.text} deal={flash.deal} />}
-      {draft && <div className="u-sheet u-sheet-pad">
-        <div className="u-h2-row"><h2 className="u-h2">{draft.title}</h2><span className="u-note">Copy it and send it from your phone.</span></div>
-        {draft.subject && <p className="u-note" style={{ marginBottom: 8 }}>Subject: {draft.subject}</p>}
-        <textarea className="u-field" rows={draft.channel === "email" ? 7 : 4} value={draft.body} onChange={e => setDraft({ ...draft, body: e.target.value })} aria-label="Message draft" />
-        <div style={{ display: "flex", gap: 8, marginTop: 12 }}>
-          <button type="button" className="u-btn u-btn-light" onClick={() => void copyDraft()}>{copied ? "Copied" : "Copy"}</button>
-          <button type="button" className="u-btn" onClick={() => void markSent()}>Mark as sent</button>
-          <button type="button" className="u-btn u-btn-bare" onClick={() => setDraft(null)}>Dismiss</button>
-        </div>
-      </div>}
-      {mailAfter && <CallEmail key={mailAfter.id} who={mailAfter} ws={wsp} gmail={gmail} onClose={() => setMailAfter(null)} />}
-      {textCtx && <TextDraft key={textCtx.contactId + textCtx.ctx.callAt} ctx={textCtx.ctx} contactId={textCtx.contactId} who={textCtx.who} primaryClass="u-btn u-btn-light" quietClass="u-btn" />}
-    </div>}
-
-    <div className="dl-grid">
-      <aside className="dl-rail" aria-label="Call list">
-        <div className="dl-find">
-          <input className="u-field" type="search" inputMode="search" value={search} onChange={e => setSearch(e.target.value)} placeholder="Find a name, company or number" aria-label="Find a contact by name, company or phone number" />
-          {search.trim().length >= 2 && <div className="dl-find-list" role="listbox">
-            {matches.length ? matches.map(c => <button type="button" key={c.id} className="u-row" onClick={() => pick(c.id)}>
-              <div className="u-row-main"><strong>{c.company || c.name}</strong><span>{[c.company ? c.name : "", c.phone].filter(Boolean).join(" · ")}</span></div>
-            </button>) : <p className="u-note" style={{ padding: 12 }}>No contact matches “{search.trim()}”.</p>}
-          </div>}
-        </div>
-        <div className="dl-list">
-          {queue.map((q, i) => <button type="button" key={q.id} className={"dl-q" + (i === index && !picked ? " is-on" : "")} onClick={() => { setPicked(null); setIndex(i); }}>
-            <Logo name={q.contact?.company || q.contact?.name || ""} website={q.contact?.website} size={26} />
-            <span className="dl-q-main"><b>{q.contact?.company || q.contact?.name}</b><small><i className={"dl-q-dot " + (q.group === "prospects" ? "is-new" : q.status === "overdue" ? "is-late" : "is-due")} aria-hidden="true" />{q.group === "prospects" ? "New" : q.status === "overdue" ? "Overdue follow-up" : "Follow-up"}{/Audit:/.test(q.why) ? " · researched" : ""}</small></span>
-          </button>)}
-          {queue.length === 0 && <p className="u-note" style={{ padding: "8px 4px" }}>Today&apos;s list is done.</p>}
-          {(queue.length === 0 || index >= queue.length - 1) && <button type="button" className="u-btn" style={{ margin: "8px 4px" }} onClick={addMore}>Add 20 more</button>}
-        </div>
-        {logged.length > 0 && <div className="dl-logged"><span className="u-fig-k">Logged this session</span>{logged.slice(0, 8).map((l, i) => <div key={i}><span>{l.name}</span><small>{l.outcome}</small></div>)}</div>}
-      </aside>
-
-      {!contact ? <section className="dl-main"><div className="u-void">
-        <h2>That&apos;s the whole list</h2>
-        <p>{logged.length ? `${logged.length} call${logged.length === 1 ? "" : "s"} logged. ` : ""}Import more prospects or research the ones you have so tomorrow starts full.</p>
-        <div style={{ display: "flex", gap: 8 }}><Link className="u-btn u-btn-light" href="/crm">Open contacts</Link><Link className="u-btn" href="/crm/audit">Research a business</Link></div>
-      </div></section> : <section className="dl-main">
-        <div className="dl-who">
-          <div className="dl-who-l">
-            <p className="dl-pos">{picked ? "Callback" : `${index + 1} of ${queue.length} · ${item?.group === "prospects" ? "New prospect" : item?.status === "overdue" ? "Overdue follow-up" : "Follow-up"}`}{picked && <button type="button" className="u-btn u-btn-bare" style={{ height: 24, marginLeft: 8 }} onClick={() => setPicked(null)}>Back to my list</button>}</p>
-            <div className="dl-name-row"><Logo name={who} website={contact.website} size={46} /><h1 className="dl-name">{who}</h1></div>
-            <div className="dl-meta">
-              {(() => { const g = /Lead grade:\s*([ABC])\b/.exec(contact.notes ?? "")?.[1]; return g ? <span title={g === "A" ? "Pays for leads or is hiring for the phones: call first" : "Fits the ICP, no paid leads found"}>Grade {g}</span> : null; })()}
-              {(() => { const h = /Hiring:\s*([^\n·]+?)(?:\s+(https?:\/\/\S+))?(?:\n|·|$)/.exec(contact.notes ?? ""); return h ? <span title="They posted a job for someone to answer the phones">{h[2] ? <a href={h[2]} target="_blank" rel="noreferrer">Hiring: {h[1].trim()}</a> : <>Hiring: {h[1].trim()}</>}</span> : null; })()}
-              {contact.name && contact.name !== contact.company && <span>{contact.name}</span>}
-              {contact.location && cityOf(contact.location) && <span>{contact.location}</span>}
-              {lt && <span className={"dl-local is-" + lt.window} title={lt.window === "good" ? "Good time: owners are usually off the job" : lt.window === "late" ? "Too early or too late to call" : "During the work day"}><i aria-hidden="true" />{lt.time} their time</span>}
-              {contact.website && <a href={/^https?:/.test(contact.website) ? contact.website : "https://" + contact.website} target="_blank" rel="noreferrer">Website</a>}
-              <Link href={`/crm?contact=${contact.id}`}>Open record</Link>
-              <button type="button" className="dl-linkbtn" aria-expanded={tools} onClick={() => setTools(t => !t)}>{tools ? "Hide speed test" : "Speed test"}</button>
-            </div>
-          </div>
-          <div className="dl-dial">
-            <span className="dl-phone u-num">{contact.phone}</span>
-            <a className="u-btn u-btn-go u-btn-lg dl-call-link" href={"tel:" + (contact.phone || "").replace(/[^+\d]/g, "")} onClick={() => noteLaunch()}>Call <kbd>C</kbd></a>
-          </div>
-        </div>
-
+      <div className="ck-more">
+        <h2 className="dx">What we know</h2>
         {scout && <ScoutBrief content={scout.content} updatedAt={scout.updatedAt} />}
         {audit !== undefined && <AuditCard content={audit?.content} auditId={audit?.id} contactId={contact.id} />}
+        {audit === undefined ? <p>Loading research…</p> : brief ? <>
+          {brief.verdict && <p className="ck-verdict">{clean(brief.verdict)}</p>}
+          <div className="ck-cols">{brief.plan && <Block title="How to run the call" text={brief.plan} />}{brief.opps && <Block title="Where they're losing jobs" text={brief.opps} />}{brief.flags && <Block title="Watch out for" text={brief.flags} />}</div>
+          <p>Book the {offer.label} first, then price the build after the call. For reference: {offers.tier1.label} ${offers.tier1.setupFee.toLocaleString()} setup and ${offers.tier1.monthlyFee.toLocaleString()} a month, {offers.tier2.label} ${offers.tier2.setupFee.toLocaleString()} and ${offers.tier2.monthlyFee.toLocaleString()}. Written by AI, so check it before you quote it. <Link href={`/crm/audits/${audit!.id}`}>Full report</Link></p>
+        </> : <><p>No research on {who} yet.</p>{contact.notes && <Block title="Your notes" text={contact.notes} />}</>}
+        <div className="ck-acts">{!brief && audit !== undefined && <Link className="tk-btn" href={`/crm/audit?contact=${contact.id}`}>Research them</Link>}<button type="button" aria-expanded={tools} onClick={() => setTools(t => !t)}>{tools ? "Hide speed test" : "Run a speed test"}</button></div>
         {tools && <SpeedLoom contact={contact} firstName={playFirst} auditContent={audit?.content ?? null} bookingLink={wsp.bookingLink || null} />}
+      </div></>}
+    </section>
 
-        <div className="dl-history">
-          <span><b>Last touch</b>{last}</span>
-          {!!contact.attempts && <span><b>No-answer tries</b>{contact.attempts} of {ATTEMPT_LIMIT}</span>}
-          {!picked && item && <span><b>Why now</b>{item.why}</span>}
-        </div>
-        {(() => {
-          const note = contact.lastNote ?? "";
-          if (contact.lastTouchOutcome === "gatekeeper" || /Gatekeeper answered/i.test(note)) {
-            const grab = (k: string) => note.match(new RegExp(k + ":\\s*([^.\\n]+)", "i"))?.[1]?.trim() ?? "";
-            const who = grab("Gatekeeper answered"), ask = grab("Ask for") || grab("Name"), direct = grab("Direct line"), best = grab("Best time") || grab("Best time to reach the owner");
-            return <div className="dl-gk">
-              <div><b>Gatekeeper last time{who ? `: ${who}` : ""}.</b> {ask ? <>Ask for <b>{ask}</b>{best ? <>, best {best.replace(/^(at|around)\s+/i, "")}</> : ""}.</> : best ? <>Best time: {best}.</> : "Ask for the owner by name."}</div>
-              {direct && <button type="button" className="u-btn u-btn-light" onClick={() => dial(direct)}>Call direct line {direct}</button>}
-            </div>;
-          }
-          return note ? <p className="dl-lastnote">{note}</p> : null;
-        })()}
-
-        {(() => {
-          const f = (line: string) => fillLine(line, track, playFirst, { niche: contact?.niche, company: contact?.company });
-          const ob = play.objections.find(o => o.id === say);
-          const extra = [["voicemail", "Voicemail"], ["gatekeeper", "Gatekeeper"]] as const;
-          return <div className="dl-open dl-play" aria-label="What to say">
-            {say === null ? <>
-              <div><span>Open</span><p>{f(play.open)}</p></div>
-              <div><span>Script</span><div className="dl-parts">{f(play.pitch).split(" ... (let them talk, then) ").map((part, i) => <p key={i}>{i > 0 && <em className="dl-pause">Let them talk.</em>}{part}</p>)}</div></div>
-              {play.sides && <div><span>Bigger problem?</span><div className="dl-fork">
-                <div className="dl-fork-pick" role="group" aria-label="Which one hits them harder">
-                  {play.sides.map(sd => <button type="button" key={sd.id} className="dl-fork-btn" aria-pressed={side === sd.id} onClick={() => setSide(v => (v === sd.id ? null : sd.id))}>{sd.label}<kbd>{sd.key.toUpperCase()}</kbd></button>)}
-                </div>
-                {(() => {
-                  const sd = play.sides.find(x => x.id === side);
-                  if (!sd) return <p className="dl-fork-hint">Let them answer, then tap their side.</p>;
-                  return <div className="dl-parts dl-fork-body">
-                    {sd.probe.map((q, i) => <p key={i}>{i > 0 && <em className="dl-pause">Let them talk.</em>}{f(q)}</p>)}
-                    <p><em className="dl-pause">Let them talk.</em>{f(sd.mirror)}</p>
-                    <p>{f(sd.fix)}</p>
-                    <p className="dl-fork-tier">Covered in {sd.tier}.</p>
-                  </div>;
-                })()}
-              </div></div>}
-              <div><span>Ask</span><p>{f(play.sides?.find(x => x.id === side)?.close ?? play.close ?? CLOSE)} <button type="button" className="dl-more" onClick={() => setSay("close")}>What they get</button></p></div>
-              <div><span>After they book</span><p className="dl-dig">{play.dig.map((q, i) => <span key={i}><i>{i + 1}</i>{f(q)} </span>)}</p></div>
-            </> : <div className="dl-say" role="status">
-              <span>{ob ? "Say" : say === "close" ? "Close" : say === "voicemail" ? "Voicemail" : "Gatekeeper"}</span>
-              <div>
-              {ob && <p className="dl-say-h">If they say “{ob.label}”</p>}
-              {ob ? <>
-                <p>{f(ob.say)}</p>
-                {ob.then && !/^then the close\.?$/i.test(ob.then.trim()) && <p className="dl-then">{f(ob.then)}</p>}
-                {ob.then && /the close/i.test(ob.then) && <p className="dl-then"><b>Then close:</b> {f(play.close ?? CLOSE)}</p>}
-              </> : say === "close" ? <>
-                <p className="dl-then"><b>What they get:</b> {f(play.guarantee)}</p>
-                <p>{f(play.close ?? CLOSE)}</p>
-              </> : say === "voicemail" ? <p>{f(VOICEMAIL[track])}</p> : say === "gatekeeper" ? <p>{f(GATEKEEPER)}</p> : null}
-              <button type="button" className="dl-say-x" onClick={() => setSay(null)}>Back to script <kbd>Esc</kbd></button>
-              </div>
-            </div>}
-            <div className="dl-ifs" role="group" aria-label="If they say">
-              <div>
-                <span className="dl-ifs-k">If they say</span>
-                {play.objections.map(o => <button type="button" key={o.id} className="dl-if" aria-pressed={say === o.id} onClick={() => setSay(s => (s === o.id ? null : o.id))}>{o.label}<kbd>{o.key}</kbd></button>)}
-                <i className="dl-if-sep" aria-hidden="true" />
-                {extra.map(([id, label]) => <button type="button" key={id} className="dl-if" aria-pressed={say === id} onClick={() => setSay(s => (s === id ? null : id))}>{label}</button>)}
-              </div>
-            </div>
-          </div>;
-        })()}
-
-        <div className="dl-brief">
-          {audit === undefined ? <p className="u-note">Loading research…</p> : brief ? <>
-            {brief.verdict && <p className="dl-verdict">{clean(brief.verdict)}</p>}
-            <details className="dl-research"><summary>How to run the call, where they&apos;re losing jobs, what to watch for</summary>
-            <div className="dl-cols">
-              {brief.plan && <Block title="How to run the call" text={brief.plan} />}
-              {brief.opps && <Block title="Where they're losing jobs" text={brief.opps} />}
-              {brief.flags && <Block title="Watch out for" text={brief.flags} />}
-            </div>
-            <div className="dl-brief-foot">
-              <span>Book the <b>{offer.label}</b> first. After the call, price the build from their monthly revenue and what the audit found; it can go above or below the old plan prices. For reference: {offers.tier1.label} ${offers.tier1.setupFee.toLocaleString()} setup + ${offers.tier1.monthlyFee.toLocaleString()}/mo. {offers.tier2.label} ${offers.tier2.setupFee.toLocaleString()} + ${offers.tier2.monthlyFee.toLocaleString()}/mo.</span>
-              <span title="Written by AI from public web research. Check anything important before you rely on it.">Research, check before quoting</span>
-              <Link href={`/crm/audits/${audit!.id}`} style={{ textDecoration: "underline", textUnderlineOffset: 3 }}>Full report</Link>
-            </div>
-            </details>
-          </> : <div className="dl-noaudit">
-            <p>No research on {who} yet. Know their gaps before you dial.</p>
-            <Link className="u-btn" href={`/crm/audit?contact=${contact.id}`}>Research {who}</Link>
-            {contact.notes && <Block title="Notes on file" text={contact.notes} />}
-          </div>}
-        </div>
-
-        <div className="dl-dock">
-          <textarea className="u-field" rows={1} value={notes} onChange={e => setNotes(e.target.value)} aria-label="Call notes, saved with the outcome" placeholder="Notes, saved with the outcome: who you spoke to, what they said, best time to call back" />
-          <div className="dl-outs">
-            {CALL_MODE_GROUPS.filter(g => g.label !== "Remove").map((g, gi) => <div key={g.label} role="group" aria-label={g.label}>
-              {gi > 0 && <span className="dl-sep" aria-hidden="true" />}
-              {g.outcomes.map(o => <button type="button" key={o} disabled={busy} title={g.label}
-                className={"dl-out" + (o === "meeting_booked" ? " is-win" : "")}
-                onClick={() => pickOutcome(o)}>{OUTCOME_LABELS[o]}{KEYS[o] && <kbd>{KEYS[o]}</kbd>}</button>)}
-            </div>)}
-          </div>
-          {mailOpen && <form className="dl-mail" onSubmit={e => { e.preventDefault(); void sendInfoMail(); }}>
-            <label className="u-note" htmlFor="dl-mail-to">Got their email? Send the info email from your Gmail:</label>
-            <div className="dl-mail-row">
-              <input id="dl-mail-to" className="u-field" type="email" placeholder="owner@theircompany.com" value={mail.to} onChange={e => setMail({ ...mail, to: e.target.value, msg: null })} />
-              <select className="u-field" aria-label="Which email" value={mail.style} onChange={e => setMail({ ...mail, style: e.target.value as "info_email" | "info_email_time", msg: null })}>
-                {INFO_EMAIL_STYLES.map(o => <option key={o.kind} value={o.kind}>{o.label}</option>)}
-              </select>
-              <button type="submit" className="u-btn u-btn-light" disabled={mail.busy || !mail.to.trim()}>{mail.busy ? "Sending…" : "Send email"}</button>
-            </div>
-            {mail.msg && <p className={"u-flash" + (mail.msg.ok ? "" : " is-bad")} role="status">{mail.msg.text}</p>}
-          </form>}
-          <div className="dl-nav">
-            <span className="u-note">Keys: <kbd>C</kbd> call, <kbd>1</kbd>–<kbd>0</kbd> outcome, <kbd>←</kbd> <kbd>→</kbd> move</span>
-            <button type="button" className="dl-linkbtn" aria-expanded={mailOpen} onClick={() => setMailOpen(o => !o)}>{mailOpen ? "Hide email" : "Email them"}</button>
-            <div style={{ display: "flex", gap: 6 }}>
-              <button type="button" className="u-btn u-btn-bare" disabled={busy} onClick={() => void log("do_not_contact")}>Do not contact</button>
-              <button type="button" className="u-btn u-btn-bare" disabled={index === 0 || !!picked} onClick={() => setIndex(i => Math.max(0, i - 1))}>Previous</button>
-              <button type="button" className="u-btn" disabled={index >= queue.length - 1 || !!picked} onClick={() => setIndex(i => i + 1)}>Skip</button>
-            </div>
-          </div>
-        </div>
-      </section>}
-    </div>
-
+    <aside className="ck-r" key={"r" + contact.id} aria-label="Call and log it">
+      <div className="ck-top"><button type="button" aria-pressed={listOpen} onClick={() => setListOpen(o => !o)}>{listOpen ? "Close list" : `List ${queue.length}`}</button><button type="button" aria-pressed={autoDial} title="After no answer, voicemail, gatekeeper, wrong number or a quick no, the next call opens by itself" onClick={toggleAuto}>Auto-dial {autoDial ? "on" : "off"}</button></div>
+      {/* A real link: Safari only lets a page start a call from a link or button the user activates. Enter on the focused link counts. */}
+      <a ref={ready ? readyLink : undefined} className="ck-num dl-call-link" href={href} onClick={() => noteLaunch()} aria-label={`Call ${who}, ${contact.phone}`}><b className="dx">{contact.phone}</b><span>{countdown !== null ? `Calling in ${countdown}. Press Esc to stop.` : ready ? "Next up. Press Enter to call, Esc for not yet." : <><i className="on-keys">Press C to call</i><i className="on-touch">Tap to call</i></>}</span></a>
+      <div className="ck-outs">{CALL_MODE_GROUPS.filter(g => g.label !== "Remove").flatMap(g => g.outcomes).map(o => <button type="button" key={o} disabled={busy} className={"ck-out" + (o === "meeting_booked" ? " is-win" : "")} onClick={() => pickOutcome(o)}><b className="dx">{OUTCOME_LABELS[o]}</b>{KEYS[o] && <kbd>{KEYS[o]}</kbd>}</button>)}</div>
+      <textarea className="ck-notes" rows={2} value={notes} onChange={e => setNotes(e.target.value)} aria-label="Call notes, saved with the outcome" placeholder="Notes. They save with whatever you pick." />
+      {mailOpen && <form className="ck-mail" onSubmit={e => { e.preventDefault(); void sendInfoMail(); }}>
+        <input type="email" aria-label="Their email" placeholder="owner@theircompany.com" value={mail.to} onChange={e => setMail({ ...mail, to: e.target.value, msg: null })} />
+        <select aria-label="Which email" value={mail.style} onChange={e => setMail({ ...mail, style: e.target.value as "info_email" | "info_email_time", msg: null })}>{INFO_EMAIL_STYLES.map(o => <option key={o.kind} value={o.kind}>{o.label}</option>)}</select>
+        <button type="submit" disabled={mail.busy || !mail.to.trim()}>{mail.busy ? "Sending…" : "Send"}</button>
+        {mail.msg && <p role="status">{mail.msg.text}</p>}
+      </form>}
+      <div className="ck-nav"><button type="button" disabled={index === 0 || !!picked} onClick={() => setIndex(i => Math.max(0, i - 1))}>Back</button><button type="button" disabled={index >= queue.length - 1 || !!picked} onClick={() => setIndex(i => i + 1)}>Skip</button><button type="button" aria-expanded={mailOpen} onClick={() => setMailOpen(o => !o)}>{mailOpen ? "Hide email" : "Email them"}</button><button type="button" disabled={busy} onClick={() => void log("do_not_contact")}>Do not contact</button></div>
+    </aside>
+    {score}
     {dialog && <div className="u-scrim" onMouseDown={e => { if (e.target === e.currentTarget) setDialog(null); }}>
       <div className="u-dialog" role="dialog" aria-modal="true" aria-labelledby="dl-dialog-title">
         <h3 id="dl-dialog-title">{dialog === "meeting" ? `Book a meeting with ${who}` : dialog === "gatekeeper" ? "Who picked up?" : dialog === "info" ? `Send ${who} info` : `When should you call ${who} back?`}</h3>
@@ -667,7 +558,7 @@ function clean(text: string) { return text.replace(/\*\*/g, "").replace(/^[-*•
 
 function Block({ title, text }: { title: string; text: string }) {
   const lines = text.split("\n").map(l => l.replace(/\*\*/g, "").trim()).filter(Boolean);
-  return <div className="dl-col"><h2 className="u-h2">{title}</h2><ul>{lines.map((l, i) => <li key={i}>{l.replace(/^[-*•]\s+|^\d+[.)]\s+/, "")}</li>)}</ul></div>;
+  return <div className="ck-col"><h3>{title}</h3><ul>{lines.map((l, i) => <li key={i}>{l.replace(/^[-*•]\s+|^\d+[.)]\s+/, "")}</li>)}</ul></div>;
 }
 
 /** Grok's research on this prospect, from the agent API. Shown above the audit, labeled as the agent's, never as fact. */
@@ -679,15 +570,24 @@ function ScoutBrief({ content, updatedAt }: { content: string; updatedAt: string
   };
   const list = (text: string) => <ul>{text.split("\n").map(l => l.replace(/^[-*•]\s+/, "").trim()).filter(Boolean).map(link)}</ul>;
   const when = new Date(updatedAt).toLocaleDateString("en-US", { month: "short", day: "numeric" });
-  return <div className="dl-brief" aria-label="Grok's research">
-    <p className="dl-verdict">{clean(part("Summary"))}</p>
-    <div className="dl-cols">
-      {part("Angle") && <div className="dl-col"><h2 className="u-h2">Pitch</h2>{list(part("Angle"))}</div>}
-      {part("How leads reach them") && <div className="dl-col"><h2 className="u-h2">How leads reach them</h2>{list(part("How leads reach them"))}</div>}
-      {part("Don't claim") && <div className="dl-col"><h2 className="u-h2">Don't claim</h2>{list(part("Don't claim"))}</div>}
+  return <div aria-label="Grok's research">
+    <p className="ck-verdict">{clean(part("Summary"))}</p>
+    <div className="ck-cols">
+      {part("Angle") && <div className="ck-col"><h3>Pitch</h3>{list(part("Angle"))}</div>}
+      {part("How leads reach them") && <div className="ck-col"><h3>How leads reach them</h3>{list(part("How leads reach them"))}</div>}
+      {part("Don't claim") && <div className="ck-col"><h3>Don't claim</h3>{list(part("Don't claim"))}</div>}
     </div>
-    {part("Verified") && <div className="dl-col"><h2 className="u-h2">Seen on their pages</h2>{list(part("Verified"))}</div>}
-    {part("Not verified") && <div className="dl-col"><h2 className="u-h2">Not verified</h2>{list(part("Not verified"))}</div>}
-    <div className="dl-brief-foot"><span>Researched by Grok, {when}. Check before you quote it.</span></div>
+    {part("Verified") && <div className="ck-col"><h3>Seen on their pages</h3>{list(part("Verified"))}</div>}
+    {part("Not verified") && <div className="ck-col"><h3>Not verified</h3>{list(part("Not verified"))}</div>}
+    <p>Researched by Grok, {when}. Check before you quote it.</p>
   </div>;
+}
+
+/** Everyone who wrote back, for when the call list is done. Nobody here is a stranger. */
+type WarmRow = { k: string; name: string; said?: string | null; any_body: string; at: string; stage: string | null; stopped: boolean };
+function Warm() {
+  const [list, setList] = useKept<WarmRow[] | null>("call.warm", null);
+  useEffect(() => { void Promise.all(["needs", "waiting"].map(t => pull(`/api/bots/threads?tab=${t}${t === "needs" ? "&q=" : ""}`, "call").then(r => r.ok ? r.json() as Promise<{ threads: WarmRow[] }> : null).catch(() => null))).then(r => { const seen = new Set<string>(); setList(r.flatMap(x => x?.threads ?? []).filter(t => /^[0-9a-f-]{36}$/.test(t.k) && !t.stopped && t.said && !seen.has(t.k) && seen.add(t.k)).slice(0, 14)); }); }, []);
+  if (!list) return <div className="ck-warm" aria-busy="true" />;
+  return <div className="ck-warm">{list.length ? <><h2>They wrote back<span>{list.length}</span></h2><div className="prow is-warm is-head" aria-hidden="true"><i /><span>Business</span><span>What they said</span><span>Deal</span><span className="e">When</span></div>{list.map(t => <Link key={t.k} className="prow is-warm" href={`/crm/client/${t.k}`} title={t.name}><Th name={t.name} /><b>{t.name}</b><span className="t">{t.said}</span><span className="s">{t.stage ? <><Ring stage={t.stage} />{stageName(t.stage)}</> : "No deal yet"}</span><time>{new Date(t.at).toLocaleDateString("en-US", { month: "short", day: "numeric" })}</time></Link>)}</> : <p className="pnone">Nobody has written back yet. They show up here as soon as they do.</p>}</div>;
 }

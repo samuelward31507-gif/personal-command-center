@@ -4,6 +4,7 @@
 // actions come from the page. Routine blocks (lib/routine) are drawn beside real events.
 
 import { useEffect, useRef } from "react";
+import { nameTint, paint } from "../motion";
 import { routineFor, blockTime, type RoutineKind } from "@/lib/routine";
 
 export type EventType = "meeting" | "call" | "focus" | "personal" | "deadline" | "other";
@@ -178,7 +179,7 @@ function TimeGrid({ days, eventsOn, followUpsOn, onEdit, onNew, onOpenDay, view 
                   const compact = height < 34;
                   const body = <><span className="cal-block-title" title={it.title}>{it.event ? it.title.replace(/^(intro call|discovery call|demo|proposal walkthrough|proposal|meeting|call|follow-up call)\b\s*(with\s+)?[,—–:-]?\s*/i, "") || it.title : it.title}{compact && <span className="cal-block-inline"> {shortTime(it.start)}</span>}</span>{!compact && <span className="cal-block-time">{shortTime(it.start)}–{shortTime(it.end)}{it.event && it.sub ? " · " + it.sub : ""}</span>}</>;
                   return it.event
-                    ? <button type="button" key={it.id} className={"cal-block tone-" + it.tone + (compact ? " is-compact" : "") + (it.event.status === "cancelled" ? " is-cancelled" : "")} style={style} onClick={() => onEdit(it.event!)}>{body}</button>
+                    ? <button type="button" key={it.id} className={"cal-block tone-" + it.tone + (compact ? " is-compact" : "") + (it.event.status === "cancelled" ? " is-cancelled" : "")} style={{ ...style, ...paint(nameTint(it.event.contactName || it.title)) }} onClick={() => onEdit(it.event!)}>{body}</button>
                     : <div key={it.id} className={"cal-band tone-" + it.tone} style={{ top: startM / 60 * HOUR_PX, height: (endM - startM) / 60 * HOUR_PX }} title={it.title + " · " + it.sub}><span className="cal-band-label">{it.title}</span><span className="cal-band-time">{it.sub}</span></div>;
                 })}
                 {isToday && nowTop > 0 && nowTop < hours.length * HOUR_PX && <div className="cal-now" style={{ top: nowTop }} aria-hidden="true" />}

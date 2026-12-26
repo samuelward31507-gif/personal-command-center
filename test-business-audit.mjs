@@ -133,9 +133,9 @@ ok(() => assert.match(reportUi, /<details/, "sources are collapsed by default"))
 ok(() => assert.match(reportUi, /LATER — NOT THE FIRST PITCH/, "upsells clearly marked as later"));
 
 const sidebar = readFileSync("app/(agency)/cinder-sidebar.tsx", "utf8");
-ok(() => assert.match(sidebar, /onNavigate && \(key === "home" \|\| key === "schedule"\)\) \{ e\.preventDefault\(\); onNavigate\(key\); \}/, "sidebar only uses in-page views for Home and My day"));
+ok(() => assert.match(sidebar, /\["Research", "\/crm\/preparation", "doc"\]/, "Research sits under Companies"));
 ok(() => assert.match(readFileSync("app/(agency)/crm/section-tabs.tsx", "utf8"), /\["Research", "\/crm\/preparation"/, "Research is a tab under Prospects"));
-ok(() => assert.match(sidebar, /"\/crm\/preparation", "\/crm\/audit"\]\.some/, "Prospects stays lit on Research and audits"));
+ok(() => assert.match(sidebar, /"\/crm\/preparation", "\/crm\/audit"/, "Companies stays lit on Research and audits"));
 ok(() => assert.match(readFileSync("app/(agency)/crm/preparation/page.tsx", "utf8"), /href="\/crm\/audit"/, "Business audit opens from Research"));
 ok(() => assert.match(readFileSync("app/(agency)/command-bar.tsx", "utf8"), /\["Business audit", "\/crm\/audit"/, "Business audit is in search"));
 

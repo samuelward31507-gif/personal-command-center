@@ -1,0 +1,13 @@
+import assert from "node:assert/strict";
+import { plainNote as p, plainTitle as t } from "./lib/plain-note.ts";
+let n = 0; const ok = f => { f(); n++; };
+ok(() => assert.equal(p("Nothing sent. get_outbox could not be read: tool error that its definition changed since it was loaded."), "Nothing sent. Couldn't read the outbox this time."));
+ok(() => assert.equal(p("Blocked by check_send: They asked not to be contacted. No reply sent."), "Not sent: They asked not to be contacted. No reply sent."));
+ok(() => assert.equal(p("Blocked by Cinder check_send: They asked not to be contacted."), "Not sent: They asked not to be contacted."));
+ok(() => assert.equal(p("5 DMs sent via Alex Ward (2 a, 3 b) all check_send ok, 3 check_send-blocked leads skipped."), "5 DMs sent via Alex Ward (2 a, 3 b), 3 blocked leads skipped."));
+ok(() => assert.equal(p("Sent 44 cold emails. No bounces."), "Sent 44 cold emails. No bounces."));
+ok(() => assert.equal(p("Built /workspace/cinder-ops/leads/x.csv."), "Open Bots for the full report."));
+ok(() => assert.doesNotMatch(p("Known items unchanged (La Tropicana DNC). get_outbox could not be read: tool error"), /_|DNC/));
+ok(() => assert.equal(t("dec-24-v2-icp-100-cold-emails"), "Dec 24 100 cold emails"));
+ok(() => assert.equal(t("Facebook Comment & Messenger Reply Check"), "Facebook Comment & Messenger Reply Check"));
+console.log(`${n} plain note checks passed`);

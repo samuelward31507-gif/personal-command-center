@@ -2,6 +2,7 @@
 
 // Guided setup for new owners. The same screens can be reopened from Settings.
 import { useEffect, useMemo, useRef, useState, type ReactNode, type Ref } from "react";
+import { NICHES, type NicheKey } from "@/lib/niche";
 import { isGeneratorTrade, LEAD_SOURCES, LEADS_MONTH, parsePriceBook, parseTeam, PRIORITIES, SOFTWARE, TEAM_SIZES, TRADES, YEARS, type PriceBook, type Rate } from "@/lib/crm";
 import { Wordmark } from "../brand";
 import { Icon, Spinner, type Api } from "./parts";
@@ -16,7 +17,7 @@ function resumeStep(saved: string | undefined) {
   if (saved === "glance" || saved === "leads" || saved === "prices" || saved === "day") return 1;
   return Math.max(0, STEPS.findIndex(key => key === saved));
 }
-const PROFILE_FIELDS = ["display_name", "owner_name", "website", "trade", "service_area", "team_size", "years", "leads_month", "lead_sources", "software", "priority", "share_ballpark", "hours", "timezone", "brand_color", "pay_link", "tax_rate", "invoice_days", "review_link"];
+const PROFILE_FIELDS = ["display_name", "owner_name", "website", "niche", "trade", "service_area", "team_size", "years", "leads_month", "lead_sources", "software", "priority", "share_ballpark", "hours", "timezone", "brand_color", "pay_link", "tax_rate", "invoice_days", "review_link"];
 const TIMEZONES = ["America/New_York", "America/Chicago", "America/Denver", "America/Phoenix", "America/Los_Angeles", "America/Anchorage", "Pacific/Honolulu"];
 type Exit = "saved" | "jobs" | ConnectionSettings;
 const HOURS = ["Mon-Fri 7:00-17:00", "Mon-Fri 7:00-18:00, Sat 8:00-12:00", "Mon-Sat 8:00-18:00"];
@@ -146,11 +147,15 @@ export function Onboarding({ project, initial, api, demo, data, onDone, onClose 
           <label className="field"><span>Business name</span><input value={s.display_name || ""} onChange={e => set("display_name", e.target.value)} placeholder="Front Range Fence" autoComplete="organization" required /></label>
           <label className="field"><span>Your first name</span><input value={s.owner_name || ""} onChange={e => set("owner_name", e.target.value)} placeholder="Casey" autoComplete="given-name" required /></label>
         </div>
-        <label className="field"><span id="setup-trade-label">Trade</span><select aria-labelledby="setup-trade-label" className="input" value={s.trade} required onChange={e => {
+        <label className="field"><span id="setup-niche-label">Kind of business</span><select aria-labelledby="setup-niche-label" className="input" value={s.niche || "trades"} onChange={e => {
+          const n = e.target.value as NicheKey; set("niche", n);
+          if (n !== "trades") set("trade", NICHES[n].label); else if (!(TRADES as readonly string[]).includes(s.trade || "")) set("trade", "");
+        }}>{Object.values(NICHES).map(n => <option key={n.key} value={n.key}>{n.label}</option>)}</select></label>
+        {(s.niche || "trades") === "trades" &&         <label className="field"><span id="setup-trade-label">Trade</span><select aria-labelledby="setup-trade-label" className="input" value={s.trade} required onChange={e => {
           const trade = e.target.value;
           if (!book0 && !priceEdited) setRows(blankRows(trade));
           set("trade", trade);
-        }}><option value="" disabled>Choose your trade</option>{TRADES.map(trade => <option key={trade}>{trade}</option>)}</select></label>
+        }}><option value="" disabled>Choose your trade</option>{TRADES.map(trade => <option key={trade}>{trade}</option>)}</select></label>}
         <details className="ob-optional">
           <summary>Website and service area <span>Optional</span><Icon name="down" size={15} /></summary>
           <div className="ob-optional-body ob-fields">

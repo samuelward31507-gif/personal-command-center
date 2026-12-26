@@ -1,0 +1,26 @@
+// The Today stack: order, wording and what each job may do. Run: npm test
+import { register } from "node:module";
+import assert from "node:assert/strict";
+register("./test-alias-hooks.mjs", import.meta.url);
+const { buildStack, quietDays } = await import("./lib/today-stack.ts");
+let n = 0; const ok = f => { f(); n++; };
+const now = Date.parse("2026-12-23T16:00:00Z"), at = h => new Date(now - h * 3600000).toISOString();
+const lead = (id, stage, x = {}) => ({ id, contact_id: null, name: "", company: "Shop " + id, stage, mockup_link: "https://example.com/" + id, mockup_cover: "", mockup_due_at: null, stage_changed_at: at(24 * 5), notes: "", ...x });
+const thread = (k, x = {}) => ({ k, name: "Shop " + k, body: "Hi", at: at(1), draft: false, events: [{ kind: "reply", body: "Yes please", url: "" }], messages: [], lead: null, ...x });
+const meet = (id, h, x = {}) => ({ id, title: "Call", startsAt: at(-h), status: "scheduled", contactId: "c", dealId: null, contactName: "Ann", ...x });
+const s = buildStack([thread("a"), thread("b", { messages: [{ id: "m1", body: "Sure!", reason: "", status: "waiting", stuck: false }] })], [lead("1", "in_progress", { notes: "Needs photos" }), lead("2", "sent"), lead("3", "approved"), lead("4", "sent", { stage_changed_at: at(24) }), lead("5", "lost"), lead("6", "sent", { contact_id: "a" })], [meet("soon", 1), meet("later", 5)], now);
+ok(() => assert.deepEqual(s.map(j => j.key), ["msoon", "tb", "ta", "mlater", "l3", "l1", "l2"], "soon meeting, ready draft, bare reply, later meeting, said yes, owed mockup, quiet one"));
+ok(() => assert.equal(s[1].main.do, "approve", "a written reply can be sent"));
+ok(() => assert.equal(s[2].main.do, "handled", "nothing written: he can mark it handled"));
+ok(() => assert.equal(s.find(j => j.key === "l1").said, "Needs photos", "his own notes, never a guess"));
+ok(() => assert.equal(s.find(j => j.key === "l1").main.do, "sent"));
+ok(() => assert.ok(!s.some(j => j.key === "l4"), "a mockup sent yesterday isn't quiet yet"));
+ok(() => assert.ok(!s.some(j => j.key === "l6"), "one job per person"));
+ok(() => assert.equal(buildStack([], [lead("x", "in_progress", { mockup_link: "" })], [], now)[0].main, null, "can't mark a mockup sent without its link"));
+ok(() => assert.equal(buildStack([], [lead("x", "in_progress", { mockup_link: "javascript:alert(1)" })], [], now)[0].copy, null, "only https links"));
+ok(() => assert.equal(buildStack([], [], [meet("z", 1, { status: "cancelled" }), meet("y", 1, { outcome: "showed" }), meet("w", -2)], now).length, 0));
+ok(() => assert.equal(buildStack(Array.from({ length: 20 }, (_, i) => thread("t" + i)), [], [], now).length, 8));
+ok(() => assert.equal(quietDays("nope", now), 0));
+ok(() => assert.equal(buildStack([], [lead("x", "in_progress")], [], now)[0].head, "Send Shop x their mockup"));
+ok(() => assert.equal(buildStack([], [lead("s", "booked", { company: "Bagels", mockup_link: "" })], [], now)[0].head, "Finish Bagels' mockup"));
+console.log(`today stack: ${n} checks passed`);

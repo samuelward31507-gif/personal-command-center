@@ -94,6 +94,10 @@ export default function HomeSearch() {
     el.style.height = Math.min(el.scrollHeight, 220) + "px";
   }, [input]);
 
+  // The bar sends questions here as ?q=. It asks once, then the address goes back to normal so a refresh doesn't ask again.
+  const asked = useRef(false);
+  useEffect(() => { const q = new URLSearchParams(window.location.search).get("q")?.trim(); if (!q || asked.current) return; asked.current = true; window.history.replaceState(null, "", window.location.pathname); void ask(q.slice(0, 2000)); }); // eslint-disable-line react-hooks/exhaustive-deps
+
   function toggleWeb() {
     setWeb(v => { try { localStorage.setItem("cinder.ask.web", v ? "off" : "on"); } catch { /* ignore */ } return !v; });
   }

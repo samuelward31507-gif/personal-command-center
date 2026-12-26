@@ -33,10 +33,10 @@
   border: 1px solid var(--desk-rule);
   border-radius: 12px;
   overflow: hidden;
-  background: white;
+  background: light-dark(white, #000);
 }
 .mb-window aside {
-  background: #fafafe;
+  background: light-dark(#fafafe, #000);
   border-right: 1px solid var(--desk-rule);
   max-height: 78vh;
   overflow: auto;
@@ -50,8 +50,8 @@
 .mb-window aside h2 span {
   margin-left: 6px;
   padding: 2px 7px;
-  background: #e6e3fb;
-  color: #55428b;
+  background: light-dark(#e6e3fb, #1e193e);
+  color: light-dark(#55428b, #b1a5d4);
   border-radius: 5px;
 }
 .mb-row {
@@ -62,12 +62,12 @@
   text-align: left;
   padding: 14px;
   border: 0;
-  border-bottom: 1px solid #e9eaf0;
+  border-bottom: 1px solid light-dark(#e9eaf0, #242427);
   background: transparent;
   cursor: pointer;
 }
 .mb-row[aria-pressed="true"] {
-  background: #ececfc;
+  background: light-dark(#ececfc, #19193e);
   box-shadow: inset 3px 0 #7364cc;
 }
 .mb-row i {
@@ -77,25 +77,25 @@
   width: 32px;
   flex: none;
   border-radius: 8px;
-  background: #e4e0fb;
-  color: #59429c;
+  background: light-dark(#e4e0fb, #1f193e);
+  color: light-dark(#59429c, #b0a2d8);
   font: 600 14px var(--k-ff);
 }
 .mb-row i[data-tone="1"] {
-  background: #d5eee7;
-  color: #29674e;
+  background: light-dark(#d5eee7, #193e33);
+  color: light-dark(#29674e, #a0d9c2);
 }
 .mb-row i[data-tone="2"] {
-  background: #ffe9cd;
-  color: #81521a;
+  background: light-dark(#ffe9cd, #3e2e19);
+  color: light-dark(#81521a, #e9c191);
 }
 .mb-row i[data-tone="3"] {
-  background: #dbe9ff;
-  color: #34548c;
+  background: light-dark(#dbe9ff, #19273e);
+  color: light-dark(#34548c, #9eb4db);
 }
 .mb-row i[data-tone="4"] {
-  background: #f8dfec;
-  color: #893767;
+  background: light-dark(#f8dfec, #3e192c);
+  color: light-dark(#893767, #d9a0c2);
 }
 .mb-row span {
   min-width: 0;
@@ -127,16 +127,16 @@
   border-radius: 5px;
   padding: 3px 7px;
   font-size: 12px;
-  background: #e4eaff;
-  color: #36589a;
+  background: light-dark(#e4eaff, #19213e);
+  color: light-dark(#36589a, #9db2dd);
 }
 .mb-pill.follow_up {
-  background: #f5e7cc;
-  color: #795317;
+  background: light-dark(#f5e7cc, #3e3119);
+  color: light-dark(#795317, #eac790);
 }
 .mb-pill.breakup {
-  background: #efe3fb;
-  color: #69438c;
+  background: light-dark(#efe3fb, #2b193e);
+  color: light-dark(#69438c, #bea5d4);
 }
 .mb-message fieldset {
   border: 0;
@@ -164,7 +164,7 @@
 .mb-tools button,
 .mb-empty button {
   cursor: pointer;
-  background: white;
+  background: light-dark(white, #000);
   color: var(--desk-ink);
   border: 1px solid var(--desk-edge);
   border-radius: 6px;
@@ -196,13 +196,13 @@
   }
 }
 
-.mb-delivery { margin-top: 12px; border-left: 3px solid #b4a4eb; padding: 5px 10px; color: #544575; font-size: 13px; line-height: 1.5; }
-.mb-confirm { color: #236651; background: #ecf7f1; border-radius: 7px; padding: 10px 14px; overflow-wrap: anywhere; }
+.mb-delivery { margin-top: 12px; border-left: 3px solid #b4a4eb; padding: 5px 10px; color: light-dark(#544575, #b6acce); font-size: 13px; line-height: 1.5; }
+.mb-confirm { color: light-dark(#236651, #9cddc9); background: light-dark(#ecf7f1, #1d1d20); border-radius: 7px; padding: 10px 14px; overflow-wrap: anywhere; }
 
 /* Dec 1 (Attio): grey selected row with a blue edge, blue send, neutral Autopilot note */
 html body .mb-row[aria-pressed="true"] { background: var(--k-wash); box-shadow: inset 2px 0 var(--k-blue); }
 html body .mb-row:hover:not([aria-pressed="true"]) { background: var(--k-side); }
-html body .mb-message .mb-tools button:first-child { background: var(--k-blue); border-color: var(--k-blue); color: #fff; }
+html body .mb-message .mb-tools button:first-child { background: var(--k-blue); border-color: var(--k-blue); color: light-dark(#fff, #151515); }
 html body .mb-message .mb-tools button:first-child:hover:not(:disabled) { background: var(--k-blue-ink); border-color: var(--k-blue-ink); }
 html body .mb-delivery { border-left: 2px solid var(--k-blue); background: var(--k-blue-tint); border-radius: 0 6px 6px 0; padding: 7px 12px; color: var(--k-blue-ink); }
 html body .mb-window aside { background: var(--k-side); }

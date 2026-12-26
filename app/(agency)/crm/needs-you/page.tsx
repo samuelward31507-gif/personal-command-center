@@ -1,6 +1,12 @@
-import Dashboard from "./dashboard";
+"use client";
 
-/** The dashboard: today's numbers against your targets, what's next, and how the funnel converts. */
-export default function DashboardPage() {
-  return <Dashboard />;
+import { useState } from "react";
+import Dashboard from "./dashboard";
+import { Today } from "./today";
+
+/** Today: the list of who needs Sam. The day report (calls, goals, tasks) is one click away. */
+export default function TodayPage() {
+  const [report, setReport] = useState(false);
+  if (!report) return <Today onReport={() => setReport(true)} />;
+  return <><div className="phd is-page"><button type="button" className="pbt" onClick={() => setReport(false)}>Back to today</button></div><Dashboard /></>;
 }

@@ -1,4 +1,9 @@
 {
+  "git": {
+    "deploymentEnabled": {
+      "improve/agency-workday": false
+    }
+  },
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "crons": [
     {
@@ -80,6 +85,42 @@
     {
       "path": "/api/cron/brief",
       "schedule": "47 11 * * *"
+    },
+    {
+      "path": "/api/cron/hourly-outreach",
+      "schedule": "15 13 * * 1-5"
+    },
+    {
+      "path": "/api/cron/hourly-outreach",
+      "schedule": "15 14 * * 1-5"
+    },
+    {
+      "path": "/api/cron/hourly-outreach",
+      "schedule": "15 15 * * 1-5"
+    },
+    {
+      "path": "/api/cron/hourly-outreach",
+      "schedule": "15 16 * * 1-5"
+    },
+    {
+      "path": "/api/cron/hourly-outreach",
+      "schedule": "15 17 * * 1-5"
+    },
+    {
+      "path": "/api/cron/hourly-outreach",
+      "schedule": "15 18 * * 1-5"
+    },
+    {
+      "path": "/api/cron/hourly-outreach",
+      "schedule": "15 19 * * 1-5"
+    },
+    {
+      "path": "/api/cron/hourly-outreach",
+      "schedule": "15 20 * * 1-5"
+    },
+    {
+      "path": "/api/cron/hourly-outreach",
+      "schedule": "15 21 * * 1-5"
     }
   ]
 }

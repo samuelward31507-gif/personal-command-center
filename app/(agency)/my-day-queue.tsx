@@ -7,10 +7,10 @@ import SuggestedDeal, { type SuggestedDealData } from "./suggested-deal";
 import { quickActions } from "@/lib/crm-ux";
 
 const STATUS: Record<QueueStatus, { label: string; color: string }> = {
-  overdue: { label: "Overdue", color: "#9e1a1a" },
-  blocked: { label: "Blocked", color: "#2a2d32" },
-  today: { label: "Today", color: "#353a41" },
-  upcoming: { label: "Upcoming", color: "#697381" },
+  overdue: { label: "Overdue", color: "light-dark(#9e1a1a, #ec8d8d)" },
+  blocked: { label: "Blocked", color: "light-dark(#2a2d32, #f1f1f3)" },
+  today: { label: "Today", color: "light-dark(#353a41, #d6d6db)" },
+  upcoming: { label: "Upcoming", color: "light-dark(#697381, #a6a6ae)" },
 };
 
 function localKey(d: Date) {
@@ -22,10 +22,10 @@ function tomorrowAt9(): { iso: string; day: string } {
   return { iso: d.toISOString(), day: localKey(d) };
 }
 
-const ROW: React.CSSProperties = { background: "#ffffff", border: "1px solid #e7e7e4", borderRadius: 12, padding: "14px 16px" };
+const ROW: React.CSSProperties = { background: "light-dark(#ffffff, #131314)", border: "1px solid light-dark(#e7e7e4, #242427)", borderRadius: 12, padding: "14px 16px" };
 const PILL: React.CSSProperties = { flex: "0 0 auto", minWidth: 74, textAlign: "center", fontSize: 11, fontWeight: 700, letterSpacing: .4, border: "1px solid", borderRadius: 999, padding: "4px 10px", marginTop: 1 };
-const BTN: React.CSSProperties = { display: "inline-flex", alignItems: "center", border: "1px solid #dcddda", background: "#dcddda", color: "#1f2125", borderRadius: 8, padding: "7px 12px", fontSize: 12.5, fontWeight: 600, cursor: "pointer", lineHeight: 1.2 };
-const BTN_PRIMARY: React.CSSProperties = { ...BTN, background: "#121417", color: "#ffffff", borderColor: "#121417" };
+const BTN: React.CSSProperties = { display: "inline-flex", alignItems: "center", border: "1px solid light-dark(#dcddda, #33333a)", background: "light-dark(#dcddda, #33333a)", color: "light-dark(#1f2125, #f1f1f3)", borderRadius: 8, padding: "7px 12px", fontSize: 12.5, fontWeight: 600, cursor: "pointer", lineHeight: 1.2 };
+const BTN_PRIMARY: React.CSSProperties = { ...BTN, background: "light-dark(#121417, #f1f1f3)", color: "light-dark(#ffffff, #111112)", borderColor: "light-dark(#121417, #f1f1f3)" };
 const SALES: QueueGroup[] = ["revenue", "prospects", "meetings", "deals"];
 const chip = (on: boolean): React.CSSProperties => ({ display: "inline-flex", alignItems: "center", gap: 6, border: "1px solid " + (on ? "#121417" : "#dcddda"), background: on ? "#121417" : "#ffffff", color: on ? "#ffffff" : "#2b2f35", borderRadius: 999, padding: "6px 12px", fontSize: 12, fontWeight: 600, cursor: "pointer" });
 

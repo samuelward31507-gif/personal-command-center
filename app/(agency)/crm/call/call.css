@@ -1,6 +1,6 @@
 /* Call mode on the Cinder UI. Everything is scoped under .dl-call. */
 body .dl-call { padding-top: 26px; }
-body .dl-call kbd { display: inline-grid; place-items: center; min-width: 18px; height: 18px; padding: 0 4px; border-radius: 4px; font: 500 11px/1 var(--u-text-font); background: rgba(18,20,23,.054); color: var(--u-muted); border: 1px solid var(--u-line); }
+body .dl-call kbd { display: inline-grid; place-items: center; min-width: 18px; height: 18px; padding: 0 4px; border-radius: 4px; font: 500 11px/1 var(--u-text-font); background: light-dark(rgba(18,20,23,.054), rgba(255,255,255,0.059)); color: var(--u-muted); border: 1px solid var(--u-line); }
 
 /* Today's readout */
 body .dl-call .dl-top { display: flex; align-items: flex-end; justify-content: space-between; gap: 20px; flex-wrap: wrap; padding-bottom: 22px; margin-bottom: 26px; border-bottom: 1px solid var(--u-line); }
@@ -21,7 +21,7 @@ body .dl-call .dl-find-list { position: absolute; z-index: 20; top: 44px; left: 
 body .dl-call .dl-find-list .u-row { padding: 10px 12px; min-height: 0; }
 body .dl-call .dl-list { overflow: auto; flex: 1; min-height: 120px; margin: 0 -6px; padding: 0 6px; }
 body .dl-call .dl-q { display: flex; align-items: center; gap: 12px; width: 100%; padding: 9px 10px; border: 0 !important; border-radius: 9px !important; background: transparent !important; color: var(--u-soft) !important; text-align: left; cursor: pointer; font: inherit !important; }
-body .dl-call .dl-q:hover { background: rgba(18,20,23,.027) !important; }
+body .dl-call .dl-q:hover { background: light-dark(rgba(18,20,23,.027), rgba(255,255,255,0.03)) !important; }
 body .dl-call .dl-q.is-on { background: var(--u-sheet) !important; box-shadow: inset 2px 0 0 var(--u-text); }
 body .dl-call .dl-q-n { font-size: 12px; color: var(--u-faint); width: 22px; flex: 0 0 auto; }
 body .dl-call .dl-q.is-on .dl-q-n { color: var(--u-text); }
@@ -47,7 +47,7 @@ body .dl-call .dl-local.is-late i { background: var(--u-bad); }
 body .dl-call .dl-dial { display: flex; align-items: center; gap: 18px; }
 body .dl-call .dl-phone { font-size: 22px; color: var(--u-text); letter-spacing: -0.01em; white-space: nowrap; }
 body .dl-call .dl-dial .u-btn-lg { height: 52px; padding: 0 26px; font-size: 16px !important; border-radius: 12px !important; }
-body .dl-call .dl-dial kbd { background: rgba(18,20,23,.064); border-color: rgba(18,20,23,.072); color: var(--kx-fcf7f4); }
+body .dl-call .dl-dial kbd { background: light-dark(rgba(18,20,23,.064), rgba(255,255,255,0.07)); border-color: light-dark(rgba(18,20,23,.072), rgba(255,255,255,0.079)); color: var(--kx-fcf7f4); }
 
 body .dl-call .dl-history { display: flex; flex-wrap: wrap; gap: 10px 36px; margin-top: 26px; padding: 16px 0; border-top: 1px solid var(--u-line); border-bottom: 1px solid var(--u-line-soft); font-size: 13.5px; color: var(--u-soft); }
 body .dl-call .dl-history span { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
@@ -77,7 +77,7 @@ body .dl-call .dl-out { display: inline-flex; align-items: center; gap: 8px; hei
 body .dl-call .dl-out:hover:not(:disabled) { border-color: var(--kx-bbbec2) !important; background: var(--u-hover) !important; }
 body .dl-call .dl-out:disabled { opacity: .5; }
 body .dl-call .dl-out.is-win { background: var(--u-text) !important; border-color: var(--u-text) !important; color: var(--kx-fafafb) !important; font-weight: 600 !important; }
-body .dl-call .dl-out.is-win kbd { background: rgba(18,20,23,.064); border-color: rgba(18,20,23,.064); color: var(--kx-fcf7f4); }
+body .dl-call .dl-out.is-win kbd { background: light-dark(rgba(18,20,23,.064), rgba(255,255,255,0.07)); border-color: light-dark(rgba(18,20,23,.064), rgba(255,255,255,0.07)); color: var(--kx-fcf7f4); }
 body .dl-call .dl-out.is-stop { background: transparent !important; color: var(--u-muted) !important; border-style: dashed !important; }
 body .dl-call .dl-nav { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding-top: 8px; border-top: 1px solid var(--u-line-soft); }
 
@@ -154,7 +154,7 @@ body .dl-call .dl-if-sep { width: 1px; height: 16px; margin: 4px 2px 0; backgrou
 html body .dl-call .dl-dial { gap: 12px; }
 html body .dl-call .dl-dial .u-btn-lg { height: 48px !important; padding: 0 24px !important; font-size: 15.5px !important; border-radius: 12px !important; }
 html body .dl-call .dl-dial .dl-demo-text { height: 48px !important; padding: 0 18px !important; border-radius: 12px !important; font-size: 14.5px !important; font-weight: 600 !important;
-  background: var(--kx-ffffff) !important; color: var(--kx-121417) !important; border: 1px solid var(--kx-d3d8df) !important; box-shadow: 0 1px 2px rgba(18,20,23,.05) !important; }
+  background: light-dark(var(--kx-ffffff), #000) !important; color: var(--kx-121417) !important; border: 1px solid var(--kx-d3d8df) !important; box-shadow: 0 1px 2px rgba(18,20,23,.05) !important; }
 html body .dl-call .dl-dial .dl-demo-text:hover { background: var(--kx-fafaf9) !important; border-color: var(--kx-c9cbc8) !important; }
 html body .dl-call .dl-dial .dl-demo-text kbd { background: var(--kx-f4f5f6) !important; border: 1px solid var(--kx-e3e4e1) !important; color: var(--kx-6f7988) !important; }
 html body .dl-call .dl-dial .dl-phone { margin-right: 6px; }
@@ -203,7 +203,7 @@ html body .dl-call .dl-q-dot { width: 6px; height: 6px; border-radius: 50%; flex
 html body .dl-call .dl-q-dot.is-new { background: var(--k-blue); }
 html body .dl-call .dl-q-dot.is-due { background: var(--k-stage-nurture); }
 html body .dl-call .dl-q-dot.is-late { background: var(--k-series-7); }
-html body .dl-call .dl-out.is-win { background: var(--k-blue) !important; border-color: var(--k-blue) !important; color: #fff !important; }
+html body .dl-call .dl-out.is-win { background: var(--k-blue) !important; border-color: var(--k-blue) !important; color: light-dark(#fff, #151515); }
 html body .dl-call .dl-out.is-win:hover:not(:disabled) { background: var(--k-blue-ink) !important; }
 html body .dl-call .dl-out.is-win kbd { background: rgba(255,255,255,.18); border-color: transparent; color: #fff; }
 html body .dl-call .dl-dock { border-radius: 12px; border-color: var(--k-line2); box-shadow: 0 -8px 24px -12px rgba(23,24,26,.14), 0 12px 32px -16px rgba(23,24,26,.12); }

@@ -12,7 +12,7 @@ Quick question: when you're out on a job and a homeowner calls, what happens to 
 
 Most owners I talk to say voicemail, and most homeowners don't leave one. I set contractors up so every missed call and form gets a text back in about 10 seconds and the estimate books itself on your calendar. Every quote gets followed up until it's a yes or a no.
 
-It starts with a free 15-minute audit, and you keep what we find. Here's a 30-second look: {demo_link}
+It starts with a free 15-minute consultation, and you keep what we find. Here's a 30-second look: {demo_link}
 
 Worth 15 minutes? {booking_link}
 

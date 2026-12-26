@@ -6,7 +6,7 @@
 
 export type Grade = "A" | "B" | "C" | "D" | "F" | "?";
 export type CardArea = { key: "website" | "capture" | "reviews" | "presence"; label: string; grade: Grade; note: string };
-/** The leak to open the free audit call with. Older audits said "Speed to lead", "Website + speed to lead" or "Reviews + speed to lead"; those still parse. */
+/** The leak to open the free consultation with. Older audits said "Speed to lead", "Website + speed to lead" or "Reviews + speed to lead"; those still parse. */
 export type Pitch = "Lead follow-up" | "Website" | "Reviews" | "Walk away";
 export type AuditCard = {
   areas: CardArea[];
@@ -68,7 +68,7 @@ export function parseAuditCard(content: string): AuditCard | null {
   const reviewCount = r ? Number(r[2]) : null;
   const noWebsite = /no (?:website|site)|website not found|not_found|doesn'?t have a website|no official website/i.test(website.note + " " + (score.split("\n").find(l => /website/i.test(l)) ?? ""));
 
-  // The model's own Pitch line wins when the audit has one.
+  // The model's own Pitch line wins when the consultation has one.
   const pitchLine = strip(section(content, "Pitch"));
   // Longest first so "Website + speed to lead" isn't read as "Website". Old labels map to the new ones.
   const PITCHES: [string, Pitch][] = [["Website + speed to lead", "Website"], ["Reviews + speed to lead", "Reviews"], ["Speed to lead", "Lead follow-up"],
@@ -83,13 +83,13 @@ export function parseAuditCard(content: string): AuditCard | null {
   } else if (/^\s*no fit/i.test(verdict)) {
     pitch = "Walk away"; pitchWhy = noUrls(verdict.replace(/^no fit\s*[—–:,.-]?\s*/i, "")).slice(0, 180);
   } else if (noWebsite || weak(website.grade)) {
-    pitch = "Website"; pitchWhy = noWebsite ? "No website found, so leads have nowhere to land. Open the audit there." : website.note;
+    pitch = "Website"; pitchWhy = noWebsite ? "No website found, so leads have nowhere to land. Open the consultation there." : website.note;
   } else if (weak(reviews.grade) || (rating !== null && rating < 4.2) || (reviewCount !== null && reviewCount < 15)) {
     pitch = "Reviews";
     pitchWhy = rating !== null ? `${rating}★ from ${reviewCount ?? "few"} reviews. Review requests after every job fix that.` : reviews.note;
   } else {
     // Nothing broken in public: the leak is usually in follow-up, which only the call can show.
-    pitch = "Lead follow-up"; pitchWhy = "Nothing broken stands out publicly. Book the free audit and check how fast leads and quotes get followed up.";
+    pitch = "Lead follow-up"; pitchWhy = "Nothing broken stands out publicly. Book the free consultation and check how fast leads and quotes get followed up.";
   }
 
   const plan = section(content, "Call plan");

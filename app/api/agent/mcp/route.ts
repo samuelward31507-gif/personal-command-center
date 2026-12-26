@@ -9,18 +9,36 @@ import { GET as myTexts } from "../my-texts/route";
 import { POST as runs } from "../runs/route";
 import { POST as replies } from "../replies/route";
 import { POST as addProspects } from "../prospects/route";
+import { POST as addEmailLeads } from "../email-leads/route";
 import { GET as content, POST as contentUpdate } from "../content/route";
 import { POST as contactInfo } from "../contact-info/route";
 import { GET as needsPhone } from "../needs-phone/route";
+
+import { GET as jobs } from "../jobs/route";
+import { POST as events } from "../events/route";
+import { POST as messages } from "../messages/route";
+import { POST as outbox } from "../outbox/route";
+import { POST as sent } from "../sent/route";
+import { GET as work } from "../work/route";
+import { POST as check } from "../check/route";
+import { POST as holds } from "../holds/route";
+import { POST as job } from "../job/route";
+import { GET as playbook } from "../playbook/route";
+import { GET as voice } from "../voice/route";
+import { GET as numbers } from "../numbers/route";
+import { GET as siteStats } from "../site-stats/route";
+import { POST as postLaunch } from "../post-launch/route";
+import { GET as leads, POST as leadSave } from "../leads/route";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 const HANDLERS: Record<string, (r: Request) => Promise<Response>> = {
-  "/api/agent/call-list": callList, "/api/agent/prospect": prospect, "/api/agent/meetings": meetings,
+  "/api/agent/work": work, "/api/agent/job": job, "/api/agent/check": check, "/api/agent/holds": holds, "/api/agent/playbook": playbook, "/api/agent/voice": voice, "/api/agent/numbers": numbers, "/api/agent/jobs": jobs, "/api/agent/events": events, "/api/agent/messages": messages, "/api/agent/outbox": outbox, "/api/agent/sent": sent,
+  "/api/agent/call-list": callList, "/api/agent/prospect": prospect, "/api/agent/site-stats": siteStats, "/api/agent/post-launch": postLaunch, "/api/agent/meetings": meetings,
   "/api/agent/brief": brief, "/api/agent/drafts": drafts,
   "/api/agent/my-texts": myTexts, "/api/agent/runs": runs,
-  "/api/agent/replies": replies, "/api/agent/prospects": addProspects, "/api/agent/contact-info": contactInfo,
+  "/api/agent/replies": replies, "/api/agent/prospects": addProspects, "/api/agent/email-leads": addEmailLeads, "/api/agent/contact-info": contactInfo,
   "/api/agent/needs-phone": needsPhone,
 };
 
@@ -34,7 +52,7 @@ async function runTool(request: Request, name: string, args: Record<string, unkn
     headers: { authorization: request.headers.get("authorization") ?? "", "x-api-key": request.headers.get("x-api-key") ?? "", "content-type": "application/json", "x-forwarded-for": request.headers.get("x-forwarded-for") ?? "" },
     body: call.method === "POST" ? JSON.stringify(call.body ?? {}) : undefined,
   });
-  const handler = call.path === "/api/agent/content" ? (call.method === "GET" ? content : contentUpdate) : HANDLERS[call.path];
+  const handler = call.path === "/api/agent/leads" ? (call.method === "GET" ? leads : leadSave) : call.path === "/api/agent/content" ? (call.method === "GET" ? content : contentUpdate) : HANDLERS[call.path];
   if (!handler) return { content: [{ type: "text", text: `No handler for ${name}.` }], isError: true };
   const res = await handler(inner);
   const text = await res.text();

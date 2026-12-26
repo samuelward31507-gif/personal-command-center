@@ -45,7 +45,7 @@ export function OfferCard() {
   return <section className="ws-card">
     <div className="ws-head">
       <div><h2>Guarantee calculator</h2><p className="ws-sub">How Cinder estimates booked appointments for the guarantee. Prices live in Workspace below (Tier 1 and Tier 2).</p></div>
-      <button className="ws-save" disabled={!dirty || busy} onClick={() => void save()}>{busy ? "Saving…" : dirty ? "Save changes" : "Saved"}</button>
+      {dirty || busy ? <button className="ws-save" disabled={busy} onClick={() => void save()}>{busy ? "Saving…" : "Save changes"}</button> : <span className="ws-ok">All changes saved</span>}
     </div>
     {note && <p className={"ws-note " + (note.ok ? "ok" : "bad")} role="status">{note.text}</p>}
     <div className="ws-grid three">

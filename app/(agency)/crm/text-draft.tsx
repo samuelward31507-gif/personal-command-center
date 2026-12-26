@@ -11,10 +11,10 @@ export type TextContext = {
   tasks?: { title: string; due: string }[]; closed?: boolean;
 };
 
-const box: CSSProperties = { marginTop: 12, padding: 16, border: "1px solid var(--u-line, #e7e7e4)", borderRadius: 14, background: "var(--u-sheet, #ffffff)" };
-const field: CSSProperties = { width: "100%", boxSizing: "border-box", padding: "10px 12px", borderRadius: 8, border: "1px solid var(--u-line, #e7e7e4)", background: "var(--u-bg, #f6f6f4)", color: "var(--u-text, #121417)", font: "inherit", fontSize: 14, lineHeight: 1.45, resize: "vertical" };
+const box: CSSProperties = { marginTop: 12, padding: 16, border: "1px solid var(--u-line, light-dark(#e7e7e4, #242427))", borderRadius: 14, background: "var(--u-sheet, light-dark(#ffffff, #131314))" };
+const field: CSSProperties = { width: "100%", boxSizing: "border-box", padding: "10px 12px", borderRadius: 8, border: "1px solid var(--u-line, light-dark(#e7e7e4, #242427))", background: "var(--u-bg, light-dark(#f6f6f4, #1d1d20))", color: "var(--u-text, light-dark(#121417, #f1f1f3))", font: "inherit", fontSize: 14, lineHeight: 1.45, resize: "vertical" };
 const btn: CSSProperties = { justifyContent: "center", fontSize: 13, padding: "9px 12px" };
-const warn: CSSProperties = { margin: "8px 0 0", fontSize: 12.5, color: "#c69619" };
+const warn: CSSProperties = { margin: "8px 0 0", fontSize: 12.5, color: "light-dark(#c69619, #eed38b)" };
 
 function dueLabel(iso: string, tz: string | null) {
   return new Date(iso).toLocaleString("en-US", { weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit", timeZone: tz ?? "America/Denver", timeZoneName: "short" });

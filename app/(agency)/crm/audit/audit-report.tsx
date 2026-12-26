@@ -16,9 +16,9 @@ const C = {
 };
 
 const FIT: Record<string, { label: string; fg: string; bg: string; border: string }> = {
-  fit: { label: "Fit", fg: "#181a1e", bg: "#eff8f3", border: "#dcf1e5" },
-  conditional_fit: { label: "Conditional fit", fg: "var(--u-ember-ink)", bg: "#f8f5ec", border: "#f3ecd7" },
-  no_fit: { label: "No fit", fg: "#a31414", bg: "#f6ecec", border: "#ecd6d6" },
+  fit: { label: "Fit", fg: "#181a1e", bg: "#eff8f3", border: "light-dark(#dcf1e5, #2b6443)" },
+  conditional_fit: { label: "Conditional fit", fg: "var(--u-ember-ink)", bg: "#f8f5ec", border: "light-dark(#f3ecd7, #64562b)" },
+  no_fit: { label: "No fit", fg: "#a31414", bg: "#f6ecec", border: "light-dark(#ecd6d6, #622d2d)" },
   needs_clarification: { label: "Needs clarification", fg: "var(--u-soft)", bg: "#ebe9f4", border: "#574b96" },
 };
 
@@ -128,7 +128,7 @@ export function AuditReport({ audit }: { audit: AuditView }) {
       {audit.incomplete && <p style={{ margin: 0, fontSize: 12.5, color: "var(--kx-a31414)" }}>Research stopped early. Treat this report as partial.</p>}
     </header>
 
-    {sections.next && <div style={{ display: "flex", gap: 12, alignItems: "baseline", background: "var(--kx-ffffff)", border: "1px solid var(--kx-dcddda)", borderRadius: 12, padding: "13px 18px" }}>
+    {sections.next && <div style={{ display: "flex", gap: 12, alignItems: "baseline", background: "light-dark(var(--kx-ffffff), #131314)", border: "1px solid var(--kx-dcddda)", borderRadius: 12, padding: "13px 18px" }}>
       <span style={{ fontSize: 10.5, fontWeight: 700, letterSpacing: 1.4, color: C.accent, whiteSpace: "nowrap" }}>Next step</span>
       <div style={{ fontSize: 13.5, lineHeight: 1.6, color: C.text }}>{inline(sections.next, "next")}</div>
     </div>}

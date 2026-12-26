@@ -1,13 +1,14 @@
 "use client";
 
 import { MoveOut } from "./move-out";
-import "../flow/flow.css";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { goalWords } from "@/lib/money-plan";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
-import { Columns, LineChart, compactUsd } from "../../ui/charts";
+import { compactUsd } from "../../ui/charts";
+import { count, rise, useEnter, enter } from "../motion";
 import Owed, { type OwedData } from "./owed";
 
-type Revenue = { id: string; title: string; revenue_type: string; amount: number; status: string; due_date: string | null; paid_at: string | null; notes: string; contact_name: string; deal_title: string; project_name: string; created_at?: string };
+type Revenue = { id: string; title: string; revenue_type: string; amount: number; status: string; due_date: string | null; paid_at: string | null; notes: string; contact_name: string; deal_title: string; project_name: string; created_at?: string; website?: boolean };
 type Expense = { id: string; title: string; category: string; amount: number; expense_date: string; recurring: boolean; notes: string };
 type Totals = { weightedSetup?: number; weightedMrr?: number; openDeals: number; openPipelineSetup: number; openPipelineMrr: number; dueNext30: number; recurringCosts: number; month: string; paidRevenue: number; setupRevenue: number; mrr: number; contractedMrr: number; arr: number; monthExpenses: number; monthNet: number; expected: number; overdue: number };
 type Sum = { collected: number; spent: number; profit: number; taxSetAside: number; takeHome: number };
@@ -31,12 +32,6 @@ function monthsBack(count: number) {
   return out;
 }
 
-function Delta({ now, before }: { now: number; before: number }) {
-  if (!before && !now) return <span>No change</span>;
-  if (!before) return <span className="u-up">New this month</span>;
-  const pct = Math.round(((now - before) / Math.abs(before)) * 100);
-  return <span className={pct >= 0 ? "u-up" : "u-down"}>{pct >= 0 ? "Up" : "Down"} {Math.abs(pct)}% on last month</span>;
-}
 
 export default function MoneyPage() {
   const [revenue, setRevenue] = useState<Revenue[]>([]);
@@ -81,7 +76,7 @@ export default function MoneyPage() {
   }, [revenue, expenses, months]);
 
   const thisMonth = months[months.length - 1];
-  const collectedNow = series.collected[series.collected.length - 1] ?? 0, collectedBefore = series.collected[series.collected.length - 2] ?? 0;
+  const collectedNow = series.collected[series.collected.length - 1] ?? 0;
   const spentNow = series.spent[series.spent.length - 1] ?? 0;
   const rangeIn = series.collected.reduce((a, b) => a + b, 0), rangeOut = series.spent.reduce((a, b) => a + b, 0);
   const mrr = totals?.contractedMrr ?? 0;
@@ -109,100 +104,56 @@ export default function MoneyPage() {
   const empty = !loading && revenue.length === 0 && expenses.length === 0;
   const f = plan?.forecast, s = plan?.month;
 
-  return <div className="u-page co-flat" role="region" aria-label="Money">
-    <header className="co-hd">
-      <div className="co-t"><span className="co-obj" style={{ background: "#22a06b" }} aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="11" rx="2" fill="#fff" /></svg></span>Money</div>
-      <span className="co-sep" />
-      {([6, 12] as const).map(n => <button key={n} type="button" className={"co-vw" + (range === n ? "" : " is-quiet")} onClick={() => setRange(n)}>{n} months</button>)}
-      <div className="co-r"><button className="co-b" onClick={() => setAdding("expense")}>Log a cost</button><button className="co-b is-p" onClick={() => setAdding("revenue")}>Record payment</button></div>
-    </header>
-    <div className="co-tb">
-      <span className="co-chip is-f">Collected in {monthName(thisMonth, true)} <b>{loading ? "—" : usd(collectedNow)}</b></span>
-      <span className="co-chip is-f">Recurring <b>{loading ? "—" : usd(mrr)}/mo</b></span>
-      <span className="co-chip is-f">Profit <b>{loading ? "—" : usd(collectedNow - spentNow)}</b></span>
-      <span className="co-chip is-f">Owed to you <b>{owed ? usd(owed.totalOpen) : "—"}</b></span>
-    </div>
-    {error && <p className="u-flash is-bad" role="alert" style={{ marginBottom: 20 }}>{error}</p>}
+  const root = useRef<HTMLDivElement>(null), top = Math.max(1, ...series.collected, ...series.spent);
+  const keep = s?.takeHome ?? collectedNow - spentNow;
+  useEnter(root, el => {
+    if (loading) return;
+    count(el.querySelector("h1 span"), collectedNow, usd, { duration: 1.1 });
+    rise(el.querySelector(".pg-say"), { delay: 0.25 });
+    enter(el.querySelectorAll(".my-m i"), { scaleY: 0, transformOrigin: "0 100%", duration: 0.7, ease: "wipe", stagger: 0.025, delay: 0.2 });
+    enter(el.querySelectorAll(".my-eq > div"), { opacity: 0, y: 20, duration: 0.5, ease: "snap", stagger: 0.05, delay: 0.4 });
+  }, [loading]);
+  return <div className="u-page pg" role="region" aria-label="Money" ref={root}>
+    <div className="cs-side"><div role="radiogroup" aria-label="Time range">{([6, 12] as const).map(n => <button key={n} type="button" role="radio" aria-checked={range === n} onClick={() => setRange(n)}>{n} months</button>)}</div><button type="button" className="is-next" onClick={() => setAdding("expense")}>Log a cost</button><button type="button" className="is-main" onClick={() => setAdding("revenue")}>Record payment</button></div>
+    <header className="pg-h"><h1 className="dx"><span>{loading ? "" : usd(collectedNow)}</span> {!loading && <em>in {monthName(thisMonth, true)}</em>}</h1>
+      {!loading && <p className="pg-say">{collectedNow || spentNow ? `You keep ${usd(keep)} after ${usd(spentNow)} in costs and ${plan?.taxPct ?? 28}% for tax.` : "Nothing collected yet this month."} {owed && owed.totalOpen > 0 ? `You're owed ${usd(owed.totalOpen)}.` : ""} {mrr > 0 ? `${usd(mrr)} comes in every month.` : ""}</p>}</header>
+    {error && <p className="cs-err" role="alert">{error}</p>}
 
+    {!empty && !loading && <div className="my-months" role="img" aria-label={months.map((m, i) => `${monthName(m, true)}: ${usd(series.collected[i])} in, ${usd(series.spent[i])} out`).join(". ")}>
+      {months.map((m, i) => <div key={m} className={"my-m" + (m === thisMonth ? " is-now" : "")}><div><i style={{ height: `${series.collected[i] / top * 100}%` }}>{series.collected[i] > 0 && <b className="dx">{compactUsd(series.collected[i])}</b>}</i><i className="is-out" style={{ height: `${series.spent[i] / top * 100}%` }} /></div><span>{monthName(m)}</span></div>)}
+    </div>}
+    {!empty && !loading && <p className="my-key"><span><i />In, {usd(rangeIn)}</span><span><i className="is-out" />Costs, {usd(rangeOut)}</span>{series.retainers.some(v => v > 0) && <span>Monthly plans billed, {usd(series.retainers.reduce((x, y) => x + y, 0))}</span>}</p>}
 
+    {!empty && s && <section className="my-eq" aria-label={`${monthName(thisMonth, true)} after tax`}>{([["Collected", s.collected, ""], ["Costs", s.spent, "−"], ["Tax set aside", s.taxSetAside, "−"], ["Yours", s.takeHome, "="]] as const).map(([k, v, op]) => <div key={k}><b className="dx"><em>{op}</em>{usd(v)}</b><span>{k === "Tax set aside" ? <Link href="/crm/settings">{k}, {plan?.taxPct ?? 28}%</Link> : k}</span></div>)}</section>}
 
     <MoveOut goal={MOVE_OUT_MRR} mrr={mrr} />
+    {f && f.goal > 0 && <p className="pg-note my-goal"><span><b>{usd(f.collected)}</b> of {usd(f.goal)} by {dayLabel(f.goalBy)}.</span> <span>{goalWords(f, new Date().toLocaleDateString("en-CA"))}</span> <Link href="/crm/numbers">See the payments</Link></p>}
 
-    {!empty && <><div className="u-split u-split-2 u-block">
-      <section>
-        <div className="u-h2-row">
-          <h2 className="u-h2">Cash in and out</h2>
-          <div className="u-legend"><span><i />Collected {usd(rangeIn)}</span><span><i className="is-2" />Costs {usd(rangeOut)}</span></div>
-        </div>
-        <LineChart labels={months.map(m => monthName(m))} series={[{ name: "Collected", values: series.collected }, { name: "Costs", values: series.spent, tone: "compare" }]} height={300} />
-        {empty && <p className="u-note" style={{ marginTop: 10 }}>The lines fill in as you record payments and log costs.</p>}
-      </section>
-
-      <section>
-        <div className="u-h2-row"><h2 className="u-h2">{monthName(thisMonth, true)}, after tax</h2><Link className="u-note" href="/crm/settings" style={{ textDecoration: "underline", textUnderlineOffset: 3 }}>Tax rate {plan?.taxPct ?? 28}%</Link></div>
-        <div className="u-rows">
-          {([["Collected", s?.collected, ""], ["Costs", s?.spent, "−"], ["Profit", s?.profit, "="], [`Set aside for tax`, s?.taxSetAside, "−"]] as const).map(([k, v, op]) => <div key={k} className="u-row" style={{ minHeight: 46 }}>
-            <span style={{ width: 14, color: "var(--u-faint)" }}>{op}</span><div className="u-row-main"><span style={{ fontSize: 13.5, color: "var(--u-soft)" }}>{k}</span></div><div className="u-row-end u-num" style={{ color: "var(--u-text)", fontSize: 15 }}>{v == null ? "—" : usd(v)}</div>
-          </div>)}
-          <div className="u-row" style={{ minHeight: 64, borderBottom: 0 }}>
-            <span style={{ width: 14, color: "var(--u-faint)" }}>=</span><div className="u-row-main"><span style={{ fontSize: 13.5, color: "var(--u-text)" }}>Yours to keep</span></div>
-            <div className="u-fig-v" style={{ fontSize: 30 }}>{s ? usd(s.takeHome) : "—"}</div>
-          </div>
-        </div>
-        {f && <div style={{ marginTop: 22, paddingTop: 18, borderTop: "1px solid var(--u-line)" }}>
-          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", gap: 12 }}>
-            <span style={{ fontSize: 13.5 }}>{usd(f.goal)} by {dayLabel(f.goalBy)}</span>
-            <span className={"u-mark " + (f.onTrack ? "is-good" : "is-wait")}>{f.onTrack ? "On track" : "Behind"}</span>
-          </div>
-          <div className="u-meter" style={{ height: 4 }}><i style={{ width: f.pct + "%" }} /></div>
-          <p className="u-note" style={{ marginTop: 10, lineHeight: 1.55 }}>{usd(f.collected)} collected this year{f.gap > 0 && f.months > 0 ? `. You need ${usd(f.perMonthNeeded)} a month for the next ${f.months} month${f.months === 1 ? "" : "s"}.` : "."}</p>
-        </div>}
-      </section>
-    </div>
-
-    <div className="u-split u-split-even u-block">
-      <section>
-        <div className="u-h2-row"><h2 className="u-h2">Retainers billed</h2><span className="u-note">Goal line {usd(MOVE_OUT_MRR)}/mo</span></div>
-        <Columns labels={months.map(m => monthName(m))} values={series.retainers} format={compactUsd} target={MOVE_OUT_MRR} height={210} />
-      </section>
-      <section>
-        <div className="u-h2-row"><h2 className="u-h2">Where costs go</h2><span className="u-note">Last {range} months</span></div>
-        {byCategory.length === 0
-          ? <p className="u-note" style={{ paddingTop: 8 }}>No costs logged in this range. Log software, ads and contractors so profit stays honest.</p>
-          : <div className="u-rows">{byCategory.slice(0, 6).map(([c, v]) => <div key={c} className="u-row" style={{ minHeight: 44, gap: 16 }}>
-            <span style={{ width: 96, fontSize: 13.5, color: "var(--u-soft)" }}>{cap(c)}</span>
-            <div style={{ flex: 1, height: 6, borderRadius: 3, background: "var(--u-line-soft)", overflow: "hidden" }}><div style={{ width: (v / catMax) * 100 + "%", height: "100%", background: "var(--kx-b6b9be)", borderRadius: 3 }} /></div>
-            <span className="u-row-end u-num" style={{ minWidth: 72, color: "var(--u-text)" }}>{usd(v)}</span>
-          </div>)}</div>}
-      </section>
-    </div>
-
-    </>}
-    {empty && <p className="u-note" style={{ margin: "0 0 20px" }}>Charts for cash in and out, retainers and costs appear once you record your first payment or cost.</p>}
-    <section className="u-block"><Owed onChange={() => setTick(t => t + 1)} onData={onOwed} /></section>
+    {byCategory.length > 0 && <section className="pg-sec"><h2 className="dx">Where costs go</h2><div className="nm-rows" style={{ "--n": 1 } as React.CSSProperties}>{byCategory.slice(0, 8).map(([c, v]) => <div key={c} className="nm-row"><b className="dx">{cap(c)}</b><span className="nm-bar"><i style={{ width: `${v / catMax * 100}%` }} /></span><span className="dx">{usd(v)}</span></div>)}</div></section>}
+    <section className="pg-sec"><Owed onChange={() => setTick(t => t + 1)} onData={onOwed} /></section>
 
 
 
-    <section className="u-block">
-      <div className="u-h2-row">
+    <section className="pg-sec">
+      <div className="u-h2-row"><h2 className="dx">Every payment and cost</h2>
         <div className="u-seg" role="group" aria-label="Ledger">
-          <button type="button" aria-pressed={ledger === "revenue"} onClick={() => setLedger("revenue")}>Revenue · {revenue.length}</button>
-          <button type="button" aria-pressed={ledger === "expenses"} onClick={() => setLedger("expenses")}>Expenses · {expenses.length}</button>
+          <button type="button" aria-pressed={ledger === "revenue"} onClick={() => setLedger("revenue")}>Payments {revenue.length}</button>
+          <button type="button" aria-pressed={ledger === "expenses"} onClick={() => setLedger("expenses")}>Costs {expenses.length}</button>
         </div>
         {(ledger === "revenue" ? revenue.length : 1) > 0 && <button className="u-btn u-btn-bare" onClick={() => setAdding(ledger === "revenue" ? "revenue" : "expense")}>{ledger === "revenue" ? "Record revenue" : "Log expense"}</button>}
       </div>
       {loading ? <p className="u-note">Loading…</p> : ledger === "revenue"
         ? revenue.length === 0 ? <div className="u-void"><h2>No revenue yet</h2><p>Record a setup fee or retainer when a client signs. Paid records feed the charts above.</p><button className="u-btn u-btn-dark" onClick={() => setAdding("revenue")}>Record payment</button></div>
-          : <div className="u-tablewrap"><table className="u-table"><thead><tr><th>Record</th><th>Type</th><th>Client</th><th>Date</th><th>Status</th><th className="is-num">Amount</th><th /></tr></thead><tbody>
+          : <div className="u-tablewrap my-led is-in"><table className="u-table"><thead><tr><th>Record</th><th>Type</th><th>Client</th><th>Date</th><th>Status</th><th className="is-num">Amount</th><th /></tr></thead><tbody>
             {revSorted.slice(0, all ? undefined : 12).map(r => <tr key={r.id}>
-              <td className="is-strong">{r.title}</td><td>{TYPE[r.revenue_type] || r.revenue_type}</td><td>{r.contact_name || r.project_name || "—"}</td>
+              <td className="is-strong">{r.website ? r.contact_name : r.title}</td><td>{r.website ? "Website" : TYPE[r.revenue_type] || r.revenue_type}</td><td>{r.contact_name || r.project_name || "—"}</td>
               <td>{r.status === "paid" ? dayLabel(r.paid_at) : dayLabel(r.due_date)}</td>
               <td><span className={"u-mark" + (r.status === "paid" ? " is-good" : r.status === "overdue" ? " is-bad" : r.status === "expected" ? " is-wait" : "")}>{cap(r.status)}</span></td>
               <td className="is-num is-strong">{usdc(r.amount)}</td>
-              <td style={{ textAlign: "right", whiteSpace: "nowrap" }}><button className="u-btn u-btn-bare" onClick={() => void togglePaid(r)}>{r.status === "paid" ? "Undo paid" : "Mark paid"}</button><button className="u-btn u-btn-bare" onClick={() => void remove("revenue", r.id)}>Delete</button></td>
+              <td style={{ textAlign: "right", whiteSpace: "nowrap" }}>{r.website ? <Link className="u-btn u-btn-bare" href="/crm/pipeline">Open in Deals</Link> : <><button className="u-btn u-btn-bare" onClick={() => void togglePaid(r)}>{r.status === "paid" ? "Undo paid" : "Mark paid"}</button><button className="u-btn u-btn-bare" onClick={() => void remove("revenue", r.id)}>Delete</button></>}</td>
             </tr>)}</tbody><tfoot className="u-tfoot"><tr><td><b>{revenue.length}</b> records{!all && revenue.length > 12 ? ", 12 shown" : ""}</td><td /><td /><td /><td>{revenue.some(r => r.status === "overdue") ? <><b>{revenue.filter(r => r.status === "overdue").length}</b> overdue</> : null}</td><td className="is-num">Paid <b>{usdc(revenue.filter(r => r.status === "paid").reduce((a, r) => a + r.amount, 0))}</b></td><td /></tr></tfoot></table></div>
         : expenses.length === 0 ? <div className="u-void"><h2>No expenses yet</h2><p>Log what it costs to run Cinder: software, phone numbers, ads, contractors.</p><button className="u-btn u-btn-light" onClick={() => setAdding("expense")}>Log expense</button></div>
-          : <div className="u-tablewrap"><table className="u-table"><thead><tr><th>Expense</th><th>Category</th><th>Date</th><th>Repeats</th><th className="is-num">Amount</th><th /></tr></thead><tbody>
+          : <div className="u-tablewrap my-led"><table className="u-table"><thead><tr><th>Expense</th><th>Category</th><th>Date</th><th>Repeats</th><th className="is-num">Amount</th><th /></tr></thead><tbody>
             {expenses.slice(0, all ? undefined : 12).map(e => <tr key={e.id}><td className="is-strong">{e.title}</td><td>{cap(e.category)}</td><td>{dayLabel(e.expense_date)}</td><td>{e.recurring ? "Monthly" : "—"}</td><td className="is-num is-strong">{usdc(e.amount)}</td><td style={{ textAlign: "right" }}><button className="u-btn u-btn-bare" onClick={() => void remove("expense", e.id)}>Delete</button></td></tr>)}
           </tbody></table></div>}
       {!loading && (ledger === "revenue" ? revenue.length : expenses.length) > 12 && <button className="u-btn u-btn-bare" style={{ marginTop: 10 }} onClick={() => setAll(a => !a)}>{all ? "Show fewer" : `Show all ${ledger === "revenue" ? revenue.length : expenses.length}`}</button>}

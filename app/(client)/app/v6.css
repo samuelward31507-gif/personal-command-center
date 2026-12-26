@@ -97,3 +97,8 @@
 .shell.v5 .jobs-tbl tr.on td, .shell.v5 .jobs-tbl tr.sel td { background: #f5f5f6; }
 .shell.v5 .jobs-tbl tr.on td:first-child, .shell.v5 .jobs-tbl tr.sel td:first-child { box-shadow: inset 2px 0 0 var(--t1); }
 @media (max-width: 899px) { .shell.v5 .dash { padding-left: 16px; padding-right: 16px; } }
+
+.k-ri.locked{color:var(--tx-3,#8a8f98)}.k-ri .k-lock{margin-left:auto;opacity:.6}
+.k-locked{max-width:560px;padding:24px}.k-locked-h{margin:0 0 14px;font-size:15px;font-weight:600}
+.k-locked ul{list-style:none;margin:0 0 20px;padding:0}.k-locked li{display:grid;gap:2px;padding:10px 0;border-top:1px solid var(--ln-1,#ececea)}
+.k-locked li b{font-size:13.5px;font-weight:600}.k-locked li span{font-size:13px;color:var(--tx-2,#5d6066)}

@@ -24,6 +24,14 @@ export function monthsLeft(today: string, goalBy: string): number {
   return (gy - ty) * 12 + (gm - tm) + 1;
 }
 
+/** What's left to reach a goal, in words. In the last month it counts days, because "a month for the next 1 month" is nonsense a week out. */
+export function goalWords(o: { gap: number; months: number; perMonthNeeded: number; goalBy: string }, today: string): string {
+  const usd = (n: number) => "$" + Math.round(n).toLocaleString("en-US");
+  if (o.gap <= 0 || o.months <= 0) return "";
+  if (o.months > 1) return `That takes ${usd(o.perMonthNeeded)} a month for the next ${o.months} months.`;
+  const days = Math.max(0, Math.round((Date.parse(o.goalBy + "T12:00:00Z") - Date.parse(today + "T12:00:00Z")) / 86400000));
+  return `${usd(o.gap)} to go, ${days === 0 ? "and today is the last day" : `${days} ${days === 1 ? "day" : "days"} left`}.`;
+}
 /**
  * Where you'll land by the goal date if nothing changes: collected so far this year + open invoices
  * + current monthly revenue for each remaining month. Also what each remaining month would need to be.

@@ -22,8 +22,8 @@
 .fin-content .fin-btn-primary,.fin-content button.fin-primary {
  background:var(--kx-121417)!important;color:var(--kx-fafafb)!important;border-color:var(--kx-121417)!important;
 }
-.fin-error { background:var(--kx-ffffff)!important;color:var(--kx-a33214)!important;border-color:var(--kx-eadbd7)!important; }
-.fin-notice { background:var(--kx-ffffff)!important;color:var(--kx-3b7d49)!important;border-color:var(--kx-d3d8df)!important; }
+.fin-error { background:light-dark(var(--kx-ffffff), #000)!important;color:var(--kx-a33214)!important;border-color:var(--kx-eadbd7)!important; }
+.fin-notice { background:light-dark(var(--kx-ffffff), #000)!important;color:var(--kx-3b7d49)!important;border-color:var(--kx-d3d8df)!important; }
 .fin-footnote { color:var(--kx-5c6470)!important; }
 .fin-shell table th,.fin-shell table td { color:var(--kx-24272c)!important;border-color:var(--mc-line-2)!important; }
 .fin-shell table th { background:var(--mc-hover)!important; }

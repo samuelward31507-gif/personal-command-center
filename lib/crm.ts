@@ -262,6 +262,7 @@ export function cleanOwnerSetup(input: unknown): Record<string, string> {
         lane: String(x.lane ?? "all").slice(0, 20), who: String(x.who ?? "all").slice(0, 60), cols: String(x.cols ?? "auto").slice(0, 10) })));
     } catch { /* not JSON: ignored */ }
   }
+  if (typeof r.niche === "string") out.niche = ["trades", "restaurant", "barber", "salon", "storefront"].includes(r.niche) ? r.niche : "";
   if (typeof r.modules === "string") out.modules = [...new Set(r.modules.split(",").map(k => k.trim()).filter(k => /^[a-z]{2,20}$/.test(k)))].slice(0, 12).join(",");
   if (typeof r.auto_on === "string") out.auto_on = [...new Set(r.auto_on.split(",").map(k => k.trim()).filter(k => /^[a-z_]{2,30}$/.test(k)))].slice(0, 60).join(",");
   if (typeof r.auto_off === "string") out.auto_off = [...new Set(r.auto_off.split(",").map(k => k.trim()).filter(k => /^[a-z_]{2,30}$/.test(k)))].slice(0, 60).join(",");

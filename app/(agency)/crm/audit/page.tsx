@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { QuoteAction } from "./quote-action";
 import { AuditReport } from "./audit-report";
 
 type Contact = {
@@ -86,8 +87,8 @@ export default function BusinessAuditPage() {
     } finally { setBusy(false); }
   }
 
-  const panelStyle: React.CSSProperties = { border: "1px solid #e7e7e4", borderRadius: 14, background: "var(--u-sheet)", color: "var(--u-text)" };
-  const mutedStyle: React.CSSProperties = { color: "#515862", lineHeight: 1.65 };
+  const panelStyle: React.CSSProperties = { border: "1px solid light-dark(#e7e7e4, #242427)", borderRadius: 14, background: "var(--u-sheet)", color: "var(--u-text)" };
+  const mutedStyle: React.CSSProperties = { color: "light-dark(#515862, #a6a6ae)", lineHeight: 1.65 };
 
   return <main id="cinder-business-audit" className="u-page">
     <div className="u-head">
@@ -135,8 +136,8 @@ export default function BusinessAuditPage() {
       This business was audited in the last 10 minutes, so this is the saved report.{" "}
       <button type="button" className="u-btn u-btn-bare" onClick={() => void runAudit(null, true)} disabled={busy}>Run it again</button>
     </p>}
-    {audit && <AuditReport audit={audit} />}
+    {audit && <><QuoteAction auditId={audit.id} /><AuditReport audit={audit} /></>}
   </main>;
 }
 
-const inputStyle: React.CSSProperties = { width: "100%", minWidth: 0, boxSizing: "border-box", border: "1px solid #dcddda", borderRadius: 8, padding: "12px 13px", background: "var(--u-sheet)", color: "var(--u-text)", font: "inherit", fontSize: 13, fontWeight: 400, outlineColor: "#353a41" };
+const inputStyle: React.CSSProperties = { width: "100%", minWidth: 0, boxSizing: "border-box", border: "1px solid light-dark(#dcddda, #33333a)", borderRadius: 8, padding: "12px 13px", background: "var(--u-sheet)", color: "var(--u-text)", font: "inherit", fontSize: 13, fontWeight: 400, outlineColor: "#353a41" };

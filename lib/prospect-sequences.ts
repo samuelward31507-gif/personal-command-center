@@ -1,12 +1,12 @@
 // The messages a prospect gets without Sam pressing send. Pure: no I/O, unit tested.
-// Fixed wording only (no AI), no prices, no guarantees. The free audit is the offer.
+// Fixed wording only (no AI), no prices, no guarantees. The free consultation is the offer.
 
 export type SeqInput = {
   firstName: string;     // "" when unknown
   company: string;
   me: string;            // "Sam"
   bookingLink: string;   // Cal.com link
-  videoLink: string;     // the VSL, or the free-audit page until one is recorded
+  videoLink: string;     // the VSL, or the free consultation page until one is recorded
   startsAt?: string;     // ISO, booking sequence only
   joinUrl?: string;      // video link for the call, if Cal.com gave one
   timeZone: string;
@@ -28,15 +28,15 @@ export function bookingSequence(i: SeqInput, now: Date, hasPhone: boolean, hasEm
   const join = i.joinUrl ? `\n\nJoin here: ${i.joinUrl}` : "";
   const out: QueuedMessage[] = [];
   if (hasEmail) out.push({ sequence: "booking", step: "confirm", channel: "email", sendAt: now,
-    subject: `You're booked: free audit, ${when}`,
-    body: `${hi(i.firstName)},\n\nYou're booked for your free audit on ${when}. It's 15 minutes.${join}\n\nBefore we talk, here's a short look at what the audit covers: ${i.videoLink}\n\nOn the call we'll walk your business from the first call to the last invoice, put a number on what's slipping, and you'll leave with what to fix first. You keep the plan either way.\n\n${BRING}\n\nNeed another time? ${i.bookingLink}\n\n${sig(i.me)}` });
+    subject: `You're booked: free consultation, ${when}`,
+    body: `${hi(i.firstName)},\n\nYou're booked for your free consultation on ${when}. It's 15 minutes.${join}\n\nBefore we talk, here's a short look at what the consultation covers: ${i.videoLink}\n\nOn the call we'll walk your business from the first call to the last invoice, put a number on what's slipping, and you'll leave with what to fix first. You keep the plan either way.\n\n${BRING}\n\nNeed another time? ${i.bookingLink}\n\n${sig(i.me)}` });
   if (hasPhone) out.push({ sequence: "booking", step: "confirm", channel: "text", sendAt: now,
-    body: `${hi(i.firstName)}, it's ${i.me} with Cinder. You're booked for your free audit ${when}. Quick look at what we'll cover: ${i.videoLink}` });
+    body: `${hi(i.firstName)}, it's ${i.me} with Cinder. You're booked for your free consultation ${when}. Quick look at what we'll cover: ${i.videoLink}` });
   const dayBefore = new Date(starts.getTime() - 24 * 3600_000);
   if (dayBefore.getTime() - now.getTime() > 2 * 3600_000) {
     if (hasEmail) out.push({ sequence: "booking", step: "day_before", channel: "email", sendAt: dayBefore,
-      subject: `Tomorrow: your free audit`,
-      body: `${hi(i.firstName)},\n\nQuick reminder: your free audit is tomorrow, ${when}.${join}\n\nIf you get a minute before then, this is what we'll go through: ${i.videoLink}\n\n${BRING}\n\nIf the time stopped working, pick another here: ${i.bookingLink}\n\n${sig(i.me)}` });
+      subject: `Tomorrow: your free consultation`,
+      body: `${hi(i.firstName)},\n\nQuick reminder: your free consultation is tomorrow, ${when}.${join}\n\nIf you get a minute before then, this is what we'll go through: ${i.videoLink}\n\n${BRING}\n\nIf the time stopped working, pick another here: ${i.bookingLink}\n\n${sig(i.me)}` });
     if (hasPhone) out.push({ sequence: "booking", step: "day_before", channel: "text", sendAt: dayBefore,
       body: `${hi(i.firstName)}, ${i.me} with Cinder. Talk tomorrow, ${when}. Need a new time? ${i.bookingLink}` });
   }
@@ -49,18 +49,18 @@ export function interestedSequence(i: SeqInput, now: Date, hasPhone: boolean, ha
   const d = (days: number) => new Date(now.getTime() + days * 24 * 3600_000);
   const out: QueuedMessage[] = [];
   if (hasPhone) out.push({ sequence: "interested", step: "now", channel: "text", sendAt: now,
-    body: `${hi(i.firstName)}, it's ${i.me} with Cinder, we just talked. Here's the short version of the free audit: ${i.videoLink}\n\nGrab 15 minutes here: ${i.bookingLink}` });
+    body: `${hi(i.firstName)}, it's ${i.me} with Cinder, we just talked. Here's the short version of the free consultation: ${i.videoLink}\n\nGrab 15 minutes here: ${i.bookingLink}` });
   if (hasEmail) out.push({ sequence: "interested", step: "now", channel: "email", sendAt: now,
-    subject: `The free audit for ${co}`,
-    body: `${hi(i.firstName)},\n\nThanks for taking my call. Here's what I mentioned.\n\nThe audit is a free 15-minute call. We walk ${co} from the first call to the last invoice: missed calls, quotes nobody chased, invoices that sit, reviews nobody asked for, and the work done by hand. You get a number on each and what to fix first. You keep the plan whether or not we work together.\n\nShort look at it: ${i.videoLink}\n\nPick a time here: ${i.bookingLink}\n\n${sig(i.me)}` });
+    subject: `The free consultation for ${co}`,
+    body: `${hi(i.firstName)},\n\nThanks for taking my call. Here's what I mentioned.\n\nThe free consultation is a 15-minute call. We walk ${co} from the first call to the last invoice: missed calls, quotes nobody chased, invoices that sit, reviews nobody asked for, and the work done by hand. You get a number on each and what to fix first. You keep the plan whether or not we work together.\n\nShort look at it: ${i.videoLink}\n\nPick a time here: ${i.bookingLink}\n\n${sig(i.me)}` });
   if (hasPhone) out.push({ sequence: "interested", step: "day2", channel: "text", sendAt: d(2),
-    body: `${hi(i.firstName)}, ${i.me} with Cinder. Still want that free audit for ${co}? 15 minutes: ${i.bookingLink}` });
-  else if (hasEmail) out.push({ sequence: "interested", step: "day2", channel: "email", sendAt: d(2), subject: `Still want the free audit?`,
-    body: `${hi(i.firstName)},\n\nFollowing up on the free audit for ${co}. It's 15 minutes and you keep what we find.\n\n${i.bookingLink}\n\n${sig(i.me)}` });
-  if (hasEmail) out.push({ sequence: "interested", step: "day5", channel: "email", sendAt: d(5), subject: `Last note on the audit`,
+    body: `${hi(i.firstName)}, ${i.me} with Cinder. Still want that free consultation for ${co}? 15 minutes: ${i.bookingLink}` });
+  else if (hasEmail) out.push({ sequence: "interested", step: "day2", channel: "email", sendAt: d(2), subject: `Still want the free consultation?`,
+    body: `${hi(i.firstName)},\n\nFollowing up on the free consultation for ${co}. It's 15 minutes and you keep what we find.\n\n${i.bookingLink}\n\n${sig(i.me)}` });
+  if (hasEmail) out.push({ sequence: "interested", step: "day5", channel: "email", sendAt: d(5), subject: `Last note on the consultation`,
     body: `${hi(i.firstName)},\n\nLast note from me on this. If finding out where ${co} loses jobs and hours is still useful, grab a time: ${i.bookingLink}\n\nIf now isn't the time, no problem at all.\n\n${sig(i.me)}` });
   else if (hasPhone) out.push({ sequence: "interested", step: "day5", channel: "text", sendAt: d(5),
-    body: `${hi(i.firstName)}, last one from me. If the audit's still useful: ${i.bookingLink}` });
+    body: `${hi(i.firstName)}, last one from me. If the consultation's still useful: ${i.bookingLink}` });
   return out;
 }
 

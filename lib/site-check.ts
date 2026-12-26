@@ -1,5 +1,5 @@
-// A direct look at a business's own homepage before the audit: speed, mobile, how a homeowner can reach them,
-// and what's missing. These are VERIFIED observations (we fetched the page), handed to the audit model.
+// A direct look at a business's own homepage before the consultation: speed, mobile, how a homeowner can reach them,
+// and what's missing. These are VERIFIED observations (we fetched the page), handed to the consultation model.
 
 export type SiteCheck = {
   reached: boolean; https: boolean; ms: number | null; title: string; description: string;
@@ -29,7 +29,7 @@ export function readSite(html: string, url: string, ms: number | null): SiteChec
   };
 }
 
-/** The check as plain lines for the audit prompt. */
+/** The check as plain lines for the consultation prompt. */
 export function siteCheckLines(c: SiteCheck | null, nowYear = new Date().getFullYear()): string {
   if (!c) return "";
   if (!c.reached) return "Automated website check: the homepage could not be loaded (down, blocking bots, or wrong URL). Verify it yourself.";
@@ -46,7 +46,7 @@ export function siteCheckLines(c: SiteCheck | null, nowYear = new Date().getFull
 }
 
 /**
- * Findings for a free audit, written to the owner, only from what the homepage actually shows.
+ * Findings for a free consultation, written to the owner, only from what the homepage actually shows.
  * Nothing here guesses at things we can't see from outside (like whether missed calls get a text back).
  * Most important first, at most 4. An empty list means the site is in good shape: send no audit.
  */
@@ -64,9 +64,9 @@ export function autoFindings(c: SiteCheck, year: number): string[] {
   return out.slice(0, 4);
 }
 
-/** Puts the audit line just above the sign-off. */
+/** Puts the consultation line just above the sign-off. */
 export function withAuditLine(body: string, company: string, link: string): string {
-  const line = `I also put together a quick free audit of ${company}'s website, from a customer's side: ${link}`;
+  const line = `I also put together a quick look at ${company}'s website, from a customer's side: ${link}`;
   const m = body.match(/\n\n([^\n]+)\s*$/);
   return m ? body.slice(0, m.index) + "\n\n" + line + "\n\n" + m[1] : body + "\n\n" + line;
 }

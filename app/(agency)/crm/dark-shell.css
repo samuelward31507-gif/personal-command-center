@@ -1,0 +1,39 @@
+/* Dec 23: the slim icon bar, and a bottom bar on phones. */
+html body .cx-side.cx-side.cx-side { background: var(--k-side); border-right: 1px solid var(--k-line2); }
+html body .cx-side.cx-side.is-collapsed { padding: 14px 8px 12px; }
+html body .cx-side.cx-side.is-collapsed .cx-nav { gap: 6px; align-items: center; }
+html body .cx-side.cx-side.is-collapsed :is(.cx-item, .cx-qa-btn) { position: relative; width: 38px; height: 38px; margin: 0 auto; border-radius: 9px; box-shadow: none; background: transparent; color: var(--k-g2); }
+html body .cx-side.cx-side.is-collapsed :is(.cx-item, .cx-qa-btn):hover { background: var(--k-hover); color: var(--k-ink); }
+html body .cx-side.cx-side.is-collapsed :is(.cx-item, .cx-qa-btn).is-active { background: var(--k-sel); color: var(--k-ink); }
+html body .cx-side.cx-side.is-collapsed .cx-icon { width: 18px; height: 18px; flex-basis: 18px; color: inherit; }
+html body .cx-side.cx-side .cx-item .cx-count.cx-count-new { background: var(--k-blue); color: light-dark(#fff, #151515); font-weight: 600; font-size: 11px; padding: 1px 6px; border-radius: 9px; }
+html body .cx-side.cx-side.is-collapsed .cx-item .cx-count.cx-count-new { display: block; position: absolute; top: 1px; right: -1px; font-size: 10px; line-height: 16px; min-width: 16px; padding: 0 4px; text-align: center; box-sizing: border-box; }
+html body .cx-side.cx-side.is-collapsed .cx-foot { display: grid; gap: 6px; justify-items: center; }
+html body .cx-side.cx-side .cx-item.is-active { background: var(--k-sel); color: var(--k-ink); }
+.cx-bar { display: none; }
+@media (max-width: 767px) {
+  html body .cx-side.cx-side.cx-side { padding-bottom: 76px; }
+  .cx-bar { position: fixed; inset: auto 0 0; z-index: 70; display: grid; grid-template-columns: repeat(5, 1fr); height: 62px; padding-bottom: env(safe-area-inset-bottom); box-sizing: content-box; background: var(--k-side); border-top: 1px solid var(--k-line2); }
+  .cx-bar > * { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; border: 0; background: none; color: var(--k-g2); font: 500 11.5px/1 var(--k-ff); text-decoration: none; }
+  .cx-bar .is-on { color: var(--k-ink); } .cx-bar .cx-icon { width: 21px; height: 21px; }
+  .cx-bar em { position: absolute; top: 6px; left: calc(50% + 5px); min-width: 16px; padding: 0 4px; box-sizing: border-box; border-radius: 8px; background: var(--k-blue); color: light-dark(#fff, #151515); font: 600 10px/16px var(--k-ff); text-align: center; }
+  .crm-shell-main { padding-bottom: calc(62px + env(safe-area-inset-bottom)); } .crm-shell-main:has(> .mx) { padding-bottom: 0; }
+  html body .crm-tabs.crm-tabs { padding-left: 12px; }
+}
+html body .cx-side.cx-side.is-collapsed .cx-top { height: auto; padding: 0; margin-bottom: 10px; align-items: center; gap: 8px; }
+html body .cx-side.cx-side.is-collapsed .cx-ws { margin: 0; flex: none; }
+html body .cx-side.cx-side.is-collapsed .cx-qa { margin: 0 0 6px; }
+/* The Sequences map is one drawn poster with its own colours, so it's flipped as a whole. */
+html:has(.crm-app-shell) .seqx { color-scheme: light; filter: invert(.94) hue-rotate(180deg); }
+html:has(.crm-app-shell) .seqx img { filter: invert(1) hue-rotate(180deg); }
+html:has(.crm-app-shell) .seqx { --k-card: #fff; --k-bg: #fff; --k-ink: #1d1e20; }
+/* Phones: page headers scroll sideways instead of cutting off, and call mode is one column again. */
+@media (max-width: 767px) {
+  html body :is(.co-hd, .co-tb) { overflow-x: auto; scrollbar-width: none; } html body :is(.co-hd, .co-tb)::-webkit-scrollbar { display: none; }
+  html body :is(.co-hd, .co-tb) > * { flex: none; white-space: nowrap; }
+  html body .co-page { height: calc(100dvh - 62px - env(safe-area-inset-bottom)); }
+  body .dl-call.dl-call.dl-call .dl-grid { grid-template-columns: minmax(0, 1fr); }
+  body .dl-call.dl-call.dl-call { padding-top: 0; }
+}
+html body .mx.mx .mx-box textarea.mx-ta { background: transparent !important; }
+html:has(.crm-app-shell) .seqx .card { background: #fff !important; color: #1d1e20 !important; }

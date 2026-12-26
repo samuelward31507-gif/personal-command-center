@@ -3,7 +3,7 @@
 // The Cinder app for client owners. Sign in with a text code (or straight from the portal link), then one shell:
 // a rail on a desk, a tab bar on a phone, the same screens on both. Home, Inbox, Jobs, Calendar, Money, Settings.
 // ⌘K finds anyone. Installs to the home screen like an app (/app.webmanifest).
-import { readModules } from "@/lib/automation-catalog";
+import { AUTOMATIONS, readModules } from "@/lib/automation-catalog";
 import { parseTeam } from "@/lib/crm";
 import React, { Activity, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import "./app.css";
@@ -25,6 +25,7 @@ import { splitAppointments } from "@/lib/client-schedule";
 import { TodayScreen } from "./today";
 import { JobsScreen, type JobsView } from "./jobs";
 import { PlansScreen } from "./plans";
+import { readNiche } from "@/lib/niche";
 import type { GrowthView } from "./growth";
 import type { TeamView } from "./team";
 import { CatalogContext, PriceListSheet, catalogFrom } from "./catalog";
@@ -69,7 +70,7 @@ const DEMO_KEY = "cinder-demo";
 // Read once when the module loads, so a reload (or a dev hot-reload) of the example business stays in it.
 let demoOn = (() => { try { return typeof window !== "undefined" && sessionStorage.getItem(DEMO_KEY) === "1"; } catch { return false; } })();
 const demoStart = () => { demoOn = true; try { sessionStorage.setItem(DEMO_KEY, "1"); } catch { /* private mode */ } };
-const demoStop = () => { demoOn = false; try { sessionStorage.removeItem(DEMO_KEY); sessionStorage.removeItem("cinder-demo-mode"); sessionStorage.removeItem("cinder-demo-onboarding"); sessionStorage.removeItem("cinder-demo-empty"); sessionStorage.removeItem("cinder-demo-crew"); } catch { /* private mode */ } };
+const demoStop = () => { demoOn = false; try { sessionStorage.removeItem(DEMO_KEY); sessionStorage.removeItem("cinder-demo-mode"); sessionStorage.removeItem("cinder-demo-onboarding"); sessionStorage.removeItem("cinder-demo-empty"); sessionStorage.removeItem("cinder-demo-crew"); sessionStorage.removeItem("cinder-demo-niche"); } catch { /* private mode */ } };
 
 // Work done on the job without signal: these actions wait on the phone and go out, in order, when it's back.
 const QUEUE_KEY = "cinder-queue", QUEUEABLE = new Set(["jobstep", "checktick", "clockin", "clockout", "card", "photo", "signoff", "expense"]);
@@ -182,7 +183,6 @@ type Open = { kind: "record"; id: string; ask?: "quoted" | "won"; view?: "activi
 const SECTIONS: { k: Tab; l: string; ic: string; c?: string }[] = [{ k: "today", l: "Today", ic: "home" }, { k: "inbox", l: "Inbox", ic: "chat" }, { k: "calendar", l: "Calendar", ic: "cal" }, { k: "numbers", l: "Numbers", ic: "bars" }, { k: "tasks", l: "Tasks", ic: "check" }, { k: "activity", l: "Activity", ic: "bell" },
   { k: "jobs", l: "Jobs", ic: "jobs", c: "#f2780c" }, { k: "quotes", l: "Quotes", ic: "quote", c: "#e5a400" }, { k: "customers", l: "Customers", ic: "users", c: "#266df0" }, { k: "invoices", l: "Money", ic: "dollar", c: "#22a35a" }, { k: "plans", l: "Service plans", ic: "clock", c: "#e0447c" }, { k: "growth", l: "Growth", ic: "star", c: "#7453cc" }, { k: "team", l: "Team", ic: "users", c: "#e5484d" }];
 const MOD_OF: Partial<Record<Tab, string>> = { inbox: "front", calendar: "calendar", quotes: "quotes", invoices: "money", plans: "after", growth: "after", team: "team" };
-export const PLACE_COLOR: Partial<Record<Tab, string>> = Object.fromEntries(SECTIONS.filter(s => s.c).map(s => [s.k, s.c!]));
 // The phone has room for five; the rest are one tap away under More.
 const PHONE_TABS: Tab[] = ["today", "inbox", "jobs", "calendar", "invoices"];
 const PLACE: Partial<Record<Tab, Tab>> = { sam: "system", help: "system", switch: "system", from: "system" };
@@ -336,11 +336,16 @@ export default function CinderApp() {
   const counts: Partial<Record<Tab, number>> = { inbox: L.needs + mailN, calendar: due.length, invoices: owed, quotes: cards.filter(c => c.stage === "quoted" && c.quote && !c.pastCustomer).length };
   // Modules: a place belongs to what the client bought (Today, Jobs, Customers and Numbers always show).
   const mods = readModules(d.setup);
-  const unavailable = (office && tab === "system") || ((tab === "growth" || tab === "team") && (crew || !mods.has(MOD_OF[tab]!)));
+  const niche = readNiche(d.setup);
+  const SEC = SECTIONS.filter(s => !niche.hide.includes(s.k)).map(s => ({ ...s, l: niche.rename[s.k] ?? s.l }));
+  // A place the client hasn't bought stays in the sidebar with a lock, and opens a screen that says what it does.
+  const lockedTab = !crew && !office && !!MOD_OF[tab] && !mods.has(MOD_OF[tab]!);
+  const unavailable = (office && tab === "system") || (!lockedTab && (tab === "growth" || tab === "team") && (crew || !mods.has(MOD_OF[tab]!))) || niche.hide.includes(tab);
   const screen = unavailable ? "today" : tab;
   // The place you're in: a quote is Jobs, a conversation is Inbox, a record is Jobs.
   const here: Tab = !open ? (PLACE[screen] ?? screen) : open.kind === "thread" ? "inbox" : open.kind === "quote" ? "quotes" : tab === "customers" ? "customers" : "jobs";
-  const places = (crew ? SECTIONS.filter(s => s.k === "inbox" || s.k === "jobs" || s.k === "calendar") : SECTIONS).filter(s => !MOD_OF[s.k] || mods.has(MOD_OF[s.k]!));
+  const isLocked = (k: Tab) => !!MOD_OF[k] && !mods.has(MOD_OF[k]!);
+  const places = crew || office ? (crew ? SEC.filter(s => s.k === "inbox" || s.k === "jobs" || s.k === "calendar") : SEC).filter(s => !isLocked(s.k)) : SEC;
     const views: View[] | undefined = open || crew ? undefined
     : here === "jobs" ? [
       { k: "open", l: "Open", n: jobCounts.open, on: jobsView === "open", go: () => setJobsView("open") },
@@ -360,7 +365,8 @@ export default function CinderApp() {
   let page: React.ReactNode;
   if (open?.kind === "thread") page = <ThreadView onAsk={openAsk} id={open.id} project={project} canCall={d.canCall} api={api} toast={toast} onBack={() => { setOpen(null); void reload(); }} onChange={() => void reload()} onRecord={() => setOpen({ kind: "record", id: open.id })} />;
   else if (open?.kind === "quote") page = <QuoteEditor key={open.id} id={open.id} d={d} biz={biz} project={project} api={api} toast={toast} reload={reload} go={go} onBack={() => setOpen(null)} />;
-  else if (open?.kind === "record") page = <RecordPage backLabel={SECTIONS.find(section => section.k === tab)?.l} onAsk={openAsk} key={open.id + (open.draft ? ":d" : "")} id={open.id} ask={open.ask} view={open.view} draft={open.draft} d={d} biz={biz} project={project} api={api} toast={toast} reload={reload} go={go} onBack={() => { setOpen(null); void reload(); }} />;
+  else if (open?.kind === "record") page = <RecordPage backLabel={SEC.find(section => section.k === tab)?.l} onAsk={openAsk} key={open.id + (open.draft ? ":d" : "")} id={open.id} ask={open.ask} view={open.view} draft={open.draft} d={d} biz={biz} project={project} api={api} toast={toast} reload={reload} go={go} onBack={() => { setOpen(null); void reload(); }} />;
+  else if (lockedTab && !open) page = <LockedScreen staff={niche.rename.team ?? "crew"} record={niche.record} place={SEC.find(s => s.k === tab)?.l ?? "This"} mod={MOD_OF[tab]!} onAsk={() => goTab("sam")} />;
   else if (screen === "today" && crew) page = <MyDay d={d} biz={biz} project={project} api={api} toast={toast} reload={reload} go={go} />;
   else if (screen === "today") page = <TodayScreen reload={reload} d={d} biz={biz} go={go} wide={wide} api={api} project={project} ask={askQ} toast={toast} demo={demo} resumeSetup={needsSetup ? go.setup : undefined} />;
   else if (tab === "inbox") page = <InboxScreen d={d} project={project} api={api} toast={toast} reload={reload} go={go} wide={wide} push={push} onPush={() => void enablePush()} />;
@@ -401,8 +407,8 @@ export default function CinderApp() {
       <button type="button" className="k-search" onClick={() => setSheet("cmd")}><Icon name="search" size={14} /><span>Search</span><kbd>⌘K</kbd></button>
       {!crew && <button type="button" className="k-search k-ask-side" onClick={() => window.dispatchEvent(new Event("cinder-ask"))}><Icon name="bolt" size={14} /><span>Ask Cinder</span><kbd>⌘J</kbd></button>}
       {(() => { const item = (s: typeof SECTIONS[number]) => { const on = here === s.k, n = counts[s.k];
-          return <button key={s.k} type="button" className={"k-ri" + (on ? " on" : "")} aria-current={on ? "page" : undefined} onClick={() => goTab(s.k)}>
-            {s.c ? <span className="k-obj" style={{ background: s.c }}><Icon name={s.ic} size={11} /></span> : <Icon name={s.ic} size={16} />}<span>{s.l}</span>{n ? <em className={s.k === "inbox" ? "hot" : ""}>{n}</em> : null}</button>; };
+          return <button key={s.k} type="button" className={"k-ri" + (on ? " on" : "") + (isLocked(s.k) ? " locked" : "")} aria-current={on ? "page" : undefined} onClick={() => goTab(s.k)}>
+            {s.c ? <span className="k-obj" style={{ background: s.c }}><Icon name={s.ic} size={11} /></span> : <Icon name={s.ic} size={16} />}<span>{s.l}</span>{isLocked(s.k) ? <Icon name="padlock" size={13} className="k-lock" /> : n ? <em className={s.k === "inbox" ? "hot" : ""}>{n}</em> : null}</button>; };
         const groups = [
           { title: "Workspace", items: places.filter(s => ["today", "inbox", "calendar", "numbers", "tasks", "activity"].includes(s.k)) },
           { title: "Records", items: places.filter(s => ["jobs", "quotes", "customers", "invoices"].includes(s.k)) },
@@ -505,4 +511,15 @@ function SamScreen({ d, project, api: call, toast, reload, go }: { d: Data; proj
       </section>
     </div>
   </>;
+}
+
+/** A part of the app this client hasn't added yet: what it does, and one way to get it. */
+function LockedScreen({ place, mod, onAsk, staff, record }: { place: string; mod: string; onAsk: () => void; staff: string; record: string }) {
+  const say = (s: string) => record === "job" ? s : s.replace(/\bcrew\b/gi, staff.toLowerCase()).replace(/\bjobs?\b/gi, m => m.toLowerCase() === "jobs" ? record + "s" : record);
+  const g = AUTOMATIONS.find(x => x.key === mod);
+  return <div className="k-page"><Head title={place} icon="padlock" sub="Not part of your plan yet" /><div className="k-body"><div className="k-box k-locked">
+    <p className="k-locked-h">{place} isn&rsquo;t turned on for your business.</p>
+    {g && <ul>{g.items.slice(0, 5).map(i => <li key={i.key}><b>{i.name}</b><span>{say(i.does)}</span></li>)}</ul>}
+    <button type="button" className="k-btn" onClick={onAsk}>Ask Sam to add it</button>
+  </div></div></div>;
 }

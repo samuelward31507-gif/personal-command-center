@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { goalWords } from "@/lib/money-plan";
 import Link from "next/link";
 import "./plan-panel.css";
 
@@ -36,7 +37,7 @@ export default function PlanPanel({ refresh }: { refresh: number }) {
     <div className="mp-goal">
       <div className="mp-goal-h"><b>{usd(f.goal)} by {fmt(f.goalBy)}</b><span className={f.onTrack ? "ok" : "bad"}>{f.onTrack ? "On track" : "Behind"}</span></div>
       <div className="mp-bar"><i style={{ width: f.pct + "%" }} /></div>
-      <p>{usd(f.collected)} collected this year. At today&apos;s {usd(p.mrr)}/mo in live retainers you&apos;d reach about {usd(f.projected)}. {f.gap > 0 && f.months > 0 ? `To hit the goal you need ${usd(f.perMonthNeeded)} a month for the next ${f.months} month${f.months === 1 ? "" : "s"}.` : ""}</p>
+      <p>{usd(f.collected)} collected this year. At today&apos;s {usd(p.mrr)}/mo in live retainers you&apos;d reach about {usd(f.projected)}. {" " + goalWords(f, new Date().toLocaleDateString("en-CA"))}</p>
     </div>
 
     {p.clients.length > 0 && <div className="mp-clients"><h3>Retainers this month</h3>

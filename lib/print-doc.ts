@@ -30,6 +30,7 @@ export function markdownToHtml(md: string): string {
         i++;
       }
       const [head, ...body] = rows;
+      if (!head) continue;
       out.push(`<table><thead><tr>${head.map(c => `<th>${inline(c)}</th>`).join("")}</tr></thead><tbody>${body.map(r => `<tr>${r.map(c => `<td>${inline(c)}</td>`).join("")}</tr>`).join("")}</tbody></table>`);
       continue;
     }
@@ -159,9 +160,29 @@ export function agreementFacts(md: string) {
     monthly: pick(/- Monthly fee: \*\*(.+?)\*\*/),
     addon: /Reactivation (?:add-on|campaign): \*\*(.+?)\*\*/.exec(md)?.[1] ?? "",
     addonOnce: /Reactivation campaign: \*\*/.test(md),
+    term: pick(/^[-*] Term: \*\*(.+?)\*\*/m),
+    usage: pick(/^Included usage: \*\*(.+?)\*\*/m),
     texts: pick(/up to \*\*([\d,]+) texts per month\*\*/),
     signer: pick(/## Signatures[\s\S]*?Name: (.+)/),
   };
+}
+
+/** Required values shared by the agreement preview and send validation. */
+export function missingAgreementFields(markdown: string): string[] {
+  const facts = agreementFacts(markdown);
+  const fields = [
+    ["provider legal details", facts.provider],
+    ["client legal company name", facts.company],
+    ["scope or service description", facts.plan],
+    ["setup fee", facts.setup],
+    ["monthly fee", facts.monthly],
+    ["included usage", facts.usage || facts.texts],
+  ];
+  const missing = fields.filter(([, value]) => !value || value.includes("[")).map(([label]) => label);
+  for (const match of markdown.matchAll(/\[([^\[\]\n]+)\](?!\()|\{\{(\w+)\}\}/g)) {
+    missing.push((match[1] ?? match[2]).replaceAll("_", " "));
+  }
+  return [...new Set(missing)];
 }
 
 const LEGAL_CSS = `
@@ -322,15 +343,14 @@ export function agreementDoc(md: string, o: DocOptions): string {
 <div class="sig-val">${esc(dateLong(s?.at))}</div><p class="sig-l">Date</p></div>`;
   const sig = `<section class="sig"><p class="sig-intro">The parties have signed this Agreement, including its Schedules, as of the dates below. Electronic signatures count as originals.</p><div class="sig-grid">
 ${sigSide("PROVIDER", business, sp, f.signer || "Samuel Ward", "Owner")}
-${sigSide("CLIENT", f.company || "Client", sc, f.owner && !/^\[/.test(f.owner) ? f.owner : "", f.ownerTitle)}</div>
+${sigSide(esc(f.company || "Client legal name required"), f.company || "Client legal name required", sc, f.owner && !/^\[/.test(f.owner) ? f.owner : "", f.ownerTitle)}</div>
 ${sp || sc ? `<p class="esign">Signed electronically. ${sp ? `${esc(sp.name)} for ${esc(business)}${sp.at ? `, ${esc(dateLong(sp.at))}` : ""}. ` : ""}${sc ? `${esc(sc.name)} for ${legalInline(f.company)}${sc.at ? `, ${esc(dateLong(sc.at))}` : ""}. ` : ""}The signer's name, time, IP address and browser are recorded with the exact text signed.</p>` : ""}</section>`;
   const terms = [
-    ["Plan", `<b>${legalInline(f.plan)}</b>, as described in Schedule A`],
-    ["Setup fee", `<b>${legalInline(f.setup)}</b>${f.addon && f.addonOnce ? `, plus the Reactivation campaign at ${legalInline(f.addon)}, one time` : ""}, due on signing (Section 2.1)`],
-    ["Monthly fee", `<b>${legalInline(f.monthly)}</b> a month${f.addon && !f.addonOnce ? `, plus the Reactivation add-on at ${legalInline(f.addon)}` : ""}, starting the day the first Booked Appointment lands (Section 2.2)`],
-    ["Term", "Month to month. No minimum term. Either party may cancel with 30 days’ notice (Section 4)"],
-    ["Included usage", `${legalInline(f.texts || "")} texts a month; $30 per additional 1,000 (Section 7)`],
-    ["Guarantees", /Booked-Appointment Guarantee/.test(md) && /Book & Close/.test(f.plan) ? "60-second first reply (8.1); Booked Appointments in the first 30 days (8.2); live within 21 business days or setup refunded (3)" : "60-second first reply (8.1); live within 21 business days or setup refunded (3)"],
+    ["Scope", f.plan ? legalInline(f.plan) : "See agreement"],
+    ["Setup fee", `<b>${legalInline(f.setup || "See agreement")}</b>${f.addon && f.addonOnce ? `, plus the Reactivation campaign at ${legalInline(f.addon)}, one time` : ""}`],
+    ["Monthly fee", f.monthly ? `<b>${legalInline(f.monthly)}</b> per month` : "See agreement"],
+    ["Term", "See Section 4"],
+    ["Included usage", f.texts ? `${legalInline(f.texts)} texts per month` : "See agreement"],
     ["Governing law", "State of Colorado (Section 13.1)"],
   ];
   const cover = `<section class="sheet cover">
@@ -339,15 +359,15 @@ ${wordmark("#1c1d1f", 30)}
 <p class="kind">Service Agreement</p>
 <h1>${legalInline(f.plan || "Service Agreement")}</h1>
 <p class="between">Between <b>${esc(business)}</b> and <b>${legalInline(f.company || "Client")}</b></p>
-<dl><div><dt>AGREEMENT NO.</dt><dd>${esc(o.no)}</dd></div><div><dt>EFFECTIVE DATE</dt><dd>${legalInline(f.date)}</dd></div><div><dt>TERM</dt><dd>Month to month</dd></div><div><dt>GOVERNING LAW</dt><dd>Colorado</dd></div></dl>
+<dl><div><dt>AGREEMENT NO.</dt><dd>${esc(o.no || "Pending")}</dd></div><div><dt>EFFECTIVE DATE</dt><dd>${legalInline(sc?.at ? dateLong(sc.at) : "Effective on signature")}</dd></div><div><dt>TERM</dt><dd>Month to month</dd></div><div><dt>GOVERNING LAW</dt><dd>Colorado</dd></div></dl>
 <div class="toc">${sections.map(([n, t]) => `<p><span>${n}</span><span>${esc(t)}</span></p>`).join("")}<p><span>—</span><span>Signatures</span></p>${schedules.map(([l, t]) => `<p><span>${l}</span><span>Schedule ${l}: ${esc(t)}</span></p>`).join("")}</div>
 <div class="cover-foot"><span>${esc(business)} · cinderrevenue.com</span><span>Confidential. Prepared for ${legalInline((f.company || "the Client").replace(/\.$/, ""))}.</span></div>
 </section>`;
   const summary = `<section class="sheet"><p class="k">ORDER SUMMARY</p><h2 class="pg">The parties and key terms</h2>
-<div class="parties"><div class="party"><p class="k">PROVIDER (“CINDER”)</p>${partyHtml(f.provider)}</div><div class="party"><p class="k">CLIENT</p>${partyHtml(f.client)}</div></div>
+<div class="parties"><div class="party"><p class="k">PROVIDER (“CINDER”)</p>${partyHtml(f.provider)}</div><div class="party"><p class="k">${legalInline(f.company || "Client legal name required")}</p>${partyHtml(f.client)}</div></div>
 <table class="terms">${terms.map(([k, v]) => `<tr><th>${k}</th><td>${v}</td></tr>`).join("")}</table>
 <p class="note">This summary is for convenience. If it differs from the terms that follow, the terms control.</p>
-<p style="margin-top:18px">This Service Agreement (the “Agreement”) is made on <strong>${legalInline(f.date)}</strong> between the Provider and the Client named above, each a “party.”</p>
+<p style="margin-top:18px">This Service Agreement is between the Provider and <strong>${legalInline(f.company || "Client legal name required")}</strong>. It takes effect when signed by <strong>${legalInline(f.company || "the client")}</strong>.</p>
 ${legalBody(md, sig)[0] ?? ""}</section>`;
   const rest = legalBody(md, sig).slice(1).map(s => `<section class="sheet">${s}</section>`).join("\n");
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(business)} Service Agreement ${esc(o.no)}</title>
@@ -432,7 +452,7 @@ export function proposalDoc(md: string, o: { no: string; business?: string; prep
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Inter+Tight:wght@600&display=swap" rel="stylesheet">
 <style>:root{--run:"${esc(business)} · Proposal No. ${esc(o.no)}${co.length ? " · " + esc(co.join(", ")) : ""}"}${PROPOSAL_CSS}</style></head><body>
 <section class="sheet cover">${wordmark("#f5f5f3", 30)}<div class="rule"></div><p class="kind">Proposal</p><h1>${inline(title)}</h1>${plan ? `<p class="plan">Recommended plan: <b>${inline(plan)}</b></p>` : ""}
-<dl><div><dt>PREPARED FOR</dt><dd>${inline(person || "")}${co.length ? "<br>" + inline(co.join(", ")) : ""}</dd></div><div><dt>PREPARED BY</dt><dd>${esc(o.preparedBy || "Samuel Ward")}<br>${esc(business)}</dd></div><div><dt>DATE</dt><dd>${inline(date)}${valid ? `<br><span style="color:#8d9198">Valid until ${esc(valid)}</span>` : ""}</dd></div><div><dt>PROPOSAL NO.</dt><dd>${esc(o.no)}</dd></div></dl></section>
+<dl><div><dt>PREPARED FOR</dt><dd>${inline(person || "")}${co.length ? "<br>" + inline(co.join(", ")) : ""}</dd></div><div><dt>PREPARED BY</dt><dd>${esc(o.preparedBy || "Samuel Ward")}<br>${esc(business)}</dd></div><div><dt>DATE</dt><dd>${inline(date)}${valid ? `<br><span style="color:#8d9198">Valid until ${esc(valid)}</span>` : ""}</dd></div><div><dt>PROPOSAL NO.</dt><dd>${esc(o.no || "Pending")}</dd></div></dl></section>
 <section class="sheet"><div class="body">${markdownToHtml(rest).replace("<h2>Your investment</h2>", '<h2 class="pb">Your investment</h2>')}</div>
 <div class="accept"><h3>Acceptance</h3><p>Accepting this proposal means you'd like to start. Your service agreement follows, and the agreement's terms govern the work.</p>
 <div class="grid"><div><div class="ln"></div><p class="lb">Signature</p></div><div><div class="ln"></div><p class="lb">Printed name</p></div><div><div class="ln"></div><p class="lb">Date</p></div></div></div></section>

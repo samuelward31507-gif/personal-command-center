@@ -2,7 +2,7 @@
 // Measure-to-quote for fence: draw the fence line on a satellite map (runs, gates, tear-out), see the feet as you go,
 // then price it into the quote (one type, or good / better / best) and turn the material list into a draft order.
 // The map is Google Maps, keyed by NEXT_PUBLIC_GOOGLE_MAPS_KEY; without a key the screen says so and nothing breaks.
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { Icon, Sheet, Spinner, type Api, type Toast } from "./parts";
 import { FENCE_STARTERS, cleanFenceTypes, measureOf, runFeet, staticMapUrl, takeoff, type Drawing, type FenceType, type LatLng } from "@/lib/fence";
 import type { Card } from "@/lib/crm";
@@ -78,7 +78,7 @@ function MeasureSheet({ ctx, card, onClose }: { ctx: Ctx; card: Card; onClose: (
   const [gateType, setGateType] = useState<"single" | "double">("single");
   const [pick, setPick] = useState<string[]>(() => types.slice(0, 1).map(t => t.id)), [busy, setBusy] = useState(""), [mapErr, setMapErr] = useState("");
   const box = useRef<HTMLDivElement>(null), map = useRef<GM>(null), shapes = useRef<GM[]>([]), state = useRef({ draw, mode, active, gateType });
-  state.current = { draw, mode, active, gateType };
+  useLayoutEffect(() => { state.current = { draw, mode, active, gateType }; });
   const address = String(card.details?.address ?? "");
   const m = measureOf(draw), chosen = pick.map(id => types.find(t => t.id === id)).filter((t): t is FenceType => !!t);
   const k = chosen[0] ? takeoff(draw, chosen[0]) : null;

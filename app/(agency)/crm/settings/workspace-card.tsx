@@ -60,8 +60,8 @@ export function WorkspaceCard() {
 
   return <section className="ws-card">
     <div className="ws-head">
-      <div><h2>Workspace</h2><p className="ws-sub">Your business details, prices and goal. Change them here instead of in code.</p></div>
-      <button className="ws-save" disabled={!dirty || busy} onClick={() => void save()}>{busy ? "Saving…" : dirty ? "Save changes" : "Saved"}</button>
+      <div><h2>Workspace</h2><p className="ws-sub">Your business details, prices and goal. Change them here and new deals use them right away.</p></div>
+      {dirty || busy ? <button className="ws-save" disabled={busy} onClick={() => void save()}>{busy ? "Saving…" : "Save changes"}</button> : <span className="ws-ok">All changes saved</span>}
     </div>
     {note && <p className={note.ok ? "ws-note ok" : "ws-note bad"} role={note.ok ? "status" : "alert"}>{note.text}</p>}
 
@@ -116,6 +116,7 @@ export function WorkspaceCard() {
       <label className="ws-field"><span>By</span><input type="date" value={w.goalBy} onChange={e => set("goalBy", e.target.value)} /></label>
       <label className="ws-field"><span>Daily call target</span><input inputMode="numeric" value={String(w.dailyCallTarget)} onChange={e => set("dailyCallTarget", Number(e.target.value.replace(/[^\d]/g, "") || 0))} /></label>
       <label className="ws-field"><span>Tax set-aside (%)</span><input inputMode="numeric" value={String(w.taxSetAsidePct)} onChange={e => set("taxSetAsidePct", Number(e.target.value.replace(/[^\d]/g, "") || 0))} /><small>Share of every payment to move to tax savings. Ask your CPA for your number.</small></label>
+      <label className="ws-field"><span>Mockup due (hours after booking)</span><input inputMode="numeric" value={String(w.mockupDueHours)} onChange={e => set("mockupDueHours", Number(e.target.value.replace(/[^\d]/g, "") || 0))} /><small>Each new website lead gets a mockup due date this long after they book. 48 by default.</small></label>
     </div>
   </section>;
 }

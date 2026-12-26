@@ -20,4 +20,6 @@ for (const [slug] of CHAT_BUILDS) assert.ok(sys.includes(slug + ":"), slug);
 assert.equal(new Set(CHAT_BUILDS.map(([s]) => s)).size, 32);
 assert.ok(/Never give a price/.test(sys) && /Never invent clients/.test(sys));
 assert.ok(!/\$\d/.test(sys), "no prices in the rules");
+assert.ok(/any business, any size, any niche/.test(sys) && /done-for-you agentic systems/.test(sys) && /never touches the software/.test(sys));
+assert.doesNotMatch(sys, /fence|roof|hvac|plumb|contractor|\btrades?\b|\bcrew|service business|owner-run|audit/i, "no single-trade wording");
 console.log("site-chat ok");

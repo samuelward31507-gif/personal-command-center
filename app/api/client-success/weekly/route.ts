@@ -15,7 +15,7 @@ export async function GET() {
   const sql = neon(process.env.DATABASE_URL);
   try {
     const wk = lastWeek(new Date());
-    const clients = await sql`SELECT p.id, p.name, p.client_name, c.company, c.name AS contact
+    const clients = await sql`SELECT p.id, p.name, p.client_name, c.company, trim(concat_ws(' ', c.first_name, c.last_name)) AS contact
       FROM public.projects p LEFT JOIN public.contacts c ON c.id = p.contact_id AND c.owner_id = p.owner_id
       WHERE p.owner_id = ${owner} AND p.status NOT IN ('cancelled','completed')`;
     const out = [];

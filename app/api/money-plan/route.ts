@@ -2,6 +2,7 @@ import { neon } from "@neondatabase/serverless";
 import { getAllowedSession } from "@/lib/auth/server";
 import { billingStatus, goalForecast, periodSummary } from "@/lib/money-plan";
 import { todayIn } from "@/lib/workspace";
+import { websitePayments } from "@/lib/website-cash";
 import { loadWorkspace } from "@/lib/workspace-data";
 
 export const runtime = "nodejs";
@@ -24,7 +25,8 @@ export async function GET() {
   const ws = await loadWorkspace(owner);
   const today = todayIn(ws.timezone);
   const yearStart = today.slice(0, 4) + "-01-01", monthStart = today.slice(0, 7) + "-01";
-  const [paid, expenses, open, projects, monthEntries] = await Promise.all([
+  const [web, paid, expenses, open, projects, monthEntries] = await Promise.all([
+    websitePayments(sql, owner, yearStart),
     sql`SELECT amount, paid_at, revenue_type FROM public.revenue_entries WHERE owner_id = ${owner} AND status = 'paid' AND paid_at >= ${yearStart}::date` as Promise<Record<string, unknown>[]>,
     sql`SELECT amount, expense_date FROM public.business_expenses WHERE owner_id = ${owner} AND expense_date >= ${yearStart}::date` as Promise<Record<string, unknown>[]>,
     sql`SELECT COALESCE(SUM(amount), 0) AS total FROM public.revenue_entries WHERE owner_id = ${owner} AND status IN ('expected','overdue') AND (due_date IS NULL OR due_date <= ${ws.goalBy}::date)` as Promise<Record<string, unknown>[]>,
@@ -37,6 +39,7 @@ export async function GET() {
         AND COALESCE(due_date, paid_at, created_at::date) >= ${monthStart}::date AND COALESCE(due_date, paid_at, created_at::date) < (${monthStart}::date + interval '1 month')` as Promise<Record<string, unknown>[]>,
   ]);
   const P = paid.map(r => ({ amount: Number(r.amount), paidAt: day(r.paid_at)!, type: String(r.revenue_type) }));
+  for (const p of web) P.push({ amount: p.amount, paidAt: p.paidAt, type: "one_time" });
   const E = expenses.map(r => ({ amount: Number(r.amount), date: day(r.expense_date)! }));
   const month = periodSummary(P, E, monthStart, today, ws.taxSetAsidePct);
   const year = periodSummary(P, E, yearStart, today, ws.taxSetAsidePct);

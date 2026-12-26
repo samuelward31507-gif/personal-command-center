@@ -1,12 +1,12 @@
-.ap-page { min-height: 100vh; background: var(--kx-f6f6f4); color: var(--kx-535a65); font-family: var(--font-geist-sans), Inter, system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
-.ap-top { max-width: 760px; margin: 0 auto; padding: 22px 20px; }
+.ap-page { min-height: 100vh; background: white; color: var(--kx-535a65); font-family: var(--font-geist-sans), Inter, system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+.ap-top { display:flex;align-items:center;gap:14px;font-size:13px;border-bottom:1px solid #dfe2dc;max-width: 760px; margin: 0 auto; padding: 22px 20px; }
 .ap-logo { height: 24px; width: auto; display: block; }
 .ap-main { max-width: 760px; margin: 0 auto; padding: 24px 20px 96px; }
 .ap-main h1, .ap-done h1 { color: var(--kx-121417) !important; font-family: var(--font-geist-sans), Inter, system-ui, sans-serif !important; font-size: clamp(30px, 4vw, 40px) !important; font-weight: 560 !important; letter-spacing: -0.035em !important; margin: 0 0 12px; }
 .ap-lead, .ap-done p { font-size: 16px; line-height: 1.6; color: var(--kx-3b4149) !important; margin: 0; }
 .ap-muted { color: var(--kx-828890) !important; }
 .ap-list { list-style: none; margin: 32px 0 0; padding: 0; display: grid; gap: 14px; }
-.ap-list li { border: 1px solid var(--kx-e7e7e4); border-radius: 14px; background: var(--kx-f6f6f4); padding: 18px; display: grid; gap: 12px; }
+.ap-list li { border: 1px solid var(--kx-e7e7e4); border-radius: 7px; background: white; padding: 18px; display: grid; gap: 12px; }
 .ap-list li.is-approve { border-color: var(--kx-e2efe7); }
 .ap-list li.is-change { border-color: var(--kx-f3ecd7); }
 .ap-list h2 { margin: 0; font-size: 14px !important; font-weight: 600 !important; color: var(--kx-121417) !important; font-family: inherit !important; letter-spacing: 0 !important; }
@@ -21,3 +21,5 @@
 .ap-submit:disabled { opacity: .5; cursor: default; }
 .ap-err { color: var(--kx-a02b17) !important; margin: 0; font-size: 14px; }
 .ap-fine { margin: 0; font-size: 13px; color: var(--kx-8e939a) !important; }
+
+.ap-top span{color:#555d52}.ap-list li.is-approve{border-left:3px solid #538664}.ap-list li.is-change{border-left:3px solid #b57d3a}.ap-sign{max-width:460px}.ap-sign .ap-submit{justify-self:start;padding:0 20px;height:39px;border-radius:6px}.ap-bubble{border-radius:5px;line-height:1.6}.ap-acts button{border-radius:5px}

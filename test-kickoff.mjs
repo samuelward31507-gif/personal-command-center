@@ -53,5 +53,21 @@ console.log(`Kickoff checks passed (${n} assertions).`);
   assert.ok("ok" in k.validateKickoff(base, "web", ["hero_photo"]), "complete web checklist validates");
   assert.match(k.validateKickoff({ ...base, prices_ok: k.PRICES_CHANGED }, "web", ["hero_photo"]).error ?? "", /changed/, "changed prices must be listed");
   assert.equal(k.fieldsFor("tier1").some(f => f.key === "hero_photo"), false, "plan checklists unchanged");
+  const brief = Object.fromEntries(k.kickoffHighlights({ ...base, faq: "Do you collect cars?", ein: "12-3456789" }, "web").map(({ label, value }) => [label, value]));
+  assert.equal(brief["Route new leads to"], "WhatsApp · 07851 786280");
+  assert.equal(brief["Chatbot FAQs"], "Do you collect cars?");
+  assert.equal(brief["EIN"], undefined);
+  assert.deepEqual(k.kickoffHighlights({ ein: "12-3456789" }, "tier1"), [{ label: "EIN", value: "••-•••6789" }]);
   console.log("Website kickoff checks passed.");
+}
+
+{
+  const { fieldsFor, validateKickoff, kickoffHighlights } = await import("./lib/kickoff.ts");
+  const intake = { business_name: "Northline Studio", project_contact: "Jordan Lee, jordan@example.test",
+    approver: "Maya Lee", workflow: "Queue new client requests for a reviewer.", systems: "HubSpot" };
+  assert.ok("ok" in validateKickoff(intake, "custom"));
+  assert.match(validateKickoff({ ...intake, approver: "" }, "custom").error ?? "", /approves/);
+  assert.ok(fieldsFor("custom").every(field => field.key !== "ein" && field.kind !== "file"));
+  assert.ok(kickoffHighlights(intake, "custom").some(item => item.value === "HubSpot"));
+  console.log("Custom kickoff checks passed.");
 }

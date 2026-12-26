@@ -5,7 +5,7 @@ import { loadWorkspace } from "@/lib/workspace-data";
 type Sql = NeonQueryFunction<false, false>;
 
 /**
- * After an audit call: draft the recap email and a proposal outline from everything on file
+ * After a free consultation call: draft the recap email and a proposal outline from everything on file
  * (call notes, research, deal discovery) into the "Send next step" task. Draft only; nothing is sent.
  * Prices are never invented: the outline leaves the price for Sam.
  */
@@ -23,7 +23,7 @@ export async function draftAuditFollowUp(sql: Sql, o: string, taskId: string, co
   const me = ws.ownerFirstName || "Sam";
   const text = await claudeText({
     apiKey, label: "audit-followup", maxTokens: 1800, timeoutMs: 60_000,
-    system: `You draft follow-ups for ${me} at ${ws.businessName || "Cinder"}, who just ran a free 15-minute audit with a contractor about where they lose jobs (missed calls, slow replies, quotes nobody follows up, reviews, old leads). Write two parts in plain text:
+    system: `You draft follow-ups for ${me} at ${ws.businessName || "Cinder"}, who just ran a free 15-minute consultation with a contractor about where they lose jobs (missed calls, slow replies, quotes nobody follows up, reviews, old leads). Write two parts in plain text:
 RECAP EMAIL: under 140 words, to the owner, thanking them, listing the 2-3 biggest leaks found in their own words where possible, and proposing the fix as the next step with a short call to walk through it. No prices, no guarantees, no invented numbers, no "AI".
 PROPOSAL OUTLINE: 4-6 short lines: their problems, what we'd build for each, what they'd see after. Leave price as "[set price]".
 Only use facts from the notes. If notes are thin, keep it general and say what to fill in with [brackets].`,

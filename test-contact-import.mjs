@@ -231,7 +231,7 @@ test("Call mode works the unified server-built queue", () => {
   // Home redirects to the dashboard; Call mode works through the same server-built queue.
   assert.ok(readFileSync("app/(agency)/page.tsx", "utf8").includes('"/crm/needs-you"'));
   assert.ok(readFileSync("app/(agency)/crm/needs-you/page.tsx", "utf8").includes("<Dashboard"));
-  assert.ok(readFileSync("app/(agency)/crm/call/page.tsx", "utf8").includes('fetch("/api/my-day?"'));
+  assert.ok(readFileSync("app/(agency)/crm/call/page.tsx", "utf8").includes('pull("/api/my-day?"'));
   const queue = readFileSync("app/(agency)/my-day-queue.tsx", "utf8");
   assert.ok(queue.includes('fetch("/api/my-day?"'));
 });

@@ -1,0 +1,27 @@
+// The send check: every reason a message may not go, and junk leads. Run: npm test
+import assert from "node:assert/strict";
+import { register } from "node:module";
+register("./test-alias-hooks.mjs", import.meta.url);
+const { gate, leadProblem, INBOX_DAILY, dmLimit } = await import("./lib/gate.ts");
+const { linkState, parseAsk, parseUpdate, wakeProblem } = await import("./lib/grok.ts");
+const { parseEvents } = await import("./lib/bots.ts");
+let n = 0; const ok = f => { f(); n++; };
+const clear = { paused: false, stopped: false, mine: false, mode: "auto", channelResting: false, accountResting: "", sentTodayFromAccount: 0, otherChannelThisWeek: "", bounced: false, deadVersion: false, selling: false };
+const g = (f = {}, t = {}) => gate({ job: "cold_email", channel: "email", text: "Hey, love the tacos. Want me to show you a homepage idea?", ...t }, { ...clear, ...f });
+ok(() => assert.deepEqual(g(), []));
+for (const [f, re] of [[{ paused: true }, /stopped all/], [{ stopped: true }, /not to be contacted/], [{ mine: true }, /himself/], [{ mode: "off" }, /off/], [{ mode: "ask" }, /queue_message/], [{ selling: true, mode: "ask" }, /seen their mockup/], [{ channelResting: true }, /warning/], [{ accountResting: "2 of 40 bounced" }, /bounced/], [{ sentTodayFromAccount: INBOX_DAILY }, /limit/], [{ otherChannelThisWeek: "instagram" }, /this week/], [{ bounced: true }, /bounced/], [{ deadVersion: true }, /nobody answered/]]) ok(() => { const r = g(f); assert.equal(r.length, 1); assert.match(r[0], re); });
+ok(() => assert.match(g({}, { text: "Only $500 this week" })[0], /prices/));
+ok(() => assert.match(g({}, { channel: "linkedin" })[0], /research/));
+ok(() => assert.deepEqual(g({ otherChannelThisWeek: "instagram", sentTodayFromAccount: 99 }, { job: "reply" }), [], "a reply isn't held by cold limits"));
+for (const x of ["Auto Detailing in Flagstaff", "Car Detailing", "Mobile Detailing", "Home", "Best Barber Shop in Boise", "Prescott&#x27;s Premier Detailing", "Joe's Tacos | Best Tacos in Austin"]) ok(() => assert.notEqual(leadProblem(x), "", x));
+for (const x of ["Joe's Tacos", "Alley Kat", "Little Italy", "The Daily Crumb Bakery Stand", "Nic's BBQ pit stop", "Bobby's Barber Shop", "Rueda Cousins", "TK Coffee & Donuts", "Fatboy Tacos", "Blue Ridge Mobile Detailing"]) ok(() => assert.equal(leadProblem(x), "", x));
+ok(() => assert.notEqual(leadProblem("Joe's Tacos", "Prescott&#x27;s Premier"), ""));
+const now = Date.now(), at = m => new Date(now - m * 60_000).toISOString(), st = x => linkState({ lastSeen: at(5), lastWakeOk: true, lastWakeDetail: "", hour: 12, ...x }, now).state;
+ok(() => assert.equal(st({}), "ok")); ok(() => assert.equal(st({ lastSeen: null }), "off")); ok(() => assert.equal(st({ lastSeen: at(200) }), "quiet")); ok(() => assert.equal(st({ lastSeen: at(200), hour: 23 }), "ok")); ok(() => assert.equal(st({ lastSeen: at(20), lastWakeOk: false }), "broken"));
+ok(() => assert.match(wakeProblem(400), /paused/)); ok(() => assert.ok("error" in parseAsk({ ask: " " }))); const id = "11111111-1111-4111-8111-111111111111";
+ok(() => assert.ok("error" in parseUpdate({ jobId: id, status: "done" }))); ok(() => assert.equal(parseUpdate({ jobId: id, status: "done", result: "Sent", url: "javascript:x" }).update.url, ""));
+ok(() => assert.equal(parseEvents({ bot: "x", events: [{ id: "1", kind: "reply", channel: "instagram", handle: "@a", mood: "price" }] }).events[0].mood, "price"));
+ok(() => assert.equal(parseEvents({ bot: "x", events: [{ id: "1", kind: "auto_reply", channel: "email", email: "a@b.co", mood: "no" }] }).events[0].mood, ""));
+ok(() => assert.equal(dmLimit("instagram", "@sam.cinderrevenue", 0, false), 25)); ok(() => assert.equal(dmLimit("instagram", "", 3, false), 30)); ok(() => assert.equal(dmLimit("instagram", "", 99, false), 50)); ok(() => assert.equal(dmLimit("instagram", "", -1, true), 13)); ok(() => assert.equal(dmLimit("instagram", "@Cinder.Websites", 0, false), 5)); ok(() => assert.equal(dmLimit("email", "", 0, false), null));
+const dm = { job: "first_dm", channel: "instagram" }; ok(() => assert.match(g({ newToday: 25, dmLimit: 25 }, dm)[0], /limit right now is 25/)); ok(() => assert.deepEqual(g({ newToday: 24, dmLimit: 25 }, dm), [])); ok(() => assert.deepEqual(g({ newToday: 99, dmLimit: 25 }, { ...dm, job: "reply" }), []));
+console.log(`send check and Grok link: ${n} checks passed`);

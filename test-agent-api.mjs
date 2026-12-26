@@ -1,6 +1,8 @@
 // Tests for the agent API's rules (auth, briefs, drafts). Run: node --experimental-strip-types --no-warnings test-agent-api.mjs
 import assert from "node:assert/strict";
-import { agentAuth, extractKey, isKeyShape, hashKey, parseBrief, parseDraft, briefMarkdown, dateParam, openApi, isUuid, dayRange } from "./lib/agent-api.ts";
+import { register } from "node:module";
+register("./test-alias-hooks.mjs", import.meta.url);
+const { agentAuth, extractKey, isKeyShape, hashKey, parseBrief, parseDraft, briefMarkdown, dateParam, openApi, isUuid, dayRange } = await import("./lib/agent-api.ts");
 
 
 let n = 0;
@@ -85,7 +87,7 @@ ok(() => assert.deepEqual(dayRange("2026-11-17"), { start: "2026-11-17T07:00:00.
 ok(() => assert.deepEqual(dayRange("2026-07-04"), { start: "2026-07-04T06:00:00.000Z", end: "2026-07-05T06:00:00.000Z" }));
 
 // The OpenAPI lists every route
-ok(() => assert.deepEqual(Object.keys(openApi("https://x").paths).sort(), ["/api/agent/brief", "/api/agent/call-list", "/api/agent/contact-info", "/api/agent/content", "/api/agent/drafts", "/api/agent/meetings", "/api/agent/my-texts", "/api/agent/prospect", "/api/agent/prospects", "/api/agent/replies", "/api/agent/runs"]));
+ok(() => assert.deepEqual(Object.keys(openApi("https://x").paths).sort(), ["/api/agent/brief", "/api/agent/call-list", "/api/agent/contact-info", "/api/agent/content", "/api/agent/drafts", "/api/agent/meetings", "/api/agent/my-texts", "/api/agent/post-launch", "/api/agent/prospect", "/api/agent/prospects", "/api/agent/replies", "/api/agent/runs", "/api/agent/site-stats"]));
 
 console.log(`agent api: ${n} checks passed`);
 
@@ -95,7 +97,7 @@ let m = 0; const mk = fn => { fn(); m++; };
 mk(() => assert.equal(handleRpc({ jsonrpc: "2.0", id: 1, method: "initialize", params: { protocolVersion: "2025-03-26" } }).reply.result.protocolVersion, "2025-03-26"));
 mk(() => assert.equal(handleRpc({ jsonrpc: "2.0", id: 1, method: "initialize", params: { protocolVersion: "1999" } }).reply.result.protocolVersion, "2025-06-18"));
 mk(() => assert.deepEqual(handleRpc({ jsonrpc: "2.0", method: "notifications/initialized" }), { notify: true }));
-mk(() => assert.deepEqual(handleRpc({ jsonrpc: "2.0", id: 2, method: "tools/list" }).reply.result.tools.map(t => t.name), ["get_call_list", "get_prospect", "get_meetings", "save_brief", "save_draft", "get_my_texts", "log_run", "log_reply", "add_prospects", "get_content_queue", "update_content", "save_contact_info", "get_needs_phone"]));
+mk(() => assert.deepEqual(handleRpc({ jsonrpc: "2.0", id: 2, method: "tools/list" }).reply.result.tools.map(t => t.name), ["get_work", "update_job", "get_playbook", "get_voice", "get_numbers", "get_pipeline", "get_site_stats", "mark_post_launch", "save_lead", "get_jobs", "log_events", "check_send", "sam_is_handling", "queue_message", "get_outbox", "confirm_sent", "get_call_list", "get_prospect", "get_meetings", "save_brief", "save_draft", "get_my_texts", "log_run", "log_reply", "add_prospects", "add_email_leads", "get_content_queue", "update_content", "save_contact_info", "get_needs_phone"]));
 mk(() => assert.equal(handleRpc({ jsonrpc: "2.0", id: 3, method: "tools/call", params: { name: "drop_tables", arguments: {} } }).reply.error.code, -32602));
 mk(() => assert.deepEqual(handleRpc({ jsonrpc: "2.0", id: 4, method: "tools/call", params: { name: "get_prospect", arguments: { id: C } } }).call, { id: 4, name: "get_prospect", args: { id: C } }));
 mk(() => assert.equal(handleRpc({ jsonrpc: "2.0", id: 5, method: "resources/list" }).reply.error.code, -32601));
@@ -138,7 +140,7 @@ dk(() => assert.ok("error" in parseContentUpdate({ id: C, status: "posted" })));
 dk(() => assert.equal(parseContentUpdate({ id: C, status: "posted", url: "https://facebook.com/p/1" }).update.status, "posted"));
 dk(() => assert.equal(parseContentUpdate({ id: C, views: 1200, comments: 4 }).update.status, null));
 dk(() => assert.ok("error" in parseContentUpdate({ id: C, views: -3 })));
-dk(() => assert.equal(handleRpc({ jsonrpc: "2.0", id: 10, method: "tools/list" }).reply.result.tools.length, 13));
+dk(() => assert.equal(handleRpc({ jsonrpc: "2.0", id: 10, method: "tools/list" }).reply.result.tools.length, 30));
 console.log(`agent dms, prospects, content: ${d} checks passed`);
 const { parseContactInfo } = await import("./lib/agent-api.ts");
 assert.ok("error" in parseContactInfo({ contactId: C, email: "bob@ridge.com" }));

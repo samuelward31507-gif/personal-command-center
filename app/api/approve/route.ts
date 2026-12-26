@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { neon } from "@neondatabase/serverless";
 import { isTokenShape } from "@/lib/esign";
 import { allApproved, applyApproval, cleanMessages } from "@/lib/client-ops";
@@ -8,6 +9,8 @@ export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 const reply = (body: Record<string, unknown>, status = 200) => Response.json(body, { status, headers: { "Cache-Control": "no-store", "X-Robots-Tag": "noindex" } });
+
+const revisionOf = (messages: unknown) => createHash("sha256").update(JSON.stringify(cleanMessages(messages))).digest("hex");
 
 async function find(token: string) {
   const sql = neon(process.env.DATABASE_URL!);
@@ -28,7 +31,7 @@ export async function GET(request: Request) {
   const setup = (row.setup && typeof row.setup === "object" ? row.setup : {}) as Record<string, string>;
   return reply({
     client: setup.display_name || String(row.client_name || row.name), from: { name: ws.businessName, owner: ws.ownerFirstName },
-    messages: cleanMessages(row.messages), approvedAt: row.approved_at ? String(row.approved_at) : null,
+    revision: revisionOf(row.messages), messages: cleanMessages(row.messages), approvedAt: row.approved_at ? String(row.approved_at) : null,
   });
 }
 
@@ -44,12 +47,16 @@ export async function POST(request: Request) {
   if (!row) return reply({ error: "This link is no longer active." }, 404);
   // A finished approval is locked. It reopens only when the owner edits a message.
   if (row.approved_at) return reply({ error: "These messages are already approved. Reply to your contact if something needs to change." }, 409);
+  const stale = () => reply({error:"The wording changed during your review. Refresh this page to review the current version."}, 409);
+  if (body?.revision !== undefined && body.revision !== revisionOf(row.messages)) return stale();
   const next = applyApproval(cleanMessages(row.messages), body?.answers);
   if ("error" in next) return reply(next, 400);
   const done = allApproved(next);
   const stamped = next.map(m => ({ ...m }));
-  await sql`UPDATE public.client_ops SET messages = ${JSON.stringify(stamped)}::jsonb, approved_at = CASE WHEN ${done} THEN now() ELSE NULL END,
-    approved_by = ${name}, updated_at = now() WHERE approval_token = ${token}`;
+  const updated = await sql`UPDATE public.client_ops SET messages = ${JSON.stringify(stamped)}::jsonb, approved_at = CASE WHEN ${done} THEN now() ELSE NULL END,
+    approved_by = ${name}, updated_at = now() WHERE approval_token = ${token}
+    AND approved_at IS NULL AND messages = ${JSON.stringify(row.messages)}::jsonb RETURNING project_id`;
+  if (!updated.length) return stale();
   const changes = next.filter(m => m.status === "changes");
   const client = String(row.client_name || row.name);
   await sendAlert({

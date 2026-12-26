@@ -15,7 +15,7 @@ export async function loadReviewData(sql: Sql, owner: string): Promise<ReviewDat
     sql`SELECT count(*)::int AS n FROM public.deals WHERE owner_id = ${owner} AND proposal_sent_at >= now() - interval '7 days'`,
     sql`SELECT count(*)::int AS n, COALESCE(sum(monthly_fee),0) AS v FROM public.deals WHERE owner_id = ${owner} AND stage = 'won' AND signed_at >= now() - interval '7 days'`,
     sql`SELECT stage, count(*)::int AS n, COALESCE(sum(monthly_fee),0) AS m FROM public.deals WHERE owner_id = ${owner} AND stage NOT IN ('won','lost') GROUP BY stage`,
-    sql`SELECT COALESCE(sum(amount),0) AS v FROM public.revenue_entries WHERE owner_id = ${owner} AND status = 'paid' AND paid_at >= CURRENT_DATE - 7`,
+    sql`SELECT (SELECT COALESCE(sum(amount),0) FROM public.revenue_entries WHERE owner_id = ${owner} AND status = 'paid' AND paid_at >= CURRENT_DATE - 7) + (SELECT coalesce(sum(amount - discount),0) FROM public.website_lead_payments WHERE owner_id = ${owner} AND bounced_at IS NULL AND cleared_at <= now() AND cleared_at >= CURRENT_DATE - 7) AS v`,
     sql`SELECT COALESCE(sum(amount),0) AS v FROM public.revenue_entries WHERE owner_id = ${owner} AND status = 'expected' AND due_date BETWEEN CURRENT_DATE AND CURRENT_DATE + 14`,
     sql`SELECT COALESCE(sum(amount),0) AS v FROM public.revenue_entries WHERE owner_id = ${owner} AND (status = 'overdue' OR (status = 'expected' AND due_date < CURRENT_DATE))`,
     sql`SELECT d.id, d.title, c.company, (CURRENT_DATE - d.contract_sent_at::date)::int AS days FROM public.deals d

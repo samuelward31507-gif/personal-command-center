@@ -45,6 +45,11 @@ export async function POST(req: Request) {
   await sql`INSERT INTO public.client_threads (owner_id, project_id, customer_phone, customer_name, source)
     VALUES (${c.owner}, ${c.projectId}::uuid, ${from}, ${name}, 'web chat')
     ON CONFLICT (project_id, customer_phone) DO UPDATE SET customer_name = CASE WHEN public.client_threads.customer_name = '' THEN EXCLUDED.customer_name ELSE public.client_threads.customer_name END, updated_at = now()`;
-  await clientInboundText(sql, c, from, `[Website chat] ${message}`).catch(e => console.error("Client chat failed", e));
+  try {
+    await clientInboundText(sql, c, from, `[Website chat] ${message}`);
+  } catch (error) {
+    console.error("Client chat failed", error);
+    return reply({ error: "We couldn't confirm your message. Please call the business if you need a response." }, 503);
+  }
   return reply({ ok: true, to: `(${phone.slice(0, 3)}) ${phone.slice(3, 6)}-${phone.slice(6)}` });
 }

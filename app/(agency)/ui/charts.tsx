@@ -76,11 +76,11 @@ export function LineChart({ labels, series, height = 260, format = compactUsd, t
       {series.map(s => <path key={s.name} d={path(s.values)} className={(s.tone ?? "main") === "main" ? "u-series" : "u-series-2"} />)}
       {main && n > 0 && hover == null && <circle cx={x(n - 1)} cy={y(main.values[n - 1])} r={3.5} style={{ fill: "var(--u-ember)" }} />}
       {hover != null && <g>
-        <line x1={x(hover)} x2={x(hover)} y1={padT} y2={padT + ih} stroke="#dcddda" />
+        <line x1={x(hover)} x2={x(hover)} y1={padT} y2={padT + ih} stroke="light-dark(#dcddda, #35353a)" />
         {series.map(s => <circle key={s.name} cx={x(hover)} cy={y(s.values[hover])} r={4} style={{ fill: (s.tone ?? "main") === "main" ? "var(--u-ember)" : "var(--kx-6c7583)" }} stroke="#f6f6f4" strokeWidth={2} />)}
       </g>}
     </svg>
-    {hover != null && <div style={{ position: "absolute", top: 0, left: Math.min(Math.max(x(hover) + 12, 0), w - 180), pointerEvents: "none", minWidth: 150, padding: "9px 11px", borderRadius: 9, background: "var(--kx-ffffff)", border: "1px solid var(--kx-dcddda)", boxShadow: "0 12px 30px -10px rgba(18,20,23,.192)", fontSize: 12.5, color: "var(--kx-3c424a)" }}>
+    {hover != null && <div style={{ position: "absolute", top: 0, left: Math.min(Math.max(x(hover) + 12, 0), w - 180), pointerEvents: "none", minWidth: 150, padding: "9px 11px", borderRadius: 9, background: "light-dark(var(--kx-ffffff), #131314)", border: "1px solid var(--kx-dcddda)", boxShadow: "0 12px 30px -10px rgba(18,20,23,.192)", fontSize: 12.5, color: "var(--kx-3c424a)" }}>
       <div style={{ color: "var(--kx-121417)", fontWeight: 600, marginBottom: 5 }}>{labels[hover]}</div>
       {series.map(s => <div key={s.name} style={{ display: "flex", justifyContent: "space-between", gap: 14 }}><span><i style={{ display: "inline-block", width: 8, height: 2, marginRight: 6, verticalAlign: "middle", background: (s.tone ?? "main") === "main" ? "var(--u-ember)" : "var(--kx-6c7583)" }} />{s.name}</span><b style={{ color: "var(--kx-121417)", fontWeight: 500, fontVariantNumeric: "tabular-nums" }}>{format(s.values[hover])}</b></div>)}
     </div>}
@@ -112,7 +112,7 @@ export function Columns({ labels, values, height = 200, format = (n: number) => 
       </g>; })}
       {target != null && target > 0 && <line className="u-target" x1={padL} x2={w - padR} y1={y(target)} y2={y(target)} />}
     </svg>
-    {hover != null && <div style={{ position: "absolute", top: Math.max(0, y(values[hover]) - 34), left: Math.min(padL + slot * hover + slot / 2 - 40, w - 110), pointerEvents: "none", padding: "5px 9px", borderRadius: 7, background: "var(--kx-ffffff)", border: "1px solid var(--kx-dcddda)", fontSize: 12, color: "var(--kx-121417)", whiteSpace: "nowrap" }}>{labels[hover]} · <b style={{ fontWeight: 600 }}>{format(values[hover])}</b></div>}
+    {hover != null && <div style={{ position: "absolute", top: Math.max(0, y(values[hover]) - 34), left: Math.min(padL + slot * hover + slot / 2 - 40, w - 110), pointerEvents: "none", padding: "5px 9px", borderRadius: 7, background: "light-dark(var(--kx-ffffff), #131314)", border: "1px solid var(--kx-dcddda)", fontSize: 12, color: "var(--kx-121417)", whiteSpace: "nowrap" }}>{labels[hover]} · <b style={{ fontWeight: 600 }}>{format(values[hover])}</b></div>}
   </div>;
 }
 
