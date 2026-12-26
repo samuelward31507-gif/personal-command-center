@@ -20,10 +20,10 @@
   // The build groups fold. Opening one closes the last one you opened.
   $$(".gb,.gx", sd).forEach(function (b) { b.onclick = function () { var o = b.getAttribute("aria-expanded") !== "true"; if (o) $$(".gb,.gx", sd).forEach(function (x) { x.setAttribute("aria-expanded", "false"); }); b.setAttribute("aria-expanded", o); }; });
 
-  // Ask Cinder: the pill or the shortcut opens the assistant. On a phone the menu steps out of the way first.
+  // Ask Cinder: the pill or the shortcut opens the palette. On a phone the menu steps out of the way first.
   var ask = $(".ask"), os = (navigator.userAgentData && navigator.userAgentData.platform) || navigator.platform || ""; if (/Win|Linux|CrOS/i.test(os)) $("kbd", ask).textContent = "Ctrl K"; if (matchMedia("(hover:none)").matches) $("kbd", ask).hidden = true;
-  function chat() { if (sd.classList.contains("open")) menu(false); if (window.cinderChatToggle) window.cinderChatToggle(); }
-  ask.onclick = chat; addEventListener("keydown", function (e) { if ((e.metaKey || e.ctrlKey) && !e.altKey && !e.shiftKey && e.key.toLowerCase() === "k") { e.preventDefault(); if (!$("dialog[open]")) chat(); } });
+  function askCinder() { if (sd.classList.contains("open")) menu(false); if (window.cinderAskToggle) window.cinderAskToggle(); }
+  ask.onclick = askCinder; addEventListener("keydown", function (e) { if ((e.metaKey || e.ctrlKey) && !e.altKey && !e.shiftKey && e.key.toLowerCase() === "k") { e.preventDefault(); if (!$("dialog[open]:not(.ask-d)")) askCinder(); } });
 
   var hero = $(".bh"), rail = $(".bkr");
   if (hero) new IntersectionObserver(function (e) { rail.classList.toggle("off", !e[0].isIntersecting); }, { rootMargin: "-200px 0px 0px" }).observe(hero);

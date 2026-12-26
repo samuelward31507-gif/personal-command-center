@@ -4,14 +4,31 @@
   var CALM = matchMedia("(prefers-reduced-motion:reduce)").matches;
   var seen = function (el, f, part) { new IntersectionObserver(function (e) { f(e[e.length - 1].isIntersecting); }, { threshold: part || .35 }).observe(el); };
 
-  var links = $$(".jl a"), parts = links.map(function (a) { return $(a.hash); }), wait = 0;
-  function spy() { wait = 0; var n = 0; parts.forEach(function (p, i) { if (p.getBoundingClientRect().top < innerHeight * .45) n = i; }); links.forEach(function (a, i) { a.classList.toggle("on", i === n); }); }
-  addEventListener("scroll", function () { if (!wait) wait = requestAnimationFrame(spy); }, { passive: true }); spy();
+  // Tabs inside a stage. The panels share one cell, so nothing jumps. "once" walks through them a single time, then rests.
+  function tabs(box, panels, extra, once) {
+    var t = $$("[role=tab]", box), on = 0, timer, live = once && !CALM, turns = 0, vis = false;
+    function show(i, focus) { on = i; t.forEach(function (b, k) { b.setAttribute("aria-selected", k === i); b.tabIndex = k === i ? 0 : -1; }); [panels, extra].forEach(function (g) { (g || []).forEach(function (p, k) { p.classList.toggle("on", k === i); p.inert = k !== i; }); });
+      var r = $(".mt", box), c = t[i]; if (r.scrollWidth > r.clientWidth) r.scrollTo({ left: c.offsetLeft - (r.clientWidth - c.offsetWidth) / 2, behavior: CALM ? "auto" : "smooth" }); if (focus) c.focus({ preventScroll: true }); }
+    function stop() { live = false; clearTimeout(timer); }
+    function go() { clearTimeout(timer); if (live && vis) timer = setTimeout(function () { show((on + 1) % t.length); if (++turns >= t.length) stop(); else go(); }, 5200); }
+    t.forEach(function (b, i) { b.addEventListener("click", function () { stop(); show(i); }); b.addEventListener("keydown", function (e) { var k = { ArrowRight: 1, ArrowLeft: t.length - 1 }[e.key]; if (!k) return; e.preventDefault(); stop(); show((on + k) % t.length, true); }); });
+    if (live) { ["pointerdown", "keydown"].forEach(function (v) { addEventListener(v, stop, { capture: true, passive: true }); }); box.addEventListener("pointerenter", stop); addEventListener("cinder:offer", stop); seen(box, function (v) { vis = v; go(); }, .5); }
+    show(0);
+  }
+  var lk = $("[data-leaks]"), pt = $("[data-parts]");
+  tabs(lk, $$(".lk-p", lk), $$(".lk-r"), true); tabs(pt, $$(".wb-p", pt), null, false);
 
   // One missed call, step by step. The words are always there; only the light moves.
   var tm = $(".tm"), st = $$(":scope>li", tm), at = -1, clock;
-  function paint(i) { tm.classList.toggle("zero", i < 0); tm.style.setProperty("--p", i < 0 ? 0 : i / (innerWidth < 900 ? st.length - 1 : st.length)); st.forEach(function (l, k) { l.classList.toggle("on", k <= i); }); }
-  function walk() { at = at >= st.length ? -1 : at + 1; if (at < st.length) paint(at); clock = setTimeout(walk, at < 0 ? 350 : at >= st.length - 1 ? 1700 : 950); }
+  // The step that is happening now, large.
+  var nw = $(".nw"), now = 0;
+  function tell(i) {
+    if (i === now) return; now = i; var l = st[i], b = $("b", l).cloneNode(true), e = $("em", b); if (e) e.remove();
+    $("time", nw).textContent = $("time", l).textContent; $("b", nw).textContent = b.textContent; $("p", nw).textContent = $("span", l).textContent;
+    if (!CALM && nw.animate) nw.animate([{ opacity: 0, transform: "translateY(6px)" }, { opacity: 1, transform: "none" }], { duration: 380, easing: "cubic-bezier(.22,1,.36,1)" });
+  }
+  function paint(i) { tm.classList.toggle("zero", i < 0); tm.style.setProperty("--p", i < 0 ? 0 : i / (innerWidth < 900 ? st.length - 1 : st.length)); st.forEach(function (l, k) { l.classList.toggle("on", k <= i); }); tell(i < 0 ? 0 : i); }
+  function walk() { at = at >= st.length ? -1 : at + 1; if (at < st.length) paint(at); clock = setTimeout(walk, at < 0 ? 350 : at >= st.length - 1 ? 3200 : 1700); }
   if (CALM) paint(st.length - 1); else seen(tm, function (on) { clearTimeout(clock); if (on) walk(); });
 
   // The board: the lit card moves one column at a time.

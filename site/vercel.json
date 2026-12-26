@@ -28,6 +28,10 @@
       "destination": "https://personal-command-center-ten-ruby.vercel.app/kickoff/:token"
     },
     {
+      "source": "/api/offer-signup",
+      "destination": "https://personal-command-center-ten-ruby.vercel.app/api/offer-signup"
+    },
+    {
       "source": "/api/inbound-lead",
       "destination": "https://personal-command-center-ten-ruby.vercel.app/api/inbound-lead"
     },
