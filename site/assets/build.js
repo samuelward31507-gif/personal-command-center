@@ -5,7 +5,10 @@
   var seen = function (el, f, t) { new IntersectionObserver(function (e) { f(e[e.length - 1].isIntersecting); }, { threshold: t || .4 }).observe(el); };
   // A box inside a video frame waits for Play. "fresh" starts it over; tick returns how long to wait, or 0 when it is finished.
   function onPlay(slot, box, tick, fresh) { var id; slot.__vsReady = true;
-    function next() { clearTimeout(id); var w = tick(); if (w) id = setTimeout(next, w); else slot.dispatchEvent(new CustomEvent("vs:end")); }
+    var FILM = window.cinderFilm;
+    // the cursor gets to a control before it is pressed
+    function aim() { var key = $('[data-to="' + (+box.dataset.at + 1) + '"]', box); return FILM && key ? FILM.to(slot, key, true) : 0; }
+    function next() { clearTimeout(id); id = setTimeout(function () { var w = tick(); if (w) id = setTimeout(next, w); else slot.dispatchEvent(new CustomEvent("vs:end")); }, aim()); }
     slot.addEventListener("vs:play", function (e) { clearTimeout(id); if (e.detail.fresh) fresh(); id = setTimeout(next, e.detail.fresh ? 1700 : 500); });
     slot.addEventListener("vs:pause", function () { clearTimeout(id); });
     box.addEventListener("click", function (e) { if (e.target.closest("button,input") && !e.target.closest(".vs-p,.vs-c")) { clearTimeout(id); slot.dispatchEvent(new CustomEvent("vs:hand")); } }); return function () { clearTimeout(id); }; }

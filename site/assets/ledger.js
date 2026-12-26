@@ -13,10 +13,10 @@
     function go() { clearTimeout(timer); if (live && vis) timer = setTimeout(function () { show((on + 1) % t.length); if (++turns >= t.length) stop(); else go(); }, 9000); }
     t.forEach(function (b, i) { b.addEventListener("click", function () { stop(); show(i); }); b.addEventListener("keydown", function (e) { var k = { ArrowRight: 1, ArrowLeft: t.length - 1 }[e.key]; if (!k) return; e.preventDefault(); stop(); show((on + k) % t.length, true); }); });
     if (live) { ["pointerdown", "keydown"].forEach(function (v) { addEventListener(v, stop, { capture: true, passive: true }); }); box.addEventListener("pointerenter", stop); addEventListener("cinder:offer", stop); seen(box, function (v) { vis = v; go(); }, .5); }
-    show(0); if (box.dataset.videoSlot) { var off = onPlay(box, function () { if (on >= t.length - 1) return 0; show(on + 1); return 3800; }, function () { show(0); }); t.forEach(function (b) { b.addEventListener("click", off); }); }
+    show(0); if (box.dataset.videoSlot) { var off = onPlay(box, function () { if (on >= t.length - 1) return 0; show(on + 1); return 3800; }, function () { show(0); }, function () { return t[on + 1]; }); t.forEach(function (b) { b.addEventListener("click", off); }); }
   }
   // A screen inside a video frame waits for Play. tick returns the wait before the next step, or 0 when it is finished.
-  function onPlay(slot, tick, fresh) { var id; slot.__vsReady = true; function next() { clearTimeout(id); var w = tick(); if (w) id = setTimeout(next, w); else slot.dispatchEvent(new CustomEvent("vs:end")); }
+  function onPlay(slot, tick, fresh, aim) { var id; slot.__vsReady = true; function next() { clearTimeout(id); var el = aim && aim(); id = setTimeout(function () { var w = tick(); if (w) id = setTimeout(next, w); else slot.dispatchEvent(new CustomEvent("vs:end")); }, el && window.cinderFilm ? window.cinderFilm.to(slot, el, true) : 0); }
     slot.addEventListener("vs:play", function (e) { clearTimeout(id); if (e.detail.fresh) fresh(); id = setTimeout(next, e.detail.fresh ? 1500 : 500); }); slot.addEventListener("vs:pause", function () { clearTimeout(id); }); return function () { clearTimeout(id); slot.dispatchEvent(new CustomEvent("vs:hand")); }; }
   var lk = $("[data-leaks]"), pt = $("[data-parts]");
   tabs(lk, $$(".lk-p", lk), $$(".lk-l>.tk"), true); tabs(pt, $$(".wb-p", pt), null, false);
@@ -43,7 +43,7 @@
     k.style.position = "relative"; k.style.zIndex = 2; k.animate([{ transform: "translate(" + (a.left - b.left) + "px," + (a.top - b.top) + "px)" }, { transform: "none" }], { duration: 640, easing: g });
     others.forEach(function (x) { x.animate([{ transform: "translateY(-" + (b.height + 8) + "px)" }, { transform: "none" }], { duration: 640, easing: g }); });
   }
-  var left = 0; onPlay(jb.closest("[data-video-slot]"), function () { if (!left--) return 0; move(); return 2300; }, function () { left = 4 - pos || 5; });
+  var left = 0; onPlay(jb.closest("[data-video-slot]"), function () { if (!left--) return 0; move(); return 2300; }, function () { left = 4 - pos || 5; }, function () { return left && $("[data-mv]", jb); });
 
   // Fifteen minutes go by once.
   var ck = $(".ck"), done = CALM;

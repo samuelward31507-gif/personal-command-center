@@ -1,1 +1,145 @@
-{"slots":{}}
+{
+ "slots": {
+  "hero-tour": {
+   "page": "/"
+  },
+  "missed-call": {
+   "page": "/"
+  },
+  "job-board": {
+   "page": "/"
+  },
+  "what-we-build": {
+   "page": "/"
+  },
+  "after-hours": {
+   "page": "/after-hours"
+  },
+  "answering": {
+   "page": "/answering"
+  },
+  "answering-flow": {
+   "page": "/answering"
+  },
+  "booking": {
+   "page": "/booking"
+  },
+  "booking-rules": {
+   "page": "/booking"
+  },
+  "bookkeeping": {
+   "page": "/bookkeeping"
+  },
+  "bookkeeping-receipt": {
+   "page": "/bookkeeping"
+  },
+  "call-review": {
+   "page": "/call-review"
+  },
+  "campaigns": {
+   "page": "/campaigns"
+  },
+  "custom-agents": {
+   "page": "/custom-agents"
+  },
+  "custom-builds-scope": {
+   "page": "/custom-builds"
+  },
+  "custom-builds-week": {
+   "page": "/custom-builds"
+  },
+  "dispatch": {
+   "page": "/dispatch"
+  },
+  "estimates": {
+   "page": "/estimates"
+  },
+  "everything-hero": {
+   "page": "/everything"
+  },
+  "field-notes": {
+   "page": "/field-notes"
+  },
+  "quote-followup": {
+   "page": "/follow-up"
+  },
+  "quote-followup-thread": {
+   "page": "/follow-up"
+  },
+  "hiring": {
+   "page": "/hiring"
+  },
+  "integrations": {
+   "page": "/integrations"
+  },
+  "invoicing": {
+   "page": "/invoicing"
+  },
+  "invoicing-paid": {
+   "page": "/invoicing"
+  },
+  "job-photos": {
+   "page": "/job-photos"
+  },
+  "job-updates": {
+   "page": "/job-updates"
+  },
+  "lead-vetting": {
+   "page": "/lead-vetting"
+  },
+  "local-search": {
+   "page": "/local-search"
+  },
+  "maintenance-reminders": {
+   "page": "/maintenance-reminders"
+  },
+  "phone-agent": {
+   "page": "/phone-agent"
+  },
+  "proposals": {
+   "page": "/proposals"
+  },
+  "referrals": {
+   "page": "/referrals"
+  },
+  "reminders": {
+   "page": "/reminders"
+  },
+  "reports-brief": {
+   "page": "/reports"
+  },
+  "reports-eye": {
+   "page": "/reports"
+  },
+  "review-replies": {
+   "page": "/review-replies"
+  },
+  "reviews-ask": {
+   "page": "/reviews"
+  },
+  "reviews-record": {
+   "page": "/reviews"
+  },
+  "sites-reel": {
+   "page": "/sites"
+  },
+  "social-messages": {
+   "page": "/social-messages"
+  },
+  "team-assistant": {
+   "page": "/team-assistant"
+  },
+  "website-chat": {
+   "page": "/website-chat"
+  },
+  "websites-hero": {
+   "page": "/websites"
+  },
+  "websites-phone": {
+   "page": "/websites"
+  },
+  "win-backs": {
+   "page": "/win-backs"
+  }
+ }
+}

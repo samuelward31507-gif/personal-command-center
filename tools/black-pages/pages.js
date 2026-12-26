@@ -115,8 +115,13 @@ module.exports = {
       m = m.slice(0, i).replace('<div class="xj">', hero + '<div class="xj">') + ghost + m.slice(j);
     }
     if (c.name === 'privacy') { // Sam's exact line, Dec 25 2026
-      const at = m.search(/<li>[^<]*<strong>[^<]*reply to you|<li>To reply to you/); const li = '<li>If you sign up for an offer, we&rsquo;ll email your confirmation and occasional updates about what we&rsquo;re building. You can unsubscribe anytime.</li>';
-      const end = m.indexOf('</ul>', at); if (at < 0 || end < 0) throw Error('privacy list moved'); m = m.slice(0, end) + li + m.slice(end);
+      const li = '<li>If you sign up for an offer, we&rsquo;ll email your confirmation and occasional updates about what we&rsquo;re building. You can unsubscribe anytime.</li><li>If you sign up for updates, we&rsquo;ll email you occasionally about what we&rsquo;re building and practical AI tips for your business. You can unsubscribe anytime.</li>';
+      // Sam's OK, Dec 26 2026: any business, not only contractors
+      const legal = (a, b) => { if (!m.includes(a)) throw Error('privacy lost: ' + a); m = m.replace(a, b); };
+      legal('Last updated November 1, 2026', 'Last updated December 26, 2026');
+      legal('builds and runs lead response and follow-up systems for contractors.', 'builds and runs done-for-you systems for businesses of any kind, including websites, lead response, follow-up and day-to-day operations.');
+      legal('When we build a system for a contractor, the leads and customer conversations it handles belong to that contractor. We process them on the contractor\u2019s behalf', 'When we build a system for a client, the leads and customer conversations it handles belong to that client. We process them on the client\u2019s behalf');
+      const at = m.search(/<li>[^<]*<strong>[^<]*reply to you|<li>To reply to you/), end = m.indexOf('</ul>', at); if (at < 0 || end < 0) throw Error('privacy list moved'); m = m.slice(0, end) + li + m.slice(end);
       m = m.replace('When you run the audit,', 'When you check your site,').replace('how often the audit can run', 'how often the check can run').replace('a short summary of the audit is', 'a short summary of the check is').replace('such as an audit summary', 'such as a summary of your consultation');
     }
     if (c.name === 'pricing') {
