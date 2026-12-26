@@ -1,6 +1,6 @@
 /* MediaStage: every frame marked data-video-slot="<slot>" waits, paused, behind one play button.
    If /assets/video/manifest.json lists the slot, Play runs its film. If not, Play runs the working screen that is already in the frame,
-   so the button always does what it says. The button is a small pill in the strip every frame keeps free at its foot (at its head on a phone), so it never covers words. Nothing is requested for slots without a film. A frame with neither gets no button.
+   so the button always does what it says. The button sits in the middle, on a frame that dims a little while it waits. Press it and it leaves; press the picture and it comes back. Nothing is requested for slots without a film. A frame with neither gets no button.
    The list is written by tools/films.mjs: put the files in site/assets/video/, run it, done. Names and sizes: docs/site-films.md.
    A phone gets the portrait cut (<slot>-mobile) or keeps the working screen: a wide film is never cropped into a phone frame.
    A frame can hand the button (and the film) to one part of itself: data-host="<selector>". The hero grids use it so the words are never covered.
@@ -51,9 +51,9 @@
       v.addEventListener("error", function () { set("idle"); }, true);
     } else if (!box.__vsReady && !(box.dataset.reel && reel(box))) return;
     var len = v ? cut.d : +box.dataset.len || 0, big = button("vs-p", "play", "Play: " + label), small = button("vs-c", "pause", "Pause"), dim = document.createElement("span"); dim.className = "vs-d"; dim.setAttribute("aria-hidden", "true");
-    big.insertAdjacentHTML("beforeend", "<span>Play demo</span>" + (len ? "<em>0:" + ("0" + len).slice(-2) + "</em>" : ""));
-    host.classList.add("vs"); if (getComputedStyle(host).position === "static") host.style.position = "relative"; host.append(dim, big, small);
-    if (v) { var rep = button("vs-c vs-r", "again", "Start again"); host.appendChild(rep); rep.addEventListener("click", function (e) { e.stopPropagation(); v.currentTime = 0; play(); }); }
+    if (len) big.setAttribute("aria-label", "Play, " + len + " seconds: " + label);
+    host.classList.add("vs"); if (Math.min(host.clientHeight, host.clientWidth * .8) < 240) host.classList.add("vs-s"); if (getComputedStyle(host).position === "static") host.style.position = "relative"; host.append(dim, big, small);
+    if (0) { var rep = button("vs-c vs-r", "again", "Start again"); host.appendChild(rep); rep.addEventListener("click", function (e) { e.stopPropagation(); v.currentTime = 0; play(); }); }
     var win = v || host === box && box.querySelector(":scope>.bh-f,:scope>.fw,:scope>.wd,:scope>.y-win"); if (win) win.classList.add("vs-in");
     function set(s) { state = s; if (s !== "playing") window.cinderFilm.cut(box); box.dataset.vs = host.dataset.vs = s; small.innerHTML = s === "ended" ? I.again : I.pause; small.setAttribute("aria-label", s === "ended" ? "Play again" : "Pause"); big.tabIndex = s === "idle" || s === "paused" ? 0 : -1; }
     function play() {

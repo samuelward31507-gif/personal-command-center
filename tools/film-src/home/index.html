@@ -1,0 +1,116 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Homepage film: one call, start to finish</title>
+<!-- Only the recorder opens this page (tools/film-scene.py). One world, one camera. __at(t) draws any moment; the last frame is the first frame. -->
+<style>
+@font-face{font-family:Inter;src:url(/assets/fonts/InterVariable-latin.woff2?v=3) format("woff2");font-weight:100 900}
+@font-face{font-family:News;src:url(/assets/fonts/Newsreader-latin.woff2) format("woff2");font-weight:200 800}
+*{box-sizing:border-box;margin:0;padding:0}html,body{width:100%;height:100%;overflow:hidden;background:#050506}
+body{font:400 16px/22px Inter,system-ui,sans-serif;letter-spacing:-.011em;color:#fafafa;-webkit-font-smoothing:antialiased;text-rendering:geometricPrecision}
+#bg{position:absolute;inset:-14%;background:url(/backdrops/glass-1.webp) 50%/cover;filter:brightness(.72)}#sh{position:absolute;inset:0;background:radial-gradient(ellipse 80% 75% at 50% 48%,rgb(5 5 6/.55),rgb(5 5 6/.1) 75%,rgb(5 5 6/.4))}
+#v{position:absolute;inset:0;perspective:1800px;perspective-origin:50% 50%}#w{position:absolute;left:50%;top:50%;width:0;height:0;transform-style:preserve-3d}
+.p{position:absolute;border-radius:20px;border:1px solid transparent;background:linear-gradient(180deg,#17171b,#101013 55%) padding-box,linear-gradient(165deg,rgb(255 255 255/.36),rgb(255 255 255/.1) 30%,rgb(255 255 255/.07) 70%,rgb(255 255 255/.18)) border-box;box-shadow:0 40px 80px -30px rgb(0 0 0/.95),0 0 0 1px rgb(0 0 0/.5);overflow:hidden}
+.p>.v{position:absolute;inset:0;background:#08080a;opacity:0;z-index:9;pointer-events:none}.lit{position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 0 1px rgb(255 255 255/.34),inset 0 1px 0 rgb(255 255 255/.5);opacity:0;z-index:8}
+.h{display:flex;align-items:center;gap:10px;height:54px;padding:0 20px;border-bottom:1px solid rgb(255 255 255/.08)}.h b{font-weight:600;font-size:16px}.h span{margin-left:auto;font-size:13.5px;color:#8b8b94}
+.m{font:400 13px/18px "Geist Mono",ui-monospace,monospace;color:#8b8b94}
+.av{display:grid;place-items:center;flex:none;width:52px;height:52px;border-radius:50%;background:linear-gradient(180deg,#4a4a52,#27272b);box-shadow:inset 0 1px 0 rgb(255 255 255/.25);font-weight:600;font-size:19px}
+.s{font-family:News,Georgia,serif;font-weight:360;letter-spacing:-.03em}
+.pill{display:inline-flex;align-items:center;gap:8px;height:30px;padding:0 12px;border-radius:99px;box-shadow:inset 0 0 0 1px rgb(255 255 255/.18);font-size:14px;font-weight:550;white-space:nowrap}.pill.w{background:#fafafa;color:#09090b;box-shadow:none}
+svg{fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+/* call */
+#call .b{position:absolute;left:20px;right:20px;top:20px;display:flex;gap:16px;align-items:center}#call .b b{display:block;font-size:21px;line-height:26px;font-weight:600;letter-spacing:-.02em}#call .b p{font-size:15px;color:#a1a1aa}
+.rg{position:absolute;left:46px;top:46px;width:52px;height:52px;margin:-26px;border-radius:50%;box-shadow:0 0 0 1.5px rgb(255 255 255/.55);opacity:0}
+.wv{position:absolute;left:20px;right:20px;top:96px;height:44px;display:flex;align-items:center;gap:4px}.wv i{flex:1;height:100%;border-radius:3px;background:#71717a;transform:scaleY(.1)}
+.st{position:absolute;left:20px;right:20px;bottom:18px;height:52px;border-radius:13px;background:#0a0a0c;box-shadow:inset 0 0 0 1px rgb(255 255 255/.1);overflow:hidden}.st>div{position:absolute;inset:0;display:flex;align-items:center;gap:10px;padding:0 15px;font-weight:550;font-size:15.5px;opacity:0}.st span{margin-left:auto;font:400 14px/1 "Geist Mono",monospace;color:#a1a1aa}
+/* thread */
+.t{position:absolute;left:18px;right:18px;top:70px;bottom:78px}.ms{position:absolute;max-width:84%;padding:11px 15px;border-radius:18px;font-size:16px;line-height:21.5px;opacity:0}.ms.o{right:0;background:#fafafa;color:#09090b;border-bottom-right-radius:5px}.ms.i{left:0;background:#26262b;border-bottom-left-radius:5px}
+.dt{position:absolute;left:0;display:flex;gap:5px;padding:14px 15px;border-radius:18px 18px 18px 5px;background:#26262b;opacity:0}.dt i{width:7px;height:7px;border-radius:50%;background:#a1a1aa}
+.ch{position:absolute;right:0;display:flex;gap:8px;opacity:0}.in{position:absolute;left:18px;right:18px;bottom:18px;height:44px;padding:0 16px;border-radius:99px;box-shadow:inset 0 0 0 1px rgb(255 255 255/.14);font-size:15px;line-height:44px;color:#71717a}
+/* week */
+.g{position:absolute;left:58px;right:16px;top:98px;bottom:14px}.gl{position:absolute;left:0;right:0;height:1px;background:rgb(255 255 255/.07)}.hr{position:absolute;left:-46px;transform:translateY(-9px)}.dy{position:absolute;top:-36px;font-size:14.5px;color:#a1a1aa}.dy b{color:#fafafa;font-weight:600}
+.ev{position:absolute;border-radius:9px;padding:7px 10px;background:#242429;box-shadow:inset 0 1px 0 rgb(255 255 255/.1);font-size:13.5px;line-height:17px;color:#c4c4cb;overflow:hidden}.ev b{display:block;font-weight:600;color:#fafafa;white-space:nowrap}.ev.n{background:#fafafa;color:#3f3f46;box-shadow:0 0 0 5px rgb(255 255 255/.1),0 16px 34px -10px #000}.ev.n b{color:#09090b}
+.sl{position:absolute;border-radius:9px;border:1.5px dashed rgb(255 255 255/.4);opacity:0}
+/* quote */
+.ln{position:absolute;left:20px;right:20px;display:flex;justify-content:space-between;font-size:16px;border-top:1px solid rgb(255 255 255/.08);padding-top:12px;color:#d4d4d8}.ln b{font-weight:550;color:#fafafa;font-variant-numeric:tabular-nums}
+.tot{position:absolute;left:20px;right:20px;display:flex;justify-content:space-between;align-items:baseline}.tot b{font-size:46px;line-height:50px;font-weight:340}.ap{position:absolute;left:20px;right:20px;bottom:20px;height:52px;border-radius:13px;overflow:hidden}.ap>div{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:9px;font-weight:600;font-size:16.5px;border-radius:13px}.ap .a1{background:#fafafa;color:#09090b}.ap .a2{background:#1f1f24;box-shadow:inset 0 0 0 1px rgb(255 255 255/.28);opacity:0}
+/* money */
+.big{position:absolute;left:20px;top:66px;font-size:58px;line-height:60px;font-weight:330;font-variant-numeric:tabular-nums}#money svg.c{position:absolute;overflow:visible}.pd{position:absolute;display:flex;align-items:center;gap:12px;height:56px;padding:0 16px;border-radius:14px;background:#1e1e23;box-shadow:inset 0 0 0 1px rgb(255 255 255/.2),0 20px 40px -16px #000;font-size:15.5px;opacity:0}.pd b{font-weight:600}.pd span{color:#a1a1aa}
+/* review */
+.sr{position:absolute;left:20px;top:74px;display:flex;gap:7px}.sr svg{width:32px;height:32px;stroke:none;fill:#2c2c32}.sr i{position:relative;display:block;width:32px;height:32px}.sr i svg+svg{position:absolute;inset:0;fill:#fafafa}
+.tk{position:absolute;opacity:0;z-index:30}
+#cur{position:absolute;left:0;top:0;width:26px;z-index:40;opacity:0}#cur path{fill:#fafafa;stroke:#09090b;stroke-width:1.4}
+#sn{position:absolute;right:16px;bottom:12px;font:400 11px/16px "Geist Mono",ui-monospace,monospace;color:#c4c4cb;text-shadow:0 1px 6px #000}
+</style></head><body><div id="bg"></div><div id="sh"></div><div id="v"><div id="w"></div></div>
+<script>
+const M = innerWidth < 700, $ = (s, e = document) => e.querySelector(s), $$ = (s, e = document) => [...e.querySelectorAll(s)], W = $('#w'), T = 15;
+const cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), mix = (a, b, k) => a + (b - a) * k, sm = k => k * k * k * (k * (6 * k - 15) + 10), io = k => k < .5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2, out = k => 1 - Math.pow(1 - k, 4);
+const S = (t, a, d, f = io) => f(cl((t - a) / d)), tick = '<svg width="18" height="18" viewBox="0 0 16 16"><path d="m3.2 8.4 3 3 6.6-6.8"/></svg>';
+// where everything sits
+const L = M ? { call: [0, 0, 326, 220], thread: [0, 234, 326, 436], week: [0, 720, 326, 440], quote: [0, 1210, 326, 420], money: [0, 1680, 326, 330], review: [0, 2024, 326, 250] }
+  : { call: [0, 0, 352, 236], thread: [0, 254, 352, 502], week: [370, 0, 700, 470], money: [370, 488, 700, 268], quote: [1088, 0, 372, 452], review: [1088, 470, 372, 286] };
+const H = {
+  call: `<i class="rg"></i><i class="rg"></i><div class="b"><span class="av">D</span><div><b>Dana R.</b><p>New number, ${M ? 'Sat' : 'Saturday'} 7:42 PM</p></div></div><div class="wv">${'<i></i>'.repeat(M ? 30 : 34)}</div><div class="st"><div>${'<svg width="19" height="19" viewBox="0 0 16 16"><path d="M5.2 2.4 6.6 5.4 5 6.7c.8 1.9 2.3 3.4 4.3 4.3l1.3-1.6 3 1.4v2.1c0 .6-.5 1-1.1 1C7 13.400 2.600 9 2.100 3.500c0-.6.4-1.100 1-1.100z"/></svg>'}Ringing<span>0:04</span></div><div>Nobody free<span>missed</span></div><div>${tick}Texted back<span class="sec">4 seconds</span></div></div>`,
+  thread: `<div class="h"><b>Dana R.</b><span>${M ? 'Example, sample data' : 'Text message'}</span></div><p class="no" style="position:absolute;left:0;right:0;top:46%;text-align:center;color:#71717a;font-size:15px">No messages yet</p><div class="t"></div><p class="in">Text message</p>`,
+  week: `<div class="h"><b>This week</b><span>${M ? 'Your calendar' : 'Example business, sample data'}</span></div><div class="g"></div>`,
+  quote: `<div class="h"><b>Estimate for Dana</b><span>Water heater</span></div><div class="ls"></div><div class="tot"><span style="color:#a1a1aa">Total</span><b class="s">$0</b></div><div class="ap"><div class="a1">Approve</div><div class="a2">${tick}Approved, 2:41 PM</div></div>`,
+  money: `<div class="h"><b>Paid this week</b><span>Nov 30 to Dec 5</span></div><p class="big s">$0</p><svg class="c"></svg><div class="pd">${tick}<div><b>Dana R. paid $1,850</b><br><span>Same day, by card</span></div></div>`,
+  review: `<div class="h"><b>New review</b><span>Sunday, 10:12 AM</span></div><div class="sr">${('<i>' + '<svg viewBox="0 0 24 24"><path d="m12 2.600 2.900 6 6.600.9-4.800 4.600 1.200 6.500L12 17.500l-5.900 3.100 1.200-6.500L2.500 9.500l6.600-.9z"/></svg>'.repeat(2) + '</i>').repeat(5)}</div><p class="s q" style="position:absolute;left:20px;right:20px;top:124px;font-size:${M ? 22 : 25}px;line-height:1.24">&ldquo;Called Saturday night, fixed by Thursday. Easiest thing I did all week.&rdquo;</p><p class="m" style="position:absolute;left:20px;bottom:18px">Dana R.</p>`
+};
+const P = {}; for (const k in L) { const e = document.createElement('section'), [x, y, w, h] = L[k]; e.className = 'p'; e.id = k; e.style.cssText = `left:${x}px;top:${y}px;width:${w}px;height:${h}px`; e.innerHTML = H[k] + '<i class="lit"></i><i class="v"></i>'; W.appendChild(e); P[k] = e; }
+// thread
+const TH = M ? [['o', 0, 'Hi, sorry we missed your call. What do you need?', 4.35], ['i', 72, 'Water heater&rsquo;s leaking. Could someone come Thursday?', 5.05], ['o', 160, 'Yes. Which works?', 5.75], ['i', 248, '2:00 works. Thank you!', 6.55]] : [['o', 0, 'Hi, sorry we missed your call. What do you need?', 4.35], ['i', 78, 'Water heater&rsquo;s leaking. Could someone come Thursday?', 5.05], ['o', 156, 'Yes. Which one works?', 5.75], ['i', 260, '2:00 works. Thank you!', 6.55]];
+const box = $('.t', P.thread); TH.forEach(m => { const e = document.createElement('p'); e.className = 'ms ' + m[0]; e.style.top = m[1] + 'px'; e.innerHTML = m[2]; box.appendChild(e); m.el = e; });
+const chY = TH[2][1] + 52, ch = document.createElement('div'); ch.className = 'ch'; ch.style.top = chY + 'px'; ch.innerHTML = '<span class="pill">Thu 10:30</span><span class="pill w">Thu 2:00 PM</span>'; box.appendChild(ch);
+const dt = document.createElement('div'); dt.className = 'dt'; dt.style.top = TH[1][1] + 'px'; dt.innerHTML = '<i></i><i></i><i></i>'; box.appendChild(dt);
+// week
+const g = $('.g', P.week), gw = L.week[2] - 74, gh = L.week[3] - 112, D = M ? ['Wed 2', 'Thu 3', 'Fri 4'] : ['Mon 30', 'Tue 1', 'Wed 2', 'Thu 3', 'Fri 4', 'Sat 5'], cw = gw / D.length, hh = gh / 9, o = M ? 2 : 0;
+for (let i = 0; i < 9; i++) g.insertAdjacentHTML('beforeend', `<i class="gl" style="top:${i * hh}px"></i>${i % 2 ? '' : `<span class="m hr" style="top:${i * hh}px">${[8, 9, 10, 11, 12, 1, 2, 3, 4][i]} ${i < 4 ? 'AM' : 'PM'}</span>`}`);
+D.forEach((d, i) => { const [a, b] = d.split(' '); g.insertAdjacentHTML('beforeend', `<span class="dy" style="left:${i * cw + 10}px">${a} <b>${b}</b></span>`); });
+const ev = (d, a, l, n, s) => d - o < 0 || d - o >= D.length ? '' : `<div class="ev" style="left:${(d - o) * cw + 3}px;top:${a * hh + 2}px;width:${cw - 6}px;height:${l * hh - 4}px"><b>${n}</b>${l > 1 ? s : ''}</div>`;
+g.insertAdjacentHTML('beforeend', ev(0, .5, 2, 'Leo M.', 'Drain') + ev(0, 4, 1.6, 'Ida P.', 'Quote') + ev(1, 1, 1.4, 'Sam T.', 'Boiler') + ev(1, 3.5, 2.5, 'Cole Ave', 'Repipe') + ev(1, 7, 1.3, 'June K.', 'Visit') + ev(2, 0, 3, 'Harlow St', 'Two of us') + ev(2, 5, 1.5, 'Ana W.', 'Tap') + ev(3, .5, 2, 'Omar B.', 'Drain') + ev(3, 3.300, 1.500, 'Priya S.', 'Visit') + ev(4, 1.5, 2.4, 'Bell St', 'Install') + ev(4, 5.500, 2, 'Theo N.', 'Boiler') + ev(5, 1, 1.5, 'Mara L.', 'Visit'));
+const sx = (3 - o) * cw + 3, sy = 6 * hh + 2, sw = cw - 6, shh = 1.9 * hh - 4; g.insertAdjacentHTML('beforeend', `<div class="sl" style="left:${sx}px;top:${sy}px;width:${sw}px;height:${shh}px"></div><div class="ev n" style="left:${sx}px;top:${sy}px;width:${sw}px;height:${shh}px"><b>Dana R.</b>Water heater</div>`);
+const slot = $('.sl', g), job = $('.ev.n', g);
+// quote
+const Q = [['Water heater, 50 gal', 1120], ['Install and haul away', 610], ['Expansion tank', 120]], ls = $('.ls', P.quote); Q.forEach((q, i) => ls.insertAdjacentHTML('beforeend', `<p class="ln" style="top:${74 + i * (M ? 54 : 58)}px">${q[0]}<b>$0</b></p>`)); const LN = $$('.ln', ls), tot = $('.tot', P.quote), ap = $$('.ap>div', P.quote); tot.style.top = (M ? 270 : 278) + 'px';
+// money
+const svg = $('svg.c', P.money), mw = L.money[2], mh = L.money[3], cx0 = M ? 20 : 300, cw2 = mw - cx0 - 24, cy0 = M ? 150 : 78, ch2 = mh - cy0 - (M ? 100 : 34), V = [.12, .2, .33, .42, .56, .6, .97], X = i => i / 6 * cw2, Y = v => ch2 * (1 - v); svg.style.cssText = `left:${cx0}px;top:${cy0}px`; svg.setAttribute('width', cw2); svg.setAttribute('height', ch2);
+const seg = (a, b) => { let d = `M${X(a)} ${Y(V[a])}`; for (let i = a + 1; i <= b; i++) { const m = (X(i - 1) + X(i)) / 2; d += `C${m} ${Y(V[i - 1])} ${m} ${Y(V[i])} ${X(i)} ${Y(V[i])}`; } return d; };
+svg.innerHTML = `<defs><linearGradient id="gr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".2"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient><clipPath id="cp"><rect x="-10" y="-20" width="10" height="${ch2 + 40}"/></clipPath></defs>${[0, .5, 1].map(v => `<path d="M0 ${Y(v)}H${cw2}" stroke="rgba(255,255,255,.08)" stroke-width="1"/>`).join('')}<g clip-path="url(#cp)"><path d="${seg(0, 6)}L${cw2} ${ch2}L0 ${ch2}Z" fill="url(#gr)" stroke="none"/><path d="${seg(0, 6)}" stroke="#fafafa" stroke-width="2.4"/></g><circle r="6" fill="#fafafa" stroke="none"/>`;
+const cp = $('#cp rect'), dot = $('circle', svg), pth = $('g path+path', svg), big = $('.big', P.money), pd = $('.pd', P.money); pd.style.cssText = M ? 'left:20px;right:20px;bottom:18px' : 'left:20px;bottom:22px'; const PL = pth.getTotalLength();
+const wv = $$('.wv i'), rg = $$('.rg'), st = $$('.st>div'), stars = $$('.sr i svg+svg'), qt = $('.q');
+const tk = document.createElement('span'); tk.className = 'tk pill w'; tk.textContent = 'Thu 2:00 PM'; W.appendChild(tk);
+const cur = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); cur.id = 'cur'; cur.setAttribute('viewBox', '0 0 22 22'); cur.innerHTML = '<path d="M4 2.600v14.200l3.900-3.500 2.500 5.700 2.700-1.200-2.500-5.600h5.200z"/>'; W.appendChild(cur);
+const mid = k => { const [x, y, w, h] = L[k]; return [x + w / 2, y + h / 2]; };
+// the camera: [starts, takes, x, y, zoom, what is in focus]
+const vw = innerWidth, home = M ? [163, 325, 1, ''] : [730, 378, .708, ''], C = M ? [[0, 0, ...home], [.5, 1.7, 163, 200, 1.07, 'call'], [3.5, 1.1, 163, 440, 1.05, 'thread'], [6.7, 1.5, 170, 945, 1.06, 'week'], [8.55, 1.3, 163, 1420, 1.05, 'quote'], [10.75, 1.2, 163, 1860, 1.04, 'money'], [12.2, 1, 163, 2100, 1.04, 'review'], [13.2, 1.6, ...home]]
+  : [[0, 0, ...home], [.5, 1.9, 226, 146, 1.62, 'call'], [3.5, 1.25, 260, 506, 1.09, 'thread'], [6.7, 1.6, 780, 240, 1.24, 'week'], [8.6, 1.4, 1200, 228, 1.2, 'quote'], [10.75, 1.4, 735, 612, 1.4, 'money'], [12.75, 1.9, ...home]];
+const cam = t => { let c = C[0].slice(2, 5); for (const k of C.slice(1)) { if (t < k[0]) break; const e = sm(cl((t - k[0]) / k[1])); c = c.map((v, i) => i === 2 ? Math.exp(mix(Math.log(v), Math.log(k[2 + i]), e)) : mix(v, k[2 + i], e)); } return c; };
+const foc = (k, t) => { let v = 1; for (const c of C.slice(1)) { if (t < c[0]) break; v = mix(v, !c[5] || c[5] === k ? 1 : 0, sm(cl((t - c[0]) / c[1]))); } return v; };
+const money = n => '$' + Math.round(n).toLocaleString('en-US');
+window.__T = T; window.__at = t0 => {
+  const t = t0 >= T - 1e-6 ? 0 : t0, [x, y, z] = cam(t), a = cam(Math.max(0, t - .06)), b = cam(Math.min(T, t + .06)), vx = (b[0] - a[0]) / .12, vy = (b[1] - a[1]) / .12;
+  W.style.transform = `rotateY(${cl(vx * z / 420, -5, 5).toFixed(3)}deg) rotateX(${cl(-vy * z / (M ? 900 : 420), -4, 4).toFixed(3)}deg) scale(${z}) translate(${-x}px,${-y}px)`;
+  $('#bg').style.transform = `translate(${M ? 0 : (home[0] - x) * .07}px,${(home[1] - y) * (M ? .03 : .07)}px) scale(${1 + (z - home[2]) * .12})`;
+  const R = 1 - 0; const rst = S(t, .9, .7); // the last customer clears, the next one calls
+  for (const k in P) { const f = foc(k, t), v = 1 - f; P[k].lastChild.style.opacity = v * .5; P[k].style.filter = v > .01 && !M ? `blur(${(v * 2.4).toFixed(2)}px)` : 'none'; P[k].lastChild.previousSibling.style.opacity = t < .5 || t > 14.700 ? 0 : cl((f - .5) * 2) * (1 - S(t, 12.75, 1)) * S(t, .5, 1.2); }
+  // call
+  const ring = S(t, 1.1, .35) * (1 - S(t, 2.75, .25)); rg.forEach((e, i) => { const k = ((t - 1.1) * .95 + i * .5) % 1; e.style.opacity = ring * (1 - k) * .8; e.style.transform = `scale(${1 + k * .95})`; });
+  wv.forEach((e, i) => { const n = .28 + .72 * Math.abs(Math.sin(i * 1.7 + t * 9) * Math.cos(i * .63 - t * 6.3)); e.style.transform = `scaleY(${mix(.09, n, ring).toFixed(3)})`; e.style.background = ring > .5 ? '#d4d4d8' : '#52525b'; });
+  const s3 = 1 - S(t, .95, .3) + S(t, 3.15, .3), s1 = S(t, 1.05, .3) * (1 - S(t, 2.6, .25)), s2 = S(t, 2.7, .25) * (1 - S(t, 3.05, .2)); [s1, s2, s3].forEach((v, i) => { st[i].style.opacity = cl(v); st[i].style.transform = `translateY(${(1 - cl(v)) * 8}px)`; }); $('span', st[0]).textContent = '0:0' + Math.floor(cl((t - 1.1) * 3, 0, 5)); $('.sec').textContent = t < 1.2 ? '4 seconds' : Math.min(4, Math.max(1, Math.floor((t - 3.05) / .17))) + (t < 3.4 ? ' second' : ' seconds').replace(' second', Math.floor((t - 3.05) / .17) <= 1 ? ' second' : ' seconds').replace('ss', 's');
+  // thread
+  TH.forEach((m, i) => { const k = t < 1.8 ? 1 - S(t, .85 + i * .06, .35) : S(t, m[3], .42, out); m.el.style.opacity = cl(k * 1.6); m.el.style.transform = `translateY(${(1 - k) * (t < 1.8 ? -8 : 16)}px) scale(${mix(.94, 1, k)})`; m.el.style.transformOrigin = m[0] === 'o' ? '100% 100%' : '0 100%'; });
+  $('.no').style.opacity = S(t, 1.25, .4) * (1 - S(t, 4.2, .2));
+  const d = S(t, 4.7, .2) * (1 - S(t, 5.02, .08)); dt.style.opacity = d; $$('i', dt).forEach((e, i) => { e.style.transform = `translateY(${Math.sin(t * 13 - i) * 2.5}px)`; });
+  const ck = t < 1.8 ? 1 - S(t, 1, .3) : S(t, 6.0, .4, out), pk = S(t, 6.38, .12) - S(t, 6.52, .16); ch.style.opacity = ck; ch.style.transform = `translateY(${(1 - ck) * 10}px)`; ch.children[1].style.transform = `scale(${1 - pk * .07})`;
+  // the time they picked travels to the calendar
+  const [tx, ty] = L.thread, [wx, wy] = L.week, x0 = tx + L.thread[2] - 19 - 118, y0 = ty + 71 + chY, x1 = wx + 59 + sx, y1 = wy + 99 + sy, fk = S(t, 6.75, 1.2, sm), land = S(t, 7.75, .45, out); tk.style.opacity = t > 6.7 && t < 8.1 ? 1 - S(t, 7.8, .2) : 0; tk.style.left = mix(x0, x1 + 4, fk) + 'px'; tk.style.top = mix(y0, y1 + 8, fk) - Math.sin(Math.PI * fk) * (M ? 10 : 70) + 'px'; tk.style.transform = `translateZ(40px) scale(${1 + Math.sin(Math.PI * fk) * .16}) rotate(${Math.sin(Math.PI * fk) * -3}deg)`; tk.style.boxShadow = `0 ${20 * Math.sin(Math.PI * fk) + 4}px 40px -8px rgb(0 0 0/.9)`;
+  ch.children[1].style.opacity = t > 6.7 && t < 8 ? .3 : 1;
+  const jb = t < 4 ? 1 - S(t, 1.7, .3) : land; job.style.opacity = cl(jb * 2); job.style.transform = `scale(${mix(.8, 1, jb)})`; job.style.transformOrigin = '0 0'; slot.style.opacity = S(t, 7.0, .4) * (1 - S(t, 7.85, .2));
+  // estimate
+  let sum = 0; LN.forEach((e, i) => { const k = t < 4 ? 1 - S(t, 1.7, .3) : S(t, 9.15 + i * .24, .55, out); $('b', e).textContent = money(Q[i][1] * k); e.style.opacity = mix(.35, 1, k); sum += Q[i][1] * k; }); $('b', tot).textContent = money(sum);
+  const ok = t < 4 ? 1 - S(t, 1.7, .3) : S(t, 10.36, .22), pr = S(t, 10.2, .1) - S(t, 10.34, .14); ap[0].style.opacity = 1 - ok; ap[1].style.opacity = ok; ap[0].parentNode.style.transform = `scale(${1 - pr * .035})`;
+  const [qx, qy, qw, qh] = L.quote, ce = S(t, 9.3, .9, sm); cur.style.opacity = M ? 0 : S(t, 9.2, .3) * (1 - S(t, 10.75, .3)); cur.style.transform = `translate(${mix(qx + qw + 40, qx + qw * .58, ce)}px,${mix(qy + qh * .55, qy + qh - 44, ce)}px) scale(${1 - pr * .16})`;
+  // money
+  const mk = t < 4 ? 1 - S(t, 1.7, .4) : S(t, 11.35, 1.0), f = mix(5 / 6, 1, mk); let lo = 0, hi = PL; for (let i = 0; i < 18; i++) { const m = (lo + hi) / 2; if (pth.getPointAtLength(m).x < f * cw2) lo = m; else hi = m; } const q = pth.getPointAtLength(lo); cp.setAttribute('width', q.x + 10); dot.setAttribute('cx', q.x); dot.setAttribute('cy', q.y); big.textContent = money(9240 + 1850 * mk); const pp = t < 4 ? 1 - S(t, 1.7, .3) : S(t, 11.75, .45, out); pd.style.opacity = pp; pd.style.transform = `translateY(${(1 - pp) * 12}px)`;
+  // review
+  const r0 = M ? 12.6 : 13.05; stars.forEach((e, i) => { const k = t < 4 ? 1 - S(t, 1.7, .3) : S(t, r0 + i * .1, .4, out); e.style.opacity = cl(k * 2); e.style.transform = `scale(${mix(.5, 1, k)})`; }); qt.style.opacity = t < 4 ? 1 - S(t, 1.7, .3) : S(t, r0 + .35, .5);
+}; __at(0);
+</script></body></html>

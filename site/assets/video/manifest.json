@@ -3,16 +3,16 @@
   "hero-tour": {
    "page": "/",
    "w": 2160,
-   "h": 1116,
-   "d": 14,
+   "h": 1120,
+   "d": 15,
    "sound": false,
    "webm": false,
    "poster": true,
-   "v": "tqo6oz",
+   "v": "tqocyo",
    "mobile": {
     "w": 716,
     "h": 1300,
-    "d": 14,
+    "d": 15,
     "sound": false,
     "webm": false,
     "poster": true
