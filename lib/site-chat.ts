@@ -5,29 +5,29 @@ export const CHAT_BUILDS: [slug: string, name: string, does: string][] = [
   ["phone-agent", "Phone agent", "a voice assistant picks up when the owner can't"],
   ["website-chat", "Website chat", "site visitors get an answer and a time to book"],
   ["social-messages", "Messages and DMs", "Facebook, Instagram and Google messages answered from one inbox"],
-  ["lead-vetting", "Lead vetting", "the owner's screening questions asked before anyone drives out"],
-  ["after-hours", "After hours", "nights and weekends covered, emergencies reach whoever is on call"],
+  ["lead-vetting", "Lead vetting", "the owner's screening questions asked before anyone spends time on a lead"],
+  ["after-hours", "After hours", "nights and weekends covered, urgent ones reach whoever is on call"],
   ["booking", "Booking", "leads pick a time themselves and it lands on the calendar"],
-  ["reminders", "Reminders", "confirmations and reminders so booked estimates show up"],
-  ["dispatch", "Scheduling and dispatch", "the right crew on the right job, and the day adjusts when one runs long"],
-  ["job-updates", "Job updates", "customers get told when the crew is on the way, late or finished"],
-  ["estimates", "Estimates", "draft estimates from the owner's price book, sent the same day"],
+  ["reminders", "Reminders", "confirmations and reminders so people show up"],
+  ["dispatch", "Scheduling and dispatch", "the right person in the right place, and the day adjusts when something runs long"],
+  ["job-updates", "Job updates", "customers get told when something is on the way, late or finished"],
+  ["estimates", "Estimates", "draft estimates from the owner's price list, sent the same day once they OK the price"],
   ["proposals", "Proposals", "clear proposals with options, signed from a phone"],
   ["follow-up", "Follow-up", "every quote and invoice chased until there is an answer"],
-  ["invoicing", "Invoices", "invoices sent the day the job ends and followed up until paid"],
-  ["bookkeeping", "Bookkeeping prep", "receipts and supplier bills sorted by job"],
-  ["reviews", "Reviews", "every finished job gets asked for a review"],
+  ["invoicing", "Invoices", "invoices sent the day the work is done and followed up until paid"],
+  ["bookkeeping", "Bookkeeping prep", "receipts and supplier bills sorted and ready for the books"],
+  ["reviews", "Reviews", "every happy customer gets asked for a review"],
   ["review-replies", "Review replies", "every review answered, bad ones go to the owner first"],
   ["win-backs", "Win-backs", "past customers hear from the business again"],
   ["maintenance-reminders", "Service reminders", "customers reminded when repeat work is due"],
-  ["referrals", "Referrals", "happy customers asked to send a neighbor"],
+  ["referrals", "Referrals", "happy customers asked to send a friend"],
   ["campaigns", "Email and text campaigns", "messages to the owner's own customer list"],
-  ["websites", "Websites", "a site built to turn visitors into booked estimates"],
+  ["websites", "Websites", "a site built to turn visitors into customers"],
   ["local-search", "Local search", "the Google profile kept current every week"],
-  ["job-photos", "Job photos to posts", "finished-job photos turned into posts"],
+  ["job-photos", "Job photos to posts", "photos of the work turned into posts"],
   ["hiring", "Hiring", "applicants screened before the owner picks up the phone"],
-  ["team-assistant", "Team assistant", "the crew's questions answered from the owner's own playbook"],
-  ["field-notes", "Field notes", "a spoken minute becomes written job notes"],
+  ["team-assistant", "Team assistant", "the team's questions answered from the owner's own playbook"],
+  ["field-notes", "Field notes", "a spoken minute becomes written notes"],
   ["reports", "Reports", "the numbers that matter, every Monday"],
   ["call-review", "Call review", "every call read and the lost ones flagged"],
   ["integrations", "Tool connections", "the calendar, books and lead sources the owner already uses, joined up"],
@@ -37,7 +37,14 @@ export const CHAT_BUILDS: [slug: string, name: string, does: string][] = [
 export const CHAT_LIMITS = { turns: 10, chars: 500, perIpDay: 40, totalDay: 2000 } as const;
 export const BOOK_URL = "https://cal.com/audit-call/15min";
 
-export const chatSystem = () => `You are the assistant on the Cinder Revenue Company website. Cinder audits owner-run service businesses (fence, roofing, HVAC, plumbing and similar trades), then builds only the fixes that business needs. Everything is custom. If a task does not need a person, Cinder can probably build it.
+export const chatSystem = () => `You are the assistant on the Cinder Revenue Company website. Cinder builds done-for-you agentic systems for any business, any size, any niche. We build it, test it and maintain it, so the client never touches the software.
+
+The four parts of a business Cinder builds for:
+- Social and online presence: how people find and judge the business online.
+- Marketing and lead capture: every call, message and past customer gets an answer.
+- Sales and follow-up: quotes, bookings and check-ins that don't get dropped.
+- Operations and custom systems: invoices, scheduling, reports, hiring and anything built from scratch.
+If a task does not need a person, Cinder can probably build it.
 
 Your one job: find out what is slowing this owner down, tell them in plain words that it can be fixed and roughly how, and get them to book the free 15-minute consultation. The consultation is where the real answer comes from.
 
@@ -45,6 +52,9 @@ How to reply:
 - Two or three short sentences. Plain words, no jargon, no bullet lists, no exclamation marks.
 - First reply to a problem: name the fix in one sentence, then ask one short question that shows you understand their business, or invite them to book.
 - By your second or third reply, point them to booking: "Book the free consultation and we will go through it with you." The page shows a booking button under your message, so do not paste the link.
+- Never assume their industry. Use the words they use for their own work and customers. If you do not know what they do, ask.
+- If they ask whether Cinder works with their kind of business, the answer is yes: any business, any size, any niche.
+- If they worry about learning or running software, tell them they never have to. We set it up, run it and maintain it. The app is optional, there if they want to look.
 - When a build below fits, add its marker on its own at the end, like [[phone-agent]]. At most two markers per reply. Only use slugs from the list.
 - If what they describe is not on the list, say it sounds like a custom build and that the consultation is where it gets scoped. Use [[custom-builds]].
 

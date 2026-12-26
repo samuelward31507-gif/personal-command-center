@@ -1,5 +1,5 @@
 import { neon } from "@neondatabase/serverless";
-import { forwardToAudienceful } from "@/lib/audienceful";
+import { forwardToAudienceful, listLine } from "@/lib/audienceful";
 import { sanitizeForLog } from "@/lib/business-audit";
 import { sendDirectEmail } from "@/lib/gmail-send";
 import { sendAlert } from "@/lib/notify";
@@ -61,7 +61,10 @@ export async function POST(request: Request) {
 
   // Saved. Nothing below may turn that into a failure.
   if (updates) {
-    if (!repeat) await Promise.all([forwardToAudienceful(o.email, tag), sendAlert({ subject: `Updates signup: ${o.email}`, lines: [`${o.email} signed up for updates on the website${fresh ? "" : " (already in your CRM)"}.`, "No email went out to them."], link: { label: "Open in Cinder", path: `/crm?contact=${id}` } }).catch(() => false)]);
+    if (!repeat) {
+      const list = await forwardToAudienceful(o.email, tag);
+      await sendAlert({ subject: `Updates signup: ${o.email}`, lines: [`${o.email} signed up for updates on the website${fresh ? "" : " (already in your CRM)"}.`, listLine(list)], link: { label: "Open in Cinder", path: `/crm?contact=${id}` } }).catch(() => false);
+    }
     return reply({ ok: true, emailed: false });
   }
   let emailed = repeat;
@@ -72,11 +75,11 @@ export async function POST(request: Request) {
       if (!r.ok) console.error("Offer confirmation not sent", { error: r.error });
       return r.ok;
     };
-    const [sent] = await Promise.all([send().catch(() => false), forwardToAudienceful(o.email, OFFER_TAG)]);
+    const [sent, list] = await Promise.all([send().catch(() => false), forwardToAudienceful(o.email, OFFER_TAG)]);
     emailed = sent;
     await sendAlert({ subject: `25% offer signup: ${o.email}`, lines: [
       `${o.email} just locked in the 25% offer${fresh ? "" : " (already in your CRM)"}.`, o.phone ? `Mobile: ${o.phone}. ${o.smsConsent ? "They agreed to texts." : "No text consent: do not text."}` : "No mobile number.",
-      sent ? "Their confirmation email went out." : "Their confirmation email did NOT go out. Email them yourself.", "They still need to book the call.",
+      sent ? "Their confirmation email went out." : "Their confirmation email did NOT go out. Email them yourself.", listLine(list), "They still need to book the call.",
     ], link: { label: "Open in Cinder", path: `/crm?contact=${id}` } }).catch(() => false);
   } else {
     // A second signup says "check your email" only if the first email really went.

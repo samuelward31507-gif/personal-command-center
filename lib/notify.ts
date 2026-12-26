@@ -13,8 +13,11 @@ export function renderAlert(a: Alert, appUrl: string): { text: string; html: str
   return { text, html };
 }
 
+/** Where alerts go. CINDER_ALERT_TO wins, because CINDER_ALERT_EMAIL is also the contact address printed on agreements and invoices. */
+export const alertTo = () => process.env.CINDER_ALERT_TO?.trim() || process.env.CINDER_ALERT_EMAIL?.trim() || "";
+
 export function alertsConfigured(): boolean {
-  return !!(process.env.RESEND_API_KEY?.trim() && process.env.CINDER_ALERT_EMAIL?.trim());
+  return !!(process.env.RESEND_API_KEY?.trim() && alertTo());
 }
 
 /** Send an alert to the founder. Returns false (and logs) instead of throwing. */
@@ -23,7 +26,7 @@ export let lastAlertError = "";
 
 export async function sendAlert(a: Alert): Promise<boolean> {
   const key = process.env.RESEND_API_KEY?.trim();
-  const to = process.env.CINDER_ALERT_EMAIL?.trim();
+  const to = alertTo();
   if (!key || !to) { lastAlertError = "RESEND_API_KEY or CINDER_ALERT_EMAIL missing"; return false; }
   const appUrl = process.env.CINDER_APP_URL?.trim() || "https://personal-command-center-ten-ruby.vercel.app";
   const { text, html } = renderAlert(a, appUrl);

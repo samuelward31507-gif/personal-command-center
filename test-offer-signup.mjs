@@ -27,5 +27,12 @@ const api = readFileSync("app/api/offer-signup/route.ts", "utf8");
 ok(() => assert.doesNotMatch(api, /twilio|sendText|sendSms|DELETE FROM/i, "never texts, never deletes"));
 ok(() => assert.ok(api.indexOf("INSERT INTO public.contact_activities") < api.indexOf("emailed })"), "saved before success"));
 const popup = "../wt-blk/site/assets/cinder-offer.js"; if (existsSync(popup)) ok(() => { const p = readFileSync(popup, "utf8"); assert.ok(p.includes(OFFER_SMS_TEXT.replace("&", "&amp;")), "popup shows the stored consent wording"); assert.ok(p.includes(OFFER_EMAIL_TEXT.replace(/'/g, "&rsquo;")), "popup shows the stored email wording"); });
+const { audiencefulBody, forwardToAudienceful, listLine } = await import("./lib/audienceful.ts");
+ok(() => assert.deepEqual(audiencefulBody("a@b.co", "site-updates"), { email: "a@b.co", tags: ["site-updates"], trigger_automations: true }, "automations on, no phone"));
+{ const real = globalThis.fetch, was = process.env.AUDIENCEFUL_API_KEY, calls = []; delete process.env.AUDIENCEFUL_API_KEY; let status = 201; globalThis.fetch = async (u, i) => { calls.push([u, i]); return new Response("{}", { status }); };
+  const off = await forwardToAudienceful("a@b.co", "offer-25"); ok(() => assert.deepEqual([off, calls.length], ["off", 0], "no key, no call"));
+  process.env.AUDIENCEFUL_API_KEY = "test-only"; const added = await forwardToAudienceful("a@b.co", "offer-25"); status = 401; const failed = await forwardToAudienceful("a@b.co", "offer-25");
+  ok(() => assert.deepEqual([added, failed, calls[0][0], calls[0][1].headers["X-Api-Key"]], ["added", "failed", "https://api.audienceful.com/v2/people", "test-only"]));
+  ok(() => assert.match(listLine("failed"), /NOT/)); globalThis.fetch = real; if (was === undefined) delete process.env.AUDIENCEFUL_API_KEY; else process.env.AUDIENCEFUL_API_KEY = was; }
 const box = "../wt-blk/tools/black-pages/pages.js"; if (existsSync(box)) ok(() => { const p = readFileSync(box, "utf8").replace(/&rsquo;/g, "'").replace(/<[^>]+>/g, ""); for (const x of UPDATES_TEXT.split(/(?<=business\.) /)) assert.ok(p.includes(x.replace(/\.$/, "")), "the box shows the stored wording: " + x); });
 console.log(`offer-signup: ${n} checks passed`);
