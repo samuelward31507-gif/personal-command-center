@@ -1,6 +1,7 @@
 /* MediaStage: any frame marked data-video-slot="<slot>" shows its film when these files exist:
      /assets/video/<slot>.mp4   (required)   /assets/video/<slot>.webm   (smaller, tried first)   /assets/video/<slot>.webp   (the still)
    Until then it shows the working screen that is already in it. Dropping the files in is the whole job: no page needs editing.
+   A longer film with sound goes in /assets/video/<slot>-watch.mp4. Then a quiet "Watch" button appears by that frame and opens it large.
    The film plays only while it is on screen, muted. With reduced motion only the still shows. */
 (function () {
   var CALM = matchMedia("(prefers-reduced-motion:reduce)").matches, DIR = "/assets/video/";
@@ -22,6 +23,19 @@
       });
     });
   }
+  // The longer film: no file, no button.
+  function watch(at, n) {
+    there(DIR + n + "-watch.mp4", "video/").then(function (yes) {
+      if (!yes) return; var b = document.createElement("button"), probe = document.createElement("video"); b.type = "button"; b.textContent = "Watch";
+      probe.preload = "metadata"; probe.muted = true; probe.src = DIR + n + "-watch.mp4"; probe.onloadedmetadata = function () { var s = Math.round(probe.duration); b.textContent = "Watch \u00b7 " + Math.floor(s / 60) + ":" + ("0" + s % 60).slice(-2); probe.removeAttribute("src"); };
+      b.onclick = function () {
+        var d = document.createElement("dialog"), v = document.createElement("video"), x = document.createElement("button"); d.className = "wt-d"; d.setAttribute("aria-label", "Film"); v.src = DIR + n + "-watch.mp4"; v.controls = true; v.playsInline = true; v.preload = "metadata"; x.type = "button"; x.textContent = "\u00d7"; x.setAttribute("aria-label", "Close");
+        d.append(v, x); document.body.appendChild(d); x.onclick = function () { d.close(); }; d.onclick = function (e) { if (e.target === d) d.close(); }; d.onclose = function () { v.pause(); d.remove(); b.focus({ preventScroll: true }); }; d.showModal(); var p = v.play(); if (p) p.catch(function () {});
+      };
+      at.appendChild(b);
+    });
+  }
+  [].forEach.call(document.querySelectorAll("[data-video-slot]"), function (b) { var n = b.dataset.videoSlot, at = document.querySelector('[data-watch="' + n + '"]'); if (!at) { at = document.createElement("span"); at.className = "wt-b out"; b.after(at); } watch(at, n); });
   var io = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { io.unobserve(e.target); fill(e.target); } }); }, { rootMargin: "900px 0px" });
   [].forEach.call(document.querySelectorAll("[data-video-slot]"), function (b) { io.observe(b); });
 })();

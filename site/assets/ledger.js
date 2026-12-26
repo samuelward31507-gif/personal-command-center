@@ -16,7 +16,7 @@
     show(0);
   }
   var lk = $("[data-leaks]"), pt = $("[data-parts]");
-  tabs(lk, $$(".lk-p", lk), $$(".lk-l>.b3"), true); tabs(pt, $$(".wb-p", pt), null, false);
+  tabs(lk, $$(".lk-p", lk), $$(".lk-l>.tk"), true); tabs(pt, $$(".wb-p", pt), null, false);
 
   // One missed call, step by step. The words are always there; only the light moves.
   var tm = $(".tm"), st = $$(":scope>li", tm), at = -1, clock;

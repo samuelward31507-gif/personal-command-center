@@ -55,13 +55,13 @@ $('#sb').innerHTML=`<div class="sb-hl" id="sbhl"></div><div class="srch" data-t=
  `<div class="sb-ft">${av('M')}<span class="who">Mike<small>Owner</small></span></div>`;
 $('#ff').innerHTML=`<div class="ff-h"><b>Fix first</b><span><span class="sw" id="ffn">0 of 3 on</span></span></div>`+FIX.map(f=>`<div class="cd" data-t="card-${f[0]}"><div class="cd-ring"></div><div class="r1">${icq(f[2],f[3])}<b>${f[1]}</b><span class="am">${f[4]}</span></div><div class="r2">${f[5]}</div><div class="r3">${ic('bolt')}<span>${f[6]}</span><span class="tg" style="margin-left:auto"><i></i></span></div></div>`).join('')+
  `<div class="ff-tot"><div><small>Leaking a month</small><b><span class="sw" id="fft1">$6,400</span></b></div><div style="text-align:right"><small>By hand</small><b><span class="sw" id="fft2">11 hrs/wk</span></b></div></div>
- <div class="ff-also"><div class="sl">Also in the audit</div><div class="row">${icq('dollar','#a39a90')}<span>Money</span><span class="chip c-a">$14,600 waiting</span></div><div class="row">${icq('star','#cf3a72')}<span>After the job</span><span class="chip c-n">$900/mo</span></div></div>`;
+ <div class="ff-also"><div class="sl">Also found</div><div class="row">${icq('dollar','#a39a90')}<span>Money</span><span class="chip c-a">$14,600 waiting</span></div><div class="row">${icq('star','#cf3a72')}<span>After the job</span><span class="chip c-n">$900/mo</span></div></div>`;
 const tabs=[['audit','Overview'],['quotes','Quotes'],['desk','Missed calls'],['cal','Calendar'],['money','Getting paid']];
 $('#tabs').innerHTML=tabs.map(t=>`<span class="tab" data-t="tab-${t[0]}">${t[1]}</span>`).join('');
 const fixbar=(id,t,s)=>`<div class="fixbar"><span class="bt">${ic('bolt')}</span><span class="t">${t}</span><span class="s">${s}</span><span class="tgw" data-t="tg-${id}"><span class="tg" id="tg-${id}"><i></i></span></span></div>`;
 const chipsw=(id,a,b)=>`<span class="sw" id="${id}"><span class="chip ${a[0]}">${a[1]}</span></span>`;
 $('#mn').innerHTML=`
-<section class="sc" id="sA"><div class="sh"><div><h3>Where the jobs went</h3><div class="ds">100 leads in the last 30 days. 34 became paid jobs.</div></div><div class="rt"><span class="chip c-o">${ic('check')}Audit complete</span><span class="avs" title="Sam, Mike">${av('S')}${av('M')}</span></div></div>
+<section class="sc" id="sA"><div class="sh"><div><h3>Where the jobs went</h3><div class="ds">100 leads in the last 30 days. 34 became paid jobs.</div></div><div class="rt"><span class="chip c-o">${ic('check')}Check complete</span><span class="avs" title="Sam, Mike">${av('S')}${av('M')}</span></div></div>
  <div class="ch"><div class="ch-h"><span class="lg-i"><i class="lg-l"></i>Leads still in</span><span class="lg-i"><i class="lg-h"></i>Lost at this step</span><span style="margin-left:auto" class="m-hide">Leads, Nov 1 – Nov 30</span></div>
  <div class="bars" id="bars"><svg id="chs" aria-hidden="true"></svg>
   <div class="drop" id="dr1"><span class="chip c-e">29 got no answer</span></div><div class="drop" id="dr3"><span class="chip c-o">19 quotes went quiet</span></div></div>
@@ -98,7 +98,7 @@ $('#mn').innerHTML=`
  ${fixbar('m','An invoice the day the job ends','Reminders follow until it is paid.')}
 </section>`;
 // palette
-$('#pall').innerHTML=`<div id="pl0"><div class="pal-g">Recent</div><div class="pal-r on">${icq('grid','#62666d')}Where the jobs went<span class="k">Audit</span></div><div class="pal-r">${icq('file','#b77400')}13 quotes never followed up<span class="k">Quotes</span></div><div class="pal-r">${icq('phone','#138a5b')}8 calls missed after hours<span class="k">Front desk</span></div></div>
+$('#pall').innerHTML=`<div id="pl0"><div class="pal-g">Recent</div><div class="pal-r on">${icq('grid','#62666d')}Where the jobs went<span class="k">Overview</span></div><div class="pal-r">${icq('file','#b77400')}13 quotes never followed up<span class="k">Quotes</span></div><div class="pal-r">${icq('phone','#138a5b')}8 calls missed after hours<span class="k">Front desk</span></div></div>
 <div id="pl1" style="display:none"><div class="pal-g">Audit findings</div><div class="pal-r on" id="plr">${icq('cal','#7650dc')}<span><b style="font-weight:600">Sched</b>uling and reminders by hand</span><span class="k">Calendar · Enter</span></div><div class="pal-r">${icq('cal','#7650dc')}<span><b style="font-weight:600">Sched</b>ule a site visit</span><span class="k">Action</span></div></div>`;
 // ---------- easing ----------
 function bez(x1,y1,x2,y2){return function(x){if(x<=0)return 0;if(x>=1)return 1;let t=x;for(let i=0;i<8;i++){const cx=3*x1*t*(1-t)**2+3*x2*t*t*(1-t)+t**3-x;const d=3*x1*(1-t)**2+6*(x2-x1)*t*(1-t)+3*(1-x2)*t*t;if(Math.abs(d)<1e-6)break;t-=cx/d;t=Math.min(1,Math.max(0,t))}return 3*y1*t*(1-t)**2+3*y2*t*t*(1-t)+t**3}}
@@ -235,10 +235,11 @@ document.fonts.ready.then(()=>{measure();
  if(rm){stage.classList.add('rm');playing=false;render(POSTER);$('#cur').style.opacity=0;setBtn();return}
  if(P.has('seeko'))P.set('seek',Math.round(o2w(+P.get('seeko'))));if(P.has('seek')){playing=false;tNow=+P.get('seek');render(tNow);setBtn();return}
  setBtn();parent.postMessage({cinderReady:1},'*');start()});
+const NOTE=['3 leaks found · Biggest first','Check-ins stop when they reply','Sent 4 seconds after the call','Booked without a phone call','Invoiced same day · Paid in 4 days'];function note(i){const n=$('#ntp');if(n.textContent===NOTE[i])return;n.textContent=NOTE[i];if(!calm&&n.animate)n.animate([{opacity:0},{opacity:1}],{duration:260,easing:'ease-out'})}note(0);
 addEventListener('message',e=>{const d=e.data;if(e.source!==parent||!d)return;
  if(d.cinderPing)parent.postMessage({cinderReady:1},'*');
  if(d.cinderStay){stay=true;$('#tabs').classList.remove('run')}
- if(d.cinderGo!=null){if(d.cinderGo)seen=true;if(d.cinderGo!==view||from<0){from=d.cinderGo===view?-1:view;view=d.cinderGo}else from=-1;stay=!d.auto;calm=!!d.calm;t00=performance.now();off=0;const b=$('#tabs');b.classList.remove('run');b.offsetWidth;if(d.auto)b.classList.add('run');if(!raf)frame(t00);start();const on=$$('.tab')[view];if(b.scrollWidth>b.clientWidth)b.scrollTo({left:on.offsetLeft-(b.clientWidth-on.offsetWidth)/2,behavior:calm?'auto':'smooth'})}});
+ if(d.cinderGo!=null){if(d.cinderGo)seen=true;if(d.cinderGo!==view||from<0){from=d.cinderGo===view?-1:view;view=d.cinderGo}else from=-1;stay=!d.auto;calm=!!d.calm;t00=performance.now();off=0;const b=$('#tabs');b.classList.remove('run');b.offsetWidth;if(d.auto)b.classList.add('run');if(!raf)frame(t00);start();note(view);const on=$$('.tab')[view];if(b.scrollWidth>b.clientWidth)b.scrollTo({left:on.offsetLeft-(b.clientWidth-on.offsetWidth)/2,behavior:calm?'auto':'smooth'})}});
 $$('.tab').forEach((e,i)=>e.addEventListener('click',()=>parent.postMessage({cinderTap:i},'*')));document.addEventListener('pointerdown',e=>{if(!e.target.closest('.tab')&&!stay)parent.postMessage({cinderTap:-1},'*')});
 window.__seek=t=>{playing=false;tNow=t;render(t)};window.__L=L;window.__o2w=o2w;
 })();

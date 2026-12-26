@@ -20,25 +20,63 @@ const HERO = {
   'whats-new': h => { const st = [...h.matchAll(/<div><b>([^<]*)<\/b><span>([^<]*)<\/span><\/div>/g)]; return `<section class="ak-hc xwn-h"><div class="w ak-hci"><div class="ak-hct">${h.match(/<div class="w xwn-hi">([\s\S]*?)<div class="xwn-hs">/)[1]}</div></div>${stage(`<div class="lg big">${st.map(x => `<div><b>${x[1]}</b><span>${x[2]}</span></div>`).join('')}</div>`)}</section>`; },
   questions: h => { const a = h.indexOf('<label'), b = h.indexOf('</section>'); return `<section class="ak-hc xqa-h"><div class="w ak-hci"><div class="ak-hct">${h.slice(h.indexOf('xqa-hi">') + 8, a)}</div></div>${stage('<div class="xqa-st">' + h.slice(a, b).replace(/<\/div>\s*$/, '') + '</div>')}</section>`; },
 };
-// the 32 build pages: what it is, how it works, why it helps you. The words live in beats.json.
-const BEATS = require('./beats.json'), esc = s => s.replace(/&/g, '&amp;');
-const beats = ([a, b, c]) => `<div class="b3 b3p w"><div><h3><i>01</i>What it is</h3><p>${esc(a)}</p></div><div><h3><i>02</i>How it works</h3><ol>${b.map(x => `<li>${esc(x)}</li>`).join('')}</ol></div><div><h3><i>03</i>Why it helps you</h3><p>${esc(c)}</p></div></div>`;
+// the pages with a design of their own
+const FLAG = require('./flagships.js');
 const SAY = 'Websites have set packages. Everything else is quoted for what you need.';
+// the call is a free 15-minute consultation, everywhere
+const WORDS = [["We audit service businesses, then build what fixes them.","We find what&rsquo;s costing your business, then build what fixes it."],
+  ["How the audit works","How the consultation works"],
+  ["What does the audit cost?","What does the consultation cost?"],
+  ["What happens in the audit?","What happens on the consultation?"],
+  ["Cinder Revenue Company audits service businesses, then fixes what&rsquo;s costing them jobs.","Cinder Revenue Company finds what&rsquo;s costing service businesses jobs, then fixes it."],
+  ["Cinder Revenue Company audits service businesses, then fixes what is costing them jobs.","Cinder Revenue Company finds what is costing service businesses jobs, then fixes it."],
+  ["The audit finds each of these","The consultation finds each of these"],
+  ["The audit is free either way.","The consultation is free either way."],
+  ["Audit first.","Consultation first."],
+  ["Run my audit","Check my site"],
+  ["the person who does the audit","the person who takes your call"],
+  ["From the audit to a tool in your app.","From a free call to a tool in your app."],
+  ["The audit finds something","The consultation finds something"],
+  ["You don&rsquo;t pick from this list. Your audit does.","You don&rsquo;t pick from this list. Your consultation does."],
+  [">One audit<",">One consultation<"],
+  ["The audit finds what to fix first.","The consultation finds what to fix first."],
+  ["A full audit of your business, free.","A free 15-minute consultation for your business."],
+  ["Audit findings","What we found"],
+  ["scoped after the audit","scoped after the consultation"],
+  ["The audit shows which makes sense for you.","The consultation shows which makes sense for you."],
+  ["Ask on your audit call.","Ask on your consultation."],
+  ["Found in the audit:","Found on the call:"],
+  ["Audit notes","Call notes"],
+  ["Is the audit really free?","Is the consultation really free?"],
+  ["Do I have to buy anything after the audit?","Do I have to buy anything after the consultation?"],
+  ["Maybe not. The audit will say.","Maybe not. The consultation will say."],
+  ["We build what the audit calls for","We build what the consultation shows you need"],
+  ["From the audit to a site that books.","From a free call to a site that books."],
+  ["We write it from the audit and a short call.","We write it from your consultation and a short call."],
+  ["The audit will show where it","The consultation will show where it"],
+  ["what your audit calls for","what your consultation shows you need"],
+  [">The audit<",">The consultation<"]];
+const packs = s => s.replace(/There are no packages\. We build what your audit calls for, only if you want it\./g, SAY + ' And only if you want it.').replace(/There are no packages\. We build what your audit calls for( and nothing else)?\./g, SAY)
+    .replace(/there are no packages\. we build what your audit calls for( and nothing else)?\./g, SAY.toLowerCase())
+    .replace('nothing else. No packages. Some', `nothing else. ${SAY} Some`).replace('<b>No packages</b><span>You get what your audit calls for.</span>', `<b>Clear pricing</b><span>${SAY}</span>`);
 module.exports = {
   GROUP,
   // one answer about packages, on every page and in the search-engine copy of the questions
-  say: s => s.replace(/There are no packages\. We build what your audit calls for, only if you want it\./g, SAY + ' And only if you want it.').replace(/There are no packages\. We build what your audit calls for( and nothing else)?\./g, SAY)
-    .replace(/there are no packages\. we build what your audit calls for( and nothing else)?\./g, SAY.toLowerCase())
-    .replace('nothing else. No packages. Some', `nothing else. ${SAY} Some`).replace('<b>No packages</b><span>You get what your audit calls for.</span>', `<b>Clear pricing</b><span>${SAY}</span>`),
+  say: s => WORDS.reduce((x, [a, b]) => x.split(a).join(b), packs(s)).replace(/(<div class="pl9-c g[^"]*"><p><b>)Money</g, '$1Getting paid<'),
   logo: s => s.replace(MARK, '$1$2 viewBox="0 0 64 64"><image href="/assets/cinder-logo.svg?v=2" width="64" height="64"/></svg>'),
   head(h, c) {
     if (c.name === 'pricing') h = h.replace(/No packages and no price list\. A free consultation, then a written plan and a quote for only what your business needs\./g, 'Set prices for websites. For everything else, a free consultation, then a written plan and a quote for only what your business needs.');
     return h;
   },
   before(m, c) {
+    if (FLAG[c.name] && !c.sites) { // its own three sections first, then only the old parts that still say something new
+      const all = m.match(/<section[\s\S]*?<\/section>/g), F = FLAG[c.name];
+      const old = F.keep.map(k => { const x = all.find(s => (s.match(/^<section class="([^"]*)"/) || [, ''])[1].concat(' ').startsWith(k)); if (!x) throw Error(c.name + ' has no section ' + k); return x; });
+      m = '<main id="main"><section class="fx0"></section><section class="fx fx2"><!--two--></section><section class="fx fx3"><!--three--></section>' + old.join('') + '<!--close--></main>';
+    }
     m = m.replace(/<section class="cl"[\s\S]*?<\/section>/, '<!--close-->').replace(/(<h1[^>]*>)([\s\S]*?)(<\/h1>)/, (x, a, t, b) => a + t.replace(/<br>/g, ' <br>') + b);
     if (c.name === 'day') { const t = [...m.matchAll(/<div class="ak-sob"[^>]*><p class="ak-lab">\d+<\/p><h3>([^<]*)<\/h3><p>([^<]*)<\/p>/g)].map(x => [x[1], x[2]]); m = first(m, h => `<section class="ak-hc xdy-h"><div class="w ak-hci">${words(h)}</div>${stage(ledger(t).replace('class="lg"', 'class="lg tm"'))}</section>`); }
-    else if (HERO[c.name]) m = first(m, HERO[c.name]);
+    else if (HERO[c.name] && !FLAG[c.name]) m = first(m, HERO[c.name]);
     if (c.name === 'job-updates') { // the drifting dots stay for the script; the words move out in front of them
       const msgs = [...m.matchAll(/<div class="xju-st \w"><i><\/i><p>([^<]*)<\/p><div class="xju-n">([\s\S]*?)<\/div>/g)].slice(0, 5);
       const i = m.indexOf('<section'), j = m.indexOf('</section>') + 10, h = m.slice(i, j), h1 = h.match(/<h1[\s\S]*?<\/h1>/)[0], sub = h.match(/<p class="xj-sub">([\s\S]*?)<\/p>/)[1], cta = CTA(h);
@@ -46,17 +84,22 @@ module.exports = {
       const ghost = h.replace(h1, '').replace(/<p class="xj-sub">[\s\S]*?<\/p>/, '').replace(cta, '').replace('<section', '<div aria-hidden="true"').replace('xj-hero', 'xj-hero xj-gone').replace('</section>', '</div>');
       m = m.slice(0, i).replace('<div class="xj">', hero + '<div class="xj">') + ghost + m.slice(j);
     }
+    if (c.name === 'privacy') { // Sam's exact line, Dec 25 2026
+      const at = m.search(/<li>[^<]*<strong>[^<]*reply to you|<li>To reply to you/); const li = '<li>If you sign up for an offer, we&rsquo;ll email your confirmation and occasional updates about what we&rsquo;re building. You can unsubscribe anytime.</li>';
+      const end = m.indexOf('</ul>', at); if (at < 0 || end < 0) throw Error('privacy list moved'); m = m.slice(0, end) + li + m.slice(end);
+      m = m.replace('When you run the audit,', 'When you check your site,').replace('how often the audit can run', 'how often the check can run').replace('a short summary of the audit is', 'a short summary of the check is').replace('such as an audit summary', 'such as a summary of your consultation');
+    }
     if (c.name === 'pricing') {
       m = m.replace(/<h1>[\s\S]*?<\/h1><p>[\s\S]*?<\/p>/, '<h1>A plan for your business.</h1><p>Websites have set prices. Everything else is scoped on a free 15-minute consultation, and the quote covers only what you need.</p>');
       const a = m.indexOf('<section class="xq-se"'), b = m.indexOf('<section class="ak-so');
       const row = (n, t, v) => `<div><i>${n}</i><b>${t}</b><span>${v}</span></div>`;
       const pc = `<section class="pc"><div class="w"><h2 class="ak-t">Set prices for websites. <span>A quote for everything else.</span></h2><div class="pc-g">
-<article><p class="pc-k">Custom Websites</p><h3>Fixed packages, paid once.</h3><div class="pc-r">${row('01', 'Launch', '$1,000')}${row('02', 'Signature', '$1,750')}${row('03', 'Full Rig', '$2,500')}</div><p class="pc-n">One-time setup. Monthly plans start at $149/mo.</p><p class="pc-o" data-until="2027-01-01T07:00:00Z"><b>25% off</b> setup if you book a call by December 31.</p><a class="btn q" href="/sites">See websites</a></article>
+<article><p class="pc-k">Custom Websites</p><h3>Fixed packages, paid once.</h3><div class="pc-r">${row('01', 'Launch', '$1,000')}${row('02', 'Signature', '$1,750')}${row('03', 'Full Rig', '$2,500')}</div><p class="pc-n">One-time setup. Monthly plans start at $149/mo.</p><p class="pc-o" data-until="2027-01-01T07:00:00Z"><b>25% off</b> setup if you sign up by December 31.</p><a class="btn q" href="/sites">See websites</a></article>
 <article><p class="pc-k">Agentic Systems &amp; Custom Builds</p><h3>Scoped and quoted on your free consultation.</h3><div class="pc-r">${row('01', 'Call volume', 'How much it handles')}${row('02', 'Channels', 'Phone, text, web, email')}${row('03', 'Integrations', 'The tools it connects to')}</div><p class="pc-n">You get the quote in writing before anything is built.</p><p class="pc-o" data-until="2027-01-01T07:00:00Z"><b>25% off</b> the one-time setup fee, same deadline. Monthly plans stay the same.</p><a class="btn" href="/book" data-cta>Book your free consultation</a></article></div></div></section>`;
       m = m.slice(0, a) + pc + m.slice(b);
       m = m.replace('Why are there no prices on the site?', 'How is a custom build priced?').replace('Every business needs something different. A price list would mean selling you a package, and we would rather build what the audit shows you need.', 'On your free consultation. We scope what your business needs, and the quote covers only that. Websites are different: those have set prices.');
     }
-    if (c.name === 'answering') { // the text-back card sits on the pearl, under the headline
+    if (c.name === 'answering' && !FLAG.answering) { // the text-back card sits on the pearl, under the headline
       const i = m.indexOf('<div class="xa-mc'), j = m.indexOf('</section>'), card = m.slice(i, j).replace(/(<\/div>\s*){3}$/, '');
       m = m.slice(0, i) + '</div></div><div class="w ak-hcb">' + card + '</div>' + m.slice(j);
       m = m.replace(/<div class="xa-st"[\s\S]*?(?=<div class="ak-hct")/, '');
@@ -91,10 +134,10 @@ module.exports = {
     m = m.replace(/<(p|span) class="(lb|ak-dk|xj-lab d|xrp-dk|x(?:ab|au|cy|ct|ag|cb|dl|sg|ib|ju|lm|qv|ot|mw|wf)-k)"/g, '<$1 class="$2 eb"');
     m = m.replace(/<nav class="crumb"/g, '<nav class="crumb eb"');
     m = m.replace(/window\.cinderChatOpen(&&|&amp;&amp;)(window\.)?cinderChatOpen\(\)/g, 'window.cinderAsk$1cinderAsk()').replace('>Open the chat<', '>Ask Cinder<');
-    if (BEATS[c.name] && !c.sites) { const j = m.indexOf('</section>') + 10; m = m.slice(0, j) + beats(BEATS[c.name]) + m.slice(j); }
     // the film slots outside the homepage
     if (c.name === 'follow-up') m = m.replace('<div class="ak-hsv"', '<div class="ak-hsv" data-video-slot="quote-followup" data-video-label="A quote being followed up. Example business, sample data."');
     if (c.name === 'sites-index') m = m.replace('<div class="vh-w" data-rot', '<div class="vh-w" data-video-slot="sites-reel" data-video-label="Three recent website concepts" data-rot');
+    if (FLAG[c.name] && !c.sites) m = m.replace('<section class="fx0"></section>', () => FLAG[c.name].hero).replace('<!--two-->', () => FLAG[c.name].two).replace('<!--three-->', () => FLAG[c.name].three);
     return m;
   },
   script: s => s.replace("b.forEach((e,k)=>e.addEventListener('click',()=>{held=true;run();go(k)}));", "b.forEach((e,k)=>e.addEventListener('click',()=>{held=true;run();go(k)}));\n['pointerdown','keydown'].forEach(v=>addEventListener(v,()=>{if(!held){held=true;run()}},{capture:true,passive:true}));addEventListener('cinder:offer',()=>{if(!held){held=true;run()}});").replace(/\/book\.js\?v=\w+/, '/book.js?v=o2'),

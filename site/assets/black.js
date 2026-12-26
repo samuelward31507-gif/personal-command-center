@@ -40,9 +40,9 @@
   function more() { nv.classList.toggle("more", nv.scrollTop + nv.clientHeight < nv.scrollHeight - 4); }
   nv.addEventListener("scroll", more, { passive: true }); if (window.ResizeObserver) { var ro = new ResizeObserver(more); ro.observe(nv); [].forEach.call(nv.children, function (e) { ro.observe(e); }); } more();
 
-  // Showcase: five views, nine seconds each, so the words under it can be read. It goes round once, then rests on the first. The first sign of interest stops it for good.
+  // Showcase: five views, nine seconds each. It goes round once, then rests on the first. The first sign of interest stops it for good.
   var box = $(".bh-w"); if (!box) return;
-  var f = $("iframe", box), tabs = $$("[role=tab]", box), art = $$(".bh-e img", box), at = 0, bar, cap = $$(".bh-x>.b3"), auto = !CALM.matches, ready = false;
+  var f = $("iframe", box), tabs = $$("[role=tab]", box), art = $$(".bh-e img", box), at = 0, bar, cap = $$(".bh-x>.cp"), auto = !CALM.matches, ready = false;
   function tell(o) { if (f.contentWindow) f.contentWindow.postMessage(o, location.origin); }
   // All five backdrops stay stacked in the panel. They load once the page is up, so the first change never flashes.
   function load(g) { if (g.dataset.src) { g.src = g.dataset.src; g.removeAttribute("data-src"); } }
