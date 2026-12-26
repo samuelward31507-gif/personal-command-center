@@ -102,7 +102,7 @@ module.exports = {
       const old = F.keep.map(k => { const x = all.find(s => (s.match(/^<section class="([^"]*)"/) || [, ''])[1].concat(' ').startsWith(k)); if (!x) throw Error(c.name + ' has no section ' + k); return x; }).map(x => (F.swap || []).reduce((s, [a, b]) => { if (all.join('').indexOf(a) < 0) throw Error(c.name + ' lost: ' + a); return s.split(a).join(b); }, x));
       // the scripts that play the kept parts live beside the sections, not in them: bring them along
       const run = F.fresh ? '' : (m.replace(/<section[\s\S]*?<\/section>/g, '').match(/<script[\s\S]*?<\/script>/g) || []).join('');
-      m = '<main id="main"><section class="fx0"></section><section class="fx fx2"><!--two--></section><section class="fx fx3"><!--three--></section>' + (F.four ? '<section class="fx fx3"><!--four--></section>' : '') + old.join('') + '<!--close-->' + run + '</main>';
+      m = '<main id="main"><section class="fx0"></section><section class="fx fx2"><!--two--></section><section class="fx fx3"><!--three--></section>' + (F.four ? '<section class="fx fx3"><!--four--></section>' : '') + (F.five ? '<section class="fx fx3"><!--five--></section>' : '') + old.join('') + '<!--close-->' + run + '</main>';
     }
     m = m.replace(/<section class="cl"[\s\S]*?<\/section>/, '<!--close-->').replace(/(<h1[^>]*>)([\s\S]*?)(<\/h1>)/, (x, a, t, b) => a + t.replace(/<br>/g, ' <br>') + b);
     if (c.name === 'day') { const t = [...m.matchAll(/<div class="ak-sob"[^>]*><p class="ak-lab">\d+<\/p><h3>([^<]*)<\/h3><p>([^<]*)<\/p>/g)].map(x => [x[1], x[2]]); m = first(m, h => `<section class="ak-hc xdy-h"><div class="w ak-hci">${words(h)}</div>${stage(ledger(t).replace('class="lg"', 'class="lg tm"'))}</section>`); }
@@ -173,7 +173,7 @@ module.exports = {
     // the film slots outside the homepage
     if (c.name === 'follow-up') m = m.replace('<div class="ak-hsv"', '<div class="ak-hsv" data-video-slot="quote-followup" data-video-label="A quote being followed up. Example business, sample data."');
     if (c.name === 'sites-index') m = m.replace('<div class="vh-w" data-rot', '<div class="vh-w" data-video-slot="sites-reel" data-video-label="Three recent website concepts" data-reel=".rot-t button" data-rot');
-    if (FLAG[c.name] && !c.sites) m = m.replace('<section class="fx0"></section>', () => FLAG[c.name].hero).replace('<!--two-->', () => FLAG[c.name].two).replace('<!--three-->', () => FLAG[c.name].three).replace('<!--four-->', () => FLAG[c.name].four || '');
+    if (FLAG[c.name] && !c.sites) m = m.replace('<section class="fx0"></section>', () => FLAG[c.name].hero).replace('<!--two-->', () => FLAG[c.name].two).replace('<!--three-->', () => FLAG[c.name].three).replace('<!--four-->', () => FLAG[c.name].four || '').replace('<!--five-->', () => FLAG[c.name].five || '');
     if (c.name === 'reviews') m = m.replace(/(<section class="xv-t"[\s\S]*?<div class="xv-tv")/, '$1 data-video-slot="reviews-record" data-video-label="One customer, from asked to reviewed. Example business, sample data." data-reel=".xv-jr>.ak-card"');
     return m;
   },

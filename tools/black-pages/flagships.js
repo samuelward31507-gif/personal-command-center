@@ -49,7 +49,7 @@ PG.answering = {
 ${[['2:14:02', 'Missed call', '(555) 014-2290, new number'], ['2:14:06', 'Text sent', 'From your number, 4 seconds later'], ['2:15:18', 'They reply', 'Name, address and what they need'], ['2:16:04', 'Estimate booked', 'Thursday 2:00 PM, on your calendar']].map((r, i) => `<li><button type="button" data-to="${i}"><time>${r[0]}</time><b>${r[1]}</b><span>${r[2]}</span></button></li>`).join('')}</ol>
 <div class="z-an-r"><p class="ms sy" data-on="0">Missed call &middot; 2:14 PM</p><p class="ms z-me" data-on="1">Hi, it&rsquo;s your business. Sorry we missed you, we&rsquo;re on a job. What can we help with?</p><p class="ms" data-on="2">Hi, I need an estimate. 14 Oak St. Any day this week.</p><p class="ms z-me" data-on="2">Happy to. Wed 1 PM, Thu 2 PM or Fri 8 AM?</p><p class="ms" data-on="3">Thursday at 2 works.</p><p class="pl" data-on="3">${ic.tick}Booked Thu 2:00 PM</p></div></div>`)}</div></section>`,
   two: `<div class="w">${head('One text does the front desk&rsquo;s job.', 'Tap a step to see what happens in it.')}
-<div class="fl dots"${slot('answering-flow', 'What the text back does, step by step.')} data-run="4" data-ms="3200"><div class="fl-n">${[['Trigger', 'Missed call', 'phone'], ['Action', 'Text from your number', 'send'], ['Check', 'A few quick questions', 'chat'], ['Outcome', 'A time is locked', 'cal']].map((n, i) => `<button type="button" data-to="${i}">${tag(n[2], n[0])}<b>${n[1]}</b></button>`).join('')}</div>
+<div class="fl dots"${slot('answering-flow', 'What the text back does, step by step.')} data-run="4" data-ms="3200"><div class="fl-n">${[['0:00', 'Missed call', 'phone'], ['0:04', 'Text from your number', 'send'], ['1:16', 'A few quick questions', 'chat'], ['2:02', 'A time is locked', 'cal']].map((n, i) => `<button type="button" data-to="${i}">${tag(n[2], n[0])}<b>${n[1]}</b></button>`).join('')}</div>
 <div class="fl-i ov"><div data-on="=0"><p class="z-big">It rings, and nobody can get to it.</p><p>On a job, with a customer, after closing or on a Sunday. It works on the number people already call. Nothing to forward and no new number.</p></div>
 <div data-on="=1"><p class="z-q">&ldquo;Hi, it&rsquo;s your business. Sorry we missed you, we&rsquo;re on a job. What can we help with?&rdquo;</p><p>You write it once, and every caller gets it.</p></div>
 <div data-on="=2"><dl><div><dt>Name</dt><dd>Jordan P.</dd></div><div><dt>Needs</dt><dd>Full replacement</dd></div><div><dt>Address</dt><dd>14 Oak St</dd></div><div><dt>When</dt><dd>This week</dd></div></dl><p>Saved on the lead, so nobody asks twice.</p></div>
@@ -153,5 +153,6 @@ ${graph('cb', 380, [{ id: 'a', x: 0, w: 21, y: 80, i: 'mail', k: 'Any day', t: '
 Object.assign(PG, require('./passb.js')({ SAMPLE, ic, IC, icon, tag, top, win, head, calls, slot, graph }));
 require('./drawings.js')(PG, { graph, head, slot, win, icon, SAMPLE });
 require('./heroes.js')(PG, { SAMPLE, ic, icon, top, head, slot, graph });
+require('./visuals.js')(PG, { SAMPLE, ic, icon, top, head, slot });
 Object.assign(PG, require('./everything.js')({ SAMPLE, ic, icon, top, head, slot, graph }));
 module.exports = PG;
