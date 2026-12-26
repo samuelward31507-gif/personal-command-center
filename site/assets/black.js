@@ -14,19 +14,30 @@
   addEventListener("keydown", function (e) { if (e.key === "Escape" && sd.classList.contains("open")) { menu(false); m.focus(); } });
   wide.addEventListener("change", function () { menu(false); }); addEventListener("pageshow", function (e) { if (e.persisted) menu(false); });
 
+  // The build groups fold. Opening one closes the last one you opened.
+  $$(".gb,.gx", sd).forEach(function (b) { b.onclick = function () { var o = b.getAttribute("aria-expanded") !== "true"; if (o) $$(".gb,.gx", sd).forEach(function (x) { x.setAttribute("aria-expanded", "false"); }); b.setAttribute("aria-expanded", o); }; });
+
+  // Ask Cinder: the pill or the shortcut opens the assistant. On a phone the menu steps out of the way first.
+  var ask = $(".ask"); if (!/Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent)) $("kbd", ask).textContent = "Ctrl K"; if (matchMedia("(hover:none)").matches) $("kbd", ask).hidden = true;
+  function chat() { if (sd.classList.contains("open")) menu(false); if (window.cinderChatToggle) window.cinderChatToggle(); }
+  ask.onclick = chat; addEventListener("keydown", function (e) { if ((e.metaKey || e.ctrlKey) && !e.altKey && !e.shiftKey && e.key.toLowerCase() === "k") { e.preventDefault(); if (!$("dialog[open]")) chat(); } });
+
   var hero = $(".bh"), rail = $(".bkr");
   new IntersectionObserver(function (e) { rail.classList.toggle("off", !e[0].isIntersecting); }, { rootMargin: "-200px 0px 0px" }).observe(hero);
 
-  // The opening blur runs once. Reaching into the hero, or its end, retires it so it can never replay.
-  var done = function () { hero.classList.remove("in"); hero.removeEventListener("focusin", done); }; hero.addEventListener("focusin", done); setTimeout(done, 1600);
+  // The opening plays on load, once. When each part lands its animation is switched off, so nothing can ever start it again.
+  $$(".bh-t>*,.bh-w").forEach(function (e) { e.addEventListener("animationend", function (v) { if (v.target === e) e.style.animation = "none"; }); });
 
-  $$(".bkr-book,.bh .b1").forEach(function (b) { b.addEventListener("pointermove", function (e) { if (e.pointerType !== "mouse") return; var r = b.getBoundingClientRect(); b.style.setProperty("--glow-x", e.clientX - r.left + "px"); b.style.setProperty("--glow-y", e.clientY - r.top + "px"); }); });
+  $$(".bkr-book,.b1").forEach(function (b) { b.addEventListener("pointermove", function (e) { if (e.pointerType !== "mouse") return; var r = b.getBoundingClientRect(); b.style.setProperty("--glow-x", e.clientX - r.left + "px"); b.style.setProperty("--glow-y", e.clientY - r.top + "px"); }); });
 
   // Showcase: five views, five seconds each. The first sign of interest stops it for good.
-  var box = $(".bh-w"), f = $("iframe", box), tabs = $$("[role=tab]", box), at = 0, bar, auto = !CALM.matches, ready = false;
+  var box = $(".bh-w"), f = $("iframe", box), tabs = $$("[role=tab]", box), art = $$(".bh-e img", box), at = 0, bar, auto = !CALM.matches, ready = false;
   function tell(o) { if (f.contentWindow) f.contentWindow.postMessage(o, location.origin); }
+  // All five backdrops stay stacked in the panel. They load once the page is up, so the first change never flashes.
+  function load(g) { if (g.dataset.src) { g.src = g.dataset.src; g.removeAttribute("data-src"); } }
+  function loadAll() { art.forEach(function (g) { load(g); if (g.decode) g.decode().catch(function () {}); }); } if (document.readyState === "complete") loadAll(); else addEventListener("load", loadAll);
   function show(i, focus) {
-    at = i; tabs.forEach(function (t, k) { t.setAttribute("aria-selected", k === i); t.tabIndex = k === i ? 0 : -1; });
+    at = i; tabs.forEach(function (t, k) { t.setAttribute("aria-selected", k === i); t.tabIndex = k === i ? 0 : -1; }); load(art[i]); art.forEach(function (g, k) { g.classList.toggle("on", k === i); });
     if (focus) tabs[i].focus({ preventScroll: true });
     if (bar) { bar.onfinish = null; bar.cancel(); bar = null; }
     tell({ cinderGo: i, auto: auto, calm: CALM.matches });

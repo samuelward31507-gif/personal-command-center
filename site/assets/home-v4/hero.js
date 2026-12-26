@@ -157,17 +157,17 @@ function render(t){
    if(mobile){st(d,{left:'auto',right:'0px',top:(i==1?0:30)+'px',bottom:'auto',opacity:k,transform:`scale(${.96+.04*k})`,transformOrigin:'100% 0'})}
    else{const x0=CH.X(i-1),x1=CH.X(i),yc=(CH.Y(BARS[i-1][0])+CH.Y(BARS[i][0]))/2;st(d,{left:(x0+x1)/2+'px',top:(yc-11)+'px',bottom:'auto',opacity:k,transform:`translateX(-50%) translateY(${4*(1-k)}px)`})}})}
  // quotes
- $$('#sQ [data-r]').forEach((r,i)=>{const k=p(t,2450+i*60,550);st(r,{opacity:t<5300?k:1,transform:`translateY(${8*(1-(t<5300?k:1))}px)`})});
+ $$('#sQ [data-r]').forEach((r,i)=>{const k=p(t,2450+i*60,550);st(r,{opacity:1,transform:`translateY(${8*(1-(1))}px)`})});
  toggle($('#tg-q'),t,3450,13650);QUOTES.forEach((q,i)=>morph($('#qs'+i),t,3700+i*80,`<span class="chip c-f">${ic('check')}${q[8]}</span>`,13650));
  morph($('#qft'),t,4300,'13 quotes being followed up, 7 more not shown',13650);
  // calls
- $$('#sD [data-r]').forEach((r,i)=>{const k=p(t,5400+i*60,550);st(r,{opacity:t<9500?k:1,transform:`translateY(${8*(1-(t<9500?k:1))}px)`})});
+ $$('#sD [data-r]').forEach((r,i)=>{const k=p(t,5400+i*60,550);st(r,{opacity:1,transform:`translateY(${8*(1-(1))}px)`})});
  toggle($('#tg-d'),t,6200,13650);
  morphSeq($('#ds0'),t,[[6500,`<span class="chip c-f">${ic('check')}Texted back in 4s</span>`],[7800,`<span class="chip c-k">${ic('cal')}Booked Thu 2:00 PM</span>`]],13650);
  const thr=$('#thr');const th=thr.scrollHeight;const kt=t<13650?p(t,6650,550):0;st(thr,{height:(th*kt)+'px',borderTopColor:kt>0?'':'transparent'});
  [['#b1',6800],['#b2',7400]].forEach(([s,ts])=>{const k=t<13650?p(t,ts,550):0;st($(s),{opacity:k,transform:`translateY(${8*(1-k)}px)`})});
  // calendar
- $$('#sC [data-r]').forEach((r,i)=>{const k=p(t,9600+i*60,550);st(r,{opacity:t<11650?k:1,transform:`translateY(${8*(1-(t<11650?k:1))}px)`})});
+ $$('#sC [data-r]').forEach((r,i)=>{const k=p(t,9600+i*60,550);st(r,{opacity:1,transform:`translateY(${8*(1-(1))}px)`})});
  toggle($('#tg-c'),t,10400,13650);
  let tot=0;TASKS.forEach((k,i)=>{const s=t<13650?p(t,10600+i*80,550):0;const v=k[1]*(1-s*.9);tot+=v;st($('#hb'+i),{width:(v/4.5*100)+'%',background:s>.5?'#f4efe8':'#7c776f'});
   $('#hh'+i).textContent=(Math.round(v*10)/10)+' h';morph($('#cs'+i),t,10600+i*80,'<span class="chip c-f">Runs itself</span>',13650)});
@@ -219,8 +219,8 @@ playing=!rm;let visible=true,base=performance.now(),tNow=rm?POSTER:0,raf=0;
 function setBtn(){pci.innerHTML=ic(playing?'pause':'play');pc.setAttribute('aria-label',playing?'Pause demo':'Play demo')}
 // v4: the page picks the view. A view plays its part, holds on the finished picture, and only runs its last beat (the cursor
 // moving on) when the page is about to change views by itself.
-const HOLD=[1650,4650,8150,11480,13480].map(x=>o2w(x)),HLEN=[2600,2300,2200,2300,2000],IDS=['sA','sQ','sD','sC','sM'];let view=0,from=-1,t00=performance.now(),stay=true,calm=false,off=0;
-function frame(now){const e=now-t00,h=HOLD[view]-GO[view],dur=GO[view+1]-GO[view],x=5000-dur;let T=e<h||stay?Math.min(e,h):e<h+HLEN[view]+x?h:e-x;if(calm)T=h;T=Math.min(GO[view]+Math.max(T,1),GO[view+1]-1);
+const HOLD=[1650,4650,8150,11480,13480].map(x=>o2w(x)),HLEN=[2600,2300,2200,2300,2000],IDS=['sA','sQ','sD','sC','sM'];let seen=false,view=0,from=-1,t00=performance.now(),stay=true,calm=false,off=0;
+function frame(now){const e=now-t00,h=HOLD[view]-GO[view],dur=GO[view+1]-GO[view],x=5000-dur;let T=e<h||stay?(view===0&&seen?h:Math.min(e,h)):e<h+HLEN[view]+x?h:e-x;if(calm)T=h;T=Math.min(GO[view]+Math.max(T,1),GO[view+1]-1);
  render(T);const k=calm||from<0?1:Math.min(1,e/400);IDS.forEach((id,i)=>st($('#'+id),{opacity:i===view?k:i===from&&k<1?1:0,visibility:i===view||(i===from&&k<1)?'visible':'hidden',transform:'none',zIndex:i===view?2:1}));}
 function loop(now){if(!visible){raf=0;off=off||now;return}if(off){t00+=now-off;off=0}frame(now);raf=requestAnimationFrame(loop)}
 function start(){if(!raf&&visible)raf=requestAnimationFrame(loop)}
@@ -238,7 +238,7 @@ document.fonts.ready.then(()=>{measure();
 addEventListener('message',e=>{const d=e.data;if(e.source!==parent||!d)return;
  if(d.cinderPing)parent.postMessage({cinderReady:1},'*');
  if(d.cinderStay){stay=true;$('#tabs').classList.remove('run')}
- if(d.cinderGo!=null){if(d.cinderGo!==view||from<0){from=d.cinderGo===view?-1:view;view=d.cinderGo}else from=-1;stay=!d.auto;calm=!!d.calm;t00=performance.now();off=0;const b=$('#tabs');b.classList.remove('run');b.offsetWidth;if(d.auto)b.classList.add('run');if(!raf)frame(t00);start()}});
+ if(d.cinderGo!=null){if(d.cinderGo)seen=true;if(d.cinderGo!==view||from<0){from=d.cinderGo===view?-1:view;view=d.cinderGo}else from=-1;stay=!d.auto;calm=!!d.calm;t00=performance.now();off=0;const b=$('#tabs');b.classList.remove('run');b.offsetWidth;if(d.auto)b.classList.add('run');if(!raf)frame(t00);start()}});
 $$('.tab').forEach((e,i)=>e.addEventListener('click',()=>parent.postMessage({cinderTap:i},'*')));document.addEventListener('pointerdown',e=>{if(!e.target.closest('.tab')&&!stay)parent.postMessage({cinderTap:-1},'*')});
 window.__seek=t=>{playing=false;tNow=t;render(t)};window.__L=L;window.__o2w=o2w;
 })();
