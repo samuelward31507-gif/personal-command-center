@@ -27,7 +27,7 @@ module.exports = {
   say: s => s.replace(/There are no packages\. We build what your audit calls for, only if you want it\./g, SAY + ' And only if you want it.').replace(/There are no packages\. We build what your audit calls for( and nothing else)?\./g, SAY)
     .replace(/there are no packages\. we build what your audit calls for( and nothing else)?\./g, SAY.toLowerCase())
     .replace('nothing else. No packages. Some', `nothing else. ${SAY} Some`).replace('<b>No packages</b><span>You get what your audit calls for.</span>', `<b>Clear pricing</b><span>${SAY}</span>`),
-  logo: s => s.replace(MARK, '$1$2><use href="/assets/cinder-logo.svg#mark"/></svg>'),
+  logo: s => s.replace(MARK, '$1$2 viewBox="0 0 64 64"><image href="/assets/cinder-logo.svg?v=2" width="64" height="64"/></svg>'),
   head(h, c) {
     if (c.name === 'pricing') h = h.replace(/No packages and no price list\. A free consultation, then a written plan and a quote for only what your business needs\./g, 'Set prices for websites. For everything else, a free consultation, then a written plan and a quote for only what your business needs.');
     return h;

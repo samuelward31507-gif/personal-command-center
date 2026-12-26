@@ -1,1 +1,99 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="215.26 155.35 681.30 681.30"><style>.m{fill:#1c1d1f}@media (prefers-color-scheme: dark){.m{fill:#f5f5f3}}</style><path d="M298.10,607.86 C285.10,573.04 278.00,535.35 278.00,496.00 C278.00,319.27 421.27,176.00 598.00,176.00 C663.18,176.00 723.81,195.49 774.38,228.95 L774.36,228.98 L745.33,279.26 C736.00,284.06 726.77,288.89 717.65,293.74 C689.71,281.06 658.68,274.00 626.00,274.00 C503.39,274.00 404.00,373.39 404.00,496.00 C404.00,498.40 404.04,500.79 404.11,503.17 C362.90,538.59 327.51,573.72 298.10,607.86 Z M228.36,785.51 C257.66,652.57 490.20,426.12 864.18,252.00 L883.46,274.98 C598.63,516.59 384.45,713.28 247.64,808.49 Z M818.29,607.02 L848.08,624.22 L764.25,769.43 L764.20,769.51 C715.76,799.01 658.86,816.00 598.00,816.00 C517.94,816.00 444.74,786.60 388.62,738.00 C417.82,715.23 448.38,690.40 480.41,663.59 C519.38,697.48 570.30,718.00 626.00,718.00 C708.16,718.00 779.90,673.36 818.29,607.02 Z" class="m"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none"><style>.tile{display:none}@media (prefers-color-scheme:light){.tile{display:block}.m{transform:translate(8px,8px) scale(.75)}}</style><rect class="tile" width="64" height="64" rx="14" fill="#000"/><g class="m"><defs>
+    <linearGradient id="cinderLogoArchFill" x1="22" y1="41.77" x2="26" y2="3.2" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#141820"/>
+      <stop offset="0.10" stop-color="#1c212b"/>
+      <stop offset="0.24" stop-color="#303640"/>
+      <stop offset="0.40" stop-color="#4e545e"/>
+      <stop offset="0.55" stop-color="#74787e"/>
+      <stop offset="0.70" stop-color="#a09c98"/>
+      <stop offset="0.82" stop-color="#c9c0b7"/>
+      <stop offset="0.92" stop-color="#e6ddd4"/>
+      <stop offset="1" stop-color="#f7f1e9"/>
+    </linearGradient>
+    <linearGradient id="cinderLogoArchRight" x1="32" y1="22" x2="50.7" y2="38" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#f4efe8" stop-opacity="0"/>
+      <stop offset="0.5" stop-color="#f4efe8" stop-opacity="0.08"/>
+      <stop offset="1" stop-color="#fff8f1" stop-opacity="0.5"/>
+    </linearGradient>
+    <linearGradient id="cinderLogoArchRim" x1="7.2" y1="41.7" x2="28" y2="3.2" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#e4e8ee" stop-opacity="0.88"/>
+      <stop offset="0.3" stop-color="#f3efe9" stop-opacity="0.95"/>
+      <stop offset="0.65" stop-color="#fbf7f2" stop-opacity="1"/>
+      <stop offset="1" stop-color="#ffffff" stop-opacity="1"/>
+    </linearGradient>
+
+    <linearGradient id="cinderLogoBarFill" x1="7.2" y1="60.8" x2="39.6" y2="44.92" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#141820"/>
+      <stop offset="0.16" stop-color="#252b35"/>
+      <stop offset="0.34" stop-color="#424852"/>
+      <stop offset="0.52" stop-color="#5c6169"/>
+      <stop offset="0.7" stop-color="#8a8682"/>
+      <stop offset="0.86" stop-color="#bdb4ab"/>
+      <stop offset="1" stop-color="#e4dbd2"/>
+    </linearGradient>
+    <linearGradient id="cinderLogoBarTop" x1="7.2" y1="45" x2="39.6" y2="45" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#f6f0e8" stop-opacity="0.62"/>
+      <stop offset="0.45" stop-color="#f8f2eb" stop-opacity="0.7"/>
+      <stop offset="1" stop-color="#fffaf4" stop-opacity="0.82"/>
+    </linearGradient>
+    <linearGradient id="cinderLogoBarTopMaskGrad" x1="23" y1="44.92" x2="23" y2="49.6" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="0.35" stop-color="#b0b0b0"/>
+      <stop offset="1" stop-color="#000000"/>
+    </linearGradient>
+    <mask id="cinderLogoBarTopMask">
+      <rect x="6" y="44" width="35" height="17" fill="url(#cinderLogoBarTopMaskGrad)"/>
+    </mask>
+    <linearGradient id="cinderLogoBarRim" x1="7.2" y1="60.7" x2="39.6" y2="44.95" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#dce2ea" stop-opacity="0.82"/>
+      <stop offset="0.4" stop-color="#f1ece6" stop-opacity="0.94"/>
+      <stop offset="0.75" stop-color="#fbf7f2" stop-opacity="1"/>
+      <stop offset="1" stop-color="#ffffff" stop-opacity="1"/>
+    </linearGradient>
+
+    <linearGradient id="cinderLogoDotFill" x1="44.4" y1="60.1" x2="54.8" y2="45.8" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#161a22"/>
+      <stop offset="0.2" stop-color="#272d37"/>
+      <stop offset="0.42" stop-color="#505660"/>
+      <stop offset="0.64" stop-color="#86827f"/>
+      <stop offset="0.82" stop-color="#c8bfb6"/>
+      <stop offset="1" stop-color="#f6efe7"/>
+    </linearGradient>
+    <radialGradient id="cinderLogoDotGlow" cx="50.6" cy="46.0" r="7.6" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#fffdf8" stop-opacity="0.78"/>
+      <stop offset="0.38" stop-color="#f6eee6" stop-opacity="0.4"/>
+      <stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="cinderLogoDotRim" x1="43.2" y1="60" x2="55.8" y2="45.8" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#dce2ea" stop-opacity="0.7"/>
+      <stop offset="0.4" stop-color="#f1ece6" stop-opacity="0.9"/>
+      <stop offset="0.75" stop-color="#fcf8f3" stop-opacity="1"/>
+      <stop offset="1" stop-color="#ffffff" stop-opacity="1"/>
+    </linearGradient>
+
+    <clipPath id="cinderLogoArchClip"><path d="M7.154 41.772V3.2A43.596 38.572 0 0 1 50.75 41.772Z"/></clipPath>
+    <clipPath id="cinderLogoBarClip"><rect x="7.136" y="44.915" width="32.538" height="15.885" rx="3.036"/></clipPath>
+    <clipPath id="cinderLogoDotClip"><ellipse cx="49.724" cy="52.952" rx="7.146" ry="7.244"/></clipPath>
+    <filter id="cinderLogoSoft" x="-25%" y="-25%" width="150%" height="150%">
+      <feGaussianBlur stdDeviation="1.1"/>
+    </filter>
+  </defs>
+
+  <g clip-path="url(#cinderLogoArchClip)">
+    <path d="M7.154 41.772V3.2A43.596 38.572 0 0 1 50.75 41.772Z" fill="url(#cinderLogoArchFill)"/>
+    <path d="M7.154 41.772V3.2A43.596 38.572 0 0 1 50.75 41.772Z" fill="url(#cinderLogoArchRight)"/>
+    <path d="M7.5 3.35A43.2 38.2 0 0 1 50.45 41.55" fill="none" stroke="#fff8f1" stroke-opacity="0.46" stroke-width="6.0" filter="url(#cinderLogoSoft)"/>
+    <path d="M7.154 41.772V3.2A43.596 38.572 0 0 1 50.75 41.772Z" fill="none" stroke="url(#cinderLogoArchRim)" stroke-width="0.52"/>
+  </g>
+
+  <g clip-path="url(#cinderLogoBarClip)">
+    <rect x="7.136" y="44.915" width="32.538" height="15.885" rx="3.036" fill="url(#cinderLogoBarFill)"/>
+    <rect x="7.136" y="44.915" width="32.538" height="15.885" fill="url(#cinderLogoBarTop)" mask="url(#cinderLogoBarTopMask)"/>
+    <rect x="7.136" y="44.915" width="32.538" height="15.885" rx="3.036" fill="none" stroke="url(#cinderLogoBarRim)" stroke-width="0.7"/>
+  </g>
+
+  <g clip-path="url(#cinderLogoDotClip)">
+    <ellipse cx="49.724" cy="52.952" rx="7.146" ry="7.244" fill="url(#cinderLogoDotFill)"/>
+    <ellipse cx="49.724" cy="52.952" rx="7.146" ry="7.244" fill="url(#cinderLogoDotGlow)"/>
+    <ellipse cx="49.724" cy="52.952" rx="7.146" ry="7.244" fill="none" stroke="url(#cinderLogoDotRim)" stroke-width="0.5"/>
+  </g></g></svg>
