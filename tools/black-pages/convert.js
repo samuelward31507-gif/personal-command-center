@@ -6,7 +6,7 @@ const postcss = require('postcss'), vp = require('postcss-value-parser'), sp = r
 const oklch = converter('oklch'), rgb = converter('rgb');
 const ROOT = path.resolve(__dirname, '../..'), SITE = ROOT + '/site', REF = 'b0a3a9eb'; // the live light site
 const git = f => execSync(`git -C ${ROOT} show ${REF}:site/${f}`, { maxBuffer: 5e7 }).toString();
-const V = '?v=15';
+const V = '?v=16';
 
 /* ---------- colour: every light colour has one dark, monochrome answer, chosen by what it paints ---------- */
 const BONE = [244, 239, 232], WARM = [163, 154, 144];
@@ -169,12 +169,12 @@ function page(f) {
   main = main.split(/(<script[\s\S]*?<\/script>)/).map(p => p.startsWith('<script') ? PATCH.script(p, recolor) : inlineColors(p)).join('');
   main = PATCH.after(main, ctx).replace('<main id="main"', `<main id="main" class="sb${sites ? ' st' : ''} p-${name}"`);
   let head = h.slice(0, h.indexOf('<body')).replace(/<style[^>]*>[\s\S]*?<\/style>/g, '').replace(/<link[^>]*(fonts\.googleapis|fonts\.gstatic|rel="stylesheet"|as="font"|as="style")[^>]*>\s*/g, '').replace(/<noscript>\s*<\/noscript>/g, '').replace(/<meta name="(theme-color|color-scheme)"[^>]*>/g, '');
-  head = head.replace('</head>', `<meta name="theme-color" content="#000000"><link rel="preload" href="/assets/fonts/InterVariable-latin.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/assets/fonts/Newsreader-latin.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/assets/black.css?v=27"><link rel="stylesheet" href="/assets/p/${name}.css${V}"><link rel="stylesheet" href="/assets/sub.css${V}"></head>`);
+  head = head.replace('</head>', `<meta name="theme-color" content="#000000"><link rel="preload" href="/assets/fonts/InterVariable-latin.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/assets/fonts/Newsreader-latin.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/assets/black.css?v=28"><link rel="stylesheet" href="/assets/p/${name}.css${V}"><link rel="stylesheet" href="/assets/sub.css${V}"></head>`);
   head = head.replace(/<html([^>]*)>/, '<html lang="en">');
   head = PATCH.head(head, ctx).replace(/assets\/favicon\.svg/g, 'assets/cinder-logo.svg');
   main = PATCH.logo(main); scripts = scripts.map(PATCH.logo);
-  const out = `${head}<body>${shell(url)}${main}${FOOT}${scripts.map(s => PATCH.script(s, recolor)).join('')}<script src="/assets/black.js?v=27" defer></script><script src="/assets/cinder-chat.js?v=hm1" defer></script><script src="/t.js" defer></script><script src="/assets/cinder-offer.js?v=11" defer></script></body></html>\n`;
-  fs.writeFileSync(`${SITE}/${f}`, out); return [name, size, out.length];
+  const out = `${head}<body>${shell(url)}${main}${FOOT}${scripts.map(s => PATCH.script(s, recolor)).join('')}<script src="/assets/black.js?v=28" defer></script><script src="/assets/cinder-chat.js?v=hm1" defer></script><script src="/t.js" defer></script><script src="/assets/cinder-offer.js?v=12" defer></script></body></html>\n`;
+  fs.writeFileSync(`${SITE}/${f}`, PATCH.say(out)); return [name, size, out.length];
 }
 const list = execSync(`git -C ${ROOT} ls-tree -r --name-only ${REF} site`).toString().split('\n').map(x => x.slice(5)).filter(x => /^(sites\/)?[a-z0-9-]+\.html$/.test(x) && !/^(index|patterns)\.html$/.test(x));
 const only = process.argv.slice(2); let tot = 0; for (const f of list) { if (only.length && !only.includes(f)) continue; const r = page(f); tot += r[1]; if (only.length) console.log(r.join(' ')); } console.log(list.length, 'pages, css', (tot / 1024 | 0) + ' KB in all');

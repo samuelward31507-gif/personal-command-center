@@ -89,3 +89,5 @@ html body .cc-p{right:22px;bottom:22px;background:#111;color:#f4efe8;box-shadow:
 @media(min-width:1440px){:root:has(main.sb){--rr:236px}.bh{padding-right:236px}}
 
 @media(max-width:700px){.bh h1{max-width:none;font-size:clamp(32px,9.35vw,44px);text-wrap:wrap}}
+/* the menu ends above the offer card at any window height, scrolls to its last link, and shows when there is more */
+@media(min-width:1180px){html:has(.cof-k) body .bks.bks{padding-bottom:var(--cofh,226px)}.bks nav{scrollbar-width:thin;scrollbar-color:rgb(255 255 255/.16) transparent;scroll-padding:12px}.bks nav::-webkit-scrollbar{display:block;width:6px}.bks nav::-webkit-scrollbar-thumb{border-radius:6px;background:rgb(255 255 255/.16)}.bks nav.more{-webkit-mask:linear-gradient(#000 calc(100% - 36px),transparent);mask:linear-gradient(#000 calc(100% - 36px),transparent)}html:has(.cof-k) .bks nav.nav,html:has(.cof-k) .bks nav{border-bottom:0;padding-bottom:16px}}

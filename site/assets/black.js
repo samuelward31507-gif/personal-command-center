@@ -36,6 +36,10 @@
   // The menu opens where you are.
   var here = $(".bks nav [aria-current]"), nv = $(".bks nav"); if (here && here.offsetTop > nv.clientHeight - 60) nv.scrollTop = here.offsetTop - nv.clientHeight / 2;
 
+  // A soft edge at the foot of the menu while there is more of it below.
+  function more() { nv.classList.toggle("more", nv.scrollTop + nv.clientHeight < nv.scrollHeight - 4); }
+  nv.addEventListener("scroll", more, { passive: true }); if (window.ResizeObserver) { var ro = new ResizeObserver(more); ro.observe(nv); [].forEach.call(nv.children, function (e) { ro.observe(e); }); } more();
+
   // Showcase: five views, five seconds each. The first sign of interest stops it for good.
   var box = $(".bh-w"); if (!box) return;
   var f = $("iframe", box), tabs = $$("[role=tab]", box), art = $$(".bh-e img", box), at = 0, bar, auto = !CALM.matches, ready = false;

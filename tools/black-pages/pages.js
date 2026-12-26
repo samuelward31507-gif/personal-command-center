@@ -20,8 +20,13 @@ const HERO = {
   'whats-new': h => { const st = [...h.matchAll(/<div><b>([^<]*)<\/b><span>([^<]*)<\/span><\/div>/g)]; return `<section class="ak-hc xwn-h"><div class="w ak-hci"><div class="ak-hct">${h.match(/<div class="w xwn-hi">([\s\S]*?)<div class="xwn-hs">/)[1]}</div></div>${stage(`<div class="lg big">${st.map(x => `<div><b>${x[1]}</b><span>${x[2]}</span></div>`).join('')}</div>`)}</section>`; },
   questions: h => { const a = h.indexOf('<label'), b = h.indexOf('</section>'); return `<section class="ak-hc xqa-h"><div class="w ak-hci"><div class="ak-hct">${h.slice(h.indexOf('xqa-hi">') + 8, a)}</div></div>${stage('<div class="xqa-st">' + h.slice(a, b).replace(/<\/div>\s*$/, '') + '</div>')}</section>`; },
 };
+const SAY = 'Websites have set packages. Everything else is quoted for what you need.';
 module.exports = {
   GROUP,
+  // one answer about packages, on every page and in the search-engine copy of the questions
+  say: s => s.replace(/There are no packages\. We build what your audit calls for, only if you want it\./g, SAY + ' And only if you want it.').replace(/There are no packages\. We build what your audit calls for( and nothing else)?\./g, SAY)
+    .replace(/there are no packages\. we build what your audit calls for( and nothing else)?\./g, SAY.toLowerCase())
+    .replace('nothing else. No packages. Some', `nothing else. ${SAY} Some`).replace('<b>No packages</b><span>You get what your audit calls for.</span>', `<b>Clear pricing</b><span>${SAY}</span>`),
   logo: s => s.replace(MARK, '$1$2><use href="/assets/cinder-logo.svg#mark"/></svg>'),
   head(h, c) {
     if (c.name === 'pricing') h = h.replace(/No packages and no price list\. A free consultation, then a written plan and a quote for only what your business needs\./g, 'Set prices for websites. For everything else, a free consultation, then a written plan and a quote for only what your business needs.');
@@ -84,5 +89,5 @@ module.exports = {
     m = m.replace(/<nav class="crumb"/g, '<nav class="crumb eb"');
     return m;
   },
-  script: s => s.replace(/\/book\.js\?v=\w+/, '/book.js?v=o2'),
+  script: s => s.replace("b.forEach((e,k)=>e.addEventListener('click',()=>{held=true;run();go(k)}));", "b.forEach((e,k)=>e.addEventListener('click',()=>{held=true;run();go(k)}));\n['pointerdown','keydown'].forEach(v=>addEventListener(v,()=>{if(!held){held=true;run()}},{capture:true,passive:true}));addEventListener('cinder:offer',()=>{if(!held){held=true;run()}});").replace(/\/book\.js\?v=\w+/, '/book.js?v=o2'),
 };
