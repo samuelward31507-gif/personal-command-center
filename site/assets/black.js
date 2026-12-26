@@ -3,6 +3,9 @@
   var $ = function (q, r) { return (r || document).querySelector(q); }, $$ = function (q, r) { return [].slice.call((r || document).querySelectorAll(q)); };
   var CALM = matchMedia("(prefers-reduced-motion:reduce)");
 
+  // offer lines leave the page when the offer ends
+  $$("[data-until]").forEach(function (e) { if (Date.now() >= Date.parse(e.dataset.until)) e.remove(); });
+
   // Phone menu: the same links, full screen. The page behind it stops scrolling.
   var sd = $("#bks"), m = $(".bkt-m"), wide = matchMedia("(min-width:1180px)"), rest = [$("main"), $("footer.fo")];
   function menu(o) {

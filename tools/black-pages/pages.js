@@ -5,20 +5,60 @@ const cut = (a, b) => { const i = HOME.indexOf(a); return HOME.slice(i, HOME.ind
 const CLOSE = cut('<section class="ld s-cl"', '</section>').replace('class="bd"', 'class="sc-d"').replace('class="cl"', 'class="sc-b"');
 const NAV = HOME.slice(HOME.indexOf('id="bks"'), HOME.indexOf('</nav>', HOME.indexOf('id="bks"')));
 const GROUP = {}; for (const m of NAV.matchAll(/<ul aria-label="([^"]+)">([\s\S]*?)<\/ul>/g)) for (const a of m[2].matchAll(/href="([^"#]+)"/g)) GROUP[a[1]] = m[1];
+const MARK = /(<svg\b[^>]*?) viewBox="215\.26 155\.35 681\.30 681\.30"([^>]*)>[\s\S]*?<\/svg>/g;
+const stage = x => `<div class="w ak-hcb">${x}</div>`, CTA = m => m.match(/<div class="cta[\s\S]*?<\/div>/)[0];
+const first = (m, f) => { const i = m.indexOf('<section'), j = m.indexOf('</section>') + 10; return m.slice(0, i) + f(m.slice(i, j)) + m.slice(j); };
+const words = h => { const i = h.indexOf('<div class="ak-hct">'); return h.slice(i, h.indexOf('</div>', h.indexOf('class="cta', i)) + 6) + '</div>'; };
+const ledger = (rows, note) => `<div class="lg" aria-hidden="true">${rows.map(r => `<div><i>${r[0]}</i><b>${r[1]}</b>${r[2] ? `<span>${r[2]}</span>` : ''}</div>`).join('')}</div>${note ? `<p class="lg-n">${note}</p>` : ''}`;
+// heroes that had no window of their own: words on the left, the page's own proof on the right
+const HERO = {
+  day: h => { return null; },
+  estimates: h => { const i = h.indexOf('<div class="ak-pl xe-pa"'), card = h.slice(i, h.indexOf('</section>')).replace(/(<\/div>\s*){2}$/, ''); return `<section class="ak-hc xe-h"><div class="w ak-hci">${words(h)}</div>${stage(card)}</section>`; },
+  invoicing: h => { const i = h.indexOf('<div class="xi-fc'), j = h.indexOf('<div class="ak-hct">'), note = h.match(/<p class="xi-ex">([^<]*)<\/p>/)[1]; return `<section class="ak-hc xi-h"><div class="w ak-hci">${words(h)}</div>${stage(`<div class="xi-gd">${h.slice(i, j)}</div><p class="lg-n">${note}</p>`)}</section>`; },
+  'website-chat': h => { const q = h.match(/<div class="xw-sc"[\s\S]*?<\/div>/)[0].replace(/ style="left[^"]*"/g, ''); return `<section class="ak-hc xw-h"><div class="w ak-hci">${words(h)}</div>${stage(q)}</section>`; },
+  story: h => `<section class="ak-hc xst-h"><div class="w ak-hci"><div class="ak-hct">${h.match(/<div class="w xst-hi">([\s\S]*?)<\/div>/)[1]}</div></div>${stage(ledger([['01', 'The story'], ['02', 'The approach'], ['03', 'The builds']]))}</section>`,
+  'whats-new': h => { const st = [...h.matchAll(/<div><b>([^<]*)<\/b><span>([^<]*)<\/span><\/div>/g)]; return `<section class="ak-hc xwn-h"><div class="w ak-hci"><div class="ak-hct">${h.match(/<div class="w xwn-hi">([\s\S]*?)<div class="xwn-hs">/)[1]}</div></div>${stage(`<div class="lg big">${st.map(x => `<div><b>${x[1]}</b><span>${x[2]}</span></div>`).join('')}</div>`)}</section>`; },
+  questions: h => { const a = h.indexOf('<label'), b = h.indexOf('</section>'); return `<section class="ak-hc xqa-h"><div class="w ak-hci"><div class="ak-hct">${h.slice(h.indexOf('xqa-hi">') + 8, a)}</div></div>${stage('<div class="xqa-st">' + h.slice(a, b).replace(/<\/div>\s*$/, '') + '</div>')}</section>`; },
+};
 module.exports = {
   GROUP,
+  logo: s => s.replace(MARK, '$1$2><use href="/assets/cinder-logo.svg#mark"/></svg>'),
+  head(h, c) {
+    if (c.name === 'pricing') h = h.replace(/No packages and no price list\. A free consultation, then a written plan and a quote for only what your business needs\./g, 'Set prices for websites. For everything else, a free consultation, then a written plan and a quote for only what your business needs.');
+    return h;
+  },
   before(m, c) {
-    m = m.replace(/<section class="cl"[\s\S]*?<\/section>/, '<!--close-->');
+    m = m.replace(/<section class="cl"[\s\S]*?<\/section>/, '<!--close-->').replace(/(<h1[^>]*>)([\s\S]*?)(<\/h1>)/, (x, a, t, b) => a + t.replace(/<br>/g, ' <br>') + b);
+    if (c.name === 'day') { const t = [...m.matchAll(/<div class="ak-sob"[^>]*><p class="ak-lab">\d+<\/p><h3>([^<]*)<\/h3><p>([^<]*)<\/p>/g)].map(x => [x[1], x[2]]); m = first(m, h => `<section class="ak-hc xdy-h"><div class="w ak-hci">${words(h)}</div>${stage(ledger(t).replace('class="lg"', 'class="lg tm"'))}</section>`); }
+    else if (HERO[c.name]) m = first(m, HERO[c.name]);
+    if (c.name === 'job-updates') { // the drifting dots stay for the script; the words move out in front of them
+      const msgs = [...m.matchAll(/<div class="xju-st \w"><i><\/i><p>([^<]*)<\/p><div class="xju-n">([\s\S]*?)<\/div>/g)].slice(0, 5);
+      const i = m.indexOf('<section'), j = m.indexOf('</section>') + 10, h = m.slice(i, j), h1 = h.match(/<h1[\s\S]*?<\/h1>/)[0], sub = h.match(/<p class="xj-sub">([\s\S]*?)<\/p>/)[1], cta = CTA(h);
+      const hero = `<section class="ak-hc xj-n"><div class="w ak-hci"><div class="ak-hct"><a class="hm-p" href="/everything">Job updates<i></i></a>${h1}<p>${sub}</p>${cta}</div></div>${stage(`<div class="tln" aria-hidden="true">${msgs.map(x => `<div><i></i><em>${x[1]}</em><p>${x[2]}</p></div>`).join('')}</div><p class="lg-n">Example business, sample data</p>`)}</section>`;
+      const ghost = h.replace(h1, '').replace(/<p class="xj-sub">[\s\S]*?<\/p>/, '').replace(cta, '').replace('<section', '<div aria-hidden="true"').replace('xj-hero', 'xj-hero xj-gone').replace('</section>', '</div>');
+      m = m.slice(0, i).replace('<div class="xj">', hero + '<div class="xj">') + ghost + m.slice(j);
+    }
+    if (c.name === 'pricing') {
+      m = m.replace(/<h1>[\s\S]*?<\/h1><p>[\s\S]*?<\/p>/, '<h1>A plan for your business.</h1><p>Websites have set prices. Everything else is scoped on a free 15-minute consultation, and the quote covers only what you need.</p>');
+      const a = m.indexOf('<section class="xq-se"'), b = m.indexOf('<section class="ak-so');
+      const row = (n, t, v) => `<div><i>${n}</i><b>${t}</b><span>${v}</span></div>`;
+      const pc = `<section class="pc"><div class="w"><h2 class="ak-t">Set prices for websites. <span>A quote for everything else.</span></h2><div class="pc-g">
+<article><p class="pc-k">Custom Websites</p><h3>Fixed packages, paid once.</h3><div class="pc-r">${row('01', 'Launch', '$1,000')}${row('02', 'Signature', '$1,750')}${row('03', 'Full Rig', '$2,500')}</div><p class="pc-n">One-time setup. Monthly plans start at $149/mo.</p><p class="pc-o" data-until="2027-01-01T07:00:00Z"><b>25% off</b> setup if you book a call by December 31.</p><a class="btn q" href="/sites">See websites</a></article>
+<article><p class="pc-k">Agentic Systems &amp; Custom Builds</p><h3>Scoped and quoted on your free consultation.</h3><div class="pc-r">${row('01', 'Call volume', 'How much it handles')}${row('02', 'Channels', 'Phone, text, web, email')}${row('03', 'Integrations', 'The tools it connects to')}</div><p class="pc-n">You get the quote in writing before anything is built.</p><p class="pc-o" data-until="2027-01-01T07:00:00Z"><b>25% off</b> the one-time setup fee, same deadline. Monthly plans stay the same.</p><a class="btn" href="/book" data-cta>Book your free consultation</a></article></div></div></section>`;
+      m = m.slice(0, a) + pc + m.slice(b);
+      m = m.replace('Why are there no prices on the site?', 'How is a custom build priced?').replace('Every business needs something different. A price list would mean selling you a package, and we would rather build what the audit shows you need.', 'On your free consultation. We scope what your business needs, and the quote covers only that. Websites are different: those have set prices.');
+    }
     if (c.name === 'answering') { // the text-back card sits on the pearl, under the headline
       const i = m.indexOf('<div class="xa-mc'), j = m.indexOf('</section>'), card = m.slice(i, j).replace(/(<\/div>\s*){3}$/, '');
       m = m.slice(0, i) + '</div></div><div class="w ak-hcb">' + card + '</div>' + m.slice(j);
       m = m.replace(/<div class="xa-st"[\s\S]*?(?=<div class="ak-hct")/, '');
     }
-    if (c.name === 'sites-index') { // centred words, then the concepts on the pearl
-      const h = m.slice(m.indexOf('<section class="v-hero"'), m.indexOf('</section>') + 10), t = h.match(/<div class="v-hero-t">([\s\S]*?)<\/div>\s*<div class="v-hero-v"/)[1], s = h.match(/<div class="rot-s">[\s\S]*?<\/div>\s*(?=<div class="rot-t">)/)[0], b = h.match(/<div class="rot-t">[\s\S]*?<\/div>/)[0];
-      const kinds = [...b.matchAll(/<span>([^<]*)<\/span>/g)].map(x => x[1]); let k = 0;
-      const tabs = b.replace(/<span>[^<]*<\/span>/g, ''), panels = s.replace(/<div class="ph shot">([\s\S]*?)<\/div>/g, (x, img) => `<div class="vf"><div class="vb"><i></i><i></i><i></i><em>${kinds[k++]}</em></div><div class="ph shot">${img}</div></div>`);
-      m = m.replace(h, `<section class="vh" aria-labelledby="hero-h"><div class="w vh-t">${t}</div><div class="w vh-w" data-rot role="group" aria-label="Three recent builds">${tabs}${panels}</div></section>`);
+    if (c.name === 'sites-index') { // words left, three concepts in the gallery on the right
+      const h = m.slice(m.indexOf('<section class="v-hero"'), m.indexOf('</section>') + 10), t = h.match(/<div class="v-hero-t">([\s\S]*?)<\/div>\s*<div class="v-hero-v"/)[1].replace(/(<\/span><\/span>)\s*(<span class="ln">)/g, '$1 $2');
+      const X = [['li', 'Little Italy Pizza', 'Pizza', 'li-home', 'li-phone', 1672], ['rd', 'Rueda Tacos', 'Food truck', 'rd2-home', 'rd2-menu', 1672], ['pg', 'Petrified Giants', 'Tour company', 'pg-home', 'pg-phone', 1672]];
+      const tabs = `<div class="rot-t">${X.map((x, i) => `<button type="button" aria-pressed="${!i}"><b>${x[1]}</b></button>`).join('')}</div>`;
+      const panels = `<div class="rot-s">${X.map((x, i) => `<div class="rot${i ? '' : ' on'}"${i ? ' aria-hidden="true"' : ''}><div class="vf"><div class="vb"><i></i><i></i><i></i><em>${x[2]} &middot; Concept</em></div><div class="ph shot"><img src="/media/sites/${x[3]}.webp" alt="The ${x[1]} homepage on a computer" width="2880" height="1720"${i ? '' : ' fetchpriority="high"'}></div></div><div class="vc" aria-hidden="true"><i>0${i + 1} / 03</i><b>${x[1]}</b></div><div class="ph app"><img src="/media/sites/${x[4]}.webp" alt="The ${x[1]} site on a phone" width="780" height="${x[5]}"></div></div>`).join('')}</div>`;
+      m = m.replace(h, `<section class="vh" aria-labelledby="hero-h"><div class="w vh-g"><div class="vh-t">${t}</div><div class="vh-w" data-rot role="group" aria-label="Three recent builds">${tabs}${panels}</div></div></section>`);
     }
     m = m.replace(/<div class="pal">[\s\S]*?<\/div>/g, x => x.replace(/ style="/g, ' data-keep="')); // a client's own colours stay their own
     return m;
@@ -27,6 +67,15 @@ module.exports = {
     m = m.replace(/data-theme="light"/g, 'data-theme="dark"');
     let n = 1; const g = GROUP[c.url];
     m = m.replace(/<section(?=[\s>])([^>]*)>/g, (x, a) => { if (n++ === 1) return `<section${a}>`; return `<section${a}><p class="lx" aria-hidden="true">${String(n - 1).padStart(2, '0')}</p>`; });
+    const SPLIT = /^(ak-so|ak-g4|ak-ch|ak-st)\b/; let last = 'R'; // the hero is words left, picture right
+    m = m.replace(/<section(?: class="([^"]*)")?[^>]*>(?:(?!<\/section>)[\s\S])*/g, x => {
+      const k = (x.match(/^<section class="([^"]*)"/) || [, ''])[1];
+      if (/^ak-b\b/.test(k)) { const to = last === 'R' ? 'L' : 'R'; x = x.replace(/class="([^"]*\bak-bi\b)[^"]*"/, to === 'L' ? 'class="w ak-bi flip"' : 'class="w ak-bi"'); last = to; }
+      else last = SPLIT.test(k) ? 'R' : ''; return x;
+    });
+    // a centred head over a panel never repeats: every second one moves to the left edge
+    const LEFT = { campaigns: ['xcx-yr'], 'field-notes': ['xfn-st', 'xfn-lg'], hiring: ['xwz-dt'], 'job-photos': ['xjz-gb', 'xjz-apv'], 'local-search': ['xlz-nm'], 'team-assistant': ['xta-wk', 'xta-tr2', 'xta-gs'] }[c.name] || [];
+    LEFT.forEach(k => { m = m.replace(new RegExp(`<section class="${k}([ "])`), `<section class="${k} hl$1`); });
     m = m.replace(/ data-keep="/g, ' style="').replace('<!--close-->', CLOSE);
     m = m.replace(/<a class="btn"/g, '<a class="btn b1"').replace(/<a class="btn (q|g)"/g, '<a class="btn b2"').replace(/<button class="btn"/g, '<button class="btn b1"');
     // one label, everywhere: where you are, never a link that looks like it goes somewhere

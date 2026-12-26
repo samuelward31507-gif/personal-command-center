@@ -6,12 +6,12 @@ const postcss = require('postcss'), vp = require('postcss-value-parser'), sp = r
 const oklch = converter('oklch'), rgb = converter('rgb');
 const ROOT = path.resolve(__dirname, '../..'), SITE = ROOT + '/site', REF = 'b0a3a9eb'; // the live light site
 const git = f => execSync(`git -C ${ROOT} show ${REF}:site/${f}`, { maxBuffer: 5e7 }).toString();
-const V = '?v=9';
+const V = '?v=15';
 
 /* ---------- colour: every light colour has one dark, monochrome answer, chosen by what it paints ---------- */
 const BONE = [244, 239, 232], WARM = [163, 154, 144];
 const lerp = (P, x) => { for (let i = 1; i < P.length; i++) if (x >= P[i][0]) { const [a, A] = P[i - 1], [b, B] = P[i], t = (x - b) / (a - b); return A.map((v, k) => Math.round(B[k] + (v - B[k]) * t)); } return P[P.length - 1][1]; };
-const PANEL = [[1, [17, 17, 17]], [.97, [23, 23, 23]], [.93, [28, 28, 29]], [.85, [36, 36, 37]], [.7, [48, 47, 46]], [.45, [40, 39, 38]], [.3, [34, 34, 36]], [0, [18, 18, 18]]];
+const PANEL = [[1, [18, 18, 18]], [.975, [20, 20, 20]], [.96, [24, 24, 24]], [.92, [24, 24, 24]], [.85, [34, 34, 34]], [.7, [48, 47, 46]], [.45, [40, 39, 38]], [.3, [34, 34, 36]], [0, [18, 18, 18]]];
 const MARK = [[1, [17, 17, 17]], [.975, [24, 24, 25]], [.93, [40, 40, 41]], [.85, [58, 56, 54]], [.7, [96, 91, 86]], [.5, [150, 143, 134]], [.3, [230, 224, 216]], [0, BONE]];
 const css = (c, a) => a >= .995 ? '#' + c.map(v => v.toString(16).padStart(2, '0')).join('') : `rgb(${c.join(' ')}/${+a.toFixed(3)})`;
 function info(s) { let c; try { c = color(s); } catch (e) { } if (!c) return null; const o = oklch(c), a = c.alpha ?? 1; return { L: o.l, C: o.c || 0, H: o.h || 0, a, sat: (o.c || 0) > .045 }; }
@@ -37,7 +37,7 @@ function paint(s, use) {
   if (!sat && L < .45 && a < .4) return `rgb(255 255 255/${+(a * 1.2).toFixed(3)})`;
   if (L > .9 && a < .45) return `rgb(255 255 255/${+(a * (a > .2 ? .4 : 1)).toFixed(3)})`;
   if (use === 'mark') { if (sat) return css(L > .86 ? [42, 42, 43] : L > .75 ? [138, 132, 124] : L > .66 ? BONE : L > .5 ? [217, 211, 202] : [180, 173, 163], a); return css(lerp(MARK, L), a); }
-  if (sat) return css(L > .86 ? [27, 27, 28] : [34, 34, 36], a);
+  if (sat) return css(L > .86 ? [24, 24, 24] : [34, 34, 34], a);
   return css(lerp(PANEL, L), a);
 }
 const COLOR = /^(#[0-9a-f]{3,8}|rgba?|hsla?|white|black)$/i, isColor = n => n.type === 'word' ? /^#[0-9a-f]{3,8}$/i.test(n.value) || /^(white|black|red|green|blue|orange)$/i.test(n.value) : n.type === 'function' && /^(rgba?|hsla?)$/i.test(n.value);
@@ -108,7 +108,10 @@ function build(files, inline, dom, words, name) {
         value = value.replace(/\b100vw\b/g, value.trim() === '100vw' ? 'calc(100vw - var(--sdw) - var(--rr,0px))' : '(100vw - var(--sdw) - var(--rr,0px))');
         r.append({ prop, value, important: d.important });
       });
-      if (r.nodes?.length) into.append(r);
+      // a card catches light on its top edge
+      if (r.nodes?.length) { const g = k => r.nodes.filter(d => d.prop === k).pop(), bg = g('background') || g('background-color'), rad = g('border-radius'), sh = g('box-shadow'), bd = g('border');
+        if (bg && /^#(12|14|15|16|18)[0-9a-f]{4}$/.test(bg.value) && rad && parseFloat(rad.value) >= 10 && !/999|50%/.test(rad.value)) { if (sh && sh.value !== 'none' && !/inset/.test(sh.value) && !/var\(/.test(sh.value)) sh.value += ',inset 0 1px rgb(255 255 255/.08)'; else if (!sh && bd && !/^(0|none)/.test(bd.value)) r.append({ prop: 'box-shadow', value: 'inset 0 1px rgb(255 255 255/.08)' }); }
+        into.append(r); }
     });
   }
   const walk = (from, into) => from.each(n => {
@@ -126,7 +129,7 @@ function build(files, inline, dom, words, name) {
 }
 
 /* ---------- pages ---------- */
-const home = execSync(`git -C ${ROOT} show black-homepage-stage2:site/index.html`, { maxBuffer: 5e7 }).toString();
+const home = fs.readFileSync(SITE + '/index.html', 'utf8');
 const SHELL = home.slice(home.indexOf('<a class="skip"'), home.indexOf('<main')), FOOT = home.slice(home.indexOf('<footer class="fo"'), home.indexOf('</footer>') + 9);
 function shell(url) {
   let s = SHELL.replace(' aria-current="page"', '').replace(' rel="home"', '');
@@ -166,9 +169,11 @@ function page(f) {
   main = main.split(/(<script[\s\S]*?<\/script>)/).map(p => p.startsWith('<script') ? PATCH.script(p, recolor) : inlineColors(p)).join('');
   main = PATCH.after(main, ctx).replace('<main id="main"', `<main id="main" class="sb${sites ? ' st' : ''} p-${name}"`);
   let head = h.slice(0, h.indexOf('<body')).replace(/<style[^>]*>[\s\S]*?<\/style>/g, '').replace(/<link[^>]*(fonts\.googleapis|fonts\.gstatic|rel="stylesheet"|as="font"|as="style")[^>]*>\s*/g, '').replace(/<noscript>\s*<\/noscript>/g, '').replace(/<meta name="(theme-color|color-scheme)"[^>]*>/g, '');
-  head = head.replace('</head>', `<meta name="theme-color" content="#000000"><link rel="preload" href="/assets/fonts/InterVariable-latin.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/assets/fonts/Newsreader-latin.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/assets/black.css?v=26"><link rel="stylesheet" href="/assets/p/${name}.css${V}"><link rel="stylesheet" href="/assets/sub.css${V}"></head>`);
+  head = head.replace('</head>', `<meta name="theme-color" content="#000000"><link rel="preload" href="/assets/fonts/InterVariable-latin.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/assets/fonts/Newsreader-latin.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/assets/black.css?v=27"><link rel="stylesheet" href="/assets/p/${name}.css${V}"><link rel="stylesheet" href="/assets/sub.css${V}"></head>`);
   head = head.replace(/<html([^>]*)>/, '<html lang="en">');
-  const out = `${head}<body>${shell(url)}${main}${FOOT}${scripts.map(s => PATCH.script(s, recolor)).join('')}<script src="/assets/black.js?v=26" defer></script><script src="/assets/cinder-chat.js?v=hm1" defer></script><script src="/t.js" defer></script><script src="/assets/cinder-offer.js?v=11" defer></script></body></html>\n`;
+  head = PATCH.head(head, ctx).replace(/assets\/favicon\.svg/g, 'assets/cinder-logo.svg');
+  main = PATCH.logo(main); scripts = scripts.map(PATCH.logo);
+  const out = `${head}<body>${shell(url)}${main}${FOOT}${scripts.map(s => PATCH.script(s, recolor)).join('')}<script src="/assets/black.js?v=27" defer></script><script src="/assets/cinder-chat.js?v=hm1" defer></script><script src="/t.js" defer></script><script src="/assets/cinder-offer.js?v=11" defer></script></body></html>\n`;
   fs.writeFileSync(`${SITE}/${f}`, out); return [name, size, out.length];
 }
 const list = execSync(`git -C ${ROOT} ls-tree -r --name-only ${REF} site`).toString().split('\n').map(x => x.slice(5)).filter(x => /^(sites\/)?[a-z0-9-]+\.html$/.test(x) && !/^(index|patterns)\.html$/.test(x));

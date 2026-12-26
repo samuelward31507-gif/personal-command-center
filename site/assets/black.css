@@ -87,3 +87,5 @@ html body .cc-p{right:22px;bottom:22px;background:#111;color:#f4efe8;box-shadow:
 
 /* wide screens: the page keeps to the track between the side menu and the right rail, so nothing slides under the button */
 @media(min-width:1440px){:root:has(main.sb){--rr:236px}.bh{padding-right:236px}}
+
+@media(max-width:700px){.bh h1{max-width:none;font-size:clamp(32px,9.35vw,44px);text-wrap:wrap}}
