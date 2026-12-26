@@ -1,4 +1,4 @@
-/* Homepage shell: the drawer, the right rail, the button glow, and the tabs that drive the product window. */
+/* The shell on every page: the drawer, the right rail, the button glow. On the homepage, also the tabs that drive the product window. */
 (function () {
   var $ = function (q, r) { return (r || document).querySelector(q); }, $$ = function (q, r) { return [].slice.call((r || document).querySelectorAll(q)); };
   var CALM = matchMedia("(prefers-reduced-motion:reduce)");
@@ -22,16 +22,23 @@
   function chat() { if (sd.classList.contains("open")) menu(false); if (window.cinderChatToggle) window.cinderChatToggle(); }
   ask.onclick = chat; addEventListener("keydown", function (e) { if ((e.metaKey || e.ctrlKey) && !e.altKey && !e.shiftKey && e.key.toLowerCase() === "k") { e.preventDefault(); if (!$("dialog[open]")) chat(); } });
 
-  var hero = $(".bh"), rail = $(".bkr");
-  new IntersectionObserver(function (e) { rail.classList.toggle("off", !e[0].isIntersecting); }, { rootMargin: "-200px 0px 0px" }).observe(hero);
+  var hero = $(".bh,main>section"), rail = $(".bkr");
+  if (hero) new IntersectionObserver(function (e) { rail.classList.toggle("off", !e[0].isIntersecting); }, { rootMargin: "-200px 0px 0px" }).observe(hero);
+
+  // On the other pages the rail steps back to its button as soon as you scroll.
+  if (!$(".bh")) { var sl = function () { rail.classList.toggle("sl", scrollY > 60); }; addEventListener("scroll", sl, { passive: true }); sl(); }
 
   // The opening plays on load, once. When each part lands its animation is switched off, so nothing can ever start it again.
-  $$(".bh-t>*,.bh-w").forEach(function (e) { e.addEventListener("animationend", function (v) { if (v.target === e) e.style.animation = "none"; }); });
+  $$(".bh-t>*,.bh-w,.ak-hct>*,.ak-hst>*,.ih-i>*,.vh-t>*").forEach(function (e) { e.addEventListener("animationend", function (v) { if (v.target === e) e.style.animation = "none"; }); });
 
-  $$(".bkr-book,.b1").forEach(function (b) { b.addEventListener("pointermove", function (e) { if (e.pointerType !== "mouse") return; var r = b.getBoundingClientRect(); b.style.setProperty("--glow-x", e.clientX - r.left + "px"); b.style.setProperty("--glow-y", e.clientY - r.top + "px"); }); });
+  $$(".bkr-book,a.b1,.btn.b1").forEach(function (b) { b.addEventListener("pointermove", function (e) { if (e.pointerType !== "mouse") return; var r = b.getBoundingClientRect(); b.style.setProperty("--glow-x", e.clientX - r.left + "px"); b.style.setProperty("--glow-y", e.clientY - r.top + "px"); }); });
+
+  // The menu opens where you are.
+  var here = $(".bks nav [aria-current]"), nv = $(".bks nav"); if (here && here.offsetTop > nv.clientHeight - 60) nv.scrollTop = here.offsetTop - nv.clientHeight / 2;
 
   // Showcase: five views, five seconds each. The first sign of interest stops it for good.
-  var box = $(".bh-w"), f = $("iframe", box), tabs = $$("[role=tab]", box), art = $$(".bh-e img", box), at = 0, bar, auto = !CALM.matches, ready = false;
+  var box = $(".bh-w"); if (!box) return;
+  var f = $("iframe", box), tabs = $$("[role=tab]", box), art = $$(".bh-e img", box), at = 0, bar, auto = !CALM.matches, ready = false;
   function tell(o) { if (f.contentWindow) f.contentWindow.postMessage(o, location.origin); }
   // All five backdrops stay stacked in the panel. They load once the page is up, so the first change never flashes.
   function load(g) { if (g.dataset.src) { g.src = g.dataset.src; g.removeAttribute("data-src"); } }

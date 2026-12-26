@@ -1,4 +1,4 @@
-/* Holiday offer: 25% off the one-time website setup price. One card on desktop, a bottom sheet on phones.
+/* Holiday offer: 25% off the one-time setup price of everything we build. One card on desktop, a bottom sheet on phones.
    Timing comes from real visits (Dec 2026): half of desktop visitors leave within 13 seconds, so it opens at 8 seconds,
    every time the site is opened or refreshed. Closing it leaves a small bar in the bottom left, on every page, that
    opens it again. Closing the bar hides it for that visit, and so does clicking Book.
@@ -22,8 +22,8 @@
   var OUT = "cubic-bezier(.23,1,.32,1)", GLIDE = "cubic-bezier(.32,.72,0,1)", closing = false;
   var SITES = [["li", "Little Italy Pizza", "#f3d9d3"], ["rd", "Rueda Tacos", "#dce8d0"], ["pg", "Petrified Giants", "#cfe0f3"]];
 
-  // What the 25% covers. "websites" is what Sam has approved; "everything" is written and waiting for his OK.
-  var SCOPE = "websites", ALL = SCOPE === "everything" || /[?&]scope=everything\b/.test(location.search) && /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
+  // What the 25% covers. Sam approved "everything" on Dec 25, 2026: the one-time setup price only, never the monthly.
+  var SCOPE = "everything", ALL = SCOPE === "everything" || /[?&]scope=everything\b/.test(location.search) && /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
   var CSS = '.cof{box-sizing:border-box;width:min(960px,calc(100vw - 48px));max-width:none;max-height:calc(100dvh - 32px);margin:auto;padding:0;border:0;border-radius:18px;background:#fff;color:#121417;overflow:hidden;font-family:"Inter",InterVariable,"Inter Variable",system-ui,sans-serif;box-shadow:0 0 0 1px rgb(18 20 23/.12),0 32px 72px -20px rgb(18 20 23/.38)}.cof *{box-sizing:border-box}.cof:focus{outline:none}.cof :focus-visible{outline:2px solid #266df0;outline-offset:2px}'
     + 'html.cof-on .cc-t{display:none!important}'
     + '.cof-k{position:fixed;left:22px;bottom:22px;z-index:9990;width:280px;border-radius:20px;background:#121417;color:#fff;font-family:"Inter",InterVariable,"Inter Variable",system-ui,sans-serif;box-shadow:0 0 0 1px rgb(255 255 255/.14),0 28px 56px -18px rgb(10 12 16/.6);transform-origin:0 100%;transition:bottom .4s cubic-bezier(.23,1,.32,1)}.cof-k *{box-sizing:border-box}.cof-k button{appearance:none;margin:0;border:0;background:none;color:inherit;font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}.cof-k button:focus-visible{outline:2px solid #fff;outline-offset:-4px;border-radius:18px}html.cc-open .cof-k{visibility:hidden}'

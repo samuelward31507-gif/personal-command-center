@@ -1,0 +1,173 @@
+// Turns the light pages into the black shell. Reads the light originals from git, so it can be run again at any time:
+//   NODE_PATH=<modules> node tools/black-pages/convert.js
+// needs: postcss postcss-value-parser postcss-selector-parser culori node-html-parser
+const fs = require('fs'), path = require('path'), { execSync } = require('child_process');
+const postcss = require('postcss'), vp = require('postcss-value-parser'), sp = require('postcss-selector-parser'), { parse: color, converter } = require('culori'), { parse: html } = require('node-html-parser');
+const oklch = converter('oklch'), rgb = converter('rgb');
+const ROOT = path.resolve(__dirname, '../..'), SITE = ROOT + '/site', REF = 'b0a3a9eb'; // the live light site
+const git = f => execSync(`git -C ${ROOT} show ${REF}:site/${f}`, { maxBuffer: 5e7 }).toString();
+const V = '?v=6';
+
+/* ---------- colour: every light colour has one dark, monochrome answer, chosen by what it paints ---------- */
+const BONE = [244, 239, 232], WARM = [163, 154, 144];
+const lerp = (P, x) => { for (let i = 1; i < P.length; i++) if (x >= P[i][0]) { const [a, A] = P[i - 1], [b, B] = P[i], t = (x - b) / (a - b); return A.map((v, k) => Math.round(B[k] + (v - B[k]) * t)); } return P[P.length - 1][1]; };
+const PANEL = [[1, [17, 17, 17]], [.97, [23, 23, 23]], [.93, [28, 28, 29]], [.85, [36, 36, 37]], [.7, [48, 47, 46]], [.45, [40, 39, 38]], [.3, [34, 34, 36]], [0, [18, 18, 18]]];
+const MARK = [[1, [17, 17, 17]], [.975, [24, 24, 25]], [.93, [40, 40, 41]], [.85, [58, 56, 54]], [.7, [96, 91, 86]], [.5, [150, 143, 134]], [.3, [230, 224, 216]], [0, BONE]];
+const css = (c, a) => a >= .995 ? '#' + c.map(v => v.toString(16).padStart(2, '0')).join('') : `rgb(${c.join(' ')}/${+a.toFixed(3)})`;
+function info(s) { let c; try { c = color(s); } catch (e) { } if (!c) return null; const o = oklch(c), a = c.alpha ?? 1; return { L: o.l, C: o.c || 0, H: o.h || 0, a, sat: (o.c || 0) > .045 }; }
+function paint(s, use) {
+  const i = info(s); if (!i || i.a === 0 && use !== 'panel' && use !== 'mark' && use !== 'page') return s;
+  const { L, a, sat } = i;
+  if (use === 'text') {
+    if (sat) return css(L > .86 ? WARM : BONE, a < .6 ? .6 : 1);
+    if (a < 1) return css(BONE, Math.max(L > .6 ? a * 1.15 : a, .55) > 1 ? 1 : Math.max(a, .55));
+    return css(L < .47 || L > .93 ? BONE : L < .62 ? WARM : [146, 138, 129], 1);
+  }
+  if (use === 'line') {
+    if (sat) return `rgb(244 239 232/${L > .85 ? .16 : +(.34 * a).toFixed(2)})`;
+    if (L > .985 && a > .5) return '#111';
+    if (L < .45 && a < .5) return `rgb(255 255 255/${+Math.min(.3, Math.max(.07, a * 1.15)).toFixed(3)})`;
+    if (L > .5 && a < .5) return `rgb(255 255 255/${+a.toFixed(3)})`;
+    return `rgb(255 255 255/${L > .9 ? .08 : L > .8 ? .13 : L > .6 ? .2 : .28})`;
+  }
+  if (use === 'stroke') { if (!sat && L > .8 && L < .985) return `rgb(255 255 255/.16)`; return paint(s, 'text'); }
+  if (use === 'shadow') { if (sat || L < .6) return `rgb(0 0 0/${+Math.min(.7, a * 2.6).toFixed(2)})`; return `rgb(0 0 0/${+(a * .5).toFixed(2)})`; }
+  if (use === 'page') return css([0, 0, 0], a);
+  // panel and mark
+  if (!sat && L < .45 && a < .4) return `rgb(255 255 255/${+(a * 1.2).toFixed(3)})`;
+  if (L > .9 && a < .45) return `rgb(255 255 255/${+(a * (a > .2 ? .4 : 1)).toFixed(3)})`;
+  if (use === 'mark') { if (sat) return css(L > .86 ? [42, 42, 43] : L > .75 ? [138, 132, 124] : L > .66 ? BONE : L > .5 ? [217, 211, 202] : [180, 173, 163], a); return css(lerp(MARK, L), a); }
+  if (sat) return css(L > .86 ? [27, 27, 28] : [34, 34, 36], a);
+  return css(lerp(PANEL, L), a);
+}
+const COLOR = /^(#[0-9a-f]{3,8}|rgba?|hsla?|white|black)$/i, isColor = n => n.type === 'word' ? /^#[0-9a-f]{3,8}$/i.test(n.value) || /^(white|black|red|green|blue|orange)$/i.test(n.value) : n.type === 'function' && /^(rgba?|hsla?)$/i.test(n.value);
+const SUF = { text: '', stroke: '', shadow: '', line: '-l', panel: '-p', mark: '-m', page: '-g' };
+let VARS = new Set();
+function recolor(value, use) {
+  if (/^(none|inherit|transparent|currentColor|initial)$/i.test(value)) return value;
+  const v = vp(value);
+  v.walk(n => {
+    if (n.type === 'function' && n.value === 'url') { // little inline icons carry their own colours
+      const t = n.nodes[0]; if (t && /^data:image\/svg/.test(t.value)) t.value = t.value.replace(/(stroke|fill)='(%23[0-9a-f]{3,6})'/gi, (m, k, c) => `${k}='%23${k === 'stroke' ? 'f4efe8' : '222224'}'`); return false;
+    }
+    if (n.type === 'function' && /^(calc|min|max|clamp)$/.test(n.value)) return false; // a number with a colour's name
+    if (n.type === 'function' && n.value === 'var') { const k = n.nodes[0]; if (k && VARS.has(k.value) && SUF[use]) k.value += SUF[use]; if (n.nodes[2]) n.nodes.slice(2).forEach(x => { if (isColor(x)) { x.value = paint(vp.stringify(x), use); x.type = 'word'; x.nodes = undefined; } }); return false; }
+    if (isColor(n)) { n.value = paint(vp.stringify(n), use); n.type = 'word'; n.nodes = undefined; return false; }
+  });
+  return v.toString();
+}
+function shadow(value) {
+  if (value === 'none' || /^var\(/.test(value)) return value;
+  return postcss.list.comma(value).map(l => { const len = (l.replace(/(rgba?|hsla?)\([^)]*\)|#[0-9a-f]{3,8}/gi, '').match(/-?[\d.]+(px|em|rem)?(?=\s|$)/g) || []).map(parseFloat); const ring = len.length >= 3 ? Math.abs(len[2]) <= 0 : true; return recolor(l, ring ? 'line' : 'shadow'); }).join(',');
+}
+const useOf = (prop, ctx) => /^(color|caret-color|text-decoration(-color)?|-webkit-text-fill-color|-webkit-text-stroke(-color)?)$/.test(prop) ? 'text' : /^(border|outline|column-rule)/.test(prop) ? 'line' : prop === 'stroke' ? 'stroke' : prop === 'fill' ? (ctx.svgText ? 'text' : ctx.label ? 'panel' : 'mark') : /^background(-color|-image)?$/.test(prop) ? ctx.bg : null;
+function decl(prop, value, ctx) { if (/^(box-shadow|text-shadow)$/.test(prop)) return shadow(value); const u = useOf(prop, ctx); return u ? recolor(value, u) : value; }
+
+/* ---------- stylesheet: keep what the page uses, scope it to <main>, move the breakpoints by the side menu ---------- */
+const sheets = {};
+const sheet = f => sheets[f] ||= postcss.parse(git('assets/' + f));
+const plain = s => { try { return sp(r => { r.walkPseudos(p => { if (/^:(is|where|not|has)$/.test(p.value)) return; p.remove(); }); }).processSync(s).replace(/\s+/g, ' ').trim(); } catch (e) { return ''; } };
+function build(files, inline, dom, words, name) {
+  const root = postcss.root(); files.forEach(f => sheet(f).each(n => { root.append(n.clone()); })); inline.forEach(s => root.append(postcss.parse(s)));
+  const main = dom.querySelector('main'), used = new Set(words), out = postcss.root(), cache = {};
+  root.walkDecls(/^--/, d => { if (/#[0-9a-f]{3,8}\b|rgba?\(/i.test(d.value) && !/gradient|url|\dpx/.test(d.value)) VARS.add(d.prop); });
+  function match(s) { if (s in cache) return cache[s]; let r = []; try { r = s ? main.querySelectorAll(s) : []; } catch (e) { } return cache[s] = r; }
+  function context(sel) {
+    let els = [], pseudo = /::(before|after)/.test(sel);
+    const s = plain(sel).replace(/^(body|html)( main)? /, ''); els = match(s);
+    if (!els.length) { const t = s.replace(/\.(on|sel|lit|in|cur|run|live|sp-live|play|go|act|open|done|was)(?![\w-])/g, ''); if (t !== s) els = match(t); }
+    const n = els[0], tag = n && n.rawTagName;
+    if (/^\s*(body|html|main)\s*$/.test(plain(sel)) || els.length && els.every(e => e.rawTagName === 'section' || e.parentNode && e.parentNode.rawTagName === 'section' && /(^| )w( |$)/.test(e.getAttribute('class') || ''))) return { bg: 'page' };
+    const text = els.some(e => e.text.trim() || e.querySelector && e.querySelector('svg,img'));
+    if (/^(rect|circle|path)$/.test(tag || '') && els.some(e => e.parentNode.querySelector && e.parentNode.rawTagName === 'g' && e.parentNode.childNodes.length < 6 && e.parentNode.querySelector('text'))) return { bg: 'panel', label: true };
+    return { bg: pseudo ? 'mark' : !els.length || text ? 'panel' : 'mark', svgText: tag === 'text' || tag === 'tspan' };
+  }
+  function keep(sel) { let ok = true; try { sp(r => r.walkClasses(c => { let p = c.parent; while (p) { if (p.type === 'pseudo' && p.value === ':not') return; p = p.parent; } if (!used.has(c.value)) ok = false; })).processSync(sel); sp(r => r.walkIds(c => { if (!used.has(c.value)) ok = false; })).processSync(sel); } catch (e) { } return ok; }
+  const scope = s => {
+    s = s.trim(); if (/^(::view-transition|:root|html|body)/.test(s)) { if (/^::/.test(s)) return null; s = s.replace(/^(:root|html|body)(?![\w-])/, 'main').replace(/^main\s*>?\s*(body|main)(?![\w-])/, 'main'); return s; }
+    if (/(^|[\s>])main(?![\w-])/.test(s)) return s;
+    return ':where(main) ' + s;
+  };
+  const shift = p => p.replace(/(max|min)-width:\s*(\d+)px/g, (m, k, n) => +n >= 944 && +n < 1600 ? `${k}-width:${+n + 236}px` : m);
+  const frames = new Set();
+  function rule(n, into) {
+    const sels = n.selectors.filter(keep).filter(s => !/^(body|html)?\s*\.?(top|nav|fo|mnu|drw|skip)(?![\w-])/.test(s)); if (!sels.length) return;
+    const groups = {}; sels.forEach(s => { const c = context(s); (groups[c.bg + (c.svgText ? 't' : '')] ||= { c, s: [] }).s.push(s); });
+    Object.values(groups).forEach(g => {
+      const ss = g.s.map(scope).filter(Boolean); if (!ss.length) return; const r = postcss.rule({ selectors: ss });
+      n.each(d => {
+        if (d.type !== 'decl') return; let { prop, value } = d;
+        if (VARS.has(prop)) { for (const [u, x] of [['text', ''], ['line', '-l'], ['panel', '-p'], ['mark', '-m'], ['page', '-g']]) r.append({ prop: prop + x, value: recolor(value, u) }); return; }
+        if (prop.startsWith('--')) { value = /inset|\d+px.*(rgba?|#)/.test(value) ? shadow(value) : /gradient/.test(value) ? recolor(value, g.c.bg) : value; }
+        else value = decl(prop, value, g.c);
+        if (/^animation(-name)?$/.test(prop)) value.split(/[\s,]+/).forEach(w => frames.add(w));
+        if (prop === 'color-scheme') value = 'dark';
+        if (/^font/.test(prop)) value = value.replace(/("?(Instrument Serif|Newsreader|Tiempos[^",]*|Source Serif[^",]*|Playfair[^",]*)"?\s*,\s*)+/gi, '"Newsreader Cinder",').replace(/"InterDisplay",\s*/g, '');
+        value = value.replace(/\b100vw\b/g, value.trim() === '100vw' ? 'calc(100vw - var(--sdw))' : '(100vw - var(--sdw))');
+        r.append({ prop, value, important: d.important });
+      });
+      if (r.nodes?.length) into.append(r);
+    });
+  }
+  const walk = (from, into) => from.each(n => {
+    if (n.type === 'rule') rule(n, into);
+    else if (n.type === 'atrule') {
+      if (n.name === 'keyframes') { const k = n.clone(); k.walkDecls(d => { d.value = decl(d.prop, d.value, { bg: 'panel' }); }); into.append(k); }
+      else if (/^(media|supports|container|layer)$/.test(n.name) && n.nodes) { const a = postcss.atRule({ name: n.name, params: n.name === 'media' ? shift(n.params) : n.params, nodes: [] }); walk(n, a); if (a.nodes.length) into.append(a); }
+      else if (n.name === 'property') { const k = n.clone(); k.walkDecls('initial-value', d => { d.value = recolor(d.value, 'text'); }); into.append(k); }
+      else if (n.name === 'font-face') { if (/Tiempos|Source|Serif/i.test(n.toString()) && !/url\((")?http/.test(n.toString())) into.append(n.clone()); }
+    }
+  });
+  walk(root, out); out.walkAtRules('keyframes', k => { if (!frames.has(k.params)) k.remove(); });
+  let t = out.toString().replace(/\s*\n\s*/g, '').replace(/;\s*}/g, '}').replace(/\/\*.*?\*\//g, '');
+  fs.mkdirSync(SITE + '/assets/p', { recursive: true }); fs.writeFileSync(`${SITE}/assets/p/${name}.css`, t); return t.length;
+}
+
+/* ---------- pages ---------- */
+const home = execSync(`git -C ${ROOT} show black-homepage-stage2:site/index.html`, { maxBuffer: 5e7 }).toString();
+const SHELL = home.slice(home.indexOf('<a class="skip"'), home.indexOf('<main')), FOOT = home.slice(home.indexOf('<footer class="fo"'), home.indexOf('</footer>') + 9);
+function shell(url) {
+  let s = SHELL.replace(' aria-current="page"', '').replace(' rel="home"', '');
+  const at = url.replace(/#.*/, ''); let i = s.indexOf(`<a href="${at}">`), full = false; if (i < 0) { i = s.indexOf(`<a class="t" href="${at}">`); full = true; }
+  if (i > 0) {
+    s = s.slice(0, i) + (full ? `<a class="t" aria-current="page" href="${at}">` : `<a aria-current="page" href="${at}">`) + s.slice(i + (full ? `<a class="t" href="${at}">` : `<a href="${at}">`).length);
+    const g = s.lastIndexOf('<div class="gp', i), e = s.indexOf('</ul></div>', g); // open the group this page lives in
+    if (g > 0 && e > i) { const id = s.slice(g).match(/id="(gr\d)"/)[1]; s = s.replace(`aria-expanded="false" aria-controls="${id}"`, `aria-expanded="true" aria-controls="${id}"`); }
+    if (at === '/sites') s = s.replace('aria-expanded="false" aria-controls="gr9"', 'aria-expanded="true" aria-controls="gr9"');
+  }
+  return s;
+}
+const SVGA = /\s(fill|stroke|stop-color)="(#[0-9a-fA-F]{3,8}|rgba?\([^)]*\)|white|black|var\([^)]*\))"/g;
+function inlineColors(h) {
+  h = h.replace(/<(text|tspan)\b[^>]*>/g, m => m.replace(/\sfill="([^"]+)"/g, (x, v) => ` fill="${recolor(v, 'text')}"`).replace(/ fill="/, ' data-xf fill="'));
+  h = h.replace(/<(?!text|tspan)[a-z][^>]*>/gi, m => m.replace(SVGA, (x, k, v) => ` ${k}="${recolor(v, k === 'stroke' ? 'stroke' : 'mark')}"`)).replace(/ data-xf/g, '');
+  return h.replace(/<([a-z][a-z0-9]*)\b([^>]*?)\sstyle="([^"]*)"([^>]*)>(?=(\s*<)?)/gi, (m, tag, a, st, b, empty) => {
+    const o = postcss.parse(st.replace(/&quot;/g, "'")), add = []; const bg = empty && /^(i|u|s|em|span|div)$/i.test(tag) ? 'mark' : 'panel';
+    o.walkDecls(d => { if (VARS.has(d.prop)) { const v = d.value; d.value = recolor(v, 'text'); for (const [u, x] of [['line', '-l'], ['panel', '-p'], ['mark', '-m'], ['page', '-g']]) add.push(`${d.prop}${x}:${recolor(v, u)}`); } else d.value = decl(d.prop, d.value, { bg, svgText: /text|tspan/.test(tag) }); });
+    return `<${tag}${a} style="${[o.toString().replace(/"/g, "'"), ...add].join(';')}"${b}>`;
+  });
+}
+const jsWords = ['light.js', 'sites.js', 'sites-mp.js', 'sites-x.js'].map(f => git('assets/' + f)).join(' ') + git('book.js') + git('audit.js');
+const PATCH = require('./pages.js');
+function page(f) {
+  let h = git(f); const url = '/' + f.replace(/\.html$/, '').replace(/(^|\/)index$/, ''), sites = f.startsWith('sites/'), name = sites ? 'sites-' + path.basename(f, '.html') : path.basename(f, '.html');
+  const files = [...h.matchAll(/href="\/?(?:assets\/)?([\w-]+\.css)[^"]*"/g)].map(m => m[1]).filter(x => x !== 'motion.css' && x !== 'css2');
+  const inline = [...h.matchAll(/<style[^>]*>([\s\S]*?)<\/style>/g)].map(m => m[1]);
+  let main = h.slice(h.indexOf('<main'), h.indexOf('</main>') + 7).replace(/<style[^>]*>[\s\S]*?<\/style>/g, '');
+  const tail = h.slice(h.indexOf('</footer>') + 9).replace(/<a id="stickybook"[\s\S]*?<\/a>/, '').replace(/<\/body>[\s\S]*/, '');
+  let scripts = [...tail.matchAll(/<script[\s\S]*?<\/script>/g)].map(m => m[0]).filter(s => !/cinder-chat|cinder-offer|\/t\.js/.test(s));
+  VARS = new Set(); const ctx = { url, name, sites, f };
+  main = PATCH.before(main, ctx); 
+  const dom = html(main), words = new Set((main + scripts.join(' ') + jsWords).match(/[\w-]+/g));
+  const size = build(files, inline, dom, words, name);
+  // colours first, but never inside scripts or JSON played by the demos
+  main = main.split(/(<script[\s\S]*?<\/script>)/).map(p => p.startsWith('<script') ? PATCH.script(p, recolor) : inlineColors(p)).join('');
+  main = PATCH.after(main, ctx).replace('<main id="main"', `<main id="main" class="sb${sites ? ' st' : ''} p-${name}"`);
+  let head = h.slice(0, h.indexOf('<body')).replace(/<style[^>]*>[\s\S]*?<\/style>/g, '').replace(/<link[^>]*(fonts\.googleapis|fonts\.gstatic|rel="stylesheet"|as="font"|as="style")[^>]*>\s*/g, '').replace(/<noscript>\s*<\/noscript>/g, '').replace(/<meta name="(theme-color|color-scheme)"[^>]*>/g, '');
+  head = head.replace('</head>', `<meta name="theme-color" content="#000000"><link rel="preload" href="/assets/fonts/InterVariable-latin.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/assets/fonts/Newsreader-latin.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/assets/black.css?v=25"><link rel="stylesheet" href="/assets/p/${name}.css${V}"><link rel="stylesheet" href="/assets/sub.css${V}"></head>`);
+  head = head.replace(/<html([^>]*)>/, '<html lang="en">');
+  const out = `${head}<body>${shell(url)}${main}${FOOT}${scripts.map(s => PATCH.script(s, recolor)).join('')}<script src="/assets/black.js?v=25" defer></script><script src="/assets/cinder-chat.js?v=hm1" defer></script><script src="/t.js" defer></script><script src="/assets/cinder-offer.js?v=10" defer></script></body></html>\n`;
+  fs.writeFileSync(`${SITE}/${f}`, out); return [name, size, out.length];
+}
+const list = execSync(`git -C ${ROOT} ls-tree -r --name-only ${REF} site`).toString().split('\n').map(x => x.slice(5)).filter(x => /^(sites\/)?[a-z0-9-]+\.html$/.test(x) && !/^(index|patterns)\.html$/.test(x));
+const only = process.argv.slice(2); let tot = 0; for (const f of list) { if (only.length && !only.includes(f)) continue; const r = page(f); tot += r[1]; if (only.length) console.log(r.join(' ')); } console.log(list.length, 'pages, css', (tot / 1024 | 0) + ' KB in all');

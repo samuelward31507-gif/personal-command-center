@@ -17,9 +17,9 @@
   try {
     if (/[?&]offer=holiday25\b/.test(location.search)) sessionStorage.setItem("cinder_offer", "holiday25");
     if (sessionStorage.getItem("cinder_offer") === "holiday25" && Date.now() < Date.UTC(2027, 0, 1, 7)) {
-      window.cinderBookNotes = "HOLIDAY OFFER: 25% off the one-time website setup price (from the website offer, book by Dec 31, 2026). " + (window.cinderBookNotes || "");
+      window.cinderBookNotes = "HOLIDAY OFFER: 25% off the one-time setup price, everything Cinder builds (from the website offer, book by Dec 31, 2026). " + (window.cinderBookNotes || "");
       var h1 = document.querySelector("h1");
-      if (h1 && /^\/book(\.html)?$/.test(location.pathname)) { var op = document.createElement("p"); op.textContent = "Your 25% off is saved. Pick a time."; op.style.cssText = "display:inline-block;margin:0 0 18px;padding:8px 12px;border:1px solid #121417;border-radius:8px;background:#fff;color:#121417;font-size:14px;font-weight:500;line-height:1.3"; h1.parentNode.insertBefore(op, h1); }
+      if (h1 && /^\/book(\.html)?$/.test(location.pathname)) { var op = document.createElement("p"); op.textContent = "Your 25% off is saved. Pick a time."; op.style.cssText = "display:inline-block;margin:0 0 18px;padding:8px 12px;border:1px solid rgb(255 255 255/.16);border-radius:999px;background:#161311;color:#f4efe8;font-size:14px;font-weight:500;line-height:1.3"; h1.parentNode.insertBefore(op, h1); }
     }
   } catch (e) { /* storage blocked: the calendar still works */ }
   function loadCal() {
