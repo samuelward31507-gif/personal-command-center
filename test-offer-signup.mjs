@@ -1,10 +1,10 @@
 // Run with: node --experimental-strip-types test-offer-signup.mjs
 import assert from "node:assert/strict";
 import { readFileSync, existsSync } from "node:fs";
-import { validateOffer, offerNotes, offerEmail, samePhone, OFFER_ENDS, OFFER_SMS_TEXT, OFFER_EMAIL_TEXT } from "./lib/offer-signup.ts";
+import { validateOffer, offerNotes, offerEmail, samePhone, OFFER_ENDS, OFFER_SMS_TEXT, OFFER_EMAIL_TEXT, UPDATES_TEXT } from "./lib/offer-signup.ts";
 let n = 0; const ok = f => { f(); n++; };
 const T = Date.UTC(2026, 11, 26), v = (b, t = T) => validateOffer(b, t), good = { email: " Pat@Example.com ", phone: "(719) 555-0142", smsConsent: true, page: "/sites/pricing" };
-ok(() => assert.deepEqual(v(good), { email: "pat@example.com", phone: "(719) 555-0142", smsConsent: true, page: "/sites/pricing" }));
+ok(() => assert.deepEqual(v(good), { kind: "offer", email: "pat@example.com", phone: "(719) 555-0142", smsConsent: true, page: "/sites/pricing" }));
 ok(() => assert.equal(v({ ...good, fax: "x" }), "spam"));
 for (const e of ["", "nope", "a@b", "a b@c.co", "<a@b.co>", "a@b.co,c@d.co"]) ok(() => assert.match(v({ email: e }).error, /valid email/));
 ok(() => assert.match(v({ ...good, phone: "555" }).error, /10-digit/));
@@ -14,6 +14,10 @@ ok(() => assert.equal(v({ ...good, phone: "", smsConsent: true }).smsConsent, fa
 ok(() => assert.equal(v({ ...good, page: "https://evil.example" }).page, "/"));
 ok(() => assert.match(v(good, OFFER_ENDS).error, /ended/));
 ok(() => assert.match(v(null).error, /didn't save/));
+const up = v({ ...good, kind: "updates" }, OFFER_ENDS + 1);
+ok(() => assert.deepEqual(up, { kind: "updates", email: "pat@example.com", phone: "", smsConsent: false, page: "/sites/pricing" }, "updates: email only, never expires"));
+ok(() => { const x = offerNotes(up, new Date()); assert.ok(x.includes("[site-updates]") && x.includes(UPDATES_TEXT) && /Do not text/.test(x) && !/25%/.test(x)); });
+ok(() => assert.equal(v({ kind: "updates", email: "x" }).error, "Enter a valid email."));
 const at = new Date("2026-12-26T03:00:00Z"), yes = offerNotes(v(good), at), no = offerNotes(v({ ...good, smsConsent: false }), at);
 ok(() => { for (const x of ["[offer-25]", "/sites/pricing", "2026-12-26T03:00:00.000Z", OFFER_SMS_TEXT, OFFER_EMAIL_TEXT]) assert.ok(yes.includes(x), x); });
 ok(() => { assert.match(no, /Do not text/); assert.ok(!no.includes(OFFER_SMS_TEXT)); });
@@ -23,4 +27,5 @@ const api = readFileSync("app/api/offer-signup/route.ts", "utf8");
 ok(() => assert.doesNotMatch(api, /twilio|sendText|sendSms|DELETE FROM/i, "never texts, never deletes"));
 ok(() => assert.ok(api.indexOf("INSERT INTO public.contact_activities") < api.indexOf("emailed })"), "saved before success"));
 const popup = "../wt-blk/site/assets/cinder-offer.js"; if (existsSync(popup)) ok(() => { const p = readFileSync(popup, "utf8"); assert.ok(p.includes(OFFER_SMS_TEXT.replace("&", "&amp;")), "popup shows the stored consent wording"); assert.ok(p.includes(OFFER_EMAIL_TEXT.replace(/'/g, "&rsquo;")), "popup shows the stored email wording"); });
+const box = "../wt-blk/tools/black-pages/pages.js"; if (existsSync(box)) ok(() => { const p = readFileSync(box, "utf8").replace(/&rsquo;/g, "'").replace(/<[^>]+>/g, ""); for (const x of UPDATES_TEXT.split(/(?<=business\.) /)) assert.ok(p.includes(x.replace(/\.$/, "")), "the box shows the stored wording: " + x); });
 console.log(`offer-signup: ${n} checks passed`);

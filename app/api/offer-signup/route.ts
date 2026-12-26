@@ -3,7 +3,7 @@ import { forwardToAudienceful } from "@/lib/audienceful";
 import { sanitizeForLog } from "@/lib/business-audit";
 import { sendDirectEmail } from "@/lib/gmail-send";
 import { sendAlert } from "@/lib/notify";
-import { OFFER_TAG, offerEmail, offerNotes, samePhone, validateOffer } from "@/lib/offer-signup";
+import { OFFER_TAG, UPDATES_TAG, offerEmail, offerNotes, samePhone, validateOffer } from "@/lib/offer-signup";
 import { allowEvent, clientIp } from "@/lib/rate-limit";
 import { loadWorkspace } from "@/lib/workspace-data";
 
@@ -15,7 +15,8 @@ const SAVE_ERROR = "That didn't save. Try again.";
 const reply = (body: Record<string, unknown>, status = 200) => Response.json(body, { status, headers: { "Cache-Control": "no-store" } });
 
 /**
- * POST /api/offer-signup — the 25% popup on cinderrevenue.com. Saves the lead tagged offer-25 with the wording they saw,
+ * POST /api/offer-signup — the 25% popup on cinderrevenue.com, and the "Updates" box (kind: "updates"), which only saves
+ * the address and sends nothing. The popup: Saves the lead tagged offer-25 with the wording they saw,
  * the time and the page, then sends one confirmation email. Never sends a text. "emailed" says whether that email really
  * went out, so the popup never promises one that did not.
  */
@@ -27,18 +28,19 @@ export async function POST(request: Request) {
   if ("error" in o) return reply({ error: o.error, field: true }, 400);
   if (!(await allowEvent("offer-ip", clientIp(request), 6, 60)) || !(await allowEvent("offer-all", "all", 300, 24 * 60))) return reply({ error: "Too many tries. Wait a little and try again." }, 429);
 
+  const updates = o.kind === "updates", tag = updates ? UPDATES_TAG : OFFER_TAG, from = updates ? "Website updates" : "Website offer";
   const sql = neon(process.env.DATABASE_URL), now = new Date();
   let id = "", fresh = true, repeat = false;
   try {
     const [had] = await sql`SELECT id, phone FROM public.contacts WHERE owner_id = ${owner} AND lower(email) = ${o.email} ORDER BY updated_at DESC LIMIT 1` as { id: string; phone: string }[];
     if (had) {
       fresh = false; id = had.id;
-      const [before] = await sql`SELECT 1 FROM public.contact_activities WHERE owner_id = ${owner} AND contact_id = ${id}::uuid AND notes LIKE ${`%[${OFFER_TAG}]%`} LIMIT 1`; repeat = !!before;
+      const [before] = await sql`SELECT 1 FROM public.contact_activities WHERE owner_id = ${owner} AND contact_id = ${id}::uuid AND notes LIKE ${`%[${tag}]%`} LIMIT 1`; repeat = !!before;
       // Consent only counts for the number it was given for, so a different number on file is left alone and noted.
       const consent = o.smsConsent && (!had.phone.trim() || samePhone(had.phone, o.phone));
       await sql`UPDATE public.contacts SET
           phone = CASE WHEN coalesce(trim(phone), '') = '' THEN ${o.phone} ELSE phone END,
-          source = CASE WHEN coalesce(source, '') = '' THEN ${`Website offer · ${OFFER_TAG}`} WHEN source LIKE ${`%${OFFER_TAG}%`} THEN source ELSE left(source || ${` · ${OFFER_TAG}`}, 200) END,
+          source = CASE WHEN coalesce(source, '') = '' THEN ${`${from} · ${tag}`} WHEN source LIKE ${`%${tag}%`} THEN source ELSE left(source || ${` · ${tag}`}, 200) END,
           sms_consent = sms_consent OR ${consent},
           sms_consent_at = CASE WHEN ${consent} AND NOT sms_consent THEN now() ELSE sms_consent_at END,
           sms_consent_source = CASE WHEN ${consent} AND NOT sms_consent THEN 'offer_popup' ELSE sms_consent_source END,
@@ -47,7 +49,7 @@ export async function POST(request: Request) {
     } else {
       // The niche keeps them out of the cold email campaign: they came to us.
       const [row] = await sql`INSERT INTO public.contacts (owner_id, first_name, email, phone, status, source, niche, notes, follow_up_at, sms_consent, sms_consent_at, sms_consent_source)
-        VALUES (${owner}, ${o.email.split("@")[0].slice(0, 80)}, ${o.email}, ${o.phone}, 'lead', ${`Website offer · ${OFFER_TAG}`}, 'Offer signup', ${offerNotes(o, now)}, ${now.toISOString().slice(0, 10)}::date,
+        VALUES (${owner}, ${o.email.split("@")[0].slice(0, 80)}, ${o.email}, ${o.phone}, 'lead', ${`${from} · ${tag}`}, ${updates ? "Updates signup" : "Offer signup"}, ${offerNotes(o, now)}, ${updates ? null : now.toISOString().slice(0, 10)}::date,
           ${o.smsConsent}, ${o.smsConsent ? now.toISOString() : null}::timestamptz, ${o.smsConsent ? "offer_popup" : ""}) RETURNING id` as { id: string }[];
       id = row.id;
     }
@@ -58,6 +60,10 @@ export async function POST(request: Request) {
   }
 
   // Saved. Nothing below may turn that into a failure.
+  if (updates) {
+    if (!repeat) await Promise.all([forwardToAudienceful(o.email, tag), sendAlert({ subject: `Updates signup: ${o.email}`, lines: [`${o.email} signed up for updates on the website${fresh ? "" : " (already in your CRM)"}.`, "No email went out to them."], link: { label: "Open in Cinder", path: `/crm?contact=${id}` } }).catch(() => false)]);
+    return reply({ ok: true, emailed: false });
+  }
   let emailed = repeat;
   if (!repeat) {
     const send = async () => {
