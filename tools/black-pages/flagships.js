@@ -155,4 +155,5 @@ require('./drawings.js')(PG, { graph, head, slot, win, icon, SAMPLE });
 require('./heroes.js')(PG, { SAMPLE, ic, icon, top, head, slot, graph });
 require('./visuals.js')(PG, { SAMPLE, ic, icon, top, head, slot });
 Object.assign(PG, require('./everything.js')({ SAMPLE, ic, icon, top, head, slot, graph }));
+Object.defineProperty(PG, 'KIT', { value: { SAMPLE, ic, icon, top, head } }); // for company.js
 module.exports = PG;

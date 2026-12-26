@@ -119,3 +119,6 @@ html body main .stg[data-video-slot].has-film{border-radius:22px}
 /* homepage film: the picture is the frame */
 html body main .bh-w{width:min(1080px,calc(100% - 64px));height:auto!important;aspect-ratio:1080/560;padding:0!important;background:#050506}.bh-w picture,.bh-w picture img{display:block;width:100%;height:100%;object-fit:cover}html body main .bh-w[data-video-slot]{padding:0!important}
 @media(max-width:700px){html body main .bh-w{width:auto;margin:32px 16px 0;aspect-ratio:358/650;border-radius:26px}}
+/* the sample label: one line, inside the strip every frame keeps for it */
+@media(min-width:701px){html body main [data-video-slot]:not([data-host])>.z-sn{bottom:14px}}
+@media(max-width:700px){html body main [data-video-slot]:not([data-host])>.z-sn{top:11px!important;max-width:none!important;white-space:nowrap!important;font-size:11px!important}html body main [data-video-slot]:not([data-host]):has(>.z-sn){--strip:38px}}

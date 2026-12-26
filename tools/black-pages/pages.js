@@ -175,7 +175,7 @@ module.exports = {
     if (c.name === 'sites-index') m = m.replace('<div class="vh-w" data-rot', '<div class="vh-w" data-video-slot="sites-reel" data-video-label="Three recent website concepts" data-reel=".rot-t button" data-rot');
     if (FLAG[c.name] && !c.sites) m = m.replace('<section class="fx0"></section>', () => FLAG[c.name].hero).replace('<!--two-->', () => FLAG[c.name].two).replace('<!--three-->', () => FLAG[c.name].three).replace('<!--four-->', () => FLAG[c.name].four || '').replace('<!--five-->', () => FLAG[c.name].five || '');
     if (c.name === 'reviews') m = m.replace(/(<section class="xv-t"[\s\S]*?<div class="xv-tv")/, '$1 data-video-slot="reviews-record" data-video-label="One customer, from asked to reviewed. Example business, sample data." data-reel=".xv-jr>.ak-card"');
-    return m;
+    return c.sites ? m : require('./company.js')(c.name, m);
   },
   script: s => s.replace("b.forEach((e,k)=>e.addEventListener('click',()=>{held=true;run();go(k)}));", "b.forEach((e,k)=>e.addEventListener('click',()=>{held=true;run();go(k)}));\n['pointerdown','keydown'].forEach(v=>addEventListener(v,()=>{if(!held){held=true;run()}},{capture:true,passive:true}));addEventListener('cinder:offer',()=>{if(!held){held=true;run()}});").replace(/\/book\.js\?v=\w+/, '/book.js?v=o2'),
 };
