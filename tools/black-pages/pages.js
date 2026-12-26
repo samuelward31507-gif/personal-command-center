@@ -3,8 +3,8 @@ const fs = require('fs'), path = require('path');
 const HOME = fs.readFileSync(path.resolve(__dirname, '../../site/index.html'), 'utf8');
 const cut = (a, b) => { const i = HOME.indexOf(a); return HOME.slice(i, HOME.indexOf(b, i) + b.length); };
 const CLOSE = cut('<section class="ld s-cl"', '</section>').replace('class="bd"', 'class="sc-d"').replace('class="cl"', 'class="sc-b"');
-const NAV = HOME.slice(HOME.indexOf('id="bks"'), HOME.indexOf('</nav>', HOME.indexOf('id="bks"')));
-const GROUP = {}; for (const m of NAV.matchAll(/<ul aria-label="([^"]+)">([\s\S]*?)<\/ul>/g)) for (const a of m[2].matchAll(/href="([^"#]+)"/g)) GROUP[a[1]] = m[1];
+const PIL = require('./pillars.js');
+const GROUP = {}; PIL.P.forEach(p => p.items.forEach(x => { GROUP[x[0]] = p.short; }));
 const MARK = /(<svg\b[^>]*?) viewBox="215\.26 155\.35 681\.30 681\.30"([^>]*)>[\s\S]*?<\/svg>/g;
 const stage = x => `<div class="w ak-hcb">${x}</div>`, CTA = m => m.match(/<div class="cta[\s\S]*?<\/div>/)[0];
 const first = (m, f) => { const i = m.indexOf('<section'), j = m.indexOf('</section>') + 10; return m.slice(0, i) + f(m.slice(i, j)) + m.slice(j); };
@@ -24,7 +24,8 @@ const HERO = {
 const FLAG = require('./flagships.js');
 const SAY = 'Websites have set packages. Everything else is quoted for what you need.';
 // the call is a free 15-minute consultation, everywhere
-const WORDS = [["We audit service businesses, then build what fixes them.","We find what&rsquo;s costing your business, then build what fixes it."],
+const WORDS = [["Every build Cinder makes for service businesses, in eight parts of the business.","Every build Cinder makes, for any business, in four parts: online presence, marketing, sales and operations."],
+  ["We audit service businesses, then build what fixes them.","We find what&rsquo;s costing your business, then build what fixes it."],
   ["How the audit works","How the consultation works"],
   ["What does the audit cost?","What does the consultation cost?"],
   ["What happens in the audit?","What happens on the consultation?"],
@@ -59,6 +60,23 @@ const WORDS = [["We audit service businesses, then build what fixes them.","We f
 const packs = s => s.replace(/There are no packages\. We build what your audit calls for, only if you want it\./g, SAY + ' And only if you want it.').replace(/There are no packages\. We build what your audit calls for( and nothing else)?\./g, SAY)
     .replace(/there are no packages\. we build what your audit calls for( and nothing else)?\./g, SAY.toLowerCase())
     .replace('nothing else. No packages. Some', `nothing else. ${SAY} Some`).replace('<b>No packages</b><span>You get what your audit calls for.</span>', `<b>Clear pricing</b><span>${SAY}</span>`);
+// /everything, by pillar
+function everything(m) {
+  const swap = (a, b, x) => { const i = m.indexOf(a), j = m.indexOf(b, i); if (i < 0 || j < 0) throw Error('everything lost: ' + a); m = m.slice(0, i) + x + m.slice(j); };
+  const say = (a, b) => { if (!m.includes(a)) throw Error('everything lost: ' + a); m = m.split(a).join(b); };
+  const old = n => { const i = m.indexOf(`<div class="mi ${n}`); if (i < 0) throw Error('no picture ' + n); let d = 0; for (const k of m.slice(i).matchAll(/<div\b|<\/div>/g)) { d += k[0] === '</div>' ? -1 : 1; if (!d) return m.slice(i, i + k.index + 6); } };
+  const pic = { presence: old('mi-se').replace('service company near me', 'coffee shop near me').replace('Cinder Revenue', 'Your business').replace('Open now. Installs, repairs, service.', 'Open now. Order, book or call.') + old('mi-rv'),
+    marketing: old('mi-th').replace('Looking for a quote? Pick a time that works.', 'What can we help with?') + '<div class="mi mi-th"><p>Website chat, 9:10 PM</p><p>Are you open Sunday?</p><p class="me">Yes, 10 to 4. Want me to hold a spot?</p></div>',
+    sales: old('mi-doc').replace('Estimate, new install', 'Quote, new project') + old('mi-wk').replace(/>Estimate</g, '>Consult<').replace(/>Job</g, '>Booked<'),
+    operations: old('mi-inv').replace('The day the job ends', 'The day the work is done') + old('mi-rp') };
+  say('in eight parts of your business', 'in four parts of your business'); say('32 builds, eight parts', '32 builds, four parts'); say('Eight parts of a business.', 'Four parts of a business.');
+  swap('<div class="bo-b">', '</div></div></div></section>', '<div class="bo-b">' + PIL.P.map(p => `<div class="bo-c"><div class="bo-h"><b>${p.name}</b><i>${p.items.length}</i></div>${p.items.map(x => PIL.link(x)).join('')}</div>`).join('') + '</div>');
+  swap('<section class="pt pt-grid">', '<section class="bn">', ''); // said the same thing as the section under it
+  const on = { '/answering': 1, '/follow-up': 1, '/invoicing': 1, '/reviews': 1 };
+  swap('<div class="pk-b">', '<div class="pk-f">', '<div class="pk-b">' + PIL.P.map(p => `<div class="pk-r"><span>${p.name}</span><div>${p.items.map(x => on[x[0]] ? `<i class="on">${x[1]}</i>` : '<i></i>').join('')}</div></div>`).join('') + '</div>');
+  swap('<div class="bn-g">', '</div></section>', '<div class="plr-g">' + PIL.P.map((p, i) => `<article class="plr" id="${p.id}"><p class="plr-w"><em>Why it matters for any business</em><span>${p.why}</span></p><div class="plr-t"><i>0${i + 1} / 04</i><h3>${p.name}</h3><nav aria-label="${p.name}">${p.items.map(x => PIL.link(x)).join('')}</nav></div><div class="plr-v" aria-hidden="true">${pic[p.id]}</div></article>`).join('') + '</div><p class="plr-n">Example businesses, sample data</p>');
+  return m;
+}
 module.exports = {
   GROUP,
   // one answer about packages, on every page and in the search-engine copy of the questions
@@ -69,6 +87,9 @@ module.exports = {
     return h;
   },
   before(m, c) {
+    // the four pillars, wherever a page lists what we build
+    m = m.replace(/<div class="pl9-g">[\s\S]*?<\/a><\/div><\/div><\/div>(?=<\/div><\/section>)/, () => `<div class="pl9-g">${PIL.P.map(p => `<div class="pl9-c${p.items.some(x => x[0] === c.url) ? ' cur' : ''}"><p><b>${p.name}</b><em>${p.items.length}</em></p><div>${p.items.map(x => PIL.link(x, x[0] === c.url ? ' class="on"' : '')).join('')}</div></div>`).join('')}</div>`);
+    if (c.name === 'everything') m = everything(m);
     if (FLAG[c.name] && !c.sites) { // its own three sections first, then only the old parts that still say something new
       const all = m.match(/<section[\s\S]*?<\/section>/g), F = FLAG[c.name];
       const old = F.keep.map(k => { const x = all.find(s => (s.match(/^<section class="([^"]*)"/) || [, ''])[1].concat(' ').startsWith(k)); if (!x) throw Error(c.name + ' has no section ' + k); return x; }).map(x => (F.swap || []).reduce((s, [a, b]) => { if (all.join('').indexOf(a) < 0) throw Error(c.name + ' lost: ' + a); return s.split(a).join(b); }, x));

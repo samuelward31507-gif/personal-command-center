@@ -241,5 +241,6 @@ addEventListener('message',e=>{const d=e.data;if(e.source!==parent||!d)return;
  if(d.cinderStay){stay=true;$('#tabs').classList.remove('run')}
  if(d.cinderGo!=null){if(d.cinderGo)seen=true;if(d.cinderGo!==view||from<0){from=d.cinderGo===view?-1:view;view=d.cinderGo}else from=-1;stay=!d.auto;calm=!!d.calm;t00=performance.now();off=0;const b=$('#tabs');b.classList.remove('run');b.offsetWidth;if(d.auto)b.classList.add('run');if(!raf)frame(t00);start();note(view);const on=$$('.tab')[view];if(b.scrollWidth>b.clientWidth)b.scrollTo({left:on.offsetLeft-(b.clientWidth-on.offsetWidth)/2,behavior:calm?'auto':'smooth'})}});
 $$('.tab').forEach((e,i)=>e.addEventListener('click',()=>parent.postMessage({cinderTap:i},'*')));document.addEventListener('pointerdown',e=>{if(!e.target.closest('.tab')&&!stay)parent.postMessage({cinderTap:-1},'*')});
+{const b=$('#tabs'),edge=()=>{b.classList.toggle('r',b.scrollLeft+b.clientWidth<b.scrollWidth-3);b.classList.toggle('l',b.scrollLeft>3)};b.addEventListener('scroll',edge,{passive:true});addEventListener('resize',edge);document.fonts.ready.then(edge);edge()}
 window.__seek=t=>{playing=false;tNow=t;render(t)};window.__L=L;window.__o2w=o2w;
 })();
