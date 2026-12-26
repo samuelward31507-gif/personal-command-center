@@ -89,11 +89,11 @@
   var box = $(".bh-w"); if (!box) return;
   var f = $("iframe", box), tabs = $$("[role=tab]", box), art = $$(".bh-e img", box), at = 0, bar, cap = $$(".bh-x>.cp"), auto = !CALM.matches, ready = false;
   function tell(o) { if (f.contentWindow) f.contentWindow.postMessage(o, location.origin); }
-  // All five backdrops stay stacked in the panel. They load once the page is up, so the first change never flashes.
+  // Backdrops (one, or one per view) stay stacked in the panel. They load once the page is up, so the first change never flashes.
   function load(g) { if (g.dataset.src) { g.src = g.dataset.src; g.removeAttribute("data-src"); } }
   function loadAll() { art.forEach(function (g) { load(g); if (g.decode) g.decode().catch(function () {}); }); } if (document.readyState === "complete") loadAll(); else addEventListener("load", loadAll);
   function show(i, focus) {
-    at = i; tabs.forEach(function (t, k) { t.setAttribute("aria-selected", k === i); t.tabIndex = k === i ? 0 : -1; }); load(art[i]); art.forEach(function (g, k) { g.classList.toggle("on", k === i); });
+    at = i; tabs.forEach(function (t, k) { t.setAttribute("aria-selected", k === i); t.tabIndex = k === i ? 0 : -1; }); if (art[1]) { load(art[i]); art.forEach(function (g, k) { g.classList.toggle("on", k === i); }); }
     cap.forEach(function (c, k) { c.classList.toggle("on", k === i); }); if (focus) tabs[i].focus({ preventScroll: true });
     if (bar) { bar.onfinish = null; bar.cancel(); bar = null; }
     tell({ cinderGo: i, auto: auto, calm: CALM.matches });

@@ -96,7 +96,7 @@ function everything(m) {
   swap('<section class="pt pt-grid">', '<section class="bn">', ''); // said the same thing as the section under it
   const on = { '/answering': 1, '/follow-up': 1, '/invoicing': 1, '/reviews': 1 };
   swap('<div class="pk-b">', '<div class="pk-f">', '<div class="pk-b">' + PIL.P.map(p => `<div class="pk-r"><span>${p.name}</span><div>${p.items.map(x => on[x[0]] ? `<i class="on">${x[1]}</i>` : '<i></i>').join('')}</div></div>`).join('') + '</div>');
-  swap('<div class="bn-g">', '</div></section>', '<div class="plr-g">' + PIL.P.map((p, i) => `<article class="plr" id="${p.id}"><p class="plr-w"><em>Why it matters for any business</em><span>${p.why}</span></p><div class="plr-t"><i>0${i + 1} / 04</i><h3>${p.name}</h3><nav aria-label="${p.name}">${p.items.map(x => PIL.link(x)).join('')}</nav></div><div class="plr-v" aria-hidden="true">${pic[p.id]}</div></article>`).join('') + '</div><p class="plr-n">Example businesses, sample data</p>');
+  swap('<div class="bn-g">', '</div></section>', '<div class="plr-g">' + PIL.P.map((p, i) => `<article class="plr" id="${p.id}"><p class="plr-w"><em>Why it matters for any business</em><span>${p.why}</span></p><div class="plr-t"><i>0${i + 1} / 04</i><h3>${p.name}</h3><nav aria-label="${p.name}">${p.items.map(x => PIL.link(x)).join('')}</nav></div><div class="plr-v" aria-hidden="true"><img class="gls" src="/backdrops/glass-${i + 1}.webp" width="1280" height="720" alt="" loading="lazy">${pic[p.id]}</div></article>`).join('') + '</div><p class="plr-n">Example businesses, sample data</p>');
   return m;
 }
 module.exports = {
