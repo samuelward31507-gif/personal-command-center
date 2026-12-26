@@ -47,7 +47,7 @@ html body .bh h1{margin:26px 0 0;max-width:11.2em;font-family:"Newsreader Cinder
 .bh-g i{position:absolute;left:0;right:0;bottom:0;height:3px;background:#8a847c;transform:scaleX(0);transform-origin:left}
 .bh-f{position:relative;z-index:1;border-radius:16px;box-shadow:0 2px 5px rgb(0 0 0/.4),0 30px 56px rgb(0 0 0/.53)}.bh-f iframe{display:block;width:100%;border:0;background:none;color-scheme:normal}
 @media(min-width:700px) and (prefers-reduced-motion:no-preference){@keyframes bh-b{from{opacity:0;filter:blur(var(--b))}}@keyframes bh-o{from{opacity:0}}
-.bh-t>*{--b:10px;animation:bh-b 1s cubic-bezier(.25,.1,.25,1) backwards}.bh-t>.sub{--b:4px;animation-delay:80ms}.bh-t>.bh-c{--b:2px;animation-delay:160ms}.bh-w{animation:bh-o 1s 240ms cubic-bezier(.25,.1,.25,1) backwards}}
+.bh-t>*{--b:10px;animation:bh-b 1s cubic-bezier(.25,.1,.25,1) both}.bh-t>.sub{--b:4px;animation-delay:80ms}.bh-t>.bh-c{--b:2px;animation-delay:160ms}.bh-w{animation:bh-o 1s 240ms cubic-bezier(.25,.1,.25,1) both}}
 @media(min-width:1180px){
 :root{--sdw:236px}.bkt{display:none!important}
 .bh{padding:clamp(56px,9vh,104px) 0 96px;margin-left:var(--sdw)}
