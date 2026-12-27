@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { Face } from "./face";
 
 /** The domain behind a website field, or "" if there isn't a usable one. */
 export function domainOf(website?: string | null): string {
@@ -13,26 +13,10 @@ export function domainOf(website?: string | null): string {
   } catch { return ""; }
 }
 
-const TONES = 6;
-export const toneOf = (s: string) => { let h = 0; for (const ch of s) h = (h * 31 + ch.charCodeAt(0)) >>> 0; return h % TONES; };
-export const initialsOf = (s: string) => s.replace(/[^A-Za-z0-9 ]/g, "").split(" ").filter(Boolean).slice(0, 2).map(w => w[0]).join("").toUpperCase() || "?";
-
-/**
- * A company's logo, from its website's icon. Falls back to a tinted monogram when there is no website,
- * the icon is missing, or it's only the generic placeholder (very small images).
- */
-export function Logo({ name, website, size = 28 }: { name: string; website?: string | null; size?: number }) {
+/** A company's logo from its website, in the same circle as everyone else. With no website, or only a generic icon, it's a person for a prospect and a storefront for a client. */
+export function Logo({ website, size = 28, biz }: { website?: string | null; size?: number; biz?: boolean }) {
   const domain = domainOf(website);
-  const [failed, setFailed] = useState(false);
-  const label = name || domain || "?";
-  const style = { width: size, height: size, flexBasis: size, fontSize: Math.round(size * 0.36) };
-  if (domain && !failed) {
-    return <span className="lg-logo" style={style} aria-hidden="true">
-      <img src={`https://www.google.com/s2/favicons?domain=${encodeURIComponent(domain)}&sz=128`} alt="" loading="lazy" decoding="async" referrerPolicy="no-referrer"
-        onLoad={e => { if ((e.currentTarget.naturalWidth || 0) <= 16) setFailed(true); }} onError={() => setFailed(true)} />
-    </span>;
-  }
-  return <span className="lg-mono" data-tone={toneOf(label)} style={style} aria-hidden="true">{initialsOf(label)}</span>;
+  return <Face biz={biz} size={size} logo={domain ? `https://www.google.com/s2/favicons?domain=${encodeURIComponent(domain)}&sz=128` : undefined} />;
 }
 
 /** Soft, color-coded status pill, like a CRM select option. The color follows the word, so it's stable everywhere. */

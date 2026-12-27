@@ -2,6 +2,7 @@
 /* Analytics, Dec 3: Attio's look (white, hairline borders, small sharp type, tag tints)
    with dense, labelled charts: number tiles, a bar-and-line combo, rings with legends, horizontal bars. */
 import { I } from "../../ui/icon-set";
+import { Th } from "../pro";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import "./attio-analytics.css";
@@ -16,9 +17,7 @@ type Web = { stats: { visitors: number; sessions: number; sources: { source: str
 /* Dec 3: calmer palette. Volume in light grey, what matters (owners reached) in ink, one blue for audits. */
 const DIM = "#d9dadf", INK = "#1c1d1f";
 const C = { ink: "light-dark(#1c1d1f, #f1f1f3)", g6: "light-dark(#5c5e63, #a6a6ae)", g5: "light-dark(#75777c, #94949d)", g4: "light-dark(#a0a2a7, #8f8f98)", g2: "light-dark(#e6e7ea, #33333a)", g1: "light-dark(#f4f4f5, #1f1f22)", bl: "light-dark(#2563eb, #4d8dff)", gr: "#22a06b", or: "#f08a3c", pu: "#8b5cf6", rd: "#e5484d", te: "#14b8c4" };
-const TINTS: [string, string][] = [["blue"], ["purple"], ["green"], ["orange"], ["red"]].map(([c]) => [`var(--k-tag-${c}-bg)`, `var(--k-tag-${c}-fg)`]);
 const hash = (t: string) => [...t].reduce((a, c) => a + c.charCodeAt(0), 0);
-const initials = (t: string) => t.split(/\s+/).slice(0, 2).map(w => w[0] ?? "").join("").toUpperCase();
 const dur = (s: number) => (s >= 60 ? `${Math.floor(s / 60)}m ${s % 60}s` : `${s}s`);
 
 function Combo({ days }: { days: Day[] }) {
@@ -118,9 +117,9 @@ export default function AttioAnalytics({ days, onDays }: { days: number; onDays:
 
       <div className="aa-g3 aa-g21">
         <section className="aa-card"><div className="aa-ch"><b>Opened their demo link</b><span className="aa-sub">· call these first</span></div>
-          {opened.length === 0 ? <p className="aa-empty">No one has opened a demo link in this range.</p> : opened.map(x => { const t = TINTS[hash(x.company) % TINTS.length], d = new Date(x.at);
+          {opened.length === 0 ? <p className="aa-empty">No one has opened a demo link in this range.</p> : opened.map(x => { const d = new Date(x.at);
             return <div key={x.company + x.at} className="aa-li">
-              <span className="aa-av" style={{ background: t[0], color: t[1] }}>{initials(x.company)}</span>
+              <Th />
               <div className="aa-who"><b>{x.company}</b>{x.name ? <span className="aa-name"> · {x.name}</span> : null}
                 <span className="aa-meta"> · {x.plays ? `watched the film${x.plays > 1 ? ` ${x.plays}×` : ""}` : "opened the page"}{x.seconds ? `, ${dur(x.seconds)}` : ""} · {d.toLocaleDateString("en-US", { weekday: "short" })} {d.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" })}</span></div>
               {hot(x) ? <span className="aa-tag bad">Hot</span> : <span />}

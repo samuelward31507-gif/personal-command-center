@@ -1,5 +1,6 @@
 "use client";
 import { I } from "../../ui/icon-set";
+import { Th } from "../pro";
 import { Logo } from "../../ui/logo";
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
@@ -71,12 +72,9 @@ export default function DealsBoard({onWebsites}:{onWebsites:()=>void}){
  const listRows=filter==="open"?deals.filter(d=>!["won","lost","nurture"].includes(d.stage)):deals.filter(d=>d.stage===filter);
  const ago=(iso?:string|null)=>{if(!iso)return "";const n=Math.max(0,Math.floor((Date.now()-Date.parse(iso))/86400000));return n===0?"today":n+"d"};
  const nameOf=(d:Deal)=>d.company||d.contactName||d.title.split(" — ")[0];
- const initials=(n:string)=>n.replace(/[^A-Za-z0-9 ]/g,"").split(" ").filter(Boolean).slice(0,2).map(w=>w[0]).join("").toUpperCase()||"?";
- const AV=["blue","purple","green","orange","pink","red"];
- const avTone=(n:string)=>AV[[...n].reduce((a,c)=>a+c.charCodeAt(0),0)%AV.length];
  const days=(iso?:string|null)=>iso?Math.max(0,Math.floor((Date.now()-Date.parse(iso))/86400000)):0;
  const card=(d:Deal)=>{const n=nameOf(d),age=days(d.updatedAt);return <div key={d.id} className={"ab-card"+(dragging===d.id?" is-drag":"")} draggable onDragStart={e=>{setDragging(d.id);e.dataTransfer.effectAllowed="move";e.dataTransfer.setData("text/plain",d.id)}} onDragEnd={()=>{setDragging(null);setOver(null)}}>
-  <div className="ab-card-top"><span className="ab-av" data-t={avTone(n)}>{initials(n)}</span><Link className="ab-co" href={"/crm/deals/"+d.id}>{n}</Link><span className={"ab-age"+(age>7?" is-stale":"")} title="Days since this deal last moved">{age===0?"today":age+"d"}</span></div>
+  <div className="ab-card-top"><Th /><Link className="ab-co" href={"/crm/deals/"+d.id}>{n}</Link><span className={"ab-age"+(age>7?" is-stale":"")} title="Days since this deal last moved">{age===0?"today":age+"d"}</span></div>
   <div className="ab-card-mid"><span className="ab-offer">{svc(d.serviceType)||d.title.split(" — ")[1]||"Deal"}</span><b className="ab-mrr">{money(d.monthlyFee)}<em>/mo</em></b></div>
   {d.nextStep?<div className="ab-next"><span>Next</span>{d.nextStep}</div>:late(d)?<div className="ab-next is-late"><span>Overdue</span>was due {closeLabel(d)}</div>:null}
  </div>};
@@ -120,7 +118,7 @@ export default function DealsBoard({onWebsites}:{onWebsites:()=>void}){
    <div className="u-h2-row"><div className="u-seg" role="group" aria-label="Which deals">{([["open","Open"],["won","Won"],["lost","Lost"],["nurture","Nurture"]] as const).map(([k,l])=><button key={k} type="button" aria-pressed={filter===k} onClick={()=>setFilter(k)}>{l} <span className="u-quiet">{k==="open"?active.filter(d=>d.stage!=="nurture").length:deals.filter(d=>d.stage===k).length}</span></button>)}</div></div>
    {listRows.length===0?<p className="u-note">Nothing here.</p>:<div className="u-tablewrap"><table className="u-table"><thead><tr><th>Business</th><th>Stage</th><th>Service</th><th>Close</th><th className="is-num">Monthly</th><th className="is-num">Setup</th><th/></tr></thead><tbody>
     {listRows.map(d=><tr key={d.id}>
-     <td className="is-strong"><span className="pb-who"><Logo name={d.company||d.contactName||d.title} size={24} /><Link href={"/crm/deals/"+d.id}>{d.company||d.contactName||d.title}</Link></span></td>
+     <td className="is-strong"><span className="pb-who"><Logo size={24} /><Link href={"/crm/deals/"+d.id}>{d.company||d.contactName||d.title}</Link></span></td>
      <td><select className="u-field pb-stage" aria-label={"Stage for "+d.title} value={d.stage} onChange={e=>void quickStage(d,e.target.value as Stage)}>{stages.map(s=><option key={s.id} value={s.id}>{s.label}</option>)}</select></td>
      <td>{svc(d.serviceType)||"—"}</td>
      <td className={late(d)?"pb-late":""}>{closeLabel(d)||"—"}</td>

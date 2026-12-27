@@ -3,13 +3,7 @@
 import { I } from "./icon-set";
 import Link from "next/link";
 import { useEffect, useState, type ReactNode } from "react";
-import { domainOf, initialsOf, Logo, toneOf } from "./logo";
-
-/** A person: a circle, initials in a tone fixed by their name. */
-export function Avatar({ name, size = 24 }: { name: string; size?: number }) {
-  const label = name || "?";
-  return <span className="pt-av" data-tone={toneOf(label)} style={{ width: size, height: size, flexBasis: size, fontSize: Math.round(size * 0.4) }} aria-hidden="true">{initialsOf(label)}</span>;
-}
+import { domainOf, Logo } from "./logo";
 
 /** A website as a small blue chip that opens it. */
 export function DomainChip({ website }: { website?: string | null }) {
@@ -39,7 +33,7 @@ export function DraftCard({ name, website, why, body, onSend, onSkip, href, send
   name: string; website?: string; why: string; body?: string; onSend: () => void; onSkip?: () => void; href?: string; sendLabel?: string; active?: boolean;
 }) {
   return <div className={"pt-draft" + (active ? " is-active" : "")}>
-    <LogoOrAvatar name={name} website={website} size={28} />
+    <Logo website={website} size={28} />
     <div className="pt-draft-main">
       <div className="pt-draft-top">{href ? <Link href={href} className="pt-draft-who">{name}</Link> : <b className="pt-draft-who">{name}</b>}<span className="pt-draft-why">{why}</span></div>
       {body && <p className="pt-draft-body">{body}</p>}
@@ -49,11 +43,6 @@ export function DraftCard({ name, website, why, body, onSend, onSkip, href, send
       <button type="button" className="u-btn u-btn-light" onClick={onSend}>{sendLabel}{active && <kbd>↵</kbd>}</button>
     </div>
   </div>;
-}
-
-/** Companies get their logo; people get a circle. */
-export function LogoOrAvatar({ name, website, size = 24, person }: { name: string; website?: string | null; size?: number; person?: boolean }) {
-  return person ? <Avatar name={name} size={size} /> : <Logo name={name} website={website} size={size} />;
 }
 
 /* ---------- Favorites: pinned records in the sidebar. Kept per browser, so no table is needed yet. ---------- */

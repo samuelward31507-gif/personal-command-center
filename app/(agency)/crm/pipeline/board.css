@@ -28,7 +28,6 @@
 .pb-page .pb-deal:hover { box-shadow: 0 0 0 1px var(--k-line3), 0 4px 12px -2px rgba(0, 22, 62, .08); }
 .pb-page .pb-deal.is-drag { opacity: .4; }
 .pb-page .pb-deal-top { display: flex; align-items: center; gap: 9px; padding: 10px 10px 2px; }
-.pb-page .pb-deal-top .lg-logo, .pb-page .pb-deal-top .lg-mono { width: 16px !important; height: 16px !important; border-radius: 5px; font-size: 8px !important; }
 .pb-page .pb-deal-co { font-weight: 600; letter-spacing: -.22px; color: var(--k-ink) !important; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .pb-page .pb-deal-co:hover { text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--k-line3); }
 .pb-page .pb-deal-rows { display: flex; flex-direction: column; gap: 0; padding: 2px 10px 6px; }
@@ -44,7 +43,6 @@
 .pb-page .pb-foot-v i { font-style: normal; color: var(--k-g3); }
 .pb-page td.pb-late { color: var(--kx-b42318); }
 .pb-page .pb-who { display: flex; align-items: center; gap: 9px; }
-.pb-page .pb-who .lg-logo, .pb-page .pb-who .lg-mono { width: 20px !important; height: 20px !important; border-radius: 5px; font-size: 8px !important; }
 .pb-page select.pb-stage { height: 28px; width: auto; font-size: 13px; padding: 0 24px 0 8px; }
 .pb-page .pb-form { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 .pb-page .pb-form .pb-full { grid-column: 1 / -1; }

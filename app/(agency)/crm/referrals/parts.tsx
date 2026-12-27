@@ -11,9 +11,6 @@ import { demoData } from "@/lib/referrals-demo";
 export const money = (n: number | string | null | undefined) => `$${Number(n || 0).toLocaleString("en-US", { minimumFractionDigits: Number(n || 0) % 1 ? 2 : 0, maximumFractionDigits: 2 })}`;
 export const shortDate = (iso: string | null | undefined) => iso ? new Date(String(iso).length === 10 ? iso + "T12:00:00Z" : iso).toLocaleDateString("en-US", { month: "short", day: "numeric" }) : "";
 export const todayLocal = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
-export const initials = (s: string) => s.replace(/^Demo\s+/i, "").split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0]?.toUpperCase()).join("") || "?";
-const TONES = ["blue", "purple", "green", "orange", "pink"];
-export const tone = (s: string) => TONES[[...s].reduce((a, c) => a + c.charCodeAt(0), 0) % TONES.length];
 
 type Flash = { ok: boolean; text: string } | null;
 

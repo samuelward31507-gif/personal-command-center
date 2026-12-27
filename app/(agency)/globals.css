@@ -28,7 +28,6 @@ button { font: inherit; }
 .brand-period, .heading-period { color: var(--accent); }
 .workspace-chevron { margin-left: auto; color: var(--kx-5c6470); font-size: 17px; }
 .workspace-switcher { display: flex; align-items: center; gap: 9px; padding: 9px 8px; border: 1px solid var(--line); border-radius: 8px; margin-bottom: 14px; }
-.workspace-avatar, .profile-avatar { display: grid; place-items: center; width: 29px; height: 29px; border-radius: 7px; background: var(--kx-121417); color: var(--kx-4636aa); font-weight: 700; }
 .workspace-copy, .profile-copy { min-width: 0; display: flex; flex-direction: column; gap: 3px; }
 .workspace-copy strong, .profile-copy strong { font-size: 11px; font-weight: 650; }
 .workspace-copy small, .profile-copy small { color: var(--kx-626b78); font-size: 10px; }
@@ -50,7 +49,6 @@ button { font: inherit; }
 .connection-card small { font-size: 9px; color: var(--kx-626b78); }
 .status-menu { margin-left: auto; color: var(--kx-5c6470); }
 .profile-row { display: flex; align-items: center; gap: 9px; border-top: 1px solid var(--line); padding: 14px 5px 0; color: var(--kx-687280); }
-.profile-avatar { background: var(--kx-121417); color: var(--kx-a5a9af); border-radius: 50%; width: 28px; height: 28px; }
 .profile-row > svg { margin-left: auto; }
 .main-panel { min-width: 0; flex: 1; }
 .topbar { height: 58px; display: flex; align-items: center; justify-content: space-between; padding: 0 37px; background: light-dark(rgba(18,20,23,.738), rgba(255,255,255,0.812)); border-bottom: 1px solid var(--line); }
@@ -287,7 +285,6 @@ html, body { background:var(--mc-panel) !important; color:var(--kx-121417) !impo
 .sidebar { background:var(--mc-bg) !important; border-color:var(--kx-e7e7e4) !important; color:var(--kx-121417); }
 .workspace-switcher, .sidebar-search, .nav-item, .sidebar-nav a, .sidebar-footer, .profile-menu { background:var(--mc-panel) !important; border-color:var(--kx-e7e7e4) !important; color:var(--kx-3b4048) !important; }
 .brand-mark { background:var(--kx-121417) !important; } .brand-mark span { border-color:var(--kx-f6f6f4) !important; }
-.workspace-avatar, .profile-avatar { background:var(--kx-e7e7e4) !important; color:light-dark(var(--kx-4514a3), #ad8bee) !important; }
 input, textarea, select { background:var(--mc-panel) !important; color:var(--kx-121417) !important; border-color:var(--kx-dcddda) !important; }
 input::placeholder, textarea::placeholder { color:var(--kx-7c828a) !important; }
 button { color:inherit; }

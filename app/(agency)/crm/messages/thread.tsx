@@ -5,7 +5,7 @@ import type { Ownership } from "@/lib/ownership";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { namesMoney } from "@/lib/bots";
 import { plainNote } from "@/lib/plain-note";
-import { I, Th } from "../pro";
+import { I, Th, isClient } from "../pro";
 import { toast } from "../toast";
 import { chill } from "../kept";
 
@@ -43,16 +43,16 @@ function useAct({ thread, onDone }: Omit<Props, "detail">) {
   return { busy, err, act };
 }
 
-export function Thread({ detail, thread, cover, onDone, tools }: Omit<Props, "detail"> & { detail: Detail | null; cover?: string | null; tools?: ReactNode }) {
+export function Thread({ detail, thread, onDone, tools }: Omit<Props, "detail"> & { detail: Detail | null; tools?: ReactNode }) {
   const end = useRef<HTMLDivElement>(null), { busy, act, err } = useAct({ thread, onDone });
   useEffect(() => { end.current?.closest(".mx-thread")?.scrollTo(0, 1e6); }, [detail]);
   if (!detail) return <div className="pth-list" aria-busy="true" />;
   const going = detail.messages.filter(m => m.status !== "waiting");
   return <>
     <div className="mx-thread"><div className="pth-list" ref={end}>
-      {detail.events.map(e => e.kind === "sent" || e.kind === "reply" ? <div key={e.id} className="pmsg"><Th name={e.kind === "sent" ? "S" : thread.name} cover={e.kind === "sent" ? null : cover} me={e.kind === "sent"} /><div><b>{e.kind === "sent" ? "You" : thread.name}</b><time>{stamp(e.at)}</time><p>{e.body || "(no text saved)"}</p></div></div>
+      {detail.events.map(e => e.kind === "sent" || e.kind === "reply" ? <div key={e.id} className="pmsg"><Th me={e.kind === "sent"} biz={isClient(detail.lead?.stage)} /><div><b>{e.kind === "sent" ? "You" : thread.name}</b><time>{stamp(e.at)}</time><p>{e.body || "(no text saved)"}</p></div></div>
         : <p key={e.id} className="plog"><I n={e.kind === "bounce" || e.kind === "stop" || e.kind === "warning" ? "warn" : "clock"} />{e.kind === "bounce" ? "That email bounced" : e.kind === "stop" ? "They asked you to stop. Nothing else will be sent." : e.kind === "auto_reply" ? "Automatic reply: " + e.body : e.kind === "skipped" && !detail.stopped && /asked not to be contacted/i.test(e.body) ? "Grok held back a reply by mistake. They never asked you to stop, so you can answer them." : plainNote(e.body)}<time>{stamp(e.at)}</time></p>)}
-      {going.map(m => <div key={m.id} className="pmsg is-going"><Th name="S" me /><div><b>You</b><time>{m.status === "approved" ? "Grok sends it on its next check" : m.stuck ? "Not confirmed" : "Sending"}</time><p>{m.body}</p>
+      {going.map(m => <div key={m.id} className="pmsg is-going"><Th me /><div><b>You</b><time>{m.status === "approved" ? "Grok sends it on its next check" : m.stuck ? "Not confirmed" : "Sending"}</time><p>{m.body}</p>
         {m.stuck && <p className="pnote">Grok took this over an hour ago and never confirmed it. Check the conversation before you resend.</p>}
         {m.status === "approved" && <button type="button" className="ptx" disabled={busy} onClick={() => void act({ action: "skip", id: m.id })}>Cancel</button>}{m.stuck && <button type="button" className="ptx" disabled={busy} onClick={() => void act({ action: "retry", id: m.id })}>Send again</button>}</div></div>)}
     </div></div>

@@ -116,7 +116,7 @@ export default function ContactsPage(){
   :<div className="u-tablewrap"><table className="u-table ct-table">
    <thead><tr><th><ThIcon name="company" />Business</th><th><ThIcon name="phone" />Phone</th><th><ThIcon name="pin" />Location</th><th><ThIcon name="status" />Status</th><th><ThIcon name="clock" />Last touch</th><th><ThIcon name="calendar" />Follow-up</th><th/></tr></thead>
    <tbody>{rows.map(c=>{const isDue=!!c.nextFollowUp&&c.nextFollowUp<=today();return <tr key={c.id} className={"is-link"+(selected===c.id&&sheet?" is-on":"")} onClick={()=>open(c)} tabIndex={0} onKeyDown={e=>{if(e.key==="Enter"){e.preventDefault();open(c)}}}>
-    <td><div className="ct-who-row"><Logo name={c.company||c.name} website={c.website} size={30} /><div className="ct-who"><strong>{c.company||c.name}</strong><span>{c.company?[c.name,c.role].filter(Boolean).join(", "):c.role||""}</span></div></div></td>
+    <td><div className="ct-who-row"><Logo website={c.website} size={24} /><div className="ct-who"><strong>{c.company||c.name}</strong><span>{c.company?[c.name,c.role].filter(Boolean).join(", "):c.role||""}</span></div></div></td>
     <td className="u-num ct-phone">{c.phone||<span className="u-quiet">No phone</span>}</td>
     <td>{c.location||<span className="u-quiet">—</span>}</td>
     <td><Pill tone={toneForStatus(c.status)}>{c.status}</Pill></td>
@@ -138,7 +138,7 @@ export default function ContactsPage(){
      </div>
     </div>
     <div className="rp-head">
-     <Logo name={current.company||current.name} website={current.website} size={44} />
+     <Logo website={current.website} size={44} />
      <div className="rp-id">
       <h2 className="ct-name">{current.company||current.name}</h2>
       <p className="ct-sub">{[current.company?current.name:"",current.role].filter(Boolean).join(", ")||"No role on file"}</p>

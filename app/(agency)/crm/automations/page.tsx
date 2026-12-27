@@ -39,13 +39,13 @@ function Own() {
   if (flow && row) return <><Studio key={row.key} row={row} runs={d!.runs} runId={q.get("run")} onLevel={l => pick(row, l)} reload={load} />{ask}</>;
   const shown = (d?.flows ?? []).filter(f => view === "active" ? ["approval", "auto"].includes(f.level) : view === "shadow" ? f.level === "shadow" : true), testing = d?.flows.find(f => f.key === test);
   return <Split label="Test" onClose={close} panel={testing ? <><div className="phd"><I n={flowIcon(testing.key, testing.trigger)} on /><b>{testing.name}</b><button type="button" className="pib r" aria-label="Close" onClick={close}><I n="x" /></button></div><div className="pbody fl-p"><Test key={testing.key} flow={testing.key} trigger={testing.trigger} /></div></> : null}>
-    <div className="phd"><Badge n="flow" solo /><h1>{TITLE[view]}</h1>{d && view !== "history" && <span>{shown.length}</span>}</div>
+    <div className="phd"><Badge n="flow" /><h1>{TITLE[view]}</h1>{d && view !== "history" && <span>{shown.length}</span>}</div>
     <div className="pbody" aria-busy={!d && !err}>
       {view !== "history" && !flow && <Compose onMade={(p, a) => { setTest(null); setMade({ p, ask: a }); }} />}
       {err && <p className="cs-err pin" role="alert">{err} <button type="button" onClick={() => void load()}>Try again</button></p>}
       {d && flow && <p className="pin pnone">That automation isn&apos;t here. <Link href="/crm/automations">See them all</Link></p>}
       {d && !flow && view === "history" && <><section aria-label="Workflow runs"><h2 className="pgh">Workflows<span>{d.runs.length || ""}</span></h2>
-        {d.runs.map(r => <Link key={r.id} className="prow is-move" href={`/crm/automations?flow=${r.flow}&run=${r.id}`}><Th name={r.name} /><b>{r.name}</b><Pill k={runTone(r)}>{runWord(r)}</Pill><span className="t">{d.flows.find(f => f.key === r.flow)?.name ?? "Put away"}: {r.outcome}</span><time>{ago(r.at)}</time></Link>)}
+        {d.runs.map(r => <Link key={r.id} className="prow is-move" href={`/crm/automations?flow=${r.flow}&run=${r.id}`}><Th /><b>{r.name}</b><Pill k={runTone(r)}>{runWord(r)}</Pill><span className="t">{d.flows.find(f => f.key === r.flow)?.name ?? "Put away"}: {r.outcome}</span><time>{ago(r.at)}</time></Link>)}
         {!d.runs.length && <p className="pin pnone">No runs yet.</p>}</section><Jobs /></>}
       {d && !flow && view !== "history" && shown.length > 0 && <div className="lg" role="table" aria-label="Automations">
         <div className="lg-r is-h" role="row">{["Workflow", "Trigger", "30d runs", "Mode", "Actions"].map(h => <span key={h} role="columnheader">{h}</span>)}</div>

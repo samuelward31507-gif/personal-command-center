@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useMemo, useState } from "react";
+import { Th } from "../../pro";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import "../flow.css";
@@ -11,7 +12,6 @@ type Rec = { contact: Record<string, string | null>; activities: Act[]; research
 type Tab = "overview" | "activity" | "emails" | "calls" | "notes" | "research";
 const OUT: Record<string, string> = { no_answer: "No answer", voicemail: "Voicemail", gatekeeper: "Gatekeeper", wrong_number: "Wrong number", connected: "Talked", callback_requested: "Call back", interested: "Interested", meeting_booked: "Audit booked", send_info: "Send info", not_interested: "Not interested", not_a_fit: "Not a fit", do_not_contact: "Do not contact" };
 const when = (iso: string) => new Date(iso).toLocaleString("en-US", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
-const initials = (s: string) => s.replace(/[^A-Za-z0-9 ]/g, "").split(" ").filter(Boolean).slice(0, 2).map(w => w[0]).join("").toUpperCase();
 const isCall = (a: Act) => a.action === "outbound_call" && a.outcome !== "initiated";
 const isEmail = (a: Act) => /^Email (sent|reply|bounced)/.test(a.notes ?? "");
 const firstLine = (s: string | null) => (s ?? "").split("\n")[0];
@@ -39,7 +39,7 @@ export default function CompanyRecord() {
     </header>
     <div className="rc-body">
       <main className="rc-main">
-        <div className="rc-hero"><i>{initials(name)}</i><div><h1>{name}</h1><p>{[c.niche, c.location, person && person !== name ? person : ""].filter(Boolean).join(" · ")}</p></div></div>
+        <div className="rc-hero"><Th size={44} /><div><h1>{name}</h1><p>{[c.niche, c.location, person && person !== name ? person : ""].filter(Boolean).join(" · ")}</p></div></div>
         <div className="co-tabs rc-tabs" role="tablist">{tabs.map(([k, l, n]) => <button key={k} type="button" role="tab" aria-selected={tab === k} onClick={() => setTab(k)}>{l}{n ? <em>{n}</em> : null}</button>)}</div>
         <div className="rc-pane">
           {tab === "overview" && <>

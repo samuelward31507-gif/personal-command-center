@@ -21,7 +21,7 @@ export function Test({ flow, trigger }: { flow: FlowKey; trigger: Trigger }) {
         <button type="button" className="fl-tip" aria-label="About this test" aria-describedby="fl-tip"><I n="info" /></button><span id="fl-tip" role="tooltip">Shows what Auto would do. {t.calls ? `${plain(t.calls, "AI read")} at Claude Sonnet 5.5 list price.` : "No AI needed."}</span></p>
       <dl className="ps">{stats.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
       {t.samples.length === 0 && <p className="fl-n">{trigger === "went_live" || trigger === "change_request" || trigger === "payment_failed" ? "No client has done this yet." : `No matches in your last ${t.looked} leads.`}</p>}
-      {t.samples.map((s, i) => <section key={i} className="fl-x"><header><Th name={s.name} /><b>{s.name}</b>{PLACE_NAME[s.channel] && <span>{PLACE_NAME[s.channel]}</span>}<Pill k={s.verdict === "Blocked" || s.verdict === "Sends" ? "hot" : s.body ? "open" : "plain"}>{s.verdict}</Pill></header>
+      {t.samples.map((s, i) => <section key={i} className="fl-x"><header><Th /><b>{s.name}</b>{PLACE_NAME[s.channel] && <span>{PLACE_NAME[s.channel]}</span>}<Pill k={s.verdict === "Blocked" || s.verdict === "Sends" ? "hot" : s.body ? "open" : "plain"}>{s.verdict}</Pill></header>
         {s.said && <q>{s.said}</q>}{s.body && <blockquote>{s.body}</blockquote>}{s.why && s.why !== s.body && !s.why.includes(s.said || "\u0000") && <small>{s.why}</small>}
         <button type="button" className="fl-m" aria-expanded={open === i} onClick={() => setOpen(open === i ? null : i)}>{open === i ? "Hide the steps" : `${plain(s.steps.length, "step")}`}</button>{open === i && <Path steps={s.steps} />}</section>)}</>}
   </div>;

@@ -3,7 +3,7 @@
 // The scheduled jobs that were here before the workflows: when each last ran, and what it did. Shown under Run History.
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { I, Pill } from "../pro";
+import { I, Pill, Th } from "../pro";
 
 type Run = { job: string; trigger: string; status: string; finished_at: string; summary: Record<string, unknown> | null };
 type Def = { job: string; name: string; what: string; when: string; fixHref?: string };
@@ -75,7 +75,7 @@ export function Jobs() {
   if (err) return <p className="cs-err pin" role="alert">{err}</p>;
   if (!runs) return null;
   return <section aria-label="Scheduled jobs"><h2 className="pgh">Scheduled jobs<span>{rows.length || ""}</span></h2>
-    {rows.map(({ d, last, r, bad }) => { const inside = <><span className="pth is-ic"><I n="clock" /></span><b>{d.name}</b><Pill k={bad ? "hot" : last!.status === "skipped" ? "plain" : "open"}>{bad ? "Needs you" : last!.status === "skipped" ? "Paused" : "Working"}</Pill><span className="t">{bad ? r?.needs || "Its last run failed." : r?.text}</span><time>{ago(last!.finished_at).replace(" ago", "")}</time></>; return bad && d.fixHref ? <Link key={d.job} className="prow is-move" href={d.fixHref} title={d.what}>{inside}</Link> : <div key={d.job} className="prow is-move is-still" title={`${d.what} ${d.when}.`}>{inside}</div>; })}
+    {rows.map(({ d, last, r, bad }) => { const inside = <><Th icon="clock" /><b>{d.name}</b><Pill k={bad ? "hot" : last!.status === "skipped" ? "plain" : "open"}>{bad ? "Needs you" : last!.status === "skipped" ? "Paused" : "Working"}</Pill><span className="t">{bad ? r?.needs || "Its last run failed." : r?.text}</span><time>{ago(last!.finished_at).replace(" ago", "")}</time></>; return bad && d.fixHref ? <Link key={d.job} className="prow is-move" href={d.fixHref} title={d.what}>{inside}</Link> : <div key={d.job} className="prow is-move is-still" title={`${d.what} ${d.when}.`}>{inside}</div>; })}
     {!rows.length && <p className="pin pnone">No scheduled job has run in the last 2 weeks.</p>}
   </section>;
 }

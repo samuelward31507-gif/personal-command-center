@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
-import { Badge, Stage, Th } from "../pro";
+import { Badge, Stage, Th, isClient } from "../pro";
 import { CALL_MODE_GROUPS, CONVERSATIONS, OUTCOME_LABELS, ATTEMPT_LIMIT, type CallOutcome } from "@/lib/call-outcomes";
 import { buildDraft, contactFirstName, INFO_EMAIL_STYLES } from "@/lib/call-drafts";
 import { localCallInfo } from "@/lib/local-time";
@@ -593,5 +593,5 @@ function Warm() {
   const [list, setList] = useKept<WarmRow[] | null>("call.warm", null);
   useEffect(() => { void Promise.all(["needs", "waiting"].map(t => pull(`/api/bots/threads?tab=${t}${t === "needs" ? "&q=" : ""}`, "call").then(r => r.ok ? r.json() as Promise<{ threads: WarmRow[] }> : null).catch(() => null))).then(r => { const seen = new Set<string>(); setList(r.flatMap(x => x?.threads ?? []).filter(t => /^[0-9a-f-]{36}$/.test(t.k) && !t.stopped && t.said && !seen.has(t.k) && seen.add(t.k)).slice(0, 14)); }); }, []);
   if (!list) return <div className="ck-warm" aria-busy="true" />;
-  return <div className="ck-warm">{list.length ? <><h2>They wrote back<span>{list.length}</span></h2><div className="prow is-warm is-head" aria-hidden="true"><i /><span>Business</span><span>What they said</span><span>Deal</span><span className="e">When</span></div>{list.map(t => <Link key={t.k} className="prow is-warm" href={`/crm/client/${t.k}`} title={t.name}><Th name={t.name} /><b>{t.name}</b><span className="t">{t.said}</span><span className="s">{t.stage ? <Stage s={t.stage} /> : "No deal yet"}</span><time>{new Date(t.at).toLocaleDateString("en-US", { month: "short", day: "numeric" })}</time></Link>)}</> : <p className="pnone">Nobody has written back yet. They show up here as soon as they do.</p>}</div>;
+  return <div className="ck-warm">{list.length ? <><h2>They wrote back<span>{list.length}</span></h2><div className="prow is-warm is-head" aria-hidden="true"><i /><span>Business</span><span>What they said</span><span>Deal</span><span className="e">When</span></div>{list.map(t => <Link key={t.k} className="prow is-warm" href={`/crm/client/${t.k}`} title={t.name}><Th biz={isClient(t.stage)} /><b>{t.name}</b><span className="t">{t.said}</span><span className="s">{t.stage ? <Stage s={t.stage} /> : "No deal yet"}</span><time>{new Date(t.at).toLocaleDateString("en-US", { month: "short", day: "numeric" })}</time></Link>)}</> : <p className="pnone">Nobody has written back yet. They show up here as soon as they do.</p>}</div>;
 }

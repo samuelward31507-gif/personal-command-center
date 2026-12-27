@@ -19,7 +19,7 @@ html body .cx-side { --cx-w: 232px; padding: 12px 8px; background: var(--kx-fafa
 html body .cx-side.is-collapsed { --cx-w: 56px; }
 html body .cx-top { height: 40px; margin-bottom: 8px; }
 html body .cx-ws { height: 40px; padding: 0 10px; font: 600 14px/20px var(--k-ff); letter-spacing: -.01em; }
-html body .cx-ws-mark, html body .cx-avatar { display: none; }
+html body .cx-ws-mark { display: none; }
 html body .cx-side.is-collapsed .cx-ws-mark { display: grid; background: transparent; box-shadow: none; }
 html body .cx-side.is-collapsed .cx-ws-mark:not(.is-text):not(.is-img) svg { width: 20px; height: 20px; }
 html body .cx-side.is-collapsed .cx-ws-mark:not(.is-text):not(.is-img) svg * { fill: var(--kx-1c1d1f) !important; stroke: none; }
@@ -116,7 +116,6 @@ html body .u-page table.u-table :is(th, td):last-child, html body .td-tbl :is(th
 /* Prospects: one line per row like Attio's Companies. Business first, the contact after it in grey, an 18px logo. */
 html body .ct-page table.u-table td { height: 36px; }
 html body .ct-page .ct-who-row { gap: 8px; }
-html body .ct-page .ct-who-row :is(.lg-logo, .lg-mono) { width: 18px !important; height: 18px !important; border-radius: 5px; font-size: 8px !important; }
 html body .ct-page .ct-who { flex-direction: row; align-items: baseline; gap: 8px; }
 html body .ct-page .ct-who span { font-size: 13px; line-height: 20px; color: var(--k-g3); }
 html body .u-page table.u-table td:first-child, html body .u-page table.u-table td.is-strong { font-weight: 500; }
@@ -181,7 +180,6 @@ html body .pt-nudge.is-warn svg { stroke: var(--kx-b3461c); }
 html body .pt-draft.is-active { background: var(--kx-f4f5f6); }
 
 /* Monograms and avatars: one quiet tile instead of six gradients. Real logos stay. */
-html body .lg-mono, html body .pt-av { background: var(--kx-eeeff1) !important; color: var(--kx-1c1d1f); box-shadow: none; }
 
 /* ---------- Empty states, flashes, dialogs, popovers ---------- */
 html body .u-page .u-void { justify-items: center; max-width: 360px; margin: 96px auto 0 !important; padding: 0; text-align: center; background: transparent; box-shadow: none; }

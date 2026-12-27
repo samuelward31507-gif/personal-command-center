@@ -52,7 +52,7 @@
 .task-empty { text-align: center; padding: 48px 22px; color: var(--k-g2); }
 .task-empty h2 { font: 600 15px/20px var(--k-ff); color: var(--k-ink); margin: 10px 0 4px; }
 .task-empty p { max-width: 440px; margin: 0 auto 16px; font-size: 14px; line-height: 1.5; }
-.task-empty-mark { width: 36px; height: 36px; display: grid; place-items: center; margin: 0 auto; border-radius: 10px; background: var(--kx-f3f4f6); color: var(--k-g2); font-size: 18px; }
+.task-empty-mark { width: 36px; height: 36px; display: grid; place-items: center; margin: 0 auto; border-radius: 50%; background: var(--kx-f3f4f6); color: var(--k-g2); font-size: 18px; }
 .task-alert { display: flex; justify-content: space-between; gap: 12px; background: var(--kx-fdecea); color: var(--kx-b42318); border-radius: 8px; padding: 10px 12px; margin-bottom: 14px; font-size: 13px; }
 .task-alert button { border: 0; background: transparent; color: inherit; text-decoration: underline; cursor: pointer; }
 .task-notice { font-size: 13px; color: var(--kx-1f7a45); margin: -8px 0 14px; }

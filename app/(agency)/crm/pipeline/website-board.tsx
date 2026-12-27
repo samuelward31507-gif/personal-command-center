@@ -7,7 +7,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { cleanLink, moveProblem } from "@/lib/mockups";
 import { Flip, gsap, still } from "../motion";
-import { Badge, Film, I, PLACE_NAME, placeIcon, Stage, Split, stageName, Th, useRows } from "../pro";
+import { Badge, Film, I, PLACE_NAME, placeIcon, Stage, Split, stageName, Th, useRows, isClient } from "../pro";
 import { Paid } from "../paid";
 import { NewDeal } from "./new-deal";
 import { openInspector } from "../shell-data";
@@ -86,7 +86,7 @@ export function WebsiteBoard({ onAutomations, view = "" }: { onAutomations: () =
         {c.items.map(m => <button key={m.id} type="button" data-row className="wb-card" data-flip-id={m.id} aria-current={open === m.id} onPointerDown={e => grab(e, m)} onPointerEnter={() => { if (m.contact_id) router.prefetch(`/crm/client/${m.contact_id}`); }} onClick={() => { if (m.contact_id) router.push(`/crm/client/${m.contact_id}`); else setOpen(m.id); }}>{m.mockup_cover && <Film cover={m.mockup_cover} video={m.mockup_video} id={m.contact_id} />}<span><b>{nameOf(m)}</b><em>{price(m) ? usd(price(m)) : ""}</em></span><small>{m.origin && <i title={`From ${PLACE_NAME[m.origin] ?? "a message"}`}><I n={placeIcon(m.origin)} /></i>}<span>{nextOf(m)}</span><em>{age(m.stage_changed_at)}</em></small></button>)}
       </section>)}</div>
         : <div className="ptab"><div className="prow is-head"><i /><span>Client</span><span>Stage</span><span>Next</span><span className="e">Price</span><span>Came from</span><span className="e">In this stage</span></div>
-          {(only ? mw.mockups.filter(only.keep) : [...cols].reverse().flatMap(c => c.items)).map(m => <button key={m.id} type="button" data-row className="prow" aria-current={open === m.id} onClick={() => setOpen(m.id)}><Th name={nameOf(m)} cover={m.mockup_cover} /><b>{nameOf(m)}</b><span className="s"><Stage s={m.stage}>{stageOf(m)}</Stage></span><span>{nextOf(m)}</span><span className="e">{price(m) ? usd(price(m)) : ""}</span><span>{from(m)}</span><span className="e">{age(m.stage_changed_at)}</span></button>)}</div>)}
+          {(only ? mw.mockups.filter(only.keep) : [...cols].reverse().flatMap(c => c.items)).map(m => <button key={m.id} type="button" data-row className="prow" aria-current={open === m.id} onClick={() => setOpen(m.id)}><Th biz={isClient(m.stage)} /><b>{nameOf(m)}</b><span className="s"><Stage s={m.stage}>{stageOf(m)}</Stage></span><span>{nextOf(m)}</span><span className="e">{price(m) ? usd(price(m)) : ""}</span><span>{from(m)}</span><span className="e">{age(m.stage_changed_at)}</span></button>)}</div>)}
     </div>
     {adding && <NewDeal onClose={() => setAdding(false)} onSave={async f => { const ok = await mw.post({ action: "add_lead", ...f }); if (ok) setAdding(false); return ok; }} />}
     {won && <Paid {...won} onDone={() => setWon(null)} />}

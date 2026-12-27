@@ -1,6 +1,7 @@
 "use client";
 
 import { I } from "../../ui/icon-set";
+import { Th } from "../pro";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { channels, goals, outcomes, type Channel } from "@/lib/outreach-desk";
@@ -150,7 +151,7 @@ export default function OutreachDesk() {
   },[id,retry]);
   return <main className="od-shell"><header className="od-head"><div><h1>Write a personal message</h1><p>Prepare your next conversation from the contact’s history.</p></div><Link href="/crm/outbound">Outreach channels<I n="go" side="r" /></Link></header>
     <div className="od-work"><aside><label htmlFor="od-search">Contacts</label><input id="od-search" value={query} onChange={e=>{setLoading(true);setListError("");setQuery(e.target.value);}} placeholder="Search names or companies" />
-      {loading ? <p role="status">Loading contacts…</p> : listError ? <p role="alert">{listError} <button onClick={()=>setRetry(x=>x+1)}>Retry</button></p> : !contacts.length ? <p>No matches. <Link href="/crm?new=1">Add a contact</Link></p> : contacts.map(c=><button type="button" aria-pressed={id===c.id} key={c.id} className="od-person" onClick={()=>{if(c.id!==id && (!dirty || window.confirm("Leave this unsaved draft?"))){setError("");setDirty(false);setId(c.id);}}}><span className="od-avatar" aria-hidden="true">{label(c).slice(0,1).toUpperCase()}</span><span><b>{label(c)}</b><small>{c.company || c.status}</small></span></button>)}</aside>
+      {loading ? <p role="status">Loading contacts…</p> : listError ? <p role="alert">{listError} <button onClick={()=>setRetry(x=>x+1)}>Retry</button></p> : !contacts.length ? <p>No matches. <Link href="/crm?new=1">Add a contact</Link></p> : contacts.map(c=><button type="button" aria-pressed={id===c.id} key={c.id} className="od-person" onClick={()=>{if(c.id!==id && (!dirty || window.confirm("Leave this unsaved draft?"))){setError("");setDirty(false);setId(c.id);}}}><Th size={28} /><span><b>{label(c)}</b><small>{c.company || c.status}</small></span></button>)}</aside>
       {error ? <div className="od-empty" role="alert">{error} <button onClick={()=>setRetry(x=>x+1)}>Retry</button></div> : record && record.id===id ? <Composer key={id} record={record} onDirty={setDirty}/> : <div className="od-empty">{id?"Opening contact…":"Select a contact to prepare outreach."}</div>}
     </div></main>;
 }

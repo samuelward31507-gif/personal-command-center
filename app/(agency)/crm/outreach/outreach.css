@@ -47,7 +47,6 @@
 .outreach-card:last-child { border-bottom: 0; }
 .outreach-card-main { min-width: 0; }
 .outreach-card-title { display: flex; align-items: center; gap: 10px; }
-.outreach-avatar { width: 32px; height: 32px; flex: 0 0 auto; border-radius: 8px; display: grid; place-items: center; background: var(--kx-f3f4f6); font-size: 12px; font-weight: 600; color: var(--k-g1); }
 .outreach-card-title h3 { font: 600 14px/20px var(--k-ff); letter-spacing: -.16px; margin: 0; overflow-wrap: anywhere; color: var(--k-ink); }
 .outreach-card-title p { font-size: 13px; color: var(--k-g2); margin: 0; }
 .outreach-status { margin-left: auto; padding: 3px 7px; border-radius: 6px; background: var(--kx-f3f4f6); color: var(--k-g1); font-size: 12px; font-weight: 500; text-transform: capitalize; white-space: nowrap; }

@@ -6,7 +6,7 @@ import Link from "next/link";
 import { useParams } from "next/navigation";
 import { keep, keptFor, peek } from "../../kept";
 import { Paid } from "../../paid";
-import { Film, I, Pill, PLACE_NAME, placeIcon, Sec, Stage, stageName, Th } from "../../pro";
+import { Film, I, Pill, PLACE_NAME, placeIcon, Sec, Stage, stageName, Th, isClient } from "../../pro";
 import { openInspector } from "../../shell-data";
 import { toast } from "../../toast";
 import { Thread, type Detail, type Lead } from "../../messages/thread";
@@ -50,7 +50,7 @@ export default function ClientPage() {
   const quiet = full && d.events.length + d.messages.length === 0;
   return <div className="pcl">
     <section className="pcl-l">
-      <div className="phd dh"><Link className="pib" href="/crm/pipeline" aria-label="Back to Deals"><I n="back" /></Link><Th name={name} /><h1>{name}</h1>
+      <div className="phd dh"><Link className="pib" href="/crm/pipeline" aria-label="Back to Deals"><I n="back" /></Link><Th biz={isClient(l?.stage)} /><h1>{name}</h1>
         {l && (l.own?.owned ? <Pill k="hot">Owned by client</Pill> : <Stage s={l.stage}>{`${zero && l.stage === "approved" ? "Signed, $0 upfront" : stageName(l.stage)}${l.stage_changed_at ? ` · ${ago(l.stage_changed_at)}` : ""}`}</Stage>)}
         {mrr > 0 && <span className="dh-m">{usd(mrr)}/mo</span>}
         <div className="dh-a">{c?.phone && <a className="pbt is-p" href={`tel:${c.phone}`}><I n="phone" />Call</a>}{url && <button type="button" className="pbt" onClick={() => copyText(url, "Site link copied")}>Copy link</button>}<Link className="pbt" href={`/crm?contact=${id}`}>Edit</Link></div></div>
@@ -75,7 +75,7 @@ export default function ClientPage() {
     </section>
     <section className="pcl-r" aria-label="Conversation">
       <div className="phd"><b>Conversation</b>{hold !== undefined && <button type="button" className="pbt r" disabled={busy} aria-pressed={!!hold} onClick={() => void (hold ? send("/api/bots/holds", { release: hold }, "Grok can message them again") : send("/api/bots/holds", { business: name }, "Grok will leave them to you"))}><I n={hold ? "people" : "bot"} />{hold ? "You're handling them" : "Grok can message them"}</button>}</div>
-      <div className="pbody">{quiet ? <NoteBox contact={c?.id ?? null} name={name} lead={l ? { id: l.id, notes: l.notes ?? "" } : null} onSaved={load} /> : <Thread detail={d} thread={{ k: id, name, needs }} cover={l?.mockup_cover} onDone={async () => { await load(); window.dispatchEvent(new Event("cinder:needs")); }} />}</div>
+      <div className="pbody">{quiet ? <NoteBox contact={c?.id ?? null} name={name} lead={l ? { id: l.id, notes: l.notes ?? "" } : null} onSaved={load} /> : <Thread detail={d} thread={{ k: id, name, needs }} onDone={async () => { await load(); window.dispatchEvent(new Event("cinder:needs")); }} />}</div>
     </section>
     {won && <Paid {...won} onDone={() => setWon(null)} />}
     {pay && l && <Payment m={{ company: name, name, website_price: l.website_price }} error={error} onClose={() => setPay(false)} save={async amount => { const ok = await send("/api/mockups", { action: "move", id: l.id, stage: "paid", sale_amount: amount }, "Saved"); if (ok) { setPay(false); setWon({ name, amount, cover: l.mockup_cover, video: l.mockup_video }); } return ok; }} />}

@@ -41,21 +41,6 @@
   gap: 15px;
   min-width: 0;
 }
-.record-identity :is(.lg-logo, .lg-mono) {
-  display: grid;
-  place-items: center;
-  flex: none;
-  border: 1px solid light-dark(#d4dbcd, #47533c);
-  border-radius: 12px;
-  background: light-dark(#e7ede2, #242427);
-  color: light-dark(#354630, #d6d6db);
-  font-family: "Cinder Inter Display", var(--k-ff);
-  font-weight: 600;
-}
-.record-identity .lg-logo img {
-  max-width: 82%;
-  max-height: 82%;
-}
 .hb-page .hb-head h1 {
   font:
     600 clamp(25px, 2.4vw, 35px)/1.12 "Cinder Inter Display",

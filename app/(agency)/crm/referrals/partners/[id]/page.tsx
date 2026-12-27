@@ -3,11 +3,12 @@
 // One referral partner: their link, payout details, every lead they referred with its stage, and the commissions
 // owed and paid, with totals. ?demo=1 shows labelled demo data and saves nothing.
 import { Fragment, Suspense, useState } from "react";
+import { isClient, Th } from "../../../pro";
 import Link from "next/link";
 import { useParams, useSearchParams } from "next/navigation";
 import { TERMS, commissionTotals, methodLabel } from "@/lib/referrals";
 import type { DemoCommission, DemoLead, DemoPartner } from "@/lib/referrals-demo";
-import { CopyLink, DemoNote, FlashLine, Header, MarkPaid, StageTag, StatusPill, initials, money, shortDate, todayLocal, tone, useLive } from "../../parts";
+import { CopyLink, DemoNote, FlashLine, Header, MarkPaid, StageTag, StatusPill, money, shortDate, todayLocal, useLive } from "../../parts";
 import "../../../flow/flow.css";
 import "../../../pipeline/attio-board.css";
 import "../../referrals.css";
@@ -39,7 +40,7 @@ function PartnerView() {
     {p && <>
       <nav className="rf-crumb" aria-label="Breadcrumb"><Link href={back}>Partners</Link><span aria-hidden="true">/</span><b>{p.name}</b></nav>
       <section className="rf-profile">
-        <span className="ab-av rf-av-lg" data-t={tone(p.name)}>{initials(p.name)}</span>
+        <Th size={44} />
         <div className="rf-profile-main">
           <h1>{p.name}</h1>
           <p>{[p.email, p.phone].filter(Boolean).join(" · ") || "No contact details yet"}{p.client_lead_id ? " · Referred client (second level)" : ""}</p>
@@ -66,7 +67,7 @@ function PartnerView() {
           : <div className="rf-tw"><table className="rf-table">
             <thead><tr><th>Business</th><th>Stage</th><th>Credited by</th><th>Booked</th><th className="is-num">Owed</th><th className="is-num">Paid</th></tr></thead>
             <tbody>{leads.map(l => { const lk = ks.filter(k => k.lead_id === l.id), lt = commissionTotals(lk); return <tr key={l.id}>
-              <td data-l="Business"><span className="rf-who"><span className="ab-av" data-t={tone(l.company || l.name)}>{initials(l.company || l.name)}</span><span><b>{l.company || l.name}</b><small>{l.company ? l.name : ""}</small></span></span></td>
+              <td data-l="Business"><span className="rf-who"><Th biz={isClient(l.stage)} /><span><b>{l.company || l.name}</b><small>{l.company ? l.name : ""}</small></span></span></td>
               <td data-l="Stage"><StageTag stage={l.stage} />{l.stage === "lost" && l.lost_reason && <small className="rf-muted rf-why">{l.lost_reason}</small>}</td>
               <td data-l="Credited by">{l.partner_id !== p.id ? <span title="Their referred client referred this business">Second level{l.partner_name ? ` · via ${l.partner_name}` : ""}</span> : l.claim_source === "named" ? "Named by client" : "Their link"}</td>
               <td data-l="Booked">{shortDate(l.booked_at)}</td>

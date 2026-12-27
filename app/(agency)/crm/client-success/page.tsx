@@ -43,7 +43,7 @@ function Narrowed({ view }: { view: ClientView }) {
   return <div className="pg0"><div className="phd"><h1>{title}</h1><span>{list?.length || ""}</span><Link className="pbt r" href="/crm/client-success">Client Success</Link></div><div className="pbody" aria-busy={!list && !err}>
     {err && <p className="cs-err pin" role="alert">{err} <button type="button" onClick={() => void load()}>Try again</button></p>}
     {list?.length === 0 && <p className="pin pnone">{none}</p>}
-    {list?.map(c => <button key={c.leadId} type="button" className="prow is-move" onClick={() => openInspector({ contact: c.contactId, lead: c.leadId, name: c.name })}><Th name={c.name} cover={c.cover} /><b>{c.name}</b><Stage s={c.stage}>{c.card && c.stage === "approved" ? "Signed" : stageName(c.stage)}</Stage><span className="t">{c.why}</span><time /></button>)}
+    {list?.map(c => <button key={c.leadId} type="button" className="prow is-move" onClick={() => openInspector({ contact: c.contactId, lead: c.leadId, name: c.name })}><Th biz /><b>{c.name}</b><Stage s={c.stage}>{c.card && c.stage === "approved" ? "Signed" : stageName(c.stage)}</Stage><span className="t">{c.why}</span><time /></button>)}
   </div></div>;
 }
 function AllClients() {

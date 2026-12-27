@@ -18,7 +18,7 @@ html body .ob-cols { display: grid; grid-template-columns: repeat(3, minmax(0, 1
 html body .ob-col { display: flex; flex-direction: column; min-height: 420px; border: 1px solid var(--kx-eeeff1); border-radius: 12px; background: light-dark(var(--kx-ffffff), #000); overflow: hidden; }
 html body .ob-ch { padding: 16px 18px 14px; border-bottom: 1px solid var(--kx-eeeff1); }
 html body .ob-ct { display: flex; align-items: center; gap: 10px; font: 600 15px/20px var(--k-ff); color: var(--kx-1c1d1f); }
-html body .ob-ct .ci { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 8px; background: var(--kx-f4f5f6); color: var(--kx-1c1d1f); }
+html body .ob-ct .ci { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; border: 1px solid rgb(255 255 255 / .08); background: rgb(255 255 255 / .06); color: var(--kx-1c1d1f); }
 html body .ob-md { margin-left: auto; padding: 4px 9px; border-radius: 999px; background: var(--kx-f4f5f6); font: 500 12px/16px var(--k-ff); color: var(--kx-5d6674); }
 html body .ob-md.auto { background: var(--kx-ecf6ef); color: var(--kx-15803d); }
 html body .ob-cs { display: flex; gap: 22px; margin-top: 14px; }

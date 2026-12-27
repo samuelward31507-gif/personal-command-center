@@ -9,13 +9,13 @@ import { matches } from "@/lib/crm-ux";
 import { deployNow } from "./crm/automations/kit";
 import { refreshShell } from "./crm/shell-data";
 import { keepLeads, keptLeads } from "./crm/kept";
-import { I, placeIcon, stageName, Th } from "./crm/pro";
+import { I, isClient, placeIcon, stageName, Th } from "./crm/pro";
 import { toast } from "./crm/toast";
 import type { Mockup } from "./crm/pipeline/mockup-cards";
 
 type Mode = "log" | "deploy";
 type Group = "How did it go?" | "Blueprints" | "Workflows" | "People" | "Do it now" | "Ask" | "Deals" | "Do" | "Go to";
-type Item = { id: string; label: string; hint: string; href: string; group: Group; keywords?: string; cover?: string; origin?: string | null; run?: "job" | "ask" | "tag" | "mode" | "log" | "deploy"; mode?: Mode; value?: string };
+type Item = { id: string; label: string; hint: string; href: string; group: Group; keywords?: string; cover?: string; biz?: boolean; origin?: string | null; run?: "job" | "ask" | "tag" | "mode" | "log" | "deploy"; mode?: Mode; value?: string };
 
 const PAGES: Item[] = [
   ["Home", "/crm/hq", "dashboard cash money today"], ["Today", "/crm/needs-you", "my day queue"], ["Who's waiting", "/crm/run", "answer replies run"], ["Messages", "/crm/messages", "replies dms"], ["Bots", "/crm/bots", "grok replay"], ["Numbers", "/crm/numbers", "stats"], ["Call mode", "/crm/call", "dial phone"], ["Practice calls", "/crm/practice", "roleplay objections rehearse"], ["Meetings", "/crm/calendar", "calendar schedule cal.ai bookings"], ["Outreach", "/crm/outreach", "sequence calls follow-up queue"], ["Ask Cinder", "/crm/ask", "chat ai question"],
@@ -61,7 +61,7 @@ export default function CommandBar({ children, pop = false }: { children?: React
     if (m) keepLeads(m.leads);
     const by = new Map((m?.leads ?? []).filter(l => l.contact_id).map(l => [l.contact_id!, l]));
     setRecords([
-      ...(c?.contacts ?? []).slice(0, 3000).map((x): Item => { const l = by.get(x.id); return { id: "c:" + x.id, label: x.company || x.name || "Contact", hint: l ? `${stageName(l.stage)}${Number(l.website_price) ? `, ${usd(Number(l.website_price))}` : ""}` : [x.company ? x.name : "", x.phone].filter(Boolean).join(", ") || "Contact", href: l ? `/crm/client/${x.id}` : `/crm?contact=${x.id}`, group: "People", keywords: [x.name, x.email, x.phone].filter(Boolean).join(" "), cover: l?.mockup_cover, origin: l?.origin }; }).sort((a, b) => Number(!!b.cover) - Number(!!a.cover)),
+      ...(c?.contacts ?? []).slice(0, 3000).map((x): Item => { const l = by.get(x.id); return { id: "c:" + x.id, label: x.company || x.name || "Contact", hint: l ? `${stageName(l.stage)}${Number(l.website_price) ? `, ${usd(Number(l.website_price))}` : ""}` : [x.company ? x.name : "", x.phone].filter(Boolean).join(", ") || "Contact", href: l ? `/crm/client/${x.id}` : `/crm?contact=${x.id}`, group: "People", keywords: [x.name, x.email, x.phone].filter(Boolean).join(" "), cover: l?.mockup_cover, biz: isClient(l?.stage), origin: l?.origin }; }).sort((a, b) => Number(!!b.cover) - Number(!!a.cover)),
       ...(d?.deals ?? []).slice(0, 1000).map((x): Item => ({ id: "d:" + x.id, label: x.title || x.company || "Deal", hint: String(x.stage ?? "").replace(/_/g, " "), href: `/crm/deals/${x.id}`, group: "Deals", keywords: [x.company, x.contactName].filter(Boolean).join(" ") })),
     ]);
   }, [records]);
@@ -146,12 +146,12 @@ export default function CommandBar({ children, pop = false }: { children?: React
       {at && records !== null && !results.length && <div className="cb-empty">Nobody by that name</div>}
       {results.map((it, i) => { const head = it.group !== lastGroup ? (lastGroup = it.group) : ""; return <div key={it.id}>{head && <div className="cb-group">{head}</div>}
         <button type="button" id={"cb-" + it.id} role="option" aria-selected={i === sel} disabled={busy} className={"cb-item" + (i === sel ? " is-sel" : "")} onMouseMove={() => { if (sel !== i) setSel(i); }} onClick={() => void go(it)}>
-          {it.group === "People" && <Th name={it.label} cover={it.cover} />}<span className="cb-label">{it.label}</span>{it.run === "tag" && it.origin && <I n={placeIcon(it.origin)} />}<span className="cb-hint">{it.hint}</span><I n="next" /></button></div>; })}
+          {it.group === "People" && <Th biz={it.biz} />}<span className="cb-label">{it.label}</span>{it.run === "tag" && it.origin && <I n={placeIcon(it.origin)} />}<span className="cb-hint">{it.hint}</span><I n="next" /></button></div>; })}
     </div>}
     <div className="bar">
       <form className="bar-q" role="search" onSubmit={e => { e.preventDefault(); if (open && (t || sel || tag || mode)) void go(results[sel]); else input.current?.focus(); }}>
         {mode && <button type="button" className="cb-tag is-mode" aria-label="Leave this" onClick={() => { setMode(null); input.current?.focus(); }}><span>{mode === "log" ? "Log a call" : "Deploy"}</span><I n="x" /></button>}
-        {tag && <button type="button" className="cb-tag" aria-label={`Remove ${tag.label}`} onClick={() => { setTag(null); input.current?.focus(); }}><Th name={tag.label} cover={tag.cover} /><span>{tag.label}</span><I n="x" /></button>}
+        {tag && <button type="button" className="cb-tag" aria-label={`Remove ${tag.label}`} onClick={() => { setTag(null); input.current?.focus(); }}><Th biz={tag.biz} /><span>{tag.label}</span><I n="x" /></button>}
         <input ref={input} className="cb-input" tabIndex={pop && !open ? -1 : undefined} aria-hidden={pop && !open ? true : undefined} value={q} placeholder={mode ? tag ? mode === "log" ? "How did it go?" : "Which one?" : "Who?" : tag ? "What should Grok do?" : "Search, @ someone, or give Grok a job"} aria-label="Search, ask, or give Grok a job" autoComplete="off" enterKeyHint="go" role="combobox" aria-expanded={open} aria-controls="cb-list" aria-activedescendant={open && results[sel] ? "cb-" + results[sel].id : undefined}
           onFocus={show} onChange={e => { setQ(e.target.value); if (!open) show(); }}
           onKeyDown={e => { if (e.key === "Backspace" && (tag || mode) && !q) { e.preventDefault(); if (tag) setTag(null); else setMode(null); } else if (e.key === "ArrowDown") { e.preventDefault(); setSel(s => Math.min(results.length - 1, s + 1)); } else if (e.key === "ArrowUp") { e.preventDefault(); setSel(s => Math.max(0, s - 1)); } else if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); close(); } }} />

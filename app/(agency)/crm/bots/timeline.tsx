@@ -4,7 +4,7 @@
 import { useKept } from "../kept";
 import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
-import { I } from "../pro";
+import { I, Th } from "../pro";
 import type { Day } from "./page";
 
 type Mark = { kind: string; channel: string; business: string; k: string; body: string; at: string; min: number };
@@ -61,6 +61,6 @@ export function Timeline({ days }: { days: Day[] }) {
       <div className="ptl-axis" aria-hidden="true"><div>{hours.map(h => <span key={h} style={{ left: `${X(h * 60)}%` }}>{hour(h)}</span>)}</div></div>
       <div className="ptl-over" aria-hidden="true">{play && <s className="is-play" />}{live && d && !play && <s style={{ left: `${X(now)}%` }} />}{at && <q style={{ left: `${at.x}%` }} />}</div>
     </div>
-    {view.runs.length > 0 && <div className="ptl-log">{view.runs.map((r, i) => ({ r, i })).reverse().map(({ r, i }) => <button key={i} id={"run-" + i} type="button" className={"prow is-log" + (r.status === "failed" ? " is-bad" : "") + (open === i ? " is-open" : "")} aria-expanded={open === i} onClick={() => setOpen(open === i ? null : i)}><span className="pth is-ic"><I n={r.status === "failed" ? "warn" : "ok"} /></span><b>{tidy(r.title)}</b><span>{r.bot}</span><span className="t">{r.note}</span><time>{clock(r.min)}</time></button>)}</div>}
+    {view.runs.length > 0 && <div className="ptl-log">{view.runs.map((r, i) => ({ r, i })).reverse().map(({ r, i }) => <button key={i} id={"run-" + i} type="button" className={"prow is-log" + (r.status === "failed" ? " is-bad" : "") + (open === i ? " is-open" : "")} aria-expanded={open === i} onClick={() => setOpen(open === i ? null : i)}><Th icon={r.status === "failed" ? "warn" : "ok"} /><b>{tidy(r.title)}</b><span>{r.bot}</span><span className="t">{r.note}</span><time>{clock(r.min)}</time></button>)}</div>}
   </section>;
 }

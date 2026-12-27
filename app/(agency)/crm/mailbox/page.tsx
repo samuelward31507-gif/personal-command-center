@@ -1,5 +1,6 @@
 "use client";
 import { I } from "../../ui/icon-set";
+import { Th } from "../pro";
 import Link from "next/link";
 import { useState, useEffect, useRef } from "react";
 import "./mailbox.css";
@@ -250,9 +251,7 @@ export default function DraftInbox() {
                   }
                 }}
               >
-                <i data-tone={r.company.charCodeAt(0) % 5}>
-                  {(r.company || r.email).slice(0, 1).toUpperCase()}
-                </i>
+                <Th />
                 <span>
                   <strong>{r.company || r.email}</strong>
                   <em className={"mb-stage " + r.step}>{labels[r.step]}</em>

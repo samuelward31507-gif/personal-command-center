@@ -10,7 +10,7 @@ import { lasted } from "@/lib/mockup-views";
 import { openerFor } from "@/lib/openers";
 import { FIELDS, type Field } from "@/lib/call-sync";
 import { CallSync } from "./call-sync";
-import { Th, I, PLACE_NAME, Stage, stageName } from "./pro";
+import { Th, I, PLACE_NAME, Stage, stageName, Shot } from "./pro";
 import { Owning } from "./owning";
 import type { Who } from "./shell-data";
 
@@ -72,7 +72,7 @@ function Activity({ d }: { d: Inspect }) {
 }
 /** The homepage closest to their kind of business. It says what each one is, so a concept is never passed off as a client. */
 function Closest({ p }: { p: NonNullable<Inspect["proof"]> }) {
-  return <section><h3>Closest site to show them</h3><div className="insp-x"><Th name={p.name} cover={p.cover} /><div><b>{p.name}</b><span>{p.kind === "live" ? "Client" : p.kind === "demo" ? "Demo" : "Concept"}, {p.niche.toLowerCase()}</span></div><a className="pbt" href={p.url} target="_blank" rel="noreferrer">Open</a></div></section>;
+  return <section><h3>Closest site to show them</h3><div className="insp-x">{p.cover ? <Shot cover={p.cover} /> : <Th biz />}<div><b>{p.name}</b><span>{p.kind === "live" ? "Client" : p.kind === "demo" ? "Demo" : "Concept"}, {p.niche.toLowerCase()}</span></div><a className="pbt" href={p.url} target="_blank" rel="noreferrer">Open</a></div></section>;
 }
 function Flaws({ d }: { d: Inspect }) {
   return <section><h3>What&apos;s wrong with their website</h3>{d.flaws.length ? <ul className="insp-w">{d.flaws.map((f, i) => <li key={i}>{f.text}<span>{f.link ? <a href={f.link} target="_blank" rel="noreferrer">{f.from}</a> : f.from}</span></li>)}</ul>

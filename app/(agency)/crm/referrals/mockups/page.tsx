@@ -5,6 +5,7 @@
 // overdue badge. Moving a lead to Paid with the amount that cleared creates its referral commissions.
 // ?demo=1 shows labelled demo data and saves nothing.
 import { I } from "../../../ui/icon-set";
+import { isClient, Th } from "../../pro";
 import { Suspense, useEffect, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
 import Link from "next/link";
@@ -12,7 +13,7 @@ import { useSearchParams } from "next/navigation";
 import { LOST_REASONS, MOCKUP_STAGES, dueLabel, isOverdue, mockupOwed, moveProblem, stageLabel, type MockupStage } from "@/lib/mockups";
 import { TERMS, commissionBase, commissionsForPayment } from "@/lib/referrals";
 import type { DemoLead } from "@/lib/referrals-demo";
-import { DemoNote, FlashLine, Header, StageTag, initials, money, shortDate, todayLocal, tone, useLive } from "../parts";
+import { DemoNote, FlashLine, Header, StageTag, money, shortDate, todayLocal, useLive } from "../parts";
 import "../../flow/flow.css";
 import "../../pipeline/board.css";
 import "../../pipeline/attio-board.css";
@@ -87,7 +88,7 @@ function MockupsView() {
           const late = isOverdue(l, now);
           return <article key={l.id} className={"ab-card mk-card" + (drag === l.id ? " is-drag" : "") + (openId === l.id ? " is-open" : "")} draggable
             onDragStart={() => setDrag(l.id)} onDragEnd={() => { setDrag(null); setOver(null); }}>
-            <div className="ab-card-top"><span className="ab-av" data-t={tone(l.company || l.name)}>{initials(l.company || l.name)}</span>
+            <div className="ab-card-top"><Th biz={isClient(l.stage)} />
               <button type="button" className="ab-co mk-open" onClick={() => setOpenId(l.id)}>{l.company || l.name}</button>
             </div>
             {mockupOwed(l.stage) && <div className="mk-due-row"><span className={"ab-age" + (late ? " is-stale" : "")} title={l.mockup_due_at ? new Date(l.mockup_due_at).toLocaleString() : ""}>{late ? <><b>Overdue</b> {dueLabel(l.mockup_due_at, now).replace("Overdue by ", "· ")}</> : dueLabel(l.mockup_due_at, now)}</span></div>}
@@ -126,7 +127,7 @@ function LeadPanel({ lead, partners, dueHours, now, pendingStage, onClose, onMov
   return <Sheet onClose={onClose}>
     <aside className="mk-panel" role="dialog" aria-modal="true" aria-label={`Lead: ${lead.company || lead.name}`}>
       <header className="mk-panel-h">
-        <span className="ab-av" data-t={tone(lead.company || lead.name)}>{initials(lead.company || lead.name)}</span>
+        <Th biz={isClient(lead.stage)} />
         <div><h2>{lead.company || lead.name}</h2><p>{lead.company ? lead.name : ""}{lead.partner_name ? ` · via ${lead.partner_name}` : " · Website lead"}</p></div>
         <button type="button" className="rf-x" aria-label="Close" onClick={onClose}><I n="x" /></button>
       </header>

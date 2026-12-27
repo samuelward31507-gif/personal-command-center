@@ -2,18 +2,14 @@
 
 // Shared pieces of the CRM's look: line icons, stage rings, the small square picture, one-line rows and the panel that slides open beside them.
 import { useEffect, useRef, useState, ViewTransition, type CSSProperties, type ReactNode } from "react";
+import { Face, isClient } from "../ui/face";
 import { I } from "../ui/icon-set";
-import { CinderEmblem } from "../cinder-brand";
-import { useWorkspace } from "../use-workspace";
 import { localCover } from "./motion";
 
 export { I };
 
-/** Beside the title of each workspace: the emblem and that place's own icon, as one small plate. White-labelled workspaces get the icon alone. */
-export function Badge({ n, solo }: { n: string; solo?: boolean }) {
-  const ws = useWorkspace(), own = !!ws.logoUrl || !/^cinder\b/i.test(ws.businessName.trim());
-  return <span className="wsm" aria-hidden="true">{!own && !solo && <span><CinderEmblem size={16} /></span>}<span><I n={n} on /></span></span>;
-}
+/** Beside the title of each workspace: that place's own icon in a circle. The emblem stays in the sidebar. */
+export const Badge = ({ n }: { n: string }) => <span className="wsm" aria-hidden="true"><I n={n} on /></span>;
 
 /** A section of a record: a small header, a rule above it, no box. */
 export const Sec = ({ title, say, act, children, label }: { title: string; say?: ReactNode; act?: ReactNode; children?: ReactNode; label?: string }) => <section className="ds" aria-label={label ?? title}><header><h2 className="sh">{title}</h2>{say && <span>{say}</span>}{act && <div>{act}</div>}</header>{children}</section>;
@@ -44,10 +40,10 @@ export function Film({ cover, video, alt = "", play = false, id }: { cover: stri
   // With an id, the same site on the next page is the same object: it moves there instead of being swapped.
   return id ? <ViewTransition name={`site-${id}`} share="site" default="none">{film}</ViewTransition> : film;
 }
-/** Two letters for a business: the first of its first two real words. */
-const letters = (name: string) => { const w = name.replace(/^(the|a)\s+/i, "").split(/[^\p{L}\p{N}]+/u).filter(Boolean); return [w[0]?.[0] ?? "?", w[1]?.[0] ?? ""].map(x => x.toUpperCase()); };
-/** A client's mockup as a small square, or their initials. You are "S", in the same grey as everyone else. */
-export const Th = ({ name, cover, me }: { name: string; cover?: string | null; me?: boolean }) => <span className={"pth" + (me ? " is-me" : "")} aria-hidden="true" style={cover ? { backgroundImage: `url("${localCover(cover)}")` } as CSSProperties : undefined}>{cover ? null : me ? <i>{letters(name)[0]}</i> : letters(name).map((x, i) => x && <i key={i}>{x}</i>)}</span>;
+/** The round mark beside a name. See ui/face.tsx for who gets which. */
+export { Face as Th, isClient };
+/** A real picture of a site, for the few places that show one. */
+export const Shot = ({ cover }: { cover: string }) => <span className="psite" aria-hidden="true" style={{ backgroundImage: `url("${localCover(cover)}")` }} />;
 
 const still = () => typeof window === "undefined" || window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 export const EASE = "cubic-bezier(.22,1,.36,1)";

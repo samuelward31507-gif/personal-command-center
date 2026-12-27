@@ -4,12 +4,13 @@
 // Commissions are created when a referred lead's payment clears (Mockups → Paid, or a later installment).
 // ?demo=1 shows made-up demo data, clearly labelled, for previews and screenshots. It never touches the database.
 import { I } from "../../ui/icon-set";
+import { Th } from "../pro";
 import { Fragment, Suspense, useMemo, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { PAYOUT_HINT, PAYOUT_LABEL, PAYOUT_METHODS, TERMS, commissionTotals, makeCode, methodLabel, partnerLinkShort, type PayoutMethod } from "@/lib/referrals";
 import type { DemoCommission, DemoLead, DemoPartner } from "@/lib/referrals-demo";
-import { CopyLink, DemoNote, FlashLine, Header, MarkPaid, StatusPill, initials, money, shortDate, todayLocal, tone, useLive } from "./parts";
+import { CopyLink, DemoNote, FlashLine, Header, MarkPaid, StatusPill, money, shortDate, todayLocal, useLive } from "./parts";
 import "../flow/flow.css";
 import "../pipeline/attio-board.css";
 import "./referrals.css";
@@ -91,7 +92,7 @@ function ReferralsView() {
             const ks = commissions.filter(k => k.partner_id === p.id), t = commissionTotals(ks);
             const href = `/crm/referrals/partners/${p.id}${demo ? "?demo=1" : ""}`;
             return <tr key={p.id}>
-              <td data-l="Partner"><Link href={href} className="rf-who"><span className="ab-av" data-t={tone(p.name)}>{initials(p.name)}</span><span><b>{p.name}</b><small>{p.client_lead_id ? "Referred client · second level" : p.email || "Partner"}</small></span></Link></td>
+              <td data-l="Partner"><Link href={href} className="rf-who"><Th /><span><b>{p.name}</b><small>{p.client_lead_id ? "Referred client · second level" : p.email || "Partner"}</small></span></Link></td>
               <td data-l="Link"><CopyLink code={p.code} onCopied={() => setFlash({ ok: true, text: "Link copied." })} /></td>
               <td data-l="Payout">{p.payout_method ? <span className="rf-pm"><b>{methodLabel(p.payout_method)}</b>{p.payout_handle && <small>{p.payout_handle}</small>}</span> : <span className="rf-muted">Not set</span>}</td>
               <td data-l="Leads" className="is-num">{mine.length}<small className="rf-muted"> · {mine.filter(l => ["paid", "live"].includes(l.stage)).length} paid</small></td>

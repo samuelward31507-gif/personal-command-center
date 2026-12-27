@@ -70,33 +70,6 @@
   background: light-dark(#ececfc, #19193e);
   box-shadow: inset 3px 0 #7364cc;
 }
-.mb-row i {
-  display: grid;
-  place-items: center;
-  height: 32px;
-  width: 32px;
-  flex: none;
-  border-radius: 8px;
-  background: light-dark(#e4e0fb, #1f193e);
-  color: light-dark(#59429c, #b0a2d8);
-  font: 600 14px var(--k-ff);
-}
-.mb-row i[data-tone="1"] {
-  background: light-dark(#d5eee7, #193e33);
-  color: light-dark(#29674e, #a0d9c2);
-}
-.mb-row i[data-tone="2"] {
-  background: light-dark(#ffe9cd, #3e2e19);
-  color: light-dark(#81521a, #e9c191);
-}
-.mb-row i[data-tone="3"] {
-  background: light-dark(#dbe9ff, #19273e);
-  color: light-dark(#34548c, #9eb4db);
-}
-.mb-row i[data-tone="4"] {
-  background: light-dark(#f8dfec, #3e192c);
-  color: light-dark(#893767, #d9a0c2);
-}
 .mb-row span {
   min-width: 0;
 }

@@ -1,5 +1,5 @@
 // Home's money: cash, monthly, what's coming and what's kept.
-import assert from "node:assert/strict"; import { readFileSync } from "node:fs"; import { register } from "node:module";
+import assert from "node:assert/strict"; import { readFileSync, readdirSync } from "node:fs"; import { register } from "node:module";
 register("./test-alias-hooks.mjs", import.meta.url); const M = await import("./lib/money.ts"), H = await import("./lib/home-db.ts"); let n = 0; const ok = (t, f) => { try { f(); n++; } catch (e) { e.message = `${t}: ${e.message}`; throw e; } };
 const S = (monthly, billed, k = "a") => ({ key: k, contactId: k, leadId: k, name: k, monthly, billed }), Z = (monthly, k = "z") => ({ leadId: k, contactId: k, name: k, monthly }), none = M.weigh([], []);
 // dates
@@ -22,4 +22,8 @@ ok("the axis clears the top and starts at zero", () => { for (const t of [0, 7, 
 // one source for monthly revenue, and nothing made up
 ok("monthly total is the sum of its rows", () => { assert.equal(H.monthlyOf([S(149, null), S(49.1, null), S(.2, null)]), 198.3); assert.match(readFileSync("lib/numbers-db.ts", "utf8"), /monthlyRevenue/); }); const src = readFileSync("lib/home-db.ts", "utf8"), ui = ["page.tsx", "chart.tsx", "home.css"].map(f => readFileSync("app/(agency)/crm/hq/" + f, "utf8")).join("\n");
 ok("bounced money never counts", () => assert.equal((src.match(/bounced_at IS NULL/g) ?? []).length, 2)); ok("no sample figures, emblem, Lucide or bright status colours", () => { assert.doesNotMatch(ui, /149|lucide|CinderEmblem|<Badge|free audit|phase/i); assert.doesNotMatch(ui, /green|orange|#(22c55e|16a34a|f97316|f59e0b)/i); });
+// one round mark beside every name in the CRM
+ok("every name wears the round mark, never initials in a square", () => { const all = readdirSync("app/(agency)", { recursive: true }).map(String).filter(f => /\.(tsx|css)$/.test(f) && !f.startsWith("portal")).map(f => [f, readFileSync("app/(agency)/" + f, "utf8")]);
+  for (const [f, t] of all) { assert.doesNotMatch(t, /\b(lg-mono|lg-logo|ab-av|aa-av|pt-av|od-avatar|outreach-avatar|rf-av-lg)\b|initialsOf|toneOf/, f); if (f !== "ui/face.tsx") assert.doesNotMatch(t, /className="pth["\s]/, f + " draws its own mark"); }
+  const look = readFileSync("app/(agency)/crm/craft.css", "utf8").match(/\.pth\.pth\.pth \{[^}]*\}/)[0]; assert.match(look, /border-radius: 50%/); assert.match(look, /rgb\(255 255 255 \/ \.06\)/); assert.match(look, /1px solid rgb\(255 255 255 \/ \.08\)/); });
 console.log(`home ok: ${n} checks`);
