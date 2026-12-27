@@ -34,6 +34,6 @@ const cta = (a = 'Book consultation', b) => `<div class="m-cta"><a class="btn b1
 // a page: head { eye, h1, sub, cta, pic }, then ready-made sections; toc = [[id, name], ...]
 function page(name, o) {
   const toc = o.toc.map(x => Array.isArray(x) ? x : [slug(x), x]);
-  return { main: `<main id="main" class="pgm p-${name}${o.wall ? ' w-' + o.wall : ''}"><section class="m-h" id="top"><p class="m-e">${o.eye}</p><h1>${o.h1}</h1><p class="m-sub">${o.sub}</p>${o.cta === '' ? '' : o.cta || cta()}${o.pic || ''}</section>${o.body}</main>`, toc };
+  return { main: `<main id="main" class="pgm p-${name}${o.wall ? ' w-' + o.wall : ''}"><section class="m-h" id="top">${o.eye ? `<p class="m-e">${o.eye}</p>` : ''}<h1>${o.h1}</h1><p class="m-sub">${o.sub}</p>${o.cta === '' ? '' : o.cta || cta()}${o.pic || ''}</section>${o.body}</main>`, toc };
 }
 module.exports = { CC, CK, view, PG, K, R, ROOT, CAL, T, L, Q, win, bar, frame, pic, demo, row, note, strip3, cmp, faq, cta, page, slug, strip, ic, icon, tick, arrow };
