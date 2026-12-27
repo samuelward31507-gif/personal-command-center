@@ -8,10 +8,23 @@ from pathlib import Path
 import cv2, numpy as np
 from playwright.sync_api import sync_playwright
 R = Path(__file__).resolve().parent.parent
-a = argparse.ArgumentParser(); a.add_argument('--at', default='http://localhost:8114'); a.add_argument('--only', default=''); a.add_argument('--out', default=str(R / 'site/assets/video')); a.add_argument('--wide', type=int, default=980); a.add_argument('--draft', action='store_true'); a.add_argument('--master', action='store_true'); a.add_argument('slots', nargs='*'); a = a.parse_args()
+a = argparse.ArgumentParser(); a.add_argument('--at', default='http://localhost:8114'); a.add_argument('--only', default=''); a.add_argument('--out', default=str(R / 'site/assets/video')); a.add_argument('--wide', type=int, default=980); a.add_argument('--cover', action='store_true'); a.add_argument('--draft', action='store_true'); a.add_argument('--master', action='store_true'); a.add_argument('slots', nargs='*'); a = a.parse_args()
 S = json.load(open(R / 'site/assets/video/manifest.json'))['slots']; CLOCK = (R / 'tools/film-clock.js').read_text() + (R / 'tools/film-scripts.js').read_text(); OUT = Path(a.out); OUT.mkdir(parents=True, exist_ok=True)
 FPS, HOLD, END, LO, HI = 60, 1.0, 1.7, 9.0, 14.0
 SRC, DST = (1.3, 1) if a.draft else (2.6, 2)   # drawn at, and shown at
+COVER = {  # covers that need more than a gap: the button gets the map, or the space between two messages, to itself
+    'local-search': '.v-pack{align-self:start!important}.v-map{height:300px!important}.v-ask{transform:translate(12px,252px)}', 'local-search-mobile': '.v-pack{align-self:start!important}.v-map{height:300px!important}.v-ask{transform:translateY(118px)}',
+    'reviews-ask': '.v-ph{margin-top:-62px!important}.v-ph .l{margin-top:140px!important}.v-rc{transform:translateY(152px)}', 'reviews-ask-mobile': '.v-ph .l{margin-top:104px!important}.v-rc{transform:translateY(84px)}'}
+CLEAR = """r=>{const H=__h.getBoundingClientRect(),X=H.left+H.width/2,Y=H.top+H.height/2,A=H.width*H.height,out=[];
+const near=q=>{const dx=Math.max(q.left-X,0,X-q.right),dy=Math.max(q.top-Y,0,Y-q.bottom);return q.width>1&&dx*dx+dy*dy<r*r};
+const w=document.createTreeWalker(__h,NodeFilter.SHOW_TEXT),hit=new Set();for(let n;n=w.nextNode();){if(!n.data.trim())continue;const p=n.parentElement,s=getComputedStyle(p);if(s.visibility==='hidden'||+s.opacity===0||p.closest('svg'))continue;const g=document.createRange();g.selectNodeContents(n);if([...g.getClientRects()].some(near))hit.add(p)}
+for(const v of __h.querySelectorAll('svg'))if(near(v.getBoundingClientRect())&&v.getBoundingClientRect().width<40)hit.add(v);
+const off=b=>{if(b.dataset.off)return;b.dataset.off=1;b.style.setProperty('visibility','hidden','important');for(const k of b.querySelectorAll('*'))k.style.setProperty('visibility','hidden','important');out.push((b.textContent||b.tagName).trim().slice(0,26))};
+const card=(x,s)=>parseFloat(s.borderRadius)>5&&(s.backgroundColor!=='rgba(0, 0, 0, 0)'||s.boxShadow!=='none'||s.backgroundImage!=='none');
+for(const e of hit){let b=e,big=null;for(let x=e;x&&x!==__h;x=x.parentElement){const q=x.getBoundingClientRect(),s=getComputedStyle(x),a=q.width*q.height/A,row=q.height<=Math.min(92,H.height*.27)&&/flex|grid|list-item/.test(s.display);
+if(a>.27&&!(row&&a<.3)){if(a<.42&&card(x,s))big=x;break}if(row||a<=.17&&q.height<=H.height*.34&&(card(x,s)||s.display==='block'&&x.matches('p,h2,h3,li,blockquote')))b=x;else if(card(x,s))big=x}
+const top=b.getBoundingClientRect().top;off(b);if(big)for(const k of big.children){const r=k.getBoundingClientRect();if(!k.contains(b)&&r.top>=top-2&&k.textContent.trim())off(k)}}
+return [...new Set(out)]}"""
 REAL = ('hero-tour', 'sites-reel', 'websites-hero')  # these size themselves by the window, so they get a real one
 FIND = "const b=document.querySelector(`[data-video-slot=\"${s}\"]`),h=b.dataset.host&&b.querySelector(b.dataset.host)||b;"
 X264 = ['-c:v', 'libx264', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-color_range', 'tv']
@@ -112,6 +125,9 @@ def film(b, s, page, phone):
             e = np.sqrt(((gx - ox) / ax) ** 2 + ((gy - oy) / ay) ** 2); m = np.clip((1.75 - e) / .75, 0, 1); m = cv2.resize((1 - d * (1 - m * m * (3 - 2 * m))).astype(np.float32), (vw, vh))
             soft = cv2.resize(out, (vw // 4, vh // 4), interpolation=cv2.INTER_AREA); soft = cv2.resize(cv2.convertScaleAbs(cv2.GaussianBlur(soft, (0, 0), 1.15 * DST / 2), alpha=.8), (vw, vh), interpolation=cv2.INTER_CUBIC); out = cv2.blendLinear(out, soft, m, 1 - m)
         return out
+    if a.cover:  # the still a paused film waits on: whole bubbles, lines or buttons step aside where the play button sits, so it never cuts a sentence
+        g.evaluate('([w,h])=>{__h.style.height=h+"px";__h.style.overflow="hidden"}', [q['w'], q['h']]); g.add_style_tag(content=COVER.get(name, 'i{}')); g.wait_for_timeout(200)
+        show = 338 if phone else min(780, 560 * q['w'] / q['h']); gone = g.evaluate(CLEAR, (54 if phone else 60) * q['w'] / show); src = shot('png'); cv2.imwrite(str(OUT / f'{name}-cover.webp'), frame(src, np.array(aim(None, 1, fw, fh, phone), float)) if not win else view(src, fw / 2, fh / 2, 1)[0], [cv2.IMWRITE_WEBP_QUALITY, 90]); c.close(); print(name, gone, flush=True); return
     tmp = OUT / f'.{name}.part.mp4'
     p = subprocess.Popen(['ffmpeg', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', f'{vw}x{vh}', '-framerate', str(FPS), '-i', '-', '-an', '-vf', 'scale=out_range=tv:out_color_matrix=bt709:flags=accurate_rnd+full_chroma_int+bicubic,format=yuv420p', *X264, '-preset', 'ultrafast', '-crf', '9', str(tmp)], stdin=subprocess.PIPE)
     st = np.array(aim(None, 1, fw, fh, phone), float); v = np.zeros(5); w0 = 4.6; first = frame(src, st); before = src; shots = 0; prev = None; n0 = round(HOLD * FPS)

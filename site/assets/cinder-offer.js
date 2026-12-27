@@ -49,7 +49,7 @@
   // The bar that stays in the bottom left once the popup is closed.
   var bar;
   function dock() {
-    if (bar || ses("cinder.offer.hide") || matchMedia("(min-width:1180px)").matches) return; // phones and tablets only: the desktop shell stays quiet
+    return; // the shell stays quiet everywhere: the offer lives in the popup and on the pricing pages
     style(); root.classList.add("cof-on");
     bar = document.createElement("div"); bar.className = "cof-k"; bar.setAttribute("role", "region"); bar.setAttribute("aria-label", "Year-end offer");
     bar.innerHTML = '<button type="button" class="cof-ko" aria-label="25% off ' + (ALL ? "everything we build" : "your new website") + ". " + ends() + '. Open the offer"><b>25% off</b><span>' + ends() + '</span></button><button type="button" class="cof-kx" aria-label="Hide the offer"><svg width="11" height="11" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><path d="M3 3l10 10M13 3 3 13"/></svg></button>';

@@ -45,7 +45,7 @@
       var base = DIR + name + (PHONE ? "-mobile" : ""), q = film.v ? "?v=" + film.v : "";
       v = document.createElement("video"); v.playsInline = true; v.setAttribute("playsinline", ""); v.muted = true; v.loop = true; v.preload = "none"; v.width = cut.w; v.height = cut.h; v.setAttribute("aria-label", label); v.tabIndex = -1;
       (cut.webm ? ["webm", "mp4"] : ["mp4"]).forEach(function (t) { var e = document.createElement("source"); e.src = base + "." + t + q; e.type = "video/" + t; v.appendChild(e); });
-      [].forEach.call(host.children, function (c) { c.hidden = true; c.inert = true; [].forEach.call(c.querySelectorAll("iframe"), function (f) { f.remove(); }); });
+      [].forEach.call(host.children, function (c) { if (c.matches("picture")) return; c.hidden = true; c.inert = true; [].forEach.call(c.querySelectorAll("iframe"), function (f) { f.remove(); }); });
       host.style.setProperty("--film", cut.w + "/" + cut.h); host.classList.add("has-film"); box.removeAttribute("role"); host.appendChild(v);
       new IntersectionObserver(function (e, o) { if (!e[e.length - 1].isIntersecting) return; o.disconnect(); if (cut.poster) v.poster = base + ".webp" + q; else v.preload = "metadata"; }, { rootMargin: (PHONE ? 300 : 600) + "px 0px" }).observe(box);
       v.addEventListener("error", function () { set("idle"); }, true);

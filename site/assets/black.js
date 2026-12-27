@@ -21,7 +21,7 @@
   $$(".gb,.gx", sd).forEach(function (b) { b.onclick = function () { var o = b.getAttribute("aria-expanded") !== "true"; if (o) $$(".gb,.gx", sd).forEach(function (x) { x.setAttribute("aria-expanded", "false"); }); b.setAttribute("aria-expanded", o); }; });
 
   // Ask Cinder: the pill or the shortcut opens the palette. On a phone the menu steps out of the way first.
-  var ask = $(".ask"), os = (navigator.userAgentData && navigator.userAgentData.platform) || navigator.platform || ""; if (/Win|Linux|CrOS/i.test(os)) $("kbd", ask).textContent = "Ctrl K"; if (matchMedia("(hover:none)").matches) $("kbd", ask).hidden = true;
+  var ask = $(".ask"), os = (navigator.userAgentData && navigator.userAgentData.platform) || navigator.platform || ""; if (/Win|CrOS|Chrome ?OS/i.test(os) || (/Linux/i.test(os) && !/Android/i.test(navigator.userAgent))) $("kbd", ask).textContent = "Ctrl K"; if (matchMedia("(hover:none)").matches) $("kbd", ask).hidden = true;
   function askCinder() { if (sd.classList.contains("open")) menu(false); if (window.cinderAskToggle) window.cinderAskToggle(); }
   ask.onclick = askCinder; addEventListener("keydown", function (e) { if ((e.metaKey || e.ctrlKey) && !e.altKey && !e.shiftKey && e.key.toLowerCase() === "k") { e.preventDefault(); if (!$("dialog[open]:not(.ask-d)")) askCinder(); } });
 

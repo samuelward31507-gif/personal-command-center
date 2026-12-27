@@ -279,6 +279,11 @@
   ],
   "redirects": [
     {
+      "source": "/missed-calls",
+      "destination": "/answering",
+      "permanent": false
+    },
+    {
       "source": "/updates",
       "destination": "/whats-new",
       "permanent": false
