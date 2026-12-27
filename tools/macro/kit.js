@@ -20,7 +20,7 @@ function pic(v) {
 }
 function film(slot) {
   const m = FILMS[slot]; if (!m || !m.w) throw Error('no film for ' + slot); const p = m.mobile && m.mobile.w ? m.mobile : null, q = m.v ? '?v=' + m.v : '', label = m.label || 'Example business, sample data.';
-  return frame(`<div class="win win-f" style="--ar:${m.w}/${m.h};--n:${(m.w / m.h).toFixed(4)}${p ? `;--arm:${p.w}/${p.h}` : ''}">${bar()}<div class="win-v" data-video-slot="${slot}" data-film data-video-label="${label}"><picture>${p ? `<source media="(max-width:700px)" srcset="/assets/video/${slot}-mobile.webp${q}" width="${p.w}" height="${p.h}">` : ''}<img src="/assets/video/${slot}.webp${q}" width="${m.w}" height="${m.h}" alt="${label}" fetchpriority="high"></picture></div><span class="win-l">0:${String(Math.round(m.d || 12)).padStart(2, '0')} &middot; Example business</span></div>`, 'wp-f');
+  return frame(`<div class="win win-f" style="--ar:${m.w}/${m.h};--n:${(m.w / m.h).toFixed(4)}${p ? `;--arm:${p.w}/${p.h}` : ''}">${slot === 'websites-hero' ? bar('Cinder &middot; Concept website') : bar()}<div class="win-v" data-video-slot="${slot}" data-film data-video-label="${label}"><picture>${p ? `<source media="(max-width:700px)" srcset="/assets/video/${slot}-mobile.webp${q}" width="${p.w}" height="${p.h}">` : ''}<img src="/assets/video/${slot}.webp${q}" width="${m.w}" height="${m.h}" alt="${label}" fetchpriority="high"></picture></div><span class="win-l">0:${String(Math.round(m.d || 12)).padStart(2, '0')} &middot; ${slot === 'websites-hero' ? 'Concept by Cinder' : 'Example business'}</span></div>`, 'wp-f');
 }
 const arrow = ic.arrow, slug = s => s.toLowerCase().replace(/&[a-z]+;/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 const strip = s => s.replace(/<[^>]+>/g, '');

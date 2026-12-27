@@ -81,3 +81,5 @@ body.old .lgl aside nav{display:none}
 body.old main.sb :is(.w,.cs-s,.cs-g,.cs-m,.bk,.bk-f,.lgl-g):not(.fan){background-color:transparent!important}body.old .bk-c{background:var(--win)!important}
 .m-p>p a{color:var(--z1);text-underline-offset:4px;text-decoration-color:rgb(255 255 255/.28)}
 .win-f{padding-bottom:44px}.win-l{left:14px;bottom:10px;padding:0 4px;background:none;color:var(--z2)}@media(max-width:760px){.win-f{padding-bottom:38px}.win-l{left:8px;bottom:7px}}
+.win .v-biz button{appearance:none;border:0;background:none;font-family:inherit;cursor:pointer}.win .v-biz button.now{background:#fafafa}.win .v-biz button:focus-visible{outline-offset:2px;border-radius:99px}
+@media(max-width:760px){.h-tabs .nx{right:-4px;width:38px}}
