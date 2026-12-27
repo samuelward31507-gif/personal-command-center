@@ -30,7 +30,7 @@ type Partner = { id: string; name: string; code: string };
 type Data = { ready: boolean; error?: string; dueHours: number; leads: Lead[]; partners: Partner[] };
 const BOARD: MockupStage[] = ["booked", "in_progress", "sent", "approved", "paid", "live"];
 const NONE: Record<string, string> = { booked: "New bookings land here.", in_progress: "Nothing being built.", sent: "No mockup out right now.", approved: "Drag one here when they say yes.", paid: "Drag one here when the money clears.", live: "Launched sites land here.", lost: "Nothing lost." };
-const here = (iso?: string) => { const d = iso ? Math.max(0, Math.floor((Date.now() - Date.parse(iso)) / 86400000)) : 0; return d ? `${d} ${d === 1 ? "day" : "days"} here` : "Moved today"; };
+const here = (iso?: string) => { const d = iso ? Math.max(0, Math.floor((Date.now() - Date.parse(iso)) / 86400000)) : 0; return d ? `${d} ${d === 1 ? "day" : "days"}` : "Today"; };
 type Move = { stage: MockupStage; sale_amount: string; discount: string; cleared_on: string; lost_reason: string };
 
 function MockupsView() {
