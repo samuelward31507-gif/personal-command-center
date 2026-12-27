@@ -134,7 +134,7 @@ async function buyoutLink(me: string, id: string) {
 async function recordBuyout(me: string, id: string) {
   const sql = neon(process.env.DATABASE_URL!), l = await buyoutLead(sql, me, id); if (!l) return fail("Lead not found.", 404);
   const bad = buyoutProblem(l); if (bad) return fail(bad, 409); if (!await markBoughtOut(sql, me, id)) return fail("They already own it.", 409);
-  try { await recordPayment(sql, me, id, { kind: "website", amount: BUYOUT, discount: 0, clearedAt: new Date().toISOString(), note: "Bought their website. Recorded by hand." }); }
+  try { await recordPayment(sql, me, id, { kind: "website", amount: BUYOUT, discount: 0, clearedAt: new Date().toISOString(), note: "Bought their website. Recorded by hand.", buyout: true }); }
   catch (e) { // the two have to agree, so the website goes back to how it was
     await sql`UPDATE public.website_leads SET ownership_transferred_at = NULL, owned_at = NULL, ownership_how = '', updated_at = now() WHERE id = ${id}::uuid AND owner_id = ${me} AND ownership_how = 'buyout'`;
     console.error("Buyout payment failed", e instanceof Error ? e.message.slice(0, 200) : e); return fail("That didn't save. Try again.", 500);

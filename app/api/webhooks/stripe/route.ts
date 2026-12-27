@@ -168,9 +168,9 @@ async function buyout(sql: Sql, pay: Payment, lead: Record<string, unknown>) {
     await sendAlert({ subject: `Check this: ${usd(dollars)} from ${name}`, lines: [`${name} paid ${usd(dollars)} to buy their website (${pay.ref}), but ${l?.owned ? "it was already theirs. You probably owe them a refund" : "it didn't match a signed $0 upfront deal"}. Nothing was changed.`], link: LINK(pay.leadId) });
     return ok();
   }
-  const r = await recordPayment(sql, owner, pay.leadId, { kind: "website", amount: dollars, discount: 0, clearedAt: new Date().toISOString(), note: `Bought their website, paid on Stripe (${pay.ref}).` });
+  await recordPayment(sql, owner, pay.leadId, { kind: "website", amount: dollars, discount: 0, clearedAt: new Date().toISOString(), note: `Bought their website, paid on Stripe (${pay.ref}).`, buyout: true });
   await sql`UPDATE public.stripe_events SET outcome = 'bought_out' WHERE id = ${pay.eventId}`;
-  await sendAlert({ subject: `${name} bought their website`, lines: [`${usd(dollars)} cleared, so the website is theirs under the agreement they signed.`, "Send them the site files. Their monthly keeps running until they cancel it.", ...(r.created ? [`${r.created} referral commission${r.created === 1 ? " was" : "s were"} created.`] : [])], link: LINK(pay.leadId) });
+  await sendAlert({ subject: `${name} bought their website`, lines: [`${usd(dollars)} cleared, so the website is theirs under the agreement they signed.`, "Send them the site files. Their monthly keeps running until they cancel it."], link: LINK(pay.leadId) });
   return ok();
 }
 

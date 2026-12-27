@@ -3,6 +3,7 @@
 Terms: **Referral Partner Agreement v1.2**, coded in `lib/referrals.ts` (`TERMS`).
 
 - Direct referral: 15% of the Website Fee actually received.
+- A $1,000 website buyout pays no commission, at either level.
 - Second level: when a referred client refers another business, the referring client earns 10% and the original
   partner earns 5%, but only when the second-level client signs within 12 months of the referring client signing.
   Outside that window the referring client is paid as a direct referrer (15%) and the original partner earns nothing.

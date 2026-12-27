@@ -49,14 +49,16 @@ export async function attributionForLead(sql: Sql, ownerId: string, leadId: stri
   };
 }
 
-/** Save one cleared client payment and create the commissions it earns (idempotent per payment and level). */
-export async function recordPayment(sql: Sql, ownerId: string, leadId: string, pay: { kind: PaymentKind; amount: number; discount: number; clearedAt: string; note?: string }):
+/** Save one cleared client payment and create the commissions it earns (idempotent per payment and level).
+ *  A $1,000 buyout is money in, but it never pays a partner: Sam's rule, Dec 27 2026. */
+export async function recordPayment(sql: Sql, ownerId: string, leadId: string, pay: { kind: PaymentKind; amount: number; discount: number; clearedAt: string; note?: string; buyout?: boolean }):
   Promise<{ paymentId: string | null; created: number; reason?: string }> {
   const [row] = await sql`INSERT INTO public.website_lead_payments (owner_id, lead_id, kind, amount, discount, cleared_at, note)
     SELECT ${ownerId}, id, ${pay.kind}, ${pay.amount}, ${pay.discount}, ${pay.clearedAt}::timestamptz, ${pay.note ?? ""}
     FROM public.website_leads WHERE id = ${leadId}::uuid AND owner_id = ${ownerId} RETURNING id`;
   if (!row) return { paymentId: null, created: 0, reason: "Lead not found." };
   const paymentId = String(row.id);
+  if (pay.buyout) return { paymentId, created: 0, reason: "A buyout doesn't pay a referral commission." };
   const a = await attributionForLead(sql, ownerId, leadId);
   if (!a) return { paymentId, created: 0, reason: "No partner claims this lead." };
   const lines = commissionsForPayment({ id: paymentId, kind: pay.kind, amount: pay.amount, discount: pay.discount, clearedAt: pay.clearedAt }, a);
