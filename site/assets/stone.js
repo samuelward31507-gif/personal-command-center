@@ -1,7 +1,7 @@
 /* The homepage window (six views, the reader switches them), "On this page", the answers search, the calculator and the example picker. */
 (function () {
   var $ = function (q, r) { return (r || document).querySelector(q); }, $$ = function (q, r) { return [].slice.call((r || document).querySelectorAll(q)); };
-  var bar = $(".h-tabs");
+  var bar = $(".h-tabs"), sc = $(".h-sc");
   if (bar) {
     var T = $$("[role=tab]", bar), P = $$(".hv"), C = $$(".wp-h .ti"), at = 0, small = matchMedia("(max-width:760px)").matches;
     var paint = function () { C.forEach(function (c) { c.style.setProperty("--tw", "url(/backdrops/wave-" + c.dataset.w + (small ? "-phone" : "") + ".webp)"); }); };
@@ -9,8 +9,10 @@
     var go = function (i, focus) {
       at = (i + T.length) % T.length; T.forEach(function (t, k) { t.setAttribute("aria-selected", k === at); t.tabIndex = k === at ? 0 : -1; });
       P.forEach(function (p, k) { p.classList.toggle("on", k === at); p.inert = k !== at; }); C.forEach(function (c, k) { c.classList.toggle("on", k === at); });
-      var t = T[at]; bar.scrollTo({ left: t.offsetLeft - (bar.clientWidth - t.offsetWidth) / 2, behavior: "smooth" }); if (focus) t.focus({ preventScroll: true });
+      var t = T[at]; sc.scrollTo({ left: t.offsetLeft - (sc.clientWidth - t.offsetWidth) / 2, behavior: "smooth" }); if (focus) t.focus({ preventScroll: true });
     };
+    // the row of tabs fades out where it runs under the arrow, and on the left once it has moved
+    var edge = function () { sc.classList.toggle("l", sc.scrollLeft > 4); sc.classList.toggle("r", sc.scrollLeft < sc.scrollWidth - sc.clientWidth - 4); }; sc.addEventListener("scroll", edge, { passive: true }); addEventListener("resize", edge); edge();
     T.forEach(function (t, i) { t.onclick = function () { go(i); }; }); $(".nx", bar).onclick = function () { go(at + 1); };
     bar.addEventListener("keydown", function (e) { var d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (!d || !e.target.matches("[role=tab]")) return; e.preventDefault(); go(at + d, true); });
   }

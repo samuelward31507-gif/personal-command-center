@@ -13,7 +13,7 @@ const MENU = [[null, [['/', 'Home', 'home'], ['/day', 'One day with it', 'day']]
 const PARENT = {}; require('../black-pages/pillars.js').P.forEach((p, i) => p.items.forEach(x => { PARENT[x[0]] = ['/online-presence', '/marketing', '/sales', '/operations'][i]; })); PARENT['/everything'] = '';
 const mk = '<img class="mk" src="/assets/cinder-logo.svg?v=2" alt="" width="20" height="20"><span>Cinder Revenue</span>';
 /* links with a real address only. LinkedIn joins this list when Sam sends the address. */
-const LINKS = [['https://www.instagram.com/sam.cinderrevenue/', 'Instagram', 'ig'], ['https://x.com/Therenpaid', 'X', 'x'], [MAIL, 'Email', 'mail']];
+const LINKS = [['https://www.instagram.com/sam.cinderrevenue/', 'Instagram', 'ig'], [MAIL, 'Email', 'mail']];
 const quick = `<a href="${CAL}" data-cta>Free 15-minute consultation</a><a href="/app">Client sign in</a><a href="${MAIL}">Email Sam</a>`;
 function shell(url, toc) {
   const at = url === '' ? '/' : url, own = MENU.some(g => g[1].some(x => x[0] === at)), up = own ? '' : PARENT[at] || (at.startsWith('/sites/') ? '/sites' : '');
@@ -21,8 +21,8 @@ function shell(url, toc) {
   const nav = MENU.map(g => `${g[0] ? `<p>${g[0]}</p>` : ''}<ul${g[0] ? ` aria-label="${g[0]}"` : ''}>${g[1].map(a).join('')}</ul>`).join('');
   const mid = toc && toc.length > 1 ? `<div class="rl-t"><p>On this page</p><nav aria-label="On this page">${toc.map(t => `<a href="#${t[0]}">${t[1]}</a>`).join('')}</nav></div>` : `<div class="rl-q"><p>Quick links</p><nav aria-label="Quick links">${quick}</nav></div><div class="rl-l"><p>Links</p><nav aria-label="Links">${LINKS.map(l => `<a href="${l[0]}" aria-label="${l[1]}" title="${l[1]}"${/^http/.test(l[0]) ? ' target="_blank" rel="noopener"' : ''}>${s(I[l[2]])}</a>`).join('')}</nav></div>`;
   return `<a class="skip" href="#main">Skip to content</a><header class="bkt"><button type="button" class="bkt-m" aria-label="Open menu" aria-expanded="false" aria-controls="bks"><span><i></i><i></i><i></i></span></button><a href="/" class="bkt-l" aria-label="Cinder Revenue Company, home">${mk}</a><a class="bkt-b" href="${CAL}" data-cta>Book a call</a></header>`
-    + `<aside class="bks" id="bks"><div class="bks-h"><a href="/" class="bks-l" aria-label="Cinder Revenue Company, home">${mk}</a></div><button type="button" class="ask" data-chat aria-haspopup="dialog">${s(I.look)}<span>Ask Cinder</span><kbd>⌘K</kbd></button><nav aria-label="Main">${nav}<div class="sm">${quick}</div></nav></aside>`
-    + `<aside class="rl" aria-label="Book, and where you are"><a class="btn b1" href="${CAL}" data-cta>Book consultation ${s('<path d="M3 8h10M9 4l4 4-4 4"/>')}</a><a class="btn b2" href="/sites">Custom websites</a>${mid}</aside>`;
+    + `<aside class="bks" id="bks"><div class="bks-h"><a href="/" class="bks-l" aria-label="Cinder Revenue Company, home">${mk}</a></div><button type="button" class="ask" data-chat aria-haspopup="dialog">${s(I.look)}<span>Ask Cinder</span><kbd>⌘K</kbd></button><button type="button" class="btn b2 sm-d" data-demo-open>Request a demo</button><nav aria-label="Main">${nav}<div class="sm">${quick}</div></nav></aside>`
+    + `<aside class="rl" aria-label="Book, and where you are"><a class="btn b1" href="${CAL}" data-cta>Book consultation ${s('<path d="M3 8h10M9 4l4 4-4 4"/>')}</a><button type="button" class="btn b2" data-demo-open>Request a demo</button>${mid}</aside>`;
 }
 const foot = `<footer class="fo"><div class="fo-in"><p>&copy; 2026 Cinder Revenue Company, Colorado</p><p>Sample client system</p><nav aria-label="Footer"><a href="/everything">Everything we build</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a></nav></div></footer>`;
 module.exports = { shell, foot, CAL, MENU, s, I };
