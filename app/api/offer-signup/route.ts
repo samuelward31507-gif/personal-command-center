@@ -3,7 +3,7 @@ import { forwardToAudienceful, listLine } from "@/lib/audienceful";
 import { sanitizeForLog } from "@/lib/business-audit";
 import { sendDirectEmail } from "@/lib/gmail-send";
 import { sendAlert } from "@/lib/notify";
-import { OFFER_TAG, UPDATES_TAG, offerEmail, offerNotes, samePhone, validateOffer } from "@/lib/offer-signup";
+import { DEMO_TAG, OFFER_TAG, UPDATES_TAG, offerEmail, offerNotes, samePhone, validateOffer } from "@/lib/offer-signup";
 import { allowEvent, clientIp } from "@/lib/rate-limit";
 import { loadWorkspace } from "@/lib/workspace-data";
 
@@ -28,7 +28,7 @@ export async function POST(request: Request) {
   if ("error" in o) return reply({ error: o.error, field: true }, 400);
   if (!(await allowEvent("offer-ip", clientIp(request), 6, 60)) || !(await allowEvent("offer-all", "all", 300, 24 * 60))) return reply({ error: "Too many tries. Wait a little and try again." }, 429);
 
-  const updates = o.kind === "updates", tag = updates ? UPDATES_TAG : OFFER_TAG, from = updates ? "Website updates" : "Website offer";
+  const updates = o.kind === "updates", tag = o.demo ? DEMO_TAG : updates ? UPDATES_TAG : OFFER_TAG, from = o.demo ? "Website demo" : updates ? "Website updates" : "Website offer";
   const sql = neon(process.env.DATABASE_URL), now = new Date();
   let id = "", fresh = true, repeat = false;
   try {
@@ -49,7 +49,7 @@ export async function POST(request: Request) {
     } else {
       // The niche keeps them out of the cold email campaign: they came to us.
       const [row] = await sql`INSERT INTO public.contacts (owner_id, first_name, email, phone, status, source, niche, notes, follow_up_at, sms_consent, sms_consent_at, sms_consent_source)
-        VALUES (${owner}, ${o.email.split("@")[0].slice(0, 80)}, ${o.email}, ${o.phone}, 'lead', ${`${from} · ${tag}`}, ${updates ? "Updates signup" : "Offer signup"}, ${offerNotes(o, now)}, ${updates ? null : now.toISOString().slice(0, 10)}::date,
+        VALUES (${owner}, ${o.name || o.email.split("@")[0].slice(0, 80)}, ${o.email}, ${o.phone}, 'lead', ${`${from} · ${tag}`}, ${o.demo ? "Demo request" : updates ? "Updates signup" : "Offer signup"}, ${offerNotes(o, now)}, ${updates && !o.demo ? null : now.toISOString().slice(0, 10)}::date,
           ${o.smsConsent}, ${o.smsConsent ? now.toISOString() : null}::timestamptz, ${o.smsConsent ? "offer_popup" : ""}) RETURNING id` as { id: string }[];
       id = row.id;
     }
@@ -62,8 +62,8 @@ export async function POST(request: Request) {
   // Saved. Nothing below may turn that into a failure.
   if (updates) {
     if (!repeat) {
-      const list = await forwardToAudienceful(o.email, tag);
-      await sendAlert({ subject: `Updates signup: ${o.email}`, lines: [`${o.email} signed up for updates on the website${fresh ? "" : " (already in your CRM)"}.`, listLine(list)], link: { label: "Open in Cinder", path: `/crm?contact=${id}` } }).catch(() => false);
+      const list = await forwardToAudienceful(o.email, UPDATES_TAG);
+      await sendAlert({ subject: o.demo ? `Demo request: ${o.name || o.email}` : `Updates signup: ${o.email}`, lines: [`${o.demo && o.name ? `${o.name} (${o.email})` : o.email} ${o.demo ? "requested a demo" : "signed up for updates"} on the website${fresh ? "" : " (already in your CRM)"}.`, listLine(list)], link: { label: "Open in Cinder", path: `/crm?contact=${id}` } }).catch(() => false);
     }
     return reply({ ok: true, emailed: false });
   }

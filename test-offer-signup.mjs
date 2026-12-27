@@ -1,7 +1,7 @@
 // Run with: node --experimental-strip-types test-offer-signup.mjs
 import assert from "node:assert/strict";
 import { readFileSync, existsSync } from "node:fs";
-import { validateOffer, offerNotes, offerEmail, samePhone, OFFER_ENDS, OFFER_SMS_TEXT, OFFER_EMAIL_TEXT, UPDATES_TEXT } from "./lib/offer-signup.ts";
+import { validateOffer, offerNotes, offerEmail, samePhone, OFFER_ENDS, OFFER_SMS_TEXT, OFFER_EMAIL_TEXT, UPDATES_TEXT, DEMO_TEXT } from "./lib/offer-signup.ts";
 let n = 0; const ok = f => { f(); n++; };
 const T = Date.UTC(2026, 11, 26), v = (b, t = T) => validateOffer(b, t), good = { email: " Pat@Example.com ", phone: "(719) 555-0142", smsConsent: true, page: "/sites/pricing" };
 ok(() => assert.deepEqual(v(good), { kind: "offer", email: "pat@example.com", phone: "(719) 555-0142", smsConsent: true, page: "/sites/pricing" }));
@@ -18,6 +18,10 @@ const up = v({ ...good, kind: "updates" }, OFFER_ENDS + 1);
 ok(() => assert.deepEqual(up, { kind: "updates", email: "pat@example.com", phone: "", smsConsent: false, page: "/sites/pricing" }, "updates: email only, never expires"));
 ok(() => { const x = offerNotes(up, new Date()); assert.ok(x.includes("[site-updates]") && x.includes(UPDATES_TEXT) && /Do not text/.test(x) && !/25%/.test(x)); });
 ok(() => assert.equal(v({ kind: "updates", email: "x" }).error, "Enter a valid email."));
+const dm = v({ kind: "updates", demo: true, name: " Pat  Lee ", email: "pat@example.com", page: "/" }, OFFER_ENDS + 1);
+ok(() => { assert.equal(dm.name, "Pat  Lee"); const x = offerNotes(dm, new Date()); assert.ok(x.includes("[site-demo]") && x.includes("Pat") && x.includes(DEMO_TEXT) && !/25%/.test(x)); });
+ok(() => assert.equal(v({ ...good, demo: true }).demo, undefined, "the offer is never a demo"));
+const modal = "../wt-blk/site/assets/demo.js"; if (existsSync(modal)) ok(() => assert.ok(readFileSync(modal, "utf8").includes(DEMO_TEXT.replace(/'/g, "&rsquo;")), "modal shows the stored wording"));
 const at = new Date("2026-12-26T03:00:00Z"), yes = offerNotes(v(good), at), no = offerNotes(v({ ...good, smsConsent: false }), at);
 ok(() => { for (const x of ["[offer-25]", "/sites/pricing", "2026-12-26T03:00:00.000Z", OFFER_SMS_TEXT, OFFER_EMAIL_TEXT]) assert.ok(yes.includes(x), x); });
 ok(() => { assert.match(no, /Do not text/); assert.ok(!no.includes(OFFER_SMS_TEXT)); });
