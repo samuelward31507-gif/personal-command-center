@@ -33,7 +33,7 @@ export function DraftCard({ name, website, why, body, onSend, onSkip, href, send
   name: string; website?: string; why: string; body?: string; onSend: () => void; onSkip?: () => void; href?: string; sendLabel?: string; active?: boolean;
 }) {
   return <div className={"pt-draft" + (active ? " is-active" : "")}>
-    <Logo website={website} size={28} />
+    <Logo name={name} website={website} size={28} />
     <div className="pt-draft-main">
       <div className="pt-draft-top">{href ? <Link href={href} className="pt-draft-who">{name}</Link> : <b className="pt-draft-who">{name}</b>}<span className="pt-draft-why">{why}</span></div>
       {body && <p className="pt-draft-body">{body}</p>}

@@ -367,7 +367,7 @@ export default function DealWorkspacePage() {
     </div>
     <header className="dw-head">
       <div className="dw-id">
-        <Logo website={(contact as { website?: string | null } | null)?.website ?? null} size={44} />
+        <Logo name={contact?.company || deal.title} website={(contact as { website?: string | null } | null)?.website ?? null} size={44} />
         <div className="dw-id-text">
           <div className="dw-title-row"><h2 className="dw-title">{contact?.company || deal.title}</h2><span className="dw-stage-chip" style={{ ["--st" as string]: `var(--k-stage-${deal.stage.replace("_", "-")}, var(--k-g4))` }}><i aria-hidden="true" />{STAGE_LABELS[deal.stage as keyof typeof STAGE_LABELS] ?? deal.stage}</span></div>
           <div className="dw-meta">

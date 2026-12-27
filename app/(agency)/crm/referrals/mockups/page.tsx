@@ -83,7 +83,7 @@ function MockupsView() {
         <Cards board={board} col={st} items={col} none={<p className="wb-none">{NONE[st]}</p>}>{(l, away) => {
           const late = isOverdue(l, now), price = Number(l.website_price) || 0, got = Number(l.received) || 0, paid = l.stage === "paid" || l.stage === "live";
           return <article data-card={l.id} className={"wb-card bd-card" + (away ? " is-away" : "")} aria-current={openId === l.id} onPointerDown={board.grab}>
-            <div className="bd-top"><Th biz={isClient(l.stage)} size={20} /><button type="button" className="bd-open" onClick={() => setOpenId(l.id)}>{l.company || l.name}</button></div>
+            <div className="bd-top"><Th name={l.company || l.name} biz={isClient(l.stage)} size={20} /><button type="button" className="bd-open" onClick={() => setOpenId(l.id)}>{l.company || l.name}</button></div>
             {l.stage === "lost" && l.lost_reason ? <p>{l.lost_reason}</p> : l.notes ? <p>{l.notes}</p> : null}
             <footer>{(paid ? got : price) > 0 && <em>{money(paid ? got : price)}</em>}{mockupOwed(l.stage) && l.mockup_due_at ? <span className={late ? "is-late" : ""}>{dueLabel(l.mockup_due_at, now)}</span> : <span>{here((l as Lead & { stage_changed_at?: string }).stage_changed_at)}</span>}
               {l.partner_name && <span className="bd-via">via {l.partner_name}{l.claims > 1 ? ` +${l.claims - 1}` : ""}</span>}
@@ -118,7 +118,7 @@ function LeadPanel({ lead, partners, dueHours, now, pendingStage, onClose, onMov
   return <Sheet onClose={onClose}>
     <aside className="mk-panel" role="dialog" aria-modal="true" aria-label={`Lead: ${lead.company || lead.name}`}>
       <header className="mk-panel-h">
-        <Th biz={isClient(lead.stage)} />
+        <Th name={lead.company || lead.name} biz={isClient(lead.stage)} />
         <div><h2>{lead.company || lead.name}</h2><p>{lead.company ? lead.name : ""}{lead.partner_name ? ` · via ${lead.partner_name}` : " · Website lead"}</p></div>
         <button type="button" className="rf-x" aria-label="Close" onClick={onClose}><I n="x" /></button>
       </header>

@@ -39,7 +39,7 @@ export default function CompanyRecord() {
     </header>
     <div className="rc-body">
       <main className="rc-main">
-        <div className="rc-hero"><Th size={44} /><div><h1>{name}</h1><p>{[c.niche, c.location, person && person !== name ? person : ""].filter(Boolean).join(" · ")}</p></div></div>
+        <div className="rc-hero"><Th name={name} size={44} /><div><h1>{name}</h1><p>{[c.niche, c.location, person && person !== name ? person : ""].filter(Boolean).join(" · ")}</p></div></div>
         <div className="co-tabs rc-tabs" role="tablist">{tabs.map(([k, l, n]) => <button key={k} type="button" role="tab" aria-selected={tab === k} onClick={() => setTab(k)}>{l}{n ? <em>{n}</em> : null}</button>)}</div>
         <div className="rc-pane">
           {tab === "overview" && <>

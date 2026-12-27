@@ -72,6 +72,6 @@ function riskRows(sh: Shell, d: Home): Row[] {
 }
 function List({ title, rows, empty, links }: { title: string; rows: Row[] | null; empty: string; links: [string, string, number?][] }) {
   return <section aria-label={title}><header><h2>{title}</h2>{links.map(([l, h, n]) => <Link key={h} href={h} className="pbt">{l}{n ? <span>{n}</span> : null}</Link>)}</header>
-    {rows && (rows.length ? <ul>{rows.map(r => <li key={r.k}><Link href={r.href}><Th icon={r.icon} biz={r.biz} /><div><b>{r.name}</b><span className={r.bad ? "is-bad" : ""}>{r.why}</span></div>{r.amount && <em>{r.amount}</em>}{r.at && <time>{r.at}</time>}</Link>
+    {rows && (rows.length ? <ul>{rows.map(r => <li key={r.k}><Link href={r.href}><Th name={r.name} icon={r.icon} biz={r.biz} /><div><b>{r.name}</b><span className={r.bad ? "is-bad" : ""}>{r.why}</span></div>{r.amount && <em>{r.amount}</em>}{r.at && <time>{r.at}</time>}</Link>
       {r.call ? <button type="button" className="pbt" aria-label={`Call ${r.name}`} onClick={() => openInspector({ ...r.call, name: r.name, prep: true })}><I n="phone" />Call</button> : r.act && <Link href={r.href} className="pbt" tabIndex={-1} aria-hidden="true">{r.act}</Link>}</li>)}</ul> : <p>{empty}</p>)}</section>;
 }

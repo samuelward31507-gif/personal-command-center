@@ -45,7 +45,7 @@ function Own() {
       {err && <p className="cs-err pin" role="alert">{err} <button type="button" onClick={() => void load()}>Try again</button></p>}
       {d && flow && <p className="pin pnone">That automation isn&apos;t here. <Link href="/crm/automations">See them all</Link></p>}
       {d && !flow && view === "history" && <><section aria-label="Workflow runs"><h2 className="pgh">Workflows<span>{d.runs.length || ""}</span></h2>
-        {d.runs.map(r => <Link key={r.id} className="prow is-move" href={`/crm/automations?flow=${r.flow}&run=${r.id}`}><Th /><b>{r.name}</b><Pill k={runTone(r)}>{runWord(r)}</Pill><span className="t">{d.flows.find(f => f.key === r.flow)?.name ?? "Put away"}: {r.outcome}</span><time>{ago(r.at)}</time></Link>)}
+        {d.runs.map(r => <Link key={r.id} className="prow is-move" href={`/crm/automations?flow=${r.flow}&run=${r.id}`}><Th name={r.name} /><b>{r.name}</b><Pill k={runTone(r)}>{runWord(r)}</Pill><span className="t">{d.flows.find(f => f.key === r.flow)?.name ?? "Put away"}: {r.outcome}</span><time>{ago(r.at)}</time></Link>)}
         {!d.runs.length && <p className="pin pnone">No runs yet.</p>}</section><Jobs /></>}
       {d && !flow && view !== "history" && shown.length > 0 && <div className="lg" role="table" aria-label="Automations">
         <div className="lg-r is-h" role="row">{["Workflow", "Trigger", "30d runs", "Mode", "Actions"].map(h => <span key={h} role="columnheader">{h}</span>)}</div>

@@ -119,7 +119,7 @@ export default function AttioAnalytics({ days, onDays }: { days: number; onDays:
         <section className="aa-card"><div className="aa-ch"><b>Opened their demo link</b><span className="aa-sub">· call these first</span></div>
           {opened.length === 0 ? <p className="aa-empty">No one has opened a demo link in this range.</p> : opened.map(x => { const d = new Date(x.at);
             return <div key={x.company + x.at} className="aa-li">
-              <Th />
+              <Th name={x.company} />
               <div className="aa-who"><b>{x.company}</b>{x.name ? <span className="aa-name"> · {x.name}</span> : null}
                 <span className="aa-meta"> · {x.plays ? `watched the film${x.plays > 1 ? ` ${x.plays}×` : ""}` : "opened the page"}{x.seconds ? `, ${dur(x.seconds)}` : ""} · {d.toLocaleDateString("en-US", { weekday: "short" })} {d.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" })}</span></div>
               {hot(x) ? <span className="aa-tag bad">Hot</span> : <span />}

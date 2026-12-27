@@ -349,7 +349,7 @@ export default function Dashboard() {
   const calls = ranked.slice(0, 6);
   const skip = (k: string) => { if (k.startsWith("radar:")) skipRadar(k); setDoneKeys(d => ({ ...d, [k]: true })); };
   const firstCall = calls[0];
-  const men = (name: string, href: string, website?: string) => <Link key={href + name} className="td-men" href={href}><Logo website={website} size={18} />{name}</Link>;
+  const men = (name: string, href: string, website?: string) => <Link key={href + name} className="td-men" href={href}><Logo name={name} website={website} size={18} />{name}</Link>;
   // [[contactId|Name]] in the written brief becomes a linked company chip.
   const written = dbrief?.text ? dbrief.text.split(/(\[\[[^|\]]+\|[^\]]+\]\])/g).map((part, i) => {
     const m = part.match(/^\[\[([^|\]]+)\|([^\]]+)\]\]$/);
@@ -489,7 +489,7 @@ export default function Dashboard() {
             : <table className="td-tbl">
                 <thead><tr><th>Company</th><th>Why now</th><th className="num">Last touch</th></tr></thead>
                 <tbody>{calls.map(q => <tr key={q.id} onClick={() => { window.location.href = `/crm?contact=${q.contact!.id}`; }}>
-                  <td><span className="td-nm"><Logo website={q.contact!.website} size={20} /><b>{nameOf(q.contact)}</b></span><span className="td-why-sm">{q.why || q.title}</span></td>
+                  <td><span className="td-nm"><Logo name={nameOf(q.contact)} website={q.contact!.website} size={20} /><b>{nameOf(q.contact)}</b></span><span className="td-why-sm">{q.why || q.title}</span></td>
                   <td className="why">{q.why || q.title}</td>
                   <td className={"num" + (q.status === "overdue" ? " td-due" : "")}>{q.status === "overdue" ? "Overdue" : shortAgo(q.lastActivity)}</td>
                 </tr>)}</tbody>

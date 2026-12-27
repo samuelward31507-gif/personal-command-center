@@ -98,7 +98,7 @@ export default function MessagesPage() {
   useEffect(() => { if (!openShown) setOpen(firstShown); }, [openShown, firstShown]); // eslint-disable-line react-hooks/set-state-in-effect
 
   const line = (t: Thread) => <Swipe key={t.k} onAnswer={() => { if (t.stopped) toast(`${t.name} asked you to stop`, { bad: true }); else answer(t); }} onDone={t.needs ? () => void finish(t.k, t.name, refresh) : undefined}><button type="button" data-row className="prow is-msg mx-row" aria-current={t.k === open && !writing} onClick={() => { setWriting(false); setOpen(t.k); setPhoneOpen(true); }}>
-          <Th biz={isClient(t.stage)} /><b>{t.name}</b><time>{ago(t.at)}</time><span className="t">{t.stopped ? "Asked to stop" : <>{!t.needs && t.said ? t.said : <>{t.last_kind === "sent" ? "You: " : ""}{t.body ?? t.any_body}</>}</>}</span>{t.draft && <Pill k="open">Draft</Pill>}</button></Swipe>;
+          <Th name={t.name} biz={isClient(t.stage)} /><b>{t.name}</b><time>{ago(t.at)}</time><span className="t">{t.stopped ? "Asked to stop" : <>{!t.needs && t.said ? t.said : <>{t.last_kind === "sent" ? "You: " : ""}{t.body ?? t.any_body}</>}</>}</span>{t.draft && <Pill k="open">Draft</Pill>}</button></Swipe>;
 
   return <div className={"mx psp is-open" + (phoneOpen ? " is-read" : "")}>
     <section className="psp-l" aria-label="Conversations">

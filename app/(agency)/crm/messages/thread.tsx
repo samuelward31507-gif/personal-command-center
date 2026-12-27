@@ -50,7 +50,7 @@ export function Thread({ detail, thread, onDone, tools }: Omit<Props, "detail"> 
   const going = detail.messages.filter(m => m.status !== "waiting");
   return <>
     <div className="mx-thread"><div className="pth-list" ref={end}>
-      {detail.events.map(e => e.kind === "sent" || e.kind === "reply" ? <div key={e.id} className="pmsg"><Th me={e.kind === "sent"} biz={isClient(detail.lead?.stage)} /><div><b>{e.kind === "sent" ? "You" : thread.name}</b><time>{stamp(e.at)}</time><p>{e.body || "(no text saved)"}</p></div></div>
+      {detail.events.map(e => e.kind === "sent" || e.kind === "reply" ? <div key={e.id} className="pmsg"><Th name={thread.name} me={e.kind === "sent"} biz={isClient(detail.lead?.stage)} /><div><b>{e.kind === "sent" ? "You" : thread.name}</b><time>{stamp(e.at)}</time><p>{e.body || "(no text saved)"}</p></div></div>
         : <p key={e.id} className="plog"><I n={e.kind === "bounce" || e.kind === "stop" || e.kind === "warning" ? "warn" : "clock"} />{e.kind === "bounce" ? "That email bounced" : e.kind === "stop" ? "They asked you to stop. Nothing else will be sent." : e.kind === "auto_reply" ? "Automatic reply: " + e.body : e.kind === "skipped" && !detail.stopped && /asked not to be contacted/i.test(e.body) ? "Grok held back a reply by mistake. They never asked you to stop, so you can answer them." : plainNote(e.body)}<time>{stamp(e.at)}</time></p>)}
       {going.map(m => <div key={m.id} className="pmsg is-going"><Th me /><div><b>You</b><time>{m.status === "approved" ? "Grok sends it on its next check" : m.stuck ? "Not confirmed" : "Sending"}</time><p>{m.body}</p>
         {m.stuck && <p className="pnote">Grok took this over an hour ago and never confirmed it. Check the conversation before you resend.</p>}

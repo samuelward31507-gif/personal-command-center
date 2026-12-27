@@ -251,7 +251,7 @@ export default function DraftInbox() {
                   }
                 }}
               >
-                <Th />
+                <Th name={r.company || r.email} />
                 <span>
                   <strong>{r.company || r.email}</strong>
                   <em className={"mb-stage " + r.step}>{labels[r.step]}</em>

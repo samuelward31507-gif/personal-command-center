@@ -13,10 +13,10 @@ export function domainOf(website?: string | null): string {
   } catch { return ""; }
 }
 
-/** A company's logo from its website, in the same circle as everyone else. With no website, or only a generic icon, it's a person for a prospect and a storefront for a client. */
-export function Logo({ website, size = 28, biz }: { website?: string | null; size?: number; biz?: boolean }) {
+/** A company's logo from its website, in the same circle as everyone else. With no website, or only a generic icon, it's their letter, or a storefront for a client. */
+export function Logo({ name, website, size = 28, biz }: { name?: string | null; website?: string | null; size?: number; biz?: boolean }) {
   const domain = domainOf(website);
-  return <Face biz={biz} size={size} logo={domain ? `https://www.google.com/s2/favicons?domain=${encodeURIComponent(domain)}&sz=128` : undefined} />;
+  return <Face name={name} biz={biz} size={size} logo={domain ? `https://www.google.com/s2/favicons?domain=${encodeURIComponent(domain)}&sz=128` : undefined} />;
 }
 
 /** Soft, color-coded status pill, like a CRM select option. The color follows the word, so it's stable everywhere. */

@@ -64,9 +64,9 @@ export function Today({ onReport }: { onReport: () => void }) {
         <h2 className="pgh">Needs you<span>{d.jobs.length || ""}</span></h2>
         {d.jobs.length === 0 && <p className="pin pnone">Nobody&apos;s waiting on you. <Link href="/crm/call">Start calling</Link></p>}
         {people.map(j => <button key={j.key} type="button" data-row className="prow is-feed" aria-current={open === j.key} onClick={() => setOpen(j.key)}>
-          <Th biz={isClient(d.threads[j.key]?.lead?.stage ?? d.leads[j.key]?.stage)} /><b>{j.name}</b><span className="t">{j.said || j.head}</span><Pill k={d.leads[j.key]?.asks || j.draft ? "open" : "hot"}>{d.leads[j.key]?.asks ? "Change" : j.draft ? "Draft ready" : "Wrote back"}</Pill><time>{short(j.when)}</time></button>)}
+          <Th name={j.name} biz={isClient(d.threads[j.key]?.lead?.stage ?? d.leads[j.key]?.stage)} /><b>{j.name}</b><span className="t">{j.said || j.head}</span><Pill k={d.leads[j.key]?.asks || j.draft ? "open" : "hot"}>{d.leads[j.key]?.asks ? "Change" : j.draft ? "Draft ready" : "Wrote back"}</Pill><time>{short(j.when)}</time></button>)}
         {homes.map(j => { const l = d.leads[j.key]; return <button key={j.key} type="button" data-row className="prow is-feed is-home" aria-current={open === j.key} onClick={() => setOpen(j.key)}>
-          <Th biz={isClient(l.stage)} /><b>{j.name}</b><span className="t">{DO[l.stage] ?? stageName(l.stage)}</span><Stage s={l.stage} /><time>{/^(now|\d+[mhd])$/.test(short(j.when)) ? short(j.when) : ""}</time></button>; })}
+          <Th name={j.name} biz={isClient(l.stage)} /><b>{j.name}</b><span className="t">{DO[l.stage] ?? stageName(l.stage)}</span><Stage s={l.stage} /><time>{/^(now|\d+[mhd])$/.test(short(j.when)) ? short(j.when) : ""}</time></button>; })}
         <h2 className="pgh">On the calendar<span>{d.meetings.length || ""}</span></h2>
         {d.meetings.length === 0 && <p className="pin pnone">Nothing booked today.</p>}
         {d.meetings.map(m => <button key={m.id} type="button" data-row className="prow is-feed" aria-current={open === "m" + m.id} onClick={() => setOpen("m" + m.id)}><Th icon={m.type === "call" || m.contactId ? "phone" : "cal"} /><b>{m.contactCompany || m.contactName || m.title}</b><span className="t">{m.title}</span><span /><time>{clock(m.startsAt)}</time></button>)}

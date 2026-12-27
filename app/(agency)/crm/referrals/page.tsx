@@ -92,7 +92,7 @@ function ReferralsView() {
             const ks = commissions.filter(k => k.partner_id === p.id), t = commissionTotals(ks);
             const href = `/crm/referrals/partners/${p.id}${demo ? "?demo=1" : ""}`;
             return <tr key={p.id}>
-              <td data-l="Partner"><Link href={href} className="rf-who"><Th /><span><b>{p.name}</b><small>{p.client_lead_id ? "Referred client · second level" : p.email || "Partner"}</small></span></Link></td>
+              <td data-l="Partner"><Link href={href} className="rf-who"><Th name={p.name} /><span><b>{p.name}</b><small>{p.client_lead_id ? "Referred client · second level" : p.email || "Partner"}</small></span></Link></td>
               <td data-l="Link"><CopyLink code={p.code} onCopied={() => setFlash({ ok: true, text: "Link copied." })} /></td>
               <td data-l="Payout">{p.payout_method ? <span className="rf-pm"><b>{methodLabel(p.payout_method)}</b>{p.payout_handle && <small>{p.payout_handle}</small>}</span> : <span className="rf-muted">Not set</span>}</td>
               <td data-l="Leads" className="is-num">{mine.length}<small className="rf-muted"> · {mine.filter(l => ["paid", "live"].includes(l.stage)).length} paid</small></td>
