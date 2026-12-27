@@ -1,25 +1,26 @@
 "use client";
 
-// Every website deal, as a board or a table. Click one and it opens beside the board. Drag a card to move it.
+// Every website deal, as a board or a table. Drag a card to move it, click it for the client's page. The Mockups page used to be a second copy of this; it lives here now.
 import { openDeals } from "@/lib/open-deals";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { cleanLink, moveProblem } from "@/lib/mockups";
+import { useRouter, useSearchParams } from "next/navigation";
+import { cleanLink, dueLabel, isOverdue, mockupOwed, moveProblem, type MockupStage } from "@/lib/mockups";
 import { Cards, placed, useBoard } from "../board";
 import { isLocked, undoMove } from "./undo-move";
-import { Badge, Film, I, PLACE_NAME, placeIcon, Stage, Split, stageName, Th, useRows, isClient } from "../pro";
+import { Film, I, PLACE_NAME, placeIcon, Stage, stageName, Th, useRows, isClient } from "../pro";
+import { Head } from "../head";
+import { Table, type Col } from "../table";
+import { DealPanel } from "./deal-panel";
 import { Paid } from "../paid";
 import { NewDeal } from "./new-deal";
-import { openInspector } from "../shell-data";
-import { MockupViewer, useMockups, type Mockup } from "./mockup-cards";
+import { useMockups, type Mockup } from "./mockup-cards";
 
 export const COLS = [["booked", "Wants a mockup"], ["in_progress", "In design"], ["sent", "Mockup sent"], ["approved", "Said yes"], ["paid", "Paid"]] as const;
 const SOURCE: Record<string, string> = { referral: "Referral", website: "Your website", cold_call: "Cold call", other: "" };
 const usd = (n: number) => "$" + Math.round(n).toLocaleString("en-US");
 const price = (m: Mockup) => Number(m.stage === "paid" || m.stage === "live" ? m.received || m.website_price : m.website_price) || 0;
 const nameOf = (m: Pick<Mockup, "company" | "name">) => m.company || m.name;
-const colOf = (s: string) => (s === "live" ? "paid" : s);
 export const age = (iso?: string) => { const d = iso ? Math.max(0, Math.floor((Date.now() - Date.parse(iso)) / 86400000)) : 0; return d === 0 ? "Today" : d === 1 ? "1 day" : `${d} days`; };
 export const NEXT: Record<string, string> = { booked: "Collect photos and info", in_progress: "Finish the homepage", sent: "Ask what they think", approved: "Get the agreement signed", paid: "Launch it", live: "Keep it running" };
 
@@ -36,59 +37,76 @@ const VIEWS: Record<string, View> = {
 export const stageOf = (m: Mockup) => (signedZero(m) && m.stage === "approved" ? "Signed, $0 upfront" : stageName(m.stage));
 const nextOf = (m: Mockup) => (signedZero(m) ? m.stage === "live" ? "Start their monthly" : "Build their site" : m.stage === "lost" ? "" : NEXT[m.stage]);
 
-export function WebsiteBoard({ onAutomations, view = "" }: { onAutomations: () => void; view?: string }) {
-  const only = VIEWS[view] ?? null, router = useRouter(), mw = useMockups(m => only ? true : m.stage !== "lost"), [open, setOpen] = useState<string | null>(null), [mode, setMode] = useState<"board" | "table">("board"), [edit, setEdit] = useState<string | null>(null), [adding, setAdding] = useState(false), [pay, setPay] = useState<Mockup | null>(null), [won, setWon] = useState<{ name: string; amount: number; cover?: string; video?: string } | null>(null);
-  const rows = useRows(mw.ready, mode, true);
-  useEffect(() => { const id = new URLSearchParams(window.location.search).get("client"); if (id) setOpen(id); try { if (localStorage.getItem("cinder.deals") === "table") setMode("table"); } catch { /* private window */ } }, []);
-  useEffect(() => { const on = (e: Event) => setOpen((e as CustomEvent<string>).detail); window.addEventListener("cinder:client", on); return () => window.removeEventListener("cinder:client", on); }, []);
-  const show = (m: "board" | "table") => { setMode(m); try { localStorage.setItem("cinder.deals", m); } catch { /* private window */ } }, close = useCallback(() => setOpen(null), []);
-  const cols = useMemo(() => COLS.map(([k, label]) => { const items = mw.mockups.filter(m => colOf(m.stage) === k); return { k, label, items, sum: items.reduce((a, m) => a + price(m), 0) }; }), [mw.mockups]);
+const BOARD: [string, string][] = [...COLS.map(([k, l]) => [k, l] as [string, string]), ["live", "Live"]];
+const EMPTY: Record<string, string> = { booked: "People who say yes to a free homepage land here.", in_progress: "Nothing being designed.", sent: "No mockup out right now.", approved: "Drag a deal here when they say yes.", paid: "Drag one here when the money clears.", live: "Launched sites land here." };
+const from = (m: Mockup) => m.partner_name ? `Referred by ${m.partner_name}` : (m.origin && PLACE_NAME[m.origin]) || SOURCE[m.source ?? ""] || "";
+const day = (iso?: string | null) => (iso ? new Date(iso).toLocaleDateString("en-US", { month: "short", day: "numeric" }) : "");
+/** A mockup he still owes them, and whether it's late. */
+const due = (m: Mockup) => (mockupOwed(m.stage as MockupStage) && m.mockup_due_at ? { say: dueLabel(m.mockup_due_at, Date.now()), late: isOverdue(m as Parameters<typeof isOverdue>[0], Date.now()) } : null);
+const link = (m: Mockup) => cleanLink(m.mockup_link) || "";
+const nameCell = (m: Mockup) => <><Th name={nameOf(m)} biz={isClient(m.stage, m.card_on_file_at)} size={22} /><b>{nameOf(m)}</b>{m.company && m.name && m.name !== m.company && <span>{m.name}</span>}</>;
+const hrefOf = (m: Mockup) => (m.contact_id ? `/crm/client/${m.contact_id}` : `/crm/pipeline?lead=${m.id}`), wordsOf = (m: Mockup) => [m.company, m.name, m.notes, from(m), stageOf(m)].join(" ");
+const COLUMNS: Col<Mockup>[] = [
+  { key: "stage", label: "Stage", kind: "pick", w: 138, get: m => m.stage, edit: "pick", options: [...BOARD, ["lost", "Lost"]], show: m => <Stage s={m.stage}>{stageOf(m)}</Stage>, phone: true },
+  { key: "price", label: "Price", kind: "number", w: 92, end: true, get: m => price(m) || null, edit: "money", show: m => usd(price(m)), phone: true },
+  { key: "next", label: "Next", kind: "text", w: 176, get: m => nextOf(m) || null },
+  { key: "opened", label: "Mockup opened", kind: "date", w: 122, get: m => m.last_view_at ?? null, show: m => `${day(m.last_view_at)}${(m.view_opens ?? 0) > 1 ? `, ${m.view_opens} times` : ""}` },
+  { key: "since", label: "In this stage", kind: "date", w: 106, get: m => m.stage_changed_at ?? null, show: m => age(m.stage_changed_at) },
+  { key: "notes", label: "Notes", kind: "text", w: 240, get: m => m.notes, edit: "text" },
+  { key: "due", label: "Mockup due", kind: "date", w: 124, get: m => (mockupOwed(m.stage as MockupStage) ? m.mockup_due_at ?? null : null), show: m => { const d = due(m); return d && <span className={d.late ? "tb-late" : ""}>{d.say}</span>; }, off: true },
+  { key: "link", label: "Mockup link", kind: "text", w: 180, get: m => m.mockup_link, edit: "url", show: m => <a className="tb-l" href={link(m) || undefined} target="_blank" rel="noreferrer" onClick={e => e.stopPropagation()}>{link(m).replace(/^https?:\/\/(www\.)?/, "")}</a>, off: true },
+  { key: "from", label: "Came from", kind: "pick", w: 130, get: m => from(m) || null, off: true },
+  { key: "got", label: "Received", kind: "number", w: 96, end: true, get: m => Number(m.received) || null, show: m => usd(Number(m.received)), off: true },
+];
+const TABS = [{ name: "Open", view: { rules: [{ col: "stage", op: "isnt", value: "lost" }] } }, { name: "Everything", view: {} }];
 
-  const move = async (m: Mockup, stage: string, order: string[] = []) => {
-    const same = colOf(m.stage) === stage; if (same && !order.length) return;
-    if (stage === "paid" && !same) { setPay(m); return; }
+export function WebsiteBoard({ onAutomations, view = "" }: { onAutomations: () => void; view?: string }) {
+  const only = VIEWS[view] ?? null, router = useRouter(), asked = useSearchParams().get("lead"), mw = useMockups(() => true), [mode, setMode] = useState<"board" | "table">("board"), [adding, setAdding] = useState(false), [pay, setPay] = useState<Mockup | null>(null), [won, setWon] = useState<{ name: string; amount: number; cover?: string; video?: string } | null>(null), [deal, setDeal] = useState<{ id: string; stage?: MockupStage } | null>(null), [showLost, setShowLost] = useState(false);
+  const rows = useRows(mw.ready, mode, true), open = deal ?? (asked ? { id: asked } : null), here = "/crm/pipeline" + (view ? `?view=${view}` : "");
+  useEffect(() => { try { if (localStorage.getItem("cinder.deals") === "table") setMode("table"); } catch { /* private window */ } }, []);
+  const show = (m: "board" | "table") => { setMode(m); try { localStorage.setItem("cinder.deals", m); } catch { /* private window */ } }, close = useCallback(() => { setDeal(null); if (asked) router.replace(here); }, [asked, router, here]);
+  const cols = useMemo(() => (showLost ? [...BOARD, ["lost", "Lost"] as [string, string]] : BOARD).map(([k, label]) => { const items = mw.mockups.filter(m => m.stage === k); return { k, label, items, sum: items.reduce((a, m) => a + price(m), 0) }; }), [mw.mockups, showLost]);
+  const lost = mw.mockups.filter(m => m.stage === "lost").length;
+
+  const move = async (m: Mockup, stage: string, order: string[] = []): Promise<string | true> => {
+    const same = m.stage === stage; if (same && !order.length) return true;
+    if (!same && isLocked(m, stage)) return "";
+    if (!same && stage === "paid") { setPay(m); return ""; }
+    if (!same && stage === "lost") { setDeal({ id: m.id, stage: "lost" }); return ""; }
     const before = mw.mockups;
     mw.setMockups(l => order.length ? placed(l, m.id, same ? {} : { stage }, order) : l.map(x => x.id === m.id ? { ...x, stage } : x));
-    if (!await mw.post(same ? { action: "order", id: m.id, order } : { action: "move", id: m.id, stage, order })) { mw.setMockups(before); return; }
-    if (!same) undoMove(m, stageName(stage), before.filter(x => colOf(x.stage) === colOf(m.stage)).map(x => x.id), mw.post);
+    if (!await mw.post(same ? { action: "order", id: m.id, order } : { action: "move", id: m.id, stage, order })) { mw.setMockups(before); return ""; }
+    if (!same) undoMove(m, stageName(stage), before.filter(x => x.stage === m.stage).map(x => x.id), mw.post);
+    return true;
   };
-  const board = useBoard((id, col, order) => { const m = mw.mockups.find(x => x.id === id); if (m && !(col !== colOf(m.stage) && isLocked(m, col))) void move(m, col, order); }), over = board.spot?.col;
+  const { spot, root, grab } = useBoard((id, col, order) => { const m = mw.mockups.find(x => x.id === id); if (m) void move(m, col, order); }), over = spot?.col;
+  const list = useRef(mw.mockups), act = useRef(move), post = useRef(mw.post); useEffect(() => { list.current = mw.mockups; act.current = move; post.current = mw.post; });
+  const save = useCallback(async (id: string, col: string, value: string): Promise<string | true> => {
+    const m = list.current.find(x => x.id === id); if (!m) return "That deal isn't here any more.";
+    if (col === "stage") { await act.current(m, value); return ""; } // a move says what happened itself, with its own undo
+    const n = Number(value.replace(/[$,\s]/g, "")); if (col === "price" && (!Number.isFinite(n) || n < 0 || value === "")) return "Type the price as a number, like 500.";
+    return (await post.current({ action: "update", id, ...(col === "price" ? { website_price: n } : col === "link" ? { mockup_link: value } : { notes: value }) })) || "";
+  }, []);
 
-  const current = open ? mw.mockups.find(m => m.id === open) ?? null : null, editing = edit ? mw.mockups.find(m => m.id === edit) : null, openSum = openDeals(mw.mockups.map(m => ({ stage: m.stage, price: m.website_price }))).total;
-  return <Split onClose={close} label="Client" panel={current ? <Client key={current.id} m={current} onClose={close} onEdit={() => setEdit(current.id)} onMove={s => void move(current, s)} /> : null}>
-    <div className="phd"><Badge n="deals" /><h1>{only ? only.title : "Deals"}</h1>{only && <span>{mw.ready ? mw.mockups.filter(m => only.keep(m)).length || "" : ""}</span>}<div className="pseg" role="group" aria-label="View" hidden={!!only}><button type="button" aria-pressed={mode === "board"} onClick={() => show("board")}>Board</button><button type="button" aria-pressed={mode === "table"} onClick={() => show("table")}>Table</button></div>{openSum > 0 && !only && <span className="hide-s">{usd(openSum)} open</span>}<button type="button" className="pbt r hide-s" onClick={onAutomations}>Automation deals</button><button type="button" className="pbt is-q" onClick={() => setAdding(true)}><I n="plus" />Add</button></div>
-    {mw.error && !editing && <p className="cs-err pin" role="alert">{mw.error}</p>}
-    <div className="pbody" ref={rows} aria-busy={!mw.ready}>
-      {mw.ready && !only && !mw.mockups.length && !mw.error && <p className="pin pnone">No websites yet.</p>}
-      {mw.ready && only && !mw.mockups.some(only.keep) && <p className="pin pnone">{only.none} <Link href="/crm/pipeline">See every deal</Link></p>}
-      {mw.ready && (only ? mw.mockups.some(only.keep) : mw.mockups.length > 0) && (mode === "board" && !only ? <div className={"wb-cols" + (board.spot ? " is-moving" : "")} ref={board.root} style={{ gridTemplateColumns: cols.map(c => c.items.length ? "minmax(200px, 1fr)" : over === c.k ? "minmax(176px, .6fr)" : "minmax(164px, .46fr)").join(" ") }}>{cols.map(c => <section key={c.k} className={"wb-col" + (over === c.k ? " is-over" : "") + (c.items.length ? c.items.length > 6 ? " is-many" : "" : " is-none")} data-col={c.k} aria-label={c.label}>
-        <header><b>{c.label}</b><span>{c.items.length || ""}</span>{c.sum > 0 && <span className="r">{usd(c.sum)}</span>}</header>
-        <Cards board={board} col={c.k} items={c.items} none={<p className="wb-none">{EMPTY[c.k]}</p>}>{(m, away) => <button type="button" data-row data-card={m.id} className={"wb-card" + (away ? " is-away" : "")} aria-current={open === m.id} onPointerDown={board.grab} onPointerEnter={() => { if (m.contact_id) router.prefetch(`/crm/client/${m.contact_id}`); }} onClick={() => { if (m.contact_id) router.push(`/crm/client/${m.contact_id}`); else setOpen(m.id); }}>{m.mockup_cover && <Film cover={m.mockup_cover} video={m.mockup_video} id={m.contact_id} />}<span><b>{nameOf(m)}</b><em>{price(m) ? usd(price(m)) : ""}</em></span><small>{m.origin && <i title={`From ${PLACE_NAME[m.origin] ?? "a message"}`}><I n={placeIcon(m.origin)} /></i>}<span>{nextOf(m)}</span><em>{age(m.stage_changed_at)}</em></small></button>}</Cards>
-      </section>)}</div>
-        : <div className="ptab"><div className="prow is-head"><i /><span>Client</span><span>Stage</span><span>Next</span><span className="e">Price</span><span>Came from</span><span className="e">In this stage</span></div>
-          {(only ? mw.mockups.filter(only.keep) : [...cols].reverse().flatMap(c => c.items)).map(m => <button key={m.id} type="button" data-row className="prow" aria-current={open === m.id} onClick={() => setOpen(m.id)}><Th name={nameOf(m)} biz={isClient(m.stage)} /><b>{nameOf(m)}</b><span className="s"><Stage s={m.stage}>{stageOf(m)}</Stage></span><span>{nextOf(m)}</span><span className="e">{price(m) ? usd(price(m)) : ""}</span><span>{from(m)}</span><span className="e">{age(m.stage_changed_at)}</span></button>)}</div>)}
-    </div>
+  const openSum = openDeals(mw.mockups.map(m => ({ stage: m.stage, price: m.website_price }))).total, late = mw.mockups.filter(m => due(m)?.late).length;
+  const card = (m: Mockup, away: boolean) => { const d = due(m), p = price(m); return <article data-card={m.id} data-row className={"wb-card bd-card" + (away ? " is-away" : "")} onPointerDown={grab} onPointerEnter={() => { if (m.contact_id) router.prefetch(`/crm/client/${m.contact_id}`); }}>
+    {m.mockup_cover && <Film cover={m.mockup_cover} video={m.mockup_video} id={m.contact_id} />}
+    <div className="bd-top">{!m.mockup_cover && <Th name={nameOf(m)} biz={isClient(m.stage, m.card_on_file_at)} size={20} />}<button type="button" className="bd-open" onClick={() => { if (m.contact_id) router.push(`/crm/client/${m.contact_id}`); else setDeal({ id: m.id }); }}>{nameOf(m)}</button></div>
+    <footer>{p > 0 && <em>{usd(p)}</em>}{m.origin && <i title={`From ${PLACE_NAME[m.origin] ?? "a message"}`}><I n={placeIcon(m.origin)} /></i>}<span className={d?.late ? "is-late" : ""}>{d ? d.say : m.stage === "lost" ? m.lost_reason || "Lost" : nextOf(m)}</span><span className="bd-age">{age(m.stage_changed_at)}</span></footer></article>; };
+  return <div className="one">
+    <Head icon="deals" title={only ? only.title : "Deals"} sub={only ? mw.mockups.filter(only.keep).length || "" : [openSum > 0 && `${usd(openSum)} open`, late > 0 && `${late} ${late === 1 ? "mockup" : "mockups"} late`].filter(Boolean).join(", ")} seg={only ? undefined : { label: "View", value: mode, options: [["board", "Board"], ["table", "Table"]], onPick: v => show(v as "board" | "table") }}>
+      {!only && mode === "board" && lost > 0 && <button type="button" className="pbt hide-s" aria-pressed={showLost} onClick={() => setShowLost(v => !v)}>{showLost ? "Hide lost" : `Lost ${lost}`}</button>}
+      <button type="button" className="pbt hide-s" onClick={onAutomations}>Automation deals</button><button type="button" className="pbt is-p" onClick={() => setAdding(true)}><I n="plus" />Add</button></Head>
+    {mw.error && <p className="cs-err pin" role="alert">{mw.error}</p>}
+    {!mw.ready ? <div className="tb-wait" aria-busy="true" /> : mode === "board" && !only ? <div className="pbody" ref={rows}><div className={"wb-cols bd-cols" + (spot ? " is-moving" : "")} ref={root} style={{ gridTemplateColumns: cols.map(c => c.items.length || over === c.k ? "minmax(178px, 1fr)" : "minmax(136px, .5fr)").join(" ") }}>{cols.map(c => <section key={c.k} className={"wb-col" + (over === c.k ? " is-over" : "") + (c.items.length ? "" : " is-none")} data-col={c.k} aria-label={c.label}>
+      <header><b>{c.label}</b><span>{c.items.length || ""}</span>{c.sum > 0 && <span className="r">{usd(c.sum)}</span>}</header>
+      <Cards spot={spot} col={c.k} items={c.items} none={<p className="wb-none">{EMPTY[c.k] ?? "Nothing lost."}</p>}>{card}</Cards></section>)}</div></div>
+      : <Table<Mockup> key={view} of="deals" rows={only ? mw.mockups.filter(only.keep) : mw.mockups} cols={COLUMNS} name={nameCell} nameLabel="Client" nameOf={nameOf} search={wordsOf} href={hrefOf} many={["deal", "deals"]} presets={only ? [{ name: only.title, view: {} }] : TABS} onSave={save} none={<>{only?.none ?? "No websites yet."} {only && <Link href="/crm/pipeline">See every deal</Link>}</>} />}
     {adding && <NewDeal onClose={() => setAdding(false)} onSave={async f => { const ok = await mw.post({ action: "add_lead", ...f }); if (ok) setAdding(false); return ok; }} />}
     {won && <Paid {...won} onDone={() => setWon(null)} />}
-    {editing && <MockupViewer key={editing.id} m={editing} error={mw.error} onClose={() => setEdit(null)} post={mw.post} />}
+    {open && <DealPanel key={open.id + ((open as { stage?: string }).stage ?? "")} id={open.id} stage={(open as { stage?: MockupStage }).stage ?? null} onClose={close} onChanged={() => void mw.load()} />}
     {pay && <Payment m={pay} onClose={() => setPay(null)} save={async amount => { const ok = await mw.post({ action: "move", id: pay.id, stage: "paid", sale_amount: amount }); if (ok) { setWon({ name: nameOf(pay), amount, cover: pay.mockup_cover, video: pay.mockup_video }); setPay(null); } return ok; }} error={mw.error} />}
-  </Split>;
-}
-const EMPTY: Record<string, string> = { booked: "People who say yes to a free homepage land here.", in_progress: "Nothing being designed.", sent: "No mockup out right now.", approved: "Drag a deal here when they say yes.", paid: "Paid deals land here on their own." };
-const from = (m: Mockup) => m.partner_name ? `Referred by ${m.partner_name}` : (m.origin && PLACE_NAME[m.origin]) || SOURCE[m.source ?? ""] || "";
-
-/** One client beside the board: what stage, what's next, their homepage and the notes. */
-function Client({ m, onClose, onEdit, onMove }: { m: Mockup; onClose: () => void; onEdit: () => void; onMove: (stage: string) => void }) {
-  const name = nameOf(m), link = cleanLink(m.mockup_link) || "", [copied, setCopied] = useState(false), i = COLS.findIndex(([k]) => k === colOf(m.stage)), next = i >= 0 && i < COLS.length - 1 ? COLS[i + 1] : null;
-  return <>
-    <div className="phd"><button type="button" className="pib is-back" aria-label="Back" onClick={onClose}><I n="back" /></button><span className="cr">Deals</span><b>{name}</b>{m.contact_id && <Link className="pbt r" href={`/crm/client/${m.contact_id}`}>Open page</Link>}<button type="button" className={"pib is-x" + (m.contact_id ? "" : " r")} aria-label="Close" onClick={onClose}><I n="x" /></button></div>
-    <div className="pbody"><div className="pdoc"><h2>{name}</h2>
-      <div className="ppr"><Stage s={m.stage}>{stageOf(m)}</Stage><span><I n="money" />{price(m) ? usd(price(m)) : "No price yet"}</span><span><I n="clock" />{age(m.stage_changed_at)}</span>{m.company && m.name && m.name !== m.company && <span><I n="people" />{m.name}</span>}{from(m) && <span><I n="share" />{from(m)}</span>}</div>
-      {m.mockup_cover && <a className="pshot" href={link || undefined} target="_blank" rel="noreferrer"><Film cover={m.mockup_cover} video={m.mockup_video} alt={`${name}'s homepage`} play /><span><I n="link" />Homepage mockup</span></a>}
-      <h3>Move it along</h3><div className="pstep" role="group" aria-label="Stage">{COLS.map(([k, label], x) => <button key={k} type="button" aria-pressed={x === i} onClick={() => onMove(k)}>{label}{x === i && <I n="ok" />}</button>)}</div>
-      {m.notes && <><h3>Notes</h3><p className="pnote">{m.notes}</p></>}</div></div>
-    <div className="pcomp"><p><b>Next:</b> {(nextOf(m) || "nothing, this one is closed").toLowerCase()}</p><footer>{link && <button type="button" className="pbt" onClick={() => void navigator.clipboard.writeText(link).then(() => { setCopied(true); setTimeout(() => setCopied(false), 1600); }).catch(() => {})}>{copied ? "Copied" : "Copy link"}</button>}<button type="button" className="pbt" onClick={onEdit}><I n="pen" />{m.mockup_video ? "Video and notes" : "Edit"}</button><button type="button" className="pbt" onClick={() => openInspector({ contact: m.contact_id, lead: m.id, name })}><I n="eye" />Mockup activity</button>{next && !signedZero(m) && <button type="button" className="pbt is-p r" onClick={() => onMove(next[0])}>{next[0] === "paid" ? "They paid" : `Move to ${next[1]}`}</button>}</footer></div>
-  </>;
+  </div>;
 }
 
 export function Payment({ m, onClose, save, error }: { m: Pick<Mockup, "company" | "name" | "website_price">; onClose: () => void; save: (amount: number) => Promise<boolean>; error: string }) {

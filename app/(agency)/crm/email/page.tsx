@@ -11,6 +11,7 @@ import "./email.css";
 import InfoSend from "./info-send";
 import FindEmails from "./find-emails";
 import AutopilotPanel from "./autopilot-panel";
+import { Head } from "../head";
 
 const isHiring = (c: { notes?: string }) => (c.notes ?? "").includes("Hiring:");
 type Contact = { id: string; name: string; company: string; email: string; location?: string; status?: string; lastTouchOutcome?: string; nextFollowUp?: string; source?: string; niche?: string; notes?: string };
@@ -291,13 +292,8 @@ export default function EmailPage() {
   }
 
   return <div className="u-page em-page" role="region" aria-label="Email">
-    <div className="u-head">
-      <h1 className="u-title">Email</h1>
-      <div className="u-head-actions">
-        <div className="u-seg" role="group" aria-label="Which email">{STEPS.map(s => <button key={s.key} type="button" aria-pressed={step === s.key} disabled={!!run} onClick={() => { setStep(s.key); setPicked(null); setSelected(new Set()); }}>{s.label} <span className="u-quiet">{queues[s.key].length}</span></button>)}</div>
-        <button className="u-btn" onClick={() => setEditing(e => !e)}>{editing ? "Done editing" : "Edit script"}</button>
-      </div>
-    </div>
+    <Head icon="mail" title="Send a batch" back={["/crm/mailbox", "Drafts"]}><div className="u-seg" role="group" aria-label="Which email">{STEPS.map(s => <button key={s.key} type="button" aria-pressed={step === s.key} disabled={!!run} onClick={() => { setStep(s.key); setPicked(null); setSelected(new Set()); }}>{s.label} <span className="u-quiet">{queues[s.key].length}</span></button>)}</div>
+        <button className="u-btn" onClick={() => setEditing(e => !e)}>{editing ? "Done editing" : "Edit script"}</button></Head>
     {error && <p className="u-flash is-bad" role="alert" style={{ marginBottom: 16 }}>{error}</p>}
     {notice && <p className="u-flash" role="status" style={{ marginBottom: 16 }}>{notice}</p>}
     {reconnect && gmail?.connected && <div className="em-connect" role="alert">
@@ -305,7 +301,7 @@ export default function EmailPage() {
       <a className="u-btn u-btn-light" href="/api/gmail/connect">Reconnect Gmail</a>
     </div>}
 
-    <div id="automation"><Link href="/crm/mailbox"><I n="back" side="l" />Email drafts</Link></div>
+    <span id="automation" />
     <FindEmails onDone={() => void load()} />
     {gmail?.connected && <AutopilotPanel room={room} onRan={() => { void load(); void loadGmail(); }} />}
     {gmail?.connected && <section className="u-sheet em-inboxes" aria-label="Sending inboxes">

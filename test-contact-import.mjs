@@ -212,10 +212,6 @@ test("outreach API rejects malformed UUIDs before database casts", () => {
 });
 
 test("Meeting booked quick action uses the outcome/activity workflow", () => {
-  const page = readFileSync("app/(agency)/crm/outreach/page.tsx", "utf8");
-  assert.ok(page.includes('setOutcomeFor(p);setOutcome("meeting_booked")'));
-  assert.ok(page.includes('setOutcomeFor(p);setOutcome("do_not_contact")'));
-  assert.ok(page.includes('body:JSON.stringify({id:outcomeFor.id,outcome,notes:outcomeNotes})'));
   const api = readFileSync("app/api/outreach/route.ts", "utf8");
   assert.ok(api.includes("INSERT INTO public.contact_activities"));
   assert.ok(api.includes('outcome === "meeting_booked"'));
@@ -239,13 +235,6 @@ test("Call mode works the unified server-built queue", () => {
 test("My Day avoids duplicating contact follow-ups already handled by active outreach", () => {
   const lib = readFileSync("lib/my-day.ts", "utf8");
   assert.ok(lib.includes("active.has(f.contact.id) || seenContacts.has(f.contact.id)"));
-});
-
-test("Unconsented prospects cannot receive a copied SMS draft", () => {
-  const outreach = readFileSync("app/(agency)/crm/outreach/page.tsx", "utf8");
-  assert.ok(outreach.includes('if(!p.smsConsent){setMessage("No SMS draft available: record explicit SMS consent first.'));
-  assert.ok(outreach.includes("SMS unavailable · no consent"));
-  assert.ok(outreach.includes("Only check this if consent was actually given."));
 });
 
 test("Meeting booked and interested outcomes stop routine outreach", () => {

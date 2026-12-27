@@ -22,6 +22,7 @@ function OffersShown() {
   </section>;
 }
 import "./settings.css";
+import { Head } from "../head";
 
 const authClient = createAuthClient();
 
@@ -208,7 +209,7 @@ export default function SettingsPage() {
 
   return (
     <main className="u-page set-page">
-      <div className="u-head"><h1 className="u-title">Settings<span className="u-dim">Prices, goals and what runs on its own.</span></h1></div>
+      <Head icon="set" title="Settings" />
 
       {error && <p role="alert" style={{ marginTop: 20, padding: 12, borderRadius: 8, background:"var(--kx-f6ecec)", color:"var(--kx-a31414)", fontSize: 13 }}>{error}</p>}
 

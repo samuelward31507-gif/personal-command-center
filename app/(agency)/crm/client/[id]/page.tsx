@@ -11,6 +11,7 @@ import { openInspector } from "../../shell-data";
 import { toast } from "../../toast";
 import { Thread, type Detail, type Lead } from "../../messages/thread";
 import { COLS, NEXT, Payment } from "../../pipeline/website-board";
+import { DealPanel } from "../../pipeline/deal-panel";
 import { Owning } from "../../owning";
 import { copyText, Launch, launchCells, Requests, SiteBar, useSite } from "../client-site";
 import { ClientFlows } from "../client-flows";
@@ -39,6 +40,7 @@ export default function ClientPage() {
   useEffect(() => { if (!full) return; const h = window.location.hash; if (!h) return; window.history.replaceState(null, "", window.location.pathname); if (h === "#paid") setPay(true); if (h === "#write") document.querySelector<HTMLTextAreaElement>(".pcl-r textarea")?.focus(); }, [full]);
   const say = (s: string) => toast(s);
   const send = async (url: string, body: unknown, done: string) => { setBusy(true); setError(""); const r = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) }).catch(() => null), j = await r?.json().catch(() => ({})); setBusy(false); if (!r?.ok) { setError(j?.error || "That didn't save. Try again."); return false; } await load(); say(done); window.dispatchEvent(new Event("cinder:needs")); return true; };
+  const [deal, setDeal] = useState(false), shut = useCallback(() => setDeal(false), [setDeal]);
   if (!d) return <div className="pg0"><div className="phd"><Link className="cr" href="/crm/pipeline">Deals</Link></div><div className="pbody" aria-busy={!error}>{error && <p className="cs-err pin" role="alert">{error} <button type="button" onClick={() => void load()}>Try again</button></p>}</div></div>;
   const c = d.contact, l = d.lead as (Lead & { id: string }) | null, person = [c?.first_name, c?.last_name].filter(Boolean).join(" "), name = c?.company || l?.company || person || "Client", at = COLS.findIndex(([k]) => k === colOf(l?.stage)), next = l && at >= 0 && at < COLS.length - 1 ? COLS[at + 1] : null, link = l?.mockup_link || "", price = Number(l?.website_price) || 0, card = !!l?.card_on_file_at, zero = card && !l?.paid_at;
   const move = (stage: string) => { if (!l || busy || colOf(l.stage) === stage) return; if (stage === "paid") setPay(true); else void send("/api/mockups", { action: "move", id: l.id, stage }, `Moved to ${COLS.find(([k]) => k === stage)![1]}`); };
@@ -48,12 +50,12 @@ export default function ClientPage() {
   const mrr = plan + extra, url = l?.stage === "live" ? site.s?.siteUrl || link : link, own = l?.own ? l.own.owned ? "Client" : `${l.own.months} of 12` : null;
   const cells: [string, React.ReactNode][] = site.s?.launch ? launchCells(site, own) : l ? [["Price", price ? usd(price) : <i key="p">Not set</i>], ["Mockup opened", l.viewed_at ? short(l.viewed_at) : <i key="o">Not yet</i>], ["Last heard", heard ? short(heard.at) : <i key="h">Never</i>], ...(own ? [["Ownership", own] as [string, React.ReactNode]] : [])] : [];
   const quiet = full && d.events.length + d.messages.length === 0;
-  return <div className="pcl">
+  return <div className="pcl">{deal && l && <DealPanel id={l.id} onClose={shut} onChanged={() => void load()} />}
     <section className="pcl-l">
       <div className="phd dh"><Link className="pib" href="/crm/pipeline" aria-label="Back to Deals"><I n="back" /></Link><Th name={name} biz={isClient(l?.stage)} /><h1>{name}</h1>
         {l && (l.own?.owned ? <Pill k="hot">Owned by client</Pill> : <Stage s={l.stage}>{`${zero && l.stage === "approved" ? "Signed, $0 upfront" : stageName(l.stage)}${l.stage_changed_at ? ` · ${ago(l.stage_changed_at)}` : ""}`}</Stage>)}
         {mrr > 0 && <span className="dh-m">{usd(mrr)}/mo</span>}
-        <div className="dh-a">{c?.phone && <a className="pbt is-p" href={`tel:${c.phone}`}><I n="phone" />Call</a>}{url && <button type="button" className="pbt" onClick={() => copyText(url, "Site link copied")}>Copy link</button>}<Link className="pbt" href={`/crm?contact=${id}`}>Edit</Link></div></div>
+        <div className="dh-a">{c?.phone && <a className="pbt is-p" href={`tel:${c.phone}`}><I n="phone" />Call</a>}{url && <button type="button" className="pbt" onClick={() => copyText(url, "Site link copied")}>Copy link</button>}{l && <button type="button" className="pbt" onClick={() => setDeal(true)}>Deal</button>}<Link className="pbt" href={`/crm?contact=${id}`}>Edit</Link></div></div>
       <div className="pbody">
         {error && <p className="cs-err pin" role="alert">{error}</p>}
         {l?.mockup_cover && <a className="pcl-film" href={url || undefined} target="_blank" rel="noreferrer" aria-label={`Open ${name}'s homepage`}><Film cover={l.mockup_cover} video={l.mockup_video} alt={`${name}'s homepage`} play id={id} /></a>}

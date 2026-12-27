@@ -6,6 +6,7 @@ import { REPORT_FIELDS, renderReport, cleanFigures, lastMonth, periodLabel, type
 import { useWorkspace } from "../../use-workspace";
 import { mailtoLink } from "@/lib/deal-workspace";
 import "./report.css";
+import { Head } from "../head";
 
 type Client = { id: string; name: string; status: string; email: string; firstName: string };
 type Report = { id: string; projectId: string; period: string; figures: ReportFigures; content: string; status: string; updatedAt: string | null };
@@ -76,13 +77,8 @@ export default function ReportsPage() {
   const sentCount = (clients ?? []).length - due.length;
 
   return <div className="u-page rx-page" role="region" aria-label="Client reports">
-    <div className="u-head">
-      <h1 className="u-title">Client reports</h1>
-      {clients && !!clients.length && <div className="u-head-actions">
-        <select className="u-field rx-sel" aria-label="Client" value={projectId} onChange={e => setProjectId(e.target.value)}>{clients.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}</select>
-        <select className="u-field rx-sel" aria-label="Month" value={period} onChange={e => setPeriod(e.target.value)}>{months.map(m => <option key={m} value={m}>{periodLabel(m)}</option>)}</select>
-      </div>}
-    </div>
+    <Head icon="doc" title="Monthly reports">{clients?.length ? <><select className="u-field rx-sel" aria-label="Client" value={projectId} onChange={e => setProjectId(e.target.value)}>{clients.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}</select>
+        <select className="u-field rx-sel" aria-label="Month" value={period} onChange={e => setPeriod(e.target.value)}>{months.map(m => <option key={m} value={m}>{periodLabel(m)}</option>)}</select></> : null}</Head>
     {error && <p className="u-flash is-bad" role="alert" style={{ marginBottom: 16 }}>{error}</p>}
     {!clients && !error && <p className="u-note" role="status">Loading…</p>}
     {clients && !clients.length && <div className="u-void"><h2>No clients to report on yet</h2><p>No reports yet.</p><a className="u-btn u-btn-light" href="/crm/pipeline">Open pipeline</a></div>}

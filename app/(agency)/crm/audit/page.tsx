@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { QuoteAction } from "./quote-action";
 import { AuditReport } from "./audit-report";
+import { Head } from "../head";
 
 type Contact = {
   id: string; name: string; company?: string; role?: string; email?: string; phone?: string;
@@ -91,11 +92,8 @@ export default function BusinessAuditPage() {
   const mutedStyle: React.CSSProperties = { color: "light-dark(#515862, #a6a6ae)", lineHeight: 1.65 };
 
   return <main id="cinder-business-audit" className="u-page">
-    <div className="u-head">
-      <h1 className="u-title"><Link href="/crm/preparation" className="u-dim" style={{ fontWeight: 500 }}>Research</Link><span className="u-dim">/</span>Business audit</h1>
-    </div>
+    <Head icon="find" title="Research a business" back={["/crm/preparation", "Research"]} />
     <div style={{ maxWidth: 880, paddingTop: 20 }}>
-    <p className="u-note" style={{ maxWidth: 680, fontSize: 14, lineHeight: "21px" }}>Ranked findings, unknowns and a verdict.</p>
 
     <form onSubmit={runAudit} className="u-sheet u-sheet-pad" style={{ display: "grid", gap: 16, marginTop: 16 }}>
       <label className="u-lab" htmlFor="audit-contact">Start from a prospect

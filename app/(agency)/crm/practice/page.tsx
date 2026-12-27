@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { PERSONAS, type Persona, type Turn, type Scorecard } from "@/lib/practice";
 import "./practice.css";
+import { Head } from "../head";
 
 const NB = { background: "transparent" } as const;
 
@@ -50,7 +51,7 @@ export default function PracticePage() {
   const live = turns.length > 0 && !card;
 
   return <main className="u-page pr-page">
-    <div className="u-head"><h1 className="u-title">Practice<span className="u-dim"> {reps} of 10 reps today</span></h1></div>
+    <Head icon="phone" title="Practice" sub={`${reps} of 10 today`} />
     {hist.length > 0 && (() => { const last = hist[hist.length - 1].score, firstS = hist[0].score, w = 260, h = 46, mx = 100;
       const pts = hist.map((x, i) => `${hist.length === 1 ? w : (i / (hist.length - 1)) * w},${h - 3 - (x.score / mx) * (h - 6)}`).join(" ");
       return <div className="u-figs" style={{ marginTop: 20 }}><div className="u-fig"><span className="u-fig-k">Score · last {hist.length} {hist.length === 1 ? "rep" : "reps"}</span>

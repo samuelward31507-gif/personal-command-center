@@ -38,18 +38,18 @@ const get = async <T,>(url: string): Promise<T> => { const r = await pull(url, "
 
 /** Every conversation the bots are in, on one screen. Sam reads, edits if he wants, and taps Send. */
 export default function MessagesPage() {
-  const view = useSearchParams().get("view") ?? "", only = PICKS[view] ?? null;
+  const ask = useSearchParams(), view = ask.get("view") ?? "", only = PICKS[view] ?? null;
   const [tab0, setTab] = useKept<Tab>("messages.tab", "needs"), tab: Tab = only ? "all" : tab0;
   const [q, setQ] = useState("");
   const [threads, setThreads] = useKept<Thread[] | null>("messages", null);
   const [needs, setNeeds] = useKept("messages.needs", 0), [rest, setRest] = useKept<Thread[]>("messages.rest", []);
   const [open, setOpen] = useState<string | null>(null);
-  const [phoneOpen, setPhoneOpen] = useState(false);
+  const [phoneOpen, setPhoneOpen] = useState(ask.get("write") === "1");
   const [detail, setDetail] = useState<Detail | null>(null);
   const [error, setError] = useState("");
   const wanted = useRef<string | null>(null), pinned = useRef<string | null>(null), [pin, setPin] = useState<string | null>(null);
   const [quick, setQuick] = useState<Thread | null>(null), [quickDetail, setQuickDetail] = useState<Detail | null>(null), [holds, setHolds] = useKept<Hold[]>("messages.holds", []), [busy, setBusy] = useState(false);
-  const [writing, setWriting] = useState(false), [about, setAbout] = useState("");
+  const [writing, setWriting] = useState(ask.get("write") === "1"), [about, setAbout] = useState("");
   // Another page can open a new message for someone: /crm/messages?new=Their Shop
   useEffect(() => { const o = new URLSearchParams(window.location.search).get("open"); if (o) { pinned.current = o.slice(0, 220); setPin(pinned.current); setOpen(pinned.current); setPhoneOpen(true); window.history.replaceState(null, "", "/crm/messages"); } }, []);
   useEffect(() => { const n = new URLSearchParams(window.location.search).get("new"); if (n) { setAbout(n.slice(0, 160)); setWriting(true); setPhoneOpen(true); window.history.replaceState(null, "", "/crm/messages"); } }, []);

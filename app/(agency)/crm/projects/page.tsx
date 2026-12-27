@@ -3,6 +3,7 @@
 import { I } from "../../ui/icon-set";
 import { useCallback,useEffect,useMemo,useState } from "react";
 import "./delivery.css";
+import { Head } from "../head";
 type Status="planning"|"onboarding"|"in_progress"|"blocked"|"review"|"completed"|"on_hold"|"cancelled";
 type Project={clock?:{state:string;label:string};id:string;name:string;clientName:string;serviceType:string;status:Status;startDate:string|null;targetDate:string|null;monthlyValue:number;setupValue:number;notes:string;contactId:string|null;dealId:string|null;contactName:string;dealTitle:string;milestoneCount:number;doneMilestones:number};
 type Milestone={id:string;projectId:string;title:string;description:string;status:string;dueAt:string|null;sortOrder:number};
@@ -40,10 +41,7 @@ export default function ProjectsPage(){
  const openSteps=milestones.filter(m=>!["done","cancelled"].includes(m.status));
  const nextStep=openSteps[0];
  return <div className="u-page dv-page" role="region" aria-label="Delivery">
-  <div className="u-head">
-   <h1 className="u-title">Delivery</h1>
-   <div className="u-head-actions"><button className="u-btn u-btn-light" onClick={newProject}>New project</button></div>
-  </div>
+  <Head icon="list" title="Delivery" sub={loading ? "" : `${active.length} in delivery${blocked.length ? `, ${blocked.length} blocked` : ""}`}><button className="u-btn u-btn-light" onClick={newProject}>New project</button></Head>
   {error&&<p className="u-flash is-bad" role="alert" style={{marginBottom:16}}>{error}<button className="u-btn u-btn-bare" style={{marginLeft:"auto"}} onClick={()=>setError("")}>Dismiss</button></p>}
   {notice&&<p className="u-flash" role="status" style={{marginBottom:16}}>{notice}</p>}
 

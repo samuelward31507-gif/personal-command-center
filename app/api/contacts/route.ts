@@ -154,12 +154,33 @@ export async function POST(request: Request) {
   }
 }
 
+/** One or a few fields from the table. Everything not named stays exactly as it was. */
+async function setFields(owner: string, id: string, set: Record<string, unknown>) {
+  const max: Record<string, number> = { company: 300, person: 200, role: 200, email: 320, phone: 100, website: 500, instagram: 500, facebook: 500, location: 300, niche: 120, source: 200, notes: 10000 };
+  if (!Object.keys(set).length || Object.keys(set).some(k => !(k in max) && k !== "status" && k !== "nextFollowUp")) return jsonError("That can't be changed here.", 400);
+  const v = (k: string) => (typeof set[k] === "string" ? (set[k] as string).trim().slice(0, max[k]) : null);
+  if (v("email") && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v("email")!)) return jsonError("That doesn't look like an email address.", 400);
+  if (v("phone") && v("phone")!.replace(/\D/g, "").length < 7) return jsonError("That doesn't look like a phone number.", 400);
+  if (set.status !== undefined && !allowedStatuses.has(set.status as ContactStatus)) return jsonError("Invalid contact status.", 400);
+  const day = "nextFollowUp" in set, followUp = validFollowUp(set.nextFollowUp); if (day && followUp === false) return jsonError("Pick a real date.", 400);
+  const person = v("person"), [first, ...rest] = (person ?? "").split(/\s+/), sql = db();
+  // A row needs something to be called: the business or the person can be cleared, not both.
+  const rows = await sql`UPDATE public.contacts SET
+      company = coalesce(${v("company")}, company), first_name = CASE WHEN ${person !== null} THEN ${first} ELSE first_name END, last_name = CASE WHEN ${person !== null} THEN ${rest.join(" ")} ELSE last_name END,
+      role = coalesce(${v("role")}, role), email = coalesce(${v("email")?.toLowerCase() ?? null}, email), phone = coalesce(${v("phone")}, phone), website = coalesce(${v("website")}, website), instagram = coalesce(${v("instagram")}, instagram),
+      facebook = coalesce(${v("facebook")}, facebook), location = coalesce(${v("location")}, location), niche = coalesce(${v("niche")}, niche), source = coalesce(${v("source")}, source), notes = coalesce(${v("notes")}, notes),
+      status = coalesce(${set.status === undefined ? null : String(set.status).toLowerCase()}, status), follow_up_at = CASE WHEN ${day} THEN ${followUp || null}::date ELSE follow_up_at END, updated_at = now()
+    WHERE id = ${id}::uuid AND owner_id = ${owner} AND (coalesce(${v("company")}, company, '') <> '' OR (CASE WHEN ${person !== null} THEN ${first} ELSE coalesce(first_name, '') END) <> '') RETURNING id`;
+  return rows.length ? Response.json({ ok: true }) : jsonError("It needs a business or a person's name.", 400);
+}
+
 export async function PATCH(request: Request) {
   try {
     const user = await currentUser();
     if (!user) return jsonError("Unauthorized", 401);
     const body = await request.json();
     if (!validUuid(body.id)) return jsonError("A valid contact id is required.", 400);
+    if (body.set && typeof body.set === "object") return await setFields(user.id, body.id, body.set as Record<string, unknown>);
     const name = typeof body.name === "string" ? body.name.trim() : "";
     if (!name) return jsonError("Contact name is required.", 400);
     if (name.length > 200) return jsonError("Contact name is too long.", 400);

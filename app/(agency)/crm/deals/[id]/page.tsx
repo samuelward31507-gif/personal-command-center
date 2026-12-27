@@ -20,6 +20,7 @@ import { Logo } from "../../../ui/logo";
 import SpeedLoom from "../../call/speed-loom";
 import PayLink from "./pay-link";
 import RecapSent from "./recap-sent";
+import { Head } from "../../head";
 
 type DealTab = "discovery" | "proposal" | "agreement" | "kickoff" | "email";
 type Workspace = {
@@ -358,13 +359,8 @@ export default function DealWorkspacePage() {
   const missingFields = agreement ? missingAgreementFields(agreement.content) : [];
 
   return <div className="u-page dw-page" role="region" aria-label="Deal">
-    <div className="u-head">
-      <h1 className="u-title"><Link href="/crm/pipeline" className="u-dim dw-crumb">Deals</Link><span className="u-dim">/</span><span className="dw-crumb-name">{contact?.company || deal.title}</span></h1>
-      <div className="u-head-actions">
-        {contact && <Link className="u-btn" href={`/crm?contact=${contact.id}`}>Open prospect</Link>}
-        {contact?.phone && <a className="u-btn u-btn-light" href={"tel:" + contact.phone.replace(/[^+\d]/g, "")}>Call</a>}
-      </div>
-    </div>
+    <Head back={["/crm/pipeline?view=automations", "Automation deals"]} icon="deals" title={contact?.company || deal.title}>{contact && <Link className="u-btn" href={`/crm?contact=${contact.id}`}>Open prospect</Link>}
+        {contact?.phone && <a className="u-btn u-btn-light" href={"tel:" + contact.phone.replace(/[^+\d]/g, "")}>Call</a>}</Head>
     <header className="dw-head">
       <div className="dw-id">
         <Logo name={contact?.company || deal.title} website={(contact as { website?: string | null } | null)?.website ?? null} size={44} />

@@ -9,6 +9,7 @@ import { Big, Bars, CountBars, Empty, Funnel, Legend, Line, Pie, SERIES, Stacked
 import { collectedByMonth, lastMonths, lostReasons, monthLabel, newDealsByMonth, pipelineByStage, sourceMix, type DashDeal, type DashRevenue } from "@/lib/numbers-dashboard";
 import { offersFrom } from "@/lib/workspace";
 import { useWorkspace } from "../../use-workspace";
+import { Head } from "../head";
 
 type Step = { key: string; label: string; n: number; rate: number | null; rateLabel: string };
 type Data = { days: number; counts: { noShow: number; cash: number; held: number }; unmarked: number; steps: Step[]; leak: string };
@@ -48,10 +49,7 @@ export default function FunnelPage() {
   // Dec 3: Attio-style Analytics (attio-analytics.tsx). The older view below stays in the file, unrendered, until this one has settled.
   if ((true as boolean)) return <AttioAnalytics days={days} onDays={setDays} />;
   return <div className="u-page fn-page" role="region" aria-label="Funnel">
-    <div className="u-head">
-      <h1 className="u-title">Numbers<span className="u-dim">Close rate = won ÷ proposals sent.</span></h1>
-      <div className="u-head-actions"><div className="u-seg" role="group" aria-label="Range">{[7, 30, 90].map(n => <button key={n} type="button" aria-pressed={days === n} onClick={() => setDays(n)}>{n} days</button>)}</div></div>
-    </div>
+    <Head icon="num" title="Calls" seg={{ label: "Range", value: String(days), options: [["7", "7D"], ["30", "30D"], ["90", "90D"]], onPick: v => setDays(Number(v)) }} />
     {err && <p className="u-flash is-bad" role="alert">{err}</p>}
     {b && <div className="u-figs">
       <div className="u-fig"><span className="u-fig-k">Meetings booked</span><div className="u-fig-v">{b.month.meetingsBooked}</div><div className="u-fig-sub">this month</div></div>

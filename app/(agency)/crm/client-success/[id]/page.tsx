@@ -13,6 +13,7 @@ import MessagesPanel from "./messages-panel";
 import DeliveryPanel from "./delivery-panel";
 
 import Engagement, {openMilestone, type EngagementData} from "./engagement";
+import { Head } from "../../head";
 export type Hub = {
   engagement: EngagementData;
   today: string;
@@ -85,18 +86,10 @@ export default function ClientHubPage() {
   const stageIdx = STAGES.findIndex(([k]) => k === s.stage.key);
 
   return <main className="hb-page">
-    <header className="hb-head" style={paint(nameTint(c.name))}>
-      <div><div>
-        <h1>{c.name}</h1>
-        <p className="hb-sub">{[c.plan, c.location].filter(Boolean).join(", ") || "Client record"}</p>
-      </div></div>
-      <div className="hb-head-acts">
-        {c.dealId && <Link className="hb-btn" href={`/crm/deals/${c.dealId}`}>Deal &amp; agreement</Link>}
+    <Head icon="store" title={c.name} sub={[c.plan, c.location].filter(Boolean).join(", ")} back={["/crm/client-success", "Clients"]}>{c.dealId && <Link className="hb-btn" href={`/crm/deals/${c.dealId}`}>Deal &amp; agreement</Link>}
         <Link className="hb-btn" href={`/crm/reports?project=${c.id}`}>Monthly report</Link>
         <Link className="hb-btn" href="/crm/client-success">All clients</Link>
-        <button type="button" className="hb-btn hb-primary" onClick={() => { setDetails(true); setPortalFocus(n => n + 1); }}>Manage client portal</button>
-      </div>
-    </header>
+        <button type="button" className="hb-btn hb-primary" onClick={() => { setDetails(true); setPortalFocus(n => n + 1); }}>Manage client portal</button></Head>
     <nav className="eng-tabs" aria-label="Client workspace"><button aria-pressed={!details} onClick={()=>{setDetails(false);setPortalFocus(0);}}>Engagement</button><button aria-pressed={details} onClick={()=>setDetails(true)}>Operations &amp; history</button></nav>
     {!details ? <Engagement hub={h} refresh={()=>refresh(n=>n+1)} /> : <>
     <ol className={"hb-stages" + (s.stage.key === "ended" ? " ended" : "")}>

@@ -36,16 +36,6 @@ export function useLive<T>(path: string, demo: boolean, pick: (d: ReturnType<typ
   return { data, setData, flash, setFlash, post, load };
 }
 
-export function Header({ active, demo, action }: { active: "partners" | "mockups"; demo: boolean; action?: React.ReactNode }) {
-  void demo;
-  return <header className="co-hd rf-hd">
-    <div className="co-t"><span className="co-obj" style={{ background: "#7c3aed" }} aria-hidden="true"><I n="people" /></span>Referrals</div>
-    <span className="co-sep" />
-    <span className="rf-sub">{active === "partners" ? "Partners and commissions" : "Mockup pipeline"}</span>
-    {action && <div className="co-r">{action}</div>}
-  </header>;
-}
-
 export function DemoNote() {
   return <p className="rf-demo" role="note"><b>Demo data</b><span>Made-up partners and businesses for this preview. Nothing here is real or saved.</span></p>;
 }

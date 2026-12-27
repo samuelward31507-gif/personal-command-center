@@ -7,6 +7,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import "./attio-analytics.css";
 import "../flow/flow.css";
+import { Head } from "../head";
 
 type Step = { key: string; label: string; n: number; rate: number | null; rateLabel: string };
 type Funnel = { counts: { dials: number; conversations: number; booked: number; showed: number; won: number; cash: number }; steps: Step[]; leak: string | null };
@@ -25,7 +26,7 @@ function Combo({ days }: { days: Day[] }) {
   const topV = Math.max(10, Math.ceil(Math.max(0, ...days.map(d => d.calls)) / 10) * 10);
   const X = (i: number) => L + ((i + 0.5) * (R - L)) / days.length, Y = (v: number) => B - (v / topV) * (B - T), bw = ((R - L) / days.length) * 0.5;
   let c = 0; const cum = days.map(d => (c += d.meetings)); const cm = Math.max(4, ...cum); const Y2 = (v: number) => B - (v / cm) * (B - T) * 0.85;
-  return <svg className="aa-svg" viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Dials, owners reached and audits booked per day">
+  return <svg className="aa-svg" viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Dials, owners reached and meetings booked per day">
     {[0, 1, 2, 3, 4].map(t => { const v = (topV * t) / 4; return <g key={t}><line x1={L} x2={R} y1={Y(v)} y2={Y(v)} stroke={C.g1} /><text x={L - 8} y={Y(v) + 3} textAnchor="end" className="aa-ax">{v}</text></g>; })}
     <text transform={`translate(10 ${(T + B) / 2}) rotate(-90)`} textAnchor="middle" className="aa-ax aa-cap">Dials</text>
     {days.map((d, i) => d.calls > 0 && <g key={d.date}>
@@ -59,7 +60,7 @@ const Legend = ({ parts }: { parts: [string, number, string][] }) => <div classN
   <div key={n}><i style={{ background: col }} /><b>{v.toLocaleString("en-US")}</b><span>{n}</span></div>)}</div>;
 
 const Bars = ({ rows }: { rows: { label: React.ReactNode; value: string; pct: number; color: string }[] }) => <div className="aa-hb">{rows.map((r, i) =>
-  <div key={i} className="aa-hr"><div><span>{r.label}</span><b>{r.value}</b></div><div className="aa-tr"><i style={{ width: `${Math.max(1.5, Math.min(100, r.pct))}%`, background: r.color }} /></div></div>)}</div>;
+  <div key={i} className="aa-hr"><div><span>{r.label}</span><b>{r.value}</b></div><div className="aa-tr"><i style={{ width: r.pct > 0 ? `${Math.max(1.5, Math.min(100, r.pct))}%` : 0, background: r.color }} /></div></div>)}</div>;
 
 export default function AttioAnalytics({ days, onDays }: { days: number; onDays: (n: number) => void }) {
   const [f, setF] = useState<Funnel | null>(null);
@@ -81,14 +82,10 @@ export default function AttioAnalytics({ days, onDays }: { days: number; onDays:
   const src = (b?.sources?.rows ?? []).filter(r => r.deals > 0).sort((a, z) => z.deals - a.deals);
 
   return <div className="aa" role="region" aria-label="Analytics">
-    <header className="co-hd">
-      <div className="co-t"><span className="co-obj" style={{ background: "light-dark(#232529, #f1f1f3)" }} aria-hidden="true"><I n="num" /></span>Reports</div>
-      <span className="co-sep" />
-      {[7, 30, 90].map(n => <button key={n} type="button" className={"co-vw" + (days === n ? "" : " is-quiet")} onClick={() => onDays(n)}>Last {n} days</button>)}
-    </header>
+    <Head icon="num" title="Calls" seg={{ label: "Range", value: String(days), options: [["7", "7D"], ["30", "30D"], ["90", "90D"]], onPick: v => onDays(Number(v)) }} />
     <div className="aa-wrap">
       <div className="aa-tiles">
-        {([["Dials", k?.dials], ["Owners reached", k?.conversations], ["Audits booked", k?.booked], ["Showed up", k?.showed], ["Clients won", k?.won], ["Site visitors", w?.stats.visitors]] as [string, number | undefined][]).map(([l, v]) =>
+        {([["Dials", k?.dials], ["Owners reached", k?.conversations], ["Meetings booked", k?.booked], ["Showed up", k?.showed], ["Clients won", k?.won], ["Site visitors", w?.stats.visitors]] as [string, number | undefined][]).map(([l, v]) =>
           <div key={l} className="aa-tile"><div className="aa-l">{l}</div><div className="aa-v">{v == null ? "–" : v.toLocaleString("en-US")}
             {l === "Owners reached" && reach != null && <span className={"aa-tag " + (reach < 20 ? "bad" : "ok")}>{reach}%</span>}</div></div>)}
       </div>
@@ -98,8 +95,8 @@ export default function AttioAnalytics({ days, onDays }: { days: number; onDays:
         {k && <div className="aa-pills">
           <div className="aa-pill g"><b>{k.dials}</b><span>Dials</span></div>
           <div className="aa-pill o"><b>{k.conversations}</b><span>Owners reached</span></div>
-          <div className="aa-pill b"><b>{k.booked}</b><span>Audits booked</span></div>
-          <div className="aa-pill n"><b>{k.dials ? ((k.booked / k.dials) * 100).toFixed(1) : "–"}</b><span>Audits per 100 dials</span></div>
+          <div className="aa-pill b"><b>{k.booked}</b><span>Meetings booked</span></div>
+          <div className="aa-pill n"><b>{k.dials ? ((k.booked / k.dials) * 100).toFixed(1) : "–"}</b><span>Meetings per 100 dials</span></div>
         </div>}
         {f?.leak && <p className="aa-leak">{f.leak}</p>}
         <div className="aa-pad">{dayRows.length > 1 ? <Combo days={dayRows} /> : <p className="aa-empty">Log some calls and this fills in.</p>}</div>
@@ -138,7 +135,7 @@ export default function AttioAnalytics({ days, onDays }: { days: number; onDays:
 
 type Extra = { hours: { h: number; dials: number; reached: number }[]; weekdays: { d: number; dials: number; reached: number }[]; tries: { reached: number; avg_tries: number };
   email: { intros: number; followups: number; replies: number; bounces: number; positive: number }; outcomes: { outcome: string; n: number }[]; perDial: number; wonMrr: number; dials: number };
-const OUT_LABEL: Record<string, string> = { no_answer: "No answer", voicemail: "Voicemail", gatekeeper: "Gatekeeper", wrong_number: "Wrong number", connected: "Talked", callback_requested: "Call back", interested: "Interested", meeting_booked: "Audit booked", send_info: "Send info", not_interested: "Not interested", not_a_fit: "Not a fit", do_not_contact: "Do not contact" };
+const OUT_LABEL: Record<string, string> = { no_answer: "No answer", voicemail: "Voicemail", gatekeeper: "Gatekeeper", wrong_number: "Wrong number", connected: "Talked", callback_requested: "Call back", interested: "Interested", meeting_booked: "Meeting booked", send_info: "Send info", not_interested: "Not interested", not_a_fit: "Not a fit", do_not_contact: "Do not contact" };
 const hr = (h: number) => `${((h + 11) % 12) + 1}${h < 12 ? "a" : "p"}`;
 
 /** Everything else worth tracking: when owners pick up, how many tries it takes, the email funnel, money per dial. */

@@ -6,6 +6,7 @@ import { useState, useEffect, useRef } from "react";
 import "./mailbox.css";
 import "../outreach-surface.css";
 import ConsultingWorkspace from "../needs-you/consulting-workspace";
+import { Head } from "../head";
 
 type Draft = {
   id: string;
@@ -213,17 +214,7 @@ export default function DraftInbox() {
   const draft = rows.find((r) => r.id === selected) || (reading ? undefined : rows[0]);
   return (
     <main className="mb-page" data-reading={reading && !!draft && !loading && !error}>
-      <header className="mb-head">
-        <div>
-          <h1>Email drafts</h1>
-          <p>
-            Review, edit or let Autopilot send.
-          </p>
-        </div>
-        <div className="mb-tools">
-          <a href="/api/gmail/connect">Add Gmail inbox</a>
-        </div>
-      </header>
+      <Head icon="mail" title="Drafts" sub={loading ? "" : `${(rows[0]?.total ?? 0).toLocaleString("en-US")} waiting`}><a href="/api/gmail/connect">Add Gmail inbox</a></Head>
       <ConsultingWorkspace onDraftsPage />
       {confirmation && <p className="mb-confirm" role="status">{confirmation}</p>}
       <button className="mb-back" ref={back} onClick={closeDraft}><I n="back" side="l" />Draft queue</button>

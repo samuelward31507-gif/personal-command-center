@@ -12,6 +12,7 @@ import { useWorkspace } from "../../use-workspace";
 import "./board.css";
 import "./attio-board.css";
 import "../flow/flow.css";
+import { Head } from "../head";
 
 
 type Stage=DealStage;
@@ -74,8 +75,8 @@ export default function DealsBoard({onWebsites}:{onWebsites:()=>void}){
  const ago=(iso?:string|null)=>{if(!iso)return "";const n=Math.max(0,Math.floor((Date.now()-Date.parse(iso))/86400000));return n===0?"today":n+"d"};
  const nameOf=(d:Deal)=>d.company||d.contactName||d.title.split(" — ")[0];
  const days=(iso?:string|null)=>iso?Math.max(0,Math.floor((Date.now()-Date.parse(iso))/86400000)):0;
- const board=useBoard((id,col)=>{const d=deals.find(x=>x.id===id);if(d&&d.stage!==col){setDeals(ds=>ds.map(x=>x.id===id?{...x,stage:col as Stage}:x));void quickStage(d,col as Stage)}},true),over=board.spot?.col;
- const card=(d:Deal,away:boolean)=>{const n=nameOf(d),age=days(d.updatedAt);return <div data-card={d.id} className={"ab-card"+(away?" is-away":"")} onPointerDown={board.grab}>
+ const {spot,root,grab}=useBoard((id,col)=>{const d=deals.find(x=>x.id===id);if(d&&d.stage!==col){setDeals(ds=>ds.map(x=>x.id===id?{...x,stage:col as Stage}:x));void quickStage(d,col as Stage)}},true),over=spot?.col;
+ const card=(d:Deal,away:boolean)=>{const n=nameOf(d),age=days(d.updatedAt);return <div data-card={d.id} className={"ab-card"+(away?" is-away":"")} onPointerDown={grab}>
   <div className="ab-card-top"><Th name={n} /><Link className="ab-co" href={"/crm/deals/"+d.id}>{n}</Link><span className={"ab-age"+(age>7?" is-stale":"")} title="Days since this deal last moved">{age===0?"today":age+"d"}</span></div>
   <div className="ab-card-mid"><span className="ab-offer">{svc(d.serviceType)||d.title.split(" — ")[1]||"Deal"}</span><b className="ab-mrr">{money(d.monthlyFee)}<em>/mo</em></b></div>
   {d.nextStep?<div className="ab-next"><span>Next</span>{d.nextStep}</div>:late(d)?<div className="ab-next is-late"><span>Overdue</span>was due {closeLabel(d)}</div>:null}
@@ -83,20 +84,7 @@ export default function DealsBoard({onWebsites}:{onWebsites:()=>void}){
  const STAGE_SHORT:Record<string,string>={new:"New",meeting_booked:"Booked",meeting_held:"Held",negotiation:"Negotiation"};
  const stageTone:Record<string,string>=Object.fromEntries(DEAL_STAGES.map(st=>[st,"var(--k-stage-"+st.replace("_","-")+")"]));
  return <div className="u-page pb-page ab-page co-flat" role="region" aria-label="Deals">
-  <header className="co-hd">
-   <div className="co-t"><span className="co-obj" style={{background:"#f08a3c"}} aria-hidden="true"><I n="deals" /></span>Deals</div>
-   <span className="co-sep"/>
-   <button type="button" className={"co-vw"+(view==="board"?"":" is-quiet")} onClick={()=>{setView("board");setFilter("open")}}>Board</button>
-   <button type="button" className={"co-vw"+(view==="list"?"":" is-quiet")} onClick={()=>setView("list")}>Table</button>
-   <div className="co-r"><button type="button" className="co-b" onClick={onWebsites}>Websites</button><Link className="co-b" href="/crm/pipeline/compare">Both tracks</Link><button className="co-b is-p" onClick={startNew}><I n="plus" side="l" />New deal</button></div>
-  </header>
-  <div className="co-tb">
-   <span className="co-chip is-f"><b>{active.filter(d=>d.stage!=="nurture").length}</b>&nbsp;open</span>
-    <span className="co-chip is-f">If they all close <b>{money(monthly)}/mo</b></span>
-   <span className="co-chip is-f">Likely <b>{money(weighted.monthly)}/mo</b></span>
-   <span className="co-chip is-f">Signed <b>{money(liveMrr)}/mo</b></span>
-   <span className="co-plan">{active.filter(d=>d.stage==="nurture").length} parked in Nurture</span>
-  </div>
+  <Head icon="deals" title="Automation deals" sub={openOnly.length?`${openOnly.length} open, ${money(monthly)}/mo if they all close, ${money(liveMrr)}/mo signed`:""} seg={{label:"View",value:view,options:[["board","Board"],["list","Table"]],onPick:v=>{setView(v as "board"|"list");if(v==="board")setFilter("open")}}}><button type="button" className="pbt hide-s" onClick={onWebsites}>Websites</button><button type="button" className="pbt is-p" onClick={startNew}><I n="plus" />Add</button></Head>
   {error&&<p className="u-flash is-bad" role="alert" style={{marginBottom:16}}>{error}<button className="u-btn u-btn-bare" style={{marginLeft:"auto"}} onClick={()=>setError("")}>Dismiss</button></p>}
   {notice&&<p className="u-flash" role="status" style={{marginBottom:16}}>{notice}</p>}
 
@@ -105,14 +93,14 @@ export default function DealsBoard({onWebsites}:{onWebsites:()=>void}){
   {!loading&&(()=>{const nz=deals.filter(d=>d.stage==="nurture");return nz.length?<div className="ab-banner"><span className="ab-banner-dot"/><div><b>{nz.length} deals parked in Nurture</b> · {money(nz.reduce((a,d)=>a+d.monthlyFee,0))}/mo. They said "interested" on a call but never moved. They're kept out of your pipeline totals.</div><button type="button" className="u-btn" onClick={()=>{setView("list");setFilter("nurture")}}>Review them</button></div>:null})()}
   {loading?<p className="u-note" role="status">Loading your pipeline…</p>
   :deals.length===0?<div className="u-void"><h2>No deals yet</h2><p>No deals yet.</p><button className="u-btn u-btn-light" onClick={startNew}>New deal</button></div>
-  :view==="board"?<div ref={board.root}>
-   <div className={"pb-rail"+(board.spot?" is-dragging":"")} role="list" aria-label="Stages">{([...OPEN,"won","lost"] as Stage[]).map(st=>{const col=deals.filter(d=>d.stage===st);return <div key={st} role="listitem" data-col={st==="won"||st==="lost"?st:undefined} className={"pb-stop"+(col.length?" has":"")+(over===st?" is-over":"")+(st==="won"||st==="lost"?" is-end":"")}>
+  :view==="board"?<div ref={root}>
+   <div className={"pb-rail"+(spot?" is-dragging":"")} role="list" aria-label="Stages">{([...OPEN,"won","lost"] as Stage[]).map(st=>{const col=deals.filter(d=>d.stage===st);return <div key={st} role="listitem" data-col={st==="won"||st==="lost"?st:undefined} className={"pb-stop"+(col.length?" has":"")+(over===st?" is-over":"")+(st==="won"||st==="lost"?" is-end":"")}>
     <span className="pb-stop-k" title={STAGE_LABELS[st]}><i style={{background:stageTone[st]}} />{STAGE_SHORT[st]??STAGE_LABELS[st]}</span>
     <b className="pb-stop-n u-num">{col.length}</b>
    </div>})}</div>
-   <div className={"pb-board"+(board.spot?" is-moving":"")}>{OPEN.map(st=>{const col=deals.filter(d=>d.stage===st);return <div key={st} data-col={st} className={"pb-col"+(col.length?"":" is-empty")+(over===st?" is-over":"")}>
+   <div className={"pb-board"+(spot?" is-moving":"")}>{OPEN.map(st=>{const col=deals.filter(d=>d.stage===st);return <div key={st} data-col={st} className={"pb-col"+(col.length?"":" is-empty")+(over===st?" is-over":"")}>
     <div className="pb-col-h"><span className="ab-tag" data-st={st}>{STAGE_LABELS[st]}</span><i>{col.length}</i><b>{money(col.reduce((a,d)=>a+d.monthlyFee,0))}<small>/mo</small></b></div>
-    <div className="pb-col-body"><Cards board={board} col={st} items={col} none={<button type="button" className="pb-col-new" onClick={()=>{startNew();setDraft(x=>({...x,stage:st}))}}><I n="plus" side="l" />New deal</button>}>{card}</Cards></div>
+    <div className="pb-col-body"><Cards spot={spot} col={st} items={col} none={<button type="button" className="pb-col-new" onClick={()=>{startNew();setDraft(x=>({...x,stage:st}))}}><I n="plus" side="l" />New deal</button>}>{card}</Cards></div>
     
    </div>})}</div>
   </div>:<>

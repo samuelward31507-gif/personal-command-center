@@ -2,6 +2,7 @@
 
 
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { Head } from "../head";
 
 type Memory = { id:string; category:string; title:string; content:string; importance:number; source:string; created_at:string; updated_at:string };
 const categories = ["priority","preference","decision","lesson","customer","strategy","general"];
@@ -54,11 +55,7 @@ export default function StrategyPage() {
 
   const importanceLabel: Record<number,string> = {5:"Critical",4:"High",3:"Normal",2:"Low",1:"Reference"};
   return <main className="u-page">
-    <div className="u-head">
-      <h1 className="u-title">Strategy<span className="u-dim">{loading?"":` ${items.length} ${items.length===1?"note":"notes"}`}</span></h1>
-      <div className="u-head-actions"><button type="button" className="u-btn" onClick={()=>void load()} disabled={loading}>{loading?"Refreshing…":"Refresh"}</button></div>
-    </div>
-    <p className="u-note" style={{marginTop:20}}>Priorities, decisions and lessons.</p>
+    <Head icon="ai" title="Memory" sub={loading ? "" : `${items.length} ${items.length === 1 ? "note" : "notes"}`}><button type="button" className="u-btn" onClick={()=>void load()} disabled={loading}>{loading?"Refreshing…":"Refresh"}</button></Head>
     {error&&<p role="alert" className="u-flash is-bad" style={{marginTop:16}}>{error}</p>}
     {notice&&<p role="status" className="u-flash" style={{marginTop:16}}>{notice}</p>}
     <div className="u-split u-split-2 u-block" style={{alignItems:"start"}}>

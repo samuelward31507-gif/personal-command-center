@@ -1,12 +1,17 @@
 "use client";
-import { Logo, Pill, toneForStatus } from "../ui/logo";
+import { Pill, toneForStatus } from "../ui/logo";
+import { I, isClient } from "./pro";
+import { Head } from "./head";
+import { Table, type Col } from "./table";
+import type { FlowLead } from "../../api/flow/route";
+import { useSearchParams } from "next/navigation";
 import { DomainChip, FavButton, Nudge, daysSince } from "../ui/parts";
 import AuditCard from "../ui/audit-card";
-import { ThIcon } from "../ui/th-icons";
 import ContactDeals from "./contact-deals";
 import ProspectReportCard from "./prospect-report-card";
 import Link from "next/link";
-import { useEffect, useMemo, useState } from "react";
+import { Suspense, useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
+import { Logo } from "../ui/logo";
 import { reportSection } from "@/lib/business-audit";
 import { CALL_MODE_GROUPS, OUTCOME_LABELS, type CallOutcome } from "@/lib/call-outcomes";
 import SuggestedDeal, { type SuggestedDealData } from "../suggested-deal";
@@ -27,9 +32,45 @@ const outcomeText=(o?:string)=>{const t=String(o||"").replaceAll("_"," ").trim()
 const timeText=(iso:string)=>{const d=new Date(iso);return Number.isNaN(d.getTime())?"":d.toLocaleTimeString([],{hour:"numeric",minute:"2-digit"});};
 const dateLabel=(v:string)=>v?new Date(/^\d{4}-\d{2}-\d{2}$/.test(v)?v+"T12:00:00":v).toLocaleDateString(undefined,{month:"short",day:"numeric",year:"numeric"}):"—";
 
-export default function ContactsPage(){
- const [contacts,setContacts]=useState<Contact[]>([]),[loaded,setLoaded]=useState(false),[query,setQuery]=useState(""),[filter,setFilter]=useState("Not called today"),[show,setShow]=useState(false),[selected,setSelected]=useState<string|null>(null),[editing,setEditing]=useState<string|null>(null),[draft,setDraft]=useState(blank),[saved,setSaved]=useState(true),[activities,setActivities]=useState<Activity[]>([]),[activityLoading,setActivityLoading]=useState(false),[showImport,setShowImport]=useState(false),[sheet,setSheet]=useState(false),[sortBy,setSortBy]=useState<"list"|"followup"|"name">("list");
- useEffect(()=>{const p=new URLSearchParams(window.location.search);const q=p.get("q");if(q)setQuery(q.slice(0,200));const c=p.get("contact");if(c&&/^[0-9a-f-]{36}$/i.test(c)){setSelected(c);setSheet(true)}if(p.get("new")==="1"){setDraft(blank);setEditing(null);setShow(true)}},[]);
+type Row=Contact&{flow?:FlowLead};
+const STAGE:Record<FlowLead["stage"],string>={new:"Not started",sequence:"In touch",call:"Call today",replied:"Replied",booked:"In a deal",done:"Closed"};
+const STAGE_TAB:Record<string,string>={call:"Call today",replied:"Replied",new:"Not started",sequence:"In touch"};
+const PRESETS=[{name:"All",view:{}},...(["call","replied","new"] as const).map(k=>({name:STAGE[k],view:{rules:[{col:"stage",op:"is",value:k}]}}))];
+/** Someone with a deal is in a deal, whatever the call sequence says. */
+const stageOf=(c:Row)=>c.flow?c.flow.next.label==="In Deals"?"booked" as const:c.flow.stage:null;
+const nameOf=(c:Row)=>c.company||c.name,hrefOf=(c:Row)=>`/crm/client/${c.id}`,searchOf=(c:Row)=>[c.company,c.name,c.phone,c.email,c.location,c.niche,c.notes].join(" ");
+const personOf=(c:Row)=>c.company&&c.name&&c.name!==c.company?c.name:"";
+const who=(c:Row):ReactNode=><><Logo name={nameOf(c)} website={c.website} size={22} biz={isClient(c.status==="Customer"?"paid":"")} /><b>{nameOf(c)}</b>{personOf(c)&&<span>{personOf(c)}</span>}</>;
+const callOf=(c:Row)=>c.phone?<a className="pbt" href={"tel:"+c.phone.replace(/[^+\d]/g,"")}>Call</a>:null;
+const short=(v?:string|null)=>v?new Date(v.length===10?v+"T12:00:00":v).toLocaleDateString("en-US",{month:"short",day:"numeric"}):"";
+const site=(v?:string)=>(v||"").replace(/^https?:\/\/(www\.)?/,"").replace(/\/$/,"");
+const out=(v:string|undefined,base:string)=>v?<a className="tb-l" href={/^https?:/.test(v)?v:"https://"+base+v.replace(/^@/,"")} target="_blank" rel="noreferrer" onClick={e=>e.stopPropagation()}>{site(v).replace(/^(instagram|facebook)\.com\//,"")}</a>:null;
+const lastOf=(c:Row)=>c.flow?.touches.at(-1)?.at??c.lastTouchAt??null;
+const COLS:Col<Row>[]=[
+ {key:"stage",label:"Where it is",kind:"pick",w:112,get:stageOf,options:Object.entries(STAGE),show:c=>{const s=stageOf(c);return s&&<span className={"tb-pill"+(s==="replied"||s==="call"?" is-hot":"")}>{STAGE[s]}</span>},phone:true},
+ {key:"next",label:"Next",kind:"text",w:142,get:c=>c.flow?.next.label??null},
+ {key:"phone",label:"Phone",kind:"text",w:128,get:c=>c.phone,edit:"tel"},
+ {key:"location",label:"Where",kind:"text",w:128,get:c=>c.location,edit:"text",phone:true},
+ {key:"last",label:"Last contact",kind:"date",w:100,get:lastOf,show:c=>short(lastOf(c))},
+ {key:"nextFollowUp",label:"Follow up",kind:"date",w:92,get:c=>c.nextFollowUp||null,edit:"date",show:c=><span className={c.nextFollowUp<=today()?"tb-now":""}>{short(c.nextFollowUp)}</span>},
+ {key:"email",label:"Email",kind:"text",w:166,get:c=>c.email,edit:"email"},
+ {key:"instagram",label:"Instagram",kind:"text",w:142,get:c=>c.instagram,edit:"text",show:c=>out(c.instagram,"instagram.com/"),off:true},
+ {key:"facebook",label:"Facebook",kind:"text",w:142,get:c=>c.facebook,edit:"text",show:c=>out(c.facebook,"facebook.com/"),off:true},
+ {key:"website",label:"Website",kind:"text",w:172,get:c=>c.website,edit:"url",show:c=>out(c.website,""),off:true},
+ {key:"person",label:"Person",kind:"text",w:140,get:personOf,edit:"text",off:true},
+ {key:"niche",label:"Kind of business",kind:"pick",w:150,get:c=>c.niche??"",edit:"text",off:true},
+ {key:"status",label:"Status",kind:"pick",w:112,get:c=>c.status,edit:"pick",options:["Lead","Contact","Customer","Partner"].map(x=>[x,x]),off:true},
+ {key:"touches",label:"Times contacted",kind:"number",w:122,end:true,get:c=>c.flow?.touches.length??0,off:true},
+ {key:"source",label:"Came from",kind:"pick",w:130,get:c=>c.source,edit:"text",off:true},
+ {key:"notes",label:"Notes",kind:"text",w:260,get:c=>c.notes,edit:"text",off:true},
+ {key:"createdAt",label:"Added",kind:"date",w:100,get:c=>c.createdAt,show:c=>short(c.createdAt),off:true},
+];
+export default function CompaniesPage(){return <Suspense fallback={null}><Companies/></Suspense>}
+function Companies(){
+ const stage=useSearchParams().get("stage")??"",[flow,setFlow]=useState<Map<string,FlowLead>>(new Map());
+ useEffect(()=>{let on=true;fetch("/api/flow",{cache:"no-store"}).then(r=>r.ok?r.json():null).then(d=>{if(on&&d?.leads)setFlow(new Map((d.leads as FlowLead[]).map(l=>[l.id,l])))}).catch(()=>{});return()=>{on=false}},[]);
+ const [contacts,setContacts]=useState<Contact[]>([]),[loaded,setLoaded]=useState(false),[show,setShow]=useState(false),[selected,setSelected]=useState<string|null>(null),[editing,setEditing]=useState<string|null>(null),[draft,setDraft]=useState(blank),[saved,setSaved]=useState(true),[activities,setActivities]=useState<Activity[]>([]),[activityLoading,setActivityLoading]=useState(false),[showImport,setShowImport]=useState(false),[sheet,setSheet]=useState(false);
+ useEffect(()=>{const p=new URLSearchParams(window.location.search);const c=p.get("contact");if(c&&/^[0-9a-f-]{36}$/i.test(c)){setSelected(c);setSheet(true)}if(p.get("new")==="1"){setDraft(blank);setEditing(null);setShow(true)}},[]);
  useEffect(()=>{let active=true;fetch("/api/contacts",{cache:"no-store"}).then(async r=>{if(!r.ok)throw new Error("Could not load contacts");return r.json()}).then(data=>{if(active)setContacts(Array.isArray(data.contacts)?data.contacts:[]);if(active)setSaved(true)}).catch(()=>{if(active)setSaved(false)}).finally(()=>{if(active)setLoaded(true)});return()=>{active=false}},[]);
  const [tab,setTab]=useState<"activity"|"fields"|"work">("activity");
  const [outcomeNote,setOutcomeNote]=useState(""),[outcomeBusy,setOutcomeBusy]=useState<CallOutcome|null>(null),[outcomeResult,setOutcomeResult]=useState<{ok:boolean;text:string;deal?:SuggestedDealData|null;textCtx?:TextContext|null;contactId?:string;who?:string}|null>(null),[callFor,setCallFor]=useState<string|null>(null);
@@ -57,7 +98,7 @@ export default function ContactsPage(){
  useEffect(()=>{if(!selected){setActivities([]);return}let active=true;setActivityLoading(true);fetch("/api/call-logs?contactId="+encodeURIComponent(selected),{cache:"no-store"}).then(async r=>{if(!r.ok)throw new Error("Could not load activity");return r.json()}).then(data=>{if(active)setActivities(Array.isArray(data.activities)?data.activities:[])}).catch(()=>{if(active)setActivities([])}).finally(()=>{if(active)setActivityLoading(false)});return()=>{active=false}},[selected]);
  async function logActivity(contact:Contact){try{const response=await fetch("/api/call-logs",{method:"POST",keepalive:true,headers:{"Content-Type":"application/json"},body:JSON.stringify({contactId:contact.id,channel:"call",action:"outbound_call",outcome:"initiated",notes:"Call launched from Cinder CRM."})});if(!response.ok)return;const data=await response.json();if(selected===contact.id&&data.activity)setActivities(old=>[data.activity,...old].slice(0,100))}catch{/* Call launch should not be blocked by activity logging. */}}
  function callContact(contact:Contact){if(!contact.phone)return;if(touchedToday(contact)&&!confirm("You already called "+contact.name+" today at "+timeText(contact.lastTouchAt||"")+" ("+outcomeText(contact.lastTouchOutcome).toLowerCase()+"). Call again?"))return;void logActivity(contact);setSelected(contact.id);setCallFor(contact.id);window.location.href="tel:"+contact.phone.replace(/[^+\d]/g,"")}
- const visible=useMemo(()=>contacts.filter(c=>(filter==="All contacts"||c.status===filter||(filter==="Not called today"&&(!touchedToday(c)||c.id===selected))||(filter==="Called today"&&touchedToday(c))||(filter==="Missing phone & email"&&!c.phone&&!c.email))&&[c.name,c.company,c.role,c.email,c.phone,c.notes].join(" ").toLowerCase().includes(query.toLowerCase().trim())).sort((a,b)=>sortBy==="followup"?((a.nextFollowUp||"9999").localeCompare(b.nextFollowUp||"9999")||a.createdAt.localeCompare(b.createdAt)):sortBy==="name"?a.name.localeCompare(b.name):(a.createdAt.localeCompare(b.createdAt)||a.id.localeCompare(b.id))),[contacts,filter,query,sortBy,selected]);
+ const visible=contacts;
  const current=contacts.find(c=>c.id===selected);
  const idx=current?visible.findIndex(c=>c.id===current.id):-1,nextContact=idx>=0?visible[idx+1]:undefined,prevContact=idx>0?visible[idx-1]:undefined;
  const go=(c?:Contact)=>{if(!c)return;setSelected(c.id);setSheet(true);setTimeout(()=>{document.querySelector(".ct-table tr.is-on")?.scrollIntoView({block:"nearest"});document.querySelector(".ct-drawer")?.scrollTo({top:0})},0)};
@@ -70,62 +111,21 @@ export default function ContactsPage(){
  async function save(e:React.FormEvent){e.preventDefault();if(!draft.name.trim())return;setSaved(false);try{const send=(allowDuplicate:boolean)=>fetch("/api/contacts",{method:editing?"PATCH":"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({...draft,name:draft.name.trim(),...(editing?{id:editing}:{}),...(allowDuplicate?{allowDuplicate:true}:{})})});let response=await send(false);if(response.status===409&&!editing){const dup=await response.json().catch(()=>({}));if(dup.duplicateId){if(confirm(`${dup.duplicateName||"This person"} is already in Cinder (same ${dup.matchedOn||"email or phone"}). Open that contact instead?\n\nCancel adds a separate contact anyway.`)){setSelected(dup.duplicateId);setShow(false);return}response=await send(true)}}if(!response.ok)throw new Error("Save failed");const result=await response.json();const id=editing||result.id;const listResponse=await fetch("/api/contacts",{cache:"no-store"});if(!listResponse.ok)throw new Error("Could not refresh contacts");const data=await listResponse.json();setContacts(data.contacts||[]);setSelected(id||null);setSaved(true);setShow(false)}catch{setSaved(false);alert("Could not save this contact. Check that you are signed in and try again.")}}
  function exportCsv(){const cols:(keyof Contact)[]=["name","company","role","email","phone","website","instagram","facebook","location","status","source","lastContact","nextFollowUp","notes","createdAt"];const q=(v:unknown)=>'"'+String(v??"").replaceAll('"','""')+'"';const csv=[cols.join(","),...contacts.map(c=>cols.map(k=>q(c[k])).join(","))].join("\r\n");const url=URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8"}));const a=document.createElement("a");a.href=url;a.download="cinder-contacts.csv";a.click();URL.revokeObjectURL(url)}
 
- const counts={todo:contacts.filter(c=>!touchedToday(c)).length,called:calledToday,due,all:contacts.length};
- const FILTERS:[string,string,number|null][]=[["Not called today","To call",counts.todo],["Follow-ups due","Follow-ups due",counts.due],["Called today","Called today",counts.called],["All contacts","Everyone",counts.all]];
- const rows=filter==="Follow-ups due"?contacts.filter(c=>c.nextFollowUp&&c.nextFollowUp<=today()&&[c.name,c.company,c.role,c.email,c.phone,c.notes].join(" ").toLowerCase().includes(query.toLowerCase().trim())).sort((a,b)=>a.nextFollowUp.localeCompare(b.nextFollowUp)):visible;
- const open=(c:Contact)=>{setSelected(c.id);setSheet(true)};
  const href=(v:string,base="")=>v.startsWith("http")?v:"https://"+base+v.replace(/^@/,"");
- return <div className="u-page ct-page" role="region" aria-label="Prospects">
-  <div className="u-head">
-   <h1 className="u-title">Prospects{contacts.length?<span className="u-dim"> {counts.todo} to call, {calledToday} called today</span>:null}</h1>
-   <div className="u-head-actions">
-    <button className="u-btn u-btn-bare" onClick={exportCsv} disabled={!contacts.length}>Export</button>
-    <button className="u-btn" onClick={()=>setShowImport(true)}>Import</button>
-    <button className="u-btn" onClick={add}>New prospect</button>
-    <Link className="u-btn u-btn-dark" href="/crm/leads">Lead finder</Link>
-   </div>
-  </div>
-  {contacts.length>0&&(()=>{ // The brief's four figures and where everyone stands
-   const grade=(c:Contact)=>(/Lead grade:\s*([ABC])\b/i.exec(c.notes||"")?.[1]||"").toUpperCase();
-   const trade=(c:Contact)=>/generator|standby|power/i.test((c.niche||"")+" "+c.company)?"Generator":"Fence";
-   const g={A:contacts.filter(c=>grade(c)==="A").length,B:contacts.filter(c=>grade(c)==="B").length,C:contacts.filter(c=>grade(c)==="C").length};
-   const fence=contacts.filter(c=>trade(c)==="Fence").length;
-   const st:Record<string,number>={};for(const c of contacts)st[c.status]=(st[c.status]||0)+1;
-   return <>
-    <div className="u-figs">
-     <div className="u-fig"><span className="u-fig-k">Prospects</span><div className="u-fig-v">{contacts.length}</div><div className="u-fig-sub">Fence {fence} · Generator {contacts.length-fence}</div></div>
-     <div className="u-fig"><span className="u-fig-k">Grade A</span><div className="u-fig-v">{g.A}</div><div className="u-fig-sub">A {g.A} · B {g.B} · C {g.C}</div></div>
-     <div className="u-fig"><span className="u-fig-k">To call</span><div className="u-fig-v">{counts.todo}</div><div className="u-fig-sub">{calledToday} called today</div></div>
-     <div className="u-fig"><span className="u-fig-k">Follow-ups due</span><div className="u-fig-v">{counts.due}</div><div className="u-fig-sub">on or before today</div></div>
-    </div>
-    <p className="u-note" style={{marginTop:12}}>Where they stand: {Object.entries(st).sort((a,b)=>b[1]-a[1]).map(([k,n])=>`${k} ${n}`).join(" · ")} = {contacts.length}</p>
-   </>})()}
-  {loaded&&!saved&&<p className="u-flash is-bad" role="alert" style={{marginBottom:18}}>Couldn&apos;t reach your workspace. Changes may not save. Refresh to retry.</p>}
-
-  <div className="ct-bar">
-   <div className="u-seg" role="group" aria-label="Show">{FILTERS.map(([v,l,n])=><button key={v} type="button" aria-pressed={filter===v} onClick={()=>setFilter(v)}>{l}{n!=null&&<span className="ct-n">{n}</span>}</button>)}</div>
-   <input className="u-field ct-search" type="search" value={query} onChange={e=>setQuery(e.target.value)} placeholder="Search prospects" aria-label="Search prospects by name, company, phone or notes"/>
-   <select className="u-field ct-sort" value={["Lead","Contact","Customer","Partner","Missing phone & email"].includes(filter)?filter:""} onChange={e=>setFilter(e.target.value||"All contacts")} aria-label="Status"><option value="">Any status</option><option>Lead</option><option>Contact</option><option>Customer</option><option>Partner</option><option value="Missing phone & email">No phone or email</option></select>
-   <select className="u-field ct-sort" value={sortBy} onChange={e=>setSortBy(e.target.value as "list"|"followup"|"name")} aria-label="Sort"><option value="list">List order</option><option value="followup">Follow-up date</option><option value="name">Name A–Z</option></select>
-  </div>
-
-  {!loaded?<p className="u-note" role="status">Loading prospects…</p>
-  :!saved&&!contacts.length?<div className="u-void"><h2>Couldn&apos;t load your prospects</h2><p>Check your connection and refresh the page.</p></div>
-  :!contacts.length?<div className="u-void"><h2>No prospects yet</h2><p>No contacts yet.</p><div style={{display:"flex",gap:8}}><button className="u-btn u-btn-light" onClick={()=>setShowImport(true)}>Import a list</button><button className="u-btn" onClick={add}>Add contact</button></div></div>
-  :!rows.length?<div className="u-void"><h2>{filter==="Not called today"&&!query?"Everyone's been called today":"Nothing matches"}</h2><p>{query?"Try another search.":"Switch the view above to see more people."}</p></div>
-  :<div className="u-tablewrap"><table className="u-table ct-table">
-   <thead><tr><th><ThIcon name="company" />Business</th><th><ThIcon name="phone" />Phone</th><th><ThIcon name="pin" />Location</th><th><ThIcon name="status" />Status</th><th><ThIcon name="clock" />Last touch</th><th><ThIcon name="calendar" />Follow-up</th><th/></tr></thead>
-   <tbody>{rows.map(c=>{const isDue=!!c.nextFollowUp&&c.nextFollowUp<=today();return <tr key={c.id} className={"is-link"+(selected===c.id&&sheet?" is-on":"")} onClick={()=>open(c)} tabIndex={0} onKeyDown={e=>{if(e.key==="Enter"){e.preventDefault();open(c)}}}>
-    <td><div className="ct-who-row"><Logo name={c.company||c.name} website={c.website} size={24} /><div className="ct-who"><strong>{c.company||c.name}</strong><span>{c.company?[c.name,c.role].filter(Boolean).join(", "):c.role||""}</span></div></div></td>
-    <td className="u-num ct-phone">{c.phone||<span className="u-quiet">No phone</span>}</td>
-    <td>{c.location||<span className="u-quiet">—</span>}</td>
-    <td><Pill tone={toneForStatus(c.status)}>{c.status}</Pill></td>
-    <td>{touchedToday(c)?<span style={{color:"var(--u-text)"}}>Today, {outcomeText(c.lastTouchOutcome).toLowerCase()}</span>:c.lastTouchAt?<>{dateLabel(localDay(c.lastTouchAt)).replace(/, \d{4}$/,"")}, {outcomeText(c.lastTouchOutcome).toLowerCase()}</>:<span className="u-quiet">Never</span>}</td>
-    <td>{c.nextFollowUp?<span style={isDue?{color:"var(--u-text)"}:undefined}>{isDue&&<i className="u-dot is-ember" style={{display:"inline-block",marginRight:7,verticalAlign:"middle"}}/>}{dateLabel(c.nextFollowUp).replace(/, \d{4}$/,"")}</span>:<span className="u-quiet">—</span>}</td>
-    <td style={{textAlign:"right"}}>{c.phone&&<button type="button" className="u-btn u-btn-bare" onClick={e=>{e.stopPropagation();callContact(c)}}>Call</button>}</td>
-   </tr>})}</tbody>
-  </table></div>}
-  {loaded&&rows.length>0&&<p className="u-note" style={{marginTop:14}}>{rows.length} {rows.length===1?"person":"people"}{calledToday?`, ${calledToday} called today`:""}</p>}
+ const saveCell=useCallback(async(id:string,col:string,value:string):Promise<string|true>=>{
+  const r=await fetch("/api/contacts",{method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify({id,set:{[col]:value}})}).catch(()=>null),j=await r?.json().catch(()=>({}));
+  if(!r?.ok)return j?.error||"That didn't save. Try again.";
+  setContacts(l=>l.map(c=>c.id!==id?c:{...c,...(col==="person"?{name:value||c.company}:{[col]:value})}));return true;
+ },[]);
+ const table=useMemo(()=>contacts.map(c=>({...c,flow:flow.get(c.id)})),[contacts,flow]);
+ return <div className="one ct-page" role="region" aria-label="Companies">
+  <Head icon="company" title="Companies" sub={contacts.length?`${contacts.length.toLocaleString("en-US")} in all${due?`, ${due} due a follow-up`:""}`:""}>
+   <button type="button" className="pbt hide-s" onClick={exportCsv} disabled={!contacts.length}>Export</button>
+   <button type="button" className="pbt" onClick={()=>setShowImport(true)}>Import</button>
+   <button type="button" className="pbt is-p" onClick={add}><I n="plus" />Add</button>
+  </Head>
+  {loaded&&!saved&&<p className="cs-err pin" role="alert">Couldn&apos;t reach your workspace. Changes may not save. Refresh to try again.</p>}
+  {loaded?<Table<Row> of="companies" rows={table} cols={COLS} nameLabel="Company" nameOf={nameOf} name={who} search={searchOf} href={hrefOf} many={["company","companies"]} presets={PRESETS} start={STAGE_TAB[stage]??null} onSave={saveCell} act={callOf} none={<>No companies yet. <button type="button" onClick={()=>setShowImport(true)}>Import a list</button></>} />:<div className="tb-wait" aria-busy="true" />}
 
   {sheet&&current&&<div className="ct-scrim" onMouseDown={e=>{if(e.target===e.currentTarget)setSheet(false)}}>
    <div className="ct-drawer" role="dialog" aria-modal="true" aria-label={current.company||current.name}>
@@ -177,15 +177,15 @@ export default function ContactsPage(){
     </>}
     {tab==="fields"&&<>
     <dl className="ct-facts">
-     <div><dt><ThIcon name="phone" />Phone</dt><dd>{current.phone?<a href={"tel:"+current.phone}>{current.phone}</a>:"—"}</dd></div>
-     <div><dt><ThIcon name="mail" />Email</dt><dd>{current.email?<a href={"mailto:"+current.email}>{current.email}</a>:"—"}</dd></div>
-     <div><dt><ThIcon name="company" />Website</dt><dd>{current.website?<a href={href(current.website)} target="_blank" rel="noreferrer">{current.website.replace(/^https?:\/\//,"")}</a>:"—"}</dd></div>
-     <div><dt><ThIcon name="pin" />Location</dt><dd>{current.location||"—"}</dd></div>
-     <div><dt><ThIcon name="person" />Instagram</dt><dd>{current.instagram?<a href={href(current.instagram,"instagram.com/")} target="_blank" rel="noreferrer">{current.instagram}</a>:"—"}</dd></div>
-     <div><dt><ThIcon name="person" />Facebook</dt><dd>{current.facebook?<a href={href(current.facebook,"facebook.com/")} target="_blank" rel="noreferrer">Page</a>:"—"}</dd></div>
-     <div><dt><ThIcon name="person" />LinkedIn</dt><dd>{current.linkedin?<a href={href(current.linkedin,"linkedin.com/in/")} target="_blank" rel="noreferrer">Profile</a>:"—"}</dd></div>
-     <div><dt><ThIcon name="clock" />Last call</dt><dd>{current.lastTouchAt?`${dateLabel(localDay(current.lastTouchAt))}, ${outcomeText(current.lastTouchOutcome).toLowerCase()}`:"Never"}</dd></div>
-     <div><dt><ThIcon name="calendar" />Next follow-up</dt><dd>{dateLabel(current.nextFollowUp)}</dd></div>
+     <div><dt><I n="phone" />Phone</dt><dd>{current.phone?<a href={"tel:"+current.phone}>{current.phone}</a>:"—"}</dd></div>
+     <div><dt><I n="mail" />Email</dt><dd>{current.email?<a href={"mailto:"+current.email}>{current.email}</a>:"—"}</dd></div>
+     <div><dt><I n="company" />Website</dt><dd>{current.website?<a href={href(current.website)} target="_blank" rel="noreferrer">{current.website.replace(/^https?:\/\//,"")}</a>:"—"}</dd></div>
+     <div><dt><I n="pin" />Location</dt><dd>{current.location||"—"}</dd></div>
+     <div><dt><I n="person" />Instagram</dt><dd>{current.instagram?<a href={href(current.instagram,"instagram.com/")} target="_blank" rel="noreferrer">{current.instagram}</a>:"—"}</dd></div>
+     <div><dt><I n="person" />Facebook</dt><dd>{current.facebook?<a href={href(current.facebook,"facebook.com/")} target="_blank" rel="noreferrer">Page</a>:"—"}</dd></div>
+     <div><dt><I n="person" />LinkedIn</dt><dd>{current.linkedin?<a href={href(current.linkedin,"linkedin.com/in/")} target="_blank" rel="noreferrer">Profile</a>:"—"}</dd></div>
+     <div><dt><I n="clock" />Last call</dt><dd>{current.lastTouchAt?`${dateLabel(localDay(current.lastTouchAt))}, ${outcomeText(current.lastTouchOutcome).toLowerCase()}`:"Never"}</dd></div>
+     <div><dt><I n="cal" />Next follow-up</dt><dd>{dateLabel(current.nextFollowUp)}</dd></div>
     </dl>
     {current.notes&&<div className="ct-sec"><h3 className="u-h2">Notes</h3><p className="ct-notes">{current.notes}</p></div>}
     </>}

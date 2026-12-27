@@ -120,8 +120,8 @@ export function useBoard(onDrop: (id: string, col: string, order: string[], from
 }
 
 /** A column's cards, with the gap where the lifted one would land. `none` shows when there is nothing here and nothing coming. */
-export function Cards<T extends { id: string }>({ board, col, items, none, children }: { board: Board; col: string; items: T[]; none?: ReactNode; children: (item: T, away: boolean) => ReactNode }) {
-  const s = board.spot, here = s?.col === col ? s : null, slot = here && <span key="slot" className="bd-slot" style={{ height: here.h }} aria-hidden="true" />; let n = 0;
+export function Cards<T extends { id: string }>({ spot: s, col, items, none, children }: { spot: Spot | null; col: string; items: T[]; none?: ReactNode; children: (item: T, away: boolean) => ReactNode }) {
+  const here = s?.col === col ? s : null, slot = here && <span key="slot" className="bd-slot" style={{ height: here.h }} aria-hidden="true" />; let n = 0;
   const left = items.filter(x => x.id !== s?.id).length;
   return <>{items.map(x => { if (x.id === s?.id) return <Fragment key={x.id}>{children(x, true)}</Fragment>; const gap = here && here.at === n++ ? slot : null; return <Fragment key={x.id}>{gap}{children(x, false)}</Fragment>; })}{here && here.at >= left && slot}{!left && !here && !(items.length && !s) && none}</>;
 }

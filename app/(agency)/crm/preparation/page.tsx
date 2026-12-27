@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import "./research.css";
+import { Head } from "../head";
 
 type ArtifactType = "prospect_research" | "call_brief" | "audit_prep" | "meeting_brief" | "follow_up_draft" | "proposal";
 type ArtifactStatus = "draft" | "reviewed" | "archived";
@@ -143,10 +144,7 @@ export default function PreparationPage(){
  const blocks=(text:string)=>text.replace(/\*\*|__|`/g,"").split(/\n{2,}/).map(b=>b.trim()).filter(Boolean);
  const isHead=(line:string)=>/^#{1,6}\s/.test(line)||(/^[A-Z][A-Z0-9 &/,'()-]{3,}$/.test(line.trim())&&line.trim().length<60);
  return <div className="u-page rs-page" role="region" aria-label="Research">
-  <div className="u-head">
-   <h1 className="u-title">Research</h1>
-   <div className="u-head-actions"><button className="u-btn u-btn-bare" onClick={()=>newArtifact("call_brief")}>Write a brief</button><Link className="u-btn u-btn-light" href="/crm/audit">Research a business</Link></div>
-  </div>
+  <Head icon="find" title="Research" sub={artifacts.length ? `${drafts} to review` : ""}><button className="u-btn u-btn-bare" onClick={()=>newArtifact("call_brief")}>Write a brief</button><Link className="u-btn u-btn-light" href="/crm/audit">Research a business</Link></Head>
   {error&&<p className="u-flash is-bad" role="alert" style={{marginBottom:16}}>{error}</p>}
   {notice&&<p className="u-flash" role="status" style={{marginBottom:16}}>{notice}</p>}
 

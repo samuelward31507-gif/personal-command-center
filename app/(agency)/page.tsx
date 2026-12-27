@@ -2,8 +2,8 @@ import { redirect } from "next/navigation";
 
 // Old ?view= links still land on the right page.
 const VIEWS: Record<string, string> = {
-  "needs-you": "/crm/needs-you", schedule: "/crm/needs-you", growth: "/crm", tasks: "/crm/tasks", workforce: "/crm/workforce",
-  projects: "/crm/projects", "client-success": "/crm/client-success", finance: "/crm/finance", intelligence: "/crm/intelligence",
+  "needs-you": "/crm/needs-you", schedule: "/crm/needs-you", growth: "/crm", tasks: "/crm/tasks", workforce: "/crm/bots",
+  projects: "/crm/projects", "client-success": "/crm/client-success", finance: "/crm/finance", intelligence: "/crm/needs-you",
   strategy: "/crm/strategy", settings: "/crm/settings", calendar: "/crm/calendar", audit: "/crm/audit", preparation: "/crm/preparation",
   ask: "/crm/ask",
 };

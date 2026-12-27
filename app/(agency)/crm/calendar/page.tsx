@@ -7,6 +7,7 @@ import "./calendar.css";
 import CalendarViews, { isAllDay, type CalendarEvent, type EventType, type EventStatus } from "./views";
 import { routineFor } from "@/lib/routine";
 import { WEEKLY_MEETING_TARGET } from "@/lib/scoreboard";
+import { Head } from "../head";
 
 type Task = {id:string;title:string;status:string;priority:string;dueAt:string|null;contactName:string;dealTitle:string};
 type Contact = {id:string;name:string;company:string};
@@ -92,10 +93,7 @@ export default function CalendarPage(){
  const todayItems=[...routineFor(today).map(b=>({key:"r"+b.start,t:b.startsAt,end:b.endsAt,title:b.title,ev:null as CalendarEvent|null})),...eventsOn(today).filter(e=>e.status!=="cancelled"&&!isAllDay(e)).map(e=>({key:e.id,t:new Date(e.startsAt),end:new Date(e.endsAt),title:e.title,ev:e as CalendarEvent|null}))].sort((a,b)=>a.t.getTime()-b.t.getTime());
  const clock=(d:Date)=>d.toLocaleTimeString("en-US",{hour:"numeric",minute:"2-digit"});
  return <main className="calendar-page cd" ref={root}>
-  <div className="cs-side"><div role="group" aria-label="Calendar view">{(["day","week","month"] as View[]).map(v=><button type="button" aria-pressed={view===v} key={v} onClick={()=>setView(v)}>{v[0].toUpperCase()+v.slice(1)}</button>)}</div><button type="button" className="is-main" onClick={()=>startNew(anchor)}>New event</button></div>
-  <header className="cd-h"><h1 className="dx">{title.replace(/, \d{4}$/,"")}</h1>
-   <div className="cd-nav"><button type="button" onClick={()=>navigate(-1)} aria-label="Previous period">Back</button><button type="button" onClick={()=>setAnchor(new Date())}>Today</button><button type="button" onClick={()=>navigate(1)} aria-label="Next period">Next</button></div>
-   <p>{meetings} of {WEEKLY_MEETING_TARGET} meetings booked this week. {doneBlocks} of {blocks.length} call blocks done.{due>0&&<> <a href="/crm/tasks">{due} {due===1?"follow-up":"follow-ups"} due</a></>}</p></header>
+  <Head icon="cal" title={title.replace(/, \d{4}$/,"")} sub={`${meetings} of ${WEEKLY_MEETING_TARGET} meetings this week`} seg={{label:"Calendar view",value:view,options:[["day","Day"],["week","Week"],["month","Month"]],onPick:v=>setView(v as View)}}><button type="button" className="pib" onClick={()=>navigate(-1)} aria-label="Previous period"><I n="back"/></button><button type="button" className="pbt" onClick={()=>setAnchor(new Date())}>Today</button><button type="button" className="pib" onClick={()=>navigate(1)} aria-label="Next period"><I n="next"/></button><button type="button" className="pbt is-p" onClick={()=>startNew(anchor)}><I n="plus"/>Add</button></Head>
   {error&&<p className="cs-err" role="alert">{error} <button type="button" onClick={()=>setError("")}>Dismiss</button></p>}{notice&&<p className="cd-note" role="status">{notice}</p>}
   <div className={"cd-body is-"+view}>
    <section className="cal-shell"><CalendarViews view={view} days={days} anchor={anchor} eventsOn={eventsOn} followUpsOn={d=>tasksOn(d).length} onEdit={startEdit} onNew={at=>startNew(at,true)} onOpenDay={d=>{setAnchor(d);setView("day")}}/></section>

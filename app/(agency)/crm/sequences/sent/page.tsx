@@ -1,5 +1,6 @@
 "use client";
 import React, { useEffect, useState } from "react";
+import { Head } from "../../head";
 
 type Row = { id: number; loop: string; contact_id: string | null; to_email: string; subject: string; status: string; reason: string; created_at: string; name: string; company: string };
 const LOOP_NAMES: Record<string, string> = { loop1: "Interested", loop2: "Re-engagement", loop3: "After the consultation", loop4: "Instant reply to form leads", loop5: "DM flags", loop6: "Loop 6", loop7: "Research brief", loop8: "Bounce-spike pause", loop9: "Referral ask" };
@@ -19,10 +20,7 @@ export default function SentAutomatically() {
     if (r.ok) setOff(o => ({ ...o, [loop]: true }));
   }
   return (
-    <div style={{ padding: "32px 40px", maxWidth: 1100, fontFamily: "inherit" }}>
-      <a href="/crm/sequences" style={{ fontSize: 13, color: "#6b7280", textDecoration: "none" }}>Sequences</a>
-      <h1 style={{ fontSize: 22, fontWeight: 600, margin: "6px 0 4px" }}>Sent automatically</h1>
-      <p style={{ fontSize: 14, color: "#6b7280", margin: "0 0 24px" }}>Every message a loop sent or held back, newest first.</p>
+    <div className="u-page"><Head icon="flow" back={["/crm/sequences", "Sequences"]} title="What went out" />
       {paused.map(p => (
         <div key={p.id} style={{ display: "flex", alignItems: "center", gap: 12, padding: "12px 16px", marginBottom: 20, border: "1px solid #fecaca", background: "#fef2f2", borderRadius: 8, fontSize: 14 }}>
           <span style={{ flex: 1 }}><b>{p.email} is paused.</b> {p.reason}. Its cold email waits; your other inboxes keep sending.</span>

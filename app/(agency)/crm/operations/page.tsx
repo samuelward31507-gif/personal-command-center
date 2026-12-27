@@ -7,6 +7,7 @@ import { KINDS } from "@/lib/compliance";
 import { TIER1_PLAYBOOK, TIER2_EXTRAS } from "@/lib/deal-handoff";
 import { LAUNCH_STEPS } from "@/lib/client-ops";
 import "./operations.css";
+import { Head } from "../head";
 
 type Item = { id: string; title: string; kind: string; dueDate: string | null; status: string; repeatMonths: number | null; note: string; state: string };
 type Data = { today: string; items: Item[]; texting: { projectId: string; name: string; status: string; submitted: string | null }[]; suggestions: { title: string; kind: string; repeatMonths: number | null; note: string; dueDate: string | null }[] };
@@ -35,9 +36,7 @@ export default function OperationsPage() {
   const open = d?.items.filter(i => i.status === "open") ?? [];
   const done = d?.items.filter(i => i.status === "done").slice(0, 8) ?? [];
   return <main className="ops-page">
-    <h1>Operations</h1>
-    <p className="ops-sub">Deadlines, registrations and playbook.</p>
-    <div className="ops-tabs" role="group" aria-label="Section">{(["deadlines", "playbook"] as const).map(k => <button key={k} type="button" aria-pressed={tab === k} style={{ background: tab === k ? "var(--kx-e7e7e4)" : "transparent" }} onClick={() => setTab(k)}>{k === "deadlines" ? "Deadlines" : "Playbook"}</button>)}</div>
+    <Head icon="cal" title="Deadlines" sub={open.length ? `${open.length} coming up` : ""} seg={{ label: "Section", value: tab, options: [["deadlines", "Coming up"], ["playbook", "Playbook"]], onPick: v => setTab(v as "deadlines" | "playbook") }} />
     {error && <p className="ops-err" role="alert">{error}</p>}
 
     {tab === "deadlines" && <>

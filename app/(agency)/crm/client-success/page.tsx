@@ -9,6 +9,8 @@ import { Stage, stageName, Th } from "../pro";
 import { CareBoard } from "./care";
 import { openInspector } from "../shell-data";
 import { paint, rise, shot, useEnter, useTints, enter } from "../motion";
+import { Head } from "../head";
+import { I } from "../pro";
 
 type Project = { id: string; name: string; clientName: string; contactName: string; status: string; monthlyValue: number; milestoneCount: number; doneMilestones: number; targetDate?: string | null; startDate?: string | null };
 type Account = { id: string; client_name: string; service_name: string | null; status: string; renewal_date: string | null; next_review_date: string | null; health_score: number; monthly_value: number | string; goals: string | null; results: string | null; risk_notes: string | null; project_id: string | null; contact_id: string | null };
@@ -122,12 +124,11 @@ function AllClients() {
   useEnter(root, el => {
     if (!ready) return;
     rise(el.querySelector(".pg-h h1")); rise(el.querySelector(".pg-say"), { delay: 0.25 });
-    enter(el.querySelectorAll(".clw"), { y: innerHeight * 0.5, rotation: i => (i % 3 - 1) * 3, duration: 0.85, ease: "snap", stagger: 0.05, delay: 0.1, clearProps: "transform" });
+    enter(el.querySelectorAll(".clw"), { y: 8, opacity: 0, duration: 0.3, ease: "snap", stagger: 0.02, clearProps: "transform,opacity" });
   }, [ready]);
   return <div className="u-page pg" role="region" aria-label="Clients" ref={root}>
-    <div className="cs-side"><Link href="/crm/projects">Delivery</Link><Link href="/crm/reports">Reports</Link><button type="button" onClick={() => setTicketForm(true)}>Log an issue</button>{rows.length > 0 && <button type="button" className="is-main" onClick={() => setEditing("new")}>Track a client</button>}</div>
-    <header className="pg-h"><h1 className="dx">{!ready ? "" : total === 0 ? "No clients yet" : `${total} ${total === 1 ? "client" : "clients"}`}</h1>
-      {ready && <p className="pg-say">{total === 0 ? <>The first one lands here the moment a deal is paid. <Link href="/crm/pipeline">Open deals</Link></> : <>{mrr > 0 ? `${usd(mrr)} a month, ${usd(mrr * 12)} a year. ` : "No monthly plans yet. "}{atRisk.length > 0 && `${atRisk.map(r => r.name).slice(0, 2).join(" and ")} ${atRisk.length === 1 ? "needs" : "need"} attention. `}{openTickets.length > 0 && `${openTickets.length} open ${openTickets.length === 1 ? "issue" : "issues"}. `}{nextRenewal && `${nextRenewal.client_name} renews in ${daysUntil(nextRenewal.renewal_date)} days.`}</>}</p>}</header>
+    <Head icon="clients" title="All clients" sub={!ready ? "" : total === 0 ? "" : [`${total} in all`, mrr > 0 && `${usd(mrr)} a month`, atRisk.length > 0 && `${atRisk.length} ${atRisk.length === 1 ? "needs" : "need"} attention`, nextRenewal && `${nextRenewal.client_name} renews in ${daysUntil(nextRenewal.renewal_date)} days`].filter(Boolean).join(", ")}><button type="button" className="pbt hide-s" onClick={() => setTicketForm(true)}>Log an issue</button><button type="button" className="pbt is-p" onClick={() => setEditing("new")}><I n="plus" />Add</button></Head>
+    {ready && total === 0 && <div className="u-void"><h2>No clients yet</h2><p>The first one lands here the moment a deal is paid.</p><Link className="pbt is-q" href="/crm/pipeline">Open deals</Link></div>}
     {error && <p className="cs-err" role="alert">{error}</p>}
     {rows.length > 6 && <input className="pg-find" type="search" placeholder="Find a client" aria-label="Find a client" value={query} onChange={e => setQuery(e.target.value)} />}
     {ready && total > 0 && <div className="clw-grid">

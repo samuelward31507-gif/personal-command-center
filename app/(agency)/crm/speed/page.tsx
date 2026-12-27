@@ -6,6 +6,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { fmtSec, PROMISE_SEC, GUARANTEE_SEC, type ClientHealthRow, type Status } from "@/lib/speed";
 import "./speed.css";
+import { Head } from "../head";
 
 type LogLine = { clientId: string; at: string; name: string; level: "fail" | "in" | "ok"; what: string; sec: number | null };
 type Data = {
@@ -89,18 +90,7 @@ export default function SpeedPage() {
 
   return (
     <main className="sd">
-      <div className="sd-hdr">
-        <div>
-          <p className="sd-date">{today}</p>
-          <h1>Speed</h1>
-          <p className="sd-sub">{data ? sub : error || "Checking every client…"}</p>
-          <div className="sd-clock" aria-live="polite"><span className={`sd-pulse${s?.broken ? " er" : ""}`} aria-hidden="true" /><span className={s?.broken ? "er" : "ok"}>{s?.broken ? "Broken" : "Live"}</span><span>Updated {time(new Date(now).toISOString())} · checks every minute · emails you the moment a text fails</span></div>
-        </div>
-        <div className="sd-acts">
-          <button type="button" className="sd-btn" onClick={load}>Check now</button>
-          <Link href="/crm/client-success" className="sd-btn p">Connect a client</Link>
-        </div>
-      </div>
+      <Head icon="clock" title="Reply speed" sub={data ? sub : error || ""}><button type="button" className="pbt" onClick={load}>Check now</button></Head>
 
       {error && data && <p className="sd-err" role="alert">{error} <button type="button" className="sd-link" onClick={load}>Try again</button></p>}
       {!data && error && <div className="sd-state"><p>{error}</p><button type="button" className="sd-btn" onClick={load}>Try again</button></div>}

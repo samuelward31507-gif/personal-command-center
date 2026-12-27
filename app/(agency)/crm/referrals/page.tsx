@@ -10,10 +10,11 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { PAYOUT_HINT, PAYOUT_LABEL, PAYOUT_METHODS, TERMS, commissionTotals, makeCode, methodLabel, partnerLinkShort, type PayoutMethod } from "@/lib/referrals";
 import type { DemoCommission, DemoLead, DemoPartner } from "@/lib/referrals-demo";
-import { CopyLink, DemoNote, FlashLine, Header, MarkPaid, StatusPill, money, shortDate, todayLocal, useLive } from "./parts";
+import { CopyLink, DemoNote, FlashLine, MarkPaid, StatusPill, money, shortDate, todayLocal, useLive } from "./parts";
 import "../flow/flow.css";
 import "../pipeline/attio-board.css";
 import "./referrals.css";
+import { Head } from "../head";
 
 type Lead = Pick<DemoLead, "id" | "name" | "company" | "stage" | "partner_id">;
 type Data = { ready: boolean; error?: string; partners: DemoPartner[]; leads: Lead[]; commissions: DemoCommission[] };
@@ -44,7 +45,7 @@ function ReferralsView() {
   };
 
   return <div className="u-page co-flat rf-page" role="region" aria-label="Referral partners">
-    <Header active="partners" demo={demo} action={<button type="button" className="co-b is-p" onClick={() => { setForm({ ...blank }); setAdded(null); }}><I n="plus" side="l" />Add partner</button>} />
+    <Head icon="people" title="Referral partners" sub={partners.length ? `${partners.length} ${partners.length === 1 ? "partner" : "partners"}, ${money(totals.owedCents / 100)} owed` : ""}><button type="button" className="pbt is-p" onClick={() => { setForm({ ...blank }); setAdded(null); }}><I n="plus" />Add</button></Head>
     <div className="co-tb rf-tb">
       <span className="co-chip is-f"><b>{partners.length}</b>&nbsp;partners</span>
       <span className="co-chip is-f">Owed <b>{money(totals.owedCents / 100)}</b></span>
@@ -104,7 +105,7 @@ function ReferralsView() {
     <section className="rf-sec" aria-label="Commissions">
       <div className="rf-sec-h"><h2>Commissions</h2><span>{open.length} open</span>
         <button type="button" className={"rf-toggle" + (showPaid ? " is-on" : "")} aria-pressed={showPaid} onClick={() => setShowPaid(v => !v)}>Show paid</button></div>
-      {!shown.length ? <div className="rf-void"><b>Nothing owed right now</b><p>A commission appears when a referred client&apos;s payment clears. Move the lead to Paid in Mockups, with the amount received.</p></div>
+      {!shown.length ? <div className="rf-void"><b>Nothing owed right now</b><p>A commission appears when a referred client&apos;s payment clears. Move the lead to Paid in Deals, with the amount received.</p></div>
         : <div className="rf-tw"><table className="rf-table">
           <thead><tr><th>Partner</th><th>Business</th><th>Level</th><th className="is-num">Base</th><th className="is-num">Commission</th><th>Status</th><th /></tr></thead>
           <tbody>{shown.map(k => { const p = partners.find(x => x.id === k.partner_id); return <Fragment key={k.id}><tr className={paying === k.id ? "is-on" : ""}>

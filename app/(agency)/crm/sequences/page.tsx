@@ -3,6 +3,7 @@ import React, { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { ChannelSequences } from "./channels";
 import { gsap, rise, useEnter } from "../motion";
+import { Head } from "../head";
 
 type Data = {
   days: number;
@@ -60,10 +61,7 @@ export default function SequencesPage() {
   const on = LOOPS.filter(l => l.built && all && data?.switches?.[l.key] !== false).length;
 
   return <div className="u-page pg" role="region" aria-label="Sequences" ref={root}>
-    <div className="cs-side"><div role="radiogroup" aria-label="Time range">{[7, 30, 90].map(d => <button key={d} type="button" role="radio" aria-checked={days === d} onClick={() => setDays(d)}>{d} days</button>)}</div>
-      <Link href="/crm/sequences/sent">What went out</Link>{ready && <button type="button" className="is-main" onClick={() => void flip("all", !all)}>{all ? "Stop everything" : "Turn it all back on"}</button>}</div>
-    <header className="pg-h"><h1 className="dx">{!ready ? "" : !all ? "Everything is stopped" : `${on} switched on`}</h1>
-      {c && <p className="pg-say">{n(c.prospects)} {c.prospects === 1 ? "person" : "people"} emailed in the last {days} days{c.bounces ? `, ${n(c.bounces)} bounced` : ""}. {c.sent === 0 ? "Nothing has gone out yet." : ""}</p>}</header>
+    <Head icon="flow" title="Sequences" sub={!ready ? "" : !all ? "Everything is stopped" : `${on} switched on${c ? `, ${n(c.prospects)} ${c.prospects === 1 ? "person" : "people"} emailed` : ""}`} seg={{ label: "Time range", value: String(days), options: [["7", "7D"], ["30", "30D"], ["90", "90D"]], onPick: v => setDays(Number(v)) }}>{ready && <button type="button" className="pbt is-q" onClick={() => void flip("all", !all)}>{all ? "Stop everything" : "Turn it all back on"}</button>}</Head>
     {error && <p className="cs-err" role="alert">{error}</p>}
     {c && <div className="sq-nums">{steps.map(([k, v, p]) => <div key={k} className="sq-n"><b className="dx">{n(v)}</b><span>{k}</span><small>{v === p ? "Same as before" : `${v > p ? "Up" : "Down"} from ${n(p)}`}</small></div>)}</div>}
     {ready && <section className="sq-loops" aria-label="What runs on its own">{LOOPS.map(l => { const live = all && data?.switches?.[l.key] !== false;

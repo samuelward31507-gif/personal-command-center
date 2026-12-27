@@ -448,7 +448,7 @@ export default function Dashboard() {
       <Link href="/crm/pipeline"><span>Active pipeline</span><strong>{b ? usd(openMrr) : "—"}<small>/mo</small></strong><em>{b ? totalDeals + " open deals" : "Loading"}</em></Link>
       <Link href="/crm/finance"><span>Recurring revenue</span><strong>{b ? usd(b.recurring.mrr) : "—"}<small>/mo</small></strong><em>{b ? b.recurring.clients + (b.recurring.clients === 1 ? " active client" : " active clients") : "Loading"}</em></Link>
       <Link href="/crm/call"><span>Calls today</span><strong>{b?.today.calls ?? "—"}<small>/ {target}</small></strong><em className={b && b.today.calls < target ? "desk-push" : undefined}>{!b ? "Loading" : b.today.calls < target && queue && queue.length ? `Start calling · ${queue.length} on today\u2019s list` : b.today.connects + " connections"}</em></Link>
-      <Link href="/crm/calendar"><span>Audits booked</span><strong>{b?.week.meetings ?? "—"}<small>/ {WEEKLY_MEETING_TARGET}</small></strong><em>This week</em></Link>
+      <Link href="/crm/calendar"><span>Meetings booked</span><strong>{b?.week.meetings ?? "—"}<small>/ {WEEKLY_MEETING_TARGET}</small></strong><em>This week</em></Link>
     </div>
     <details className="day-performance"><summary>Sales performance &amp; calendar</summary>
     <section className="desk-panel" aria-label="Pipeline by stage"><header><h2>Pipeline by stage</h2><Link aria-label="Open deals" href="/crm/pipeline"><I n="link" /></Link></header>

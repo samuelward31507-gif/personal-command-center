@@ -8,10 +8,11 @@ import Link from "next/link";
 import { useParams, useSearchParams } from "next/navigation";
 import { TERMS, commissionTotals, methodLabel } from "@/lib/referrals";
 import type { DemoCommission, DemoLead, DemoPartner } from "@/lib/referrals-demo";
-import { CopyLink, DemoNote, FlashLine, Header, MarkPaid, StageTag, StatusPill, money, shortDate, todayLocal, useLive } from "../../parts";
+import { CopyLink, DemoNote, FlashLine, MarkPaid, StageTag, StatusPill, money, shortDate, todayLocal, useLive } from "../../parts";
 import "../../../flow/flow.css";
 import "../../../pipeline/attio-board.css";
 import "../../referrals.css";
+import { Head } from "../../../head";
 
 type Lead = Pick<DemoLead, "id" | "name" | "company" | "stage" | "partner_id" | "booked_at" | "signed_at" | "website_price" | "lost_reason"> & { claim_source?: string | null; partner_name?: string | null };
 type Data = { ready: boolean; error?: string; partners: DemoPartner[]; leads: Lead[]; commissions: DemoCommission[] };
@@ -30,7 +31,7 @@ function PartnerView() {
   const back = "/crm/referrals" + (demo ? "?demo=1" : "");
 
   return <div className="u-page co-flat rf-page" role="region" aria-label="Referral partner">
-    <Header active="partners" demo={demo} />
+    <Head icon="people" back={["/crm/referrals", "Referral partners"]} title={p?.name ?? "Partner"} />
     {demo && <DemoNote />}
     <FlashLine flash={flash} />
     {data && !data.ready && <p className="rf-flash is-bad" role="status">{data.error}</p>}
@@ -38,7 +39,7 @@ function PartnerView() {
     {!data && <p className="rf-muted rf-loading" role="status">Loading partner…</p>}
 
     {p && <>
-      <nav className="rf-crumb" aria-label="Breadcrumb"><Link href={back}>Partners</Link><span aria-hidden="true">/</span><b>{p.name}</b></nav>
+      
       <section className="rf-profile">
         <Th name={p.name} size={44} />
         <div className="rf-profile-main">

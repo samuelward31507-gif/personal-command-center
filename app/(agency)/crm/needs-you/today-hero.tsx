@@ -32,7 +32,7 @@ function Spark({ values, id }: { values: number[]; id: string }) {
   </svg>;
 }
 
-/** The big chart: audits booked this month, running total, against the monthly goal. Drag or hover to read a day. */
+/** The big chart: meetings booked this month, running total, against the monthly goal. Drag or hover to read a day. */
 function HeroChart({ days, goal }: { days: Day[]; goal: number }) {
   const ref = useRef<SVGSVGElement>(null);
   const W = 800, H = 360, T = 24, B = 322;
@@ -51,7 +51,7 @@ function HeroChart({ days, goal }: { days: Day[]; goal: number }) {
   const label = new Date(days[k].date + "T12:00:00").toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" });
   const tx = Math.min(W - 168, Math.max(0, x - 84)), ty = Math.max(0, y - 70);
   const ticks = [0, Math.round(top / 2), top];
-  return <svg ref={ref} className="th-hero-svg" viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`${cum[cum.length - 1]} audits booked, goal ${goal}`}
+  return <svg ref={ref} className="th-hero-svg" viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`${cum[cum.length - 1]} meetings booked, goal ${goal}`}
     onMouseMove={e => move(e.clientX)} onMouseLeave={() => setAt(null)} onTouchMove={e => move(e.touches[0].clientX)}>
     <defs><linearGradient id="thg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#16171b" stopOpacity=".09" /><stop offset="1" stopColor="#16171b" stopOpacity="0" /></linearGradient></defs>
     {ticks.map(v => <g key={v}><line x1="0" x2={W} y1={Y(v)} y2={Y(v)} stroke="#f0f0f2" />{v > 0 && <text x={W} y={Y(v) - 6} textAnchor="end">{v}</text>}</g>)}
@@ -84,7 +84,7 @@ export function TodayHero(props: {
     <div className="th-grid">
       <section className="th-card th-hero">
         <div className="th-hl"><div>
-          <h2 className="th-lab">Audits booked this week</h2>
+          <h2 className="th-lab">Meetings booked this week</h2>
           <div className="th-big">{week.meetings}<small> / {weekGoal}</small></div>
           <div className="th-sub"><span>from {week.calls.toLocaleString("en-US")} calls</span>{week.meetingsHeld > 0 && <span>{week.meetingsHeld} held</span>}<span>{month.meetingsBooked} this month</span></div>
         </div></div>
@@ -122,7 +122,7 @@ export function TodayHero(props: {
 
 /** Where deals drop off this month: one bar per step, the share that made it from the step before. Drawn as one SVG so nothing reflows. */
 export function DropOff({ month }: { month: Month }) {
-  const st: [string, number][] = [["Calls", month.calls], ["Owner reached", month.connects], ["Audits booked", month.meetingsBooked], ["Showed up", month.meetingsHeld], ["Proposal sent", month.proposalsSent], ["Won", month.won]];
+  const st: [string, number][] = [["Calls", month.calls], ["Owner reached", month.connects], ["Meetings booked", month.meetingsBooked], ["Showed up", month.meetingsHeld], ["Proposal sent", month.proposalsSent], ["Won", month.won]];
   const COL = ["#266df0", "#8e4ec6", "#f5a524", "#e5484d", "#e4a1a3", "#30a46c"];
   const W = 760, BW = 560, h = 34, g = 12, mx = Math.max(1, st[0][1]);
   const rates = st.map(([, v], i) => (i && st[i - 1][1] ? v / st[i - 1][1] : null));

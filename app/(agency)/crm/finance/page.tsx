@@ -7,6 +7,7 @@ import Link from "next/link";
 import { compactUsd } from "../../ui/charts";
 import { count, rise, useEnter, enter } from "../motion";
 import Owed, { type OwedData } from "./owed";
+import { Head } from "../head";
 
 type Revenue = { id: string; title: string; revenue_type: string; amount: number; status: string; due_date: string | null; paid_at: string | null; notes: string; contact_name: string; deal_title: string; project_name: string; created_at?: string; website?: boolean };
 type Expense = { id: string; title: string; category: string; amount: number; expense_date: string; recurring: boolean; notes: string };
@@ -114,9 +115,7 @@ export default function MoneyPage() {
     enter(el.querySelectorAll(".my-eq > div"), { opacity: 0, y: 20, duration: 0.5, ease: "snap", stagger: 0.05, delay: 0.4 });
   }, [loading]);
   return <div className="u-page pg" role="region" aria-label="Money" ref={root}>
-    <div className="cs-side"><div role="radiogroup" aria-label="Time range">{([6, 12] as const).map(n => <button key={n} type="button" role="radio" aria-checked={range === n} onClick={() => setRange(n)}>{n} months</button>)}</div><button type="button" className="is-next" onClick={() => setAdding("expense")}>Log a cost</button><button type="button" className="is-main" onClick={() => setAdding("revenue")}>Record payment</button></div>
-    <header className="pg-h"><h1 className="dx"><span>{loading ? "" : usd(collectedNow)}</span> {!loading && <em>in {monthName(thisMonth, true)}</em>}</h1>
-      {!loading && <p className="pg-say">{collectedNow || spentNow ? `You keep ${usd(keep)} after ${usd(spentNow)} in costs and ${plan?.taxPct ?? 28}% for tax.` : "Nothing collected yet this month."} {owed && owed.totalOpen > 0 ? `You're owed ${usd(owed.totalOpen)}.` : ""} {mrr > 0 ? `${usd(mrr)} comes in every month.` : ""}</p>}</header>
+    <Head icon="money" title="Money" sub={loading ? "" : collectedNow || spentNow ? `You keep ${usd(keep)} in ${monthName(thisMonth, true)} after costs and ${plan?.taxPct ?? 28}% for tax${owed && owed.totalOpen > 0 ? `, and you're owed ${usd(owed.totalOpen)}` : ""}` : `Nothing collected in ${monthName(thisMonth, true)} yet${owed && owed.totalOpen > 0 ? `, and you're owed ${usd(owed.totalOpen)}` : ""}`} seg={{ label: "Time range", value: String(range), options: [["6", "6M"], ["12", "12M"]], onPick: v => setRange(Number(v) as 6 | 12) }}><button type="button" className="pbt hide-s" onClick={() => setAdding("expense")}>Log a cost</button><button type="button" className="pbt is-p" onClick={() => setAdding("revenue")}>Record payment</button></Head>
     {error && <p className="cs-err" role="alert">{error}</p>}
 
     {!empty && !loading && <div className="my-months" role="img" aria-label={months.map((m, i) => `${monthName(m, true)}: ${usd(series.collected[i])} in, ${usd(series.spent[i])} out`).join(". ")}>

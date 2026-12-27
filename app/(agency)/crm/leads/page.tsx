@@ -5,6 +5,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { TRADES } from "@/lib/lead-finder";
 import "./leads.css";
+import { Head } from "../head";
 
 type Search = { id: string; trade: string; city: string; pages: number; found: number; added: number; status: string; last_run_at: string | null };
 type Data = { searches: Search[]; waiting: number; fromMaps: number; floor: number; configured: boolean };
@@ -35,12 +36,7 @@ export default function LeadFinder() {
   const pct = d ? Math.min(100, (d.waiting / Math.max(1, d.floor)) * 100) : 0;
 
   return <div className="u-page lf-page" role="region" aria-label="Lead finder">
-    <div className="u-head">
-      <div>
-        <h1 className="u-title">Lead finder</h1>
-        <p className="u-title-sub">Pick trades and cities once. Every night, when fewer than {d?.floor ?? 150} fresh leads are waiting, Cinder pulls the best local businesses from Google Maps, audits them and finds their emails.</p>
-      </div>
-    </div>
+    <Head icon="find" title="Find leads" sub={d ? `${d.waiting} fresh leads waiting` : ""} />
 
     {d && !d.configured && <div className="lf-setup">
       <b>One key to turn this on</b>

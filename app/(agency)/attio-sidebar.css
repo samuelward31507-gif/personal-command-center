@@ -8,7 +8,7 @@ html body .cx-side.cx-side .cx-ws:hover { background: light-dark(#f0f0f2, #1d1d2
 html body .cx-side.cx-side .cx-collapse { width: 26px; height: 26px; border-radius: 6px; color: light-dark(#a0a2a7, #94949d); background: transparent; border: 0; }
 html body .cx-side.cx-side .cx-collapse:hover { background: light-dark(#f0f0f2, #1d1d20); color: light-dark(#5c5e63, #a6a6ae); }
 html body .cx-side.cx-side .cx-qa { margin: 2px 0 10px; }
-html body .cx-side.cx-side .cx-qa-btn { height: 30px; border-radius: 8px; background: light-dark(#fff, #000); box-shadow: 0 0 0 1px light-dark(#e6e7ea, #242427), 0 1px 2px rgba(28,29,31,.04); color: light-dark(#75777c, #94949d); font-size: 13.5px; font-weight: 500; gap: 8px; padding: 0 8px; }
+html body .cx-side.cx-side .cx-qa-btn { height: 30px; border-radius: 8px; background: light-dark(#fff, #151518); box-shadow: 0 0 0 1px light-dark(#e6e7ea, #242427), 0 1px 2px rgba(28,29,31,.04); color: light-dark(#75777c, #94949d); font-size: 13.5px; font-weight: 500; gap: 8px; padding: 0 8px; }
 html body .cx-side.cx-side .cx-qa-btn:hover { box-shadow: 0 0 0 1px light-dark(#d6d7db, #33333a), 0 1px 2px rgba(28,29,31,.06); color: light-dark(#1c1d1f, #f1f1f3); }
 html body .cx-side.cx-side .cx-kbd { margin-left: auto; font: 500 11px/1 inherit; color: light-dark(#a0a2a7, #94949d); background: light-dark(#f4f4f5, #1d1d20); border: 0; border-radius: 4px; padding: 3px 5px; box-shadow: none; }
 html body .cx-side.cx-side .cx-nav { gap: 1px; }

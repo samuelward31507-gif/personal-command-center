@@ -7,6 +7,7 @@ import { ALL_POSTS, nextPost, type Channel, type ContentPost } from "@/lib/conte
 import WeekPlanner from "./week-planner";
 import "./content.css";
 import "./week-planner.css";
+import { Head } from "../head";
 
 type Posted = { key: string; channel: string; at: string };
 
@@ -70,13 +71,7 @@ export default function ContentPage() {
   const lastPosted = (key: string) => list.find(p => p.key === key)?.at ?? null; // newest first
 
   return <div className="u-page ct-page" role="region" aria-label="Content">
-    <div className="u-head">
-      <div>
-        <h1 className="u-title">Content</h1>
-        <p className="u-title-sub">{posted === null ? "Posts written from your real week, posted by hand." : `${(posted ?? []).filter(p => Date.parse(p.at) > Date.now() - 7 * 86400000).length} posted in the last 7 days. Meta isn't connected, so you post by hand.`}</p>
-      </div>
-      <div className="u-head-actions"><Link className="u-btn" href="/crm/groups">Groups</Link></div>
-    </div>
+    <Head icon="play" title="Content" sub={posted === null ? "" : `${posted.filter(p => Date.parse(p.at) > Date.now() - 7 * 86400000).length} posted in the last 7 days`} />
     {error && <p className="u-flash is-bad" role="alert" style={{ marginBottom: 16 }}>{error}</p>}
 
     <WeekPlanner />
