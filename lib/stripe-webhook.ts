@@ -15,7 +15,7 @@ export function verifyStripeSignature(rawBody: string, header: string | null, se
   return sigs.some(s => { const got = Buffer.from(s); return got.length === want.length && timingSafeEqual(got, want); });
 }
 
-export type Payment = { eventId: string; type: string; leadId: string; cents: number; currency: string; email: string; ref: string; step?: "launch" | "addon"; serviceId?: string; subscription?: string };
+export type Payment = { eventId: string; type: string; leadId: string; cents: number; currency: string; email: string; ref: string; step?: "launch" | "addon" | "buyout"; serviceId?: string; subscription?: string };
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 /** A paid Checkout Session from one of our lead setup links, or null for anything else (unpaid, refunds, other links). */
@@ -31,7 +31,7 @@ export function paymentFromEvent(e: unknown): Payment | null {
   const details = (s.customer_details ?? {}) as Record<string, unknown>;
   return { eventId: ev.id, type: String(ev.type), leadId: leadId.toLowerCase(), cents, currency: String(s.currency ?? "usd").toLowerCase(),
     email: String(details.email ?? "").slice(0, 200), ref: String(s.payment_intent ?? s.id ?? "").slice(0, 120), ...(typeof s.subscription === "string" ? { subscription: s.subscription } : {}),
-    ...(meta.step === "launch" ? { step: "launch" as const } : meta.step === "addon" && UUID.test(String(meta.service_id ?? "")) ? { step: "addon" as const, serviceId: String(meta.service_id).toLowerCase() } : {}) };
+    ...(meta.step === "buyout" ? { step: "buyout" as const } : meta.step === "launch" ? { step: "launch" as const } : meta.step === "addon" && UUID.test(String(meta.service_id ?? "")) ? { step: "addon" as const, serviceId: String(meta.service_id).toLowerCase() } : {}) };
 }
 
 /** A monthly renewal that went through or failed. The first month is part of the launch payment, so only later ones count here. */

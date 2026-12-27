@@ -1,6 +1,7 @@
 // Queue, cancel and send the prospect messages from lib/prospect-sequences. Never throws into a caller.
 import type { NeonQueryFunction } from "@neondatabase/serverless";
 import { bookingSequence, interestedSequence, textWindow, type QueuedMessage, type SeqInput } from "@/lib/prospect-sequences";
+import { heldContact } from "@/lib/auto-send";
 import { sendDirectEmail } from "@/lib/gmail-send";
 import { sendSmsDetailed, twilioConfigured } from "@/lib/twilio";
 import { e164 } from "@/lib/switch";
@@ -82,6 +83,7 @@ export async function runProspectMessages(sql: Sql, owner: string, contactId?: s
       const [sup] = await sql`SELECT 1 FROM public.contact_suppressions s WHERE s.owner_id = ${owner} AND (s.contact_id = ${r.contact_id}::uuid
         OR (s.phone_normalized <> '' AND s.phone_normalized = regexp_replace(${String(r.phone ?? "")}, '[^0-9]', '', 'g'))) LIMIT 1`;
       if (sup) { await sql`UPDATE public.prospect_messages SET status = 'skipped', note = 'Opted out' WHERE id = ${id}::uuid`; out.skipped++; continue; }
+      if (await heldContact(sql, owner, String(r.contact_id))) { await sql`UPDATE public.prospect_messages SET status = 'skipped', note = 'You are handling them yourself' WHERE id = ${id}::uuid`; out.skipped++; continue; }
       // A message that is more than a day late is stale: a reminder for a call that already happened helps nobody.
       if (Date.now() - new Date(String(r.send_at)).getTime() > 26 * 3600_000) { await sql`UPDATE public.prospect_messages SET status = 'skipped', note = 'Too late to send' WHERE id = ${id}::uuid`; out.skipped++; continue; }
       if (r.channel === "email") {

@@ -2,6 +2,8 @@ import { parseReply } from "@/lib/agent-api";
 import { agentGuard, agentJson } from "@/lib/agent-route";
 import { personKey } from "@/lib/bots";
 import { logEvents } from "@/lib/bots-db";
+import { after } from "next/server";
+import { onReplies } from "@/lib/flows-db";
 import { createHash } from "node:crypto";
 import { sendAlert } from "@/lib/notify";
 
@@ -32,9 +34,10 @@ export async function POST(request: Request) {
     // Every reply lands in Messages, whether or not they're in the CRM yet.
     const at = new Date().toISOString(), email = /@[^\s@]+\.[a-z]{2,}$/i.test(r.from) && !/\s/.test(r.from) ? r.from.toLowerCase() : "";
     const pk = personKey({ email, handle: email || /\s/.test(r.from) ? "" : r.from, business: r.from || who, channel: r.channel });
-    const { added } = await logEvents(g.sql, g.owner, [{ bot: "Grok", kind: "reply", channel: r.channel, account: "", business: who, email, personKey: pk, contactId: r.contactId, body: r.text, url: r.url, variant: "", niche: "", mood: "",
+    const { added, replies } = await logEvents(g.sql, g.owner, [{ bot: "Grok", kind: "reply", channel: r.channel, account: "", business: who, email, personKey: pk, contactId: r.contactId, body: r.text, url: r.url, variant: "", niche: "", mood: "",
       key: "reply:" + createHash("sha256").update([pk, r.channel, r.text, at.slice(0, 10)].join("|")).digest("hex").slice(0, 32), at }]);
     if (!added) return agentJson({ logged, alerted: false, alreadyHad: true }, 200);
+    after(() => onReplies(g.sql as never, g.owner, replies));
     const alerted = await sendAlert({
       subject: `${who || "Someone"} replied on ${LABEL[r.channel]}`,
       lines: [`"${r.text.slice(0, 400)}"`, r.url ? `Conversation: ${r.url}` : "", logged ? "" : "They're in Messages, but not matched to a contact yet."].filter(Boolean),

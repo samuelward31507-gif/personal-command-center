@@ -1,102 +1,93 @@
 "use client";
-import { useEffect, useMemo, useState } from "react";
+
+// The workflows: how much each one may do by itself, what it would do to the last 50 leads, and every step of everything it did.
+import { useCallback, useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 import Link from "next/link";
-import "./automations.css";
+import { useSearchParams } from "next/navigation";
+import { FLOWS, LEVEL_NAME, LEVEL_SAYS, LEVELS, type Flow, type FlowKey, type Level } from "@/lib/flows";
+import type { FlowRow, RunRow, TestResult, Trace } from "@/lib/flows-db";
+import { I, Pill, PLACE_NAME, Split, Th, type Tone } from "../pro";
+import { toast } from "../toast";
+import { Jobs } from "./jobs";
+import "./flows.css";
 
-type Run = { job: string; trigger: string; status: string; finished_at: string; summary: Record<string, unknown> | null };
-type Def = { job: string; name: string; what: string; when: string; fixHref?: string };
-
-/* Every automation that runs for you, in plain words. Jobs come from cron_runs (each cron calls logRun). */
-const DEFS: Def[] = [
-  { job: "autopilot", name: "Email autopilot", what: "Sends your cold intros and follow-ups from your Gmail, in each prospect's own thread.", when: "4 times a day, weekdays", fixHref: "/crm/mailbox" },
-  { job: "morning", name: "Morning sweep", what: "Checks for replies and bounces, sorts every reply with a drafted answer, flags no-shows and deals gone quiet, and builds your day.", when: "Every morning", fixHref: "/crm/mailbox" },
-  { job: "brief", name: "Daily brief", what: "Writes your plan for the day: who to call first and what's waiting on you.", when: "Every morning", fixHref: "/crm/needs-you" },
-  { job: "pre-audit", name: "Prospect research", what: "Researches tomorrow's call list so every call opens with a brief.", when: "Overnight" },
-  { job: "publish", name: "Posting and nudges", what: "Posts your scheduled content and sends due nudges, review asks and handoffs.", when: "Several times a day" },
-  { job: "content", name: "Content writer", what: "Writes next week's posts.", when: "Sundays" },
-  { job: "weekly-review", name: "Weekly review", what: "Sums up your week: dials, conversations, audits and what to change.", when: "Sundays", fixHref: "/crm/funnel" },
-  { job: "client-reports", name: "Client reports", what: "Drafts each client's monthly results report.", when: "1st of the month", fixHref: "/crm/client-success" },
-  { job: "hourly-outreach", name: "Hourly outreach", what: "Works the outbound loop between autopilot runs.", when: "Hourly" },
-];
-
-const n = (v: unknown) => (typeof v === "number" ? v : Array.isArray(v) ? v.length : 0);
-const obj = (v: unknown) => (v && typeof v === "object" ? v as Record<string, unknown> : {});
-
-/** One plain sentence about what a run did, and whether it needs you. */
-function read(run: Run): { text: string; needs?: string } {
-  const s = obj(run.summary);
-  const stopped = typeof s.stopped === "string" ? s.stopped : "";
-  const reason = typeof s.reason === "string" ? s.reason : typeof s.skipped === "string" ? s.skipped : "";
-  switch (run.job) {
-    case "autopilot": {
-      if (stopped) return { text: "Stopped. Nothing was sent.", needs: stopped };
-      const sent = n(s.sent);
-      return { text: sent ? `Sent ${sent} email${sent === 1 ? "" : "s"}${s.skipped ? `, skipped ${n(s.skipped)}` : ""}.` : (typeof s.note === "string" ? s.note : "Nothing due.") };
-    }
-    case "morning": {
-      const sync = obj(s.sync), sort = obj(s.sort);
-      if (sync.connected === false) return { text: "Couldn't read your inbox.", needs: "Gmail is disconnected. Connect it again on the Email page." };
-      const w = obj(s.watch);
-      const extra = [n(w.noShows) && `${n(w.noShows)} possible no-shows flagged`, n(w.stale) && `${n(w.stale)} quiet deals nudged`].filter(Boolean).join(", ");
-      return { text: `Checked ${n(sync.checked)} emails: ${n(sync.replies)} replies, ${n(sync.bounces)} bounces. Sorted ${n(sort.sorted)}.${extra ? " " + extra + "." : ""}` };
-    }
-    case "brief": return { text: `Planned ${n(s.calls)} calls${s.drafted ? `, drafted ${n(s.drafted)} messages` : ""}.` };
-    case "pre-audit": return run.status === "ok" ? { text: `Researched ${n(s.audited)} of ${n(s.candidates)} prospects.` } : { text: reason ? reason.charAt(0).toUpperCase() + reason.slice(1) + "." : "Skipped." };
-    case "publish": {
-      const posted = n(s.posted), due = n(obj(s.due).sent), reviews = n(obj(s.reviews).sent), nudges = n(obj(s.nudges).sent);
-      const did = [posted && `${posted} posted`, due && `${due} due messages`, nudges && `${nudges} nudges`, reviews && `${reviews} review asks`].filter(Boolean).join(", ");
-      return { text: did ? `Sent: ${did}.` : "Nothing due.", needs: /meta not connected/i.test(reason) ? "Facebook/Instagram isn't connected, so posts can't go out." : undefined };
-    }
-    case "content": return { text: s.error ? "Failed to write this week's posts." : `Wrote ${n(s.written)} posts.` };
-    case "weekly-review": return { text: s.sent ? "Sent your weekly review." : "Not sent." };
-    case "client-reports": return { text: `${n(s.clients)} clients, ${n(s.drafted)} reports drafted.` };
-    default: return { text: run.status };
-  }
-}
-
-const ago = (iso: string) => {
-  const m = Math.round((Date.now() - Date.parse(iso)) / 60000);
-  if (m < 60) return `${Math.max(1, m)}m ago`;
-  const h = Math.round(m / 60);
-  return h < 36 ? `${h}h ago` : `${Math.round(h / 24)}d ago`;
-};
+type Data = { flows: FlowRow[]; runs: RunRow[] };
+type Panel = { kind: "test"; key: FlowKey } | { kind: "run"; run: RunRow } | { kind: "steps"; key: FlowKey };
+const ago = (iso: string) => { const m = Math.max(1, Math.round((Date.now() - Date.parse(iso)) / 60000)); return m < 60 ? `${m}m` : m < 2160 ? `${Math.round(m / 60)}h` : `${Math.round(m / 1440)}d`; }, plain = (n: number, one: string, many = one + "s") => `${n} ${n === 1 ? one : many}`;
+const ICON: Record<string, string> = { check: "branch", classify: "ai", vibe: "eye", freeze: "snow", alert: "mail", bump: "up", snooze: "clock", draft: "pen", close_link: "link", send: "send", stop: "stop" };
+const FLOW_ICON: Record<FlowKey, string> = { vibe_check: "snow", mockup_heat: "eye", reply_router: "chat", quiet_chase: "clock", consult_ended: "phone" };
+const nameOf = (k: FlowKey) => FLOWS.find(f => f.key === k)?.name ?? k, TITLE: Record<string, string> = { all: "All automations", active: "Active", shadow: "Shadow", history: "Run history" };
 
 export default function AutomationsPage() {
-  const [runs, setRuns] = useState<Run[] | null>(null), [err, setErr] = useState("");
-  useEffect(() => { fetch("/api/automations", { cache: "no-store" }).then(r => r.ok ? r.json() : Promise.reject()).then(j => setRuns(j.runs ?? [])).catch(() => setErr("Couldn't load your automations.")); }, []);
-  const rows = useMemo(() => DEFS.map(d => {
-    const mine = (runs ?? []).filter(r => r.job === d.job);
-    const last = mine[0];
-    const r = last ? read(last) : null;
-    const state = !last ? "idle" : r?.needs || last.status === "error" ? "needs" : last.status === "skipped" ? "off" : "ok";
-    const week = mine.filter(x => Date.parse(x.finished_at) > Date.now() - 7 * 86400000).length;
-    return { d, last, r, state, week };
-  }).filter(x => x.last || ["autopilot", "morning", "brief", "pre-audit"].includes(x.d.job)), [runs]);
-  const needs = rows.filter(x => x.state === "needs");
-  const feed = (runs ?? []).filter(r => DEFS.some(d => d.job === r.job)).slice(0, 25);
-  const name = (job: string) => DEFS.find(d => d.job === job)?.name ?? job;
+  const q = useSearchParams(), raw = q.get("view") ?? "all", view = raw in TITLE ? raw : "all", [d, setD] = useState<Data | null>(null), [err, setErr] = useState(""), [panel, setPanel] = useState<Panel | null>(null), [sure, setSure] = useState<Flow | null>(null);
+  const load = useCallback(async () => { const r = await fetch("/api/flows", { cache: "no-store" }).catch(() => null), j = await r?.json().catch(() => null) as Data & { error?: string } | null; if (!r?.ok || !j) { setErr(j?.error || "Couldn't load your automations."); return; } setErr(""); setD(j); }, []);
+  useEffect(() => { void load(); }, [load]); // eslint-disable-line react-hooks/set-state-in-effect -- loads from the server
+  useEffect(() => { setPanel(null); }, [view]); // eslint-disable-line react-hooks/set-state-in-effect -- a new view starts clean
+  const close = useCallback(() => setPanel(null), []);
+  const set = async (key: FlowKey, level: Level) => {
+    const had = d?.flows.find(f => f.key === key)?.level; if (!d || had === level) return; setSure(null); const put = (l: Level) => setD(x => x && { ...x, flows: x.flows.map(f => f.key === key ? { ...f, level: l } : f) }); put(level);
+    const r = await fetch("/api/flows", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "level", key, level }) }).catch(() => null);
+    if (!r?.ok) { put(had!); toast("That didn't save. Try again.", { bad: true }); return; } toast(`${nameOf(key)} is ${level === "off" ? "off" : `on ${LEVEL_NAME[level]}`}`);
+  };
+  // Only the router can talk to somebody without him seeing it first, so that's the one step up that asks.
+  const pick = (f: Flow, level: Level) => { if (level === "auto" && f.key === "reply_router" && d?.flows.find(x => x.key === f.key)?.level !== "auto") setSure(f); else void set(f.key, level); };
+  const level = (k: FlowKey) => d?.flows.find(f => f.key === k)?.level ?? "shadow", shown = FLOWS.filter(f => view === "active" ? ["approval", "auto"].includes(level(f.key)) : view === "shadow" ? level(f.key) === "shadow" : true);
+  return <Split label="Details" onClose={close} panel={panel?.kind === "test" ? <Test key={panel.key} flow={panel.key} level={level(panel.key)} onClose={close} /> : panel?.kind === "run" ? <Run key={panel.run.id} run={panel.run} onClose={close} /> : panel?.kind === "steps" ? <Steps flow={FLOWS.find(f => f.key === panel.key)!} onClose={close} /> : null}>
+    <div className="phd"><h1>{TITLE[view]}</h1>{d && view !== "history" && <span>{shown.length}</span>}</div>
+    <div className="pbody" aria-busy={!d && !err}>
+      {err && <p className="cs-err pin" role="alert">{err} <button type="button" onClick={() => void load()}>Try again</button></p>}
+      {d && view === "history" && <><section aria-label="Workflow runs"><h2 className="pgh">Workflows<span>{d.runs.length || ""}</span></h2>
+        {d.runs.map(r => <button key={r.id} type="button" className="prow is-move" aria-current={panel?.kind === "run" && panel.run.id === r.id || undefined} onClick={() => setPanel({ kind: "run", run: r })}><Th name={r.name} /><b>{r.name}</b><Pill k={tone(r)}>{r.status === "failed" ? "Failed" : r.status === "blocked" ? "Blocked" : LEVEL_NAME[r.level]}</Pill><span className="t">{nameOf(r.flow)}: {r.outcome}</span><time>{ago(r.at)}</time></button>)}
+        {!d.runs.length && <p className="pin pnone">Nothing has run yet. The first reply, mockup open or morning follow-up shows up here.</p>}</section><Jobs /></>}
+      {d && view !== "history" && <div className="fl-list">{shown.map(f => { const s = d.flows.find(x => x.key === f.key)!; return <article key={f.key} className="fl" aria-label={f.name}>
+        <header><span className="pth is-ic"><I n={FLOW_ICON[f.key]} /></span><h2>{f.name}</h2><Slider f={f} level={s.level} onPick={l => pick(f, l)} /></header>
+        <p>{f.about}</p>{f.note && <p className="is-n">{f.note}</p>}
+        <footer><span>{f.when}</span><span>{s.runs ? `${plain(s.runs, "run")} in 30 days${s.blocked ? `, ${s.blocked} blocked` : ""}${s.failed ? `, ${s.failed} failed` : ""}` : "Hasn't run yet"}</span><span className="r"><button type="button" className="pbt" onClick={() => setPanel({ kind: "steps", key: f.key })}>Steps</button><button type="button" className="pbt" onClick={() => setPanel({ kind: "test", key: f.key })}><I n="play" />Test on Last 50</button></span></footer>
+      </article>; })}
+      {!shown.length && <p className="pin pnone">{view === "active" ? "Nothing is on for real yet. Everything is watching in Shadow." : "Nothing is in Shadow."} <Link href="/crm/automations">See all five</Link></p>}</div>}
+    </div>
+    {sure && createPortal(<div className="pscrim" onPointerDown={e => { if (e.target === e.currentTarget) setSure(null); }}><div className="pdlg" role="alertdialog" aria-modal="true" aria-label="Turn on Auto" onKeyDown={e => { if (e.key === "Escape") setSure(null); }}><label>Let it answer people by itself?</label><p>Replies will go out without you reading them first. Anything about price, and anyone who&apos;s seen their mockup, still waits for you.</p><footer><button type="button" className="pbt r" autoFocus onClick={() => setSure(null)}>Cancel</button><button type="button" className="pbt is-p" onClick={() => void set(sure.key, "auto")}>Turn on Auto</button></footer></div></div>, document.querySelector(".crm-app-shell") ?? document.body)}
+  </Split>;
+}
+const tone = (r: RunRow): Tone => (r.status === "failed" || r.status === "blocked" ? "hot" : r.level === "shadow" ? "plain" : "open");
 
-  return <div className="u-page au-page" role="region" aria-label="Automations">
-    <div className="u-head"><h1 className="u-title">Automations<span className="u-dim">Everything Cinder does for you, and what it did</span></h1></div>
-    {err && <p className="u-flash is-bad" role="alert">{err}</p>}
-    {!runs && !err && <p className="u-note" role="status">Loading…</p>}
-    {runs && <>
-      {needs.length > 0 ? <div className="au-alert" role="alert">
-        <b>{needs.length === 1 ? "1 automation needs you" : `${needs.length} automations need you`}</b>
-        {needs.map(x => <div key={x.d.job} className="au-alert-row"><span><b>{x.d.name}:</b> {x.r?.needs || "Its last run failed."}</span>{x.d.fixHref && <Link className="u-btn" href={x.d.fixHref}>Fix it</Link>}</div>)}
-      </div> : <div className="au-good">Everything is running. Nothing needs you.</div>}
-      <div className="au-grid">
-        {rows.map(({ d, last, r, state, week }) => <div key={d.job} className={"au-card is-" + state}>
-          <div className="au-card-top"><h2>{d.name}</h2><span className="au-chip">{state === "ok" ? "Working" : state === "needs" ? "Needs you" : state === "off" ? "Paused" : "No runs yet"}</span></div>
-          <p className="au-what">{d.what}</p>
-          <div className="au-last"><span>Last run</span>{last ? <>{r?.text} <i>{ago(last.finished_at)}</i></> : "Hasn't run in the last 2 weeks."}</div>
-          <div className="au-foot"><span>{d.when}</span><span>{week} run{week === 1 ? "" : "s"} this week</span></div>
-        </div>)}
-      </div>
-      <h2 className="u-h2 au-h">What happened</h2>
-      <div className="au-feed">{feed.length ? feed.map((r, i) => { const t = read(r); return <div key={i} className="au-row">
-        <i className={"au-dot is-" + (t.needs || r.status === "error" ? "needs" : r.status === "skipped" ? "off" : "ok")} />
-        <b>{name(r.job)}</b><span>{t.text}</span><time>{ago(r.finished_at)}</time></div>; }) : <p className="u-note" style={{ padding: 14 }}>Nothing has run in the last 2 weeks.</p>}</div>
-    </>}
-  </div>;
+/** Four stops, least to most. The bar fills up to the one he picked. */
+function Slider({ f, level, onPick }: { f: Flow; level: Level; onPick: (l: Level) => void }) {
+  const at = LEVELS.indexOf(level);
+  return <div className="fl-s" role="radiogroup" aria-label={`How much ${f.name} can do`} onKeyDown={e => { const to = e.key === "ArrowRight" || e.key === "ArrowUp" ? at + 1 : e.key === "ArrowLeft" || e.key === "ArrowDown" ? at - 1 : -1; if (to < 0 || to > 3) return; e.preventDefault(); onPick(LEVELS[to]); (e.currentTarget.children[to] as HTMLElement).focus(); }}>
+    {LEVELS.map((l, i) => <button key={l} type="button" role="radio" aria-checked={l === level} tabIndex={l === level ? 0 : -1} className={i <= at && at > 0 ? "is-in" : ""} title={LEVEL_SAYS[l]} onClick={() => onPick(l)}>{LEVEL_NAME[l]}</button>)}</div>;
+}
+const Head = ({ title, sub, onClose }: { title: string; sub?: string; onClose: () => void }) => <div className="phd"><b>{title}</b>{sub && <span>{sub}</span>}<button type="button" className="pib r" aria-label="Close" onClick={onClose}><I n="x" /></button></div>;
+/** Each step in order, with what it decided. */
+const Path = ({ steps }: { steps: Trace[] }) => <ol className="fl-t">{steps.map((s, i) => <li key={i}><i><I n={ICON[s.kind] ?? "ok"} /></i><div><b>{s.label}</b><span>{s.result}</span>{s.detail && <p>{s.detail}</p>}</div></li>)}</ol>;
+
+function Test({ flow, level, onClose }: { flow: FlowKey; level: Level; onClose: () => void }) {
+  const [t, setT] = useState<TestResult | null>(null), [err, setErr] = useState(""), [open, setOpen] = useState<number | null>(null);
+  const run = useCallback(async () => { setErr(""); setT(null); const r = await fetch("/api/flows", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "test", key: flow }) }).catch(() => null), j = await r?.json().catch(() => null) as TestResult & { error?: string } | null; if (!r?.ok || !j) setErr(j?.error || "The test didn't finish."); else setT(j); }, [flow]);
+  useEffect(() => { void run(); }, [run]); // eslint-disable-line react-hooks/set-state-in-effect -- runs once when it opens
+  const talks = flow !== "mockup_heat" && flow !== "vibe_check", stats: [string, string][] = t ? [["matched", `${t.matched} of ${t.looked}`], ...(talks ? [["wait for you", String(t.wouldWait)], ["would send", String(t.wouldSend)]] as [string, string][] : [["would act", String(t.samples.filter(s => s.steps.some(x => x.kind === "alert" || x.kind === "freeze")).length)]] as [string, string][]), ["blocked", String(t.blocked)], ["AI cost", t.cost ? `$${t.cost < 0.01 ? t.cost.toFixed(3) : t.cost.toFixed(2)}` : "$0"]] : [];
+  return <><Head title={nameOf(flow)} sub="Test on last 50" onClose={onClose} /><div className="pbody fl-p" aria-busy={!t && !err}>
+    {err && <p className="cs-err" role="alert">{err} <button type="button" onClick={() => void run()}>Try again</button></p>}{!t && !err && <p className="fl-n" role="status">Checking your last 50 leads</p>}
+    {t && <><dl className="fl-g">{stats.map(([k, v]) => <div key={k}><dd>{v}</dd><dt>{k}</dt></div>)}</dl>
+      <p className="fl-n">This is what it would do on Auto, the most it can ever do. Nothing was sent or saved. {t.calls ? `The cost is an estimate for ${plain(t.calls, "AI read")} at Claude Sonnet 5.5's list price.` : "It wouldn't need any AI."}{level === "shadow" ? " Right now it's in Shadow, so it does none of this." : ""}</p>
+      {t.samples.length === 0 && <p className="fl-n">None of your last {t.looked} leads would set this off yet.</p>}
+      {t.samples.map((s, i) => <section key={i} className="fl-x"><header><Th name={s.name} /><b>{s.name}</b>{PLACE_NAME[s.channel] && <span>{PLACE_NAME[s.channel]}</span>}<Pill k={s.verdict === "Blocked" || s.verdict === "Sends" ? "hot" : s.body ? "open" : "plain"}>{s.verdict}</Pill></header>
+        {s.said && <q>{s.said}</q>}{s.body && <blockquote>{s.body}</blockquote>}{s.why && s.why !== s.body && !s.why.includes(s.said || "\u0000") && <small>{s.why}</small>}
+        <button type="button" className="fl-m" aria-expanded={open === i} onClick={() => setOpen(open === i ? null : i)}>{open === i ? "Hide the steps" : `${plain(s.steps.length, "step")}`}</button>{open === i && <Path steps={s.steps} />}</section>)}</>}
+  </div></>;
+}
+function Run({ run, onClose }: { run: RunRow; onClose: () => void }) {
+  const [r, setR] = useState<{ version: number; cost: number; steps: Trace[] } | null>(null), [err, setErr] = useState("");
+  useEffect(() => { let on = true; void fetch(`/api/flows?run=${run.id}`, { cache: "no-store" }).then(async x => { const j = await x.json(); if (on) { if (x.ok) setR(j); else setErr(j.error || "Couldn't load that run."); } }).catch(() => { if (on) setErr("Couldn't load that run."); }); return () => { on = false; }; }, [run.id]);
+  return <><Head title={run.name} sub={nameOf(run.flow)} onClose={onClose} /><div className="pbody fl-p" aria-busy={!r && !err}>{err && <p className="cs-err" role="alert">{err}</p>}
+    {r && <><p className="fl-n">{new Date(run.at).toLocaleString("en-US", { weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" })} on {LEVEL_NAME[run.level]}{run.level === "shadow" ? ", so none of it really happened" : ""}. Version {r.version}{r.cost ? `, about $${r.cost.toFixed(3)} of AI` : ""}.</p><Path steps={r.steps} />{run.contactId && <Link className="pbt" href={`/crm/client/${run.contactId}`}>Open {run.name}</Link>}</>}
+  </div></>;
+}
+/** The workflow itself, before anything runs. */
+function Steps({ flow, onClose }: { flow: Flow; onClose: () => void }) {
+  const label = (id?: string) => (id ? flow.def.steps[id]?.label ?? id : "");
+  return <><Head title={flow.name} sub="Steps" onClose={onClose} /><div className="pbody fl-p"><p className="fl-n">Starts when: {flow.when.charAt(0).toLowerCase() + flow.when.slice(1)}.</p>
+    <Path steps={Object.entries(flow.def.steps).map(([id, s]) => ({ id, kind: s.kind, label: s.label, result: s.yes ? `Yes: ${label(s.yes)}` : s.next ? `Then: ${label(s.next)}` : s.cases ? "Depends on the answer" : "Ends here", detail: s.no ? `No: ${label(s.no)}` : s.cases ? Object.entries(s.cases).map(([k, v]) => `${k.replace("_", " ")}: ${label(v)}`).join("\n") : "" }))} />
+    <p className="fl-n">{flow.def.steps.send ? "Every message goes through the send check first. It stops for a hold, a do-not-contact, a bounce or Stop all sending, and it waits for you if they've seen their mockup or it's about price." : "This one never messages a client."}</p></div></>;
 }

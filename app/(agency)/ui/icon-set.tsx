@@ -1,10 +1,11 @@
 // Every icon in Cinder. One set (Phosphor), regular weight at 15px, 16px in the narrow sidebar. The place you're in is the only one drawn solid. Never draw one by hand: add its Phosphor name here.
-import { ArrowCounterClockwise, ArrowRight, ArrowUp, ArrowUpRight, Briefcase, Buildings, CalendarBlank, CaretLeft, CaretRight, ChartBar, ChatCircle, Check, Clock, Copy, CurrencyDollar, EnvelopeSimple, Eye, FacebookLogo, FileText, Flag, Globe, House, InstagramLogo, Layout, Lightning, LinkedinLogo, List, MagnifyingGlass, MapPin, Minus, NotePencil, PencilSimple, Phone, Play, Plus, ShareNetwork, SidebarSimple, SlidersHorizontal, Sparkle, Star, Stop, TiktokLogo, User, Users, Warning, X } from "@phosphor-icons/react/dist/ssr";
+import { ArrowCounterClockwise, ArrowRight, ArrowUp, ArrowUpRight, Briefcase, Buildings, CalendarBlank, CaretLeft, CaretRight, ChartBar, ChatCircle, Check, Clock, Copy, CurrencyDollar, Desktop, DeviceMobile, EnvelopeSimple, Eye, FacebookLogo, FileText, Flag, GitBranch, Globe, House, InstagramLogo, Layout, Lightning, LinkedinLogo, List, MagnifyingGlass, MapPin, Minus, NotePencil, PaperPlaneTilt, PencilSimple, Phone, Play, Plus, ShareNetwork, SidebarSimple, SlidersHorizontal, Snowflake, Sparkle, Star, Stop, TiktokLogo, User, Users, Warning, X } from "@phosphor-icons/react/dist/ssr";
 import type { Icon } from "@phosphor-icons/react";
 
 const SET: Record<string, Icon> = {
   home: House, today: House, chat: ChatCircle, deals: Briefcase, phone: Phone, site: Layout, news: EnvelopeSimple, flow: Lightning, clients: Buildings, people: Users, num: ChartBar, bot: Sparkle, set: SlidersHorizontal, fold: SidebarSimple,
   cal: CalendarBlank, money: CurrencyDollar, find: MagnifyingGlass, plus: Plus, minus: Minus, x: X, mail: EnvelopeSimple, doc: FileText, link: ArrowUpRight, clock: Clock, eye: Eye, share: ShareNetwork, pin: MapPin, next: CaretRight, back: CaretLeft, go: ArrowRight, up: ArrowUp, ok: Check, pen: PencilSimple, write: NotePencil,
+  desk: Desktop, mobile: DeviceMobile, send: PaperPlaneTilt, branch: GitBranch, snow: Snowflake,
   warn: Warning, list: List, copy: Copy, retry: ArrowCounterClockwise, play: Play, stop: Stop, star: Star, ai: Sparkle, globe: Globe, person: User, company: Buildings, status: Flag, instagram: InstagramLogo, facebook: FacebookLogo, linkedin: LinkedinLogo, tiktok: TiktokLogo,
 };
 /** An icon by name. `side` leaves room when it sits inside a line of text. `on` is for the sidebar: 16px, and solid when it's where he is. */

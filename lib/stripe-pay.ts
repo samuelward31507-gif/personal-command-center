@@ -177,3 +177,13 @@ export async function startMonthly(o: { customer: string; method: string; cents:
   return String((await stripe("subscriptions", { customer: o.customer, default_payment_method: o.method, "items[0][price]": String(price.id), "items[0][quantity]": "1", off_session: "true", payment_behavior: "error_if_incomplete",
     "metadata[website_lead_id]": o.leadId, "metadata[step]": "zero_start" }, `zero-start-${o.linkId}-${o.attempt}`)).id);
 }
+/** The $1,000 that makes a $0 upfront website theirs. One payment, then the link stops working. */
+export async function createBuyoutLink(o: { cents: number; label: string; leadId: string }): Promise<{ url: string; id: string }> {
+  const meta = { "metadata[website_lead_id]": o.leadId, "metadata[step]": "buyout" }, key = `buyout-${o.leadId}-${Date.now()}`;
+  const price = await stripe("prices", { currency: "usd", unit_amount: String(o.cents), "product_data[name]": o.label.slice(0, 120), "metadata[website_lead_id]": o.leadId }, `${key}-price`);
+  const link = await stripe("payment_links", { "line_items[0][price]": String(price.id), "line_items[0][quantity]": "1", ...meta, "payment_intent_data[metadata][website_lead_id]": o.leadId, "payment_intent_data[metadata][step]": "buyout", "restrictions[completed_sessions][limit]": "1",
+    "after_completion[type]": "hosted_confirmation", "after_completion[hosted_confirmation][custom_message]": "Thanks. The website is yours now. Sam will send you the files." }, `${key}-link`);
+  return { url: String(link.url), id: String(link.id) };
+}
+/** Switches a payment link off, so nobody can pay for something that's already settled. */
+export const closePayLink = (id: string) => (/^plink_\w+$/.test(id) ? stripe(`payment_links/${id}`, { active: "false" }).then(() => true, () => false) : Promise.resolve(true));

@@ -1,8 +1,8 @@
 // The 12 months in the $0 agreement: which payments count, when the count starts over, and when the website is theirs. Pure rules, no database.
 // The numbers live in the agreement, so what they signed and what the CRM counts can't drift apart.
-import { GRACE_DAYS, OWN_AFTER } from "@/lib/website-agreement";
+import { BUYOUT, GRACE_DAYS, OWN_AFTER } from "@/lib/website-agreement";
 
-export { GRACE_DAYS, OWN_AFTER };
+export { BUYOUT, GRACE_DAYS, OWN_AFTER };
 const TZ = "America/Denver", UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 /** Whole calendar days in Mountain time, so a payment on the evening of the tenth day still counts. */
 const dayNo = (t: string | number | Date) => Math.round(Date.parse(new Date(t).toLocaleDateString("en-CA", { timeZone: TZ }) + "T00:00:00Z") / 864e5);
@@ -16,8 +16,10 @@ export type Ownership = {
   grace: { dueAt: string; until: string; daysLeft: number } | null;
   /** The due date of the last payment that made the count start over. */
   restartedAt: string | null;
+  /** Which of the two ways it became theirs. */
+  how: "buyout" | "months" | null;
 };
-export function ownership(rows: Month[], ownedAt: string | null = null, now: Date = new Date()): Ownership {
+export function ownership(rows: Month[], ownedAt: string | null = null, now: Date = new Date(), how = ""): Ownership {
   let months = 0, restartedAt: string | null = null, grace: Ownership["grace"] = null, reached = false, last: Month | null = null;
   for (const m of [...rows].sort((a, b) => Date.parse(a.dueAt) - Date.parse(b.dueAt))) {
     // They cancelled and came back later on a new plan. That isn't in a row.
@@ -28,9 +30,13 @@ export function ownership(rows: Month[], ownedAt: string | null = null, now: Dat
     if (months >= OWN_AFTER) reached = true;
     last = m;
   }
-  const owned = !!ownedAt || reached;
-  return { months: owned ? OWN_AFTER : months, owned, ownedAt, grace: owned ? null : grace, restartedAt: owned ? null : restartedAt };
+  const owned = !!ownedAt || reached, bought = owned && how === "buyout";
+  // Buying it stops the clock where it was: they didn't finish the 12 months, they paid instead.
+  return { how: !owned ? null : bought ? "buyout" : "months", months: owned && !bought ? OWN_AFTER : months, owned, ownedAt, grace: owned ? null : grace, restartedAt: owned ? null : restartedAt };
 }
+/** A buyout only counts at the agreement's own price, on a $0 upfront deal they signed, on a site that isn't theirs yet. */
+export const buyoutProblem = (l: { stage: string; zero: boolean; owned: boolean }) => (!l.zero ? "This isn't a signed $0 upfront deal, so there's nothing to buy out." : l.owned ? "They already own it." : l.stage === "lost" ? "This deal is marked lost. Move it back first." : "");
+export const buyoutMatches = (p: { cents: number; currency: string }, l: { stage: string; zero: boolean; owned: boolean }) => p.currency === "usd" && p.cents === BUYOUT * 100 && !buyoutProblem(l);
 export const monthLine = (o: Ownership) => `Month ${o.months} of ${OWN_AFTER}`;
 export const daysLeftLine = (n: number) => (n <= 0 ? "Last day" : `${n} ${n === 1 ? "day" : "days"} left`);
 

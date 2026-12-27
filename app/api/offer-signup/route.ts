@@ -1,9 +1,10 @@
+import { after } from "next/server";
 import { neon } from "@neondatabase/serverless";
-import { forwardToAudienceful, listLine } from "@/lib/audienceful";
 import { sanitizeForLog } from "@/lib/business-audit";
 import { sendDirectEmail } from "@/lib/gmail-send";
+import { join, syncOne } from "@/lib/newsletter-db";
 import { sendAlert } from "@/lib/notify";
-import { OFFER_TAG, UPDATES_TAG, offerEmail, offerNotes, samePhone, validateOffer } from "@/lib/offer-signup";
+import { OFFER_EMAIL_TEXT, OFFER_TAG, UPDATES_TAG, UPDATES_TEXT, offerEmail, offerNotes, samePhone, validateOffer } from "@/lib/offer-signup";
 import { allowEvent, clientIp } from "@/lib/rate-limit";
 import { loadWorkspace } from "@/lib/workspace-data";
 
@@ -60,10 +61,19 @@ export async function POST(request: Request) {
   }
 
   // Saved. Nothing below may turn that into a failure.
+  // The box they filled in said they'd get emails, so they go on the list with that wording kept as proof.
+  const onList = async () => {
+    try {
+      const j = await join(sql as never, owner, { email: o.email, contactId: id, list: updates ? "weekly_ai" : "booking_funnel", source: from, consent: updates ? UPDATES_TEXT : OFFER_EMAIL_TEXT });
+      if (!j?.joined) return "They're NOT on the newsletter: their address bounced or they marked you as spam before.";
+      after(() => syncOne(sql as never, owner, j.id)); // Resend's copy. If it fails, the daily job tries again.
+      return `They're on your ${updates ? "Weekly" : "Booking funnel"} list.`;
+    } catch (e) { console.error("Newsletter signup failed", { message: sanitizeForLog(e instanceof Error ? e.message : "") }); return "They did NOT make it onto the newsletter. Add them in Newsletter, under Subscribers."; }
+  };
   if (updates) {
+    const list = await onList(); // every time: someone who unsubscribed and signs up again means it
     if (!repeat) {
-      const list = await forwardToAudienceful(o.email, tag);
-      await sendAlert({ subject: `Updates signup: ${o.email}`, lines: [`${o.email} signed up for updates on the website${fresh ? "" : " (already in your CRM)"}.`, listLine(list)], link: { label: "Open in Cinder", path: `/crm?contact=${id}` } }).catch(() => false);
+      await sendAlert({ subject: `Updates signup: ${o.email}`, lines: [`${o.email} signed up for updates on the website${fresh ? "" : " (already in your CRM)"}.`, list], link: { label: "Open in Cinder", path: `/crm?contact=${id}` } }).catch(() => false);
     }
     return reply({ ok: true, emailed: false });
   }
@@ -75,13 +85,14 @@ export async function POST(request: Request) {
       if (!r.ok) console.error("Offer confirmation not sent", { error: r.error });
       return r.ok;
     };
-    const [sent, list] = await Promise.all([send().catch(() => false), forwardToAudienceful(o.email, OFFER_TAG)]);
+    const [sent, list] = await Promise.all([send().catch(() => false), onList()]);
     emailed = sent;
     await sendAlert({ subject: `25% offer signup: ${o.email}`, lines: [
       `${o.email} just locked in the 25% offer${fresh ? "" : " (already in your CRM)"}.`, o.phone ? `Mobile: ${o.phone}. ${o.smsConsent ? "They agreed to texts." : "No text consent: do not text."}` : "No mobile number.",
-      sent ? "Their confirmation email went out." : "Their confirmation email did NOT go out. Email them yourself.", listLine(list), "They still need to book the call.",
+      sent ? "Their confirmation email went out." : "Their confirmation email did NOT go out. Email them yourself.", list, "They still need to book the call.",
     ], link: { label: "Open in Cinder", path: `/crm?contact=${id}` } }).catch(() => false);
   } else {
+    await onList();
     // A second signup says "check your email" only if the first email really went.
     const [was] = await sql`SELECT 1 FROM public.contact_activities WHERE owner_id = ${owner} AND contact_id = ${id}::uuid AND notes LIKE 'Direct email (offer confirmation)%' LIMIT 1`.catch(() => []);
     emailed = !!was;

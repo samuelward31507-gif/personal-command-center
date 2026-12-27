@@ -5,6 +5,7 @@ import { sendDirectEmail } from "@/lib/gmail-send";
 import { noShowEmail, noShowText, whenPhrase, tomorrowAt, OUTCOMES, type MeetingOutcome } from "@/lib/meeting-outcome";
 import { BOOKING_LINK, smsHref } from "@/lib/sms-templates";
 import { after } from "next/server";
+import { consultEvent, emit } from "@/lib/flows-db";
 import { draftAuditFollowUp } from "@/lib/audit-followup";
 
 export const runtime = "nodejs";
@@ -57,7 +58,11 @@ export async function POST(req: Request) {
     // The deal moves to "Demo held" and the recap + proposal outline get drafted into this task (nothing is sent).
     if (c) await sql`UPDATE public.deals SET stage = 'meeting_held', updated_at = now() WHERE owner_id = ${o} AND contact_id = ${c.id}::uuid AND stage IN ('interested','meeting_booked')`.catch(() => {});
     const [t] = await sql`INSERT INTO public.tasks (owner_id, title, status, priority, due_at, contact_id) VALUES (${o}, ${title}, 'todo', 'high', now(), ${c?.id ?? null}) RETURNING id`.catch(err => { console.error("Showed task failed", err); return []; }) as { id: string }[];
-    if (t && c) after(() => draftAuditFollowUp(sql, o, t.id, c.id).catch(() => {}));
+    if (c) after(async () => {
+      const ev = await consultEvent(sql as never, o, e.id).catch(() => null), ran = ev ? await emit(sql as never, o, ev) : [];
+      // The workflow's recap is in his queue, so a second one on the task would only be in the way.
+      if (t && !ran.some(r => r.status === "done" && (r.level === "approval" || r.level === "auto"))) await draftAuditFollowUp(sql, o, t.id, c.id).catch(() => {});
+    });
     out.task = title;
   }
   return Response.json(out);

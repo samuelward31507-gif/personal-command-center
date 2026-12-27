@@ -3,11 +3,11 @@ import { neon, type NeonQueryFunction } from "@neondatabase/serverless";
 import { verifyStripeSignature, webhookReady, paymentFromEvent, renewalFromEvent, cardFromEvent, cardMatches, firstMonthFromEvent, firstMonthMatches, type CardSaved, launchMatches, addonMatches, decidePayment, type Payment } from "@/lib/stripe-webhook";
 import { recordPayment } from "@/lib/referrals-run";
 import { sendAlert } from "@/lib/notify";
-import { savedCard } from "@/lib/stripe-pay";
+import { closePayLink, savedCard } from "@/lib/stripe-pay";
 import { cancelFollowups } from "@/lib/quiet-followups-db";
 import { ensureSite } from "@/lib/client-site-db";
-import { daysLeftLine, GRACE_DAYS, monthFromEvent, monthLine, OWN_AFTER, type MonthEvent } from "@/lib/ownership";
-import { saveMonth } from "@/lib/ownership-db";
+import { BUYOUT, buyoutMatches, daysLeftLine, GRACE_DAYS, monthFromEvent, monthLine, OWN_AFTER, type MonthEvent } from "@/lib/ownership";
+import { buyoutLead, markBoughtOut, saveMonth } from "@/lib/ownership-db";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -44,7 +44,7 @@ export async function POST(request: Request) {
     await sendAlert({ subject: `Stripe payment of ${usd(dollars)} for a lead that isn't in the CRM`, lines: [`A payment came in tagged with a lead the CRM can't find. Check Stripe (${pay.ref}).`] });
     return ok();
   }
-  try { return first ? await firstMonth(sql, first, lead, month) : renewal ? await renew(sql, renewal, lead, month) : pay.step === "launch" ? await launch(sql, pay, lead) : pay.step === "addon" ? await addon(sql, pay, lead) : await handle(sql, pay, lead); }
+  try { return first ? await firstMonth(sql, first, lead, month) : renewal ? await renew(sql, renewal, lead, month) : pay.step === "buyout" ? await buyout(sql, pay, lead) : pay.step === "launch" ? await launch(sql, pay, lead) : pay.step === "addon" ? await addon(sql, pay, lead) : await handle(sql, pay, lead); }
   catch (e) {
     // Leave the event open so Stripe's retry gets another go, and tell Sam.
     const why = e instanceof Error ? e.message.slice(0, 200) : "unknown";
@@ -160,6 +160,20 @@ async function launch(sql: Sql, pay: Payment, lead: Record<string, unknown>) {
   return ok();
 }
 
+/** They paid the $1,000, so the website is theirs from this moment. Their monthly isn't touched: the agreement runs it until they cancel. */
+async function buyout(sql: Sql, pay: Payment, lead: Record<string, unknown>) {
+  const dollars = pay.cents / 100, owner = String(lead.owner_id), name = String(lead.company || lead.name || "A client"), l = await buyoutLead(sql, owner, pay.leadId);
+  if (!l || !buyoutMatches(pay, l) || !await markBoughtOut(sql, owner, pay.leadId)) {
+    await sql`UPDATE public.stripe_events SET outcome = 'needs_check' WHERE id = ${pay.eventId}`;
+    await sendAlert({ subject: `Check this: ${usd(dollars)} from ${name}`, lines: [`${name} paid ${usd(dollars)} to buy their website (${pay.ref}), but ${l?.owned ? "it was already theirs. You probably owe them a refund" : "it didn't match a signed $0 upfront deal"}. Nothing was changed.`], link: LINK(pay.leadId) });
+    return ok();
+  }
+  const r = await recordPayment(sql, owner, pay.leadId, { kind: "website", amount: dollars, discount: 0, clearedAt: new Date().toISOString(), note: `Bought their website, paid on Stripe (${pay.ref}).` });
+  await sql`UPDATE public.stripe_events SET outcome = 'bought_out' WHERE id = ${pay.eventId}`;
+  await sendAlert({ subject: `${name} bought their website`, lines: [`${usd(dollars)} cleared, so the website is theirs under the agreement they signed.`, "Send them the site files. Their monthly keeps running until they cancel it.", ...(r.created ? [`${r.created} referral commission${r.created === 1 ? " was" : "s were"} created.`] : [])], link: LINK(pay.leadId) });
+  return ok();
+}
+
 /** An add-on for a client who had no monthly plan: their first month came in, so it's on. */
 async function addon(sql: Sql, pay: Payment, lead: Record<string, unknown>) {
   const dollars = pay.cents / 100, owner = String(lead.owner_id), name = String(lead.company || lead.name || "A client"), link = { label: "Open the lead", path: `/crm/referrals/mockups?lead=${pay.leadId}` };
@@ -189,6 +203,8 @@ async function renew(sql: Sql, pay: Payment & { ok: boolean }, lead: Record<stri
   }
   await recordPayment(sql, owner, pay.leadId, { kind: "monthly", amount: dollars, discount: 0, clearedAt: new Date().toISOString(), note: `Monthly, paid on Stripe (${pay.ref}).` });
   await sql`UPDATE public.stripe_events SET outcome = 'monthly_paid' WHERE id = ${pay.eventId}`;
+  // They earned it, so an open buyout link would only take money for nothing.
+  if (own?.justOwned) { const l = await buyoutLead(sql, owner, pay.leadId); if (l?.link) await closePayLink(l.link.id); }
   if (own?.justOwned) await sendAlert({ subject: `${name} owns their website now`, lines: [`That was their ${OWN_AFTER}th on-time payment in a row, so the website is theirs under the agreement they signed.`, "Tell them, and send them the site files. Their monthly keeps running until they cancel it."], link });
   else if (own && !own.owned && own.months === 0) await sendAlert({ subject: `${name} paid late, so their ${OWN_AFTER} months start over`, lines: [`The payment cleared more than ${GRACE_DAYS} days after it was due. Their next on-time payment is month 1.`], link });
   return ok();

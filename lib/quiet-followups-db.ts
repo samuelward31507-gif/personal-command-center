@@ -25,7 +25,7 @@ export async function swapForCall(sql: Sql, owner: string, leadId: string): Prom
 
 export type QuietLead = { leadId: string; contactId: string; business: string; first: string; sentOn: string; email: string; channel: Channel; key: string; url: string; used: string[]; lookedToday: boolean };
 /** Everyone whose mockup went out and who hasn't said a word since. Anyone who said stop, bounced, is on hold or already has something waiting is left out. */
-export async function quietLeads(sql: Sql, owner: string): Promise<QuietLead[]> {
+export async function quietLeads(sql: Sql, owner: string, o: { all?: boolean } = {}): Promise<QuietLead[]> {
   const r = rows(await sql`SELECT l.id, l.contact_id, coalesce(nullif(l.company, ''), nullif(c.company, ''), l.name) AS business, coalesce(nullif(c.first_name, ''), l.name) AS person, l.stage_changed_at AS sent_on, lower(trim(coalesce(nullif(c.email, ''), l.email, ''))) AS email,
       t.channel, t.person_key, t.url, coalesce((SELECT array_agg(f.step) FROM public.mockup_followups f WHERE f.lead_id = l.id AND f.sent_on = l.stage_changed_at AND NOT (f.status = 'claiming' AND f.at < now() - interval '10 minutes')), '{}') AS used,
       EXISTS (SELECT 1 FROM public.mockup_views v WHERE v.lead_id = l.id AND NOT v.is_bot AND v.last_ping_at > now() - interval '24 hours') AS looked
@@ -38,7 +38,7 @@ export async function quietLeads(sql: Sql, owner: string): Promise<QuietLead[]> 
       AND NOT EXISTS (SELECT 1 FROM public.contact_activities a WHERE a.owner_id = l.owner_id AND a.contact_id = l.contact_id AND a.channel = 'call' AND a.occurred_at > now() - interval '20 hours' AND a.outcome NOT IN ('initiated', 'no_answer', 'voicemail'))
       AND NOT EXISTS (SELECT 1 FROM public.contact_suppressions s WHERE s.owner_id = l.owner_id AND s.contact_id = l.contact_id)
       AND NOT EXISTS (SELECT 1 FROM public.bot_holds h WHERE h.owner_id = l.owner_id AND h.released_at IS NULL AND h.contact_id = l.contact_id)
-      AND NOT EXISTS (SELECT 1 FROM public.bot_messages m WHERE m.owner_id = l.owner_id AND m.contact_id = l.contact_id AND m.status IN ('waiting', 'approved', 'sending'))
+      AND (${o.all === true} OR NOT EXISTS (SELECT 1 FROM public.bot_messages m WHERE m.owner_id = l.owner_id AND m.contact_id = l.contact_id AND m.status IN ('waiting', 'approved', 'sending')))
     ORDER BY l.stage_changed_at LIMIT 200`);
   return r.flatMap((x): QuietLead[] => {
     // Where they already talk to us, and only if there's a real address there. Otherwise email. Otherwise it's a call.
@@ -48,19 +48,23 @@ export async function quietLeads(sql: Sql, owner: string): Promise<QuietLead[]> 
   });
 }
 type Save = (sql: Sql, owner: string, m: BotMessage, opts: { wait: true }) => Promise<{ ok: true; id: string } | { ok: false; error: string }>;
-/** Writes today's drafts. `save` is the bot desk's own saveMessage told to wait, so every one lands in front of Sam whatever the job's setting is. */
+/** Writes one step for one person, once. Told to wait, so it lands in front of Sam whatever the job's setting is. An empty error means that step was already written. */
+export async function writeQuiet(sql: Sql, owner: string, save: Save, l: QuietLead, step: QuietStep): Promise<{ ok: true } | { ok: false; error: string }> {
+  // Claimed first, so two runs can't write it twice. A run that died leaves a claim that frees itself.
+  const [c] = rows(await sql`INSERT INTO public.mockup_followups AS f (owner_id, lead_id, sent_on, step) SELECT ${owner}, id, stage_changed_at, ${step} FROM public.website_leads WHERE id = ${l.leadId}::uuid AND owner_id = ${owner} AND stage = 'sent'
+    ON CONFLICT (lead_id, sent_on, step) DO UPDATE SET at = now() WHERE f.status = 'claiming' AND f.at < now() - interval '10 minutes' RETURNING id`);
+  if (!c) return { ok: false, error: "" };
+  const d = quietDraft(step, l), r = await save(sql, owner, { bot: "Cinder", job: "follow_up", channel: l.channel, business: l.business, email: l.email, personKey: l.key, contactId: l.contactId, subject: l.channel === "email" ? d.subject : "", body: d.body, reason: `Mockup sent ${step.replace("day_", "")} day${step === "day_1" ? "" : "s"} ago, no reply yet`, url: l.url, variant: "" }, { wait: true }).catch(e => ({ ok: false as const, error: e instanceof Error ? e.message.slice(0, 160) : "Couldn't save it." }));
+  if (r.ok) { await sql`UPDATE public.mockup_followups SET status = 'queued', message_id = ${r.id}::uuid, at = now() WHERE id = ${String(c.id)}::uuid`; return { ok: true }; }
+  await sql`DELETE FROM public.mockup_followups WHERE id = ${String(c.id)}::uuid AND status = 'claiming'`; return { ok: false, error: r.error || "Couldn't save it." };
+}
+/** Writes today's drafts, one per person at most. */
 export async function runQuietFollowups(sql: Sql, owner: string, save: Save, now = new Date()): Promise<{ drafted: string[]; call: string[]; skipped: { who: string; why: string }[] }> {
   const out = { drafted: [] as string[], call: [] as string[], skipped: [] as { who: string; why: string }[] };
   for (const l of await quietLeads(sql, owner)) {
     const step = stepDue(l.sentOn, l.used, now) as QuietStep | null; if (!step) continue;
     if (l.lookedToday) { out.call.push(l.business); continue; } // they're on the call list instead; the step stays open for tomorrow
-    // Claimed first, so two runs can't write it twice. A run that died leaves a claim that frees itself.
-    const [c] = rows(await sql`INSERT INTO public.mockup_followups AS f (owner_id, lead_id, sent_on, step) SELECT ${owner}, id, stage_changed_at, ${step} FROM public.website_leads WHERE id = ${l.leadId}::uuid AND owner_id = ${owner} AND stage = 'sent'
-      ON CONFLICT (lead_id, sent_on, step) DO UPDATE SET at = now() WHERE f.status = 'claiming' AND f.at < now() - interval '10 minutes' RETURNING id`);
-    if (!c) continue;
-    const d = quietDraft(step, l), r = await save(sql, owner, { bot: "Cinder", job: "follow_up", channel: l.channel, business: l.business, email: l.email, personKey: l.key, contactId: l.contactId, subject: l.channel === "email" ? d.subject : "", body: d.body, reason: `Mockup sent ${step.replace("day_", "")} day${step === "day_1" ? "" : "s"} ago, no reply yet`, url: l.url, variant: "" }, { wait: true }).catch(e => ({ ok: false as const, error: e instanceof Error ? e.message.slice(0, 160) : "Couldn't save it." }));
-    if (r.ok) { await sql`UPDATE public.mockup_followups SET status = 'queued', message_id = ${r.id}::uuid, at = now() WHERE id = ${String(c.id)}::uuid`; out.drafted.push(l.business); }
-    else { await sql`DELETE FROM public.mockup_followups WHERE id = ${String(c.id)}::uuid AND status = 'claiming'`; out.skipped.push({ who: l.business, why: r.error }); }
+    const r = await writeQuiet(sql, owner, save, l, step); if (r.ok) out.drafted.push(l.business); else if (r.error) out.skipped.push({ who: l.business, why: r.error });
   }
   return out;
 }

@@ -1,4 +1,5 @@
 // Sending through the owner's connected Gmail. Shared by the Email page, the morning auto follow-ups and inbox replies.
+import { holdFor } from "@/lib/holds";
 import type { NeonQueryFunction } from "@neondatabase/serverless";
 import { accessToken, buildRaw, classifyThread, complianceFooter, decryptToken, isEmail, type PdfAttachment, type ThreadMessage } from "@/lib/gmail";
 import { PER_INBOX_CAP, loadInboxes, mainOf, pickInbox, senderOf, sendsToday, type Inbox } from "@/lib/gmail-accounts";
@@ -47,6 +48,9 @@ export async function sendColdEmail(sql: Sql, o: string, ws: WorkspaceSettings, 
   if (reply) return fail("A reply or meeting was logged for this person. Continue the conversation directly.",409);
   if (c.wrote_in) return fail("They already emailed you. Answer them from the inbox instead.", 409);
   if (m.scheduled) {
+    // Only the automatic sends. Pressing Send himself is Sam handling them.
+    const [mine] = await sql`SELECT company FROM public.contacts WHERE id = ${c.id}::uuid AND owner_id = ${o}`;
+    if (await holdFor(sql as never, o, String(mine?.company ?? ""), c.id)) return fail("You're handling this person yourself. Nothing was sent.", 409);
     const [draft] = await sql`SELECT subject,body,dismissed,version FROM public.crm_email_drafts WHERE owner_id=${o} AND contact_id=${c.id}::uuid AND step=${m.step}`;
     if (draft?.dismissed) return fail("This draft was dismissed.", 409);
     if (draft && draft.version > 1) m = { ...m, subject: draft.subject, body: draft.body };

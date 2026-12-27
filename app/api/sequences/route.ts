@@ -1,6 +1,8 @@
 import { neon } from "@neondatabase/serverless";
 import { getAllowedSession } from "@/lib/auth/server";
 import { isSwitchKey, readSwitches } from "@/lib/automation-switch";
+import { unscheduleAll } from "@/lib/newsletter-db";
+import { sendAlert } from "@/lib/notify";
 import { CAMPAIGN_NICHES, CAMPAIGN_START } from "@/lib/email-outreach";
 
 export const runtime = "nodejs";
@@ -70,5 +72,8 @@ export async function POST(req: Request) {
   const sql = neon(process.env.DATABASE_URL);
   await sql`INSERT INTO public.automation_switches (owner_id, key, enabled, updated_at) VALUES (${o}, ${body.key}, ${body.enabled}, now())
     ON CONFLICT (owner_id, key) DO UPDATE SET enabled = EXCLUDED.enabled, updated_at = now()`;
-  return Response.json({ switches: await readSwitches(sql, o) });
+  // Scheduled newsletters are already at Resend, out of reach of this switch, so stopping everything pulls them back too.
+  const mail = body.key === "all" && !body.enabled ? await unscheduleAll(sql as never, o).catch(() => ({ stopped: 0, stuck: ["the newsletter"] })) : null;
+  if (mail?.stuck.length) await sendAlert({ subject: "A scheduled newsletter is still going out", lines: [`You stopped everything, but Resend wouldn't let go of ${mail.stuck.join(", ")}. Cancel it in Resend yourself.`] });
+  return Response.json({ switches: await readSwitches(sql, o), ...(mail ? { newsletters: mail } : {}) });
 }

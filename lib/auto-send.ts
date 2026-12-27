@@ -2,6 +2,7 @@
 import type { NeonQueryFunction } from "@neondatabase/serverless";
 import { sendDirectEmail, sendLoopThreadReply, type ThreadTarget } from "@/lib/gmail-send";
 import { loopAllowed, type LOOP_KEYS } from "@/lib/automation-switch";
+import { holdFor } from "@/lib/holds";
 import type { WorkspaceSettings } from "@/lib/workspace";
 
 type Sql = NeonQueryFunction<false, false>;
@@ -41,6 +42,12 @@ export async function stopReason(sql: Sql, o: string, contactId: string, to: str
   return null;
 }
 
+/** Sam took this person over, or the guardrail froze them. A hold covers every automatic message, not only the ones a bot writes. */
+export async function heldContact(sql: Sql, o: string, contactId: string): Promise<boolean> {
+  const [c] = await sql`SELECT company FROM public.contacts WHERE id = ${contactId}::uuid AND owner_id = ${o}`;
+  return holdFor(sql as never, o, String(c?.company ?? ""), contactId);
+}
+
 /** Send one automatic email. Never throws; every outcome lands in the "Sent automatically" log. */
 export async function autoSend(sql: Sql, o: string, ws: WorkspaceSettings, m: { loop: Loop; contactId: string; key: string; to: string; subject: string; body: string; anyHour?: boolean; since?: Date; now?: Date;
   /** Loop 1 only: reply in their thread from the inbox they wrote to. null = looked, none found. undefined = new email (every other loop). */
@@ -55,6 +62,7 @@ export async function autoSend(sql: Sql, o: string, ws: WorkspaceSettings, m: { 
     if (!m.anyHour && !inSendWindow(m.now)) return log("skipped", "outside send window");
     const stop = await stopReason(sql, o, m.contactId, m.to, m.since);
     if (stop) return log("skipped", stop);
+    if (await heldContact(sql, o, m.contactId)) return log("skipped", "you're handling them yourself");
     const step = `auto:${m.loop}:${m.key}`;
     const claim = await sql`INSERT INTO public.crm_send_claims (owner_id, contact_id, step) VALUES (${o}, ${m.contactId}::uuid, ${step}) ON CONFLICT DO NOTHING RETURNING step`;
     if (!claim.length) return { status: "skipped", reason: "already sent" };

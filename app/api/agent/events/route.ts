@@ -1,6 +1,8 @@
+import { after } from "next/server";
 import { agentGuard, agentJson } from "@/lib/agent-route";
 import { parseEvents } from "@/lib/bots";
 import { logEvents } from "@/lib/bots-db";
+import { onReplies } from "@/lib/flows-db";
 import { sendAlert } from "@/lib/notify";
 
 export const runtime = "nodejs";
@@ -14,6 +16,7 @@ export async function POST(request: Request) {
   if ("error" in p) return agentJson({ error: p.error }, 400);
   try {
     const r = await logEvents(g.sql, g.owner, p.events);
+    if (r.replies.length) after(() => onReplies(g.sql as never, g.owner, r.replies));
     const fresh = r.replies.filter(e => Date.now() - Date.parse(e.at) < 86_400_000); // a backfill of old replies shouldn't email him
     if (fresh.length) {
       const who = (e: (typeof fresh)[number]) => e.business || e.personKey.replace(/^[a-z_]+:/, "");

@@ -1,10 +1,13 @@
 import { neon } from "@neondatabase/serverless";
 import { getAllowedSession } from "@/lib/auth/server";
 import { newSigningToken, hashToken } from "@/lib/esign";
-import { CardError, startMonthly, stripeReady } from "@/lib/stripe-pay";
+import { CardError, closePayLink, createBuyoutLink, startMonthly, stripeReady } from "@/lib/stripe-pay";
 import { newSlug, slugToken } from "@/lib/short-link";
 import { publicOrigin } from "@/lib/kickoff-link";
 import { cleanOptions, dueAtLaunch, httpsUrl, zeroUpfront, type CloseOption } from "@/lib/client-links";
+import { BUYOUT, buyoutProblem } from "@/lib/ownership";
+import { buyoutLead, markBoughtOut } from "@/lib/ownership-db";
+import { recordPayment } from "@/lib/referrals-run";
 import { APPROVED, canUse, versionOf } from "@/lib/website-agreement";
 
 export const runtime = "nodejs";
@@ -36,6 +39,8 @@ export async function POST(request: Request, ctx: { params: Promise<{ id: string
   if (!process.env.DATABASE_URL) return fail("Database not configured.", 503);
   const body = await request.json().catch(() => null) as Record<string, unknown> | null;
   if (body?.action === "start_monthly") return begin(me, id);
+  if (body?.action === "buyout_link") return buyoutLink(me, id);
+  if (body?.action === "record_buyout") return body.confirmed === true ? recordBuyout(me, id) : fail("Confirm the money is in first.", 400);
   if (body?.action === "launch") return launch(request, me, id);
   const kind = body?.kind === "close" ? "close" : body?.kind === "review" ? "review" : null;
   if (!kind) return fail("Choose a review link or a close link.", 400);
@@ -112,4 +117,28 @@ async function launch(request: Request, me: string, id: string) {
   else await sql`INSERT INTO public.website_lead_links (owner_id, lead_id, kind, token_hash, status, payload, responses, responded_at)
     VALUES (${me}, ${id}::uuid, 'close', ${hashToken(token)}, 'chosen', ${JSON.stringify({ ...p, launch: new Date().toISOString() })}::jsonb, ${JSON.stringify(k.responses)}::jsonb, ${k.responded_at})`;
   return Response.json({ url: `${publicOrigin(request.url)}/choose/${token}` }, { headers: { "Cache-Control": "no-store" } });
+}
+
+/** A Stripe link for the $1,000. Asking twice gives the same one, so there's never two to pay. */
+async function buyoutLink(me: string, id: string) {
+  const sql = neon(process.env.DATABASE_URL!), l = await buyoutLead(sql, me, id); if (!l) return fail("Lead not found.", 404);
+  const bad = buyoutProblem(l); if (bad) return fail(bad, 409); if (l.link) return Response.json({ url: l.link.url }, { headers: { "Cache-Control": "no-store" } }); if (!stripeReady()) return fail("Stripe isn't connected.", 503);
+  try {
+    const k = await createBuyoutLink({ cents: BUYOUT * 100, label: `${l.name}: buy the website`, leadId: id });
+    const [mine] = await sql`UPDATE public.website_leads SET buyout_link = ${JSON.stringify(k)}::jsonb, updated_at = now() WHERE id = ${id}::uuid AND owner_id = ${me} AND buyout_link IS NULL RETURNING id`;
+    if (!mine) { await closePayLink(k.id); const now = await buyoutLead(sql, me, id); if (now?.link) return Response.json({ url: now.link.url }, { headers: { "Cache-Control": "no-store" } }); } // two presses at once: keep the first
+    return Response.json({ url: k.url }, { headers: { "Cache-Control": "no-store" } });
+  } catch (e) { console.error("Buyout link failed", e instanceof Error ? e.message.slice(0, 200) : e); return fail("Stripe didn't make the link. Try again.", 502); }
+}
+/** They paid some other way, and Sam says the money is in. */
+async function recordBuyout(me: string, id: string) {
+  const sql = neon(process.env.DATABASE_URL!), l = await buyoutLead(sql, me, id); if (!l) return fail("Lead not found.", 404);
+  const bad = buyoutProblem(l); if (bad) return fail(bad, 409); if (!await markBoughtOut(sql, me, id)) return fail("They already own it.", 409);
+  try { await recordPayment(sql, me, id, { kind: "website", amount: BUYOUT, discount: 0, clearedAt: new Date().toISOString(), note: "Bought their website. Recorded by hand." }); }
+  catch (e) { // the two have to agree, so the website goes back to how it was
+    await sql`UPDATE public.website_leads SET ownership_transferred_at = NULL, owned_at = NULL, ownership_how = '', updated_at = now() WHERE id = ${id}::uuid AND owner_id = ${me} AND ownership_how = 'buyout'`;
+    console.error("Buyout payment failed", e instanceof Error ? e.message.slice(0, 200) : e); return fail("That didn't save. Try again.", 500);
+  }
+  const shut = l.link ? await closePayLink(l.link.id) : true;
+  return Response.json({ ok: true, ...(shut ? {} : { warn: "The payment link you made is still open. Switch it off in Stripe so they can't pay twice." }) }, { headers: { "Cache-Control": "no-store" } });
 }
