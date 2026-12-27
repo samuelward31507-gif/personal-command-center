@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState, type FormEvent } from "react";
 import { useParams } from "next/navigation";
-import { BrandLogo } from "../../cinder-brand";
+import { BrandLockup } from "../../cinder-brand";
 import "./sign.css";
 import { SetupPayment } from "./setup-payment";
 import { agreementFacts, markdownToHtml } from "@/lib/print-doc";
@@ -111,7 +111,7 @@ export default function SignPage() {
     <div className="sg-page" data-state={!doc || !active ? "notice" : paid ? "paid" : signed ? "signed" : "open"}>
       <header className="sg-top">
         <div className="sg-top-in">
-          <BrandLogo mono className="sg-logo" title={brand.businessName} />
+          <BrandLockup paper />
           {active && doc && <>
             <span className="sg-divider" aria-hidden="true" />
             <div className="sg-title">

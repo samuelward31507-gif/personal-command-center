@@ -56,7 +56,7 @@ export default function PracticePage() {
       return <div className="u-figs" style={{ marginTop: 20 }}><div className="u-fig"><span className="u-fig-k">Score · last {hist.length} {hist.length === 1 ? "rep" : "reps"}</span>
         <div className="u-fig-v">{last}{hist.length > 1 && <small style={{ fontSize: 13, marginLeft: 8, color: last >= firstS ? "var(--kx-15803d)" : "var(--kx-4a4f57)" }}>{last >= firstS ? "+" : ""}{last - firstS} since {new Date(hist[0].at).toLocaleDateString("en-US", { month: "short", day: "numeric" })}</small>}</div>
         <svg width={w} height={h} viewBox={`0 0 ${w} ${h}`} role="img" aria-label={`Scores: ${hist.map(x => x.score).join(", ")}`} style={{ marginTop: 8, overflow: "visible" }}><polyline points={pts} fill="none" stroke="var(--k-series-1)" strokeWidth="1.75" strokeLinejoin="round" strokeLinecap="round" /></svg></div></div>; })()}
-    <p className="u-note pr-intro">Cinder plays a contractor who doesn’t want to talk to you. Get through the opener, handle the objections, ask for the meeting. Then you get scored.</p>
+    <p className="u-note pr-intro">Cinder plays the contractor, then scores you.</p>
 
     {!live && <section className="pr-pick">
       <div className="pr-label">Who's picking up</div>

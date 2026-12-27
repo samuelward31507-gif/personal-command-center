@@ -52,13 +52,13 @@ export default function IntelligencePage(){
    <h1 className="u-title">Signals<span className="u-dim">{loading?"":` ${signals.length} to look at`}</span></h1>
    <div className="u-head-actions"><button type="button" className="u-btn" onClick={()=>void load()} disabled={loading}>{loading?"Refreshing…":"Refresh"}</button></div>
   </div>
-  <p className="u-note" style={{marginTop:20}}>What needs to move across deals, outreach, clients and money. Read only: nothing here changes a record.</p>
+  <p className="u-note" style={{marginTop:20}}>Read only.</p>
   {error&&<p role="alert" className="u-flash is-bad" style={{marginTop:16}}>{error}</p>}
   <div className="u-figs" style={{marginTop:16}}>{figs.map(([k,v])=><div key={k} className="u-fig"><span className="u-fig-k">{k}</span><div className="u-fig-v">{loading?"—":v}</div></div>)}</div>
   <section className="u-block">
    <div className="u-h2-row"><h2 className="u-h2">Next steps<span className="u-quiet">{loading?"":signals.length}</span></h2>
     <div className="u-seg" role="group" aria-label="Show">{([["all","All"],["urgent","Urgent"],["watch","Watch"],["positive","Going well"]] as const).map(([id,label])=><button key={id} type="button" aria-pressed={filter===id} onClick={()=>setFilter(id)}>{label}<span className="u-quiet">{counts[id as keyof typeof counts]}</span></button>)}</div></div>
-   {loading?<p className="u-note" role="status">Reading your workspace…</p>:visible.length===0?<div className="u-void"><h2>Nothing here</h2><p>No signals match this filter. Keep records current and they show up as they appear.</p></div>
+   {loading?<p className="u-note" role="status">Reading your workspace…</p>:visible.length===0?<div className="u-void"><h2>Nothing here</h2><p>No signals match this filter.</p></div>
    :<div className="u-rows">{visible.map(s=><a key={s.id} href={s.href} className="u-row"><span aria-hidden="true" style={{width:8,height:8,borderRadius:99,flexShrink:0,background:tone(s.level)}}/><div className="u-row-main"><strong>{s.title}</strong><span style={{whiteSpace:"normal"}}>{s.detail}</span></div><span className="u-row-end">{s.label}</span></a>)}</div>}
   </section>
  </main>;

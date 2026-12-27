@@ -7,7 +7,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { cleanLink, moveProblem } from "@/lib/mockups";
 import { Flip, gsap, still } from "../motion";
-import { Film, I, PLACE_NAME, placeIcon, Stage, Split, stageName, Th, useRows } from "../pro";
+import { Badge, Film, I, PLACE_NAME, placeIcon, Stage, Split, stageName, Th, useRows } from "../pro";
 import { Paid } from "../paid";
 import { NewDeal } from "./new-deal";
 import { openInspector } from "../shell-data";
@@ -75,10 +75,10 @@ export function WebsiteBoard({ onAutomations, view = "" }: { onAutomations: () =
 
   const current = open ? mw.mockups.find(m => m.id === open) ?? null : null, editing = edit ? mw.mockups.find(m => m.id === edit) : null, openSum = openDeals(mw.mockups.map(m => ({ stage: m.stage, price: m.website_price }))).total;
   return <Split onClose={close} label="Client" panel={current ? <Client key={current.id} m={current} onClose={close} onEdit={() => setEdit(current.id)} onMove={s => void move(current, s)} /> : null}>
-    <div className="phd"><h1>{only ? only.title : "Deals"}</h1>{only && <span>{mw.ready ? mw.mockups.filter(m => only.keep(m)).length || "" : ""}</span>}<div className="pseg" role="group" aria-label="View" hidden={!!only}><button type="button" aria-pressed={mode === "board"} onClick={() => show("board")}>Board</button><button type="button" aria-pressed={mode === "table"} onClick={() => show("table")}>Table</button></div>{openSum > 0 && !only && <span className="hide-s">{usd(openSum)} open</span>}<button type="button" className="pbt r hide-s" onClick={onAutomations}>Automation deals</button><button type="button" className="pbt is-q" onClick={() => setAdding(true)}><I n="plus" />Add</button></div>
+    <div className="phd"><Badge n="deals" /><h1>{only ? only.title : "Deals"}</h1>{only && <span>{mw.ready ? mw.mockups.filter(m => only.keep(m)).length || "" : ""}</span>}<div className="pseg" role="group" aria-label="View" hidden={!!only}><button type="button" aria-pressed={mode === "board"} onClick={() => show("board")}>Board</button><button type="button" aria-pressed={mode === "table"} onClick={() => show("table")}>Table</button></div>{openSum > 0 && !only && <span className="hide-s">{usd(openSum)} open</span>}<button type="button" className="pbt r hide-s" onClick={onAutomations}>Automation deals</button><button type="button" className="pbt is-q" onClick={() => setAdding(true)}><I n="plus" />Add</button></div>
     {mw.error && !editing && <p className="cs-err pin" role="alert">{mw.error}</p>}
     <div className="pbody" ref={rows} aria-busy={!mw.ready}>
-      {mw.ready && !only && !mw.mockups.length && !mw.error && <p className="pin pnone">No websites yet. The first one shows up as soon as someone says yes to a homepage.</p>}
+      {mw.ready && !only && !mw.mockups.length && !mw.error && <p className="pin pnone">No websites yet.</p>}
       {mw.ready && only && !mw.mockups.some(only.keep) && <p className="pin pnone">{only.none} <Link href="/crm/pipeline">See every deal</Link></p>}
       {mw.ready && (only ? mw.mockups.some(only.keep) : mw.mockups.length > 0) && (mode === "board" && !only ? <div className="wb-cols" style={{ gridTemplateColumns: cols.map(c => c.items.length ? "minmax(200px, 1fr)" : over === c.k ? "minmax(176px, .6fr)" : "minmax(164px, .46fr)").join(" ") }}>{cols.map(c => <section key={c.k} className={"wb-col" + (over === c.k ? " is-over" : "") + (c.items.length ? c.items.length > 6 ? " is-many" : "" : " is-none")} data-k={c.k} aria-label={c.label}>
         <header><b>{c.label}</b><span>{c.items.length || ""}</span>{c.sum > 0 && <span className="r">{usd(c.sum)}</span>}</header>

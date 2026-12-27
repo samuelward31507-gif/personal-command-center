@@ -56,7 +56,7 @@ export default function DeliveryPanel({ projectId }: { projectId: string }) {
       <h3>Delivery tracker · {d.offer.name}</h3>
       <span className={"fo-status " + statusClass}>Guarantee: {s.status}</span>
     </div>
-    <p className="fo-sub">Booked estimates log here (manually until the texting system logs them). The 30-day window starts at go-live. Day 15 with fewer than 2 booked turns it at risk and adds a task for you.</p>
+    <p className="fo-sub">30 days from go-live. Under 2 booked by day 15 is at risk.</p>
 
     <div className="fo-kpis">
       <div><small>Booked in window</small><b>{s.bookedInWindow} / 3</b></div>
@@ -104,7 +104,7 @@ export default function DeliveryPanel({ projectId }: { projectId: string }) {
     <div className="fo-row"><button type="button" className="fo-btn" disabled={!!busy} onClick={() => void post("reviews", { reviews: rev }, "Review Builder saved.")}>{busy === "reviews" ? "Saving…" : "Save Review Builder"}</button></div>
 
     <h4>Monthly report</h4>
-    <p className="fo-sub">Drafted automatically on the 1st. Booked estimates and value come from the log and the client&apos;s discovery numbers; add what the texting system shows.</p>
+    <p className="fo-sub">Drafted on the 1st from the log.</p>
     <div className="fo-grid three">
       <label className="fo-field"><span>Month</span><input type="month" value={rp.period} onChange={e => setRp({ ...rp, period: e.target.value })} /></label>
       <label className="fo-field"><span>Leads in</span><input inputMode="numeric" value={rp.leadsIn} onChange={e => setRp({ ...rp, leadsIn: e.target.value })} /></label>

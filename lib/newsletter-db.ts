@@ -117,7 +117,7 @@ const no = (error: string): Done => ({ ok: false, error });
 export async function sendTest(sql: Sql, owner: string, id: string, to: string, address: string): Promise<Done> {
   const i = await getIssue(sql, owner, id); if (!i) return no("That issue isn't here any more.");
   if (!to) return no("Set CINDER_ALERT_TO first, so there's an address of yours to send it to."); if (!fromOk(newsletterFrom())) return no("Newsletters only go out from cinderrevenue.com. Fix NEWSLETTER_FROM.");
-  const shell = { address, unsubscribe: `${siteOrigin()}/unsubscribe/test` };
+  const shell = { home: siteOrigin(), address, unsubscribe: `${siteOrigin()}/unsubscribe/test` };
   try { await resend("POST", "emails", { from: newsletterFrom(), to: [to], subject: `[Test] ${i.subject || "No subject yet"}`.slice(0, 200), html: emailHtml(i, shell), text: emailText(i, shell), ...(replyTo() ? { reply_to: replyTo() } : {}) }); }
   catch (e) { return no(e instanceof Error ? e.message : "The test didn't send."); }
   await sql`UPDATE public.newsletter_issues SET tested_at = now() WHERE id = ${id}::uuid AND owner_id = ${owner}`; return { ok: true, say: `Test sent to ${to}` };
@@ -135,7 +135,7 @@ export async function sendIssue(sql: Sql, owner: string, id: string, address: st
   if (sync.failed || sync.left) { const [x] = rows(await sql`SELECT sync_error FROM public.newsletter_subscribers WHERE owner_id = ${owner} AND synced_at IS NULL AND sync_error <> '' LIMIT 1`); return no(sync.failed ? `Resend's copy of the list isn't up to date, so nothing went out. ${s(x?.sync_error)}` : "Still copying people over to Resend. Press it again in a minute."); }
   const [list] = rows(await sql`SELECT resend_segment_id FROM public.newsletter_lists WHERE id = ${i.listId}::uuid`);
   const mine = rows(await sql`UPDATE public.newsletter_issues SET status = 'sending', people = ${who.length}, scheduled_at = ${at}::timestamptz, error = '', updated_at = now() WHERE id = ${id}::uuid AND owner_id = ${owner} AND status = 'draft' RETURNING id`); if (!mine.length) return no("That one already went out.");
-  const shell = { address, unsubscribe: "{{{contact.unsubscribe_url}}}", also: "{{{RESEND_UNSUBSCRIBE_URL}}}" };
+  const shell = { home: siteOrigin(), address, unsubscribe: "{{{contact.unsubscribe_url}}}", also: "{{{RESEND_UNSUBSCRIBE_URL}}}" };
   try {
     const r = await resend("POST", "broadcasts", { name: i.title || i.subject, segment_id: s(list?.resend_segment_id), from: newsletterFrom(), subject: i.subject, preview_text: i.preview, html: emailHtml(i, shell), text: emailText(i, shell), ...(replyTo() ? { reply_to: [replyTo()] } : {}), send: true, ...(at ? { scheduled_at: new Date(at).toISOString() } : {}) }, `issue-${id}-${i.updatedAt}`);
     if (!r.id) throw new ResendError("Resend didn't say whether it took it.", 0);
@@ -233,7 +233,7 @@ export async function runDrips(sql: Sql, owner: string, address: string, max = 4
   for (const p of due) {
     const key = `drip:${s(p.drip)}:${s(p.id)}`, m = { subject: s(p.subject), preview: "", body: s(p.body) }; if (issueProblem(m)) continue;
     if (!rows(await event(sql, owner, key, "sent", { sub: s(p.id), drip: s(p.drip) })).length) continue; // claimed first, so two runs can't send it twice
-    const url = unsubscribeUrl(s(p.token)), shell = { address, unsubscribe: url };
+    const url = unsubscribeUrl(s(p.token)), shell = { home: siteOrigin(), address, unsubscribe: url };
     try { await resend("POST", "emails", { from: newsletterFrom(), to: [s(p.email)], subject: m.subject, html: emailHtml(m, shell), text: emailText(m, shell), ...(replyTo() ? { reply_to: replyTo() } : {}), headers: { "List-Unsubscribe": `<${url}>`, "List-Unsubscribe-Post": "List-Unsubscribe=One-Click" }, tags: [{ name: "drip", value: s(p.drip) }] }, key); out.sent++; }
     catch (e) { out.failed++; if (e instanceof ResendError && e.status !== 0) await sql`DELETE FROM public.newsletter_events WHERE event_id = ${key}`; if (out.failed >= 3) break; }
   }

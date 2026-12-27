@@ -79,7 +79,7 @@ export default function GroupsPage() {
 
     {editingScripts && <section className="u-sheet gr-scripts">
       <div className="u-h2-row"><h2 className="u-h2">Post scripts</h2><button className="u-btn u-btn-bare" onClick={() => saveScripts(DEFAULT_GROUP_SCRIPTS)}>Reset to default</button></div>
-      <p className="u-note" style={{ marginBottom: 14 }}>Each group gets the script it hasn&apos;t seen yet, then the one used longest ago, so nobody sees the same post twice in a row.</p>
+      <p className="u-note" style={{ marginBottom: 14 }}>Unseen script first, then oldest.</p>
       {scripts.map((s, i) => <label key={s.key} className="u-lab">{s.label}
         <textarea className="u-field" rows={7} value={s.body} onChange={e => saveScripts(scripts.map((x, k) => (k === i ? { ...x, body: e.target.value } : x)))} />
       </label>)}
@@ -87,7 +87,7 @@ export default function GroupsPage() {
 
     {groups === null ? <p className="u-note" role="status">Loading…</p> : groups.length === 0 ? <div className="u-void">
       <h2>Add the groups you post in</h2>
-      <p>Facebook doesn&apos;t let any app post to groups, so you post by hand. This page picks the post, copies it, opens the group, and tracks which groups bring leads.</p>
+      <p>Facebook bans app posting in groups, so you post by hand.</p>
       <button className="u-btn u-btn-light" onClick={() => setAdding({ name: "", url: "", rules: "", everyDays: 7 })}>Add group</button>
     </div> : <div className="u-tablewrap"><table className="u-table gr-table">
       <thead><tr><th>Group</th><th>Last post</th><th className="u-num">Posts (30d)</th><th className="u-num">Leads</th><th className="u-num">Meetings</th><th aria-label="Actions" /></tr></thead>
@@ -117,7 +117,7 @@ export default function GroupsPage() {
     {lead && <div className="u-scrim" role="dialog" aria-modal="true" aria-label="Lead from post" onMouseDown={e => { if (e.target === e.currentTarget) setLead(null); }}>
       <div className="u-dialog">
         <h3>Lead from {lead.g.name}</h3>
-        <p className="u-note" style={{ marginBottom: 14 }}>Someone commented or messaged you. Add them so they land in your contacts and Call mode, tagged with this group.</p>
+        <p className="u-note" style={{ marginBottom: 14 }}>Adds them to contacts and Call mode.</p>
         <label className="u-lab">Name<input className="u-field" value={lead.name} onChange={e => setLead({ ...lead, name: e.target.value })} placeholder="Mike Torres" /></label>
         <label className="u-lab">Company<input className="u-field" value={lead.company} onChange={e => setLead({ ...lead, company: e.target.value })} placeholder="Torres Fence Co" /></label>
         <label className="u-lab">Phone<input className="u-field" value={lead.phone} onChange={e => setLead({ ...lead, phone: e.target.value })} inputMode="tel" /></label>

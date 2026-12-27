@@ -6,7 +6,7 @@ import { createPortal } from "react-dom";
 import { useRouter, useSearchParams } from "next/navigation";
 import { emailHtml, issueProblem, type ListKey } from "@/lib/newsletter";
 import type { Issue, NewsletterData } from "@/lib/newsletter-db";
-import { I, Pill, Split, Th, type Tone } from "../pro";
+import { Badge, I, Pill, Split, Th, type Tone } from "../pro";
 import { toast } from "../toast";
 import "./newsletter.css";
 
@@ -21,7 +21,7 @@ export default function NewsletterPage() {
   const load = useCallback(async () => { const r = await fetch("/api/newsletter", { cache: "no-store" }).catch(() => null), j = await r?.json().catch(() => null) as Data & { error?: string } | null; if (!r?.ok || !j) { setErr(j?.error || "Couldn't load the newsletter."); return; } setErr(""); setD(j); }, []);
   useEffect(() => { void load(); }, [load]); // eslint-disable-line react-hooks/set-state-in-effect -- loads from the server
   const act: Act = useCallback(async (body, quiet) => { const r = await fetch("/api/newsletter", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) }).catch(() => null), j = await r?.json().catch(() => null) as Record<string, unknown> | null; if (!r?.ok) { toast(String(j?.error ?? "That didn't work. Try again."), { bad: true }); return null; } if (!quiet) { if (j?.say) toast(String(j.say)); await load(); } return j; }, [load]);
-  if (!d) return <div className="pg0"><div className="phd"><h1>Newsletter</h1></div><div className="pbody" aria-busy={!err}>{err && <p className="cs-err pin" role="alert">{err} <button type="button" onClick={() => void load()}>Try again</button></p>}</div></div>;
+  if (!d) return <div className="pg0"><div className="phd"><Badge n="news" /><h1>Newsletter</h1></div><div className="pbody" aria-busy={!err}>{err && <p className="cs-err pin" role="alert">{err} <button type="button" onClick={() => void load()}>Try again</button></p>}</div></div>;
   const editing = open ? d.issues.find(i => i.id === open) : undefined;
   if (view === "issues" && editing) return <Composer key={editing.id} issue={editing} d={d} act={act} reload={load} />;
   if (view === "subscribers") return <People d={d} act={act} />;
@@ -42,7 +42,7 @@ function Issues({ d, act }: { d: Data; act: Act }) {
   const make = async () => { setBusy(true); const j = await act({ action: "save", list: "weekly_ai", title: "New issue", subject: "", preview: "", body: "" }); setBusy(false); if (j?.id) go(String(j.id)); };
   const groups: [string, Row[]][] = [["Look at these", d.issues.filter(i => i.status === "check")], ["Scheduled", d.issues.filter(i => i.status === "scheduled" || i.status === "sending")], ["Drafts", d.issues.filter(i => i.status === "draft")], ["Sent", d.issues.filter(i => i.status === "sent")]];
   const says = (i: Row) => i.status === "check" ? "Resend didn't answer, so it may have gone out" : i.status === "scheduled" && i.scheduledAt ? when(i.scheduledAt) : i.status === "sent" ? `${some(i.people, "person", "people")}, ${i.stats.opened ?? 0} opened` : i.subject || "No subject yet";
-  return <div className="pg0"><div className="phd"><h1>Issues</h1><button type="button" className="pbt is-p r" disabled={busy} onClick={() => void make()}><I n="plus" />New issue</button></div><div className="pbody"><Missing d={d} />
+  return <div className="pg0"><div className="phd"><Badge n="news" /><h1>Issues</h1><button type="button" className="pbt is-p r" disabled={busy} onClick={() => void make()}><I n="plus" />New issue</button></div><div className="pbody"><Missing d={d} />
     {groups.filter(([, x]) => x.length).map(([title, list]) => <section key={title} aria-label={title}><h2 className="pgh">{title}<span>{list.length}</span></h2>{list.map(i => <button key={i.id} type="button" className="prow is-move" onClick={() => go(i.id)}><span className="pth is-ic"><I n="news" /></span><b>{i.title || i.subject || "Untitled"}</b><Pill k={STATE[i.status][0]}>{i.status === "draft" ? d.lists.find(l => l.key === i.list)?.name : STATE[i.status][1]}</Pill><span className="t">{says(i)}</span><time>{day(i.sentAt ?? i.updatedAt)}</time></button>)}</section>)}
     {!d.issues.length && <p className="pin pnone">No issues yet.</p>}
   </div></div>;
@@ -64,7 +64,7 @@ function Composer({ issue, d, act, reload }: { issue: Row; d: Data; act: Act; re
       <div className="pseg nl-tabs" role="group" aria-label="Show"><button type="button" aria-pressed={tab === "write"} onClick={() => setTab("write")}>Write</button><button type="button" aria-pressed={tab === "see"} onClick={() => setTab("see")}>Preview</button></div>
       <span className="r nl-acts"><button type="button" className="pbt" disabled={!!busy} onClick={() => void run("test", { action: "test" })}><I n="send" /><span>{busy === "test" ? "Sending" : "Send test to Sam"}</span></button>
         {issue.status === "draft" && <button type="button" className="pbt is-p" disabled={!!busy} onClick={() => setAsk(true)}>Schedule</button>}{issue.status === "scheduled" && <button type="button" className="pbt" disabled={!!busy} onClick={() => void run("un", { action: "unschedule" })}>{busy === "un" ? "Stopping" : "Don't send it"}</button>}</span></div>
-    {issue.status === "check" && <div className="nl-miss" role="alert"><p><I n="warn" />Resend didn&apos;t answer when you sent this. Look under Broadcasts in Resend, then tell me what you see.<span><button type="button" className="pbt" onClick={() => void run("s", { action: "settle", went: true })}>It went out</button><button type="button" className="pbt" onClick={() => void run("s", { action: "settle", went: false })}>It didn&apos;t</button></span></p></div>}
+    {issue.status === "check" && <div className="nl-miss" role="alert"><p><I n="warn" />Resend didn&apos;t answer. Check Broadcasts in Resend: did it go out?<span><button type="button" className="pbt" onClick={() => void run("s", { action: "settle", went: true })}>It went out</button><button type="button" className="pbt" onClick={() => void run("s", { action: "settle", went: false })}>It didn&apos;t</button></span></p></div>}
     {issue.status === "scheduled" && issue.scheduledAt && <div className="nl-miss"><p><I n="clock" />Goes to {some(issue.people, "person", "people")} on {when(issue.scheduledAt)}.</p></div>}
     <div className="nl-two">
       <div className="nl-w">
@@ -79,7 +79,7 @@ function Composer({ issue, d, act, reload }: { issue: Row; d: Data; act: Act; re
       </div>
       <div className="nl-p" aria-label="Preview">
         <div className="nl-pt"><div className="pseg" role="group" aria-label="Preview size"><button type="button" aria-pressed={!phone} onClick={() => setPhone(false)}><I n="desk" side="l" />Desktop</button><button type="button" aria-pressed={phone} onClick={() => setPhone(true)}><I n="mobile" side="l" />Phone</button></div></div>
-        <div className={"nl-f" + (phone ? " is-phone" : "")}><div className="nl-in"><Th name="Cinder" /><p><b>{d.from.replace(/\s*<.*$/, "")}</b><span><em>{m.subject || "No subject yet"}</em>{m.preview && ` ${m.preview}`}</span></p></div><iframe title={phone ? "The email on a phone" : "The email on a computer"} sandbox="" srcDoc={html} /></div>
+        <div className={"nl-f" + (phone ? " is-phone" : "")}><div className="nl-in">{/* eslint-disable-next-line @next/next/no-img-element -- the same picture the email carries */}<img src="/brand/cinder-emblem-mail.png" alt="" width={32} height={32} /><p><b>{d.from.replace(/\s*<.*$/, "")}</b><span><em>{m.subject || "No subject yet"}</em>{m.preview && ` ${m.preview}`}</span></p></div><iframe title={phone ? "The email on a phone" : "The email on a computer"} sandbox="" srcDoc={html} /></div>
       </div>
     </div>
     {ask && <SendIt m={m} list={list} d={d} onClose={() => setAsk(false)} onSend={async at => { if (await run("send", { action: "send", ...(at ? { at } : {}) })) setAsk(false); }} busy={busy === "send"} tested={issue.testedAt} />}
@@ -108,9 +108,9 @@ function People({ d, act }: { d: Data; act: Act }) {
   const asked = hit.filter(p => p.status === "active" && p.lists.some(l => l.status === "invited")), on = hit.filter(p => p.status === "active" && !asked.includes(p)), gone = hit.filter(p => p.status !== "active"), name = (k: ListKey) => d.lists.find(l => l.key === k)?.name ?? k;
   const go = async (id: string, action: string) => { setBusy(id); await act({ action, id }); setBusy(""); };
   const row = (p: Data["people"][number], end: React.ReactNode) => <div key={p.id} className="prow nl-row"><Th name={p.name || p.email} /><b>{p.name || p.email.split("@")[0]}</b><span className="t">{p.email}</span><span className="nl-on">{GONE[p.status] ?? p.lists.filter(l => l.status === "active").map(l => name(l.key)).join(", ")}{p.error && <em title={p.error}> · not in Resend yet</em>}</span>{end}</div>;
-  return <div className="pg0"><div className="phd"><h1>Subscribers</h1><span>{d.totals.active || ""}</span><input className="nl-q r" type="search" value={q} onChange={e => setQ(e.target.value)} placeholder="Find someone" aria-label="Find someone" /><button type="button" className="pbt is-p" onClick={() => setAdd(true)}><I n="plus" />Add someone</button></div><div className="pbody">
-    {asked.length > 0 && <section aria-label="Waiting on their yes"><h2 className="pgh">Waiting on their yes<span>{asked.length}</span></h2><p className="pin nl-note">They went quiet, so there&apos;s an invite for each of them in your approval queue. They get no newsletters until they say yes.</p>{asked.map(p => row(p, <button type="button" className="pbt" disabled={!!busy} onClick={() => void go(p.id, "yes")}>They said yes</button>))}</section>}
-    <section aria-label="On a list"><h2 className="pgh">On a list<span>{on.length}</span></h2>{on.map(p => row(p, <button type="button" className="pib" aria-label={`Take ${p.email} off`} title="Take them off every list" disabled={!!busy} onClick={() => { if (window.confirm(`Take ${p.email} off every list?`)) void go(p.id, "remove"); }}><I n="x" /></button>))}{!on.length && <p className="pin pnone">{q ? "Nobody by that name." : "Nobody yet. People land here when they sign up on cinderrevenue.com."}</p>}</section>
+  return <div className="pg0"><div className="phd"><Badge n="news" /><h1>Subscribers</h1><span>{d.totals.active || ""}</span><input className="nl-q r" type="search" value={q} onChange={e => setQ(e.target.value)} placeholder="Find someone" aria-label="Find someone" /><button type="button" className="pbt is-p" onClick={() => setAdd(true)}><I n="plus" />Add someone</button></div><div className="pbody">
+    {asked.length > 0 && <section aria-label="Waiting on their yes"><h2 className="pgh">Waiting on their yes<span>{asked.length}</span></h2><p className="pin nl-note">Invites are in your approval queue. No newsletters until they say yes.</p>{asked.map(p => row(p, <button type="button" className="pbt" disabled={!!busy} onClick={() => void go(p.id, "yes")}>They said yes</button>))}</section>}
+    <section aria-label="On a list"><h2 className="pgh">On a list<span>{on.length}</span></h2>{on.map(p => row(p, <button type="button" className="pib" aria-label={`Take ${p.email} off`} title="Take them off every list" disabled={!!busy} onClick={() => { if (window.confirm(`Take ${p.email} off every list?`)) void go(p.id, "remove"); }}><I n="x" /></button>))}{!on.length && <p className="pin pnone">{q ? "Nobody by that name." : "Nobody yet."}</p>}</section>
     {gone.length > 0 && <section aria-label="Left"><h2 className="pgh">Left<span>{gone.length}</span></h2>{gone.map(p => row(p, <time>{day(p.at)}</time>))}</section>}
     {d.totals.all > d.people.length && <p className="pin nl-note">Showing the newest {d.people.length} of {d.totals.all}.</p>}
     {add && <AddOne d={d} onClose={() => setAdd(false)} act={act} />}
@@ -127,15 +127,15 @@ function AddOne({ d, onClose, act }: { d: Data; onClose: () => void; act: Act })
 }
 
 function Lists({ d }: { d: Data }) {
-  return <div className="pg0"><div className="phd"><h1>Lists</h1></div><div className="pbody"><div className="nl-cards">{d.lists.map(l => <article key={l.key} className="nl-card"><header><h2>{l.name}</h2>{!l.can && <Pill k="open">CRM only</Pill>}</header><b>{l.people.toLocaleString("en-US")}</b><small>{l.invited > 0 ? `${some(l.invited, "person", "people")} asked, no yes yet` : l.fresh > 0 ? `${l.fresh} new this week` : l.people ? "None new this week" : "Nobody yet"}</small><p>{l.about}</p></article>)}</div></div></div>;
+  return <div className="pg0"><div className="phd"><Badge n="news" /><h1>Lists</h1></div><div className="pbody"><div className="nl-cards">{d.lists.map(l => <article key={l.key} className="nl-card"><header><h2>{l.name}</h2>{!l.can && <Pill k="open">CRM only</Pill>}</header><b>{l.people.toLocaleString("en-US")}</b><small>{l.invited > 0 ? `${some(l.invited, "person", "people")} asked, no yes yet` : l.fresh > 0 ? `${l.fresh} new this week` : l.people ? "None new this week" : "Nobody yet"}</small><p>{l.about}</p></article>)}</div></div></div>;
 }
 
 function Drips({ d, act }: { d: Data; act: Act }) {
   const [open, setOpen] = useState<string | null>(null), step = d.drips.find(x => x.id === open), keys = [...new Set(d.drips.map(x => x.list))], close = useCallback(() => setOpen(null), []);
   return <Split label="Edit this email" onClose={close} panel={step ? <DripEdit key={step.id} step={step} d={d} act={act} onClose={close} /> : null}>
-    <div className="phd"><h1>Drips</h1></div><div className="pbody"><Missing d={d} />{keys.map(k => { const l = d.lists.find(x => x.key === k)!; return <section key={k} aria-label={l.name}><h2 className="pgh">{l.name}<span>{d.drips.filter(x => x.list === k && x.on).length} of {d.drips.filter(x => x.list === k).length} on</span></h2>
+    <div className="phd"><Badge n="news" /><h1>Drips</h1></div><div className="pbody"><Missing d={d} />{keys.map(k => { const l = d.lists.find(x => x.key === k)!; return <section key={k} aria-label={l.name}><h2 className="pgh">{l.name}<span>{d.drips.filter(x => x.list === k && x.on).length} of {d.drips.filter(x => x.list === k).length} on</span></h2>
       {d.drips.filter(x => x.list === k).map(x => <button key={x.id} type="button" className="prow is-move" aria-current={x.id === open || undefined} onClick={() => setOpen(x.id)}><span className="pth is-ic"><I n="mail" /></span><b>{x.days ? `Day ${x.days}` : "Right away"}</b><Pill k={x.on ? "hot" : "plain"}>{x.on ? "On" : "Off"}</Pill><span className="t">{x.subject}</span><time>{x.sent ? `${x.sent} sent` : ""}</time></button>)}</section>; })}
-      <p className="pin nl-note">Each one goes to people who join after you turn it on. They stop when someone books or unsubscribes.</p></div>
+      <p className="pin nl-note">New joiners only. Stops on a booking or unsubscribe.</p></div>
   </Split>;
 }
 function DripEdit({ step, d, act, onClose }: { step: Data["drips"][number]; d: Data; act: Act; onClose: () => void }) {
@@ -152,9 +152,9 @@ function DripEdit({ step, d, act, onClose }: { step: Data["drips"][number]; d: D
 function Analytics({ d }: { d: Data }) {
   const sent = d.issues.filter(i => i.status === "sent"), tiles: [string, string, string][] = [["Subscribers", d.totals.active.toLocaleString("en-US"), "on a list now"], ["Joined", String(d.totals.joined), "last 30 days"], ["Left", String(d.totals.gone), "last 30 days"]];
   const pct = (a: number, b: number) => (b ? Math.round(a / b * 100) : 0);
-  return <div className="pg0"><div className="phd"><h1>Analytics</h1></div><div className="pbody"><div className="nl-tiles">{tiles.map(([a, b, c]) => <div key={a}><span>{a}</span><b>{b}</b><em>{c}</em></div>)}</div>
+  return <div className="pg0"><div className="phd"><Badge n="news" /><h1>Analytics</h1></div><div className="pbody"><div className="nl-tiles">{tiles.map(([a, b, c]) => <div key={a}><span>{a}</span><b>{b}</b><em>{c}</em></div>)}</div>
     <h2 className="pgh">Issues<span>{sent.length || ""}</span></h2>
-    {sent.length ? <div className="nl-tab" role="table" aria-label="Every issue you sent"><div role="row" className="is-h">{["Issue", "Delivered", "Opened", "Clicked", "Left", "Bounced"].map(h => <span key={h} role="columnheader">{h}</span>)}</div>{sent.map(i => { const s = i.stats, got = s.delivered ?? 0; return <div role="row" key={i.id}><span role="cell"><b>{i.title || i.subject}</b><em>{day(i.sentAt)}</em></span><span role="cell">{got}</span>{(["opened", "clicked"] as const).map(k => <span role="cell" key={k} className="nl-bar">{pct(s[k] ?? 0, got)}%<i aria-hidden="true"><u style={{ width: `${Math.min(100, pct(s[k] ?? 0, got))}%` }} /></i></span>)}<span role="cell">{(s.unsubscribed ?? 0) + (s.complained ?? 0)}</span><span role="cell">{s.bounced ?? 0}</span></div>; })}</div> : <p className="pin pnone">Nothing sent yet. Numbers show up here after your first issue.</p>}
-    {sent.length > 0 && <p className="pin nl-note">Opens run high, because Apple Mail opens emails by itself. Clicks are the honest number.</p>}
+    {sent.length ? <div className="nl-tab" role="table" aria-label="Every issue you sent"><div role="row" className="is-h">{["Issue", "Delivered", "Opened", "Clicked", "Left", "Bounced"].map(h => <span key={h} role="columnheader">{h}</span>)}</div>{sent.map(i => { const s = i.stats, got = s.delivered ?? 0; return <div role="row" key={i.id}><span role="cell"><b>{i.title || i.subject}</b><em>{day(i.sentAt)}</em></span><span role="cell">{got}</span>{(["opened", "clicked"] as const).map(k => <span role="cell" key={k} className="nl-bar">{pct(s[k] ?? 0, got)}%<i aria-hidden="true"><u style={{ width: `${Math.min(100, pct(s[k] ?? 0, got))}%` }} /></i></span>)}<span role="cell">{(s.unsubscribed ?? 0) + (s.complained ?? 0)}</span><span role="cell">{s.bounced ?? 0}</span></div>; })}</div> : <p className="pin pnone">Nothing sent yet.</p>}
+    {sent.length > 0 && <p className="pin nl-note">Apple Mail inflates opens. Trust clicks.</p>}
   </div></div>;
 }

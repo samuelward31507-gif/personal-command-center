@@ -111,7 +111,7 @@ export default function ContactsPage(){
 
   {!loaded?<p className="u-note" role="status">Loading prospects…</p>
   :!saved&&!contacts.length?<div className="u-void"><h2>Couldn&apos;t load your prospects</h2><p>Check your connection and refresh the page.</p></div>
-  :!contacts.length?<div className="u-void"><h2>No prospects yet</h2><p>Import a list of prospects or add the first one by hand. Everyone you add shows up in Call mode.</p><div style={{display:"flex",gap:8}}><button className="u-btn u-btn-light" onClick={()=>setShowImport(true)}>Import a list</button><button className="u-btn" onClick={add}>Add contact</button></div></div>
+  :!contacts.length?<div className="u-void"><h2>No prospects yet</h2><p>No contacts yet.</p><div style={{display:"flex",gap:8}}><button className="u-btn u-btn-light" onClick={()=>setShowImport(true)}>Import a list</button><button className="u-btn" onClick={add}>Add contact</button></div></div>
   :!rows.length?<div className="u-void"><h2>{filter==="Not called today"&&!query?"Everyone's been called today":"Nothing matches"}</h2><p>{query?"Try another search.":"Switch the view above to see more people."}</p></div>
   :<div className="u-tablewrap"><table className="u-table ct-table">
    <thead><tr><th><ThIcon name="company" />Business</th><th><ThIcon name="phone" />Phone</th><th><ThIcon name="pin" />Location</th><th><ThIcon name="status" />Status</th><th><ThIcon name="clock" />Last touch</th><th><ThIcon name="calendar" />Follow-up</th><th/></tr></thead>

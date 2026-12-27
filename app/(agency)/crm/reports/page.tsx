@@ -85,7 +85,7 @@ export default function ReportsPage() {
     </div>
     {error && <p className="u-flash is-bad" role="alert" style={{ marginBottom: 16 }}>{error}</p>}
     {!clients && !error && <p className="u-note" role="status">Loading…</p>}
-    {clients && !clients.length && <div className="u-void"><h2>No clients to report on yet</h2><p>Every client gets a one-page results report each month: missed calls caught, jobs booked, revenue it brought in. Once a deal is won, their report lives here.</p><a className="u-btn u-btn-light" href="/crm/pipeline">Open pipeline</a></div>}
+    {clients && !clients.length && <div className="u-void"><h2>No clients to report on yet</h2><p>No reports yet.</p><a className="u-btn u-btn-light" href="/crm/pipeline">Open pipeline</a></div>}
 
     {clients && !!clients.length && <>
       <div className="rx-due">
@@ -96,7 +96,7 @@ export default function ReportsPage() {
       <div className="rx-grid">
         <section>
           <div className="u-h2-row"><h2 className="u-h2">{client?.name}, {periodLabel(period)}</h2>{saved && <span className={"u-mark" + (saved.status === "sent" ? " is-good" : "")}>{saved.status === "sent" ? "Sent" : "Draft"}</span>}</div>
-          <p className="u-note" style={{ marginBottom: 18, lineHeight: 1.55 }}>Enter the numbers from their live system. Only what you type goes in the report, nothing is estimated.</p>
+          <p className="u-note" style={{ marginBottom: 18, lineHeight: 1.55 }}>Only what you type goes in. Nothing is estimated.</p>
           <div className="rx-fields">
             {REPORT_FIELDS.map(f => <label key={f.key} className={"u-lab" + (f.kind === "long" ? " rx-wide" : "")}>{f.label}
               {f.kind === "long"

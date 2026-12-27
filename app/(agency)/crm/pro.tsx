@@ -3,9 +3,20 @@
 // Shared pieces of the CRM's look: line icons, stage rings, the small square picture, one-line rows and the panel that slides open beside them.
 import { useEffect, useRef, useState, ViewTransition, type CSSProperties, type ReactNode } from "react";
 import { I } from "../ui/icon-set";
+import { CinderEmblem } from "../cinder-brand";
+import { useWorkspace } from "../use-workspace";
 import { localCover } from "./motion";
 
 export { I };
+
+/** Beside the title of each workspace: the emblem and that place's own icon, as one small plate. White-labelled workspaces get the icon alone. */
+export function Badge({ n }: { n: string }) {
+  const ws = useWorkspace(), own = !!ws.logoUrl || !/^cinder\b/i.test(ws.businessName.trim());
+  return <span className="wsm" aria-hidden="true">{!own && <span><CinderEmblem size={16} /></span>}<span><I n={n} on /></span></span>;
+}
+
+/** A section of a record: a small header, a rule above it, no box. */
+export const Sec = ({ title, say, act, children, label }: { title: string; say?: ReactNode; act?: ReactNode; children?: ReactNode; label?: string }) => <section className="ds" aria-label={label ?? title}><header><h2 className="sh">{title}</h2>{say && <span>{say}</span>}{act && <div>{act}</div>}</header>{children}</section>;
 
 /** Where a deal or a conversation started. */
 export const PLACE_NAME: Record<string, string> = { instagram: "Instagram", facebook: "Facebook", facebook_group: "Facebook group", tiktok: "TikTok", email: "Email", linkedin: "LinkedIn", text: "Text" };

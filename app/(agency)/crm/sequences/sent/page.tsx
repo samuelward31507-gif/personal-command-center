@@ -33,7 +33,7 @@ export default function SentAutomatically() {
           }} style={{ fontSize: 12, padding: "4px 10px", border: "1px solid #e5e7eb", borderRadius: 6, background: "#fff", cursor: "pointer" }}>Resume inbox</button>
         </div>))}
       {rows === null ? <p style={{ color: "#6b7280" }}>Loading…</p> : rows.length === 0 ? (
-        <p style={{ color: "#6b7280", fontSize: 14 }}>Nothing has gone out automatically yet. The first instant reply will show here when a form lead comes in.</p>
+        <p style={{ color: "#6b7280", fontSize: 14 }}>Nothing sent automatically yet.</p>
       ) : (
         <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 14 }}>
           <thead><tr style={{ textAlign: "left", color: "#6b7280", fontSize: 12 }}>

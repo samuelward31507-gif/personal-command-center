@@ -64,7 +64,7 @@ export default function PartnersPage() {
       <label className="u-field"><span className="u-lab">Business they introduced</span><input required value={rform.company} onChange={e => setRform({ ...rform, company: e.target.value })} /></label>
       <div className="pt-acts"><button className="u-btn" type="submit">Save referral</button><button type="button" className="u-quiet" onClick={() => setRform(null)}>Cancel</button></div>
     </form>}
-    {!refs.length ? <p className="u-void">No referrals yet. When someone introduces an owner, log it here so you know who to pay.</p>
+    {!refs.length ? <p className="u-void">No referrals yet.</p>
       : <ul className="pt-list">{refs.map(r => { const c = commissionOf(r); return <li key={r.id} className={r.status === "lost" ? "is-off" : ""}>
         <div className="pt-who"><b>{r.company}</b><span>Sent by {r.partner_name}</span>
           {r.status === "signed" && <span className="pt-notes">Earned {money(c.earned)} · paid {money(r.paid_amount)} · owed {money(c.owed)}</span>}</div>
@@ -103,7 +103,7 @@ export default function PartnersPage() {
     </form>}
 
     <h2 className="pt-h">Your partners</h2>
-    {!list.length ? <p className="u-void">No partners yet. Pick a type above, find three on Maps, and visit them this week.</p>
+    {!list.length ? <p className="u-void">No partners yet.</p>
       : <ul className="pt-list">{list.map(p => <li key={p.id} className={p.status === "no" ? "is-off" : ""}>
         <div className="pt-who"><b>{p.name}</b><span>{[kindOf(p.kind)?.label, p.contact_name, p.city].filter(Boolean).join(", ")}</span>
           {p.notes && <span className="pt-notes">{p.notes}</span>}

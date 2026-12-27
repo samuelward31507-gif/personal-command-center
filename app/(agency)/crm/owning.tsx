@@ -14,12 +14,12 @@ export function Owning({ o, lead, name = "They", onDone }: { o: Ownership; lead?
   const record = async () => { const j = await post({ action: "record_buyout", confirmed: true }); if (!j) return; setAsk(false); setUrl(""); onDone?.(j.warn ?? `${name} owns their website now`); };
   if (o.owned) return <div className="own is-owned" role="group" aria-label="Ownership">
     <p><b>Owned by client</b><span>·</span>{o.how === "buyout" ? "Bought out" : `Paid ${OWN_AFTER} months in a row`}{o.ownedAt && <Pill k="plain">{day(o.ownedAt)}</Pill>}</p>
-    <small>{o.how === "buyout" ? `The 12-month count stopped at month ${o.months}. ` : ""}Any monthly they pay keeps running until they cancel it.</small>
+    <small>{o.how === "buyout" ? `Count stopped at month ${o.months}. ` : ""}Monthly runs until they cancel.</small>
   </div>;
   return <div className="own" role="group" aria-label="Ownership">
     <p><b>{monthLine(o)}</b><span>·</span>{`Ownership transfers at ${OWN_AFTER}`}{o.grace && <Pill k="hot">{daysLeftLine(o.grace.daysLeft)}</Pill>}</p>
     <div aria-hidden="true">{Array.from({ length: OWN_AFTER }, (_, i) => <i key={i} className={i < o.months ? "is-on" : ""} />)}</div>
-    {o.grace ? <small>Their last payment failed. If it clears by {day(o.grace.until)}, the count carries on.</small> : o.restartedAt && o.months < 2 ? <small>The count started over because the {day(o.restartedAt)} payment was missed or late.</small> : null}
+    {o.grace ? <small>Payment failed. Clears by {day(o.grace.until)} or the count restarts.</small> : o.restartedAt && o.months < 2 ? <small>Restarted. The {day(o.restartedAt)} payment was missed or late.</small> : null}
     {lead && <div className="own-b"><button type="button" className="pbt" disabled={busy} onClick={() => void link()}>{url ? "Copy the link again" : `Copy a ${cash} buyout link`}</button><button type="button" className="pbt" disabled={busy} onClick={() => { setErr(""); setAsk(true); }}>Record {cash} Buyout</button></div>}
     {url && <input className="own-u" readOnly value={url} aria-label="Buyout link" onFocus={e => e.target.select()} />}
     {err && !ask && <p className="cs-err" role="alert">{err}</p>}

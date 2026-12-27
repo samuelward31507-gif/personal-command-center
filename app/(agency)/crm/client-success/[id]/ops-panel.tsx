@@ -121,7 +121,7 @@ export default function OpsPanel({ projectId, portalFocus = 0 }: { projectId: st
     </div>}
 
     {tab === "share" && <div>
-      <p className="op-hint">Share this private link so your client can see build progress, review requests, message your team, and open their reports and invoices.</p>
+      <p className="op-hint">Private link to their progress, reports and invoices.</p>
       <div className="op-acts">
         {!ops.portal.link ? <button type="button" style={NB} className="op-primary" disabled={!!busy} onClick={() => act("portal-link", {}, "Portal is on.")}>Turn on the client portal</button>
           : <><button type="button" style={NB} className="op-primary" onClick={() => copy(ops.portal.link!)}>{copied === ops.portal.link ? "Copied" : "Copy portal link"}</button><a className="op-link" href={ops.portal.link} target="_blank" rel="noreferrer">View as client</a></>}
@@ -142,7 +142,7 @@ function TestimonialBlock({ projectId }: { projectId: string }) {
   if (t === undefined) return null;
   return <div className="op-testi">
     <b>Testimonial</b>
-    {!t ? <><p className="op-hint">Once their results are in, send a private link asking what changed. They choose whether you may publish it.</p><div className="op-acts"><button type="button" style={NB} onClick={create}>Create testimonial link</button></div></>
+    {!t ? <><p className="op-hint">They choose whether you may publish it.</p><div className="op-acts"><button type="button" style={NB} onClick={create}>Create testimonial link</button></div></>
     : t.status === "submitted" ? <><blockquote>&ldquo;{t.quote}&rdquo;</blockquote><p className="op-hint">{[t.name, t.role, t.company].filter(Boolean).join(", ")}{t.result ? ` · ${t.result}` : ""} · {t.permission ? "OK to publish" : "Private: not for publishing"}</p></>
     : <><p className="op-hint">Link created, waiting on their answer.</p><div className="op-acts"><button type="button" style={NB} onClick={() => copy(t.link)}>{copied ? "Copied" : "Copy testimonial link"}</button></div></>}
   </div>;

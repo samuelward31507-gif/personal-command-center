@@ -4,10 +4,10 @@ import { copyProblem } from "@/lib/bots";
 export type ListKey = "booking_funnel" | "weekly_ai" | "cold_nurture" | "clients";
 /** `can` is whether a list can be emailed from here. Resend closes accounts that email people who never signed up, so cold_nurture can't be. */
 export const LISTS: { key: ListKey; name: string; about: string; can: boolean }[] = [
-  { key: "booking_funnel", name: "Booking funnel", about: "People who signed up for an offer on the website and haven't booked yet.", can: true },
-  { key: "weekly_ai", name: "Weekly", about: "People who asked for updates on the website, and prospects who said yes to being added.", can: true },
-  { key: "cold_nurture", name: "Cold nurture", about: "Prospects who went quiet for 45 days. They never signed up, so no newsletter goes to them. They get one invite you approve.", can: false },
-  { key: "clients", name: "Clients", about: "Everyone who paid you or saved a card.", can: true },
+  { key: "booking_funnel", name: "Booking funnel", about: "Offer signups who haven't booked.", can: true },
+  { key: "weekly_ai", name: "Weekly", about: "Website signups and prospects who said yes.", can: true },
+  { key: "cold_nurture", name: "Cold nurture", about: "Quiet for 45 days. One invite, no newsletters.", can: false },
+  { key: "clients", name: "Clients", about: "Paid or saved a card.", can: true },
 ];
 export const isList = (k: unknown): k is ListKey => LISTS.some(l => l.key === k);
 export const BOOK = "https://cal.com/audit-call/15min";
@@ -131,15 +131,16 @@ If you still want to, [pick a time here](${BOOK}). If not, you don't have to do 
 ];
 
 const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
-const LINK = "color:#ffffff;text-decoration:underline;text-underline-offset:3px";
+/** The email is paper: warm white around a white sheet, near-black ink. */
+const INK = "#111113", MUTED = "#52525b", RULE = "#e7e4de", LINK = `color:${INK};text-decoration:underline;text-underline-offset:3px`;
 /** Bold, italic and links, in that order. Only https and mailto links are ever made. */
 function inline(s: string): string {
   const links: string[] = [];
   let t = s.replace(/\[([^\]\n]+)\]\((https:\/\/[^\s)]+|mailto:[^\s)]+)\)/g, (_, label: string, url: string) => `\u0000${links.push(`<a href="${esc(url)}" style="${LINK}">${esc(label)}</a>`) - 1}\u0000`);
-  t = esc(t).replace(/\*\*(.+?)\*\*/g, '<strong style="color:#ffffff;font-weight:600">$1</strong>').replace(/(^|[\s(])\*([^*\n]+)\*/g, "$1<em>$2</em>");
+  t = esc(t).replace(/\*\*(.+?)\*\*/g, '<strong style="font-weight:600">$1</strong>').replace(/(^|[\s(])\*([^*\n]+)\*/g, "$1<em>$2</em>");
   return t.replace(/\u0000(\d+)\u0000/g, (_, i: string) => links[Number(i)]);
 }
-const P = "margin:0 0 18px;font-size:16px;line-height:26px;color:#c9c9cf";
+const P = `margin:0 0 20px;font-size:16px;line-height:27px;color:${INK}`;
 /** The little bit of Markdown an email needs: headings, lists, quotes, a line, bold, italic and links. */
 export function markdown(src: string): string {
   const out: string[] = [], lines = src.replace(/\r/g, "").split("\n"); let i = 0;
@@ -148,31 +149,32 @@ export function markdown(src: string): string {
     const l = lines[i];
     if (!l.trim()) { i++; continue; }
     const h = /^(#{1,3})\s+(.*)$/.exec(l);
-    if (h) { i++; out.push(`<h2 style="margin:32px 0 12px;font-size:${h[1].length === 1 ? 24 : 18}px;line-height:${h[1].length === 1 ? 31 : 25}px;font-weight:600;letter-spacing:-.01em;color:#ffffff">${inline(h[2])}</h2>`); continue; }
-    if (/^\s*(-{3,}|\*{3,})\s*$/.test(l)) { i++; out.push('<hr style="border:0;border-top:1px solid #26262a;margin:30px 0">'); continue; }
+    if (h) { i++; out.push(`<h2 style="margin:34px 0 12px;font-size:${h[1].length === 1 ? 24 : 18}px;line-height:${h[1].length === 1 ? 31 : 25}px;font-weight:600;letter-spacing:-.01em;color:${INK}">${inline(h[2])}</h2>`); continue; }
+    if (/^\s*(-{3,}|\*{3,})\s*$/.test(l)) { i++; out.push(`<hr style="border:0;border-top:1px solid ${RULE};margin:32px 0">`); continue; }
     const ul = /^\s*[-*]\s+/, ol = /^\s*\d+[.)]\s+/, q = /^\s*>\s?/;
-    if (ul.test(l) || ol.test(l)) { const tag = ul.test(l) ? "ul" : "ol", items = take(ul.test(l) ? ul : ol); out.push(`<${tag} style="margin:0 0 20px;padding:0 0 0 22px;color:#c9c9cf">${items.map(x => `<li style="margin:0 0 9px;font-size:16px;line-height:25px">${inline(x)}</li>`).join("")}</${tag}>`); continue; }
-    if (q.test(l)) { out.push(`<div style="margin:0 0 20px;padding:15px 18px;border-radius:12px;background:#17171a;font-size:16px;line-height:25px;color:#ffffff">${take(q).map(inline).join("<br>")}</div>`); continue; }
+    if (ul.test(l) || ol.test(l)) { const tag = ul.test(l) ? "ul" : "ol", items = take(ul.test(l) ? ul : ol); out.push(`<${tag} style="margin:0 0 20px;padding:0 0 0 22px;color:${INK}">${items.map(x => `<li style="margin:0 0 10px;font-size:16px;line-height:26px">${inline(x)}</li>`).join("")}</${tag}>`); continue; }
+    if (q.test(l)) { out.push(`<div style="margin:0 0 20px;padding:14px 18px;border-left:2px solid #d6c7b2;background:#fafaf9;font-size:16px;line-height:26px;color:${INK}">${take(q).map(inline).join("<br>")}</div>`); continue; }
     const para: string[] = []; while (i < lines.length && lines[i].trim() && !/^#{1,3}\s/.test(lines[i]) && !ul.test(lines[i]) && !ol.test(lines[i]) && !q.test(lines[i])) para.push(lines[i++].trim());
     out.push(`<p style="${P}">${para.map(inline).join("<br>")}</p>`);
   }
   return out.join("\n");
 }
 
-export type Shell = { address: string; unsubscribe: string; also?: string };
-/** The whole email: black, one column, no pictures and nobody's badge. `also` is Resend's own link, kept beside ours so an inbox's Unsubscribe button works too. */
+/** `home` is the address the emblem loads from. Left out in the preview, where it comes from the CRM itself. */
+export type Shell = { address: string; unsubscribe: string; also?: string; home?: string };
+/** The whole email: one white sheet on paper, the emblem on top, no scripts and nobody else's badge. The name beside the emblem is real text, so it still reads when an inbox blocks pictures. `also` is Resend's own link, kept beside ours so an inbox's Unsubscribe button works too. */
 export function emailHtml(m: { subject: string; preview: string; body: string }, s: Shell): string {
-  const why = "You're getting this because you signed up with Cinder or work with us.";
-  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="dark"><meta name="supported-color-schemes" content="dark"><title>${esc(m.subject)}</title></head>
-<body style="margin:0;padding:0;background:#000000;-webkit-text-size-adjust:100%">
+  const why = "You're getting this because you signed up with Cinder or work with us.", small = `color:${MUTED};text-decoration:underline`;
+  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light"><meta name="supported-color-schemes" content="light"><title>${esc(m.subject)}</title><style>@media (max-width:520px){.out{padding:14px 10px 28px!important}.sheet{padding:24px 22px 28px!important}}</style></head>
+<body style="margin:0;padding:0;background:#fafaf9;-webkit-text-size-adjust:100%">
 <div style="display:none;max-height:0;overflow:hidden;opacity:0">${esc(m.preview)}</div>
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#000000" style="background:#000000"><tr><td align="center" style="padding:40px 22px 48px">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:560px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;text-align:left"><tr><td>
-<p style="margin:0 0 36px;font-size:15px;line-height:20px;font-weight:600;letter-spacing:-.01em;color:#ffffff">Cinder</p>
-<h1 style="margin:0 0 24px;font-size:30px;line-height:37px;font-weight:600;letter-spacing:-.025em;color:#ffffff">${esc(m.subject)}</h1>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#fafaf9" style="background:#fafaf9"><tr><td class="out" align="center" style="padding:32px 20px 44px">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#ffffff" style="max-width:620px;background:#ffffff;border:1px solid ${RULE};border-radius:12px;border-collapse:separate;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;text-align:left"><tr><td class="sheet" style="padding:32px 44px 40px">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border-bottom:1px solid ${RULE}"><tr><td width="32" style="width:32px;padding:0 0 22px"><img src="${esc(s.home ?? "")}/brand/cinder-emblem-mail.png" width="32" height="32" alt="" style="display:block;border:0;width:32px;height:32px"></td><td style="padding:0 0 22px 11px;font-size:16px;line-height:32px;font-weight:600;letter-spacing:-.015em;color:${INK}">Cinder Revenue</td></tr></table>
+<h1 style="margin:32px 0 22px;font-size:29px;line-height:37px;font-weight:600;letter-spacing:-.025em;color:${INK}">${esc(m.subject)}</h1>
 ${markdown(m.body)}
-<p style="margin:30px 0 0;font-size:16px;line-height:26px;color:#ffffff">Sam</p>
-<p style="margin:44px 0 0;padding:22px 0 0;border-top:1px solid #26262a;font-size:13px;line-height:20px;color:#8e8e96">${why}<br>Cinder Revenue Company${s.address ? `, ${esc(s.address)}` : ""}<br><a href="${s.unsubscribe}" style="color:#8e8e96;text-decoration:underline">Unsubscribe</a>${s.also ? ` &nbsp; <a href="${s.also}" style="color:#8e8e96;text-decoration:underline">Email preferences</a>` : ""}</p>
+<p style="margin:30px 0 0;font-size:16px;line-height:27px;color:${INK}">Sam</p>
+<p style="margin:40px 0 0;padding:22px 0 0;border-top:1px solid ${RULE};font-size:13px;line-height:21px;color:${MUTED}">${why}<br>Cinder Revenue Company${s.address ? `, ${esc(s.address)}` : ""}<br><a href="${s.unsubscribe}" style="${small}">Unsubscribe</a>${s.also ? ` &nbsp; <a href="${s.also}" style="${small}">Email preferences</a>` : ""}</p>
 </td></tr></table></td></tr></table></body></html>`;
 }
 export const emailText = (m: { body: string }, s: Shell) => `${m.body.replace(/\*\*(.+?)\*\*/g, "$1").replace(/^#{1,3}\s+/gm, "").replace(/\[([^\]\n]+)\]\(([^)]+)\)/g, "$1: $2")}\n\nSam\n\n--\nCinder Revenue Company${s.address ? `, ${s.address}` : ""}\nUnsubscribe: ${s.unsubscribe}`;

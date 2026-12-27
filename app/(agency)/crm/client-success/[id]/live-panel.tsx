@@ -124,7 +124,7 @@ export default function LivePanel({ projectId }: { projectId: string }) {
     </div>}
 
     {tab === "quotes" && <div>
-      <p className="op-hint">Add a quote the day it goes out. It gets followed up on days 2, 5 and 10, then monthly from the client&apos;s number, and stops the moment the customer replies or opts out.</p>
+      <p className="op-hint">Days 2, 5 and 10, then monthly. Stops on a reply or opt-out.</p>
       <form className="op-fields lv-form" onSubmit={async e => { e.preventDefault(); if (await act("quote", q, "Quote added. The first follow-up goes out on day 2.")) setQ({ ...q, name: "", phone: "", amount: "" }); }}>
         <label><span>Customer</span><input value={q.name} onChange={e => setQ({ ...q, name: e.target.value })} /></label>
         <label><span>Cell</span><input value={q.phone} onChange={e => setQ({ ...q, phone: e.target.value })} required /></label>
@@ -140,16 +140,16 @@ export default function LivePanel({ projectId }: { projectId: string }) {
     </div>}
 
     {tab === "revive" && <div>
-      <p className="op-hint">The fastest win for a new client: their leads from the last few months that never booked. Each gets 3 short texts from the client&apos;s number, and every reply is answered and booked for them. This is Book &amp; Close&apos;s launch revival. With the Reactivation add-on (set a repeat service in Setup), anyone who doesn&apos;t answer gets another round each quarter. Texts go out during the day.</p>
-      <label className="op-owner"><span>One per line: name, then cell. Paste straight from their CRM or a spreadsheet.</span><textarea rows={6} value={list} onChange={e => setList(e.target.value)} placeholder={"Dana Ruiz, 720-555-0148\nMarcus Hill\t(303) 555-0192"} /></label>
+      <p className="op-hint">Old leads that never booked. 3 texts each, daytime only.</p>
+      <label className="op-owner"><span>One per line: name, cell.</span><textarea rows={6} value={list} onChange={e => setList(e.target.value)} placeholder={"Dana Ruiz, 720-555-0148\nMarcus Hill\t(303) 555-0192"} /></label>
       <label className="lv-check"><input type="checkbox" checked={consent} onChange={e => setConsent(e.target.checked)} /> These people contacted {d?.ready.number ? "this business" : "the business"} themselves (old inquiries or past quotes), not a bought list.</label>
       <div className="op-acts"><button type="button" className="op-primary" style={NB} disabled={!!busy || !list.trim() || !consent} onClick={async () => { const x = await act("rehash", { list, consent }, ""); if (x) { setNote({ ok: true, text: `${x.added} added${x.skipped ? `, ${x.skipped} skipped (already in a revive or opted out)` : ""}. The first texts go out in the next daytime run.` }); setList(""); } }}>Start the revive</button></div>
       <ul className="lv-quotes">{revive.map(x => <li key={x.id}><b>{x.customer_name || x.customer_phone}</b><span>{x.steps_sent} of 3 texts</span><span className={"lv-st is-" + x.status}>{x.status === "replied" ? "Replied" : x.status === "lost" ? "No reply" : x.status}</span></li>)}</ul>
     </div>}
 
     {tab === "repeat" && <div>
-      <p className="op-hint">Reactivation add-on. The business&apos;s past customers and when they were last serviced. When each one is due, Cinder texts them from the business&apos;s number with two open times (if the calendar is connected), sends one reminder 4 days later if they don&apos;t answer, and books whoever replies. A booking resets their next due date. Texts go out 8 AM to 8 PM their time.</p>
-      <label className="op-owner"><span>One per line: name, cell, last service date, and optionally the service. Paste from their booking app or a spreadsheet.</span><textarea rows={6} value={custList} onChange={e => setCustList(e.target.value)} placeholder={"Dana Ruiz, 720-555-0148, 8/14/2026, maintenance detail\nMarcus Hill\t(303) 555-0192\t2026-07-02"} /></label>
+      <p className="op-hint">Past customers due again. One text, one reminder after 4 days, 8 AM to 8 PM their time.</p>
+      <label className="op-owner"><span>One per line: name, cell, last service date, service (optional).</span><textarea rows={6} value={custList} onChange={e => setCustList(e.target.value)} placeholder={"Dana Ruiz, 720-555-0148, 8/14/2026, maintenance detail\nMarcus Hill\t(303) 555-0192\t2026-07-02"} /></label>
       <label className="op-owner" style={{ maxWidth: 260 }}><span>Days between visits</span><input inputMode="numeric" value={custDays} onChange={e => setCustDays(e.target.value.replace(/\D/g, "").slice(0, 3))} placeholder="90" /></label>
       <label className="lv-check"><input type="checkbox" checked={custOk} onChange={e => setCustOk(e.target.checked)} /> These are the business&apos;s own past customers, not a bought list.</label>
       <div className="op-acts"><button type="button" className="op-primary" style={NB} disabled={!!busy || !custList.trim() || !custOk} onClick={async () => { const x = await act("customers", { list: custList, interval: custDays, consent: custOk }, ""); if (x) { setNote({ ok: true, text: `${x.added} added${x.updated ? `, ${x.updated} updated` : ""}${x.skipped ? `, ${x.skipped} skipped (opted out)` : ""}. Anyone already due gets a text in the next daytime run.` }); setCustList(""); } }}>Add customers</button></div>
@@ -161,7 +161,7 @@ export default function LivePanel({ projectId }: { projectId: string }) {
     </div>}
 
     {tab === "reviews" && <div>
-      <p className="op-hint">After a finished job, send one review request with the client&apos;s Google link. Each customer only ever gets one.</p>
+      <p className="op-hint">One review request per customer, ever.</p>
       <form className="op-fields lv-form" onSubmit={async e => { e.preventDefault(); if (await act("review", rv, "Review request sent.")) setRv({ name: "", phone: "" }); }}>
         <label><span>Customer</span><input value={rv.name} onChange={e => setRv({ ...rv, name: e.target.value })} /></label>
         <label><span>Cell</span><input value={rv.phone} onChange={e => setRv({ ...rv, phone: e.target.value })} required /></label>
@@ -224,7 +224,7 @@ export default function LivePanel({ projectId }: { projectId: string }) {
     </div>}
 
     {tab === "test" && <div>
-      <p className="op-hint">Play the customer. The replies come from the setup sheet and approved wording, exactly as a live text would. Nothing is sent.</p>
+      <p className="op-hint">Play the customer. Nothing is sent.</p>
       <ol className="lv-texts">{sim.map((x, i) => <li key={i} className={x.direction === "in" ? "in" : "out"}><p>{x.body}</p></li>)}</ol>
       <form className="lv-reply" onSubmit={e => { e.preventDefault(); void test(); }}>
         <input value={simIn} onChange={e => setSimIn(e.target.value)} placeholder="e.g. need a quote on 120 ft of cedar fence" aria-label="Customer text" />

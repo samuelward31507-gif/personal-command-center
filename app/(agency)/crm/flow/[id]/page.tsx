@@ -44,7 +44,7 @@ export default function CompanyRecord() {
         <div className="rc-pane">
           {tab === "overview" && <>
             {rec.tasks.length > 0 && <section className="rc-sec"><h2>To do</h2>{rec.tasks.map(t => <div key={t.id} className="rc-task"><i className={"p-" + t.priority} /><div><b>{t.title}</b>{t.description && <p>{t.description.slice(0, 280)}</p>}</div></div>)}</section>}
-            <section className="rc-sec"><h2>Deals</h2>{rec.deals.length === 0 ? <p className="co-mt">No deal yet. One is created when they book an audit or say they're interested.</p>
+            <section className="rc-sec"><h2>Deals</h2>{rec.deals.length === 0 ? <p className="co-mt">No deal yet.</p>
               : rec.deals.map(d => <Link key={d.id} className="rc-deal" href={`/crm/deals/${d.id}`}><b>{d.title.split(" — ")[0]}</b><em className="co-tag t-gray">{d.stage.replace("_", " ")}</em><span>${Math.round(d.monthly_fee).toLocaleString()}/mo</span></Link>)}</section>
             <section className="rc-sec"><h2>Recent activity</h2>{a.length ? a.slice(0, 6).map(ev) : <p className="co-mt">Nothing yet.</p>}</section>
           </>}

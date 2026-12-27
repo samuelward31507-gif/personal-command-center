@@ -36,7 +36,7 @@ export default function OperationsPage() {
   const done = d?.items.filter(i => i.status === "done").slice(0, 8) ?? [];
   return <main className="ops-page">
     <h1>Operations</h1>
-    <p className="ops-sub">Deadlines, registrations and the playbook that keep the business running.</p>
+    <p className="ops-sub">Deadlines, registrations and playbook.</p>
     <div className="ops-tabs" role="group" aria-label="Section">{(["deadlines", "playbook"] as const).map(k => <button key={k} type="button" aria-pressed={tab === k} style={{ background: tab === k ? "var(--kx-e7e7e4)" : "transparent" }} onClick={() => setTab(k)}>{k === "deadlines" ? "Deadlines" : "Playbook"}</button>)}</div>
     {error && <p className="ops-err" role="alert">{error}</p>}
 
@@ -73,7 +73,7 @@ export default function OperationsPage() {
     {tab === "playbook" && <>
       <section className="ops-card">
         <h2>Tier 1 build</h2>
-        <p className="ops-muted">Created automatically as the delivery plan when a Tier 1 or Tier 2 deal is won. Days count from the agreement date.</p>
+        <p className="ops-muted">Created when a deal is won.</p>
         <ol className="ops-steps">{TIER1_PLAYBOOK.map(s => <li key={s.title}><span>Day {s.dueInDays}</span><div><strong>{s.title}</strong><small>{s.description}</small></div></li>)}</ol>
       </section>
       <section className="ops-card"><h2>Tier 2 additions</h2>

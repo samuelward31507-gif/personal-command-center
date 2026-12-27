@@ -58,7 +58,7 @@ export default function StrategyPage() {
       <h1 className="u-title">Strategy<span className="u-dim">{loading?"":` ${items.length} ${items.length===1?"note":"notes"}`}</span></h1>
       <div className="u-head-actions"><button type="button" className="u-btn" onClick={()=>void load()} disabled={loading}>{loading?"Refreshing…":"Refresh"}</button></div>
     </div>
-    <p className="u-note" style={{marginTop:20}}>Priorities, decisions, lessons and what you know about your customers, kept in one place so they don’t get lost between weeks.</p>
+    <p className="u-note" style={{marginTop:20}}>Priorities, decisions and lessons.</p>
     {error&&<p role="alert" className="u-flash is-bad" style={{marginTop:16}}>{error}</p>}
     {notice&&<p role="status" className="u-flash" style={{marginTop:16}}>{notice}</p>}
     <div className="u-split u-split-2 u-block" style={{alignItems:"start"}}>

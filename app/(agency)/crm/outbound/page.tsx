@@ -203,7 +203,7 @@ export default function OutboundPage() {
         </header>
         <div className="ob-cl">
           <div className="ob-lab"><span>Ready to send</span>{texts.length > 1 && <span className="ob-keys"><kbd>J</kbd><kbd>K</kbd></span>}</div>
-          {d && !texts.length && <p className="ob-empty">Nothing to text. A text shows up here only when someone asked for info or said they&apos;re interested on a call.</p>}
+          {d && !texts.length && <p className="ob-empty">Nothing to text.</p>}
           {texts.map(t => {
             const key = "t" + t.contactId, on = textSel === t.contactId, body = drafts[key] ?? textDraft(t);
             const quiet = quietHoursWarning(new Date(), t.timeZone);
@@ -248,7 +248,7 @@ export default function OutboundPage() {
             <div className="ob-ra"><button className="ob-b" disabled={busy === "la" + p.contactId} onClick={() => void markLinkedIn(p, "accepted", "la" + p.contactId)}>They accepted</button></div>
           </div>)}
         </div>
-        <footer className="ob-cf">Hands-on by design: LinkedIn bans automated sending. Free accounts get a few notes a month, so most requests go without one.</footer>
+        <footer className="ob-cf">LinkedIn bans automated sending, so these are by hand.</footer>
       </section>
 
       {/* EMAIL */}

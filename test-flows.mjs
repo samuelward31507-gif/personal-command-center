@@ -26,4 +26,7 @@ ok(() => assert.ok(read("app/api/cron/mockup-followups/route.ts").indexOf("chase
 // cost and menu
 ok(() => assert.equal(F.aiCost(0), 0)); ok(() => assert.equal(F.aiCost(10), 0.074)); const rows = k => R.PLACES.find(p => p.key === k).groups[0].rows.map(r => r.label); ok(() => assert.deepEqual(rows("automations"), ["All", "Active", "Shadow", "Run History"])); ok(() => assert.deepEqual(rows("newsletter"), ["Issues", "Subscribers", "Lists", "Drips", "Analytics"]));
 ok(() => { const j = JSON.parse(read("vercel.json")); assert.equal(j.git.deploymentEnabled["crm-phase-2"], false); assert.ok(j.crons.some(c => c.path === "/api/cron/newsletter")); });
+// the page's words: short, true, and nothing about how it was built
+for (const f of F.FLOWS) ok(() => { assert.ok(f.line.split(/\s+/).length <= 8, f.line); assert.doesNotMatch(JSON.stringify([f.line, f.when, f.chip, f.onAuto]), /phase \d/i); });
+ok(() => assert.deepEqual(F.FLOWS.filter(f => /waits for you/.test(f.onAuto)).map(f => f.key), ["quiet_chase", "consult_ended"], "the two that always wait say so"));
 console.log(`flows: ${n} checks`);

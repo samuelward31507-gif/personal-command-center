@@ -52,7 +52,7 @@ export default function DiscoveryPanel({ contactId, compact = false }: { contact
 
   return <div className="fo" aria-label="Discovery and guarantee">
     <h3>Discovery</h3>
-    {!compact && <p className="fo-sub">Ask these on the call. The calculator decides whether to offer the 3-estimate guarantee.</p>}
+    {!compact && <p className="fo-sub">Decides whether to offer the 3-estimate guarantee.</p>}
     <div className="fo-grid">
       {field("oldLeads", "About how many old quotes/leads do you have?", "e.g. 300")}
       {field("newLeadsPerMonth", "New leads per month", "e.g. 30")}

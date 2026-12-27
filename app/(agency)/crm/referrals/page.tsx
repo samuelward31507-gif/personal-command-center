@@ -83,7 +83,7 @@ function ReferralsView() {
 
     <section className="rf-sec" aria-label="Partners">
       <div className="rf-sec-h"><h2>Partners</h2><span>{partners.length}</span></div>
-      {!partners.length ? <div className="rf-void"><b>No partners yet</b><p>Add someone who knows business owners. They get a link like cinderrevenue.com/book?ref=name.</p></div>
+      {!partners.length ? <div className="rf-void"><b>No partners yet</b><p>No partners yet.</p></div>
         : <div className="rf-tw"><table className="rf-table">
           <thead><tr><th>Partner</th><th>Link</th><th>Payout</th><th className="is-num">Leads</th><th className="is-num">Owed</th><th className="is-num">Paid</th></tr></thead>
           <tbody>{partners.map(p => {

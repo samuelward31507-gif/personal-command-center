@@ -28,7 +28,7 @@ export default function FindEmails({ onDone }: { onDone?: () => void }) {
   if (left === null || (left === 0 && !run)) return null;
   return <section className="u-sheet em-find" aria-label="Find emails">
     <div className="u-h2-row"><h2 className="u-h2">Find emails <span className="u-quiet">{left} websites to check</span></h2></div>
-    <p className="u-note">Checks each contact's own website for a business email and saves it to the contact. Each site is checked once.</p>
+    <p className="u-note">Checks each contact's own website, once.</p>
     {run && <p className="u-note" role="status">Checked {run.checked} sites, found {run.found} emails{busy ? "…" : "."}</p>}
     {err && <p className="u-note" role="alert">{err}</p>}
     <div className="u-row">{busy ? <button type="button" className="u-btn u-btn-light" onClick={() => { stop.current = true; }}>Stop</button>

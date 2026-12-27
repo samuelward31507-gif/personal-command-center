@@ -16,7 +16,7 @@ function OffersShown() {
   const ws = useWorkspace(), o = offersFrom(ws);
   const usd = (n: number) => "$" + Math.round(n).toLocaleString("en-US");
   return <section className="set-offers" aria-label="Offers">
-    <h2>Offers</h2><p>New deals use these prices. Setup is always the full price, paid upfront.</p>
+    <h2>Offers</h2><p>Used on new deals.</p>
     <div className="set-offer-grid">{[["Tier 1", o.tier1], ["Tier 2", o.tier2]].map(([k, t]) => { const x = t as typeof o.tier1; return <div key={k as string} className="set-offer">
       <span className="k">{k as string}</span><b>{x.label}</b><span className="v">{usd(x.setupFee)} setup + {usd(x.monthlyFee)}/mo</span></div>; })}</div>
   </section>;
@@ -106,7 +106,7 @@ function OvernightAudits() {
   return <section style={CARD}>
     <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12, flexWrap: "wrap" }}>
       <div><h2 style={{ fontSize: 18, margin: 0 }}>Overnight audits</h2>
-        <p style={{ color: "var(--kx-4c525c)", fontSize: 13, margin: "6px 0 0" }}>Every night around 3 AM Cinder audits up to 6 prospects in the day&apos;s call list. Research only; nobody is contacted. Capped at 20 audits a day.</p></div>
+        <p style={{ color: "var(--kx-4c525c)", fontSize: 13, margin: "6px 0 0" }}>Up to 6 a night. Research only, nobody is contacted.</p></div>
       <button data-variant="primary" disabled={busy} onClick={() => void runNow()} style={{ height: 36, padding: "0 14px", borderRadius: 9, border: "1px solid var(--kx-dcddda)", background: "var(--kx-f1f1ef)", color: "var(--kx-121417)", cursor: "pointer" }}>{busy ? "Running…" : "Run now"}</button>
     </div>
     <p style={{ fontSize: 13, margin: "12px 0 0", color: lastCron ? (lastCron.status === "ok" || lastCron.status === "skipped" ? "var(--kx-2a2d32)" : "var(--kx-a01717)") : "var(--kx-a36415)" }}>
@@ -140,7 +140,7 @@ function SundayReview() {
   return <section style={CARD}>
     <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12, flexWrap: "wrap" }}>
       <div><h2 style={{ fontSize: 18, margin: 0 }}>Sunday review</h2>
-        <p style={{ color: "var(--kx-4c525c)", fontSize: 13, margin: "6px 0 0" }}>Every Sunday around 8 AM you get one email: the week&apos;s numbers, what slipped, and your 5 moves for the week.</p></div>
+        <p style={{ color: "var(--kx-4c525c)", fontSize: 13, margin: "6px 0 0" }}>One email, Sundays around 8 AM.</p></div>
       <div style={{ display: "flex", gap: 8 }}>
         <button data-variant="primary" onClick={() => setOpen(o => !o)} style={btn}>{open ? "Hide preview" : "Preview"}</button>
         <button data-variant="primary" disabled={busy || !data?.email} onClick={() => void sendNow()} style={btn}>{busy ? "Sending…" : "Send now"}</button>
@@ -208,7 +208,7 @@ export default function SettingsPage() {
 
   return (
     <main className="u-page set-page">
-      <div className="u-head"><h1 className="u-title">Settings<span className="u-dim">Prices, goals and what runs on its own. Business details stay in Account.</span></h1></div>
+      <div className="u-head"><h1 className="u-title">Settings<span className="u-dim">Prices, goals and what runs on its own.</span></h1></div>
 
       {error && <p role="alert" style={{ marginTop: 20, padding: 12, borderRadius: 8, background:"var(--kx-f6ecec)", color:"var(--kx-a31414)", fontSize: 13 }}>{error}</p>}
 

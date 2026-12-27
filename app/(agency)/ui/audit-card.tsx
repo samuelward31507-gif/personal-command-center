@@ -16,7 +16,7 @@ export default function AuditCard({ content, auditId, contactId, compact }: { co
   if (!card) {
     return <div className="ac ac-empty">
       <span className="ac-k">Before you call</span>
-      <span className="ac-none">No research on this business yet. A one-minute audit grades their website, reviews and lead capture, and picks the leak to open the audit call with.</span>
+      <span className="ac-none">No research yet.</span>
       <Link className="u-btn" href={`/crm/audit?contact=${contactId}`}>Audit now</Link>
     </div>;
   }

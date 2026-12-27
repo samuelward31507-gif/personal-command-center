@@ -95,7 +95,7 @@ export default function BusinessAuditPage() {
       <h1 className="u-title"><Link href="/crm/preparation" className="u-dim" style={{ fontWeight: 500 }}>Research</Link><span className="u-dim">/</span>Business audit</h1>
     </div>
     <div style={{ maxWidth: 880, paddingTop: 20 }}>
-    <p className="u-note" style={{ maxWidth: 680, fontSize: 14, lineHeight: "21px" }}>Research the whole business before you pitch anything. The audit ranks what it can back up, lists what it can&apos;t know, and will say walk away when there&apos;s no fit.</p>
+    <p className="u-note" style={{ maxWidth: 680, fontSize: 14, lineHeight: "21px" }}>Ranked findings, unknowns and a verdict.</p>
 
     <form onSubmit={runAudit} className="u-sheet u-sheet-pad" style={{ display: "grid", gap: 16, marginTop: 16 }}>
       <label className="u-lab" htmlFor="audit-contact">Start from a prospect
@@ -106,7 +106,7 @@ export default function BusinessAuditPage() {
           </select>
           <button type="button" className="u-btn" disabled={!selectedContactId} onClick={() => importContact(selectedContactId)}>Fill in</button>
         </div>
-        <span className="u-quiet" style={{ fontSize: 12.5, fontWeight: 400 }}>Brings in their company, website, location and notes. You can edit them before running.</span>
+        <span className="u-quiet" style={{ fontSize: 12.5, fontWeight: 400 }}>Fills in what you already have.</span>
       </label>
 
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(min(100%,220px),1fr))", gap: 12 }}>

@@ -301,7 +301,7 @@ export default function EmailPage() {
     {error && <p className="u-flash is-bad" role="alert" style={{ marginBottom: 16 }}>{error}</p>}
     {notice && <p className="u-flash" role="status" style={{ marginBottom: 16 }}>{notice}</p>}
     {reconnect && gmail?.connected && <div className="em-connect" role="alert">
-      <div><b>Reconnect Gmail to turn on reply tracking and the inbox sorter.</b><span>You connected before Cinder could read who emails you. Reconnect and tick both boxes Google shows. Nothing you sent is lost.</span></div>
+      <div><b>Reconnect Gmail to turn on reply tracking and the inbox sorter.</b><span>Reconnect and tick both boxes Google shows.</span></div>
       <a className="u-btn u-btn-light" href="/api/gmail/connect">Reconnect Gmail</a>
     </div>}
 

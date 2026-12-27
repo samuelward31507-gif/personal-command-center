@@ -62,7 +62,7 @@ function PartnerView() {
 
       <section className="rf-sec" aria-label="Referred leads">
         <div className="rf-sec-h"><h2>Referred leads</h2><span>{leads.length}</span></div>
-        {!leads.length ? <div className="rf-void"><b>No referrals yet</b><p>When someone books through their link, or names them before signing, the lead shows up here.</p></div>
+        {!leads.length ? <div className="rf-void"><b>No referrals yet</b><p>No leads yet.</p></div>
           : <div className="rf-tw"><table className="rf-table">
             <thead><tr><th>Business</th><th>Stage</th><th>Credited by</th><th>Booked</th><th className="is-num">Owed</th><th className="is-num">Paid</th></tr></thead>
             <tbody>{leads.map(l => { const lk = ks.filter(k => k.lead_id === l.id), lt = commissionTotals(lk); return <tr key={l.id}>

@@ -216,7 +216,7 @@ export default function DraftInbox() {
         <div>
           <h1>Email drafts</h1>
           <p>
-            Review the next email, edit the wording, or let Autopilot send it.
+            Review, edit or let Autopilot send.
           </p>
         </div>
         <div className="mb-tools">

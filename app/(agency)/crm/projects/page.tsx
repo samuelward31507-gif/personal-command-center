@@ -54,7 +54,7 @@ export default function ProjectsPage(){
    <div className="u-fig"><span className="u-fig-k">Steps left</span><div className="u-fig-v">{active.reduce((n,p)=>n+Math.max(0,p.milestoneCount-p.doneMilestones),0)}</div><div className="u-fig-sub">across every active build</div></div>
   </div>
 
-  {loading?<p className="u-note" role="status">Loading…</p>:projects.length===0?<div className="u-void"><h2>Nothing in delivery</h2><p>Mark a deal won in Pipeline and the build shows up here with a step-by-step plan from kickoff to live. You can also start one by hand.</p><div style={{display:"flex",gap:8}}><a className="u-btn u-btn-light" href="/crm/pipeline">Open pipeline</a><button className="u-btn" onClick={newProject}>New project</button></div></div>
+  {loading?<p className="u-note" role="status">Loading…</p>:projects.length===0?<div className="u-void"><h2>Nothing in delivery</h2><p>No projects yet.</p><div style={{display:"flex",gap:8}}><a className="u-btn u-btn-light" href="/crm/pipeline">Open pipeline</a><button className="u-btn" onClick={newProject}>New project</button></div></div>
   :<div className="dv-split">
    <div>
     <div className="dv-bar">

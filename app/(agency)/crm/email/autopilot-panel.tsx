@@ -32,7 +32,7 @@ export default function AutopilotPanel({ room, onRan }: { room: number; onRan?: 
       <h2 className="u-h2">Autopilot <span className="u-quiet">{s.enabled ? "on · hourly, 24/7" : "off"}</span></h2>
       <label className="em-auto-toggle"><input type="checkbox" checked={s.enabled} disabled={!!busy} onChange={e => void save({ enabled: e.target.checked })} /><span>{s.enabled ? "On" : "Off"}</span></label>
     </div>
-    <p className="u-note">Turn this on once. Every hour, including nights and weekends, Cinder checks replies, sends due follow-ups, and introduces you to new prospects. Interested prospects get your audit booking link in their email thread. It runs with the CRM closed. It never emails anyone you've talked to, anyone who replied, booked or asked to stop, or anyone parked.</p>
+    <p className="u-note">Runs hourly, nights and weekends too. Never emails anyone who replied, booked, asked to stop, is parked, or you've talked to.</p>
     <div className="u-row em-auto-row">
       <label>Intros per day <input type="number" min={5} max={200} step={5} value={s.perDay} disabled={!!busy} onChange={e => setS({ ...s, perDay: Number(e.target.value) })} onBlur={() => void save({ perDay: s.perDay })} /></label>
       <button type="button" className="u-btn u-btn-light" disabled={!!busy || room === 0} onClick={() => void run()}>{busy === "run" ? "Running…" : "Run now"}</button>

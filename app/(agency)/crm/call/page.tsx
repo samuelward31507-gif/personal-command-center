@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
-import { Stage, Th } from "../pro";
+import { Badge, Stage, Th } from "../pro";
 import { CALL_MODE_GROUPS, CONVERSATIONS, OUTCOME_LABELS, ATTEMPT_LIMIT, type CallOutcome } from "@/lib/call-outcomes";
 import { buildDraft, contactFirstName, INFO_EMAIL_STYLES } from "@/lib/call-drafts";
 import { localCallInfo } from "@/lib/local-time";
@@ -457,7 +457,7 @@ export default function CallModePage() {
   return <div className="ck" role="region" aria-label="Call mode" ref={root} style={{ "--c": tint.bg, "--ci": tint.ink } as React.CSSProperties}>
     <section className="ck-l">
       {listOpen ? list : <>
-      <p className="ck-pos">{picked ? <>Callback <button type="button" onClick={() => setPicked(null)}>Back to my list</button></> : `${index + 1} of ${queue.length}, ${item?.group === "prospects" ? "new" : item?.status === "overdue" ? "overdue follow-up" : "follow-up"}`}</p>
+      <p className="ck-pos"><Badge n="phone" />{picked ? <>Callback <button type="button" onClick={() => setPicked(null)}>Back to my list</button></> : `${index + 1} of ${queue.length}, ${item?.group === "prospects" ? "new" : item?.status === "overdue" ? "overdue follow-up" : "follow-up"}`}</p>
       <h1 className={"dx" + (who.length > 24 ? " is-long" : "")} key={contact.id}>{who}</h1>
       <div className="ck-meta">
         {contact.name && contact.name !== contact.company && <span>{contact.name}</span>}
@@ -469,7 +469,7 @@ export default function CallModePage() {
         <Link href={`/crm?contact=${contact.id}`}>Open record</Link>
       </div>
       {after}
-      <p className="ck-facts">{!picked && item ? item.why.replace(/ — /g, ", ").replace(/ · /g, ". ") + ". " : ""}{last === "Never called" ? "Never called." : `Last time: ${last}.`}{contact.attempts ? ` ${contact.attempts} of ${ATTEMPT_LIMIT} tries with no answer.` : ""}{note && !gate ? ` "${note}"` : ""}</p>
+      <p className="ck-facts">{!picked && item ? item.why.replace(/ — /g, ", ").replace(/ · /g, ". ").replace(/\.$/, "") + ". " : ""}{last === "Never called" ? "Never called." : `Last time: ${last}.`}{contact.attempts ? ` ${contact.attempts} of ${ATTEMPT_LIMIT} tries with no answer.` : ""}{note && !gate ? ` "${note}"` : ""}</p>
       {gate && <div className="ck-gate"><p><b>Gatekeeper last time{grab("Gatekeeper answered") ? `: ${grab("Gatekeeper answered")}` : ""}.</b> {grab("Ask for") || grab("Name") ? `Ask for ${grab("Ask for") || grab("Name")}.` : "Ask for the owner by name."}{grab("Best time") ? ` Best time: ${grab("Best time")}.` : ""}</p>{grab("Direct line") && <button type="button" className="tk-btn" onClick={() => dial(grab("Direct line"))}>Call direct line {grab("Direct line")}</button>}</div>}
 
       <div className={"ck-say" + (say ? " is-say" : "")} aria-label="What to say">

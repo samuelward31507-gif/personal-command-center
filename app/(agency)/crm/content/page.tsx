@@ -81,7 +81,7 @@ export default function ContentPage() {
 
     <WeekPlanner />
 
-    <div className="u-h2-row ct-lib-h"><h2 className="u-h2">Evergreen library</h2><span className="u-note">Ready-made posts with images and videos, for extra posts or days without a written one.</span></div>
+    <div className="u-h2-row ct-lib-h"><h2 className="u-h2">Evergreen library</h2><span className="u-note">Extra posts with images and video.</span></div>
     {posted === null ? <p className="u-note" role="status">Loading…</p> : <>
       <div className="ct-today">
         {CHANNELS.map(ch => {
@@ -119,7 +119,7 @@ export default function ContentPage() {
       </div>
 
       <section className="u-block ct-week">
-        <div className="u-h2-row"><h2 className="u-h2">Library posts, last 7 days</h2><span className="u-note">Target is 35 page posts and 35 videos (5 a day each). Page posts share to Facebook and Instagram; videos go to TikTok.</span></div>
+        <div className="u-h2-row"><h2 className="u-h2">Library posts, last 7 days</h2><span className="u-note">Target: 35 page posts, 35 videos.</span></div>
         <div className="u-figs">
           {CHANNELS.map(ch => {
             const n = list.filter(p => p.channel === ch.id && Date.parse(p.at) > weekAgo).length;
@@ -134,7 +134,7 @@ export default function ContentPage() {
       </section>
 
       <section className="u-block">
-        <div className="u-h2-row"><h2 className="u-h2">All posts</h2><span className="u-note">The rotation picks one you haven&apos;t posted, then the one posted longest ago.</span></div>
+        <div className="u-h2-row"><h2 className="u-h2">All posts</h2><span className="u-note">Unposted first, then oldest.</span></div>
         {CHANNELS.map(ch => <div key={ch.id} className="ct-group">
           <h3 className="ct-group-h">{ch.title}</h3>
           <div className="u-rows">{ALL_POSTS.filter(p => p.channel === ch.id).map(p => { const at = lastPosted(p.key); return <div key={p.key} className="u-row ct-row">

@@ -45,3 +45,17 @@ export function BrandLogo({ className, title, mono = false, ink }: { className?:
   const b = usePublicBrand();
   return <BrandWordmark name={b.businessName} logoUrl={b.logoUrl} className={className} mono={mono} ink={ink} fallbackTitle={title} />;
 }
+
+/** The emblem from cinderrevenue.com: smoked glass, made for black. Loaded as a picture, never inline, because its gradients have ids that would clash. */
+export const EMBLEM = "/brand/cinder-emblem.svg";
+export function CinderEmblem({ size = 20, className = "" }: { size?: number; className?: string }) {
+  // eslint-disable-next-line @next/next/no-img-element -- a 6 KB vector, nothing to optimise
+  return <img src={EMBLEM} alt="" width={size} height={size} className={("emb " + className).trim()} draggable={false} />;
+}
+/** The emblem and name together, as on the website. `paper` puts the emblem on its black tile. A white-labelled workspace shows its own brand instead. */
+export function BrandLockup({ className = "", paper = false }: { className?: string; paper?: boolean }) {
+  const b = usePublicBrand(), custom = !!b.logoUrl || !/^cinder\b/i.test(b.businessName.trim());
+  if (custom) return <BrandWordmark name={b.businessName} logoUrl={b.logoUrl} className={className} mono />;
+  return <span className={("lockup " + className).trim()} role="img" aria-label="Cinder Revenue Company" style={{ display: "inline-flex", alignItems: "center", gap: 9, width: "auto", height: "auto", font: "600 16px/24px var(--font-geist-sans), Inter, system-ui, sans-serif", letterSpacing: "-.015em", whiteSpace: "nowrap" }}>
+    {paper ? <span style={{ display: "grid", placeItems: "center", width: 28, height: 28, borderRadius: 7, background: "#09090b" }}><CinderEmblem size={18} /></span> : <CinderEmblem size={22} />}Cinder Revenue</span>;
+}

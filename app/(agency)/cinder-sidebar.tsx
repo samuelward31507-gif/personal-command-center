@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { BrandLogo } from "./cinder-brand";
+import { BrandLogo, CinderEmblem } from "./cinder-brand";
 import { chill, keepLeads, warm, warmPeople } from "./crm/kept";
 import CommandBar from "./command-bar";
 import { applyAccent, useWorkspace } from "./use-workspace";
@@ -68,7 +68,7 @@ export default function CinderSidebar({ pathname = "/" }: Props) {
     {(side || float) && <button type="button" className={"px-veil" + (float ? " is-float" : "")} aria-label="Close menu" onClick={() => { setSide(false); setFloat(false); }} />}
     <aside className={"px-side px-two" + (side ? " is-open" : "") + (folded ? " is-shut" : "") + (float ? " is-float" : "")} id="px-side" aria-label="Menu">
       <nav className="r1" aria-label="Places">
-        <Link href="/crm/hq" className={"r1-logo" + (home ? " is-on" : "")} aria-label="Home" aria-current={home ? "page" : undefined} title="Home"><BrandLogo mono title="Cinder" /></Link>
+        <Link href="/crm/hq" className={"r1-logo" + (home ? " is-on" : "")} aria-label="Home" aria-current={home ? "page" : undefined} title="Home">{custom ? <BrandLogo mono title={ws.businessName} /> : <CinderEmblem size={24} />}</Link>
         {PLACES.map(p => { const on = side && peek ? p.key === peek : !home && here === p, n = p.badge ? counts[p.badge] ?? 0 : 0;
           return <Link key={p.key} href={p.href} prefetch transitionTypes={["tab"]} className={"r1-i" + (on ? " is-on" : "")} aria-current={here === p && !home ? "page" : undefined} aria-label={n ? `${p.label}, ${n}` : p.label}
             // On a phone the first tap shows what's inside, so every view is two taps away without losing the page behind it.
@@ -78,7 +78,8 @@ export default function CinderSidebar({ pathname = "/" }: Props) {
         <Link href="/crm/settings" className={"r1-i" + (pathname.startsWith("/crm/settings") ? " is-on" : "")} aria-label="Settings"><I n="set" on={pathname.startsWith("/crm/settings")} /><span>Settings</span></Link>
       </nav>
       <div className="r2" aria-hidden={folded && !float && !side}>
-        <header><Link href={place.href} transitionTypes={["tab"]}>{place.label}</Link><button type="button" aria-label="Fold this away, Command backslash" title="Fold away  ⌘\" onClick={() => window.dispatchEvent(new Event("cinder:rail"))}><I n={side ? "x" : "fold"} /></button></header>
+        <header><Link href="/crm/hq" className="r2-name" transitionTypes={["tab"]}>{custom ? ws.shortName || ws.businessName : "Cinder Revenue"}</Link><button type="button" aria-label="Fold this away, Command backslash" title="Fold away  ⌘\" onClick={() => window.dispatchEvent(new Event("cinder:rail"))}><I n={side ? "x" : "fold"} /></button></header>
+        <Link href={place.href} className="r2-place" transitionTypes={["tab"]}><I n={place.icon} on />{place.label}</Link>
         {place.groups.map((g, i) => <nav key={g.title ?? i} aria-label={g.title ?? place.label}>{g.title && <h3>{g.title}</h3>}{g.rows.map(r => { const n = r.count ? counts[r.count] : undefined; return <Link key={r.href} href={r.href} transitionTypes={["tab"]} tabIndex={folded && !float && !side ? -1 : undefined} className={"r2-i" + (lit === r.href ? " is-on" : "")} aria-current={lit === r.href ? "page" : undefined}><span>{r.label}</span>{n !== undefined && (n > 0 || !r.need) && <em className={r.need && n > 0 ? "is-need" : ""}>{n}</em>}</Link>; })}</nav>)}
         {place.key === "today" && favs.length > 0 && <nav aria-label="Favorites"><h3>Favorites</h3>{favs.slice(0, 6).map(f => <Link key={f.id} href={f.href} className="r2-i"><span>{f.name}</span></Link>)}</nav>}
       </div>

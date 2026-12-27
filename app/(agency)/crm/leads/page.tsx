@@ -76,7 +76,7 @@ export default function LeadFinder() {
     </section>
 
     <section className="u-block">
-      <div className="u-h2-row"><h2 className="u-h2">Saved searches</h2><span className="u-note">Each run pulls 3 pages (up to 60 businesses) and only adds open, local businesses with a phone, ranked by reviews and website.</span></div>
+      <div className="u-h2-row"><h2 className="u-h2">Saved searches</h2><span className="u-note">Up to 60 businesses a run. Open, local, with a phone.</span></div>
       {!d ? <p className="u-note">Loading…</p> : !d.searches.length ? <p className="lf-empty">No searches yet. Add a trade and a few cities above.</p> :
         <table className="lf-table"><thead><tr><th>Search</th><th>Pages</th><th>Found</th><th>Added</th><th>Last run</th><th>Status</th><th /></tr></thead>
           <tbody>{d.searches.map(s => <tr key={s.id}>

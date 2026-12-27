@@ -3,7 +3,7 @@
 // The one page a client keeps: send photos, watch the build, approve it, ask for changes, see what it brings in. Same link from the day they pay.
 import { useCallback, useEffect, useState } from "react";
 import { useParams } from "next/navigation";
-import { BrandLogo } from "../../cinder-brand";
+import { BrandLockup } from "../../cinder-brand";
 import { SiteFrame } from "../../site-frame";
 import { STEPS, stepOf } from "@/lib/client-site";
 import { Area, Field, Photos, post, said, usd, type Shot, type View } from "./parts";
@@ -20,7 +20,7 @@ export default function MyPage() {
   useEffect(() => { if (!back || !v?.owed) return; let n = 0; const t = setInterval(() => { if (++n > 8) { clearInterval(t); setBack(false); } else void load(); }, 2500); return () => clearInterval(t); }, [back, v?.owed?.total, load]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { const f = () => { if (document.visibilityState === "visible" && !form) void load(); }; document.addEventListener("visibilitychange", f); return () => document.removeEventListener("visibilitychange", f); }, [load, form]);
 
-  if (!v) return <main className="x is-alone" aria-busy={!gone}>{gone && <div><BrandLogo mono className="x-logo" title="Cinder Revenue Company" /><h1>{gone}</h1></div>}</main>;
+  if (!v) return <main className="x is-alone" aria-busy={!gone}>{gone && <div><BrandLockup className="x-lock" /><h1>{gone}</h1></div>}</main>;
   const at = stepOf(v.where), live = v.where === "live", review = v.where === "review", due = v.where === "approved" && v.owed;
   const head = live ? "Your site is live." : review ? "Your site is ready." : v.where === "approved" ? due ? back ? "Thank you." : "One payment left." : "Going live." : sent ? "You're all set." : v.setupDone ? "It's being built." : "Let's get your details.";
   const line = live ? v.monthly > 0 ? "Need something changed? Ask for it here and Sam takes care of it." : "It's yours. Keep this page for your receipts." : review ? "Look it over on your phone and your computer. Approve it, or ask for changes first." : v.where === "approved" ? due ? back ? "Stripe is confirming your payment. Your receipt comes by email." : "You approved it. Pay this and Sam puts it live." : "You approved it and everything's paid. Sam is putting it live and he'll text you when it's up." : v.setupDone ? "Sam has your photos and details. He'll text you when it's ready to look at." : "Photos, hours and your web address. It takes about two minutes.";
@@ -29,7 +29,7 @@ export default function MyPage() {
       <SiteFrame name={v.business} url={v.siteUrl} cover={v.cover} video={v.video} />
     </section>
     <section className="x-pay">
-      <header><BrandLogo mono className="x-logo" title="Cinder Revenue Company" /><span>Cinder Revenue Company</span></header>
+      <header><BrandLockup /></header>
       {form ? <Setup token={token} v={v} onLater={() => { setForm(false); void load(); }} onDone={n => { setV(n); setForm(false); setSent(true); window.scrollTo(0, 0); }} /> : <div className="y-home">
         <ol className="y-steps" aria-label="Where your site is">{STEPS.map((s, i) => <li key={s} className={i < at || live ? "is-past" : i === at ? "is-on" : ""} aria-current={i === at ? "step" : undefined}><i />{i === 0 && v.starts !== null ? "Signed" : s}</li>)}</ol>
         {v.starts !== null && <p className="x-fine">$0 paid so far. {usd(v.starts)} a month starts only once your site is live and approved.</p>}

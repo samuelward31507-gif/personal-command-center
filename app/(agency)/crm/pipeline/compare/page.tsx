@@ -77,7 +77,7 @@ export default function CompareTracksPage() {
         <div className="u-fig"><span className="u-fig-k">Contractor monthly, live</span><div className="u-fig-v">{money(c.t.liveMonthly)}<small>/mo</small></div><div className="u-fig-sub">{c.t.live} active agreement{c.t.live === 1 ? "" : "s"}</div></div>
       </div>
       <div className="tc-grid">{cols.map(col => <Column key={col.key} c={col} />)}</div>
-      <p className="u-note tc-foot">Websites come from the mockup pipeline; contractors from Deals. Website money is what was received. Contractor setup is what was agreed on won deals, not money received. Win rate counts only closed leads and deals.</p>
+      <p className="u-note tc-foot">Websites: money received. Contractors: setup agreed, not received. Win rate: closed deals only.</p>
     </>}
   </div>;
 }

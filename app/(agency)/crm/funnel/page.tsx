@@ -49,7 +49,7 @@ export default function FunnelPage() {
   if ((true as boolean)) return <AttioAnalytics days={days} onDays={setDays} />;
   return <div className="u-page fn-page" role="region" aria-label="Funnel">
     <div className="u-head">
-      <h1 className="u-title">Numbers<span className="u-dim">Meetings and closes by channel. Close rate = won ÷ proposals sent. Meeting to won = won ÷ meetings held.</span></h1>
+      <h1 className="u-title">Numbers<span className="u-dim">Close rate = won ÷ proposals sent.</span></h1>
       <div className="u-head-actions"><div className="u-seg" role="group" aria-label="Range">{[7, 30, 90].map(n => <button key={n} type="button" aria-pressed={days === n} onClick={() => setDays(n)}>{n} days</button>)}</div></div>
     </div>
     {err && <p className="u-flash is-bad" role="alert">{err}</p>}
@@ -88,7 +88,7 @@ export default function FunnelPage() {
         <tfoot><tr><td className="is-strong">All</td><td className="is-num">{b.sources.rows.reduce((a, r) => a + r.deals, 0)}</td><td className="is-num">{b.sources.rows.reduce((a, r) => a + r.meetings, 0)}</td><td /><td className="is-num">{b.sources.rows.reduce((a, r) => a + r.won, 0)}</td><td /><td className="is-num">${Math.round(b.sources.rows.reduce((a, r) => a + r.wonMonthly, 0)).toLocaleString("en-US")}</td></tr></tfoot></table></div>
     </section>}
     {b?.working && b.working.trades.length > 0 && <section className="u-block">
-      <div className="u-h2-row"><h2 className="u-h2">What&apos;s working on calls</h2><span className="u-note">Last 30 days. Meetings per 100 dials is the number to compare; it needs 20+ dials to mean anything.</span></div>
+      <div className="u-h2-row"><h2 className="u-h2">What&apos;s working on calls</h2><span className="u-note">Last 30 days. Needs 20+ dials.</span></div>
       <div className="u-split u-split-even">{(["trades", "cities"] as const).map(k => { const rows = b.working![k]; const top = Math.max(1, ...rows.map(r => r.dials >= 20 ? r.meetings / r.dials * 100 : 0));
         return <div key={k} className="u-tablewrap"><table className="u-table nd-work">
           <thead><tr><th>{k === "trades" ? "Trade" : "City"}</th><th className="is-num">Dials</th><th className="is-num">Meetings</th><th className="is-num" title="Meetings per 100 dials">Per 100 dials</th></tr></thead>
@@ -103,7 +103,7 @@ export default function FunnelPage() {
         <div><span>Cash collected</span><b>${d.counts.cash.toLocaleString()}</b></div>
         <div><span>Meetings not marked yet</span><b>{d.unmarked}</b></div>
       </div>
-      {d.unmarked > 0 && <p className="u-note">Mark each past meeting as Showed or No-show from the card that pops up after it, so the show rate is real.</p>}
+      {d.unmarked > 0 && <p className="u-note">From meetings marked Showed or No-show.</p>}
     </>}
     <WebsitePanel days={days} />
   </div>;

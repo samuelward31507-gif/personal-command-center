@@ -150,7 +150,7 @@ export default function PreparationPage(){
   {error&&<p className="u-flash is-bad" role="alert" style={{marginBottom:16}}>{error}</p>}
   {notice&&<p className="u-flash" role="status" style={{marginBottom:16}}>{notice}</p>}
 
-  {loading?<p className="u-note" role="status">Loading…</p>:artifacts.length===0?<div className="u-void"><h2>Nothing researched yet</h2><p>Research a business before you call and Cinder reads their website, reviews and listings, then writes a one-page brief: where they lose jobs, how to open the call, what to watch for. It shows up in Call mode when you dial them.</p><Link className="u-btn u-btn-light" href="/crm/audit">Research a business</Link></div>
+  {loading?<p className="u-note" role="status">Loading…</p>:artifacts.length===0?<div className="u-void"><h2>Nothing researched yet</h2><p>A one-page brief for the call.</p><Link className="u-btn u-btn-light" href="/crm/audit">Research a business</Link></div>
   :<div className="rs-split">
    <div>
     <div className="rs-bar">

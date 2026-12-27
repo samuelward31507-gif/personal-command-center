@@ -12,7 +12,7 @@ export default function WorkforcePage(){
  const empty=(tab==="agents"&&!d.agents.length)||(tab==="runs"&&!d.runs.length)||(tab==="approvals"&&!d.approvals.length)||(tab==="memory"&&!d.memory.length);
  const tone=(st:string)=>["active","succeeded","approved"].includes(st)?"is-good":["failed","rejected","cancelled","retired"].includes(st)?"is-bad":["pending","running","queued","paused"].includes(st)?"is-wait":"";
  return <div className="u-page wf-page" role="region" aria-label="AI team">
-  <div className="u-head"><div><h1 className="u-title">AI team</h1><p className="wf-sub">Record agent profiles, run history, approvals, and important business context.</p></div>
+  <div className="u-head"><div><h1 className="u-title">AI team</h1><p className="wf-sub">Agents, runs and approvals.</p></div>
    <div className="u-head-actions"><button className="u-btn u-btn-light" onClick={()=>F(!form)}>{form?"Cancel":"+ Add record"}</button></div></div>
   {error&&<p className="u-flash is-bad" role="alert">{error}</p>}
   <div className="u-figs wf-figs">{tabs.map(([id,label,n])=><button key={id} type="button" className={"u-fig wf-fig"+(tab===id?" is-on":"")} onClick={()=>{T(id);F(false)}}><span className="u-fig-k">{label}</span><div className="u-fig-v">{n}</div><div className="u-fig-sub">{id==="approvals"?(n?"waiting on you":"nothing waiting"):id==="agents"?`${d.agents.filter((x:any)=>x.status==="active").length} active`:id==="runs"?`${d.runs.filter((x:any)=>x.status==="failed").length} failed`:"notes Cinder keeps"}</div></button>)}</div>

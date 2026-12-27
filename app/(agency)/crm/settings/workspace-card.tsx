@@ -60,7 +60,7 @@ export function WorkspaceCard() {
 
   return <section className="ws-card">
     <div className="ws-head">
-      <div><h2>Workspace</h2><p className="ws-sub">Your business details, prices and goal. Change them here and new deals use them right away.</p></div>
+      <div><h2>Workspace</h2><p className="ws-sub">Used on new deals right away.</p></div>
       {dirty || busy ? <button className="ws-save" disabled={busy} onClick={() => void save()}>{busy ? "Saving…" : "Save changes"}</button> : <span className="ws-ok">All changes saved</span>}
     </div>
     {note && <p className={note.ok ? "ws-note ok" : "ws-note bad"} role={note.ok ? "status" : "alert"}>{note.text}</p>}
@@ -90,7 +90,7 @@ export function WorkspaceCard() {
     </div>
 
     <h3>Offers</h3>
-    <p className="ws-sub">New deals start at these prices. Existing deals keep the price they were created with.</p>
+    <p className="ws-sub">New deals only.</p>
     <div className="ws-tiers">
       {(["tier1", "tier2"] as const).map(t => <div key={t} className="ws-tier">
         <label className="ws-field"><span>{t === "tier1" ? "Tier 1 name" : "Tier 2 name"}</span><input value={w[t].label} onChange={e => setTier(t, "label", e.target.value)} /></label>

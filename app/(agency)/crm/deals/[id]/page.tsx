@@ -447,7 +447,7 @@ export default function DealWorkspacePage() {
             <input type="date" aria-label="Next step due date" value={next.at} onChange={e => setNext({ ...next, at: e.target.value })} />
             <button data-variant="primary" className="dw-btn" disabled={saving === "next"} onClick={() => void patch({ nextStep: next.step, nextStepAt: next.at || null }, "next", "Next step saved.")}>{saving === "next" ? "Saving…" : "Save"}</button>
           </div>
-          {!deal.nextStep && !closed && <p className="dw-hint">Every open deal needs a next step with a date. It shows up in Today when it&apos;s due.</p>}
+          {!deal.nextStep && !closed && <p className="dw-hint">Shows in Today when it&apos;s due.</p>}
           {!closed && <RecapSent dealId={ws.deal.id} />}
         </section>
 
@@ -457,7 +457,7 @@ export default function DealWorkspacePage() {
 
         {tab === "discovery" && <section className="u-sheet dw-box">
           <div className="u-sheet dw-boxhead"><h2>Discovery</h2><span className="dw-pct"><b><i style={{ width: pct + "%" }} /></b>{pct}% captured</span></div>
-          <p className="dw-hint">Fill this in during or right after the discovery call. The proposal is written from it.</p>
+          <p className="dw-hint">The proposal is written from this.</p>
           <div className="dw-fields">
             {DISCOVERY_FIELDS.map(f => <label key={f.key} className={"dw-field" + (f.kind === "long" ? " is-wide" : "")}>
               <span>{f.label}</span>
@@ -527,13 +527,13 @@ export default function DealWorkspacePage() {
               <div className="dw-sign-head"><strong>Get it signed online</strong>
                 {signReq?.status === "open" && <span className="dw-muted dw-small">{signReq.viewedAt ? `Viewed ${dateLabel(signReq.viewedAt)}` : `Sent ${dateLabel(signReq.createdAt)}`} · awaiting signature</span>}</div>
               {missingFields.length > 0 ? <p className="dw-hint">Complete these fields before sending · {missingFields.join(", ")}</p>
-                : <p className="dw-hint">They read it, type their name and sign. Cinder records who, when, their IP and the exact text, then marks the deal Won and starts onboarding.</p>}
+                : <p className="dw-hint">Records who, when, IP and the exact text. Signing marks the deal Won.</p>}
               <div className="dw-row">
                 <button data-variant="primary" className="dw-btn dw-primary" disabled={missingFields.length > 0 || saving === "sign"} onClick={() => void createSignLink()}>{saving === "sign" ? "Sending…" : signReq?.status === "open" ? "Send a new signing link" : "Email it to sign"}</button>
                 {signUrl && <><input className="dw-mail-subject dw-sign-url" readOnly value={signUrl} onFocus={e => e.currentTarget.select()} aria-label="Signing link" />
                   <button data-variant="primary" className="dw-btn" onClick={() => copy("sign", signUrl)}>{copied === "sign" ? "Copied" : "Copy link"}</button></>}
               </div>
-              {signReq?.status === "open" && !signUrl && <p className="dw-muted dw-small">The link was shown once when you created it. Lost it? Create a new one; the old one stops working.</p>}
+              {signReq?.status === "open" && !signUrl && <p className="dw-muted dw-small">Lost the link? A new one turns the old one off.</p>}
             </div>}
             {deal.contractStatus !== "signed" && !closed && <div className="dw-row dw-decide">
               <span className="dw-muted">Signing on paper instead? Record the client’s response</span>
@@ -609,7 +609,7 @@ export default function DealWorkspacePage() {
         {ws.contact && deal.stage !== "won" && <section className="u-sheet dw-box"><h2>Speed test &amp; Loom</h2><SpeedLoom contact={ws.contact} firstName={(ws.contact.name || "").trim().split(/\s+/)[0] || null} bookingLink={wsp.bookingLink || null} /></section>}
         {ws.audit && <section className="u-sheet dw-box"><div className="u-sheet dw-boxhead"><h2>Audit</h2><Link href={`/crm/audits/${ws.audit.id}`} className="dw-mini-link">Full report</Link></div><div className="dw-small dw-md"><Markdown text={ws.audit.verdict.replace(/^HYPOTHESIS:\s*/gim, "").slice(0, 700)} /></div>{ws.audit.upsells && deal.stage !== "won" && <><div className="dw-label">Later upsells</div><p className="dw-small">{ws.audit.upsells.replace(/\*\*/g, "").split("\n").slice(0, 3).join(" · ")}</p></>}</section>}
         {deal.stage === "won" && <section className="u-sheet dw-box"><h2>Grow this client</h2>
-          <p className="dw-small">Upsells and referrals come from clients who are getting results. Start one as its own deal.</p>
+          <p className="dw-small">Start each as its own deal.</p>
           {upsellIdeas(ws.audit?.upsells ?? "").map(idea => <div key={idea} className="dw-upsell"><span>{idea}</span>
             <button data-variant="primary" className="dw-btn" disabled={!!saving} onClick={() => void createUpsell(idea)}>Create deal</button></div>)}
           <div className="dw-row"><button data-variant="primary" className="dw-btn" disabled={!!saving} onClick={() => { const idea = prompt("What's the upsell? (e.g. Old-lead reactivation, Tier 2 upgrade)"); if (idea) void createUpsell(idea); }}><I n="plus" side="l" />Other upsell</button>

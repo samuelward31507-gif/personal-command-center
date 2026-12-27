@@ -400,7 +400,7 @@ export default function WeekPlanner() {
 
     {!data ? <p className="u-note">Loading…</p> : !drafts.length ? <div className="cw-empty">
       <b>Nothing written for this week yet.</b>
-      <p>Cinder writes 77 posts from your real week: 5 Facebook + Instagram posts and 5 reels a day, LinkedIn on weekdays and two group posts. They come from what owners said on your calls, your numbers, and the topics that brought leads before. It writes next week every Sunday on its own.</p>
+      <p>77 posts from your real week. The next batch writes itself on Sunday.</p>
     </div> : !ofDay.length ? <p className="u-note">Nothing planned for {DAYS[day]}.</p> :
       GROUPS.map(g => { const list = ofDay.filter(d => d.platform === g.id); return list.length ? <div key={g.id} className="cw-group">
         <div className="cw-group-h"><h3>{g.title} <span>{list.length}</span></h3><small>{g.note}</small></div>
@@ -410,7 +410,7 @@ export default function WeekPlanner() {
     {data && data.totals.posts > 0 && <div className="cw-topics">
       <h3 className="cw-group-h">What&rsquo;s working <small>Last 120 days: {data.totals.posts} posts, {data.totals.views.toLocaleString()} views, {data.totals.leads} leads</small></h3>
       <ol>{data.topics.filter(t => t.posts).map(t => <li key={t.key}><span>{t.name}</span><small>{t.posts} posts · {t.leads} leads</small><i style={{ width: Math.max(4, (t.score / Math.max(1, data.topics[0].score)) * 100) + "%" }} /></li>)}</ol>
-      <p className="u-note">Next week gets more of the topics at the top. Log leads on a post when someone mentions it or DMs from it.</p>
+      <p className="u-note">Top topics get more posts next week.</p>
     </div>}
   </section>;
 }

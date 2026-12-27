@@ -3,7 +3,7 @@
 // The one page a client pays on. Their own site first, then what it costs, their name, and Stripe. The same link brings them back on launch day.
 import { useEffect, useState } from "react";
 import { useParams } from "next/navigation";
-import { BrandLogo } from "../../cinder-brand";
+import { BrandLockup } from "../../cinder-brand";
 import { dueAtLaunch, dueNow, zeroUpfront, type CloseOption } from "@/lib/client-links";
 import { BUYOUT, OWN_AFTER, type Clause } from "@/lib/website-agreement";
 import { SiteFrame } from "../../site-frame";
@@ -38,7 +38,7 @@ export default function ClosePage() {
     void post({ option: pick, name: name.trim(), email: email.trim(), agree: true });
   };
 
-  if (!v) return <main className="x is-alone" aria-busy={!gone}>{gone && <div><BrandLogo mono className="x-logo" title="Cinder Revenue Company" /><h1>{gone}</h1></div>}</main>;
+  if (!v) return <main className="x is-alone" aria-busy={!gone}>{gone && <div><BrandLockup className="x-lock" /><h1>{gone}</h1></div>}</main>;
   const signed = v.status === "chosen" && !!v.picked, o = signed ? v.picked! : v.options[pick], now = dueNow(o), rest = dueAtLaunch(o), first = rest + o.monthly, who = v.business || "you", clauses = v.agreements[signed ? 0 : pick], zero = zeroUpfront(o);
   const state = !signed ? "sign" : zero ? (v.cardSaved || v.paid ? (v.launchPaid ? "live" : "in") : back ? "checking" : "pay") : v.launch && v.paid ? (v.launchPaid ? "live" : back ? "checking" : "launch") : v.paid ? "in" : back ? "checking" : "pay";
   const gets = (x: CloseOption) => x.includes.length > 0 && <ul className="x-get">{x.includes.map(y => <li key={y}>{y}</li>)}</ul>;
@@ -50,7 +50,7 @@ export default function ClosePage() {
       <SiteFrame name={v.business || "Your site"} url={v.mockupUrl} cover={v.cover} video={v.video} />
     </section>
     <section className="x-pay">
-      <header><BrandLogo mono className="x-logo" title="Cinder Revenue Company" /><span>Cinder Revenue Company</span></header>
+      <header><BrandLockup /></header>
       {state === "sign" ? <form onSubmit={sign} noValidate>
         <h1>This one&rsquo;s yours.</h1>
         <div className="x-opts" role={v.options.length > 1 ? "radiogroup" : undefined} aria-label={v.options.length > 1 ? "Pick one" : undefined}>{v.options.map((x, i) => {

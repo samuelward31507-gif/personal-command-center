@@ -104,7 +104,7 @@ export default function DealsBoard({onWebsites}:{onWebsites:()=>void}){
 
   {!loading&&(()=>{const nz=deals.filter(d=>d.stage==="nurture");return nz.length?<div className="ab-banner"><span className="ab-banner-dot"/><div><b>{nz.length} deals parked in Nurture</b> · {money(nz.reduce((a,d)=>a+d.monthlyFee,0))}/mo. They said "interested" on a call but never moved. They're kept out of your pipeline totals.</div><button type="button" className="u-btn" onClick={()=>{setView("list");setFilter("nurture")}}>Review them</button></div>:null})()}
   {loading?<p className="u-note" role="status">Loading your pipeline…</p>
-  :deals.length===0?<div className="u-void"><h2>No deals yet</h2><p>A deal starts when a call goes well. Book a meeting in Call mode and it shows up here, or add one by hand.</p><button className="u-btn u-btn-light" onClick={startNew}>New deal</button></div>
+  :deals.length===0?<div className="u-void"><h2>No deals yet</h2><p>No deals yet.</p><button className="u-btn u-btn-light" onClick={startNew}>New deal</button></div>
   :view==="board"?<>
    <div className={"pb-rail"+(dragging?" is-dragging":"")} role="list" aria-label="Stages">{([...OPEN,"won","lost"] as Stage[]).map(st=>{const col=deals.filter(d=>d.stage===st);return <div key={st} role="listitem" className={"pb-stop"+(col.length?" has":"")+(over===st?" is-over":"")+(st==="won"||st==="lost"?" is-end":"")} onDragOver={e=>{if(dragging){e.preventDefault();setOver(st)}}} onDragLeave={()=>setOver(o=>o===st?null:o)} onDrop={e=>{e.preventDefault();const d=deals.find(x=>x.id===dragging);setDragging(null);setOver(null);if(d&&d.stage!==st){setDeals(ds=>ds.map(x=>x.id===d.id?{...x,stage:st}:x));void quickStage(d,st)}}}>
     <span className="pb-stop-k" title={STAGE_LABELS[st]}><i style={{background:stageTone[st]}} />{STAGE_SHORT[st]??STAGE_LABELS[st]}</span>
@@ -115,7 +115,7 @@ export default function DealsBoard({onWebsites}:{onWebsites:()=>void}){
     <div className="pb-col-body">{col.length?col.map(card):<button type="button" className="pb-col-new" onClick={()=>{startNew();setDraft(x=>({...x,stage:st}))}}><I n="plus" side="l" />New deal</button>}</div>
     
    </div>})}</div>
-   <p className="u-note" style={{marginTop:14}}>Drag a deal onto any stage in the strip above to move it, including Won and Lost.</p>
+   <p className="u-note" style={{marginTop:14}}>Drag a deal onto a stage to move it.</p>
   </>:<>
    <div className="u-h2-row"><div className="u-seg" role="group" aria-label="Which deals">{([["open","Open"],["won","Won"],["lost","Lost"],["nurture","Nurture"]] as const).map(([k,l])=><button key={k} type="button" aria-pressed={filter===k} onClick={()=>setFilter(k)}>{l} <span className="u-quiet">{k==="open"?active.filter(d=>d.stage!=="nurture").length:deals.filter(d=>d.stage===k).length}</span></button>)}</div></div>
    {listRows.length===0?<p className="u-note">Nothing here.</p>:<div className="u-tablewrap"><table className="u-table"><thead><tr><th>Business</th><th>Stage</th><th>Service</th><th>Close</th><th className="is-num">Monthly</th><th className="is-num">Setup</th><th/></tr></thead><tbody>

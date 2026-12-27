@@ -143,7 +143,7 @@ export default function MoneyPage() {
         {(ledger === "revenue" ? revenue.length : 1) > 0 && <button className="u-btn u-btn-bare" onClick={() => setAdding(ledger === "revenue" ? "revenue" : "expense")}>{ledger === "revenue" ? "Record revenue" : "Log expense"}</button>}
       </div>
       {loading ? <p className="u-note">Loading…</p> : ledger === "revenue"
-        ? revenue.length === 0 ? <div className="u-void"><h2>No revenue yet</h2><p>Record a setup fee or retainer when a client signs. Paid records feed the charts above.</p><button className="u-btn u-btn-dark" onClick={() => setAdding("revenue")}>Record payment</button></div>
+        ? revenue.length === 0 ? <div className="u-void"><h2>No revenue yet</h2><p>No payments recorded.</p><button className="u-btn u-btn-dark" onClick={() => setAdding("revenue")}>Record payment</button></div>
           : <div className="u-tablewrap my-led is-in"><table className="u-table"><thead><tr><th>Record</th><th>Type</th><th>Client</th><th>Date</th><th>Status</th><th className="is-num">Amount</th><th /></tr></thead><tbody>
             {revSorted.slice(0, all ? undefined : 12).map(r => <tr key={r.id}>
               <td className="is-strong">{r.website ? r.contact_name : r.title}</td><td>{r.website ? "Website" : TYPE[r.revenue_type] || r.revenue_type}</td><td>{r.contact_name || r.project_name || "—"}</td>
@@ -152,7 +152,7 @@ export default function MoneyPage() {
               <td className="is-num is-strong">{usdc(r.amount)}</td>
               <td style={{ textAlign: "right", whiteSpace: "nowrap" }}>{r.website ? <Link className="u-btn u-btn-bare" href="/crm/pipeline">Open in Deals</Link> : <><button className="u-btn u-btn-bare" onClick={() => void togglePaid(r)}>{r.status === "paid" ? "Undo paid" : "Mark paid"}</button><button className="u-btn u-btn-bare" onClick={() => void remove("revenue", r.id)}>Delete</button></>}</td>
             </tr>)}</tbody><tfoot className="u-tfoot"><tr><td><b>{revenue.length}</b> records{!all && revenue.length > 12 ? ", 12 shown" : ""}</td><td /><td /><td /><td>{revenue.some(r => r.status === "overdue") ? <><b>{revenue.filter(r => r.status === "overdue").length}</b> overdue</> : null}</td><td className="is-num">Paid <b>{usdc(revenue.filter(r => r.status === "paid").reduce((a, r) => a + r.amount, 0))}</b></td><td /></tr></tfoot></table></div>
-        : expenses.length === 0 ? <div className="u-void"><h2>No expenses yet</h2><p>Log what it costs to run Cinder: software, phone numbers, ads, contractors.</p><button className="u-btn u-btn-light" onClick={() => setAdding("expense")}>Log expense</button></div>
+        : expenses.length === 0 ? <div className="u-void"><h2>No expenses yet</h2><p>No expenses recorded.</p><button className="u-btn u-btn-light" onClick={() => setAdding("expense")}>Log expense</button></div>
           : <div className="u-tablewrap my-led"><table className="u-table"><thead><tr><th>Expense</th><th>Category</th><th>Date</th><th>Repeats</th><th className="is-num">Amount</th><th /></tr></thead><tbody>
             {expenses.slice(0, all ? undefined : 12).map(e => <tr key={e.id}><td className="is-strong">{e.title}</td><td>{cap(e.category)}</td><td>{dayLabel(e.expense_date)}</td><td>{e.recurring ? "Monthly" : "—"}</td><td className="is-num is-strong">{usdc(e.amount)}</td><td style={{ textAlign: "right" }}><button className="u-btn u-btn-bare" onClick={() => void remove("expense", e.id)}>Delete</button></td></tr>)}
           </tbody></table></div>}

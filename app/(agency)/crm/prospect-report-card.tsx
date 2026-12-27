@@ -36,7 +36,7 @@ export default function ProspectReportCard({ contactId, company }: { contactId: 
         onCancel={() => setEditing(null)}
         onSaved={r => { setReports(old => [r, ...(old ?? []).filter(x => x.id !== r.id)]); setEditing(null); void copy(r.link); }} />
       : reports === null ? <p className="crm-notes">Loading…</p>
-      : reports.length === 0 ? <div><p className="crm-notes">A private one-page link showing what slow follow-up likely costs them, with numbers they can adjust. Send it in a DM or email instead of a pitch. You&apos;ll see when they open it.</p><button type="button" className="crm-btn" onClick={() => setEditing("new")}>Make a report</button></div>
+      : reports.length === 0 ? <div><p className="crm-notes">A private page on what slow follow-up costs them.</p><button type="button" className="crm-btn" onClick={() => setEditing("new")}>Make a report</button></div>
       : <ul className="pr-list">{reports.map(r => {
           const m = leakMath(r.inputs);
           return <li key={r.id}>

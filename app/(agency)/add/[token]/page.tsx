@@ -4,7 +4,7 @@
 import { SiteFrame } from "../../site-frame";
 import { Fragment, useCallback, useEffect, useState } from "react";
 import { useParams } from "next/navigation";
-import { BrandLogo } from "../../cinder-brand";
+import { BrandLockup } from "../../cinder-brand";
 import type { Clause } from "@/lib/website-agreement";
 
 type View = { status: "offered" | "approving" | "active" | "ended"; business: string; cover: string; video: string; siteUrl: string; name: string; monthly: number; includes: string[]; page: string; now: number; nextBill: string | null; today: number; days: number; signer: string; agreedAt: string | null; terms: Clause[] };
@@ -17,7 +17,7 @@ export default function AddPage() {
   useEffect(() => { setBack(new URLSearchParams(window.location.search).get("paid") === "1"); void load(true); }, [load]);
   useEffect(() => { if (!back || v?.status !== "offered") return; let n = 0; const t = setInterval(() => { if (++n > 8) clearInterval(t); else void load(); }, 2500); return () => clearInterval(t); }, [back, v?.status, load]);
   useEffect(() => { const f = (e: PageTransitionEvent) => { if (e.persisted) { setBusy(false); void load(); } }; window.addEventListener("pageshow", f); return () => window.removeEventListener("pageshow", f); }, [load]);
-  if (!v) return <main className="x is-alone" aria-busy={!gone}>{gone && <div><BrandLogo mono className="x-logo" title="Cinder Revenue Company" /><h1>{gone}</h1></div>}</main>;
+  if (!v) return <main className="x is-alone" aria-busy={!gone}>{gone && <div><BrandLockup className="x-lock" /><h1>{gone}</h1></div>}</main>;
   const on = v.status === "active", plan = !!v.nextBill, known = v.signer.length > 1, state = v.status === "ended" ? "ended" : on ? "on" : back ? "checking" : "ask";
   const approve = async (e: React.FormEvent) => {
     e.preventDefault(); if (busy) return; if (name.trim().length < 2) { setErr("Type your name to approve it."); document.getElementById("x-name")?.focus(); return; }
@@ -28,7 +28,7 @@ export default function AddPage() {
   return <main className="x">
     <section className="x-site" aria-label={`${v.business}'s website`}><SiteFrame name={v.business} url={v.siteUrl} cover={v.cover} video="" /></section>
     <section className="x-pay">
-      <header><BrandLogo mono className="x-logo" title="Cinder Revenue Company" /><span>Cinder Revenue Company</span></header>
+      <header><BrandLockup /></header>
       {state === "ask" ? <form onSubmit={approve} noValidate>
         <h1>Add {v.name.split(" ").map((w, i) => <Fragment key={i}>{i > 0 && " "}<span style={{ whiteSpace: "nowrap" }}>{w}</span></Fragment>)} to your site.</h1>
         <div className="x-opts"><div className="x-opt is-one is-on"><div className="x-face"><b>{v.name}</b><span>{usd(v.monthly)}</span><small>a month</small></div><div className="x-fold"><div>{v.includes.length > 0 && <ul className="x-get">{v.includes.map(y => <li key={y}>{y}</li>)}</ul>}</div></div></div></div>

@@ -116,7 +116,7 @@ export default function SpeedPage() {
         </div>
 
         {clients.length === 0 ? (
-          <div className="sd-state"><p>No clients yet. Your first one shows up here after setup is paid and their app is set up.</p></div>
+          <div className="sd-state"><p>No clients yet.</p></div>
         ) : <>
           <div className="sd-grid2">
             <section className="sd-pane" aria-label="Clients">
