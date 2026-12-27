@@ -5,7 +5,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <math.h>
-typedef struct{float x,y,z;}V; static int W,H; static float *Z; static unsigned char *Q; static V C[4]; static float seed,rot,DEP;
+typedef struct{float x,y,z;}V; static int W,H; static float *Z; static unsigned char *Q; static V C[4]; static float seed,rot,DEP; static int vivid;
 static float cl(float a,float l,float h){return a<l?l:a>h?h:a;} static float ss(float a,float b,float x){x=cl((x-a)/(b-a),0,1);return x*x*(3-2*x);}
 static V mk(float a,float b,float c){V v={a,b,c};return v;} static V mul(V a,float k){return mk(a.x*k,a.y*k,a.z*k);} static V add(V a,V b){return mk(a.x+b.x,a.y+b.y,a.z+b.z);} static V mm(V a,V b){return mk(a.x*b.x,a.y*b.y,a.z*b.z);} static V mix(V a,V b,float t){return add(mul(a,1-t),mul(b,t));}
 static float dt(V a,V b){return a.x*b.x+a.y*b.y+a.z*b.z;} static V nm(V a){return mul(a,1/sqrtf(dt(a,a)));}
@@ -21,7 +21,7 @@ static float field(float x,float y,int*id,float*t){ float c=cosf(rot),s=sinf(rot
   if(!strcmp(F,"halo")){ float h=0; static const float R[3]={1.02f,.74f,.47f}; float cx=cosf(rot)*.62f,cy=sinf(rot)*.52f; for(int i=0;i<3;i++){ float d=R[i]*1.06f-hypotf(x-cx*(1+.34f*i),(y-cy*(1+.40f*i))*1.05f); float e=ss(-.004f,.016f,d); h-=DEP*.105f*e; if(d>0){*id=i+1;*t=cl(d/.28f,0,1);} else if(i==0)*t=cl(-d/.6f,0,1);} return h; }
   /* sheet: a few wide paper curves */
   { float h=0; static const float A[4]={.24f,.15f,.27f,.12f},Fq[4]={1.7f,2.5f,1.35f,2.1f}; for(int i=0;i<4;i++){ float d=u-(-.55f+.35f*i)+A[i]*sinf(v*Fq[i]+seed+1.15f*i)+.03f*sinf(v*4.3f+i*2); if(d>0){ h=DEP*(.075f*(i+1)+.055f*sinf(cl(d/.46f,0,1)*3.1416f)); *id=1+i%3;*t=cl(d/.46f,0,1);} } return h; } }
-int main(int n,char**a){ F=a[1];seed=atof(a[2]);rot=atof(a[3])*M_PI/180;W=atoi(a[4]);H=atoi(a[5]);for(int i=0;i<4;i++)C[i]=hex(a[7+i]);float key=atof(a[11]),fill=atof(a[12]),gloss=atof(a[13]);DEP=atof(a[14]);
+int main(int n,char**a){ F=a[1];seed=atof(a[2]);rot=atof(a[3])*M_PI/180;W=atoi(a[4]);H=atoi(a[5]);for(int i=0;i<4;i++)C[i]=hex(a[7+i]);float key=atof(a[11]),fill=atof(a[12]),gloss=atof(a[13]);DEP=atof(a[14]);vivid=n>15;
   float sc=1.f/sqrtf((float)W*H)*1.2f; float zs=sc; Z=malloc(4L*W*H);Q=malloc(W*H);float*T=malloc(4L*W*H);
   #pragma omp parallel for
   for(int j=0;j<H;j++)for(int i=0;i<W;i++){int id;float t;Z[j*W+i]=field((i-W/2.f)*sc,(j-H/2.f)*sc,&id,&t);Q[j*W+i]=id;T[j*W+i]=t;}
@@ -34,12 +34,12 @@ int main(int n,char**a){ F=a[1];seed=atof(a[2]);rot=atof(a[3])*M_PI/180;W=atoi(a
     lit/=NS; for(int m=0;m<14;m++){ float an=2.39996f*m+6.2832f*jit,rd=.012f+.15f*(m+.5f)/14; int X=i+cosf(an)*rd/sc,Y=j+sinf(an)*rd/sc; if(X<0||Y<0||X>=W||Y>=H)continue; float dz=Z[Y*W+X]-Z[k]; ao+=cl(dz/rd,0,1);} ao=1-cl(ao/14*1.25f,0,.85f);
     int id=Q[k]; float t=T[k]; float X=(i-W/2.f)/W,Y=(j-H/2.f)/H; V alb;
     if(!strcmp(F,"silk")) { alb=mix(C[0],C[1],ss(.1f,.9f,t)); alb=mix(alb,C[2],.80f*ss(.05f,.75f,-N.x*.62f-N.y*.78f)); alb=mix(alb,C[3],.7f*ss(.15f,.8f,N.x*.8f+N.y*.35f)); } else if(!strcmp(F,"petal")||!strcmp(F,"sheet")) alb=id?mix(C[id],C[id%3+1],.55f*ss(0,1,t)):C[0]; else if(!strcmp(F,"halo")) alb=mix(C[id],C[id<3?id+1:3],.35f*(1-t)); else alb=id?mix(C[id],C[id%3+1],.25f*(1-t)):C[0];
-    float fall=1.18f-.62f*ss(-.1f,1.25f,(X+.5f)*.55f+(Y+.5f)*.75f); V sat=mm(alb,alb); V deep=mix(alb,mul(sat,1.35f),.55f); /* shade keeps its color, never grey */
+    float fall=1.18f-.62f*ss(-.1f,1.25f,(X+.5f)*.55f+(Y+.5f)*.75f); V sat=mm(alb,alb); V glow=vivid?mix(mix(C[0],C[1],.45f),alb,.30f):mk(1,1,1); V deep=mix(alb,mul(sat,1.35f),.55f); /* shade keeps its color, never grey */
     V col=mul(alb,key*lit*fall); col=add(col,mul(deep,fill*ao*(.65f+.35f*N.z)));
-    if(!strcmp(F,"petal")){ float e=expf(-t*.75f/.085f),e2=expf(-t*.75f/.006f); col=add(col,mul(mix(alb,mk(1,1,1),.40f),(id?.62f:0)*e*(.45f+lit))); col=add(col,mul(mk(1,1,1),(id?.45f:0)*e2)); }
-    if(!strcmp(F,"sheet")&&id) col=add(col,mul(mix(alb,mk(1,1,1),.55f),.50f*expf(-t*.46f/.018f)*(.3f+lit)));
-    if(!strcmp(F,"halo")&&id){ float e=expf(-t*.28f/.075f); col=add(col,mul(mix(C[id<3?id+1:3],mk(1,1,1),.25f),.95f*e)); }
-    V R=mk(2*N.z*N.x,2*N.z*N.y,2*N.z*N.z-1); float box=ss(.30f,.62f,-R.y*.8f-R.x*.45f)*(1-ss(.93f,1.0f,-R.y*.8f-R.x*.45f)); float strip=ss(.55f,.8f,R.x)*ss(-.6f,.1f,-R.y+.2f); if(!strcmp(F,"sheet")||!strcmp(F,"halo"))strip=0; float fr=.05f+.95f*powf(1-cl(N.z,0,1),4);
+    if(!strcmp(F,"petal")){ float e=expf(-t*.75f/.085f),e2=expf(-t*.75f/.006f); col=add(col,mul(mix(alb,glow,vivid?.75f:.40f),(id?.62f:0)*e*(.45f+lit))); col=add(col,mul(glow,(id?.45f:0)*e2)); }
+    if(!strcmp(F,"sheet")&&id) col=add(col,mul(mix(alb,glow,vivid?.85f:.55f),(vivid?.80f:.50f)*expf(-t*.46f/.018f)*(.3f+lit)));
+    if(!strcmp(F,"halo")&&id){ float e=expf(-t*.28f/.075f); col=add(col,mul((vivid?glow:mix(C[id<3?id+1:3],mk(1,1,1),.25f)),.95f*e)); }
+    /*R*/V R=mk(2*N.z*N.x,2*N.z*N.y,2*N.z*N.z-1); float box=ss(.30f,.62f,-R.y*.8f-R.x*.45f)*(1-ss(.93f,1.0f,-R.y*.8f-R.x*.45f)); float strip=ss(.55f,.8f,R.x)*ss(-.6f,.1f,-R.y+.2f); if(!strcmp(F,"sheet")||!strcmp(F,"halo"))strip=0; float fr=.05f+.95f*powf(1-cl(N.z,0,1),4);
     float vis=cl(lit*1.6f,0,1)*.8f+.2f; if(!strcmp(F,"silk")){ V Hf=nm(mk(-.40f,-.52f,1.25f)); float q=cl(dt(N,Hf),0,1); box=.9f*powf(q,26)+1.5f*powf(q,130); strip=.6f*powf(cl(dt(N,nm(mk(.62f,.1f,.9f))),0,1),20); } col=add(col,mul(mk(1,1,1),gloss*(box*(.30f+fr)*vis+strip*(.10f+.6f*fr)*ao)));
     O[k]=col; }
   FILE*f=fopen(a[6],"wb");fprintf(f,"P6\n%d %d\n255\n",W,H);unsigned char*o=malloc(3L*W*H);unsigned s=1234567;
