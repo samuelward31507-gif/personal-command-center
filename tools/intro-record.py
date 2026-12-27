@@ -1,5 +1,5 @@
 """Films the opening of a real site build, one exact frame at a time, for the window on /sites.
-   python3 tools/intro-record.py NAME URL SECONDS [--at 2026-12-28T23:30:00-05:00] [--hide CSS-SELECTOR]
+   python3 tools/intro-record.py NAME URL SECONDS [--at 2026-12-28T23:30:00-05:00] [--hide CSS-SELECTOR] [--only phone]
    Writes site/media/sites/intro/NAME-(desktop|phone).mp4 and the last frame beside it as .webp. The page's clock is stepped by hand, so nothing is dropped or guessed."""
 import subprocess, sys, tempfile, os
 from pathlib import Path
@@ -17,7 +17,7 @@ CLOCK = """(at) => { let now = 0, id = 0; const base = at ? Date.parse(at) : Dat
 name, url, secs = sys.argv[1], sys.argv[2], float(sys.argv[3]); hide = sys.argv[sys.argv.index('--hide') + 1] if '--hide' in sys.argv else None; at = sys.argv[sys.argv.index('--at') + 1] if '--at' in sys.argv else None
 with sync_playwright() as p:
     b = p.chromium.launch(args=['--force-color-profile=srgb'])
-    for kind, w, h, k in (('desktop', 1440, 864, 1.25), ('phone', 390, 844, 2)):
+    for kind, w, h, k in [x for x in (('desktop', 1440, 864, 1.25), ('phone', 390, 560, 2)) if '--only' not in sys.argv or x[0] == sys.argv[sys.argv.index('--only') + 1]]:
         c = b.new_context(viewport={'width': w, 'height': h}, device_scale_factor=k, is_mobile=kind == 'phone', has_touch=kind == 'phone')
         warm = c.new_page(); warm.goto(url); warm.wait_for_timeout(1500); warm.close()  # fonts and pictures are in the cache before the first frame
         g = c.new_page(); g.add_init_script(f'({CLOCK})({at!r})'.replace('(None)', '(null)')); g.goto(url, wait_until='load'); hide and g.add_style_tag(content=hide + '{display:none!important}'); g.evaluate('__hold()'); g.wait_for_timeout(700)

@@ -8,12 +8,19 @@ function newHead(n) { // the four parts are new pages: they borrow /everything's
   const p = PIL[n], t = M.strip(p.name).replace(/&amp;/g, '&') + ' | Cinder Revenue Company', d = p.why.replace(/&[a-z]+;/g, "'");
   return HEAD.everything.replace(/<title>[^<]*<\/title>/, `<title>${t.replace(/&/g, '&amp;')}</title>`).replace(/(<meta name="description" content=")[^"]*/, `$1${d}`).replace(/(property="og:title" content=")[^"]*/, `$1${t.replace(/&/g, '&amp;')}`).replace(/(property="og:description" content=")[^"]*/, `$1${d}`).replace(/\/everything/g, '/' + n).replace(/<script type="application\/ld\+json">[\s\S]*?<\/script>/, `<script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', '@graph': [{ '@type': 'WebPage', url: `${URL}/${n}`, name: t, publisher: { '@id': URL + '/#org' } }, { '@type': 'BreadcrumbList', itemListElement: [{ '@type': 'ListItem', position: 1, name: 'Home', item: URL + '/' }, { '@type': 'ListItem', position: 2, name: M.strip(p.name).replace(/&amp;/g, '&'), item: `${URL}/${n}` }] }] })}</script>`);
 }
+// one color set per page, one angle per picture: no two pictures on a page share a backdrop until all six angles are used
+const SET = { online: 'mail', marketing: 'calls', sales: 'docs', operations: 'chat', sites: 'silver' };
+function dress(n, main) {
+  const w = (main.match(/<main[^>]*class="[^"]*\bw-([a-z]+)/) || [])[1], set = SET[w] || 'home', own = n === 'index' || n === 'sites/index' || !!PIL[n]; let i = set === 'silver' ? 2 : own ? 0 : [...n].reduce((a, c) => a + c.charCodeAt(0), 0) % 6, k = 0;
+  return main.replace(/<figure class="wp([^"]*)"/g, (m, c) => { if (n === 'index' && c.includes('wp-h')) return m; const s = n === 'index' ? HOME.sets[k] : set, a = n === 'index' ? k + 1 : i % 6 + 1; k++; i++; return `<figure class="wp${c}" style="--b:url(/backdrops/petal-${s}-${a}.webp);--bm:url(/backdrops/petal-${s}-${a}-phone.webp)"`; });
+}
 function write(n, main, toc) {
+  main = dress(n, main);
   const url = n === 'index' ? '/' : '/' + n.replace(/\/index$/, ''), co = /v-(sheetp|quarter|eight|sum|log|both|quiet|plan|papers|clock|hours|ship|jobs|who|biz|pad|life|tick)\b/.test(main);
-  const css = ['black.css?v=34', 'visuals.css?v=38', ...(co ? ['company.css?v=38'] : []), 'craft.css?v=9', 'stone.css?v=4', 'cc.css?v=3'].map(f => `<link rel="stylesheet" href="/assets/${f}">`).join('');
+  const css = ['black.css?v=34', 'visuals.css?v=38', ...(co ? ['company.css?v=38'] : []), 'craft.css?v=9', 'stone.css?v=4', 'cc.css?v=4'].map(f => `<link rel="stylesheet" href="/assets/${f}">`).join('');
   const font = n === 'index' || n === 'sites/index' ? 'Newsreader-latin.woff2' : 'Geist-latin.woff2';
   const head = (HEAD[n] || newHead(n)).replace('</head>', `<meta name="theme-color" content="#000000"><link rel="preload" href="/assets/fonts/InterVariable-latin.woff2?v=3" as="font" type="font/woff2" crossorigin><link rel="preload" href="/assets/fonts/${font}" as="font" type="font/woff2" crossorigin>${css}</head>`);
-  fs.writeFileSync(`${SITE}/${n}.html`, `${head}<body>${S.shell(url === '/' ? '' : url, toc)}${main}${S.foot}${n === 'book' || n === 'sites/index' ? js('light', 'hz0312a') + '<script src="/book.js?v=o2" defer></script>' : ''}${js('black', 38)}${js('cinder-ask', 3)}${js('demo', 2)}${/data-video-slot/.test(main) ? js('media-stage', 9) : ''}${js('stone', 4)}${n === 'whats-new' ? js('updates', 1) : ''}<script src="/t.js" defer></script>${js('cinder-offer', 19)}</body></html>\n`);
+  fs.writeFileSync(`${SITE}/${n}.html`, `${head}<body>${S.shell(url === '/' ? '' : url, toc)}${main}${S.foot}${n === 'book' || n === 'sites/index' ? js('light', 'hz0312a') + '<script src="/book.js?v=o2" defer></script>' : ''}${js('black', 38)}${js('cinder-ask', 3)}${js('demo', 2)}${/data-video-slot/.test(main) ? js('media-stage', 9) : ''}${js('stone', 5)}${n === 'whats-new' ? js('updates', 1) : ''}<script src="/t.js" defer></script>${js('cinder-offer', 19)}</body></html>\n`);
 }
 function run() {
   write('index', HOME.main, null); for (const [n, p] of Object.entries(O)) write(n, n === 'whats-new' ? p.main.replace('<!--follow-->', HEAD._follow) : p.main, p.toc);

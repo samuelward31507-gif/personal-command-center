@@ -77,4 +77,6 @@ S.rueda = con('Rueda Tacos', 'RT', 'Concept, with a sample menu', step([['Find t
 /* a real homepage we designed, playing its own opening (filmed from the build by tools/intro-record.py). The picture is the last frame: what you see with motion off, or before the film is there */
 S.shot = (n, ini, f, a) => cc({ ws: site(n, ini), on: 'Preview', title: 'Homepage', live: 'Concept', cls: 'nr cw', body: `<div class="iv" data-intro="${f}"><picture><source media="(max-width:760px)" srcset="/media/sites/intro/${f}-phone.webp"><img src="/media/sites/intro/${f}-desktop.webp" width="1800" height="1080" alt="The ${n} homepage: ${a}"></picture></div>` });
 S.cal = x => cc({ ws: site('Cinder', 'C'), on: 'Bookings', title: 'Pick a time', live: 'Free, 15 minutes', cls: 'nr', body: x });
+/* phones get their own short version of each screen (phone.js) in the same window */
+const PH = require('./phone.js'); for (const k of Object.keys(PH)) { if (!S[k]) throw Error('a phone screen with no desktop screen: ' + k); S[k] = S[k].replace('<div class="cc', '<div class="cc hx').replace(/<\/div>$/, `<div class="cc-x x">${PH[k]}</div></div>`); }
 module.exports = S;

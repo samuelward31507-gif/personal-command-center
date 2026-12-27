@@ -4,7 +4,7 @@
   var bar = $(".h-tabs"), sc = $(".h-sc");
   if (bar) {
     var T = $$("[role=tab]", bar), P = $$(".hv"), C = $$(".wp-h .ti"), at = 0, small = matchMedia("(max-width:760px)").matches;
-    var paint = function () { C.forEach(function (c) { c.style.setProperty("--tw", "url(/backdrops/wave-" + c.dataset.w + (small ? "-phone" : "") + ".webp)"); }); };
+    var paint = function () { C.forEach(function (c) { c.style.setProperty("--tw", "url(/backdrops/petal-" + c.dataset.w + (small ? "-phone" : "") + ".webp)"); }); };
     if (C.length) (window.requestIdleCallback || setTimeout)(paint, { timeout: 1500 });
     var go = function (i, focus) {
       at = (i + T.length) % T.length; T.forEach(function (t, k) { t.setAttribute("aria-selected", k === at); t.tabIndex = k === at ? 0 : -1; });

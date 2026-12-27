@@ -1,9 +1,9 @@
 // The homepage: one headline, one window with six views, a note, five short sections, a summary, a comparison and the questions.
 const M = require('./kit.js'), { T, L, win, frame, row, note, strip3, cmp, faq, CAL, tick } = M, KEEP = require('./kept.json');
 const S = M.CC, V = [ // tab id, name, what it shows, screen, the color behind it
-  ['today', 'Today', 'One day at a heating and cooling company, handled', S.today, 'home-1'], ['website', 'Website', 'The custom website, and what changed on it this week', S.website, 'sites-2'],
-  ['calls', 'Missed Calls', 'A missed call turning into a booked estimate by text', S.calls, 'marketing-3'], ['follow', 'Follow-Up', 'Every open quote, with what happens next', S.follow, 'sales-1'],
-  ['reviews', 'Reviews &amp; AI', 'Reviews asked for and answered, and weekly search checks', S.reviews, 'online-2'], ['social', 'Social', 'Two weeks of posts, and a message answered in the owner&rsquo;s voice', S.social, 'online-3']];
+  ['today', 'Today', 'One day at a heating and cooling company, handled', S.today, 'home-1'], ['website', 'Website', 'The custom website, and what changed on it this week', S.website, 'tasks-2'],
+  ['calls', 'Missed Calls', 'A missed call turning into a booked estimate by text', S.calls, 'calls-3'], ['follow', 'Follow-Up', 'Every open quote, with what happens next', S.follow, 'docs-4'],
+  ['reviews', 'Reviews &amp; AI', 'Reviews asked for and answered, and weekly search checks', S.reviews, 'mail-5'], ['social', 'Social', 'Two weeks of posts, and a message answered in the owner&rsquo;s voice', S.social, 'chat-6']];
 const tabs = `<div class="h-tabs"><div class="h-sc" role="tablist" aria-label="What it does">${V.map((v, i) => `<button type="button" role="tab" id="t-${v[0]}" aria-controls="v-${v[0]}" aria-selected="${!i}"${i ? ' tabindex="-1"' : ''}>${v[1]}</button>`).join('')}</div><button type="button" class="nx" aria-label="Next view">${M.arrow}</button></div>`;
 const show = `<figure class="wp wp-h">${V.map((v, i) => `<i class="ti${i ? '' : ' on'}" data-w="${v[4]}"></i>`).join('')}${tabs}<div class="hvs">${V.map((v, i) => `<div class="hv${i ? '' : ' on'}" role="tabpanel" id="v-${v[0]}" aria-labelledby="t-${v[0]}" aria-label="${v[2]}"${i ? ' inert' : ''}>${v[3]}</div>`).join('')}</div></figure>`;
 const more = (u, t) => [u, t];
@@ -17,4 +17,4 @@ const main = `<main id="main" class="pgm m-home"><section class="m-h" id="top"><
   + strip3([['We build it', 'Around how your business already runs. Only what the consultation shows you need.'], ['We test it', 'Every piece is checked before a customer ever sees it.'], ['We look after it', 'When something changes, you text us and we change it.']])
   + cmp(['Doing it all yourself', 'With Cinder', [['A missed call', 'You call back after work. They&rsquo;ve booked someone.', 'A text goes out in seconds with times to pick from.'], ['A quiet quote', 'You meant to check in.', 'It&rsquo;s checked in on until you hear yes or no.'], ['A happy customer', 'They mean to leave a review.', 'They&rsquo;re asked two hours later, politely.'], ['A finished job', 'The invoice waits until Sunday.', 'The invoice goes out the same day.']]])
   + faq(KEEP.faq.index) + '</main>';
-module.exports = { main };
+module.exports = { main, sets: ['mail', 'calls', 'docs', 'chat', 'tasks'] }; // the rows wear the color of the page they lead to
