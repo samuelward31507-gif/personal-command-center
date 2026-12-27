@@ -25,7 +25,7 @@ html body .crm-app-shell .r2-back { display: none; }
   html body .crm-app-shell .r2-back { position: fixed; z-index: 20; left: calc(var(--r1) - 1px); top: 50%; width: 14px; height: 44px; min-height: 0; margin-top: -22px; padding: 0; display: grid; place-items: center; border: 1px solid var(--hl); border-left: 0; border-radius: 0 7px 7px 0; background: var(--s1); color: #a1a1aa; cursor: pointer; opacity: 0; transition: opacity .15s; } html body .crm-app-shell .r2-back:is(:hover, :focus-visible), .crm-app-shell:has(.r1:hover) .r2-back { opacity: 1; } .r2-back .pi { width: 10px; height: 10px; }
   .crm-app-shell .tst { left: calc(var(--side) + 20px) !important; }
   /* On the home page the search box sits in the middle of the page, not of the screen. */
-  .crm-app-shell:has(.hm) .bar-wrap:not(.is-pop) { left: calc(50% + var(--side) / 2); width: min(720px, calc(100vw - var(--side) - 48px)); } .crm-app-shell:has(.hm) .bar-wrap:not(.is-pop)::before { width: calc(100vw - var(--side)); } .bar-wrap:not(.is-pop) .bar:not(:has(.bar-nav)) .bar-q { border-left: 0; padding-left: 16px; }
+  .crm-app-shell:has(.hq) .bar-wrap:not(.is-pop) { left: calc(50% + var(--side) / 2); width: min(720px, calc(100vw - var(--side) - 48px)); } .crm-app-shell:has(.hq) .bar-wrap:not(.is-pop)::before { width: calc(100vw - var(--side)); } .bar-wrap:not(.is-pop) .bar:not(:has(.bar-nav)) .bar-q { border-left: 0; padding-left: 16px; }
 }
 /* Between a tablet and a laptop the wide one floats over the page, so the page keeps its width. */
 @media (min-width: 768px) and (max-width: 1099px) {

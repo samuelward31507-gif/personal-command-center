@@ -7,5 +7,5 @@ assert.deepEqual(openDeals(list), { count: 4, unpriced: 2, total: 1812 });
 assert.deepEqual(openDeals([]), { count: 0, unpriced: 0, total: 0 });
 assert.equal(openDeals([{ stage: "sent", price: 399.5 }, { stage: "approved", price: 0.1 }, { stage: "approved", price: 0.2 }]).total, 399.8);
 // Neither page may go back to adding it up by itself.
-for (const f of ["app/(agency)/crm/hq/page.tsx", "app/(agency)/crm/pipeline/website-board.tsx"]) assert.match(readFileSync(f, "utf8"), /openDeals\(/, f);
+for (const f of ["lib/home-db.ts", "app/(agency)/crm/pipeline/website-board.tsx"]) assert.match(readFileSync(f, "utf8"), /openDeals\(/, f);
 console.log("5 open deal checks passed");

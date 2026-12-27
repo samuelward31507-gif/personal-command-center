@@ -27,7 +27,7 @@ html body .crm-app-shell.crm-app-shell.crm-app-shell .is-win kbd { background: r
 /* ---------- type ---------- */
 html body .crm-app-shell.crm-app-shell :is(h1, .pdoc h2, .insp h2, .pcl-top h1, .hb-head h1, .ck-num b) { letter-spacing: -.02em !important; }
 html body .crm-app-shell .phd h1 { font: 600 15px/20px var(--mona) !important; }
-html body .crm-app-shell.crm-app-shell :is(.pdoc h3, .pnm h2, .pof h2, .pcs-b h3, .hm h2, .ck-more > h2, .ck-logged > b, .ck-warm > h2, .u-page h2.u-h2, .pg .pg-sec > h2.dx, .pg .pg-sec .u-h2-row h2) { font: 500 12px/16px var(--mona) !important; letter-spacing: 0 !important; color: #a1a1aa !important; }
+html body .crm-app-shell.crm-app-shell :is(.pdoc h3, .pnm h2, .pof h2, .pcs-b h3, .ck-more > h2, .ck-logged > b, .ck-warm > h2, .u-page h2.u-h2, .pg .pg-sec > h2.dx, .pg .pg-sec .u-h2-row h2) { font: 500 12px/16px var(--mona) !important; letter-spacing: 0 !important; color: #a1a1aa !important; }
 html body .crm-app-shell.crm-app-shell :is(.px-two .r2 h3, .pgh, .mv > h2, .insp h3), html body .crm-app-shell.crm-app-shell .is-head.is-head { font: 500 11px/16px var(--mona) !important; letter-spacing: .06em !important; text-transform: uppercase; color: #71717a !important; }
 /* Times, counts and the small print beside a row */
 html body .crm-app-shell.crm-app-shell :is(time, .pgh > span, .phd > h1 + span:not(.pill), .r2-i em:not(.is-need), .wb-col header > span, .insp-g span, .ck-warm h2 span) { color: var(--mut) !important; } .crm-app-shell time { font: 400 11.5px/16px var(--mono) !important; letter-spacing: 0 !important; } .crm-app-shell :is(.r2-i em, .pgh > span) { font: 400 11.5px/16px var(--mono) !important; } .px-two .r2-i em.is-need { color: #a1a1aa; font-weight: 400; }
@@ -51,8 +51,8 @@ html body .crm-app-shell.crm-app-shell :is(.insp-a .pbt:not(.is-p), .ck-acts but
 
 /* ---------- monograms: one size, one grey, everyone ---------- */
 html body .crm-app-shell.crm-app-shell .pth.pth.pth { display: flex !important; flex-direction: row; align-items: center; justify-content: center; box-sizing: border-box; width: 24px; height: 24px; border: 1px solid rgb(255 255 255 / .08); border-radius: 6px; background-color: rgb(255 255 255 / .06); background-size: cover; box-shadow: none; color: #d4d4d8; font: 500 11px/1 var(--mona); letter-spacing: -.01em; } .pth > i { font-style: normal; } html body .crm-app-shell.crm-app-shell .pth.pth.pth.is-ic { border-color: transparent; background: none; color: var(--ic); }
-/* These two are picture frames, not avatars. */
-html body .crm-app-shell.crm-app-shell .hm-nx .pth.pth.pth { width: 104px; height: 65px; border-radius: 8px; font-size: 15px; } html body .crm-app-shell.crm-app-shell .cb-item .pth.pth.pth[style] { width: 50px; height: 32px; }
+/* A picture frame, not an avatar. */
+html body .crm-app-shell.crm-app-shell .cb-item .pth.pth.pth[style] { width: 50px; height: 32px; }
 
 /* ---------- lists: rows float, no lines between them ---------- */
 html body .crm-app-shell.crm-app-shell :is(.prow:not(.is-head), .fw-row:not(.is-head), .mx .mx-row.mx-row.mx-row) { width: calc(100% - 12px); margin: 0 6px; padding-left: 10px; padding-right: 10px; border: 0 !important; border-radius: 8px; transition: background-color .1s; } html body .crm-app-shell.crm-app-shell .prow.is-head { width: calc(100% - 12px); margin: 0 6px; padding: 0 10px; border: 0 !important; }
