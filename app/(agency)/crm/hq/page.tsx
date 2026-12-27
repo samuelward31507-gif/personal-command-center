@@ -35,12 +35,14 @@ export default function HomePage() {
 
 function Strip({ d }: { d: Home }) {
   const net = d.cash - d.cost, keep = margin(d.cash, d.cost), m = mon(d.today), last = mon(d.points[d.points.findIndex(p => p.month === d.today.slice(0, 7)) - 1].month + "-01"), n = d.next, spent = d.cost > 0 ? `${cents(d.cost)} in AI costs` : "No AI costs yet";
-  const cards: { k: string; href: string; icon: string; label: string; n: string; say: React.ReactNode; dim?: boolean; tip?: string }[] = [
-    { k: "cash", href: "/crm/finance", icon: "money", label: "Cash collected", n: usd(d.cash), dim: !d.cash, tip: `Payments that cleared in ${m}, including any you logged by hand`, say: d.versus === "none" ? "No prior month" : d.versus === "later" ? `${usd(d.lastMonth)} in all of ${last}` : <><b>{d.pct! > 0 ? "+" : ""}{d.pct}%</b> vs same days in {last}</> },
-    { k: "mrr", href: "/crm/client-success?view=live", icon: "retry", label: "Active MRR", n: usd(d.monthly), dim: !d.monthly, say: d.paying ? many(d.paying, "paying client") : "No paying clients yet" },
-    { k: "next", href: "/crm/client-success", icon: "cal", label: "Anticipated", n: usd(n.total), dim: !n.total, tip: "Renewals due, plus the first month from clients who signed and haven't started", say: n.total ? [n.renewing && `${usd(n.renewing)} renewing`, n.starting && `${usd(n.starting)} starting`].filter(Boolean).join(", ") : "Nothing scheduled" },
-    { k: "net", href: "/crm/numbers/revenue", icon: "num", label: "Net P&L", n: usd(net), dim: Math.abs(net) < .005, tip: "Cash collected minus what automations and AI cost", say: keep === null ? spent : <><b>{keep}%</b> margin, {spent}</> }];
-  return <section className="mn-s" aria-label={`${m} so far`}>{cards.map(c => <Link key={c.k} href={c.href} title={c.tip}><span>{c.label}{c.k !== "mrr" && <em>{c.k === "next" ? "NEXT 30D" : "MTD"}</em>}<I n={c.icon} /></span><strong className={c.dim ? "is-0" : ""}>{c.n}</strong><small>{c.say}</small></Link>)}</section>;
+  const against = d.versus === "none" ? "No prior month" : d.versus === "later" ? `${usd(d.lastMonth)} in all of ${last}` : <><b>{d.pct! > 0 ? "+" : ""}{d.pct}%</b> vs same days in {last}</>;
+  // `more` is the part a phone leaves out.
+  const strip: { k: string; href: string; label: string; n: string; say: React.ReactNode; more?: string; dim?: boolean; tip?: string }[] = [
+    { k: "mrr", href: "/crm/client-success?view=live", label: "Active MRR", n: usd(d.monthly), dim: !d.monthly, say: d.paying ? many(d.paying, "paying client") : "No clients yet" },
+    { k: "next", href: "/crm/client-success", label: "Anticipated (30d)", n: usd(n.total), dim: !n.total, tip: "Renewals due, plus the first month from clients who signed and haven't started", say: !n.total ? "Nothing scheduled" : n.renewing ? `${usd(n.renewing)} renewing` : `${usd(n.starting)} starting`, more: n.renewing && n.starting ? `, ${usd(n.starting)} starting` : "" },
+    { k: "net", href: "/crm/numbers/revenue", label: "Net P&L", n: usd(net), dim: Math.abs(net) < .005, tip: "Cash collected minus what automations and AI cost", say: keep === null ? spent : `${keep}% margin`, more: keep === null ? "" : `, ${spent}` }];
+  return <section className="mn-h" aria-label={`${m} so far`}><Link href="/crm/finance" className="mn-big" title={`Payments that cleared in ${m}, including any you logged by hand`}><span>Cash collected in {m}</span><strong className={d.cash ? "" : "is-0"}>{usd(d.cash)}</strong><small>{against}</small></Link>
+    <div className="mn-s">{strip.map(c => <Link key={c.k} href={c.href} title={c.tip}><span>{c.label}</span><strong className={c.dim ? "is-0" : ""}>{c.n}</strong><small>{c.say}{c.more && <i>{c.more}</i>}</small></Link>)}</div></section>;
 }
 
 /** A no, a not now, a holiday notice or someone annoyed isn't a hot lead. They're still in the replies waiting on him. */

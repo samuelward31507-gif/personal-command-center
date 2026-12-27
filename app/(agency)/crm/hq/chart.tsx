@@ -1,6 +1,6 @@
 "use client";
 
-// Money by month: what came in, what was left after costs, and what's due next. All one scale, and white, grey and stone tell the lines apart along with their weight and dashes.
+// Money by month: what came in, what was left after costs, and what's due next. All one scale. Blue is cash, slate is what was kept, dashes are what's expected.
 import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
 import { inRange, ticks, type Point, type Range, type Weighted } from "@/lib/money";
 import { cents } from "../automations/kit";
@@ -14,13 +14,15 @@ export function MoneyChart({ points, pipe, stripe }: { points: Point[]; pipe: We
   useEffect(() => { const el = box.current; if (!el) return; const o = new ResizeObserver(([e]) => { setW(e.contentRect.width); setH(e.contentRect.height); }); o.observe(el); return () => o.disconnect(); }, []);
   const p = inRange(points, range), now = p.findIndex(x => x.cash !== null && x.due !== null), due = (x: Point) => (x.due === null ? null : x.due + (withPipe ? x.pipeline : 0)), values = p.flatMap(x => [x.cash ?? 0, due(x) ?? 0]), low = Math.min(0, ...p.map(x => x.net ?? 0)), top = Math.max(...values), none = top <= 0;
   // A few cents of cost with nothing in yet isn't worth an axis below zero.
-  const T = ticks(top, low < -Math.max(1, top * .02) ? low : 0), lo = T[0], hi = T[T.length - 1], small = w < 520, L = small ? 34 : 46, R = small ? 12 : 20, B = 24, t = 8, X = (i: number) => L + (p.length < 2 ? .5 : i / (p.length - 1)) * (w - L - R), Y = (v: number) => t + (1 - (Math.max(lo, v) - lo) / (hi - lo)) * (h - t - B);
+  const T = ticks(top, low < -Math.max(1, top * .02) ? low : 0), lo = T[0], hi = T[T.length - 1], small = w < 520, L = small ? 34 : 40, R = small ? 4 : 6, B = 24, t = 8, X = (i: number) => L + (p.length < 2 ? .5 : i / (p.length - 1)) * (w - L - R), Y = (v: number) => t + (1 - (Math.max(lo, v) - lo) / (hi - lo)) * (h - t - B);
+  // When costs are cents the two lines sit on top of each other, so net shows as a faint edge. Once there's a gap you could see, it's a line of its own.
+  const apart = p.some(m => m.cost !== null && m.cost / (hi - lo) > .008);
   const line = (f: (x: Point) => number | null) => p.map((x, i) => [i, f(x)] as const).filter((x): x is readonly [number, number] => x[1] !== null).map(([i, v], k) => `${k ? "L" : "M"}${X(i).toFixed(1)},${Y(v).toFixed(1)}`).join("");
   const near = (e: PointerEvent) => { const r = box.current!.getBoundingClientRect(), i = Math.round((e.clientX - r.left - L) / (w - L - R) * (p.length - 1)); setAt(Math.min(p.length - 1, Math.max(0, i))); }, keys = (e: KeyboardEvent) => { const d = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0; if (d) { e.preventDefault(); setAt(a => Math.min(p.length - 1, Math.max(0, (a ?? now) + d))); } else if (e.key === "Escape" && at !== null) { e.stopPropagation(); setAt(null); } };
   const i = at !== null && at < p.length ? at : null, x = i === null ? null : p[i], every = small && p.length > 9 ? 3 : small && p.length > 7 ? 2 : 1, D = x ? due(x) : null, pick = (r: Range) => { setRange(r); setAt(null); };
   const parts = x && x.due !== null ? [["Renewals", x.recurring], ["Signed, starting", x.starting], ["Weighted pipeline", withPipe ? x.pipeline : 0]].filter(y => y[1] as number > 0) as [string, number][] : [];
   return <section className="mn-g" aria-label="Money by month">
-    <header><h2>Monthly P&amp;L</h2><ul className="mn-k" aria-hidden="true"><li className="is-c"><i />Cash collected</li><li className="is-n"><i />Net P&amp;L</li><li className="is-d"><i />Anticipated</li></ul>
+    <header><h2 className="mn-sr">Monthly P&amp;L</h2><ul className="mn-k" aria-hidden="true"><li className="is-c"><i />Cash collected</li><li className="is-n"><i />Net P&amp;L</li><li className="is-d"><i />Anticipated</li></ul>
       <button type="button" className="mn-p" role="switch" aria-checked={withPipe} title="Open deals, each counted by how likely its stage is to close" onClick={() => setPipe(v => !v)}><i />Pipeline</button>
       <div className="pseg" role="group" aria-label="How far back">{RANGES.map(([k, l]) => <button key={k} type="button" aria-pressed={range === k} onClick={() => pick(k)}>{l}</button>)}</div></header>
     <div className="mn-c" ref={box} tabIndex={0} role="group" aria-label="Chart. Use the left and right arrows to read each month." onPointerMove={near} onPointerDown={near} onPointerLeave={() => setAt(null)} onKeyDown={keys} onBlur={() => setAt(null)}>
@@ -28,7 +30,8 @@ export function MoneyChart({ points, pipe, stripe }: { points: Point[]; pipe: We
         {T.filter(v => !none || v === 0).map(v => <g key={v}><line className={"mn-l" + (v === 0 ? " is-0" : "")} x1={L} x2={w - R} y1={Y(v)} y2={Y(v)} /><text x={L - 10} y={Y(v) + 3.5} textAnchor="end">{axis(v)}</text></g>)}
         {p.map((m, k) => (k - now) % every === 0 && <text key={m.month} className={k === now ? "is-now" : k > now ? "is-next" : ""} x={X(k)} y={h - 5} textAnchor={k === 0 ? "start" : k === p.length - 1 ? "end" : "middle"}>{name(m.month)}</text>)}
         {i !== null && <line className="mn-x" x1={X(i)} x2={X(i)} y1={t} y2={h - B} />}
-        <path className="mn-net" d={line(m => m.net)} /><path className="mn-cash" d={line(m => m.cash)} /><path className="mn-due" d={line(due)} />
+        <defs><linearGradient id="mn-wash" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#4c8dff" stopOpacity=".17" /><stop offset="1" stopColor="#4c8dff" stopOpacity="0" /></linearGradient></defs>{!none && <path className="mn-w" d={`${line(m => m.cash)}L${X(now).toFixed(1)},${Y(0).toFixed(1)}L${X(0).toFixed(1)},${Y(0).toFixed(1)}Z`} />}
+        <path className={"mn-net" + (apart ? " is-apart" : "")} d={line(m => m.net)} /><path className="mn-cash" d={line(m => m.cash)} /><path className="mn-due" d={line(due)} />
         {i === null ? <circle className="mn-o is-c" cx={X(now)} cy={Y(p[now].cash!)} r="4" /> : <>{D !== null && <circle className="mn-o is-d" cx={X(i)} cy={Y(D)} r="4" />}{x!.cash !== null && <circle className="mn-o is-c" cx={X(i)} cy={Y(x!.cash)} r="4" />}</>}
       </svg>}
       {none && w > 0 && <p className="mn-e">No payments yet{pipe.worth > 0 ? `. ${usd(pipe.worth)} in open deals` : ""}</p>}
