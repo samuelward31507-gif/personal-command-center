@@ -24,7 +24,7 @@ assert.match(doc, /Schedule A — Plan and Statement of Work/);
 assert.doesNotMatch(doc, /\$497/, "Book & Close includes reactivation: never charged");
 assert.match(fillAgreement({ tier: "tier1", date: "November 12, 2026", company: "X", setupFee: 997, monthlyFee: 697, addon: true }), /Reactivation campaign: \*\*\$497\*\* one time, due with the setup fee/);
 assert.doesNotMatch(doc, /first month's fee is 50% off/);
-assert.match(doc, /or at least \*\*3\*\* if Client receives 10 to 29 new leads a month/);
+assert.doesNotMatch(doc, /if Client receives 10 to 29 new leads a month|Booked-Appointment Guarantee/, "the booking guarantee was dropped Dec 5 2026");
 assert.match(doc, /Reactivation campaign \(included\)/);
 assert.match(doc, /CP 575 or 147C/);
 assert.doesNotMatch(doc, /why quotes didn't sign/);

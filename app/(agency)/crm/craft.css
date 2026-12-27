@@ -1,17 +1,19 @@
 /* The finish: one icon size, one type scale, one button, three greys. Loaded last, so it's the final word. Change it here, not in the sheets above.
-   Greys: #fafafa to read, #a1a1aa beside it, #52525b for times and counts. Icons are #71717a until they're the one you're on.
+   Greys: #fafafa to read, #a1a1aa beside it, #71717a for times, counts and icons. The icon for where you are is solid and #fafafa.
    Layers: #0a0a0b page, #111113 panels and cards, #161619 pointed at or raised. */
-html:has(.crm-app-shell, .crm-layout-loading) { --t1: #fafafa; --t2: #a1a1aa; --t3: #a1a1aa; --mut: #52525b; --ic: #71717a; --g1: #a1a1aa; --g2: #71717a; --b2: #111113; --b3: #161619; --ok: #34d399; --wait: #e8912d; --btn: 500 12.5px/1 var(--mona); }
+html:has(.crm-app-shell, .crm-layout-loading) { --t1: #fafafa; --t2: #a1a1aa; --t3: #a1a1aa; --mut: #71717a; --ic: #71717a; --g1: #a1a1aa; --g2: #71717a; --b2: #111113; --b3: #161619; --ok: #34d399; --wait: #e8912d; --btn: 500 12.5px/1 var(--mona); }
 html:has(.crm-app-shell) body { font-feature-settings: "tnum" 1; font-variant-numeric: tabular-nums; }
 
 /* ---------- icons ---------- */
-html body .crm-app-shell.crm-app-shell svg.lucide { width: 15px !important; height: 15px !important; min-width: 0; margin: 0; fill: none !important; stroke: currentColor !important; stroke-width: 1.5 !important; flex: none; display: block; }
-html body .crm-app-shell.crm-app-shell .r1 svg.lucide { width: 16px !important; height: 16px !important; }
-html body .crm-app-shell svg.lucide.is-l, html body .crm-app-shell svg.lucide.is-r { display: inline-block; vertical-align: -3px; } html body .crm-app-shell.crm-app-shell svg.lucide.is-l { margin-right: 5px; } html body .crm-app-shell.crm-app-shell svg.lucide.is-r { margin-left: 4px; }
+html body .crm-app-shell.crm-app-shell svg.ph { width: 15px !important; height: 15px !important; min-width: 0; margin: 0; fill: currentColor !important; stroke: none !important; flex: none; display: block; }
+html body .crm-app-shell.crm-app-shell .r1 svg.ph { width: 16px !important; height: 16px !important; }
+html body .crm-app-shell svg.ph.is-l, html body .crm-app-shell svg.ph.is-r { display: inline-block; vertical-align: -3px; } html body .crm-app-shell.crm-app-shell svg.ph.is-l { margin-right: 5px; } html body .crm-app-shell.crm-app-shell svg.ph.is-r { margin-left: 4px; }
 .pbt:not(.is-p) .pi, .pib, .ppr .pi, .insp-stop .pi, .prow .is-ic, .bar-nav .pi { color: var(--ic); } :is(.pbt, .pib):hover, .pbt:not(.is-p):hover .pi { color: var(--t1); } .insp-stop .pi { color: var(--red); } .pst + .pi { color: var(--ic); }
 /* Dots: grey while it's ours, amber while something waits, green once it's a yes. */
 .crm-app-shell .pst { display: inline-block; flex: none; width: 6px; height: 6px; margin: 0 2px; border-radius: 50%; background: #71717a; } .crm-app-shell .pst[data-stage="booked"], .crm-app-shell .pst[data-stage="lost"] { background: #52525b; } .crm-app-shell .pst[data-stage="in_progress"] { background: #a1a1aa; } .crm-app-shell .pst[data-stage="sent"] { background: var(--wait); } .crm-app-shell .pst:is([data-stage="approved"], [data-stage="paid"], [data-stage="live"]) { background: var(--ok); }
-.crm-app-shell .pdot, .crm-app-shell .r1-i u, .crm-app-shell .px-mbar u { width: 6px; height: 6px; background: var(--wait); } .crm-app-shell .pdot.is-ready, .crm-app-shell .r1-i u.is-live { background: var(--ok); } html body .mx .mx-row.mx-row > i.is-on, .crm-app-shell :is(.pdays u, .pdays-l u, .ptl-days u, .ptl-say q::before) { background: var(--ok); } html body .crm-app-shell .ptl-t > .is-reply { background: var(--ok); }
+.crm-app-shell .pdot { width: 6px; height: 6px; background: var(--wait); } .crm-app-shell .pdot.is-ready { background: var(--ok); } html body .mx .mx-row.mx-row > i.is-on, .crm-app-shell :is(.pdays u, .pdays-l u, .ptl-days u, .ptl-say q::before) { background: var(--ok); } html body .crm-app-shell .ptl-t > .is-reply { background: var(--ok); }
+/* The narrow sidebar: nothing floats on it. Counts live in the wide one. */
+html body .crm-app-shell.crm-app-shell .r1-i { border-radius: 7px; color: #71717a; } html body .crm-app-shell.crm-app-shell .r1-i:hover { color: #a1a1aa; background: rgb(255 255 255 / .04); } html body .crm-app-shell.crm-app-shell .r1-i.is-on { color: #fafafa; background: rgb(255 255 255 / .08); box-shadow: none; }
 /* Keycaps */
 html body .crm-app-shell.crm-app-shell.crm-app-shell kbd { display: inline-block; box-sizing: border-box; padding: 2px 6px !important; border: 1px solid rgb(255 255 255 / .08) !important; border-radius: 5px !important; background: rgb(255 255 255 / .04) !important; box-shadow: none; color: #a1a1aa !important; font: 400 11px/14px var(--mono) !important; letter-spacing: 0 !important; opacity: 1; }
 html body .crm-app-shell.crm-app-shell.crm-app-shell .is-win kbd { background: rgb(0 0 0 / .05) !important; border-color: rgb(0 0 0 / .12) !important; color: #52525b !important; } html body .crm-app-shell.crm-app-shell.crm-app-shell .r1-i kbd { padding: 2px 5px !important; letter-spacing: 1px !important; } html body .crm-app-shell .ck-num kbd { margin: 0 3px; }
@@ -22,7 +24,7 @@ html body .crm-app-shell .phd h1 { font: 600 15px/20px var(--mona) !important; }
 html body .crm-app-shell.crm-app-shell :is(.pgh, .mv > h2, .insp h3, .pdoc h3, .pnm h2, .pof h2, .pcs-b h3, .hm h2, .ck-more > h2, .ck-logged > b, .ck-warm > h2, .u-page h2.u-h2, .pg .pg-sec > h2.dx, .pg .pg-sec .u-h2-row h2) { font: 500 12px/16px var(--mona) !important; letter-spacing: 0 !important; color: #a1a1aa !important; }
 html body .crm-app-shell.crm-app-shell .px-two .r2 h3, html body .crm-app-shell.crm-app-shell .is-head.is-head { font: 500 11px/16px var(--mona) !important; letter-spacing: .06em !important; text-transform: uppercase; color: #71717a !important; }
 /* Times, counts and the small print beside a row */
-html body .crm-app-shell.crm-app-shell :is(time, .pgh > span, .phd > h1 + span, .r2-i em:not(.is-need), .wb-col header > span, .insp-g span, .ck-warm h2 span) { color: var(--mut) !important; } .crm-app-shell time { font: 400 11.5px/16px var(--mono) !important; letter-spacing: 0 !important; } .crm-app-shell :is(.r2-i em, .pgh > span) { font: 400 11.5px/16px var(--mono) !important; } .px-two .r2-i em.is-need { color: #fafafa; }
+html body .crm-app-shell.crm-app-shell :is(time, .pgh > span, .phd > h1 + span, .r2-i em:not(.is-need), .wb-col header > span, .insp-g span, .ck-warm h2 span) { color: var(--mut) !important; } .crm-app-shell time { font: 400 11.5px/16px var(--mono) !important; letter-spacing: 0 !important; } .crm-app-shell :is(.r2-i em, .pgh > span) { font: 400 11.5px/16px var(--mono) !important; } .px-two .r2-i em.is-need { color: #a1a1aa; font-weight: 400; }
 .r2-i { height: 28px; border-radius: 7px; } .r2 header a { font-size: 13px; }
 
 /* ---------- depth ---------- */
@@ -57,7 +59,7 @@ html body .crm-app-shell .ck .ck-find [role="group"] { margin-left: -10px; gap: 
 @media (min-width: 1100px) and (max-width: 1299px) { html:has(.crm-app-shell) { --insp: 400px; } }
 
 /* ---------- the drawer ---------- */
-.insp { container-type: inline-size; } .insp-a { flex-wrap: nowrap; } @container (max-width: 440px) { html body .crm-app-shell.crm-app-shell .insp-a .pbt:not(.is-p) svg.lucide { display: none; } html body .crm-app-shell.crm-app-shell .insp-a .pbt.pbt { padding: 0 8px !important; } .insp-a.insp-a { gap: 5px; } } @container (max-width: 380px) { html body .crm-app-shell.crm-app-shell .insp-a .pbt svg.lucide { display: none; } }
+.insp { container-type: inline-size; } .insp-a { flex-wrap: nowrap; } @container (max-width: 440px) { html body .crm-app-shell.crm-app-shell .insp-a .pbt:not(.is-p) svg.ph { display: none; } html body .crm-app-shell.crm-app-shell .insp-a .pbt.pbt { padding: 0 8px !important; } .insp-a.insp-a { gap: 5px; } } @container (max-width: 380px) { html body .crm-app-shell.crm-app-shell .insp-a .pbt svg.ph { display: none; } }
 html body .crm-app-shell .insp h2 { font-size: 18px !important; line-height: 24px !important; } .insp-g b { font-size: 15px; line-height: 22px; } .insp-t li::before { width: 6px; height: 6px; left: 1.5px; border: 0; background: #52525b; } .insp-t li.is-hot::before { background: var(--ok); } .insp-t span, .insp-w span, .insp-m span, .insp-f dt, .insp-p em { color: #71717a; }
 .insp-o summary::after { content: none; } .insp-o summary > .pi { color: var(--ic); transition: transform .16s var(--ease); } .insp-o [open] summary > .pi { transform: rotate(90deg); }
 

@@ -1,14 +1,14 @@
-// Every icon in Cinder. One set (Lucide), one size (15px, 16px in the narrow sidebar), one line weight (1.5). Never draw one by hand: add its Lucide name here.
-import { AppWindow, ArrowDownToLine, ArrowRight, ArrowUp, ArrowUpRight, Banknote, Bot, Building2, Calendar, ChartNoAxesColumn, Check, ChevronLeft, ChevronRight, CircleAlert, CircleDot, Clock, Copy, Ellipsis, Eye, Facebook, FileText, Globe, House, Instagram, Linkedin, List, Mail, MapPin, MessageSquare, Minus, Music2, Newspaper, PanelLeft, PanelLeftClose, Pencil, Phone, Play, Plus, RotateCcw, Search, Settings2, Share2, Sparkles, Square, SquareKanban, SquarePen, Star, Target, TriangleAlert, User, Users, Workflow, X, type LucideIcon } from "lucide-react";
+// Every icon in Cinder. One set (Phosphor), regular weight at 15px, 16px in the narrow sidebar. The place you're in is the only one drawn solid. Never draw one by hand: add its Phosphor name here.
+import { ArrowCounterClockwise, ArrowRight, ArrowUp, ArrowUpRight, Briefcase, Buildings, CalendarBlank, CaretLeft, CaretRight, ChartBar, ChatCircle, Check, Clock, Copy, CurrencyDollar, EnvelopeSimple, Eye, FacebookLogo, FileText, Flag, Globe, House, InstagramLogo, Layout, Lightning, LinkedinLogo, List, MagnifyingGlass, MapPin, Minus, NotePencil, PencilSimple, Phone, Play, Plus, ShareNetwork, SidebarSimple, SlidersHorizontal, Sparkle, Star, Stop, TiktokLogo, User, Users, Warning, X } from "@phosphor-icons/react/dist/ssr";
+import type { Icon } from "@phosphor-icons/react";
 
-const SET: Record<string, LucideIcon> = {
-  home: House, today: Target, chat: MessageSquare, deals: SquareKanban, phone: Phone, site: AppWindow, news: Newspaper, flow: Workflow, people: Users, num: ChartNoAxesColumn, bot: Bot, set: Settings2, panel: PanelLeft, fold: PanelLeftClose,
-  cal: Calendar, money: Banknote, find: Search, plus: Plus, minus: Minus, x: X, mail: Mail, doc: FileText, link: ArrowUpRight, clock: Clock, eye: Eye, pin: MapPin, next: ChevronRight, back: ChevronLeft, go: ArrowRight, up: ArrowUp, ok: Check, pen: Pencil, write: SquarePen,
-  warn: TriangleAlert, alert: CircleAlert, list: List, more: Ellipsis, share: Share2, copy: Copy, save: ArrowDownToLine, retry: RotateCcw, play: Play, stop: Square, star: Star, ai: Sparkles, globe: Globe, person: User, company: Building2, status: CircleDot,
-  instagram: Instagram, facebook: Facebook, linkedin: Linkedin, tiktok: Music2,
+const SET: Record<string, Icon> = {
+  home: House, today: House, chat: ChatCircle, deals: Briefcase, phone: Phone, site: Layout, news: EnvelopeSimple, flow: Lightning, clients: Buildings, people: Users, num: ChartBar, bot: Sparkle, set: SlidersHorizontal, fold: SidebarSimple,
+  cal: CalendarBlank, money: CurrencyDollar, find: MagnifyingGlass, plus: Plus, minus: Minus, x: X, mail: EnvelopeSimple, doc: FileText, link: ArrowUpRight, clock: Clock, eye: Eye, share: ShareNetwork, pin: MapPin, next: CaretRight, back: CaretLeft, go: ArrowRight, up: ArrowUp, ok: Check, pen: PencilSimple, write: NotePencil,
+  warn: Warning, list: List, copy: Copy, retry: ArrowCounterClockwise, play: Play, stop: Stop, star: Star, ai: Sparkle, globe: Globe, person: User, company: Buildings, status: Flag, instagram: InstagramLogo, facebook: FacebookLogo, linkedin: LinkedinLogo, tiktok: TiktokLogo,
 };
-/** An icon by name. `side` leaves room when it sits inside a line of text. */
-export function I({ n, side }: { n: string; side?: "l" | "r" }) {
+/** An icon by name. `side` leaves room when it sits inside a line of text. `on` is for the sidebar: 16px, and solid when it's where he is. */
+export function I({ n, side, on }: { n: string; side?: "l" | "r"; on?: boolean }) {
   const G = SET[n] ?? FileText;
-  return <G className={"pi" + (side ? ` is-${side}` : "")} size={15} strokeWidth={1.5} aria-hidden="true" focusable="false" />;
+  return <G className={"pi ph" + (side ? ` is-${side}` : "")} size={on === undefined ? 15 : 16} weight={on ? "fill" : "regular"} aria-hidden="true" focusable="false" />;
 }

@@ -59,12 +59,12 @@ export default function CinderSidebar({ pathname = "/" }: Props) {
   // eslint-disable-next-line react-hooks/set-state-in-effect -- a new page closes the menu
   useEffect(() => { setSide(false); setPeek(null); setFloat(false); }, [where]);
   useEffect(() => { if (!side && !float) return; const k = (e: KeyboardEvent) => { if (e.key === "Escape") { setSide(false); setFloat(false); } }; window.addEventListener("keydown", k); return () => window.removeEventListener("keydown", k); }, [side, float]);
-  const find = () => { setSide(false); window.dispatchEvent(new Event("cinder:command")); }, need = (counts.unread ?? 0) + (counts.approvals ?? 0) + (counts.hot ?? 0) > 0;
+  const find = () => { setSide(false); window.dispatchEvent(new Event("cinder:command")); };
 
   return <>
     <CommandBar pop={!home} />
     <Toasts />
-    <div className="px-mbar"><button type="button" aria-label="Menu" aria-expanded={side} aria-controls="px-side" onClick={() => setSide(true)}><i /><i />{need && <u />}</button></div>
+    <div className="px-mbar"><button type="button" aria-label="Menu" aria-expanded={side} aria-controls="px-side" onClick={() => setSide(true)}><i /><i /></button></div>
     {(side || float) && <button type="button" className={"px-veil" + (float ? " is-float" : "")} aria-label="Close menu" onClick={() => { setSide(false); setFloat(false); }} />}
     <aside className={"px-side px-two" + (side ? " is-open" : "") + (folded ? " is-shut" : "") + (float ? " is-float" : "")} id="px-side" aria-label="Menu">
       <nav className="r1" aria-label="Places">
@@ -72,10 +72,10 @@ export default function CinderSidebar({ pathname = "/" }: Props) {
         {PLACES.map(p => { const on = side && peek ? p.key === peek : !home && here === p, n = p.badge ? counts[p.badge] ?? 0 : 0;
           return <Link key={p.key} href={p.href} prefetch transitionTypes={["tab"]} className={"r1-i" + (on ? " is-on" : "")} aria-current={here === p && !home ? "page" : undefined} aria-label={n ? `${p.label}, ${n}` : p.label}
             // On a phone the first tap shows what's inside, so every view is two taps away without losing the page behind it.
-            onClick={e => { if (side && place !== p) { e.preventDefault(); setPeek(p.key); } }}><I n={p.icon} /><span>{p.label}</span>{n > 0 && <u className={p.badge === "hot" ? "is-live" : ""} />}</Link>; })}
+            onClick={e => { if (side && place !== p) { e.preventDefault(); setPeek(p.key); } }}><I n={p.icon} on={on} /><span>{p.label}</span></Link>; })}
         <span className="r1-end" />
         <button type="button" className="r1-i" aria-label="Search or ask, Command K" onClick={find}><kbd>⌘K</kbd><span>Search or ask</span></button>
-        <Link href="/crm/settings" className={"r1-i" + (pathname.startsWith("/crm/settings") ? " is-on" : "")} aria-label="Settings"><I n="set" /><span>Settings</span></Link>
+        <Link href="/crm/settings" className={"r1-i" + (pathname.startsWith("/crm/settings") ? " is-on" : "")} aria-label="Settings"><I n="set" on={pathname.startsWith("/crm/settings")} /><span>Settings</span></Link>
       </nav>
       <div className="r2" aria-hidden={folded && !float && !side}>
         <header><Link href={place.href} transitionTypes={["tab"]}>{place.label}</Link><button type="button" aria-label="Fold this away, Command backslash" title="Fold away  ⌘\" onClick={() => window.dispatchEvent(new Event("cinder:rail"))}><I n={side ? "x" : "fold"} /></button></header>

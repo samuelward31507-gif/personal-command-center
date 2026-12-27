@@ -14,12 +14,12 @@ for (const doc of [t1, t2]) {
   ok(() => assert.ok(!doc.includes("{{"), "every merge field is filled"));
   ok(() => assert.ok(!/<!--|\|---\||^---$/m.test(doc), "no notes block, tables or rules the signing page can't render"));
   ok(() => assert.match(doc, /Samuel Ward, doing business as Cinder Revenue Company/));
-  ok(() => assert.match(doc, /21 business days/));
+  ok(() => assert.match(doc, /live by the target date in Schedule A/)); ok(() => assert.doesNotMatch(doc, /21 business days|full refund of the setup fee/, "the go-live refund was dropped Dec 5 2026"));
   ok(() => assert.match(doc, /There is no minimum term/));
   ok(() => assert.doesNotMatch(doc, /minimum term starting|monthly fees for the rest of the minimum term/, "no contract, matching the website"));
   ok(() => assert.match(doc, /starts on the billing date or event stated in Schedule A/, "monthly billing follows the agreed schedule"));
   ok(() => assert.doesNotMatch(doc, /60-second reply guarantee|starts on the day the first Booked Appointment/));
-  ok(() => assert.match(doc, /5 Booked Appointments/));
+  ok(() => assert.match(doc, /does \*\*not\*\* guarantee any specific number of leads, appointments, jobs or revenue/)); ok(() => assert.doesNotMatch(doc, /Booked Appointments|Booked-Appointment Guarantee/, "the booking guarantee was dropped Dec 5 2026"));
   ok(() => assert.match(doc, /\$30 per additional 1,000 texts/));
   ok(() => assert.match(doc, /Electronic signatures count as originals/));
   ok(() => assert.match(doc, /Mike Torres, Owner/));
