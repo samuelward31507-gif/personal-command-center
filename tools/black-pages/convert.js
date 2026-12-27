@@ -129,18 +129,13 @@ function build(files, inline, dom, words, name) {
 }
 
 /* ---------- pages ---------- */
-const home = fs.readFileSync(SITE + '/index.html', 'utf8');
-const SHELL = home.slice(home.indexOf('<a class="skip"'), home.indexOf('<main')), FOOT = home.slice(home.indexOf('<footer class="fo"'), home.indexOf('</footer>') + 9);
-function shell(url) {
-  let s = SHELL.replace(' aria-current="page"', '').replace(' rel="home"', '');
-  const at = url.replace(/#.*/, ''); let i = s.indexOf(`<a href="${at}">`), full = false; if (i < 0) { i = s.indexOf(`<a class="t" href="${at}">`); full = true; }
-  if (i > 0) {
-    s = s.slice(0, i) + (full ? `<a class="t" aria-current="page" href="${at}">` : `<a aria-current="page" href="${at}">`) + s.slice(i + (full ? `<a class="t" href="${at}">` : `<a href="${at}">`).length);
-    const g = s.lastIndexOf('<div class="gp', i), e = s.indexOf('</ul></div>', g); // open the group this page lives in
-    if (g > 0 && e > i) { const id = s.slice(g).match(/id="(gr\d)"/)[1]; s = s.replace(`aria-expanded="false" aria-controls="${id}"`, `aria-expanded="true" aria-controls="${id}"`); }
-    if (at === '/sites') s = s.replace('aria-expanded="false" aria-controls="gr9"', 'aria-expanded="true" aria-controls="gr9"');
-  }
-  return s;
+const MAC = require('../macro/shell.js'), BUILT = require('../macro/build.js').names; // the shell, and the pages tools/macro makes
+const FOOT = MAC.foot;
+// "On this page" is read from the page's own headlines
+function toc(main) {
+  const l = []; let n = 0;
+  main = main.replace(/<h2\b([^>]*)>([\s\S]*?)<\/h2>/g, (m, a, x) => { const t = x.replace(/<span[\s\S]*$/, '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim().replace(/[.:]$/, ''); if (!t || /vh0|sr-only/.test(a)) return m; const id = (a.match(/\bid="([^"]+)"/) || [])[1] || 'part-' + ++n; if (l.length < 12) l.push([id, t.length > 44 ? t.slice(0, 40).replace(/\s\S*$/, '') + '&hellip;' : t]); return /\bid="/.test(a) ? m : `<h2${a} id="${id}">${x}</h2>`; });
+  return [main, l];
 }
 const SVGA = /\s(fill|stroke|stop-color)="(#[0-9a-fA-F]{3,8}|rgba?\([^)]*\)|white|black|var\([^)]*\))"/g;
 function inlineColors(h) {
@@ -160,7 +155,7 @@ function page(f) {
   const inline = [...h.matchAll(/<style[^>]*>([\s\S]*?)<\/style>/g)].map(m => m[1]);
   let main = h.slice(h.indexOf('<main'), h.indexOf('</main>') + 7).replace(/<style[^>]*>[\s\S]*?<\/style>/g, '');
   const tail = h.slice(h.indexOf('</footer>') + 9).replace(/<a id="stickybook"[\s\S]*?<\/a>/, '').replace(/<\/body>[\s\S]*/, '');
-  let scripts = [...tail.matchAll(/<script[\s\S]*?<\/script>/g)].map(m => m[0]).filter(s => !/cinder-chat|cinder-offer|\/t\.js/.test(s));
+  let scripts = [...tail.matchAll(/<script[\s\S]*?<\/script>/g)].map(m => m[0]).filter(s => !/autoplay\.js|cinder-chat|cinder-offer|\/t\.js/.test(s));
   if (!sites && PATCH.fresh(name)) scripts = [];
   VARS = new Set(); const ctx = { url, name, sites, f };
   main = PATCH.before(main, ctx); 
@@ -170,12 +165,14 @@ function page(f) {
   main = main.split(/(<script[\s\S]*?<\/script>)/).map(p => p.startsWith('<script') ? PATCH.script(p, recolor) : inlineColors(p)).join('');
   main = PATCH.after(main, ctx).replace('<main id="main"', `<main id="main" class="sb${sites ? ' st' : ''} p-${name}"`);
   let head = h.slice(0, h.indexOf('<body')).replace(/<style[^>]*>[\s\S]*?<\/style>/g, '').replace(/<link[^>]*(fonts\.googleapis|fonts\.gstatic|rel="stylesheet"|as="font"|as="style")[^>]*>\s*/g, '').replace(/<noscript>\s*<\/noscript>/g, '').replace(/<meta name="(theme-color|color-scheme)"[^>]*>/g, '');
-  head = head.replace('</head>', `<meta name="theme-color" content="#000000"><link rel="preload" href="/assets/fonts/InterVariable-latin.woff2?v=3" as="font" type="font/woff2" crossorigin><link rel="preload" href="/assets/fonts/Newsreader-latin.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/assets/black.css?v=33"><link rel="stylesheet" href="/assets/p/${name}.css${V}"><link rel="stylesheet" href="/assets/sub.css${V}">${/class="fx /.test(main) ? `<link rel="stylesheet" href="/assets/build.css${V}">` : ""}${/class="fx /.test(main) ? `<link rel="stylesheet" href="/assets/pages.css${V}"><link rel="stylesheet" href="/assets/heroes.css${V}"><link rel="stylesheet" href="/assets/surfaces.css${V}"><link rel="stylesheet" href="/assets/diagrams.css${V}">` : ""}${/class="vz /.test(main) ? `<link rel="stylesheet" href="/assets/visuals.css${V}">` : ""}${/class="(fx[^"]* cx|xqa-one|aud-ex|[^"]* cx-s)/.test(main) ? `<link rel="stylesheet" href="/assets/company.css${V}">` : ""}<link rel="stylesheet" href="/assets/craft.css?v=9"></head>`);
+  head = head.replace('</head>', `<meta name="theme-color" content="#0a0a0b"><link rel="preload" href="/assets/fonts/InterVariable-latin.woff2?v=3" as="font" type="font/woff2" crossorigin><link rel="preload" href="/assets/fonts/Newsreader-latin.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/assets/black.css?v=34"><link rel="stylesheet" href="/assets/p/${name}.css${V}"><link rel="stylesheet" href="/assets/sub.css${V}">${/class="fx /.test(main) ? `<link rel="stylesheet" href="/assets/build.css${V}">` : ""}${/class="fx /.test(main) ? `<link rel="stylesheet" href="/assets/pages.css${V}"><link rel="stylesheet" href="/assets/heroes.css${V}"><link rel="stylesheet" href="/assets/surfaces.css${V}"><link rel="stylesheet" href="/assets/diagrams.css${V}">` : ""}${/class="vz /.test(main) ? `<link rel="stylesheet" href="/assets/visuals.css${V}">` : ""}${/class="(fx[^"]* cx|xqa-one|aud-ex|[^"]* cx-s)/.test(main) ? `<link rel="stylesheet" href="/assets/company.css${V}">` : ""}<link rel="stylesheet" href="/assets/craft.css?v=9"><link rel="stylesheet" href="/assets/stone.css?v=1"></head>`);
   head = head.replace(/<html([^>]*)>/, '<html lang="en">');
   head = PATCH.head(head, ctx).replace(/\/assets\/favicon\.svg/g, '/icon/favicon.svg?v=2').replace('/favicon.ico"', '/favicon.ico?v=2"').replace('/icon/apple-touch-icon.png"', '/icon/apple-touch-icon.png?v=2"').replace(/\/og\.jpg"/g, '/og.jpg?v=2"');
   main = PATCH.logo(main); scripts = scripts.map(PATCH.logo);
-  const out = `${head}<body>${shell(url)}${main}${FOOT}${scripts.map(s => PATCH.script(s, recolor)).join('')}<script src="/assets/black.js?v=36" defer></script><script src="/assets/cinder-ask.js?v=2" defer></script>${/data-video-slot/.test(main) ? '<script src="/assets/media-stage.js?v=7" defer></script>' : ''}${/class="fx /.test(main) ? `<script src="/assets/build.js${V}" defer></script>` : ""}<script src="/t.js" defer></script><script src="/assets/cinder-offer.js?v=17" defer></script></body></html>\n`;
+  if (name === 'sites-how-it-works') { const i = main.indexOf('sl-f'), a = main.lastIndexOf('<section', i), z = main.indexOf('</section>', i) + 10; if (i > 0) main = main.slice(0, a) + main.slice(z); }
+  const [main2, l] = toc(main); main = main2; const out = `${head}<body class="old">${MAC.shell(url, l)}${main}${FOOT}${scripts.map(s => PATCH.script(s, recolor)).join('')}<script src="/assets/black.js?v=37" defer></script><script src="/assets/cinder-ask.js?v=3" defer></script>${/data-video-slot/.test(main) ? '<script src="/assets/media-stage.js?v=8" defer></script>' : ''}${/class="fx /.test(main) ? `<script src="/assets/build.js${V}" defer></script>` : ""}<script src="/t.js" defer></script><script src="/assets/cinder-offer.js?v=18" defer></script></body></html>\n`;
   fs.writeFileSync(`${SITE}/${f}`, PATCH.say(out)); return [name, size, out.length];
 }
-const list = execSync(`git -C ${ROOT} ls-tree -r --name-only ${REF} site`).toString().split('\n').map(x => x.slice(5)).filter(x => /^(sites\/)?[a-z0-9-]+\.html$/.test(x) && !/^(index|patterns)\.html$/.test(x));
+require('../macro/build.js').run();
+const list = execSync(`git -C ${ROOT} ls-tree -r --name-only ${REF} site`).toString().split('\n').map(x => x.slice(5)).filter(x => /^(sites\/)?[a-z0-9-]+\.html$/.test(x) && !/^(index|patterns)\.html$/.test(x) && !BUILT.includes(x.replace(/\.html$/, '')));
 const only = process.argv.slice(2); let tot = 0; for (const f of list) { if (only.length && !only.includes(f)) continue; const r = page(f); tot += r[1]; if (only.length) console.log(r.join(' ')); } console.log(list.length, 'pages, css', (tot / 1024 | 0) + ' KB in all');

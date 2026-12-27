@@ -1,7 +1,7 @@
 // The company and resource pages: a drawing of their own where there was an empty panel. Runs in pages.js after(), on the finished section markup.
 // swap(class start, html) replaces a section, after(class start, html) adds one, drop(class start) removes one, stage(html) fills the hero's right-hand panel.
 const K = require('./flagships.js').KIT, { SAMPLE, ic, icon, top, head } = K, tick = ic.tick;
-const sn = `<p class="z-sn">${SAMPLE}</p>`, V = (k, x, c = '') => `<div class="vz v-${k}${c ? ' ' + c : ''}" data-vz="${k}">${x}</div>`, bar = (b, e) => `<p class="v-hd"><b>${b}</b><em>${e || SAMPLE}</em></p>`;
+const sn = `<p class="z-sn">${SAMPLE}</p>`, REG = require('./registry.js'), V = (k, x, c = '') => (REG[k] = `<div class="vz v-${k}${c ? ' ' + c : ''}" data-vz="${k}">${x}</div>`), bar = (b, e) => `<p class="v-hd"><b>${b}</b><em>${e || SAMPLE}</em></p>`;
 const S = (h, s, v) => `<section class="fx fx3 cx"><div class="w">${head(h, s)}${v}</div></section>`;
 const hero = (t, v, c = '') => `<section class="fx px cx-h ${c}"><div class="w cx-g">${t}${v}</div></section>`;
 const topc = (tag, h, p, cta = '') => `<div class="fx-t"><p class="eb"><b>${tag}</b></p><h1>${h}</h1><p>${p}</p>${cta === '-' ? '' : `<div class="cta">${cta || '<a class="btn b1" href="/book" data-cta>Book your free consultation</a><a class="btn b2" href="/free-audit">How the consultation works</a>'}</div>`}</div>`;
@@ -108,3 +108,5 @@ module.exports = (name, html) => {
   let n = 1; html = html.replace(/<p class="lx"[^>]*>\d+<\/p>/g, '').replace(/<section(?=[\s>])([^>]*)>/g, (x, a) => n++ === 1 ? x : `<section${a}><p class="lx" aria-hidden="true">${String(n - 1).padStart(2, '0')}</p>`);
   return html;
 };
+// The page system in tools/macro only wants the drawings: run every page against a stand-in that keeps nothing.
+module.exports.draw = () => { const no = () => {}, m = { swap: no, drop: no, after: no, edit: no, stage: no, answer: () => '' }; for (const f of Object.values(P)) f(m); };

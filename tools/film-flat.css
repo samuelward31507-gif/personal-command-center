@@ -1,0 +1,8 @@
+/* Laid over the screens while they are filmed: the page draws the window around the film, so the film itself is only what is inside it. No glass, no second title bar, no arrows. */
+.vs-d,.vs-p,.vs-c,.gls,[data-video-slot] .z-sn,[data-video-slot]>.z-sn,.cof-k,.tpb,.fb i,.fb em,.fu .hint,.fu-b button{display:none!important}
+html body main [data-video-slot],html body main .vs-h{background:#111113!important;box-shadow:none!important;border:0!important;border-radius:0!important}html body main .vs-h::before,html body main .vs-h::after,html body main [data-video-slot]::before,html body main [data-video-slot]::after{display:none!important}
+html body main [data-video-slot] .fw{border:0!important;box-shadow:none!important;border-radius:0!important;background:none!important}
+html body main .hE-f>div{background:none!important}html body main .hE-f>div:first-child{border-right:1px solid rgb(255 255 255/.09)!important}
+html body main [data-video-slot] .rl li::after,html body main [data-video-slot] .rl li::before,html body main [data-video-slot] .rl::after,html body main [data-video-slot] .rl::before,html body main .wbk :is(p,div,li,article)::after{display:none!important}
+.y-ig>svg{visibility:hidden!important}html body main .y-ig *::before,html body main .y-ig *::after{display:none!important}
+html body main .f-fu.f-fu .fu .rl li:not(:last-child)::after,html body main .f-fu.f-fu .fu .rl li::before,html body main .f-fu.f-fu .fu .rl .now button::before,html body main .f-fu.f-fu .fu .rl .now button::after,html body main .stg.wbk .wb-c>div+div::before,html body main .stg.wbk .wb-c>div+div::after{display:none!important}

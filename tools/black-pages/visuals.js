@@ -5,7 +5,7 @@ const { SAMPLE, ic, icon, top, head, slot } = K;
 const sn = `<p class="z-sn">${SAMPLE}</p>`, st = (n = 5) => `<span class="v-st" role="img" aria-label="${n} of 5 stars">${'<i>&#9733;</i>'.repeat(n)}${'<u>&#9733;</u>'.repeat(5 - n)}</span>`;
 const av = (t, c = '') => `<i class="v-av${c ? ' ' + c : ''}" aria-hidden="true">${t}</i>`, pl = (t, c = '') => `<em class="v-pl${c ? ' ' + c : ''}">${t}</em>`, tick = ic.tick, tm = t => `<time>${t}</time>`;
 const me = (t, on) => `<p class="ms z-me"${on ? ` data-on="${on}"` : ''}>${t}</p>`, them = (t, on) => `<p class="ms"${on ? ` data-on="${on}"` : ''}>${t}</p>`;
-const V = (k, x, c = '') => `<div class="vz v-${k}${c ? ' ' + c : ''}" data-vz="${k}">${x}</div>`;
+const REG = require('./registry.js'), V = (k, x, c = '') => (REG[k] = `<div class="vz v-${k}${c ? ' ' + c : ''}" data-vz="${k}">${x}</div>`);
 const bar = (b, e) => `<p class="v-hd"><b>${b}</b><em>${e || SAMPLE}</em></p>`;
 const S = (h, s, v) => `<div class="w">${head(h, s)}${v}</div>`;
 const put = (p, k, h, s, v) => { if (!PG[p]) throw Error('visuals: ' + p); PG[p][k] = S(h, s, v); };

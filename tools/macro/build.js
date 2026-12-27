@@ -1,0 +1,24 @@
+// Writes the homepage, the four parts, the 32 build pages and the company pages:  node tools/macro/build.js
+// Titles and descriptions come from heads.json (kept from the last design). Everything else: home.js, build-pages.js, pages.js, kit.js, shell.js.
+const fs = require('fs'), path = require('path'), M = require('./kit.js'), S = require('./shell.js'), { O, PIL, NAME } = require('./pages.js'), HEAD = require('./heads.json'), HOME = require('./home.js');
+const SITE = M.ROOT + '/site', V = '?v=1'; delete O.audit; O['sites/index'] = require('./sites.js');
+const names = ['index', ...Object.keys(O)], URL = 'https://www.cinderrevenue.com';
+const js = (f, v) => `<script src="/assets/${f}.js?v=${v}" defer></script>`;
+function newHead(n) { // the four parts are new pages: they borrow /everything's head
+  const p = PIL[n], t = M.strip(p.name).replace(/&amp;/g, '&') + ' | Cinder Revenue Company', d = p.why.replace(/&[a-z]+;/g, "'");
+  return HEAD.everything.replace(/<title>[^<]*<\/title>/, `<title>${t.replace(/&/g, '&amp;')}</title>`).replace(/(<meta name="description" content=")[^"]*/, `$1${d}`).replace(/(property="og:title" content=")[^"]*/, `$1${t.replace(/&/g, '&amp;')}`).replace(/(property="og:description" content=")[^"]*/, `$1${d}`).replace(/\/everything/g, '/' + n).replace(/<script type="application\/ld\+json">[\s\S]*?<\/script>/, `<script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', '@graph': [{ '@type': 'WebPage', url: `${URL}/${n}`, name: t, publisher: { '@id': URL + '/#org' } }, { '@type': 'BreadcrumbList', itemListElement: [{ '@type': 'ListItem', position: 1, name: 'Home', item: URL + '/' }, { '@type': 'ListItem', position: 2, name: M.strip(p.name).replace(/&amp;/g, '&'), item: `${URL}/${n}` }] }] })}</script>`);
+}
+function write(n, main, toc) {
+  const url = n === 'index' ? '/' : '/' + n.replace(/\/index$/, ''), co = /v-(sheetp|quarter|eight|sum|log|both|quiet|plan|papers|clock|hours|ship|jobs|who|biz|pad|life|tick)\b/.test(main);
+  const css = ['black.css?v=34', 'visuals.css?v=38', ...(co ? ['company.css?v=38'] : []), 'craft.css?v=9', 'stone.css' + V].map(f => `<link rel="stylesheet" href="/assets/${f}">`).join('');
+  const font = n === 'index' ? 'Newsreader-latin.woff2' : 'Geist-latin.woff2';
+  const head = (HEAD[n] || newHead(n)).replace('</head>', `<meta name="theme-color" content="#0a0a0b"><link rel="preload" href="/assets/fonts/InterVariable-latin.woff2?v=3" as="font" type="font/woff2" crossorigin><link rel="preload" href="/assets/fonts/${font}" as="font" type="font/woff2" crossorigin>${css}</head>`);
+  fs.writeFileSync(`${SITE}/${n}.html`, `${head}<body>${S.shell(url === '/' ? '' : url, toc)}${main}${S.foot}${n === 'book' || n === 'sites/index' ? js('light', 'hz0312a') + '<script src="/book.js?v=o2" defer></script>' : ''}${js('black', 37)}${js('cinder-ask', 3)}${/data-video-slot/.test(main) ? js('media-stage', 8) : ''}${js('stone', 1)}${n === 'whats-new' ? js('updates', 1) : ''}<script src="/t.js" defer></script>${js('cinder-offer', 18)}</body></html>\n`);
+}
+function run() {
+  write('index', HOME.main, null); for (const [n, p] of Object.entries(O)) write(n, n === 'whats-new' ? p.main.replace('<!--follow-->', HEAD._follow) : p.main, p.toc);
+  // the Ask palette knows every page by name
+  const f = SITE + '/assets/cinder-ask.js', L = Object.entries(PIL).flatMap(([s, p]) => p.items.map(x => [x[0], x[1], p.name.replace('&amp;', '&')])).concat([['/everything', 'Everything we build', ''], ['/sites/work', 'Our work', 'Custom websites'], ['/sites/included', 'What you get', 'Custom websites'], ['/sites/pricing', 'Website prices', 'Custom websites'], ['/sites/how-it-works', 'How websites work', 'Custom websites']]);
+  fs.writeFileSync(f, fs.readFileSync(f, 'utf8').replace(/\/\*list\*\/.*\/\*end\*\//, `/*list*/${JSON.stringify(L)}/*end*/`)); console.log(names.length, 'pages from tools/macro');
+}
+module.exports = { names, run }; if (require.main === module) run();

@@ -1,77 +1,5 @@
 {
  "slots": {
-  "hero-tour": {
-   "page": "/",
-   "w": 2160,
-   "h": 1120,
-   "d": 15,
-   "sound": false,
-   "webm": false,
-   "poster": true,
-   "v": "tqocyo",
-   "mobile": {
-    "w": 716,
-    "h": 1300,
-    "d": 15,
-    "sound": false,
-    "webm": false,
-    "poster": true
-   }
-  },
-  "missed-call": {
-   "page": "/",
-   "w": 2240,
-   "h": 1120,
-   "d": 14,
-   "sound": false,
-   "webm": false,
-   "poster": true,
-   "v": "tqogxc",
-   "mobile": {
-    "w": 716,
-    "h": 1616,
-    "d": 14,
-    "sound": false,
-    "webm": false,
-    "poster": true
-   }
-  },
-  "job-board": {
-   "page": "/",
-   "w": 2240,
-   "h": 980,
-   "d": 11,
-   "sound": false,
-   "webm": false,
-   "poster": true,
-   "v": "tqogxc",
-   "mobile": {
-    "w": 716,
-    "h": 848,
-    "d": 11,
-    "sound": false,
-    "webm": false,
-    "poster": true
-   }
-  },
-  "what-we-build": {
-   "page": "/",
-   "w": 2240,
-   "h": 1254,
-   "d": 14,
-   "sound": false,
-   "webm": false,
-   "poster": true,
-   "v": "tqogxc",
-   "mobile": {
-    "w": 716,
-    "h": 1916,
-    "d": 14,
-    "sound": false,
-    "webm": false,
-    "poster": true
-   }
-  },
   "after-hours": {
    "page": "/after-hours",
    "w": 880,
@@ -92,35 +20,17 @@
   },
   "answering": {
    "page": "/answering",
-   "w": 2240,
-   "h": 970,
+   "w": 1832,
+   "h": 968,
    "d": 14,
    "sound": false,
    "webm": false,
    "poster": true,
-   "v": "tqogxc",
+   "v": "tqoi4v",
    "mobile": {
     "w": 732,
-    "h": 1264,
+    "h": 1262,
     "d": 12,
-    "sound": false,
-    "webm": false,
-    "poster": true
-   }
-  },
-  "answering-flow": {
-   "page": "/answering",
-   "w": 2240,
-   "h": 864,
-   "d": 14,
-   "sound": false,
-   "webm": false,
-   "poster": true,
-   "v": "tqogxc",
-   "mobile": {
-    "w": 700,
-    "h": 996,
-    "d": 14,
     "sound": false,
     "webm": false,
     "poster": true
@@ -144,24 +54,6 @@
     "poster": true
    }
   },
-  "booking-rules": {
-   "page": "/booking",
-   "w": 1232,
-   "h": 920,
-   "d": 9,
-   "sound": false,
-   "webm": false,
-   "poster": true,
-   "v": "tqogxc",
-   "mobile": {
-    "w": 700,
-    "h": 770,
-    "d": 9,
-    "sound": false,
-    "webm": false,
-    "poster": true
-   }
-  },
   "bookkeeping": {
    "page": "/bookkeeping",
    "w": 2408,
@@ -174,24 +66,6 @@
    "mobile": {
     "w": 780,
     "h": 1036,
-    "d": 10,
-    "sound": false,
-    "webm": false,
-    "poster": true
-   }
-  },
-  "bookkeeping-receipt": {
-   "page": "/bookkeeping",
-   "w": 1232,
-   "h": 920,
-   "d": 10,
-   "sound": false,
-   "webm": false,
-   "poster": true,
-   "v": "tqogxc",
-   "mobile": {
-    "w": 700,
-    "h": 1236,
     "d": 10,
     "sound": false,
     "webm": false,
@@ -270,24 +144,6 @@
     "poster": true
    }
   },
-  "custom-builds-week": {
-   "page": "/custom-builds",
-   "w": 2240,
-   "h": 492,
-   "d": 9,
-   "sound": false,
-   "webm": false,
-   "poster": true,
-   "v": "tqogxc",
-   "mobile": {
-    "w": 700,
-    "h": 720,
-    "d": 9,
-    "sound": false,
-    "webm": false,
-    "poster": true
-   }
-  },
   "dispatch": {
    "page": "/dispatch",
    "w": 2240,
@@ -324,24 +180,6 @@
     "poster": true
    }
   },
-  "everything-hero": {
-   "page": "/everything",
-   "w": 2240,
-   "h": 904,
-   "d": 14,
-   "sound": false,
-   "webm": false,
-   "poster": true,
-   "v": "tqogxc",
-   "mobile": {
-    "w": 732,
-    "h": 1732,
-    "d": 14,
-    "sound": false,
-    "webm": false,
-    "poster": true
-   }
-  },
   "field-notes": {
    "page": "/field-notes",
    "w": 2408,
@@ -373,24 +211,6 @@
     "w": 732,
     "h": 1108,
     "d": 11,
-    "sound": false,
-    "webm": false,
-    "poster": true
-   }
-  },
-  "quote-followup-thread": {
-   "page": "/follow-up",
-   "w": 1232,
-   "h": 920,
-   "d": 10,
-   "sound": false,
-   "webm": false,
-   "poster": true,
-   "v": "tqogxc",
-   "mobile": {
-    "w": 700,
-    "h": 812,
-    "d": 10,
     "sound": false,
     "webm": false,
     "poster": true
@@ -445,24 +265,6 @@
     "w": 732,
     "h": 1326,
     "d": 13,
-    "sound": false,
-    "webm": false,
-    "poster": true
-   }
-  },
-  "invoicing-paid": {
-   "page": "/invoicing",
-   "w": 2240,
-   "h": 570,
-   "d": 9,
-   "sound": false,
-   "webm": false,
-   "poster": true,
-   "v": "tqogxc",
-   "mobile": {
-    "w": 700,
-    "h": 682,
-    "d": 9,
     "sound": false,
     "webm": false,
     "poster": true
@@ -524,16 +326,16 @@
   },
   "local-search": {
    "page": "/local-search",
-   "w": 1296,
-   "h": 1106,
+   "w": 1050,
+   "h": 1104,
    "d": 12,
    "sound": false,
    "webm": false,
    "poster": true,
-   "v": "tqogxc",
+   "v": "tqoi1i",
    "mobile": {
     "w": 724,
-    "h": 1290,
+    "h": 1288,
     "d": 12,
     "sound": false,
     "webm": false,
@@ -648,24 +450,6 @@
     "poster": true
    }
   },
-  "reports-eye": {
-   "page": "/reports",
-   "w": 1232,
-   "h": 920,
-   "d": 14,
-   "sound": false,
-   "webm": false,
-   "poster": true,
-   "v": "tqogxc",
-   "mobile": {
-    "w": 700,
-    "h": 742,
-    "d": 13,
-    "sound": false,
-    "webm": false,
-    "poster": true
-   }
-  },
   "review-replies": {
    "page": "/review-replies",
    "w": 2408,
@@ -697,24 +481,6 @@
     "w": 724,
     "h": 1238,
     "d": 12,
-    "sound": false,
-    "webm": false,
-    "poster": true
-   }
-  },
-  "reviews-record": {
-   "page": "/reviews",
-   "w": 998,
-   "h": 560,
-   "d": 9,
-   "sound": false,
-   "webm": false,
-   "poster": true,
-   "v": "tqogxc",
-   "mobile": {
-    "w": 636,
-    "h": 560,
-    "d": 9,
     "sound": false,
     "webm": false,
     "poster": true
@@ -805,24 +571,6 @@
     "w": 732,
     "h": 1556,
     "d": 14,
-    "sound": false,
-    "webm": false,
-    "poster": true
-   }
-  },
-  "websites-phone": {
-   "page": "/websites",
-   "w": 1232,
-   "h": 940,
-   "d": 11,
-   "sound": false,
-   "webm": false,
-   "poster": true,
-   "v": "tqogxc",
-   "mobile": {
-    "w": 700,
-    "h": 980,
-    "d": 11,
     "sound": false,
     "webm": false,
     "poster": true

@@ -8,14 +8,14 @@ from pathlib import Path
 import cv2, numpy as np
 from playwright.sync_api import sync_playwright
 R = Path(__file__).resolve().parent.parent
-a = argparse.ArgumentParser(); a.add_argument('--at', default='http://localhost:8114'); a.add_argument('--only', default=''); a.add_argument('--out', default=str(R / 'site/assets/video')); a.add_argument('--draft', action='store_true'); a.add_argument('--master', action='store_true'); a.add_argument('slots', nargs='*'); a = a.parse_args()
+a = argparse.ArgumentParser(); a.add_argument('--at', default='http://localhost:8114'); a.add_argument('--only', default=''); a.add_argument('--out', default=str(R / 'site/assets/video')); a.add_argument('--wide', type=int, default=980); a.add_argument('--draft', action='store_true'); a.add_argument('--master', action='store_true'); a.add_argument('slots', nargs='*'); a = a.parse_args()
 S = json.load(open(R / 'site/assets/video/manifest.json'))['slots']; CLOCK = (R / 'tools/film-clock.js').read_text() + (R / 'tools/film-scripts.js').read_text(); OUT = Path(a.out); OUT.mkdir(parents=True, exist_ok=True)
 FPS, HOLD, END, LO, HI = 60, 1.0, 1.7, 9.0, 14.0
 SRC, DST = (1.3, 1) if a.draft else (2.6, 2)   # drawn at, and shown at
 REAL = ('hero-tour', 'sites-reel', 'websites-hero')  # these size themselves by the window, so they get a real one
 FIND = "const b=document.querySelector(`[data-video-slot=\"${s}\"]`),h=b.dataset.host&&b.querySelector(b.dataset.host)||b;"
 X264 = ['-c:v', 'libx264', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-color_range', 'tv']
-CSS = "[data-go]{visibility:hidden!important}.vs-d,.vs-p,.vs-c,#cs,[data-cinder-ask],.cof-k,.ofr,.of-t{display:none!important}*{caret-color:transparent!important}.cur{transition:transform .72s cubic-bezier(.62,.02,.2,1),opacity .2s!important}"
+CSS = "[data-go]{visibility:hidden!important}.vs-d,.vs-p,.vs-c,#cs,[data-cinder-ask],.cof-k,.ofr,.of-t{display:none!important}*{caret-color:transparent!important}.cur{transition:transform .72s cubic-bezier(.62,.02,.2,1),opacity .2s!important}" + (R / 'tools/film-flat.css').read_text().replace('.vs-d,.vs-p,.vs-c,', '')
 # what the screen is showing right now: the part its own script has just turned on
 FOCUS = """window.__focus=(b,h)=>{const H=h.getBoundingClientRect(),d=b.matches('[data-run]')?b:b.querySelector('[data-run]');let L=[],key='';
 const li=[...b.querySelectorAll('.tm>li.on')].pop(),pn=b.querySelector('.wb-p.on');
@@ -30,7 +30,7 @@ x0=Math.max(x0,H.left);y0=Math.max(y0,H.top);x1=Math.min(x1,H.right);y1=Math.min
 window.__rect=(e,h)=>{if(!e)return null;if(Array.isArray(e)&&typeof e[0]==='number')return e;const H=h.getBoundingClientRect(),q=[].concat(e).map(x=>x.getBoundingClientRect()),l=Math.min(...q.map(r=>r.left)),t=Math.min(...q.map(r=>r.top));return [l-H.left,t-H.top,Math.max(...q.map(r=>r.right))-l,Math.max(...q.map(r=>r.bottom))-t]};"""
 PZ = 1.14; TIGHT = {'quote-followup': 1.05, 'integrations': 1.06}  # phone frames whose lines run close to the edge
 LIMIT = 3.45e6, 1.75e6  # bytes on a computer, on a phone
-SLOW = ['-preset', 'slower', '-x264-params', 'aq-mode=3:aq-strength=1.3:psy-rd=1.2,0.1:deblock=-1,-1:keyint=240:rc-lookahead=60',  # favours dark hairlines and small type
+SLOW = ['-preset', 'medium', '-x264-params', 'aq-mode=3:aq-strength=1.3:psy-rd=1.2,0.1:deblock=-1,-1:keyint=240:rc-lookahead=60',  # favours dark hairlines and small type
         '-pix_fmt', 'yuv420p', '-profile:v', 'high']
 def squeeze(src, fin, secs, phone):  # as sharp as the size allows: constant quality when it fits, two passes at the exact size when it doesn't
     run = lambda *x: subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', str(src), '-an', *X264, *x], check=True)
@@ -61,7 +61,7 @@ def aim(r, zmax, W, H, phone):
     return W / 2 if phone and r[2] < W * .8 and zmax < 1.15 else cx * .86 + W / 2 * .14, cy * .86 + H / 2 * .14, z, r[2], r[3]
 def film(b, s, page, phone):
     global PZ; PZ = TIGHT.get(s, 1.14)
-    W, H = (390, 844) if phone else (1440, 900); t0 = time.time()
+    W, H = (390, 844) if phone else (a.wide, 900); t0 = time.time()
     c = b.new_context(viewport={'width': W, 'height': H if s in REAL and not phone else H + 700}, is_mobile=phone, has_touch=phone, device_scale_factor=2); g = c.new_page()
     g.add_init_script("localStorage.setItem('cinder.offer.signed','1')"); g.add_init_script(CLOCK); g.add_init_script(FOCUS)
     g.route('**/assets/video/manifest.json*', lambda r: r.fulfill(json={'slots': {}}))

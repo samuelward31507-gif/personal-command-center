@@ -1,8 +1,6 @@
 // What the machine cannot decide: the parts every page shares, and small per-page fixes.
 const fs = require('fs'), path = require('path');
-const HOME = fs.readFileSync(path.resolve(__dirname, '../../site/index.html'), 'utf8');
-const cut = (a, b) => { const i = HOME.indexOf(a); return HOME.slice(i, HOME.indexOf(b, i) + b.length); };
-const CLOSE = cut('<section class="ld s-cl"', '</section>').replace('class="bd"', 'class="sc-d"').replace('class="cl"', 'class="sc-b"');
+const CLOSE = fs.readFileSync(__dirname + '/close.html', 'utf8').replace('class="bd"', 'class="sc-d"').replace('class="cl"', 'class="sc-b"');
 const PIL = require('./pillars.js');
 const GROUP = {}; PIL.P.forEach(p => p.items.forEach(x => { GROUP[x[0]] = p.short; }));
 const MARK = /(<svg\b[^>]*?) viewBox="215\.26 155\.35 681\.30 681\.30"([^>]*)>[\s\S]*?<\/svg>/g;

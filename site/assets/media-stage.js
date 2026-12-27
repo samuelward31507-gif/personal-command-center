@@ -41,7 +41,7 @@
   function stage(box, film) {
     var host = box.dataset.host && box.querySelector(box.dataset.host) || box, name = box.dataset.videoSlot, label = box.dataset.videoLabel || "Example business, sample data", state = "idle", v = null, cut = film && (PHONE ? film.mobile : film);
     // a film made for a wide frame keeps its words readable: in a much narrower one, or a tile of another shape, the working screen plays instead
-    if (cut && cut.w && cut.h && host.clientWidth >= cut.w / 2 * .72 && (host === box || Math.abs(host.clientWidth * cut.h / host.clientHeight / cut.w - 1) < .08)) {
+    if (cut && cut.w && cut.h && (box.hasAttribute("data-film") || host.clientWidth >= cut.w / 2 * .72) && (host === box || Math.abs(host.clientWidth * cut.h / host.clientHeight / cut.w - 1) < .08)) {
       var base = DIR + name + (PHONE ? "-mobile" : ""), q = film.v ? "?v=" + film.v : "";
       v = document.createElement("video"); v.playsInline = true; v.setAttribute("playsinline", ""); v.muted = true; v.loop = true; v.preload = "none"; v.width = cut.w; v.height = cut.h; v.setAttribute("aria-label", label); v.tabIndex = -1;
       (cut.webm ? ["webm", "mp4"] : ["mp4"]).forEach(function (t) { var e = document.createElement("source"); e.src = base + "." + t + q; e.type = "video/" + t; v.appendChild(e); });

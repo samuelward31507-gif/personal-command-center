@@ -1,0 +1,1434 @@
+{
+ "faq": {
+  "_mock-crm": [
+   [
+    "",
+    "<a href=\"/everything\">Everything we build</a><p class=\"gm-h\">Front desk</p><a href=\"/answering\">Answering</a><a href=\"/phone-agent\">Phone agent</a><a href=\"/website-chat\">Website chat</a><a href=\"/social-messages\">Messages and DMs</a><a href=\"/lead-vetting\">Lead vetting</a><a href=\"/after-hours\">After hours</a><p class=\"gm-h\">Calendar</p><a href=\"/booking\">Booking</a><a href=\"/reminders\">Reminders</a><a href=\"/dispatch\">Scheduling and dispatch</a><a href=\"/job-updates\">Job updates</a><p class=\"gm-h\">Quotes</p><a href=\"/estimates\">Estimates</a><a href=\"/proposals\">Proposals</a><a href=\"/follow-up\">Follow-up</a><p class=\"gm-h\">Money</p><a href=\"/invoicing\">Invoices</a><a href=\"/bookkeeping\">Bookkeeping prep</a><p class=\"gm-h\">After the job</p><a href=\"/reviews\">Reviews</a><a href=\"/review-replies\">Review replies</a><a href=\"/win-backs\">Win-backs</a><a href=\"/maintenance-reminders\">Service reminders</a><a href=\"/referrals\">Referrals</a><a href=\"/campaigns\">Email and text campaigns</a><p class=\"gm-h\">Getting found</p><a href=\"/websites\">Websites</a><a href=\"/local-search\">Local search</a><a href=\"/job-photos\">Job photos to posts</a><p class=\"gm-h\">Team and office</p><a href=\"/hiring\">Hiring</a><a href=\"/team-assistant\">Team assistant</a><a href=\"/field-notes\">Field notes</a><a href=\"/reports\">Reports</a><a href=\"/call-review\">Call review</a><p class=\"gm-h\">Custom</p><a href=\"/custom-agents\">Custom agents</a><a href=\"/integrations\">Tool connections</a><a href=\"/custom-builds\">Custom builds</a><p class=\"gm-h\">Cinder</p><a href=\"/software\">Software</a><a href=\"/whats-new\">What’s new</a><a href=\"/trades\">Trades</a><a href=\"/free-audit\">The free consultation</a><a href=\"/story\">Our story</a><a href=\"/questions\">Questions</a><a href=\"/about\">About</a>"
+   ]
+  ],
+  "_mock-light": [
+   [
+    "",
+    "<a href=\"/everything\">Everything we build</a><p class=\"gm-h\">Front desk</p><a href=\"/answering\">Answering</a><a href=\"/phone-agent\">Phone agent</a><a href=\"/website-chat\">Website chat</a><a href=\"/social-messages\">Messages and DMs</a><a href=\"/lead-vetting\">Lead vetting</a><a href=\"/after-hours\">After hours</a><p class=\"gm-h\">Calendar</p><a href=\"/booking\">Booking</a><a href=\"/reminders\">Reminders</a><a href=\"/dispatch\">Scheduling and dispatch</a><a href=\"/job-updates\">Job updates</a><p class=\"gm-h\">Quotes</p><a href=\"/estimates\">Estimates</a><a href=\"/proposals\">Proposals</a><a href=\"/follow-up\">Follow-up</a><p class=\"gm-h\">Money</p><a href=\"/invoicing\">Invoices</a><a href=\"/bookkeeping\">Bookkeeping prep</a><p class=\"gm-h\">After the job</p><a href=\"/reviews\">Reviews</a><a href=\"/review-replies\">Review replies</a><a href=\"/win-backs\">Win-backs</a><a href=\"/maintenance-reminders\">Service reminders</a><a href=\"/referrals\">Referrals</a><a href=\"/campaigns\">Email and text campaigns</a><p class=\"gm-h\">Getting found</p><a href=\"/websites\">Websites</a><a href=\"/local-search\">Local search</a><a href=\"/job-photos\">Job photos to posts</a><p class=\"gm-h\">Team and office</p><a href=\"/hiring\">Hiring</a><a href=\"/team-assistant\">Team assistant</a><a href=\"/field-notes\">Field notes</a><a href=\"/reports\">Reports</a><a href=\"/call-review\">Call review</a><p class=\"gm-h\">Custom</p><a href=\"/custom-agents\">Custom agents</a><a href=\"/integrations\">Tool connections</a><a href=\"/custom-builds\">Custom builds</a><p class=\"gm-h\">Cinder</p><a href=\"/software\">Software</a><a href=\"/whats-new\">What’s new</a><a href=\"/trades\">Trades</a><a href=\"/free-audit\">The free consultation</a><a href=\"/story\">Our story</a><a href=\"/questions\">Questions</a><a href=\"/about\">About</a>"
+   ]
+  ],
+  "_mock-line": [
+   [
+    "",
+    "<a href=\"/everything\">Everything we build</a><p class=\"gm-h\">Front desk</p><a href=\"/answering\">Answering</a><a href=\"/phone-agent\">Phone agent</a><a href=\"/website-chat\">Website chat</a><a href=\"/social-messages\">Messages and DMs</a><a href=\"/lead-vetting\">Lead vetting</a><a href=\"/after-hours\">After hours</a><p class=\"gm-h\">Calendar</p><a href=\"/booking\">Booking</a><a href=\"/reminders\">Reminders</a><a href=\"/dispatch\">Scheduling and dispatch</a><a href=\"/job-updates\">Job updates</a><p class=\"gm-h\">Quotes</p><a href=\"/estimates\">Estimates</a><a href=\"/proposals\">Proposals</a><a href=\"/follow-up\">Follow-up</a><p class=\"gm-h\">Money</p><a href=\"/invoicing\">Invoices</a><a href=\"/bookkeeping\">Bookkeeping prep</a><p class=\"gm-h\">After the job</p><a href=\"/reviews\">Reviews</a><a href=\"/review-replies\">Review replies</a><a href=\"/win-backs\">Win-backs</a><a href=\"/maintenance-reminders\">Service reminders</a><a href=\"/referrals\">Referrals</a><a href=\"/campaigns\">Email and text campaigns</a><p class=\"gm-h\">Getting found</p><a href=\"/websites\">Websites</a><a href=\"/local-search\">Local search</a><a href=\"/job-photos\">Job photos to posts</a><p class=\"gm-h\">Team and office</p><a href=\"/hiring\">Hiring</a><a href=\"/team-assistant\">Team assistant</a><a href=\"/field-notes\">Field notes</a><a href=\"/reports\">Reports</a><a href=\"/call-review\">Call review</a><p class=\"gm-h\">Custom</p><a href=\"/custom-agents\">Custom agents</a><a href=\"/integrations\">Tool connections</a><a href=\"/custom-builds\">Custom builds</a><p class=\"gm-h\">Cinder</p><a href=\"/software\">Software</a><a href=\"/whats-new\">What’s new</a><a href=\"/trades\">Trades</a><a href=\"/free-audit\">The free consultation</a><a href=\"/story\">Our story</a><a href=\"/questions\">Questions</a><a href=\"/about\">About</a>"
+   ]
+  ],
+  "after-hours": [
+   [
+    "Does it call people back at night?",
+    "No. It replies by text, so nobody gets a phone call at 10 PM."
+   ],
+   [
+    "What counts as urgent?",
+    "Whatever you say. You list the words that should reach you."
+   ],
+   [
+    "Can I turn it off for a night?",
+    "Yes. Switch it off any time, or set the hours it covers."
+   ]
+  ],
+  "booking": [
+   [
+    "Does it use my calendar?",
+    "Yes. It reads the calendar you already use and books into it, so there is one calendar for you and the team."
+   ],
+   [
+    "Can I approve bookings first?",
+    "Yes. Hold every booking for your yes, or let it book on its own."
+   ],
+   [
+    "What if they never confirm?",
+    "It follows up once, then frees the slot for someone else if they still do not answer."
+   ],
+   [
+    "Can I pause it?",
+    "Any time, for a day or a week."
+   ]
+  ],
+  "bookkeeping": [
+   [
+    "Does it replace my bookkeeper?",
+    "No. It does the sorting so your bookkeeper starts from a clean file."
+   ],
+   [
+    "Does it work with my books software?",
+    "Usually. We connect it to what you already use during the build."
+   ],
+   [
+    "What if it cannot tell what a receipt is for?",
+    "It asks you once, by text, and remembers next time."
+   ],
+   [
+    "Do you see my money?",
+    "We see the receipts and bills it sorts. We never touch payments."
+   ]
+  ],
+  "call-review": [
+   [
+    "Is recording calls allowed?",
+    "Rules vary by state. We set it up to follow yours, including the notice callers hear."
+   ],
+   [
+    "Does someone listen to every call?",
+    "Every call is scored. You only listen to the ones that matter."
+   ],
+   [
+    "Who sees the calls?",
+    "Only the people you choose."
+   ],
+   [
+    "Will my team feel watched?",
+    "It&rsquo;s framed as coaching, and great calls are shared as much as bad ones."
+   ],
+   [
+    "Does it work on calls the phone agent takes?",
+    "Yes, those are reviewed too."
+   ],
+   [
+    "Is this part of a package?",
+    "No. Websites have set packages. Everything else is quoted for what you need."
+   ]
+  ],
+  "contact": [
+   [
+    "What does the consultation cost?",
+    "Nothing. It is free, and you keep the plan whether or not you work with us."
+   ],
+   [
+    "Who will I talk to?",
+    "Sam. He builds and watches every client&rsquo;s system himself, and takes on a few businesses at a time."
+   ],
+   [
+    "Do I have to buy anything?",
+    "No. Websites have set packages. Everything else is quoted for what you need. And only if you want it."
+   ],
+   [
+    "Do you work outside Colorado?",
+    "Yes. Cinder works with any business, any size, any niche, anywhere in the US."
+   ]
+  ],
+  "custom-agents": [
+   [
+    "What can an agent do?",
+    "Read, write, look things up, fill in forms and use the tools you connect. It works inside limits you set."
+   ],
+   [
+    "What will it not do?",
+    "Spend money or send anything you have marked for approval without asking."
+   ],
+   [
+    "Can I see what it did?",
+    "Yes. Every step is logged in your app."
+   ],
+   [
+    "How do I turn it off?",
+    "One switch."
+   ],
+   [
+    "Is this part of a package?",
+    "No. Websites have set packages. Everything else is quoted for what you need."
+   ]
+  ],
+  "custom-builds": [
+   [
+    "How do I know if it can be built?",
+    "Ask. If it cannot be done well, we will say so."
+   ],
+   [
+    "How long does it take?",
+    "It depends on the job. You get a timeline with the scope."
+   ],
+   [
+    "Where does it run?",
+    "In your app, with everything else."
+   ],
+   [
+    "Do you run ads?",
+    "No. Everything here works on leads and customers you already have."
+   ],
+   [
+    "Is this part of a package?",
+    "No. Websites have set packages. Everything else is quoted for what you need."
+   ]
+  ],
+  "data": [
+   [
+    "Who owns the leads my system handles?",
+    "Your business. We process them on your behalf, only to run your system."
+   ],
+   [
+    "Who can see my customers?",
+    "Your team, and us only as needed to build and run your system."
+   ],
+   [
+    "Do you sell data or use it for ads?",
+    "No. We do not sell personal information, and we never use your customers for our own marketing."
+   ],
+   [
+    "Which services see it?",
+    "The providers that run it: hosting, the database, scheduling, email and text delivery, and payment processing. Each gets only what it needs."
+   ],
+   [
+    "What happens to the chat on this site?",
+    "Messages are sent to the AI to write a reply and are not stored. We keep a scrambled form of your IP address and the time, only to limit how often it can be used."
+   ],
+   [
+    "Do you use advertising cookies?",
+    "No. Analytics use a random ID in your browser and a rough city. No cookies, no advertising networks."
+   ],
+   [
+    "Is it secure?",
+    "We use reputable providers, encrypted connections and access controls. No system is perfectly secure, but we take reasonable steps."
+   ],
+   [
+    "Where is the full policy?",
+    "Read the <a href=\"/privacy\">privacy policy</a>. Questions go to sam.cinderrevenue@gmail.com."
+   ]
+  ],
+  "follow-up": [
+   [
+    "Will it annoy my customers?",
+    "No. Three check-ins over ten days, then once a month, and it stops the moment they answer."
+   ],
+   [
+    "Does it sound like me?",
+    "Yes. It uses your words and your name."
+   ],
+   [
+    "Can I stop it for one customer?",
+    "Yes. Mark it won, lost or paused and the check-ins stop."
+   ],
+   [
+    "Does it work with my quoting software?",
+    "Usually. We connect it to what you already use during the build."
+   ]
+  ],
+  "index": [
+   [
+    "What does the consultation cost?",
+    "Nothing. It is free, and you keep the plan whether or not you work with us."
+   ],
+   [
+    "What happens on the consultation?",
+    "You bring rough numbers: leads a month, your average job, how many quotes you close. We walk your business from the first call to the review, including after hours, and show you where jobs are going."
+   ],
+   [
+    "Do I have to buy a package?",
+    "No. Websites have set packages. Everything else is quoted for what you need."
+   ],
+   [
+    "How is it priced?",
+    "Every fix is scoped after the consultation, only if you want it, and priced to your business&rsquo;s size."
+   ],
+   [
+    "Do you run ads?",
+    "No. Everything we build works on leads and customers you already have."
+   ],
+   [
+    "Who builds it?",
+    "Sam does. He builds and watches every client&rsquo;s system himself, and takes on a few businesses at a time."
+   ],
+   [
+    "Where do I see what it is doing?",
+    "In one app on your phone, whenever you want to look. Every reply, booking and follow-up is there."
+   ],
+   [
+    "Does it work with the tools I already use?",
+    "Yes. It connects to your calendar, your books and your lead sources."
+   ]
+  ],
+  "integrations": [
+   [
+    "Do I have to stop using what I have?",
+    "No. Cinder can run beside it or replace it. The consultation shows which makes sense for you."
+   ],
+   [
+    "Who connects everything?",
+    "We do, during setup. You approve each connection once."
+   ],
+   [
+    "Don&rsquo;t see a tool you use?",
+    "Ask on your consultation. If it can send an email or a form, it can almost always send leads in."
+   ],
+   [
+    "What if a tool changes or breaks?",
+    "We fix the connection. You don&rsquo;t need to do anything."
+   ],
+   [
+    "Do you hold my money?",
+    "No. Payments go through the pay link you already use."
+   ]
+  ],
+  "maintenance-reminders": [
+   [
+    "How does it know when something is due?",
+    "You tell us how often each kind of work needs doing. The date is set when the visit is finished."
+   ],
+   [
+    "Can I offer a service plan?",
+    "Yes, if you sell them. Renewals and visits then run on their own."
+   ],
+   [
+    "Will it remind people who already booked?",
+    "No. Once a visit is on the calendar, the reminders stop."
+   ],
+   [
+    "Does it work for past customers?",
+    "Yes. Past visits from your records get due dates during the build."
+   ]
+  ],
+  "patterns": [
+   [
+    "",
+    "<nav class=\"mm-p\" aria-label=\"Menu\"><a href=\"/everything\">What we build</a><a href=\"/free-audit\">The free consultation</a><a href=\"/software\">The app</a><a href=\"/pricing\">How pricing works</a><a href=\"/questions\">Questions</a><a href=\"/audit\">Check your site</a><a href=\"/day\">One day with it running</a><a href=\"/whats-new\">What&rsquo;s new</a><a href=\"/story\">Our story</a><a href=\"/who-its-for\">Who it&rsquo;s for</a><a href=\"/contact\">Contact</a><a href=\"/data\">Your data</a><details class=\"mm-b\"><summary>All 32 builds</summary><div><p>Front desk</p><a href=\"/answering\">Answering</a><a href=\"/phone-agent\">Phone agent</a><a href=\"/website-chat\">Website chat</a><a href=\"/social-messages\">Messages and DMs</a><a href=\"/lead-vetting\">Lead vetting</a><a href=\"/after-hours\">After hours</a></div><div><p>Calendar</p><a href=\"/booking\">Booking</a><a href=\"/reminders\">Reminders</a><a href=\"/dispatch\">Scheduling and dispatch</a><a href=\"/job-updates\">Job updates</a></div><div><p>Quotes</p><a href=\"/estimates\">Estimates</a><a href=\"/proposals\">Proposals</a><a href=\"/follow-up\">Follow-up</a></div><div><p>Money</p><a href=\"/invoicing\">Invoices</a><a href=\"/bookkeeping\">Bookkeeping prep</a></div><div><p>After the job</p><a href=\"/reviews\">Reviews</a><a href=\"/review-replies\">Review replies</a><a href=\"/win-backs\">Win-backs</a><a href=\"/maintenance-reminders\">Service reminders</a><a href=\"/referrals\">Referrals</a><a href=\"/campaigns\">Email and text campaigns</a></div><div><p>Getting found</p><a href=\"/websites\">Websites</a><a href=\"/local-search\">Local search</a><a href=\"/job-photos\">Job photos to posts</a></div><div><p>Team and office</p><a href=\"/hiring\">Hiring</a><a href=\"/team-assistant\">Team assistant</a><a href=\"/field-notes\">Field notes</a><a href=\"/reports\">Reports</a><a href=\"/call-review\">Call review</a></div><div><p>Custom</p><a href=\"/custom-agents\">Custom agents</a><a href=\"/integrations\">Tool connections</a><a href=\"/custom-builds\">Custom builds</a>"
+   ]
+  ],
+  "phone-agent": [
+   [
+    "Does it pretend to be a person?",
+    "No. It says it&rsquo;s an assistant for your business at the start of every call."
+   ],
+   [
+    "Can someone reach me instead?",
+    "Yes. Ask for a person and it puts the call through, or books a call back if you can&rsquo;t take it."
+   ],
+   [
+    "When does it answer?",
+    "Only when you choose: when you don&rsquo;t pick up, after hours, or both."
+   ],
+   [
+    "What does it say?",
+    "Your answers, your hours and your services. You approve the script before it goes live."
+   ]
+  ],
+  "pricing": [
+   [
+    "How is a custom build priced?",
+    "On your free consultation. We scope what your business needs, and the quote covers only that. Websites are different: those have set prices."
+   ],
+   [
+    "Is the consultation really free?",
+    "Yes. Fifteen minutes, and you keep what we find whether or not you work with us."
+   ],
+   [
+    "Do I have to buy anything after the consultation?",
+    "No. You leave with the plan either way."
+   ],
+   [
+    "Can I pay on the site?",
+    "No. Nothing is sold on this site. Everything starts with a conversation."
+   ]
+  ],
+  "proposals": [
+   [
+    "Can it use my branding?",
+    "Yes. Your logo, your colours and your terms."
+   ],
+   [
+    "Does it chase the proposal?",
+    "That is the Follow-up build. They work together."
+   ],
+   [
+    "Can I change it before it goes out?",
+    "Yes. Nothing is sent until you have checked it, unless you tell us otherwise."
+   ],
+   [
+    "What do you need from me?",
+    "Your price book or a few recent quotes, how you scope your work, and a final check on everything that goes out."
+   ],
+   [
+    "Is this part of a package?",
+    "No. Websites have set packages. Everything else is quoted for what you need."
+   ]
+  ],
+  "questions": [
+   [
+    "What does the consultation cost?",
+    "Nothing. It is free, and you keep the plan whether or not you work with us."
+   ],
+   [
+    "What happens on the consultation?",
+    "You bring rough numbers: leads a month, your average job, how many quotes you close. We walk your business from the first call to the review, including after hours, and show you where jobs are going."
+   ],
+   [
+    "Do I have to buy a package?",
+    "No. Websites have set packages. Everything else is quoted for what you need."
+   ],
+   [
+    "How is it priced?",
+    "Every fix is scoped after the consultation, only if you want it, and priced to your business’s size."
+   ],
+   [
+    "Do you run ads?",
+    "No. Everything we build works on leads and customers you already have."
+   ],
+   [
+    "Who builds it?",
+    "Sam does. He builds and watches every client’s system himself, and takes on a few businesses at a time."
+   ],
+   [
+    "Where do I see what it is doing?",
+    "In one app on your phone. Every reply, booking and follow-up is there."
+   ],
+   [
+    "Does it work with the tools I already use?",
+    "Yes. It connects to your calendar, your books and your lead sources."
+   ],
+   [
+    "Will callers know it isn’t a person?",
+    "Yes. It introduces itself as your business’s assistant. We don’t pretend it’s a person."
+   ],
+   [
+    "Can it send calls to me?",
+    "Yes. You choose which calls ring through, such as emergencies or existing customers."
+   ],
+   [
+    "What does it know?",
+    "Only what you give it: your services, area, hours and pricing rules."
+   ],
+   [
+    "What if it gets a question wrong?",
+    "It hands off instead of guessing, and we tune it from the transcripts."
+   ],
+   [
+    "Which channels?",
+    "Facebook, Instagram and Google Business messages. Others on request."
+   ],
+   [
+    "Does it post for me?",
+    "No. This only answers messages. Posting is a separate build."
+   ],
+   [
+    "Who decides what counts as a fit?",
+    "You do. We turn your rules into the questions."
+   ],
+   [
+    "What happens to the ones that are not a fit?",
+    "They get a clear, polite answer, so nobody is left waiting."
+   ],
+   [
+    "Will anyone get woken up?",
+    "No. Every call and message is handled, and urgent jobs are booked into the first slot."
+   ],
+   [
+    "What counts as urgent?",
+    "Your rules. We write them with you."
+   ],
+   [
+    "Text or email?",
+    "Text first. Email as well if you want it."
+   ],
+   [
+    "Can I change the wording?",
+    "Yes. It should sound like you."
+   ],
+   [
+    "Does it replace my scheduling software?",
+    "No. It works with what you use and does the arranging for you."
+   ],
+   [
+    "Can I override it?",
+    "Always. It proposes, you decide."
+   ],
+   [
+    "Where does the timing come from?",
+    "Your calendar and, if you want, the crew marking a job started and finished."
+   ],
+   [
+    "Does the crew need a new app?",
+    "No. One tap in the app you already have, or a text."
+   ],
+   [
+    "How accurate is the draft?",
+    "It is a starting point built from your prices. You check and adjust every one."
+   ],
+   [
+    "Which trades?",
+    "Any trade with a price book. We set it up around how you measure and price."
+   ],
+   [
+    "Can it use my branding?",
+    "Yes. Your logo, your colours, your terms."
+   ],
+   [
+    "Does it chase the proposal?",
+    "That is the Follow-up build. They work together."
+   ],
+   [
+    "Do you handle the money?",
+    "No. Payments go through your own provider. We send and chase the invoice."
+   ],
+   [
+    "Can I stop reminders for one customer?",
+    "Yes, in one tap."
+   ],
+   [
+    "Does this replace my bookkeeper?",
+    "No. It does the sorting so they can do the accounting."
+   ],
+   [
+    "Which accounting software?",
+    "We work with what you and your bookkeeper already use."
+   ],
+   [
+    "Does it post without me?",
+    "You choose. Many owners let good reviews post and approve anything under four stars."
+   ],
+   [
+    "Can it remove a bad review?",
+    "No. Nobody honest can promise that."
+   ],
+   [
+    "Is this spam?",
+    "No. It goes only to people who have dealt with you, and every message has a way to stop."
+   ],
+   [
+    "How often?",
+    "Rarely. A couple of well-timed messages beats a monthly blast."
+   ],
+   [
+    "I do not do repeat work. Is this for me?",
+    "Maybe not. The consultation will say."
+   ],
+   [
+    "Can customers opt out?",
+    "Yes, with one reply."
+   ],
+   [
+    "Do I have to offer a reward?",
+    "No. Plenty of people refer without one."
+   ],
+   [
+    "When does it ask?",
+    "Only after a positive review or reply."
+   ],
+   [
+    "Is this advertising?",
+    "No. We do not run ads. This goes only to your own customers."
+   ],
+   [
+    "How do people stop getting them?",
+    "One reply or one click."
+   ],
+   [
+    "Will this get me to number one?",
+    "Nobody honest can promise a ranking. This does the work that tends to help."
+   ],
+   [
+    "Is this ads?",
+    "No. We do not run ads."
+   ],
+   [
+    "Do customers have to agree?",
+    "We set it up so nothing identifying goes out without permission."
+   ],
+   [
+    "What if a photo is bad?",
+    "It is skipped, or it waits for your approval."
+   ],
+   [
+    "Does it decide who I hire?",
+    "No. It asks your questions and books the call. You choose."
+   ],
+   [
+    "Where do applicants come from?",
+    "Wherever you post. This handles what happens after they apply."
+   ],
+   [
+    "Where does it get the answers?",
+    "Only from what you give it. It does not make up company policy."
+   ],
+   [
+    "Who can use it?",
+    "Whoever you add. You can limit what each person sees."
+   ],
+   [
+    "Does the crew need training?",
+    "No. If they can leave a voicemail, they can do this."
+   ],
+   [
+    "What about poor signal?",
+    "It sends when the phone is back in range."
+   ],
+   [
+    "Can I pick what is in it?",
+    "Yes. We start from the standard set and change it to suit you."
+   ],
+   [
+    "Where does the data come from?",
+    "The tools you already use, connected during setup."
+   ],
+   [
+    "Is recording calls allowed?",
+    "Rules vary by state. We set it up to follow yours, including telling callers."
+   ],
+   [
+    "Who sees the calls?",
+    "Only the people you choose."
+   ],
+   [
+    "What can an agent do?",
+    "Read, write, look things up, fill in forms and use the tools you connect. It works inside limits you set."
+   ],
+   [
+    "What will it not do?",
+    "Spend money or send anything you have marked for approval without asking."
+   ],
+   [
+    "How do I know if it can be built?",
+    "Ask. If it cannot be done well, we will say so."
+   ],
+   [
+    "How long does it take?",
+    "It depends on the job. You get a timeline with the scope."
+   ]
+  ],
+  "referrals": [
+   [
+    "Do I have to offer a reward?",
+    "No. A personal thank-you is enough for most people. If you want to add a gift card, you choose it and the amount."
+   ],
+   [
+    "Will it ask unhappy customers?",
+    "No. It only asks after a 5-star review or a customer you mark as happy. An open complaint stops the ask and comes to you."
+   ],
+   [
+    "How do I know who referred whom?",
+    "Each referral comes in through that customer&rsquo;s own link, so the new lead shows who sent it."
+   ],
+   [
+    "Will customers feel pestered?",
+    "They are asked once. If they say not now, they are not asked again for a year."
+   ],
+   [
+    "What if the friend calls instead of using the link?",
+    "Ask who sent them, add the name to the lead, and the thank-you still goes out."
+   ],
+   [
+    "Does it work with Reviews?",
+    "Yes. The ask goes out a few hours after a good review comes in."
+   ],
+   [
+    "Can I change what the message says?",
+    "Yes. You approve the wording before anything goes out, and you can change it any time."
+   ],
+   [
+    "What do I have to do day to day?",
+    "Nothing. Referrals land in the app as new leads, already marked with who sent them."
+   ],
+   [
+    "Is this part of a package?",
+    "No. Websites have set packages. Everything else is quoted for what you need."
+   ]
+  ],
+  "reminders": [
+   [
+    "Can I change the wording?",
+    "Yes. Your words, your timing and your sign-off."
+   ],
+   [
+    "What if they reply with something else?",
+    "It lands in your inbox with the appointment attached, so you can answer."
+   ],
+   [
+    "Can they move it without calling?",
+    "Yes. They reply and pick a new time from your free slots."
+   ],
+   [
+    "What happens to a cancelled slot?",
+    "It is offered to the next person who wanted to come in sooner."
+   ],
+   [
+    "Do people have to agree to texts?",
+    "Yes. Only people who gave their number and agreed get them, and STOP always works."
+   ]
+  ],
+  "reports": [
+   [
+    "Do I need to look at dashboards?",
+    "No. You get a short message with what matters."
+   ],
+   [
+    "Can I pick what is in it?",
+    "Yes. We start from the standard set and change it to suit you."
+   ],
+   [
+    "Where do the numbers come from?",
+    "Your own tools: phone, calendar, invoices and books, connected during setup."
+   ],
+   [
+    "Can my accountant get it?",
+    "Yes, if you add them."
+   ],
+   [
+    "What if the numbers look wrong?",
+    "Ask, and you&rsquo;ll be shown exactly where they came from."
+   ],
+   [
+    "Is this part of a package?",
+    "No. Websites have set packages. Everything else is quoted for what you need."
+   ]
+  ],
+  "review-replies": [
+   [
+    "Does anything post without me?",
+    "Only if you say so. You can approve every reply, or let good reviews post on their own and see the bad ones first."
+   ],
+   [
+    "Will replies sound like a robot?",
+    "No. They are written in your words and mention what they said."
+   ],
+   [
+    "Which sites?",
+    "Google first. Others if they matter to your customers."
+   ],
+   [
+    "Does it get me more reviews?",
+    "That is the Reviews build. They work together."
+   ]
+  ],
+  "win-backs": [
+   [
+    "Where does the list come from?",
+    "Your invoices, your books software, old texts and spreadsheets. We clean it up during the build."
+   ],
+   [
+    "Is it allowed to text old customers?",
+    "Only people who have done business with you, with a way to opt out in every message."
+   ],
+   [
+    "Can I see the messages first?",
+    "Yes. You approve the first batch before anything goes out."
+   ],
+   [
+    "Is this the same as a campaign?",
+    "No. These go to one person at a time at the right moment. Campaigns go to many at once."
+   ]
+  ],
+  "sites": [
+   [
+    "How much does a website cost?",
+    "Setup is $1,000 for Launch, $1,750 for Signature or $2,500 for Full Rig, paid once. Then a monthly plan from $149/mo keeps it up to date and running. You get your exact price in writing on the free consultation. <a href=\"/sites/pricing\">See pricing</a>."
+   ],
+   [
+    "Do I own my website?",
+    "Yes. If you ever stop the monthly plan, you keep your website. The monthly updates and services stop."
+   ],
+   [
+    "What do you need from me?",
+    "Your logo, some photos and your details, like services, prices and hours. Phone photos are fine to start."
+   ],
+   [
+    "I already have a website. Can you fix it?",
+    "Yes. We can redesign what you have or rebuild it from scratch, whichever makes more sense for your business."
+   ],
+   [
+    "Is the consultation really free?",
+    "Yes. It&rsquo;s a 15-minute call with Sam, with no obligation."
+   ]
+  ]
+ },
+ "tag": {
+  "Phone agent": [
+   [
+    "Will callers know it isn’t a person?",
+    "Yes. It introduces itself as your business’s assistant. We don’t pretend it’s a person."
+   ],
+   [
+    "Can it send calls to me?",
+    "Yes. You choose which calls ring through, such as emergencies or existing customers."
+   ]
+  ],
+  "Website chat": [
+   [
+    "What does it know?",
+    "Only what you give it: your services, area, hours and pricing rules."
+   ],
+   [
+    "What if it gets a question wrong?",
+    "It hands off instead of guessing, and we tune it from the transcripts."
+   ]
+  ],
+  "Messages and DMs": [
+   [
+    "Which channels?",
+    "Facebook, Instagram and Google Business messages. Others on request."
+   ],
+   [
+    "Does it post for me?",
+    "No. This only answers messages. Posting is a separate build."
+   ]
+  ],
+  "Lead vetting": [
+   [
+    "Who decides what counts as a fit?",
+    "You do. We turn your rules into the questions."
+   ],
+   [
+    "What happens to the ones that are not a fit?",
+    "They get a clear, polite answer, so nobody is left waiting."
+   ]
+  ],
+  "After hours": [
+   [
+    "Will anyone get woken up?",
+    "No. Every call and message is handled, and urgent jobs are booked into the first slot."
+   ],
+   [
+    "What counts as urgent?",
+    "Your rules. We write them with you."
+   ]
+  ],
+  "Reminders": [
+   [
+    "Text or email?",
+    "Text first. Email as well if you want it."
+   ],
+   [
+    "Can I change the wording?",
+    "Yes. It should sound like you."
+   ]
+  ],
+  "Scheduling and dispatch": [
+   [
+    "Does it replace my scheduling software?",
+    "No. It works with what you use and does the arranging for you."
+   ],
+   [
+    "Can I override it?",
+    "Always. It proposes, you decide."
+   ]
+  ],
+  "Job updates": [
+   [
+    "Where does the timing come from?",
+    "Your calendar and, if you want, the crew marking a job started and finished."
+   ],
+   [
+    "Does the crew need a new app?",
+    "No. One tap in the app you already have, or a text."
+   ]
+  ],
+  "Estimates": [
+   [
+    "How accurate is the draft?",
+    "It is a starting point built from your prices. You check and adjust every one."
+   ],
+   [
+    "Which trades?",
+    "Any trade with a price book. We set it up around how you measure and price."
+   ]
+  ],
+  "Proposals": [
+   [
+    "Can it use my branding?",
+    "Yes. Your logo, your colours, your terms."
+   ],
+   [
+    "Does it chase the proposal?",
+    "That is the Follow-up build. They work together."
+   ]
+  ],
+  "Invoices": [
+   [
+    "Do you handle the money?",
+    "No. Payments go through your own provider. We send and chase the invoice."
+   ],
+   [
+    "Can I stop reminders for one customer?",
+    "Yes, in one tap."
+   ]
+  ],
+  "Bookkeeping prep": [
+   [
+    "Does this replace my bookkeeper?",
+    "No. It does the sorting so they can do the accounting."
+   ],
+   [
+    "Which accounting software?",
+    "We work with what you and your bookkeeper already use."
+   ]
+  ],
+  "Review replies": [
+   [
+    "Does it post without me?",
+    "You choose. Many owners let good reviews post and approve anything under four stars."
+   ],
+   [
+    "Can it remove a bad review?",
+    "No. Nobody honest can promise that."
+   ]
+  ],
+  "Win-backs": [
+   [
+    "Is this spam?",
+    "No. It goes only to people who have dealt with you, and every message has a way to stop."
+   ],
+   [
+    "How often?",
+    "Rarely. A couple of well-timed messages beats a monthly blast."
+   ]
+  ],
+  "Service reminders": [
+   [
+    "I do not do repeat work. Is this for me?",
+    "Maybe not. The consultation will say."
+   ],
+   [
+    "Can customers opt out?",
+    "Yes, with one reply."
+   ]
+  ],
+  "Referrals": [
+   [
+    "Do I have to offer a reward?",
+    "No. Plenty of people refer without one."
+   ],
+   [
+    "When does it ask?",
+    "Only after a positive review or reply."
+   ]
+  ],
+  "Email and text campaigns": [
+   [
+    "Is this advertising?",
+    "No. We do not run ads. This goes only to your own customers."
+   ],
+   [
+    "How do people stop getting them?",
+    "One reply or one click."
+   ]
+  ],
+  "Local search": [
+   [
+    "Will this get me to number one?",
+    "Nobody honest can promise a ranking. This does the work that tends to help."
+   ],
+   [
+    "Is this ads?",
+    "No. We do not run ads."
+   ]
+  ],
+  "Job photos to posts": [
+   [
+    "Do customers have to agree?",
+    "We set it up so nothing identifying goes out without permission."
+   ],
+   [
+    "What if a photo is bad?",
+    "It is skipped, or it waits for your approval."
+   ]
+  ],
+  "Hiring": [
+   [
+    "Does it decide who I hire?",
+    "No. It asks your questions and books the call. You choose."
+   ],
+   [
+    "Where do applicants come from?",
+    "Wherever you post. This handles what happens after they apply."
+   ]
+  ],
+  "Team assistant": [
+   [
+    "Where does it get the answers?",
+    "Only from what you give it. It does not make up company policy."
+   ],
+   [
+    "Who can use it?",
+    "Whoever you add. You can limit what each person sees."
+   ]
+  ],
+  "Field notes": [
+   [
+    "Does the crew need training?",
+    "No. If they can leave a voicemail, they can do this."
+   ],
+   [
+    "What about poor signal?",
+    "It sends when the phone is back in range."
+   ]
+  ],
+  "Reports": [
+   [
+    "Can I pick what is in it?",
+    "Yes. We start from the standard set and change it to suit you."
+   ],
+   [
+    "Where does the data come from?",
+    "The tools you already use, connected during setup."
+   ]
+  ],
+  "Call review": [
+   [
+    "Is recording calls allowed?",
+    "Rules vary by state. We set it up to follow yours, including telling callers."
+   ],
+   [
+    "Who sees the calls?",
+    "Only the people you choose."
+   ]
+  ],
+  "Custom agents": [
+   [
+    "What can an agent do?",
+    "Read, write, look things up, fill in forms and use the tools you connect. It works inside limits you set."
+   ],
+   [
+    "What will it not do?",
+    "Spend money or send anything you have marked for approval without asking."
+   ]
+  ],
+  "Custom builds": [
+   [
+    "How do I know if it can be built?",
+    "Ask. If it cannot be done well, we will say so."
+   ],
+   [
+    "How long does it take?",
+    "It depends on the job. You get a timeline with the scope."
+   ]
+  ]
+ },
+ "meta": {},
+ "groups": [
+  [
+   "The basics",
+   [
+    [
+     "",
+     "What does the consultation cost?",
+     "Nothing. It is free, and you keep the plan whether or not you work with us."
+    ],
+    [
+     "",
+     "What happens on the consultation?",
+     "You bring rough numbers: leads a month, your average job, how many quotes you close. We walk your business from the first call to the review, including after hours, and show you where jobs are going."
+    ],
+    [
+     "",
+     "Do I have to buy a package?",
+     "No. Websites have set packages. Everything else is quoted for what you need."
+    ],
+    [
+     "",
+     "How is it priced?",
+     "Every fix is scoped after the consultation, only if you want it, and priced to your business’s size."
+    ],
+    [
+     "",
+     "Do you run ads?",
+     "No. Everything we build works on leads and customers you already have."
+    ],
+    [
+     "",
+     "Who builds it?",
+     "Sam does. He builds and watches every client’s system himself, and takes on a few businesses at a time."
+    ],
+    [
+     "",
+     "Where do I see what it is doing?",
+     "In one app on your phone. Every reply, booking and follow-up is there."
+    ],
+    [
+     "",
+     "Does it work with the tools I already use?",
+     "Yes. It connects to your calendar, your books and your lead sources."
+    ]
+   ]
+  ],
+  [
+   "Front desk",
+   [
+    [
+     "Phone agent",
+     "Will callers know it isn’t a person?",
+     "Yes. It introduces itself as your business’s assistant. We don’t pretend it’s a person."
+    ],
+    [
+     "Phone agent",
+     "Can it send calls to me?",
+     "Yes. You choose which calls ring through, such as emergencies or existing customers."
+    ],
+    [
+     "Website chat",
+     "What does it know?",
+     "Only what you give it: your services, area, hours and pricing rules."
+    ],
+    [
+     "Website chat",
+     "What if it gets a question wrong?",
+     "It hands off instead of guessing, and we tune it from the transcripts."
+    ],
+    [
+     "Messages and DMs",
+     "Which channels?",
+     "Facebook, Instagram and Google Business messages. Others on request."
+    ],
+    [
+     "Messages and DMs",
+     "Does it post for me?",
+     "No. This only answers messages. Posting is a separate build."
+    ],
+    [
+     "Lead vetting",
+     "Who decides what counts as a fit?",
+     "You do. We turn your rules into the questions."
+    ],
+    [
+     "Lead vetting",
+     "What happens to the ones that are not a fit?",
+     "They get a clear, polite answer, so nobody is left waiting."
+    ],
+    [
+     "After hours",
+     "Will anyone get woken up?",
+     "No. Every call and message is handled, and urgent jobs are booked into the first slot."
+    ],
+    [
+     "After hours",
+     "What counts as urgent?",
+     "Your rules. We write them with you."
+    ]
+   ]
+  ],
+  [
+   "Calendar",
+   [
+    [
+     "Reminders",
+     "Text or email?",
+     "Text first. Email as well if you want it."
+    ],
+    [
+     "Reminders",
+     "Can I change the wording?",
+     "Yes. It should sound like you."
+    ],
+    [
+     "Scheduling and dispatch",
+     "Does it replace my scheduling software?",
+     "No. It works with what you use and does the arranging for you."
+    ],
+    [
+     "Scheduling and dispatch",
+     "Can I override it?",
+     "Always. It proposes, you decide."
+    ],
+    [
+     "Job updates",
+     "Where does the timing come from?",
+     "Your calendar and, if you want, the crew marking a job started and finished."
+    ],
+    [
+     "Job updates",
+     "Does the crew need a new app?",
+     "No. One tap in the app you already have, or a text."
+    ]
+   ]
+  ],
+  [
+   "Quotes",
+   [
+    [
+     "Estimates",
+     "How accurate is the draft?",
+     "It is a starting point built from your prices. You check and adjust every one."
+    ],
+    [
+     "Estimates",
+     "Which trades?",
+     "Any trade with a price book. We set it up around how you measure and price."
+    ],
+    [
+     "Proposals",
+     "Can it use my branding?",
+     "Yes. Your logo, your colours, your terms."
+    ],
+    [
+     "Proposals",
+     "Does it chase the proposal?",
+     "That is the Follow-up build. They work together."
+    ]
+   ]
+  ],
+  [
+   "Money",
+   [
+    [
+     "Invoices",
+     "Do you handle the money?",
+     "No. Payments go through your own provider. We send and chase the invoice."
+    ],
+    [
+     "Invoices",
+     "Can I stop reminders for one customer?",
+     "Yes, in one tap."
+    ],
+    [
+     "Bookkeeping prep",
+     "Does this replace my bookkeeper?",
+     "No. It does the sorting so they can do the accounting."
+    ],
+    [
+     "Bookkeeping prep",
+     "Which accounting software?",
+     "We work with what you and your bookkeeper already use."
+    ]
+   ]
+  ],
+  [
+   "After the job",
+   [
+    [
+     "Review replies",
+     "Does it post without me?",
+     "You choose. Many owners let good reviews post and approve anything under four stars."
+    ],
+    [
+     "Review replies",
+     "Can it remove a bad review?",
+     "No. Nobody honest can promise that."
+    ],
+    [
+     "Win-backs",
+     "Is this spam?",
+     "No. It goes only to people who have dealt with you, and every message has a way to stop."
+    ],
+    [
+     "Win-backs",
+     "How often?",
+     "Rarely. A couple of well-timed messages beats a monthly blast."
+    ],
+    [
+     "Service reminders",
+     "I do not do repeat work. Is this for me?",
+     "Maybe not. The consultation will say."
+    ],
+    [
+     "Service reminders",
+     "Can customers opt out?",
+     "Yes, with one reply."
+    ],
+    [
+     "Referrals",
+     "Do I have to offer a reward?",
+     "No. Plenty of people refer without one."
+    ],
+    [
+     "Referrals",
+     "When does it ask?",
+     "Only after a positive review or reply."
+    ],
+    [
+     "Email and text campaigns",
+     "Is this advertising?",
+     "No. We do not run ads. This goes only to your own customers."
+    ],
+    [
+     "Email and text campaigns",
+     "How do people stop getting them?",
+     "One reply or one click."
+    ]
+   ]
+  ],
+  [
+   "Getting found",
+   [
+    [
+     "Local search",
+     "Will this get me to number one?",
+     "Nobody honest can promise a ranking. This does the work that tends to help."
+    ],
+    [
+     "Local search",
+     "Is this ads?",
+     "No. We do not run ads."
+    ],
+    [
+     "Job photos to posts",
+     "Do customers have to agree?",
+     "We set it up so nothing identifying goes out without permission."
+    ],
+    [
+     "Job photos to posts",
+     "What if a photo is bad?",
+     "It is skipped, or it waits for your approval."
+    ]
+   ]
+  ],
+  [
+   "Team and office",
+   [
+    [
+     "Hiring",
+     "Does it decide who I hire?",
+     "No. It asks your questions and books the call. You choose."
+    ],
+    [
+     "Hiring",
+     "Where do applicants come from?",
+     "Wherever you post. This handles what happens after they apply."
+    ],
+    [
+     "Team assistant",
+     "Where does it get the answers?",
+     "Only from what you give it. It does not make up company policy."
+    ],
+    [
+     "Team assistant",
+     "Who can use it?",
+     "Whoever you add. You can limit what each person sees."
+    ],
+    [
+     "Field notes",
+     "Does the crew need training?",
+     "No. If they can leave a voicemail, they can do this."
+    ],
+    [
+     "Field notes",
+     "What about poor signal?",
+     "It sends when the phone is back in range."
+    ],
+    [
+     "Reports",
+     "Can I pick what is in it?",
+     "Yes. We start from the standard set and change it to suit you."
+    ],
+    [
+     "Reports",
+     "Where does the data come from?",
+     "The tools you already use, connected during setup."
+    ],
+    [
+     "Call review",
+     "Is recording calls allowed?",
+     "Rules vary by state. We set it up to follow yours, including telling callers."
+    ],
+    [
+     "Call review",
+     "Who sees the calls?",
+     "Only the people you choose."
+    ]
+   ]
+  ],
+  [
+   "Custom",
+   [
+    [
+     "Custom agents",
+     "What can an agent do?",
+     "Read, write, look things up, fill in forms and use the tools you connect. It works inside limits you set."
+    ],
+    [
+     "Custom agents",
+     "What will it not do?",
+     "Spend money or send anything you have marked for approval without asking."
+    ],
+    [
+     "Custom builds",
+     "How do I know if it can be built?",
+     "Ask. If it cannot be done well, we will say so."
+    ],
+    [
+     "Custom builds",
+     "How long does it take?",
+     "It depends on the job. You get a timeline with the scope."
+    ]
+   ]
+  ]
+ ],
+ "updates": [
+  [
+   "Nov 24, 2026",
+   "Today, rebuilt",
+   "Money won and owed, how fast leads got a reply, and the people who need you, most urgent first.",
+   [
+    [
+     "Numbers",
+     "Where every job came from, with booking and close rates for each source. One button exports it for your bookkeeper."
+    ],
+    [
+     "Quotes",
+     "Good, Better and Best options, the deposit to hold the date, and every follow-up sent and still to come."
+    ],
+    [
+     "Inbox",
+     "Every conversation in one place, with a clear note when it&rsquo;s your turn to step in."
+    ],
+    [
+     "Money",
+     "What you&rsquo;re owed, what came in this month, deposits held and expenses by category, on one screen."
+    ]
+   ]
+  ],
+  [
+   "Nov 20, 2026",
+   "Photos on quotes",
+   "Each option carries a picture: a past install, this job, or one you upload.",
+   []
+  ],
+  [
+   "Nov 19, 2026",
+   "Signed quotes",
+   "Customers sign on their phone to approve, and the deposit step follows.",
+   [
+    [
+     "Quotes in Spanish",
+     "The customer&rsquo;s quote page follows their phone&rsquo;s language, with a one-tap switch."
+    ],
+    [
+     "Help inside the app",
+     "Short answers to common questions, each with a button to the screen that does it."
+    ]
+   ]
+  ],
+  [
+   "Nov 17, 2026",
+   "Measure to quote",
+   "Measure on site and the quote builds itself.",
+   [
+    [
+     "Job paperwork",
+     "The documents a job needs, filled in from the job."
+    ],
+    [
+     "Switching over",
+     "Moving from another system now takes minutes, with every merge shown."
+    ]
+   ]
+  ],
+  [
+   "Nov 16, 2026",
+   "Customers can reschedule",
+   "They can ask to move or cancel a visit from their own page.",
+   [
+    [
+     "Quotes that expire",
+     "Expired quotes stop following up on their own."
+    ],
+    [
+     "Billing like the big systems",
+     "Progress invoices, batch invoicing, statements, late fees and refunds."
+    ],
+    [
+     "Payment reminders by email",
+     "On top of the texts."
+    ],
+    [
+     "Job costing",
+     "Expenses, receipts and mileage counted against each job."
+    ],
+    [
+     "Crew tools",
+     "Dispatch by crew member, timesheets, commissions, and an app that works without signal."
+    ]
+   ]
+  ]
+ ]
+}
