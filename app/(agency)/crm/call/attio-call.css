@@ -1,5 +1,5 @@
 /* Dec 3: Call mode, Attio style (approved mockup, colours toned down). Three panes: queue, the call, outcomes. */
-body .dl-call.dl-call { --ac-line: light-dark(#ececee, #242427); --ac-ink: light-dark(#1c1d1f, #f1f1f3); --ac-g1: light-dark(#5c5e63, #a6a6ae); --ac-g2: light-dark(#75777c, #94949d); --ac-g3: light-dark(#a0a2a7, #94949d); --ac-wash: light-dark(#f4f4f5, #1d1d20); }
+body .dl-call.dl-call { --ac-line: light-dark(#ececee, #242427); --ac-ink: light-dark(#1c1d1f, #f1f1f3); --ac-g1: light-dark(#5c5e63, #a6a6ae); --ac-g2: light-dark(#75777c, #94949d); --ac-g3: light-dark(#a0a2a7, #94949d); --ac-wash: light-dark(#fafafa, #1d1d20); }
 /* Top numbers: one bordered strip of four tiles */
 body .dl-call.dl-call .dl-top { border-bottom: 1px solid var(--ac-line); margin: 0 0 20px; padding-bottom: 0; align-items: stretch; }
 body .dl-call.dl-call .dl-score { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); flex: 1; gap: 0; border: 1px solid var(--ac-line); border-radius: 12px; overflow: hidden; margin-bottom: 16px; background: light-dark(#fff, #151515); }
@@ -17,7 +17,7 @@ body .dl-call.dl-call .dl-rail { border-right: 1px solid var(--ac-line); padding
 body .dl-call.dl-call .dl-find { padding: 0 10px; }
 body .dl-call.dl-call .dl-find .u-field { height: 32px; border-radius: 8px; font-size: 13px; }
 body .dl-call.dl-call .dl-list { gap: 0; overflow: auto; }
-body .dl-call.dl-call .dl-q { display: flex; align-items: center; gap: 10px; padding: 9px 14px; border-radius: 0; border: 0; border-top: 1px solid light-dark(#f4f4f5, #242427); background: transparent; text-align: left; width: 100%; }
+body .dl-call.dl-call .dl-q { display: flex; align-items: center; gap: 10px; padding: 9px 14px; border-radius: 0; border: 0; border-top: 1px solid light-dark(#fafafa, #242427); background: transparent; text-align: left; width: 100%; }
 body .dl-call.dl-call .dl-q:hover { background: light-dark(#fafafa, #0d0d0d); }
 body .dl-call.dl-call .dl-q.is-on { background: light-dark(#f5f6f8, #0d0d0d); box-shadow: inset 2px 0 0 var(--ac-ink); }
 body .dl-call.dl-call .dl-q-main b { font-size: 13px; font-weight: 600; color: var(--ac-ink); }

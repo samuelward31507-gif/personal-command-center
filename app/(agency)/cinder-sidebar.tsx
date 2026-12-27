@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { BrandLogo } from "./cinder-brand";
@@ -23,14 +23,18 @@ export default function CinderSidebar({ pathname = "/" }: Props) {
   const ws = useWorkspace(), query = useSearchParams(), shell = useShell(), counts = shell?.counts ?? {}, { favs } = useFavorites();
   const custom = !!ws.logoUrl || !/^cinder\b/i.test(ws.businessName.trim());
   useEffect(() => { applyAccent(ws.accentColor); if (custom) document.title = ws.shortName || ws.businessName; }, [ws.accentColor, ws.shortName, ws.businessName, custom]);
-  const here = placeOf(pathname), home = pathname === "/crm/hq", [side, setSide] = useState(false), [peek, setPeek] = useState<string | null>(null), [shut, setShut] = useState(false), [float, setFloat] = useState(false);
+  const here = placeOf(pathname), home = pathname === "/crm/hq", [side, setSide] = useState(false), [peek, setPeek] = useState<string | null>(null), [shut, setShut] = useState(false), [float, setFloat] = useState(false), [prep, setPrep] = useState(false);
+  const tuck = prep && pathname.startsWith("/crm/call"), folded = shut || tuck, tucked = useRef(false);
   const place = (peek && PLACES.find(p => p.key === peek)) || here || PLACES[0], lit = place === here ? rowOf(here, pathname, query) : "";
 
   useEffect(() => { try { if (localStorage.getItem(KEY) === "shut") setShut(true); } catch { /* private window */ } }, []); // eslint-disable-line react-hooks/set-state-in-effect -- reads the browser's own storage once
   // The page makes room for the second sidebar only while it's open.
-  useEffect(() => { document.documentElement.classList.toggle("rail2-shut", shut); return () => document.documentElement.classList.remove("rail2-shut"); }, [shut]);
+  useEffect(() => { document.documentElement.classList.toggle("rail2-shut", folded); return () => document.documentElement.classList.remove("rail2-shut"); }, [folded]);
+  // Call prep tucks the wide one away for as long as it's open. His own choice is kept and comes back after.
+  useEffect(() => { tucked.current = tuck; }, [tuck]);
+  useEffect(() => { const on = (e: Event) => setPrep((e as CustomEvent<boolean>).detail); window.addEventListener("cinder:prep", on); return () => window.removeEventListener("cinder:prep", on); }, []);
   useEffect(() => {
-    const flip = () => { if (innerWidth < 768) { setSide(x => !x); return; } if (innerWidth < 1100) { setFloat(x => !x); return; } setShut(x => { try { localStorage.setItem(KEY, x ? "open" : "shut"); } catch { /* private window */ } return !x; }); };
+    const flip = () => { if (innerWidth < 768) { setSide(x => !x); return; } if (innerWidth < 1100) { setFloat(x => !x); return; } if (tucked.current) { setPrep(false); setShut(false); return; } setShut(x => { try { localStorage.setItem(KEY, x ? "open" : "shut"); } catch { /* private window */ } return !x; }); };
     const k = (e: KeyboardEvent) => { if ((e.metaKey || e.ctrlKey) && (e.key === "\\" || e.code === "Backslash")) { e.preventDefault(); flip(); } };
     window.addEventListener("keydown", k); window.addEventListener("cinder:rail", flip); return () => { window.removeEventListener("keydown", k); window.removeEventListener("cinder:rail", flip); };
   }, []);
@@ -62,23 +66,23 @@ export default function CinderSidebar({ pathname = "/" }: Props) {
     <Toasts />
     <div className="px-mbar"><button type="button" aria-label="Menu" aria-expanded={side} aria-controls="px-side" onClick={() => setSide(true)}><i /><i />{need && <u />}</button></div>
     {(side || float) && <button type="button" className={"px-veil" + (float ? " is-float" : "")} aria-label="Close menu" onClick={() => { setSide(false); setFloat(false); }} />}
-    <aside className={"px-side px-two" + (side ? " is-open" : "") + (shut ? " is-shut" : "") + (float ? " is-float" : "")} id="px-side" aria-label="Menu">
+    <aside className={"px-side px-two" + (side ? " is-open" : "") + (folded ? " is-shut" : "") + (float ? " is-float" : "")} id="px-side" aria-label="Menu">
       <nav className="r1" aria-label="Places">
         <Link href="/crm/hq" className={"r1-logo" + (home ? " is-on" : "")} aria-label="Home" aria-current={home ? "page" : undefined} title="Home"><BrandLogo mono title="Cinder" /></Link>
         {PLACES.map(p => { const on = side && peek ? p.key === peek : !home && here === p, n = p.badge ? counts[p.badge] ?? 0 : 0;
           return <Link key={p.key} href={p.href} prefetch transitionTypes={["tab"]} className={"r1-i" + (on ? " is-on" : "")} aria-current={here === p && !home ? "page" : undefined} aria-label={n ? `${p.label}, ${n}` : p.label}
             // On a phone the first tap shows what's inside, so every view is two taps away without losing the page behind it.
-            onClick={e => { if (side && place !== p) { e.preventDefault(); setPeek(p.key); } }}><I n={p.icon} /><span>{p.label}</span>{n > 0 && <u />}</Link>; })}
+            onClick={e => { if (side && place !== p) { e.preventDefault(); setPeek(p.key); } }}><I n={p.icon} /><span>{p.label}</span>{n > 0 && <u className={p.badge === "hot" ? "is-live" : ""} />}</Link>; })}
         <span className="r1-end" />
         <button type="button" className="r1-i" aria-label="Search or ask, Command K" onClick={find}><kbd>⌘K</kbd><span>Search or ask</span></button>
         <Link href="/crm/settings" className={"r1-i" + (pathname.startsWith("/crm/settings") ? " is-on" : "")} aria-label="Settings"><I n="set" /><span>Settings</span></Link>
       </nav>
-      <div className="r2" aria-hidden={shut && !float && !side}>
-        <header><Link href={place.href} transitionTypes={["tab"]}>{place.label}</Link><button type="button" aria-label="Fold this away, Command backslash" title="Fold away  ⌘\" onClick={() => window.dispatchEvent(new Event("cinder:rail"))}><I n={side ? "x" : "back"} /></button></header>
-        {place.groups.map((g, i) => <nav key={g.title ?? i} aria-label={g.title ?? place.label}>{g.title && <h3>{g.title}</h3>}{g.rows.map(r => { const n = r.count ? counts[r.count] : undefined; return <Link key={r.href} href={r.href} transitionTypes={["tab"]} tabIndex={shut && !float && !side ? -1 : undefined} className={"r2-i" + (lit === r.href ? " is-on" : "")} aria-current={lit === r.href ? "page" : undefined}><span>{r.label}</span>{n !== undefined && (n > 0 || !r.need) && <em className={r.need && n > 0 ? "is-need" : ""}>{n}</em>}</Link>; })}</nav>)}
+      <div className="r2" aria-hidden={folded && !float && !side}>
+        <header><Link href={place.href} transitionTypes={["tab"]}>{place.label}</Link><button type="button" aria-label="Fold this away, Command backslash" title="Fold away  ⌘\" onClick={() => window.dispatchEvent(new Event("cinder:rail"))}><I n={side ? "x" : "fold"} /></button></header>
+        {place.groups.map((g, i) => <nav key={g.title ?? i} aria-label={g.title ?? place.label}>{g.title && <h3>{g.title}</h3>}{g.rows.map(r => { const n = r.count ? counts[r.count] : undefined; return <Link key={r.href} href={r.href} transitionTypes={["tab"]} tabIndex={folded && !float && !side ? -1 : undefined} className={"r2-i" + (lit === r.href ? " is-on" : "")} aria-current={lit === r.href ? "page" : undefined}><span>{r.label}</span>{n !== undefined && (n > 0 || !r.need) && <em className={r.need && n > 0 ? "is-need" : ""}>{n}</em>}</Link>; })}</nav>)}
         {place.key === "today" && favs.length > 0 && <nav aria-label="Favorites"><h3>Favorites</h3>{favs.slice(0, 6).map(f => <Link key={f.id} href={f.href} className="r2-i"><span>{f.name}</span></Link>)}</nav>}
       </div>
     </aside>
-    {shut && !home && <button type="button" className="r2-back" aria-label="Show the sidebar, Command backslash" title="Show the sidebar  ⌘\" onClick={() => window.dispatchEvent(new Event("cinder:rail"))}><I n="next" /></button>}
+    {folded && !home && <button type="button" className="r2-back" aria-label="Show the sidebar, Command backslash" title="Show the sidebar  ⌘\" onClick={() => window.dispatchEvent(new Event("cinder:rail"))}><I n="next" /></button>}
   </>;
 }

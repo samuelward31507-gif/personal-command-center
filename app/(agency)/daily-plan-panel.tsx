@@ -1,5 +1,6 @@
 "use client";
 
+import { I } from "./ui/icon-set";
 import { useEffect, useState } from "react";
 
 // The founder's repeatable routine and daily notes (moved here from the old My day view). Saved by date.
@@ -56,13 +57,13 @@ export default function DailyPlanPanel() {
     <div className="td-plan-grid">
       <div className="td-box">
         <button data-variant="primary" className="td-plan-head" onClick={() => setOpen(o => !o)} aria-expanded={open}>
-          <span><strong>Daily routine</strong><small>{count} / {ROUTINE.length} blocks done</small></span><span aria-hidden="true">{open ? "−" : "+"}</span>
+          <span><strong>Daily routine</strong><small>{count} / {ROUTINE.length} blocks done</small></span><span aria-hidden="true"><I n={open ? "minus" : "plus"} /></span>
         </button>
         {open && <ul className="td-routine">{ROUTINE.map((b, i) => {
           const id = "routine:" + i, isDone = done.includes(id);
           const nextStart = ROUTINE[i + 1]?.start ?? 24, isNow = hour >= b.start && hour < nextStart;
           return <li key={id} className={(isDone ? "is-done " : "") + (isNow ? "is-now" : "")}>
-            <button data-variant="primary" className="td-check" aria-label={isDone ? "Mark incomplete" : "Mark complete"} onClick={() => toggle(id)}>{isDone ? "✓" : ""}</button>
+            <button data-variant="primary" className="td-check" aria-label={isDone ? "Mark incomplete" : "Mark complete"} onClick={() => toggle(id)}>{isDone ? <I n="ok" /> : ""}</button>
             <span className="td-time">{b.time}</span><span className="td-what"><strong>{b.title}</strong><small>{b.detail}</small></span>
           </li>;
         })}</ul>}

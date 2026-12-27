@@ -1,5 +1,6 @@
 "use client";
 
+import { I } from "../../../ui/icon-set";
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { nameTint, paint } from "../../motion";
@@ -78,7 +79,7 @@ export default function ClientHubPage() {
     }
   }, [h, details]);
 
-  if (error) return <main className="hb-page"><p className="hb-err">{error}</p><Link href="/crm/client-success">← Clients</Link></main>;
+  if (error) return <main className="hb-page"><p className="hb-err">{error}</p><Link href="/crm/client-success"><I n="back" side="l" />Clients</Link></main>;
   if (!h) return <main className="hb-page"><p className="hb-muted">Loading client…</p></main>;
   const { client: c, summary: s } = h;
   const stageIdx = STAGES.findIndex(([k]) => k === s.stage.key);

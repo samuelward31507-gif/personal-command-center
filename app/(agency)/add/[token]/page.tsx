@@ -1,6 +1,7 @@
 "use client";
 
 // One tap to add something to the plan a client already pays. Same page they paid on, with the new total before they say yes.
+import { SiteFrame } from "../../site-frame";
 import { Fragment, useCallback, useEffect, useState } from "react";
 import { useParams } from "next/navigation";
 import { BrandLogo } from "../../cinder-brand";
@@ -25,10 +26,7 @@ export default function AddPage() {
   };
   const row = (k: string, val: string, now = false, sub = "") => <div className={now ? "is-now" : ""}><dt>{k}{sub && <small>{sub}</small>}</dt><dd>{val}</dd></div>;
   return <main className="x">
-    <section className="x-site" aria-label={`${v.business}'s website`}>{v.cover
-      // eslint-disable-next-line @next/next/no-img-element -- the client's own picture, already sized
-      ? <a href={v.siteUrl || undefined} target="_blank" rel="noreferrer" aria-label="Open your site"><img src={v.cover} alt={`${v.business}'s homepage`} /></a> : <div className="x-blank">{v.business}</div>}
-      <div className="x-cap"><span>{v.business}</span>{v.siteUrl && <a href={v.siteUrl} target="_blank" rel="noreferrer">Open your site</a>}</div></section>
+    <section className="x-site" aria-label={`${v.business}'s website`}><SiteFrame name={v.business} url={v.siteUrl} cover={v.cover} video="" /></section>
     <section className="x-pay">
       <header><BrandLogo mono className="x-logo" title="Cinder Revenue Company" /><span>Cinder Revenue Company</span></header>
       {state === "ask" ? <form onSubmit={approve} noValidate>

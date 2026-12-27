@@ -1,5 +1,6 @@
 "use client";
 
+import { I } from "./ui/icon-set";
 import { Fragment, useState, type ReactNode } from "react";
 import { resolveLink, type AskAction } from "@/lib/ask";
 
@@ -70,7 +71,7 @@ export function Markdown({ text }: { text: string }) {
 
 /* ---------- Confirm card for one proposed change ---------- */
 
-const KIND_ICON: Record<string, string> = { create_contact: "+", set_follow_up: "◷", add_note: "✎", create_task: "✓", create_deal: "$", move_deal: "→", schedule_event: "▦" };
+const KIND_ICON: Record<string, string> = { create_contact: "plus", set_follow_up: "clock", add_note: "pen", create_task: "ok", create_deal: "money", move_deal: "go", schedule_event: "cal" };
 
 function describe(a: AskAction): string[] {
   const p = a.params;
@@ -100,7 +101,7 @@ export function ActionCard({ action }: { action: AskAction }) {
     } catch (e) { setResult({ message: e instanceof Error ? e.message : "Couldn't make that change." }); setState("error"); }
   }
   return <div className={"ask-action" + (state === "done" ? " is-done" : "")}>
-    <span className="ask-action-icon" aria-hidden="true">{state === "done" ? "✓" : KIND_ICON[action.kind] ?? "•"}</span>
+    <span className="ask-action-icon" aria-hidden="true"><I n={state === "done" ? "ok" : KIND_ICON[action.kind] ?? "plus"} /></span>
     <div className="ask-action-main">
       <strong>{action.label}</strong>
       <small>{state === "done" || state === "error" ? result?.message : (describe(action).filter(Boolean).join(" · ") || action.summary)}</small>

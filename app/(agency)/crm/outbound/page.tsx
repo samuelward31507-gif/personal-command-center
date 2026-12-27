@@ -2,6 +2,7 @@
 // Outbound: the whole prospecting loop on one screen. Find → Score → Reach → Reply → Book across three channels.
 // Text and LinkedIn are drafted here and sent by Sam himself (one tap opens Messages / LinkedIn). Email runs from
 // the connected inboxes under their daily caps; replies wait here for one tap. Stop means stop on every channel.
+import { I } from "../../ui/icon-set";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useWorkspace } from "../../use-workspace";
@@ -33,16 +34,7 @@ const ago = (iso: string) => {
 const clock = (iso: string) => new Date(iso).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit", timeZone: "America/Denver" }).replace(" ", " ");
 const CATEGORY: Record<string, { label: string; hot?: boolean }> = { interested: { label: "Interested", hot: true }, question: { label: "Question", hot: true }, meeting: { label: "Wants to meet", hot: true }, not_now: { label: "Not now" }, not_interested: { label: "Not interested" }, referral: { label: "Referral", hot: true }, other: { label: "Reply" } };
 
-function Ico({ d }: { d: React.ReactNode }) {
-  return <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{d}</svg>;
-}
-const ICON = {
-  text: <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />,
-  linkedin: <><rect x="2.5" y="2.5" width="19" height="19" rx="4" /><path d="M7.5 10.5v6M7.5 7.5v.01M11.5 16.5v-3.5a2 2 0 0 1 4 0v3.5M11.5 10.5v6" /></>,
-  email: <><rect x="2.5" y="4.5" width="19" height="15" rx="2" /><path d="m21.5 7-9.5 6L2.5 7" /></>,
-  book: <><rect x="3.5" y="5" width="17" height="16" rx="2" /><path d="M7.5 3v4M16.5 3v4M4 9.5h16" /></>,
-  call: <path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2Z" />,
-};
+const ICON = { text: "chat", linkedin: "linkedin", email: "mail", book: "cal", call: "phone" };
 
 export default function OutboundPage() {
   const ws = useWorkspace();
@@ -206,7 +198,7 @@ export default function OutboundPage() {
       {/* TEXT */}
       <section className="ob-col" aria-label="Text">
         <header className="ob-ch">
-          <div className="ob-ct"><span className="ci"><Ico d={ICON.text} /></span>Text<span className="ob-md">Only people who asked</span></div>
+          <div className="ob-ct"><span className="ci"><I n={ICON.text} /></span>Text<span className="ob-md">Only people who asked</span></div>
           <div className="ob-cs"><div><b>{d?.text.sentToday ?? "—"}</b>Sent today</div><div><b>{d?.text.repliesToday ?? "—"}</b>Replied</div><div><b>{texts.length}</b>Ready</div></div>
         </header>
         <div className="ob-cl">
@@ -238,7 +230,7 @@ export default function OutboundPage() {
       {/* LINKEDIN */}
       <section className="ob-col" aria-label="LinkedIn">
         <header className="ob-ch">
-          <div className="ob-ct"><span className="ci"><Ico d={ICON.linkedin} /></span>LinkedIn<span className="ob-md">You send</span></div>
+          <div className="ob-ct"><span className="ci"><I n={ICON.linkedin} /></span>LinkedIn<span className="ob-md">You send</span></div>
           <div className="ob-cs"><div><b>{d?.linkedin.connectsWeek ?? "—"}</b>Requests this week</div><div><b>{d?.linkedin.accepted ?? "—"}</b>Accepted</div><div><b>{d?.linkedin.waiting ?? "—"}</b>Waiting</div></div>
           <div className="ob-cap" aria-hidden="true"><i style={{ width: Math.min(100, ((d?.linkedin.connectsWeek ?? 0) / WEEKLY_CONNECT_CAP) * 100) + "%" }} /></div>
           <div className="ob-capt"><span>{d?.linkedin.connectsWeek ?? 0} of {WEEKLY_CONNECT_CAP} this week</span><span>{liReady} ready</span></div>
@@ -262,7 +254,7 @@ export default function OutboundPage() {
       {/* EMAIL */}
       <section className="ob-col" aria-label="Email">
         <header className="ob-ch">
-          <div className="ob-ct"><span className="ci"><Ico d={ICON.email} /></span>Email<span className={`ob-md${autopilot?.enabled ? " auto" : ""}`}>{autopilot?.enabled ? "Automatic" : "You send"}</span></div>
+          <div className="ob-ct"><span className="ci"><I n={ICON.email} /></span>Email<span className={`ob-md${autopilot?.enabled ? " auto" : ""}`}>{autopilot?.enabled ? "Automatic" : "You send"}</span></div>
           <div className="ob-cs"><div><b>{gmail ? emailToday : "—"}</b>Sent today</div><div><b>{emailReplies}</b>Replied</div><div><b>{bounces}</b>Bounced</div></div>
           <div className="ob-cap" aria-hidden="true"><i style={{ width: Math.min(100, ((gmail?.sentLast24h ?? 0) / Math.max(1, gmail?.cap ?? 1)) * 100) + "%" }} /></div>
           <div className="ob-capt"><span>{gmail?.connected ? `${gmail.sentLast24h} of ${gmail.cap} in 24h · ${inboxes.length} ${inboxes.length === 1 ? "inbox" : "inboxes"}` : "No inbox connected"}</span><span>{inboxes.some(i => i.warming) ? "Warming" : gmail?.connected ? "Ready" : ""}</span></div>
@@ -306,7 +298,7 @@ export default function OutboundPage() {
       {d?.log.map((l, i) => <div key={i} className="ob-lg">
         <time>{clock(l.at)}</time>
         <span className="w"><b>{l.count && l.count > 1 ? l.what.replace(/ to .*/, ` to ${l.count} people`) : l.what}</b>{l.quote && <> · “{l.quote}”</>}</span>
-        <span className="ch"><Ico d={ICON[l.channel as keyof typeof ICON] ?? ICON.call} />{({ text: "Text", linkedin: "LinkedIn", email: "Email", book: "Book", call: "Call" } as Record<string, string>)[l.channel] ?? ""}</span>
+        <span className="ch"><I n={ICON[l.channel as keyof typeof ICON] ?? ICON.call} />{({ text: "Text", linkedin: "LinkedIn", email: "Email", book: "Book", call: "Call" } as Record<string, string>)[l.channel] ?? ""}</span>
       </div>)}
     </section>
     {toast && <div className="ob-toast" role="status">{toast}</div>}

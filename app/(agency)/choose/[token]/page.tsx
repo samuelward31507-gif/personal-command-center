@@ -1,11 +1,12 @@
 "use client";
 
 // The one page a client pays on. Their own site first, then what it costs, their name, and Stripe. The same link brings them back on launch day.
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { useParams } from "next/navigation";
 import { BrandLogo } from "../../cinder-brand";
 import { dueAtLaunch, dueNow, zeroUpfront, type CloseOption } from "@/lib/client-links";
-import type { Clause } from "@/lib/website-agreement";
+import { BUYOUT, OWN_AFTER, type Clause } from "@/lib/website-agreement";
+import { SiteFrame } from "../../site-frame";
 import { useMockupBeacon } from "../../mockup-beacon";
 
 type View = { status: "open" | "chosen"; business: string; mockupUrl: string; options: CloseOption[]; agreementUrl: string; agreements: Clause[][]; cover: string; video: string; picked: CloseOption | null; signedBy: string; signedAt: string; paid: boolean; cardSaved: boolean; launch: boolean; launchPaid: boolean; page?: string };
@@ -16,7 +17,6 @@ export default function ClosePage() {
   const { token } = useParams<{ token: string }>();
   const [v, setV] = useState<View | null>(null), [gone, setGone] = useState(""), [pick, setPick] = useState(0), [name, setName] = useState(""), [email, setEmail] = useState(""), [agree, setAgree] = useState(false), [read, setRead] = useState(false), [busy, setBusy] = useState(false), [err, setErr] = useState(""), [back, setBack] = useState(false);
   useMockupBeacon(token, !!v && v.status === "open", "choose");
-  const film = useRef<HTMLVideoElement>(null), [playing, setPlaying] = useState(false), [lap, setLap] = useState(0);
   const load = async () => { const r = await fetch("/api/client-link?token=" + encodeURIComponent(token), { cache: "no-store" }).catch(() => null), j = await r?.json().catch(() => ({})) as (View & { error?: string }) | undefined; if (!r?.ok || !j) setGone(j?.error || "This page didn't load. Check your connection and try again."); else { setV(j); setGone(""); } return j; };
   // eslint-disable-next-line react-hooks/set-state-in-effect, react-hooks/exhaustive-deps -- loads from the server once
   useEffect(() => { setBack(new URLSearchParams(window.location.search).get("paid") === "1"); void load(); }, [token]);
@@ -24,9 +24,6 @@ export default function ClosePage() {
   useEffect(() => { if (!back || !v || (v.cardSaved && !v.paid) || (v.paid && (!v.launch || v.launchPaid))) return; let n = 0; const t = setInterval(() => { if (++n > 8) clearInterval(t); else void load(); }, 2500); return () => clearInterval(t); }, [back, v?.paid, v?.launchPaid]); // eslint-disable-line react-hooks/exhaustive-deps
   // Safari can bring this page back from memory after Stripe, with the button still spinning.
   useEffect(() => { const f = (e: PageTransitionEvent) => { if (e.persisted) { setBusy(false); void load(); } }; window.addEventListener("pageshow", f); return () => window.removeEventListener("pageshow", f); }, []); // eslint-disable-line react-hooks/exhaustive-deps
-
-  // Their homepage holds still first. Then the film scrolls through the site, and it comes back to the homepage before the next lap.
-  useEffect(() => { if (!v?.video) return; const t = setTimeout(() => { void film.current?.play().catch(() => {}); }, 3000); return () => clearTimeout(t); }, [v?.video, lap]);
 
   const post = async (body: Record<string, unknown>) => {
     setBusy(true); setErr(""); const r = await fetch("/api/client-link", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ token, ...body }) }).catch(() => null), j = await r?.json().catch(() => ({})) as { error?: string; payUrl?: string | null } | undefined;
@@ -50,11 +47,7 @@ export default function ClosePage() {
 
   return <main className="x">
     <section className="x-site" aria-label={`${who}'s new website`}>
-      {v.cover ? <a href={v.mockupUrl || undefined} target="_blank" rel="noreferrer" aria-label="Open your site">
-        {/* eslint-disable-next-line @next/next/no-img-element -- the client's own picture, already sized */}
-        <img src={v.cover} alt={`${who}'s new homepage`} />{v.video && <video ref={film} src={v.video} muted playsInline preload="auto" aria-hidden="true" className={playing ? "is-on" : ""} onPlaying={() => setPlaying(true)} onEnded={() => { setPlaying(false); setLap(n => n + 1); }} />}
-      </a> : <div className="x-blank">{who}</div>}
-      <div className="x-cap"><span>{who}</span>{v.mockupUrl && <a href={v.mockupUrl} target="_blank" rel="noreferrer">Open your site</a>}</div>
+      <SiteFrame name={v.business || "Your site"} url={v.mockupUrl} cover={v.cover} video={v.video} />
     </section>
     <section className="x-pay">
       <header><BrandLogo mono className="x-logo" title="Cinder Revenue Company" /><span>Cinder Revenue Company</span></header>
@@ -64,7 +57,7 @@ export default function ClosePage() {
           const face = <>{v.options.length > 1 && <i />}<b>{x.name}</b>{zeroUpfront(x) ? <><span>$0 upfront</span><small>{usd(x.monthly)} a month once it&rsquo;s live</small></> : <><span>{usd(x.setup)}</span>{x.monthly > 0 && <small>{usd(x.monthly)} a month</small>}</>}</>;
           return <div key={i} className={"x-opt" + (v.options.length > 1 ? "" : " is-one") + (pick === i ? " is-on" : "")}>{v.options.length > 1 ? <button type="button" role="radio" aria-checked={pick === i} onClick={() => { setPick(i); setErr(""); }}>{face}</button> : <div className="x-face">{face}</div>}<div className="x-fold" aria-hidden={pick !== i}><div>{gets(x)}</div></div></div>; })}</div>
         <dl className="x-sum">{row("Today", usd(now))}{rest > 0 && row("When it's ready to go live", usd(rest))}{o.monthly > 0 && row(zero ? "Every month, once it's live" : "Every month after that", usd(o.monthly), "Cancel anytime with 30 days' notice")}</dl>
-        {zero && <p className="x-zero">$0 upfront. {usd(o.monthly)}/mo starts only once your site is live and approved.</p>}
+        {zero && <p className="x-zero">$0 upfront. {usd(o.monthly)}/mo starts only once your site is live and approved. The site is yours after {OWN_AFTER} paid months in a row, or anytime for {usd(BUYOUT)}. Cancel before then and it comes down.</p>}
         {terms}
         <div className="x-who">
           <label className="x-in" htmlFor="x-name"><span>Type your full name to sign</span><input id="x-name" value={name} onChange={e => { setName(e.target.value); setErr(""); }} autoComplete="name" autoCapitalize="words" maxLength={120} /></label>

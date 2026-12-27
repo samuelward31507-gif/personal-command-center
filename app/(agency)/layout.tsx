@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
-import { Geist_Mono, Inter, Inter_Tight, JetBrains_Mono, Mrs_Saint_Delafield } from "next/font/google";
+import { Geist_Mono, Inter, Inter_Tight, Mrs_Saint_Delafield } from "next/font/google";
 import localFont from "next/font/local";
 import "./globals.css";
 // One stylesheet for the whole command center. The older layered sheets were retired in favor of it.
@@ -12,10 +12,10 @@ import "./spec.css";
 // The variable names stay as they were so every older stylesheet picks the new faces up.
 const geistSans = Inter({ variable: "--font-geist-sans", subsets: ["latin"], display: "swap" });
 const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"] });
-// The CRM's own face. It can't reuse --font-geist-sans: the CRM points that name back at this one.
-const crmSans = Inter({ variable: "--font-inter", subsets: ["latin"], display: "swap" });
-// Times, ids and code in the CRM.
-const jet = JetBrains_Mono({ variable: "--font-jet", weight: ["400", "500"], subsets: ["latin"], display: "swap" });
+// Geist, for the CRM and the pages a client signs on. Kept in the repo (SIL Open Font License), so it never waits on Google.
+const crmSans = localFont({ src: "./fonts/geist.woff2", variable: "--font-crm", weight: "100 900", display: "swap" });
+// Shortcuts and times in the CRM.
+const crmMono = localFont({ src: "./fonts/geist-mono.woff2", variable: "--font-crm-mono", weight: "100 900", display: "swap" });
 const display = Inter_Tight({ variable: "--font-display", subsets: ["latin"], display: "swap" });
 const greetingSerif = Inter_Tight({ variable: "--font-greeting", subsets: ["latin"], display: "swap" });
 // A handwritten face for typed e-signatures on the client signing page.
@@ -31,7 +31,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en" className={`${geistSans.variable} ${geistMono.variable} ${jet.variable} ${crmSans.variable} ${display.variable} ${greetingSerif.variable} ${signature.variable} ${mona.variable} h-full antialiased`}>
+    <html lang="en" className={`${geistSans.variable} ${geistMono.variable} ${crmMono.variable} ${crmSans.variable} ${display.variable} ${greetingSerif.variable} ${signature.variable} ${mona.variable} h-full antialiased`}>
       <body className="min-h-full flex flex-col">{children}</body>
     </html>
   );

@@ -1,5 +1,6 @@
 "use client";
 
+import { I } from "../../../ui/icon-set";
 import { quoteTerms } from "@/lib/custom-proposal";
 import { copyText } from "@/lib/copy";
 import React, { useCallback, useEffect, useState } from "react";
@@ -415,7 +416,7 @@ export default function DealWorkspacePage() {
               void patch({ stage: s, nextStep: "Check back in", nextStepAt: at }, "stage", `Parked in Nurture. It comes back to Today on ${dateLabel(at)}.`); return;
             }
             void patch({ stage: s }, "stage", `Moved to ${STAGE_LABELS[s]}.`);
-          }}>{state === "is-past" && <svg viewBox="0 0 16 16" aria-hidden="true" className="dw-tick"><path d="M3.5 8.5l3 3 6-7" /></svg>}{STAGE_LABELS[s]}</button>;
+          }}>{state === "is-past" && <I n="ok" side="l" />}{STAGE_LABELS[s]}</button>;
       })}
     </div>
     {deal.stage === "lost" && deal.lostReason && <p className="dw-muted">Lost: {deal.lostReason}</p>}
@@ -427,7 +428,7 @@ export default function DealWorkspacePage() {
           <div className="u-sheet dw-boxhead">
             <h2>{deal.acceptedProposalContent && deal.proposalStatus === "accepted" ? "Accepted quote" : offer ? "Offer" : "Custom quote"}</h2>
             {tab !== stepTab && !closed && <button type="button" className="dw-btn" onClick={() => setDtab(stepTab)}>Open {tabs.find(t => t.key === stepTab)?.label.toLowerCase()}</button>}
-            {showKickoff && ws.project && <Link className="dw-mini-link" href={`/crm/client-success/${ws.project.id}`}>Open client workspace ↗</Link>}
+            {showKickoff && ws.project && <Link className="dw-mini-link" href={`/crm/client-success/${ws.project.id}`}>Open client workspace<I n="link" side="r" /></Link>}
           </div>
           {quoteScope ? <p className="dw-commercial-scope">{quoteScope}</p> : !offer && <p className="dw-commercial-scope">Scope has not been entered in the quote.</p>}
           <dl>
@@ -611,7 +612,7 @@ export default function DealWorkspacePage() {
           <p className="dw-small">Upsells and referrals come from clients who are getting results. Start one as its own deal.</p>
           {upsellIdeas(ws.audit?.upsells ?? "").map(idea => <div key={idea} className="dw-upsell"><span>{idea}</span>
             <button data-variant="primary" className="dw-btn" disabled={!!saving} onClick={() => void createUpsell(idea)}>Create deal</button></div>)}
-          <div className="dw-row"><button data-variant="primary" className="dw-btn" disabled={!!saving} onClick={() => { const idea = prompt("What's the upsell? (e.g. Old-lead reactivation, Tier 2 upgrade)"); if (idea) void createUpsell(idea); }}>+ Other upsell</button>
+          <div className="dw-row"><button data-variant="primary" className="dw-btn" disabled={!!saving} onClick={() => { const idea = prompt("What's the upsell? (e.g. Old-lead reactivation, Tier 2 upgrade)"); if (idea) void createUpsell(idea); }}><I n="plus" side="l" />Other upsell</button>
             <button data-variant="primary" className="dw-btn" disabled={!!saving} onClick={() => void patch({ nextStep: "Ask for a referral", nextStepAt: inDays(30) }, "next", "Referral ask scheduled for 30 days out — it'll show in Today.")}>Remind me to ask for a referral</button></div>
         </section>}
         <section className="u-sheet dw-box"><h2>Meetings</h2>{ws.events.length ? ws.events.map(e => <div key={e.id} className="dw-line"><span>{e.title}</span><small>{new Date(e.startsAt).toLocaleString("en-US", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" })}</small></div>) : <p className="dw-muted">None yet.</p>}</section>

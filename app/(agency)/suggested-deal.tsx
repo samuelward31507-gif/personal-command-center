@@ -1,5 +1,6 @@
 "use client";
 
+import { I } from "./ui/icon-set";
 import { useState } from "react";
 
 export type SuggestedDealData = {
@@ -13,7 +14,7 @@ export default function SuggestedDeal({ deal, onDone }: { deal: SuggestedDealDat
   const [state, setState] = useState<"idle" | "saving" | "done" | "dismissed">("idle");
   const [error, setError] = useState("");
   if (state === "dismissed") return null;
-  if (state === "done") return <p style={{ margin: "8px 0 0", fontSize: 12.5, color: "var(--kx-181a1e)" }}>Deal created in your pipeline · <a href="/crm/pipeline" style={{ color: "var(--kx-353a41)" }}>Open pipeline →</a></p>;
+  if (state === "done") return <p style={{ margin: "8px 0 0", fontSize: 12.5, color: "var(--kx-181a1e)" }}>Deal created in your pipeline · <a href="/crm/pipeline" style={{ color: "var(--kx-353a41)" }}>Open pipeline<I n="go" side="r" /></a></p>;
 
   async function create() {
     setState("saving"); setError("");

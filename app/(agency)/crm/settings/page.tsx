@@ -1,5 +1,6 @@
 "use client";
 
+import { I } from "../../ui/icon-set";
 import { copyText } from "@/lib/copy";
 import Link from "next/link";
 
@@ -76,7 +77,7 @@ function LeadFormLink() {
       <code style={{ flex: "1 1 260px", padding: "9px 12px", borderRadius: 9, border: "1px solid var(--kx-dcddda)", background: "light-dark(var(--kx-ffffff), #131314)", color: "var(--kx-121417)", fontSize: 13 }}>{url || "/start"}</code>
       <button data-variant="primary" onClick={() => { void copyText(url).then(() => { setCopied(true); setTimeout(() => setCopied(false), 1400); }); }}
         style={{ height: 36, padding: "0 14px", borderRadius: 9, border: "1px solid var(--kx-121417)", background: "var(--kx-121417)", color: "var(--kx-ffffff)", fontWeight: 600, cursor: "pointer" }}>{copied ? "Copied" : "Copy link"}</button>
-      <Link href="/start" target="_blank" rel="noreferrer" style={{ color: "var(--kx-2b2f35)", fontSize: 13 }}>Open ↗</Link>
+      <Link href="/start" target="_blank" rel="noreferrer" style={{ color: "var(--kx-2b2f35)", fontSize: 13 }}>Open<I n="link" side="r" /></Link>
     </div>
   </section>;
 }

@@ -29,6 +29,8 @@ export default function Inspector() {
   useEffect(() => { void load(); if (!key) return; const t = setInterval(() => { if (document.visibilityState === "visible") void load(); }, 20_000); return () => clearInterval(t); }, [load, key]);
   // Escape closes only this, not the panel or the call behind it.
   useEffect(() => { if (!key) return; const k = (e: KeyboardEvent) => { if (e.key === "Escape" && !document.querySelector(".pscrim, .u-scrim, .bar-wrap.is-open")) { e.stopImmediatePropagation(); e.preventDefault(); close(); } }; window.addEventListener("keydown", k, true); return () => window.removeEventListener("keydown", k, true); }, [key, close]);
+  // The call list needs the room while he preps, so the wide sidebar tucks itself away.
+  const prep = !!who?.prep; useEffect(() => { window.dispatchEvent(new CustomEvent("cinder:prep", { detail: prep })); }, [prep]);
   if (!who) return null;
   const c = d?.contact, l = d?.lead, name = c?.company || c?.name || who.name || "", person = c?.name && c.name !== c.company ? c.name : "", tel = (c?.phone ?? "").replace(/[^+\d]/g, "");
   return <aside className="insp" ref={box} key={key} role="complementary" aria-label={who.prep ? `Call prep: ${name}` : `Details: ${name}`}>
@@ -39,7 +41,7 @@ export default function Inspector() {
       {err && <p className="cs-err" role="alert">{err} <button type="button" onClick={() => void load()}>Try again</button></p>}
       {d && <>
         {d.stopped && <p className="insp-stop"><I n="warn" />They asked not to be contacted.</p>}
-        <div className="insp-a">{tel && !d.stopped && <a className="pbt is-p" href={"tel:" + tel}><I n="phone" />{c!.phone}</a>}{c?.id && <Link className="pbt" href={`/crm/messages?open=${c.id}`}><I n="chat" />Message</Link>}{c?.id && l && <Link className="pbt" href={`/crm/client/${c.id}`}>Open page</Link>}{l?.link && <a className="pbt" href={l.link} target="_blank" rel="noreferrer"><I n="link" />Mockup</a>}</div>
+        <div className="insp-a">{tel && !d.stopped && <a className="pbt is-p" href={"tel:" + tel}><I n="phone" />{c!.phone}</a>}{c?.id && <Link className="pbt" href={`/crm/messages?open=${c.id}`}><I n="chat" />Message</Link>}{c?.id && l && <Link className="pbt" href={`/crm/client/${c.id}`}><I n="doc" />Open page</Link>}{l?.link && <a className="pbt" href={l.link} target="_blank" rel="noreferrer"><I n="link" />Mockup</a>}</div>
         <dl className="insp-f">{([["Person", person], ["Where", c?.location], ["Email", c?.email], ["Site now", c?.website.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, "")]] as const).filter(([, v]) => v).map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
         {l && <Activity d={d} />}
         {who.prep && <Flaws d={d} />}
@@ -73,6 +75,6 @@ function Script({ d }: { d: Inspect }) {
     <section><h3>Free 15-minute consultation</h3><div className="insp-p">
       {out ? <><p>{`Hey${first ? " " + first : ""}, it's just Sam with Cinder. I'm the one who made the website for ${c.company || "you"}. Did you get a chance to look at it?`}</p><p><em>Let them talk.</em>What would you want different on it?</p><p><em>Then the ask.</em>Easiest thing is a free 15-minute consultation. We go through it together and you tell me what to change. Later today, or first thing tomorrow?</p></>
         : <><p>{f(play.open)}</p>{f(play.pitch).split(" ... ").slice(0, 3).map((x, i) => <p key={i}>{x}</p>)}<p><em>Then the ask.</em>{f(CLOSE)}</p></>}</div></section>
-    <section><h3>If they push back</h3><div className="insp-o">{play.objections.map(o => <details key={o.id} name="insp-o"><summary>{o.label}</summary><p>{f(o.say)}</p>{o.then && <p className="is-then">{f(o.then)}</p>}</details>)}</div></section>
+    <section><h3>If they push back</h3><div className="insp-o">{play.objections.map(o => <details key={o.id} name="insp-o"><summary>{o.label}<I n="next" /></summary><p>{f(o.say)}</p>{o.then && <p className="is-then">{f(o.then)}</p>}</details>)}</div></section>
   </>;
 }

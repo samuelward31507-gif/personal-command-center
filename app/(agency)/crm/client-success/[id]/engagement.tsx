@@ -1,4 +1,5 @@
 "use client";
+import { I } from "../../../ui/icon-set";
 import { useState } from "react";
 import Link from "next/link";
 import { openBeforeLaunch, recordedWebsiteLaunch, WEBSITE_LAUNCH_STEP } from "@/lib/client-hub";
@@ -527,7 +528,7 @@ export default function Engagement({
                   setReview({ client: c.name, projectId: c.id, notes })
                 }
               >
-                Review feedback <span aria-hidden="true">→</span>
+                Review feedback <span aria-hidden="true"><I n="go" /></span>
               </button>
             </section>
           )}

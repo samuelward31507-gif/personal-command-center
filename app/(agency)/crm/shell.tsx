@@ -13,6 +13,7 @@ import "./stage.css";
 import "./system.css";
 import "./pro.css";
 import "./rails.css";
+import "./craft.css";
 
 function pageTitle(pathname: string, view: string) {
   if (pathname.startsWith("/crm/leads")) return "Lead finder";

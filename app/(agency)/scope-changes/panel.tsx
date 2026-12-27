@@ -1,5 +1,6 @@
 "use client";
 
+import { I } from "../ui/icon-set";
 import { useEffect, useState, type FormEvent } from "react";
 import "./scope-changes.css";
 
@@ -94,7 +95,7 @@ export default function ScopeChanges({ project, token }: Access) {
           <div className="scope-actions"><button value="approve" disabled={busy}>Approve scope and fee</button><button value="decline" disabled={busy}>Decline</button></div>
         </>}
       </form>}
-      {project && change.status === "approved" && change.fee_cents > 0 && <a href="/crm/finance">Open billing ↗</a>}
+      {project && change.status === "approved" && change.fee_cents > 0 && <a href="/crm/finance">Open billing<I n="link" side="r" /></a>}
     </article>)}
   </section>;
 }

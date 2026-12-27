@@ -1,5 +1,6 @@
 "use client";
 
+import { I } from "../../ui/icon-set";
 import { useCallback,useEffect,useMemo,useState } from "react";
 import "./delivery.css";
 type Status="planning"|"onboarding"|"in_progress"|"blocked"|"review"|"completed"|"on_hold"|"cancelled";
@@ -84,7 +85,7 @@ export default function ProjectsPage(){
     </div>
     <div className="dv-pct"><b className="u-num">{pctDone(chosen)}%</b><div className="dv-prog dv-prog-lg"><i style={{width:pctDone(chosen)+"%"}}/></div><span className="u-note">{nextStep?<>Next: <span style={{color:"var(--u-text)"}}>{nextStep.title}</span></>:milestones.length?"Every step is done":"No steps yet"}</span></div>
     <ol className="dv-steps">{milestones.map(m=>{const done=m.status==="done";return <li key={m.id} className={"dv-step is-"+m.status}>
-     <button type="button" className="dv-check" aria-pressed={done} aria-label={(done?"Mark not done: ":"Mark done: ")+m.title} onClick={()=>void milestoneStatus(m,done?"todo":"done")}>{done&&<svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><path d="M3 8.5l3 3 7-7" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/></svg>}</button>
+     <button type="button" className="dv-check" aria-pressed={done} aria-label={(done?"Mark not done: ":"Mark done: ")+m.title} onClick={()=>void milestoneStatus(m,done?"todo":"done")}>{done&&<I n="ok" />}</button>
      <div className="dv-step-main"><span className="dv-step-t">{m.title}</span><span className="u-note">{m.dueAt?"Due "+milestoneDateLabel(m.dueAt).replace(/, \d{4}$/,""):"No due date"}{m.status==="blocked"?" · Blocked":m.status==="in_progress"?" · In progress":""}</span></div>
      <select className="u-field dv-sel dv-sel-sm" aria-label={"Status for "+m.title} value={m.status} onChange={e=>void milestoneStatus(m,e.target.value)}>{["todo","in_progress","blocked","done","cancelled"].map(s=><option key={s} value={s}>{s==="todo"?"To do":s.replace("_"," ").replace(/^./,c=>c.toUpperCase())}</option>)}</select>
      <button type="button" className="u-btn u-btn-bare dv-del" onClick={()=>void deleteMilestone(m)} aria-label={"Delete "+m.title}>Remove</button>

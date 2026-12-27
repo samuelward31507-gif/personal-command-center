@@ -1,4 +1,5 @@
 "use client";
+import { I } from "../ui/icon-set";
 import { useMemo, useState } from "react";
 import {
   MAX_IMPORT_ROWS,
@@ -123,7 +124,7 @@ export default function ImportModal({ existingContacts, onClose, onImported }: {
           <div><div className="crm-eyebrow">Import leads</div><h2 id="import-title">
             {stage === "pick" ? "Import contacts from CSV" : stage === "preview" ? "Review before import" : "Import complete"}
           </h2></div>
-          <button type="button" className="crm-icon-btn" onClick={onClose} aria-label="Close">×</button>
+          <button type="button" className="crm-icon-btn" onClick={onClose} aria-label="Close"><I n="x" /></button>
         </header>
 
         {stage === "pick" && (

@@ -1,6 +1,7 @@
 "use client";
 
 // Partners: businesses that already sell to your buyers. Find them, pitch them, track who sends referrals.
+import { I } from "../../ui/icon-set";
 import { useEffect, useState } from "react";
 import { PARTNER_KINDS, PARTNER_STATUSES, PARTNER_TERMS, REFERRAL_STATUSES, commissionOf, pitchFor, mapsSearch, kindOf } from "@/lib/partners";
 import "./partners.css";
@@ -111,7 +112,7 @@ export default function PartnersPage() {
           {p.phone && <a className="u-quiet" href={`tel:${p.phone}`} onClick={() => save({ ...p, touch: true })}>Call</a>}
           {p.email && <a className="u-quiet" href={`mailto:${p.email}?body=${encodeURIComponent(pitchFor(p.kind))}`} onClick={() => save({ ...p, touch: true })}>Email</a>}
           <select aria-label="Status" value={p.status} onChange={e => save({ ...p, status: e.target.value, touch: true })}>{PARTNER_STATUSES.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select>
-          <button type="button" className="u-quiet" onClick={() => setRform({ partner_id: p.id, company: "" })}>+ Referral ({p.referrals})</button>
+          <button type="button" className="u-quiet" onClick={() => setRform({ partner_id: p.id, company: "" })}><I n="plus" side="l" />Referral ({p.referrals})</button>
         </div>
       </li>)}</ul>}
   </div>;

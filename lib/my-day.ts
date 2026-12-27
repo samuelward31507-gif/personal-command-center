@@ -89,13 +89,16 @@ export function prospectScore(p: { contact: ContactRef; website: string }): numb
   return score;
 }
 
+/** Names the way a person reads them: Unit 2 comes before Unit 10. */
+export const natural = (a: string, b: string) => a.localeCompare(b, "en", { numeric: true, sensitivity: "base" });
+
 export function pickProspects(input: QueueInput): QueueInput["prospects"] {
   const cap = Math.max(0, (input.dailyNewProspects ?? DAILY_NEW_PROSPECTS) - (input.firstTouchesToday ?? 0));
   return (input.prospects ?? [])
     .filter(p => p.contact.phone)
     .map(p => ({ p, score: prospectScore(p) }))
     .filter((x): x is { p: NonNullable<QueueInput["prospects"]>[number]; score: number } => x.score !== null)
-    .sort((a, b) => b.score - a.score || a.p.createdAt.localeCompare(b.p.createdAt) || a.p.contact.name.localeCompare(b.p.contact.name))
+    .sort((a, b) => b.score - a.score || a.p.createdAt.localeCompare(b.p.createdAt) || natural(a.p.contact.company || a.p.contact.name, b.p.contact.company || b.p.contact.name))
     .slice(0, cap)
     .map(x => x.p);
 }
@@ -307,5 +310,6 @@ export function buildQueue(input: QueueInput): QueueItem[] {
     GROUP_ORDER.indexOf(a.group) - GROUP_ORDER.indexOf(b.group)
     || STATUS_ORDER[a.status] - STATUS_ORDER[b.status]
     || a.rank - b.rank
-    || String(a.due ?? "9999").localeCompare(String(b.due ?? "9999")));
+    || String(a.due ?? "9999").localeCompare(String(b.due ?? "9999"))
+    || (a.group === b.group && a.group !== "prospects" ? natural(a.contact?.company || a.contact?.name || a.title, b.contact?.company || b.contact?.name || b.title) : 0));
 }

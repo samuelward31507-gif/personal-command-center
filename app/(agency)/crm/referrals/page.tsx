@@ -3,6 +3,7 @@
 // Referral program (Referral Partner Agreement v1.2): partners, their personal links, and commissions owed or paid.
 // Commissions are created when a referred lead's payment clears (Mockups → Paid, or a later installment).
 // ?demo=1 shows made-up demo data, clearly labelled, for previews and screenshots. It never touches the database.
+import { I } from "../../ui/icon-set";
 import { Fragment, Suspense, useMemo, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
@@ -42,7 +43,7 @@ function ReferralsView() {
   };
 
   return <div className="u-page co-flat rf-page" role="region" aria-label="Referral partners">
-    <Header active="partners" demo={demo} action={<button type="button" className="co-b is-p" onClick={() => { setForm({ ...blank }); setAdded(null); }}>+ Add partner</button>} />
+    <Header active="partners" demo={demo} action={<button type="button" className="co-b is-p" onClick={() => { setForm({ ...blank }); setAdded(null); }}><I n="plus" side="l" />Add partner</button>} />
     <div className="co-tb rf-tb">
       <span className="co-chip is-f"><b>{partners.length}</b>&nbsp;partners</span>
       <span className="co-chip is-f">Owed <b>{money(totals.owedCents / 100)}</b></span>
@@ -58,7 +59,7 @@ function ReferralsView() {
     {added && <section className="rf-added" aria-label="New partner link">
       <div><b>{added.name} is set up.</b><span>Send them this link. Anyone who books through it is credited to them.</span></div>
       <CopyLink code={added.code} onCopied={() => setFlash({ ok: true, text: "Link copied." })} />
-      <button type="button" className="rf-x" aria-label="Close" onClick={() => setAdded(null)}>×</button>
+      <button type="button" className="rf-x" aria-label="Close" onClick={() => setAdded(null)}><I n="x" /></button>
     </section>}
 
     {form && <section className="rf-sheet" aria-label="Add partner">

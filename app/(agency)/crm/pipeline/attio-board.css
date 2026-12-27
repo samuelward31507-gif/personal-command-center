@@ -1,5 +1,5 @@
 /* Pipeline, Attio style: tag-coloured stages, initials avatars, age chip that turns red after 7 days. */
-.ab-page .pb-col { background: light-dark(#f4f4f5, #1d1d20); border-radius: 12px; padding: 8px; }
+.ab-page .pb-col { background: light-dark(#fafafa, #1d1d20); border-radius: 12px; padding: 8px; }
 .ab-page .pb-col-h { height: 30px; padding: 0 4px; gap: 8px; }
 .ab-page .pb-col-h > i { font-style: normal; color: light-dark(#75777c, #94949d); font-size: 13px; font-variant-numeric: tabular-nums; }
 .ab-page .pb-col-h > b { margin-left: auto; font: 500 12.5px/1 inherit; color: light-dark(#5c5e63, #a6a6ae); font-variant-numeric: tabular-nums; }
@@ -19,7 +19,7 @@
 .ab-av[data-t="blue"]{background:light-dark(#dbe8fc, #19273e);color:light-dark(#1d5aa6, #8eb8eb)}.ab-av[data-t="purple"]{background:light-dark(#efdaf6, #34193e);color:light-dark(#922bae, #d495e5)}.ab-av[data-t="green"]{background:light-dark(#e3f1d3, #2d3e19);color:light-dark(#376f11, #b3ed8c)}.ab-av[data-t="orange"]{background:light-dark(#f8e3db, #3e2319);color:light-dark(#a3461a, #edac8d)}.ab-av[data-t="pink"]{background:light-dark(#fadcec, #3e192d);color:light-dark(#ab246a, #e891be)}.ab-av[data-t="red"]{background:light-dark(#f9e0e4, #3e191f);color:light-dark(#b22d42, #e495a2)}
 .ab-co { flex: 1; min-width: 0; font-size: 13.5px; font-weight: 600; color: light-dark(#1c1d1f, #f1f1f3) !important; letter-spacing: -.01em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ab-co:hover { text-decoration: underline; text-decoration-color: #d4d5d9; text-underline-offset: 3px; }
-.ab-age { flex: 0 0 auto; font-size: 11.5px; color: light-dark(#75777c, #94949d); background: light-dark(#f4f4f5, #1d1d20); border-radius: 5px; padding: 2px 6px; font-variant-numeric: tabular-nums; }
+.ab-age { flex: 0 0 auto; font-size: 11.5px; color: light-dark(#75777c, #94949d); background: light-dark(#fafafa, #1d1d20); border-radius: 5px; padding: 2px 6px; font-variant-numeric: tabular-nums; }
 .ab-age.is-stale { background: light-dark(#f9e0e4, #3e191f); color: light-dark(#b22d42, #e495a2); }
 .ab-card-mid { display: flex; align-items: baseline; gap: 8px; }
 .ab-offer { flex: 1; min-width: 0; font-size: 12.5px; color: light-dark(#75777c, #94949d); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

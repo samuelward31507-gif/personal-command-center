@@ -2,6 +2,7 @@
 
 // Website mockups inside the Pipeline's Interested column: a cover, the walkthrough video and the live demo link.
 // They live in website_leads (the mockup pipeline). This is a second view of the same rows, so moving one here moves it there.
+import { I } from "../../ui/icon-set";
 import { keepLeads, keptLeads } from "../kept";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
@@ -46,11 +47,11 @@ export function MockupCard({ m, onOpen }: { m: Mockup; onOpen: () => void }) {
     <button type="button" className="mw-cover" onClick={onOpen} aria-label={`Open the ${name} mockup`}>
       {/* eslint-disable-next-line @next/next/no-img-element */}
       {cover ? <img src={cover} alt="" loading="lazy" /> : <span className="mw-none">No preview yet</span>}
-      {m.mockup_video ? <span className="mw-play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z" /></svg></span> : null}
+      {m.mockup_video ? <span className="mw-play" aria-hidden="true"><I n="play" /></span> : null}
     </button>
     <div className="ab-card-top"><button type="button" className="ab-co mw-name" onClick={onOpen}>{name}</button><span className={"ab-age" + (age > 7 ? " is-stale" : "")} title="Days since this mockup last moved">{age === 0 ? "today" : age + "d"}</span></div>
     <div className="ab-card-mid"><span className="mw-st" data-st={m.stage}>{stageLabel(m.stage)}</span>{m.website_price != null && m.website_price !== "" ? <b className="ab-mrr">{usd(m.website_price)}</b> : null}</div>
-    {link ? <a className="mw-link" href={link} target="_blank" rel="noreferrer"><span>{host(link)}</span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 11 11 5M6 5h5v5" /></svg></a> : null}
+    {link ? <a className="mw-link" href={link} target="_blank" rel="noreferrer"><span>{host(link)}</span><I n="link" /></a> : null}
   </article>;
 }
 
@@ -75,7 +76,7 @@ export function MockupViewer({ m, error, onClose, post }: { m: Mockup; error: st
     <div className="mw-box" role="dialog" aria-modal="true" aria-label={`${name} mockup`} tabIndex={-1} ref={box}>
       <header className="mw-h"><div><h2>{name}</h2><p>{[m.company ? m.name : "", stageLabel(m.stage), usd(m.website_price)].filter(Boolean).join(" · ")}</p></div>
         <div className="mw-acts">{link ? <><button type="button" className="co-b" onClick={() => void copy()}>{copied ? "Copied" : "Copy link"}</button><a className="co-b is-p" href={link} target="_blank" rel="noreferrer">Open site</a></> : null}
-          <button type="button" className="mw-x" aria-label="Close" onClick={onClose}><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4 4 8 8M12 4l-8 8" /></svg></button></div></header>
+          <button type="button" className="mw-x" aria-label="Close" onClick={onClose}><I n="x" /></button></div></header>
       {tabs.length > 1 ? <div className="mw-tabs" role="group" aria-label="What to show">{tabs.map(([k, l]) => <button key={k} type="button" aria-pressed={view === k} onClick={() => setView(k)}>{l}</button>)}</div> : null}
       <div className={"mw-stage is-" + view}>
         {view === "video" && video ? <video key={video} src={video} poster={cover || undefined} controls autoPlay muted loop playsInline />

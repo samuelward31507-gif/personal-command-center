@@ -1,4 +1,5 @@
 "use client";
+import { I } from "../../../ui/icon-set";
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { copyText } from "@/lib/copy";
@@ -67,7 +68,7 @@ export default function Handoff({
               : connected
                 ? "Connected to Gmail"
                 : "Gmail is disconnected. You can copy this draft or connect an inbox."}{" "}
-            <Link href="/crm/email">Email workspace ↗</Link>
+            <Link href="/crm/email">Email workspace<I n="link" side="r" /></Link>
           </p>
           <label>
             Subject

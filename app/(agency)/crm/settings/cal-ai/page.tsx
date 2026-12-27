@@ -1,3 +1,4 @@
+import { I } from "../../../ui/icon-set";
 import Link from "next/link";
 
 export const dynamic = "force-dynamic";
@@ -8,7 +9,7 @@ export default function CalAiSettingsPage() {
   return (
     <main style={{ maxWidth: 920, margin: "0 auto", padding: "28px 22px 60px", color:"var(--kx-121417)" }}>
       <header style={{ display: "flex", justifyContent: "space-between", gap: 16, flexWrap: "wrap" }}>
-        <Link href="/crm/settings" style={{ color:"var(--kx-4c525c)", textDecoration: "none", fontSize: 13 }}>← Settings</Link>
+        <Link href="/crm/settings" style={{ color:"var(--kx-4c525c)", textDecoration: "none", fontSize: 13 }}><I n="back" side="l" />Settings</Link>
         <span style={{ fontSize: 11, border:"1px solid var(--kx-dcddda)", borderRadius: 20, padding: "6px 10px" }}>Integration setup</span>
       </header>
       <section style={{ marginTop: 36, maxWidth: 760 }}>
@@ -40,9 +41,9 @@ export default function CalAiSettingsPage() {
           <li>Configure Cal.ai call workflows in Cal.com for meeting confirmations/reminders and no-show follow-up. Test with a test booking before enabling for real contacts.</li>
         </ol>
         <p style={{ margin: "14px 0 0", fontSize: 13 }}>
-          <a href="https://cal.com/ai" target="_blank" rel="noreferrer" style={{ color:"var(--kx-a31414)" }}>Cal.ai overview ↗</a>
+          <a href="https://cal.com/ai" target="_blank" rel="noreferrer" style={{ color:"var(--kx-a31414)" }}>Cal.ai overview<I n="link" side="r" /></a>
           {" · "}
-          <a href="https://github.com/calcom/help/blob/main/webhooks.mdx" target="_blank" rel="noreferrer" style={{ color:"var(--kx-a31414)" }}>Cal.com webhook docs ↗</a>
+          <a href="https://github.com/calcom/help/blob/main/webhooks.mdx" target="_blank" rel="noreferrer" style={{ color:"var(--kx-a31414)" }}>Cal.com webhook docs<I n="link" side="r" /></a>
         </p>
       </section>
     </main>

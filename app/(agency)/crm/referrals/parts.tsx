@@ -2,6 +2,7 @@
 
 // Shared pieces for the referral program views: data loading (live or ?demo=1), money and dates, the copyable
 // partner link, the "Mark paid" form, the header with Partners / Mockups switch, and the demo banner.
+import { I } from "../../ui/icon-set";
 import { useCallback, useEffect, useState } from "react";
 import { PAYOUT_LABEL, PAYOUT_METHODS, partnerLink, partnerLinkShort, methodLabel } from "@/lib/referrals";
 import { stageLabel } from "@/lib/mockups";
@@ -41,7 +42,7 @@ export function useLive<T>(path: string, demo: boolean, pick: (d: ReturnType<typ
 export function Header({ active, demo, action }: { active: "partners" | "mockups"; demo: boolean; action?: React.ReactNode }) {
   void demo;
   return <header className="co-hd rf-hd">
-    <div className="co-t"><span className="co-obj" style={{ background: "#7c3aed" }} aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6Zm8 0a3 3 0 1 0 0-6 3 3 0 0 0 0 6ZM2 19a6 6 0 0 1 12 0Zm11.5 0a7.5 7.5 0 0 0-2-4.6A6 6 0 0 1 22 19Z" fill="#fff" /></svg></span>Referrals</div>
+    <div className="co-t"><span className="co-obj" style={{ background: "#7c3aed" }} aria-hidden="true"><I n="people" /></span>Referrals</div>
     <span className="co-sep" />
     <span className="rf-sub">{active === "partners" ? "Partners and commissions" : "Mockup pipeline"}</span>
     {action && <div className="co-r">{action}</div>}
@@ -65,7 +66,7 @@ export function CopyLink({ code, onCopied }: { code: string; onCopied?: () => vo
   return <span className="rf-link">
     <code title={partnerLink(code)}>{partnerLinkShort(code)}</code>
     <button type="button" className={"rf-copy" + (done ? " is-done" : "")} onClick={copy} aria-label={`Copy link for ${code}`}>
-      {done ? <svg viewBox="0 0 16 16" aria-hidden="true"><path d="m3.5 8.5 3 3 6-7" /></svg> : <svg viewBox="0 0 16 16" aria-hidden="true"><rect x="5.5" y="5.5" width="8" height="8" rx="1.6" /><path d="M10.5 3.5v-.4A1.6 1.6 0 0 0 8.9 1.5H4.1A1.6 1.6 0 0 0 2.5 3.1v4.8a1.6 1.6 0 0 0 1.6 1.6h.4" /></svg>}
+      {done ? <I n="ok" /> : <I n="copy" />}
       <span>{done ? "Copied" : "Copy"}</span>
     </button>
   </span>;

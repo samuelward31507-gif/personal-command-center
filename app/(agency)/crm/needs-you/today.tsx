@@ -57,14 +57,17 @@ export function Today({ onReport }: { onReport: () => void }) {
         <h2 className="pgh">Needs you<span>{d.jobs.length || ""}</span></h2>
         {d.jobs.length === 0 && <p className="pin pnone">Nobody&apos;s waiting on you. <Link href="/crm/call">Start calling</Link></p>}
         {people.map(j => <button key={j.key} type="button" data-row className="prow is-feed" aria-current={open === j.key} onClick={() => setOpen(j.key)}>
-          <i className="pdot" /><Th name={j.name} cover={j.cover} /><b>{j.name}</b><span className="k">{d.leads[j.key]?.asks ? "Change" : j.draft ? "Draft ready" : "Reply"}</span><span className="t">{j.said || j.head}</span><time>{short(j.when)}</time></button>)}
-        {homes.length > 0 && <div className="phomes">{homes.map(j => { const l = d.leads[j.key]; return <button key={j.key} type="button" data-row className="phome is-job" aria-current={open === j.key} onClick={() => setOpen(j.key)}>
-          {j.cover ? <Film cover={j.cover} video={l.mockup_video} /> : <span className="pfilm is-blank">{j.name.charAt(0)}</span>}<b>{j.name}</b><span><Ring stage={l.stage} />{DO[l.stage] ?? stageName(l.stage)}</span></button>; })}</div>}
+          <i className={"pdot" + (j.draft && !d.leads[j.key]?.asks ? " is-ready" : "")} /><Th name={j.name} cover={j.cover} /><b>{j.name}</b><span className="k">{d.leads[j.key]?.asks ? "Change" : j.draft ? "Draft ready" : "Reply"}</span><span className="t">{j.said || j.head}</span><time>{short(j.when)}</time></button>)}
+        {homes.map(j => { const l = d.leads[j.key]; return <button key={j.key} type="button" data-row className="prow is-feed is-home" aria-current={open === j.key} onClick={() => setOpen(j.key)}>
+          <i /><Th name={j.name} cover={j.cover} /><b>{j.name}</b><span className="k">{stageName(l.stage)}</span><span className="t"><Ring stage={l.stage} />{DO[l.stage] ?? stageName(l.stage)}</span><time>{/^(now|\d+[mhd])$/.test(short(j.when)) ? short(j.when) : ""}</time></button>; })}
         <h2 className="pgh">On the calendar<span>{d.meetings.length || ""}</span></h2>
         {d.meetings.length === 0 && <p className="pin pnone">Nothing booked today.</p>}
         {d.meetings.map(m => <button key={m.id} type="button" data-row className="prow is-feed" aria-current={open === "m" + m.id} onClick={() => setOpen("m" + m.id)}><i /><span className="pth is-ic"><I n={m.type === "call" || m.contactId ? "phone" : "cal"} /></span><b>{m.contactCompany || m.contactName || m.title}</b><span className="k" /><span className="t">{m.title}</span><time>{clock(m.startsAt)}</time></button>)}
-        <h2 className="pgh">Done for you<span>{[d.sent ? `${d.sent.toLocaleString("en-US")} sent today` : "", d.replies ? `${d.replies} wrote back` : ""].filter(Boolean).join(", ")}</span></h2>
-        {d.feed.length === 0 && <p className="pin pnone">The bots haven&apos;t reported anything yet.</p>}
+        <h2 className="pgh">Done for you<span>{d.feed.length + d.sent + d.replies || 0}</span></h2>
+        {/* What went out and came back today shows even when no bot has written a report about it. */}
+        {d.sent > 0 && <Link href="/crm/bots" data-row className="prow is-feed is-dim"><i /><span className="pth is-ic"><I n="up" /></span><b>{d.sent.toLocaleString("en-US")} {d.sent === 1 ? "message" : "messages"} sent</b><span className="k">Today</span><span className="t">Sent for you today</span><time /></Link>}
+        {d.replies > 0 && <Link href="/crm/messages" data-row className="prow is-feed is-dim"><i /><span className="pth is-ic"><I n="chat" /></span><b>{d.replies.toLocaleString("en-US")} wrote back</b><span className="k">Today</span><span className="t">{d.replies === 1 ? "One business replied today" : `${d.replies.toLocaleString("en-US")} businesses replied today`}</span><time /></Link>}
+        {d.feed.length + d.sent + d.replies === 0 && <p className="pin pnone">The bots haven&apos;t reported anything yet.</p>}
         {d.feed.slice(0, 20).map((f, i) => <Link key={i} href="/crm/bots" data-row className={"prow is-feed is-dim" + (f.type === "failed" || f.type === "warning" ? " is-bad" : "")}><i /><span className="pth is-ic"><I n={f.type === "failed" || f.type === "warning" ? "warn" : "ok"} /></span><b>{tidy(f.title)}</b><span className="k">{f.bot}</span><span className="t">{f.note}</span><time>{Date.now() - Date.parse(f.at) < 72_000_000 ? clock(f.at) : new Date(f.at).toLocaleDateString("en-US", { month: "short", day: "numeric" })}</time></Link>)}
       </>}
     </div>

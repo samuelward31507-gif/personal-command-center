@@ -1,5 +1,6 @@
 "use client";
 // One-page monthly report for a client: print to PDF, or copy the short text summary to send yourself.
+import { I } from "../../../../../ui/icon-set";
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
@@ -17,11 +18,11 @@ export default function MonthlyReportPage() {
       .then(async res => { const d = await res.json().catch(() => ({})); if (!res.ok) throw new Error(d.error || "Couldn't load the report."); setR(d); })
       .catch(e => setError(e instanceof Error ? e.message : "Couldn't load the report."));
   }, [id, period]);
-  if (error) return <main className="mr-page"><p>{error}</p><Link href={`/crm/client-success/${id}`}>← Back to client</Link></main>;
+  if (error) return <main className="mr-page"><p>{error}</p><Link href={`/crm/client-success/${id}`}><I n="back" side="l" />Back to client</Link></main>;
   if (!r) return <main className="mr-page"><p>Loading report…</p></main>;
   return <main className="mr-page">
     <div className="mr-tools">
-      <Link href={`/crm/client-success/${id}`}>← Back to client</Link>
+      <Link href={`/crm/client-success/${id}`}><I n="back" side="l" />Back to client</Link>
       <span>
         <button type="button" onClick={() => { void navigator.clipboard.writeText(r.text).then(() => setCopied(true)).catch(() => setCopied(false)); }}>{copied ? "Copied ✓" : "Copy text summary"}</button>
         <button type="button" className="primary" onClick={() => window.print()}>Download PDF</button>

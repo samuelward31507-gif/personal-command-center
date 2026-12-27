@@ -3,7 +3,7 @@
 // Sam's side of the page a client pays on: set the price, copy the link, see where they are, and ask for the rest on launch day.
 import { useCallback, useEffect, useState } from "react";
 import { dueAtLaunch, dueNow, zeroUpfront, type CloseOption } from "@/lib/client-links";
-import { canUse, websiteAgreement } from "@/lib/website-agreement";
+import { BUYOUT, canUse, OWN_AFTER, websiteAgreement } from "@/lib/website-agreement";
 import { createPortal } from "react-dom";
 import { I } from "../pro";
 
@@ -46,14 +46,14 @@ export function CloseLink({ lead, stage, name, price, card = false, onStarted, o
       <label><span>Every month</span><i className="pcx-c"><em>$</em><input inputMode="decimal" value={r.monthly} onChange={e => edit(i, "monthly", cash(e.target.value))} placeholder="0" /></i></label>
       <label className="is-w"><span>What they get, one per line</span><textarea rows={Math.max(3, r.gets.split("\n").length)} value={r.gets} onChange={e => edit(i, "gets", e.target.value)} /></label>
       {!(r.setup.trim() !== "" && num(r.setup) === 0) && <label className="is-w is-c"><input type="checkbox" checked={r.half} onChange={e => edit(i, "half", e.target.checked)} /><span>Half now, half when it goes live</span></label>}
-      {r.setup.trim() !== "" && zeroUpfront(x) && <p className="is-w">$0 upfront. They save a card today, and {usd(x.monthly)} a month starts once their site is live and approved.</p>}
+      {r.setup.trim() !== "" && zeroUpfront(x) && <p className="is-w">$0 upfront. They save a card today, and {usd(x.monthly)} a month starts once their site is live and approved. You own the site until they pay {usd(BUYOUT)} or finish {OWN_AFTER} paid months in a row.</p>}
       {x.setup > 0 && <p className="is-w">{usd(dueNow(x))} today{dueAtLaunch(x) > 0 ? `, ${usd(dueAtLaunch(x))} at launch` : ""}{x.monthly ? `, then ${usd(x.monthly)} a month` : ""}</p>}
     </fieldset>; })}
     {rows.length < 3 && <button type="button" className="pbt pcx-m" onClick={() => setRows(x => [...x, blank()])}><I n="plus" />Give them another choice</button>}
     <button type="button" className="pbt pcx-m" aria-expanded={terms} onClick={() => setTerms(!terms)}><I n="doc" />{terms ? "Hide the agreement" : "Read the agreement they sign"}</button>
     {terms && <div className="pcx-t">{websiteAgreement(name, asOption(rows.find(r => zeroUpfront(asOption(r))) ?? rows[0])).map(c => <div key={c.title}><b>{c.title}</b><p>{c.text}</p></div>)}</div>}
     </div>
-    {!allowed && <p className="pcx-w">{rows.some(r => zeroUpfront(asOption(r))) ? "The $0 upfront agreement is new. Read it and tell Claude it's good, then this turns on." : "You haven't approved this agreement yet, so links can't be made with it."}</p>}
+    {!allowed && <p className="pcx-w">You haven&apos;t approved this agreement yet, so links can&apos;t be made with it.</p>}
     {err && <p className="cs-err" role="alert">{err}</p>}
     <footer><button type="button" className="pbt r" onClick={() => { setDraft(false); setOpen(false); }}>Cancel</button><button className="pbt is-p" disabled={!good || busy || !allowed}>{busy ? "Making it" : "Copy the link"}</button></footer>
   </form></div>;

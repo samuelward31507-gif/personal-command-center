@@ -1,6 +1,7 @@
 "use client";
 // "Send info" card on a contact: copy-ready messages, plus a place to log a reply they texted back.
 // Nothing is sent from here. A logged STOP / unsubscribe reply marks the contact do not contact.
+import { I } from "../ui/icon-set";
 import { useState } from "react";
 import { buildDraft, contactFirstName, watchLink, type DraftKind } from "@/lib/call-drafts";
 import { infoText, pickDemoLink, nicheFor } from "@/lib/sms-templates";
@@ -60,7 +61,7 @@ export default function InfoKit({ id, name, company, notes, onReply }: { id: str
           </button>
         ))}
       </div>
-      <p className="crm-notes" style={{ marginTop: 8 }}><a href={link} target="_blank" rel="noreferrer">Preview their video ↗</a></p>
+      <p className="crm-notes" style={{ marginTop: 8 }}><a href={link} target="_blank" rel="noreferrer">Preview their video<I n="link" side="r" /></a></p>
       <div style={{ marginTop: 12 }}>
         <label className="crm-notes" htmlFor={"reply-" + id} style={{ display: "block", marginBottom: 6 }}>They texted back? Paste their reply to log it.</label>
         <textarea id={"reply-" + id} value={reply} onChange={e => setReply(e.target.value)} maxLength={2000} rows={2} placeholder="Their reply…"

@@ -2,6 +2,7 @@
 
 // Pops up inside the CRM when someone books through your Cal.com link: a card, a short chime,
 // a desktop notification (once you allow it) and a count in the tab title. Checks every 30 seconds.
+import { I } from "../ui/icon-set";
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 
@@ -110,7 +111,7 @@ export default function BookingAlerts() {
   if (!items.length && !pending.length && !replies.length && !done.length && !signs.length && !watch.length) return null;
   return <div className="ba-stack" role="status" aria-live="polite">
     {pending.map(p => <div key={"p" + p.id} className="ba-card">
-      <div className="ba-top"><b className="ba-ask">Did they show?</b><button type="button" className="ba-x" aria-label="Ask later" onClick={() => { skipped.current.add(p.id); setPending(cur => cur.filter(x => x.id !== p.id)); }}>×</button></div>
+      <div className="ba-top"><b className="ba-ask">Did they show?</b><button type="button" className="ba-x" aria-label="Ask later" onClick={() => { skipped.current.add(p.id); setPending(cur => cur.filter(x => x.id !== p.id)); }}><I n="x" /></button></div>
       <p className="ba-who">{p.who || p.title}</p>
       <p className="ba-when">{when(p.startsAt)}</p>
       <div className="ba-actions">
@@ -120,12 +121,12 @@ export default function BookingAlerts() {
       </div>
     </div>)}
     {done.map(d => <div key={"d" + d.id} className="ba-card">
-      <div className="ba-top"><b>{d.who}</b><button type="button" className="ba-x" aria-label="Dismiss" onClick={() => setDone(cur => cur.filter(x => x.id !== d.id))}>×</button></div>
+      <div className="ba-top"><b>{d.who}</b><button type="button" className="ba-x" aria-label="Dismiss" onClick={() => setDone(cur => cur.filter(x => x.id !== d.id))}><I n="x" /></button></div>
       <p className="ba-when">{d.text}</p>
       {d.sms && <div className="ba-actions"><a className="u-btn u-btn-light" href={d.sms.href}>Text them a new time</a></div>}
     </div>)}
     {watch.map(x => <div key={x.id} className="ba-card">
-      <div className="ba-top"><b className="ba-ask">{x.audit ? "Reading their audit now" : x.played ? "Watching your demo now" : "Opened your demo"}</b><button type="button" className="ba-x" aria-label="Dismiss" onClick={() => setWatch(cur => cur.filter(y => y.id !== x.id))}>×</button></div>
+      <div className="ba-top"><b className="ba-ask">{x.audit ? "Reading their audit now" : x.played ? "Watching your demo now" : "Opened your demo"}</b><button type="button" className="ba-x" aria-label="Dismiss" onClick={() => setWatch(cur => cur.filter(y => y.id !== x.id))}><I n="x" /></button></div>
       <p className="ba-who">{x.who}</p>
       <p className="ba-when">They're looking at it right now. Best time to call.</p>
       <div className="ba-actions">
@@ -134,19 +135,19 @@ export default function BookingAlerts() {
       </div>
     </div>)}
     {signs.map(x => <div key={"s" + x.id} className="ba-card">
-      <div className="ba-top"><b>{x.signed ? "Agreement signed" : "Agreement opened"}</b><button type="button" className="ba-x" aria-label="Dismiss" onClick={() => setSigns(cur => cur.filter(y => y.id !== x.id))}>×</button></div>
+      <div className="ba-top"><b>{x.signed ? "Agreement signed" : "Agreement opened"}</b><button type="button" className="ba-x" aria-label="Dismiss" onClick={() => setSigns(cur => cur.filter(y => y.id !== x.id))}><I n="x" /></button></div>
       <p className="ba-who">{x.who}</p>
       <p className="ba-when">{x.signed ? "They got the setup payment link and kickoff checklist by email." : "They're reading it now. Good time to call."}</p>
       <div className="ba-actions"><Link className="u-btn u-btn-light" href={`/crm/deals/${x.dealId}#agreement`} onClick={() => setSigns(cur => cur.filter(y => y.id !== x.id))}>Open the deal</Link></div>
     </div>)}
     {replies.map(x => <div key={"r" + x.id} className="ba-card">
-      <div className="ba-top"><b>{x.category === "meeting" ? "Wants to meet" : x.category === "question" ? "Asked a question" : "Interested reply"}</b><button type="button" className="ba-x" aria-label="Dismiss" onClick={() => setReplies(cur => cur.filter(y => y.id !== x.id))}>×</button></div>
+      <div className="ba-top"><b>{x.category === "meeting" ? "Wants to meet" : x.category === "question" ? "Asked a question" : "Interested reply"}</b><button type="button" className="ba-x" aria-label="Dismiss" onClick={() => setReplies(cur => cur.filter(y => y.id !== x.id))}><I n="x" /></button></div>
       <p className="ba-who">{x.who}</p>
       {x.summary && <p className="ba-when">{x.summary}</p>}
       <div className="ba-actions"><Link className="u-btn u-btn-light" href="/crm/email" onClick={() => setReplies(cur => cur.filter(y => y.id !== x.id))}>Answer it</Link></div>
     </div>)}
     {items.map(b => <div key={b.id} className="ba-card">
-      <div className="ba-top"><b>New meeting booked</b><button type="button" className="ba-x" aria-label="Dismiss" onClick={() => setItems(cur => cur.filter(x => x.id !== b.id))}>×</button></div>
+      <div className="ba-top"><b>New meeting booked</b><button type="button" className="ba-x" aria-label="Dismiss" onClick={() => setItems(cur => cur.filter(x => x.id !== b.id))}><I n="x" /></button></div>
       <p className="ba-who">{b.who || b.title}</p>
       <p className="ba-when">{when(b.startsAt)}</p>
       <div className="ba-actions">

@@ -1,9 +1,10 @@
 "use client";
 
 // The one page a client keeps: send photos, watch the build, approve it, ask for changes, see what it brings in. Same link from the day they pay.
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useParams } from "next/navigation";
 import { BrandLogo } from "../../cinder-brand";
+import { SiteFrame } from "../../site-frame";
 import { STEPS, stepOf } from "@/lib/client-site";
 import { Area, Field, Photos, post, said, usd, type Shot, type View } from "./parts";
 import { Setup } from "./setup";
@@ -12,14 +13,12 @@ const day = (iso: string) => new Date(iso).toLocaleDateString("en-US", { month: 
 
 export default function MyPage() {
   const { token } = useParams<{ token: string }>(), [v, setV] = useState<View | null>(null), [gone, setGone] = useState(""), [form, setForm] = useState(false), [sent, setSent] = useState(false), [back, setBack] = useState(false);
-  const film = useRef<HTMLVideoElement>(null), [playing, setPlaying] = useState(false), [lap, setLap] = useState(0);
   const load = useCallback(async (first = false) => { const r = await fetch("/api/my?token=" + encodeURIComponent(token), { cache: "no-store" }).catch(() => null), j = await r?.json().catch(() => ({})) as (View & { error?: string }) | undefined; if (!r?.ok || !j) { if (first) setGone(j?.error || "This page didn't load. Check your connection and try again."); return; } setV(j); setGone(""); if (first && !j.setupDone && j.where === "building") setForm(true); }, [token]);
   // eslint-disable-next-line react-hooks/set-state-in-effect -- loads from the server once
   useEffect(() => { setBack(new URLSearchParams(window.location.search).get("paid") === "1"); void load(true); }, [load]);
   // Back from Stripe, the payment is confirmed a moment later. Check a few times, then leave it.
   useEffect(() => { if (!back || !v?.owed) return; let n = 0; const t = setInterval(() => { if (++n > 8) { clearInterval(t); setBack(false); } else void load(); }, 2500); return () => clearInterval(t); }, [back, v?.owed?.total, load]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { const f = () => { if (document.visibilityState === "visible" && !form) void load(); }; document.addEventListener("visibilitychange", f); return () => document.removeEventListener("visibilitychange", f); }, [load, form]);
-  useEffect(() => { if (!v?.video) return; const t = setTimeout(() => { void film.current?.play().catch(() => {}); }, 3000); return () => clearTimeout(t); }, [v?.video, lap]);
 
   if (!v) return <main className="x is-alone" aria-busy={!gone}>{gone && <div><BrandLogo mono className="x-logo" title="Cinder Revenue Company" /><h1>{gone}</h1></div>}</main>;
   const at = stepOf(v.where), live = v.where === "live", review = v.where === "review", due = v.where === "approved" && v.owed;
@@ -27,11 +26,7 @@ export default function MyPage() {
   const line = live ? v.monthly > 0 ? "Need something changed? Ask for it here and Sam takes care of it." : "It's yours. Keep this page for your receipts." : review ? "Look it over on your phone and your computer. Approve it, or ask for changes first." : v.where === "approved" ? due ? back ? "Stripe is confirming your payment. Your receipt comes by email." : "You approved it. Pay this and Sam puts it live." : "You approved it and everything's paid. Sam is putting it live and he'll text you when it's up." : v.setupDone ? "Sam has your photos and details. He'll text you when it's ready to look at." : "Photos, hours and your web address. It takes about two minutes.";
   return <main className={"x y" + (form ? " is-form" : "")}>
     <section className="x-site" aria-label={`${v.business}'s website`}>
-      {v.cover ? <a href={v.siteUrl || undefined} target="_blank" rel="noreferrer" aria-label="Open your site">
-        {/* eslint-disable-next-line @next/next/no-img-element -- the client's own picture, already sized */}
-        <img src={v.cover} alt={`${v.business}'s homepage`} />{v.video && <video ref={film} src={v.video} muted playsInline preload="auto" aria-hidden="true" className={playing ? "is-on" : ""} onPlaying={() => setPlaying(true)} onEnded={() => { setPlaying(false); setLap(n => n + 1); }} />}
-      </a> : <div className="x-blank">{v.business}</div>}
-      <div className="x-cap"><span>{v.business}</span>{v.siteUrl && <a href={v.siteUrl} target="_blank" rel="noreferrer">Open your site</a>}</div>
+      <SiteFrame name={v.business} url={v.siteUrl} cover={v.cover} video={v.video} />
     </section>
     <section className="x-pay">
       <header><BrandLogo mono className="x-logo" title="Cinder Revenue Company" /><span>Cinder Revenue Company</span></header>

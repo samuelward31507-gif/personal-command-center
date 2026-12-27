@@ -11,7 +11,9 @@ for (const bad of [opt(0, 0), opt("", 149), opt(null, 149), opt(undefined, 149),
 ok(() => assert.deepEqual(opt(1000, 149, { now: 500 }).ok[0].now, 500)); ok(() => assert.ok(opt(1000, 149, { now: 0 }).error, "$0 today on a paid build is still an error"));
 const zero = { name: "Website", setup: 0, monthly: 149, includes: ["Five pages"] }, text = A.agreementText("Lucky Donuts", zero);
 ok(() => assert.match(text, /\$0 upfront\. \$149\/mo starts only once your site is live and approved\./)); ok(() => assert.match(A.agreementText("X", { ...zero, monthly: 199 }), /\$199\/mo starts only once/, "the numbers come from the option"));
-ok(() => assert.doesNotMatch(text, /build price is paid|becomes yours/, "nobody owns the site for $0")); ok(() => assert.equal(A.canUse([zero]), A.ZERO_APPROVED)); ok(() => assert.equal(A.canUse([{ ...zero, setup: 500 }]), true, "the approved one still works"));
+ok(() => assert.doesNotMatch(text, /build price is paid/, "signing for $0 never hands the site over"));
+ok(() => assert.match(text, /Cinder Revenue Company owns the custom website while you're on the \$149\/mo plan/)); ok(() => assert.match(text, /If you cancel before the website is yours, it comes down/)); ok(() => assert.match(text, /buy it anytime for \$1,000/)); ok(() => assert.match(text, /after 12 consecutive paid months, full ownership transfers to you automatically/));
+ok(() => assert.doesNotMatch(A.agreementText("X", { ...zero, setup: 500 }), /consecutive paid months|\$1,000/, "the paid-build agreement is untouched")); ok(() => assert.equal(A.canUse([zero]), true, "Sam approved it Dec 26 2026")); ok(() => assert.notEqual(A.versionOf(zero), "website-zero-2026-12-26", "new wording, new version")); ok(() => assert.equal(A.canUse([{ ...zero, setup: 500 }]), true, "the approved one still works"));
 const lead = "10000000-0000-4000-8000-000000000001", link = "20000000-0000-4000-8000-000000000001", session = o => ({ id: "evt_1", type: "checkout.session.completed", data: { object: { mode: "setup", status: "complete", payment_status: "no_payment_required", setup_intent: "seti_1", metadata: { website_lead_id: lead, link_id: link, step: "card_setup" }, ...o } } });
 ok(() => assert.equal(W.cardFromEvent(session({})).setupIntent, "seti_1")); for (const o of [{ mode: "payment" }, { status: "open" }, { setup_intent: null }, { metadata: {} }]) ok(() => assert.equal(W.cardFromEvent(session(o)), null));
 ok(() => assert.equal(W.paymentFromEvent(session({})), null, "a saved card is never a payment"));
@@ -19,6 +21,10 @@ ok(() => assert.equal(W.cardMatches({ stage: "approved", option: zero }), true))
 const inv = (o = {}, step = "zero_start") => ({ id: "evt_2", type: "invoice.paid", data: { object: { id: "in_1", billing_reason: "subscription_create", amount_paid: 14900, currency: "usd", parent: { subscription_details: { subscription: "sub_1", metadata: { website_lead_id: lead, step } } }, ...o } } });
 ok(() => assert.equal(W.firstMonthFromEvent(inv()).subscription, "sub_1")); ok(() => assert.equal(W.firstMonthFromEvent(inv({}, "launch")), null, "other plans keep their own path")); ok(() => assert.equal(W.firstMonthFromEvent(inv({ billing_reason: "subscription_cycle" })), null)); ok(() => assert.equal(W.renewalFromEvent(inv()), null, "never counted twice"));
 const fm = (cents, x = {}) => W.firstMonthMatches({ cents, currency: "usd" }, { stage: "live", option: zero, done: false, ...x }); ok(() => assert.deepEqual([fm(14900), fm(100), fm(14900, { done: true }), fm(14900, { stage: "lost" })], [true, false, false, false]));
+
+// the sign-in gate lets clients see their own homepage picture and nothing else
+const gate = read("proxy.ts").match(/"\/crm\/(\(.*?)"\]/)[1].replaceAll("\\\\", "\\"), gated = p => new RegExp("^/crm/" + gate + "$").test(p);
+for (const p of ["/crm/mockups/little-italy.jpg", "/crm/mockups/we-shine.mp4"]) ok(() => assert.equal(gated(p), false, p)); for (const p of ["/crm/call", "/crm/mockups", "/crm/mockups/", "/crm/mockups/x", "/crm/mockups/a.jpg/x", "/crm/mockups/../call", "/crm/client/1", "/crm/mockups/a.json"]) ok(() => assert.equal(gated(p), true, p));
 
 // short links
 ok(() => assert.match(S.newSlug("Little Italy & Sons' Pizza"), /^little-italy-and-sons-pizza-[2-9a-z]{7}$/)); ok(() => assert.match(S.newSlug("寿司"), /^site-[2-9a-z]{7}$/)); ok(() => assert.ok(S.isSlug(S.newSlug("A".repeat(200)))));

@@ -1,6 +1,7 @@
 "use client";
 /* Analytics, Dec 3: Attio's look (white, hairline borders, small sharp type, tag tints)
    with dense, labelled charts: number tiles, a bar-and-line combo, rings with legends, horizontal bars. */
+import { I } from "../../ui/icon-set";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import "./attio-analytics.css";
@@ -82,7 +83,7 @@ export default function AttioAnalytics({ days, onDays }: { days: number; onDays:
 
   return <div className="aa" role="region" aria-label="Analytics">
     <header className="co-hd">
-      <div className="co-t"><span className="co-obj" style={{ background: "light-dark(#232529, #f1f1f3)" }} aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 19V11M12 19V5M19 19v-6" stroke="#fff" strokeWidth="2.6" strokeLinecap="round" /></svg></span>Reports</div>
+      <div className="co-t"><span className="co-obj" style={{ background: "light-dark(#232529, #f1f1f3)" }} aria-hidden="true"><I n="num" /></span>Reports</div>
       <span className="co-sep" />
       {[7, 30, 90].map(n => <button key={n} type="button" className={"co-vw" + (days === n ? "" : " is-quiet")} onClick={() => onDays(n)}>Last {n} days</button>)}
     </header>

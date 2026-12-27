@@ -3,6 +3,7 @@
 // The week's content: 5 Facebook + Instagram posts and 5 reels a day, plus LinkedIn and groups, written by Cinder
 // from your real week. Per day: prepare every image and reel in one click, then queue the day so it posts itself
 // to Facebook and Instagram at five times through the day. TikTok and LinkedIn: download and post.
+import { I } from "../../ui/icon-set";
 import { copyText } from "@/lib/copy";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import PostCard, { cardPng } from "./post-card";
@@ -354,9 +355,9 @@ export default function WeekPlanner() {
         <p className="cw-sub">{live ? `${live} posts · ${postedCount} posted` : "5 posts and 5 reels a day, written from your week"}</p>
       </div>
       <div className="cw-nav">
-        <button type="button" className="u-btn u-btn-bare" onClick={() => shift(-1)} aria-label="Previous week">‹</button>
+        <button type="button" className="u-btn u-btn-bare" onClick={() => shift(-1)} aria-label="Previous week"><I n="back" /></button>
         <button type="button" className="u-btn u-btn-bare" onClick={() => { setWeek(weekStart(localYmd())); setDay(todayIdx); }} disabled={isThisWeek}>Today</button>
-        <button type="button" className="u-btn u-btn-bare" onClick={() => shift(1)} aria-label="Next week">›</button>
+        <button type="button" className="u-btn u-btn-bare" onClick={() => shift(1)} aria-label="Next week"><I n="next" /></button>
         <button type="button" className="u-btn u-btn-go" disabled={!!busy || data?.canWrite === false} onClick={() => void writeWeek()}>
           {busy === "gen" ? "Writing… about 2 minutes" : live ? "Fill in missing posts" : "Write this week"}
         </button>

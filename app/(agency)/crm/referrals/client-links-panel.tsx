@@ -1,4 +1,5 @@
 "use client";
+import { I } from "../../ui/icon-set";
 import { useEffect, useState } from "react";
 
 type Opt = { name: string; setup: string; monthly: string; includes: string };
@@ -57,7 +58,7 @@ export function ClientLinksPanel({ leadId, hasMockup }: { leadId: string; hasMoc
         <label className="rf-f"><span>Monthly $</span><input inputMode="decimal" placeholder="0 if none" value={o.monthly} onChange={e => setOpt(i, "monthly", e.target.value)} /></label>
         <label className="rf-f rf-wide"><span>What&rsquo;s included</span><textarea rows={2} placeholder="One per line" value={o.includes} onChange={e => setOpt(i, "includes", e.target.value)} /></label>
       </div>)}
-      {opts.length < 3 && <button type="button" className="co-b" onClick={() => setOpts(x => [...x, { ...blankOpt }])}>+ Another option</button>}
+      {opts.length < 3 && <button type="button" className="co-b" onClick={() => setOpts(x => [...x, { ...blankOpt }])}><I n="plus" side="l" />Another option</button>}
       <label className="rf-f rf-wide"><span>Link to your website agreement</span><input type="url" placeholder="https://" value={agreementUrl} onChange={e => setAgreementUrl(e.target.value)} /></label>
       <div className="mk-row-acts"><button type="button" className="co-b is-p" disabled={busy === "close"} onClick={() => void make("close")}>{busy === "close" ? "Making…" : "Make close link"}</button></div>
     </div>}

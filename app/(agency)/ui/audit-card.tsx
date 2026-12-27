@@ -1,5 +1,6 @@
 "use client";
 
+import { I } from "./icon-set";
 import Link from "next/link";
 import { parseAuditCard, type Grade } from "@/lib/audit-card";
 
@@ -24,7 +25,7 @@ export default function AuditCard({ content, auditId, contactId, compact }: { co
       <span className="ac-k">Pitch</span>
       <span className="lg-pill ac-pitch" data-tone={pitchTone[card.pitch] ?? "blue"}>{card.pitch}</span>
       {card.rating !== null && <span className="ac-rating" title="Google rating">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3.5 2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8L3.5 9.7l5.9-.9L12 3.5Z" /></svg>
+        <I n="star" />
         <b>{card.rating.toFixed(1)}</b>{card.reviewCount !== null && <span>{card.reviewCount} reviews</span>}
       </span>}
       {auditId && <Link className="ac-link" href={`/crm/audits/${auditId}`}>Full audit</Link>}

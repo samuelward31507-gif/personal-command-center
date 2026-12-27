@@ -1,5 +1,6 @@
 "use client";
 
+import { I } from "./icon-set";
 import Link from "next/link";
 import { useEffect, useState, type ReactNode } from "react";
 import { domainOf, initialsOf, Logo, toneOf } from "./logo";
@@ -20,14 +21,14 @@ export function DomainChip({ website }: { website?: string | null }) {
 /** Marks a value Cinder wrote rather than you. The title says what it was based on. */
 export function AiMark({ basis }: { basis?: string }) {
   return <span className="pt-ai" title={basis ? `Written by Cinder from ${basis}` : "Written by Cinder"} aria-label="Written by Cinder">
-    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 1.7 5.3L19 10l-5.3 1.7L12 17l-1.7-5.3L5 10l5.3-1.7L12 3Z" /></svg>AI
+    <I n="ai" />AI
   </span>;
 }
 
 /** One sentence at the top of a record saying what to do next. */
 export function Nudge({ children, action, onAction, tone = "plain" }: { children: ReactNode; action?: string; onAction?: () => void; tone?: "plain" | "warn" }) {
   return <div className={"pt-nudge" + (tone === "warn" ? " is-warn" : "")} role="note">
-    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></svg>
+    <I n="clock" />
     <span>{children}</span>
     {action && onAction && <button type="button" className="pt-nudge-btn" onClick={onAction}>{action}</button>}
   </div>;
@@ -82,7 +83,7 @@ export function FavButton({ fav }: { fav: Fav }) {
   const { has, toggle } = useFavorites();
   const on = has(fav.id);
   return <button type="button" className={"pt-fav" + (on ? " is-on" : "")} aria-pressed={on} aria-label={on ? "Remove from favorites" : "Add to favorites"} title={on ? "Remove from favorites" : "Add to favorites"} onClick={() => toggle(fav)}>
-    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3.5 2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8L3.5 9.7l5.9-.9L12 3.5Z" /></svg>
+    <I n="star" />
   </button>;
 }
 

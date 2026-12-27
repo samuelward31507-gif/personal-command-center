@@ -1,5 +1,6 @@
 "use client";
 
+import { I } from "../../ui/icon-set";
 import { useCallback, useEffect, useRef, useState, type InputHTMLAttributes, type ReactNode } from "react";
 import type { Setup, Where } from "@/lib/client-site";
 
@@ -45,8 +46,8 @@ export function Photos({ token, kind, shots, set, max, add, small, accept = "ima
   return <div className={"y-ph" + (small ? " is-small" : "")}>
     {shots.map(s => <figure key={s.id}>{s.mime.startsWith("image/")
       // eslint-disable-next-line @next/next/no-img-element -- the client's own upload
-      ? <img src={s.url ?? `/api/my/file?id=${s.id}&token=${token}`} alt={s.name} /> : <figcaption>{s.name}</figcaption>}<button type="button" aria-label={`Remove ${s.name}`} onClick={() => void drop(s)}><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4.500 4.500 7 7M11.500 4.500l-7 7" /></svg></button></figure>)}
+      ? <img src={s.url ?? `/api/my/file?id=${s.id}&token=${token}`} alt={s.name} /> : <figcaption>{s.name}</figcaption>}<button type="button" aria-label={`Remove ${s.name}`} onClick={() => void drop(s)}><I n="x" /></button></figure>)}
     {Array.from({ length: wait }, (_, i) => <figure key={"w" + i} className="is-wait" aria-label="Uploading" />)}
-    {!full && <label className="y-add"><input type="file" accept={accept} multiple={max > 1} onChange={e => { void pick(e.target.files); e.target.value = ""; }} /><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3v10M3 8h10" /></svg><span>{add}</span></label>}
+    {!full && <label className="y-add"><input type="file" accept={accept} multiple={max > 1} onChange={e => { void pick(e.target.files); e.target.value = ""; }} /><I n="plus" /><span>{add}</span></label>}
   </div>;
 }

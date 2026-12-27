@@ -1,5 +1,6 @@
 "use client";
 
+import { I } from "../../ui/icon-set";
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { KINDS } from "@/lib/compliance";
@@ -47,7 +48,7 @@ export default function OperationsPage() {
             <div><strong>{i.title}</strong><small>{[i.kind, i.repeatMonths ? `every ${i.repeatMonths === 12 ? "year" : i.repeatMonths === 1 ? "month" : i.repeatMonths + " months"}` : "", i.note].filter(Boolean).join(" · ")}</small></div>
             <input type="date" value={i.dueDate ?? ""} aria-label={"Due date for " + i.title} onChange={e => void post({ action: "update", id: i.id, title: i.title, kind: i.kind, dueDate: e.target.value, repeatMonths: i.repeatMonths, note: i.note })} />
             <em>{STATE[i.state]}</em>
-            <div className="ops-acts"><button type="button" style={NB} onClick={() => void post({ action: "done", id: i.id })}>Done</button><button type="button" style={NB} className="ops-x" aria-label={"Remove " + i.title} onClick={() => { if (confirm(`Remove "${i.title}"?`)) void post({ action: "remove", id: i.id }); }}>×</button></div>
+            <div className="ops-acts"><button type="button" style={NB} onClick={() => void post({ action: "done", id: i.id })}>Done</button><button type="button" style={NB} className="ops-x" aria-label={"Remove " + i.title} onClick={() => { if (confirm(`Remove "${i.title}"?`)) void post({ action: "remove", id: i.id }); }}><I n="x" /></button></div>
           </li>)}</ul>}
         {d && d.suggestions.length > 0 && <div className="ops-sugg"><h3>Common items</h3><div>{d.suggestions.map(s => <button key={s.title} type="button" style={NB} onClick={() => void post({ action: "add", ...s })}>+ {s.title}</button>)}</div></div>}
         <form className="ops-add" onSubmit={async e => { e.preventDefault(); if (await post({ action: "add", ...form, repeatMonths: form.repeatMonths ? Number(form.repeatMonths) : null })) setForm({ title: "", kind: "other", dueDate: "", repeatMonths: "", note: "" }); }}>

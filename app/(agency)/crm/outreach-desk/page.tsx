@@ -1,5 +1,6 @@
 "use client";
 
+import { I } from "../../ui/icon-set";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { channels, goals, outcomes, type Channel } from "@/lib/outreach-desk";
@@ -94,7 +95,7 @@ function Composer({ record, onDirty }: { record: Context; onDirty: (dirty: boole
     } catch (e) { setNotice(message(e)); } finally { setBusy(false); }
   }
   return <div className="od-detail">
-    <header className="od-recordhead"><div><small>Contact record</small><h2>{label(record)}</h2><p>{[record.role,record.company !== record.name && record.company].filter(Boolean).join(" · ")}</p></div><Link href={`/crm?contact=${record.id}`}>Open contact ↗</Link></header>
+    <header className="od-recordhead"><div><small>Contact record</small><h2>{label(record)}</h2><p>{[record.role,record.company !== record.name && record.company].filter(Boolean).join(" · ")}</p></div><Link href={`/crm?contact=${record.id}`}>Open contact<I n="link" side="r" /></Link></header>
     <section className="od-compose"><h3>Prepare outreach</h3>
       <div className="od-fields"><label>Channel<select value={channel} disabled={busy} onChange={e=>changeFormat(()=>setChannel(e.target.value as Channel))}>{Object.entries(channels).map(([key,[name]])=><option key={key} value={key}>{name}</option>)}</select></label>
       <label>Goal<select value={goal} disabled={busy} onChange={e=>changeFormat(()=>setGoal(e.target.value))}>{goals.map(g=><option key={g}>{g}</option>)}</select></label></div>
@@ -103,7 +104,7 @@ function Composer({ record, onDirty }: { record: Context; onDirty: (dirty: boole
       <button className="od-primary" onClick={generate} disabled={!!blocked || busy}>{busy ? "Working…" : "Generate draft"}</button>
       <label>Draft<textarea rows={6} maxLength={20000} value={draft} disabled={busy || !!blocked} onChange={e=>setDraft(e.target.value)} placeholder="Generate a draft or write your own." /></label>
       <div className="od-actions"><button onClick={save} disabled={!!blocked || busy || !draft.trim() || draft === savedText}>Save draft</button>
-      <button disabled={!!blocked || !draft.trim()} onClick={async()=>setNotice(await copyText(draft) ? "Copied." : "Select and copy the draft manually.")}>Copy</button>{activeDraft && !blocked && <Link href={`/crm/outreach-desk/handoff?contact=${record.id}&draft=${activeDraft.id}&channel=${channel}`}>Review delivery →</Link>}<Link href="/crm/preparation">Research ↗</Link></div>
+      <button disabled={!!blocked || !draft.trim()} onClick={async()=>setNotice(await copyText(draft) ? "Copied." : "Select and copy the draft manually.")}>Copy</button>{activeDraft && !blocked && <Link href={`/crm/outreach-desk/handoff?contact=${record.id}&draft=${activeDraft.id}&channel=${channel}`}>Review delivery<I n="go" side="r" /></Link>}<Link href="/crm/preparation">Research<I n="link" side="r" /></Link></div>
       {notice && <p role="status">{notice}</p>}
     </section>
     <section className="od-next"><h3>After the conversation</h3><label>Result<select value={result} disabled={busy} onChange={e=>setResult(e.target.value as keyof typeof outcomes)}>{Object.entries(outcomes).map(([k,v])=><option key={k} value={k}>{v}</option>)}</select></label><label>Notes<input value={outcome} maxLength={2500} onChange={e=>setOutcome(e.target.value)} placeholder="What happened?" /></label>
@@ -121,7 +122,7 @@ function Composer({ record, onDirty }: { record: Context; onDirty: (dirty: boole
       </dl>
       {activity.length > 0 && <><h4 className="od-sub">Recent activity</h4><ol className="od-timeline">{activity.slice(0,3).map((a,i)=><li key={i}><i className={"od-dot is-"+a.channel} aria-hidden="true"/><small>{new Date(a.at).toLocaleDateString(undefined,{month:"short",day:"numeric"})} · {a.channel}</small><span>{a.notes || a.outcome.replaceAll("_"," ")}</span></li>)}</ol></>}
       {!record.notes && !record.latestAudit && !record.deals.length && !activity.length && !nextTasks.length && <p>No recorded activity yet.</p>}</section>
-      <section><h3>Saved drafts</h3>{historyError && <p role="alert">{historyError}</p>}{!saved.length && !historyError && <p>No drafts saved for this contact yet.</p>}{saved.map(d=><details key={d.id}><summary>{d.title}</summary><p className="od-pre">{d.content}</p>{Object.entries(channels).filter(([,v])=>d.title.startsWith(v[0]+" · ")).map(([k])=><Link key={k} href={`/crm/outreach-desk/handoff?contact=${record.id}&draft=${d.id}&channel=${k}`}>Review delivery →</Link>)}</details>)}</section></div>
+      <section><h3>Saved drafts</h3>{historyError && <p role="alert">{historyError}</p>}{!saved.length && !historyError && <p>No drafts saved for this contact yet.</p>}{saved.map(d=><details key={d.id}><summary>{d.title}</summary><p className="od-pre">{d.content}</p>{Object.entries(channels).filter(([,v])=>d.title.startsWith(v[0]+" · ")).map(([k])=><Link key={k} href={`/crm/outreach-desk/handoff?contact=${record.id}&draft=${d.id}&channel=${k}`}>Review delivery<I n="go" side="r" /></Link>)}</details>)}</section></div>
   </div>;
 }
 
@@ -147,7 +148,7 @@ export default function OutreachDesk() {
       .then(d=>{if(!abort.signal.aborted){setRecord(d.record);setError("");}}).catch(e=>{if(!abort.signal.aborted)setError(message(e));});
     return ()=>abort.abort();
   },[id,retry]);
-  return <main className="od-shell"><header className="od-head"><div><h1>Write a personal message</h1><p>Prepare your next conversation from the contact’s history.</p></div><Link href="/crm/outbound">Outreach channels →</Link></header>
+  return <main className="od-shell"><header className="od-head"><div><h1>Write a personal message</h1><p>Prepare your next conversation from the contact’s history.</p></div><Link href="/crm/outbound">Outreach channels<I n="go" side="r" /></Link></header>
     <div className="od-work"><aside><label htmlFor="od-search">Contacts</label><input id="od-search" value={query} onChange={e=>{setLoading(true);setListError("");setQuery(e.target.value);}} placeholder="Search names or companies" />
       {loading ? <p role="status">Loading contacts…</p> : listError ? <p role="alert">{listError} <button onClick={()=>setRetry(x=>x+1)}>Retry</button></p> : !contacts.length ? <p>No matches. <Link href="/crm?new=1">Add a contact</Link></p> : contacts.map(c=><button type="button" aria-pressed={id===c.id} key={c.id} className="od-person" onClick={()=>{if(c.id!==id && (!dirty || window.confirm("Leave this unsaved draft?"))){setError("");setDirty(false);setId(c.id);}}}><span className="od-avatar" aria-hidden="true">{label(c).slice(0,1).toUpperCase()}</span><span><b>{label(c)}</b><small>{c.company || c.status}</small></span></button>)}</aside>
       {error ? <div className="od-empty" role="alert">{error} <button onClick={()=>setRetry(x=>x+1)}>Retry</button></div> : record && record.id===id ? <Composer key={id} record={record} onDirty={setDirty}/> : <div className="od-empty">{id?"Opening contact…":"Select a contact to prepare outreach."}</div>}

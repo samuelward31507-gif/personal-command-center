@@ -1,5 +1,6 @@
 "use client";
 
+import { I } from "../ui/icon-set";
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { STAGE_LABELS, suggestOffer, type DealStage } from "@/lib/offers";
@@ -48,7 +49,7 @@ export default function ContactDeals({ contactId, name, company }: { contactId: 
         <span className="cd-title">{d.title.split(" — ")[1] || d.title}</span>
         <span className="cd-stage">{STAGE_LABELS[d.stage] ?? d.stage}</span>
         <span className="cd-val">{money(d.setupFee)}{d.monthlyFee ? ` + ${money(d.monthlyFee)}/mo` : ""}</span>
-        <span className="cd-go" aria-hidden>→</span>
+        <span className="cd-go" aria-hidden><I n="go" /></span>
       </Link>)}
       {!deals.length && !error && <p className="crm-notes">No deal yet.</p>}
       {error && <p className="crm-notes cd-err">{error}</p>}

@@ -10,18 +10,19 @@ import { I, PLACE_NAME, Th } from "../pro";
 export type MoveView = "opens" | "approvals" | "calls" | "funnel";
 export const isMove = (v: string | null): v is MoveView => v === "opens" || v === "approvals" || v === "calls" || v === "funnel";
 const ago = (iso: string) => { const m = Math.max(0, Math.round((Date.now() - Date.parse(iso)) / 60000)); return m < 1 ? "now" : m < 60 ? `${m}m` : m < 1440 ? `${Math.round(m / 60)}h` : `${Math.round(m / 1440)}d`; };
-const usd = (n: number) => "$" + Math.round(n).toLocaleString("en-US"), more = (names: string[]) => names.length ? names[0] + (names.length > 1 ? ` and ${names.length - 1} more` : "") : "";
+const usd = (n: number) => "$" + Math.round(n).toLocaleString("en-US");
 
 export function Moves({ d, view }: { d: Shell | null; view: MoveView | null }) {
-  const y = d?.yesterday, hot = d?.hot[0];
+  const y = d?.yesterday, c = d?.counts, n = (k: number | undefined, some: string, none: string) => k ? `${k} ${some}` : none;
+  // The line under each number is short enough to never be cut off. Hovering shows the names.
   const cards = [
-    { k: "opens", href: "/crm/needs-you?view=opens", label: "Mockup opens", n: d?.counts.hot, say: hot ? `${hot.name}: ${heat(hot).toLowerCase()}, ${ago(hot.last) === "now" ? "right now" : ago(hot.last) + " ago"}` : "Nobody in the last day", on: !!hot },
-    { k: "approvals", href: "/crm/needs-you?view=approvals", label: "Approvals", n: d?.counts.approvals, say: d?.drafts.length ? more(d.drafts.map(x => x.name)) : "Nothing to approve", on: !!d?.drafts.length },
-    { k: "calls", href: "/crm/needs-you?view=calls", label: "Late callbacks", n: d?.counts.callbacks, say: d?.callbacks.length ? more(d.callbacks.map(x => x.name)) : "All caught up", on: !!d?.callbacks.length },
-    { k: "unread", href: "/crm/messages?view=unread", label: "Unread replies", n: d?.counts.unread, say: d?.unread.length ? more(d.unread.map(x => x.name)) : "Everyone's answered", on: !!d?.unread.length },
-    { k: "funnel", href: "/crm/needs-you?view=funnel", label: "Yesterday", n: y ? y.sent : undefined, unit: "sent", say: y ? `${y.replies} replied, ${y.opened} opened, ${y.calls} called, ${y.signed} signed` : "", on: false },
+    { k: "opens", href: "/crm/needs-you?view=opens", label: "Mockup opens", n: c?.hot, say: n(c?.hot, c?.hot === 1 ? "hot open" : "hot opens", "None today"), who: d?.hot },
+    { k: "approvals", href: "/crm/needs-you?view=approvals", label: "Approvals", n: c?.approvals, say: n(c?.approvals, "waiting", "All clear"), who: d?.drafts },
+    { k: "calls", href: "/crm/needs-you?view=calls", label: "Late callbacks", n: c?.callbacks, say: n(c?.callbacks, "overdue", "All clear"), who: d?.callbacks },
+    { k: "unread", href: "/crm/messages?view=unread", label: "Unread replies", n: c?.unread, say: n(c?.unread, "to answer", "All answered"), who: d?.unread },
+    { k: "funnel", href: "/crm/needs-you?view=funnel", label: "Yesterday", n: y?.sent, unit: "sent", say: `${y?.replies ?? 0} replied`, who: undefined },
   ];
-  return <section className="mv" aria-label="Today's 5 money moves" aria-busy={!d}><h2>Today&apos;s 5 Money Moves</h2><div>{cards.map(c => <Link key={c.k} href={c.href} className={(c.on ? "is-hot" : "") + (view === c.k ? " is-on" : "")} aria-current={view === c.k ? "true" : undefined}><span>{c.label}</span><b>{d ? c.n : ""}{d && c.unit && <small>{c.unit}</small>}</b><em>{c.say}</em></Link>)}</div></section>;
+  return <section className="mv" aria-label="Today's 5 money moves" aria-busy={!d}><h2>Today&apos;s 5 Money Moves</h2><div>{cards.map(x => <Link key={x.k} href={x.href} title={x.who?.length ? x.who.map(w => w.name).join(", ") : undefined} className={(x.who?.length ? "is-hot" : "") + (view === x.k ? " is-on" : "")} aria-current={view === x.k ? "true" : undefined}><span>{x.label}</span><b>{d ? x.n : ""}{d && x.unit && <small>{x.unit}</small>}</b><em>{d ? x.say : ""}</em></Link>)}</div></section>;
 }
 
 const TITLE: Record<MoveView, string> = { opens: "Opened their mockup in the last 24 hours", approvals: "Waiting for your OK", calls: "Overdue callbacks", funnel: "Yesterday's funnel" };

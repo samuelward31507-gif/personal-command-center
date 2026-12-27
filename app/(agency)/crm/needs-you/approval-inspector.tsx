@@ -1,4 +1,5 @@
 "use client";
+import { I } from "../../ui/icon-set";
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import type { ApprovalReview } from "@/lib/ops-alerts";
@@ -49,7 +50,7 @@ export default function ApprovalInspector({review, onClose, onSaved}: {review: A
     return () => { request.abort(); element.close(); if (opener instanceof HTMLElement) opener.focus(); };
   }, [review.projectId]);
   return <dialog ref={dialog} className="approval-inspector" aria-labelledby="approval-client" onCancel={onClose}>
-    <div className="approval-bar"><span>Client review</span><button onClick={onClose} aria-label="Close review">×</button></div>
+    <div className="approval-bar"><span>Client review</span><button onClick={onClose} aria-label="Close review"><I n="x" /></button></div>
     <div className="approval-content">
       <h2 id="approval-client">{review.client}</h2>
       <h3>Client feedback</h3>
@@ -57,6 +58,6 @@ export default function ApprovalInspector({review, onClose, onSaved}: {review: A
       <h3>Delivery milestones {steps && steps.length > 0 && <small className="review-progress">{steps.filter(step => step.status === "done").length} / {steps.length} complete</small>}</h3>
       {failed ? <p>Couldn’t load milestones. Open Delivery for the project record.</p> : steps === null ? <p role="status">Loading milestones…</p> : steps.length ? <ul>{steps.map(step => <li key={step.id}><span>{step.title}</span><small data-state={step.status}>{step.status.replaceAll("_"," ")}</small></li>)}</ul> : <p>No milestones recorded.</p>}
     </div>
-    <footer><Link href={`/crm/projects?project=${review.projectId}`}>Open delivery</Link><Link href={`/crm/client-success/${review.projectId}`}>Open client record ↗</Link></footer>
+    <footer><Link href={`/crm/projects?project=${review.projectId}`}>Open delivery</Link><Link href={`/crm/client-success/${review.projectId}`}>Open client record<I n="link" side="r" /></Link></footer>
   </dialog>;
 }

@@ -1,5 +1,6 @@
 "use client";
 
+import { I } from "../../ui/icon-set";
 import { copyText } from "@/lib/copy";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
@@ -304,7 +305,7 @@ export default function EmailPage() {
       <a className="u-btn u-btn-light" href="/api/gmail/connect">Reconnect Gmail</a>
     </div>}
 
-    <div id="automation"><Link href="/crm/mailbox">← Email drafts</Link></div>
+    <div id="automation"><Link href="/crm/mailbox"><I n="back" side="l" />Email drafts</Link></div>
     <FindEmails onDone={() => void load()} />
     {gmail?.connected && <AutopilotPanel room={room} onRan={() => { void load(); void loadGmail(); }} />}
     {gmail?.connected && <section className="u-sheet em-inboxes" aria-label="Sending inboxes">

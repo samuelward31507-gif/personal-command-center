@@ -3,7 +3,7 @@ export type Row = { label: string; href: string; count?: string; need?: boolean 
 export type Place = { key: string; label: string; icon: string; href: string; also: string[]; badge?: string; groups: { title?: string; rows: Row[] }[] };
 
 export const PLACES: Place[] = [
-  { key: "today", label: "Today", icon: "clock", href: "/crm/needs-you", also: ["/crm/tasks", "/crm/operations", "/crm/ask", "/crm/calendar", "/crm/run"], groups: [
+  { key: "today", label: "Today", icon: "today", href: "/crm/needs-you", also: ["/crm/tasks", "/crm/operations", "/crm/ask", "/crm/calendar", "/crm/run"], groups: [
     { rows: [{ label: "5 Money Moves", href: "/crm/needs-you" }, { label: "Hot Mockup Opens", href: "/crm/needs-you?view=opens", count: "hot", need: true }, { label: "Approvals Waiting", href: "/crm/needs-you?view=approvals", count: "approvals", need: true }, { label: "Today's Calls", href: "/crm/needs-you?view=calls", count: "today" }, { label: "Yesterday's Funnel", href: "/crm/needs-you?view=funnel" }] },
     { title: "More", rows: [{ label: "Calendar", href: "/crm/calendar", count: "meetings" }, { label: "Tasks", href: "/crm/tasks" }, { label: "Problems", href: "/crm/operations" }, { label: "Ask Cinder", href: "/crm/ask" }] }] },
   { key: "messages", label: "Messages", icon: "chat", href: "/crm/messages", badge: "unread", also: ["/crm/mailbox", "/crm/email", "/crm/relationships", "/crm/outreach-desk"], groups: [
@@ -16,10 +16,10 @@ export const PLACES: Place[] = [
   { key: "calls", label: "Calls", icon: "phone", href: "/crm/call", also: ["/crm/practice", "/crm/leads", "/crm/preparation", "/crm/audit", "/crm/audits", "/crm/outbound", "/crm/outreach", "/crm/linkedin"], groups: [
     { rows: [{ label: "Call List", href: "/crm/call", count: "today" }, { label: "Practice", href: "/crm/practice" }, { label: "Call Report", href: "/crm/funnel" }] },
     { title: "Companies", rows: [{ label: "All companies", href: "/crm/flow" }, { label: "Call today", href: "/crm/flow?stage=call" }, { label: "Replied", href: "/crm/flow?stage=replied" }, { label: "Not started", href: "/crm/flow?stage=new" }, { label: "Full records", href: "/crm" }, { label: "Find leads", href: "/crm/leads" }, { label: "Research", href: "/crm/preparation" }, { label: "Channels", href: "/crm/outbound" }] }] },
-  { key: "mockups", label: "Mockups", icon: "eye", href: "/crm/referrals/mockups", badge: "hot", also: ["/crm/pipeline/compare"], groups: [
+  { key: "mockups", label: "Mockups", icon: "site", href: "/crm/referrals/mockups", badge: "hot", also: ["/crm/pipeline/compare"], groups: [
     { rows: [{ label: "All Mockups", href: "/crm/referrals/mockups" }, { label: "Opened in 24 Hours", href: "/crm/needs-you?view=opens", count: "hot", need: true }, { label: "Both Tracks", href: "/crm/pipeline/compare" }] }] },
-  { key: "newsletter", label: "Newsletter", icon: "mail", href: "/crm/newsletter", also: [], groups: [{ rows: [{ label: "Newsletter", href: "/crm/newsletter" }] }] },
-  { key: "automations", label: "Automations", icon: "bolt", href: "/crm/automations", also: ["/crm/sequences"], groups: [{ rows: [{ label: "All Automations", href: "/crm/automations" }, { label: "Sequences", href: "/crm/sequences" }] }] },
+  { key: "newsletter", label: "Newsletter", icon: "news", href: "/crm/newsletter", also: [], groups: [{ rows: [{ label: "Newsletter", href: "/crm/newsletter" }] }] },
+  { key: "automations", label: "Automations", icon: "flow", href: "/crm/automations", also: ["/crm/sequences"], groups: [{ rows: [{ label: "All Automations", href: "/crm/automations" }, { label: "Sequences", href: "/crm/sequences" }] }] },
   { key: "clients", label: "Clients", icon: "people", href: "/crm/client-success", badge: "changes", also: ["/crm/projects", "/crm/reports", "/crm/speed"], groups: [
     { rows: [{ label: "All Clients", href: "/crm/client-success" }, { label: "Onboarding", href: "/crm/client-success?view=onboarding", count: "onboarding" }, { label: "In Build", href: "/crm/client-success?view=build", count: "build" }, { label: "Live", href: "/crm/client-success?view=live", count: "live" }, { label: "Change Requests", href: "/crm/client-success?view=changes", count: "changes", need: true }, { label: "Watchdog", href: "/crm/client-success?view=watchdog", count: "watchdog" }, { label: "Churn Radar", href: "/crm/client-success?view=churn", count: "churn" }] },
     { title: "More", rows: [{ label: "Delivery", href: "/crm/projects" }, { label: "Reports", href: "/crm/reports" }, { label: "Speed", href: "/crm/speed" }] }] },

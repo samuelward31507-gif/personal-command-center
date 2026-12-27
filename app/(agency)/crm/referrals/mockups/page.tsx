@@ -4,6 +4,7 @@
 // plus Lost with a reason. Each lead has a mockup due time (booked + Sam's setting, 48 hours by default) and an
 // overdue badge. Moving a lead to Paid with the amount that cleared creates its referral commissions.
 // ?demo=1 shows labelled demo data and saves nothing.
+import { I } from "../../../ui/icon-set";
 import { Suspense, useEffect, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
 import Link from "next/link";
@@ -63,7 +64,7 @@ function MockupsView() {
   };
 
   return <div className="u-page co-flat pb-page ab-page rf-page mk-page" role="region" aria-label="Mockup pipeline">
-    <Header active="mockups" demo={demo} action={<button type="button" className="co-b is-p" onClick={() => setAdding(true)}>+ Add lead</button>} />
+    <Header active="mockups" demo={demo} action={<button type="button" className="co-b is-p" onClick={() => setAdding(true)}><I n="plus" side="l" />Add lead</button>} />
     <div className="co-tb rf-tb">
       <span className="co-chip is-f"><b>{owed}</b>&nbsp;mockups owed</span>
       <span className={"co-chip is-f" + (overdue ? " mk-chip-late" : "")}><b>{overdue}</b>&nbsp;overdue</span>
@@ -91,7 +92,7 @@ function MockupsView() {
             </div>
             {mockupOwed(l.stage) && <div className="mk-due-row"><span className={"ab-age" + (late ? " is-stale" : "")} title={l.mockup_due_at ? new Date(l.mockup_due_at).toLocaleString() : ""}>{late ? <><b>Overdue</b> {dueLabel(l.mockup_due_at, now).replace("Overdue by ", "· ")}</> : dueLabel(l.mockup_due_at, now)}</span></div>}
             <div className="mk-meta">{l.partner_name ? <span className="mk-via">via {l.partner_name}{l.claims > 1 ? <em title="More than one person claims this lead; the earliest record wins"> +{l.claims - 1}</em> : null}</span> : <span className="mk-via is-site">Website lead</span>}
-              {l.mockup_link && <a className="mk-linkic" href={l.mockup_link} target="_blank" rel="noreferrer" aria-label="Open mockup">Mockup ↗</a>}</div>
+              {l.mockup_link && <a className="mk-linkic" href={l.mockup_link} target="_blank" rel="noreferrer" aria-label="Open mockup">Mockup<I n="link" side="r" /></a>}</div>
             {l.stage === "lost" && l.lost_reason ? <div className="ab-next mk-lost">{l.lost_reason}</div>
               : l.notes ? <div className="ab-next mk-note">{l.notes}</div> : null}
             {(l.stage === "paid" || l.stage === "live") && <div className="mk-paid"><span>Received</span><b>{money(l.received)}</b>{l.website_price && Number(l.website_price) > Number(l.received) ? <em>of {money(l.website_price)}</em> : null}</div>}
@@ -127,7 +128,7 @@ function LeadPanel({ lead, partners, dueHours, now, pendingStage, onClose, onMov
       <header className="mk-panel-h">
         <span className="ab-av" data-t={tone(lead.company || lead.name)}>{initials(lead.company || lead.name)}</span>
         <div><h2>{lead.company || lead.name}</h2><p>{lead.company ? lead.name : ""}{lead.partner_name ? ` · via ${lead.partner_name}` : " · Website lead"}</p></div>
-        <button type="button" className="rf-x" aria-label="Close" onClick={onClose}>×</button>
+        <button type="button" className="rf-x" aria-label="Close" onClick={onClose}><I n="x" /></button>
       </header>
       <div className="mk-panel-b">
         <div className="mk-status"><StageTag stage={lead.stage} />
@@ -170,7 +171,7 @@ function LeadPanel({ lead, partners, dueHours, now, pendingStage, onClose, onMov
             <label className="rf-f"><span>Discount</span><input inputMode="decimal" value={inst.discount} onChange={e => setInst({ ...inst, discount: e.target.value })} placeholder="0" /></label>
             <label className="rf-f"><span>Cleared on</span><input type="date" value={inst.cleared_on} max={todayLocal()} onChange={e => setInst({ ...inst, cleared_on: e.target.value })} /></label>
             <div className="mk-row-acts"><button type="button" className="co-b is-p" onClick={async () => { if (await onSave({ action: "payment", ...inst }, "Installment recorded.")) setInst(null); }}>Record installment</button><button type="button" className="co-b" onClick={() => setInst(null)}>Cancel</button></div>
-          </div> : <div className="mk-row-acts"><button type="button" className="co-b" onClick={() => setInst({ amount: "", discount: "", cleared_on: todayLocal() })}>+ Record installment</button></div>}
+          </div> : <div className="mk-row-acts"><button type="button" className="co-b" onClick={() => setInst({ amount: "", discount: "", cleared_on: todayLocal() })}><I n="plus" side="l" />Record installment</button></div>}
         </section>}
 
         <section className="mk-group" aria-label="Referred by">
@@ -191,7 +192,7 @@ function AddLead({ partners, dueHours, onClose, onSave }: { partners: Partner[];
   const [v, setV] = useState({ name: "", company: "", email: "", phone: "", source: "website", partner_id: "", notes: "" });
   return <Sheet onClose={onClose}>
     <aside className="mk-panel" role="dialog" aria-modal="true" aria-label="Add lead">
-      <header className="mk-panel-h"><div><h2>Add lead</h2><p>Starts in Booked. Mockup due in {dueHours} hours.</p></div><button type="button" className="rf-x" aria-label="Close" onClick={onClose}>×</button></header>
+      <header className="mk-panel-h"><div><h2>Add lead</h2><p>Starts in Booked. Mockup due in {dueHours} hours.</p></div><button type="button" className="rf-x" aria-label="Close" onClick={onClose}><I n="x" /></button></header>
       <form className="mk-panel-b" onSubmit={e => { e.preventDefault(); void onSave({ ...v, source: v.partner_id ? "referral" : v.source }); }}>
         <div className="rf-grid">
           <label className="rf-f"><span>Name</span><input autoFocus value={v.name} onChange={e => setV({ ...v, name: e.target.value })} /></label>

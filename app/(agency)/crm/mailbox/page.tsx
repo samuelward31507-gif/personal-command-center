@@ -1,4 +1,5 @@
 "use client";
+import { I } from "../../ui/icon-set";
 import Link from "next/link";
 import { useState, useEffect, useRef } from "react";
 import "./mailbox.css";
@@ -144,7 +145,7 @@ function Message({ draft, edit, onEdit, automation, refresh, onSave }: {
         </div>
       </fieldset>
       <p role="status">{busy ? "Working…" : notice || (edit ? "Unsaved edits · Save to update the outgoing email." : "")}</p>
-      <Link href={"/crm?contact=" + draft.id}>Open contact history ↗</Link>
+      <Link href={"/crm?contact=" + draft.id}>Open contact history<I n="link" side="r" /></Link>
     </section>
   );
 }
@@ -224,7 +225,7 @@ export default function DraftInbox() {
       </header>
       <ConsultingWorkspace onDraftsPage />
       {confirmation && <p className="mb-confirm" role="status">{confirmation}</p>}
-      <button className="mb-back" ref={back} onClick={closeDraft}>← Draft queue</button>
+      <button className="mb-back" ref={back} onClick={closeDraft}><I n="back" side="l" />Draft queue</button>
       <div className="mb-window">
         <aside>
           <h2>
@@ -309,7 +310,7 @@ export default function DraftInbox() {
               New prospects with email addresses and follow-ups that become due
               will appear here.
             </p>
-            <Link href="/crm">View prospects →</Link>
+            <Link href="/crm">View prospects<I n="go" side="r" /></Link>
           </div>
         )}
       </div>

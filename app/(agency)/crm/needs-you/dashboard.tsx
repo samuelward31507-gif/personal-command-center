@@ -1,5 +1,6 @@
 "use client";
 
+import { I } from "../../ui/icon-set";
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { STAGE_LABELS, type DealStage } from "@/lib/offers";
@@ -424,7 +425,7 @@ export default function Dashboard() {
     <After run={keys} />
     <div className="daily-bar"><span>Today</span><nav aria-label="Daily actions"><Link href="/crm/ask">Ask Cinder</Link><Link href="/crm/call">Start calling</Link></nav></div>
     <header className="desk-title"><div><h1>{now.toLocaleDateString("en-US",{weekday:"long",month:"long",day:"numeric",timeZone:ws.timezone})}</h1><p className="desk-brief">{dayPlan}</p></div>
-      <Link href="/crm/calendar" className="desk-agenda"><span className="day-calendar" aria-hidden="true"><small>{(next ? new Date(next.startsAt) : now).toLocaleString("en-US",{month:"short",timeZone:ws.timezone})}</small><b>{(next ? new Date(next.startsAt) : now).toLocaleString("en-US",{day:"numeric",timeZone:ws.timezone})}</b></span><div><small>{next ? "Next meeting" : "Calendar"}</small><strong>{next ? next.title : events === null ? "Loading schedule…" : "No meetings scheduled"}</strong>{next && <time>{when(next).day || "Today"} · {when(next).t}</time>}</div><span aria-hidden="true">↗</span></Link>
+      <Link href="/crm/calendar" className="desk-agenda"><span className="day-calendar" aria-hidden="true"><small>{(next ? new Date(next.startsAt) : now).toLocaleString("en-US",{month:"short",timeZone:ws.timezone})}</small><b>{(next ? new Date(next.startsAt) : now).toLocaleString("en-US",{day:"numeric",timeZone:ws.timezone})}</b></span><div><small>{next ? "Next meeting" : "Calendar"}</small><strong>{next ? next.title : events === null ? "Loading schedule…" : "No meetings scheduled"}</strong>{next && <time>{when(next).day || "Today"} · {when(next).t}</time>}</div><span aria-hidden="true"><I n="link" /></span></Link>
     </header>
     <div className="desk-grid"><section className="desk-panel" aria-label="Attention required">
       <header><h2>Attention required</h2><span>{attention.length}</span></header>
@@ -434,7 +435,7 @@ export default function Dashboard() {
         if (alert.review) return <button className="desk-alert desk-review" key={key} onClick={() => setReview(alert.review!)} aria-haspopup="dialog">
           <i data-level={alert.level} aria-label={alert.level}/><div><strong>{alert.review.client}</strong><small>{alert.review.notes.length ? alert.review.notes.map(n => n.label).join(" · ") : alert.text}</small></div><span>Review ›</span>
         </button>;
-        return <Link key={key} className="desk-alert" href={alert.href}><i data-level={alert.level} aria-label={alert.level}/><div><strong>{alert.text}</strong><small>{alert.area} · {alert.kind.replaceAll("_"," ")}</small></div><span>{alert.kind === "client_message" ? "Reply" : alert.kind === "quote_follow_up" ? "Open deal" : ["billing", "invoice_overdue"].includes(alert.kind) ? "Open billing" : ["scope_change", "delivery_blocker"].includes(alert.kind) ? "Open delivery" : alert.kind === "kickoff" ? "Open kickoff" : alert.kind === "account_review" ? "Open account" : "Open"} <span aria-hidden="true">↗</span></span></Link>;
+        return <Link key={key} className="desk-alert" href={alert.href}><i data-level={alert.level} aria-label={alert.level}/><div><strong>{alert.text}</strong><small>{alert.area} · {alert.kind.replaceAll("_"," ")}</small></div><span>{alert.kind === "client_message" ? "Reply" : alert.kind === "quote_follow_up" ? "Open deal" : ["billing", "invoice_overdue"].includes(alert.kind) ? "Open billing" : ["scope_change", "delivery_blocker"].includes(alert.kind) ? "Open delivery" : alert.kind === "kickoff" ? "Open kickoff" : alert.kind === "account_review" ? "Open account" : "Open"} <span aria-hidden="true"><I n="link" /></span></span></Link>;
       })}
       {review && <ApprovalInspector review={review} onSaved={() => {void fetch("/api/ops-alerts", {cache:"no-store"}).then(async r => {if (r.ok) setAlerts((await r.json()).alerts);}).catch(() => {});}} onClose={() => setReview(null)} />}
       {!visibleAlerts.length && <p className="desk-empty">{alertsFailed ? "Couldn’t load the work queue. Refresh to try again." : alerts === null ? "Loading work queue…" : "No open items in this view."}</p>}
@@ -450,7 +451,7 @@ export default function Dashboard() {
       <Link href="/crm/calendar"><span>Audits booked</span><strong>{b?.week.meetings ?? "—"}<small>/ {WEEKLY_MEETING_TARGET}</small></strong><em>This week</em></Link>
     </div>
     <details className="day-performance"><summary>Sales performance &amp; calendar</summary>
-    <section className="desk-panel" aria-label="Pipeline by stage"><header><h2>Pipeline by stage</h2><Link aria-label="Open deals" href="/crm/pipeline">↗</Link></header>
+    <section className="desk-panel" aria-label="Pipeline by stage"><header><h2>Pipeline by stage</h2><Link aria-label="Open deals" href="/crm/pipeline"><I n="link" /></Link></header>
       <div className="desk-stage-head"><span>Stage</span><span>Deals</span><span>Monthly</span></div>
       {stages.map(p => <Link className="desk-stage" href="/crm/pipeline" key={p.stage}><div>{STAGE_LABELS[p.stage as DealStage] ?? p.stage}<i style={{width:Math.round(p.deals / totalDeals * 100) + "%"}}/></div><span>{p.deals}</span><strong>{usd(p.monthly)}</strong></Link>)}
       {!stages.length && <p className="desk-empty">{b ? "No active deals." : "Loading pipeline…"}</p>}

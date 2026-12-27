@@ -4,7 +4,7 @@
 .rf-page .co-hd { position: sticky; top: 0; z-index: 5; background: light-dark(#fff, #151515); }
 .rf-views { display: flex; gap: 2px; }
 .rf-page .co-vw { transition: background-color .12s var(--rf-ease), color .12s var(--rf-ease); }
-.rf-page .co-vw[aria-current="page"] { background: light-dark(#f4f4f5, #1d1d20); color: var(--rf-ink); }
+.rf-page .co-vw[aria-current="page"] { background: light-dark(#fafafa, #1d1d20); color: var(--rf-ink); }
 .rf-page .co-b { cursor: pointer; transition: border-color .12s var(--rf-ease), background-color .12s var(--rf-ease), transform .08s var(--rf-ease); }
 .rf-page .co-b:active { transform: translateY(.5px); }
 .rf-page .co-b:disabled { opacity: .5; cursor: default; }

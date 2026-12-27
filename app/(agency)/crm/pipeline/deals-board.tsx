@@ -1,4 +1,5 @@
 "use client";
+import { I } from "../../ui/icon-set";
 import { Logo } from "../../ui/logo";
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
@@ -83,11 +84,11 @@ export default function DealsBoard({onWebsites}:{onWebsites:()=>void}){
  const stageTone:Record<string,string>=Object.fromEntries(DEAL_STAGES.map(st=>[st,"var(--k-stage-"+st.replace("_","-")+")"]));
  return <div className="u-page pb-page ab-page co-flat" role="region" aria-label="Deals">
   <header className="co-hd">
-   <div className="co-t"><span className="co-obj" style={{background:"#f08a3c"}} aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 8h18v11H3zM8 8V5h8v3" fill="#fff"/></svg></span>Deals</div>
+   <div className="co-t"><span className="co-obj" style={{background:"#f08a3c"}} aria-hidden="true"><I n="deals" /></span>Deals</div>
    <span className="co-sep"/>
    <button type="button" className={"co-vw"+(view==="board"?"":" is-quiet")} onClick={()=>{setView("board");setFilter("open")}}>Board</button>
    <button type="button" className={"co-vw"+(view==="list"?"":" is-quiet")} onClick={()=>setView("list")}>Table</button>
-   <div className="co-r"><button type="button" className="co-b" onClick={onWebsites}>Websites</button><Link className="co-b" href="/crm/pipeline/compare">Both tracks</Link><button className="co-b is-p" onClick={startNew}>+ New deal</button></div>
+   <div className="co-r"><button type="button" className="co-b" onClick={onWebsites}>Websites</button><Link className="co-b" href="/crm/pipeline/compare">Both tracks</Link><button className="co-b is-p" onClick={startNew}><I n="plus" side="l" />New deal</button></div>
   </header>
   <div className="co-tb">
    <span className="co-chip is-f"><b>{active.filter(d=>d.stage!=="nurture").length}</b>&nbsp;open</span>
@@ -111,7 +112,7 @@ export default function DealsBoard({onWebsites}:{onWebsites:()=>void}){
    </div>})}</div>
    <div className="pb-board">{OPEN.map(st=>{const col=deals.filter(d=>d.stage===st);return <div key={st} className={"pb-col"+(col.length?"":" is-empty")+(over===st?" is-over":"")} onDragOver={e=>{if(dragging){e.preventDefault();setOver(st)}}} onDragLeave={()=>setOver(o=>o===st?null:o)} onDrop={e=>{e.preventDefault();const d=deals.find(x=>x.id===dragging);setDragging(null);setOver(null);if(d&&d.stage!==st){setDeals(ds=>ds.map(x=>x.id===d.id?{...x,stage:st}:x));void quickStage(d,st)}}}>
     <div className="pb-col-h"><span className="ab-tag" data-st={st}>{STAGE_LABELS[st]}</span><i>{col.length}</i><b>{money(col.reduce((a,d)=>a+d.monthlyFee,0))}<small>/mo</small></b></div>
-    <div className="pb-col-body">{col.length?col.map(card):<button type="button" className="pb-col-new" onClick={()=>{startNew();setDraft(x=>({...x,stage:st}))}}>+ New deal</button>}</div>
+    <div className="pb-col-body">{col.length?col.map(card):<button type="button" className="pb-col-new" onClick={()=>{startNew();setDraft(x=>({...x,stage:st}))}}><I n="plus" side="l" />New deal</button>}</div>
     
    </div>})}</div>
    <p className="u-note" style={{marginTop:14}}>Drag a deal onto any stage in the strip above to move it, including Won and Lost.</p>
