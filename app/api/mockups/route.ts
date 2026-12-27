@@ -2,7 +2,7 @@ import { launchBlock, watch } from "@/lib/client-care-db";
 import { onContact } from "@/lib/flows-db";
 import { after } from "next/server";
 import { wakeGrok } from "@/lib/agent-ping";
-import { neon } from "@neondatabase/serverless";
+import { neon, type NeonQueryFunction } from "@neondatabase/serverless";
 import { getAllowedSession } from "@/lib/auth/server";
 import { cleanLink, isStage, moveProblem, mockupDueAt } from "@/lib/mockups";
 import { commissionsToVoid, toCents } from "@/lib/referrals";
@@ -20,6 +20,8 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const reply = (b: unknown, status = 200) => Response.json(b, { status, headers: { "Cache-Control": "no-store" } });
 const notReady = (e: unknown) => /website_lead|referral_(claims|commissions|partners)|lead_id|payment_id|due_on/.test(e instanceof Error ? e.message : String(e));
 const NOT_READY = "The mockup pipeline isn't in the database yet. Apply db/migrations/0116 and 0117 after Sam approves them.";
+const order = (v: unknown) => (Array.isArray(v) ? [...new Set(v.map(String).filter(x => UUID.test(x)))].slice(0, 400) : []);
+const rank = (sql: NeonQueryFunction<false, false>, o: string, ids: string[]) => sql`UPDATE public.website_leads l SET board_rank = x.n FROM unnest(${ids}::uuid[]) WITH ORDINALITY AS x(id, n) WHERE l.id = x.id AND l.owner_id = ${o}`;
 const text = (v: unknown, max: number) => (typeof v === "string" ? v.replace(/[\u0000-\u0009\u000b-\u001f\u007f]/g, " ").trim().slice(0, max) : "");
 const money = (v: unknown) => toCents(typeof v === "number" ? v : String(v ?? "")) / 100;
 const dateOr = (v: unknown, fallback: string) => { const s = text(v, 30); return s && Number.isFinite(Date.parse(s)) ? new Date(s).toISOString() : fallback; };
@@ -47,7 +49,7 @@ export async function GET() {
           LEFT JOIN LATERAL (SELECT count(*)::int AS asks, (array_agg(e.body ORDER BY e.created_at))[1] AS ask, min(e.created_at) AS ask_at
             FROM public.client_edits e JOIN public.client_sites s ON s.id = e.site_id WHERE s.lead_id = l.id AND e.status <> 'done') q ON true
           LEFT JOIN LATERAL (SELECT count(*)::int AS view_opens, max(x.last_ping_at) AS last_view_at FROM public.mockup_views x WHERE x.lead_id = l.id AND NOT x.is_bot) v ON true
-          WHERE l.owner_id = ${o} ORDER BY l.mockup_due_at NULLS LAST, l.created_at DESC LIMIT 1000`,
+          WHERE l.owner_id = ${o} ORDER BY l.board_rank NULLS FIRST, l.mockup_due_at NULLS LAST, l.created_at DESC LIMIT 1000`,
       sql`SELECT id, name, code FROM public.referral_partners WHERE owner_id = ${o} ORDER BY name LIMIT 500`,
     ]);
     return reply({ ready: true, dueHours: ws.mockupDueHours, leads, partners });
@@ -61,6 +63,8 @@ export async function GET() {
 /**
  * POST { action: "add_lead", name, company?, email?, phone?, source?, partner_id?, booked_at? }
  * POST { action: "move", id, stage, sale_amount?, discount?, cleared_on?, lost_reason? }
+ *   order?: the ids of that column, top to bottom, after the drop · undo?: { at, signed } puts back what a move he just made had changed
+ * POST { action: "order", id, order } — the same column, in a new order
  * POST { action: "update", id, mockup_link?, mockup_video?, mockup_cover?, notes?, mockup_due_at?, website_price?, existing_client? }
  * POST { action: "claim", id, partner_id, source: "link" | "named", claimed_on? } — earliest claim wins
  * POST { action: "payment", id, amount, discount?, kind?, cleared_on? } — a later installment, as it clears
@@ -110,6 +114,24 @@ export async function POST(req: Request) {
     const id = typeof b?.id === "string" && UUID.test(b.id) ? b.id : null;
     if (!id) return reply({ error: "Which lead?" }, 400);
 
+    if (b?.action === "order") { const ids = order(b.order); if (!ids.includes(id)) return reply({ error: "Which order?" }, 400); await rank(sql, o, ids); return reply({ ok: true }); }
+
+    // A move he takes straight back: the stage, its clock, the signature it stamped and the follow-ups it stopped. Never once money or a saved card is involved.
+    if (b?.action === "move" && b.undo && typeof b.undo === "object") {
+      const u = b.undo as { at?: unknown; signed?: unknown }, stage = String(b.stage), ids = order(b.order);
+      if (!["booked", "in_progress", "sent", "approved"].includes(stage)) return reply({ error: "That can't be undone." }, 400);
+      const [cur] = await sql`SELECT stage, stage_changed_at FROM public.website_leads WHERE id = ${id}::uuid AND owner_id = ${o} AND paid_at IS NULL AND card_on_file_at IS NULL AND live_at IS NULL AND stage_changed_at > now() - interval '2 minutes'`;
+      if (!cur) return reply({ error: "Too late to undo. Drag it back instead." }, 409);
+      const [lead] = await sql`UPDATE public.website_leads SET stage = ${stage}, stage_changed_at = ${dateOr(u.at, now)}::timestamptz, updated_at = now(), signed_at = CASE WHEN ${u.signed === true} THEN signed_at ELSE NULL END WHERE id = ${id}::uuid AND owner_id = ${o} RETURNING *`;
+      if (stage === "sent") {
+        const f = await sql`UPDATE public.mockup_followups SET status = 'queued', at = now() WHERE owner_id = ${o} AND lead_id = ${id}::uuid AND status = 'cancelled' AND at >= ${new Date(String(cur.stage_changed_at)).toISOString()}::timestamptz RETURNING message_id`;
+        const m = f.map(r => r.message_id).filter(Boolean).map(String);
+        if (m.length) await sql`UPDATE public.bot_messages SET status = 'waiting', updated_at = now() WHERE owner_id = ${o} AND id = ANY (${m}::uuid[]) AND status = 'replaced'`; // back to waiting for his OK, even if he had approved it
+      }
+      if (ids.length) await rank(sql, o, ids);
+      return reply({ lead });
+    }
+
     if (b?.action === "move") {
       const problem = moveProblem(b.stage, { saleAmount: b.sale_amount, lostReason: b.lost_reason });
       if (problem) return reply({ error: problem }, 400);
@@ -119,13 +141,14 @@ export async function POST(req: Request) {
       // Nothing is marked live until its checklist is done.
       if (stage === "live" && cur.stage !== "live") { const block = await launchBlock(sql as never, o, id); if (block) return reply({ error: block, launch: true }, 409); }
       const clearedAt = dateOr(b.cleared_on, now);
-      const [lead] = await sql`UPDATE public.website_leads SET stage = ${stage}, stage_changed_at = now(), updated_at = now(),
+      const [lead] = await sql`UPDATE public.website_leads SET stage = ${stage}, stage_changed_at = now(), updated_at = now(), board_rank = NULL,
           lost_reason = CASE WHEN ${stage} = 'lost' THEN ${text(b.lost_reason, 300)} ELSE lost_reason END,
           signed_at = CASE WHEN ${stage} IN ('approved','paid','live') AND signed_at IS NULL THEN now() ELSE signed_at END,
           paid_at = CASE WHEN ${stage} = 'paid' AND paid_at IS NULL THEN ${clearedAt}::timestamptz ELSE paid_at END,
           live_at = CASE WHEN ${stage} = 'live' AND live_at IS NULL THEN now() ELSE live_at END,
           website_price = CASE WHEN ${stage} = 'paid' AND website_price IS NULL THEN ${money(b.sale_amount)} ELSE website_price END
         WHERE id = ${id}::uuid AND owner_id = ${o} RETURNING *`;
+      const ids = order(b.order); if (ids.includes(id)) await rank(sql, o, ids);
       if (stage !== "sent") await cancelFollowups(sql, o, { leadId: id }); // they moved on, so the quiet follow-ups stop
       let created = 0, reason: string | undefined;
       if (stage === "paid" && cur.stage !== "paid") {

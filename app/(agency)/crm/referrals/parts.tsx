@@ -31,7 +31,7 @@ export function useLive<T>(path: string, demo: boolean, pick: (d: ReturnType<typ
     const r = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
     const d = await r.json().catch(() => ({}));
     if (!r.ok) { setFlash({ ok: false, text: d.error || "Couldn't save." }); return { ok: false, data: d }; }
-    setFlash({ ok: true, text: done }); await load(); return { ok: true, data: d };
+    if (done) setFlash({ ok: true, text: done }); await load(); return { ok: true, data: d };
   };
   return { data, setData, flash, setFlash, post, load };
 }

@@ -2,11 +2,12 @@
 
 // Every website deal, as a board or a table. Click one and it opens beside the board. Drag a card to move it.
 import { openDeals } from "@/lib/open-deals";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { cleanLink, moveProblem } from "@/lib/mockups";
-import { Flip, gsap, still } from "../motion";
+import { Cards, placed, useBoard } from "../board";
+import { isLocked, undoMove } from "./undo-move";
 import { Badge, Film, I, PLACE_NAME, placeIcon, Stage, Split, stageName, Th, useRows, isClient } from "../pro";
 import { Paid } from "../paid";
 import { NewDeal } from "./new-deal";
@@ -36,42 +37,22 @@ export const stageOf = (m: Mockup) => (signedZero(m) && m.stage === "approved" ?
 const nextOf = (m: Mockup) => (signedZero(m) ? m.stage === "live" ? "Start their monthly" : "Build their site" : m.stage === "lost" ? "" : NEXT[m.stage]);
 
 export function WebsiteBoard({ onAutomations, view = "" }: { onAutomations: () => void; view?: string }) {
-  const only = VIEWS[view] ?? null, router = useRouter(), mw = useMockups(m => only ? true : m.stage !== "lost"), [open, setOpen] = useState<string | null>(null), [mode, setMode] = useState<"board" | "table">("board"), [edit, setEdit] = useState<string | null>(null), [adding, setAdding] = useState(false), [pay, setPay] = useState<Mockup | null>(null), [won, setWon] = useState<{ name: string; amount: number; cover?: string; video?: string } | null>(null), [over, setOver] = useState<string | null>(null);
-  const flip = useRef<Flip.FlipState | null>(null), rows = useRows(mw.ready, mode, true);
+  const only = VIEWS[view] ?? null, router = useRouter(), mw = useMockups(m => only ? true : m.stage !== "lost"), [open, setOpen] = useState<string | null>(null), [mode, setMode] = useState<"board" | "table">("board"), [edit, setEdit] = useState<string | null>(null), [adding, setAdding] = useState(false), [pay, setPay] = useState<Mockup | null>(null), [won, setWon] = useState<{ name: string; amount: number; cover?: string; video?: string } | null>(null);
+  const rows = useRows(mw.ready, mode, true);
   useEffect(() => { const id = new URLSearchParams(window.location.search).get("client"); if (id) setOpen(id); try { if (localStorage.getItem("cinder.deals") === "table") setMode("table"); } catch { /* private window */ } }, []);
   useEffect(() => { const on = (e: Event) => setOpen((e as CustomEvent<string>).detail); window.addEventListener("cinder:client", on); return () => window.removeEventListener("cinder:client", on); }, []);
   const show = (m: "board" | "table") => { setMode(m); try { localStorage.setItem("cinder.deals", m); } catch { /* private window */ } }, close = useCallback(() => setOpen(null), []);
   const cols = useMemo(() => COLS.map(([k, label]) => { const items = mw.mockups.filter(m => colOf(m.stage) === k); return { k, label, items, sum: items.reduce((a, m) => a + price(m), 0) }; }), [mw.mockups]);
-  useEffect(() => { const s = flip.current; flip.current = null; if (s) Flip.from(s, { targets: ".wb-card", duration: 0.35, ease: "snap" }); }, [mw.mockups]);
 
-  const move = async (m: Mockup, stage: string) => {
-    if (colOf(m.stage) === stage) return;
-    if (stage === "paid") { setPay(m); return; }
+  const move = async (m: Mockup, stage: string, order: string[] = []) => {
+    const same = colOf(m.stage) === stage; if (same && !order.length) return;
+    if (stage === "paid" && !same) { setPay(m); return; }
     const before = mw.mockups;
-    if (!still()) flip.current = Flip.getState(".wb-card");
-    mw.setMockups(l => l.map(x => x.id === m.id ? { ...x, stage } : x));
-    if (!await mw.post({ action: "move", id: m.id, stage })) mw.setMockups(before);
+    mw.setMockups(l => order.length ? placed(l, m.id, same ? {} : { stage }, order) : l.map(x => x.id === m.id ? { ...x, stage } : x));
+    if (!await mw.post(same ? { action: "order", id: m.id, order } : { action: "move", id: m.id, stage, order })) { mw.setMockups(before); return; }
+    if (!same) undoMove(m, stageName(stage), before.filter(x => colOf(x.stage) === colOf(m.stage)).map(x => x.id), mw.post);
   };
-  // Pick a card up and drop it in another column. A tap opens it.
-  const grab = (e: React.PointerEvent<HTMLElement>, m: Mockup) => {
-    if (e.button !== 0 || e.pointerType === "touch") return;
-    const el = e.currentTarget, x0 = e.clientX, y0 = e.clientY; let on = false, to: string | null = null;
-    const drag = (v: PointerEvent) => {
-      const dx = v.clientX - x0, dy = v.clientY - y0;
-      if (!on) { if (Math.hypot(dx, dy) < 6) return; on = true; el.classList.add("is-up"); }
-      gsap.set(el, { x: dx, y: dy });
-      to = [...document.querySelectorAll<HTMLElement>(".wb-col")].find(c => { const r = c.getBoundingClientRect(); return v.clientX >= r.left && v.clientX <= r.right; })?.dataset.k ?? null; setOver(to);
-    };
-    const drop = () => {
-      window.removeEventListener("pointermove", drag); window.removeEventListener("pointerup", drop); window.removeEventListener("pointercancel", drop); setOver(null);
-      if (!on) return;
-      el.addEventListener("click", c => { c.stopPropagation(); c.preventDefault(); }, { capture: true, once: true });
-      const done = () => { el.classList.remove("is-up"); gsap.set(el, { clearProps: "transform" }); };
-      if (to && to !== colOf(m.stage) && to !== "paid") { const s = Flip.getState(".wb-card"); done(); void move(m, to); flip.current = still() ? null : s; }
-      else { gsap.to(el, { x: 0, y: 0, duration: 0.3, ease: "snap", onComplete: done }); if (to === "paid") void move(m, "paid"); }
-    };
-    window.addEventListener("pointermove", drag); window.addEventListener("pointerup", drop); window.addEventListener("pointercancel", drop);
-  };
+  const board = useBoard((id, col, order) => { const m = mw.mockups.find(x => x.id === id); if (m && !(col !== colOf(m.stage) && isLocked(m, col))) void move(m, col, order); }), over = board.spot?.col;
 
   const current = open ? mw.mockups.find(m => m.id === open) ?? null : null, editing = edit ? mw.mockups.find(m => m.id === edit) : null, openSum = openDeals(mw.mockups.map(m => ({ stage: m.stage, price: m.website_price }))).total;
   return <Split onClose={close} label="Client" panel={current ? <Client key={current.id} m={current} onClose={close} onEdit={() => setEdit(current.id)} onMove={s => void move(current, s)} /> : null}>
@@ -80,10 +61,9 @@ export function WebsiteBoard({ onAutomations, view = "" }: { onAutomations: () =
     <div className="pbody" ref={rows} aria-busy={!mw.ready}>
       {mw.ready && !only && !mw.mockups.length && !mw.error && <p className="pin pnone">No websites yet.</p>}
       {mw.ready && only && !mw.mockups.some(only.keep) && <p className="pin pnone">{only.none} <Link href="/crm/pipeline">See every deal</Link></p>}
-      {mw.ready && (only ? mw.mockups.some(only.keep) : mw.mockups.length > 0) && (mode === "board" && !only ? <div className="wb-cols" style={{ gridTemplateColumns: cols.map(c => c.items.length ? "minmax(200px, 1fr)" : over === c.k ? "minmax(176px, .6fr)" : "minmax(164px, .46fr)").join(" ") }}>{cols.map(c => <section key={c.k} className={"wb-col" + (over === c.k ? " is-over" : "") + (c.items.length ? c.items.length > 6 ? " is-many" : "" : " is-none")} data-k={c.k} aria-label={c.label}>
+      {mw.ready && (only ? mw.mockups.some(only.keep) : mw.mockups.length > 0) && (mode === "board" && !only ? <div className={"wb-cols" + (board.spot ? " is-moving" : "")} ref={board.root} style={{ gridTemplateColumns: cols.map(c => c.items.length ? "minmax(200px, 1fr)" : over === c.k ? "minmax(176px, .6fr)" : "minmax(164px, .46fr)").join(" ") }}>{cols.map(c => <section key={c.k} className={"wb-col" + (over === c.k ? " is-over" : "") + (c.items.length ? c.items.length > 6 ? " is-many" : "" : " is-none")} data-col={c.k} aria-label={c.label}>
         <header><b>{c.label}</b><span>{c.items.length || ""}</span>{c.sum > 0 && <span className="r">{usd(c.sum)}</span>}</header>
-        {!c.items.length && <p className="wb-none">{EMPTY[c.k]}</p>}
-        {c.items.map(m => <button key={m.id} type="button" data-row className="wb-card" data-flip-id={m.id} aria-current={open === m.id} onPointerDown={e => grab(e, m)} onPointerEnter={() => { if (m.contact_id) router.prefetch(`/crm/client/${m.contact_id}`); }} onClick={() => { if (m.contact_id) router.push(`/crm/client/${m.contact_id}`); else setOpen(m.id); }}>{m.mockup_cover && <Film cover={m.mockup_cover} video={m.mockup_video} id={m.contact_id} />}<span><b>{nameOf(m)}</b><em>{price(m) ? usd(price(m)) : ""}</em></span><small>{m.origin && <i title={`From ${PLACE_NAME[m.origin] ?? "a message"}`}><I n={placeIcon(m.origin)} /></i>}<span>{nextOf(m)}</span><em>{age(m.stage_changed_at)}</em></small></button>)}
+        <Cards board={board} col={c.k} items={c.items} none={<p className="wb-none">{EMPTY[c.k]}</p>}>{(m, away) => <button type="button" data-row data-card={m.id} className={"wb-card" + (away ? " is-away" : "")} aria-current={open === m.id} onPointerDown={board.grab} onPointerEnter={() => { if (m.contact_id) router.prefetch(`/crm/client/${m.contact_id}`); }} onClick={() => { if (m.contact_id) router.push(`/crm/client/${m.contact_id}`); else setOpen(m.id); }}>{m.mockup_cover && <Film cover={m.mockup_cover} video={m.mockup_video} id={m.contact_id} />}<span><b>{nameOf(m)}</b><em>{price(m) ? usd(price(m)) : ""}</em></span><small>{m.origin && <i title={`From ${PLACE_NAME[m.origin] ?? "a message"}`}><I n={placeIcon(m.origin)} /></i>}<span>{nextOf(m)}</span><em>{age(m.stage_changed_at)}</em></small></button>}</Cards>
       </section>)}</div>
         : <div className="ptab"><div className="prow is-head"><i /><span>Client</span><span>Stage</span><span>Next</span><span className="e">Price</span><span>Came from</span><span className="e">In this stage</span></div>
           {(only ? mw.mockups.filter(only.keep) : [...cols].reverse().flatMap(c => c.items)).map(m => <button key={m.id} type="button" data-row className="prow" aria-current={open === m.id} onClick={() => setOpen(m.id)}><Th biz={isClient(m.stage)} /><b>{nameOf(m)}</b><span className="s"><Stage s={m.stage}>{stageOf(m)}</Stage></span><span>{nextOf(m)}</span><span className="e">{price(m) ? usd(price(m)) : ""}</span><span>{from(m)}</span><span className="e">{age(m.stage_changed_at)}</span></button>)}</div>)}

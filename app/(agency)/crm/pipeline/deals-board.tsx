@@ -1,6 +1,7 @@
 "use client";
 import { I } from "../../ui/icon-set";
 import { Th } from "../pro";
+import { Cards, useBoard } from "../board";
 import { Logo } from "../../ui/logo";
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
@@ -26,7 +27,7 @@ export default function DealsBoard({onWebsites}:{onWebsites:()=>void}){
  const offers=useMemo(()=>offersFrom(wsp),[wsp]);
  const services=[{id:"custom_ai_implementation",label:"Free consultation · custom build"},{id:offers.tier1.serviceType,label:offers.tier1.label},{id:offers.tier2.serviceType,label:offers.tier2.label},{id:"ai_voice_agent",label:"AI voice agent"},{id:"speed_to_lead",label:"Speed-to-lead"},{id:"lead_follow_up",label:"Lead follow-up"},{id:"appointment_booking",label:"Appointment booking"},{id:"workflow_automation",label:"Workflow automation"}];
  const priced=(serviceType:string)=>{const o=Object.values(offers).find(x=>x.serviceType===serviceType);return o?{setupFee:String(o.setupFee),monthlyFee:String(o.monthlyFee)}:{}};
- const [deals,setDeals]=useState<Deal[]>([]),[contacts,setContacts]=useState<Contact[]>([]),[projects,setProjects]=useState<ExistingProject[]>([]),[loading,setLoading]=useState(true),[error,setError]=useState(""),[notice,setNotice]=useState(""),[show,setShow]=useState(false),[editing,setEditing]=useState<string|null>(null),[draft,setDraft]=useState(blank),[busy,setBusy]=useState(false),[creatingProject,setCreatingProject]=useState<string|null>(null),[filter,setFilter]=useState("open"),[view,setView]=useState<"board"|"list">("board"),[dragging,setDragging]=useState<string|null>(null),[over,setOver]=useState<Stage|null>(null);
+ const [deals,setDeals]=useState<Deal[]>([]),[contacts,setContacts]=useState<Contact[]>([]),[projects,setProjects]=useState<ExistingProject[]>([]),[loading,setLoading]=useState(true),[error,setError]=useState(""),[notice,setNotice]=useState(""),[show,setShow]=useState(false),[editing,setEditing]=useState<string|null>(null),[draft,setDraft]=useState(blank),[busy,setBusy]=useState(false),[creatingProject,setCreatingProject]=useState<string|null>(null),[filter,setFilter]=useState("open"),[view,setView]=useState<"board"|"list">("board");
  async function load(){setLoading(true);setError("");try{const [a,b,p]=await Promise.all([fetch("/api/deals",{cache:"no-store"}),fetch("/api/contacts",{cache:"no-store"}),fetch("/api/projects",{cache:"no-store"})]);if(!a.ok||!b.ok)throw new Error("Could not load pipeline. Make sure you're signed in.");const [ad,bd,pd]=await Promise.all([a.json(),b.json(),p.ok?p.json():Promise.resolve({projects:[]})]);setDeals(Array.isArray(ad.deals)?ad.deals:[]);setContacts(Array.isArray(bd.contacts)?bd.contacts:[]);setProjects(Array.isArray(pd.projects)?pd.projects:[])}catch(e){setError(e instanceof Error?e.message:"Could not load pipeline.")}finally{setLoading(false)}}
  useEffect(()=>{const dealParam=new URLSearchParams(window.location.search).get("deal");if(dealParam&&/^[0-9a-f-]{36}$/i.test(dealParam)){window.location.replace("/crm/deals/"+dealParam);return}void load();if(new URLSearchParams(window.location.search).get("new")==="1"){setDraft({...blank,...priced(blank.serviceType)});setEditing(null);setShow(true)}},[]);
  const shown=useMemo(()=>deals.filter(d=>filter==="all"||filter==="open"?!((filter==="open")&&(d.stage==="won"||d.stage==="lost")):d.stage===filter),[deals,filter]);
@@ -73,7 +74,8 @@ export default function DealsBoard({onWebsites}:{onWebsites:()=>void}){
  const ago=(iso?:string|null)=>{if(!iso)return "";const n=Math.max(0,Math.floor((Date.now()-Date.parse(iso))/86400000));return n===0?"today":n+"d"};
  const nameOf=(d:Deal)=>d.company||d.contactName||d.title.split(" — ")[0];
  const days=(iso?:string|null)=>iso?Math.max(0,Math.floor((Date.now()-Date.parse(iso))/86400000)):0;
- const card=(d:Deal)=>{const n=nameOf(d),age=days(d.updatedAt);return <div key={d.id} className={"ab-card"+(dragging===d.id?" is-drag":"")} draggable onDragStart={e=>{setDragging(d.id);e.dataTransfer.effectAllowed="move";e.dataTransfer.setData("text/plain",d.id)}} onDragEnd={()=>{setDragging(null);setOver(null)}}>
+ const board=useBoard((id,col)=>{const d=deals.find(x=>x.id===id);if(d&&d.stage!==col){setDeals(ds=>ds.map(x=>x.id===id?{...x,stage:col as Stage}:x));void quickStage(d,col as Stage)}},true),over=board.spot?.col;
+ const card=(d:Deal,away:boolean)=>{const n=nameOf(d),age=days(d.updatedAt);return <div data-card={d.id} className={"ab-card"+(away?" is-away":"")} onPointerDown={board.grab}>
   <div className="ab-card-top"><Th /><Link className="ab-co" href={"/crm/deals/"+d.id}>{n}</Link><span className={"ab-age"+(age>7?" is-stale":"")} title="Days since this deal last moved">{age===0?"today":age+"d"}</span></div>
   <div className="ab-card-mid"><span className="ab-offer">{svc(d.serviceType)||d.title.split(" — ")[1]||"Deal"}</span><b className="ab-mrr">{money(d.monthlyFee)}<em>/mo</em></b></div>
   {d.nextStep?<div className="ab-next"><span>Next</span>{d.nextStep}</div>:late(d)?<div className="ab-next is-late"><span>Overdue</span>was due {closeLabel(d)}</div>:null}
@@ -103,18 +105,17 @@ export default function DealsBoard({onWebsites}:{onWebsites:()=>void}){
   {!loading&&(()=>{const nz=deals.filter(d=>d.stage==="nurture");return nz.length?<div className="ab-banner"><span className="ab-banner-dot"/><div><b>{nz.length} deals parked in Nurture</b> · {money(nz.reduce((a,d)=>a+d.monthlyFee,0))}/mo. They said "interested" on a call but never moved. They're kept out of your pipeline totals.</div><button type="button" className="u-btn" onClick={()=>{setView("list");setFilter("nurture")}}>Review them</button></div>:null})()}
   {loading?<p className="u-note" role="status">Loading your pipeline…</p>
   :deals.length===0?<div className="u-void"><h2>No deals yet</h2><p>No deals yet.</p><button className="u-btn u-btn-light" onClick={startNew}>New deal</button></div>
-  :view==="board"?<>
-   <div className={"pb-rail"+(dragging?" is-dragging":"")} role="list" aria-label="Stages">{([...OPEN,"won","lost"] as Stage[]).map(st=>{const col=deals.filter(d=>d.stage===st);return <div key={st} role="listitem" className={"pb-stop"+(col.length?" has":"")+(over===st?" is-over":"")+(st==="won"||st==="lost"?" is-end":"")} onDragOver={e=>{if(dragging){e.preventDefault();setOver(st)}}} onDragLeave={()=>setOver(o=>o===st?null:o)} onDrop={e=>{e.preventDefault();const d=deals.find(x=>x.id===dragging);setDragging(null);setOver(null);if(d&&d.stage!==st){setDeals(ds=>ds.map(x=>x.id===d.id?{...x,stage:st}:x));void quickStage(d,st)}}}>
+  :view==="board"?<div ref={board.root}>
+   <div className={"pb-rail"+(board.spot?" is-dragging":"")} role="list" aria-label="Stages">{([...OPEN,"won","lost"] as Stage[]).map(st=>{const col=deals.filter(d=>d.stage===st);return <div key={st} role="listitem" data-col={st==="won"||st==="lost"?st:undefined} className={"pb-stop"+(col.length?" has":"")+(over===st?" is-over":"")+(st==="won"||st==="lost"?" is-end":"")}>
     <span className="pb-stop-k" title={STAGE_LABELS[st]}><i style={{background:stageTone[st]}} />{STAGE_SHORT[st]??STAGE_LABELS[st]}</span>
     <b className="pb-stop-n u-num">{col.length}</b>
    </div>})}</div>
-   <div className="pb-board">{OPEN.map(st=>{const col=deals.filter(d=>d.stage===st);return <div key={st} className={"pb-col"+(col.length?"":" is-empty")+(over===st?" is-over":"")} onDragOver={e=>{if(dragging){e.preventDefault();setOver(st)}}} onDragLeave={()=>setOver(o=>o===st?null:o)} onDrop={e=>{e.preventDefault();const d=deals.find(x=>x.id===dragging);setDragging(null);setOver(null);if(d&&d.stage!==st){setDeals(ds=>ds.map(x=>x.id===d.id?{...x,stage:st}:x));void quickStage(d,st)}}}>
+   <div className={"pb-board"+(board.spot?" is-moving":"")}>{OPEN.map(st=>{const col=deals.filter(d=>d.stage===st);return <div key={st} data-col={st} className={"pb-col"+(col.length?"":" is-empty")+(over===st?" is-over":"")}>
     <div className="pb-col-h"><span className="ab-tag" data-st={st}>{STAGE_LABELS[st]}</span><i>{col.length}</i><b>{money(col.reduce((a,d)=>a+d.monthlyFee,0))}<small>/mo</small></b></div>
-    <div className="pb-col-body">{col.length?col.map(card):<button type="button" className="pb-col-new" onClick={()=>{startNew();setDraft(x=>({...x,stage:st}))}}><I n="plus" side="l" />New deal</button>}</div>
+    <div className="pb-col-body"><Cards board={board} col={st} items={col} none={<button type="button" className="pb-col-new" onClick={()=>{startNew();setDraft(x=>({...x,stage:st}))}}><I n="plus" side="l" />New deal</button>}>{card}</Cards></div>
     
    </div>})}</div>
-   <p className="u-note" style={{marginTop:14}}>Drag a deal onto a stage to move it.</p>
-  </>:<>
+  </div>:<>
    <div className="u-h2-row"><div className="u-seg" role="group" aria-label="Which deals">{([["open","Open"],["won","Won"],["lost","Lost"],["nurture","Nurture"]] as const).map(([k,l])=><button key={k} type="button" aria-pressed={filter===k} onClick={()=>setFilter(k)}>{l} <span className="u-quiet">{k==="open"?active.filter(d=>d.stage!=="nurture").length:deals.filter(d=>d.stage===k).length}</span></button>)}</div></div>
    {listRows.length===0?<p className="u-note">Nothing here.</p>:<div className="u-tablewrap"><table className="u-table"><thead><tr><th>Business</th><th>Stage</th><th>Service</th><th>Close</th><th className="is-num">Monthly</th><th className="is-num">Setup</th><th/></tr></thead><tbody>
     {listRows.map(d=><tr key={d.id}>

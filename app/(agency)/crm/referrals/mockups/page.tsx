@@ -5,7 +5,9 @@
 // overdue badge. Moving a lead to Paid with the amount that cleared creates its referral commissions.
 // ?demo=1 shows labelled demo data and saves nothing.
 import { I } from "../../../ui/icon-set";
-import { isClient, Th } from "../../pro";
+import { Badge, isClient, Th } from "../../pro";
+import { Cards, placed, useBoard } from "../../board";
+import { isLocked, undoMove } from "../../pipeline/undo-move";
 import { Suspense, useEffect, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
 import Link from "next/link";
@@ -13,7 +15,7 @@ import { useSearchParams } from "next/navigation";
 import { LOST_REASONS, MOCKUP_STAGES, dueLabel, isOverdue, mockupOwed, moveProblem, stageLabel, type MockupStage } from "@/lib/mockups";
 import { TERMS, commissionBase, commissionsForPayment } from "@/lib/referrals";
 import type { DemoLead } from "@/lib/referrals-demo";
-import { DemoNote, FlashLine, Header, StageTag, money, shortDate, todayLocal, useLive } from "../parts";
+import { DemoNote, FlashLine, StageTag, money, shortDate, todayLocal, useLive } from "../parts";
 import "../../flow/flow.css";
 import "../../pipeline/board.css";
 import "../../pipeline/attio-board.css";
@@ -27,6 +29,8 @@ type Lead = DemoLead;
 type Partner = { id: string; name: string; code: string };
 type Data = { ready: boolean; error?: string; dueHours: number; leads: Lead[]; partners: Partner[] };
 const BOARD: MockupStage[] = ["booked", "in_progress", "sent", "approved", "paid", "live"];
+const NONE: Record<string, string> = { booked: "New bookings land here.", in_progress: "Nothing being built.", sent: "No mockup out right now.", approved: "Drag one here when they say yes.", paid: "Drag one here when the money clears.", live: "Launched sites land here.", lost: "Nothing lost." };
+const here = (iso?: string) => { const d = iso ? Math.max(0, Math.floor((Date.now() - Date.parse(iso)) / 86400000)) : 0; return d ? `${d} ${d === 1 ? "day" : "days"} here` : "Moved today"; };
 type Move = { stage: MockupStage; sale_amount: string; discount: string; cleared_on: string; lost_reason: string };
 
 function MockupsView() {
@@ -34,8 +38,6 @@ function MockupsView() {
   const demo = sp.get("demo") === "1";
   const { data, setData, flash, setFlash, post } = useLive<Data>("/api/mockups", demo, d => ({ ready: true, dueHours: d.dueHours, leads: d.leads, partners: d.partners }));
   const [openId, setOpenId] = useState<string | null>(sp.get("lead"));
-  const [drag, setDrag] = useState<string | null>(null);
-  const [over, setOver] = useState<string | null>(null);
   const [showLost, setShowLost] = useState(false);
   const [adding, setAdding] = useState(false);
   const [pending, setPending] = useState<{ id: string; stage: MockupStage } | null>(null);
@@ -48,57 +50,46 @@ function MockupsView() {
   const owed = leads.filter(l => mockupOwed(l.stage)).length;
   const cols = showLost ? [...BOARD, "lost" as MockupStage] : BOARD;
 
-  const move = async (l: Lead, m: Move) => {
+  const move = async (l: Lead, m: Move, order: string[] = []) => {
     const problem = moveProblem(m.stage, { saleAmount: m.sale_amount, lostReason: m.lost_reason });
     if (problem) { setFlash({ ok: false, text: problem }); return false; }
-    const prev = data;
-    setData(d => d && { ...d, leads: d.leads.map(x => x.id === l.id ? { ...x, stage: m.stage, lost_reason: m.stage === "lost" ? m.lost_reason : x.lost_reason } : x) });
-    const r = await post("/api/mockups", { action: "move", id: l.id, ...m }, m.stage === "paid" ? "Moved to Paid. Payment recorded and commissions created." : `Moved to ${stageLabel(m.stage)}.`);
-    if (!r.ok) setData(prev);
+    const prev = data, left = leads.filter(x => x.stage === l.stage).map(x => x.id), change = { stage: m.stage, lost_reason: m.stage === "lost" ? m.lost_reason : l.lost_reason };
+    setData(d => d && { ...d, leads: placed(d.leads, l.id, change, order) });
+    const r = await post("/api/mockups", { action: "move", id: l.id, ...m, order }, m.stage === "paid" ? "Payment recorded and commissions created." : "");
+    if (!r.ok) setData(prev); else if (m.stage !== "paid" && !demo) undoMove(l as Lead & { stage_changed_at?: string }, stageLabel(m.stage), left, b => post("/api/mockups", b, ""));
     return r.ok;
   };
-  const drop = (st: MockupStage) => {
-    const l = leads.find(x => x.id === drag); setDrag(null); setOver(null);
-    if (!l || l.stage === st) return;
+  const board = useBoard((id, col, order) => {
+    const l = leads.find(x => x.id === id), st = col as MockupStage; if (!l) return;
+    if (l.stage === st) { const prev = data; setData(d => d && { ...d, leads: placed(d.leads, id, {}, order) }); void post("/api/mockups", { action: "order", id, order }, "").then(r => { if (!r.ok) setData(prev); }); return; }
+    if (isLocked(l, st)) return;
     if (st === "paid" || st === "lost") { setOpenId(l.id); setPending({ id: l.id, stage: st }); return; }
-    void move(l, { stage: st, sale_amount: "", discount: "", cleared_on: "", lost_reason: "" });
-  };
+    void move(l, { stage: st, sale_amount: "", discount: "", cleared_on: "", lost_reason: "" }, order);
+  });
+  const waiting = leads.filter(l => l.stage === "sent").length, lost = leads.filter(l => l.stage === "lost").length;
 
-  return <div className="u-page co-flat pb-page ab-page rf-page mk-page" role="region" aria-label="Mockup pipeline">
-    <Header active="mockups" demo={demo} action={<button type="button" className="co-b is-p" onClick={() => setAdding(true)}><I n="plus" side="l" />Add lead</button>} />
-    <div className="co-tb rf-tb">
-      <span className="co-chip is-f"><b>{owed}</b>&nbsp;mockups owed</span>
-      <span className={"co-chip is-f" + (overdue ? " mk-chip-late" : "")}><b>{overdue}</b>&nbsp;overdue</span>
-      <span className="co-chip is-f"><b>{leads.filter(l => l.stage === "sent").length}</b>&nbsp;waiting on approval</span>
-      <button type="button" className={"co-chip" + (showLost ? " is-f" : "")} aria-pressed={showLost} onClick={() => setShowLost(v => !v)}>Lost <i>{leads.filter(l => l.stage === "lost").length}</i></button>
-      <Link className="co-chip" href="/crm/pipeline/compare">Both tracks</Link>
-      <span className="co-plan">Mockups due {data?.dueHours ?? 48}h after booking · <Link href="/crm/settings">Change</Link></span>
-    </div>
+  return <div className="mk-page bd-page" role="region" aria-label="Mockups">
+    <div className="phd"><Badge n="site" /><h1>Mockups</h1><span className="hide-s">{[owed && `${owed} to build`, overdue && `${overdue} late`, waiting && `${waiting} waiting on them`].filter(Boolean).join(", ")}</span>
+      <button type="button" className="pbt r" aria-pressed={showLost} onClick={() => setShowLost(v => !v)}>{showLost ? "Hide lost" : `Lost ${lost || ""}`}</button>
+      <Link className="pbt hide-s" href="/crm/settings" title="Change this in Settings">Due {data?.dueHours ?? 48}h after booking</Link>
+      <button type="button" className="pbt is-q" onClick={() => setAdding(true)}><I n="plus" />Add</button></div>
     {demo && <DemoNote />}
-    <FlashLine flash={flash} />
-    {data && !data.ready && <p className="rf-flash is-bad" role="status">{data.error}</p>}
-    {!data && <p className="rf-muted rf-loading" role="status">Loading mockups…</p>}
-
-    {data && <div className="pb-board mk-board" role="list" aria-label="Stages">{cols.map(st => {
-      const col = leads.filter(l => l.stage === st);
-      return <div key={st} role="listitem" className={"pb-col mk-col" + (col.length ? "" : " is-empty") + (over === st ? " is-over" : "")}
-        onDragOver={e => { if (drag) { e.preventDefault(); setOver(st); } }} onDragLeave={() => setOver(o => o === st ? null : o)} onDrop={e => { e.preventDefault(); drop(st); }}>
-        <div className="pb-col-h"><StageTag stage={st} /><i>{col.length}</i>{st === "paid" || st === "live" ? <b>{money(col.reduce((s, l) => s + Number(l.received || 0), 0))}</b> : null}</div>
-        <div className="pb-col-body">{col.length ? col.map(l => {
-          const late = isOverdue(l, now);
-          return <article key={l.id} className={"ab-card mk-card" + (drag === l.id ? " is-drag" : "") + (openId === l.id ? " is-open" : "")} draggable
-            onDragStart={() => setDrag(l.id)} onDragEnd={() => { setDrag(null); setOver(null); }}>
-            <div className="ab-card-top"><Th biz={isClient(l.stage)} />
-              <button type="button" className="ab-co mk-open" onClick={() => setOpenId(l.id)}>{l.company || l.name}</button>
-            </div>
-            {mockupOwed(l.stage) && <div className="mk-due-row"><span className={"ab-age" + (late ? " is-stale" : "")} title={l.mockup_due_at ? new Date(l.mockup_due_at).toLocaleString() : ""}>{late ? <><b>Overdue</b> {dueLabel(l.mockup_due_at, now).replace("Overdue by ", "· ")}</> : dueLabel(l.mockup_due_at, now)}</span></div>}
-            <div className="mk-meta">{l.partner_name ? <span className="mk-via">via {l.partner_name}{l.claims > 1 ? <em title="More than one person claims this lead; the earliest record wins"> +{l.claims - 1}</em> : null}</span> : <span className="mk-via is-site">Website lead</span>}
-              {l.mockup_link && <a className="mk-linkic" href={l.mockup_link} target="_blank" rel="noreferrer" aria-label="Open mockup">Mockup<I n="link" side="r" /></a>}</div>
-            {l.stage === "lost" && l.lost_reason ? <div className="ab-next mk-lost">{l.lost_reason}</div>
-              : l.notes ? <div className="ab-next mk-note">{l.notes}</div> : null}
-            {(l.stage === "paid" || l.stage === "live") && <div className="mk-paid"><span>Received</span><b>{money(l.received)}</b>{l.website_price && Number(l.website_price) > Number(l.received) ? <em>of {money(l.website_price)}</em> : null}</div>}
-          </article>; }) : <p className="mk-empty">{st === "booked" ? "New bookings land here." : "Drop a lead here."}</p>}</div>
-      </div>; })}</div>}
+    <FlashLine flash={flash?.text ? flash : null} />
+    {data && !data.ready && <p className="cs-err pin" role="alert">{data.error}</p>}
+    <div className="pbody" aria-busy={!data}>{data && <div className={"wb-cols bd-cols" + (board.spot ? " is-moving" : "")} ref={board.root} style={{ gridTemplateColumns: cols.map(st => leads.some(l => l.stage === st) || board.spot?.col === st ? "minmax(172px, 1fr)" : "minmax(150px, .5fr)").join(" ") }}>{cols.map(st => {
+      const col = leads.filter(l => l.stage === st), sum = col.reduce((s, l) => s + Number(st === "paid" || st === "live" ? l.received || 0 : l.website_price || 0), 0);
+      return <section key={st} className={"wb-col" + (board.spot?.col === st ? " is-over" : "") + (col.length ? "" : " is-none")} data-col={st} aria-label={stageLabel(st)}>
+        <header><b>{stageLabel(st)}</b><span>{col.length || ""}</span>{sum > 0 && <span className="r">{money(sum)}</span>}</header>
+        <Cards board={board} col={st} items={col} none={<p className="wb-none">{NONE[st]}</p>}>{(l, away) => {
+          const late = isOverdue(l, now), price = Number(l.website_price) || 0, got = Number(l.received) || 0, paid = l.stage === "paid" || l.stage === "live";
+          return <article data-card={l.id} className={"wb-card bd-card" + (away ? " is-away" : "")} aria-current={openId === l.id} onPointerDown={board.grab}>
+            <div className="bd-top"><Th biz={isClient(l.stage)} size={20} /><button type="button" className="bd-open" onClick={() => setOpenId(l.id)}>{l.company || l.name}</button></div>
+            {l.stage === "lost" && l.lost_reason ? <p>{l.lost_reason}</p> : l.notes ? <p>{l.notes}</p> : null}
+            <footer>{(paid ? got : price) > 0 && <em>{money(paid ? got : price)}</em>}{mockupOwed(l.stage) && l.mockup_due_at ? <span className={late ? "is-late" : ""}>{dueLabel(l.mockup_due_at, now)}</span> : <span>{here((l as Lead & { stage_changed_at?: string }).stage_changed_at)}</span>}
+              {l.partner_name && <span className="bd-via">via {l.partner_name}{l.claims > 1 ? ` +${l.claims - 1}` : ""}</span>}
+              {l.mockup_link && <a href={l.mockup_link} target="_blank" rel="noreferrer" draggable={false}>Mockup<I n="link" /></a>}</footer>
+          </article>; }}</Cards>
+      </section>; })}</div>}</div>
 
     {lead && <LeadPanel key={lead.id} lead={lead} partners={data?.partners ?? []} dueHours={data?.dueHours ?? 48} now={now} pendingStage={pending?.id === lead.id ? pending.stage : null}
       onClose={() => { setOpenId(null); setPending(null); }}
