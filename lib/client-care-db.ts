@@ -2,7 +2,7 @@
 import type { Channel, BotMessage } from "@/lib/bots";
 import { personKey } from "@/lib/bots";
 import { saveMessage, type Sql } from "@/lib/bots-db";
-import { asksForChange, assetsOf, autoLaunch, churnOf, launchItems, launchProblem, listed, missingOf, nudgeDue, nudgeText, reportText, siteProblem, slaOf, type Asset, type Clock, type LaunchItem, type LaunchKey, type Month, type Nudge, type Source } from "@/lib/client-care";
+import { arrival, asksForChange, assetsOf, autoLaunch, churnOf, launchItems, launchProblem, listed, missingOf, nudgeDue, nudgeText, reportText, siteProblem, slaOf, type Asset, type Clock, type LaunchItem, type LaunchKey, type Month, type Nudge, type Source } from "@/lib/client-care";
 import type { Setup } from "@/lib/client-site";
 import { onContact } from "@/lib/flows-db";
 import { siteOrigin } from "@/lib/newsletter-db";
@@ -37,7 +37,7 @@ async function building(sql: Sql, owner: string, leadId: string | null = null): 
 export async function runNudges(sql: Sql, owner: string, now = new Date()): Promise<{ drafted: string[]; skipped: { name: string; why: string }[] }> {
   const out: Awaited<ReturnType<typeof runNudges>> = { drafted: [], skipped: [] };
   for (const b of await building(sql, owner)) {
-    const missing = missingOf(assetsOf(b.setup, b.files), !!b.finished), step = nudgeDue(b.started, b.nudges.map(x => x.step), now); if (!missing.length || !step || !b.contactId) continue;
+    const missing = missingOf(assetsOf(b.setup, b.files)), step = nudgeDue(b.started, b.nudges.map(x => x.step), now); if (!missing.length || !step || !b.contactId) continue;
     const got = rows(await sql`INSERT INTO public.client_nudges (owner_id, site_id, step, missing) VALUES (${owner}, ${b.siteId}::uuid, ${step}, ${missing.map(m => m.key)}) ON CONFLICT (site_id, step) DO NOTHING RETURNING id`); if (!got.length) continue;
     const r = await reach(sql, owner, b.contactId), body = nudgeText(step, { first: r?.first ?? "", business: b.name, missing, url: `${siteOrigin()}/my/${b.token}` }), q = await queue(sql, owner, b.contactId, { business: b.name, subject: `A couple of things for the ${b.name} site`, body, reason: `They still owe you ${listed(missing.map(m => m.ask.replace(/^your /, "their ")))}` });
     if (q.ok) { await sql`UPDATE public.client_nudges SET status = 'queued', message_id = ${q.id}::uuid WHERE id = ${s(got[0].id)}::uuid`; out.drafted.push(b.name); continue; }
@@ -51,8 +51,8 @@ export async function runNudges(sql: Sql, owner: string, now = new Date()): Prom
 export async function assetsArrived(sql: Sql, owner: string, siteId: string, email = true): Promise<void> {
   try {
     const [r] = rows(await sql`SELECT k.setup, k.setup_done_at, k.lead_id, l.contact_id, coalesce(nullif(l.company, ''), l.name) AS name FROM public.client_sites k JOIN public.website_leads l ON l.id = k.lead_id WHERE k.id = ${siteId}::uuid AND k.owner_id = ${owner} AND l.stage <> 'live'`); if (!r) return;
-    const a = assetsOf((r.setup ?? {}) as Setup, rows(await sql`SELECT kind FROM public.client_site_files WHERE site_id = ${siteId}::uuid AND removed_at IS NULL`) as { kind: string }[]), have = a.filter(x => x.have), left = missingOf(a, !!r.setup_done_at), name = s(r.name); if (!have.length) return;
-    const title = left.length ? `${name} sent some of their things` : `${name} sent everything`, detail = `In: ${listed(have.map(x => x.label.toLowerCase()))}.${left.length ? ` Still missing: ${listed(left.map(x => x.label.toLowerCase()))}.` : ""}`;
+    const a = assetsOf((r.setup ?? {}) as Setup, rows(await sql`SELECT kind FROM public.client_site_files WHERE site_id = ${siteId}::uuid AND removed_at IS NULL`) as { kind: string }[]), left = missingOf(a), name = s(r.name); if (left.length === a.length) return;
+    const { title, detail } = arrival(name, a);
     if (!left.length) await sql`UPDATE public.bot_messages SET status = 'replaced', updated_at = now() WHERE owner_id = ${owner} AND status = 'waiting' AND id IN (SELECT message_id FROM public.client_nudges WHERE site_id = ${siteId}::uuid AND message_id IS NOT NULL)`;
     if (rows(await sql`UPDATE public.client_notices SET title = ${title}, detail = ${detail} WHERE site_id = ${siteId}::uuid AND kind = 'assets' AND seen_at IS NULL AND at > now() - interval '30 minutes' RETURNING id`).length) return;
     if (rows(await sql`SELECT detail FROM public.client_notices WHERE site_id = ${siteId}::uuid AND kind = 'assets' ORDER BY at DESC LIMIT 1`)[0]?.detail === detail) return; // saved again with nothing new in it
@@ -131,7 +131,11 @@ export type SiteRow = { siteId: string; leadId: string; contactId: string | null
 export type BuildRow = Omit<Build, "files" | "setup" | "token"> & { page: string; assets: Asset[]; launch: LaunchItem[]; block: string };
 export type Care = { sites: SiteRow[]; requests: Request24[]; building: BuildRow[]; churn: { leadId: string; contactId: string | null; name: string; cover: string; why: string }[]; reports: { id: string; name: string; contactId: string | null; month: string; body: string; counted: boolean; state: string }[]; notices: Notice[]; reportable: string };
 export type Notice = { id: string; kind: string; title: string; detail: string; at: string; contactId: string | null; name: string };
-export async function notices(sql: Sql, owner: string): Promise<Notice[]> { return rows(await sql`SELECT x.id, x.kind, x.title, x.detail, x.at, l.contact_id, coalesce(nullif(l.company, ''), l.name) AS name FROM public.client_notices x JOIN public.client_sites k ON k.id = x.site_id JOIN public.website_leads l ON l.id = k.lead_id WHERE x.owner_id = ${owner} AND x.seen_at IS NULL ORDER BY x.at DESC LIMIT 20`).map(r => ({ id: s(r.id), kind: s(r.kind), title: s(r.title), detail: s(r.detail), at: iso(r.at)!, contactId: r.contact_id ? s(r.contact_id) : null, name: s(r.name) })); }
+export async function notices(sql: Sql, owner: string): Promise<Notice[]> {
+  return rows(await sql`SELECT x.id, x.kind, x.title, x.detail, x.at, l.contact_id, coalesce(nullif(l.company, ''), l.name) AS name, k.setup, (SELECT coalesce(json_agg(json_build_object('kind', f.kind)), '[]') FROM public.client_site_files f WHERE f.site_id = k.id AND f.removed_at IS NULL) AS files FROM public.client_notices x JOIN public.client_sites k ON k.id = x.site_id JOIN public.website_leads l ON l.id = k.lead_id WHERE x.owner_id = ${owner} AND x.seen_at IS NULL ORDER BY x.at DESC LIMIT 20`)
+    // What they sent is read off what's here now, never off what was true when the notice was written.
+    .map(r => ({ id: s(r.id), kind: s(r.kind), ...(r.kind === "assets" ? arrival(s(r.name), assetsOf((r.setup ?? {}) as Setup, r.files as { kind: string }[])) : { title: s(r.title), detail: s(r.detail) }), at: iso(r.at)!, contactId: r.contact_id ? s(r.contact_id) : null, name: s(r.name) }));
+}
 /** Live sites with their newest check, their counting and any quiet reason to worry. */
 export async function liveSites(sql: Sql, owner: string): Promise<(SiteRow & { churn: string })[]> {
   return rows(await sql`SELECT k.id, l.id AS lead_id, l.contact_id, coalesce(nullif(l.company, ''), l.name) AS name, l.mockup_cover, k.site_url, extract(day FROM now() - l.live_at)::int AS live_days, c.*, d.*,
@@ -155,8 +159,9 @@ export async function requests(sql: Sql, owner: string): Promise<Request24[]> {
 export async function loadCare(sql: Sql, owner: string): Promise<Care> {
   const [live, asks, build, notes, reports] = await Promise.all([liveSites(sql, owner), requests(sql, owner), building(sql, owner), notices(sql, owner),
     sql`SELECT r.id, r.month::text AS month, r.body, r.counted, m.status, l.contact_id, coalesce(nullif(l.company, ''), l.name) AS name FROM public.client_site_reports r JOIN public.client_sites k ON k.id = r.site_id JOIN public.website_leads l ON l.id = k.lead_id LEFT JOIN public.bot_messages m ON m.id = r.message_id WHERE r.owner_id = ${owner} ORDER BY r.month DESC, name LIMIT 24`]);
+  const failed = new Set(rows(await sql`SELECT DISTINCT e.lead_id FROM public.stripe_events e WHERE e.owner_id = ${owner} AND e.lead_id = ANY (${build.map(b => b.leadId)}::uuid[]) AND e.outcome = 'card_failed' AND e.received_at > now() - interval '35 days' AND NOT EXISTS (SELECT 1 FROM public.stripe_events p WHERE p.lead_id = e.lead_id AND p.outcome = 'monthly_paid' AND p.received_at > e.received_at)`).map(r => s(r.lead_id)));
   const items = rows(await sql`SELECT site_id, item, ok, by_hand, note, at FROM public.client_launch_items WHERE owner_id = ${owner} AND site_id = ANY (${build.map(b => b.siteId)}::uuid[])`), last = new Date(new Date().toLocaleDateString("en-CA", { timeZone: TZ }).slice(0, 8) + "01T00:00:00Z"); last.setUTCMonth(last.getUTCMonth() - 1);
-  return { sites: live, requests: asks, notices: notes, churn: live.filter(x => x.churn).map(x => ({ leadId: x.leadId, contactId: x.contactId, name: x.name, cover: x.cover, why: x.churn })), reportable: FULL(last),
+  return { sites: live, requests: asks, notices: notes, churn: [...live.filter(x => x.churn).map(x => ({ leadId: x.leadId, contactId: x.contactId, name: x.name, cover: x.cover, why: x.churn })), ...build.filter(b => failed.has(b.leadId)).map(b => ({ leadId: b.leadId, contactId: b.contactId, name: b.name, cover: b.cover, why: churnOf({ failed: true, liveDays: 0, counting: false, countedDays: 0, taps30: 0, tapsNow: 0, tapsBefore: 0, edits30: 0, note: null }) }))], reportable: FULL(last),
     building: build.map(({ files, setup, token, ...b }) => { const launch = launchItems(items.filter(i => s(i.site_id) === b.siteId).map(i => ({ item: s(i.item), ok: i.ok === true, by_hand: i.by_hand === true, note: s(i.note), at: iso(i.at) }))); return { ...b, page: `${siteOrigin()}/my/${token}`, assets: assetsOf(setup, files), launch, block: b.url ? launchProblem(launch) : "Add the site address first." }; }),
     reports: rows(reports).map(r => ({ id: s(r.id), name: s(r.name), contactId: r.contact_id ? s(r.contact_id) : null, month: s(r.month).slice(0, 7), body: s(r.body), counted: r.counted === true, state: r.status === "sent" ? "Sent" : r.status === "waiting" ? "In Approvals" : r.status === "approved" || r.status === "sending" ? "Going out" : r.status ? "Skipped" : "Copy and text it" })) };
 }

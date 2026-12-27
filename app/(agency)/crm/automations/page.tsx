@@ -37,7 +37,7 @@ export default function AutomationsPage() {
   if (flow && row) return <><Studio key={row.key} row={row} runs={d!.runs} runId={q.get("run")} onLevel={l => pick(row, l)} reload={load} />{ask}</>;
   const shown = (d?.flows ?? []).filter(f => view === "active" ? ["approval", "auto"].includes(f.level) : view === "shadow" ? f.level === "shadow" : true), testing = d?.flows.find(f => f.key === test);
   return <Split label="Test" onClose={close} panel={testing ? <><div className="phd"><I n={flowIcon(testing.key, testing.trigger)} on /><b>{testing.name}</b><button type="button" className="pib r" aria-label="Close" onClick={close}><I n="x" /></button></div><div className="pbody fl-p"><Test key={testing.key} flow={testing.key} trigger={testing.trigger} /></div></> : null}>
-    <div className="phd"><Badge n="flow" /><h1>{TITLE[view]}</h1>{d && view !== "history" && <span>{shown.length}</span>}</div>
+    <div className="phd"><Badge n="flow" solo /><h1>{TITLE[view]}</h1>{d && view !== "history" && <span>{shown.length}</span>}</div>
     <div className="pbody" aria-busy={!d && !err}>
       {view !== "history" && !flow && <Compose onMade={(p, a) => { setTest(null); setMade({ p, ask: a }); }} />}
       {err && <p className="cs-err pin" role="alert">{err} <button type="button" onClick={() => void load()}>Try again</button></p>}

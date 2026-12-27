@@ -1,5 +1,5 @@
 // The automation engine's rules: the workflows, what a reply means, and when a message has to wait for Sam. Pure: no I/O.
-import { namesMoney } from "@/lib/bots";
+import { autoLock } from "@/lib/bots";
 
 export const LEVELS = ["off", "shadow", "approval", "auto"] as const;
 export type Level = (typeof LEVELS)[number];
@@ -123,8 +123,7 @@ export function recapDraft(p: { first: string; business: string; link: string; p
 export function mustWait(m: { text: string; intent?: Intent | null; seen: boolean; always?: string }): string[] {
   const why: string[] = [];
   if (m.seen) why.push("They've seen their mockup");
-  if (namesMoney(m.text) || m.intent === "price") why.push("It's about price");
-  if (/\/choose\/|signing link/i.test(m.text)) why.push("It has a payment link in it");
+  const lock = autoLock(m.text); why.push(...(m.intent === "price" && !lock.includes("It's about price") ? ["It's about price"] : []), ...lock);
   if (m.always) why.push(m.always);
   return why;
 }

@@ -2,7 +2,7 @@ import { neon } from "@neondatabase/serverless";
 import { getAllowedSession } from "@/lib/auth/server";
 import type { Sql } from "@/lib/bots-db";
 import { isLevel } from "@/lib/flows";
-import { archiveFlow, compile, createFlow, loadFlows, loadRun, replayRun, rollback, saveFlow, setLevel, testFlow, versionsOf } from "@/lib/flows-db";
+import { archiveFlow, compile, createFlow, loadFlows, loadRun, recompile, replayRun, rollback, saveFlow, setLevel, testFlow, versionsOf } from "@/lib/flows-db";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -30,6 +30,7 @@ export async function POST(request: Request) {
     if (action === "replay") { const id = str(b.run, 40), r = UUID.test(id) ? await replayRun(me.sql, me.o, id, str(b.step, 40), str(b.prompt, 1500)) : { error: "Which run?" }; return json(r, "error" in r ? 400 : 200); }
     const key = str(b.key, 41); if (!KEY.test(key) || !(await loadFlows(me.sql, me.o)).flows.some(f => f.key === key)) return json({ error: "Which automation?" }, 400);
     if (action === "level") return isLevel(b.level) && await setLevel(me.sql, me.o, key, b.level) ? json({ ok: true }) : json({ error: "Pick Off, Shadow, Approval or Auto." }, 400);
+    if (action === "recompile") { const r = await recompile(me.sql, me.o, key, b.def, str(b.text, 1000)); return json(r, "error" in r ? 400 : 200); }
     if (action === "test") return json(await testFlow(me.sql, me.o, key));
     if (action === "save" || action === "rollback") { const r = action === "save" ? await saveFlow(me.sql, me.o, key, Number(b.version), b.def) : await rollback(me.sql, me.o, key, Number(b.version), Number(b.to)); return "error" in r ? json({ error: r.error }, r.status) : json(r); }
     if (action === "archive") return await archiveFlow(me.sql, me.o, key) ? json({ ok: true }) : json({ error: "The built-in five stay. Turn it off instead." }, 400);

@@ -35,7 +35,17 @@ export function modeOf(job: string, stored: Record<string, string | undefined>):
 export const canSet = (job: string, mode: unknown) => isJob(job) && isMode(mode) && !(JOB.get(job)!.locked && mode === "auto");
 
 /** A price, discount or payment link makes any message a quote, so it waits for Sam even when its job is on automatic. */
-export const namesMoney = (text: string) => /\$\s?\d|\b\d[\d,.]*\s?(dollars|bucks|usd)\b|\b\d{1,3}\s?%|\bper cent\b|buy\.stripe\.com|checkout\.stripe\.com|\b(discount|refund|guarantee)/i.test(text);
+export const namesMoney = (text: string) => /\$\s?\d|\b\d[\d,.]*\s?(dollars|bucks|usd)\b|\b\d{1,3}\s?%|\bper cent\b|\b(discount|refund|guarantee)|\b\d[\d,.]*k?\s?(\/\s?|a |an |per |each )(mo|month|yr|year|wk|week)\b|\b\d[\d,.]*k?\s?(upfront|up front|down|monthly|yearly)\b/i.test(text) || hasPayLink(text);
+/** Anywhere a card could be asked for: Stripe, the CRM's own signing pages, and the usual pay apps. */
+export const hasPayLink = (text: string) => /\b(buy|checkout|invoice|pay|billing)\.stripe\.com|\/(choose|sign|pay|checkout|invoice)\/|\b(paypal\.(com|me)|venmo\.com|cash\.app|square\.link|squareup\.com)\b|\b(signing|payment|checkout|pay) (link|page)\b/i.test(text);
+/** The hard lock on anything going out by itself. It's asked again at every door a message passes, so no setting, workflow or prompt can get round it. Better to hold a harmless one than to send a price. */
+export function autoLock(text: string, job = ""): string[] {
+  // A first message may say a mockup costs nothing. An actual price or link in one is still caught.
+  const why: string[] = [], cold = job === "cold_email" || job === "first_dm";
+  if (namesMoney(text) || !cold && /\b(price[sd]?|pricing|cost(s|ing)?|quote[ds]?|fees?|deposit|invoice[ds]?|paid|pay(s|ing|ment|ments)?|upfront|up front|budget|cheap(er)?|afford(able)?|dollars?|bucks)\b/i.test(text)) why.push("It's about price");
+  if (hasPayLink(text)) why.push("It has a payment link in it");
+  return why;
+}
 /** Sam's standing copy rules. Returns what is wrong, or "" when it's fine. */
 export function copyProblem(text: string): string {
   if (/free\s+audit/i.test(text)) return "Say \"free consultation\", not \"free audit\".";

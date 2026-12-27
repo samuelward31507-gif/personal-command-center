@@ -4,19 +4,19 @@
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { assumptions, changed, defProblem, FAMILY_NAME, familyOf, ifs, insert, PARTS, prune, readback, remove, type Family } from "@/lib/flow-compile";
+import { append, assumptions, changed, defProblem, gateSay, FAMILY_NAME, familyOf, ifs, insert, PARTS, prune, readback, remove, type Family } from "@/lib/flow-compile";
 import { TOP } from "@/lib/flow-layout";
 import { INTENT_NAME, LEVEL_NAME, PROMPTS, promptKey, RULES, TRIGGER_SAYS, TWO_WAY, type Definition, type Intent, type Level, type Step, type Trigger } from "@/lib/flows";
-import type { FlowRow, Preview, RunFull, RunRow, StepRow, VersionRow } from "@/lib/flows-db";
+import type { Change, FlowRow, Preview, RunFull, RunRow, StepRow, VersionRow } from "@/lib/flows-db";
 import { BOOK } from "@/lib/newsletter";
 import { I, Pill, Split, Th, type Tone } from "../pro";
 import { toast } from "../toast";
-import { Canvas } from "./canvas";
+import { BELOW, Canvas } from "./canvas";
 import { cents, chipOf, ICON, Mode, post, TRIGGER_ICON, when } from "./kit";
 import { Test } from "./test-fifty";
 import "./studio.css";
 
-type Side = { k: "node"; id: string } | { k: "add"; from: string; port: string } | { k: "runs" | "versions" | "test" } | null;
+type Side = { k: "node"; id: string } | { k: "add"; from: string; port: string } | { k: "runs" | "versions" | "test" | "words" } | null;
 const ago = (iso: string) => { const m = Math.max(1, Math.round((Date.now() - Date.parse(iso)) / 60000)); return m < 60 ? `${m}m` : m < 2160 ? `${Math.round(m / 60)}h` : `${Math.round(m / 1440)}d`; };
 export const runTone = (r: Pick<RunRow, "status" | "level">): Tone => (r.status === "failed" || r.status === "blocked" ? "hot" : r.level === "shadow" ? "plain" : "open");
 export const runWord = (r: Pick<RunRow, "status" | "level" | "replay">) => (r.status === "failed" ? "Failed" : r.status === "blocked" ? "Blocked" : r.status === "waiting" ? "Waiting" : r.replay ? "Replay" : LEVEL_NAME[r.level]);
@@ -36,7 +36,8 @@ export function Studio({ row, runs, runId, onLevel, reload }: { row: FlowRow; ru
   const shown = run && runId ? run.def : old?.def ?? def, open = runId ? "runs" : side?.k, edit = !runId && !old;
   const panel: ReactNode = runId ? runErr ? <><Top icon="list" title="Run" onClose={close} /><p className="cs-err pin" role="alert">{runErr}</p></> : run ? <Trace key={run.id} run={run} at={at} setAt={setAt} onClose={close} onUse={usePrompt} onOpen={id => router.push(`${here}&run=${id}`)} onDone={reload} /> : <div className="pbody" aria-busy="true" />
     : side?.k === "node" ? side.id === TOP ? <About row={row} def={def} onClose={close} onArchive={async () => { if (!window.confirm(`Put ${row.name} away? Its history stays.`)) return; const r = await post<{ ok: boolean }>({ action: "archive", key: row.key }); if ("error" in r) toast(r.error, { bad: true }); else { toast(`${row.name} is put away`); await reload(); router.push("/crm/automations"); } }} /> : def.steps[side.id] ? <Node key={side.id} id={side.id} def={def} trigger={row.trigger} set={setDef} onClose={close} /> : null
-    : side?.k === "add" ? <Add trigger={row.trigger} onClose={close} onPick={part => { const r = insert(def, side.from, side.port, part); setDef(r.def); setSide({ k: "node", id: r.id }); }} />
+    : side?.k === "add" ? <Add trigger={row.trigger} onClose={close} onPick={part => { const r = side.port === BELOW ? append(def, side.from, part) : insert(def, side.from, side.port, part); setDef(r.def); setSide({ k: "node", id: r.id }); }} />
+    : side?.k === "words" ? <Words flow={row.key} trigger={row.trigger} def={def} onClose={close} onMade={setDef} />
     : side?.k === "runs" ? <Runs runs={mine} onOpen={id => router.push(`${here}&run=${id}`)} onClose={close} /> : side?.k === "versions" ? <Versions row={row} at={old?.version ?? row.version} onShow={v => setOld(v.version === row.version ? null : v)} onBack={v => void save({ action: "rollback", to: v })} busy={busy} dirty={dirty} onClose={close} />
     : side?.k === "test" ? <><Top icon="list" title="Test on last 50" onClose={close} /><div className="pbody fl-p"><Test flow={row.key} trigger={row.trigger} /></div></> : null;
   return <Split label="Details" onClose={close} panel={panel}>
@@ -44,7 +45,8 @@ export function Studio({ row, runs, runId, onLevel, reload }: { row: FlowRow; ru
       <div className="stu-m"><Mode name={row.name} level={row.level} onPick={onLevel} /></div>
       <div className="stu-a">{([["runs", "Runs"], ["versions", "Versions"], ["test", "Test 50"]] as const).map(([k, l]) => <button key={k} type="button" className="pbt" aria-pressed={open === k} onClick={() => tab(k)}>{l}</button>)}</div></div>
     <Canvas trigger={row.trigger} def={shown} pick={runId ? run?.steps[at]?.id ?? null : side?.k === "node" ? side.id : null} ran={run && runId ? { ids: run.steps.map(s => s.id), at: run.steps[at]?.id ?? null } : null}
-      onPick={id => { if (runId) { const i = run?.steps.findIndex(s => s.id === id) ?? -1; if (i >= 0) setAt(i); } else if (!old) setSide({ k: "node", id }); }} onAdd={edit ? (from, port) => setSide({ k: "add", from, port }) : undefined} />
+      onPick={id => { if (runId) { const i = run?.steps.findIndex(s => s.id === id) ?? -1; if (i >= 0) setAt(i); } else if (!old) setSide({ k: "node", id }); }} onAdd={edit ? (from, port) => setSide({ k: "add", from, port }) : undefined} dock={!!panel}>
+      {edit && side?.k !== "words" && <button type="button" className="stu-w0" onClick={() => setSide({ k: "words" })}><I n="ai" />Describe a change</button>}</Canvas>
     {run && runId && <Scrub run={run} at={at} setAt={setAt} />}
     {old && <div className="stu-b"><p>Version {old.version}<span>{when(old.at)}</span></p><button type="button" className="pbt" onClick={() => setOld(null)}>Back to newest</button><button type="button" className="pbt is-p" disabled={busy || dirty} onClick={() => void save({ action: "rollback", to: old.version })}>Roll back to this</button></div>}
     {dirty && edit && <div className="stu-b" role="status"><p className={bad ? "is-bad" : ""}>{bad || changed(row.def, def) || "Changed"}{!bad && (row.level === "approval" || row.level === "auto") && <span>Saving puts it back in Shadow</span>}</p>{/never reached$/.test(bad) && <button type="button" className="pbt" onClick={() => setDef(d => prune(d))}>Remove it</button>}<button type="button" className="pbt" onClick={() => { setDef(row.def); setSide(null); }}>Discard</button><button type="button" className="pbt is-p" disabled={!!bad || busy} onClick={() => void save({ action: "save", def })}>Save version</button></div>}
@@ -57,21 +59,30 @@ export function Draft({ made, ask, onClose, onSaved }: { made: Preview; ask: str
   const save = async () => { setBusy(true); const r = await post<{ key: string }>({ action: "create", name, line: made.line, trigger: made.trigger, def: made.def, ask }); setBusy(false); if ("error" in r) { toast(r.error, { bad: true }); return; } toast(`${name} is saved in Shadow`); onSaved(r.key); };
   return <Split label="New automation" onClose={onClose} panel={<><Top icon="ai" title="New automation" sub="Not saved" onClose={onClose} /><form className="pbody fl-p stu-f" onSubmit={e => { e.preventDefault(); if (!busy && name.trim()) void save(); }}>
     <label className="stu-i"><span>Name</span><input value={name} maxLength={48} onChange={e => setName(e.target.value)} /></label>
-    {s ? <><h3 className="sh">{s.label}</h3><p className="stu-q">{s.prompt || s.text || (s.yes ? `Yes when ${ifs(s)[0]}.` : FAMILY_NAME[familyOf(s)])}</p>{s.prompt && s.text && <p className="fl-n">Fallback: {s.text}</p>}<button type="button" className="pbt" onClick={() => setPick(null)}>Back to summary</button></> : <><h3 className="sh">What it does</h3><ol className="stu-r">{made.readback.map((x, i) => <li key={i}>{x}</li>)}</ol><h3 className="sh">Assumes</h3><ul className="stu-r">{made.assumes.map((x, i) => <li key={i}>{x}</li>)}</ul></>}
+    {s ? <><h3 className="sh">{s.label}</h3><p className="stu-q">{s.prompt || s.text || (s.yes ? `Yes when ${ifs(s)[0]}.` : FAMILY_NAME[familyOf(s)])}</p>{s.prompt && s.text && <p className="fl-n">Fallback: {s.text}</p>}<button type="button" className="pbt" onClick={() => setPick(null)}>Back to summary</button></> : <><h3 className="sh">What it does</h3><ol className="stu-r">{made.readback.map((x, i) => <li key={i}>{x}</li>)}</ol><Gate g={made.gate} /><h3 className="sh">Assumes</h3><ul className="stu-r">{made.assumes.map((x, i) => <li key={i}>{x}</li>)}</ul></>}
     <footer><button type="button" className="pbt" onClick={onClose}>Discard</button><button className="pbt is-p" disabled={busy || !name.trim()}>{busy ? "Saving" : "Save in Shadow"}</button></footer></form></>}>
     <div className="phd stu-t"><button type="button" className="pib" aria-label="Back to Automations" onClick={onClose}><I n="back" /></button><h1>{name || "New automation"}</h1><span>Draft</span></div>
-    <Canvas trigger={made.trigger} def={made.def} pick={pick} onPick={setPick} /></Split>;
+    <Canvas trigger={made.trigger} def={made.def} pick={pick} onPick={setPick} dock /></Split>;
 }
 
 // ---- the drawer
+const Gate = ({ g }: { g: { ok: boolean; say: string } }) => <><h3 className="sh">Send check</h3><p className={"stu-g0" + (g.ok ? "" : " is-bad")}><I n="shield" />{g.say}</p></>;
+/** Say what should be different. The canvas shows it right away, and nothing is saved until he saves the version. */
+function Words({ flow, trigger, def, onClose, onMade }: { flow: string; trigger: Trigger; def: Definition; onClose: () => void; onMade: (d: Definition) => void }) {
+  const [text, setText] = useState(""), [busy, setBusy] = useState(false), [err, setErr] = useState("");
+  const go = async () => { if (busy || text.trim().length < 4) return; setBusy(true); setErr(""); const r = await post<Change>({ action: "recompile", key: flow, def, text }); setBusy(false); if ("error" in r) { setErr(r.error); return; } if (!changed(def, r.def)) { setErr("That's how it already works."); return; } onMade(r.def); setText(""); };
+  return <><Top icon="ai" title="Describe a change" onClose={onClose} /><div className="pbody fl-p"><form className="stu-a0" onSubmit={e => { e.preventDefault(); void go(); }}><textarea autoFocus rows={2} maxLength={1000} value={text} aria-label="Describe a change" placeholder="Wait 5 days instead, and ask me before it sends" onChange={e => { setText(e.target.value); setErr(""); }} onKeyDown={e => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); void go(); } }} /><footer><span>Starts when {TRIGGER_SAYS[trigger][1]}</span><button className={"pbt" + (text.trim() ? " is-p" : "")} disabled={busy}>{busy ? "Building" : "Build"}</button></footer></form>{err && <p className="stu-e0" role="alert">{err}</p>}
+    <h3 className="sh">What it does</h3><ol className="stu-r">{readback(trigger, def).map((x, i) => <li key={i}>{x}</li>)}</ol><Gate g={gateSay(trigger, def)} /><h3 className="sh">Assumes</h3><ul className="stu-r">{assumptions(trigger, def).map((x, i) => <li key={i}>{x}</li>)}</ul></div></>;
+}
 function About({ row, def, onClose, onArchive }: { row: FlowRow; def: Definition; onClose: () => void; onArchive: () => void }) {
   return <><Top icon={TRIGGER_ICON[row.trigger]} title={chipOf(row.trigger)} sub="Trigger" onClose={onClose} /><div className="pbody fl-p"><dl className="ps is-2"><div><dt>Starts when</dt><dd>{TRIGGER_SAYS[row.trigger][1]}</dd></div><div><dt>30d runs</dt><dd>{row.runs.toLocaleString("en-US")}</dd></div></dl>
     <h3 className="sh">What it does</h3><ol className="stu-r">{readback(row.trigger, def).map((x, i) => <li key={i}>{x}</li>)}</ol><h3 className="sh">Always</h3><ul className="stu-r">{assumptions(row.trigger, def).slice(row.level === "shadow" ? 0 : 1).map((x, i) => <li key={i}>{x}</li>)}</ul>{row.mine && <button type="button" className="pbt" onClick={onArchive}>Put this automation away</button>}</div></>;
 }
 const CHECKS: [string, string][] = [["unanswered", "Nobody has answered them yet"], ["open_deal", "They have an open website deal"], ["warm", "They've really looked at the mockup"], ["looked_today", "They opened it in the last 24 hours"]], ONLY: Record<string, Trigger> = { unanswered: "reply", warm: "mockup_opened", looked_today: "mockup_quiet" };
+const Go = ({ label, value, onChange, end, to }: { label: string; value?: string; onChange: (v: string) => void; end?: boolean; to: [string, Step][] }) => <label className="stu-i is-row"><span>{label}</span><select value={value ?? ""} onChange={e => onChange(e.target.value)}>{end && <option value="">End here</option>}{to.map(([x, o]) => <option key={x} value={x}>{o.label}</option>)}</select></label>;
 function Node({ id, def, trigger, set, onClose }: { id: string; def: Definition; trigger: Trigger; set: (f: (d: Definition) => Definition) => void; onClose: () => void }) {
   const s = def.steps[id], put = (x: Partial<Step>) => set(d => ({ ...d, steps: { ...d.steps, [id]: { ...d.steps[id], ...x } } })), k = promptKey(s), fam = familyOf(s), num = (v: string, lo: number, hi: number) => Math.max(lo, Math.min(hi, Math.round(Number(v) || lo)));
-  const to = Object.entries(def.steps).filter(([x]) => x !== id), Go = ({ label, value, onChange, end }: { label: string; value?: string; onChange: (v: string) => void; end?: boolean }) => <label className="stu-i is-row"><span>{label}</span><select value={value ?? ""} onChange={e => onChange(e.target.value)}>{end && <option value="">End here</option>}{to.map(([x, o]) => <option key={x} value={x}>{o.label}</option>)}</select></label>;
+  const to = Object.entries(def.steps).filter(([x]) => x !== id);
   return <><Top icon={ICON[s.kind]} title={s.label || "Step"} sub={FAMILY_NAME[fam]} onClose={onClose} /><div className="pbody fl-p stu-f">
     <label className="stu-i"><span>Name</span><input value={s.label} maxLength={80} onChange={e => put({ label: e.target.value })} /></label>
     {k && <><label className="stu-i"><span>Prompt</span><textarea rows={6} maxLength={1500} value={s.prompt ?? PROMPTS[k]} onChange={e => put({ prompt: e.target.value })} /></label>{s.prompt !== undefined && s.prompt !== PROMPTS[k] && k !== "write" && <button type="button" className="fl-m" onClick={() => set(d => { const n = structuredClone(d); delete n.steps[id].prompt; return n; })}>Use the original</button>}<details className="stu-d"><summary>Rules it always follows</summary><p>{RULES(k, BOOK)}</p></details></>}
@@ -84,7 +95,7 @@ function Node({ id, def, trigger, set, onClose }: { id: string; def: Definition;
     {s.kind === "gate" && <label className="stu-i"><span>Checks</span><select value={s.use} onChange={e => put({ use: e.target.value })}><option value="sends">The full send check</option><option value="holds">Only your holds</option></select></label>}
     {s.kind === "send" && <><h3 className="sh">Always stops for</h3><p className="fl-stop">{["Hold", "Do not contact", "Bounce", "Stop all sending"].map(x => <em key={x}>{x}</em>)}</p><h3 className="sh">Always waits for you</h3><p className="fl-stop">{(trigger === "reply" ? ["Price", "Payment link", "Seen their mockup"] : ["Every message"]).map(x => <em key={x}>{x}</em>)}</p></>}
     {s.kind !== "stop" && <h3 className="sh">Next</h3>}
-    {TWO_WAY.includes(s.kind) ? <><Go label={s.kind === "split" ? "Version A" : s.kind === "wait_reply" ? "Reply" : "Yes"} value={s.yes} onChange={v => put({ yes: v })} /><Go label={s.kind === "split" ? "Version B" : s.kind === "wait_reply" ? "No reply" : "No"} value={s.no} onChange={v => put({ no: v })} /></> : s.kind === "classify" ? Object.keys(INTENT_NAME).map(i => <Go key={i} label={INTENT_NAME[i as Intent]} value={s.cases?.[i]} end onChange={v => { const c = { ...s.cases }; if (v) c[i] = v; else delete c[i]; put({ cases: c }); }} />) : s.kind !== "stop" && <Go label="Then" value={s.next} end onChange={v => put({ next: v || undefined })} />}
+    {TWO_WAY.includes(s.kind) ? <><Go to={to} label={s.kind === "split" ? "Version A" : s.kind === "wait_reply" ? "Reply" : "Yes"} value={s.yes} onChange={v => put({ yes: v })} /><Go to={to} label={s.kind === "split" ? "Version B" : s.kind === "wait_reply" ? "No reply" : "No"} value={s.no} onChange={v => put({ no: v })} /></> : s.kind === "classify" ? Object.keys(INTENT_NAME).map(i => <Go to={to} key={i} label={INTENT_NAME[i as Intent]} value={s.cases?.[i]} end onChange={v => { const c = { ...s.cases }; if (v) c[i] = v; else delete c[i]; put({ cases: c }); }} />) : s.kind !== "stop" && <Go to={to} label="Then" value={s.next} end onChange={v => put({ next: v || undefined })} />}
     <footer><button type="button" className="pbt" onClick={() => { set(d => remove(d, id)); onClose(); }}>Remove step</button></footer></div></>;
 }
 function Add({ trigger, onPick, onClose }: { trigger: Trigger; onPick: (s: Step) => void; onClose: () => void }) {

@@ -127,6 +127,27 @@ const FALLBACK: Record<Trigger, string> = { reply: "Hey {first}, thanks for gett
 const nameFrom = (t: Trigger, d: Definition) => { const has = (k: string) => Object.values(d.steps).some(s => s.kind === k), what = has("send") ? (has("wait_reply") || has("delay") ? "Follow-up" : t === "reply" ? "Answer" : "Message") : has("freeze") ? "Freeze" : has("bump") ? "Call List" : "Alert"; return `${{ reply: "Reply", mockup_opened: "Mockup Opened", mockup_quiet: "Quiet Mockup", consult_ended: "After Consultation", signup: "New Signup", went_live: "Site Live", change_request: "Change Request", payment_failed: "Failed Payment" }[t]} ${what}`; };
 const lineFrom = (d: Definition) => { const k = Object.values(d.steps), a = k.some(s => s.kind === "send") ? "Drafts a message" : k.some(s => s.kind === "alert") ? "Emails you" : "Updates your list", w = k.find(s => s.days); return w ? `${a} after ${days(w.days)}` : k.some(s => s.kind === "score") ? `${a} when they score well` : a; };
 
+/** What the send check found in the messages written into it, in one line. */
+export function gateSay(trigger: Trigger, d: Definition): { ok: boolean; say: string } {
+  const p = defProblem(trigger, d); if (p) return { ok: false, say: p }; const all = Object.values(d.steps), n = all.filter(s => s.kind === "draft" && s.text).length;
+  return { ok: true, say: !all.some(s => s.kind === "send") ? "Passed. It never messages anyone" : n ? `Passed. ${n} written ${n === 1 ? "message" : "messages"} checked, and each send is checked again` : "Passed. Each send is checked when it runs" };
+}
+/** A plain change to a workflow that's already there, without AI. Handles the usual ones, and says so when it can't. */
+export function editRules(trigger: Trigger, d: Definition, ask: string): { def: Definition } | { error: string } {
+  const t = ask.toLowerCase().replace(/[’‘]/g, "'").replace(/\s+/g, " ").trim(); if (t.length < 4) return { error: "Say what should change." };
+  const find = (f: (s: Step) => boolean) => Object.entries(d.steps).find(([, s]) => f(s))?.[0]; let def = structuredClone(d), did = false; const part = (id: string, o: Partial<Step> = {}): Step => ({ ...PARTS.find(p => p.id === id)!.step, ...o });
+  /** Puts a step in front of another one, on every path into it. */
+  const before = (id: string, s: Step) => { const stop = { kind: "stop", label: "Done" } as Step, was = def.steps[id]; const a = append({ start: def.start, steps: { ...def.steps, [id]: stop } }, id, s); def = { start: a.def.start, steps: { ...a.def.steps, [id]: was } }; did = true; };
+  const wait = span(/\b(\d{1,2}|an?|one|two|three|four|five|six|seven|ten) (hours?|days?|weeks?)\b/.exec(t)); if (wait) { const id = find(s => !!s.days), to = find(s => s.kind === "draft") ?? find(s => s.kind === "send"); if (id) { const s = def.steps[id]; s.label = s.kind === "delay" ? `Wait ${days(wait[0])}` : s.label; s.days = wait[0]; did = true; } else if (to) before(to, part("delay", { label: `Wait ${days(wait[0])}`, days: wait[0] })); }
+  const score = /\b(?:score|above|over|at least)\D{0,12}(\d{1,2})\b/.exec(t), sc = find(s => s.kind === "score"); if (score && sc && !wait) { def.steps[sc].min = Math.max(1, Math.min(10, Number(score[1]))); did = true; }
+  // Nothing goes ahead of the guardrail. It stays first.
+  const top = () => { const s = def.steps[def.start]; return s.kind === "vibe" && s.no ? s.no : def.start; };
+  const send = Object.keys(def.steps).find(k => def.steps[k].kind === "send"); if (/\b(ask me|my ok|approv\w+|let me (check|see|read)|i (check|ok|approve))\b/.test(t) && send && !find(s => s.kind === "approval")) before(send, part("approval"));
+  if (/\b(tell|alert|notify|ping|email|let) me\b/.test(t)) before(top(), part("alert", { text: `{business}: ${TRIGGER_SAYS[trigger][0].toLowerCase()}` })); if (/\bcall list\b/.test(t) && !find(s => s.kind === "bump")) before(top(), part("bump"));
+  if (did) { def = withGuard(trigger, def); const p = defProblem(trigger, def); return p ? { error: `${p.replace(/\.$/, "")}. Try saying it another way.` } : { def }; }
+  const whole = compileRules(ask); if (!("error" in whole)) return whole.trigger === trigger ? { def: whole.def } : { error: `This one starts when ${TRIGGER_SAYS[trigger][1]}. Make a new automation for that.` }; return { error: "Say what should change, like \"wait 5 days\" or \"ask me before it sends\"." };
+}
+
 // ---- a sentence into a workflow, with AI
 export const COMPILE_PROMPT = `You turn a sentence from Sam, who runs a small web design agency, into a workflow. Answer with JSON only, no code fence:
 {"name": "2 to 4 words", "line": "up to 8 words on what it does", "trigger": one trigger, "guessed": ["short plain sentences, one for each thing Sam didn't say that you had to choose"], "def": {"start": "step_id", "steps": {"step_id": step}}}
@@ -163,6 +184,15 @@ export function insert(d: Definition, from: string, port: string, part: Step): {
   if (st.kind === "classify") st.cases = Object.fromEntries(Object.keys(INTENT_NAME).map(k => [k, to ?? ""])); else if (twoWay) { const other = st.kind === "vibe" || st.kind === "wait_reply" ? "yes" : "no", main = other === "yes" ? "no" : "yes"; st[main] = to ?? end("Done"); st[other] = st.kind === "split" && to ? to : end(st.kind === "vibe" ? "Sounds off. Left to you" : st.kind === "wait_reply" ? "They wrote back" : "Stops here"); } else if (to) st.next = to;
   if (st.kind === "classify" && !to) { const e = end("Done"); for (const k of Object.keys(st.cases!)) st.cases![k] = e; }
   if (from === "") return { def: { start: id, steps }, id }; const f = steps[from]; if (port.startsWith("case:")) { const was = f.cases?.[port.slice(5)]; for (const k of Object.keys(f.cases ?? {})) if (f.cases![k] === was) f.cases![k] = id; } else f[port as "next"] = id; return { def: { start: d.start, steps }, id };
+}
+/** Adds a step under the last card on a path. An ending stays the ending: the new step goes in just before it, for every path that led there. */
+export function append(d: Definition, id: string, part: Step): { def: Definition; id: string } {
+  const s = d.steps[id]; if (!s) return { def: d, id }; if (s.kind !== "stop") return insert(d, id, "next", part);
+  const mark = "zz_end", steps = structuredClone(d.steps), swap = (x?: string) => (x === id ? mark : x);
+  for (const o of Object.values(steps)) { for (const f of ["next", "yes", "no"] as const) if (o[f]) o[f] = swap(o[f]); if (o.cases) for (const k of Object.keys(o.cases)) o.cases[k] = swap(o.cases[k])!; }
+  // The marker stands where the ending was, so the new step takes all of its paths at once.
+  steps[mark] = { kind: "bump", label: "", next: id }; const made = insert({ start: swap(d.start)!, steps }, mark, "next", part), to = made.id, out = made.def.steps; delete out[mark];
+  for (const o of Object.values(out)) { for (const f of ["next", "yes", "no"] as const) if (o[f] === mark) o[f] = to; if (o.cases) for (const k of Object.keys(o.cases)) if (o.cases[k] === mark) o.cases[k] = to; } return { def: { start: made.def.start === mark ? to : made.def.start, steps: out }, id: to };
 }
 /** Takes a step out and joins up what's around it. Anything nothing leads to any more goes with it. */
 export function remove(d: Definition, id: string): Definition {

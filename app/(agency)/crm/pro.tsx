@@ -10,9 +10,9 @@ import { localCover } from "./motion";
 export { I };
 
 /** Beside the title of each workspace: the emblem and that place's own icon, as one small plate. White-labelled workspaces get the icon alone. */
-export function Badge({ n }: { n: string }) {
+export function Badge({ n, solo }: { n: string; solo?: boolean }) {
   const ws = useWorkspace(), own = !!ws.logoUrl || !/^cinder\b/i.test(ws.businessName.trim());
-  return <span className="wsm" aria-hidden="true">{!own && <span><CinderEmblem size={16} /></span>}<span><I n={n} on /></span></span>;
+  return <span className="wsm" aria-hidden="true">{!own && !solo && <span><CinderEmblem size={16} /></span>}<span><I n={n} on /></span></span>;
 }
 
 /** A section of a record: a small header, a rule above it, no box. */

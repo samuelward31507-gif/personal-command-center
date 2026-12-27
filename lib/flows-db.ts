@@ -5,7 +5,7 @@ import { claudeText } from "@/lib/ai-text";
 import { randomUUID } from "node:crypto";
 import { copyProblem, personKey, type Channel } from "@/lib/bots";
 import { saveMessage, type Sql } from "@/lib/bots-db";
-import { assumptions, changed, cleanDef, compileRules, COMPILE_PROMPT, defProblem, readback, readMade, type Made } from "@/lib/flow-compile";
+import { assumptions, changed, cleanDef, editRules, gateSay, withGuard, compileRules, COMPILE_PROMPT, defProblem, readback, readMade, type Made } from "@/lib/flow-compile";
 import { cleanOptions } from "@/lib/client-links";
 import { hashToken, newSigningToken } from "@/lib/esign";
 import { aiCost, callCost, FLOWS, flowFits, flowOf, flowProblem, fromMood, INTENT_NAME, intentOf, isLevel, isTrigger, LEVELS, mustWait, PROMPTS, promptKey, recapDraft, replyDraft, RULES, splitGate, TRIGGER_SAYS, vibeOf, VIBE_NAME, type Definition, type FlowKey, type Intent, type Level, type Step, type Trigger } from "@/lib/flows";
@@ -138,7 +138,7 @@ const RUN: Record<Step["kind"], (w: Way, e: FlowEvent, x: Ctx, st: Step) => Prom
     if (!e.personKey || e.personKey.startsWith("b:")) return stop("Can't send", "There's no email or DM to answer on. Text them yourself");
     const seen = await seenIt(w, e), always = ALWAYS[e.trigger] ?? "", wait = mustWait({ text: `${x.subject} ${x.body}`, intent: x.intent, seen, always });
     const job = wait.some(r => /price|payment/.test(r)) ? "quote" : st.use ?? "reply";
-    const [check] = await checkSends(w.sql, w.owner, [{ job, channel: e.channel, account: "", business: e.business, email: e.email, handle: e.personKey.startsWith("e:") ? "" : e.personKey.replace(/^[a-z_]+:/, ""), contactId: e.contactId, text: x.body, variant: "" }]), { ask: asks, block } = splitGate(check.why); if (x.mustAsk && !wait.length) wait.push("You asked to see this one first");
+    const [check] = await checkSends(w.sql, w.owner, [{ job, channel: e.channel, account: "", business: e.business, email: e.email, handle: e.personKey.startsWith("e:") ? "" : e.personKey.replace(/^[a-z_]+:/, ""), contactId: e.contactId, text: x.body, variant: "" }]), { ask: asks, block } = splitGate(check.why); if (x.mustAsk && !wait.length) wait.push("You asked to see this one first"); if (!e.contactId && !wait.length) wait.push("They aren't matched to a contact, so nobody can say if they've seen a mockup");
     x.note.input = x.body; x.note.verdict = block.length ? `Stopped: ${block.join(" ")}` : asks.length || wait.length ? "Clear to write. You OK it first" : "Clear"; if (block.length) return stop("Stopped by the send check", block.join(" "));
     if (asks.length && !wait.length) wait.push("You OK this kind of message yourself"); if (w.level === "approval" && !wait.length) wait.push("This workflow is on Approval");
     if (!live(w)) return { result: wait.length ? "Would wait for you" : "Could go out by itself on Auto", detail: wait.join(". ") };
@@ -364,12 +364,20 @@ export async function replayRun(sql: Sql, owner: string, id: string, step: strin
 }
 
 // ---- making and changing them
-export type Preview = Made & { how: "ai" | "rules"; readback: string[]; assumes: string[] };
+export type Preview = Made & { how: "ai" | "rules"; readback: string[]; assumes: string[]; gate: { ok: boolean; say: string } };
 /** A sentence in, a checked workflow out. Nothing is saved. AI writes it when there's a key, twice at most, and the plain rules take over if it can't. */
 export async function compile(text: string): Promise<Preview | { error: string }> {
-  const show = (m: Made, how: "ai" | "rules"): Preview => ({ ...m, how, readback: readback(m.trigger, m.def), assumes: assumptions(m.trigger, m.def, m.guessed) }); let why = "";
+  const show = (m: Made, how: "ai" | "rules"): Preview => ({ ...m, how, readback: readback(m.trigger, m.def), assumes: assumptions(m.trigger, m.def, m.guessed), gate: gateSay(m.trigger, m.def) }); let why = "";
   if (aiKey()) for (let i = 0; i < 2; i++) { const got = await claudeText({ apiKey: aiKey(), label: "automation compile", system: COMPILE_PROMPT, user: `${text}${why ? `\n\nYour last answer couldn't be used: ${why}. Fix that.` : ""}`, timeoutMs: 28_000 }).catch(() => ""); if (!got) break; const m = readMade(got); if (!("error" in m)) return show(m, "ai"); why = m.error; }
   const m = compileRules(text); return "error" in m ? m : show(m, "rules");
+}
+export type Change = { def: Definition; how: "ai" | "rules"; readback: string[]; assumes: string[]; gate: { ok: boolean; say: string } };
+/** The same thing for a workflow that's open: say what should be different and get the whole new set of steps back. Nothing is saved, and what sets it off can't change. */
+export async function recompile(sql: Sql, owner: string, key: FlowKey, now: unknown, text: string): Promise<Change | { error: string }> {
+  const f = (await allFlows(sql, owner)).find(x => x.key === key); if (!f) return { error: "That automation isn't here." }; const cur = cleanDef(now), bad = defProblem(f.trigger, cur), base = bad ? f.def : cur;
+  const show = (def: Definition, how: "ai" | "rules"): Change => ({ def, how, readback: readback(f.trigger, def), assumes: assumptions(f.trigger, def), gate: gateSay(f.trigger, def) }); let why = "";
+  if (aiKey()) for (let i = 0; i < 2; i++) { const got = await claudeText({ apiKey: aiKey(), label: "automation change", system: COMPILE_PROMPT, user: `This workflow already runs. Change only what Sam asks and keep every other step, id, prompt and message exactly as it is. The trigger stays "${f.trigger}".\n\nNow: ${JSON.stringify({ trigger: f.trigger, def: base })}\n\nSam's change: ${text}${why ? `\n\nYour last answer couldn't be used: ${why}. Fix that.` : ""}`, maxTokens: 6000, timeoutMs: 28_000 }).catch(() => ""); if (!got) break; const m = readMade(got); if (!("error" in m) && m.trigger === f.trigger) return show(withGuard(f.trigger, m.def), "ai"); why = "error" in m ? m.error : "the trigger changed"; }
+  const r = editRules(f.trigger, base, text); return "error" in r ? r : show(r.def, "rules");
 }
 /** Saves a new one. It always starts in Shadow. */
 export async function createFlow(sql: Sql, owner: string, b: { name: string; line: string; trigger: unknown; def: unknown; ask: string }): Promise<{ key: string } | { error: string }> {

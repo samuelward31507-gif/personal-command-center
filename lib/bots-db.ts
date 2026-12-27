@@ -2,7 +2,7 @@
 import { cancelFollowups } from "@/lib/quiet-followups-db";
 import { holdFor, isSelling, nameKey, paused } from "@/lib/holds";
 import { plainNote, plainTitle } from "@/lib/plain-note";
-import { JOBS, modeOf, copyProblem, type BotEvent, type BotMessage, type Mode, handleOf, personKey } from "@/lib/bots";
+import { autoLock, JOBS, modeOf, copyProblem, type BotEvent, type BotMessage, type Mode, handleOf, personKey } from "@/lib/bots";
 
 const CHANNEL_NAME: Record<string, string> = { email: "email", instagram: "Instagram", facebook: "Facebook", facebook_group: "Facebook group", tiktok: "TikTok", linkedin: "LinkedIn", text: "text", other: "outreach" };
 type Row = Record<string, unknown>;
@@ -99,7 +99,7 @@ export async function saveMessage(sql: Sql, owner: string, m: BotMessage, opts: 
   if (await isStopped(sql, owner, { personKey: m.personKey, contactId, email: m.email, business: m.business })) return { ok: false, status: 409, error: "They asked not to be contacted. Nothing saved." };
   if (await holdFor(sql, owner, m.business, contactId)) return { ok: false, status: 409, error: "Sam is talking to them himself. Nothing saved." };
   if (opts.wait && rows(await sql`SELECT 1 FROM public.bot_messages WHERE owner_id = ${owner} AND person_key = ${m.personKey} AND status IN ('waiting', 'approved', 'sending') LIMIT 1`).length) return { ok: false, status: 409, error: "Sam already has a message to them waiting. Try the check-in again tomorrow." };
-  const auto = !opts.wait && mode === "auto" && !(await isSelling(sql, owner, m.business, contactId));
+  const auto = !opts.wait && mode === "auto" && !autoLock(`${m.subject} ${m.body}`, m.job).length && !(await isSelling(sql, owner, m.business, contactId));
   await sql`UPDATE public.bot_messages SET status = 'replaced', updated_at = now() WHERE owner_id = ${owner} AND person_key = ${m.personKey} AND channel = ${m.channel} AND status = 'waiting'`;
   const [r] = rows(await sql`INSERT INTO public.bot_messages (owner_id, bot, job, channel, business, person_key, contact_id, subject, body, original_body, reason, url, variant, status, approved_by, decided_at)
     VALUES (${owner}, ${m.bot}, ${m.job}, ${m.channel}, ${m.business}, ${m.personKey}, ${contactId}::uuid, ${m.subject}, ${m.body}, ${m.body}, ${m.reason}, ${m.url}, ${m.variant},
@@ -194,6 +194,11 @@ export async function claimOutbox(sql: Sql, owner: string, limit: number) {
   const modes = await getModes(sql, owner);
   const off = Object.keys(modes).filter(k => modes[k] === "off"), notAuto = Object.keys(modes).filter(k => modes[k] !== "auto");
   const { channels: resting } = await getHealth(sql, owner);
+  // The last door. Something cleared by itself earlier goes back to Sam if it names money, or if they've opened their mockup since.
+  for (const m of rows(await sql`SELECT id, job, subject, body, business, contact_id FROM public.bot_messages WHERE owner_id = ${owner} AND status = 'approved' AND approved_by = 'auto' ORDER BY decided_at LIMIT 200`)) {
+    const why = autoLock(`${m.subject} ${m.body}`, String(m.job))[0] ?? (await isSelling(sql, owner, String(m.business), m.contact_id ? String(m.contact_id) : null) ? "They've seen their mockup" : "");
+    if (why) await sql`UPDATE public.bot_messages SET status = 'waiting', approved_by = '', decided_at = NULL, reason = ${`${why}, so you OK it first`}, updated_at = now() WHERE id = ${String(m.id)}::uuid AND owner_id = ${owner} AND status = 'approved' AND approved_by = 'auto'`;
+  }
   const got = rows(await sql`UPDATE public.bot_messages m SET status = 'sending', claimed_at = now(), updated_at = now()
     WHERE m.id IN (SELECT id FROM public.bot_messages WHERE owner_id = ${owner} AND status = 'approved' AND NOT (channel = ANY (${resting}::text[])) AND (bot = 'Sam' OR NOT (job = ANY (${off}::text[])))
         AND NOT (approved_by = 'auto' AND job = ANY (${notAuto}::text[]))
