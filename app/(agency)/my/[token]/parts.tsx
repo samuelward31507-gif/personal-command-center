@@ -2,10 +2,11 @@
 
 import { I } from "../../ui/icon-set";
 import { useCallback, useEffect, useRef, useState, type InputHTMLAttributes, type ReactNode } from "react";
+import type { Activity } from "@/lib/blueprints-db";
 import type { Setup, Where } from "@/lib/client-site";
 
 export type Shot = { id: string; kind: string; name: string; mime: string; url?: string };
-export type View = { business: string; where: Where; setupDone: boolean; siteUrl: string; cover: string; video: string; setup: Setup; files: Shot[]; need: string[]; edits: { id: string; body: string; status: "received" | "working" | "done"; at: string }[]; perMonth: number | null; left: number | null; canAsk: boolean; numbers: { counting: boolean; visits: number; calls: number; leads: number }; monthly: number; base: number; services: { name: string; monthly: number; since: string | null }[]; owed: { rest: number; monthly: number; total: number } | null; starts: number | null; payments: { name: string; kind: string; amount: number; at: string }[] };
+export type View = { activity: Activity; business: string; where: Where; setupDone: boolean; siteUrl: string; cover: string; video: string; setup: Setup; files: Shot[]; need: string[]; edits: { id: string; body: string; status: "received" | "working" | "done"; at: string }[]; perMonth: number | null; left: number | null; canAsk: boolean; numbers: { counting: boolean; visits: number; calls: number; leads: number }; monthly: number; base: number; services: { name: string; monthly: number; since: string | null }[]; owed: { rest: number; monthly: number; total: number } | null; starts: number | null; payments: { name: string; kind: string; amount: number; at: string }[] };
 export const usd = (n: number) => "$" + n.toLocaleString("en-US", { minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2 });
 
 export const post = async <T,>(token: string, body: Record<string, unknown>): Promise<T> => {

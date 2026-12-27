@@ -14,12 +14,12 @@ type Row = Record<string, unknown>;
 const rows = (r: unknown) => r as Row[], s = (v: unknown) => (v == null ? "" : String(v)), n = (v: unknown) => Number(v) || 0, iso = (v: unknown) => (v == null ? null : new Date(v instanceof Date ? v.toISOString() : String(v)).toISOString()), TZ = "America/Denver";
 
 /** How to reach a client: the channel they last talked on, else email. "" when there's neither. */
-async function reach(sql: Sql, owner: string, contactId: string): Promise<{ first: string; business: string; email: string; channel: Channel; key: string; url: string } | null> {
+export async function reach(sql: Sql, owner: string, contactId: string): Promise<{ first: string; business: string; email: string; channel: Channel; key: string; url: string } | null> {
   const [c] = rows(await sql`SELECT c.first_name, c.company, lower(trim(coalesce(c.email, ''))) AS email, t.channel, t.person_key, t.url FROM public.contacts c LEFT JOIN LATERAL (SELECT CASE WHEN e.channel = 'facebook_group' THEN 'facebook' ELSE e.channel END AS channel, e.person_key, e.url FROM public.bot_events e WHERE e.owner_id = c.owner_id AND e.contact_id = c.id AND e.kind IN ('sent', 'reply') AND e.person_key <> '' AND e.person_key NOT LIKE 'b:%' AND e.channel NOT IN ('linkedin', 'other') ORDER BY (e.kind = 'reply') DESC, e.occurred_at DESC LIMIT 1) t ON true WHERE c.id = ${contactId}::uuid AND c.owner_id = ${owner}`);
   if (!c) return null; const business = s(c.company), talk = !!c.person_key; return { first: firstOf(s(c.first_name), business), business, email: s(c.email), channel: (talk ? s(c.channel) : "email") as Channel, key: talk ? s(c.person_key) : personKey({ email: s(c.email) }), url: s(c.url) };
 }
 /** Always waits for Sam. A hold, a stop or another draft already waiting turns it away. */
-const queue = async (sql: Sql, owner: string, contactId: string, m: { business: string; subject: string; body: string; reason: string }) => {
+export const queue = async (sql: Sql, owner: string, contactId: string, m: { business: string; subject: string; body: string; reason: string }) => {
   const r = await reach(sql, owner, contactId); if (!r?.key) return { ok: false as const, none: true, error: "There's no email or DM for them" };
   const x = await saveMessage(sql, owner, { bot: "Cinder", job: "follow_up", channel: r.channel, business: r.business || m.business, email: r.email, personKey: r.key, contactId, subject: r.channel === "email" ? m.subject : "", body: m.body, reason: m.reason, url: r.url, variant: "" } as BotMessage, { wait: true }); return x.ok ? { ok: true as const, id: x.id } : { ok: false as const, none: false, error: x.error };
 };

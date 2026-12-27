@@ -434,6 +434,12 @@ export const TOOLS = [
     annotations: { readOnlyHint: true },
   },
   {
+    name: "get_proof", title: "An example to show them",
+    description: "The closest homepage Cinder has made for this kind of shop, with the words to use. Most are concepts, not clients, and it says which. When it answers none, don't send an example from another kind of business.",
+    inputSchema: { type: "object", required: ["niche"], properties: { niche: { type: "string", description: "Type of shop, for example bakery" } } },
+    annotations: { readOnlyHint: true },
+  },
+  {
     name: "get_numbers", title: "How it's going",
     description: "Every number Sam sees: the funnel from first message to paid, reply rates by channel, message version, type of shop and time of day, bounces, money by source, and how often Sam edits your drafts. Coach uses this for the weekly review. Never repeat a number that isn't in here.",
     inputSchema: { type: "object", properties: { days: { type: "integer", minimum: 1, maximum: 90, description: "Default 30" } } },
@@ -479,7 +485,7 @@ export const TOOLS = [
         channel: { type: "string", enum: ["email", "instagram", "facebook", "facebook_group", "tiktok", "linkedin", "text", "other"] },
         account: { type: "string", description: "The inbox or page it went from" },
         business: { type: "string" }, email: { type: "string" }, handle: { type: "string", description: "Their @handle or profile link" }, contactId: uuid,
-        variant: { type: "string", description: "A short label for the version of the first message, for example menu-photo-v2. Lets Sam see which one works." }, niche: { type: "string", description: "Type of shop, for example bakery" },
+        variant: { type: "string", description: "A short label for the version of the first message, for example menu-photo-v2. Lets Sam see which one works." }, niche: { type: "string", description: "Type of shop, for example bakery" }, subject: { type: "string", description: "The subject line, on emails. Lets Sam see which one gets answered." },
         text: { type: "string", description: "What was said, word for word" }, url: { type: "string", description: "Link to the conversation or post" }, at: { type: "string", description: "When, as an ISO date and time" },
       } } } } },
   },
@@ -488,7 +494,7 @@ export const TOOLS = [
     description: "Before sending any first message or follow-up yourself, send the list here, up to 100 at once. It answers ok or why not for each: they said stop, Sam is talking to them, the inbox hit its limit, they already heard from us this week, the message version is dead. Send only the ok ones, then log_events. Skipping this is breaking a rule.",
     inputSchema: { type: "object", required: ["messages"], properties: { messages: { type: "array", minItems: 1, maxItems: 100, items: { type: "object", required: ["job", "channel", "text"], properties: {
       job: { type: "string", enum: ["cold_email", "group_post", "first_dm", "reply", "follow_up", "mockup", "review"] }, channel: { type: "string", enum: ["email", "instagram", "facebook", "facebook_group", "tiktok", "text", "other"] },
-      account: { type: "string", description: "The inbox or page you'd send from" }, business: { type: "string" }, email: { type: "string" }, handle: { type: "string" }, contactId: uuid, variant: { type: "string" }, text: { type: "string", description: "The exact message" },
+      account: { type: "string", description: "The inbox or page you'd send from" }, business: { type: "string" }, email: { type: "string" }, handle: { type: "string" }, contactId: uuid, variant: { type: "string" }, subject: { type: "string", description: "The subject line, on emails" }, text: { type: "string", description: "The exact message" },
     } } } } },
     annotations: { readOnlyHint: true },
   },
@@ -661,6 +667,7 @@ export function toolCall(name: string, args: Record<string, unknown>): ToolCall 
     case "update_job": return { method: "POST", path: "/api/agent/job", body: args };
     case "get_playbook": return { method: "GET", path: "/api/agent/playbook", query: args.bot ? { bot: s(args.bot) } : {} };
     case "get_voice": return { method: "GET", path: "/api/agent/voice" };
+    case "get_proof": return { method: "GET", path: "/api/agent/proof", query: { niche: s(args.niche) } };
     case "get_numbers": return { method: "GET", path: "/api/agent/numbers", query: args.days ? { days: s(args.days) } : {} };
     case "get_pipeline": return { method: "GET", path: "/api/agent/leads" };
     case "get_site_stats": return { method: "GET", path: "/api/agent/site-stats", query: { contactId: s(args.contactId), ...(args.days ? { days: s(args.days) } : {}) } };

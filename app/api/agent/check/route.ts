@@ -16,7 +16,7 @@ export async function POST(request: Request) {
   const asks: Ask[] = [];
   for (const m of list) {
     if (!isJob(m?.job) || !(CHANNELS as readonly string[]).includes(str(m.channel, 20)) || !str(m.text, 4000)) return agentJson({ error: `Message ${asks.length} needs a job, a channel and the text.` }, 400);
-    asks.push({ job: m.job, channel: str(m.channel, 20), account: str(m.account, 120), business: str(m.business, 160), email: str(m.email, 200).toLowerCase(), handle: str(m.handle, 200), contactId: isUuid(m.contactId) ? m.contactId : null, text: str(m.text, 4000), variant: str(m.variant, 60) });
+    asks.push({ job: m.job, channel: str(m.channel, 20), account: str(m.account, 120), business: str(m.business, 160), email: str(m.email, 200).toLowerCase(), handle: str(m.handle, 200), contactId: isUuid(m.contactId) ? m.contactId : null, text: str(m.text, 4000), variant: str(m.variant, 60), subject: str(m.subject, 200) });
   }
   try {
     const r = await checkSends(g.sql, g.owner, asks);

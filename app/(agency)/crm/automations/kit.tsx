@@ -13,6 +13,13 @@ export const chipOf = (t: Trigger) => (t === "mockup_quiet" ? `${TRIGGER_SAYS[t]
 export const cents = (n: number) => (n <= 0 ? "0¢" : n < 0.0005 ? "<0.1¢" : n < 1 ? `${(n * 100).toFixed(1)}¢` : `$${n.toFixed(2)}`);
 export const when = (iso: string) => new Date(iso).toLocaleString("en-US", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
 export async function post<T>(body: Record<string, unknown>): Promise<T | { error: string }> { const r = await fetch("/api/flows", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) }).catch(() => null), j = await r?.json().catch(() => null) as T & { error?: string } | null; return r?.ok && j ? j : { error: j?.error || "That didn't go through. Try again." }; }
+/** The same, for blueprints and clients' own workflows. */
+export async function bp<T>(body: Record<string, unknown>): Promise<T | { error: string; field?: string }> { const r = await fetch("/api/blueprints", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) }).catch(() => null), j = await r?.json().catch(() => null) as T & { error?: string; field?: string } | null; return r?.ok && j ? j : { error: j?.error || "That didn't go through. Try again.", field: j?.field }; }
+/** One press gives a client a copy in Shadow, filled in from what's on file. When something isn't on file, it says where to finish it. */
+export async function deployNow(client: string, blueprint: string): Promise<{ ok: true } | { finish: string } | { error: string }> {
+  const k = await fetch(`/api/blueprints?known=${client}`, { cache: "no-store" }).then(r => r.ok ? r.json() as Promise<{ vars: Record<string, string> }> : null).catch(() => null), r = await bp<{ id: string }>({ action: "deploy", client, id: blueprint, vars: k?.vars ?? {} });
+  return "error" in r ? r.field ? { finish: `/crm/automations?view=blueprints&open=${blueprint}&client=${client}` } : { error: r.error } : { ok: true };
+}
 /** The one detail worth reading on a card without opening it. */
 export const detailOf = (s: Step): string => s.kind === "delay" || s.kind === "wait_reply" ? `${s.days} ${s.days === 1 ? "day" : "days"}` : s.kind === "score" ? `${s.min} or more` : s.kind === "split" ? `${s.share}% A` : s.kind === "draft" ? (s.use === "text" ? "Fixed words" : s.use === "quiet" ? "Template" : "Draft") : s.kind === "classify" ? "Intent route" : s.kind === "vibe" ? "Vibe-Check" : s.kind === "gate" ? (s.use === "holds" ? "Holds" : "Send check") : s.kind === "approval" ? "Approvals" : s.kind === "send" ? "Checked first" : s.kind === "alert" ? "Email" : s.kind === "research" ? "Research" : s.kind === "check" ? "Condition" : "";
 

@@ -9,6 +9,7 @@ import { LEVEL_NAME, type FlowKey, type Level } from "@/lib/flows";
 import type { FlowRow, Preview, RunRow } from "@/lib/flows-db";
 import { Badge, I, Pill, Split, Th } from "../pro";
 import { toast } from "../toast";
+import { Blueprints } from "./blueprints";
 import { Jobs } from "./jobs";
 import { chipOf, flowIcon, Mode, post } from "./kit";
 import { Draft, runTone, runWord, Studio } from "./studio";
@@ -19,7 +20,8 @@ type Data = { flows: FlowRow[]; runs: RunRow[] };
 const ago = (iso: string) => { const m = Math.max(1, Math.round((Date.now() - Date.parse(iso)) / 60000)); return m < 60 ? `${m}m` : m < 2160 ? `${Math.round(m / 60)}h` : `${Math.round(m / 1440)}d`; }, plain = (n: number, one: string, many = one + "s") => `${n} ${n === 1 ? one : many}`;
 const TITLE: Record<string, string> = { all: "All automations", active: "Active", shadow: "Shadow", history: "Run history" }, talksAlone = (f: FlowRow) => f.trigger === "reply" && Object.values(f.def.steps).some(s => s.kind === "send");
 
-export default function AutomationsPage() {
+export default function AutomationsPage() { return useSearchParams().get("view") === "blueprints" ? <Blueprints /> : <Own />; }
+function Own() {
   const q = useSearchParams(), router = useRouter(), raw = q.get("view") ?? "all", view = raw in TITLE ? raw : "all", flow = q.get("flow"), [d, setD] = useState<Data | null>(null), [err, setErr] = useState(""), [test, setTest] = useState<FlowKey | null>(null), [sure, setSure] = useState<FlowRow | null>(null), [made, setMade] = useState<{ p: Preview; ask: string } | null>(null);
   const load = useCallback(async () => { const r = await fetch("/api/flows", { cache: "no-store" }).catch(() => null), j = await r?.json().catch(() => null) as Data & { error?: string } | null; if (!r?.ok || !j) { setErr(j?.error || "Couldn't load your automations."); return; } setErr(""); setD(j); }, []);
   useEffect(() => { void load(); }, [load]); // eslint-disable-line react-hooks/set-state-in-effect -- loads from the server

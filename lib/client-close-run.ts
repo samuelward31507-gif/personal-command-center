@@ -9,7 +9,7 @@ import { cleanWinback, referralAsk, winbackDraft, detailLine, cleanDetails, mone
 import { quoteExpired, quoteGoodThrough, quoteValidDays } from "@/lib/service";
 import { cleanDrawing, measureOf, staticMapUrl } from "@/lib/fence";
 import { addDays, digits10, fill, inTextingHours } from "@/lib/client-runtime";
-import { alertOwner, clientById, quoteUrl, sendReviewRequest, sendToCustomer, type Client } from "@/lib/client-runtime-run";
+import { alertOwner, clientById, coveredBy, quoteUrl, sendReviewRequest, sendToCustomer, type Client } from "@/lib/client-runtime-run";
 import { emitEvent } from "@/lib/client-webhook";
 
 type Sql = NeonQueryFunction<false, false>;
@@ -168,6 +168,7 @@ export async function runAutoReviews(sql: Sql, limit = 60): Promise<{ sent: numb
     if (!clients.has(key)) clients.set(key, await clientById(sql, r.owner_id, r.project_id));
     const c = clients.get(key);
     if (!c || !reviewDue(r.on_day, todayIn(c)) || !autoOn(c.setup, "reviews")) continue;
+    if (await coveredBy(sql, r.owner_id, r.project_id, "job_done")) { skipped++; continue; }
     if (!inTextingHours(tz(c))) { skipped++; continue; }
     const [claim] = await sql`UPDATE public.client_threads SET review_after = now() + interval '5 minutes'
       WHERE id = ${r.id}::uuid AND review_auto AND hidden_at IS NULL AND stage = 'won' AND status <> 'opted_out'
@@ -204,6 +205,7 @@ export async function runPaidReviews(sql: Sql, limit = 60): Promise<{ sent: numb
     if (!clients.has(key)) clients.set(key, await clientById(sql, r.owner_id, r.project_id));
     const c = clients.get(key);
     if (!c || c.setup.review_on_paid === "no" || !autoOn(c.setup, "reviews")) continue;
+    if (await coveredBy(sql, r.owner_id, r.project_id, "job_done")) { skipped++; continue; }
     if (!inTextingHours(tz(c))) { skipped++; continue; }
     const [claim] = await sql`UPDATE public.client_threads SET review_after = now() + interval '5 minutes'
       WHERE id = ${r.id}::uuid AND review_after <= now() AND hidden_at IS NULL AND status <> 'opted_out' RETURNING id`;

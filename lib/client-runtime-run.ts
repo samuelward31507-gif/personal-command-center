@@ -23,6 +23,9 @@ import { pushFromAlert, pushToProject } from "@/lib/client-push";
 import { liveFor } from "@/lib/client-live";
 import { onMyWayText } from "@/lib/client-schedule";
 import { parseTeam } from "@/lib/crm";
+import { lineCovered, lineEvent } from "@/lib/blueprints-db";
+import type { ClientTrigger } from "@/lib/blueprints";
+import type { Sql as AnySql } from "@/lib/bots-db";
 
 type Sql = NeonQueryFunction<false, false>;
 export type Client = { projectId: string; owner: string; setup: Record<string, string>; messages: ReturnType<typeof cleanMessages> };
@@ -154,6 +157,9 @@ export async function alertOwner(c: Client, text: string, threadId?: string, sql
   ]);
 }
 
+/** Hands it to the client's own workflow when they have one. True when that workflow has the customer covered, so nothing here answers them twice. */
+const theirs = (sql: Sql, c: Client, trigger: ClientTrigger, key: string, phone: string, name = "", about = "") => lineEvent(sql as unknown as AnySql, c.owner, c.projectId, { trigger, key: `${trigger}:${key}`, phone: e164(phone), name, about });
+export const coveredBy = (sql: Sql, owner: string, projectId: string, trigger: ClientTrigger) => lineCovered(sql as unknown as AnySql, owner, projectId, trigger);
 const answeringOn = (c: Client) => c.setup.agent_paused !== "yes" && autoOn(c.setup, "answering");
 
 async function handOffLead(sql: Sql, c: Client, id: string, name: string, reason: string) {
@@ -185,6 +191,8 @@ export async function clientMissedCall(sql: Sql, c: Client, caller: string): Pro
   await sql`UPDATE public.client_threads SET contact_at = now() WHERE id = ${t.id}::uuid`;
   if (!answeringOn(c)) {
     await handOffLead(sql, c, t.id, e164(caller), "Missed call. Automatic answering is off.");
+  } else if (await theirs(sql, c, "missed_call", `${t.id}:${Math.floor(Date.now() / 6e5)}`, caller, t.customer_name)) {
+    await alertOwner(c, ownerAlert("missed", t.customer_name || e164(caller), "Cinder has the reply."), t.id, sql);
   } else if (await sendToCustomer(sql, c, t.id, caller, body, "template")) {
     await alertOwner(c, ownerAlert("missed", e164(caller), "We sent a text back."), t.id, sql);
   } else {
@@ -530,6 +538,8 @@ export async function clientInboundText(sql: Sql, c: Client, from: string, body:
     await handOffLead(sql, c, t.id, t.customer_name || e164(from), `They texted: "${body.slice(0, 160)}"`);
     return;
   }
+  // Whatever was waiting for this customer to answer carries on, and their own workflow answers when there is one.
+  if (await theirs(sql, c, "customer_text", `${t.id}:${inbound}`, from, t.customer_name, body)) return;
   const slots = autoOn(c.setup, "booking") ? await openSlots(sql, c, lang) : null;
   // Already booked? The reply engine needs to know, so "can we do Friday instead?" moves the estimate, not doubles it.
   const [current] = await sql`SELECT id, starts_at, event_id FROM public.client_appointments WHERE thread_id = ${t.id}::uuid AND status = 'booked' AND starts_at > now() ORDER BY starts_at LIMIT 1` as { id: string; starts_at: string; event_id: string }[];
@@ -632,6 +642,7 @@ export async function runQuoteFollowUps(sql: Sql, today: string, limit = 60): Pr
     if (!clients.has(key)) clients.set(key, await clientById(sql, q.owner_id, q.project_id));
     const c = clients.get(key);
     if (c && !autoOn(c.setup, "follow_up")) { skipped++; continue; }
+    if (q.kind === "quote" && await coveredBy(sql, q.owner_id, q.project_id, "quote_quiet")) { skipped++; continue; }
     // Old leads for contractors; past customers for repeat-service trades (they bought before, so the wording differs).
     const seqKey = q.kind === "rehash" ? (isRepeatTrade(c?.setup.trade) ? "reactivate" : "rehash") : "quote";
     const seq = SEQUENCES[seqKey];
@@ -718,8 +729,10 @@ export async function webLead(sql: Sql, c: Client, lead: Lead | { name: string; 
   const text = afterHours ? wording(c.messages, "after_hours", EN.web_lead) : paid ? say(c, "paid_lead", EN.paid_lead, lang).split("{via}").join(via) : say(c, "web_lead", EN.web_lead, lang);
   const detail = `${(paid && via) || lead.source}${lead.message ? `: ${lead.message.slice(0, 120)}` : ""}.`;
   const answering = answeringOn(c);
-  const ok = answering && await sendToCustomer(sql, c, t.id, lead.phone, fill(text, varsFor(c, lead.name.split(" ")[0])), "template");
-  if (ok) await alertOwner(c, ownerAlert("new", lead.name || lead.phone, detail + " We sent a text back."), t.id, sql);
+  const took = answering && await theirs(sql, c, "web_lead", `${t.id}:${Math.floor(Date.now() / 6e5)}`, lead.phone, lead.name, lead.message);
+  const ok = took || answering && await sendToCustomer(sql, c, t.id, lead.phone, fill(text, varsFor(c, lead.name.split(" ")[0])), "template");
+  if (took) await alertOwner(c, ownerAlert("new", lead.name || lead.phone, detail + " Cinder has the reply."), t.id, sql);
+  else if (ok) await alertOwner(c, ownerAlert("new", lead.name || lead.phone, detail + " We sent a text back."), t.id, sql);
   else await handOffLead(sql, c, t.id, lead.name || lead.phone, detail + (answering ? " The reply did not send." : " Automatic answering is off."));
   void emitEvent(c.setup, c.projectId, "lead.new", { customer: { id: t.id, name: lead.name, phone: e164(lead.phone), email: lead.email }, source: lead.source, message: lead.message.slice(0, 1000) });
   return { ok, threadId: t.id };

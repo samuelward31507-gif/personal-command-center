@@ -87,7 +87,7 @@ const when = (v: unknown, now: Date) => {
   const d = typeof v === "string" ? new Date(v) : now;
   return Number.isNaN(d.getTime()) || d.getTime() > now.getTime() + 3_600_000 ? now : d;
 };
-export type BotEvent = { bot: string; kind: Kind; channel: Channel; account: string; business: string; email: string; personKey: string; contactId: string | null; body: string; url: string; variant: string; niche: string; key: string; at: string; mood: string };
+export type BotEvent = { bot: string; kind: Kind; channel: Channel; account: string; business: string; email: string; personKey: string; contactId: string | null; body: string; url: string; variant: string; niche: string; key: string; at: string; mood: string; subject?: string };
 
 /** Up to 200 things a bot did, in one call. Each needs its own id, so sending the same log twice adds nothing. */
 export function parseEvents(input: unknown, now = new Date()): { events: BotEvent[]; rejected: { index: number; why: string }[] } | { error: string } {
@@ -107,7 +107,7 @@ export function parseEvents(input: unknown, now = new Date()): { events: BotEven
     const pk = personKey({ email, handle: str(e.handle, 200), business, channel });
     if (!pk && kind !== "post" && kind !== "warning") return void rejected.push({ index, why: "Say who: email, handle or business" });
     events.push({ bot, kind, channel, account: str(e.account, 120), business, email, personKey: pk, contactId: UUID.test(str(e.contactId, 40)) ? str(e.contactId, 40) : null,
-      body: str(e.text, 4000), url: link(e.url), variant: str(e.variant, 60), niche: str(e.niche, 60), key, at: when(e.at, now).toISOString(), mood: kind === "reply" && (MOODS as readonly string[]).includes(str(e.mood, 20)) ? str(e.mood, 20) : "" });
+      body: str(e.text, 4000), url: link(e.url), variant: str(e.variant, 60), niche: str(e.niche, 60), key, subject: str(e.subject, 200), at: when(e.at, now).toISOString(), mood: kind === "reply" && (MOODS as readonly string[]).includes(str(e.mood, 20)) ? str(e.mood, 20) : "" });
   });
   return { events, rejected };
 }

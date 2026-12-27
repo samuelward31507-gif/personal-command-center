@@ -4,7 +4,8 @@
       "improve/agency-workday": false,
       "crm-phase-1": false,
       "crm-phase-2": false,
-      "crm-phase-3": false
+      "crm-phase-3": false,
+      "crm-phase-4": false
     }
   },
   "$schema": "https://openapi.vercel.sh/vercel.json",

@@ -8,7 +8,7 @@ import "../../approve/[token]/approve.css";
 /** Public testimonial form: a client says what changed, and whether it may be shared. */
 export default function TestimonialPage() {
   const { token } = useParams<{ token: string }>();
-  const [d, setD] = useState<{ client: string; firstName: string; from: { name: string; owner: string }; done: boolean } | null>(null);
+  const [d, setD] = useState<{ client: string; firstName: string; from: { name: string; owner: string }; done: boolean; google: string } | null>(null);
   const [error, setError] = useState("");
   const [f, setF] = useState({ quote: "", result: "", name: "", role: "Owner", company: "", permission: true });
   const [state, setState] = useState<"idle" | "sending" | "done">("idle");
@@ -30,7 +30,7 @@ export default function TestimonialPage() {
     <header className="ap-top"><BrandLogo mono className="ap-logo" title={d?.from.name ?? "Testimonial"} /></header>
     <div className="ap-main">
       {!d ? <p className="ap-muted">{error || "Loading…"}</p>
-      : state === "done" || d.done ? <div className="ap-done"><h1>Thank you.</h1><p>{d.from.owner} really appreciates it.</p></div>
+      : state === "done" || d.done ? <div className="ap-done"><h1>Thank you.</h1><p>{d.from.owner} really appreciates it.</p>{d.google && <><p>If you have another minute, the same words on Google help other owners find {d.from.owner}.</p><a className="ap-submit" href={d.google} target="_blank" rel="noreferrer" style={{ display: "inline-flex", alignItems: "center", textDecoration: "none" }}>Leave a Google review</a></>}</div>
       : <>
         <h1>How&apos;s it going?</h1>
         <p className="ap-lead">A couple of sentences about what changed since the system went live helps other {d.client ? "business owners" : "owners"} decide. Takes two minutes.</p>

@@ -17,6 +17,8 @@ import { siteOrigin } from "@/lib/newsletter-db";
 import { sendAlert, type Alert } from "@/lib/notify";
 import { firstOf, QUIET, quietDaysFrom, quietDraft, stepDue, type QuietStep } from "@/lib/quiet-followups";
 import { quietLeads, writeQuiet, type QuietLead } from "@/lib/quiet-followups-db";
+import { proofLine } from "@/lib/proof";
+import { proofFor } from "@/lib/proof-db";
 import { versionOf } from "@/lib/website-agreement";
 
 type Row = Record<string, unknown>;
@@ -30,7 +32,7 @@ type Note = { input: string; prompt: string; output: string; verdict: string; co
 const noNote = (): Note => ({ input: "", prompt: "", output: "", verdict: "", cost: 0 });
 type Said = { result: string; detail?: string; next?: string; wait?: { days: number; reply: boolean } };
 export type Trace = { id: string; kind: string; label: string; result: string; detail: string } & Partial<Note>;
-type Way = { sql: Sql; owner: string; level: Level; dry: boolean; flow?: FlowKey };
+type Way = { sql: Sql; owner: string; level: Level; dry: boolean; flow?: FlowKey; run?: string };
 /** Shadow and tests only write down. Approval and Auto do things. */
 const live = (w: Way) => !w.dry && (w.level === "approval" || w.level === "auto");
 const aiKey = () => process.env.ANTHROPIC_API_KEY?.trim() || "";
@@ -68,8 +70,9 @@ const fill = (text: string, e: FlowEvent) => text.replace(/\{first\}/gi, e.first
 async function factsOf(w: Way, e: FlowEvent): Promise<string> {
   const [c] = e.contactId ? rows(await w.sql`SELECT c.company, c.first_name, c.niche, c.location, c.website, c.status, (SELECT l.stage FROM public.website_leads l WHERE l.owner_id = c.owner_id AND l.contact_id = c.id ORDER BY l.updated_at DESC LIMIT 1) AS stage,
       (SELECT count(*)::int FROM public.mockup_views v JOIN public.website_leads l ON l.id = v.lead_id WHERE l.owner_id = c.owner_id AND l.contact_id = c.id AND NOT v.is_bot) AS opens, (SELECT count(*)::int FROM public.bot_events b WHERE b.owner_id = c.owner_id AND b.contact_id = c.id AND b.kind = 'reply') AS replies FROM public.contacts c WHERE c.id = ${e.contactId}::uuid AND c.owner_id = ${w.owner}`) : [];
+  const [k] = e.contactId ? rows(await w.sql`SELECT decision_maker, timeline, budget, objections FROM public.contact_intel WHERE contact_id = ${e.contactId}::uuid AND owner_id = ${w.owner}`) : [], proof = c && c.status !== "client" ? await proofFor(w.sql, w.owner, s(c.niche)) : null;
   const last = rows(await w.sql`SELECT kind, body FROM public.bot_events WHERE owner_id = ${w.owner} AND kind IN ('sent', 'reply') AND body <> '' AND (person_key = ${e.personKey} OR (${e.contactId}::uuid IS NOT NULL AND contact_id = ${e.contactId}::uuid)) ORDER BY occurred_at DESC LIMIT 6`).reverse();
-  return [`Business: ${who(e)}`, e.first && `First name: ${e.first}`, c?.niche && `Type: ${s(c.niche)}`, c?.location && `Where: ${s(c.location)}`, c && `Website now: ${s(c.website) || "none on file"}`, c && `Status: ${c.status === "client" ? "a paying client" : "a prospect"}${c.stage ? `, website ${s(c.stage)}` : ""}`, c && `Mockup opens: ${n(c.opens)}`, c && `Replies so far: ${n(c.replies)}`,
+  return [`Business: ${who(e)}`, e.first && `First name: ${e.first}`, c?.niche && `Type: ${s(c.niche)}`, c?.location && `Where: ${s(c.location)}`, c && `Website now: ${s(c.website) || "none on file"}`, c && `Status: ${c.status === "client" ? "a paying client" : "a prospect"}${c.stage ? `, website ${s(c.stage)}` : ""}`, c && `Mockup opens: ${n(c.opens)}`, c && `Replies so far: ${n(c.replies)}`, k?.decision_maker && `Who decides: ${s(k.decision_maker)}`, k?.timeline && `When they want it: ${s(k.timeline)}`, k?.objections && `What's holding them back: ${s(k.objections)}`, proof && `Closest example to show them: ${proofLine(proof.site)}`,
     e.text && `What they wrote: ${e.text.slice(0, 1200)}`, e.about && `What happened: ${e.about.slice(0, 600)}`, ...last.map(m => `${m.kind === "sent" ? "Sam" : "Them"}: ${s(m.body).slice(0, 300)}`)].filter(Boolean).join("\n");
 }
 /** A score from the facts alone, for when there's no AI to ask. */
@@ -142,9 +145,9 @@ const RUN: Record<Step["kind"], (w: Way, e: FlowEvent, x: Ctx, st: Step) => Prom
     x.note.input = x.body; x.note.verdict = block.length ? `Stopped: ${block.join(" ")}` : asks.length || wait.length ? "Clear to write. You OK it first" : "Clear"; if (block.length) return stop("Stopped by the send check", block.join(" "));
     if (asks.length && !wait.length) wait.push("You OK this kind of message yourself"); if (w.level === "approval" && !wait.length) wait.push("This workflow is on Approval");
     if (!live(w)) return { result: wait.length ? "Would wait for you" : "Could go out by itself on Auto", detail: wait.join(". ") };
-    if (e.quiet) { const r = await writeQuiet(w.sql, w.owner, saveMessage, e.quiet.lead, e.quiet.step); return r.ok ? { result: "In your queue", detail: wait.join(". ") } : stop("Not saved", r.error || "This step was already written"); }
+    if (e.quiet) { const r = await writeQuiet(w.sql, w.owner, async (...a) => { const m = await saveMessage(...a); if (m.ok && w.run) await w.sql`UPDATE public.bot_messages SET run_id = ${w.run}::uuid WHERE id = ${m.id}::uuid AND owner_id = ${w.owner}`; return m; }, e.quiet.lead, e.quiet.step); return r.ok ? { result: "In your queue", detail: wait.join(". ") } : stop("Not saved", r.error || "This step was already written"); }
     const r = await saveMessage(w.sql, w.owner, { bot: "Cinder", job, channel: e.channel, business: e.business, email: e.email, personKey: e.personKey, contactId: e.contactId, subject: e.channel === "email" ? x.subject : "", body: x.body, reason: e.trigger === "reply" ? `They said: "${(e.text ?? "").slice(0, 160)}"` : ALWAYS[e.trigger] ?? "", url: e.url, variant: "" }, { wait: wait.length > 0 });
-    if (!r.ok) return stop("Not saved", r.error); return r.status === "approved" ? { result: "Handed to Grok to send" } : { result: "In your queue", detail: wait.join(". ") || "You OK this kind of message yourself" };
+    if (!r.ok) return stop("Not saved", r.error); if (w.run) await w.sql`UPDATE public.bot_messages SET run_id = ${w.run}::uuid WHERE id = ${r.id}::uuid AND owner_id = ${w.owner}`; return r.status === "approved" ? { result: "Handed to Grok to send" } : { result: "In your queue", detail: wait.join(". ") || "You OK this kind of message yourself" };
   },
   stop: async () => ({ result: "Done" }),
   // Reads what's on file and sums it up. It never looks anything up outside the CRM, and never writes to their record.
@@ -207,7 +210,7 @@ const parse = (v: unknown) => (typeof v === "string" ? JSON.parse(v) : v);
 async function carry(w: Way, a: Pick<Auto, "key" | "def">, runId: string, e: FlowEvent, o: { from?: From; was?: Map<string, string> } = {}): Promise<RunResult> {
   const { sql, owner } = w; let spent = 0;
   try {
-    const { steps, x, pause } = await walk({ ...w, flow: a.key }, a.def, e, async (t, seq) => { spent += t.cost ?? 0; await sql`INSERT INTO public.automation_run_steps (owner_id, run_id, seq, step_id, kind, label, result, detail, input, prompt, output, verdict, cost) VALUES (${owner}, ${runId}::uuid, ${seq}, ${t.id}, ${t.kind}, ${t.label}, ${t.result}, ${t.detail.slice(0, 4000)}, ${(t.input ?? "").slice(0, 6000)}, ${(t.prompt ?? "").slice(0, 6000)}, ${(t.output ?? "").slice(0, 6000)}, ${(t.verdict ?? "").slice(0, 600)}, ${t.cost ?? 0})`; }, o);
+    const { steps, x, pause } = await walk({ ...w, flow: a.key, run: runId }, a.def, e, async (t, seq) => { spent += t.cost ?? 0; await sql`INSERT INTO public.automation_run_steps (owner_id, run_id, seq, step_id, kind, label, result, detail, input, prompt, output, verdict, cost) VALUES (${owner}, ${runId}::uuid, ${seq}, ${t.id}, ${t.kind}, ${t.label}, ${t.result}, ${t.detail.slice(0, 4000)}, ${(t.input ?? "").slice(0, 6000)}, ${(t.prompt ?? "").slice(0, 6000)}, ${(t.output ?? "").slice(0, 6000)}, ${(t.verdict ?? "").slice(0, 600)}, ${t.cost ?? 0})`; }, o);
     const last = steps.at(-1);
     if (pause) { await sql`UPDATE public.automation_runs SET outcome = ${last?.result ?? "Waiting"}, cost = cost + ${spent}, wake_at = ${pause.until.toISOString()}::timestamptz, wake_step = ${pause.step}, state = ${JSON.stringify(pause.state)}::jsonb WHERE id = ${runId}::uuid`; return { flow: a.key, status: "waiting", outcome: last?.result ?? "Waiting", level: w.level }; }
     const status = x.bad || "done", outcome = last?.kind === "stop" ? last.label : last?.result ?? "";

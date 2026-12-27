@@ -4,6 +4,7 @@
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { canBlueprint } from "@/lib/blueprints";
 import { append, assumptions, changed, defProblem, gateSay, FAMILY_NAME, familyOf, ifs, insert, PARTS, prune, readback, remove, type Family } from "@/lib/flow-compile";
 import { TOP } from "@/lib/flow-layout";
 import { INTENT_NAME, LEVEL_NAME, PROMPTS, promptKey, RULES, TRIGGER_SAYS, TWO_WAY, type Definition, type Intent, type Level, type Step, type Trigger } from "@/lib/flows";
@@ -12,7 +13,7 @@ import { BOOK } from "@/lib/newsletter";
 import { I, Pill, Split, Th, type Tone } from "../pro";
 import { toast } from "../toast";
 import { BELOW, Canvas } from "./canvas";
-import { cents, chipOf, ICON, Mode, post, TRIGGER_ICON, when } from "./kit";
+import { bp, cents, chipOf, ICON, Mode, post, TRIGGER_ICON, when } from "./kit";
 import { Test } from "./test-fifty";
 import "./studio.css";
 
@@ -75,8 +76,9 @@ function Words({ flow, trigger, def, onClose, onMade }: { flow: string; trigger:
     <h3 className="sh">What it does</h3><ol className="stu-r">{readback(trigger, def).map((x, i) => <li key={i}>{x}</li>)}</ol><Gate g={gateSay(trigger, def)} /><h3 className="sh">Assumes</h3><ul className="stu-r">{assumptions(trigger, def).map((x, i) => <li key={i}>{x}</li>)}</ul></div></>;
 }
 function About({ row, def, onClose, onArchive }: { row: FlowRow; def: Definition; onClose: () => void; onArchive: () => void }) {
+  const router = useRouter(), [busy, setBusy] = useState(false), share = async () => { setBusy(true); const r = await bp<{ id: string; dropped: string[] }>({ action: "from_flow", flow: row.key, name: row.name }); setBusy(false); if ("error" in r) { toast(r.error, { bad: true }); return; } toast(r.dropped.length ? `Saved. Left out what only works in your CRM: ${r.dropped.join(", ")}` : "Saved as a blueprint"); router.push(`/crm/automations?view=blueprints&open=${r.id}`); };
   return <><Top icon={TRIGGER_ICON[row.trigger]} title={chipOf(row.trigger)} sub="Trigger" onClose={onClose} /><div className="pbody fl-p"><dl className="ps is-2"><div><dt>Starts when</dt><dd>{TRIGGER_SAYS[row.trigger][1]}</dd></div><div><dt>30d runs</dt><dd>{row.runs.toLocaleString("en-US")}</dd></div></dl>
-    <h3 className="sh">What it does</h3><ol className="stu-r">{readback(row.trigger, def).map((x, i) => <li key={i}>{x}</li>)}</ol><h3 className="sh">Always</h3><ul className="stu-r">{assumptions(row.trigger, def).slice(row.level === "shadow" ? 0 : 1).map((x, i) => <li key={i}>{x}</li>)}</ul>{row.mine && <button type="button" className="pbt" onClick={onArchive}>Put this automation away</button>}</div></>;
+    <h3 className="sh">What it does</h3><ol className="stu-r">{readback(row.trigger, def).map((x, i) => <li key={i}>{x}</li>)}</ol><h3 className="sh">Always</h3><ul className="stu-r">{assumptions(row.trigger, def).slice(row.level === "shadow" ? 0 : 1).map((x, i) => <li key={i}>{x}</li>)}</ul><div className="bp-m">{canBlueprint(row.trigger) && <button type="button" className="pbt" disabled={busy} onClick={() => void share()}><I n="copy" />Save as client blueprint</button>}{row.mine && <button type="button" className="pbt" onClick={onArchive}>Put this automation away</button>}</div></div></>;
 }
 const CHECKS: [string, string][] = [["unanswered", "Nobody has answered them yet"], ["open_deal", "They have an open website deal"], ["warm", "They've really looked at the mockup"], ["looked_today", "They opened it in the last 24 hours"]], ONLY: Record<string, Trigger> = { unanswered: "reply", warm: "mockup_opened", looked_today: "mockup_quiet" };
 const Go = ({ label, value, onChange, end, to }: { label: string; value?: string; onChange: (v: string) => void; end?: boolean; to: [string, Step][] }) => <label className="stu-i is-row"><span>{label}</span><select value={value ?? ""} onChange={e => onChange(e.target.value)}>{end && <option value="">End here</option>}{to.map(([x, o]) => <option key={x} value={x}>{o.label}</option>)}</select></label>;

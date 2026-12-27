@@ -7,6 +7,7 @@ import { BrandLockup } from "../../cinder-brand";
 import { SiteFrame } from "../../site-frame";
 import { STEPS, stepOf } from "@/lib/client-site";
 import { Area, Field, Photos, post, said, usd, type Shot, type View } from "./parts";
+import { Handled } from "./handled";
 import { Setup } from "./setup";
 
 const day = (iso: string) => new Date(iso).toLocaleDateString("en-US", { month: "short", day: "numeric" }), SAY = { received: "Sam has it", working: "Working on it", done: "Done" } as const;
@@ -19,6 +20,9 @@ export default function MyPage() {
   // Back from Stripe, the payment is confirmed a moment later. Check a few times, then leave it.
   useEffect(() => { if (!back || !v?.owed) return; let n = 0; const t = setInterval(() => { if (++n > 8) { clearInterval(t); setBack(false); } else void load(); }, 2500); return () => clearInterval(t); }, [back, v?.owed?.total, load]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { const f = () => { if (document.visibilityState === "visible" && !form) void load(); }; document.addEventListener("visibilitychange", f); return () => document.removeEventListener("visibilitychange", f); }, [load, form]);
+
+  // The feed keeps itself current while they have the page open.
+  const isLive = v?.where === "live"; useEffect(() => { if (!isLive || form) return; const t = setInterval(() => { if (document.visibilityState === "visible") void load(); }, 30_000); return () => clearInterval(t); }, [isLive, form, load]);
 
   if (!v) return <main className="x is-alone" aria-busy={!gone}>{gone && <div><BrandLockup className="x-lock" /><h1>{gone}</h1></div>}</main>;
   const at = stepOf(v.where), live = v.where === "live", review = v.where === "review", due = v.where === "approved" && v.owed;
@@ -39,8 +43,10 @@ export default function MyPage() {
         {!v.setupDone && !live && <button type="button" className={review || due ? "x-more" : "x-go"} onClick={() => setForm(true)}>{v.setup.step ? "Finish your details" : "Add your photos and details"}</button>}
         {v.need.length > 0 && !live && <p className="y-need">Still needed: {v.need.join(", ").toLowerCase()}</p>}
         {v.setupDone && v.where === "building" && <button type="button" className="x-more" onClick={() => { setSent(false); setForm(true); }}>Add or change something</button>}
+        {v.activity.items.length > 0 && <Handled a={v.activity} />}
         {v.canAsk && (v.setupDone || v.where !== "building") && <Changes token={token} v={v} set={setV} />}
         {(live || v.setupDone) && <section className="y-card"><h2>{live ? `${new Date().toLocaleDateString("en-US", { month: "long" })} so far` : "What your site brings in"}</h2>{live && v.numbers.counting ? <dl className="y-num">{([["Visits", v.numbers.visits], ["Taps to call", v.numbers.calls], ["Forms sent", v.numbers.leads]] as const).map(([k, n]) => <div key={k}><dd>{n.toLocaleString("en-US")}</dd><dt>{k}</dt></div>)}</dl> : <p>{live ? "Counting starts with your next visitor." : "Visits, calls and forms show up here once it's live."}</p>}</section>}
+        {live && !v.activity.items.length && <Handled a={v.activity} />}
         {v.services.length > 0 && <section className="y-card"><h2>What you have</h2><ul className="y-paid">{v.base > 0 && <li><span>Website care</span><time /><b>{usd(v.base)}</b></li>}{v.services.map(x => <li key={x.name}><span>{x.name}</span><time>{x.since ? `Since ${day(x.since)}` : ""}</time><b>{usd(x.monthly)}</b></li>)}</ul><p>{usd(v.monthly)} a month in all.</p></section>}
         {v.payments.length > 0 && <section className="y-card"><h2>Payments</h2><ul className="y-paid">{v.payments.slice(0, 6).map((p, i) => <li key={i}><span>{p.name}</span><time>{day(p.at)}</time><b>{usd(p.amount)}</b></li>)}</ul>{v.monthly > 0 && <p>{live ? `${usd(v.monthly)} a month. ` : `${usd(v.monthly)} a month starts when it goes live. `}To change your card or cancel, text Sam.</p>}</section>}
       </div>}

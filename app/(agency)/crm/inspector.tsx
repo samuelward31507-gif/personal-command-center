@@ -8,7 +8,9 @@ import { CLOSE, fillLine, SCRIPTS, type Track } from "@/lib/call-playbook";
 import { contactFirstName } from "@/lib/call-drafts";
 import { lasted } from "@/lib/mockup-views";
 import { openerFor } from "@/lib/openers";
-import { I, PLACE_NAME, Stage, stageName } from "./pro";
+import { FIELDS, type Field } from "@/lib/call-sync";
+import { CallSync } from "./call-sync";
+import { Th, I, PLACE_NAME, Stage, stageName } from "./pro";
 import { Owning } from "./owning";
 import type { Who } from "./shell-data";
 
@@ -47,10 +49,14 @@ export default function Inspector() {
         <div className="insp-a">{tel && !d.stopped && <a className="pbt is-p" href={"tel:" + tel}><I n="phone" />{c!.phone}</a>}{c?.id && <Link className="pbt" href={`/crm/messages?open=${c.id}`}><I n="chat" />Message</Link>}{c?.id && l && <Link className="pbt" href={`/crm/client/${c.id}`}><I n="doc" />Open page</Link>}{l?.link && <a className="pbt" href={l.link} target="_blank" rel="noreferrer"><I n="link" />Mockup</a>}</div>
         <dl className="insp-f">{([["Person", person], ["Where", c?.location], ["Email", c?.email], ["Site now", c?.website.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, "")]] as const).filter(([, v]) => v).map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
         {l?.own && <Owning o={l.own} />}
+        {d.intel?.at && <section><h3>From your calls</h3><dl className="insp-i">{(Object.keys(FIELDS) as Field[]).filter(k => d.intel![k]).map(k => <div key={k}><dt>{FIELDS[k]}</dt><dd>{d.intel![k]}</dd></div>)}</dl></section>}
+        {c?.id && !who.prep && <CallSync key={c.id} contact={c.id} onSaved={() => void load()} />}
         {l && <Activity d={d} />}
         {who.prep && <Flaws d={d} />}
+        {d.proof && <Closest p={d.proof} />}
         <Talk d={d} />
         {who.prep && c && <Script d={d} />}
+        {who.prep && c?.id && <CallSync key={c.id} contact={c.id} onSaved={() => void load()} />}
       </>}
     </div>
   </aside>;
@@ -63,6 +69,10 @@ function Activity({ d }: { d: Inspect }) {
       <div className="insp-g"><div><b>{v.length}</b><span>{v.length === 1 ? "open" : "opens"}</span></div><div><b>{brief(total)}</b><span>on page</span></div><div><b>{devices}</b><span>{devices === 1 ? "device" : "devices"}</span></div></div>
       <ol className="insp-t">{v.map(x => <li key={x.id}><p>{x.chose ? "Opened the price page" : x.dwell >= 90 || x.scroll >= 75 ? "Spent time on it" : "Opened it"}<time dateTime={x.at}>{when(x.at)}</time></p><span>{[x.dwell ? lasted(x.dwell) : "Under 10 sec", x.scroll ? `scrolled ${x.scroll}%` : "", `${x.phone ? "phone" : "computer"}${devices > 1 ? `, device ${x.device}` : ""}`].filter(Boolean).join(", ")}</span></li>)}</ol></>}
   </section>;
+}
+/** The homepage closest to their kind of business. It says what each one is, so a concept is never passed off as a client. */
+function Closest({ p }: { p: NonNullable<Inspect["proof"]> }) {
+  return <section><h3>Closest site to show them</h3><div className="insp-x"><Th name={p.name} cover={p.cover} /><div><b>{p.name}</b><span>{p.kind === "live" ? "Client" : p.kind === "demo" ? "Demo" : "Concept"}, {p.niche.toLowerCase()}</span></div><a className="pbt" href={p.url} target="_blank" rel="noreferrer">Open</a></div></section>;
 }
 function Flaws({ d }: { d: Inspect }) {
   return <section><h3>What&apos;s wrong with their website</h3>{d.flaws.length ? <ul className="insp-w">{d.flaws.map((f, i) => <li key={i}>{f.text}<span>{f.link ? <a href={f.link} target="_blank" rel="noreferrer">{f.from}</a> : f.from}</span></li>)}</ul>

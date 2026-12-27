@@ -1,7 +1,8 @@
 import { classifyProviderError, sanitizeForLog } from "@/lib/business-audit";
 
 export class AiTextError extends Error {
-  constructor(message: string, readonly status: number) { super(message); this.name = "AiTextError"; }
+  readonly status: number;
+  constructor(message: string, status: number) { super(message); this.name = "AiTextError"; this.status = status; }
 }
 
 /** One non-streaming Claude call that returns plain text. Errors become short, safe client messages. */

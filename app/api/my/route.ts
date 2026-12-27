@@ -8,6 +8,7 @@ import { publicOrigin } from "@/lib/kickoff-link";
 import { createLaunchPayLink, stripeReady } from "@/lib/stripe-pay";
 import { changesLeft, cleanSetup, MAX_FILE, MAX_PHOTOS, owed, payNames, realType, setupProblem, whereIs, type Setup } from "@/lib/client-site";
 import { assetsArrived } from "@/lib/client-care-db";
+import { tenant } from "@/lib/blueprints-db";
 import { assetsOf, missingOf } from "@/lib/client-care";
 import { onContact } from "@/lib/flows-db";
 import { editsOf, filesOf, iso, numbersOf, rows, signedDeal, usedThisMonth } from "@/lib/client-site-db";
@@ -31,11 +32,13 @@ type Found = NonNullable<Awaited<ReturnType<typeof find>>>;
 const where = (s: Record<string, unknown>) => whereIs({ stage: String(s.stage), reviewAsked: !!s.review_asked_at, approved: !!s.approved_at });
 
 async function view({ sql, s, id, owner, lead, name }: Found) {
+  // What Cinder really did for them this week. If it can't be read, the rest of their page still loads.
+  const did = s.contact_id ? await tenant(sql as never, owner, String(s.contact_id)).then(t => t?.activity() ?? null).catch(() => null) : null;
   const [deal, files, edits, numbers, used, paid, extra] = await Promise.all([signedDeal(sql, owner, lead), filesOf(sql, id), editsOf(sql, id), numbersOf(sql, id), usedThisMonth(sql, id),
     sql`SELECT kind, (amount - discount)::float AS amount, cleared_at FROM public.website_lead_payments WHERE owner_id = ${owner} AND lead_id = ${lead}::uuid AND bounced_at IS NULL ORDER BY cleared_at DESC LIMIT 24`,
     sql`SELECT name, monthly::float AS monthly, started_at FROM public.client_services WHERE owner_id = ${owner} AND lead_id = ${lead}::uuid AND status = 'active' ORDER BY started_at`]);
   const w = where(s), had = (s.setup ?? {}) as Setup, live = w === "live", services = rows(extra).map(x => ({ name: String(x.name), monthly: Number(x.monthly), since: iso(x.started_at) })), base = deal?.option?.monthly ?? 0, monthly = Math.round((base + services.reduce((a, x) => a + x.monthly, 0)) * 100) / 100, names = payNames(rows(paid) as { kind: string }[], !!deal?.option && deal.option.now !== undefined && deal.option.now < deal.option.setup);
-  return { business: name, where: w, setupDone: !!s.setup_done_at, siteUrl: String(s.site_url || (live ? "" : s.mockup_link) || ""), cover: s.mockup_cover ?? "", video: s.mockup_video ?? "",
+  return { business: name, where: w, activity: did ?? { items: [], counts: {}, checks: { looked: 0, up: 0 } }, setupDone: !!s.setup_done_at, siteUrl: String(s.site_url || (live ? "" : s.mockup_link) || ""), cover: s.mockup_cover ?? "", video: s.mockup_video ?? "",
     // What the CRM already knows is filled in, so they only fix it. Location is a town, not an address, so it isn't guessed as one.
     setup: { ...had, phone: had.phone ?? String(s.phone ?? "") }, files: files.filter(f => f.kind !== "edit"), need: live ? [] : missingOf(assetsOf(had, files)).map(a => a.label),
     edits: edits.slice(0, 12).map(e => ({ id: e.id, body: e.body, status: e.status, at: e.at })), perMonth: s.edits_per_month, left: changesLeft(s.edits_per_month === null ? null : Number(s.edits_per_month), used, live), canAsk: !live || base > 0 || !deal,

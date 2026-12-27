@@ -67,8 +67,8 @@ export async function logEvents(sql: Sql, owner: string, events: BotEvent[]) {
       await sql`UPDATE public.bot_events SET contact_id = ${contactId}::uuid WHERE owner_id = ${owner} AND person_key = ${e.personKey} AND contact_id IS NULL`;
       await sql`UPDATE public.bot_messages SET contact_id = ${contactId}::uuid WHERE owner_id = ${owner} AND person_key = ${e.personKey} AND contact_id IS NULL`;
     }
-    const r = rows(await sql`INSERT INTO public.bot_events (owner_id, bot, kind, channel, account, business, person_key, contact_id, body, url, variant, niche, event_key, occurred_at, mood)
-      VALUES (${owner}, ${e.bot}, ${e.kind}, ${e.channel}, ${e.account}, ${e.business}, ${e.personKey}, ${contactId}::uuid, ${e.body}, ${e.url}, ${e.variant}, ${e.niche}, ${e.key}, ${e.at}::timestamptz, ${e.mood})
+    const r = rows(await sql`INSERT INTO public.bot_events (owner_id, bot, kind, channel, account, business, person_key, contact_id, body, url, variant, niche, event_key, occurred_at, mood, subject)
+      VALUES (${owner}, ${e.bot}, ${e.kind}, ${e.channel}, ${e.account}, ${e.business}, ${e.personKey}, ${contactId}::uuid, ${e.body}, ${e.url}, ${e.variant}, ${e.niche}, ${e.key}, ${e.at}::timestamptz, ${e.mood}, ${e.subject ?? ""})
       ON CONFLICT (owner_id, event_key) DO NOTHING RETURNING id`);
     if (!r.length) continue;
     added++;
@@ -199,6 +199,9 @@ export async function claimOutbox(sql: Sql, owner: string, limit: number) {
     const why = autoLock(`${m.subject} ${m.body}`, String(m.job))[0] ?? (await isSelling(sql, owner, String(m.business), m.contact_id ? String(m.contact_id) : null) ? "They've seen their mockup" : "");
     if (why) await sql`UPDATE public.bot_messages SET status = 'waiting', approved_by = '', decided_at = NULL, reason = ${`${why}, so you OK it first`}, updated_at = now() WHERE id = ${String(m.id)}::uuid AND owner_id = ${owner} AND status = 'approved' AND approved_by = 'auto'`;
   }
+  // A first message whose version has died since it was cleared goes back too. The same count the send check uses.
+  const cold = rows(await sql`SELECT id, channel, variant, subject FROM public.bot_messages WHERE owner_id = ${owner} AND status = 'approved' AND approved_by = 'auto' AND job IN ('cold_email', 'first_dm') AND (variant <> '' OR subject <> '') LIMIT 200`);
+  if (cold.length) { const { dead } = await import("@/lib/gate-db"), gone = await dead(sql, owner); for (const m of cold) if (gone(String(m.channel), String(m.variant), String(m.subject))) await sql`UPDATE public.bot_messages SET status = 'waiting', approved_by = '', decided_at = NULL, reason = 'This version stopped: 150 people got it and nobody answered', updated_at = now() WHERE id = ${String(m.id)}::uuid AND owner_id = ${owner} AND status = 'approved'`; }
   const got = rows(await sql`UPDATE public.bot_messages m SET status = 'sending', claimed_at = now(), updated_at = now()
     WHERE m.id IN (SELECT id FROM public.bot_messages WHERE owner_id = ${owner} AND status = 'approved' AND NOT (channel = ANY (${resting}::text[])) AND (bot = 'Sam' OR NOT (job = ANY (${off}::text[])))
         AND NOT (approved_by = 'auto' AND job = ANY (${notAuto}::text[]))
@@ -219,8 +222,8 @@ export async function confirmSent(sql: Sql, owner: string, id: string, ok: boole
   }
   const [m] = rows(await sql`UPDATE public.bot_messages SET status = 'sent', sent_at = now(), updated_at = now() WHERE owner_id = ${owner} AND id = ${id}::uuid AND status = 'sending' RETURNING *`);
   if (!m) return false;
-  await sql`INSERT INTO public.bot_events (owner_id, bot, kind, channel, account, business, person_key, contact_id, body, url, variant, event_key)
-    VALUES (${owner}, ${m.bot}, ${m.channel === "facebook_group" ? "post" : "sent"}, ${m.channel}, ${account}, ${m.business}, ${m.person_key}, ${m.contact_id}::uuid, ${m.body}, ${m.url}, ${m.variant}, ${"message:" + id}) ON CONFLICT (owner_id, event_key) DO NOTHING`;
+  await sql`INSERT INTO public.bot_events (owner_id, bot, kind, channel, account, business, person_key, contact_id, body, url, variant, subject, event_key)
+    VALUES (${owner}, ${m.bot}, ${m.channel === "facebook_group" ? "post" : "sent"}, ${m.channel}, ${account}, ${m.business}, ${m.person_key}, ${m.contact_id}::uuid, ${m.body}, ${m.url}, ${m.variant}, ${m.subject}, ${"message:" + id}) ON CONFLICT (owner_id, event_key) DO NOTHING`;
   return true;
 }
 

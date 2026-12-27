@@ -3,6 +3,8 @@ import { bearerMatches } from "@/lib/bearer";
 import type { Sql } from "@/lib/bots-db";
 import { runNudges, runReports, watch } from "@/lib/client-care-db";
 import { wakeRuns } from "@/lib/flows-db";
+import { proofBank } from "@/lib/proof-db";
+import { runReferralAsks } from "@/lib/referral-ask";
 import { logRun } from "@/lib/pre-audit";
 
 export const runtime = "nodejs";
@@ -16,7 +18,7 @@ export async function GET(request: Request) {
   const started = new Date(), db = neon(process.env.DATABASE_URL), sql = db as unknown as Sql, out: Record<string, unknown> = {}, failed: string[] = [];
   // One part failing doesn't stop the others.
   const part = async (name: string, f: () => Promise<unknown>) => { try { out[name] = await f(); } catch (e) { failed.push(name); console.error("Client care job failed", { part: name, message: e instanceof Error ? e.message.slice(0, 200) : "" }); } };
-  await part("sites", () => watch(sql, owner)); await part("reminders", () => runNudges(sql, owner)); if (Number(started.toLocaleDateString("en-CA", { timeZone: "America/Denver" }).slice(8)) <= 5) await part("reports", () => runReports(sql, owner)); await part("waiting", () => wakeRuns(sql, owner));
+  await part("sites", () => watch(sql, owner)); await part("reminders", () => runNudges(sql, owner)); if (Number(started.toLocaleDateString("en-CA", { timeZone: "America/Denver" }).slice(8)) <= 5) await part("reports", () => runReports(sql, owner)); await part("waiting", () => wakeRuns(sql, owner)); await part("referrals", () => runReferralAsks(sql, owner)); await part("proof", async () => (await proofBank(sql, owner)).length);
   await logRun(db, "client-care", "cron", failed.length ? "error" : "ok", { ...out, ...(failed.length ? { failed } : {}) }, started).catch(() => {});
   return Response.json({ ok: !failed.length, ...out, failed }, { status: failed.length ? 500 : 200 });
 }

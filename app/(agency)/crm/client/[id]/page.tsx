@@ -13,6 +13,8 @@ import { Thread, type Detail, type Lead } from "../../messages/thread";
 import { COLS, NEXT, Payment } from "../../pipeline/website-board";
 import { Owning } from "../../owning";
 import { copyText, Launch, launchCells, Requests, SiteBar, useSite } from "../client-site";
+import { ClientFlows } from "../client-flows";
+import { CallSync } from "../../call-sync";
 import { CloseLink } from "../close-link";
 import { NoteBox } from "../note-box";
 import { Offers } from "../offers";
@@ -65,6 +67,8 @@ export default function ClientPage() {
         {kept && <Launch site={site} />}
         {kept && <Requests key={"s" + l!.id + l!.stage} site={site} name={name} moving={busy} onLive={() => void send("/api/mockups", { action: "move", id: l!.id, stage: "live" }, `${name} is live`)} />}
         {l && (l.stage === "paid" || l.stage === "live") && <Offers lead={l.id} name={name} live={l.stage === "live"} site={l.own ? l.own.owned ? "Theirs" : "$0 upfront" : undefined} onTotal={setExtra} />}
+        {full && c && <ClientFlows key={"w" + kept} client={c.id} name={name} />}
+        {c && <Sec title="Sync call notes"><CallSync contact={c.id} onSaved={() => void load()} /></Sec>}
         {facts.length > 0 && <Sec title="Details"><dl className="kv">{facts.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl></Sec>}
         {l?.notes && <Sec title="Notes"><p className="ds-t">{l.notes}</p></Sec>}
       </div>
