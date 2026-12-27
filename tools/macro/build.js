@@ -1,7 +1,8 @@
 // Writes the homepage, the four parts, the 32 build pages and the company pages:  node tools/macro/build.js
 // Titles and descriptions come from heads.json (kept from the last design). Everything else: home.js, build-pages.js, pages.js, kit.js, shell.js.
 const fs = require('fs'), path = require('path'), M = require('./kit.js'), S = require('./shell.js'), { O, PIL, NAME } = require('./pages.js'), HEAD = require('./heads.json'), HOME = require('./home.js');
-const SITE = M.ROOT + '/site', V = '?v=1'; delete O.audit; O['sites/index'] = require('./sites.js');
+const SITE = M.ROOT + '/site', V = '?v=1'; O['sites/index'] = require('./sites.js');
+const ROOMS = ['day', 'pricing', 'free-audit', 'software', 'audit'];
 const names = ['index', ...Object.keys(O)], URL = 'https://www.cinderrevenue.com';
 const js = (f, v) => `<script src="/assets/${f}.js?v=${v}" defer></script>`;
 function newHead(n) { // the four parts are new pages: they borrow /everything's head
@@ -9,18 +10,20 @@ function newHead(n) { // the four parts are new pages: they borrow /everything's
   return HEAD.everything.replace(/<title>[^<]*<\/title>/, `<title>${t.replace(/&/g, '&amp;')}</title>`).replace(/(<meta name="description" content=")[^"]*/, `$1${d}`).replace(/(property="og:title" content=")[^"]*/, `$1${t.replace(/&/g, '&amp;')}`).replace(/(property="og:description" content=")[^"]*/, `$1${d}`).replace(/\/everything/g, '/' + n).replace(/<script type="application\/ld\+json">[\s\S]*?<\/script>/, `<script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', '@graph': [{ '@type': 'WebPage', url: `${URL}/${n}`, name: t, publisher: { '@id': URL + '/#org' } }, { '@type': 'BreadcrumbList', itemListElement: [{ '@type': 'ListItem', position: 1, name: 'Home', item: URL + '/' }, { '@type': 'ListItem', position: 2, name: M.strip(p.name).replace(/&amp;/g, '&'), item: `${URL}/${n}` }] }] })}</script>`);
 }
 // one color set per page, one angle per picture: no two pictures on a page share a backdrop until all six angles are used
+const FEW = Object.fromEntries('amber paper forest graphite signal clay moss steel rosewood mint dusk'.split(' ').map(x => [x, 4])); // these have four angles, the rest six
+const PAGE = { day: 'amber', pricing: 'paper', 'free-audit': 'forest', software: 'graphite', audit: 'signal', story: 'clay', 'who-its-for': 'moss', 'whats-new': 'mint', contact: 'rosewood', data: 'steel', everything: 'cobalt', book: 'dusk' }; // pages with a color of their own
 const SET = { online: 'mail', marketing: 'calls', sales: 'docs', operations: 'chat', sites: 'silver' };
 function dress(n, main) {
-  const w = (main.match(/<main[^>]*class="[^"]*\bw-([a-z]+)/) || [])[1], set = SET[w] || 'home', own = n === 'index' || n === 'sites/index' || !!PIL[n]; let i = set === 'silver' ? 2 : own ? 0 : [...n].reduce((a, c) => a + c.charCodeAt(0), 0) % 6, k = 0;
-  return main.replace(/<figure class="wp([^"]*)"/g, (m, c) => { if (n === 'index' && c.includes('wp-h')) return m; const s = n === 'index' ? HOME.sets[k] : set, a = n === 'index' ? k + 1 : i % 6 + 1; k++; i++; return `<figure class="wp${c}" style="--b:url(/backdrops/petal-${s}-${a}.webp);--bm:url(/backdrops/petal-${s}-${a}-phone.webp)"`; });
+  const w = (main.match(/<main[^>]*class="[^"]*\bw-([a-z]+)/) || [])[1], set = PAGE[n] || SET[w] || 'home', turn = set in FEW ? FEW[set] : 6, own = !!PAGE[n] || n === 'index' || n === 'sites/index' || !!PIL[n]; let i = set === 'silver' ? 2 : own ? 0 : [...n].reduce((a, c) => a + c.charCodeAt(0), 0) % turn, k = 0;
+  return main.replace(/<figure class="wp([^"]*)"/g, (m, c) => { if (n === 'index' && c.includes('wp-h')) return m; const s = n === 'index' ? HOME.sets[k] : set, a = n === 'index' ? k + 1 : i % turn + 1; k++; i++; return `<figure class="wp${c}" style="--b:url(/backdrops/petal-${s}-${a}.webp);--bm:url(/backdrops/petal-${s}-${a}-phone.webp)"`; });
 }
 function write(n, main, toc) {
   main = dress(n, main);
   const url = n === 'index' ? '/' : '/' + n.replace(/\/index$/, ''), co = /v-(sheetp|quarter|eight|sum|log|both|quiet|plan|papers|clock|hours|ship|jobs|who|biz|pad|life|tick)\b/.test(main);
-  const css = ['black.css?v=35', 'visuals.css?v=39', ...(co ? ['company.css?v=39'] : []), 'craft.css?v=10', 'stone.css?v=5', 'cc.css?v=5'].map(f => `<link rel="stylesheet" href="/assets/${f}">`).join('');
+  const css = ['black.css?v=35', 'visuals.css?v=39', ...(co ? ['company.css?v=39'] : []), 'craft.css?v=10', 'stone.css?v=6', 'cc.css?v=6', ...(ROOMS.includes(n) ? ['rooms.css?v=1'] : [])].map(f => `<link rel="stylesheet" href="/assets/${f}">`).join('');
   const font = 'Geist-latin.woff2';
   const head = (HEAD[n] || newHead(n)).replace('</head>', `<meta name="theme-color" content="#000000"><link rel="preload" href="/assets/fonts/InterVariable-latin.woff2?v=3" as="font" type="font/woff2" crossorigin><link rel="preload" href="/assets/fonts/${font}" as="font" type="font/woff2" crossorigin>${css}</head>`);
-  fs.writeFileSync(`${SITE}/${n}.html`, `${head}<body>${S.shell(url === '/' ? '' : url, toc)}${main}${S.foot}${n === 'book' || n === 'sites/index' ? js('light', 'hz0312a') + '<script src="/book.js?v=o2" defer></script>' : ''}${js('black', 38)}${js('cinder-ask', 3)}${js('demo', 2)}${/data-video-slot/.test(main) ? js('media-stage', 9) : ''}${js('stone', 5)}${n === 'whats-new' ? js('updates', 1) : ''}<script src="/t.js" defer></script>${js('cinder-offer', 19)}</body></html>\n`);
+  fs.writeFileSync(`${SITE}/${n}.html`, `${head}<body>${S.shell(url === '/' ? '' : url, toc)}${main}${S.foot}${n === 'book' || n === 'sites/index' ? js('light', 'hz0312a') + '<script src="/book.js?v=o2" defer></script>' : ''}${js('black', 38)}${js('cinder-ask', 3)}${js('demo', 2)}${/data-video-slot/.test(main) ? js('media-stage', 9) : ''}${js('stone', 6)}${n === 'whats-new' ? js('updates', 1) : ''}${n === 'audit' ? '<script src="/audit.js?v=2" defer></script>' : ''}<script src="/t.js" defer></script>${js('cinder-offer', 19)}</body></html>\n`);
 }
 function run() {
   write('index', HOME.main, null); for (const [n, p] of Object.entries(O)) write(n, n === 'whats-new' ? p.main.replace('<!--follow-->', HEAD._follow) : p.main, p.toc);

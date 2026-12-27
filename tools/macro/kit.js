@@ -18,9 +18,18 @@ function pic(v) {
   if (v.startsWith('<figure')) return v; if (v[0] === '<') return frame(win(v)); if (!R[v]) throw Error('no drawing called ' + v); return frame(win(R[v]));
 }
 /* the picture at the top of a build page: its own screen, with a quiet way to the short demo in the title bar */
-function demo(name, slot) {
-  const m = FILMS[slot], x = CC[name]; if (!x) throw Error('no screen ' + name);
-  return frame(m && slot !== 'local-search' && slot !== 'websites-hero' ? x.replace('<!--demo-->', `<button type="button" class="dm" data-demo="${slot}${m.v ? '?v=' + m.v : ''}"${m.mobile && m.mobile.w ? ' data-m' : ''}>${CK.ph('play', 1)}Watch demo</button>`) : x);
+function demo(name, slot, label) {
+  const m = FILMS[slot]; if (!CC[name]) throw Error('no screen ' + name); const x = film(name, label);
+  return (m && slot !== 'local-search' && slot !== 'websites-hero' ? x.replace('<!--demo-->', `<button type="button" class="dm" data-demo="${slot}${m.v ? '?v=' + m.v : ''}"${m.mobile && m.mobile.w ? ' data-m' : ''}>${CK.ph('play', 1)}Watch demo</button>`) : x);
+}
+/* the moving picture at the top of a page. One file name per page and size in /media/hero: save a recorded film under the same names and it takes its place. No motion wanted: the picture stays still. */
+const FV = 1, SIZES = fs.existsSync(__dirname + '/../hero/sizes.json') ? JSON.parse(fs.readFileSync(__dirname + '/../hero/sizes.json')) : {}, HC = () => require('../hero/clips.js');
+const video = (clip, label) => ['desktop', 'phone'].map(k => { const [w, h] = SIZES[`${clip}-${k}`] || (k === 'desktop' ? [888, 560] : [354, 440]), f = `/media/hero/${clip}-${k}`; return `<video class="mvf mvf-${k[0]}" autoplay muted loop playsinline width="${w}" height="${h}" poster="${f}.webp?v=${FV}" ${k === 'desktop' ? '' : 'preload="metadata" '}aria-label="${label}"><source src="${f}.mp4?v=${FV}" type="video/mp4" media="(prefers-reduced-motion:no-preference) and (${k === 'desktop' ? 'min-width:761px' : 'max-width:760px'})"></video>`; }).join('');
+/* clip: its name in tools/hero. Full clips fill the card. The others play inside a real window, under its real title bar */
+function film(clip, label, bar0) {
+  const { CLIPS, load, FULL, WHOLE } = HC(), v = video(clip, label); if (FULL.includes(clip)) return `<figure class="wp wp-v">${v}</figure>`; if (WHOLE.includes(clip)) return frame(`<div class="cc cc-v">${v}</div>`);
+  const h = (load()[clip] || '').trim(); if (!h) throw Error('no clip ' + clip); if (h.startsWith('<div class="win')) return frame(`<div class="win">${bar(bar0)}<div class="win-v">${v}</div></div>`);
+  return frame(h.slice(0, h.indexOf('<div class="cc-m">')).replace(/^<div class="cc( hx)?/, '<div class="cc cc-v') + v + '</div>');
 }
 const arrow = ic.arrow, slug = s => s.toLowerCase().replace(/&[a-z]+;/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 const strip = s => s.replace(/<[^>]+>/g, '');
@@ -36,4 +45,4 @@ function page(name, o) {
   const toc = o.toc.map(x => Array.isArray(x) ? x : [slug(x), x]);
   return { main: `<main id="main" class="pgm p-${name}${o.wall ? ' w-' + o.wall : ''}"><section class="m-h" id="top">${o.eye ? `<p class="m-e">${o.eye}</p>` : ''}<h1>${o.h1}</h1><p class="m-sub">${o.sub}</p>${o.cta === '' ? '' : o.cta || cta()}${o.pic || ''}</section>${o.body}</main>`, toc };
 }
-module.exports = { CC, CK, view, PG, K, R, ROOT, CAL, T, L, Q, win, bar, frame, pic, demo, row, note, strip3, cmp, faq, cta, page, slug, strip, ic, icon, tick, arrow };
+module.exports = { film, CC, CK, view, PG, K, R, ROOT, CAL, T, L, Q, win, bar, frame, pic, demo, row, note, strip3, cmp, faq, cta, page, slug, strip, ic, icon, tick, arrow };

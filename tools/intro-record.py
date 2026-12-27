@@ -1,5 +1,5 @@
 """Films the opening of a real site build, one exact frame at a time, for the window on /sites.
-   python3 tools/intro-record.py NAME URL SECONDS [--at 2026-12-28T23:30:00-05:00] [--hide CSS-SELECTOR] [--only phone]
+   python3 tools/intro-record.py NAME URL SECONDS [--at 2026-12-28T23:30:00-05:00] [--hide CSS-SELECTOR] [--say CSS-SELECTOR=WORDS] [--only phone]
    Writes site/media/sites/intro/NAME-(desktop|phone).mp4 and the last frame beside it as .webp. The page's clock is stepped by hand, so nothing is dropped or guessed."""
 import subprocess, sys, tempfile, os
 from pathlib import Path
@@ -14,13 +14,13 @@ CLOCK = """(at) => { let now = 0, id = 0; const base = at ? Date.parse(at) : Dat
   window.__hold = hold; window.__step = async dt => { hold(); now += dt; for (const [a, t] of live) { const n = t + dt, end = a.effect ? a.effect.getComputedTiming().endTime : 0; if (n >= end) { live.delete(a); a.currentTime = end; try { a.finish(); } catch (e) { /* endless */ } } else { live.set(a, n); a.currentTime = n; } }
     for (const [i, x] of [...q].sort((a, b) => a[1].t - b[1].t)) if (x.t <= now && q.has(i)) { if (x.every) x.t += x.every; else q.delete(i); typeof x.f === 'function' && x.f(...x.a); }
     const r = [...raf]; raf.clear(); r.forEach(([, f]) => f(now)); await null; await Promise.resolve(); hold(); }; }"""
-name, url, secs = sys.argv[1], sys.argv[2], float(sys.argv[3]); hide = sys.argv[sys.argv.index('--hide') + 1] if '--hide' in sys.argv else None; at = sys.argv[sys.argv.index('--at') + 1] if '--at' in sys.argv else None
+name, url, secs = sys.argv[1], sys.argv[2], float(sys.argv[3]); hide = sys.argv[sys.argv.index('--hide') + 1] if '--hide' in sys.argv else None; say = sys.argv[sys.argv.index('--say') + 1].rsplit('=', 1) if '--say' in sys.argv else None; at = sys.argv[sys.argv.index('--at') + 1] if '--at' in sys.argv else None
 with sync_playwright() as p:
     b = p.chromium.launch(args=['--force-color-profile=srgb'])
     for kind, w, h, k in [x for x in (('desktop', 1440, 864, 1.25), ('phone', 390, 560, 2)) if '--only' not in sys.argv or x[0] == sys.argv[sys.argv.index('--only') + 1]]:
         c = b.new_context(viewport={'width': w, 'height': h}, device_scale_factor=k, is_mobile=kind == 'phone', has_touch=kind == 'phone')
         warm = c.new_page(); warm.goto(url); warm.wait_for_timeout(1500); warm.close()  # fonts and pictures are in the cache before the first frame
-        g = c.new_page(); g.add_init_script(f'({CLOCK})({at!r})'.replace('(None)', '(null)')); g.goto(url, wait_until='load'); hide and g.add_style_tag(content=hide + '{display:none!important}'); g.evaluate('__hold()'); g.wait_for_timeout(700)
+        g = c.new_page(); g.add_init_script(f'({CLOCK})({at!r})'.replace('(None)', '(null)')); g.goto(url, wait_until='load'); hide and g.add_style_tag(content=hide + '{display:none!important}'); say and g.evaluate('([q,w])=>document.querySelectorAll(q).forEach(e=>{e.textContent=w})', say); g.evaluate('__hold()'); g.wait_for_timeout(700)
         tmp = OUT / f'.{name}-{kind}.mp4'
         f = subprocess.Popen(['ffmpeg', '-y', '-v', 'error', '-f', 'image2pipe', '-framerate', str(FPS), '-c:v', 'mjpeg', '-i', '-', '-vf', 'scale=out_color_matrix=bt709:out_range=tv,format=yuv420p', '-c:v', 'libx264', '-crf', '21', '-preset', 'slow', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-movflags', '+faststart', str(tmp)], stdin=subprocess.PIPE)
         for i in range(int(secs * FPS)):

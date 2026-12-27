@@ -6,15 +6,21 @@
     var T = $$("[role=tab]", bar), P = $$(".hv"), C = $$(".wp-h .ti"), at = 0, small = matchMedia("(max-width:760px)").matches;
     var paint = function () { C.forEach(function (c) { c.style.setProperty("--tw", "url(/backdrops/petal-" + c.dataset.w + (small ? "-phone" : "") + ".webp)"); }); };
     if (C.length) (window.requestIdleCallback || setTimeout)(paint, { timeout: 1500 });
+    // One panel at a time: `lit` is the one on screen. It leaves (160ms), it is hidden, and only then does the panel you picked last arrive (180ms).
+    var lit = 0, leaving = false, timer, films, still = matchMedia("(prefers-reduced-motion:reduce)"), put = function (k, c) { [P[k], C[k]].forEach(function (e) { if (e) { e.classList.remove("on", "out"); if (c) e.classList.add(c); } }); };
+    var arrive = function () { clearTimeout(timer); leaving = false; put(lit, ""); lit = at; put(lit, "on"); if (films) films(lit); };
     var go = function (i, focus) {
-      at = (i + T.length) % T.length; T.forEach(function (t, k) { t.setAttribute("aria-selected", k === at); t.tabIndex = k === at ? 0 : -1; });
-      P.forEach(function (p, k) { p.classList.toggle("on", k === at); p.inert = k !== at; }); C.forEach(function (c, k) { c.classList.toggle("on", k === at); });
-      var t = T[at]; sc.scrollTo({ left: t.offsetLeft - (sc.clientWidth - t.offsetWidth) / 2, behavior: "smooth" }); if (focus) t.focus({ preventScroll: true });
+      at = (i + T.length) % T.length; T.forEach(function (t, k) { t.setAttribute("aria-selected", k === at); t.tabIndex = k === at ? 0 : -1; }); P.forEach(function (p, k) { p.inert = k !== at; });
+      var t = T[at]; sc.scrollTo({ left: t.offsetLeft - (sc.clientWidth - t.offsetWidth) / 2, behavior: still.matches ? "auto" : "smooth" }); if (focus) t.focus({ preventScroll: true });
+      if (C.length) { paint(); bar.closest(".wp-h").style.background = "#1b1d23"; } // between two colors the card rests on graphite, never on the first tab's picture
+      if (still.matches) { arrive(); return; }
+      if (lit === at) { if (leaving) { clearTimeout(timer); leaving = false; put(lit, "on"); } return; } // changed their mind: the one leaving comes back
+      if (!leaving) { leaving = true; put(lit, "out"); timer = setTimeout(arrive, 160); } // already leaving: the timer brings whichever tab was picked last
     };
     // the row of tabs fades out where it runs under the arrow, and on the left once it has moved
     var edge = function () { sc.classList.toggle("l", sc.scrollLeft > 4); sc.classList.toggle("r", sc.scrollLeft < sc.scrollWidth - sc.clientWidth - 4); }; sc.addEventListener("scroll", edge, { passive: true }); addEventListener("resize", edge); edge();
     T.forEach(function (t, i) { t.onclick = function () { go(i); }; });
-    var films = intros(P); if (films) { var go1 = go; go = function (i, f) { go1(i, f); films(at); }; } $(".nx", bar).onclick = function () { go(at + 1); };
+    films = intros(P); $(".nx", bar).onclick = function () { go(at + 1); };
     bar.addEventListener("keydown", function (e) { var d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (!d || !e.target.matches("[role=tab]")) return; e.preventDefault(); go(at + d, true); });
   }
   // "Watch demo" opens the short film by itself, never over the screen
@@ -22,17 +28,25 @@
     var d = document.createElement("dialog"), v = document.createElement("video"), x = document.createElement("button"), s = b.dataset.demo.split("?"); d.className = "dm-d"; d.setAttribute("aria-label", "Demo"); v.src = "/assets/video/" + s[0] + (b.dataset.m !== undefined && matchMedia("(max-width:700px)").matches ? "-mobile" : "") + ".mp4" + (s[1] ? "?" + s[1] : ""); v.controls = true; v.muted = true; v.playsInline = true; x.type = "button"; x.textContent = "Close"; d.append(v, x); document.body.appendChild(d);
     x.onclick = function () { d.close(); }; d.onclick = function (e) { if (e.target === d) d.close(); }; d.onclose = function () { v.pause(); d.remove(); b.focus({ preventScroll: true }); }; d.showModal(); var p = v.play(); if (p) p.catch(function () {});
   }; });
+  // the moving pictures play by themselves. A word in the corner (shown on hover or by keyboard) holds them; with motion off they stay still
+  var calm = matchMedia("(prefers-reduced-motion:reduce)");
+  $$(".pgm .wp").forEach(function (f) {
+    var v = $$(".mvf", f); if (!v.length) return; if (calm.matches) { v.forEach(function (x) { x.autoplay = false; x.pause(); }); return; }
+    var b = document.createElement("button"); b.type = "button"; b.className = "mvf-x"; b.textContent = "Pause"; f.appendChild(b);
+    b.onclick = function () { var off = b.classList.toggle("off"); b.textContent = off ? "Play" : "Pause"; v.forEach(function (x) { if (off) x.pause(); else if (x.getClientRects().length) { var p = x.play(); if (p) p.catch(function () {}); } }); };
+    matchMedia("(max-width:760px)").addEventListener("change", function () { v.forEach(function (x) { x.load(); }); });
+  });
   // /sites: each tab plays that website's own opening, from the first frame, when you get to it or pick it. With motion off the finished page is shown.
   function intros(P) {
     var B = P.map(function (p) { return $("[data-intro]", p); }); if (!B[0]) return null; if (matchMedia("(prefers-reduced-motion:reduce)").matches) return null;
     var phone = matchMedia("(max-width:760px)"), V = [], near = false, seen = false, now = 0, timer;
     var make = function (i) {
       if (V[i]) return V[i]; var v = document.createElement("video"); v.muted = true; v.defaultMuted = true; v.playsInline = true; v.setAttribute("muted", ""); v.setAttribute("playsinline", ""); v.preload = "auto"; v.tabIndex = -1; v.setAttribute("aria-hidden", "true");
-      v.src = "/media/sites/intro/" + B[i].dataset.intro + (phone.matches ? "-phone" : "-desktop") + ".mp4"; v.addEventListener("loadeddata", function () { B[i].classList.add("on"); }); v.addEventListener("error", function () { B[i].classList.remove("on"); }); B[i].appendChild(v); return V[i] = v;
+      v.src = "/media/sites/intro/" + B[i].dataset.intro + (phone.matches ? "-phone" : "-desktop") + ".mp4?v=2"; v.addEventListener("loadeddata", function () { B[i].classList.add("on"); }); v.addEventListener("error", function () { B[i].classList.remove("on"); }); B[i].appendChild(v); return V[i] = v;
     };
     var still = function (i) { B[i].classList.remove("on"); };
     var play = function (i) { now = i; if (!near) return; clearTimeout(timer); var v = make(i); if (v.readyState > 1) B[i].classList.add("on"); if (v.currentTime) v.currentTime = 0; var p = v.play(); if (p) p.catch(function () { still(i); }); // a phone saving power may refuse: the finished page stays
-      timer = setTimeout(function () { V.forEach(function (o, k) { if (o && k !== i) { o.pause(); o.currentTime = 0; } }); B.forEach(function (x, k) { if (k !== i) make(k); }); }, 260); };
+      timer = setTimeout(function () { V.forEach(function (o, k) { if (o && k !== i) { o.pause(); o.currentTime = 0; } }); B.forEach(function (x, k) { if (k !== i) make(k); }); }, 420); };
     var card = $(".wp-h");
     new IntersectionObserver(function (e) { near = e[e.length - 1].isIntersecting; if (near) make(now); }, { rootMargin: "400px 0px" }).observe(card);
     new IntersectionObserver(function (e, o) { if (!e[e.length - 1].isIntersecting) return; o.disconnect(); near = true; if (!seen) { seen = true; play(now); } }, { threshold: .3 }).observe(card);

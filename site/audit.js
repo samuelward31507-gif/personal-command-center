@@ -1,4 +1,4 @@
-// The free consultation on /audit: posts the form to /api/site-audit and shows what a homeowner runs into on the site,
+// The site check on /audit: posts the form to /api/site-audit and shows what a customer runs into on the site,
 // a monthly figure from the owner's own numbers, and what to fix first. Everything is written with textContent.
 (function () {
   // Phone menu (same as the other pages).
@@ -35,10 +35,10 @@
     fetch("/api/site-audit", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) })
       .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { return { ok: r.ok, j: j }; }); })
       .then(function (x) {
-        if (!x.ok) return fail(x.j.error || "The audit didn't finish. Try again in a minute.");
+        if (!x.ok) return fail(x.j.error || "The check didn't finish. Try again in a minute.");
         show(x.j, body);
       })
-      .catch(function () { fail("Couldn't reach the audit. Check your connection and try again."); })
+      .catch(function () { fail("Couldn't reach the check. Check your connection and try again."); })
       .then(function () { go.disabled = false; go.textContent = "Run it again"; });
   });
 
@@ -55,7 +55,7 @@
     });
     var fix = $("aud-fix"); fix.textContent = "";
     var items = (d.findings || []).slice();
-    if (body.speed !== "5min") items.unshift("New leads hear back " + ({ hour: "within the hour", day: "the same day", next: "the next day or later" })[body.speed] + ". Most homeowners book whoever answers first.");
+    if (body.speed !== "5min") items.unshift("New leads hear back " + ({ hour: "within the hour", day: "the same day", next: "the next day or later" })[body.speed] + ". Most people book whoever answers first.");
     if (body.followsUp !== "yes") items.push("Not every quote gets followed up twice, so some people who meant to say yes never hear from you again.");
     items.slice(0, 4).forEach(function (t) { fix.appendChild(el("li", null, t)); });
     $("aud-fixbox").hidden = !fix.children.length;

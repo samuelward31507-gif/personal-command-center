@@ -55,10 +55,10 @@
 .br{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));align-items:end;gap:8px;height:138px;padding:4px 2px 0}.br p{display:grid;justify-items:center;gap:4px;font-size:11.5px;line-height:14px}.br i{width:100%;border-radius:4px 4px 0 0;background:linear-gradient(#ececef,#8f8f96)}
 .cc.nr .cc-r{display:none}.cc.nr .cc-m{grid-template-columns:minmax(0,1fr)}.cc.nr .cc-c{padding:0}
 /* ---- the homepage window: tabs in the clear band, the color behind them changes with the tab ---- */
-.pgm .wp-h{padding-top:0;isolation:isolate}.wp-h .ti{position:absolute;inset:0;z-index:-1;background:var(--tw) 50% 0/cover no-repeat;opacity:0;transition:opacity .2s ease}.wp-h .ti.on{opacity:1}
+.pgm .wp-h{padding-top:0;isolation:isolate}.wp-h .ti{position:absolute;inset:0;z-index:-1;background:var(--tw) 50% 0/cover no-repeat;opacity:0;visibility:hidden}.wp-h .ti.on{opacity:1;visibility:visible;transition:opacity .18s ease-in}.wp-h .ti.out{opacity:0;visibility:visible;transition:opacity .16s ease-out}
 .pgm .h-tabs{height:42px;margin:20px auto 18px;background:rgb(14 14 16/.7);box-shadow:inset 0 0 0 1px rgb(255 255 255/.12)}.pgm .h-tabs button{font-family:Geist,Inter,sans-serif}
 .hvs{display:grid}.hvs .hv{display:grid;align-content:stretch;padding:0}.hvs .hv>.cc{display:grid;grid-template-rows:40px 1fr}.hvs .cc-m{height:100%}.hvs .cc-c:has(>:is(.cl,.wl)){display:grid}@media(max-width:760px){.hvs :is(.cl,.wl){align-content:start}}.hvs .cc-c:has(>:is(.cl,.wl)){display:grid}@media(max-width:760px){.hvs :is(.cl,.wl){align-content:start}}
-@media(prefers-reduced-motion:reduce){.wp-h .ti{transition:none}}
+@media(prefers-reduced-motion:reduce){.wp-h :is(.ti,.ti.on,.ti.out){transition:none}}
 /* ---- narrower windows ---- */
 @container cm (max-width:470px){.ld1 p{grid-template-columns:54px 15px minmax(0,1fr) auto;min-height:42px;padding-block:4px}.ld1 span:not(.pl){grid-area:2/3;font-size:11.5px;line-height:14px}.ld1 b{grid-area:1/3;line-height:16px}.ld1 time{grid-area:1/1/3/2}.ld1 .pi{grid-area:1/2/3/3}.ld1 .pl{grid-area:1/4/3/5}.ld1 .pl .pi{grid-area:auto}.ld1 b,.ld1 span:not(.pl){white-space:normal;overflow:visible}:where(.cc) .st p{padding:10px 10px!important}.pgm :where(.cc) .st b{font-size:16px}:where(.cc) .st span{font-size:11px}}
 .sp>div{container:cm/inline-size}@container cm (max-width:340px){.ap{display:grid}.ap .bt{margin-left:24px}}@container cm (max-width:340px){.ap{display:grid}.ap .bt{margin-left:24px}}
@@ -113,3 +113,8 @@ html body .pgm section h2{font-size:23px!important}.pgm section h2+p{margin-top:
 .p-sites .m-cta .b1{flex:1.4 1 0!important}}
 @media(max-width:760px){.p-sites .m-h{padding-top:16px!important}.p-sites .m-cta{margin-top:12px!important}.p-sites .m-h>.wp{margin-top:13px!important}}
 @media(max-width:350px){.bkt-l{font-size:0!important}}
+/* ---- the moving picture at the top of a page: a full card (.wp-v), or the inside of a real window (.cc-v, .win-v) ---- */
+.mvf{display:block;width:100%;height:auto;background:#0c0c0e}.mvf-p{display:none}.pgm .wp-v{padding:0;overflow:hidden}.wp-v .mvf{background:none}.win-v{overflow:hidden;border-radius:0}.cc.cc-v{overflow:hidden}.mvf-x{position:absolute;z-index:4;right:14px;top:14px;height:32px;padding:0 13px;border:0;border-radius:99px;background:rgb(12 12 14/.72);color:#fafafa;font:500 13px/1 Geist,Inter,sans-serif;cursor:pointer;opacity:0}.wp:hover>.mvf-x,.mvf-x:focus-visible,.mvf-x.off{opacity:1}@media(hover:none){.mvf-x:not(.off):not(:focus-visible){pointer-events:none}}
+@media(max-width:760px){.mvf-d{display:none}.mvf-p{display:block}}
+/* the same card on the older /sites pages */
+body.old main .op0{display:block;margin-top:40px;padding-bottom:8px}body.old main .op1{width:100%;max-width:none;margin:0;padding:0}body.old main .op1 .wp{width:100%;margin:0}@media(max-width:760px){body.old main .op0{margin-top:20px}}

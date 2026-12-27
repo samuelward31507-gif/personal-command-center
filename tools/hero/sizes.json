@@ -1,0 +1,330 @@
+{
+ "answer-desktop": [
+  808,
+  498
+ ],
+ "answer-phone": [
+  330,
+  238
+ ],
+ "app-desktop": [
+  888,
+  560
+ ],
+ "app-phone": [
+  354,
+  440
+ ],
+ "billing-desktop": [
+  808,
+  510
+ ],
+ "billing-phone": [
+  330,
+  238
+ ],
+ "bills-desktop": [
+  808,
+  548
+ ],
+ "bills-phone": [
+  330,
+  250
+ ],
+ "callreview-desktop": [
+  808,
+  500
+ ],
+ "callreview-phone": [
+  330,
+  250
+ ],
+ "chase-desktop": [
+  808,
+  518
+ ],
+ "chase-phone": [
+  330,
+  224
+ ],
+ "check-desktop": [
+  888,
+  560
+ ],
+ "check-phone": [
+  354,
+  440
+ ],
+ "clients-desktop": [
+  808,
+  600
+ ],
+ "clients-phone": [
+  330,
+  292
+ ],
+ "consult-desktop": [
+  888,
+  560
+ ],
+ "consult-phone": [
+  354,
+  440
+ ],
+ "day-desktop": [
+  888,
+  560
+ ],
+ "day-phone": [
+  354,
+  440
+ ],
+ "dispatch-desktop": [
+  808,
+  496
+ ],
+ "dispatch-phone": [
+  330,
+  196
+ ],
+ "due-desktop": [
+  808,
+  564
+ ],
+ "due-phone": [
+  330,
+  238
+ ],
+ "fifteen-desktop": [
+  808,
+  310
+ ],
+ "fifteen-phone": [
+  330,
+  250
+ ],
+ "fits-desktop": [
+  808,
+  516
+ ],
+ "fits-phone": [
+  330,
+  250
+ ],
+ "hiring-desktop": [
+  808,
+  616
+ ],
+ "hiring-phone": [
+  330,
+  250
+ ],
+ "inbox-desktop": [
+  808,
+  504
+ ],
+ "inbox-phone": [
+  330,
+  242
+ ],
+ "jobs-desktop": [
+  808,
+  428
+ ],
+ "jobs-phone": [
+  330,
+  432
+ ],
+ "launch-desktop": [
+  808,
+  540
+ ],
+ "launch-phone": [
+  330,
+  292
+ ],
+ "leads-desktop": [
+  808,
+  558
+ ],
+ "leads-phone": [
+  330,
+  250
+ ],
+ "life-desktop": [
+  808,
+  584
+ ],
+ "life-phone": [
+  330,
+  980
+ ],
+ "notes-desktop": [
+  808,
+  450
+ ],
+ "notes-phone": [
+  330,
+  228
+ ],
+ "ops-desktop": [
+  808,
+  558
+ ],
+ "ops-phone": [
+  330,
+  250
+ ],
+ "parts-desktop": [
+  808,
+  600
+ ],
+ "parts-phone": [
+  330,
+  292
+ ],
+ "phone-desktop": [
+  808,
+  546
+ ],
+ "phone-phone": [
+  330,
+  238
+ ],
+ "pipeline-desktop": [
+  808,
+  558
+ ],
+ "pipeline-phone": [
+  330,
+  250
+ ],
+ "playbook-desktop": [
+  808,
+  532
+ ],
+ "playbook-phone": [
+  330,
+  282
+ ],
+ "posting-desktop": [
+  808,
+  510
+ ],
+ "posting-phone": [
+  330,
+  272
+ ],
+ "presence-desktop": [
+  808,
+  492
+ ],
+ "presence-phone": [
+  330,
+  238
+ ],
+ "pricing-desktop": [
+  888,
+  560
+ ],
+ "pricing-phone": [
+  354,
+  440
+ ],
+ "quote-desktop": [
+  808,
+  450
+ ],
+ "quote-phone": [
+  330,
+  282
+ ],
+ "referrals-desktop": [
+  808,
+  540
+ ],
+ "referrals-phone": [
+  330,
+  238
+ ],
+ "replies-desktop": [
+  808,
+  552
+ ],
+ "replies-phone": [
+  330,
+  250
+ ],
+ "report-desktop": [
+  808,
+  530
+ ],
+ "report-phone": [
+  330,
+  250
+ ],
+ "search-desktop": [
+  808,
+  532
+ ],
+ "search-phone": [
+  330,
+  238
+ ],
+ "ship-desktop": [
+  808,
+  576
+ ],
+ "ship-phone": [
+  330,
+  552
+ ],
+ "siteA-desktop": [
+  808,
+  644
+ ],
+ "siteA-phone": [
+  330,
+  238
+ ],
+ "siteD-desktop": [
+  808,
+  650
+ ],
+ "siteD-phone": [
+  330,
+  196
+ ],
+ "sync-desktop": [
+  808,
+  566
+ ],
+ "sync-phone": [
+  330,
+  238
+ ],
+ "website-desktop": [
+  808,
+  644
+ ],
+ "website-phone": [
+  330,
+  238
+ ],
+ "week-desktop": [
+  808,
+  508
+ ],
+ "week-phone": [
+  330,
+  196
+ ],
+ "work-desktop": [
+  808,
+  484
+ ],
+ "work-phone": [
+  330,
+  393
+ ]
+}

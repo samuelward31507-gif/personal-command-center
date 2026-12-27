@@ -1,0 +1,6 @@
+// The homepage of a sample client, Harbor Dental: drawn in type and color only. /audit points at its real buttons, on the page and in the clip.
+const star = '&#9733;'.repeat(5);
+const home = `<div class="hp"><div class="hp-b"><i></i><i></i><i></i><span>harbordental.example</span><em data-pin="4">1.9s</em></div><div class="hp-p"><div class="hp-n"><b>Harbor Dental</b><span>New patients</span><span>Insurance</span><u data-pin="1">(555) 014-3321</u></div>`
+  + `<div class="hp-h"><div><p class="hp-t">A dentist who runs on time.</p><p class="hp-s">Cleanings, crowns and same-day visits for the whole family.</p><p class="hp-c"><u class="k" data-pin="2">Request a visit</u><u data-pin="3">Call us</u></p></div><div class="hp-o"><p>Open today</p><b>until 5 PM</b><dl><div><dt>Mon to Thu</dt><dd>8 to 5</dd></div><div><dt>Friday</dt><dd>8 to 2</dd></div><div><dt>Weekend</dt><dd>Closed</dd></div></dl></div></div><div class="hp-g">${['Cleanings', 'Crowns', 'Same-day visits', 'Your first visit'].map(x => `<span>${x}</span>`).join('')}</div>`
+  + `<div class="hp-r" data-pin="5">${[['They saw me the same day.', 'Omar H.'], ['No waiting and no lecture.', 'Lena W.'], ['My kids ask when they go back.', 'Joan F.']].map(x => `<p><i>${star}</i><span>${x[0]}</span><em>${x[1]}</em></p>`).join('')}</div></div></div>`;
+module.exports = { home };
