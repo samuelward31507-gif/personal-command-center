@@ -26,13 +26,13 @@ export async function ensureNewsletter(sql: Sql, owner: string): Promise<void> {
 const event = (sql: Sql, owner: string, id: string, kind: string, x: { sub?: string | null; issue?: string | null; drip?: string | null; detail?: string; at?: string }) =>
   sql`INSERT INTO public.newsletter_events (owner_id, event_id, kind, subscriber_id, issue_id, drip_step_id, detail, occurred_at) VALUES (${owner}, ${id}, ${kind}, ${x.sub ?? null}::uuid, ${x.issue ?? null}::uuid, ${x.drip ?? null}::uuid, ${x.detail ?? ""}, ${x.at ?? new Date().toISOString()}::timestamptz) ON CONFLICT (event_id) DO NOTHING RETURNING id`;
 
-export type Join = { email: string; first?: string; contactId?: string | null; list: ListKey; source: string; consent: string };
+export type Join = { email: string; first?: string; role?: string; business?: string; contactId?: string | null; list: ListKey; source: string; consent: string };
 /** Someone said yes. A bounce or a spam complaint is never undone by a form; an old unsubscribe is, because this is them asking again. */
 export async function join(sql: Sql, owner: string, j: Join): Promise<{ id: string; joined: boolean } | null> {
   const email = j.email.trim().toLowerCase(); if (!isEmail(email)) return null;
   await ensureNewsletter(sql, owner);
-  const [p] = rows(await sql`INSERT INTO public.newsletter_subscribers AS x (owner_id, email, first_name, contact_id, token, source, consent_at, consent_text) VALUES (${owner}, ${email}, ${(j.first ?? "").slice(0, 60)}, ${j.contactId ?? null}::uuid, ${randomBytes(24).toString("base64url")}, ${j.source}, now(), ${j.consent.slice(0, 500)})
-    ON CONFLICT (owner_id, email) DO UPDATE SET contact_id = coalesce(x.contact_id, excluded.contact_id), first_name = CASE WHEN x.first_name = '' THEN excluded.first_name ELSE x.first_name END, consent_at = now(), consent_text = excluded.consent_text,
+  const [p] = rows(await sql`INSERT INTO public.newsletter_subscribers AS x (owner_id, email, first_name, contact_id, token, source, role, business_name, consent_at, consent_text) VALUES (${owner}, ${email}, ${(j.first ?? "").slice(0, 60)}, ${j.contactId ?? null}::uuid, ${randomBytes(24).toString("base64url")}, ${j.source}, ${(j.role ?? "").slice(0, 80)}, ${(j.business ?? "").slice(0, 160)}, now(), ${j.consent.slice(0, 500)})
+    ON CONFLICT (owner_id, email) DO UPDATE SET contact_id = coalesce(x.contact_id, excluded.contact_id), first_name = CASE WHEN x.first_name = '' THEN excluded.first_name ELSE x.first_name END, role = CASE WHEN excluded.role = '' THEN x.role ELSE excluded.role END, business_name = CASE WHEN excluded.business_name = '' THEN x.business_name ELSE excluded.business_name END, consent_at = now(), consent_text = excluded.consent_text,
       status = CASE WHEN x.status = 'unsubscribed' THEN 'active' ELSE x.status END, left_at = CASE WHEN x.status = 'unsubscribed' THEN NULL ELSE x.left_at END, synced_at = NULL, updated_at = now() RETURNING id, status`);
   if (p.status !== "active") return { id: s(p.id), joined: false };
   await sql`INSERT INTO public.newsletter_memberships (owner_id, subscriber_id, list_id, source) SELECT ${owner}, ${s(p.id)}::uuid, id, ${j.source} FROM public.newsletter_lists WHERE owner_id = ${owner} AND key = ${j.list}

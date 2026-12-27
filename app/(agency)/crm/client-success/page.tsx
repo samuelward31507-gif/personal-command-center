@@ -6,6 +6,7 @@ import "./clients.css";
 import { useSearchParams } from "next/navigation";
 import type { ClientRow, ClientView } from "@/lib/shell-db";
 import { Stage, stageName, Th } from "../pro";
+import { CareBoard } from "./care";
 import { openInspector } from "../shell-data";
 import { paint, rise, shot, useEnter, useTints, enter } from "../motion";
 
@@ -32,14 +33,14 @@ const VIEWS: Record<ClientView, [title: string, none: string]> = {
 };
 export default function ClientsPage() {
   const v = useSearchParams().get("view");
-  return v && v in VIEWS ? <Narrowed key={v} view={v as ClientView} /> : <AllClients />;
+  return v === "all" ? <AllClients /> : v === "onboarding" || v === "build" || v === "live" ? <Narrowed key={v} view={v} /> : <CareBoard only={v === "changes" || v === "watchdog" || v === "churn" ? v : null} />;
 }
 /** One slice of the website clients, a line each. A click opens the drawer. */
 function Narrowed({ view }: { view: ClientView }) {
   const [list, setList] = useState<ClientRow[] | null>(null), [err, setErr] = useState(""), [title, none] = VIEWS[view];
   const load = useCallback(async () => { const r = await fetch("/api/client-views", { cache: "no-store" }).catch(() => null), j = await r?.json().catch(() => null) as { views?: Record<ClientView, ClientRow[]>; error?: string } | null; if (!r?.ok || !j?.views) { setErr(j?.error || "Couldn't load your clients."); return; } setErr(""); setList(j.views[view]); }, [view]);
   useEffect(() => { void load(); }, [load]); // eslint-disable-line react-hooks/set-state-in-effect -- loads from the server
-  return <div className="pg0"><div className="phd"><h1>{title}</h1><span>{list?.length || ""}</span><Link className="pbt r" href="/crm/client-success">All clients</Link></div><div className="pbody" aria-busy={!list && !err}>
+  return <div className="pg0"><div className="phd"><h1>{title}</h1><span>{list?.length || ""}</span><Link className="pbt r" href="/crm/client-success">Client Success</Link></div><div className="pbody" aria-busy={!list && !err}>
     {err && <p className="cs-err pin" role="alert">{err} <button type="button" onClick={() => void load()}>Try again</button></p>}
     {list?.length === 0 && <p className="pin pnone">{none}</p>}
     {list?.map(c => <button key={c.leadId} type="button" className="prow is-move" onClick={() => openInspector({ contact: c.contactId, lead: c.leadId, name: c.name })}><Th name={c.name} cover={c.cover} /><b>{c.name}</b><Stage s={c.stage}>{c.card && c.stage === "approved" ? "Signed" : stageName(c.stage)}</Stage><span className="t">{c.why}</span><time /></button>)}

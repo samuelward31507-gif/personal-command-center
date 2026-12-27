@@ -3,6 +3,7 @@ import type { Sql } from "@/lib/bots-db";
 import { listThreads } from "@/lib/bots-db";
 import { inGrace, ownershipOf, type GraceRow } from "@/lib/ownership-db";
 import type { Ownership } from "@/lib/ownership";
+import { liveSites, notices, requests, type Notice } from "@/lib/client-care-db";
 import { hotOpens, visits, type HotLead, type Visit } from "@/lib/mockup-views-db";
 
 type Row = Record<string, unknown>;
@@ -22,15 +23,15 @@ export async function clientViews(sql: Sql, owner: string): Promise<Record<Clien
       (SELECT c.risk_notes || '' FROM public.client_success c WHERE c.owner_id = l.owner_id AND c.contact_id = l.contact_id AND (c.status = 'at_risk' OR c.health_score <= 2) AND c.status NOT IN ('churned', 'paused') LIMIT 1) AS risk
     FROM public.website_leads l LEFT JOIN public.client_sites s ON s.lead_id = l.id AND s.owner_id = l.owner_id
     WHERE l.owner_id = ${owner} AND (l.stage IN ('paid', 'live') OR (l.card_on_file_at IS NOT NULL AND l.stage <> 'lost')) ORDER BY l.stage_changed_at DESC LIMIT 300`);
-  const out: Record<ClientView, ClientRow[]> = { onboarding: [], build: [], live: [], changes: [], watchdog: [], churn: [] };
+  const sites = new Map((await liveSites(sql, owner)).map(x => [x.leadId, x])), out: Record<ClientView, ClientRow[]> = { onboarding: [], build: [], live: [], changes: [], watchdog: [], churn: [] };
   for (const x of r) {
     const live = x.stage === "live", base = { leadId: s(x.id), contactId: x.contact_id ? s(x.contact_id) : null, name: s(x.name), cover: s(x.mockup_cover), stage: s(x.stage), card: !!x.card_on_file_at }, put = (v: ClientView, why: string) => out[v].push({ ...base, why });
     if (!live && !x.setup_done_at) put("onboarding", x.opened_at ? "Opened their page, hasn't sent everything" : "Hasn't opened their page yet");
     if (!live && x.setup_done_at) put("build", x.approved_at ? "Approved. Put it live" : x.review_asked_at ? "Waiting for them to approve it" : "They sent everything. Build it");
     if (live) put("live", `Live ${n(x.live_days) < 1 ? "since today" : `for ${n(x.live_days)} ${n(x.live_days) === 1 ? "day" : "days"}`}`);
     if (n(x.asks) > 0) put("changes", n(x.asks) > 1 ? `${n(x.asks)} changes. First: ${s(x.ask).slice(0, 140)}` : s(x.ask).slice(0, 160));
-    if (live && !x.counted) put("watchdog", "The tracking line has never reported. Add it to their site"); else if (live && n(x.silent) >= 3) put("watchdog", `Nothing from their site in ${n(x.silent)} days. Check it's up`);
-    if (x.failed) put("churn", "Their last monthly payment failed"); else if (x.risk != null) put("churn", s(x.risk).slice(0, 160) || "Marked at risk");
+    const site = sites.get(s(x.id)); if (live) { const why = site?.problem || (!x.counted ? "The tracking line has never reported. Add it to their site" : n(x.silent) >= 3 ? `Nothing counted in ${n(x.silent)} days` : ""); if (why) put("watchdog", why); }
+    if (site?.churn) put("churn", site.churn); else if (!live && x.failed) put("churn", "Their last monthly payment failed"); else if (!live && x.risk != null) put("churn", s(x.risk).slice(0, 160) || "Marked at risk");
   }
   return out;
 }
@@ -52,9 +53,9 @@ export async function dayFunnel(sql: Sql, owner: string, back = 1): Promise<Funn
 
 export type Draft = { id: string; key: string; contactId: string | null; name: string; channel: string; body: string; reason: string; at: string };
 export type Callback = { contactId: string; name: string; phone: string; due: string; days: number };
-export type Shell = { counts: Record<string, number>; hot: HotLead[]; drafts: Draft[]; unread: { key: string; name: string; said: string; at: string }[]; callbacks: Callback[]; yesterday: Funnel; grace: GraceRow[] };
+export type Shell = { counts: Record<string, number>; hot: HotLead[]; drafts: Draft[]; unread: { key: string; name: string; said: string; at: string }[]; callbacks: Callback[]; yesterday: Funnel; grace: GraceRow[]; care: { failing: { leadId: string; contactId: string | null; name: string; cover: string; problem: string; at: string | null }[]; late: { id: string; contactId: string | null; name: string; body: string; say: string }[]; notices: Notice[] } };
 export async function loadShell(sql: Sql, owner: string): Promise<Shell> {
-  const [hot, threads, drafts, callbacks, yesterday, stages, clients, holds, meetings, broken, grace] = await Promise.all([
+  const [hot, threads, drafts, callbacks, yesterday, stages, clients, holds, meetings, broken, grace, sites, asks, notes] = await Promise.all([
     hotOpens(sql, owner), listThreads(sql, owner, "all", ""),
     sql`SELECT m.id, coalesce(m.contact_id::text, m.person_key) AS key, m.contact_id, coalesce(nullif(c.company, ''), nullif(m.business, ''), regexp_replace(m.person_key, '^[a-z_]+:', '')) AS name, m.channel, m.body, m.reason, m.created_at FROM public.bot_messages m LEFT JOIN public.contacts c ON c.id = m.contact_id AND c.owner_id = m.owner_id
       WHERE m.owner_id = ${owner} AND m.status = 'waiting' ORDER BY m.created_at LIMIT 100`,
@@ -66,16 +67,16 @@ export async function loadShell(sql: Sql, owner: string): Promise<Shell> {
     clientViews(sql, owner), sql`SELECT count(*)::int AS n FROM public.bot_holds WHERE owner_id = ${owner} AND released_at IS NULL`,
     sql`SELECT count(*)::int AS n FROM public.calendar_events WHERE owner_id = ${owner} AND status = 'scheduled' AND event_type IN ('meeting', 'call') AND (starts_at AT TIME ZONE ${TZ})::date = (now() AT TIME ZONE ${TZ})::date`,
     sql`SELECT count(*)::int AS n FROM public.stripe_events WHERE owner_id = ${owner} AND (outcome LIKE 'error%' OR outcome = 'needs_check') AND received_at > now() - interval '7 days'`,
-    inGrace(sql, owner),
+    inGrace(sql, owner), liveSites(sql, owner), requests(sql, owner), notices(sql, owner),
   ]);
   const due = rows(callbacks).map((c): Callback => ({ contactId: s(c.id), name: s(c.name) || "No name", phone: s(c.phone), due: iso(c.follow_up_at)!.slice(0, 10), days: n(c.days) })), late = due.filter(c => c.days > 0), d = rows(stages)[0] ?? {};
   const waiting = threads.filter(t => !t.stopped && t.unanswered === true && t.draft !== true), on = (...ch: string[]) => threads.filter(t => ch.includes(s(t.channel))).length;
   return {
-    hot, grace, callbacks: late, yesterday, unread: waiting.slice(0, 50).map(t => ({ key: s(t.k), name: s(t.name), said: s(t.said ?? t.body), at: iso(t.at)! })),
+    hot, grace, callbacks: late, yesterday, care: { failing: sites.filter(x => x.check?.problem).map(x => ({ leadId: x.leadId, contactId: x.contactId, name: x.name, cover: x.cover, problem: x.problem, at: x.check!.at })), late: asks.filter(a => a.clock.state === "past").map(a => ({ id: a.id, contactId: a.contactId, name: a.name, body: a.body, say: a.clock.say })), notices: notes }, unread: waiting.slice(0, 50).map(t => ({ key: s(t.k), name: s(t.name), said: s(t.said ?? t.body), at: iso(t.at)! })),
     drafts: rows(drafts).map(m => ({ id: s(m.id), key: s(m.key), contactId: m.contact_id ? s(m.contact_id) : null, name: s(m.name), channel: s(m.channel), body: s(m.body), reason: s(m.reason), at: iso(m.created_at)! })),
     counts: { hot: hot.length, approvals: drafts ? rows(drafts).length : 0, unread: waiting.length, callbacks: late.length, today: due.filter(c => c.days === 0 && c.phone).length + late.filter(c => c.phone).length, meetings: n(rows(meetings)[0]?.n), stripe: n(rows(broken)[0]?.n),
       messages: threads.length, email: on("email"), instagram: on("instagram"), facebook: on("facebook", "facebook_group"), text: on("text"), held: n(rows(holds)[0]?.n),
-      deals: n(d.all), dealsSent: n(d.sent), owed: n(d.owed), signed: n(d.signed), paid: n(d.paid), lost: n(d.lost), ...Object.fromEntries(CLIENT_VIEWS.map(v => [v, clients[v].length])) },
+      deals: n(d.all), dealsSent: n(d.sent), owed: n(d.owed), signed: n(d.signed), paid: n(d.paid), lost: n(d.lost), ...Object.fromEntries(CLIENT_VIEWS.map(v => [v, clients[v].length])), changes: asks.length },
   };
 }
 

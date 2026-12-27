@@ -1,3 +1,5 @@
+import { launchBlock, watch } from "@/lib/client-care-db";
+import { onContact } from "@/lib/flows-db";
 import { after } from "next/server";
 import { wakeGrok } from "@/lib/agent-ping";
 import { neon } from "@neondatabase/serverless";
@@ -114,6 +116,8 @@ export async function POST(req: Request) {
       const stage = String(b.stage);
       const [cur] = await sql`SELECT stage FROM public.website_leads WHERE id = ${id}::uuid AND owner_id = ${o}`;
       if (!cur) return reply({ error: "Lead not found." }, 404);
+      // Nothing is marked live until its checklist is done.
+      if (stage === "live" && cur.stage !== "live") { const block = await launchBlock(sql as never, o, id); if (block) return reply({ error: block, launch: true }, 409); }
       const clearedAt = dateOr(b.cleared_on, now);
       const [lead] = await sql`UPDATE public.website_leads SET stage = ${stage}, stage_changed_at = now(), updated_at = now(),
           lost_reason = CASE WHEN ${stage} = 'lost' THEN ${text(b.lost_reason, 300)} ELSE lost_reason END,
@@ -129,6 +133,7 @@ export async function POST(req: Request) {
         created = r.created; reason = r.reason;
         after(() => wakeGrok("client_paid", String(lead.company || lead.name || ""), o));
       }
+      if (stage === "live" && cur.stage !== "live") after(async () => { await onContact(sql as never, o, "went_live", lead.contact_id ? String(lead.contact_id) : null, id); const [k] = await sql`SELECT id FROM public.client_sites WHERE owner_id = ${o} AND lead_id = ${id}::uuid`; if (k) await watch(sql as never, o, String(k.id)); });
       return reply({ lead, commissionsCreated: created, reason });
     }
 

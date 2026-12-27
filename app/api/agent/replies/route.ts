@@ -3,6 +3,7 @@ import { agentGuard, agentJson } from "@/lib/agent-route";
 import { personKey } from "@/lib/bots";
 import { logEvents } from "@/lib/bots-db";
 import { after } from "next/server";
+import { noteReplies } from "@/lib/client-care-db";
 import { onReplies } from "@/lib/flows-db";
 import { createHash } from "node:crypto";
 import { sendAlert } from "@/lib/notify";
@@ -37,7 +38,7 @@ export async function POST(request: Request) {
     const { added, replies } = await logEvents(g.sql, g.owner, [{ bot: "Grok", kind: "reply", channel: r.channel, account: "", business: who, email, personKey: pk, contactId: r.contactId, body: r.text, url: r.url, variant: "", niche: "", mood: "",
       key: "reply:" + createHash("sha256").update([pk, r.channel, r.text, at.slice(0, 10)].join("|")).digest("hex").slice(0, 32), at }]);
     if (!added) return agentJson({ logged, alerted: false, alreadyHad: true }, 200);
-    after(() => onReplies(g.sql as never, g.owner, replies));
+    after(async () => { await onReplies(g.sql as never, g.owner, replies); await noteReplies(g.sql as never, g.owner, replies); });
     const alerted = await sendAlert({
       subject: `${who || "Someone"} replied on ${LABEL[r.channel]}`,
       lines: [`"${r.text.slice(0, 400)}"`, r.url ? `Conversation: ${r.url}` : "", logged ? "" : "They're in Messages, but not matched to a contact yet."].filter(Boolean),

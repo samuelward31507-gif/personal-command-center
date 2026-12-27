@@ -21,7 +21,7 @@ export function isPrivateAddress(ip: string): boolean {
   return true;
 }
 
-async function publicHost(url: URL): Promise<boolean> {
+export async function publicHost(url: URL): Promise<boolean> {
   if (!["http:", "https:"].includes(url.protocol)) return false;
   if (url.port && !["80", "443"].includes(url.port)) return false;
   const host = url.hostname.replace(/^\[|\]$/g, "");

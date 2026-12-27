@@ -7,6 +7,8 @@ import { publicOrigin } from "@/lib/kickoff-link";
 import { whereIs } from "@/lib/client-site";
 import { denver, nextStep } from "@/lib/post-launch";
 import { launchedClients } from "@/lib/post-launch-db";
+import { assetsOf, launchProblem, missingOf } from "@/lib/client-care";
+import { launchOf } from "@/lib/client-care-db";
 import { siteStats } from "@/lib/site-events";
 import { editsOf, ensureSite, filesOf, iso, numbersOf, rows } from "@/lib/client-site-db";
 
@@ -18,9 +20,9 @@ const fail = (e: unknown) => { console.error("Client site failed", e instanceof 
 
 async function show(request: Request, o: string, lead: string) {
   const sql = neon(process.env.DATABASE_URL!), token = await ensureSite(sql, o, lead); if (!token) return json({ site: null });
-  const [s] = rows(await sql`SELECT s.*, l.stage, l.mockup_link FROM public.client_sites s JOIN public.website_leads l ON l.id = s.lead_id WHERE s.owner_id = ${o} AND s.lead_id = ${lead}::uuid`), id = String(s.id), live = String(s.stage) === "live", [files, edits, numbers, [l], month] = await Promise.all([filesOf(sql, id), editsOf(sql, id), numbersOf(sql, id), live ? launchedClients(sql, o, { leadId: lead }) : [], live ? siteStats(sql, o, lead, 30) : null]);
+  const [s] = rows(await sql`SELECT s.*, l.stage, l.mockup_link FROM public.client_sites s JOIN public.website_leads l ON l.id = s.lead_id WHERE s.owner_id = ${o} AND s.lead_id = ${lead}::uuid`), id = String(s.id), live = String(s.stage) === "live", [files, edits, numbers, [l], month, launch, [check]] = await Promise.all([filesOf(sql, id), editsOf(sql, id), numbersOf(sql, id), live ? launchedClients(sql, o, { leadId: lead }) : [], live ? siteStats(sql, o, lead, 30) : null, launchOf(sql as never, id), rows(await sql`SELECT at, up, ms, ssl_expires_at, form, problem FROM public.client_site_checks WHERE site_id = ${id}::uuid AND url = ${String(s.site_url)} ORDER BY at DESC LIMIT 1`)]);
   const next = l ? nextStep(l.post_launch_steps, denver(new Date())) : null, queued = l?.post_launch_steps.find(x => x.status === "queued");
-  return json({ site: { launch: l ? { at: l.launched_at, visits: month?.visits ?? 0, calls: month?.events.call_click ?? 0, counting: !!month?.counting, next: next ? { step: next.step, due: next.due_on, now: next.due_now } : null, queued: !!queued } : null, url: `${publicOrigin(request.url)}/my/${token}`, where: whereIs({ stage: String(s.stage), reviewAsked: !!s.review_asked_at, approved: !!s.approved_at }), openedAt: iso(s.opened_at), setup: s.setup, setupDoneAt: iso(s.setup_done_at), siteUrl: s.site_url || s.mockup_link || "", reviewAskedAt: iso(s.review_asked_at), approvedAt: iso(s.approved_at), approvedBy: s.approved_by, perMonth: s.edits_per_month, files, edits, numbers, tag: `<script defer src="${publicOrigin(request.url)}/site.js" data-k="${s.track_key}"></script>` } });
+  return json({ site: { id, care: { launch, block: s.site_url ? launchProblem(launch) : "Add the site address first.", missing: live ? [] : missingOf(assetsOf(s.setup as never, files), !!s.setup_done_at).map(a => a.label), check: check ? { at: iso(check.at), up: check.up === true, ms: check.ms == null ? null : Number(check.ms), ssl: iso(check.ssl_expires_at), form: String(check.form), problem: String(check.problem) } : null }, launch: l ? { at: l.launched_at, visits: month?.visits ?? 0, calls: month?.events.call_click ?? 0, counting: !!month?.counting, next: next ? { step: next.step, due: next.due_on, now: next.due_now } : null, queued: !!queued } : null, url: `${publicOrigin(request.url)}/my/${token}`, where: whereIs({ stage: String(s.stage), reviewAsked: !!s.review_asked_at, approved: !!s.approved_at }), openedAt: iso(s.opened_at), setup: s.setup, setupDoneAt: iso(s.setup_done_at), siteUrl: s.site_url || s.mockup_link || "", reviewAskedAt: iso(s.review_asked_at), approvedAt: iso(s.approved_at), approvedBy: s.approved_by, perMonth: s.edits_per_month, files, edits, numbers, tag: `<script defer src="${publicOrigin(request.url)}/site.js" data-k="${s.track_key}"></script>` } });
 }
 /** GET ?lead=: everything about one client's page. */
 export async function GET(request: Request) {

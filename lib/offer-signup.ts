@@ -12,8 +12,12 @@ export const OFFER_BOOK_URL = "https://cinderrevenue.com/book?offer=holiday25";
 export const UPDATES_TAG = "site-updates";
 export const UPDATES_TEXT = "Follow what we're building + practical AI tips for your business. Occasional emails. Unsubscribe anytime.";
 
+/** "Request a demo" on the website: a name and an email, sent as kind "updates" with demo: true, so it's the newsletter and never the offer. */
+export const DEMO_TAG = "site-demo";
+export const DEMO_TEXT = "You'll also get the Cinder newsletter: what we're building and practical tips for your business. Occasional emails. Unsubscribe anytime.";
+
 const phoneDigits = (p: string) => p.replace(/\D/g, "").replace(/^1(?=\d{10}$)/, "");
-export type OfferSignup = { kind: "offer" | "updates"; email: string; phone: string; smsConsent: boolean; page: string };
+export type OfferSignup = { kind: "offer" | "updates"; email: string; phone: string; smsConsent: boolean; page: string; demo?: boolean; name?: string; role?: string; businessName?: string };
 const s = (v: unknown, max: number) => (typeof v === "string" ? v.replace(/[\u0000-\u001f\u007f]/g, " ").trim().slice(0, max) : "");
 
 /** A clean signup, "spam" for bots (accepted silently), or an error the visitor can act on. */
@@ -26,16 +30,22 @@ export function validateOffer(body: unknown, now = Date.now()): OfferSignup | "s
   const email = s(b.email, 200).toLowerCase(), phone = kind === "offer" ? s(b.phone, 40) : "";
   if (!/^[^\s@<>"',;]+@[^\s@<>"',;]+\.[^\s@<>"',;]{2,}$/.test(email)) return { error: "Enter a valid email." };
   if (phone && !/^1?\d{10}$/.test(phone.replace(/\D/g, ""))) return { error: "Enter a 10-digit mobile number, or leave it blank." };
-  const page = s(b.page, 200);
-  return { kind, email, phone, smsConsent: !!phone && b.smsConsent === true, page: /^\/[\w\-/.]*$/.test(page) ? page : "/" };
+  const page = s(b.page, 200), who: Pick<OfferSignup, "name" | "role" | "businessName"> = {}, name = s(b.name, 80), role = s(b.role, 80), businessName = s(b.businessName, 160);
+  if (name) who.name = name; if (role) who.role = role; if (businessName) who.businessName = businessName;
+  return { kind, email, phone, smsConsent: !!phone && b.smsConsent === true, page: /^\/[\w\-/.]*$/.test(page) ? page : "/", ...(kind === "updates" && b.demo === true ? { demo: true } : {}), ...who };
 }
 
 export const samePhone = (a: string, b: string) => !!a && phoneDigits(a) === phoneDigits(b);
 
 /** What goes on the lead: the tag, the page, the time and the exact wording. */
 export function offerNotes(o: OfferSignup, at: Date): string {
+  const who = [o.name && `Name: ${o.name}`, o.role && `Role: ${o.role}`, o.businessName && `Business: ${o.businessName}`].filter(Boolean) as string[];
+  if (o.demo) return [
+    `Requested a demo on the website [${DEMO_TAG}].`, ...who, `Page: ${o.page}`, `Time: ${at.toISOString()}`,
+    `Email: ${o.email}. Wording shown: "${DEMO_TEXT}"`, "Newsletter included. No phone number given. Do not text.",
+  ].join("\n");
   if (o.kind === "updates") return [
-    `Signed up for updates on the website [${UPDATES_TAG}].`, `Page: ${o.page}`, `Time: ${at.toISOString()}`,
+    `Signed up for updates on the website [${UPDATES_TAG}].`, ...who, `Page: ${o.page}`, `Time: ${at.toISOString()}`,
     `Email: ${o.email}. Wording shown: "${UPDATES_TEXT}"`, "Email updates only. No phone number given. Do not text.",
   ].join("\n");
   return [

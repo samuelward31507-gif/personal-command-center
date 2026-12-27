@@ -1,10 +1,11 @@
+import { onContact } from "@/lib/flows-db";
 import { after } from "next/server";
 import { neon } from "@neondatabase/serverless";
 import { sanitizeForLog } from "@/lib/business-audit";
 import { sendDirectEmail } from "@/lib/gmail-send";
 import { join, syncOne } from "@/lib/newsletter-db";
 import { sendAlert } from "@/lib/notify";
-import { OFFER_EMAIL_TEXT, OFFER_TAG, UPDATES_TAG, UPDATES_TEXT, offerEmail, offerNotes, samePhone, validateOffer } from "@/lib/offer-signup";
+import { DEMO_TAG, DEMO_TEXT, OFFER_EMAIL_TEXT, OFFER_TAG, UPDATES_TAG, UPDATES_TEXT, offerEmail, offerNotes, samePhone, validateOffer } from "@/lib/offer-signup";
 import { allowEvent, clientIp } from "@/lib/rate-limit";
 import { loadWorkspace } from "@/lib/workspace-data";
 
@@ -16,7 +17,7 @@ const SAVE_ERROR = "That didn't save. Try again.";
 const reply = (body: Record<string, unknown>, status = 200) => Response.json(body, { status, headers: { "Cache-Control": "no-store" } });
 
 /**
- * POST /api/offer-signup — the 25% popup on cinderrevenue.com, and the "Updates" box (kind: "updates"), which only saves
+ * POST /api/offer-signup — the 25% popup on cinderrevenue.com, and the "Updates" box (kind: "updates", and with demo: true a demo request), which only saves
  * the address and sends nothing. The popup: Saves the lead tagged offer-25 with the wording they saw,
  * the time and the page, then sends one confirmation email. Never sends a text. "emailed" says whether that email really
  * went out, so the popup never promises one that did not.
@@ -29,7 +30,8 @@ export async function POST(request: Request) {
   if ("error" in o) return reply({ error: o.error, field: true }, 400);
   if (!(await allowEvent("offer-ip", clientIp(request), 6, 60)) || !(await allowEvent("offer-all", "all", 300, 24 * 60))) return reply({ error: "Too many tries. Wait a little and try again." }, 429);
 
-  const updates = o.kind === "updates", tag = updates ? UPDATES_TAG : OFFER_TAG, from = updates ? "Website updates" : "Website offer";
+  const updates = o.kind === "updates", tag = o.demo ? DEMO_TAG : updates ? UPDATES_TAG : OFFER_TAG, from = o.demo ? "Website demo" : updates ? "Website updates" : "Website offer";
+  const [first = "", ...rest] = (o.name ?? "").split(/\s+/).filter(Boolean), last = rest.join(" "), guess = o.email.split("@")[0].slice(0, 80);
   const sql = neon(process.env.DATABASE_URL), now = new Date();
   let id = "", fresh = true, repeat = false;
   try {
@@ -40,6 +42,11 @@ export async function POST(request: Request) {
       // Consent only counts for the number it was given for, so a different number on file is left alone and noted.
       const consent = o.smsConsent && (!had.phone.trim() || samePhone(had.phone, o.phone));
       await sql`UPDATE public.contacts SET
+          first_name = CASE WHEN ${first} <> '' AND (coalesce(trim(first_name), '') = '' OR first_name = ${guess}) THEN ${first} ELSE first_name END,
+          last_name = CASE WHEN ${last} <> '' AND coalesce(trim(last_name), '') = '' THEN ${last} ELSE last_name END,
+          company = CASE WHEN ${o.businessName ?? ""} <> '' AND coalesce(trim(company), '') = '' THEN ${o.businessName ?? ""} ELSE company END,
+          title = CASE WHEN ${o.role ?? ""} <> '' AND coalesce(trim(title), '') = '' THEN ${o.role ?? ""} ELSE title END,
+          follow_up_at = CASE WHEN ${!!o.demo} THEN coalesce(follow_up_at, (now() AT TIME ZONE 'America/Denver')::date) ELSE follow_up_at END,
           phone = CASE WHEN coalesce(trim(phone), '') = '' THEN ${o.phone} ELSE phone END,
           source = CASE WHEN coalesce(source, '') = '' THEN ${`${from} · ${tag}`} WHEN source LIKE ${`%${tag}%`} THEN source ELSE left(source || ${` · ${tag}`}, 200) END,
           sms_consent = sms_consent OR ${consent},
@@ -49,8 +56,8 @@ export async function POST(request: Request) {
         WHERE id = ${id}::uuid AND owner_id = ${owner}`;
     } else {
       // The niche keeps them out of the cold email campaign: they came to us.
-      const [row] = await sql`INSERT INTO public.contacts (owner_id, first_name, email, phone, status, source, niche, notes, follow_up_at, sms_consent, sms_consent_at, sms_consent_source)
-        VALUES (${owner}, ${o.email.split("@")[0].slice(0, 80)}, ${o.email}, ${o.phone}, 'lead', ${`${from} · ${tag}`}, ${updates ? "Updates signup" : "Offer signup"}, ${offerNotes(o, now)}, ${updates ? null : now.toISOString().slice(0, 10)}::date,
+      const [row] = await sql`INSERT INTO public.contacts (owner_id, first_name, last_name, company, title, email, phone, status, source, niche, notes, follow_up_at, sms_consent, sms_consent_at, sms_consent_source)
+        VALUES (${owner}, ${first || guess}, ${last}, ${o.businessName ?? ""}, ${o.role ?? ""}, ${o.email}, ${o.phone}, 'lead', ${`${from} · ${tag}`}, ${o.demo ? "Demo request" : updates ? "Updates signup" : "Offer signup"}, ${offerNotes(o, now)}, ${updates && !o.demo ? null : now.toISOString().slice(0, 10)}::date,
           ${o.smsConsent}, ${o.smsConsent ? now.toISOString() : null}::timestamptz, ${o.smsConsent ? "offer_popup" : ""}) RETURNING id` as { id: string }[];
       id = row.id;
     }
@@ -61,10 +68,11 @@ export async function POST(request: Request) {
   }
 
   // Saved. Nothing below may turn that into a failure.
+  if (!repeat) after(() => onContact(sql as never, owner, "signup", id, `${tag}:${id}`, `Signed up on ${o.page}${o.demo ? " and asked for a demo" : ""}${o.role ? `. Role: ${o.role}` : ""}.`));
   // The box they filled in said they'd get emails, so they go on the list with that wording kept as proof.
   const onList = async () => {
     try {
-      const j = await join(sql as never, owner, { email: o.email, contactId: id, list: updates ? "weekly_ai" : "booking_funnel", source: from, consent: updates ? UPDATES_TEXT : OFFER_EMAIL_TEXT });
+      const j = await join(sql as never, owner, { email: o.email, first, role: o.role, business: o.businessName, contactId: id, list: updates ? "weekly_ai" : "booking_funnel", source: from, consent: o.demo ? DEMO_TEXT : updates ? UPDATES_TEXT : OFFER_EMAIL_TEXT });
       if (!j?.joined) return "They're NOT on the newsletter: their address bounced or they marked you as spam before.";
       after(() => syncOne(sql as never, owner, j.id)); // Resend's copy. If it fails, the daily job tries again.
       return `They're on your ${updates ? "Weekly" : "Booking funnel"} list.`;
@@ -73,7 +81,7 @@ export async function POST(request: Request) {
   if (updates) {
     const list = await onList(); // every time: someone who unsubscribed and signs up again means it
     if (!repeat) {
-      await sendAlert({ subject: `Updates signup: ${o.email}`, lines: [`${o.email} signed up for updates on the website${fresh ? "" : " (already in your CRM)"}.`, list], link: { label: "Open in Cinder", path: `/crm?contact=${id}` } }).catch(() => false);
+      await sendAlert({ subject: o.demo ? `Demo request: ${o.businessName || o.name || o.email}` : `Updates signup: ${o.email}`, lines: [`${o.name ? `${o.name} (${o.email})` : o.email} ${o.demo ? "requested a demo" : "signed up for updates"} on the website${fresh ? "" : " (already in your CRM)"}.`, ...(o.businessName || o.role ? [[o.role, o.businessName].filter(Boolean).join(", ")] : []), list], link: { label: "Open in Cinder", path: `/crm?contact=${id}` } }).catch(() => false);
     }
     return reply({ ok: true, emailed: false });
   }

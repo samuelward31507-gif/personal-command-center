@@ -11,7 +11,7 @@ export const MIN_MAX_TOKENS = 4000;
 export const RETRY_MAX_TOKENS = 12000;
 export const tokenBudget = (asked: number | undefined) => Math.max(asked ?? MIN_MAX_TOKENS, MIN_MAX_TOKENS);
 
-export async function claudeText(opts: { apiKey: string; system: string; user: string; maxTokens?: number; timeoutMs?: number; label: string; model?: string }): Promise<string> {
+export async function claudeText(opts: { apiKey: string; system: string; user: string; maxTokens?: number; timeoutMs?: number; label: string; model?: string; onUsage?: (read: number, wrote: number) => void }): Promise<string> {
   const first = await claudeOnce(opts, tokenBudget(opts.maxTokens));
   if (first.text) return first.text;
   if (first.stop === "max_tokens") {
@@ -21,7 +21,7 @@ export async function claudeText(opts: { apiKey: string; system: string; user: s
   throw new AiTextError("The draft came back empty. Try again.", 502);
 }
 
-async function claudeOnce(opts: { apiKey: string; system: string; user: string; timeoutMs?: number; label: string; model?: string }, maxTokens: number): Promise<{ text: string; stop: string }> {
+async function claudeOnce(opts: { apiKey: string; system: string; user: string; timeoutMs?: number; label: string; model?: string; onUsage?: (read: number, wrote: number) => void }, maxTokens: number): Promise<{ text: string; stop: string }> {
   let res: Response;
   try {
     res = await fetch("https://api.anthropic.com/v1/messages", {
@@ -40,6 +40,7 @@ async function claudeOnce(opts: { apiKey: string; system: string; user: string; 
     console.error(`${opts.label} provider error`, { status: res.status, type: payload?.error?.type, message: sanitizeForLog(payload?.error?.message) });
     throw new AiTextError(f.clientMessage.replace(/research provider/g, "AI provider").replace(/audit request/g, "request"), f.status);
   }
+  if (payload?.usage) opts.onUsage?.(Number(payload.usage.input_tokens) || 0, Number(payload.usage.output_tokens) || 0);
   const text = (Array.isArray(payload.content) ? payload.content : []).filter((b: { type: string }) => b.type === "text").map((b: { text: string }) => b.text).join("").trim();
   if (!text) console.error(`${opts.label} came back empty`, { model: payload?.model, stop: payload?.stop_reason, maxTokens, blocks: (payload?.content ?? []).map((b: { type: string }) => b.type) });
   return { text, stop: String(payload?.stop_reason ?? "") };

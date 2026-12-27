@@ -37,6 +37,7 @@ export default function MyPage() {
         {review && <Approve token={token} url={v.siteUrl} done={setV} />}
         {due && !back && <PayRest token={token} owed={due} />}
         {!v.setupDone && !live && <button type="button" className={review || due ? "x-more" : "x-go"} onClick={() => setForm(true)}>{v.setup.step ? "Finish your details" : "Add your photos and details"}</button>}
+        {v.need.length > 0 && !live && <p className="y-need">Still needed: {v.need.join(", ").toLowerCase()}</p>}
         {v.setupDone && v.where === "building" && <button type="button" className="x-more" onClick={() => { setSent(false); setForm(true); }}>Add or change something</button>}
         {v.canAsk && (v.setupDone || v.where !== "building") && <Changes token={token} v={v} set={setV} />}
         {(live || v.setupDone) && <section className="y-card"><h2>{live ? `${new Date().toLocaleDateString("en-US", { month: "long" })} so far` : "What your site brings in"}</h2>{live && v.numbers.counting ? <dl className="y-num">{([["Visits", v.numbers.visits], ["Taps to call", v.numbers.calls], ["Forms sent", v.numbers.leads]] as const).map(([k, n]) => <div key={k}><dd>{n.toLocaleString("en-US")}</dd><dt>{k}</dt></div>)}</dl> : <p>{live ? "Counting starts with your next visitor." : "Visits, calls and forms show up here once it's live."}</p>}</section>}

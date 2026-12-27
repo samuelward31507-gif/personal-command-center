@@ -3,6 +3,7 @@ import { readTwilioRequest, sendSms, twilioConfigured, twiml } from "@/lib/twili
 import { sendAlert } from "@/lib/notify";
 import { neon } from "@neondatabase/serverless";
 import { after } from "next/server";
+import { noteText } from "@/lib/client-care-db";
 import { clientByNumber, clientInboundText } from "@/lib/client-runtime-run";
 
 export const runtime = "nodejs";
@@ -27,6 +28,8 @@ export async function POST(request: Request) {
     return twiml(EMPTY_TWIML);
   }
   const from = e164(p.From ?? "") || "unknown";
+  // A website client texting this number to have something changed joins the change queue.
+  const own = process.env.CINDER_OWNER_ID?.trim(); if (sql && own && p.Body) after(() => noteText(sql as never, own, from, p.Body ?? "", p.MessageSid ?? "").catch(() => false));
   const me = e164(process.env.CINDER_TEXT_TO ?? "");
   const body = p.Body ?? "";
   if (me && from !== me) {

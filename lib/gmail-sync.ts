@@ -1,3 +1,4 @@
+import { noteRequest } from "@/lib/client-care-db";
 import { onGmailReply } from "@/lib/flows-db";
 import { triageReply } from "@/lib/reply-triage";
 // Reply and bounce detection for cold-email threads. Shared by the Email page and the 7am morning job.
@@ -82,6 +83,7 @@ export async function recordVerdict(sql: Sql, o: string, contactId: string, v: N
         ON CONFLICT DO NOTHING`;
     } else {
       if (!await onGmailReply(sql as never, o, contactId, v)) await triageReply(sql, o, contactId, v.from, v.snippet);
+      await noteRequest(sql as never, o, contactId, v.snippet, "email", `gmail:${v.at}`);
     }
   }
   await sql`UPDATE public.contacts SET updated_at = now() WHERE id = ${contactId}::uuid AND owner_id = ${o}`;

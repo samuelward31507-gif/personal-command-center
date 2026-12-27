@@ -24,3 +24,4 @@ html body .x .y-back { margin-top: 6px; }
 @media (min-width: 900px) { .x-pay :is(.y-home, .y-setup) { margin-block: auto; padding-block: 34px 8px; } .y .x-end { z-index: 2; } }
 @media (max-width: 899px) { .y.is-form .x-site { display: none; } .y.is-form .x-pay { padding-top: calc(18px + env(safe-area-inset-top)); } .y :is(.y-card, .y-act, .y-ph:not(.y-card *)) { margin-inline: -10px; } .y-act > * { margin-inline: 0 !important; } .y .y-act > .x-fine { margin-inline: 10px !important; } .y-home > .x-go { width: calc(100% + 20px) !important; margin-inline: -10px; } }
 @media (max-width: 374px) { html body .x .y-steps li { font-size: 13px; } }
+html body .x .y-need { margin-top: 12px; font-size: 15px; line-height: 21px; color: var(--d); text-align: center; }

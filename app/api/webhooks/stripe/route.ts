@@ -1,3 +1,5 @@
+import { after } from "next/server";
+import { onContact } from "@/lib/flows-db";
 import { wakeGrok } from "@/lib/agent-ping";
 import { neon, type NeonQueryFunction } from "@neondatabase/serverless";
 import { verifyStripeSignature, webhookReady, paymentFromEvent, renewalFromEvent, cardFromEvent, cardMatches, firstMonthFromEvent, firstMonthMatches, type CardSaved, launchMatches, addonMatches, decidePayment, type Payment } from "@/lib/stripe-webhook";
@@ -198,6 +200,7 @@ async function renew(sql: Sql, pay: Payment & { ok: boolean }, lead: Record<stri
   const own = month && pay.currency === "usd" ? await saveMonth(sql, owner, month) : null;
   if (!pay.ok || pay.currency !== "usd") {
     await sql`UPDATE public.stripe_events SET outcome = 'card_failed' WHERE id = ${pay.eventId}`;
+    after(async () => { const [c] = await sql`SELECT contact_id FROM public.website_leads WHERE id = ${pay.leadId}::uuid`; await onContact(sql as never, owner, "payment_failed", c?.contact_id ? String(c.contact_id) : null, pay.eventId, "Their monthly payment failed."); });
     await sendAlert({ subject: `${name}'s card didn't go through`, lines: [`Their ${usd(dollars)} monthly payment failed. Stripe tries again by itself. A quick text from you usually fixes it.`, ...(own?.grace ? [`${daysLeftLine(own.grace.daysLeft)} to fix it before their ${OWN_AFTER} months start over. They're on ${monthLine(own).toLowerCase()}.`] : [])], link });
     return ok();
   }

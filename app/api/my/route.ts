@@ -7,6 +7,9 @@ import { sendAlert } from "@/lib/notify";
 import { publicOrigin } from "@/lib/kickoff-link";
 import { createLaunchPayLink, stripeReady } from "@/lib/stripe-pay";
 import { changesLeft, cleanSetup, MAX_FILE, MAX_PHOTOS, owed, payNames, realType, setupProblem, whereIs, type Setup } from "@/lib/client-site";
+import { assetsArrived } from "@/lib/client-care-db";
+import { assetsOf, missingOf } from "@/lib/client-care";
+import { onContact } from "@/lib/flows-db";
 import { editsOf, filesOf, iso, numbersOf, rows, signedDeal, usedThisMonth } from "@/lib/client-site-db";
 
 export const runtime = "nodejs";
@@ -20,7 +23,7 @@ const oops = (what: string, e: unknown) => { console.error(`Client page ${what} 
 async function find(token: unknown) {
   if (!isTokenShape(token) || !process.env.DATABASE_URL) return null;
   const sql = neon(process.env.DATABASE_URL);
-  const [s] = rows(await sql`SELECT s.*, l.stage, l.card_on_file_at, l.company, l.name, l.mockup_link, l.mockup_cover, l.mockup_video, c.phone, c.location
+  const [s] = rows(await sql`SELECT s.*, l.stage, l.card_on_file_at, l.company, l.name, l.contact_id, l.mockup_link, l.mockup_cover, l.mockup_video, c.phone, c.location
     FROM public.client_sites s JOIN public.website_leads l ON l.id = s.lead_id AND l.owner_id = s.owner_id LEFT JOIN public.contacts c ON c.id = l.contact_id AND c.owner_id = l.owner_id WHERE s.token = ${token as string} LIMIT 1`);
   return s && s.stage !== "lost" && (s.stage === "paid" || s.stage === "live" || s.card_on_file_at) ? { sql, s, id: String(s.id), owner: String(s.owner_id), lead: String(s.lead_id), name: String(s.company || s.name || "Your business") } : null;
 }
@@ -34,7 +37,7 @@ async function view({ sql, s, id, owner, lead, name }: Found) {
   const w = where(s), had = (s.setup ?? {}) as Setup, live = w === "live", services = rows(extra).map(x => ({ name: String(x.name), monthly: Number(x.monthly), since: iso(x.started_at) })), base = deal?.option?.monthly ?? 0, monthly = Math.round((base + services.reduce((a, x) => a + x.monthly, 0)) * 100) / 100, names = payNames(rows(paid) as { kind: string }[], !!deal?.option && deal.option.now !== undefined && deal.option.now < deal.option.setup);
   return { business: name, where: w, setupDone: !!s.setup_done_at, siteUrl: String(s.site_url || (live ? "" : s.mockup_link) || ""), cover: s.mockup_cover ?? "", video: s.mockup_video ?? "",
     // What the CRM already knows is filled in, so they only fix it. Location is a town, not an address, so it isn't guessed as one.
-    setup: { ...had, phone: had.phone ?? String(s.phone ?? "") }, files: files.filter(f => f.kind !== "edit"),
+    setup: { ...had, phone: had.phone ?? String(s.phone ?? "") }, files: files.filter(f => f.kind !== "edit"), need: live ? [] : missingOf(assetsOf(had, files), !!s.setup_done_at).map(a => a.label),
     edits: edits.slice(0, 12).map(e => ({ id: e.id, body: e.body, status: e.status, at: e.at })), perMonth: s.edits_per_month, left: changesLeft(s.edits_per_month === null ? null : Number(s.edits_per_month), used, live), canAsk: !live || base > 0 || !deal,
     services, base, numbers, monthly, // With a card saved, the monthly starts by itself once they're live, so there's nothing for them to press.
     owed: s.card_on_file_at ? null : owed(deal?.option ?? null, deal?.launchPaid ?? false), starts: s.card_on_file_at && deal?.option && !deal.launchPaid && !deal.asked ? deal.option.monthly : null, payments: rows(paid).map((p, i) => ({ name: names[i], kind: p.kind, amount: Number(p.amount), at: iso(p.cleared_at) })) };
@@ -59,6 +62,7 @@ export async function POST(request: Request) {
       const next = cleanSetup(b!.setup), done = b!.action === "finish", all = { ...(s.setup as Setup), ...next };
       if (done) { const bad = setupProblem(all); if (bad) return reply({ error: bad }, 400); }
       await sql`UPDATE public.client_sites SET setup = setup || ${JSON.stringify(next)}::jsonb, setup_done_at = CASE WHEN ${done} THEN coalesce(setup_done_at, now()) ELSE setup_done_at END, updated_at = now() WHERE id = ${id}::uuid`;
+      after(() => assetsArrived(sql as never, owner, id, !(done && !s.setup_done_at)));
       if (done && !s.setup_done_at) { const n = (await filesOf(sql, id)).length; after(() => sendAlert({ subject: `${name} sent their photos and details`, lines: [`${n} file${n === 1 ? "" : "s"}${all.mockupPhotos ? ", and they're happy with the photos in the mockup" : ""}. Domain: ${all.domain === "have" ? `they own ${all.domainName}` : all.domain === "get" ? `they'd like ${all.domainName}` : "not decided"}.`, "Everything is on their page in the CRM."], link })); }
       return reply(await view((await find(b!.token))!));
     }
@@ -71,6 +75,7 @@ export async function POST(request: Request) {
       if (!same) {
         const [e] = rows(await sql`INSERT INTO public.client_edits (owner_id, site_id, body, counts) VALUES (${owner}, ${id}::uuid, ${text}, ${where(s) === "live"}) RETURNING id`);
         if (ids.length) await sql`UPDATE public.client_site_files SET edit_id = ${String(e.id)}::uuid WHERE site_id = ${id}::uuid AND kind = 'edit' AND edit_id IS NULL AND id = ANY (${ids}::uuid[])`;
+        after(() => onContact(sql as never, owner, "change_request", s.contact_id ? String(s.contact_id) : null, String(e.id), text));
         after(() => sendAlert({ subject: `${name} asked for a change`, lines: [text, ...(ids.length ? [`${ids.length} photo${ids.length === 1 ? "" : "s"} attached.`] : [])], link }));
       }
       return reply(await view(f));
@@ -110,6 +115,7 @@ export async function PUT(request: Request) {
     if (kind === "logo") await f.sql`UPDATE public.client_site_files SET removed_at = now() WHERE site_id = ${f.id}::uuid AND kind = 'logo' AND removed_at IS NULL`;
     let name = "file"; try { name = decodeURIComponent(q.get("name") ?? "file").replace(/[^\w .()-]+/g, "_").slice(0, 120) || "file"; } catch { /* keep the default */ }
     const [r] = rows(await f.sql`INSERT INTO public.client_site_files (owner_id, site_id, kind, filename, mime, size, data) VALUES (${f.owner}, ${f.id}::uuid, ${kind}, ${name}, ${type}, ${bytes.length}, decode(${Buffer.from(bytes).toString("base64")}, 'base64')) RETURNING id`);
+    if (kind !== "edit") after(() => assetsArrived(f.sql as never, f.owner, f.id));
     return reply({ file: { id: String(r.id), kind, name, mime: type } }, 201);
   } catch (e) { return oops("upload", e); }
 }
