@@ -1,5 +1,5 @@
 /* The two sidebars, the drawer and the five money moves. Loaded last, so it wins over the single sidebar it replaced. Neutral only: colour stays with stage rings and warnings. */
-html:has(.crm-app-shell) { --s0: #0a0a0b; --s1: #0d0d0f; --s2: #111113; --s3: #161619; --r1: 52px; --r2: 232px; --side: calc(var(--r1) + var(--r2)); --insp: 480px; }
+html:has(.crm-app-shell) { --s0: #111113; --s1: #0d0d0f; --s2: #151518; --s3: #1a1a1d; --r1: 52px; --r2: 232px; --side: calc(var(--r1) + var(--r2)); --insp: 480px; }
 html.rail2-shut:has(.crm-app-shell) { --side: var(--r1); }
 .px-side.px-two { padding: 0; gap: 0; }
 /* ---------- the narrow one ---------- */

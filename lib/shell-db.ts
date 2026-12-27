@@ -1,6 +1,8 @@
 // What the two sidebars, the money moves and the side drawer show. Every number is counted from the same rows the pages use.
 import type { Sql } from "@/lib/bots-db";
 import { listThreads } from "@/lib/bots-db";
+import { inGrace, ownershipOf, type GraceRow } from "@/lib/ownership-db";
+import type { Ownership } from "@/lib/ownership";
 import { hotOpens, visits, type HotLead, type Visit } from "@/lib/mockup-views-db";
 
 type Row = Record<string, unknown>;
@@ -50,9 +52,9 @@ export async function dayFunnel(sql: Sql, owner: string, back = 1): Promise<Funn
 
 export type Draft = { id: string; key: string; contactId: string | null; name: string; channel: string; body: string; reason: string; at: string };
 export type Callback = { contactId: string; name: string; phone: string; due: string; days: number };
-export type Shell = { counts: Record<string, number>; hot: HotLead[]; drafts: Draft[]; unread: { key: string; name: string; said: string; at: string }[]; callbacks: Callback[]; yesterday: Funnel };
+export type Shell = { counts: Record<string, number>; hot: HotLead[]; drafts: Draft[]; unread: { key: string; name: string; said: string; at: string }[]; callbacks: Callback[]; yesterday: Funnel; grace: GraceRow[] };
 export async function loadShell(sql: Sql, owner: string): Promise<Shell> {
-  const [hot, threads, drafts, callbacks, yesterday, stages, clients, holds, meetings, broken] = await Promise.all([
+  const [hot, threads, drafts, callbacks, yesterday, stages, clients, holds, meetings, broken, grace] = await Promise.all([
     hotOpens(sql, owner), listThreads(sql, owner, "all", ""),
     sql`SELECT m.id, coalesce(m.contact_id::text, m.person_key) AS key, m.contact_id, coalesce(nullif(c.company, ''), nullif(m.business, ''), regexp_replace(m.person_key, '^[a-z_]+:', '')) AS name, m.channel, m.body, m.reason, m.created_at FROM public.bot_messages m LEFT JOIN public.contacts c ON c.id = m.contact_id AND c.owner_id = m.owner_id
       WHERE m.owner_id = ${owner} AND m.status = 'waiting' ORDER BY m.created_at LIMIT 100`,
@@ -64,11 +66,12 @@ export async function loadShell(sql: Sql, owner: string): Promise<Shell> {
     clientViews(sql, owner), sql`SELECT count(*)::int AS n FROM public.bot_holds WHERE owner_id = ${owner} AND released_at IS NULL`,
     sql`SELECT count(*)::int AS n FROM public.calendar_events WHERE owner_id = ${owner} AND status = 'scheduled' AND event_type IN ('meeting', 'call') AND (starts_at AT TIME ZONE ${TZ})::date = (now() AT TIME ZONE ${TZ})::date`,
     sql`SELECT count(*)::int AS n FROM public.stripe_events WHERE owner_id = ${owner} AND (outcome LIKE 'error%' OR outcome = 'needs_check') AND received_at > now() - interval '7 days'`,
+    inGrace(sql, owner),
   ]);
   const due = rows(callbacks).map((c): Callback => ({ contactId: s(c.id), name: s(c.name) || "No name", phone: s(c.phone), due: iso(c.follow_up_at)!.slice(0, 10), days: n(c.days) })), late = due.filter(c => c.days > 0), d = rows(stages)[0] ?? {};
   const waiting = threads.filter(t => !t.stopped && t.unanswered === true && t.draft !== true), on = (...ch: string[]) => threads.filter(t => ch.includes(s(t.channel))).length;
   return {
-    hot, callbacks: late, yesterday, unread: waiting.slice(0, 50).map(t => ({ key: s(t.k), name: s(t.name), said: s(t.said ?? t.body), at: iso(t.at)! })),
+    hot, grace, callbacks: late, yesterday, unread: waiting.slice(0, 50).map(t => ({ key: s(t.k), name: s(t.name), said: s(t.said ?? t.body), at: iso(t.at)! })),
     drafts: rows(drafts).map(m => ({ id: s(m.id), key: s(m.key), contactId: m.contact_id ? s(m.contact_id) : null, name: s(m.name), channel: s(m.channel), body: s(m.body), reason: s(m.reason), at: iso(m.created_at)! })),
     counts: { hot: hot.length, approvals: drafts ? rows(drafts).length : 0, unread: waiting.length, callbacks: late.length, today: due.filter(c => c.days === 0 && c.phone).length + late.filter(c => c.phone).length, meetings: n(rows(meetings)[0]?.n), stripe: n(rows(broken)[0]?.n),
       messages: threads.length, email: on("email"), instagram: on("instagram"), facebook: on("facebook", "facebook_group"), text: on("text"), held: n(rows(holds)[0]?.n),
@@ -79,7 +82,7 @@ export async function loadShell(sql: Sql, owner: string): Promise<Shell> {
 export type Flaw = { text: string; from: string; link: string };
 export type Inspect = {
   contact: { id: string; name: string; company: string; phone: string; email: string; website: string; location: string; niche: string; notes: string } | null;
-  lead: { id: string; stage: string; card: boolean; price: number | null; link: string; cover: string; sentOn: string | null } | null;
+  lead: { id: string; stage: string; card: boolean; price: number | null; link: string; cover: string; sentOn: string | null; own: Ownership | null } | null;
   visits: Visit[]; messages: { from: "them" | "you" | "draft"; body: string; channel: string; at: string }[]; flaws: Flaw[]; stopped: boolean;
 };
 const list = (v: unknown): string[] => (Array.isArray(v) ? v.map(x => (typeof x === "string" ? x : s((x as Row | null)?.fact ?? (x as Row | null)?.text))).map(x => x.trim()).filter(Boolean) : []);
@@ -89,7 +92,7 @@ export async function inspect(sql: Sql, owner: string, who: { contactId?: string
     WHERE owner_id = ${owner} AND (id = ${who.leadId ?? null}::uuid OR (${who.leadId ?? null}::uuid IS NULL AND contact_id = ${who.contactId ?? null}::uuid)) ORDER BY (stage = 'lost'), updated_at DESC LIMIT 1`), cid = who.contactId ?? (l?.contact_id ? s(l.contact_id) : null);
   const [c] = cid ? rows(await sql`SELECT id, trim(concat_ws(' ', first_name, last_name)) AS name, company, phone, email, website, location, niche, notes, EXISTS (SELECT 1 FROM public.contact_suppressions x WHERE x.owner_id = ${owner} AND x.contact_id = c.id) AS stopped FROM public.contacts c WHERE owner_id = ${owner} AND id = ${cid}::uuid`) : [];
   if (!l && !c) return null;
-  const [seen, talk, found, notes] = await Promise.all([l ? visits(sql, owner, s(l.id)) : [],
+  const [seen, own, talk, found, notes] = await Promise.all([l ? visits(sql, owner, s(l.id)) : [], l?.card_on_file_at ? ownershipOf(sql, owner, s(l.id)) : null,
     cid ? sql`SELECT * FROM (SELECT CASE WHEN kind = 'reply' THEN 'them' ELSE 'you' END AS who, body, channel, occurred_at AS at FROM public.bot_events WHERE owner_id = ${owner} AND contact_id = ${cid}::uuid AND kind IN ('sent', 'reply') AND body <> ''
       UNION ALL SELECT 'draft', body, channel, created_at FROM public.bot_messages WHERE owner_id = ${owner} AND contact_id = ${cid}::uuid AND status IN ('waiting', 'approved', 'sending')) x ORDER BY at DESC LIMIT 5` : [],
     cid ? sql`SELECT findings, created_at FROM public.prospect_reports WHERE owner_id = ${owner} AND contact_id = ${cid}::uuid ORDER BY created_at DESC LIMIT 1` : [],
@@ -103,7 +106,7 @@ export async function inspect(sql: Sql, owner: string, who: { contactId?: string
   }
   return {
     contact: c ? { id: s(c.id), name: s(c.name), company: s(c.company), phone: s(c.phone) || s(l?.phone), email: s(c.email) || s(l?.email), website: s(c.website), location: s(c.location), niche: s(c.niche), notes: s(c.notes) } : l ? { id: "", name: s(l.name), company: s(l.company), phone: s(l.phone), email: s(l.email), website: "", location: "", niche: "", notes: "" } : null,
-    lead: l ? { id: s(l.id), stage: s(l.stage), card: !!l.card_on_file_at, price: l.website_price == null ? null : n(l.website_price), link: s(l.mockup_link), cover: s(l.mockup_cover), sentOn: iso(l.sent_on) } : null,
+    lead: l ? { id: s(l.id), stage: s(l.stage), card: !!l.card_on_file_at, price: l.website_price == null ? null : n(l.website_price), link: s(l.mockup_link), cover: s(l.mockup_cover), sentOn: iso(l.sent_on), own } : null,
     visits: seen, messages: rows(talk).reverse().map(m => ({ from: s(m.who) as "them" | "you" | "draft", body: s(m.body), channel: s(m.channel), at: iso(m.at)! })), flaws, stopped: c?.stopped === true,
   };
 }

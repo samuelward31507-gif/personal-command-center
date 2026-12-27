@@ -5,7 +5,7 @@ import Link from "next/link";
 import "./clients.css";
 import { useSearchParams } from "next/navigation";
 import type { ClientRow, ClientView } from "@/lib/shell-db";
-import { Ring, stageName, Th } from "../pro";
+import { Stage, stageName, Th } from "../pro";
 import { openInspector } from "../shell-data";
 import { paint, rise, shot, useEnter, useTints, enter } from "../motion";
 
@@ -42,7 +42,7 @@ function Narrowed({ view }: { view: ClientView }) {
   return <div className="pg0"><div className="phd"><h1>{title}</h1><span>{list?.length || ""}</span><Link className="pbt r" href="/crm/client-success">All clients</Link></div><div className="pbody" aria-busy={!list && !err}>
     {err && <p className="cs-err pin" role="alert">{err} <button type="button" onClick={() => void load()}>Try again</button></p>}
     {list?.length === 0 && <p className="pin pnone">{none}</p>}
-    {list?.map(c => <button key={c.leadId} type="button" className="prow is-move" onClick={() => openInspector({ contact: c.contactId, lead: c.leadId, name: c.name })}><Th name={c.name} cover={c.cover} /><b>{c.name}</b><span className="k is-st"><Ring stage={c.stage} />{c.card && c.stage === "approved" ? "Signed" : stageName(c.stage)}</span><span className="t">{c.why}</span><time /></button>)}
+    {list?.map(c => <button key={c.leadId} type="button" className="prow is-move" onClick={() => openInspector({ contact: c.contactId, lead: c.leadId, name: c.name })}><Th name={c.name} cover={c.cover} /><b>{c.name}</b><Stage s={c.stage}>{c.card && c.stage === "approved" ? "Signed" : stageName(c.stage)}</Stage><span className="t">{c.why}</span><time /></button>)}
   </div></div>;
 }
 function AllClients() {

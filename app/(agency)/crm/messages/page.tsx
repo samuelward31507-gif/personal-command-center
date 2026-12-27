@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { localCover } from "../motion";
-import { I, PLACE_NAME, placeIcon, Ring, stageName, Th, useRows } from "../pro";
+import { I, PLACE_NAME, placeIcon, Pill, Stage, Th, useRows } from "../pro";
 import { toast } from "../toast";
 import { CloseLink } from "../client/close-link";
 import { chill, keep, peek, pull, useKept } from "../kept";
@@ -98,7 +98,7 @@ export default function MessagesPage() {
   useEffect(() => { if (!openShown) setOpen(firstShown); }, [openShown, firstShown]); // eslint-disable-line react-hooks/set-state-in-effect
 
   const line = (t: Thread) => <Swipe key={t.k} onAnswer={() => { if (t.stopped) toast(`${t.name} asked you to stop`, { bad: true }); else answer(t); }} onDone={t.needs ? () => void finish(t.k, t.name, refresh) : undefined}><button type="button" data-row className="prow is-msg mx-row" aria-current={t.k === open && !writing} onClick={() => { setWriting(false); setOpen(t.k); setPhoneOpen(true); }}>
-          <i className={t.needs ? "pdot" : ""} /><Th name={t.name} cover={t.k === open ? lead?.mockup_cover : null} /><b>{t.name}</b><time>{ago(t.at)}</time><span className="t">{t.stopped ? "Asked to stop" : <>{!t.needs && t.said ? t.said : <>{t.last_kind === "sent" ? "You: " : ""}{t.body ?? t.any_body}</>}</>}</span>{t.draft && <span className="k">Draft</span>}</button></Swipe>;
+          <Th name={t.name} cover={t.k === open ? lead?.mockup_cover : null} /><b>{t.name}</b><time>{ago(t.at)}</time><span className="t">{t.stopped ? "Asked to stop" : <>{!t.needs && t.said ? t.said : <>{t.last_kind === "sent" ? "You: " : ""}{t.body ?? t.any_body}</>}</>}</span>{t.draft && <Pill k="open">Draft</Pill>}</button></Swipe>;
 
   return <div className={"mx psp is-open" + (phoneOpen ? " is-read" : "")}>
     <section className="psp-l" aria-label="Conversations">
@@ -113,10 +113,10 @@ export default function MessagesPage() {
     </section>
     <section className="psp-r" aria-label="Conversation"><div>{writing ? <NewMessage key={about} business={about} onClose={() => { setWriting(false); setPhoneOpen(false); }} onSent={async key => { setWriting(false); setQ(""); setOpen(key); setTab("all"); if (tab === "all") await loadList(); }} /> : current ? <>
       <div className="phd"><button type="button" className="pib is-back" aria-label="Back to messages" onClick={() => setPhoneOpen(false)}><I n="back" /></button><b>{current.name}</b><span className="pfr"><I n={placeIcon(current.channel)} />{PLACE_NAME[current.channel] ?? "Message"}</span>{contact?.phone && <a className="pbt r" href={`tel:${contact.phone}`}><I n="phone" />Call</a>}{contact && !(lead && lead.stage !== "lost") && <Link className={"pbt" + (contact.phone ? "" : " r")} href={`/crm/client/${contact.id}`}>Open page</Link>}</div>
-      <div className="pbody" key={current.k}><div className="pdoc"><h2>{current.name}</h2><div className="ppr">{lead && <span><Ring stage={lead.stage} />{stageName(lead.stage)}</span>}{lead?.website_price && <span><I n="money" />${Number(lead.website_price).toLocaleString("en-US")}</span>}{contact?.location && <span><I n="pin" />{contact.location}</span>}{contact?.email && <span><I n="mail" />{contact.email}</span>}{contact?.phone && <span><I n="phone" />{contact.phone}</span>}{detail && !contact && <span>Not matched to a contact yet</span>}</div>
+      <div className="pbody" key={current.k}><div className="pdoc"><h2>{current.name}</h2><div className="ppr">{lead && <Stage s={lead.stage} />}{lead?.website_price && <span><I n="money" />${Number(lead.website_price).toLocaleString("en-US")}</span>}{contact?.location && <span><I n="pin" />{contact.location}</span>}{contact?.email && <span><I n="mail" />{contact.email}</span>}{contact?.phone && <span><I n="phone" />{contact.phone}</span>}{detail && !contact && <span>Not matched to a contact yet</span>}</div>
         {site && <a className="pshot" href={site} target="_blank" rel="noreferrer">{lead?.mockup_cover && <img src={localCover(lead.mockup_cover)} alt={`${current.name}'s homepage`} />}<span><I n="link" />Homepage mockup{opened && <em>Opened {opened === "now" ? "just now" : /\d[mh]$/.test(opened) ? opened + " ago" : opened}</em>}</span></a>}</div>
         <Conversation key={open} detail={detail} thread={current} cover={lead?.mockup_cover} onDone={after} tools={detail && <div className="pdo">
-          {lead && lead.stage !== "lost" && contact ? <><Link className="pbt" href={`/crm/client/${contact.id}`}><Ring stage={lead.stage} />Open their deal</Link>{lead.id && lead.mockup_link && <CloseLink key={lead.id} lead={lead.id} stage={lead.stage} name={current.name} price={Number(lead.website_price) || 0} onLink={u => { putInReply(current.k, u); toast("The link is in your reply. Nothing's sent yet."); }} />}</>
+          {lead && lead.stage !== "lost" && contact ? <><Link className="pbt" href={`/crm/client/${contact.id}`}><I n="deals" />Open their deal</Link>{lead.id && lead.mockup_link && <CloseLink key={lead.id} lead={lead.id} stage={lead.stage} name={current.name} price={Number(lead.website_price) || 0} onLink={u => { putInReply(current.k, u); toast("The link is in your reply. Nothing's sent yet."); }} />}</>
             : <button type="button" className="pbt" disabled={busy} onClick={() => void deal()}><I n="plus" />Make them a mockup</button>}
           <button type="button" className="pbt r" disabled={busy} aria-pressed={!!hold} onClick={() => void flip()}><I n={hold ? "people" : "bot"} />{hold ? "You're handling them" : "Grok can message them"}</button></div>} /></div>
     </> : threads !== null && <p className="pin pnone">Pick a conversation to read it.</p>}</div></section>

@@ -10,7 +10,7 @@ import { answerFor, nudgeFor } from "@/lib/next-line";
 import { buildStack, type StackLead, type StackMeeting, type StackThread } from "@/lib/today-stack";
 import { CinderMark } from "../../cinder-brand";
 import { gsap, still } from "../motion";
-import { Film, Ring, stageName } from "../pro";
+import { Film, Stage, stageName } from "../pro";
 
 type Ev = { kind: string; channel: string; body: string; url: string; at: string };
 type T = Omit<StackThread, "events"> & { events: Ev[]; channel: string; lead: (StackThread["lead"] & { id: string; website_price?: string | null; mockup_video?: string }) | null };
@@ -133,7 +133,7 @@ export default function Run() {
     {failed && <div className="run-card is-end"><h1>Couldn&apos;t load who&apos;s waiting.</h1><div className="run-act"><button type="button" className="run-go" onClick={() => void load()}>Try again</button></div></div>}
     {cur && <div className={"run-card" + (cur.cover ? " has-film" : "")} key={cur.key}>
       <section className="run-l">
-        <p className="run-who run-in"><b>{cur.name}</b>{cur.stage && <span><Ring stage={cur.stage} />{stageName(cur.stage)}</span>}<span>{[cur.where && (cur.quiet ? "" : `on ${cur.where}`), cur.when].filter(Boolean).join(", ")}</span></p>
+        <p className="run-who run-in"><b>{cur.name}</b>{cur.stage && <Stage s={cur.stage} />}<span>{[cur.where && (cur.quiet ? "" : `on ${cur.where}`), cur.when].filter(Boolean).join(", ")}</span></p>
         <h1 className={"is-" + size} aria-label={head}>{words(head)}</h1>
         <form className="run-say run-in" onSubmit={e => { e.preventDefault(); void send(); }}>
           <small className={cur.why.startsWith("Didn't") ? "is-bad" : ""}>{cur.why || "Your answer"}</small>

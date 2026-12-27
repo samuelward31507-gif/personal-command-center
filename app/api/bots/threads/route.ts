@@ -1,3 +1,4 @@
+import { ownershipOf } from "@/lib/ownership-db";
 import { neon, type NeonQueryFunction } from "@neondatabase/serverless";
 import { getAllowedSession } from "@/lib/auth/server";
 import { after } from "next/server";
@@ -27,7 +28,8 @@ async function detail(sql: Q, o: string, key: string) {
     isUuid(key) ? sql`SELECT id, company, first_name, last_name, phone, email, website, location FROM public.contacts WHERE owner_id = ${o} AND id = ${key}::uuid` : []]);
   // Asked fresh every time, so the screen and the send check can never disagree about who said stop.
   const last = [...t.events, ...t.messages].at(-1), stopped = await isStopped(sql, o, { personKey: String(last?.person_key ?? key), contactId: isUuid(key) ? key : null, email: String(last?.person_key ?? "").startsWith("e:") ? String(last?.person_key).slice(2) : "", business: String(last?.business ?? "") });
-  return { ...t, stopped, lead: (leads as unknown[])[0] ?? null, contact: (contacts as unknown[])[0] ?? null };
+  const lead = (leads as { id: string; card_on_file_at: string | null }[])[0] ?? null;
+  return { ...t, stopped, lead: lead && { ...lead, own: lead.card_on_file_at ? await ownershipOf(sql, o, String(lead.id)) : null }, contact: (contacts as unknown[])[0] ?? null };
 }
 
 /** GET: the list (?tab, ?q), one conversation (?key), or everyone Sam goes through in one go (?go=1): the people waiting plus every open deal. */

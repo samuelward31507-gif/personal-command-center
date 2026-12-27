@@ -7,10 +7,11 @@ import { buildStack, type Job, type StackLead, type StackMeeting, type StackThre
 import { Thread, type Detail } from "../messages/thread";
 import { useSearchParams } from "next/navigation";
 import { pull, useKept } from "../kept";
-import { useShell } from "../shell-data";
+import { openInspector, useShell } from "../shell-data";
+import { daysLeftLine, OWN_AFTER } from "@/lib/ownership";
 import { isMove, MoveList, Moves } from "./moves";
 import { toast } from "../toast";
-import { Film, I, Ring, Split, stageName, Th, useRows } from "../pro";
+import { Film, I, Pill, Split, Stage, stageName, Th, useRows } from "../pro";
 
 type Feed = { type: string; bot: string; title: string; note: string; at: string };
 type Data = { jobs: Job[]; threads: Record<string, StackThread & { channel: string; needs: boolean }>; leads: Record<string, StackLead & { website_price?: string | null; mockup_video?: string }>; meetings: StackMeeting[]; feed: Feed[]; sent: number; replies: number };
@@ -54,21 +55,24 @@ export function Today({ onReport }: { onReport: () => void }) {
       {view && <MoveList d={shell} view={view} />}
       {!view && failed && <p className="cs-err pin">Couldn&apos;t load today. <button type="button" onClick={() => void load()}>Try again</button></p>}
       {!view && d && <>
+        {/* A failed payment on a $0 deal is a clock: 10 days, then their 12 months start over. */}
+        {(shell?.grace.length ?? 0) > 0 && <><h2 className="pgh">Payment failed<span>{shell!.grace.length}</span></h2>{shell!.grace.map(g => <button key={g.leadId} type="button" className="prow is-feed" onClick={() => openInspector({ contact: g.contactId, lead: g.leadId, name: g.name })}>
+          <Th name={g.name} cover={g.cover} /><b>{g.name}</b><span className="t">Month {g.months} of {OWN_AFTER}. Fix it by {new Date(g.until).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "America/Denver" })}</span><Pill k="hot">{daysLeftLine(g.daysLeft)}</Pill><time /></button>)}</>}
         <h2 className="pgh">Needs you<span>{d.jobs.length || ""}</span></h2>
         {d.jobs.length === 0 && <p className="pin pnone">Nobody&apos;s waiting on you. <Link href="/crm/call">Start calling</Link></p>}
         {people.map(j => <button key={j.key} type="button" data-row className="prow is-feed" aria-current={open === j.key} onClick={() => setOpen(j.key)}>
-          <i className={"pdot" + (j.draft && !d.leads[j.key]?.asks ? " is-ready" : "")} /><Th name={j.name} cover={j.cover} /><b>{j.name}</b><span className="k">{d.leads[j.key]?.asks ? "Change" : j.draft ? "Draft ready" : "Reply"}</span><span className="t">{j.said || j.head}</span><time>{short(j.when)}</time></button>)}
+          <Th name={j.name} cover={j.cover} /><b>{j.name}</b><span className="t">{j.said || j.head}</span><Pill k={d.leads[j.key]?.asks || j.draft ? "open" : "hot"}>{d.leads[j.key]?.asks ? "Change" : j.draft ? "Draft ready" : "Wrote back"}</Pill><time>{short(j.when)}</time></button>)}
         {homes.map(j => { const l = d.leads[j.key]; return <button key={j.key} type="button" data-row className="prow is-feed is-home" aria-current={open === j.key} onClick={() => setOpen(j.key)}>
-          <i /><Th name={j.name} cover={j.cover} /><b>{j.name}</b><span className="k">{stageName(l.stage)}</span><span className="t"><Ring stage={l.stage} />{DO[l.stage] ?? stageName(l.stage)}</span><time>{/^(now|\d+[mhd])$/.test(short(j.when)) ? short(j.when) : ""}</time></button>; })}
+          <Th name={j.name} cover={j.cover} /><b>{j.name}</b><span className="t">{DO[l.stage] ?? stageName(l.stage)}</span><Stage s={l.stage} /><time>{/^(now|\d+[mhd])$/.test(short(j.when)) ? short(j.when) : ""}</time></button>; })}
         <h2 className="pgh">On the calendar<span>{d.meetings.length || ""}</span></h2>
         {d.meetings.length === 0 && <p className="pin pnone">Nothing booked today.</p>}
-        {d.meetings.map(m => <button key={m.id} type="button" data-row className="prow is-feed" aria-current={open === "m" + m.id} onClick={() => setOpen("m" + m.id)}><i /><span className="pth is-ic"><I n={m.type === "call" || m.contactId ? "phone" : "cal"} /></span><b>{m.contactCompany || m.contactName || m.title}</b><span className="k" /><span className="t">{m.title}</span><time>{clock(m.startsAt)}</time></button>)}
+        {d.meetings.map(m => <button key={m.id} type="button" data-row className="prow is-feed" aria-current={open === "m" + m.id} onClick={() => setOpen("m" + m.id)}><span className="pth is-ic"><I n={m.type === "call" || m.contactId ? "phone" : "cal"} /></span><b>{m.contactCompany || m.contactName || m.title}</b><span className="t">{m.title}</span><span /><time>{clock(m.startsAt)}</time></button>)}
         <h2 className="pgh">Done for you<span>{d.feed.length + d.sent + d.replies || 0}</span></h2>
         {/* What went out and came back today shows even when no bot has written a report about it. */}
-        {d.sent > 0 && <Link href="/crm/bots" data-row className="prow is-feed is-dim"><i /><span className="pth is-ic"><I n="up" /></span><b>{d.sent.toLocaleString("en-US")} {d.sent === 1 ? "message" : "messages"} sent</b><span className="k">Today</span><span className="t">Sent for you today</span><time /></Link>}
-        {d.replies > 0 && <Link href="/crm/messages" data-row className="prow is-feed is-dim"><i /><span className="pth is-ic"><I n="chat" /></span><b>{d.replies.toLocaleString("en-US")} wrote back</b><span className="k">Today</span><span className="t">{d.replies === 1 ? "One business replied today" : `${d.replies.toLocaleString("en-US")} businesses replied today`}</span><time /></Link>}
+        {d.sent > 0 && <Link href="/crm/bots" data-row className="prow is-feed is-dim"><span className="pth is-ic"><I n="up" /></span><b>{d.sent.toLocaleString("en-US")} {d.sent === 1 ? "message" : "messages"} sent</b><span className="t">Sent for you today</span><span /><time /></Link>}
+        {d.replies > 0 && <Link href="/crm/messages" data-row className="prow is-feed is-dim"><span className="pth is-ic"><I n="chat" /></span><b>{d.replies.toLocaleString("en-US")} wrote back</b><span className="t">{d.replies === 1 ? "One business replied today" : `${d.replies.toLocaleString("en-US")} businesses replied today`}</span><span /><time /></Link>}
         {d.feed.length + d.sent + d.replies === 0 && <p className="pin pnone">The bots haven&apos;t reported anything yet.</p>}
-        {d.feed.slice(0, 20).map((f, i) => <Link key={i} href="/crm/bots" data-row className={"prow is-feed is-dim" + (f.type === "failed" || f.type === "warning" ? " is-bad" : "")}><i /><span className="pth is-ic"><I n={f.type === "failed" || f.type === "warning" ? "warn" : "ok"} /></span><b>{tidy(f.title)}</b><span className="k">{f.bot}</span><span className="t">{f.note}</span><time>{Date.now() - Date.parse(f.at) < 72_000_000 ? clock(f.at) : new Date(f.at).toLocaleDateString("en-US", { month: "short", day: "numeric" })}</time></Link>)}
+        {d.feed.slice(0, 20).map((f, i) => <Link key={i} href="/crm/bots" data-row className={"prow is-feed is-dim" + (f.type === "failed" || f.type === "warning" ? " is-bad" : "")}><span className="pth is-ic"><I n={f.type === "failed" || f.type === "warning" ? "warn" : "ok"} /></span><b>{tidy(f.title)}</b><span className="t">{f.note}</span><span className="k">{f.bot}</span><time>{Date.now() - Date.parse(f.at) < 72_000_000 ? clock(f.at) : new Date(f.at).toLocaleDateString("en-US", { month: "short", day: "numeric" })}</time></Link>)}
       </>}
     </div>
   </Split>;
@@ -85,7 +89,7 @@ function JobPanel({ job, d, onClose, onDone }: { job: Job; d: Data; onClose: () 
   return <>
     <div className="phd"><button type="button" className="pib is-back" aria-label="Back" onClick={onClose}><I n="back" /></button><span className="cr">Today</span><b>{job.name}</b>{(l?.contact_id || (t && /^[0-9a-f-]{36}$/.test(t.k))) && <Link className="pbt r" href={`/crm/client/${l?.contact_id ?? t!.k}`}>Open page</Link>}<button type="button" className="pib is-x" aria-label="Close" onClick={onClose}><I n="x" /></button></div>
     <div className="pbody">
-      <div className="pdoc"><h2>{job.name}</h2><div className="ppr">{stage && <span><Ring stage={stage} />{stageName(stage)}</span>}{l?.website_price && <span><I n="money" />${Number(l.website_price).toLocaleString("en-US")}</span>}<span><I n="clock" />{job.when}</span></div>
+      <div className="pdoc"><h2>{job.name}</h2><div className="ppr">{stage && <Stage s={stage} />}{l?.website_price && <span><I n="money" />${Number(l.website_price).toLocaleString("en-US")}</span>}<span><I n="clock" />{job.when}</span></div>
         {job.cover && <a className="pshot" href={link || undefined} target="_blank" rel="noreferrer"><Film cover={job.cover} video={l?.mockup_video} alt={`${job.name}'s homepage`} play /><span><I n="link" />Homepage mockup</span></a>}
         {!t && <p className="pnote">{job.said}</p>}</div>
       {t && <Thread detail={t as unknown as Detail} thread={t} cover={job.cover} onDone={() => onDone()} />}

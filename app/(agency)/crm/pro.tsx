@@ -13,8 +13,11 @@ export const placeIcon = (c: string) => (c.startsWith("facebook") ? "facebook" :
 /** One name for each stage, everywhere Sam sees one. */
 const STAGE: Record<string, string> = { booked: "Wants a mockup", in_progress: "In design", sent: "Mockup sent", approved: "Said yes", paid: "Paid", live: "Live", lost: "Lost" };
 export const stageName = (s: string) => STAGE[s] ?? s;
-/** Where a website is, as one small dot: grey while it's ours to do, amber while we wait on them, green once they've said yes. */
-export const Ring = ({ stage }: { stage: string }) => <i className="pst" data-stage={stage} aria-hidden="true" />;
+/** How a status looks, without colour: white on grey for the ones to act on, an outline for the ones in motion, plain grey for the rest. */
+export type Tone = "hot" | "open" | "plain";
+export const Pill = ({ k, children }: { k: Tone; children: ReactNode }) => <span className={"pill is-" + k}>{children}</span>;
+const TONE: Record<string, Tone> = { booked: "plain", in_progress: "open", sent: "open", approved: "hot", paid: "hot", live: "open", lost: "plain" };
+export const Stage = ({ s, children }: { s: string; children?: ReactNode }) => <Pill k={TONE[s] ?? "plain"}>{children ?? stageName(s)}</Pill>;
 /** A homepage as its picture. When there's a film of it, the film plays while you point at the card, or on its own with `play`. */
 export function Film({ cover, video, alt = "", play = false, id }: { cover: string; video?: string | null; alt?: string; play?: boolean; id?: string | null }) {
   const box = useRef<HTMLSpanElement>(null), [on, setOn] = useState(false), [ready, setReady] = useState(false), src = localCover(video);
@@ -32,8 +35,8 @@ export function Film({ cover, video, alt = "", play = false, id }: { cover: stri
 }
 /** Two letters for a business: the first of its first two real words. */
 const letters = (name: string) => { const w = name.replace(/^(the|a)\s+/i, "").split(/[^\p{L}\p{N}]+/u).filter(Boolean); return [w[0]?.[0] ?? "?", w[1]?.[0] ?? ""].map(x => x.toUpperCase()); };
-/** A client's mockup as a small square, or their initials. Tiny squares show one letter. */
-export const Th = ({ name, cover, me }: { name: string; cover?: string | null; me?: boolean }) => <span className={"pth" + (me ? " is-me" : "")} aria-hidden="true" style={cover ? { backgroundImage: `url("${localCover(cover)}")` } as CSSProperties : undefined}>{cover ? null : letters(name).map((x, i) => x && <i key={i}>{x}</i>)}</span>;
+/** A client's mockup as a small square, or their initials. You are "S", in the same grey as everyone else. */
+export const Th = ({ name, cover, me }: { name: string; cover?: string | null; me?: boolean }) => <span className={"pth" + (me ? " is-me" : "")} aria-hidden="true" style={cover ? { backgroundImage: `url("${localCover(cover)}")` } as CSSProperties : undefined}>{cover ? null : me ? <i>{letters(name)[0]}</i> : letters(name).map((x, i) => x && <i key={i}>{x}</i>)}</span>;
 
 const still = () => typeof window === "undefined" || window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 export const EASE = "cubic-bezier(.22,1,.36,1)";

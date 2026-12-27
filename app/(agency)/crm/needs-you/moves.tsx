@@ -5,7 +5,7 @@ import Link from "next/link";
 import type { Shell } from "@/lib/shell-db";
 import { heat, lasted } from "@/lib/mockup-views";
 import { openInspector } from "../shell-data";
-import { I, PLACE_NAME, Th } from "../pro";
+import { I, Pill, PLACE_NAME, Th } from "../pro";
 
 export type MoveView = "opens" | "approvals" | "calls" | "funnel";
 export const isMove = (v: string | null): v is MoveView => v === "opens" || v === "approvals" || v === "calls" || v === "funnel";
@@ -31,9 +31,9 @@ export function MoveList({ d, view }: { d: Shell | null; view: MoveView }) {
   if (!d) return <div aria-busy="true" />;
   const none = (t: string, href: string, go: string) => <p className="pin pnone">{t} <Link href={href}>{go}</Link></p>;
   return <><h2 className="pgh">{TITLE[view]}<Link className="pbt r" href="/crm/needs-you">Back to today</Link></h2>
-    {view === "opens" && (d.hot.length ? d.hot.map(h => <button key={h.leadId} type="button" className="prow is-move" onClick={() => openInspector({ contact: h.contactId, lead: h.leadId, name: h.name, prep: true })}><Th name={h.name} cover={h.cover} /><b>{h.name}</b><span className="k">{heat(h)}</span><span className="t">{[h.dwell ? `${lasted(h.dwell)} on the page` : "", h.scroll ? `scrolled ${h.scroll}%` : "", h.phone].filter(Boolean).join(", ")}</span><time>{ago(h.last)}</time></button>) : none("Nobody has opened a review link in the last day.", "/crm/referrals/mockups", "See your mockups"))}
+    {view === "opens" && (d.hot.length ? d.hot.map(h => <button key={h.leadId} type="button" className="prow is-move" onClick={() => openInspector({ contact: h.contactId, lead: h.leadId, name: h.name, prep: true })}><Th name={h.name} cover={h.cover} /><b>{h.name}</b><Pill k="hot">{heat(h)}</Pill><span className="t">{[h.dwell ? `${lasted(h.dwell)} on the page` : "", h.scroll ? `scrolled ${h.scroll}%` : "", h.phone].filter(Boolean).join(", ")}</span><time>{ago(h.last)}</time></button>) : none("Nobody has opened a review link in the last day.", "/crm/referrals/mockups", "See your mockups"))}
     {view === "approvals" && (d.drafts.length ? d.drafts.map(m => <Link key={m.id} className="prow is-move" href={`/crm/messages?open=${encodeURIComponent(m.key)}`}><Th name={m.name} /><b>{m.name}</b><span className="k">{PLACE_NAME[m.channel] ?? "Message"}</span><span className="t">{m.body}</span><time>{ago(m.at)}</time></Link>) : none("Nothing is waiting for you.", "/crm/messages", "Open messages"))}
-    {view === "calls" && (d.callbacks.length ? d.callbacks.map(c => <button key={c.contactId} type="button" className="prow is-move" onClick={() => openInspector({ contact: c.contactId, name: c.name, prep: true })}><span className="pth is-ic"><I n="phone" /></span><b>{c.name}</b><span className="k">{c.days} {c.days === 1 ? "day" : "days"} late</span><span className="t">{c.phone || "No phone number"}</span><time>{new Date(c.due + "T12:00:00").toLocaleDateString("en-US", { month: "short", day: "numeric" })}</time></button>) : none("No callbacks are overdue.", "/crm/call", "Start calling"))}
+    {view === "calls" && (d.callbacks.length ? d.callbacks.map(c => <button key={c.contactId} type="button" className="prow is-move" onClick={() => openInspector({ contact: c.contactId, name: c.name, prep: true })}><span className="pth is-ic"><I n="phone" /></span><b>{c.name}</b><Pill k="open">{c.days} {c.days === 1 ? "day" : "days"} late</Pill><span className="t">{c.phone || "No phone number"}</span><time>{new Date(c.due + "T12:00:00").toLocaleDateString("en-US", { month: "short", day: "numeric" })}</time></button>) : none("No callbacks are overdue.", "/crm/call", "Start calling"))}
     {view === "funnel" && <Funnel d={d} />}
   </>;
 }

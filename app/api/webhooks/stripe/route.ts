@@ -6,6 +6,8 @@ import { sendAlert } from "@/lib/notify";
 import { savedCard } from "@/lib/stripe-pay";
 import { cancelFollowups } from "@/lib/quiet-followups-db";
 import { ensureSite } from "@/lib/client-site-db";
+import { daysLeftLine, GRACE_DAYS, monthFromEvent, monthLine, OWN_AFTER, type MonthEvent } from "@/lib/ownership";
+import { saveMonth } from "@/lib/ownership-db";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -25,6 +27,7 @@ export async function POST(request: Request) {
   const first = firstMonthFromEvent(event), renewal = first ? null : renewalFromEvent(event), pay = first ?? renewal ?? paymentFromEvent(event);
   if (!pay) return ok({ received: true, ignored: true });
 
+  const month = monthFromEvent(event);
   const sql = neon(process.env.DATABASE_URL);
   const [lead] = await sql`SELECT l.id, l.owner_id, l.name, l.company, l.stage,
       (SELECT coalesce(k.responses -> -1 -> 'option' ->> 'now', k.responses -> -1 -> 'option' ->> 'setup')::numeric FROM public.website_lead_links k
@@ -41,7 +44,7 @@ export async function POST(request: Request) {
     await sendAlert({ subject: `Stripe payment of ${usd(dollars)} for a lead that isn't in the CRM`, lines: [`A payment came in tagged with a lead the CRM can't find. Check Stripe (${pay.ref}).`] });
     return ok();
   }
-  try { return first ? await firstMonth(sql, first, lead) : renewal ? await renew(sql, renewal, lead) : pay.step === "launch" ? await launch(sql, pay, lead) : pay.step === "addon" ? await addon(sql, pay, lead) : await handle(sql, pay, lead); }
+  try { return first ? await firstMonth(sql, first, lead, month) : renewal ? await renew(sql, renewal, lead, month) : pay.step === "launch" ? await launch(sql, pay, lead) : pay.step === "addon" ? await addon(sql, pay, lead) : await handle(sql, pay, lead); }
   catch (e) {
     // Leave the event open so Stripe's retry gets another go, and tell Sam.
     const why = e instanceof Error ? e.message.slice(0, 200) : "unknown";
@@ -109,7 +112,7 @@ async function saved(sql: Sql, c: CardSaved) {
   }
 }
 /** The first monthly cleared, so now they're paid. */
-async function firstMonth(sql: Sql, pay: Payment, lead: Record<string, unknown>) {
+async function firstMonth(sql: Sql, pay: Payment, lead: Record<string, unknown>, month: MonthEvent | null) {
   const dollars = pay.cents / 100, owner = String(lead.owner_id), name = String(lead.company || lead.name || "A client");
   const [k] = await sql`SELECT id, payload ? 'launchPaid' AS done, responses -> -1 -> 'option' AS option FROM public.website_lead_links WHERE lead_id = ${pay.leadId}::uuid AND owner_id = ${owner} AND kind = 'close' AND status = 'chosen' ORDER BY responded_at DESC, created_at DESC LIMIT 1`;
   if (!firstMonthMatches(pay, { stage: String(lead.stage), option: (k?.option ?? null) as { setup?: number; monthly?: number } | null, done: k?.done === true })) {
@@ -117,6 +120,8 @@ async function firstMonth(sql: Sql, pay: Payment, lead: Record<string, unknown>)
     await sendAlert({ subject: `Check this: ${usd(dollars)} from ${name}`, lines: [`${name} paid ${usd(dollars)} for their first month (${pay.ref}), but it didn't match what they agreed to. Nothing was changed.`], link: LINK(pay.leadId) });
     return ok();
   }
+  // Month 1 of 12. Saved before the money, because saving it twice is harmless and recording a payment twice isn't.
+  if (month) await saveMonth(sql, owner, month);
   const at = new Date().toISOString(), mark = await sql`UPDATE public.website_lead_links SET payload = payload || ${JSON.stringify({ launchPaid: at })}::jsonb, updated_at = now() WHERE id = ${String(k!.id)}::uuid AND NOT (payload ? 'launchPaid') RETURNING id`;
   if (!mark.length) return ok({ received: true, duplicate: true });
   await sql`UPDATE public.website_leads SET paid_at = coalesce(paid_at, ${at}::timestamptz), stage_changed_at = CASE WHEN stage = 'live' THEN stage_changed_at ELSE now() END, stage = CASE WHEN stage = 'live' THEN stage ELSE 'paid' END, updated_at = now() WHERE id = ${pay.leadId}::uuid AND owner_id = ${owner}`;
@@ -173,14 +178,18 @@ async function addon(sql: Sql, pay: Payment, lead: Record<string, unknown>) {
 }
 
 /** Every later month, by itself. A failed card changes nothing here: Stripe tries it again and Sam is told. */
-async function renew(sql: Sql, pay: Payment & { ok: boolean }, lead: Record<string, unknown>) {
+async function renew(sql: Sql, pay: Payment & { ok: boolean }, lead: Record<string, unknown>, month: MonthEvent | null) {
   const dollars = pay.cents / 100, owner = String(lead.owner_id), name = String(lead.company || lead.name || "A client"), link = { label: "Open the lead", path: `/crm/referrals/mockups?lead=${pay.leadId}` };
+  // Saved before the money, because saving it twice is harmless and recording a payment twice isn't.
+  const own = month && pay.currency === "usd" ? await saveMonth(sql, owner, month) : null;
   if (!pay.ok || pay.currency !== "usd") {
     await sql`UPDATE public.stripe_events SET outcome = 'card_failed' WHERE id = ${pay.eventId}`;
-    await sendAlert({ subject: `${name}'s card didn't go through`, lines: [`Their ${usd(dollars)} monthly payment failed. Stripe tries again by itself. A quick text from you usually fixes it.`], link });
+    await sendAlert({ subject: `${name}'s card didn't go through`, lines: [`Their ${usd(dollars)} monthly payment failed. Stripe tries again by itself. A quick text from you usually fixes it.`, ...(own?.grace ? [`${daysLeftLine(own.grace.daysLeft)} to fix it before their ${OWN_AFTER} months start over. They're on ${monthLine(own).toLowerCase()}.`] : [])], link });
     return ok();
   }
   await recordPayment(sql, owner, pay.leadId, { kind: "monthly", amount: dollars, discount: 0, clearedAt: new Date().toISOString(), note: `Monthly, paid on Stripe (${pay.ref}).` });
   await sql`UPDATE public.stripe_events SET outcome = 'monthly_paid' WHERE id = ${pay.eventId}`;
+  if (own?.justOwned) await sendAlert({ subject: `${name} owns their website now`, lines: [`That was their ${OWN_AFTER}th on-time payment in a row, so the website is theirs under the agreement they signed.`, "Tell them, and send them the site files. Their monthly keeps running until they cancel it."], link });
+  else if (own && !own.owned && own.months === 0) await sendAlert({ subject: `${name} paid late, so their ${OWN_AFTER} months start over`, lines: [`The payment cleared more than ${GRACE_DAYS} days after it was due. Their next on-time payment is month 1.`], link });
   return ok();
 }

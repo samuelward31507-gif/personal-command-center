@@ -8,11 +8,14 @@ import { CLOSE, fillLine, SCRIPTS, type Track } from "@/lib/call-playbook";
 import { contactFirstName } from "@/lib/call-drafts";
 import { lasted } from "@/lib/mockup-views";
 import { openerFor } from "@/lib/openers";
-import { I, PLACE_NAME, Ring, stageName } from "./pro";
+import { I, PLACE_NAME, Stage, stageName } from "./pro";
+import { Owning } from "./owning";
 import type { Who } from "./shell-data";
 
 const when = (iso: string) => new Date(iso).toLocaleString("en-US", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
 const ago = (iso: string) => { const m = Math.max(0, Math.round((Date.now() - Date.parse(iso)) / 60000)); return m < 1 ? "just now" : m < 60 ? `${m} min ago` : m < 1440 ? `${Math.round(m / 60)} hr ago` : `${Math.round(m / 1440)} ${Math.round(m / 1440) === 1 ? "day" : "days"} ago`; };
+/** 253 seconds as "4m 13s". */
+const brief = (n: number) => (n < 60 ? `${n}s` : `${Math.floor(n / 60)}m ${n % 60}s`);
 const kept = new Map<string, Inspect>();
 
 export default function Inspector() {
@@ -37,12 +40,13 @@ export default function Inspector() {
     <div className="phd"><b>{who.prep ? "Call prep" : "Details"}</b><button type="button" className="pib r" aria-label="Close" onClick={close}><I n="x" /></button></div>
     <div className="insp-b" aria-busy={!d && !err}>
       <h2>{name}</h2>
-      {l && <p className="insp-s"><Ring stage={l.stage} />{l.card && l.stage === "approved" ? "Signed, $0 upfront" : stageName(l.stage)}{l.sentOn && <span>sent {ago(l.sentOn)}</span>}</p>}
+      {l && <p className="insp-s"><Stage s={l.stage}>{l.card && l.stage === "approved" ? "Signed, $0 upfront" : stageName(l.stage)}</Stage>{l.sentOn && <span>sent {ago(l.sentOn)}</span>}</p>}
       {err && <p className="cs-err" role="alert">{err} <button type="button" onClick={() => void load()}>Try again</button></p>}
       {d && <>
         {d.stopped && <p className="insp-stop"><I n="warn" />They asked not to be contacted.</p>}
         <div className="insp-a">{tel && !d.stopped && <a className="pbt is-p" href={"tel:" + tel}><I n="phone" />{c!.phone}</a>}{c?.id && <Link className="pbt" href={`/crm/messages?open=${c.id}`}><I n="chat" />Message</Link>}{c?.id && l && <Link className="pbt" href={`/crm/client/${c.id}`}><I n="doc" />Open page</Link>}{l?.link && <a className="pbt" href={l.link} target="_blank" rel="noreferrer"><I n="link" />Mockup</a>}</div>
         <dl className="insp-f">{([["Person", person], ["Where", c?.location], ["Email", c?.email], ["Site now", c?.website.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, "")]] as const).filter(([, v]) => v).map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
+        {l?.own && <Owning o={l.own} />}
         {l && <Activity d={d} />}
         {who.prep && <Flaws d={d} />}
         <Talk d={d} />
@@ -56,8 +60,8 @@ function Activity({ d }: { d: Inspect }) {
   const v = d.visits, total = v.reduce((a, x) => a + x.dwell, 0), devices = new Set(v.map(x => x.device)).size;
   return <section><h3>Mockup Activity</h3>
     {v.length === 0 ? <p className="insp-n">{d.lead!.stage === "sent" ? "No opens yet on their review link." : "No opens recorded."}</p> : <>
-      <div className="insp-g"><div><b>{v.length}</b><span>{v.length === 1 ? "open" : "opens"}</span></div><div><b>{total ? lasted(total) : "0 sec"}</b><span>on the page</span></div><div><b>{devices}</b><span>{devices === 1 ? "device" : "devices"}</span></div></div>
-      <ol className="insp-t">{v.map(x => <li key={x.id} className={x.chose ? "is-hot" : ""}><p>{x.chose ? "Opened the price page" : x.dwell >= 90 || x.scroll >= 75 ? "Spent time on it" : "Opened it"}<time dateTime={x.at}>{when(x.at)}</time></p><span>{[x.dwell ? lasted(x.dwell) : "Under 10 sec", x.scroll ? `scrolled ${x.scroll}%` : "", `${x.phone ? "phone" : "computer"}${devices > 1 ? `, device ${x.device}` : ""}`].filter(Boolean).join(", ")}</span></li>)}</ol></>}
+      <div className="insp-g"><div><b>{v.length}</b><span>{v.length === 1 ? "open" : "opens"}</span></div><div><b>{brief(total)}</b><span>on page</span></div><div><b>{devices}</b><span>{devices === 1 ? "device" : "devices"}</span></div></div>
+      <ol className="insp-t">{v.map(x => <li key={x.id}><p>{x.chose ? "Opened the price page" : x.dwell >= 90 || x.scroll >= 75 ? "Spent time on it" : "Opened it"}<time dateTime={x.at}>{when(x.at)}</time></p><span>{[x.dwell ? lasted(x.dwell) : "Under 10 sec", x.scroll ? `scrolled ${x.scroll}%` : "", `${x.phone ? "phone" : "computer"}${devices > 1 ? `, device ${x.device}` : ""}`].filter(Boolean).join(", ")}</span></li>)}</ol></>}
   </section>;
 }
 function Flaws({ d }: { d: Inspect }) {
