@@ -108,7 +108,7 @@ module.exports = {
     if (c.name === 'job-updates' && !FLAG[c.name]) { // the drifting dots stay for the script; the words move out in front of them
       const msgs = [...m.matchAll(/<div class="xju-st \w"><i><\/i><p>([^<]*)<\/p><div class="xju-n">([\s\S]*?)<\/div>/g)].slice(0, 5);
       const i = m.indexOf('<section'), j = m.indexOf('</section>') + 10, h = m.slice(i, j), h1 = h.match(/<h1[\s\S]*?<\/h1>/)[0], sub = h.match(/<p class="xj-sub">([\s\S]*?)<\/p>/)[1], cta = CTA(h);
-      const hero = `<section class="ak-hc xj-n"><div class="w ak-hci"><div class="ak-hct"><a class="hm-p" href="/everything">Job updates<i></i></a>${h1}<p>${sub}</p>${cta}</div></div>${stage(`<div class="tln" aria-hidden="true">${msgs.map(x => `<div><i></i><em>${x[1]}</em><p>${x[2]}</p></div>`).join('')}</div><p class="lg-n">Example business, sample data</p>`)}</section>`;
+      const hero = `<section class="ak-hc xj-n"><div class="w ak-hci"><div class="ak-hct"><a class="hm-p" href="/everything">Job updates<i></i></a>${h1}<p>${sub}</p>${cta}</div></div>${stage(`<div class="tln" aria-hidden="true">${msgs.map(x => `<div><i></i><em>${x[1]}</em><p>${x[2]}</p></div>`).join('')}</div><p class="lg-n">Sample client</p>`)}</section>`;
       const ghost = h.replace(h1, '').replace(/<p class="xj-sub">[\s\S]*?<\/p>/, '').replace(cta, '').replace('<section', '<div aria-hidden="true"').replace('xj-hero', 'xj-hero xj-gone').replace('</section>', '</div>');
       m = m.slice(0, i).replace('<div class="xj">', hero + '<div class="xj">') + ghost + m.slice(j);
     }
@@ -169,10 +169,10 @@ module.exports = {
     m = m.replace(/window\.cinderChatOpen(&&|&amp;&amp;)(window\.)?cinderChatOpen\(\)/g, 'window.cinderAsk$1cinderAsk()').replace('>Open the chat<', '>Ask Cinder<');
     if (c.name === 'whats-new') m = m.replace('<section class="ld s-cl"', () => FOLLOW + '<section class="ld s-cl"');
     // the film slots outside the homepage
-    if (c.name === 'follow-up') m = m.replace('<div class="ak-hsv"', '<div class="ak-hsv" data-video-slot="quote-followup" data-video-label="A quote being followed up. Example business, sample data."');
+    if (c.name === 'follow-up') m = m.replace('<div class="ak-hsv"', '<div class="ak-hsv" data-video-slot="quote-followup" data-video-label="A quote being followed up. A sample client system."');
     if (c.name === 'sites-index') m = m.replace('<div class="vh-w" data-rot', '<div class="vh-w" data-video-slot="sites-reel" data-video-label="Three recent website concepts" data-reel=".rot-t button" data-rot');
     if (FLAG[c.name] && !c.sites) m = m.replace('<section class="fx0"></section>', () => FLAG[c.name].hero).replace('<!--two-->', () => FLAG[c.name].two).replace('<!--three-->', () => FLAG[c.name].three).replace('<!--four-->', () => FLAG[c.name].four || '').replace('<!--five-->', () => FLAG[c.name].five || '');
-    if (c.name === 'reviews') m = m.replace(/(<section class="xv-t"[\s\S]*?<div class="xv-tv")/, '$1 data-video-slot="reviews-record" data-video-label="One customer, from asked to reviewed. Example business, sample data." data-reel=".xv-jr>.ak-card"');
+    if (c.name === 'reviews') m = m.replace(/(<section class="xv-t"[\s\S]*?<div class="xv-tv")/, '$1 data-video-slot="reviews-record" data-video-label="One customer, from asked to reviewed. A sample client system." data-reel=".xv-jr>.ak-card"');
     return c.sites ? m : require('./company.js')(c.name, m);
   },
   script: s => s.replace("b.forEach((e,k)=>e.addEventListener('click',()=>{held=true;run();go(k)}));", "b.forEach((e,k)=>e.addEventListener('click',()=>{held=true;run();go(k)}));\n['pointerdown','keydown'].forEach(v=>addEventListener(v,()=>{if(!held){held=true;run()}},{capture:true,passive:true}));addEventListener('cinder:offer',()=>{if(!held){held=true;run()}});").replace(/\/book\.js\?v=\w+/, '/book.js?v=o2'),

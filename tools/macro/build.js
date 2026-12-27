@@ -10,10 +10,10 @@ function newHead(n) { // the four parts are new pages: they borrow /everything's
 }
 function write(n, main, toc) {
   const url = n === 'index' ? '/' : '/' + n.replace(/\/index$/, ''), co = /v-(sheetp|quarter|eight|sum|log|both|quiet|plan|papers|clock|hours|ship|jobs|who|biz|pad|life|tick)\b/.test(main);
-  const css = ['black.css?v=34', 'visuals.css?v=38', ...(co ? ['company.css?v=38'] : []), 'craft.css?v=9', 'stone.css?v=2'].map(f => `<link rel="stylesheet" href="/assets/${f}">`).join('');
+  const css = ['black.css?v=34', 'visuals.css?v=38', ...(co ? ['company.css?v=38'] : []), 'craft.css?v=9', 'stone.css?v=3', 'cc.css?v=1'].map(f => `<link rel="stylesheet" href="/assets/${f}">`).join('');
   const font = n === 'index' ? 'Newsreader-latin.woff2' : 'Geist-latin.woff2';
   const head = (HEAD[n] || newHead(n)).replace('</head>', `<meta name="theme-color" content="#000000"><link rel="preload" href="/assets/fonts/InterVariable-latin.woff2?v=3" as="font" type="font/woff2" crossorigin><link rel="preload" href="/assets/fonts/${font}" as="font" type="font/woff2" crossorigin>${css}</head>`);
-  fs.writeFileSync(`${SITE}/${n}.html`, `${head}<body>${S.shell(url === '/' ? '' : url, toc)}${main}${S.foot}${n === 'book' || n === 'sites/index' ? js('light', 'hz0312a') + '<script src="/book.js?v=o2" defer></script>' : ''}${js('black', 38)}${js('cinder-ask', 3)}${/data-video-slot/.test(main) ? js('media-stage', 9) : ''}${js('stone', 1)}${n === 'whats-new' ? js('updates', 1) : ''}<script src="/t.js" defer></script>${js('cinder-offer', 19)}</body></html>\n`);
+  fs.writeFileSync(`${SITE}/${n}.html`, `${head}<body>${S.shell(url === '/' ? '' : url, toc)}${main}${S.foot}${n === 'book' || n === 'sites/index' ? js('light', 'hz0312a') + '<script src="/book.js?v=o2" defer></script>' : ''}${js('black', 38)}${js('cinder-ask', 3)}${/data-video-slot/.test(main) ? js('media-stage', 9) : ''}${js('stone', 2)}${n === 'whats-new' ? js('updates', 1) : ''}<script src="/t.js" defer></script>${js('cinder-offer', 19)}</body></html>\n`);
 }
 function run() {
   write('index', HOME.main, null); for (const [n, p] of Object.entries(O)) write(n, n === 'whats-new' ? p.main.replace('<!--follow-->', HEAD._follow) : p.main, p.toc);

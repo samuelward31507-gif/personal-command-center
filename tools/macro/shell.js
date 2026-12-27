@@ -5,16 +5,16 @@ const I = { home: '<path d="M2.2 7.2 8 2.4l5.8 4.8M3.7 6.2v7.2h8.6V6.2"/>', day:
   tag: '<path d="M2.4 8.3V3.4a1 1 0 0 1 1-1h4.9l5.4 5.4-5.9 5.9z"/><path d="M5.4 5.4h.01"/>', call: '<path d="M5.2 2.3 6.7 5.3 5.3 6.6a7.8 7.8 0 0 0 4.1 4.1l1.3-1.4 3 1.5-.5 2.2c-.1.5-.5.8-1 .7A11.2 11.2 0 0 1 2.3 3.8c-.1-.5.2-.9.7-1z"/>', app: '<rect x="4.2" y="1.8" width="7.6" height="12.4" rx="2"/><path d="M7.2 11.9h1.6"/>',
   look: '<circle cx="7.1" cy="7.1" r="4.7"/><path d="m10.6 10.6 3.2 3.2"/>', ask: '<circle cx="8" cy="8" r="6"/><path d="M6.4 6.4a1.7 1.7 0 1 1 2.5 1.5c-.6.3-.9.6-.9 1.2M8 11.3h.01"/>', book: '<path d="M8 4.2C6.6 3.1 4.6 2.8 2 2.9v9.4c2.6-.1 4.6.2 6 1.3 1.4-1.1 3.4-1.4 6-1.3V2.9c-2.6-.1-4.6.2-6 1.3zM8 4.2v9.4"/>',
   who: '<circle cx="6" cy="5.3" r="2.6"/><path d="M1.5 13.4a4.5 4.5 0 0 1 9 0M10.6 2.9a2.6 2.6 0 0 1 0 4.8M12.3 9.7a4.5 4.5 0 0 1 2.2 3.7"/>', now: '<path d="M8 1.9v3M8 11.1v3M1.9 8h3M11.1 8h3M3.7 3.7l2 2M10.3 10.3l2 2M3.7 12.3l2-2M10.3 5.7l2-2"/>', mail: '<rect x="1.8" y="3.2" width="12.4" height="9.6" rx="2"/><path d="m2.4 4.6 5.6 4 5.6-4"/>', lock: '<path d="M8 1.8 13.2 4v3.9c0 3-2.1 5.2-5.2 6.3-3.1-1.1-5.2-3.3-5.2-6.3V4z"/>',
-  door: '<path d="M9.5 2.4h2.6a1.5 1.5 0 0 1 1.5 1.5v8.2a1.5 1.5 0 0 1-1.5 1.5H9.5M2.4 8h7.2M7 5.2 9.8 8 7 10.8"/>', ig: '<rect x="2.2" y="2.2" width="11.6" height="11.6" rx="3.4"/><circle cx="8" cy="8" r="2.7"/><path d="M11.2 4.8h.01"/>' };
+  door: '<path d="M9.5 2.4h2.6a1.5 1.5 0 0 1 1.5 1.5v8.2a1.5 1.5 0 0 1-1.5 1.5H9.5M2.4 8h7.2M7 5.2 9.8 8 7 10.8"/>', x: '<path d="M3 2.8h2.7l7.3 10.4h-2.7zM12.6 2.8 8.9 7.1M7.1 9l-3.7 4.2"/>', ig: '<rect x="2.2" y="2.2" width="11.6" height="11.6" rx="3.4"/><circle cx="8" cy="8" r="2.7"/><path d="M11.2 4.8h.01"/>' };
 const MENU = [[null, [['/', 'Home', 'home'], ['/day', 'One day with it', 'day']]],
   ['What we build', [['/online-presence', 'Social &amp; online presence', 'pin'], ['/marketing', 'Marketing &amp; lead capture', 'inn'], ['/sales', 'Sales &amp; follow-up', 'chat'], ['/operations', 'Operations &amp; custom', 'stack'], ['/sites', 'Custom websites', 'site']]],
-  ['How it works', [['/pricing', 'How pricing works', 'tag'], ['/free-audit', 'The free consultation', 'call'], ['/software', 'The app', 'app'], ['/audit', 'Check your site', 'look'], ['/questions', 'Questions', 'ask']]],
+  ['How it works', [['/pricing', 'How pricing works', 'tag'], ['/free-audit', 'The free consultation', 'call'], ['/software', 'Your command center', 'app'], ['/audit', 'Check your site', 'look'], ['/questions', 'Questions', 'ask']]],
   ['Company', [['/story', 'Our story', 'book'], ['/who-its-for', 'Who it&rsquo;s for', 'who'], ['/whats-new', 'Updates', 'now'], ['/contact', 'Contact', 'mail'], ['/data', 'Your data', 'lock']]]];
 const PARENT = {}; require('../black-pages/pillars.js').P.forEach((p, i) => p.items.forEach(x => { PARENT[x[0]] = ['/online-presence', '/marketing', '/sales', '/operations'][i]; })); PARENT['/everything'] = '';
 const mk = '<img class="mk" src="/assets/cinder-logo.svg?v=2" alt="" width="20" height="20"><span>Cinder Revenue</span>';
-/* links with a real address only. X and LinkedIn join this list when Sam sends the addresses. */
-const LINKS = [['https://www.instagram.com/sam.cinderrevenue/', 'Instagram', 'ig'], [MAIL, 'Email', 'mail']];
-const quick = `<a href="${CAL}" data-cta>Free 15-minute call</a><a href="/app">Client sign in</a><a href="${MAIL}">Email Sam</a>`;
+/* links with a real address only. LinkedIn joins this list when Sam sends the address. */
+const LINKS = [['https://www.instagram.com/sam.cinderrevenue/', 'Instagram', 'ig'], ['https://x.com/Therenpaid', 'X', 'x'], [MAIL, 'Email', 'mail']];
+const quick = `<a href="${CAL}" data-cta>Free 15-minute consultation</a><a href="/app">Client sign in</a><a href="${MAIL}">Email Sam</a>`;
 function shell(url, toc) {
   const at = url === '' ? '/' : url, own = MENU.some(g => g[1].some(x => x[0] === at)), up = own ? '' : PARENT[at] || (at.startsWith('/sites/') ? '/sites' : '');
   const a = x => `<li><a${x[0] === at ? ' aria-current="page"' : x[0] === up ? ' aria-current="true"' : ''} href="${x[0]}">${s(I[x[2]])}${x[1]}</a></li>`;
@@ -24,5 +24,5 @@ function shell(url, toc) {
     + `<aside class="bks" id="bks"><div class="bks-h"><a href="/" class="bks-l" aria-label="Cinder Revenue Company, home">${mk}</a></div><button type="button" class="ask" data-chat aria-haspopup="dialog">${s(I.look)}<span>Ask Cinder</span><kbd>⌘K</kbd></button><nav aria-label="Main">${nav}<div class="sm">${quick}</div></nav></aside>`
     + `<aside class="rl" aria-label="Book, and where you are"><a class="btn b1" href="${CAL}" data-cta>Book consultation ${s('<path d="M3 8h10M9 4l4 4-4 4"/>')}</a><a class="btn b2" href="/sites">Custom websites</a>${mid}</aside>`;
 }
-const foot = `<footer class="fo"><div class="fo-in"><p>&copy; 2026 Cinder Revenue Company, Colorado</p><p>Pictures show an example business with sample data.</p><nav aria-label="Footer"><a href="/everything">Everything we build</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a></nav></div></footer>`;
+const foot = `<footer class="fo"><div class="fo-in"><p>&copy; 2026 Cinder Revenue Company, Colorado</p><p>Sample client system</p><nav aria-label="Footer"><a href="/everything">Everything we build</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a></nav></div></footer>`;
 module.exports = { shell, foot, CAL, MENU, s, I };

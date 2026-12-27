@@ -1,11 +1,18 @@
-"""Draws the wallpaper behind every window: curved sheets of plaster lying over each other, lit from the upper left. Pure geometry, no photograph and no image model.
-   python3 tools/wallpaper.py            writes site/backdrops/stone-1..3.webp and the phone cuts"""
+"""Draws the wallpaper behind every window: curved sheets lying over each other, lit from the upper left. Pure geometry, no photograph and no image model.
+   python3 tools/wallpaper.py            writes site/backdrops/wave-<page>-1..3.webp and the phone cuts, one locked set of colors per page"""
 import sys, numpy as np, cv2
 from pathlib import Path
 OUT = Path(sys.argv[1]) if len(sys.argv) > 1 else Path(__file__).resolve().parent.parent / 'site/backdrops'
 hx = lambda s: np.array([int(s[i:i + 2], 16) for i in (1, 3, 5)], np.float32)
-# each sheet: how light it is at its lip, how dark where the next one covers it. Warm stone and silver mist, turn about
-TONES = [('#f6f4f0', '#e2dfd9'), ('#f0ede8', '#cbc7bf'), ('#e6e5e1', '#b9b8b4'), ('#dbd8d2', '#a5a19a'), ('#cbcac6', '#8c8c89'), ('#bcb7ae', '#787269')]
+# each sheet: how light it is at its lip, how dark where the next one covers it. Six sheets, one family of colors per page
+PAGES = {
+ 'home':       [('#e9ddcf', '#cdb8a0'), ('#d9bfa1', '#a98360'), ('#cfc4b6', '#93836f'), ('#b98d63', '#7c5638'), ('#a4917d', '#665443'), ('#8a6040', '#4b301e')],   # warm stone, amber
+ 'online':     [('#d3ddd5', '#adbfb2'), ('#a3b8a9', '#6d8675'), ('#aebcc0', '#72848a'), ('#7b9684', '#4a6354'), ('#7d9096', '#4a5c62'), ('#526f5e', '#2a3d32')],   # sage, mineral slate
+ 'marketing':  [('#eed8cb', '#d6b09b'), ('#dba68b', '#ab6b4e'), ('#dcbfae', '#a5806c'), ('#bf7452', '#82432a'), ('#b58d79', '#765141'), ('#8f4c32', '#4d2417')],   # terracotta, warm clay
+ 'sales':      [('#d6dee9', '#adbbcf'), ('#a2b4ce', '#667da0'), ('#bcc5cf', '#7e8a98'), ('#6e89b3', '#3f5880'), ('#8693a3', '#525f70'), ('#476089', '#223352')],   # cobalt slate, cool steel
+ 'operations': [('#ddd4da', '#b9a9b4'), ('#b8a1b1', '#7f6677'), ('#c0b8b5', '#837a77'), ('#8d7085', '#574253'), ('#8d8481', '#565050'), ('#67495f', '#33232f')],   # smoked plum, warm graphite
+ 'sites':      [('#f1e9dd', '#dccfbd'), ('#e2d2bd', '#bfa78c'), ('#ddd6cc', '#ada295'), ('#cbb397', '#97795c'), ('#b8aea1', '#7e7367'), ('#a98d70', '#64503d')] }   # champagne, warm neutral
+TONES = []
 SETS = {  # direction the sheets step in (degrees), bend, second bend, their phases, where each sheet starts (0 = light corner, 1 = dark corner)
  1: (62, .150, .040, .55, 1.9, [.19, .40, .60, .80]), 2: (122, .140, .045, 2.5, .6, [.21, .44, .63, .83]), 3: (80, .165, .035, 3.9, 3.0, [.30, .47, .66, .84]) }
 def draw(n, w, h, tall=False):
@@ -25,5 +32,6 @@ def draw(n, w, h, tall=False):
     img = cv2.resize(np.clip(img, 0, 255), (w, h), interpolation=cv2.INTER_AREA); g = np.random.default_rng(n).normal(0, 1, (h, w)).astype(np.float32); g = (g * .6 + cv2.GaussianBlur(g, (0, 0), .8) * 1.2)[..., None]
     return np.clip(img + g * 1.6, 0, 255).astype(np.uint8)[..., ::-1]
 if __name__ == '__main__':
-    for n in SETS:
-        cv2.imwrite(str(OUT / f'stone-{n}.webp'), draw(n, 1900, 1290), [cv2.IMWRITE_WEBP_QUALITY, 84]); cv2.imwrite(str(OUT / f'stone-{n}-phone.webp'), draw(n, 760, 1240, True), [cv2.IMWRITE_WEBP_QUALITY, 82])
+    for name, TONES in PAGES.items():
+        for n in SETS:
+            cv2.imwrite(str(OUT / f'wave-{name}-{n}.webp'), draw(n, 1900, 1290), [cv2.IMWRITE_WEBP_QUALITY, 84]); cv2.imwrite(str(OUT / f'wave-{name}-{n}-phone.webp'), draw(n, 760, 1240, True), [cv2.IMWRITE_WEBP_QUALITY, 82])

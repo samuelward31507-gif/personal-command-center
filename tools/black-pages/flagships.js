@@ -1,7 +1,7 @@
 // The build pages that have their own design: a hero, a second and a third section made for that page alone, then the parts of the
 // old page that still say something new. Shared pieces: graph() for flow drawings, win() for a product window. Looks: site/assets/build.css.
 // Motion: site/assets/build.js. A box with data-run steps through its states; data-on says in which states a piece shows.
-const SAMPLE = 'Example business, sample data';
+const SAMPLE = 'Sample client';
 const ic = { arrow: '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg>', tick: '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="m3.2 8.4 3 3 6.6-6.8"/></svg>', x: '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4 4 8 8m0-8-8 8"/></svg>' };
 const top = (g, n, h, p, c = '') => `<div class="fx-t${c}"><p class="eb"><em>${g}</em><b>${n}</b></p><h1>${h}</h1><p>${p}</p><div class="cta"><a class="btn b1" href="/book" data-cta>Book your free consultation</a><a class="btn b2" href="/free-audit">How the consultation works</a></div></div>`;
 const win = (t, body, c = '') => `<div class="fw${c}"><div class="fb"><i></i><i></i><i></i><b>${t}</b><em>${SAMPLE}</em></div>${body}</div>`;
