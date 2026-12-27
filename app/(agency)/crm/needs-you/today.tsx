@@ -5,7 +5,10 @@ import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { buildStack, type Job, type StackLead, type StackMeeting, type StackThread } from "@/lib/today-stack";
 import { Thread, type Detail } from "../messages/thread";
+import { useSearchParams } from "next/navigation";
 import { pull, useKept } from "../kept";
+import { useShell } from "../shell-data";
+import { isMove, MoveList, Moves } from "./moves";
 import { toast } from "../toast";
 import { Film, I, Ring, Split, stageName, Th, useRows } from "../pro";
 
@@ -35,6 +38,7 @@ export function Today({ onReport }: { onReport: () => void }) {
   useEffect(() => { void load(); const t = setInterval(() => { if (document.visibilityState === "visible" && !(document.activeElement instanceof HTMLTextAreaElement)) void load(); }, 60_000); return () => clearInterval(t); }, [load]);
   // On a wide screen the first person is already open, so there's never an empty half.
   useEffect(() => { if (d && open === null && innerWidth > 1100 && d.jobs[0]) setOpen(d.jobs[0].key); }, [d]); // eslint-disable-line react-hooks/exhaustive-deps
+  const shell = useShell(), q = useSearchParams().get("view"), view = isMove(q) ? q : null;
   const people = d?.jobs.filter(j => !d.leads[j.key] || d.leads[j.key].asks) ?? [], homes = d?.jobs.filter(j => d.leads[j.key] && !d.leads[j.key].asks) ?? [];
   const ref = useRows(!!d, "", true), job = d?.jobs.find(j => j.key === open) ?? null, meet = d?.meetings.find(m => "m" + m.id === open) ?? null;
   const close = useCallback(() => setOpen(""), []);
@@ -43,11 +47,13 @@ export function Today({ onReport }: { onReport: () => void }) {
     if (say) toast(say); setOpen(next && innerWidth > 767 ? next.key : ""); window.dispatchEvent(new Event("cinder:needs")); await load();
   };
 
-  return <Split onClose={close} label="Details" panel={job && d ? <JobPanel key={job.key} job={job} d={d} onClose={close} onDone={done} /> : meet ? <Meeting m={meet} onClose={close} /> : null}>
+  return <Split onClose={close} label="Details" panel={view ? null : job && d ? <JobPanel key={job.key} job={job} d={d} onClose={close} onDone={done} /> : meet ? <Meeting m={meet} onClose={close} /> : null}>
     <div className="phd"><h1>Today</h1><span>{new Date().toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" })}</span><button type="button" className="pbt r" onClick={onReport}>Day report</button>{(d?.jobs.length ?? 0) > 0 && <Link className="pbt is-p" href="/crm/run">Go through them</Link>}</div>
     <div className="pbody" ref={ref} aria-busy={!d}>
-      {failed && <p className="cs-err pin">Couldn&apos;t load today. <button type="button" onClick={() => void load()}>Try again</button></p>}
-      {d && <>
+      <Moves d={shell} view={view} />
+      {view && <MoveList d={shell} view={view} />}
+      {!view && failed && <p className="cs-err pin">Couldn&apos;t load today. <button type="button" onClick={() => void load()}>Try again</button></p>}
+      {!view && d && <>
         <h2 className="pgh">Needs you<span>{d.jobs.length || ""}</span></h2>
         {d.jobs.length === 0 && <p className="pin pnone">Nobody&apos;s waiting on you. <Link href="/crm/call">Start calling</Link></p>}
         {people.map(j => <button key={j.key} type="button" data-row className="prow is-feed" aria-current={open === j.key} onClick={() => setOpen(j.key)}>

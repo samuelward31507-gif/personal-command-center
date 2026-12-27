@@ -23,6 +23,7 @@ import SpeedLoom from "./speed-loom";
 /** Outcomes that roll straight into the next dial when auto-dial is on. */
 const AUTO_NEXT: string[] = ["no_answer", "voicemail", "gatekeeper", "wrong_number", "not_interested", "not_a_fit"];
 import { keep, peek, pull, useKept } from "../kept";
+import { openInspector } from "../shell-data";
 import { gsap, nameTint, rise, useEnter, enter } from "../motion";
 
 type Contact = { id: string; name: string; company: string; phone: string; email?: string; website?: string; location?: string; notes?: string; status?: string; lastContact?: string; lastTouchAt?: string; lastTouchOutcome?: string; lastNote?: string; attempts?: number; niche?: string };
@@ -165,6 +166,7 @@ export default function CallModePage() {
       return /[a-z]/.test(t) && `${c.company ?? ""} ${c.name ?? ""}`.toLowerCase().includes(t);
     }).slice(0, 8);
   }, [search, contacts]);
+  const prep = (c: { id: string; company?: string; name?: string } | null | undefined) => { if (c) openInspector({ contact: c.id, name: c.company || c.name, prep: true }); };
   function pick(id: string) { setPicked(id); setSearch(""); setFlash(null); }
   // Opened from the Dashboard's follow-up list: /crm/call?contact=<id> jumps straight to that person.
   useEffect(() => { const id = new URLSearchParams(window.location.search).get("contact"); if (id) { setPicked(id); window.history.replaceState(null, "", "/crm/call"); } }, []);
@@ -396,7 +398,9 @@ export default function CallModePage() {
   const root = useRef<HTMLDivElement>(null);
   const [listOpen, setListOpen] = useState(false);
   const tint = nameTint(who || "Cinder");
-  useEffect(() => { setListOpen(false); }, [contact?.id]);
+  // Picking someone from the list keeps the list where it was, scroll and all. Moving on any other way closes it.
+  const keepList = useRef(false);
+  useEffect(() => { if (!keepList.current) setListOpen(false); keepList.current = false; }, [contact?.id]);
   useEnter(root, el => {
     if (loading) return;
     rise(el.querySelector(".ck-l h1"));
@@ -429,8 +433,8 @@ export default function CallModePage() {
     <div className="ck-find"><input type="search" inputMode="search" autoFocus value={search} onChange={e => setSearch(e.target.value)} placeholder="Find a name, company or number" aria-label="Find a contact by name, company or phone number" />
       <div role="group" aria-label="Who to call">{([["all", "Everyone", "Warm leads first, then new prospects"], ["warm", "Warm", "Callbacks, interested and send-info only"], ["new", "New", "Only people you have never called"]] as const).map(([k, l, t]) => <button key={k} type="button" aria-pressed={mode === k} title={t} onClick={() => chooseMode(k)}>{l}</button>)}<button type="button" onClick={() => void load()}>Refresh</button></div></div>
     <div className="ck-names">{search.trim().length >= 2
-      ? matches.length ? matches.map(c => <button type="button" key={c.id} onClick={() => { pick(c.id); setListOpen(false); }}><b className="dx">{c.company || c.name}</b><span>{[c.company ? c.name : "", c.phone].filter(Boolean).join(", ")}</span></button>) : <p>Nobody matches &quot;{search.trim()}&quot;.</p>
-      : <>{queue.map((q, i) => <button type="button" key={q.id} aria-current={i === index && !picked} onClick={() => { setPicked(null); setIndex(i); setListOpen(false); }}><b className="dx">{q.contact?.company || q.contact?.name}</b><span>{q.group === "prospects" ? "New" : q.status === "overdue" ? "Overdue follow-up" : "Follow-up"}{/Audit:/.test(q.why) ? ", researched" : ""}</span></button>)}
+      ? matches.length ? matches.map(c => <button type="button" key={c.id} onClick={() => { keepList.current = innerWidth > 767; pick(c.id); setListOpen(innerWidth > 767); prep(c); }}><b className="dx">{c.company || c.name}</b><span>{[c.company ? c.name : "", c.phone].filter(Boolean).join(", ")}</span></button>) : <p>Nobody matches &quot;{search.trim()}&quot;.</p>
+      : <>{queue.map((q, i) => <button type="button" key={q.id} aria-current={i === index && !picked} onClick={() => { setPicked(null); setIndex(i); keepList.current = innerWidth > 767; setListOpen(innerWidth > 767); prep(q.contact); }}><b className="dx">{q.contact?.company || q.contact?.name}</b><span>{q.id.startsWith("warm:") ? q.title.replace((q.contact?.company || q.contact?.name || "") + " ", "").replace(/^./, x => x.toUpperCase()) : q.group === "prospects" ? "New" : q.status === "overdue" ? "Overdue follow-up" : "Follow-up"}{/Audit:/.test(q.why) ? ", researched" : ""}</span></button>)}
         {queue.length === 0 && <p>Today&apos;s list is done.</p>}
         <div className="ck-acts"><button type="button" onClick={addMore}>Add 20 more</button>{unaudited > 0 && <button type="button" disabled={!!auditing} onClick={() => void auditRest()}>{auditing ? `Researching ${auditing.done} of ${auditing.total}` : `Research the next ${Math.min(10, unaudited)}`}</button>}<Link href="/crm/flow?stage=call">Open in Companies</Link></div></>}</div>
     {logged.length > 0 && <div className="ck-logged"><b>Logged this session</b>{logged.slice(0, 8).map((l, i) => <p key={i}>{l.name}<span>{l.outcome}</span></p>)}</div>}
@@ -502,7 +506,7 @@ export default function CallModePage() {
     </section>
 
     <aside className="ck-r" key={"r" + contact.id} aria-label="Call and log it">
-      <div className="ck-top"><button type="button" aria-pressed={listOpen} onClick={() => setListOpen(o => !o)}>{listOpen ? "Close list" : `List ${queue.length}`}</button><button type="button" aria-pressed={autoDial} title="After no answer, voicemail, gatekeeper, wrong number or a quick no, the next call opens by itself" onClick={toggleAuto}>Auto-dial {autoDial ? "on" : "off"}</button></div>
+      <div className="ck-top"><button type="button" onClick={() => prep(contact)}>Prep</button><button type="button" aria-pressed={listOpen} onClick={() => setListOpen(o => !o)}>{listOpen ? "Close list" : `List ${queue.length}`}</button><button type="button" aria-pressed={autoDial} title="After no answer, voicemail, gatekeeper, wrong number or a quick no, the next call opens by itself" onClick={toggleAuto}>Auto-dial {autoDial ? "on" : "off"}</button></div>
       {/* A real link: Safari only lets a page start a call from a link or button the user activates. Enter on the focused link counts. */}
       <a ref={ready ? readyLink : undefined} className="ck-num dl-call-link" href={href} onClick={() => noteLaunch()} aria-label={`Call ${who}, ${contact.phone}`}><b className="dx">{contact.phone}</b><span>{countdown !== null ? `Calling in ${countdown}. Press Esc to stop.` : ready ? "Next up. Press Enter to call, Esc for not yet." : <><i className="on-keys">Press C to call</i><i className="on-touch">Tap to call</i></>}</span></a>
       <div className="ck-outs">{CALL_MODE_GROUPS.filter(g => g.label !== "Remove").flatMap(g => g.outcomes).map(o => <button type="button" key={o} disabled={busy} className={"ck-out" + (o === "meeting_booked" ? " is-win" : "")} onClick={() => pickOutcome(o)}><b className="dx">{OUTCOME_LABELS[o]}</b>{KEYS[o] && <kbd>{KEYS[o]}</kbd>}</button>)}</div>

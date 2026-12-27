@@ -63,14 +63,16 @@ export async function checkSends(sql: Sql, owner: string, asks: Ask[]) {
   return out;
 }
 
-/** People worth a call right now: they wrote back and nobody answered, or they've opened their mockup more than once. */
+/** People worth a call right now: anyone who looked at their mockup in the last day goes first, then people who wrote back and nobody answered. Calling them takes them off until they look again. */
 export async function warmCalls(sql: Sql, owner: string) {
-  return rows(await sql`SELECT c.id, c.first_name, c.last_name, c.company, c.phone, c.email, c.location, c.website, r.body, r.at AS replied_at, m.opens, m.last_open FROM public.contacts c
+  return rows(await sql`SELECT c.id, c.first_name, c.last_name, c.company, c.phone, c.email, c.location, c.website, r.body, r.at AS replied_at, greatest(m.opens, v.opens)::int AS opens, m.last_open, v.last AS looked_at, v.dwell, v.devices, v.chose FROM public.contacts c
     LEFT JOIN LATERAL (SELECT body, occurred_at AS at FROM public.bot_events e WHERE e.owner_id = c.owner_id AND e.contact_id = c.id AND e.kind = 'reply' AND e.handled_at IS NULL AND e.occurred_at > now() - interval '7 days' AND e.mood NOT IN ('no', 'confused')
       AND NOT EXISTS (SELECT 1 FROM public.bot_events s WHERE s.owner_id = c.owner_id AND s.contact_id = c.id AND s.kind = 'sent' AND s.occurred_at > e.occurred_at) ORDER BY e.occurred_at DESC LIMIT 1) r ON true
     LEFT JOIN LATERAL (SELECT sum(l.opens)::int AS opens, max(l.last_opened_at) AS last_open FROM public.website_lead_links l JOIN public.website_leads w ON w.id = l.lead_id AND w.owner_id = l.owner_id WHERE l.owner_id = c.owner_id AND w.contact_id = c.id AND w.stage = 'sent') m ON true
-    WHERE c.owner_id = ${owner} AND coalesce(c.phone, '') <> '' AND (r.at IS NOT NULL OR (m.opens >= 2 AND m.last_open > now() - interval '3 days'))
+    LEFT JOIN LATERAL (SELECT count(*)::int AS opens, max(x.last_ping_at) AS last, sum(x.dwell_seconds)::int AS dwell, count(DISTINCT x.device_hash)::int AS devices, bool_or(x.opened_choose) AS chose FROM public.mockup_views x JOIN public.website_leads w ON w.id = x.lead_id AND w.owner_id = x.owner_id
+      WHERE x.owner_id = c.owner_id AND w.contact_id = c.id AND NOT x.is_bot AND w.stage IN ('sent', 'approved') AND w.card_on_file_at IS NULL HAVING max(x.last_ping_at) > now() - interval '24 hours') v ON true
+    WHERE c.owner_id = ${owner} AND coalesce(c.phone, '') <> '' AND (r.at IS NOT NULL OR v.last IS NOT NULL OR (m.opens >= 2 AND m.last_open > now() - interval '3 days'))
       AND NOT EXISTS (SELECT 1 FROM public.contact_suppressions s WHERE s.owner_id = c.owner_id AND s.contact_id = c.id)
-      AND NOT EXISTS (SELECT 1 FROM public.contact_activities a WHERE a.owner_id = c.owner_id AND a.contact_id = c.id AND a.channel = 'call' AND a.occurred_at > greatest(coalesce(r.at, '-infinity'), coalesce(m.last_open, '-infinity')))
-    ORDER BY r.at DESC NULLS LAST, m.last_open DESC LIMIT 20`);
+      AND NOT EXISTS (SELECT 1 FROM public.contact_activities a WHERE a.owner_id = c.owner_id AND a.contact_id = c.id AND a.channel = 'call' AND a.occurred_at > greatest(coalesce(r.at, '-infinity'), coalesce(m.last_open, '-infinity'), coalesce(v.last, '-infinity')))
+    ORDER BY v.last DESC NULLS LAST, r.at DESC NULLS LAST, m.last_open DESC LIMIT 20`);
 }

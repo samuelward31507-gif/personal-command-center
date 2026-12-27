@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { useParams } from "next/navigation";
 import { BrandLogo } from "../../cinder-brand";
 import { REVIEW_SECTIONS, type ReviewNote } from "@/lib/client-links";
+import { useMockupBeacon } from "../../mockup-beacon";
 import "../../client-link.css";
 
 type View = { kind: "review"; status: "open" | "changes" | "approved"; business: string; mockupUrl: string; rounds: number };
@@ -25,6 +26,8 @@ export default function ReviewPage() {
       .then(async r => { const d = await r.json().catch(() => ({})); if (!r.ok) throw new Error(d.error || "This link isn't valid."); setView(d); })
       .catch(e => setError(e instanceof Error ? e.message : "This link isn't valid."));
   }, [token]);
+
+  useMockupBeacon(token, !!view && view.kind === "review", "review");
 
   function addNote() { const t = text.trim(); if (!t) return; setNotes(n => [...n, { section, text: t }]); setText(""); }
 

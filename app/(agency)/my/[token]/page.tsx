@@ -36,7 +36,8 @@ export default function MyPage() {
     <section className="x-pay">
       <header><BrandLogo mono className="x-logo" title="Cinder Revenue Company" /><span>Cinder Revenue Company</span></header>
       {form ? <Setup token={token} v={v} onLater={() => { setForm(false); void load(); }} onDone={n => { setV(n); setForm(false); setSent(true); window.scrollTo(0, 0); }} /> : <div className="y-home">
-        <ol className="y-steps" aria-label="Where your site is">{STEPS.map((s, i) => <li key={s} className={i < at || live ? "is-past" : i === at ? "is-on" : ""} aria-current={i === at ? "step" : undefined}><i />{s}</li>)}</ol>
+        <ol className="y-steps" aria-label="Where your site is">{STEPS.map((s, i) => <li key={s} className={i < at || live ? "is-past" : i === at ? "is-on" : ""} aria-current={i === at ? "step" : undefined}><i />{i === 0 && v.starts !== null ? "Signed" : s}</li>)}</ol>
+        {v.starts !== null && <p className="x-fine">$0 paid so far. {usd(v.starts)} a month starts only once your site is live and approved.</p>}
         <h1>{head}</h1><p className="y-say">{line}</p>
         {review && <Approve token={token} url={v.siteUrl} done={setV} />}
         {due && !back && <PayRest token={token} owed={due} />}

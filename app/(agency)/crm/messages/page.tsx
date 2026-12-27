@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import { localCover } from "../motion";
 import { I, PLACE_NAME, placeIcon, Ring, stageName, Th, useRows } from "../pro";
 import { toast } from "../toast";
@@ -15,6 +16,17 @@ import "./messages.css";
 type Tab = "needs" | "waiting" | "all";
 type Thread = { k: string; name: string; body: string | null; said?: string | null; any_body: string; last_kind: string | null; channel: string; at: string; needs: boolean; draft: boolean; stopped: boolean; stage: string | null; needs_total: number };
 
+/** What the sidebar can narrow the list to. */
+type Pick = { title: string; none: string; keep: (t: Thread & { unanswered?: boolean }, held: (t: Thread) => boolean) => boolean };
+const PICKS: Record<string, Pick> = {
+  unread: { title: "Unread", none: "Everyone who wrote back has an answer.", keep: t => !t.stopped && !!t.unanswered && !t.draft },
+  approvals: { title: "Approval queue", none: "Nothing is waiting for your OK.", keep: t => t.draft && !t.stopped },
+  email: { title: "Email", none: "No email conversations yet.", keep: t => t.channel === "email" },
+  instagram: { title: "Instagram", none: "No Instagram conversations yet.", keep: t => t.channel === "instagram" },
+  facebook: { title: "Facebook", none: "No Facebook conversations yet.", keep: t => t.channel === "facebook" || t.channel === "facebook_group" },
+  text: { title: "SMS", none: "No texts yet.", keep: t => t.channel === "text" },
+  held: { title: "Held by Sam", none: "You aren't holding anyone. Grok can message everybody.", keep: (t, held) => held(t) },
+};
 type Hold = { id: string; business: string; contact_id: string | null };
 const same = (s: string) => s.toLowerCase().replace(/&/g, "and").replace(/['’]/g, "").replace(/[^a-z0-9]+/g, " ").trim();
 const ago = (iso: string) => {
@@ -26,7 +38,8 @@ const get = async <T,>(url: string): Promise<T> => { const r = await pull(url, "
 
 /** Every conversation the bots are in, on one screen. Sam reads, edits if he wants, and taps Send. */
 export default function MessagesPage() {
-  const [tab, setTab] = useKept<Tab>("messages.tab", "needs");
+  const view = useSearchParams().get("view") ?? "", only = PICKS[view] ?? null;
+  const [tab0, setTab] = useKept<Tab>("messages.tab", "needs"), tab: Tab = only ? "all" : tab0;
   const [q, setQ] = useState("");
   const [threads, setThreads] = useKept<Thread[] | null>("messages", null);
   const [needs, setNeeds] = useKept("messages.needs", 0), [rest, setRest] = useKept<Thread[]>("messages.rest", []);
@@ -72,24 +85,29 @@ export default function MessagesPage() {
   const hold = current ? holds.find(h => h.contact_id === current.k || same(h.business) === same(current.name)) : undefined;
   const flip = async () => { if (!current || busy) return; setBusy(true); const r = await fetch("/api/bots/holds", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(hold ? { release: hold.id } : { business: current.name }) }).catch(() => null); chill("/api/bots/holds"); await loadHolds(); setBusy(false); toast(!r?.ok ? "That didn't save. Try again." : hold ? `Grok can message ${current.name} again` : `Grok will leave ${current.name} to you`, { bad: !r?.ok }); };
   const deal = async () => { if (!current || busy) return; setBusy(true); try { const r = await post({ action: "deal", key: current.k }) as { contactId: string; name: string; had: boolean }; if (current.k !== r.contactId) { pinned.current = r.contactId; setPin(r.contactId); setOpen(r.contactId); } else await loadThread(r.contactId); await loadList(); window.dispatchEvent(new Event("cinder:needs")); toast(r.had ? `${r.name} already has a deal` : `${r.name} is on your mockup list`, { act: "Open", go: `/crm/client/${r.contactId}` }); } catch (e) { toast(e instanceof Error ? e.message : "That didn't work. Try again.", { bad: true }); } finally { setBusy(false); } };
+  const heldBy = (t: Thread) => holds.some(h => h.contact_id === t.k || same(h.business) === same(t.name)), shown = only ? threads?.filter(t => only.keep(t, heldBy)) : threads;
   // j and k go through the list, r starts an answer. Only when he isn't typing.
-  const all = [...(threads ?? []), ...rest];
+  const all = only ? shown ?? [] : [...(threads ?? []), ...rest];
   useEffect(() => { const on = (e: KeyboardEvent) => { if (e.metaKey || e.ctrlKey || e.altKey || writing || quick || (e.target as HTMLElement).closest?.("input, textarea, select, [role=dialog]") || document.querySelector(".pscrim")) return; const i = all.findIndex(t => t.k === open); if (e.key === "j" || e.key === "k") { const t = all[Math.min(all.length - 1, Math.max(0, i + (e.key === "j" ? 1 : -1)))]; if (t) { e.preventDefault(); setOpen(t.k); requestAnimationFrame(() => document.querySelector('.mx-row[aria-current="true"]')?.scrollIntoView({ block: "nearest" })); } } else if (e.key === "r") { const box = document.querySelector<HTMLTextAreaElement>(".psp-r .pfoot textarea"); if (box) { e.preventDefault(); box.focus(); } } }; window.addEventListener("keydown", on); return () => window.removeEventListener("keydown", on); });
 
   const rows = useRows(threads !== null, tab, true), lead = detail?.lead ?? null, contact = detail?.contact ?? null, site = lead?.mockup_link || "";
   const opened = lead?.viewed_at ? ago(lead.viewed_at) : "";
+
+  // A narrowed list opens on its own first person, not whoever was open before.
+  const firstShown = only ? shown?.[0]?.k ?? null : null, openShown = !only || !shown || shown.some(t => t.k === open) || open === pin;
+  useEffect(() => { if (!openShown) setOpen(firstShown); }, [openShown, firstShown]); // eslint-disable-line react-hooks/set-state-in-effect
 
   const line = (t: Thread) => <Swipe key={t.k} onAnswer={() => { if (t.stopped) toast(`${t.name} asked you to stop`, { bad: true }); else answer(t); }} onDone={t.needs ? () => void finish(t.k, t.name, refresh) : undefined}><button type="button" data-row className="prow is-msg mx-row" aria-current={t.k === open && !writing} onClick={() => { setWriting(false); setOpen(t.k); setPhoneOpen(true); }}>
           <i className={t.needs ? "pdot" : ""} /><Th name={t.name} cover={t.k === open ? lead?.mockup_cover : null} /><b>{t.name}</b><time>{ago(t.at)}</time><span className="t">{t.stopped ? "Asked to stop" : <>{!t.needs && t.said ? t.said : <>{t.last_kind === "sent" ? "You: " : ""}{t.body ?? t.any_body}</>}</>}</span>{t.draft && <span className="k">Draft</span>}</button></Swipe>;
 
   return <div className={"mx psp is-open" + (phoneOpen ? " is-read" : "")}>
     <section className="psp-l" aria-label="Conversations">
-      <div className="phd"><h1>Messages</h1><div className="pseg" role="tablist" aria-label="Show">{(["needs", "waiting", "all"] as Tab[]).map(t => <button key={t} type="button" role="tab" aria-selected={tab === t} onClick={() => { setTab(t); setThreads(null); }}>{t === "needs" ? <>Needs you{needs ? ` ${needs}` : ""}</> : t === "waiting" ? "Waiting" : "All"}</button>)}</div><button type="button" className="pbt r pnew-b" aria-label="New message" onClick={() => { setAbout(""); setWriting(true); setPhoneOpen(true); }}><I n="pen" /><span>New</span></button></div>
+      <div className="phd"><h1>{only ? only.title : "Messages"}</h1><div className="pseg" role="tablist" aria-label="Show" hidden={!!only}>{(["needs", "waiting", "all"] as Tab[]).map(t => <button key={t} type="button" role="tab" aria-selected={tab === t} onClick={() => { setTab(t); setThreads(null); }}>{t === "needs" ? <>Needs you{needs ? ` ${needs}` : ""}</> : t === "waiting" ? "Waiting" : "All"}</button>)}</div><button type="button" className="pbt r pnew-b" aria-label="New message" onClick={() => { setAbout(""); setWriting(true); setPhoneOpen(true); }}><I n="pen" /><span>New</span></button></div>
       <label className="pfind"><I n="find" /><input type="search" value={q} onChange={e => setQ(e.target.value)} placeholder="Find a business" aria-label="Find a business" /></label>
       {error && <p className="cs-err pin" role="alert">{error} <button type="button" onClick={() => void loadList()}>Try again</button></p>}
       <div className="pbody" ref={rows} aria-busy={threads === null}>
-        {threads?.map(line)}
-        {threads?.length === 0 && !error && <p className="pin pnone">{q ? "Nobody by that name. Try fewer letters." : tab === "needs" ? "You're all caught up." : "Conversations show up once a bot sends or gets a message."}</p>}
+        {shown?.map(line)}
+        {shown?.length === 0 && !error && <p className="pin pnone">{only && !q ? only.none : q ? "Nobody by that name. Try fewer letters." : tab === "needs" ? "You're all caught up." : "Conversations show up once a bot sends or gets a message."}</p>}
         {rest.length > 0 && <><h2 className="pgh">Waiting on them<span>{rest.length}</span></h2>{rest.map(line)}</>}
       </div>
     </section>

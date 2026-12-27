@@ -1,5 +1,6 @@
 import { EMAIL_ONLY } from "@/lib/call-rules";
 import { warmCalls } from "@/lib/gate-db";
+import { heat, lasted } from "@/lib/mockup-views";
 import { neon } from "@neondatabase/serverless";
 import { getAllowedSession } from "@/lib/auth/server";
 import { GROUP_LABELS, type QueueItem } from "@/lib/my-day";
@@ -39,7 +40,7 @@ export async function GET(request: Request) {
     // Warm people first: they wrote back, or keep opening their mockup. In their own words, so Sam knows how to open.
     const warm = (await warmCalls(db(), user.id).catch(() => [])).map((w, i): QueueItem => {
       const name = [w.first_name, w.last_name].filter(Boolean).join(" "), who = String(w.company || name || "Someone");
-      return { id: `warm:${w.id}`, group: "revenue", status: "today", rank: -100 + i, title: w.body ? `${who} wrote back` : `${who} keeps opening their mockup`, why: w.body ? `They said: "${String(w.body).slice(0, 200)}"` : `Opened ${w.opens} times. Call while it's on their mind.`,
+      return { id: `warm:${w.id}`, group: "revenue", status: "today", rank: -100 + i, title: w.looked_at ? `${who} looked at their mockup` : w.body ? `${who} wrote back` : `${who} keeps opening their mockup`, why: w.looked_at ? `${heat({ opens: Number(w.opens), devices: Number(w.devices), dwell: Number(w.dwell), chose: w.chose === true })} in the last day${Number(w.dwell) >= 10 ? `, ${lasted(Number(w.dwell))} on the page` : ""}. Call while it's on their mind.${w.body ? ` They said: "${String(w.body).slice(0, 160)}"` : ""}` : w.body ? `They said: "${String(w.body).slice(0, 200)}"` : `Opened ${w.opens} times. Call while it's on their mind.`,
         lastActivity: null, due: null, href: `/crm/call?contact=${w.id}`, contact: { id: String(w.id), name, company: String(w.company ?? ""), phone: String(w.phone), website: String(w.website ?? "") }, callable: true };
     });
     const hot = new Set(warm.map(w => w.contact!.id));

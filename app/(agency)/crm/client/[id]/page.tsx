@@ -7,6 +7,7 @@ import { useParams } from "next/navigation";
 import { keep, keptFor, peek } from "../../kept";
 import { Paid } from "../../paid";
 import { Film, I, PLACE_NAME, placeIcon, Ring, stageName, Th } from "../../pro";
+import { openInspector } from "../../shell-data";
 import { toast } from "../../toast";
 import { Thread, type Detail, type Lead } from "../../messages/thread";
 import { age, COLS, NEXT, Payment } from "../../pipeline/website-board";
@@ -33,7 +34,7 @@ export default function ClientPage() {
   const say = (s: string) => toast(s);
   const send = async (url: string, body: unknown, done: string) => { setBusy(true); setError(""); const r = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) }).catch(() => null), j = await r?.json().catch(() => ({})); setBusy(false); if (!r?.ok) { setError(j?.error || "That didn't save. Try again."); return false; } await load(); say(done); window.dispatchEvent(new Event("cinder:needs")); return true; };
   if (!d) return <div className="pg0"><div className="phd"><Link className="cr" href="/crm/pipeline">Deals</Link></div><div className="pbody" aria-busy={!error}>{error && <p className="cs-err pin" role="alert">{error} <button type="button" onClick={() => void load()}>Try again</button></p>}</div></div>;
-  const c = d.contact, l = d.lead as (Lead & { id: string }) | null, person = [c?.first_name, c?.last_name].filter(Boolean).join(" "), name = c?.company || l?.company || person || "Client", at = COLS.findIndex(([k]) => k === colOf(l?.stage)), next = l && at >= 0 && at < COLS.length - 1 ? COLS[at + 1] : null, link = l?.mockup_link || "", price = Number(l?.website_price) || 0;
+  const c = d.contact, l = d.lead as (Lead & { id: string }) | null, person = [c?.first_name, c?.last_name].filter(Boolean).join(" "), name = c?.company || l?.company || person || "Client", at = COLS.findIndex(([k]) => k === colOf(l?.stage)), next = l && at >= 0 && at < COLS.length - 1 ? COLS[at + 1] : null, link = l?.mockup_link || "", price = Number(l?.website_price) || 0, card = !!l?.card_on_file_at, zero = card && !l?.paid_at;
   const move = (stage: string) => { if (!l || busy || colOf(l.stage) === stage) return; if (stage === "paid") setPay(true); else void send("/api/mockups", { action: "move", id: l.id, stage }, `Moved to ${COLS.find(([k]) => k === stage)![1]}`); };
   const heard = [...d.events].reverse().find(e => e.kind === "reply"), wrote = [...d.events].reverse().find(e => e.kind === "sent"), needs = !!heard && (!wrote || heard.at > wrote.at);
   const started = d.events.find(e => e.kind === "sent" || e.kind === "reply");
@@ -43,12 +44,12 @@ export default function ClientPage() {
       <div className="phd"><Link className="cr" href="/crm/pipeline">Deals</Link><b>{name}</b>{c?.phone && <a className="pbt r" href={`tel:${c.phone}`}><I n="phone" />Call</a>}<Link className={"pbt hide-s" + (c?.phone ? "" : " r")} href={`/crm?contact=${id}`}>Edit details</Link></div>
       <div className="pbody">
         {error && <p className="cs-err pin" role="alert">{error}</p>}
-        <div className="pcl-top"><h1>{name}</h1>{l && <p><Ring stage={l.stage} />{stageName(l.stage)}{l.stage_changed_at && <span>{age(l.stage_changed_at) === "Today" ? "since today" : `for ${age(l.stage_changed_at)}`}</span>}</p>}</div>
+        <div className="pcl-top"><h1>{name}</h1>{l && <p><Ring stage={l.stage} />{zero && l.stage === "approved" ? "Signed, $0 upfront" : stageName(l.stage)}{l.stage_changed_at && <span>{age(l.stage_changed_at) === "Today" ? "since today" : `for ${age(l.stage_changed_at)}`}</span>}</p>}</div>
         {l?.mockup_cover ? <a className="pcl-film" href={link || undefined} target="_blank" rel="noreferrer" aria-label={`Open ${name}'s homepage`}><Film cover={l.mockup_cover} video={l.mockup_video} alt={`${name}'s homepage`} play id={id} />{link && <span><I n="link" />Open the site</span>}</a> : <div className="pcl-film is-blank"><Th name={name} /><p>{l ? "Their homepage shows up here once it's made." : "No website deal yet."}</p></div>}
         {l && <><div className="pcl-steps" role="group" aria-label="Stage">{COLS.map(([k, label], i) => <button key={k} type="button" disabled={busy} aria-pressed={i === at} className={i < at ? "is-past" : ""} onClick={() => move(k)}><i />{label}</button>)}</div>
-          <div className="pcl-next"><p><span>Next</span>{NEXT[l.stage]}</p>{link && <button type="button" className="pbt" onClick={() => void navigator.clipboard.writeText(link).then(() => say("Link copied")).catch(() => {})}>Copy link</button>}{next && <button type="button" className="pbt is-p" disabled={busy} onClick={() => move(next[0])}>{next[0] === "paid" ? "They paid" : `Move to ${next[1]}`}</button>}</div></>}
-        {l && at >= 0 && <CloseLink key={l.id} lead={l.id} stage={l.stage} name={name} price={price} />}
-        {l && (l.stage === "paid" || l.stage === "live") && <ClientSite key={"s" + l.id + l.stage} lead={l.id} name={name} busy={busy} onLive={() => void send("/api/mockups", { action: "move", id: l.id, stage: "live" }, `${name} is live`)} />}
+          <div className="pcl-next"><p><span>Next</span>{zero ? l.stage === "live" ? "Start their monthly below" : "Build it and get their OK" : NEXT[l.stage]}</p><button type="button" className="pbt" onClick={() => openInspector({ contact: id, lead: l.id, name })}>Mockup activity</button>{link && <button type="button" className="pbt" onClick={() => void navigator.clipboard.writeText(link).then(() => say("Link copied")).catch(() => {})}>Copy link</button>}{next && !zero && <button type="button" className="pbt is-p" disabled={busy} onClick={() => move(next[0])}>{next[0] === "paid" ? "They paid" : `Move to ${next[1]}`}</button>}</div></>}
+        {l && at >= 0 && <CloseLink key={l.id} lead={l.id} stage={l.stage} name={name} price={price} card={card} onStarted={() => { say("Monthly started. You'll hear when the payment clears."); void load(); }} />}
+        {l && (l.stage === "paid" || l.stage === "live" || (card && l.stage !== "lost")) && <ClientSite key={"s" + l.id + l.stage} lead={l.id} name={name} busy={busy} onLive={() => void send("/api/mockups", { action: "move", id: l.id, stage: "live" }, `${name} is live`)} />}
         {l && (l.stage === "paid" || l.stage === "live") && <Offers lead={l.id} name={name} live={l.stage === "live"} />}
         <dl className="pcl-facts">{facts.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
         {l?.notes && <div className="pcl-notes"><h2>Notes</h2><p>{l.notes}</p></div>}

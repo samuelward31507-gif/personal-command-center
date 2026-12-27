@@ -1,9 +1,11 @@
 import { neon } from "@neondatabase/serverless";
 import { getAllowedSession } from "@/lib/auth/server";
 import { newSigningToken, hashToken } from "@/lib/esign";
+import { CardError, startMonthly, stripeReady } from "@/lib/stripe-pay";
+import { newSlug, slugToken } from "@/lib/short-link";
 import { publicOrigin } from "@/lib/kickoff-link";
-import { cleanOptions, dueAtLaunch, httpsUrl, type CloseOption } from "@/lib/client-links";
-import { AGREEMENT_VERSION, APPROVED } from "@/lib/website-agreement";
+import { cleanOptions, dueAtLaunch, httpsUrl, zeroUpfront, type CloseOption } from "@/lib/client-links";
+import { APPROVED, canUse, versionOf } from "@/lib/website-agreement";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -33,6 +35,7 @@ export async function POST(request: Request, ctx: { params: Promise<{ id: string
   const { id } = await ctx.params; if (!UUID.test(id)) return fail("Which lead?", 400);
   if (!process.env.DATABASE_URL) return fail("Database not configured.", 503);
   const body = await request.json().catch(() => null) as Record<string, unknown> | null;
+  if (body?.action === "start_monthly") return begin(me, id);
   if (body?.action === "launch") return launch(request, me, id);
   const kind = body?.kind === "close" ? "close" : body?.kind === "review" ? "review" : null;
   if (!kind) return fail("Choose a review link or a close link.", 400);
@@ -53,12 +56,44 @@ export async function POST(request: Request, ctx: { params: Promise<{ id: string
     // His own agreement by link, or the built-in one once he has approved the wording.
     const agreementUrl = httpsUrl(body?.agreementUrl);
     if (!agreementUrl && !APPROVED) return fail("Read the built-in agreement and tell Claude it's good first, or paste a link to your own.", 400);
-    payload = { business, options: opts.ok, ...(agreementUrl ? { agreementUrl } : { agreement: AGREEMENT_VERSION }), mockupUrl };
+    if (!agreementUrl && !canUse(opts.ok)) return fail("The $0 upfront agreement is written but you haven't approved it yet. Read it, then tell Claude it's good.", 400);
+    payload = { business, options: opts.ok, ...(agreementUrl ? { agreementUrl } : { agreement: versionOf(opts.ok[0]) }), mockupUrl };
   }
-  const token = newSigningToken();
+  // A review link gets a short address people can read. Its real token is worked out from the address, so it's never stored.
+  const slug = kind === "review" ? newSlug(business) : "", token = slug ? slugToken(slug) : newSigningToken();
+  if (slug) payload.slug = slug;
   await sql`UPDATE public.website_lead_links SET status = 'void', updated_at = now() WHERE owner_id = ${me} AND lead_id = ${id}::uuid AND kind = ${kind} AND status = 'open'`;
   await sql`INSERT INTO public.website_lead_links (owner_id, lead_id, kind, token_hash, payload) VALUES (${me}, ${id}::uuid, ${kind}, ${hashToken(token)}, ${JSON.stringify(payload)}::jsonb)`;
-  return Response.json({ url: `${publicOrigin(request.url)}/${kind === "review" ? "review" : "choose"}/${token}` }, { headers: { "Cache-Control": "no-store" } });
+  return Response.json({ url: slug ? `${publicOrigin(request.url)}/m/${slug}` : `${publicOrigin(request.url)}/choose/${token}` }, { headers: { "Cache-Control": "no-store" } });
+}
+
+/** $0 upfront: their site is live and they approved it, so the monthly starts on the card they saved. Only ever on Sam's press. */
+async function begin(me: string, id: string) {
+  const sql = neon(process.env.DATABASE_URL!);
+  const [k] = await sql`SELECT k.id, k.payload, k.responses -> -1 -> 'option' AS option, l.stage, l.company, l.name, l.card_on_file_at, l.stripe_customer, l.stripe_payment_method, s.approved_at
+    FROM public.website_lead_links k JOIN public.website_leads l ON l.id = k.lead_id AND l.owner_id = k.owner_id LEFT JOIN public.client_sites s ON s.lead_id = l.id AND s.owner_id = l.owner_id
+    WHERE k.owner_id = ${me} AND k.lead_id = ${id}::uuid AND k.kind = 'close' AND k.status = 'chosen' ORDER BY k.responded_at DESC, k.created_at DESC LIMIT 1`;
+  const o = (k?.option ?? null) as CloseOption | null, p = (k?.payload ?? {}) as { launch?: string; launchPaid?: string };
+  if (!k || !o || !zeroUpfront(o)) return fail("This isn't a $0 upfront deal.", 400);
+  if (p.launch || p.launchPaid) return fail("Their monthly already started.", 409);
+  if (!k.card_on_file_at || !k.stripe_customer || !k.stripe_payment_method) return fail("They haven't saved a card yet.", 400);
+  if (!k.approved_at) return fail("They haven't approved their site yet, so the monthly can't start.", 400);
+  if (k.stage !== "live") return fail("Put their site live first. The monthly starts after that.", 400);
+  if (!stripeReady()) return fail("Stripe isn't connected.", 503);
+  // One try at a time. The same try keeps its number until the bank answers, so a lost connection can't start two plans.
+  const [mine] = await sql`UPDATE public.website_lead_links SET payload = payload || jsonb_build_object('startTry', coalesce(payload ->> 'startTry', ${String(Date.now())}::text), 'startAt', now()), updated_at = now()
+    WHERE id = ${k.id}::uuid AND NOT (payload ? 'launch') AND (payload ->> 'startAt' IS NULL OR (payload ->> 'startAt')::timestamptz < now() - interval '1 minute') RETURNING payload ->> 'startTry' AS attempt`;
+  if (!mine) return fail("That's already being started. Give it a minute.", 409);
+  try {
+    const plan = await startMonthly({ customer: String(k.stripe_customer), method: String(k.stripe_payment_method), cents: Math.round(o.monthly * 100), label: `${k.company || k.name}: ${o.name}`, leadId: id, linkId: String(k.id), attempt: String(mine.attempt) });
+    await sql`UPDATE public.website_lead_links SET payload = (payload - 'startTry' - 'startAt') || ${JSON.stringify({ launch: new Date().toISOString() })}::jsonb, updated_at = now() WHERE id = ${k.id}::uuid`;
+    await sql`UPDATE public.client_sites SET stripe_subscription = ${plan}, updated_at = now() WHERE lead_id = ${id}::uuid AND owner_id = ${me}`;
+    return Response.json({ ok: true }, { headers: { "Cache-Control": "no-store" } });
+  } catch (e) {
+    if (e instanceof CardError) { await sql`UPDATE public.website_lead_links SET payload = payload - 'startTry' - 'startAt', updated_at = now() WHERE id = ${k.id}::uuid`; return fail("Their card was declined. Nothing was charged. Text them for a new one.", 402); }
+    console.error("Start monthly failed", e instanceof Error ? e.message.slice(0, 200) : e);
+    return fail("Stripe didn't answer. Wait a minute and press it again. It can't charge them twice.", 502);
+  }
 }
 
 /** The site is ready: a new link to the same signed deal, asking for the rest and starting the monthly. */

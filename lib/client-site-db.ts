@@ -8,10 +8,10 @@ type Row = Record<string, unknown>;
 export const rows = (r: unknown) => r as Row[];
 export const iso = (v: unknown) => (v == null ? null : new Date(String(v instanceof Date ? v.toISOString() : v)).toISOString());
 
-/** One page per client, made the first time it's needed. Only for someone who has paid. */
+/** One page per client, made the first time it's needed. Only for someone who has paid, or signed for $0 upfront with a card saved. */
 export async function ensureSite(sql: Sql, owner: string, leadId: string): Promise<string | null> {
   const [had] = rows(await sql`SELECT token FROM public.client_sites WHERE owner_id = ${owner} AND lead_id = ${leadId}::uuid`); if (had) return String(had.token);
-  await sql`INSERT INTO public.client_sites (owner_id, lead_id, token, track_key) SELECT ${owner}, id, ${newSigningToken()}, ${randomBytes(9).toString("hex")} FROM public.website_leads WHERE id = ${leadId}::uuid AND owner_id = ${owner} AND stage IN ('paid', 'live') ON CONFLICT (lead_id) DO NOTHING`;
+  await sql`INSERT INTO public.client_sites (owner_id, lead_id, token, track_key) SELECT ${owner}, id, ${newSigningToken()}, ${randomBytes(9).toString("hex")} FROM public.website_leads WHERE id = ${leadId}::uuid AND owner_id = ${owner} AND (stage IN ('paid', 'live') OR card_on_file_at IS NOT NULL) ON CONFLICT (lead_id) DO NOTHING`;
   const [made] = rows(await sql`SELECT token FROM public.client_sites WHERE owner_id = ${owner} AND lead_id = ${leadId}::uuid`);
   return made ? String(made.token) : null;
 }

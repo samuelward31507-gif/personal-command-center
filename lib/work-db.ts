@@ -23,7 +23,7 @@ export async function dueWork(sql: Sql, owner: string): Promise<Omit<WorkItem, "
       AND ((open_reply_at > coalesce(sent_at, '-infinity')) OR sent_at < now() - interval '3 days')
     ORDER BY open_reply_at DESC NULLS LAST, sent_at LIMIT 600` as Row[];
   const [leads, meetings, late, content, outbox, fresh] = await Promise.all([
-    sql`SELECT w.id, w.contact_id, w.company, w.name, w.stage, w.mockup_due_at, w.stage_changed_at, w.paid_at, w.live_at, w.created_at,
+    sql`SELECT w.id, w.contact_id, w.company, w.name, w.stage, w.card_on_file_at, w.mockup_due_at, w.stage_changed_at, w.paid_at, w.live_at, w.created_at,
         (SELECT max(coalesce(l.last_opened_at, l.viewed_at)) FROM public.website_lead_links l WHERE l.owner_id = w.owner_id AND l.lead_id = w.id) AS viewed_at,
         (SELECT coalesce(sum(l.opens), 0)::int FROM public.website_lead_links l WHERE l.owner_id = w.owner_id AND l.lead_id = w.id) AS opens,
         (SELECT max(e.occurred_at) FROM public.bot_events e WHERE e.owner_id = w.owner_id AND e.contact_id = w.contact_id AND e.kind = 'sent') AS sent_at,
@@ -64,7 +64,8 @@ export async function dueWork(sql: Sql, owner: string): Promise<Omit<WorkItem, "
     if (!l.brief && (stage === "booked" || stage === "in_progress")) add("mockup_materials", l.contact_id, who, l.mockup_due_at ? `Mockup due ${new Date(String(l.mockup_due_at)).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "America/Denver" })}.` : "They want a mockup.", l.created_at);
     if (l.drafted || t(l.reply_at) > t(l.sent_at)) continue;
     if (stage === "sent" && l.viewed_at && t(l.viewed_at) > t(l.sent_at)) add("opened_mockup", l.contact_id, who, Number(l.opens) > 1 ? `They opened their mockup ${l.opens} times.` : "They opened their mockup.", l.viewed_at);
-    else if ((stage === "sent" || stage === "approved") && now - quiet > 3 * day && Number(l.nudges) <= 2) add("nudge_lead", l.contact_id, who, stage === "sent" ? "Mockup sent, no answer yet." : "They said yes but haven't paid.", new Date(quiet));
+    // A mockup nobody answered is followed up by the CRM itself on days 1, 3, 7 and 14 (lib/quiet-followups.ts), so Grok doesn't write a second one.
+    else if (stage === "approved" && !l.card_on_file_at && now - quiet > 3 * day && Number(l.nudges) <= 2) add("nudge_lead", l.contact_id, who, "They said yes but haven't paid.", new Date(quiet));
     else if (stage === "paid" && l.paid_at && t(l.sent_at) < t(l.paid_at)) add("welcome_client", l.contact_id, who, "They paid.", l.paid_at);
     else if (stage === "paid" && now - quiet > 7 * day) add("client_update", l.contact_id, who, "A week since they last heard from you.", new Date(quiet));
     else if (stage === "live" && due.has(String(l.id))) add("post_launch", l.contact_id, who, `${due.get(String(l.id))} is due.`, l.live_at);

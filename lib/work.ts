@@ -13,7 +13,7 @@ const RULES: Record<Kind, { rank: number; bot: string; job: string; how: string 
   opened_mockup: { rank: 4, bot: "Closer", job: "follow_up", how: "They looked at their mockup. Ask what they think, without saying you saw them open it." },
   prep_meeting: { rank: 5, bot: "Coach", job: "", how: "Save a brief with save_brief: who they are, what's weak online, three questions, likely pushback." },
   late_payment: { rank: 6, bot: "Client", job: "payment", how: "Write a friendly reminder. It waits for Sam." },
-  nudge_lead: { rank: 7, bot: "Closer", job: "follow_up", how: "They have a mockup and went quiet. One short, new reason to reply." },
+  nudge_lead: { rank: 7, bot: "Closer", job: "follow_up", how: "They said yes and went quiet before paying. One short, new reason to finish." },
   mockup_materials: { rank: 8, bot: "Builder", job: "", how: "Collect photos, menu or services, prices, hours, reviews and links, with sources. Save them with save_brief." },
   follow_up: { rank: 9, bot: "Outreach", job: "follow_up", how: "Follow up with something new. Two follow-ups at most." },
   client_update: { rank: 10, bot: "Client", job: "reply", how: "Tell them what got done and what's next. Only what's true." },

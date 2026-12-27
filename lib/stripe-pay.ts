@@ -149,3 +149,31 @@ export async function stopAddon(o: { item: string; subscription: string }): Prom
   if (/^si_\w+$/.test(o.item)) await stripe(`subscription_items/${o.item}`, { proration_behavior: "none" }, undefined, "DELETE");
   else if (/^sub_\w+$/.test(o.subscription)) await stripe(`subscriptions/${o.subscription}`, {}, undefined, "DELETE");
 }
+
+/**
+ * $0 upfront: a Stripe page that saves their card and charges nothing. The lead and the signed link ride along, so the webhook can match it.
+ * A page lasts a day, so each try makes a new one. Saving a card twice costs nobody anything; the webhook keeps the newest.
+ */
+export async function createCardSetup(o: { email: string; name: string; leadId: string; linkId: string; back: string }): Promise<{ url: string; id: string }> {
+  const meta = { "metadata[website_lead_id]": o.leadId, "metadata[link_id]": o.linkId };
+  const customer = await stripe("customers", { ...(o.email ? { email: o.email } : {}), name: o.name.slice(0, 200), ...meta }, `zero-customer-${o.linkId}`);
+  const s = await stripe("checkout/sessions", { mode: "setup", currency: "usd", "payment_method_types[0]": "card", customer: String(customer.id), success_url: o.back, cancel_url: o.back.replace(/\?paid=1$/, ""), ...meta, "metadata[step]": "card_setup",
+    "setup_intent_data[metadata][website_lead_id]": o.leadId, "custom_text[submit][message]": "Nothing is charged today. Your monthly starts only once your site is live and approved." });
+  if (typeof s.url !== "string") throw new Error("Stripe didn't return a page.");
+  return { url: s.url, id: String(s.id) };
+}
+/** The card Stripe saved. Read from Stripe, never from the browser. Null when it didn't finish. */
+export async function savedCard(setupIntent: string): Promise<{ customer: string; method: string } | null> {
+  if (!/^seti_\w+$/.test(setupIntent)) return null;
+  const s = await stripe(`setup_intents/${setupIntent}`, {}, undefined, "GET");
+  return s.status === "succeeded" && typeof s.customer === "string" && typeof s.payment_method === "string" ? { customer: s.customer, method: s.payment_method } : null;
+}
+/**
+ * Their site is live and approved, so the monthly starts on the card they saved. If the bank says no, Stripe makes nothing and nothing is owed.
+ * `attempt` stays the same until the bank answers, so a lost connection can't start two plans.
+ */
+export async function startMonthly(o: { customer: string; method: string; cents: number; label: string; leadId: string; linkId: string; attempt: string }): Promise<string> {
+  const price = await stripe("prices", { currency: "usd", unit_amount: String(o.cents), "recurring[interval]": "month", "product_data[name]": o.label.slice(0, 120), "metadata[website_lead_id]": o.leadId }, `zero-price-${o.linkId}-${o.cents}`);
+  return String((await stripe("subscriptions", { customer: o.customer, default_payment_method: o.method, "items[0][price]": String(price.id), "items[0][quantity]": "1", off_session: "true", payment_behavior: "error_if_incomplete",
+    "metadata[website_lead_id]": o.leadId, "metadata[step]": "zero_start" }, `zero-start-${o.linkId}-${o.attempt}`)).id);
+}

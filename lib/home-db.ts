@@ -29,7 +29,7 @@ export async function loadHome(sql: Sql, owner: string): Promise<Home> {
         UNION ALL SELECT r.id::text, coalesce(nullif(c.company, ''), r.title), r.amount::float, NULL, r.paid_at::date FROM public.revenue_entries r LEFT JOIN public.contacts c ON c.id = r.contact_id AND c.owner_id = r.owner_id
           WHERE r.owner_id = ${owner} AND r.status = 'paid' AND r.paid_at IS NOT NULL
       ) x WHERE amount > 0 AND d >= (date_trunc('month', now() AT TIME ZONE ${TZ}) - interval '1 month')::date AND d <= (now() AT TIME ZONE ${TZ})::date ORDER BY d DESC, at DESC NULLS LAST`,
-    sql`SELECT l.id, l.contact_id, coalesce(nullif(l.company, ''), l.name) AS name, l.stage, l.website_price, l.mockup_cover, l.mockup_video, l.mockup_link, l.stage_changed_at, l.paid_at, l.live_at, c.niche
+    sql`SELECT l.id, l.contact_id, coalesce(nullif(l.company, ''), l.name) AS name, l.stage, l.website_price, l.mockup_cover, l.mockup_video, l.mockup_link, l.stage_changed_at, l.paid_at, l.live_at, l.card_on_file_at, c.niche
       FROM public.website_leads l LEFT JOIN public.contacts c ON c.id = l.contact_id WHERE l.owner_id = ${owner} AND l.stage <> 'lost' ORDER BY l.stage_changed_at DESC LIMIT 500`,
     sql`SELECT lead_id, offer, status, monthly FROM public.client_offers WHERE owner_id = ${owner} UNION ALL SELECT lead_id, offer, 'sold', monthly FROM public.client_services WHERE owner_id = ${owner} AND status = 'active' AND offer <> ''`,
     monthlyRevenue(sql, owner),
@@ -48,7 +48,8 @@ export async function loadHome(sql: Sql, owner: string): Promise<Home> {
   return {
     today: cash.filter(p => p.is_today).reduce((a, p) => a + n(p.amount), 0), month: L[day - 1], monthName: s(days[0]?.month), lastName: s(days[0]?.last), lastSame: P[day - 1], line: L, last: P,
     payments: cash.filter(p => p.is_today).map(p => ({ id: s(p.id), name: s(p.name), amount: n(p.amount), at: iso(p.at) })), monthly, clients: clients.length, onPlan: clients.filter(l => has.get(s(l.id))?.some(h => h.offer === "plan" && h.status === "sold")).length,
-    deals: leads.filter(l => order.includes(s(l.stage))).sort((a, b) => order.indexOf(s(a.stage)) - order.indexOf(s(b.stage))).map(l => ({ id: s(l.id), contactId: l.contact_id ? s(l.contact_id) : null, name: s(l.name), stage: s(l.stage), price: n(l.website_price), cover: s(l.mockup_cover), video: s(l.mockup_video), link: s(l.mockup_link), since: iso(l.stage_changed_at) })),
+    // Signed for $0 with a card saved is won, not something left to close.
+    deals: leads.filter(l => order.includes(s(l.stage)) && !l.card_on_file_at).sort((a, b) => order.indexOf(s(a.stage)) - order.indexOf(s(b.stage))).map(l => ({ id: s(l.id), contactId: l.contact_id ? s(l.contact_id) : null, name: s(l.name), stage: s(l.stage), price: n(l.website_price), cover: s(l.mockup_cover), video: s(l.mockup_video), link: s(l.mockup_link), since: iso(l.stage_changed_at) })),
     sell, bots: bots.map(b => ({ channel: s(b.channel), sent: n(b.sent), back: n(b.back), warned: !!b.warned })),
   };
 }

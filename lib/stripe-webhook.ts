@@ -46,6 +46,31 @@ export function renewalFromEvent(e: unknown): (Payment & { ok: boolean }) | null
   return { eventId: ev.id, type, leadId: leadId.toLowerCase(), cents, currency: String(v.currency ?? "usd").toLowerCase(), email: String(v.customer_email ?? "").slice(0, 200), ref: String(v.id ?? "").slice(0, 120), ok: good };
 }
 
+/** They signed a $0 upfront deal and saved a card. No money moved, so this is never a payment. */
+export type CardSaved = { eventId: string; type: string; leadId: string; linkId: string; setupIntent: string; email: string };
+export function cardFromEvent(e: unknown): CardSaved | null {
+  const ev = e as { id?: unknown; type?: unknown; data?: { object?: Record<string, unknown> } };
+  if (typeof ev?.id !== "string" || ev.type !== "checkout.session.completed") return null;
+  const s = ev.data?.object ?? {}, meta = (s.metadata ?? {}) as Record<string, unknown>, leadId = String(meta.website_lead_id ?? ""), linkId = String(meta.link_id ?? "");
+  if (s.mode !== "setup" || s.status !== "complete" || meta.step !== "card_setup" || !UUID.test(leadId) || !UUID.test(linkId) || typeof s.setup_intent !== "string") return null;
+  return { eventId: ev.id, type: ev.type, leadId: leadId.toLowerCase(), linkId: linkId.toLowerCase(), setupIntent: s.setup_intent, email: String(((s.customer_details ?? {}) as Record<string, unknown>).email ?? "").slice(0, 200) };
+}
+/** Card saved counts only for the $0 option they signed, on a deal that's still open. */
+export const cardMatches = (l: { stage: string; option: { setup?: number; monthly?: number } | null }) => !["paid", "live", "lost"].includes(l.stage) && !!l.option && Number(l.option.setup) === 0 && Number(l.option.monthly) > 0;
+
+/** The first monthly on a $0 upfront deal. This is the moment they become paid. */
+export function firstMonthFromEvent(e: unknown): Payment | null {
+  const ev = e as { id?: unknown; type?: unknown; data?: { object?: Record<string, unknown> } };
+  if (typeof ev?.id !== "string" || ev.type !== "invoice.paid") return null;
+  const v = ev.data?.object ?? {}; if (v.billing_reason !== "subscription_create") return null;
+  const parent = (v.parent as { subscription_details?: { metadata?: Record<string, unknown>; subscription?: unknown } } | undefined)?.subscription_details, old = v.subscription_details as { metadata?: Record<string, unknown> } | undefined;
+  const meta = parent?.metadata ?? old?.metadata ?? {}, leadId = String(meta.website_lead_id ?? ""), cents = Number(v.amount_paid), plan = parent?.subscription ?? v.subscription;
+  if (meta.step !== "zero_start" || !UUID.test(leadId) || !Number.isInteger(cents) || cents <= 0) return null;
+  return { eventId: ev.id, type: ev.type, leadId: leadId.toLowerCase(), cents, currency: String(v.currency ?? "usd").toLowerCase(), email: String(v.customer_email ?? "").slice(0, 200), ref: String(v.id ?? "").slice(0, 120), ...(typeof plan === "string" ? { subscription: plan } : {}) };
+}
+export const firstMonthMatches = (p: Pick<Payment, "cents" | "currency">, l: { stage: string; option: { setup?: number; monthly?: number } | null; done: boolean }) =>
+  p.currency === "usd" && l.stage !== "lost" && !l.done && !!l.option && Number(l.option.setup) === 0 && Math.round(Number(l.option.monthly) * 100) === p.cents;
+
 /** Launch day only counts if it's exactly the rest plus the first month, the client already started, and it hasn't been paid. */
 export const launchMatches = (p: Pick<Payment, "cents" | "currency">, l: { stage: string; rest: number; monthly: number; asked: boolean; done: boolean }) =>
   p.currency === "usd" && ["paid", "live"].includes(l.stage) && l.asked && !l.done && Math.round((l.rest + l.monthly) * 100) === p.cents;

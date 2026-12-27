@@ -20,9 +20,9 @@ const oops = (what: string, e: unknown) => { console.error(`Client page ${what} 
 async function find(token: unknown) {
   if (!isTokenShape(token) || !process.env.DATABASE_URL) return null;
   const sql = neon(process.env.DATABASE_URL);
-  const [s] = rows(await sql`SELECT s.*, l.stage, l.company, l.name, l.mockup_link, l.mockup_cover, l.mockup_video, c.phone, c.location
+  const [s] = rows(await sql`SELECT s.*, l.stage, l.card_on_file_at, l.company, l.name, l.mockup_link, l.mockup_cover, l.mockup_video, c.phone, c.location
     FROM public.client_sites s JOIN public.website_leads l ON l.id = s.lead_id AND l.owner_id = s.owner_id LEFT JOIN public.contacts c ON c.id = l.contact_id AND c.owner_id = l.owner_id WHERE s.token = ${token as string} LIMIT 1`);
-  return s && (s.stage === "paid" || s.stage === "live") ? { sql, s, id: String(s.id), owner: String(s.owner_id), lead: String(s.lead_id), name: String(s.company || s.name || "Your business") } : null;
+  return s && s.stage !== "lost" && (s.stage === "paid" || s.stage === "live" || s.card_on_file_at) ? { sql, s, id: String(s.id), owner: String(s.owner_id), lead: String(s.lead_id), name: String(s.company || s.name || "Your business") } : null;
 }
 type Found = NonNullable<Awaited<ReturnType<typeof find>>>;
 const where = (s: Record<string, unknown>) => whereIs({ stage: String(s.stage), reviewAsked: !!s.review_asked_at, approved: !!s.approved_at });
@@ -36,7 +36,8 @@ async function view({ sql, s, id, owner, lead, name }: Found) {
     // What the CRM already knows is filled in, so they only fix it. Location is a town, not an address, so it isn't guessed as one.
     setup: { ...had, phone: had.phone ?? String(s.phone ?? "") }, files: files.filter(f => f.kind !== "edit"),
     edits: edits.slice(0, 12).map(e => ({ id: e.id, body: e.body, status: e.status, at: e.at })), perMonth: s.edits_per_month, left: changesLeft(s.edits_per_month === null ? null : Number(s.edits_per_month), used, live), canAsk: !live || base > 0 || !deal,
-    services, base, numbers, monthly, owed: owed(deal?.option ?? null, deal?.launchPaid ?? false), payments: rows(paid).map((p, i) => ({ name: names[i], kind: p.kind, amount: Number(p.amount), at: iso(p.cleared_at) })) };
+    services, base, numbers, monthly, // With a card saved, the monthly starts by itself once they're live, so there's nothing for them to press.
+    owed: s.card_on_file_at ? null : owed(deal?.option ?? null, deal?.launchPaid ?? false), starts: s.card_on_file_at && deal?.option && !deal.launchPaid && !deal.asked ? deal.option.monthly : null, payments: rows(paid).map((p, i) => ({ name: names[i], kind: p.kind, amount: Number(p.amount), at: iso(p.cleared_at) })) };
 }
 
 /** GET ?token=: the client's own page. Their business only; no notes, no contact records, nobody else. */
@@ -79,12 +80,12 @@ export async function POST(request: Request) {
       const won = rows(await sql`UPDATE public.client_sites SET approved_at = now(), approved_by = ${who}, updated_at = now() WHERE id = ${id}::uuid AND review_asked_at IS NOT NULL AND approved_at IS NULL RETURNING id`);
       if (!won.length && !s.approved_at) return reply({ error: "It isn't ready to approve yet." }, 409);
       const v = await view((await find(b!.token))!);
-      if (won.length) after(() => sendAlert({ subject: `${name} approved their site`, lines: [`${who} said it's good to go live.`, v.owed ? `They still owe ${usd(v.owed.total)}. The page is asking them for it now.` : "Nothing left to pay. Put it live."], link }));
+      if (won.length) after(() => sendAlert({ subject: `${name} approved their site`, lines: [`${who} said it's good to go live.`, v.owed ? `They still owe ${usd(v.owed.total)}. The page is asking them for it now.` : v.starts ? `Put it live, then start their ${usd(v.starts)} a month on their page.` : "Nothing left to pay. Put it live."], link }));
       return reply(v);
     }
     if (b!.action === "pay") {
       const deal = await signedDeal(sql, owner, lead), o = owed(deal?.option ?? null, deal?.launchPaid ?? false);
-      if (!deal || !o || !s.approved_at) return reply({ error: "There's nothing to pay right now." }, 409);
+      if (!deal || !o || !s.approved_at || s.card_on_file_at) return reply({ error: "There's nothing to pay right now." }, 409);
       if (!stripeReady()) return reply({ error: "Payment isn't ready yet. Text Sam and he'll sort it out." }, 503);
       if (!deal.asked) await sql`UPDATE public.website_lead_links SET payload = payload || ${JSON.stringify({ launch: new Date().toISOString() })}::jsonb, updated_at = now() WHERE id = ${deal.linkId}::uuid AND NOT (payload ? 'launch')`;
       const made = await createLaunchPayLink({ restCents: Math.round(o.rest * 100), monthlyCents: Math.round(o.monthly * 100), label: `${name}: ${deal.option!.name}`, leadId: lead, linkId: deal.linkId, back: `${publicOrigin(request.url)}/my/${b!.token}?paid=1` }).catch(() => null);

@@ -1,4 +1,5 @@
 // Database side of the bot desk. Every function takes the sql handle, so tests can run them on a local Postgres.
+import { cancelFollowups } from "@/lib/quiet-followups-db";
 import { holdFor, isSelling, nameKey, paused } from "@/lib/holds";
 import { plainNote, plainTitle } from "@/lib/plain-note";
 import { JOBS, modeOf, copyProblem, type BotEvent, type BotMessage, type Mode, handleOf, personKey } from "@/lib/bots";
@@ -84,6 +85,8 @@ export async function logEvents(sql: Sql, owner: string, events: BotEvent[]) {
     // They wrote back: a follow-up or first message written before that no longer fits.
     if (e.kind === "reply") await sql`UPDATE public.bot_messages SET status = 'replaced', updated_at = now()
       WHERE owner_id = ${owner} AND status IN ('waiting', 'approved') AND job IN ('follow_up', 'first_dm', 'cold_email') AND person_key = ${e.personKey}`;
+    // A reply anywhere ends the after-mockup follow-ups, even when those were going out on another channel.
+    if (e.kind === "reply" && contactId) await cancelFollowups(sql, owner, { contactId });
   }
   return { added, duplicates: events.length - added, replies };
 }

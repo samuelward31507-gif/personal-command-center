@@ -3,6 +3,10 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import "./clients.css";
+import { useSearchParams } from "next/navigation";
+import type { ClientRow, ClientView } from "@/lib/shell-db";
+import { Ring, stageName, Th } from "../pro";
+import { openInspector } from "../shell-data";
 import { paint, rise, shot, useEnter, useTints, enter } from "../motion";
 
 type Project = { id: string; name: string; clientName: string; contactName: string; status: string; monthlyValue: number; milestoneCount: number; doneMilestones: number; targetDate?: string | null; startDate?: string | null };
@@ -22,7 +26,26 @@ const secs = (n: number | null) => n == null ? "–" : n < 60 ? `${n}s` : `${Mat
 
 
 /** Clients: everyone who signed, their onboarding progress, health, renewals and support issues. */
+const VIEWS: Record<ClientView, [title: string, none: string]> = {
+  onboarding: ["Onboarding", "Nobody is onboarding. Clients land here the moment they pay or sign."], build: ["In build", "Nothing is being built right now."], live: ["Live", "No client sites are live yet."],
+  changes: ["Change requests", "No client is waiting on a change."], watchdog: ["Watchdog", "Every live site is reporting in."], churn: ["Churn radar", "No failed payments and nobody marked at risk."],
+};
 export default function ClientsPage() {
+  const v = useSearchParams().get("view");
+  return v && v in VIEWS ? <Narrowed key={v} view={v as ClientView} /> : <AllClients />;
+}
+/** One slice of the website clients, a line each. A click opens the drawer. */
+function Narrowed({ view }: { view: ClientView }) {
+  const [list, setList] = useState<ClientRow[] | null>(null), [err, setErr] = useState(""), [title, none] = VIEWS[view];
+  const load = useCallback(async () => { const r = await fetch("/api/client-views", { cache: "no-store" }).catch(() => null), j = await r?.json().catch(() => null) as { views?: Record<ClientView, ClientRow[]>; error?: string } | null; if (!r?.ok || !j?.views) { setErr(j?.error || "Couldn't load your clients."); return; } setErr(""); setList(j.views[view]); }, [view]);
+  useEffect(() => { void load(); }, [load]); // eslint-disable-line react-hooks/set-state-in-effect -- loads from the server
+  return <div className="pg0"><div className="phd"><h1>{title}</h1><span>{list?.length || ""}</span><Link className="pbt r" href="/crm/client-success">All clients</Link></div><div className="pbody" aria-busy={!list && !err}>
+    {err && <p className="cs-err pin" role="alert">{err} <button type="button" onClick={() => void load()}>Try again</button></p>}
+    {list?.length === 0 && <p className="pin pnone">{none}</p>}
+    {list?.map(c => <button key={c.leadId} type="button" className="prow is-move" onClick={() => openInspector({ contact: c.contactId, lead: c.leadId, name: c.name })}><Th name={c.name} cover={c.cover} /><b>{c.name}</b><span className="k is-st"><Ring stage={c.stage} />{c.card && c.stage === "approved" ? "Signed" : stageName(c.stage)}</span><span className="t">{c.why}</span><time /></button>)}
+  </div></div>;
+}
+function AllClients() {
   const [projects, setProjects] = useState<Project[] | null>(null);
   const [accounts, setAccounts] = useState<Account[]>([]);
   const [tickets, setTickets] = useState<Ticket[]>([]);

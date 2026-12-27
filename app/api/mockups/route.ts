@@ -4,6 +4,7 @@ import { neon } from "@neondatabase/serverless";
 import { getAllowedSession } from "@/lib/auth/server";
 import { cleanLink, isStage, moveProblem, mockupDueAt } from "@/lib/mockups";
 import { commissionsToVoid, toCents } from "@/lib/referrals";
+import { cancelFollowups } from "@/lib/quiet-followups-db";
 import { recordPayment } from "@/lib/referrals-run";
 import { loadWorkspace } from "@/lib/workspace-data";
 
@@ -36,13 +37,14 @@ export async function GET() {
     const [leads, partners] = await Promise.all([
       sql`SELECT l.*, w.partner_id, w.partner_name, w.claim_source, w.claims,
             coalesce((SELECT sum(amount - discount) FROM public.website_lead_payments p WHERE p.lead_id = l.id AND p.kind = 'website' AND p.bounced_at IS NULL), 0) AS received,
-            (SELECT e.channel FROM public.bot_events e WHERE e.owner_id = l.owner_id AND e.contact_id = l.contact_id AND e.kind IN ('sent', 'reply') ORDER BY e.occurred_at LIMIT 1) AS origin, q.asks, q.ask, q.ask_at
+            (SELECT e.channel FROM public.bot_events e WHERE e.owner_id = l.owner_id AND e.contact_id = l.contact_id AND e.kind IN ('sent', 'reply') ORDER BY e.occurred_at LIMIT 1) AS origin, v.view_opens, v.last_view_at, q.asks, q.ask, q.ask_at
           FROM public.website_leads l
           LEFT JOIN LATERAL (SELECT c.partner_id, rp.name AS partner_name, c.source AS claim_source, count(*) OVER () AS claims
             FROM public.referral_claims c JOIN public.referral_partners rp ON rp.id = c.partner_id
             WHERE c.lead_id = l.id ORDER BY c.claimed_at, c.created_at LIMIT 1) w ON true
           LEFT JOIN LATERAL (SELECT count(*)::int AS asks, (array_agg(e.body ORDER BY e.created_at))[1] AS ask, min(e.created_at) AS ask_at
             FROM public.client_edits e JOIN public.client_sites s ON s.id = e.site_id WHERE s.lead_id = l.id AND e.status <> 'done') q ON true
+          LEFT JOIN LATERAL (SELECT count(*)::int AS view_opens, max(x.last_ping_at) AS last_view_at FROM public.mockup_views x WHERE x.lead_id = l.id AND NOT x.is_bot) v ON true
           WHERE l.owner_id = ${o} ORDER BY l.mockup_due_at NULLS LAST, l.created_at DESC LIMIT 1000`,
       sql`SELECT id, name, code FROM public.referral_partners WHERE owner_id = ${o} ORDER BY name LIMIT 500`,
     ]);
@@ -120,6 +122,7 @@ export async function POST(req: Request) {
           live_at = CASE WHEN ${stage} = 'live' AND live_at IS NULL THEN now() ELSE live_at END,
           website_price = CASE WHEN ${stage} = 'paid' AND website_price IS NULL THEN ${money(b.sale_amount)} ELSE website_price END
         WHERE id = ${id}::uuid AND owner_id = ${o} RETURNING *`;
+      if (stage !== "sent") await cancelFollowups(sql, o, { leadId: id }); // they moved on, so the quiet follow-ups stop
       let created = 0, reason: string | undefined;
       if (stage === "paid" && cur.stage !== "paid") {
         const r = await recordPayment(sql, o, id, { kind: "website", amount: money(b.sale_amount), discount: money(b.discount ?? 0), clearedAt, note: "Recorded when moved to Paid." });
