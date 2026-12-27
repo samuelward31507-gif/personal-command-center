@@ -13,7 +13,7 @@ S = json.load(open(R / 'site/assets/video/manifest.json'))['slots']; CLOCK = (R 
 FPS, HOLD, END, LO, HI = 60, 1.0, 1.7, 9.0, 14.0
 SRC, DST = (1.3, 1) if a.draft else (2.6, 2)   # drawn at, and shown at
 COVER = {  # covers that need more than a gap: the button gets the map, or the space between two messages, to itself
-    'local-search': '.v-pack{align-self:start!important}.v-map{height:300px!important}.v-ask{transform:translate(12px,252px)}', 'local-search-mobile': '.v-pack{align-self:start!important}.v-map{height:300px!important}.v-ask{transform:translateY(118px)}',
+    'local-search': '.v-pack{align-self:start!important;width:482px!important;max-width:none!important}.v-map{height:300px!important}.v-ask{position:absolute!important;left:236px;top:392px;width:268px;margin:0!important;transform:none!important}', 'local-search-mobile': '.v-pack{align-self:start!important}.v-map{height:300px!important}.v-ask{transform:translateY(118px)}',
     'reviews-ask': '.v-ph{margin-top:-62px!important}.v-ph .l{margin-top:140px!important}.v-rc{transform:translateY(152px)}', 'reviews-ask-mobile': '.v-ph .l{margin-top:104px!important}.v-rc{transform:translateY(84px)}'}
 CLEAR = """r=>{const H=__h.getBoundingClientRect(),X=H.left+H.width/2,Y=H.top+H.height/2,A=H.width*H.height,out=[];
 const near=q=>{const dx=Math.max(q.left-X,0,X-q.right),dy=Math.max(q.top-Y,0,Y-q.bottom);return q.width>1&&dx*dx+dy*dy<r*r};
