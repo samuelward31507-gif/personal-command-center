@@ -41,24 +41,24 @@ const PRESETS=[{name:"All",view:{}},...(["call","replied","new"] as const).map(k
 const stageOf=(c:Row)=>c.flow?c.flow.next.label==="In Deals"?"booked" as const:c.flow.stage:null;
 const nameOf=(c:Row)=>c.company||c.name,hrefOf=(c:Row)=>`/crm/client/${c.id}`,searchOf=(c:Row)=>[c.company,c.name,c.phone,c.email,c.location,c.niche,c.notes].join(" ");
 const personOf=(c:Row)=>c.company&&c.name&&c.name!==c.company?c.name:"";
-const who=(c:Row):ReactNode=><><Logo name={nameOf(c)} website={c.website} size={22} biz={isClient(c.status==="Customer"?"paid":"")} /><b>{nameOf(c)}</b>{personOf(c)&&<span>{personOf(c)}</span>}</>;
+const who=(c:Row):ReactNode=><><Logo name={nameOf(c)} website={c.website} size={22} biz={isClient(c.status==="Customer"?"paid":"")} /><b>{nameOf(c)}</b></>;
 const callOf=(c:Row)=>c.phone?<a className="pbt" href={"tel:"+c.phone.replace(/[^+\d]/g,"")}>Call</a>:null;
 const short=(v?:string|null)=>v?new Date(v.length===10?v+"T12:00:00":v).toLocaleDateString("en-US",{month:"short",day:"numeric"}):"";
 const site=(v?:string)=>(v||"").replace(/^https?:\/\/(www\.)?/,"").replace(/\/$/,"");
 const out=(v:string|undefined,base:string)=>v?<a className="tb-l" href={/^https?:/.test(v)?v:"https://"+base+v.replace(/^@/,"")} target="_blank" rel="noreferrer" onClick={e=>e.stopPropagation()}>{site(v).replace(/^(instagram|facebook)\.com\//,"")}</a>:null;
 const lastOf=(c:Row)=>c.flow?.touches.at(-1)?.at??c.lastTouchAt??null;
 const COLS:Col<Row>[]=[
- {key:"stage",label:"Where it is",kind:"pick",w:112,get:stageOf,options:Object.entries(STAGE),show:c=>{const s=stageOf(c);return s&&<span className={"tb-pill"+(s==="replied"||s==="call"?" is-hot":"")}>{STAGE[s]}</span>},phone:true},
- {key:"next",label:"Next",kind:"text",w:142,get:c=>c.flow?.next.label??null},
- {key:"phone",label:"Phone",kind:"text",w:128,get:c=>c.phone,edit:"tel"},
+ {key:"person",label:"Contact",kind:"text",w:104,get:personOf,edit:"text",phone:true},
+ {key:"stage",label:"Stage",kind:"pick",w:112,get:stageOf,options:Object.entries(STAGE),show:c=>{const s=stageOf(c);return s&&<span className={"tb-pill"+(s==="replied"||s==="call"?" is-hot":"")}>{STAGE[s]}</span>},phone:true},
+ {key:"next",label:"Next",kind:"text",w:160,get:c=>c.flow?.next.label??null},
+ {key:"phone",label:"Phone",kind:"text",w:122,get:c=>c.phone,edit:"tel"},
  {key:"location",label:"Where",kind:"text",w:128,get:c=>c.location,edit:"text",phone:true},
- {key:"last",label:"Last contact",kind:"date",w:100,get:lastOf,show:c=>short(lastOf(c))},
+ {key:"last",label:"Last contact",kind:"date",w:100,get:lastOf,show:c=>short(lastOf(c)),off:true},
  {key:"nextFollowUp",label:"Follow up",kind:"date",w:92,get:c=>c.nextFollowUp||null,edit:"date",show:c=><span className={c.nextFollowUp<=today()?"tb-now":""}>{short(c.nextFollowUp)}</span>},
- {key:"email",label:"Email",kind:"text",w:166,get:c=>c.email,edit:"email"},
+ {key:"email",label:"Email",kind:"text",w:190,get:c=>c.email,edit:"email"},
  {key:"instagram",label:"Instagram",kind:"text",w:142,get:c=>c.instagram,edit:"text",show:c=>out(c.instagram,"instagram.com/"),off:true},
  {key:"facebook",label:"Facebook",kind:"text",w:142,get:c=>c.facebook,edit:"text",show:c=>out(c.facebook,"facebook.com/"),off:true},
  {key:"website",label:"Website",kind:"text",w:172,get:c=>c.website,edit:"url",show:c=>out(c.website,""),off:true},
- {key:"person",label:"Person",kind:"text",w:140,get:personOf,edit:"text",off:true},
  {key:"niche",label:"Kind of business",kind:"pick",w:150,get:c=>c.niche??"",edit:"text",off:true},
  {key:"status",label:"Status",kind:"pick",w:112,get:c=>c.status,edit:"pick",options:STATUSES.map(x=>[x,x]),off:true},
  {key:"touches",label:"Times contacted",kind:"number",w:122,end:true,get:c=>c.flow?.touches.length??0,off:true},

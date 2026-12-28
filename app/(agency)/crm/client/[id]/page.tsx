@@ -57,7 +57,7 @@ export default function ClientPage() {
       <div className="phd dh"><Link className="pib" href="/crm/pipeline" aria-label="Back to Deals"><I n="back" /></Link>{c && <FacePicker id={c.id ?? id} name={name} />}<h1>{name}</h1>
         {l && (l.own?.owned ? <Pill k="hot">Owned by client</Pill> : <Stage s={l.stage}>{`${zero && l.stage === "approved" ? "Signed, $0 upfront" : stageName(l.stage)}${l.stage_changed_at ? ` · ${ago(l.stage_changed_at)}` : ""}`}</Stage>)}
         {mrr > 0 && <span className="dh-m">{usd(mrr)}/mo</span>}
-        <div className="dh-a">{c?.phone && <a className="pbt is-p" href={`tel:${c.phone}`}><I n="phone" />Call</a>}{url && <button type="button" className="pbt" onClick={() => copyText(url, "Site link copied")}>Copy link</button>}{l && <button type="button" className="pbt" onClick={() => setDeal(true)}>Deal</button>}<Link className="pbt" href={`/crm?contact=${id}`}>Edit</Link></div></div>
+        <div className="dh-a">{c?.phone && <a className={"pbt" + (next && !zero ? "" : " is-p")} href={`tel:${c.phone}`}><I n="phone" />Call</a>}{url && <button type="button" className="pbt" onClick={() => copyText(url, "Site link copied")}>Copy link</button>}{l && <button type="button" className="pbt" onClick={() => setDeal(true)}>Deal</button>}<Link className="pbt" href={`/crm?contact=${id}`}>Edit</Link></div></div>
       <div className="pbody">
         {error && <p className="cs-err pin" role="alert">{error}</p>}
         {l?.mockup_cover && <a className="pcl-film" href={url || undefined} target="_blank" rel="noreferrer" aria-label={`Open ${name}'s homepage`}><Film cover={l.mockup_cover} video={l.mockup_video} alt={`${name}'s homepage`} play id={id} /></a>}

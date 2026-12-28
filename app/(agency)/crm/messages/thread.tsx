@@ -98,6 +98,6 @@ function Write({ name, link, busy, act, threadKey, needs, email }: { name: strin
   return <form ref={form} className="pcomp mx-box" onSubmit={async e => { e.preventDefault(); if (text.trim() && !busy && await act({ action: "write", key: threadKey, body: text })) setText(""); }}>
     <textarea ref={box} className="mx-ta" value={text} onChange={e => setText(e.target.value)} onKeyDown={e => { if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) { e.preventDefault(); form.current?.requestSubmit(); } }} placeholder={`${email ? "Email" : "Message"} ${name}`} aria-label={`Write to ${name}`} rows={2} maxLength={4000} />
     {namesMoney(text) && <small className="is-bad">There&apos;s a price in this. Check the number.</small>}
-    <footer>{link && <a className="pbt" href={link} target="_blank" rel="noreferrer"><I n="link" />Open</a>}{needs && <button type="button" className="pbt" disabled={busy} onClick={() => void act({ action: "handled", key: threadKey })}>I handled it</button>}<button type="submit" className="pbt is-p r" disabled={busy || !text.trim()}>{busy ? "Sending" : "Send"}<I n="up" /></button></footer>
+    <footer>{link && <a className="pbt is-t" href={link} target="_blank" rel="noreferrer"><I n="link" />Open</a>}{needs && <button type="button" className="pbt is-t" disabled={busy} onClick={() => void act({ action: "handled", key: threadKey })}>I handled it</button>}<button type="submit" className="pbt is-p r" disabled={busy || !text.trim()}>{busy ? "Sending" : "Send"}<I n="up" /></button></footer>
   </form>;
 }
