@@ -9,7 +9,7 @@ html:has(.crm-app-shell), html body .crm-app-shell.crm-app-shell.crm-app-shell, 
 
 /* Names stand on their own */
 html body .crm-app-shell.crm-app-shell.crm-app-shell .pth.is-off, html body .crm-app-shell.crm-app-shell.crm-app-shell .wsm, html body .crm-app-shell.crm-app-shell.crm-app-shell .wsm.wsm { display: none !important; }
-html body .crm-app-shell.crm-app-shell.crm-app-shell :is(.pbt, .u-btn, .co-b):not(.pib, .pnew-b) > .pi, html body .crm-app-shell.crm-app-shell.crm-app-shell .bar-wrap .cb-item > .pi { display: none; }
+html body .crm-app-shell.crm-app-shell.crm-app-shell :is(.pbt, .u-btn, .co-b):not(.pib, .pnew-b, .phd .pbt, .tb-bar .pbt, .pdo .pbt) > .pi, html body .crm-app-shell.crm-app-shell.crm-app-shell .bar-wrap .cb-item > .pi { display: none; }
 
 /* The sidebar: one column of words */
 html body .crm-app-shell.crm-app-shell.crm-app-shell .px-two .r1 { display: flex; flex-direction: column; align-items: center; gap: 4px; flex: none; width: var(--r1); height: 100%; padding: 10px 0 12px; border-right: 1px solid #1a1a1a !important; background: #050505; overflow: visible; }
@@ -37,8 +37,8 @@ html body .crm-app-shell.crm-app-shell.crm-app-shell .pbt.is-p { border: 0; bord
 /* Cards and sheets: black, one crisp line */
 html body .crm-app-shell.crm-app-shell.crm-app-shell .bd-card { background: #0a0a0a; box-shadow: inset 0 0 0 1px var(--line); border-radius: 8px; } html body .crm-app-shell.crm-app-shell.crm-app-shell .bd-card:hover { background: #111; box-shadow: inset 0 0 0 1px rgb(255 255 255 / .16); }
 
-/* A symbol only where there's no word: close, back, more, a tick that's a state */
-html body .crm-app-shell.crm-app-shell.crm-app-shell :is(.px-page, .insp, .tst, .bar-wrap, .mk-panel, .pdlg) .pi:not(.emb .pi, .stu-c .pi, .awf .pi, .stu-s .pi, .fl-ch .pi, .ch .pi, [data-i="ok"], [data-i="x"], [data-i="back"], [data-i="next"], [data-i="down"], [data-i="more"], [data-i="fold"], [data-i="up"], .pib .pi, .pnew-b .pi, .task-check .pi, :is(.ask-send, .ask-tool) .pi, .tb-r .pi, .studio .pi) { display: none !important; }
+/* A symbol where it says what kind of thing something is (a field, a column, a menu row, an action in a page's header), and where there's no word. Nowhere else. */
+html body .crm-app-shell.crm-app-shell.crm-app-shell :is(.px-page, .insp, .tst, .bar-wrap, .mk-panel, .pdlg) .pi:not(.emb .pi, .stu-c .pi, .awf .pi, .stu-s .pi, .fl-ch .pi, .ch .pi, [data-i="ok"], [data-i="x"], [data-i="back"], [data-i="next"], [data-i="down"], [data-i="more"], [data-i="fold"], [data-i="up"], .pib .pi, .pnew-b .pi, .task-check .pi, :is(.ask-send, .ask-tool) .pi, .tb-r .pi, .studio .pi, .k-i .pi, .crumb .pi, .phd .pbt .pi, .tb-bar .pi, .pfind .pi, .lb > .pi, .pfr .pi, .ppr .pi, .pdo .pbt .pi, .pcl-facts .pi) { display: none !important; }
 
 /* Rows lead with the name, now that nothing sits before it */
 html body .crm-app-shell.crm-app-shell.crm-app-shell .pmsg { display: block; } html body .crm-app-shell.crm-app-shell.crm-app-shell .mx .mx-row.prow.prow.mx-row { grid-template-columns: minmax(0, 1fr) auto; } html body .crm-app-shell.crm-app-shell.crm-app-shell .mx .mx-row.mx-row > .t { grid-area: 2 / 1; } html body .crm-app-shell.crm-app-shell.crm-app-shell .mx-row.mx-row > .pill { grid-area: 2 / 2; }

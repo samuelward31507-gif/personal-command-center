@@ -10,7 +10,7 @@ import { cleanDays, isTimed, type StageDays } from "@/lib/workspace";
 import { Cards, placed, useBoard } from "../board";
 import { canUndo, isLocked, locked, undoMove } from "./undo-move";
 import { toast } from "../toast";
-import { Film, I, PLACE_NAME, Stage, stageName, Th, useRows, isClient } from "../pro";
+import { Film, I, PLACE_NAME, Stage, stageName, Th, useRows, isClient, K, StageMark } from "../pro";
 import { Head } from "../head";
 import { Pop, Table, type Bulk, type Col, type Done } from "../table";
 import { DealPanel } from "./deal-panel";
@@ -41,7 +41,9 @@ const VIEWS: Record<string, View> = {
 export const stageOf = (m: Mockup) => (m.stage === "sent" && m.nurture_status ? "Nurture / Resurface" : signedZero(m) && m.stage === "approved" ? "Signed, $0 upfront" : stageName(m.stage));
 const back = (m: Mockup) => (m.resurface_at ? `Comes back ${new Date(m.resurface_at).toLocaleDateString("en-US", { month: "short", day: "numeric" })}` : "On the newsletter");
 const saidNo = (m: Mockup) => !!m.said_no && !m.paid_at && !m.card_on_file_at && ["booked", "in_progress", "sent", "approved"].includes(m.stage);
-const nextOf = (m: Mockup) => (saidNo(m) ? "Said no. Mark them lost" : m.stage === "sent" && m.nurture_status ? back(m) : signedZero(m) ? m.stage === "live" ? "Start their monthly" : "Build their site" : m.stage === "lost" ? "" : NEXT[m.stage]);
+/** They wrote last, so nothing else comes before answering. */
+const owed = (m: Mockup) => !!m.wrote_back && !saidNo(m) && (m.stage === "sent" || m.stage === "approved");
+const nextOf = (m: Mockup) => (saidNo(m) ? "Said no, mark lost" : owed(m) ? "They wrote, answer" : m.stage === "sent" && m.nurture_status ? back(m) : signedZero(m) ? m.stage === "live" ? "Start their monthly" : "Build their site" : m.stage === "lost" ? "" : NEXT[m.stage]);
 
 const BOARD: [string, string][] = [...COLS.map(([k, l]) => [k, l] as [string, string]), ["live", "Live"]];
 const EMPTY: Record<string, string> = { booked: "People who say yes to a free homepage land here.", in_progress: "Nothing being designed.", sent: "No mockup out right now.", approved: "Drag a deal here when they say yes.", paid: "Drag one here when the money clears.", live: "Launched sites land here." };
@@ -53,16 +55,16 @@ const link = (m: Mockup) => cleanLink(m.mockup_link) || "";
 const nameCell = (m: Mockup) => <><Th name={nameOf(m)} biz={isClient(m.stage, m.card_on_file_at)} size={22} /><b>{nameOf(m)}</b>{m.company && m.name && m.name !== m.company && <span>{m.name}</span>}</>;
 const hrefOf = (m: Mockup) => (m.contact_id ? `/crm/client/${m.contact_id}` : `/crm/pipeline?lead=${m.id}`), wordsOf = (m: Mockup) => [m.company, m.name, m.notes, from(m), stageOf(m)].join(" ");
 const COLUMNS: Col<Mockup>[] = [
-  { key: "stage", label: "Stage", kind: "pick", w: 138, get: m => m.stage, edit: "pick", options: [...BOARD, ["lost", "Lost"]], show: m => <Stage s={m.stage}>{stageOf(m)}</Stage>, phone: true },
-  { key: "price", label: "Price", kind: "number", w: 92, end: true, get: m => price(m) || null, edit: "money", show: m => usd(price(m)), phone: true },
-  { key: "next", label: "Next", kind: "text", w: 176, get: m => nextOf(m) || null },
-  { key: "opened", label: "Mockup opened", kind: "date", w: 122, get: m => m.last_view_at ?? null, show: m => `${day(m.last_view_at)}${(m.view_opens ?? 0) > 1 ? `, ${m.view_opens} times` : ""}` },
-  { key: "since", label: "In this stage", kind: "date", w: 106, get: m => m.stage_changed_at ?? null, show: m => age(m.stage_changed_at) },
-  { key: "notes", label: "Notes", kind: "text", w: 240, get: m => m.notes, edit: "text" },
-  { key: "due", label: "Mockup due", kind: "date", w: 124, get: m => (mockupOwed(m.stage as MockupStage) ? m.mockup_due_at ?? null : null), show: m => { const d = due(m); return d && <span className={d.late ? "tb-late" : ""}>{d.say}</span>; }, off: true },
-  { key: "link", label: "Mockup link", kind: "text", w: 180, get: m => m.mockup_link, edit: "url", show: m => <a className="tb-l" href={link(m) || undefined} target="_blank" rel="noreferrer" onClick={e => e.stopPropagation()}>{link(m).replace(/^https?:\/\/(www\.)?/, "")}</a>, off: true },
-  { key: "from", label: "Came from", kind: "pick", w: 130, get: m => from(m) || null, off: true },
-  { key: "got", label: "Received", kind: "number", w: 96, end: true, get: m => Number(m.received) || null, show: m => usd(Number(m.received)), off: true },
+  { key: "stage", icon: "status", label: "Stage", kind: "pick", w: 138, get: m => m.stage, edit: "pick", options: [...BOARD, ["lost", "Lost"]], show: m => <Stage s={m.stage}>{stageOf(m)}</Stage>, phone: true },
+  { key: "price", icon: "money", label: "Price", kind: "number", w: 92, end: true, get: m => price(m) || null, edit: "money", show: m => usd(price(m)), sum: rows => { const s = rows.reduce((a, m) => a + (saidNo(m) ? 0 : price(m)), 0); return s > 0 ? <b>{usd(s)}</b> : null; }, phone: true },
+  { key: "next", icon: "go", label: "Next", kind: "text", w: 176, get: m => nextOf(m) || null },
+  { key: "opened", icon: "eye", label: "Mockup opened", kind: "date", w: 122, get: m => m.last_view_at ?? null, show: m => `${day(m.last_view_at)}${(m.view_opens ?? 0) > 1 ? `, ${m.view_opens} times` : ""}` },
+  { key: "since", icon: "clock", label: "In this stage", kind: "date", w: 106, get: m => m.stage_changed_at ?? null, show: m => age(m.stage_changed_at) },
+  { key: "notes", icon: "text", label: "Notes", kind: "text", w: 240, get: m => m.notes, edit: "text" },
+  { key: "due", icon: "due", label: "Mockup due", kind: "date", w: 124, get: m => (mockupOwed(m.stage as MockupStage) ? m.mockup_due_at ?? null : null), show: m => { const d = due(m); return d && <span className={d.late ? "tb-late" : ""}>{d.say}</span>; }, off: true },
+  { key: "link", icon: "globe", label: "Mockup link", kind: "text", w: 180, get: m => m.mockup_link, edit: "url", show: m => <a className="tb-l" href={link(m) || undefined} target="_blank" rel="noreferrer" onClick={e => e.stopPropagation()}>{link(m).replace(/^https?:\/\/(www\.)?/, "")}</a>, off: true },
+  { key: "from", icon: "sign", label: "Came from", kind: "pick", w: 130, get: m => from(m) || null, off: true },
+  { key: "got", icon: "coins", label: "Received", kind: "number", w: 96, end: true, get: m => Number(m.received) || null, show: m => usd(Number(m.received)), off: true },
 ];
 // Paid asks how much, and Live has its checklist, so those two are moved one at a time.
 const BULK: Bulk<Mockup>["fields"] = [{ key: "stage", label: "Stage", type: "pick", options: COLS.filter(([k]) => k !== "paid").map(([k, l]) => [k, l]) }, { key: "lost", label: "Mark lost, because", type: "pick", options: LOST_REASONS.filter(r => r !== "Other").map(r => [r, r]) }];
@@ -109,17 +111,17 @@ export function WebsiteBoard({ onAutomations, view = "" }: { onAutomations: () =
   const card = (m: Mockup, away: boolean) => { const d = due(m), p = price(m); return <article data-card={m.id} data-row className={"wb-card bd-card" + (away ? " is-away" : "")} onPointerDown={grab} onPointerEnter={() => { if (m.contact_id) router.prefetch(`/crm/client/${m.contact_id}`); }}>
     {m.mockup_cover && <Film cover={m.mockup_cover} video={m.mockup_video} id={m.contact_id} />}
     <div className="bd-top">{!m.mockup_cover && <Th name={nameOf(m)} biz={isClient(m.stage, m.card_on_file_at)} size={20} />}<button type="button" className="bd-open" onClick={() => { if (m.contact_id) router.push(`/crm/client/${m.contact_id}`); else setDeal({ id: m.id }); }}>{nameOf(m)}</button></div>
-    <p className={"bd-next" + (d?.late ? " is-late" : "")}>{d && !saidNo(m) ? d.say : m.stage === "lost" ? m.lost_reason || "Lost" : nextOf(m)}</p>
-    <footer>{p > 0 && <em>{usd(p)}</em>}<span className={"bd-age" + (isSlow(m, mw.limits) ? " is-slow" : "")} title={isSlow(m, mw.limits) ? `Over the ${daysOf(mw.limits[m.stage as keyof StageDays])} limit for ${stageName(m.stage)}` : undefined}>{age(m.stage_changed_at)}</span></footer></article>; };
+    <p className={"bd-next" + (d?.late ? " is-late" : "")}><K n={saidNo(m) ? "lost" : owed(m) ? "chat" : "go"} />{d && !saidNo(m) && !owed(m) ? d.say : m.stage === "lost" ? m.lost_reason || "Lost" : nextOf(m)}</p>
+    <footer>{p > 0 && <em><K n="money" />{usd(p)}</em>}<span className={"bd-age" + (isSlow(m, mw.limits) ? " is-slow" : "")} title={isSlow(m, mw.limits) ? `Over the ${daysOf(mw.limits[m.stage as keyof StageDays])} limit for ${stageName(m.stage)}` : undefined}>{age(m.stage_changed_at)}</span></footer></article>; };
   return <div className="one">
     <Head icon="deals" title={only ? only.title : "Deals"} sub={only ? mw.mockups.filter(m => only.keep(m, mw.limits)).length || "" : [openSum > 0 && `${usd(openSum)} open`, late > 0 && `${late} ${late === 1 ? "mockup" : "mockups"} late`, slow > 0 && `${slow} sitting too long`].filter(Boolean).join(", ")} seg={only ? undefined : { label: "View", value: mode, options: [["board", "Board"], ["table", "Table"]], onPick: v => show(v as "board" | "table") }}>
       {!only && mode === "board" && lost > 0 && <button type="button" className="pbt hide-s" aria-pressed={showLost} onClick={() => setShowLost(v => !v)}>{showLost ? "Hide lost" : `Lost ${lost}`}</button>}
       <button type="button" className="pbt hide-s" onClick={onAutomations}>Automation deals</button><button type="button" className="pbt is-p" onClick={() => setAdding(true)}><I n="plus" />Add</button></Head>
     {mw.error && <p className="cs-err pin" role="alert">{mw.error}</p>}
     {!mw.ready ? <div className="tb-wait" aria-busy="true" /> : mode === "board" && !only ? <div className="pbody" ref={rows}><div className={"wb-cols bd-cols" + (spot ? " is-moving" : "")} ref={root} style={{ gridTemplateColumns: `repeat(${cols.length}, minmax(182px, 1fr))` }}>{cols.map(c => <section key={c.k} className={"wb-col" + (over === c.k ? " is-over" : "") + (c.items.length ? "" : " is-none")} data-col={c.k} aria-label={c.label}>
-      <header><b>{c.label}</b><span>{c.items.length || ""}</span>{isTimed(c.k) && <Limit label={c.label} days={mw.limits[c.k]} save={async n => { const ok = await mw.post({ action: "limit", stage: c.k, days: n }); if (ok) { toast(`${c.label}: flagged after ${daysOf(n)}`); window.dispatchEvent(new Event("cinder:needs")); } return ok; }} />}{c.sum > 0 && <span className="r">{usd(c.sum)}</span>}</header>
+      <header><StageMark s={c.k} /><b>{c.label}</b><span>{c.items.length || ""}</span>{isTimed(c.k) && <Limit label={c.label} days={mw.limits[c.k]} save={async n => { const ok = await mw.post({ action: "limit", stage: c.k, days: n }); if (ok) { toast(`${c.label}: flagged after ${daysOf(n)}`); window.dispatchEvent(new Event("cinder:needs")); } return ok; }} />}{c.sum > 0 && <span className="r">{usd(c.sum)}</span>}</header>
       <Cards spot={spot} col={c.k} items={c.items} none={<p className="wb-none">{EMPTY[c.k] ?? "Nothing lost."}</p>}>{card}</Cards></section>)}</div></div>
-      : <Table<Mockup> key={view} of="deals" rows={only ? mw.mockups.filter(m => only.keep(m, mw.limits)) : mw.mockups} cols={columns} bulk={{ fields: BULK, set: setMany }} name={nameCell} nameLabel="Client" nameOf={nameOf} search={wordsOf} href={hrefOf} many={["deal", "deals"]} presets={only ? [{ name: only.title, view: {} }] : TABS} onSave={save} none={<>{only?.none ?? "No websites yet."} {only && <Link href="/crm/pipeline">See every deal</Link>}</>} />}
+      : <Table<Mockup> key={view} of="deals" rows={only ? mw.mockups.filter(m => only.keep(m, mw.limits)) : mw.mockups} cols={columns} bulk={{ fields: BULK, set: setMany }} name={nameCell} nameLabel="Client" nameOf={nameOf} search={wordsOf} href={hrefOf} many={["deal", "deals"]} note={rows => { const no = rows.filter(saidNo).length; return no > 0 ? `, ${no} said no (left out)` : null; }} presets={only ? [{ name: only.title, view: {} }] : TABS} onSave={save} none={<>{only?.none ?? "No websites yet."} {only && <Link href="/crm/pipeline">See every deal</Link>}</>} />}
     {adding && <NewDeal onClose={() => setAdding(false)} onSave={async f => { const ok = await mw.post({ action: "add_lead", ...f }); if (ok) setAdding(false); return ok; }} />}
     {won && <Paid {...won} onDone={() => setWon(null)} />}
     {open && <DealPanel key={open.id + ((open as { stage?: string }).stage ?? "")} id={open.id} stage={(open as { stage?: MockupStage }).stage ?? null} onClose={close} onChanged={() => void mw.load()} />}

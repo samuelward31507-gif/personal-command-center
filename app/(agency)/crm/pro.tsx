@@ -15,6 +15,16 @@ export const Badge = ({ n }: { n: string }) => <i className="emb"><I n={n} on />
 /** A section of a record: a small header, a rule above it, no box. */
 export const Sec = ({ title, say, act, children, label }: { title: string; say?: ReactNode; act?: ReactNode; children?: ReactNode; label?: string }) => <section className="ds" aria-label={label ?? title}><header><h2 className="sh">{title}</h2>{say && <span>{say}</span>}{act && <div>{act}</div>}</header>{children}</section>;
 
+/** The small icon before a field, a column or a heading. It says what kind of thing it is, so it stays grey. */
+export const K = ({ n }: { n: string }) => <i className="k-i"><I n={n} /></i>;
+/** How far along a deal is, as a ring that fills. No colour. */
+const FAR: Record<string, number> = { booked: 0, in_progress: .25, sent: .5, approved: .75, paid: 1, live: 1 };
+export function StageMark({ s }: { s: string }) {
+  if (s === "lost") return <svg className="sgm" viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="7" r="5.75" fill="none" stroke="currentColor" strokeWidth="1.5" /><path d="m5 5 4 4m0-4L5 9" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" /></svg>;
+  const far = FAR[s] ?? 0; if (far === 1) return <svg className="sgm" viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="7" r="6.5" fill="currentColor" /><path d="m4.4 7.2 1.8 1.8 3.4-3.7" fill="none" stroke="var(--sgm-in, #000)" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" /></svg>;
+  return <svg className="sgm" viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="7" r="5.75" fill="none" stroke="currentColor" strokeWidth="1.5" strokeDasharray={far ? undefined : "2 1.61"} />{far > 0 && <circle cx="7" cy="7" r="1.75" fill="none" stroke="currentColor" strokeWidth="3.5" pathLength="1" strokeDasharray={`${far} 1`} transform="rotate(-90 7 7)" />}</svg>;
+}
+
 /** Where a deal or a conversation started. */
 export const PLACE_NAME: Record<string, string> = { instagram: "Instagram", facebook: "Facebook", facebook_group: "Facebook group", tiktok: "TikTok", email: "Email", linkedin: "LinkedIn", text: "Text" };
 export const placeIcon = (c: string) => (c.startsWith("facebook") ? "facebook" : c === "instagram" || c === "tiktok" ? c : c === "email" ? "mail" : "chat");
@@ -25,7 +35,7 @@ export const stageName = (s: string) => STAGE[s] ?? s;
 export type Tone = "hot" | "open" | "plain";
 export const Pill = ({ k, children }: { k: Tone; children: ReactNode }) => <span className={"pill is-" + k}>{children}</span>;
 const TONE: Record<string, Tone> = { booked: "plain", in_progress: "open", sent: "open", approved: "hot", paid: "hot", live: "open", lost: "plain" };
-export const Stage = ({ s, children }: { s: string; children?: ReactNode }) => <Pill k={TONE[s] ?? "plain"}>{children ?? stageName(s)}</Pill>;
+export const Stage = ({ s, children }: { s: string; children?: ReactNode }) => <Pill k={TONE[s] ?? "plain"}><StageMark s={s} />{children ?? stageName(s)}</Pill>;
 /** A homepage as its picture. When there's a film of it, the film plays while you point at the card, or on its own with `play`. */
 export function Film({ cover, video, alt = "", play = false, id }: { cover: string; video?: string | null; alt?: string; play?: boolean; id?: string | null }) {
   const box = useRef<HTMLSpanElement>(null), [on, setOn] = useState(false), [ready, setReady] = useState(false), src = localCover(video);

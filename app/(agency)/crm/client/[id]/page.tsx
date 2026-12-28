@@ -6,7 +6,7 @@ import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { keep, keptFor, peek } from "../../kept";
 import { Paid } from "../../paid";
-import { Film, I, Pill, PLACE_NAME, placeIcon, Sec, Stage, stageName, Th, isClient } from "../../pro";
+import { Film, I, Pill, PLACE_NAME, placeIcon, Sec, Stage, stageName, Th, isClient, K } from "../../pro";
 import { openInspector } from "../../shell-data";
 import { toast } from "../../toast";
 import { Thread, type Detail, type Lead } from "../../messages/thread";
@@ -31,6 +31,8 @@ const usd = (n: number) => "$" + Math.round(n).toLocaleString("en-US");
 const ago = (iso?: string) => { const n = iso ? Math.max(0, Math.floor((Date.now() - Date.parse(iso)) / 86400000)) : 0; return n ? `${n}d` : "today"; }, short = (iso: string) => new Date(iso).toLocaleDateString("en-US", { month: "short", day: "numeric" });
 const FROM: Record<string, string> = { referral: "Referral", website: "Your website", cold_call: "Cold call" };
 
+/** What kind of fact each cell holds. */
+const CELL: Record<string, string> = { Price: "money", "Mockup opened": "eye", "Last heard": "chat", Ownership: "seal", Launched: "globe", "30d visits": "line", "Taps to call": "phone", "Next check-in": "due" };
 export default function ClientPage() {
   const { id } = useParams<{ id: string }>(), [d, setD] = useState<Detail | null>(() => { const had = peek<Detail>("client." + id); if (had) return had; const l = keptFor(id); return l && { events: [], messages: [], lead: { ...l, mockup_cover: l.mockup_cover ?? "", website_price: l.website_price == null ? null : String(l.website_price), source: l.source ?? "", viewed_at: null }, contact: null }; }), [full, setFull] = useState(false), [won, setWon] = useState<{ name: string; amount: number; cover?: string; video?: string } | null>(null), [error, setError] = useState(""), [pay, setPay] = useState(false), [busy, setBusy] = useState(false), [hold, setHold] = useState<string | null | undefined>(undefined), [plan, setPlan] = useState(0), [extra, setExtra] = useState(0);
   const lead0 = d?.lead, kept = !!lead0 && (lead0.stage === "paid" || lead0.stage === "live" || (!!lead0.card_on_file_at && lead0.stage !== "lost")), site = useSite(lead0?.id ?? "", full && kept);
@@ -57,15 +59,15 @@ export default function ClientPage() {
   const quiet = full && d.events.length + d.messages.length === 0;
   return <div className="pcl">{deal && l && <DealPanel id={l.id} onClose={shut} onChanged={() => void load()} />}
     <section className="pcl-l">
-      <div className="phd dh"><Link className="pib" href="/crm/pipeline" aria-label="Back to Deals"><I n="back" /></Link>{c && <FacePicker id={c.id ?? id} name={name} />}<h1>{name}</h1>
+      <div className="phd dh"><Link className="crumb" href="/crm/pipeline" aria-label="Back to Deals"><I n="deals" /><span>Deals</span><I n="next" /></Link>{c && <FacePicker id={c.id ?? id} name={name} />}<h1>{name}</h1>
         {l && (l.own?.owned ? <Pill k="hot">Owned by client</Pill> : <Stage s={l.stage}>{`${zero && l.stage === "approved" ? "Signed, $0 upfront" : stageName(l.stage)}${l.stage_changed_at ? ` · ${ago(l.stage_changed_at)}` : ""}`}</Stage>)}
         {mrr > 0 && <span className="dh-m">{usd(mrr)}/mo</span>}
-        <div className="dh-a">{c?.phone && <a className={"pbt" + (next && !zero ? "" : " is-p")} href={`tel:${c.phone}`}><I n="phone" />Call</a>}{url && <button type="button" className="pbt" onClick={() => copyText(url, "Site link copied")}>Copy link</button>}{l && <button type="button" className="pbt" onClick={() => setDeal(true)}>Deal</button>}<Link className="pbt" href={`/crm?contact=${id}`}>Edit</Link></div></div>
+        <div className="dh-a">{c?.phone && <a className={"pbt" + (next && !zero ? "" : " is-p")} href={`tel:${c.phone}`}><I n="phone" />Call</a>}{url && <button type="button" className="pbt" onClick={() => copyText(url, "Site link copied")}><I n="copy" />Copy link</button>}{l && <button type="button" className="pbt" onClick={() => setDeal(true)}><I n="slide" />Deal</button>}<Link className="pbt" href={`/crm?contact=${id}`}><I n="pen" />Edit</Link></div></div>
       <div className="pbody">
         {error && <p className="cs-err pin" role="alert">{error}</p>}
         {l?.mockup_cover && <a className="pcl-film" href={url || undefined} target="_blank" rel="noreferrer" aria-label={`Open ${name}'s homepage`}><Film cover={l.mockup_cover} video={l.mockup_video} alt={`${name}'s homepage`} play id={id} /></a>}
         {url && <SiteBar url={url} tag={site.s?.tag} />}
-        {cells.length > 0 && <dl className="ps">{cells.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>}
+        {cells.length > 0 && <dl className="ps">{cells.map(([k, v]) => <div key={k}><dt>{CELL[k] && <K n={CELL[k]} />}{k}</dt><dd>{v}</dd></div>)}</dl>}
         {l && <Sec title="Stage" say={l.stage_changed_at ? `Since ${short(l.stage_changed_at)}` : undefined}>
           <div className="pcl-steps" role="group" aria-label="Stage">{COLS.map(([k, label], i) => <button key={k} type="button" disabled={busy} aria-pressed={i === at} className={i < at ? "is-past" : ""} onClick={() => move(k)}><i />{label}</button>)}</div>
           <div className="pcl-next"><p><span>Next</span>{zero ? l.stage === "live" ? "Start their monthly below" : "Build it and get their OK" : no && next ? "They said no. Mark them lost" : NEXT[l.stage]}</p><button type="button" className="pbt" onClick={() => openInspector({ contact: id, lead: l.id, name })}>Mockup activity</button>{l.stage === "booked" && <button type="button" className="pbt" disabled={busy} onClick={() => void build(l.id)}>Build mockup</button>}{no && next && !zero ? <button type="button" className="pbt is-p" disabled={busy} onClick={() => void send("/api/mockups", { action: "move", id: l.id, stage: "lost", lost_reason: "Other" }, `${name} marked lost`)}>Mark lost</button> : next && !zero && <button type="button" className="pbt is-p" disabled={busy} onClick={() => move(next[0])}>{next[0] === "paid" ? "They paid" : `Move to ${next[1]}`}</button>}</div></Sec>}
@@ -83,7 +85,7 @@ export default function ClientPage() {
       </div>
     </section>
     <section className="pcl-r" aria-label="Conversation">
-      <div className="phd"><b>Conversation</b>{hold !== undefined && <button type="button" className="pbt r" disabled={busy} aria-pressed={!!hold} onClick={() => void (hold ? send("/api/bots/holds", { release: hold }, "Grok can message them again") : send("/api/bots/holds", { business: name }, "Grok will leave them to you"))}><I n={hold ? "people" : "bot"} />{hold ? "You're handling them" : "Grok can message them"}</button>}</div>
+      <div className="phd"><b>Conversation</b>{hold !== undefined && !no && <button type="button" className="pbt r" disabled={busy} aria-pressed={!!hold} onClick={() => void (hold ? send("/api/bots/holds", { release: hold }, "Grok can message them again") : send("/api/bots/holds", { business: name }, "Grok will leave them to you"))}><I n={hold ? "people" : "bot"} />{hold ? "You're handling them" : "Grok can message them"}</button>}</div>
       <div className="pbody">{quiet ? <NoteBox contact={c?.id ?? null} name={name} lead={l ? { id: l.id, notes: l.notes ?? "" } : null} onSaved={load} /> : <Thread detail={d} thread={{ k: id, name, needs }} onDone={async () => { await load(); window.dispatchEvent(new Event("cinder:needs")); }} />}</div>
     </section>
     {won && <Paid {...won} onDone={() => setWon(null)} />}
