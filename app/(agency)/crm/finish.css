@@ -22,6 +22,6 @@ html body .crm-app-shell.crm-app-shell .trk select { width: 220px; max-width: 10
 html body .crm-app-shell.crm-app-shell.crm-app-shell :is(.pdays span i, .ptl-days button i) { width: min(100%, 28px); border-radius: 3px 3px 0 0; background: #5c5c5c; }
 html body .crm-app-shell.crm-app-shell.crm-app-shell .pdays span i { margin-inline: auto; } html body .crm-app-shell.crm-app-shell.crm-app-shell :is(.pdays span.is-at i, .ptl-days button[aria-selected="true"] i) { background: #fff; }
 /* A list of settings keeps the same gap between every row, however long the note under one runs. */
-html body .crm-app-shell.crm-app-shell.crm-app-shell .pjob { min-height: 0; padding: 11px 0; border-bottom: 1px solid #161616; } html body .crm-app-shell.crm-app-shell.crm-app-shell .pjob:last-child { border-bottom: 0; } html body .crm-app-shell.crm-app-shell.crm-app-shell .pjob p { margin: 2px 0 0; font: 400 13px/18px var(--mona); }
+html body .crm-app-shell.crm-app-shell.crm-app-shell .pjob { min-height: 0; padding: 11px 0; } html body .crm-app-shell.crm-app-shell.crm-app-shell .pjob p { margin: 2px 0 0; font: 400 13px/18px var(--mona); }
 /* The call screen's first line keeps its height, so the name never slides under the sidebar's button. */
 @media (min-width: 768px) { html body .crm-app-shell.crm-app-shell.crm-app-shell .ck-pos { min-height: 36px; align-content: center; } }
