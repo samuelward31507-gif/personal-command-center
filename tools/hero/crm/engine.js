@@ -4,7 +4,7 @@
   const { on } = F, tw = (...a) => F.tw(...a), $ = (s, r) => (r || document).querySelector(s), PH = innerWidth < 700;
   const bez = (x1, y1, x2, y2) => x => { let a = 0, b = 1, u = x; for (let i = 0; i < 22; i++) { u = (a + b) / 2; const v = 3 * u * (1 - u) * (1 - u) * x1 + 3 * u * u * (1 - u) * x2 + u * u * u; v < x ? a = u : b = u; } return 3 * u * (1 - u) * (1 - u) * y1 + 3 * u * u * (1 - u) * y2 + u * u * u; };
   const GLIDE = bez(.46, 0, .2, 1), CAMERA = bez(.5, 0, .12, 1), cl = (v, a, b) => Math.max(Math.min(a, b), Math.min(Math.max(a, b), v));
-  const ST = PH ? { w: 480, h: 600, l: 22, t: 70, b: 556 } : { w: 1280, h: 720, l: 64, t: 62, b: 668 };
+  const ST = PH ? { w: 480, h: 600, l: 22, t: 70, b: 556 } : { w: 1280, h: 720, l: 64, t: 66, b: 672 };
   const win = $('.fw'), cur = $('.cu'), pill = $('.co'), WW = PH ? 496 : 1152, WH = PH ? 552 : 606, REST = PH ? .88 : 1, bar = ['.fl', '.ft0', '.fr'].map(x => $(x)), cams = [], path = [], press = [], views = [], pills = [];
   const box = e => { if (Array.isArray(e)) { const l = e.map(box), x = Math.min(...l.map(b => b.x)), y = Math.min(...l.map(b => b.y)); return { x, y, w: Math.max(...l.map(b => b.x + b.w)) - x, h: Math.max(...l.map(b => b.y + b.h)) - y }; } const r = (typeof e === 'string' ? $(e) : e).getBoundingClientRect(), o = win.getBoundingClientRect(); return { x: r.x - o.x, y: r.y - o.y, w: r.width, h: r.height }; };
   // where the window sits when the view is on `b` (a box in the window) at zoom z. The window never pulls away from its resting edges
@@ -13,7 +13,7 @@
   F.tw = (el, p, a, b, t0, d, e) => { if (el && a !== b && d > .05) busy.push([t0, t0 + d * .8]); tw0(el, p, a, b, t0, d, e); };
   const C = window.C = {
     PH, box,
-    cam(t, e, z, d = .85, pz) { const b = e ? box(e) : { x: 0, y: 0, w: WW, h: WH }; if (!e) { cams.push({ t, d, s: REST, tx: ST.l, ty: ST.t }); return; } cams.push({ t, d, ...place(b, PH ? pz || cl(440 / (b.w + 34), .88, 1.12) : z) }); },
+    cam(t, e, z, d = .85, pz) { const b = e ? box(e) : { x: 0, y: 0, w: WW, h: WH }, f = e && $([].concat(e)[0]), both = f && f.closest('.two') && !f.closest('.pn'); if (both) { z = Math.min(z, 1.24); b.w = WW - 24 - b.x; } if (!e) { cams.push({ t, d, s: REST, tx: ST.l, ty: ST.t }); return; } cams.push({ t, d, ...place(b, PH ? pz || cl(440 / (b.w + 34), .88, 1.12) : z) }); },
     go(t, e, o = {}) { const b = Array.isArray(e) ? { x: e[0], y: e[1], w: 0, h: 0 } : box(e); path.push({ t, d: o.d || .6, x: b.x + b.w * (o.ax ?? .5), y: b.y + b.h * (o.ay ?? .56) }); if (o.press) press.push({ t: t + (o.d || .6) + .06, e: Array.isArray(e) ? null : typeof e === 'string' ? $(e) : e }); return t + (o.d || .6) + .06; },
     /* on a phone the detail of a row slides over the list, as it does in the app */
     open(v, t) { if (PH) { const p = $(`[data-v="${v}"] .pn`); tw(p, 'x', 442, 0, t, .42, 'inout'); } },
@@ -27,11 +27,11 @@
     cls(e, c, a, b = 1e9) { e = typeof e === 'string' ? $(e) : e; on(t => e.classList.toggle(c, t >= a && t < b)); },
     px(e, prop, from, to, t0, d) { e = typeof e === 'string' ? $(e) : e; on(t => { const p = GLIDE(cl((t - t0) / d, 0, 1)); e.style[prop] = from + (to - from) * p + '%'; }); },
     /* one label turns into the next: the old one fades as the new one grows in, on the same spot */
-    swap(e, l) { e = $(e); const w = document.createElement('div'); w.className = 'lbx'; e.replaceWith(w); w.append(e); let a = e; l.forEach(([t, h, c]) => { const n = document.createElement('span'); n.className = (/\bbk\b/.test(c) ? '' : 'pl ') + (c || ''); n.innerHTML = h; w.append(n); tw(a, 'o', 1, 0, t, .26); tw(n, 'o', 0, 1, t + .04, .3); tw(n, 's', .86, 1, t + .04, .46); a = n; }); },
+    swap(e, l) { e = $(e); const w = document.createElement('div'); w.className = 'lbx'; e.replaceWith(w); w.append(e); let a = e; l.forEach(([t, h, c]) => { const n = document.createElement('span'); n.className = (/\bbk\b/.test(c) ? '' : 'pl ') + (c || ''); n.innerHTML = h; w.append(n); tw(a, 'o', 1, 0, t, .1, 'lin'); tw(n, 'o', 0, 1, t + .1, .24); tw(n, 's', .88, 1, t + .1, .4); a = n; }); },
     /* someone is typing: three dots where the message will land, until it lands */
     dots(e, a, z) { e = $(e); if (z - a < .24) return; const d = document.createElement('p'), me = e.classList.contains('me'); d.className = (me ? 'me' : 'th') + ' dt'; d.innerHTML = '<i></i><i></i><i></i>'; e.parentElement.append(d); d.style.top = e.offsetTop + 'px'; d.style[me ? 'right' : 'left'] = 0; busy.push([a, z]); tw(d, 'o', 0, 1, a, .16); tw(d, 'o', 1, 0, z - .06, .1); const k = [...d.children]; on(t => { if (t > a - .1 && t < z + .1) k.forEach((x, i) => { const w = Math.max(0, Math.sin((t - a) * 9 - i * .95)); x.style.transform = `translateY(${-3.5 * w}px)`; x.style.opacity = .45 + .55 * w; }); }); },
     /* the message is written, word by word */
-    write(e, t, d) { e = $(e); tw(e, 'o', 0, 1, t, .2); tw(e, 'y', 7, 0, t, .4); const n = e.firstChild, l = n.textContent.split(' '), f = document.createDocumentFragment(); l.forEach((x, i) => { const s = document.createElement('span'); s.textContent = x; s.style.display = 'inline-block'; f.append(s, ' '); tw(s, 'o', 0, 1, t + .06 + d * i / l.length, .2); }); n.replaceWith(f); const m = e.querySelector('small'); if (m) tw(m, 'o', 0, 1, t + d, .3); },
+    write(e, t, d) { e = $(e); tw(e, 'o', 0, 1, t, .1); tw(e, 'y', 7, 0, t, .4); const n = e.firstChild, l = n.textContent.split(' '), f = document.createDocumentFragment(); l.forEach((x, i) => { const s = document.createElement('span'); s.textContent = x; s.style.display = 'inline-block'; f.append(s, ' '); if (i > 1) tw(s, 'o', 0, 1, t + d * (i - 1) / l.length, .16); }); n.replaceWith(f); const m = e.querySelector('small'); if (m) tw(m, 'o', 0, 1, t + d, .3); },
     /* a row lights up once and settles */
     glow(e, t) { const g = document.createElement('em'); g.className = 'gw'; (typeof e === 'string' ? $(e) : e).append(g); tw(g, 'o', 0, 1, t, .18); tw(g, 'o', 1, 0, t + .2, 1.1, 'inout'); },
     /* what every film starts with */
@@ -40,7 +40,10 @@
     ring(e, a, z, c) { const g = document.createElement('em'); g.className = 'rg'; if (c) g.style.setProperty('--r', c); e = $(e); e.style.position = 'relative'; e.append(g); tw(g, 'o', 0, 1, a, .22); tw(g, 's', 1.08, 1, a, .4); if (z) tw(g, 'o', 1, 0, z, .22); },
     glows(l, a, z) { l.forEach((e, i) => C.glow(e, a + (z - a) * i / Math.max(1, l.length - 1))); },
     /* waits where nothing happens are cut to a quarter second: cuts are [from, to] in the film's own time, and seek() then runs on the shown time */
-    trim(l) { const K = .25, s0 = window.seek; F.L = F.T - l.reduce((n, [a, b]) => n + b - a - K, 0); if (l.length) window.seek = s => { let t = s; for (const [a, b] of l) { if (t <= a) break; t = t < a + K ? a + (t - a) / K * (b - a) : t + b - a - K; if (t <= b) break; } s0(t); }; },
+    trim(l) { const K = .25, s0 = window.seek; F.L = F.T - l.reduce((n, [a, b]) => n + b - a - K, 0); const f0 = s => { let t = s; for (const [a, b] of l) { if (t <= a) break; t = t < a + K ? a + (t - a) / K * (b - a) : t + b - a - K; if (t <= b) break; } s0(t); };
+      // the loop: the window and the cursor hold still while the screen inside goes out and the first one comes in. Two pictures are never on top of each other
+      const V = [...document.querySelectorAll('.vws,.ft0')], S = [...document.querySelectorAll('.sky')].slice(1), A = .2, Z = .24;
+      window.seek = s => { const u = s - (F.L - A - Z); if (u <= 0) { f0(s); V.forEach(e => e.style.opacity = 1); return; } const p = Math.min(1, u / (A + Z)); if (u < A) { f0(s); V.forEach(e => e.style.opacity = 1 - u / A); pill.style.opacity = 1 - u / A; S.forEach((e, i) => e.style.opacity = i === S.length - 1 ? 1 - p : 0); } else { s0(0); V.forEach(e => e.style.opacity = Math.min(1, (u - A) / Z)); S.forEach((e, i) => e.style.opacity = i === S.length - 1 ? 1 - p : 0); } }; },
     quiet(T) { const l = [...busy]; path.forEach(q => q.t > 0 && l.push([q.t + q.d * .06, q.t + q.d * .82])); cams.forEach(q => q.t > 0 && l.push([q.t + q.d * .06, q.t + q.d * .62])); l.sort((a, b) => a[0] - b[0]); let z = 0; const o = []; l.concat([[T, T]]).forEach(([a, b]) => { if (a > z + .3) o.push([+z.toFixed(2), +a.toFixed(2)]); z = Math.max(z, b); }); return o; },
     pills(B) { B.forEach((b, i) => pills.push({ a: b.start + .12, z: (B[i + 1] ? B[i + 1].start : 1e9) - .16, x: b.pill })); },
     run(T) {
@@ -49,11 +52,13 @@
         // each move starts from wherever the last one is still heading, so nothing kinks when they overlap; at rest the view keeps creeping in, about half a percent a second
         const creep = (v, h) => { const k = 1 + .0065 * Math.max(0, h), cx = ST.w / 2, cy = ST.t; return { s: v.s * k, tx: cx - (cx - v.tx) * k, ty: cy - (cy - v.ty) * k }; };
         let v0 = creep(cams[0], t); for (let i = 1; i < cams.length && t >= cams[i].t; i++) { const q = cams[i], u = t - q.t, e = CAMERA(cl(u / q.d, 0, 1)), g = creep(q, u - q.d * .55); v0 = { s: v0.s + (g.s - v0.s) * e, tx: v0.tx + (g.tx - v0.tx) * e, ty: v0.ty + (g.ty - v0.ty) * e }; }
+        const hm = (x => x * x * (3 - 2 * x))(cl((t - T + 1.1) / .8, 0, 1)); { const g = cams[0]; v0 = { s: v0.s + (g.s - v0.s) * hm, tx: v0.tx + (g.tx - v0.tx) * hm, ty: v0.ty + (g.ty - v0.ty) * hm }; } // home again before the loop, to the pixel
         const { s, tx, ty } = v0; win.style.transform = `translate(${tx}px,${ty}px) scale(${s})`;
         // the title bar stays whole: its name, clock and status hold to the edges of what the camera can see, and the clock sits under the callout
         bar[0].style.transform = `translateX(${Math.max(0, -tx / s)}px)`; bar[2].style.transform = `translateX(${Math.min(0, (ST.w - tx) / s - WW)}px)`; bar[1].style.transform = `translateX(${(ST.w / 2 - tx) / s}px) translateX(-50%)`;
         // the cursor travels in arcs, slow out and slow in, like a wrist
         let x = path[0].x, y = path[0].y; for (let i = 1; i < path.length; i++) { const q = path[i], p = path[i - 1]; if (t < q.t) break; const e = GLIDE(cl((t - q.t) / q.d, 0, 1)), dx = q.x - p.x, dy = q.y - p.y, L = Math.hypot(dx, dy) || 1, b = Math.min(L * .2, 84) * 4 * e * (1 - e) * (dx * dy > 0 ? 1 : -1); x += (q.x - x) * e - dy / L * b; y += (q.y - y) * e + dx / L * b; }
+        x += (path[0].x - x) * hm; y += (path[0].y - y) * hm;
         let dn = 0; press.forEach(q => { const u = t - q.t; if (u > -.07 && u < .16) dn = Math.max(dn, 1 - Math.abs(u) / (u < 0 ? .07 : .16)); if (q.e) q.e.classList.toggle('dn', u > -.04 && u < .12); });
         cur.style.transform = `translate(${tx + x * s}px,${ty + y * s}px) scale(${(PH ? 1.05 : 1) * (1 - .14 * dn)})`;
         let v = views[0].n; views.forEach(q => { if (t >= q.t) v = q.n; }); document.querySelectorAll('.vw').forEach(e => e.classList.toggle('on', e.dataset.v === v)); document.querySelectorAll('.cc-r [data-to]').forEach(e => e.classList.toggle('on', v.startsWith(e.dataset.to)));

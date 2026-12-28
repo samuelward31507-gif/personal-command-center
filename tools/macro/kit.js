@@ -23,7 +23,7 @@ function demo(name, slot, label) {
   return (m && slot !== 'local-search' && slot !== 'websites-hero' ? x.replace('<!--demo-->', `<button type="button" class="dm" data-demo="${slot}${m.v ? '?v=' + m.v : ''}"${m.mobile && m.mobile.w ? ' data-m' : ''}>${CK.ph('play', 1)}Watch demo</button>`) : x);
 }
 /* the moving picture at the top of a page. One file name per page and size in /media/hero: save a recorded film under the same names and it takes its place. No motion wanted: the picture stays still. */
-const FV = 3, SIZES = fs.existsSync(__dirname + '/../hero/sizes.json') ? JSON.parse(fs.readFileSync(__dirname + '/../hero/sizes.json')) : {}, HC = () => require('../hero/clips.js');
+const FV = 4, SIZES = fs.existsSync(__dirname + '/../hero/sizes.json') ? JSON.parse(fs.readFileSync(__dirname + '/../hero/sizes.json')) : {}, HC = () => require('../hero/clips.js');
 const video = (clip, label) => ['desktop', 'phone'].map(k => { const [w, h] = SIZES[`${clip}-${k}`] || (k === 'desktop' ? [888, 560] : [354, 440]), f = `/media/hero/${clip}-${k}`; return `<video class="mvf mvf-${k[0]}" autoplay muted loop playsinline width="${w}" height="${h}" poster="${f}.webp?v=${FV}" ${k === 'desktop' ? '' : 'preload="metadata" '}aria-label="${label}"><source src="${f}.mp4?v=${FV}" type="video/mp4" media="(prefers-reduced-motion:no-preference) and (${k === 'desktop' ? 'min-width:761px' : 'max-width:760px'})"></video>`; }).join('');
 /* clip: its name in tools/hero. Full clips fill the card. The others play inside a real window, under its real title bar */
 const VO = JSON.parse(fs.readFileSync(__dirname + '/../hero/voice/manifest.json')), esc = s => s.replace(/&/g, '&amp;').replace(/"/g, '&quot;');

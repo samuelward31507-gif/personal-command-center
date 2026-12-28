@@ -28,9 +28,6 @@ with sync_playwright() as p:
             fps = 60 if name in CRM else FPS; N = int(T * fps); first = None
             for i in range(N):
                 g.evaluate(f'seek({i / fps})'); b0 = base64.b64decode(cdp.send('Page.captureScreenshot', {'format': 'jpeg', 'quality': 94, 'optimizeForSpeed': True, 'clip': {**r, 'scale': k}})['data'])
-                if name in CRM: # the last 0.4 seconds melt into the first frame, so the loop has no cut
-                    if first is None: first = cv2.imdecode(np.frombuffer(b0, np.uint8), 1)
-                    if i > N - 24: p = (i - N + 24) / 24; p = p * p * (3 - 2 * p); b0 = cv2.imencode('.jpg', cv2.addWeighted(cv2.imdecode(np.frombuffer(b0, np.uint8), 1), 1 - p, first, p, 0), [1, 94])[1].tobytes()
                 f.stdin.write(b0)
             f.stdin.close(); assert f.wait() == 0; out = OUT / f'{name}-{kind}.mp4'; tmp.rename(out); g.evaluate('seek(0)'); png = f'/tmp/hm/{name}-{kind}.png'; shot(path=png); im = cv2.imread(png); im = cv2.resize(im, (1920, 1080) if kind == 'desktop' else (1080, 1350), interpolation=cv2.INTER_AREA) if name in CRM else im; cv2.imwrite(str(out.with_suffix('.webp')), im, [cv2.IMWRITE_WEBP_QUALITY, 88]); os.remove(png)
             print(name, kind, r['width'], r['height'], out.stat().st_size // 1024, 'KB +', out.with_suffix('.webp').stat().st_size // 1024, 'KB', flush=True); size = json.loads((HERE / 'sizes.json').read_text()) if (HERE / 'sizes.json').exists() else {}; size[f'{name}-{kind}'] = [r['width'], r['height']]; (HERE / 'sizes.json').write_text(json.dumps(size, indent=1, sort_keys=True)); c.close()
