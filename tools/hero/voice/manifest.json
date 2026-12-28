@@ -1,0 +1,362 @@
+{
+ "day": {
+  "page": "/day",
+  "length": 25.31,
+  "ready": false,
+  "voice": "stand-in",
+  "beats": [
+   {
+    "start": 0.35,
+    "end": 4.465,
+    "say": "It's six thirty-one in the morning. A form comes in, and it's already booked.",
+    "pill": "Booked before you're up"
+   },
+   {
+    "start": 4.745,
+    "end": 8.718,
+    "say": "Nine twelve. You miss a call. They get a text back in nine seconds.",
+    "pill": "Missed call, texted in 9 seconds"
+   },
+   {
+    "start": 8.998,
+    "end": 12.43,
+    "say": "A job runs long. Your next two customers already know.",
+    "pill": "Running late? They already know"
+   },
+   {
+    "start": 12.71,
+    "end": 16.119,
+    "say": "The work's done, so the invoice goes out. That night, it's paid.",
+    "pill": "Invoice out. Paid that night."
+   },
+   {
+    "start": 16.399,
+    "end": 21.245,
+    "say": "Two AM. Water's coming through a ceiling. It's booked for seven, and you're still asleep.",
+    "pill": "2 AM call, booked for 7"
+   },
+   {
+    "start": 21.525,
+    "end": 24.409,
+    "say": "That's six things handled, and you never opened an app.",
+    "pill": "6 handled. 0 woke you up."
+   }
+  ]
+ },
+ "pricing": {
+  "page": "/pricing",
+  "length": 21.52,
+  "ready": false,
+  "voice": "stand-in",
+  "beats": [
+   {
+    "start": 0.35,
+    "end": 3.54,
+    "say": "Websites have set prices, and they're right on this page.",
+    "pill": "Websites have set prices"
+   },
+   {
+    "start": 3.82,
+    "end": 8.944,
+    "say": "Everything else starts with a fifteen-minute call. You talk, we write down what's slipping.",
+    "pill": "It starts with 15 minutes"
+   },
+   {
+    "start": 9.224,
+    "end": 14.334,
+    "say": "Then we quote only what you need. If your office already answers the phone, we leave that out.",
+    "pill": "Only what you need"
+   },
+   {
+    "start": 14.614,
+    "end": 17.966,
+    "say": "You get one setup price and one monthly price, in writing.",
+    "pill": "One quote, in writing"
+   },
+   {
+    "start": 18.246,
+    "end": 20.621,
+    "say": "And nothing gets built until you say yes.",
+    "pill": "Nothing starts until you say yes"
+   }
+  ]
+ },
+ "consult": {
+  "page": "/free-audit",
+  "length": 23.5,
+  "ready": false,
+  "voice": "stand-in",
+  "beats": [
+   {
+    "start": 0.35,
+    "end": 3.149,
+    "say": "Give us fifteen minutes. No slides, no pitch.",
+    "pill": "15 minutes, no pitch"
+   },
+   {
+    "start": 3.429,
+    "end": 6.805,
+    "say": "We walk your business from the first call to the last invoice.",
+    "pill": "First call to last invoice"
+   },
+   {
+    "start": 7.085,
+    "end": 14.103,
+    "say": "Here's a sample. Quotes nobody followed up, thirty-one hundred a month. Missed calls after hours, twenty-four hundred.",
+    "pill": "What each leak costs"
+   },
+   {
+    "start": 14.383,
+    "end": 17.182,
+    "say": "Add it up, and that's sixty-four hundred dollars a month.",
+    "pill": "$6,400 a month, found"
+   },
+   {
+    "start": 17.462,
+    "end": 22.595,
+    "say": "You leave with one page and what to fix first. Keep it, even if you never hire us.",
+    "pill": "The plan is yours to keep"
+   }
+  ]
+ },
+ "app": {
+  "page": "/software",
+  "length": 20.77,
+  "ready": false,
+  "voice": "stand-in",
+  "beats": [
+   {
+    "start": 0.35,
+    "end": 2.372,
+    "say": "Here's one customer, start to finish.",
+    "pill": "One customer, one page"
+   },
+   {
+    "start": 2.652,
+    "end": 6.951,
+    "say": "Rosa called, and nobody could pick up. She had a text in nine seconds.",
+    "pill": "Missed call, answered"
+   },
+   {
+    "start": 7.231,
+    "end": 9.284,
+    "say": "She booked herself in, Friday at eight.",
+    "pill": "Booked herself in"
+   },
+   {
+    "start": 9.564,
+    "end": 13.859,
+    "say": "She said yes to the quote from her phone. Seven hundred and sixty dollars.",
+    "pill": "Approved from her phone"
+   },
+   {
+    "start": 14.139,
+    "end": 16.808,
+    "say": "The car's ready, she gets a text, and she pays.",
+    "pill": "Ready, texted, paid"
+   },
+   {
+    "start": 17.088,
+    "end": 19.873,
+    "say": "We run all of it. You just look when you're curious.",
+    "pill": "We run it. You just look."
+   }
+  ]
+ },
+ "check": {
+  "page": "/audit",
+  "length": 19.09,
+  "ready": false,
+  "voice": "stand-in",
+  "beats": [
+   {
+    "start": 0.35,
+    "end": 3.036,
+    "say": "This is a homepage, the way a customer sees it.",
+    "pill": "Your site, through their eyes"
+   },
+   {
+    "start": 3.316,
+    "end": 5.563,
+    "say": "Can they call with one tap? Here, yes.",
+    "pill": "Tap to call: yes"
+   },
+   {
+    "start": 5.843,
+    "end": 9.035,
+    "say": "Can they pick a time? No. It's just a form, so they wait.",
+    "pill": "No way to pick a time"
+   },
+   {
+    "start": 9.315,
+    "end": 10.853,
+    "say": "Can they text? Not here.",
+    "pill": "No way to text"
+   },
+   {
+    "start": 11.133,
+    "end": 15.563,
+    "say": "Then we put a number on it. This sample loses about twenty-three hundred a month.",
+    "pill": "$2,340 a month, likely"
+   },
+   {
+    "start": 15.843,
+    "end": 18.19,
+    "say": "Check yours. It takes about twenty seconds.",
+    "pill": "Check yours in 20 seconds"
+   }
+  ]
+ },
+ "presence": {
+  "page": "/online-presence",
+  "length": 16.59,
+  "ready": false,
+  "voice": "stand-in",
+  "beats": [
+   {
+    "start": 0.35,
+    "end": 2.1,
+    "say": "People look you up before they call.",
+    "pill": "They look you up first"
+   },
+   {
+    "start": 2.38,
+    "end": 7.091,
+    "say": "You close early Thursday. We change it once, and it's right in eleven places.",
+    "pill": "Changed once, right in 11 places"
+   },
+   {
+    "start": 7.371,
+    "end": 10.641,
+    "say": "Someone leaves a review, and it gets a reply in your voice.",
+    "pill": "Every review gets a reply"
+   },
+   {
+    "start": 10.921,
+    "end": 13.208,
+    "say": "The next post is written. You tap approve.",
+    "pill": "You approve, we post"
+   },
+   {
+    "start": 13.488,
+    "end": 15.695,
+    "say": "You never log in to any of it. We do.",
+    "pill": "Zero logins for you"
+   }
+  ]
+ },
+ "leads": {
+  "page": "/marketing",
+  "length": 21.53,
+  "ready": false,
+  "voice": "stand-in",
+  "beats": [
+   {
+    "start": 0.35,
+    "end": 4.145,
+    "say": "Twenty-three people reached out today. Every one of them got an answer.",
+    "pill": "23 reached out, 23 answered"
+   },
+   {
+    "start": 4.425,
+    "end": 8.144,
+    "say": "Rosa's call rang out. She had a text back in six seconds.",
+    "pill": "Texted back in 6 seconds"
+   },
+   {
+    "start": 8.424,
+    "end": 13.05,
+    "say": "Her AC's blowing warm. She picked Friday at eight, and it's on the calendar.",
+    "pill": "Booked, Friday 8 AM"
+   },
+   {
+    "start": 13.33,
+    "end": 17.19,
+    "say": "Forms, Instagram, Facebook. They all get the same quick answer.",
+    "pill": "Every channel, same answer"
+   },
+   {
+    "start": 17.47,
+    "end": 20.627,
+    "say": "And when someone wants to talk price, that one comes to you.",
+    "pill": "The big ones come to you"
+   }
+  ]
+ },
+ "pipeline": {
+  "page": "/sales",
+  "length": 17.11,
+  "ready": false,
+  "voice": "stand-in",
+  "beats": [
+   {
+    "start": 0.35,
+    "end": 2.59,
+    "say": "Every quote you have out there is on this board.",
+    "pill": "Every open quote"
+   },
+   {
+    "start": 2.87,
+    "end": 5.395,
+    "say": "Grant's went out thirty-eight minutes after the visit.",
+    "pill": "Quote out in 38 minutes"
+   },
+   {
+    "start": 5.675,
+    "end": 9.206,
+    "say": "Elena went quiet, so she got a friendly check-in on day four.",
+    "pill": "Gone quiet? We check in"
+   },
+   {
+    "start": 9.486,
+    "end": 12.943,
+    "say": "Marcus wants four hundred off. That's your call, so we ask you.",
+    "pill": "Discounts are your call"
+   },
+   {
+    "start": 13.223,
+    "end": 16.208,
+    "say": "Tasha said yes, and her deposit's already paid.",
+    "pill": "Said yes, deposit paid"
+   }
+  ]
+ },
+ "ops": {
+  "page": "/operations",
+  "length": 19.67,
+  "ready": false,
+  "voice": "stand-in",
+  "beats": [
+   {
+    "start": 0.35,
+    "end": 4.412,
+    "say": "Your routes went out at seven this morning, and all five techs confirmed.",
+    "pill": "Routes out by 7 AM"
+   },
+   {
+    "start": 4.692,
+    "end": 8.177,
+    "say": "Desert Ridge paid its invoice. Forty-two hundred dollars.",
+    "pill": "Invoice paid, $4,200"
+   },
+   {
+    "start": 8.457,
+    "end": 12.726,
+    "say": "Luis is running late. Bill already has the new time, and he's fine with it.",
+    "pill": "Running late? They know"
+   },
+   {
+    "start": 13.006,
+    "end": 16.379,
+    "say": "Wendy got the wrong part. You okay the refund, and that's it.",
+    "pill": "One decision for you"
+   },
+   {
+    "start": 16.659,
+    "end": 18.767,
+    "say": "Twenty-seven things off your desk today.",
+    "pill": "27 things off your desk"
+   }
+  ]
+ }
+}

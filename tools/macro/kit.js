@@ -19,14 +19,21 @@ function pic(v) {
 }
 /* the picture at the top of a build page: its own screen, with a quiet way to the short demo in the title bar */
 function demo(name, slot, label) {
-  const m = FILMS[slot]; if (!CC[name]) throw Error('no screen ' + name); const x = film(name, label);
+  const m = FILMS[slot]; if (!CC[name]) throw Error('no screen ' + name); const x = film(name, label, { old: 1 });
   return (m && slot !== 'local-search' && slot !== 'websites-hero' ? x.replace('<!--demo-->', `<button type="button" class="dm" data-demo="${slot}${m.v ? '?v=' + m.v : ''}"${m.mobile && m.mobile.w ? ' data-m' : ''}>${CK.ph('play', 1)}Watch demo</button>`) : x);
 }
 /* the moving picture at the top of a page. One file name per page and size in /media/hero: save a recorded film under the same names and it takes its place. No motion wanted: the picture stays still. */
 const FV = 1, SIZES = fs.existsSync(__dirname + '/../hero/sizes.json') ? JSON.parse(fs.readFileSync(__dirname + '/../hero/sizes.json')) : {}, HC = () => require('../hero/clips.js');
 const video = (clip, label) => ['desktop', 'phone'].map(k => { const [w, h] = SIZES[`${clip}-${k}`] || (k === 'desktop' ? [888, 560] : [354, 440]), f = `/media/hero/${clip}-${k}`; return `<video class="mvf mvf-${k[0]}" autoplay muted loop playsinline width="${w}" height="${h}" poster="${f}.webp?v=${FV}" ${k === 'desktop' ? '' : 'preload="metadata" '}aria-label="${label}"><source src="${f}.mp4?v=${FV}" type="video/mp4" media="(prefers-reduced-motion:no-preference) and (${k === 'desktop' ? 'min-width:761px' : 'max-width:760px'})"></video>`; }).join('');
 /* clip: its name in tools/hero. Full clips fill the card. The others play inside a real window, under its real title bar */
+const VO = JSON.parse(fs.readFileSync(__dirname + '/../hero/voice/manifest.json')), esc = s => s.replace(/&/g, '&amp;').replace(/"/g, '&quot;');
+/* a CRM film (tools/hero/crm): plays by itself without sound; the player in stone.js adds play, the scrubber and "Watch with sound". A stand-in voice only shows up in a preview build (PREVIEW_VOICE=1), and check.js stops it from going live */
+function crm(clip, label) {
+  const m = VO[clip], f = k => `/media/film/${clip}-${k}`, has = k => fs.existsSync(`${ROOT}/site${f(k)}.mp4`), snd = m.ready || process.env.PREVIEW_VOICE, words = m.beats.map(b => b.say).join(' ');
+  return `<figure class="wp wp-v wp-f"${snd ? ` data-voice="${m.voice}"` : ''} data-marks="${m.beats.slice(1).map(b => (b.start / m.length * 100).toFixed(2)).join()}">${['desktop', 'phone'].map(k => `<video class="fpv fpv-${k[0]}" autoplay muted loop playsinline width="${k === 'desktop' ? 1920 : 1080}" height="${k === 'desktop' ? 1080 : 1350}" poster="${f(k)}.webp?v=${FV}" aria-label="${label}. ${esc(words)}">${has(k) ? `<source src="${f(k)}.mp4?v=${FV}" type="video/mp4" media="(prefers-reduced-motion:no-preference) and (${k === 'desktop' ? 'min-width:761px' : 'max-width:760px'})">` : ''}</video>`).join('')}</figure>`;
+}
 function film(clip, label, bar0) {
+  if (VO[clip] && !bar0?.old) return crm(clip, label);
   const { CLIPS, load, FULL, WHOLE } = HC(), v = video(clip, label); if (FULL.includes(clip)) return `<figure class="wp wp-v">${v}</figure>`; if (WHOLE.includes(clip)) return frame(`<div class="cc cc-v">${v}</div>`);
   const h = (load()[clip] || '').trim(); if (!h) throw Error('no clip ' + clip); if (h.startsWith('<div class="win')) return frame(`<div class="win">${bar(bar0)}<div class="win-v">${v}</div></div>`);
   return frame(h.slice(0, h.indexOf('<div class="cc-m">')).replace(/^<div class="cc( hx)?/, '<div class="cc cc-v') + v + '</div>');

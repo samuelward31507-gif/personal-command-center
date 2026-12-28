@@ -1,0 +1,64 @@
+{
+ "_": "The words of every narrated clip. say: what the voice reads. pill: the callout on screen for that beat. Every fact comes from the sample screens on the site. Change a line here, then run voice.py and film again: the picture follows the voice.",
+ "voice": { "voice_id": "", "model_id": "eleven_multilingual_v2", "output_format": "mp3_44100_192", "voice_settings": { "stability": 0.42, "similarity_boost": 0.8, "style": 0.15, "use_speaker_boost": true, "speed": 1.08 } },
+ "gap": 0.28,
+ "clips": {
+  "day": { "page": "/day", "beats": [
+   ["It's six thirty-one in the morning. A form comes in, and it's already booked.", "Booked before you're up"],
+   ["Nine twelve. You miss a call. They get a text back in nine seconds.", "Missed call, texted in 9 seconds"],
+   ["A job runs long. Your next two customers already know.", "Running late? They already know"],
+   ["The work's done, so the invoice goes out. That night, it's paid.", "Invoice out. Paid that night."],
+   ["Two AM. Water's coming through a ceiling. It's booked for seven, and you're still asleep.", "2 AM call, booked for 7"],
+   ["That's six things handled, and you never opened an app.", "6 handled. 0 woke you up."] ] },
+  "pricing": { "page": "/pricing", "beats": [
+   ["Websites have set prices, and they're right on this page.", "Websites have set prices"],
+   ["Everything else starts with a fifteen-minute call. You talk, we write down what's slipping.", "It starts with 15 minutes"],
+   ["Then we quote only what you need. If your office already answers the phone, we leave that out.", "Only what you need"],
+   ["You get one setup price and one monthly price, in writing.", "One quote, in writing"],
+   ["And nothing gets built until you say yes.", "Nothing starts until you say yes"] ] },
+  "consult": { "page": "/free-audit", "beats": [
+   ["Give us fifteen minutes. No slides, no pitch.", "15 minutes, no pitch"],
+   ["We walk your business from the first call to the last invoice.", "First call to last invoice"],
+   ["Here's a sample. Quotes nobody followed up, thirty-one hundred a month. Missed calls after hours, twenty-four hundred.", "What each leak costs"],
+   ["Add it up, and that's sixty-four hundred dollars a month.", "$6,400 a month, found"],
+   ["You leave with one page and what to fix first. Keep it, even if you never hire us.", "The plan is yours to keep"] ] },
+  "app": { "page": "/software", "beats": [
+   ["Here's one customer, start to finish.", "One customer, one page"],
+   ["Rosa called, and nobody could pick up. She had a text in nine seconds.", "Missed call, answered"],
+   ["She booked herself in, Friday at eight.", "Booked herself in"],
+   ["She said yes to the quote from her phone. Seven hundred and sixty dollars.", "Approved from her phone"],
+   ["The car's ready, she gets a text, and she pays.", "Ready, texted, paid"],
+   ["We run all of it. You just look when you're curious.", "We run it. You just look."] ] },
+  "check": { "page": "/audit", "beats": [
+   ["This is a homepage, the way a customer sees it.", "Your site, through their eyes"],
+   ["Can they call with one tap? Here, yes.", "Tap to call: yes"],
+   ["Can they pick a time? No. It's just a form, so they wait.", "No way to pick a time"],
+   ["Can they text? Not here.", "No way to text"],
+   ["Then we put a number on it. This sample loses about twenty-three hundred a month.", "$2,340 a month, likely"],
+   ["Check yours. It takes about twenty seconds.", "Check yours in 20 seconds"] ] },
+  "presence": { "page": "/online-presence", "beats": [
+   ["People look you up before they call.", "They look you up first"],
+   ["You close early Thursday. We change it once, and it's right in eleven places.", "Changed once, right in 11 places"],
+   ["Someone leaves a review, and it gets a reply in your voice.", "Every review gets a reply"],
+   ["The next post is written. You tap approve.", "You approve, we post"],
+   ["You never log in to any of it. We do.", "Zero logins for you"] ] },
+  "leads": { "page": "/marketing", "beats": [
+   ["Twenty-three people reached out today. Every one of them got an answer.", "23 reached out, 23 answered"],
+   ["Rosa's call rang out. She had a text back in six seconds.", "Texted back in 6 seconds"],
+   ["Her AC's blowing warm. She picked Friday at eight, and it's on the calendar.", "Booked, Friday 8 AM"],
+   ["Forms, Instagram, Facebook. They all get the same quick answer.", "Every channel, same answer"],
+   ["And when someone wants to talk price, that one comes to you.", "The big ones come to you"] ] },
+  "pipeline": { "page": "/sales", "beats": [
+   ["Every quote you have out there is on this board.", "Every open quote"],
+   ["Grant's went out thirty-eight minutes after the visit.", "Quote out in 38 minutes"],
+   ["Elena went quiet, so she got a friendly check-in on day four.", "Gone quiet? We check in"],
+   ["Marcus wants four hundred off. That's your call, so we ask you.", "Discounts are your call"],
+   ["Tasha said yes, and her deposit's already paid.", "Said yes, deposit paid"] ] },
+  "ops": { "page": "/operations", "beats": [
+   ["Your routes went out at seven this morning, and all five techs confirmed.", "Routes out by 7 AM"],
+   ["Desert Ridge paid its invoice. Forty-two hundred dollars.", "Invoice paid, $4,200"],
+   ["Luis is running late. Bill already has the new time, and he's fine with it.", "Running late? They know"],
+   ["Wendy got the wrong part. You okay the refund, and that's it.", "One decision for you"],
+   ["Twenty-seven things off your desk today.", "27 things off your desk"] ] }
+ }
+}
