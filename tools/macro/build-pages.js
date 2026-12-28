@@ -196,7 +196,7 @@ module.exports = ({ T, L, Q }) => ({
 'websites': ['online-presence', 'Websites', 'A custom site built to book customers, not sit like a brochure.', 'Designed from scratch around how your customers find you, choose you and book you.', 'websites-hero',
   ['Most small business websites were built once, five years ago, by a nephew. The hours are wrong and the menu is a PDF.', 'People still look. They look on their phone, standing on the sidewalk, and they decide in a few seconds.', 'So the site has one job: answer the question, and make the next step a thumb away.'],
   [['A real one', 'Built around one business', 'No template. This is a concept we made for a pizza shop, with call, order and hours where a hungry person looks first.', 'cc:little'],
-   ['For a trade', 'Made for the jobs worth driving to', 'The same idea for a gate shop: the ironwork first, then a site visit one tap away. This one&rsquo;s a sample.', 'cc:tIron'],
+   ['What comes in', 'You can see it working', 'Which pages people tap, who called, and what we changed this week. You get it as one short report, so you never have to look.', 'cc:siteD'],
    ['After launch', 'Someone keeps it right', 'New hours, new photos, a new special. You text it, and it&rsquo;s changed. The site never goes stale again.', T('You and Cinder', ['<We&rsquo;re closed Monday for the holiday', '>Done. It&rsquo;s on the site and on Google.', '<That was fast'])]],
   'Send photos and say what&rsquo;s changed.'],
 });

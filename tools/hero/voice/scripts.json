@@ -11,10 +11,10 @@
    ["Two AM. Water's coming through a ceiling. It's booked for seven, and you're still asleep.", "2 AM call, booked for 7"],
    ["That's six things handled, and you never opened an app.", "6 handled. 0 woke you up."] ] },
   "pricing": { "page": "/pricing", "beats": [
-   ["Websites have set prices, and they're right on this page.", "Websites have set prices"],
+   ["Every price is right here: one for the website, one for the month.", "Every price, up front"],
    ["Everything else starts with a fifteen-minute call. You talk, we write down what's slipping.", "It starts with 15 minutes"],
-   ["Then we quote only what you need. If your office already answers the phone, we leave that out.", "Only what you need"],
-   ["You get one setup price and one monthly price, in writing.", "One quote, in writing"],
+   ["Then we pick the plan that fits. If your office already follows up on quotes, you don't pay for that.", "Only what you need"],
+   ["One setup price and one monthly price. You see your homepage before you pay.", "One setup, one monthly"],
    ["And nothing gets built until you say yes.", "Nothing starts until you say yes"] ] },
   "consult": { "page": "/consultation", "beats": [
    ["Give us fifteen minutes. No slides, no pitch.", "15 minutes, no pitch"],

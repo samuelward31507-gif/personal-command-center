@@ -53,8 +53,8 @@
    {
     "start": 0.35,
     "end": 3.85,
-    "say": "Websites have set prices, and they're right on this page.",
-    "pill": "Websites have set prices"
+    "say": "Every price is right here: one for the website, one for the month.",
+    "pill": "Every price, up front"
    },
    {
     "start": 4.13,
@@ -65,14 +65,14 @@
    {
     "start": 8.71,
     "end": 13.21,
-    "say": "Then we quote only what you need. If your office already answers the phone, we leave that out.",
+    "say": "Then we pick the plan that fits. If your office already follows up on quotes, you don't pay for that.",
     "pill": "Only what you need"
    },
    {
     "start": 13.49,
     "end": 17.19,
-    "say": "You get one setup price and one monthly price, in writing.",
-    "pill": "One quote, in writing"
+    "say": "One setup price and one monthly price. You see your homepage before you pay.",
+    "pill": "One setup, one monthly"
    },
    {
     "start": 17.47,
