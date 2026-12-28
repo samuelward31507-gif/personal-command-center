@@ -26,3 +26,21 @@ html body .crm-app-shell.crm-app-shell .mn-2 li > .pbt { flex: none; min-width: 
   .mn-g { margin-top: 22px; } .mn-g > header { flex-wrap: wrap; justify-content: flex-end; gap: 0 2px; } .mn-c { height: 200px; } .mn-t { min-width: 186px; } html body .crm-app-shell .mn-p { height: 34px; font-size: 13px; } html body .crm-app-shell .mn .pseg button { height: 34px; padding: 0 9px; font-size: 13px; } .mn-k { order: 9; flex: 1 0 100%; gap: 14px; margin: 4px 0 6px; }
   .mn-2 li:nth-child(n + 5) { display: none; } .mn-2 li > a:first-child { min-height: 56px; } .mn-2 li b { font-size: 14.5px; line-height: 20px; } .mn-2 li div > span { font-size: 13px; line-height: 18px; } .mn-2 header { height: 40px; } html body .crm-app-shell.crm-app-shell .mn-2 li > .pbt { height: 36px; margin-left: 10px; font-size: 13.5px; } .mn-2 header .pbt { font-size: 13.5px; padding: 0 9px; } .mn-2 { margin-top: 16px; }
 }
+/* The work. One site at full size, playing, with the next move beside it. The rest in a row under it. */
+.wk { margin-top: 26px; }
+.wk-1 { display: grid; grid-template-columns: minmax(0, 1.72fr) minmax(280px, 1fr); gap: 36px; align-items: stretch; }
+.wk-s { display: block; min-width: 0; border-radius: 10px; } .wk a { text-decoration: none; } .wk a:focus-visible { outline: 2px solid rgb(255 255 255 / .6); outline-offset: 3px; }
+html body .crm-app-shell.crm-app-shell .wk .pfilm.pfilm { position: relative; display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; padding: 0; border-radius: 10px; overflow: hidden; background: #111; }
+html body .crm-app-shell.crm-app-shell .wk .pfilm.pfilm :is(img, video) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 0; }
+.wk-t { display: flex; flex-direction: column; min-width: 0; padding: 2px 0; }
+.wk-n { display: flex; gap: 12px; margin: 0; color: #828282; font: 400 13.5px/20px var(--mona); } .wk-n b { overflow: hidden; color: #fff; font-weight: 500; text-overflow: ellipsis; white-space: nowrap; } .wk-n span { margin-left: auto; color: #a6a6a6; font-variant-numeric: tabular-nums; }
+html body .crm-app-shell .mn .wk-t h2 { margin: 14px 0 0 -2px; color: #fff; font: 500 clamp(32px, 4.1cqw, 46px)/1.04 var(--mona); letter-spacing: -.04em; white-space: normal; text-wrap: balance; }
+.wk-t :is(blockquote, .wk-m) { display: -webkit-box; overflow: hidden; margin: 18px 0 0; padding: 0; border: 0; color: #d5d5d5; font: 400 15px/23px var(--mona); overflow-wrap: anywhere; -webkit-box-orient: vertical; -webkit-line-clamp: 6; }
+.wk-a { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: auto; padding-top: 18px; } .wk-a small { margin-left: auto; color: #828282; font: 400 12.5px/18px var(--mona); }
+.wk-r { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 14px; margin: 26px 0 0; padding: 0; list-style: none; } .wk-r a { display: block; border-radius: 10px; }
+.wk-r :is(b, a > span:last-child) { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .wk-r b { margin-top: 10px; color: #fff; font: 500 13px/18px var(--mona); } .wk-r a > span:last-child { color: #828282; font: 400 12.5px/18px var(--mona); }
+html body .crm-app-shell.crm-app-shell .wk-r .pfilm.pfilm { border-radius: 8px; } .wk-r li .pfilm { transition: opacity .18s; } .wk-r li[data-state="no"] .pfilm { opacity: .28; filter: grayscale(1); } .wk-r li[data-state="no"] b { color: #a6a6a6; }
+.wk-none { display: flex; align-items: flex-end; box-sizing: border-box; width: 100%; aspect-ratio: 16 / 9; padding: 14px; border-radius: 8px; background: #111; color: #fff; font: 500 clamp(15px, 1.7cqw, 20px)/1.12 var(--mona); letter-spacing: -.025em; } .wk-1 .wk-none { padding: 28px; border-radius: 10px; font-size: clamp(32px, 5cqw, 60px); letter-spacing: -.045em; line-height: 1; }
+.wk-more { margin: 14px 0 0 -10px; }
+@container (max-width: 900px) { .wk-1 { grid-template-columns: minmax(0, 1fr); gap: 18px; } .wk-r { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 767px) { .wk { margin-top: 20px; } .wk-r { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 12px; } html body .crm-app-shell.crm-app-shell .wk-a .pbt { height: 40px; padding: 0 14px; font-size: 14px; } .wk-a small { margin: 0; flex-basis: 100%; } .wk-r b { font-size: 14px; } }

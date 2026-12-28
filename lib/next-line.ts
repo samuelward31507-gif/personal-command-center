@@ -10,7 +10,7 @@ export function answerFor(name: string, p: Lineable): Line {
   const s = p.said.trim().toLowerCase().replace(/[’`]/g, "'"), seen = ["sent", "approved", "paid", "live"].includes(p.stage ?? ""), cost = Number(p.price) || 0;
   if (!s) return none("They wrote without any text. Open the conversation to see it.");
   // Bad news is never answered by a rule.
-  if (has(s, /\b(hospital|surgery|cancer|passed away|funeral|died|death|sick|ill(ness)?|emergency|stroke|heart attack|family (issue|matter|situation)|accident)\b/)) return none("This one's personal. Write it yourself, and don't sell.");
+  if (has(s, /\b(hospital|surgery|cancer|passed away|funeral|died|death|sick|ill(ness)?|emergency|stroke|heart attack|family (issue|matter|situation)|accident)\b/) || has(s, /\b(mom|mum|mother|dad|father|wife|husband|son|daughter|brother|sister|grandma|grandpa|parent)('?s)?\b[^.!?]{0,20}\b(condition|health|diagnosis|treatment|chemo)\b/)) return none("This one's personal. Write it yourself, and don't sell.");
   if (has(s, /\b(stop|unsubscribe|remove me|don't (message|contact|email)|leave (me|us) alone|spam|report(ing|ed)? you)\b/)) return none("Sounds like they want you to stop. Mark it done and leave them be.");
   if (has(s, /\b(scam|legit|real person|a bot|is this ai)\b/)) return { text: "Fair question, I'd ask too. I'm Sam, I build websites for local spots. Happy to hop on a quick call so you know I'm real. Want to?", why: "They're not sure you're real" };
   if (has(s, /\b(how much|price|pricing|cost|charge|what do you want for|rates?)\b/)) {

@@ -1,0 +1,12 @@
+// Home's work wall: says where a deal really stands, never "not opened" about a link it can't see, never a canned line under their words.
+import assert from "node:assert/strict"; import { register } from "node:module"; register("./test-alias-hooks.mjs", import.meta.url);
+const { workOf, workList, inPlay } = await import("./lib/work-wall.ts"), { answerFor } = await import("./lib/next-line.ts"), now = Date.parse("2026-12-28T08:00:00Z"), ago = d => new Date(now - d * 864e5).toISOString(); let n = 0; const ok = (t, f) => { f(); n++; void t; };
+const D = (o = {}) => ({ contactId: "c", leadId: "l", name: "Sample", cover: "", stage: "sent", price: 1000, since: ago(5), phone: "", video: "", link: "", tracked: false, opens: 0, openedAt: null, said: "", saidAt: null, wroteAt: null, no: false, noAt: null, ...o });
+ok("a no is a no, with nothing to send", () => { const w = workOf(D({ no: true, noAt: ago(0) }), now); assert.equal(w.state, "no"); assert.equal(w.text, ""); });
+ok("their words, and no canned line under them", () => { const w = workOf(D({ said: "I'll show her today", saidAt: ago(1), wroteAt: ago(2) }), now); assert.equal(w.state, "wrote"); assert.equal(w.quote, "I'll show her today"); assert.equal(w.text, ""); });
+ok("already answered isn't waiting on him", () => assert.notEqual(workOf(D({ said: "ok", saidAt: ago(3), wroteAt: ago(1) }), now).state, "wrote"));
+ok("quiet counts from the last message, not the stage", () => { assert.equal(workOf(D({ wroteAt: ago(1) }), now).state, "fresh"); const q = workOf(D(), now); assert.equal(q.state, "quiet"); assert.equal(q.line, "Quiet 5 days"); assert.ok(q.text); });
+ok("the order", () => assert.deepEqual(workList([D({ name: "no", no: true }), D({ name: "fresh", since: ago(0) }), D({ name: "q3", since: ago(3) }), D({ name: "q9", since: ago(9) }), D({ name: "yes", stage: "approved" }), D({ name: "wrote", said: "hi", saidAt: ago(1) })], now).map(w => w.d.name), ["wrote", "yes", "q9", "q3", "fresh", "no"]));
+ok("in play leaves out a no and unsent work", () => assert.deepEqual(inPlay([D(), D({ no: true }), D({ stage: "booked" }), D({ stage: "approved", price: 500 })]), { count: 2, total: 1500 }));
+ok("bad news at home never gets a rule's answer", () => { for (const s of ["It's been a roller coaster with her mom's condition, 100% sure we'll look", "my dad's health isn't great, yes later"]) assert.equal(answerFor("x", { said: s, stage: "sent" }).text, "", s); assert.ok(answerFor("x", { said: "yes send it", stage: "booked" }).text); });
+console.log(`work wall ok: ${n} checks`);
