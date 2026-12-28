@@ -1,11 +1,11 @@
 {
  "answer-desktop": [
-  808,
-  498
+  832,
+  546
  ],
  "answer-phone": [
   330,
-  238
+  320
  ],
  "app-desktop": [
   1280,
@@ -16,36 +16,36 @@
   440
  ],
  "billing-desktop": [
-  808,
-  510
+  832,
+  556
  ],
  "billing-phone": [
   330,
-  238
+  288
  ],
  "bills-desktop": [
-  808,
-  548
+  832,
+  584
  ],
  "bills-phone": [
   330,
-  250
+  326
  ],
  "callreview-desktop": [
-  808,
-  500
+  832,
+  544
  ],
  "callreview-phone": [
   330,
-  250
+  308
  ],
  "chase-desktop": [
-  808,
-  518
+  832,
+  570
  ],
  "chase-phone": [
   330,
-  224
+  286
  ],
  "check-desktop": [
   1280,
@@ -80,52 +80,52 @@
   600
  ],
  "dispatch-desktop": [
-  808,
-  496
+  832,
+  544
  ],
  "dispatch-phone": [
   330,
-  196
+  238
  ],
  "due-desktop": [
-  808,
-  564
+  832,
+  612
  ],
  "due-phone": [
   330,
-  238
+  288
  ],
  "fifteen-desktop": [
-  808,
-  310
+  832,
+  338
  ],
  "fifteen-phone": [
   330,
-  250
+  324
  ],
  "fits-desktop": [
-  808,
-  516
+  832,
+  556
  ],
  "fits-phone": [
   330,
-  250
+  308
  ],
  "hiring-desktop": [
-  808,
-  616
+  832,
+  674
  ],
  "hiring-phone": [
   330,
-  250
+  308
  ],
  "inbox-desktop": [
-  808,
-  504
+  832,
+  554
  ],
  "inbox-phone": [
   330,
-  242
+  302
  ],
  "jobs-desktop": [
   808,
@@ -160,12 +160,12 @@
   980
  ],
  "notes-desktop": [
-  808,
-  450
+  832,
+  470
  ],
  "notes-phone": [
   330,
-  228
+  260
  ],
  "ops-desktop": [
   1280,
@@ -184,12 +184,12 @@
   292
  ],
  "phone-desktop": [
-  808,
-  546
+  832,
+  562
  ],
  "phone-phone": [
   330,
-  238
+  338
  ],
  "pipeline-desktop": [
   1280,
@@ -200,20 +200,20 @@
   250
  ],
  "playbook-desktop": [
-  808,
-  532
+  832,
+  582
  ],
  "playbook-phone": [
   330,
-  282
+  374
  ],
  "posting-desktop": [
-  808,
-  510
+  832,
+  560
  ],
  "posting-phone": [
   330,
-  272
+  348
  ],
  "presence-desktop": [
   1280,
@@ -232,44 +232,44 @@
   440
  ],
  "quote-desktop": [
-  808,
-  450
+  832,
+  434
  ],
  "quote-phone": [
   330,
-  282
+  330
  ],
  "referrals-desktop": [
-  808,
-  540
+  832,
+  590
  ],
  "referrals-phone": [
   330,
-  238
+  288
  ],
  "replies-desktop": [
-  808,
-  552
+  832,
+  594
  ],
  "replies-phone": [
   330,
-  250
+  308
  ],
  "report-desktop": [
-  808,
-  530
+  832,
+  574
  ],
  "report-phone": [
   330,
-  250
+  308
  ],
  "search-desktop": [
-  808,
-  532
+  832,
+  554
  ],
  "search-phone": [
   330,
-  238
+  288
  ],
  "ship-desktop": [
   808,
@@ -280,44 +280,44 @@
   552
  ],
  "siteA-desktop": [
-  808,
-  644
+  832,
+  704
  ],
  "siteA-phone": [
   330,
-  238
+  288
  ],
  "siteD-desktop": [
-  808,
-  650
+  832,
+  708
  ],
  "siteD-phone": [
   330,
-  196
+  238
  ],
  "sync-desktop": [
-  808,
-  566
+  832,
+  608
  ],
  "sync-phone": [
   330,
-  238
+  288
  ],
  "website-desktop": [
-  808,
-  644
+  832,
+  704
  ],
  "website-phone": [
   330,
-  238
+  288
  ],
  "week-desktop": [
-  808,
-  508
+  832,
+  554
  ],
  "week-phone": [
   330,
-  196
+  238
  ],
  "work-desktop": [
   808,
