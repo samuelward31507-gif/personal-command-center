@@ -78,6 +78,8 @@
     var mark = function () { tick = 0; var k = 0; S.forEach(function (s, i) { if (s && s.getBoundingClientRect().top < innerHeight * .34) k = i; }); if (innerHeight + scrollY > document.documentElement.scrollHeight - 40) k = L.length - 1; L.forEach(function (a, i) { a.classList.toggle("now", i === k); i === k ? a.setAttribute("aria-current", "true") : a.removeAttribute("aria-current"); }); };
     addEventListener("scroll", function () { tick = tick || requestAnimationFrame(mark); }, { passive: true }); mark();
   }
+  // the price scenes play once, when you get to each
+  var pts = $$(".pt"); if (pts.length) { if ("IntersectionObserver" in window) { var pio = new IntersectionObserver(function (e) { e.forEach(function (x) { if (x.isIntersecting) { x.target.classList.add("go"); pio.unobserve(x.target); } }); }, { threshold: .35 }); pts.forEach(function (x) { pio.observe(x); }); } else pts.forEach(function (x) { x.classList.add("go"); }); }
   // what's in each build: folded on phones, open on anything wider
   var folds = $$(".sx"), slim = matchMedia("(max-width:760px)"), fold = function () { folds.forEach(function (d) { d.open = !slim.matches; }); }; if (folds.length) { fold(); slim.addEventListener("change", fold); }
   // the founder video: site/config.js has the address. None there: the section stays hidden. ?vsl=test shows the empty card on a preview or on localhost, never on cinderrevenue.com
