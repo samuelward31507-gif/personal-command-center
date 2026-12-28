@@ -4,7 +4,7 @@
 .mr-tools button { margin-left: 8px; min-height: 34px; padding: 0 14px; border-radius: 8px; border: 1px solid var(--kx-d3d8df); background: transparent; color: var(--kx-121417); font: inherit; cursor: pointer; }
 .mr-tools button.primary { background: var(--kx-121417); color: var(--kx-fafafb); border-color: var(--kx-121417); font-weight: 600; }
 .mr-sheet { background: var(--kx-121417); color: var(--kx-fafafb); border-radius: 12px; padding: 40px 44px; }
-.mr-sheet header small { color: var(--kx-93989f); font-size: 12px; letter-spacing: .04em; text-transform: uppercase; }
+.mr-sheet header small { color: var(--kx-93989f); font-size: 12px; letter-spacing: 0; text-transform: none; }
 .mr-sheet h1 { margin: 6px 0 2px; font-size: 28px; color: var(--kx-fafafb); }
 .mr-sheet header p { margin: 0 0 24px; color: var(--kx-b7babf); }
 .mr-sheet table { width: 100%; border-collapse: collapse; font-size: 15px; }

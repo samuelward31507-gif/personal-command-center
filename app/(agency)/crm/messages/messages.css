@@ -32,7 +32,7 @@ html body .mx .mx-search { height: 34px; margin: 0 4px 10px; padding: 0 11px; bo
 .mx-item { display: flex; flex-direction: column; gap: 9px; }
 .mx-day { align-self: center; color: var(--k-g3); font-size: 12.5px; margin: 6px 0; text-align: center; }
 .mx-b { max-width: min(74%, 560px); width: fit-content; padding: 10px 14px; border-radius: 14px; border: 1px solid var(--k-line2); background: var(--k-panel); white-space: pre-wrap; overflow-wrap: anywhere; }
-.mx-b.me { align-self: flex-end; background: #2a2a2e; border-color: transparent; } .mx-b.going { opacity: .7; }
+.mx-b.me { align-self: flex-end; background: #1e1e1e; border-color: transparent; } .mx-b.going { opacity: .7; }
 .mx-status { align-self: flex-end; font-size: 12.5px; color: var(--k-g2); } .mx-status button { border: 0; background: none; color: var(--k-blue-ink); font: inherit; cursor: pointer; padding: 4px 0 4px 8px; }
 .mx-foot { padding: 0 24px 22px; flex: none; display: grid; gap: 10px; }
 .mx-box { border: 1px solid var(--k-line2); border-radius: 13px; background: var(--k-panel); padding: 14px 15px; }
@@ -43,7 +43,7 @@ html body .mx .mx-box textarea { width: 100%; display: block; border: 0; outline
 .mx-box > div { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
 .mx-btn { height: 34px; padding: 0 14px; border-radius: 8px; display: inline-flex; align-items: center; justify-content: center; gap: 7px; border: 1px solid var(--k-line3); background: transparent; color: var(--k-ink); font: 500 13.5px var(--k-ff); text-decoration: none; cursor: pointer; transition: background .12s, transform .12s; }
 .mx-btn:hover { background: var(--k-hover); } .mx-btn:active { transform: scale(.97); } .mx-btn:disabled { opacity: .5; cursor: default; }
-.mx-btn.pri { background: var(--k-ink); border-color: var(--k-ink); color: #111112; font-weight: 600; } .mx-btn.pri:hover { background: #fff; }
+.mx-btn.pri { background: var(--k-ink); border-color: var(--k-ink); color: #000; font-weight: 600; } .mx-btn.pri:hover { background: #fff; }
 .mx-side { border-left: 1px solid var(--k-line2); background: var(--k-card); padding: 20px; overflow-y: auto; }
 .mx-side h2 { font-size: 23px; line-height: 1.2; letter-spacing: -.035em; font-weight: 620; } .mx-loc { color: var(--k-g2); margin-top: 3px !important; }
 .mx-shot { display: block; margin-top: 16px; border: 1px solid var(--k-line2); border-radius: 11px; overflow: hidden; color: inherit; text-decoration: none; }

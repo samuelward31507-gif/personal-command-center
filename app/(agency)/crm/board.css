@@ -6,7 +6,7 @@
 [data-card].is-away { position: absolute !important; inset: 0 auto auto 0; opacity: 0 !important; pointer-events: none; transition: none !important; }
 .bd-slot { display: block; box-sizing: border-box; flex: none; margin-bottom: 6px; border-radius: 10px; background: rgb(255 255 255 / .035); box-shadow: inset 0 0 0 1px rgb(255 255 255 / .09); }
 .pb-col-body .bd-slot { margin-bottom: 0; }
-html body .crm-app-shell.crm-app-shell .bd-ghost.bd-ghost { position: fixed; left: 0; top: 0; z-index: 90; margin: 0; box-sizing: border-box; pointer-events: none; will-change: transform; transition: box-shadow .16s, background .16s !important; background: #202024 !important; box-shadow: inset 0 0 0 1px rgb(255 255 255 / .16), 0 18px 44px rgb(0 0 0 / .55), 0 4px 10px rgb(0 0 0 / .4) !important; }
+html body .crm-app-shell.crm-app-shell .bd-ghost.bd-ghost { position: fixed; left: 0; top: 0; z-index: 90; margin: 0; box-sizing: border-box; pointer-events: none; will-change: transform; transition: box-shadow .16s, background .16s !important; background: #151515 !important; box-shadow: inset 0 0 0 1px rgb(255 255 255 / .16), 0 18px 44px rgb(0 0 0 / .55), 0 4px 10px rgb(0 0 0 / .4) !important; }
 html body .crm-app-shell.crm-app-shell .bd-ghost.is-landing { box-shadow: inset 0 0 0 1px rgb(255 255 255 / .1), 0 2px 6px rgb(0 0 0 / .3) !important; }
 html body .crm-app-shell .wb-col.is-over.is-over { background: rgb(255 255 255 / .022); }
 
@@ -16,18 +16,18 @@ html body .crm-app-shell .wb-col.is-over.is-over { background: rgb(255 255 255 /
 html body .crm-app-shell .bd-page .pbody:has(> .bd-cols) { overflow: auto; }
 html body .crm-app-shell.crm-app-shell .bd-card.bd-card { display: block; position: relative; padding: 10px 11px 9px; text-align: left; }
 .bd-card :is(.bd-top, footer) { display: flex; align-items: center; gap: 8px; min-width: 0; }
-.bd-top .bd-open { flex: 1; min-width: 0; overflow: hidden; padding: 0; border: 0; background: none; color: #fafafa; font: 500 13px/20px var(--mona); letter-spacing: -.005em; text-align: left; text-overflow: ellipsis; white-space: nowrap; cursor: inherit; }
+.bd-top .bd-open { flex: 1; min-width: 0; overflow: hidden; padding: 0; border: 0; background: none; color: #fff; font: 500 13px/20px var(--mona); letter-spacing: -.005em; text-align: left; text-overflow: ellipsis; white-space: nowrap; cursor: inherit; }
 .bd-top .bd-open::after { content: ""; position: absolute; inset: 0; border-radius: 10px; }
 .bd-top .bd-open:focus-visible { outline: 0; }
 .bd-top .bd-open:focus-visible::after, .wb-card:focus-visible { outline: 2px solid rgb(255 255 255 / .5); outline-offset: -2px; }
-.bd-card footer em { flex: none; margin: 0; color: #d4d4d8; font: 400 12px/16px var(--mona); font-variant-numeric: tabular-nums; font-style: normal; }
-.bd-card p { display: -webkit-box; overflow: hidden; margin: 6px 0 0; color: #a1a1aa; font: 400 12.5px/17px var(--mona); overflow-wrap: anywhere; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
-.bd-card footer { margin-top: 8px; color: #71717a; font: 400 12px/16px var(--mona); white-space: nowrap; }
+.bd-card footer em { flex: none; margin: 0; color: #d5d5d5; font: 400 12px/16px var(--mona); font-variant-numeric: tabular-nums; font-style: normal; }
+.bd-card p { display: -webkit-box; overflow: hidden; margin: 6px 0 0; color: #a6a6a6; font: 400 12.5px/17px var(--mona); overflow-wrap: anywhere; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+.bd-card footer { margin-top: 8px; color: #828282; font: 400 12px/16px var(--mona); white-space: nowrap; }
 .bd-card footer span { overflow: hidden; text-overflow: ellipsis; }
 .bd-card footer span.is-late { color: #e5534b; }
 .bd-card footer .bd-via { flex: 0 1 auto; }
-.bd-card footer a { position: relative; z-index: 1; display: inline-flex; align-items: center; gap: 4px; flex: none; margin-left: auto; color: #a1a1aa; text-decoration: none; transition: color .12s; }
-.bd-card footer a:hover { color: #fafafa; }
+.bd-card footer a { position: relative; z-index: 1; display: inline-flex; align-items: center; gap: 4px; flex: none; margin-left: auto; color: #a6a6a6; text-decoration: none; transition: color .12s; }
+.bd-card footer a:hover { color: #fff; }
 .bd-card footer a .pi { width: 12px; height: 12px; }
 @media (max-width: 767px) {
   /* Side by side and one at a time. Hold a card, take it to the edge, and the next stage comes to you. */

@@ -2,7 +2,7 @@
 .fo { border: 1px solid var(--mc-hover); border-radius: 14px; background: var(--mc-bg); padding: 16px; color: var(--kx-181a1e); font-size: 13.5px; }
 .fo + .fo { margin-top: 14px; }
 .fo h3 { margin: 0 0 4px; font-size: 14.5px; font-weight: 600; color: var(--kx-121417); }
-.fo h4 { margin: 18px 0 8px; font-size: 12.5px; font-weight: 600; color: var(--kx-31353b); text-transform: uppercase; letter-spacing: .04em; }
+.fo h4 { margin: 18px 0 8px; font-size: 12.5px; font-weight: 600; color: var(--kx-31353b); text-transform: none; letter-spacing: 0; }
 .fo-sub { margin: 0 0 12px; color: var(--kx-515862); font-size: 12.5px; line-height: 1.5; }
 .fo-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 12px; }
 .fo-grid.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }

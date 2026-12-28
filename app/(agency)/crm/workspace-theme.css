@@ -30,13 +30,13 @@ html body .crm-app-shell .cx-item.is-active {
 }
 html body .crm-app-shell .cx-item.is-active .cx-icon { color: inherit; }
 html body .crm-app-shell :focus-visible { outline-color: var(--desk-blue); }
-.crm-app-shell ::selection { background: light-dark(#d9e4ff, #19243e); color: var(--desk-ink); }
+.crm-app-shell ::selection { background: light-dark(#e7e7e7, #181818); color: var(--desk-ink); }
 .crm-app-shell .od-work,
 .crm-app-shell .od-launch { border-radius: 9px; }
 .crm-app-shell .od-work > aside { background: var(--desk-rail); border-color: var(--desk-rule); }
 .crm-app-shell .od-person:hover,
 .crm-app-shell .od-tabs button:hover,
-.crm-app-shell .od-shortcuts a:hover { background: light-dark(#f1f3f6, #1d1d20); }
+.crm-app-shell .od-shortcuts a:hover { background: light-dark(#f9f9f9, #131313); }
 .crm-app-shell .od-tabs button[aria-pressed=true] {
   background: var(--desk-selected);
   color: var(--desk-blue);
@@ -51,7 +51,7 @@ html body .crm-app-shell :focus-visible { outline-color: var(--desk-blue); }
 .crm-app-shell .od-shell :is(input, textarea, select) { border-color: var(--desk-edge); }
 .crm-app-shell .od-shell .od-primary { background: var(--desk-blue); border-color: var(--desk-blue); }
 .crm-app-shell .od-shell .od-primary:hover:enabled { background: var(--k-blue-ink); }
-.crm-app-shell .od-warning { color: var(--desk-attention); border-left: 2px solid #cf9558; padding-left: 10px; }
+.crm-app-shell .od-warning { color: var(--desk-attention); border-left: 2px solid #9f9f9f; padding-left: 10px; }
 .crm-app-shell .od-shell [role=alert] { color: light-dark(#a33940, #dd9da1); }
 .crm-app-shell :is(time, td, .od-evidence) { font-variant-numeric: tabular-nums; }
 html body .crm-app-shell .crm-shell-main { background:var(--desk-paper); }
@@ -81,7 +81,7 @@ html body .crm-app-shell :is(.v5-card, .td-card, .u-dialog, .calendar-modal, .cr
   border-radius: 10px;
 }
 html body .crm-app-shell :is(.u-dialog, .calendar-modal, .crm-modal, .cb-box) {
-  box-shadow: 0 16px 48px rgb(23 32 48 / 14%), 0 2px 8px rgb(23 32 48 / 6%);
+  box-shadow: 0 16px 48px rgb(20 20 20 / 14%), 0 2px 8px rgb(20 20 20 / 6%);
 }
 html body .crm-app-shell :is(.cb-item.is-sel, .pb-col.is-over) {
   background-color: var(--desk-selected);
@@ -95,25 +95,25 @@ html body .crm-app-shell .u-page :is(.u-fig-k, .v5-lab, .s5-leg, .pb-col-h) {
   letter-spacing: .005em;
 }
 html body .crm-app-shell .cb-group { color: var(--desk-muted); }
-.crm-app-shell .cx-item[href="/crm/mailbox"] .cx-icon{color:#7362bb}.crm-app-shell .cx-item[href="/crm/pipeline"] .cx-icon{color:light-dark(#4273b4, #9eb8db)}.crm-app-shell .cx-item[href="/crm/finance"] .cx-icon{color:light-dark(#388168, #a3d7c5)}
-.crm-app-shell .od-shortcuts a:first-child{background:linear-gradient(115deg,light-dark(#f0edff, #1f193e),light-dark(#f7f8ff, #0d0d0d))}.crm-app-shell .od-shortcuts a:nth-child(2){background:light-dark(#f6faf8, #0d0d0d)}.crm-app-shell .od-shortcuts a:nth-child(3){background:light-dark(#f3f7fd, #0d0d0d)}
+.crm-app-shell .cx-item[href="/crm/mailbox"] .cx-icon{color:#7a7a7a}.crm-app-shell .cx-item[href="/crm/pipeline"] .cx-icon{color:light-dark(#7b7b7b, #b6b6b6)}.crm-app-shell .cx-item[href="/crm/finance"] .cx-icon{color:light-dark(#7f7f7f, #cbcbcb)}
+.crm-app-shell .od-shortcuts a:first-child{background:linear-gradient(115deg,light-dark(#f4f4f4, #121212),light-dark(#fff, #000))}.crm-app-shell .od-shortcuts a:nth-child(2){background:light-dark(#fdfdfd, #000)}.crm-app-shell .od-shortcuts a:nth-child(3){background:light-dark(#fdfdfd, #000)}
 
-.crm-app-shell .cx-item[href="/crm/needs-you"] .cx-icon { color: light-dark(#ab7425, #e7c492); }
-.crm-app-shell .cx-item[href="/crm/relationships"] .cx-icon { color: light-dark(#9666ad, #c4a9d1); }
-.crm-app-shell .cx-item[href="/crm/client-success"] .cx-icon { color: light-dark(#387e70, #a3d6cc); }
-.crm-app-shell .cx-item[href="/crm/call"] .cx-icon { color: light-dark(#526da7, #a6b4d3); }
+.crm-app-shell .cx-item[href="/crm/needs-you"] .cx-icon { color: light-dark(#868686, #c8c8c8); }
+.crm-app-shell .cx-item[href="/crm/relationships"] .cx-icon { color: light-dark(#828282, #b3b3b3); }
+.crm-app-shell .cx-item[href="/crm/client-success"] .cx-icon { color: light-dark(#7c7c7c, #cacaca); }
+.crm-app-shell .cx-item[href="/crm/call"] .cx-icon { color: light-dark(#787878, #b4b4b4); }
 .crm-app-shell .od-launch .od-shortcuts { margin: 12px 0; }
 .crm-app-shell .od-launch .od-shortcuts a { border-radius: 10px; padding: 18px; }
 .crm-app-shell .od-shortcuts b { letter-spacing: -.025em; }
 .crm-app-shell .od-launch .od-foot { justify-content: flex-start; column-gap: 18px; }
 .crm-app-shell .mb-head h1 { font: 600 clamp(27px,3vw,38px)/1.12 "Cinder Inter Display", var(--k-ff); letter-spacing: -.045em; }
-.crm-app-shell .mb-window { box-shadow: 0 8px 28px -18px #5d6492; }
+.crm-app-shell .mb-window { box-shadow: 0 8px 28px -18px #727272; }
 
 /* Navigation stays visually quieter than the work on the canvas. */
-html body .crm-app-shell .cx-side.cx-side {background:light-dark(#f6f7f4, #1d1d20);border-color:light-dark(#dfe1db, #33333a)}
-html body .crm-app-shell .cx-side.cx-side .cx-item {height:31px;color:light-dark(#454943, #d6d6db)}
-html body .crm-app-shell .cx-side.cx-side .cx-item.is-active {background:light-dark(#e4e8df, #33333a);color:light-dark(#20261e, #f1f1f3)}
-html body .crm-app-shell .cx-side.cx-side .cx-item .cx-icon {color:light-dark(#646b62, #a6a6ae)}
-html body .crm-app-shell .cx-side.cx-side .cx-group {color:light-dark(#656b63, #a6a6ae);margin-top:15px}
+html body .crm-app-shell .cx-side.cx-side {background:light-dark(#fcfcfc, #131313);border-color:light-dark(#e0e0e0, #262626)}
+html body .crm-app-shell .cx-side.cx-side .cx-item {height:31px;color:light-dark(#3d3d3d, #d9d9d9)}
+html body .crm-app-shell .cx-side.cx-side .cx-item.is-active {background:light-dark(#e7e7e7, #262626);color:light-dark(#151515, #f8f8f8)}
+html body .crm-app-shell .cx-side.cx-side .cx-item .cx-icon {color:light-dark(#727272, #ababab)}
+html body .crm-app-shell .cx-side.cx-side .cx-group {color:light-dark(#727272, #ababab);margin-top:15px}
 html body .crm-app-shell .cx-side.cx-side .cx-obj {filter:grayscale(.78);opacity:.83}
 html body .crm-app-shell .cx-side.cx-side .cx-item.is-active .cx-obj {filter:none;opacity:1}

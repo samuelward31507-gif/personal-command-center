@@ -7,7 +7,8 @@
       "crm-phase-3": false,
       "crm-phase-4": false,
       "crm-phase-5": false,
-      "crm-phase-6": false
+      "crm-phase-6": false,
+      "crm-black": false
     }
   },
   "$schema": "https://openapi.vercel.sh/vercel.json",

@@ -16,8 +16,8 @@ type Board = { days: Day[]; sources?: { rows: { label: string; deals: number; me
 type Web = { stats: { visitors: number; sessions: number; sources: { source: string; sessions: number }[] }; watched: { company: string; name: string; at: string; plays: number; seconds: number | null }[] };
 
 /* Dec 3: calmer palette. Volume in light grey, what matters (owners reached) in ink, one blue for audits. */
-const DIM = "#d9dadf", INK = "#1c1d1f";
-const C = { ink: "light-dark(#1c1d1f, #f1f1f3)", g6: "light-dark(#5c5e63, #a6a6ae)", g5: "light-dark(#75777c, #94949d)", g4: "light-dark(#a0a2a7, #8f8f98)", g2: "light-dark(#e6e7ea, #33333a)", g1: "light-dark(#f4f4f5, #1f1f22)", bl: "light-dark(#2563eb, #4d8dff)", gr: "#22a06b", or: "#f08a3c", pu: "#8b5cf6", rd: "#e5484d", te: "#14b8c4" };
+const DIM = "#dcdcdc", INK = "#121212";
+const C = { ink: "light-dark(#121212, #f8f8f8)", g6: "light-dark(#696969, #ababab)", g5: "light-dark(#848484, #9a9a9a)", g4: "light-dark(#a5a5a5, #969696)", g2: "light-dark(#ececec, #262626)", g1: "light-dark(#fafafa, #151515)", bl: "light-dark(#6a6a6a, #8e8e8e)", gr: "#8a8a8a", or: "#9d9d9d", pu: "#808080", rd: "#e5484d", te: "#999999" };
 const hash = (t: string) => [...t].reduce((a, c) => a + c.charCodeAt(0), 0);
 const dur = (s: number) => (s >= 60 ? `${Math.floor(s / 60)}m ${s % 60}s` : `${s}s`);
 
@@ -37,7 +37,7 @@ function Combo({ days }: { days: Day[] }) {
     </g>)}
     <path d={cum.map((v, i) => `${i ? "L" : "M"}${X(i)} ${Y2(v)}`).join("")} fill="none" stroke={C.bl} strokeWidth="2" />
     {cum.map((v, i) => { const step = i === 0 || v !== cum[i - 1]; return <g key={i}>
-      <circle cx={X(i)} cy={Y2(v)} r={step ? 4.5 : 2.5} fill="light-dark(#fff, #131314)" stroke={C.bl} strokeWidth="2" />
+      <circle cx={X(i)} cy={Y2(v)} r={step ? 4.5 : 2.5} fill="light-dark(#fff, #000)" stroke={C.bl} strokeWidth="2" />
       {i > 0 && v !== cum[i - 1] && <text x={X(i) - 12} y={Y2(v) - 9} className="aa-val aa-blue">{v}</text>}</g>; })}
     {days.map((d, i) => <text key={d.date} x={X(i)} y={H - 10} textAnchor="middle" className="aa-ax">{new Date(d.date + "T12:00:00").toLocaleDateString("en-US", { weekday: "short", day: "numeric" })}</text>)}
   </svg>;
@@ -75,7 +75,7 @@ export default function AttioAnalytics({ days, onDays }: { days: number; onDays:
 
   const k = f?.counts, reach = k && k.dials ? Math.round((k.conversations / k.dials) * 100) : null;
   const dayRows = (b?.days ?? []).slice(-Math.min(days, 14));
-  const srcCols = [INK, C.bl, "#75777c", "#a0a2a7", DIM];
+  const srcCols = [INK, C.bl, "#848484", "#a5a5a5", DIM];
   const web = (w?.stats.sources ?? []).slice(0, 5).map((s, i) => [/vercel\.app$/.test(s.source) && s.source.includes("cinder") ? "Preview links" : s.source, s.sessions, srcCols[i]] as [string, number, string]);
   const hot = (x: Web["watched"][number]) => x.plays > 1 || (x.seconds ?? 0) >= 60;
   const opened = [...(w?.watched ?? [])].sort((a, z) => Number(hot(z)) - Number(hot(a))).slice(0, 6);

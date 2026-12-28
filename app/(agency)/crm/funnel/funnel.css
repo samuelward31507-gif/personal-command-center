@@ -3,7 +3,7 @@
 .fn-steps li { display: grid; grid-template-columns: minmax(150px, 220px) 1fr 70px; gap: 14px; align-items: center; }
 .fn-label { display: flex; flex-direction: column; gap: 2px; }
 .fn-label span { font-size: 13px; color: var(--c-soft, var(--kx-59616d)); }
-.fn-bar { height: 14px; border-radius: 7px; background: light-dark(rgba(18,20,23,.054), rgba(255,255,255,0.059)); overflow: hidden; }
+.fn-bar { height: 14px; border-radius: 7px; background: light-dark(rgb(0 0 0 / .054), rgb(255 255 255 / 0.059)); overflow: hidden; }
 .fn-bar i { display: block; height: 100%; background: var(--k-series-1); border-radius: 7px; }
 .fn-steps li:last-child .fn-bar i { background: var(--k-stage-won); }
 .fn-n { text-align: right; font-variant-numeric: tabular-nums; font-weight: 600; }
@@ -26,7 +26,7 @@
 
 /* Dec 1: Attio report tiles. White cards with a hairline, a title and a grey source chip, one chart or one big number each. */
 .fn-page .nd-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin: 18px 0 8px; }
-.fn-page .nd-tile { min-width: 0; display: flex; flex-direction: column; padding: 14px 16px 12px; border-radius: 10px; background: var(--k-card); border: 1px solid var(--k-line2); box-shadow: 0 1px 2px rgba(23, 24, 26, .04); }
+.fn-page .nd-tile { min-width: 0; display: flex; flex-direction: column; padding: 14px 16px 12px; border-radius: 10px; background: var(--k-card); border: 1px solid var(--k-line2); box-shadow: 0 1px 2px rgb(13 13 13 / .04); }
 .fn-page .nd-span2 { grid-column: span 2; } .fn-page .nd-span3 { grid-column: 1 / -1; }
 .fn-page .nd-th { display: flex; align-items: center; gap: 8px; min-height: 22px; }
 .fn-page .nd-th h2 { margin: 0; font: 600 13.5px/1.3 var(--k-ff); letter-spacing: -.01em; color: var(--k-ink); }

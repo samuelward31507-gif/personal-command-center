@@ -22,29 +22,29 @@ export default function SentAutomatically() {
   return (
     <div className="u-page"><Head icon="flow" back={["/crm/sequences", "Sequences"]} title="What went out" />
       {paused.map(p => (
-        <div key={p.id} style={{ display: "flex", alignItems: "center", gap: 12, padding: "12px 16px", marginBottom: 20, border: "1px solid #fecaca", background: "#fef2f2", borderRadius: 8, fontSize: 14 }}>
+        <div key={p.id} style={{ display: "flex", alignItems: "center", gap: 12, padding: "12px 16px", marginBottom: 20, border: "1px solid #fecaca", background: "#fcfcfc", borderRadius: 8, fontSize: 14 }}>
           <span style={{ flex: 1 }}><b>{p.email} is paused.</b> {p.reason}. Its cold email waits; your other inboxes keep sending.</span>
           <button onClick={async () => {
             if (!confirm(`Resume cold email from ${p.email}? Check the bounced addresses first.`)) return;
             const r = await fetch("/api/inbox-pauses", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id: p.id }) });
             if (r.ok) setPaused(x => x.filter(y => y.id !== p.id));
-          }} style={{ fontSize: 12, padding: "4px 10px", border: "1px solid #e5e7eb", borderRadius: 6, background: "#fff", cursor: "pointer" }}>Resume inbox</button>
+          }} style={{ fontSize: 12, padding: "4px 10px", border: "1px solid #ececec", borderRadius: 6, background: "#fff", cursor: "pointer" }}>Resume inbox</button>
         </div>))}
-      {rows === null ? <p style={{ color: "#6b7280" }}>Loading…</p> : rows.length === 0 ? (
-        <p style={{ color: "#6b7280", fontSize: 14 }}>Nothing sent automatically yet.</p>
+      {rows === null ? <p style={{ color: "#818181" }}>Loading…</p> : rows.length === 0 ? (
+        <p style={{ color: "#818181", fontSize: 14 }}>Nothing sent automatically yet.</p>
       ) : (
         <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 14 }}>
-          <thead><tr style={{ textAlign: "left", color: "#6b7280", fontSize: 12 }}>
+          <thead><tr style={{ textAlign: "left", color: "#818181", fontSize: 12 }}>
             <th style={{ padding: "8px 0" }}>When</th><th>Contact</th><th>Loop</th><th>Subject</th><th>Result</th><th></th></tr></thead>
           <tbody>{rows.map(r => (
-            <tr key={r.id} style={{ borderTop: "1px solid #eef0f3" }}>
+            <tr key={r.id} style={{ borderTop: "1px solid #f5f5f5" }}>
               <td style={{ padding: "10px 0", whiteSpace: "nowrap" }}>{new Date(r.created_at).toLocaleString("en-US", { timeZone: "America/Denver", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" })}</td>
-              <td>{r.contact_id ? <a href={`/crm?contact=${r.contact_id}`} style={{ color: "inherit" }}>{r.name || r.to_email}</a> : r.to_email}{r.company ? <span style={{ color: "#6b7280" }}> · {r.company}</span> : null}</td>
+              <td>{r.contact_id ? <a href={`/crm?contact=${r.contact_id}`} style={{ color: "inherit" }}>{r.name || r.to_email}</a> : r.to_email}{r.company ? <span style={{ color: "#818181" }}> · {r.company}</span> : null}</td>
               <td>{LOOP_NAMES[r.loop] ?? r.loop}</td>
               <td>{r.subject}</td>
-              <td style={{ color: r.status === "sent" ? "#15803d" : r.status === "failed" ? "#b91c1c" : "#6b7280" }}>{r.status === "sent" ? "Sent" : r.status === "failed" ? `Failed: ${r.reason}` : r.status === "paused" ? `Paused: ${r.reason}` : `Held: ${r.reason}`}</td>
-              <td style={{ textAlign: "right" }}>{off[r.loop] ? <span style={{ fontSize: 12, color: "#6b7280" }}>Loop stopped</span> :
-                <button onClick={() => stop(r.loop)} style={{ fontSize: 12, padding: "4px 10px", border: "1px solid #e5e7eb", borderRadius: 6, background: "#fff", cursor: "pointer" }}>Stop this loop</button>}</td>
+              <td style={{ color: r.status === "sent" ? "#6f6f6f" : r.status === "failed" ? "#b91c1c" : "#818181" }}>{r.status === "sent" ? "Sent" : r.status === "failed" ? `Failed: ${r.reason}` : r.status === "paused" ? `Paused: ${r.reason}` : `Held: ${r.reason}`}</td>
+              <td style={{ textAlign: "right" }}>{off[r.loop] ? <span style={{ fontSize: 12, color: "#818181" }}>Loop stopped</span> :
+                <button onClick={() => stop(r.loop)} style={{ fontSize: 12, padding: "4px 10px", border: "1px solid #ececec", borderRadius: 6, background: "#fff", cursor: "pointer" }}>Stop this loop</button>}</td>
             </tr>))}</tbody>
         </table>
       )}

@@ -26,9 +26,9 @@ function Spark({ values, id }: { values: number[]; id: string }) {
   const pts = values.map((v, i) => [(i / (values.length - 1)) * w, h - 4 - ((v - mn) / (mx - mn || 1)) * (h - 12)] as [number, number]);
   const d = smooth(pts);
   return <svg className="th-spark" viewBox={`0 0 ${w} ${h}`} preserveAspectRatio="none" aria-hidden="true">
-    <defs><linearGradient id={id} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#16171b" stopOpacity=".1" /><stop offset="1" stopColor="#16171b" stopOpacity="0" /></linearGradient></defs>
+    <defs><linearGradient id={id} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#0d0d0d" stopOpacity=".1" /><stop offset="1" stopColor="#0d0d0d" stopOpacity="0" /></linearGradient></defs>
     <path d={`${d}L${w} ${h}L0 ${h}Z`} fill={`url(#${id})`} />
-    <path d={d} fill="none" stroke="#16171b" strokeWidth="2" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
+    <path d={d} fill="none" stroke="#0d0d0d" strokeWidth="2" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
   </svg>;
 }
 
@@ -53,15 +53,15 @@ function HeroChart({ days, goal }: { days: Day[]; goal: number }) {
   const ticks = [0, Math.round(top / 2), top];
   return <svg ref={ref} className="th-hero-svg" viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`${cum[cum.length - 1]} meetings booked, goal ${goal}`}
     onMouseMove={e => move(e.clientX)} onMouseLeave={() => setAt(null)} onTouchMove={e => move(e.touches[0].clientX)}>
-    <defs><linearGradient id="thg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#16171b" stopOpacity=".09" /><stop offset="1" stopColor="#16171b" stopOpacity="0" /></linearGradient></defs>
-    {ticks.map(v => <g key={v}><line x1="0" x2={W} y1={Y(v)} y2={Y(v)} stroke="#f0f0f2" />{v > 0 && <text x={W} y={Y(v) - 6} textAnchor="end">{v}</text>}</g>)}
-    <line x1="0" x2={W} y1={Y(goal)} y2={Y(goal)} stroke="#9a9ea6" strokeDasharray="3 5" />
+    <defs><linearGradient id="thg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#0d0d0d" stopOpacity=".09" /><stop offset="1" stopColor="#0d0d0d" stopOpacity="0" /></linearGradient></defs>
+    {ticks.map(v => <g key={v}><line x1="0" x2={W} y1={Y(v)} y2={Y(v)} stroke="#f6f6f6" />{v > 0 && <text x={W} y={Y(v) - 6} textAnchor="end">{v}</text>}</g>)}
+    <line x1="0" x2={W} y1={Y(goal)} y2={Y(goal)} stroke="#a1a1a1" strokeDasharray="3 5" />
     <text x="2" y={Y(goal) - 7} className="th-goal">Goal {goal}</text>
     <path d={`${d}L${W} ${B}L0 ${B}Z`} fill="url(#thg)" />
-    <path className="th-line" d={d} fill="none" stroke="#16171b" strokeWidth="2.4" strokeLinecap="round" />
-    <line x1={x} x2={x} y1={T} y2={B} stroke="#16171b" opacity=".12" />
-    <circle cx={x} cy={y} r="6" fill="#fff" stroke="#16171b" strokeWidth="2.4" />
-    <g transform={`translate(${tx},${ty})`}><rect width="168" height="52" rx="12" fill="#16171b" />
+    <path className="th-line" d={d} fill="none" stroke="#0d0d0d" strokeWidth="2.4" strokeLinecap="round" />
+    <line x1={x} x2={x} y1={T} y2={B} stroke="#0d0d0d" opacity=".12" />
+    <circle cx={x} cy={y} r="6" fill="#fff" stroke="#0d0d0d" strokeWidth="2.4" />
+    <g transform={`translate(${tx},${ty})`}><rect width="168" height="52" rx="12" fill="#0d0d0d" />
       <text x="14" y="21" className="th-tip-a">{label}</text>
       <text x="14" y="40" className="th-tip-b">{cum[k]} audit{cum[k] === 1 ? "" : "s"} booked</text></g>
     {[0, Math.floor((days.length - 1) / 2), days.length - 1].map((i, n) => <text key={i} x={X(i)} y={H - 8} textAnchor={n === 0 ? "start" : n === 2 ? "end" : "middle"}>
@@ -123,7 +123,7 @@ export function TodayHero(props: {
 /** Where deals drop off this month: one bar per step, the share that made it from the step before. Drawn as one SVG so nothing reflows. */
 export function DropOff({ month }: { month: Month }) {
   const st: [string, number][] = [["Calls", month.calls], ["Owner reached", month.connects], ["Meetings booked", month.meetingsBooked], ["Showed up", month.meetingsHeld], ["Proposal sent", month.proposalsSent], ["Won", month.won]];
-  const COL = ["#266df0", "#8e4ec6", "#f5a524", "#e5484d", "#e4a1a3", "#30a46c"];
+  const COL = ["#737373", "#6f6f6f", "#afafaf", "#e5484d", "#e4a1a3", "#8e8e8e"];
   const W = 760, BW = 560, h = 34, g = 12, mx = Math.max(1, st[0][1]);
   const rates = st.map(([, v], i) => (i && st[i - 1][1] ? v / st[i - 1][1] : null));
   let worst = -1; rates.forEach((r, i) => { if (r != null && i > 1 && (worst < 0 || r < (rates[worst] ?? 1))) worst = i; });
@@ -131,7 +131,7 @@ export function DropOff({ month }: { month: Month }) {
     {st.map(([n, v], i) => {
       const y = i * (h + g), w = Math.max(6, Math.pow(v / mx, 0.3) * BW), inside = w > 170;
       return <g key={n}>
-        <rect x="0" y={y} width={BW} height={h} rx="10" fill="#f6f6f8" />
+        <rect x="0" y={y} width={BW} height={h} rx="10" fill="#fdfdfd" />
         <rect x="0" y={y} width={w} height={h} rx="10" fill={COL[i]} />
         <text x={inside ? 14 : w + 12} y={y + 22} className={"th-dl" + (inside ? " in" : "")}>{n}</text>
         <text x={BW + 110} y={y + 22} textAnchor="end" className="th-dv">{v.toLocaleString("en-US")}</text>

@@ -11,5 +11,5 @@ const SET: Record<string, Icon> = {
 /** An icon by name. `side` leaves room when it sits inside a line of text. `on` is for the sidebar: 16px, and solid when it's where he is. */
 export function I({ n, side, on }: { n: string; side?: "l" | "r"; on?: boolean }) {
   const G = SET[n] ?? FileText;
-  return <G className={"pi ph" + (side ? ` is-${side}` : "")} size={on === undefined ? 15 : 16} weight={on ? "fill" : "regular"} aria-hidden="true" focusable="false" />;
+  return <G className={"pi ph" + (side ? ` is-${side}` : "")} data-i={n} size={on === undefined ? 15 : 16} weight={on ? "fill" : "regular"} aria-hidden="true" focusable="false" />;
 }
