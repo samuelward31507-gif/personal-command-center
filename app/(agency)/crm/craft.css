@@ -6,7 +6,7 @@
 html:has(.crm-app-shell, .crm-layout-loading) { --t1: #fff; --t2: #a6a6a6; --t3: #a6a6a6; --mut: #828282; --ic: #828282; --g1: #a6a6a6; --g2: #828282; --hl: rgb(255 255 255 / .06); --lit: inset 0 1px 0 rgb(255 255 255 / .03);
   --rail: #000; --wide: #000; --drawer: #000; --page: #000; --card: #0b0b0b; --up1: rgb(255 255 255 / .04); --up2: rgb(255 255 255 / .07);
   --b0: var(--page); --b1: var(--page); --l0: var(--page); --l1: var(--drawer); --l2: var(--card); --b2: var(--card); --l3: #101010; --b3: #101010; --s0: var(--rail); --s1: var(--wide); --s2: var(--up1); --s3: var(--up2);
-  --blue: #fff; --sky: #fff; --green: #fff; --up: #fff; --btn: 500 13px/1 var(--mona); --stone: #c9c9c9; --key: #f5f5f5; }
+  --blue: #fff; --sky: #fff; --green: #fff; --up: #fff; --btn: 500 13px/18px var(--mona); --stone: #c9c9c9; --key: #f5f5f5; }
 html:has(.crm-app-shell) body { font-feature-settings: "tnum" 1; font-variant-numeric: tabular-nums; }
 
 /* ---------- icons ---------- */
