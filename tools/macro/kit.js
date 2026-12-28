@@ -1,7 +1,7 @@
 // The page system: one shell, one stone backdrop, one dark window. page() puts a page together; the words live in build-pages.js, pages.js and home.js.
 const fs = require('fs'), path = require('path'), ROOT = path.join(__dirname, '../..');
 const PG = require('../black-pages/flagships.js'), K = PG.KIT, ic = K.ic, icon = K.icon, tick = ic.tick;
-const CAL = 'https://cal.com/audit-call/15min';
+const CAL = 'https://cal.com/audit-call/15min', BOOK = 'Book free 15-minute consultation';
 const R = require('../black-pages/registry.js'); // every drawing by name
 const FILMS = JSON.parse(fs.readFileSync(ROOT + '/site/assets/video/manifest.json')).slots;
 let VIEW = 'Overview'; const view = t => { VIEW = t; }; // the title in a plain window: the name of the section it sits in
@@ -24,7 +24,8 @@ function demo(name, slot, label) {
 }
 /* the moving picture at the top of a page. One file name per page and size in /media/hero: save a recorded film under the same names and it takes its place. No motion wanted: the picture stays still. */
 const FV = 4, SIZES = fs.existsSync(__dirname + '/../hero/sizes.json') ? JSON.parse(fs.readFileSync(__dirname + '/../hero/sizes.json')) : {}, HC = () => require('../hero/clips.js');
-const video = (clip, label) => ['desktop', 'phone'].map(k => { const [w, h] = SIZES[`${clip}-${k}`] || (k === 'desktop' ? [888, 560] : [354, 440]), f = `/media/hero/${clip}-${k}`; return `<video class="mvf mvf-${k[0]}" autoplay muted loop playsinline width="${w}" height="${h}" poster="${f}.webp?v=${FV}" ${k === 'desktop' ? '' : 'preload="metadata" '}aria-label="${label}"><source src="${f}.mp4?v=${FV}" type="video/mp4" media="(prefers-reduced-motion:no-preference) and (${k === 'desktop' ? 'min-width:761px' : 'max-width:760px'})"></video>`; }).join('');
+const video = (clip, label) => { const [d, p] = ['desktop', 'phone'].map(k => SIZES[`${clip}-${k}`] || (k === 'desktop' ? [888, 560] : [354, 440])), f = k => `/media/hero/${clip}-${k}`; // one player, not two: the phone's file and still are put on it before anything is asked for
+  return `<video class="mvf" autoplay muted loop playsinline width="${d[0]}" height="${d[1]}" data-pw="${p[0]}" data-ph="${p[1]}" poster="${f('desktop')}.webp?v=${FV}" data-pp="${f('phone')}.webp?v=${FV}" aria-label="${label}"><source src="${f('phone')}.mp4?v=${FV}" type="video/mp4" media="(prefers-reduced-motion:no-preference) and (max-width:760px)"><source src="${f('desktop')}.mp4?v=${FV}" type="video/mp4" media="(prefers-reduced-motion:no-preference)"></video><script>(function(v){if(matchMedia("(max-width:760px)").matches){v.poster=v.dataset.pp;v.width=v.dataset.pw;v.height=v.dataset.ph}})(document.currentScript.previousElementSibling)</script>`; };
 /* clip: its name in tools/hero. Full clips fill the card. The others play inside a real window, under its real title bar */
 const VO = JSON.parse(fs.readFileSync(__dirname + '/../hero/voice/manifest.json')), esc = s => s.replace(/&/g, '&amp;').replace(/"/g, '&quot;');
 /* one 16:9 film for every screen, phones too. A CRM film (tools/hero/crm): plays by itself without sound; the player in stone.js adds play, the scrubber and "Watch with sound". A stand-in voice only shows up in a preview build (PREVIEW_VOICE=1), and check.js stops it from going live */
@@ -46,10 +47,14 @@ const note = n => `<section class="m-n" id="why" aria-label="A note from Sam">${
 const strip3 = s => `<section class="m-s" id="at-a-glance"><h2 class="vh0">At a glance</h2>${s.map(x => `<div><h3>${x[0]}</h3><p>${x[1]}</p></div>`).join('')}</section>`;
 const cmp = c => `<section class="m-c" id="side-by-side"><h2>Side by side</h2><div class="tb" role="table" aria-label="${strip(c[0])} compared with ${strip(c[1])}"><p role="row"><span role="columnheader"></span><b role="columnheader">${c[0]}</b><b role="columnheader">${c[1]}</b></p>${c[2].map(r => `<p role="row"><span role="rowheader">${r[0]}</span><span role="cell" data-l="${strip(c[0])}">${r[1]}</span><strong role="cell" data-l="${strip(c[1])}">${r[2]}</strong></p>`).join('')}</div></section>`;
 const faq = l => `<section class="m-f" id="faq"><h2>Questions</h2>${l.map(q => `<details><summary>${q[0]}<i></i></summary><p>${q[1]}</p></details>`).join('')}</section>`;
-const cta = (a = 'Book consultation', b) => `<div class="m-cta"><a class="btn b1" href="${CAL}" data-cta>${a}</a>${b ? `<a class="btn b2" href="${b[0]}">${b[1]}</a>` : ''}</div>`;
+const cta = (a = BOOK, b) => `<div class="m-cta"><a class="btn b1" href="${CAL}" data-cta>${a}</a>${b ? `<a class="btn b2" href="${b[0]}">${b[1]}</a>` : ''}</div>`;
+/* the founder video under the big window. The address lives in site/config.js. Empty: the section stays hidden (a preview or localhost shows it with ?vsl=test) */
+const vsl = (key, poster, title) => `</section><section class="fdv" id="video" hidden data-vsl="${key}" data-poster="${poster}"><div class="fdv-b"><button type="button" class="fdv-p"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l12-7.5z"/></svg></i>${title}<span>With Sam Ward, founder</span></button></div>`;
+/* a row whose window folds away on phones */
+const spec = (r, s) => row(r).replace(/(<figure class="wp[\s\S]*<\/figure>)/, `<details class="sx" open><summary>${s}<svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4 6.2 4 4 4-4"/></svg></summary>$1</details>`);
 // a page: head { eye, h1, sub, cta, pic }, then ready-made sections; toc = [[id, name], ...]
 function page(name, o) {
   const toc = o.toc.map(x => Array.isArray(x) ? x : [slug(x), x]);
-  return { main: `<main id="main" class="pgm p-${name}${o.wall ? ' w-' + o.wall : ''}"><section class="m-h" id="top">${o.eye ? `<p class="m-e">${o.eye}</p>` : ''}<h1>${o.h1}</h1><p class="m-sub">${o.sub}</p>${o.cta === '' ? '' : o.cta || cta()}${o.pic || ''}</section>${o.body}</main>`, toc };
+  return { main: `<main id="main" class="pgm p-${name}${o.wall ? ' w-' + o.wall : ''}">${o.top || ''}<section class="m-h" id="top">${o.eye ? `<p class="m-e">${o.eye}</p>` : ''}<h1>${o.h1}</h1><p class="m-sub">${o.sub}</p>${o.cta === '' ? '' : o.cta || cta()}${o.pic || ''}</section>${o.body}</main>`, toc };
 }
-module.exports = { film, CC, CK, view, PG, K, R, ROOT, CAL, T, L, Q, win, bar, frame, pic, demo, row, note, strip3, cmp, faq, cta, page, slug, strip, ic, icon, tick, arrow };
+module.exports = { BOOK, vsl, spec, film, CC, CK, view, PG, K, R, ROOT, CAL, T, L, Q, win, bar, frame, pic, demo, row, note, strip3, cmp, faq, cta, page, slug, strip, ic, icon, tick, arrow };

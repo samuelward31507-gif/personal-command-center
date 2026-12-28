@@ -16,7 +16,7 @@
    ["Then we quote only what you need. If your office already answers the phone, we leave that out.", "Only what you need"],
    ["You get one setup price and one monthly price, in writing.", "One quote, in writing"],
    ["And nothing gets built until you say yes.", "Nothing starts until you say yes"] ] },
-  "consult": { "page": "/free-audit", "beats": [
+  "consult": { "page": "/consultation", "beats": [
    ["Give us fifteen minutes. No slides, no pitch.", "15 minutes, no pitch"],
    ["We walk your business from the first call to the last invoice.", "First call to last invoice"],
    ["Here's a sample. Quotes nobody followed up, thirty-one hundred a month. Missed calls after hours, twenty-four hundred. No review requests, nine hundred.", "What each leak costs"],
@@ -29,7 +29,7 @@
    ["She said yes to the quote from her phone. Seven hundred and sixty dollars.", "Approved from her phone"],
    ["The car's ready, she gets a text, and she pays.", "Ready, texted, paid"],
    ["We run all of it. You just look when you're curious.", "We run it. You just look."] ] },
-  "check": { "page": "/audit", "beats": [
+  "check": { "page": "/site-check", "beats": [
    ["This is a homepage, the way a customer sees it.", "Your site, through their eyes"],
    ["Can they call with one tap? Here, yes.", "Tap to call: yes"],
    ["Can they pick a time? No. It's just a form, so they wait.", "No way to pick a time"],

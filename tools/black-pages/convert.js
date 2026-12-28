@@ -14,10 +14,7 @@ const hair = t => t.replace(/([^{}]*)\{([^{}]*)\}/g, (m, q, b) => /:(hover|focus
 // "Concept" is not a word on /sites/work and /sites/included: a badge says what it shows. Joseph's sentence is his, word for word, and stays
 const preview = (n, t) => { if (!/^sites-(work|included)$/.test(n)) return t; let keep = ''; t = t.replace(/<p class="disc">[\s\S]*?<\/p>/, m => { keep = m; return '<!--jo-->'; }).replace(/<!--(?!jo-->)[^>]*concept[\s\S]*?-->/gi, '')
   .replace(/ &middot; Concept(?=<)/g, '').replace(/Concept &middot; /g, '').replace(/(<span class="tagc">)(?:Concept homepage|Concept design|Complimentary concept)(?=<)/g, '$1Homepage').replace(/on the Rueda Tacos concept/g, 'for Rueda Tacos'); if (/concept/i.test(t)) throw Error(n + ' still says concept: ' + t.match(/.{40}concept.{30}/i)[0]); return t.replace('<!--jo-->', keep); };
-// the four older /sites pages open with a moving picture too
-const OPEN = { 'sites-work': ['work', 'Homepages we designed, each playing its own opening'], 'sites-included': ['website', 'A sample bakery&rsquo;s website: where its leads come from, and what we changed this week', 'Website'], 'sites-pricing': ['siteD', 'A sample dental office&rsquo;s website, looked after week by week', 'Website'], 'sites-how-it-works': ['launch', 'A fifteen-minute call, then a homepage design, then a live website'] };
-const opening = (n, t) => { const o = OPEN[n]; if (!o) return t; const fig = `<div class="w op0"><div class="pgm w-sites op1">${require('../macro/kit.js').film(...o).replace('<figure class="wp', '<figure style="--b:url(/backdrops/petal-silver-3.webp);--bm:url(/backdrops/petal-silver-3-phone.webp)" class="wp')}</div></div>`; let i = t.indexOf('</section>', t.indexOf('<main')); if (n === 'sites-work') t = t.replace(/<div class="w fan"[\s\S]*?(?=<\/section>)/, ''); i = t.indexOf('</section>', t.indexOf('<main')); return (t.slice(0, i) + fig + t.slice(i)).replace('<script src="/assets/black.js', '<script src="/assets/stone.js?v=7" defer></script><script src="/assets/black.js'); };
-const label = t => t.replace(/(<a\b[^>]*>)Book (?:a|your) (?:free )?(?:consultation|call)(?=\s*<)/g, '$1Book consultation');
+const label = t => t.replace(/(<a\b[^>]*>)Book (?:a|your) (?:free )?(?:consultation|call)(?=\s*<)/g, '$1Book free 15-minute consultation');
 
 /* ---------- colour: every light colour has one dark, monochrome answer, chosen by what it paints ---------- */
 const BONE = [250, 250, 250], WARM = [161, 161, 170];
@@ -32,7 +29,7 @@ function paint(s, use) {
   if (use === 'text') {
     if (sat) return css(L > .86 ? WARM : BONE, a < .6 ? .6 : 1);
     if (a < 1) return css(BONE, Math.max(L > .6 ? a * 1.15 : a, .55) > 1 ? 1 : Math.max(a, .55));
-    return css(L < .47 || L > .93 ? BONE : L < .62 ? WARM : [113, 113, 122], 1);
+    return css(L < .47 || L > .93 ? BONE : WARM, 1);
   }
   if (use === 'line') {
     if (sat) return `rgb(250 250 250/${L > .85 ? .16 : +(.34 * a).toFixed(2)})`;
@@ -136,7 +133,7 @@ function build(files, inline, dom, words, name) {
   });
   walk(root, out); out.walkAtRules('keyframes', k => { if (!frames.has(k.params)) k.remove(); });
   let t = out.toString().replace(/\s*\n\s*/g, '').replace(/;\s*}/g, '}').replace(/\/\*.*?\*\//g, '');
-  fs.mkdirSync(SITE + '/assets/p', { recursive: true }); fs.writeFileSync(`${SITE}/assets/p/${name}.css`, hair(t)); return t.length;
+  fs.mkdirSync(SITE + '/assets/p', { recursive: true }); fs.writeFileSync(`${SITE}/assets/p/${name}.css`, hair(t).replace(/(font(?:-size)?:[^;{}]*?)(?<![\d.])(?:9|10|11)(?:\.\d+)?px/g, '$1' + '12px')); return t.length;
 }
 
 /* ---------- pages ---------- */
@@ -176,14 +173,14 @@ function page(f) {
   main = main.split(/(<script[\s\S]*?<\/script>)/).map(p => p.startsWith('<script') ? PATCH.script(p, recolor) : inlineColors(p)).join('');
   main = PATCH.after(main, ctx).replace('<main id="main"', `<main id="main" class="sb${sites ? ' st' : ''} p-${name}"`);
   let head = h.slice(0, h.indexOf('<body')).replace(/<style[^>]*>[\s\S]*?<\/style>/g, '').replace(/<link[^>]*(fonts\.googleapis|fonts\.gstatic|rel="stylesheet"|as="font"|as="style")[^>]*>\s*/g, '').replace(/<noscript>\s*<\/noscript>/g, '').replace(/<meta name="(theme-color|color-scheme)"[^>]*>/g, '');
-  head = head.replace('</head>', `<meta name="theme-color" content="#000000"><link rel="preload" href="/assets/fonts/InterVariable-latin.woff2?v=3" as="font" type="font/woff2" crossorigin><link rel="preload" href="/assets/fonts/Geist-latin.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/assets/black.css?v=35"><link rel="stylesheet" href="/assets/p/${name}.css${V}"><link rel="stylesheet" href="/assets/sub.css${V}">${/class="fx /.test(main) ? `<link rel="stylesheet" href="/assets/build.css${V}">` : ""}${/class="fx /.test(main) ? `<link rel="stylesheet" href="/assets/pages.css${V}"><link rel="stylesheet" href="/assets/heroes.css${V}"><link rel="stylesheet" href="/assets/surfaces.css${V}"><link rel="stylesheet" href="/assets/diagrams.css${V}">` : ""}${/class="vz /.test(main) ? `<link rel="stylesheet" href="/assets/visuals.css${V}">` : ""}${/class="(fx[^"]* cx|xqa-one|aud-ex|[^"]* cx-s)/.test(main) ? `<link rel="stylesheet" href="/assets/company.css${V}">` : ""}<link rel="stylesheet" href="/assets/craft.css?v=10"><link rel="stylesheet" href="/assets/stone.css?v=7"><link rel="stylesheet" href="/assets/cc.css?v=7"></head>`);
+  head = head.replace('</head>', `<meta name="theme-color" content="#000000"><link rel="preload" href="/assets/fonts/InterVariable-latin.woff2?v=3" as="font" type="font/woff2" crossorigin><link rel="preload" href="/assets/fonts/Geist-latin.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/assets/black.css?v=35"><link rel="stylesheet" href="/assets/p/${name}.css${V}"><link rel="stylesheet" href="/assets/sub.css${V}">${/class="fx /.test(main) ? `<link rel="stylesheet" href="/assets/build.css${V}">` : ""}${/class="fx /.test(main) ? `<link rel="stylesheet" href="/assets/pages.css${V}"><link rel="stylesheet" href="/assets/heroes.css${V}"><link rel="stylesheet" href="/assets/surfaces.css${V}"><link rel="stylesheet" href="/assets/diagrams.css${V}">` : ""}${/class="vz /.test(main) ? `<link rel="stylesheet" href="/assets/visuals.css${V}">` : ""}${/class="(fx[^"]* cx|xqa-one|aud-ex|[^"]* cx-s)/.test(main) ? `<link rel="stylesheet" href="/assets/company.css${V}">` : ""}<link rel="stylesheet" href="/assets/craft.css?v=10"><link rel="stylesheet" href="/assets/stone.css?v=8"><link rel="stylesheet" href="/assets/cc.css?v=9"></head>`);
   head = head.replace(/<html([^>]*)>/, '<html lang="en">');
   head = PATCH.head(head, ctx).replace(/\/assets\/favicon\.svg/g, '/icon/favicon.svg?v=2').replace('/favicon.ico"', '/favicon.ico?v=2"').replace('/icon/apple-touch-icon.png"', '/icon/apple-touch-icon.png?v=2"').replace(/\/og\.jpg"/g, '/og.jpg?v=2"');
   main = PATCH.logo(main); scripts = scripts.map(PATCH.logo);
   if (name === 'sites-how-it-works') { const i = main.indexOf('sl-f'), a = main.lastIndexOf('<section', i), z = main.indexOf('</section>', i) + 10; if (i > 0) main = main.slice(0, a) + main.slice(z); }
-  const [main2, l] = toc(main); main = main2; const out = `${head}<body class="old">${MAC.shell(url, l)}${main}${FOOT}${scripts.map(s => PATCH.script(s, recolor)).join('')}<script src="/assets/black.js?v=38" defer></script><script src="/assets/cinder-ask.js?v=3" defer></script><script src="/assets/demo.js?v=2" defer></script>${/data-video-slot/.test(main) ? '<script src="/assets/media-stage.js?v=9" defer></script>' : ''}${/class="fx /.test(main) ? `<script src="/assets/build.js${V}" defer></script>` : ""}<script src="/t.js" defer></script><script src="/assets/cinder-offer.js?v=19" defer></script></body></html>\n`;
-  fs.writeFileSync(`${SITE}/${f}`, preview(name, opening(name, label(PATCH.say(out))))); return [name, size, out.length];
+  const [main2, l] = toc(main); main = main2; const out = `${head}<body class="old">${MAC.shell(url, l)}${main}${FOOT}${scripts.map(s => PATCH.script(s, recolor)).join('')}<script src="/assets/black.js?v=39" defer></script><script src="/assets/cinder-ask.js?v=4" defer></script><script src="/assets/demo.js?v=3" defer></script>${/data-video-slot/.test(main) ? '<script src="/assets/media-stage.js?v=9" defer></script>' : ''}${/class="fx /.test(main) ? `<script src="/assets/build.js${V}" defer></script>` : ""}<script src="/t.js" defer></script></body></html>\n`;
+  fs.writeFileSync(`${SITE}/${f}`, preview(name, label(PATCH.say(out))).replace(/"\/free-audit/g, '"/consultation').replace(/"\/audit(?=["#?])/g, '"/site-check')); return [name, size, out.length];
 }
 require('../macro/build.js').run();
-const list = execSync(`git -C ${ROOT} ls-tree -r --name-only ${REF} site`).toString().split('\n').map(x => x.slice(5)).filter(x => /^(sites\/)?[a-z0-9-]+\.html$/.test(x) && !/^(index|patterns)\.html$/.test(x) && !BUILT.includes(x.replace(/\.html$/, '')));
+const list = execSync(`git -C ${ROOT} ls-tree -r --name-only ${REF} site`).toString().split('\n').map(x => x.slice(5)).filter(x => /^(sites\/)?[a-z0-9-]+\.html$/.test(x) && !/^(index|patterns|audit|free-audit)\.html$/.test(x) && !BUILT.includes(x.replace(/\.html$/, '')));
 const only = process.argv.slice(2); let tot = 0; for (const f of list) { if (only.length && !only.includes(f)) continue; const r = page(f); tot += r[1]; if (only.length) console.log(r.join(' ')); } console.log(list.length, 'pages, css', (tot / 1024 | 0) + ' KB in all');

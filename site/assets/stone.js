@@ -18,8 +18,10 @@
       if (!leaving) { leaving = true; put(lit, "out"); timer = setTimeout(arrive, 160); } // already leaving: the timer brings whichever tab was picked last
     };
     // the row of tabs fades out where it runs under the arrow, and on the left once it has moved
-    var edge = function () { sc.classList.toggle("l", sc.scrollLeft > 4); sc.classList.toggle("r", sc.scrollLeft < sc.scrollWidth - sc.clientWidth - 4); }; sc.addEventListener("scroll", edge, { passive: true }); addEventListener("resize", edge); edge();
+    // Only the tab that is actually cut fades. A tab you can see in full is never dimmed.
+    var edge = function () { var a = sc.scrollLeft, z = a + sc.clientWidth, l = 0, r = 0; T.forEach(function (t) { var s = t.offsetLeft, e = s + t.offsetWidth; if (s < a - 2 && e > a) l = e - a; if (e > z + 2 && s < z) r = z - s; }); sc.classList.toggle("l", l > 0); sc.classList.toggle("r", r > 0); sc.style.setProperty("--fl", l + "px"); sc.style.setProperty("--fr", r + "px"); }; sc.addEventListener("scroll", edge, { passive: true }); addEventListener("resize", edge); edge();
     T.forEach(function (t, i) { t.onclick = function () { go(i); }; });
+    if ("IntersectionObserver" in window) new IntersectionObserver(function (e, o) { if (e[e.length - 1].isIntersecting) { bar.closest(".wp-h").classList.add("go"); o.disconnect(); } }, { threshold: .3 }).observe(bar.closest(".wp-h")); else bar.closest(".wp-h").classList.add("go");
     films = intros(P); $(".nx", bar).onclick = function () { go(at + 1); };
     bar.addEventListener("keydown", function (e) { var d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (!d || !e.target.matches("[role=tab]")) return; e.preventDefault(); go(at + d, true); });
   }
@@ -51,7 +53,7 @@
     var v = $$(".mvf", f); if (!v.length) return; if (calm.matches) { v.forEach(function (x) { x.autoplay = false; x.pause(); }); return; }
     var b = document.createElement("button"); b.type = "button"; b.className = "mvf-x"; b.textContent = "Pause"; f.appendChild(b);
     b.onclick = function () { var off = b.classList.toggle("off"); b.textContent = off ? "Play" : "Pause"; v.forEach(function (x) { if (off) x.pause(); else if (x.getClientRects().length) { var p = x.play(); if (p) p.catch(function () {}); } }); };
-    matchMedia("(max-width:760px)").addEventListener("change", function () { v.forEach(function (x) { x.load(); }); });
+    matchMedia("(max-width:760px)").addEventListener("change", function () { v.forEach(function (x) { x.load(); }); }); // the browser picks the right file again
   });
   // /sites: each tab plays that website's own opening, from the first frame, when you get to it or pick it. With motion off the finished page is shown.
   function intros(P) {
@@ -76,6 +78,19 @@
     var mark = function () { tick = 0; var k = 0; S.forEach(function (s, i) { if (s && s.getBoundingClientRect().top < innerHeight * .34) k = i; }); if (innerHeight + scrollY > document.documentElement.scrollHeight - 40) k = L.length - 1; L.forEach(function (a, i) { a.classList.toggle("now", i === k); i === k ? a.setAttribute("aria-current", "true") : a.removeAttribute("aria-current"); }); };
     addEventListener("scroll", function () { tick = tick || requestAnimationFrame(mark); }, { passive: true }); mark();
   }
+  // what's in each build: folded on phones, open on anything wider
+  var folds = $$(".sx"), slim = matchMedia("(max-width:760px)"), fold = function () { folds.forEach(function (d) { d.open = !slim.matches; }); }; if (folds.length) { fold(); slim.addEventListener("change", fold); }
+  // the founder video: site/config.js has the address. None there: the section stays hidden. ?vsl=test shows the empty card on a preview or on localhost, never on cinderrevenue.com
+  $$("[data-vsl]").forEach(function (s) {
+    var C = window.CINDER || {}, u = String(C[s.dataset.vsl] || "").trim(), still = String(C[s.dataset.poster] || "").trim(), b = $(".fdv-p", s), box = $(".fdv-b", s), ok = /^(https:\/\/|\/(?!\/))/.test(u), test = /[?&]vsl=test\b/.test(location.search) && /^(localhost|127\.0\.0\.1)$|\.vercel\.app$/.test(location.hostname);
+    if (!ok && !test) return; s.hidden = false; if (/^(https:\/\/|\/(?!\/))/.test(still)) { var i = new Image(); i.alt = ""; i.src = still; box.insertBefore(i, b); b.classList.add("has"); }
+    b.onclick = function () {
+      if (!ok) return; var file = /\.(mp4|webm|mov)(\?|$)/i.test(u), m, v = document.createElement(file ? "video" : "iframe");
+      if (file) { v.controls = v.playsInline = v.autoplay = true; v.src = u; } else { v.allow = "autoplay; fullscreen; picture-in-picture; encrypted-media"; v.allowFullscreen = true; v.title = b.firstChild.nextSibling.textContent;
+        v.src = (m = u.match(/(?:youtu\.be\/|[?&]v=|embed\/|shorts\/|live\/)([\w-]{11})/)) ? "https://www.youtube-nocookie.com/embed/" + m[1] + "?autoplay=1&rel=0&playsinline=1" : (m = u.match(/vimeo\.com\/(?:video\/)?(\d+)(?:\/(\w+))?/)) ? "https://player.vimeo.com/video/" + m[1] + "?autoplay=1&dnt=1" + (m[2] ? "&h=" + m[2] : "") : (m = u.match(/loom\.com\/(?:share|embed)\/(\w+)/)) ? "https://www.loom.com/embed/" + m[1] + "?autoplay=1" : u; }
+      box.textContent = ""; box.appendChild(v); if (file) { var p = v.play(); if (p) p.catch(function () {}); } if (window.cinderTrack) window.cinderTrack("click", { label: "Founder video: play" });
+    };
+  });
   $$("[data-ask]").forEach(function (b) { b.onclick = function () { if (window.cinderAskToggle) window.cinderAskToggle(); }; });
   var find = $(".m-find input");
   if (find) find.addEventListener("input", function () {

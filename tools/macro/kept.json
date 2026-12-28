@@ -219,11 +219,11 @@
    ],
    [
     "Do I have to buy a package?",
-    "No. Websites have set packages. Everything else is quoted for what you need."
+    "No. You pick a monthly plan if you want one, and Care has no minimum. Full office builds are quoted for what you need."
    ],
    [
     "How is it priced?",
-    "Every fix is scoped after the consultation, only if you want it, and priced to your business&rsquo;s size."
+    "Setup is $1,000 flat. Then a monthly plan: Care is $149/mo, Speed-to-Lead is $499/mo and Close is $899/mo. You see your custom homepage preview before paying a dollar. A Custom Full Office is scoped on a live check-in call. <a href=\"/pricing\">See every price</a>."
    ],
    [
     "Do you run ads?",
@@ -309,7 +309,7 @@
   "pricing": [
    [
     "How is a custom build priced?",
-    "On your free consultation. We scope what your business needs, and the quote covers only that. Websites are different: those have set prices."
+    "A Custom Full Office is $2,500&ndash;$7,500 to build and $1,500&ndash;$3,000/mo. We scope what your business needs on a live check-in call, and the quote covers only that."
    ],
    [
     "Is the consultation really free?",
@@ -322,6 +322,14 @@
    [
     "Can I pay on the site?",
     "No. Nothing is sold on this site. Everything starts with a conversation."
+   ],
+   [
+    "Do I own my website?",
+    "Full site ownership transfers to you after 12 consecutive paid months (or via a $1,000 flat buyout anytime)."
+   ],
+   [
+    "What if I want to stop?",
+    "Care has no minimum, so you can stop any month. Speed-to-Lead and Close start with 90 days. Full site ownership transfers to you after 12 consecutive paid months (or via a $1,000 flat buyout anytime)."
    ]
   ],
   "proposals": [
@@ -357,11 +365,11 @@
    ],
    [
     "Do I have to buy a package?",
-    "No. Websites have set packages. Everything else is quoted for what you need."
+    "No. You pick a monthly plan if you want one, and Care has no minimum. Full office builds are quoted for what you need."
    ],
    [
     "How is it priced?",
-    "Every fix is scoped after the consultation, only if you want it, and priced to your business’s size."
+    "Setup is $1,000 flat. Then a monthly plan: Care is $149/mo, Speed-to-Lead is $499/mo and Close is $899/mo. You see your custom homepage preview before paying a dollar. A Custom Full Office is scoped on a live check-in call. <a href=\"/pricing\">See every price</a>."
    ],
    [
     "Do you run ads?",
@@ -713,11 +721,15 @@
   "sites": [
    [
     "How much does a website cost?",
-    "Setup is $1,000 for Launch, $1,750 for Signature or $2,500 for Full Rig, paid once. Then a monthly plan from $149/mo keeps it up to date and running. You get your exact price in writing on the free consultation. <a href=\"/sites/pricing\">See pricing</a>."
+    "Setup is $1,000 flat. Then a monthly plan: Care is $149/mo, Speed-to-Lead is $499/mo and Close is $899/mo. You see your custom homepage preview before paying a dollar. <a href=\"/sites/pricing\">See pricing</a>."
    ],
    [
     "Do I own my website?",
-    "Yes. If you ever stop the monthly plan, you keep your website. The monthly updates and services stop."
+    "Full site ownership transfers to you after 12 consecutive paid months (or via a $1,000 flat buyout anytime)."
+   ],
+   [
+    "What if I want to stop?",
+    "Care has no minimum, so you can stop any month. Speed-to-Lead and Close start with 90 days. Full site ownership transfers to you after 12 consecutive paid months (or via a $1,000 flat buyout anytime)."
    ],
    [
     "What do you need from me?",
@@ -1013,12 +1025,12 @@
     [
      "",
      "Do I have to buy a package?",
-     "No. Websites have set packages. Everything else is quoted for what you need."
+     "No. You pick a monthly plan if you want one, and Care has no minimum. Full office builds are quoted for what you need."
     ],
     [
      "",
      "How is it priced?",
-     "Every fix is scoped after the consultation, only if you want it, and priced to your business’s size."
+     "Setup is $1,000 flat. Then a monthly plan: Care is $149/mo, Speed-to-Lead is $499/mo and Close is $899/mo. You see your custom homepage preview before paying a dollar. A Custom Full Office is scoped on a live check-in call. <a href=\"/pricing\">See every price</a>."
     ],
     [
      "",

@@ -1,0 +1,30 @@
+// Two sample homepages for /sites, one per trade: drawn in linework from the trade itself, no photos. Both businesses are invented and say so on the page.
+// The gate opens and the boat lift rises once, when the reader gets there (.go, set by stone.js). Motion off: both are already in their finished position.
+const n = x => +x.toFixed(1), P = (d, w = 6, c = '') => `<path d="${d}" stroke-width="${w}"${c ? ` class="${c}"` : ''}/>`;
+/* ---------- Ironcrest: one leaf of a double swing gate, hinge on the left, 300 wide ---------- */
+const TOP = x => 118 - 78 * Math.sin(Math.PI / 2 * x / 300) ** 1.5; // the arched top rail: 118 at the pier, 40 in the middle
+const arc = (dy, w) => P('M' + Array.from({ length: 31 }, (_, i) => `${i * 10} ${n(TOP(i * 10) + dy)}`).join('L'), w);
+const scroll = (x, y, r, s, t = 1) => { // a forged C-scroll: a spiral that opens into the next one
+  const pts = Array.from({ length: 40 }, (_, i) => { const a = i / 39 * Math.PI * 3.1, q = r * (1 - i / 39 * .84); return [x + s * q * Math.cos(a), y + t * q * Math.sin(a)]; }); return P('M' + pts.map(p => `${n(p[0])} ${n(p[1])}`).join('L'), 4.6); };
+function leaf() {
+  let o = '';
+  for (let x = 25; x < 300; x += 25) { const y = TOP(x); o += P(`M${x} ${n(y - 14)}V470`, 5) + `<path class="fi" d="M${x} ${n(y - 44)}c5 11 8 17 8 22c0 5-4 7-6 10h-4c-2-3-6-5-6-10c0-5 3-11 8-22z"/>`; }
+  for (let x = 12.5; x < 300; x += 25) o += P(`M${x} 374V470`, 4) + `<circle class="fi" cx="${x}" cy="370" r="5"/>`; // the dog bars
+  for (let x = 25; x < 290; x += 50) o += `<circle cx="${x + 12.5}" cy="${n(TOP(x + 12.5) + 17)}" r="8.5" stroke-width="4"/>`;
+  o += arc(0, 8) + arc(34, 6) + P('M0 262H300', 6) + P('M0 330H300', 6) + P('M0 470H300', 9);
+  for (let i = 0; i < 4; i++) { const x = 37.5 + i * 75; o += scroll(x - 15, 296, 21, -1) + scroll(x + 15, 296, 21, 1, -1); }
+  return o + P('M4 96V486', 10) + P('M297 30V486', 7);
+}
+const pier = x => `<g class="pr"><path d="M${x} 150h108v350h-108z"/><path class="jo" d="M${x} 206h108M${x} 262h108M${x} 318h108M${x} 374h108M${x} 430h108M${x + 62} 150v56M${x + 38} 206v56M${x + 66} 262v56M${x + 36} 318v56M${x + 64} 374v56M${x + 40} 430v70"/><path class="cp" d="M${x - 12} 126h132v24h-132zM${x} 112h108v14h-108z"/><path class="ln" d="M${x + 40} 112V96h28v16M${x + 36} 96h36M${x + 42} 96l4-34h16l4 34M${x + 40} 62h28l-14-16z"/></g>`;
+const iron = `<div class="tp ti1"><div class="tp-n"><b>Ironcrest</b><span>Driveway gates</span><span>Railings</span><span>Openers</span><u>(555) 014-0132</u></div><div class="tp-h"><p class="tp-t">Gates worth coming home to.</p><p class="tp-s">Forged, fitted and automated by one shop.</p><p class="tp-c"><u class="k">Book a site visit</u><u>See the shop</u></p></div>
+<div class="tp-g"><svg viewBox="0 0 1000 560" aria-hidden="true"><path class="hz" d="M-600 436H1600V560H-600z"/><g class="hs"><path d="M424 372h152v66H424zM410 372l44-44h92l44 44zM532 318h14v26h-14z"/><path class="wn" d="M440 388h16v24h-16zM468 388h16v24h-16zM516 388h16v24h-16zM544 388h16v24h-16z"/><path class="dr" d="M491 398h18v40h-18z"/></g>${[[372, .62], [628, .62], [318, .9], [682, .9]].map(c => `<path class="cy" transform="translate(${c[0]} ${438 + (c[1] - .62) * 60}) scale(${c[1]})" d="M0 0C-26-30-17-120 0-168C17-120 26-30 0 0z"/>`).join('')}<path class="gd" d="M-600 500H1600V560H-600z"/><path class="dv" d="M300 560L484 437H516L700 560z"/><path class="wl" d="M-600 330H70V500H-600zM930 330H1600V500H930z"/><path class="cp" d="M-600 316H76V330H-600zM924 316H1600V330H924z"/>${pier(82)}${pier(810)}<g class="dm1"><path d="M194 528H806M194 520v16M806 520v16"/><text x="500" y="553" text-anchor="middle">16 ft clear opening</text></g></svg>${['l', 'r'].map(s => `<svg class="lf ${s}" viewBox="-6 -20 312 516" aria-hidden="true">${leaf()}</svg>`).join('')}</div></div>`;
+/* ---------- Clearwater: a cut through the shore. Boathouse, lift, dock, seawall, lakebed ---------- */
+const pile = (x, y = 300, b = 640) => `<path class="pl1" d="M${x} ${y}h14V${b}h-14z"/>`;
+const dock = `<div class="tp td1"><div class="tp-n"><b>Clearwater Marine</b><span>Boathouses</span><span>Docks</span><span>Seawalls</span><u>(555) 014-0177</u></div><div class="tp-h"><p class="tp-t">Built from the lakebed up.</p><p class="tp-s">Docks, boathouses and seawalls, permits included.</p><p class="tp-c"><u class="k">Get an estimate</u><u>How permits work</u></p></div>
+<svg class="tp-g" viewBox="-440 -140 1440 795" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><path class="wt" d="M-600 372H1600V700H-600z"/><path class="wv1" d="M-720 372${'q20-7 40 0t40 0'.repeat(32)}V386H-720z"/><path class="bd" d="M-600 520C-300 500 0 540 260 516S620 520 830 462V700H-600z"/>
+<g class="ho"><path class="rf" d="M196 190L396 92L596 190V204H196z"/><path class="rl1" d="M236 184L396 106M276 184L396 125M316 184L396 145M356 184L396 164M556 184L396 106M516 184L396 125M476 184L396 145M436 184L396 164"/><path class="cu" d="M376 104h40v-34h-40zM366 70h60l-30-24z"/><path class="po" d="M222 204h12v112h-12zM558 204h12v112h-12z"/><path class="bm" d="M214 204h364v11H214z"/></g>
+<g class="lt"><path class="cb" d="M290 215V346M502 215V346"/><path class="cr" d="M276 346H516v8H276z"/><path class="bt1" d="M262 300H536C528 322 508 340 480 344H318C290 338 270 322 262 300z"/><path class="bt2" d="M268 306H532l-4 8H273z"/><path class="ws" d="M340 300l16-30h70l22 30zM300 300l4-14h30v14z"/></g>
+<path class="dk" d="M180 316H250V330H180zM548 316H830V330H548z"/><path class="ds1" d="M560 330V340M600 330V340M640 330V340M680 330V340M720 330V340M760 330V340"/>${[190, 236].map(x => pile(x, 330, 540)).join('')}${[556, 640, 724].map((x, i) => pile(x, 330, 530 - i * 14)).join('')}
+<path class="ld" d="M838 316H1600V700H838z"/><path class="sw1" d="M812 300h28v260h-28z"/><path class="sw2" d="M812 332h28M812 364h28M812 396h28M812 428h28M812 460h28M812 492h28"/><path class="tb1" d="M840 392L968 430M960 416l14 28"/><path class="cp1" d="M804 290h44v12h-44z"/><path class="gr" d="M848 316c8-9 12-9 16 0c4-12 10-12 15 0c6-9 12-9 17 0c5-12 12-12 17 0c6-9 10-9 16 0h671v6H848z"/>
+</svg></div>`;
+module.exports = { iron, dock };

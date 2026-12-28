@@ -1,4 +1,4 @@
-/* "Request a demo": name and email, then Sam's walkthrough. Saved by the same endpoint as the Updates box (kind "updates": the newsletter, never the 25% offer).
+/* "Request a demo": name and email, then Sam's walkthrough. Saved by the same endpoint as the Updates box (kind "updates": the newsletter).
    The walkthrough's address comes from NEXT_PUBLIC_DEMO_VIDEO_URL (YouTube, Vimeo, Loom or an .mp4): site/build-env.js puts it on <html data-walkthrough>. No address, no button anywhere.
    To look at the form before then: add ?demo=test on a preview or on localhost. Never works on cinderrevenue.com. Nothing plays by itself. */
 (function () {

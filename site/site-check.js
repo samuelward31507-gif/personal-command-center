@@ -32,7 +32,7 @@
     if (!body.website.trim()) return fail("Enter your website, like yourbusiness.com.");
     go.disabled = true; go.textContent = "Checking your site…";
     if (window.cinderTrack) window.cinderTrack("click", { label: "Audit: run" });
-    fetch("/api/site-audit", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) })
+    fetch("/api/site-check", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) })
       .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { return { ok: r.ok, j: j }; }); })
       .then(function (x) {
         if (!x.ok) return fail(x.j.error || "The check didn't finish. Try again in a minute.");

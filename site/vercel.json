@@ -86,6 +86,10 @@
       "destination": "https://personal-command-center-ten-ruby.vercel.app/api/demo-reply"
     },
     {
+      "source": "/api/site-check",
+      "destination": "https://personal-command-center-ten-ruby.vercel.app/api/site-audit"
+    },
+    {
       "source": "/api/site-audit",
       "destination": "https://personal-command-center-ten-ruby.vercel.app/api/site-audit"
     },
@@ -281,6 +285,43 @@
   ],
   "redirects": [
     {
+      "source": "/book",
+      "has": [
+        {
+          "type": "query",
+          "key": "offer",
+          "value": "holiday25"
+        }
+      ],
+      "destination": "/consultation",
+      "permanent": false
+    },
+    {
+      "source": "/free-audit",
+      "destination": "/consultation",
+      "permanent": true
+    },
+    {
+      "source": "/audit",
+      "destination": "/site-check",
+      "permanent": true
+    },
+    {
+      "source": "/audit.js",
+      "destination": "/site-check.js",
+      "permanent": true
+    },
+    {
+      "source": "/demo/rueda",
+      "destination": "/sites/work",
+      "permanent": true
+    },
+    {
+      "source": "/demo/rueda/:path*",
+      "destination": "/sites/work",
+      "permanent": true
+    },
+    {
       "source": "/missed-calls",
       "destination": "/answering",
       "permanent": false
@@ -292,7 +333,7 @@
     },
     {
       "source": "/how-it-works",
-      "destination": "/free-audit",
+      "destination": "/consultation",
       "permanent": false
     },
     {
@@ -302,7 +343,7 @@
     },
     {
       "source": "/try",
-      "destination": "/audit",
+      "destination": "/site-check",
       "permanent": false
     },
     {

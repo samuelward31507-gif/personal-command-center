@@ -2,10 +2,13 @@
 const fs = require('fs'), ICO = require('./phosphor.json'); // Phosphor icons, regular and fill (MIT)
 const ph = (n, f) => { const d = ICO[(f ? 'f:' : 'r:') + n]; if (!d) throw Error('no icon ' + n); return `<svg class="pi" viewBox="0 0 256 256" aria-hidden="true">${d}</svg>`; };
 const MOD = { Today: 'sun-horizon', Calls: 'phone', Quotes: 'file-text', Website: 'browser', Reviews: 'star', Social: 'image-square', Billing: 'receipt',
-  Orders: 'basket', Playbook: 'book-open-text', Dispatch: 'truck', Customers: 'address-book', Recalls: 'tooth', Applicants: 'users-three', Bays: 'wrench', Inspections: 'list-checks', Chairs: 'scissors', Inbox: 'chat-circle-text', Preview: 'browser', Pages: 'files', Design: 'palette', Bookings: 'calendar-dots' };
-/* five clients: name, initials, how many wait in each module, the two modules built only for them, their agents, who runs it */
+  Orders: 'basket', Playbook: 'book-open-text', Dispatch: 'truck', Customers: 'address-book', Recalls: 'tooth', Applicants: 'users-three', Bays: 'wrench', Inspections: 'list-checks', Chairs: 'scissors', Inbox: 'chat-circle-text', Preview: 'browser', Pages: 'files', Design: 'palette', Bookings: 'calendar-dots',
+  Fabrication: 'wrench', Visits: 'calendar-dots', Permits: 'files', Crews: 'truck' };
+/* seven clients (the first two are the trades the homepage and /sites are built for). A name can carry a tail in <s>, which narrow windows drop: name, initials, how many wait in each module, the two modules built only for them, their agents, who runs it */
 const SEVEN = ['Today', 'Calls', 'Quotes', 'Website', 'Reviews', 'Social', 'Billing'];
 const WS = {
+  iron: ['Ironcrest<s> Gates &amp; Ornamental Iron</s>', 'IG', { Today: 1, Quotes: 5 }, ['Fabrication', 'Visits'], [['Intake', '9s ago'], ['Follow-up', '3m ago']], 'Wade C.'],
+  dock: ['Clearwater<s> Marine Docks &amp; Seawalls</s>', 'CM', { Today: 1, Quotes: 5, Billing: 1 }, ['Permits', 'Crews'], [['Intake', '7s ago'], ['Permits', '20m ago']], 'Nell B.'],
   bakery: ['Bramble Bakery', 'BB', { Today: 1, Social: 4 }, ['Orders', 'Playbook'], [['Orders', '40s ago'], ['Social', '22m ago']], 'June B.'],
   dental: ['Harbor Dental', 'HD', { Today: 1, Calls: 2 }, ['Recalls', 'Applicants'], [['Front desk', '9s ago'], ['Recalls', '3m ago']], 'Dr. Osei'],
   hvac: ['Mesa HVAC', 'MH', { Today: 1, Quotes: 7, Billing: 2 }, ['Dispatch', 'Customers'], [['Intake', '6s ago'], ['Dispatch', '2m ago']], 'Dana R.'],
@@ -17,7 +20,7 @@ const site = (n, ini) => ({ n, ini, concept: 1 });
 function cc(o) {
   const c = o.ws.concept, w = c ? [o.ws.n, o.ws.ini] : WS[o.ws], li = (m, n) => `<li${m === o.on ? ' class="on"' : ''}>${ph(MOD[m], m === o.on)}<span>${m}</span>${n ? `<i>${n}</i>` : ''}</li>`;
   const rail = c ? `<ul>${['Preview', 'Pages', 'Design', 'Bookings'].map(m => li(m)).join('')}</ul><p class="cc-u"><b>C</b>Built by Cinder</p>`
-    : `<ul>${SEVEN.map(m => li(m, w[2][m])).join('')}</ul><p class="cc-k">Built for ${w[0].split(' ')[0]}</p><ul>${w[3].map(m => li(m)).join('')}</ul><p class="cc-k">Agents</p><ul class="ag">${w[4].map(a => `<li>${ph('sparkle')}<span>${a[0]}</span><i>${a[1]}</i></li>`).join('')}</ul><p class="cc-u"><b>${w[5].replace('Dr. ', '')[0]}</b>${w[5]}</p>`;
+    : `<ul>${SEVEN.map(m => li(m, w[2][m])).join('')}</ul><p class="cc-k">Built for ${w[0].replace(/<s>.*<\/s>/, '').split(' ')[0]}</p><ul>${w[3].map(m => li(m)).join('')}</ul><p class="cc-k">Agents</p><ul class="ag">${w[4].map(a => `<li>${ph('sparkle')}<span>${a[0]}</span><i>${a[1]}</i></li>`).join('')}</ul><p class="cc-u"><b>${w[5].replace('Dr. ', '')[0]}</b>${w[5]}</p>`;
   return `<div class="cc${o.cls ? ' ' + o.cls : ''}"><div class="cc-b"><span class="tl" aria-hidden="true"><i></i><i></i><i></i></span><span class="cc-w"><em>${w[1]}</em><span>${w[0]}</span>${c ? '' : '<i class="sm0">Sample</i>'}${ph('caret-down')}</span><span class="cc-t">${o.on}${ph('caret-right')}<b>${o.title}</b></span><span class="cc-l"><!--demo--><span>${ph(c ? 'pencil-simple' : 'pulse')}${o.live || '6 <span>agents</span> active'}</span></span></div><div class="cc-m"><div class="cc-r" aria-hidden="true">${rail}</div><div class="cc-c">${o.body}</div></div></div>`;
 }
 const pill = (t, c = '') => `<span class="pl${c ? ' ' + c : ''}">${c === 'yes' ? ph('check') : ''}${t}</span>`;
