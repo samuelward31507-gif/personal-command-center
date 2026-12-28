@@ -8,8 +8,8 @@
   238
  ],
  "app-desktop": [
-  888,
-  560
+  1280,
+  720
  ],
  "app-phone": [
   354,
@@ -48,8 +48,8 @@
   224
  ],
  "check-desktop": [
-  888,
-  560
+  1280,
+  720
  ],
  "check-phone": [
   354,
@@ -64,8 +64,8 @@
   292
  ],
  "consult-desktop": [
-  888,
-  560
+  1280,
+  720
  ],
  "consult-phone": [
   354,
@@ -144,8 +144,8 @@
   292
  ],
  "leads-desktop": [
-  808,
-  558
+  1280,
+  720
  ],
  "leads-phone": [
   330,
@@ -168,8 +168,8 @@
   228
  ],
  "ops-desktop": [
-  808,
-  558
+  1280,
+  720
  ],
  "ops-phone": [
   330,
@@ -192,8 +192,8 @@
   238
  ],
  "pipeline-desktop": [
-  808,
-  558
+  1280,
+  720
  ],
  "pipeline-phone": [
   330,
@@ -216,16 +216,16 @@
   272
  ],
  "presence-desktop": [
-  808,
-  492
+  1280,
+  720
  ],
  "presence-phone": [
   330,
   238
  ],
  "pricing-desktop": [
-  888,
-  560
+  1280,
+  720
  ],
  "pricing-phone": [
   354,

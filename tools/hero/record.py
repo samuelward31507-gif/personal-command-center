@@ -16,9 +16,9 @@ with sync_playwright() as p:
             if not still and '--new' in A and (OUT / f'{name}-{kind}.mp4').exists(): continue
             OUT = SITE / ('media/film' if name in CRM else 'media/hero'); OUT.mkdir(parents=True, exist_ok=True)
             c = b.new_context(viewport={'width': w, 'height': h}, device_scale_factor=k, is_mobile=kind == 'phone', has_touch=kind == 'phone'); g = c.new_page(); er = []; g.on('pageerror', lambda e: er.append(str(e)))
-            g.goto(f'http://localhost:8114/_stage/{name}.html', wait_until='load'); g.evaluate('document.fonts.ready'); g.wait_for_timeout(500); g.evaluate('start()'); assert not er, er
+            g.goto(f'http://localhost:8114/_stage/{name}.html', wait_until='load'); g.evaluate('document.fonts.ready'); g.evaluate("Promise.all([...document.querySelectorAll('.sky')].map(e=>{const u=getComputedStyle(e).backgroundImage.match(/url\\(\"?([^\")]+)/);if(!u)return;const i=new Image();i.src=u[1];return i.decode()}))"); g.wait_for_timeout(700); g.evaluate('start()'); assert not er, er
             r = g.evaluate("(()=>{const e=[...document.querySelectorAll('[data-film]')].find(e=>e.getClientRects().length).getBoundingClientRect();return {x:e.x,y:e.y,width:e.width,height:e.height}})()")
-            r = {'x': round(r['x']), 'y': round(r['y']), 'width': round(r['width']) // 2 * 2, 'height': round(r['height']) // 2 * 2}; T = g.evaluate('F.T'); shot = lambda **z: g.screenshot(clip=r, **z)
+            r = {'x': round(r['x']), 'y': round(r['y']), 'width': round(r['width']) // 2 * 2, 'height': round(r['height']) // 2 * 2}; T = g.evaluate('F.L || F.T'); shot = lambda **z: g.screenshot(clip=r, **z)
             if still:
                 for t in still.split(','): g.evaluate(f'seek({t})'); shot(path=f'/tmp/hm/s-{name}-{kind}-{t}.png')
                 c.close(); continue

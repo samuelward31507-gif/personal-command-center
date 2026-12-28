@@ -27,6 +27,10 @@ def load(f): # mono, 48k, silence at both ends cut to 15 ms
     x = np.frombuffer(subprocess.run(['ffmpeg', '-v', 'error', '-i', str(f), '-ac', '1', '-ar', str(SR), '-f', 'f32le', '-'], capture_output=True, check=True).stdout, np.float32); e = np.convolve(np.abs(x), np.ones(480) / 480, 'same'); on = np.where(e > .006)[0]; p = int(.015 * SR); return x[max(0, on[0] - p):on[-1] + p * 5]
 for n in names:
     B = S['clips'][n]['beats']
+    if '--silent' in A: # no voice: each beat lasts as long as its callout and its action need
+        t, beats = LEAD, []
+        for x, pill in B: d = min(4.5, max(3.5, 1.5 + .2 * len(x.split()))); beats.append({'start': round(t, 3), 'end': round(t + d, 3), 'say': x, 'pill': pill}); t += d + S['gap']
+        M[n] = {'page': S['clips'][n]['page'], 'length': round(t - S['gap'] + TAIL, 2), 'ready': False, 'voice': 'silent', 'beats': beats}; MF.write_text(json.dumps(M, indent=1)); print(n, M[n]['length']); continue
     if '--mux' in A:
         m = M[n]
         for k in ('desktop',):

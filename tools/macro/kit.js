@@ -23,13 +23,13 @@ function demo(name, slot, label) {
   return (m && slot !== 'local-search' && slot !== 'websites-hero' ? x.replace('<!--demo-->', `<button type="button" class="dm" data-demo="${slot}${m.v ? '?v=' + m.v : ''}"${m.mobile && m.mobile.w ? ' data-m' : ''}>${CK.ph('play', 1)}Watch demo</button>`) : x);
 }
 /* the moving picture at the top of a page. One file name per page and size in /media/hero: save a recorded film under the same names and it takes its place. No motion wanted: the picture stays still. */
-const FV = 2, SIZES = fs.existsSync(__dirname + '/../hero/sizes.json') ? JSON.parse(fs.readFileSync(__dirname + '/../hero/sizes.json')) : {}, HC = () => require('../hero/clips.js');
+const FV = 3, SIZES = fs.existsSync(__dirname + '/../hero/sizes.json') ? JSON.parse(fs.readFileSync(__dirname + '/../hero/sizes.json')) : {}, HC = () => require('../hero/clips.js');
 const video = (clip, label) => ['desktop', 'phone'].map(k => { const [w, h] = SIZES[`${clip}-${k}`] || (k === 'desktop' ? [888, 560] : [354, 440]), f = `/media/hero/${clip}-${k}`; return `<video class="mvf mvf-${k[0]}" autoplay muted loop playsinline width="${w}" height="${h}" poster="${f}.webp?v=${FV}" ${k === 'desktop' ? '' : 'preload="metadata" '}aria-label="${label}"><source src="${f}.mp4?v=${FV}" type="video/mp4" media="(prefers-reduced-motion:no-preference) and (${k === 'desktop' ? 'min-width:761px' : 'max-width:760px'})"></video>`; }).join('');
 /* clip: its name in tools/hero. Full clips fill the card. The others play inside a real window, under its real title bar */
 const VO = JSON.parse(fs.readFileSync(__dirname + '/../hero/voice/manifest.json')), esc = s => s.replace(/&/g, '&amp;').replace(/"/g, '&quot;');
 /* one 16:9 film for every screen, phones too. A CRM film (tools/hero/crm): plays by itself without sound; the player in stone.js adds play, the scrubber and "Watch with sound". A stand-in voice only shows up in a preview build (PREVIEW_VOICE=1), and check.js stops it from going live */
 function crm(clip, label) {
-  const m = VO[clip], f = k => `/media/film/${clip}-${k}`, has = k => fs.existsSync(`${ROOT}/site${f(k)}.mp4`), snd = m.ready || process.env.PREVIEW_VOICE, words = m.beats.map(b => b.say).join(' ');
+  const m0 = VO[clip], out = t => (m0.cut || []).reduce((n, [a, b]) => n - (t >= b ? b - a - .25 : t > a ? (t - a) * (1 - .25 / (b - a)) : 0), t), m = { ...m0, length: out(m0.length), beats: m0.beats.map(b => ({ ...b, start: out(b.start) })) }, f = k => `/media/film/${clip}-${k}`, has = k => fs.existsSync(`${ROOT}/site${f(k)}.mp4`), snd = m.ready || process.env.PREVIEW_VOICE, words = m.beats.map(b => b.say).join(' ');
   return `<figure class="wp wp-v wp-f"${snd ? ` data-voice="${m.voice}"` : ''} data-says="${esc(m.beats.map(b => b.pill).join('|'))}" data-marks="${m.beats.slice(1).map(b => (b.start / m.length * 100).toFixed(2)).join()}"><video class="fpv" autoplay muted loop playsinline width="1920" height="1080" poster="${f('desktop')}.webp?v=${FV}" aria-label="${label}. ${esc(words)}">${has('desktop') ? `<source src="${f('desktop')}.mp4?v=${FV}" type="video/mp4">` : ''}</video></figure>`;
 }
 function film(clip, label, bar0) {
