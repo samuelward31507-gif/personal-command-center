@@ -4,7 +4,7 @@ const C = M.CC, BOOK = F.BOOK, tabs = (W, label, say) => `<figure class="wp wp-h
 const cal = (h, p) => `<section class="m-r m-bk" id="book"><h2>${h}</h2><p>${p}</p><a class="btn b1 bk-m" href="/book" data-cta data-track="Sites: phone book">${BOOK}</a>${frame(win('<div class="m-cal"><div id="cal-inline" data-theme="dark"><p class="cal-loading">Loading the calendar&hellip;</p><p class="cal-fallback">Calendar not loading? <a href="https://cal.com/audit-call/15min" rel="noopener">Pick a time here</a>.</p></div></div>', 'Pick a time'))}</section>`;
 const joseph = `<section class="m-x m-jo" id="what-joseph-said"><h2 class="vh0">What Joseph said</h2>${at('joseph.html').replace(/<!--[\s\S]*?-->\s*/, '')}</section>`;
 const hero = b => `<div class="m-cta"><a class="btn b1" href="#book" data-cta data-track="Sites: hero book">${BOOK}</a>${b ? `<a class="btn b2" href="${b[0]}">${b[1]}</a>` : ''}</div>`;
-const prices = `<section class="m-p m-tr" id="prices"><h2>What it costs, and what it takes off your plate</h2><p>One price to get you found. Then a plan that keeps the work coming without you chasing it.</p>${F.stack()}</section>`;
+const prices = `<section class="m-p m-tr" id="prices"><h2>What it costs</h2><p>One price to build it, then a plan. Not sure which? That&rsquo;s what the call is for.</p>${F.stack()}</section>`;
 /* the three steps fold into one line on phones */
 const fold3 = l => strip3(l).replace(/(<h2 class="vh0">[\s\S]*?<\/h2>)([\s\S]*)<\/section>/, (m, h, x) => h + F.fold('How it works, in three steps', `<div class="s3">${x}</div>`) + '</section>');
 const O = {};
