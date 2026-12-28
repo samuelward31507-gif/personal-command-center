@@ -18,7 +18,7 @@ type Props = { activeKey: string; mode: "home" | "crm"; pathname?: string; onNav
 const get = <T,>(u: string) => fetch(u, { cache: "no-store" }).then(r => r.ok ? r.json() as Promise<T> : null).catch(() => null);
 const KEY = "cinder.rail2";
 
-/** Two sidebars. The narrow one is every place, always there. The wide one is what's inside the place he's in, and folds away with [ or ⌘\\. On a phone they slide in together. */
+/** Two sidebars. The narrow one is every place, always there. The wide one is what's inside the place he's in, and folds away with ⌘B, [ or ⌘\\. On a phone they slide in together. */
 export default function CinderSidebar({ pathname = "/" }: Props) {
   const ws = useWorkspace(), query = useSearchParams(), shell = useShell(), counts = shell?.counts ?? {}, { favs } = useFavorites();
   const custom = !!ws.logoUrl || !/^cinder\b/i.test(ws.businessName.trim());
@@ -35,7 +35,7 @@ export default function CinderSidebar({ pathname = "/" }: Props) {
   useEffect(() => { const on = (e: Event) => setPrep((e as CustomEvent<boolean>).detail); window.addEventListener("cinder:prep", on); return () => window.removeEventListener("cinder:prep", on); }, []);
   useEffect(() => {
     const flip = () => { if (innerWidth < 768) { setSide(x => !x); return; } if (innerWidth < 1100) { setFloat(x => !x); return; } if (tucked.current) { setPrep(false); setShut(false); return; } setShut(x => { try { localStorage.setItem(KEY, x ? "open" : "shut"); } catch { /* private window */ } return !x; }); };
-    const k = (e: KeyboardEvent) => { if (e.key === "[" && !e.metaKey && !e.ctrlKey && !e.altKey && !(e.target as HTMLElement | null)?.closest?.("input, textarea, select, [contenteditable='true']") && !document.querySelector(".tb-g:focus .is-at.is-e")) { e.preventDefault(); flip(); return; } if ((e.metaKey || e.ctrlKey) && (e.key === "\\" || e.code === "Backslash")) { e.preventDefault(); flip(); } };
+    const k = (e: KeyboardEvent) => { if (e.key === "[" && !e.metaKey && !e.ctrlKey && !e.altKey && !(e.target as HTMLElement | null)?.closest?.("input, textarea, select, [contenteditable='true']") && !document.querySelector(".tb-g:focus .is-at.is-e")) { e.preventDefault(); flip(); return; } if ((e.metaKey || e.ctrlKey) && (e.key === "\\" || e.code === "Backslash" || e.key.toLowerCase() === "b") && !e.shiftKey && !e.altKey) { e.preventDefault(); flip(); } };
     window.addEventListener("keydown", k); window.addEventListener("cinder:rail", flip); return () => { window.removeEventListener("keydown", k); window.removeEventListener("cinder:rail", flip); };
   }, []);
   useEffect(() => {
@@ -71,7 +71,7 @@ export default function CinderSidebar({ pathname = "/" }: Props) {
       {/* The narrow one never goes away: not folded, not on a small laptop, not in full screen. */}
       <nav className="r1" aria-label="Places">
         <Link href="/crm/hq" className="r1-logo" transitionTypes={["tab"]} aria-label={custom ? ws.shortName || ws.businessName : "Cinder"}>{custom && ws.logoUrl ? <img src={ws.logoUrl} alt="" /> : <svg viewBox={MARK_SMALL_VIEWBOX} aria-hidden="true"><path d={MARK_SMALL_PATH} fill="currentColor" /></svg>}</Link>
-        <button type="button" className="r1-i r1-t" aria-label={folded ? "Show the sidebar" : "Hide the sidebar"} aria-expanded={!folded || float} data-tip={folded ? "Show sidebar" : "Hide sidebar"} data-key="[" onClick={flip}><I n="fold" on={false} /></button>
+        <button type="button" className="r1-i r1-t" aria-label={folded ? "Show the sidebar" : "Hide the sidebar"} aria-expanded={!folded || float} data-tip={folded ? "Show sidebar" : "Hide sidebar"} data-key="⌘B" onClick={flip}><I n="fold" on={false} /></button>
         <Rail href="/crm/hq" icon="home" label="Home" on={home && !peek} here={home} />
         {PLACES.map(p => { const on = side && peek ? peek === p.key : here === p && !home, n = p.badge ? counts[p.badge] ?? 0 : 0;
           // On a phone the first tap opens it up, so every view is two taps away without losing the page behind it.
@@ -86,7 +86,7 @@ export default function CinderSidebar({ pathname = "/" }: Props) {
       </div>
     </aside>
     {/* The way back, at the top left of the page itself. It's here whenever the wide one isn't. */}
-    {!float && <button type="button" className={"r2-back" + (folded ? " is-on" : "")} aria-label="Show the sidebar" data-tip="Show sidebar" data-key="[" onClick={flip}><I n="fold" /></button>}
+    {!float && <button type="button" className={"r2-back" + (folded ? " is-on" : "")} aria-label="Show the sidebar" data-tip="Show sidebar" data-key="⌘B" onClick={flip}><I n="fold" /></button>}
   </>;
 }
 /** One place in the narrow sidebar: its icon, solid when he's there, and its name when he points at it. */

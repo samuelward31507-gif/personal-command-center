@@ -1,5 +1,6 @@
 import { isUuid } from "@/lib/agent-api";
 import { agentGuard, agentJson } from "@/lib/agent-route";
+import { holdFor } from "@/lib/holds";
 import { launchedClients } from "@/lib/post-launch-db";
 
 export const runtime = "nodejs";
@@ -28,7 +29,7 @@ export async function GET(request: Request) {
         id: String(c.id), business: String(c.company ?? ""), name: [c.first_name, c.last_name].filter(Boolean).join(" "), role: String(c.role ?? ""),
         phone: String(c.phone ?? ""), website: String(c.website ?? ""), location: String(c.location ?? ""), status: String(c.status ?? ""),
         source: String(c.source ?? ""), notes: String(c.notes ?? "").slice(0, 2000), followUpOn: c.follow_up_at ? String(c.follow_up_at).slice(0, 10) : null,
-        instagram: String(c.instagram ?? ""), facebook: String(c.facebook ?? ""), doNotContact: suppressed.length > 0,
+        instagram: String(c.instagram ?? ""), facebook: String(c.facebook ?? ""), doNotContact: suppressed.length > 0, sam_is_handling: await holdFor(g.sql as never, g.owner, String(c.company ?? ""), String(c.id)),
       },
       ...(live[0] ? { launched_at: live[0].launched_at, live_url: live[0].live_url, post_launch_steps: live[0].post_launch_steps, services: services.map(s => ({ name: String(s.name), monthly: Number(s.monthly), started_at: new Date(String(s.started_at)).toISOString() })) } : {}),
       activities: activities.map(a => ({ channel: String(a.channel), action: String(a.action), outcome: String(a.outcome), notes: String(a.notes ?? "").slice(0, 500), at: new Date(String(a.occurred_at)).toISOString() })),

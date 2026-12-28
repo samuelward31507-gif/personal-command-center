@@ -1,4 +1,5 @@
 // The bot desk: pure rules for what Grok may do on its own, and the shape of what it reports. No I/O, so it is unit tested.
+import { cleanTrack, type Track } from "@/lib/track";
 export const CHANNELS = ["email", "instagram", "facebook", "facebook_group", "tiktok", "linkedin", "text", "other"] as const;
 export type Channel = (typeof CHANNELS)[number];
 export const KINDS = ["sent", "reply", "auto_reply", "post", "bounce", "stop", "skipped", "warning"] as const;
@@ -87,8 +88,10 @@ const when = (v: unknown, now: Date) => {
   const d = typeof v === "string" ? new Date(v) : now;
   return Number.isNaN(d.getTime()) || d.getTime() > now.getTime() + 3_600_000 ? now : d;
 };
-export type BotEvent = { bot: string; kind: Kind; channel: Channel; account: string; business: string; email: string; personKey: string; contactId: string | null; body: string; url: string; variant: string; niche: string; key: string; at: string; mood: string; subject?: string };
+export type BotEvent = { bot: string; kind: Kind; channel: Channel; account: string; business: string; email: string; personKey: string; contactId: string | null; body: string; url: string; variant: string; niche: string; key: string; at: string; mood: string; subject?: string; /** Where this person came from, when the bot knows. */ track?: Partial<Track>; /** The bot can see it was opened. */ seen?: boolean };
 
+/** campaignId, nicheTrack, scriptVersion and leadSource, when they're values the CRM knows. Empty ones are left out. */
+const trackFrom = (o: Record<string, unknown>): Partial<Track> => Object.fromEntries(Object.entries(cleanTrack({ campaign_id: o.campaignId, niche_track: o.nicheTrack, script_version: o.scriptVersion, lead_source: o.leadSource })).filter(([, v]) => v));
 /** Up to 200 things a bot did, in one call. Each needs its own id, so sending the same log twice adds nothing. */
 export function parseEvents(input: unknown, now = new Date()): { events: BotEvent[]; rejected: { index: number; why: string }[] } | { error: string } {
   const b = input as { bot?: unknown; events?: unknown } | null;
@@ -107,7 +110,7 @@ export function parseEvents(input: unknown, now = new Date()): { events: BotEven
     const pk = personKey({ email, handle: str(e.handle, 200), business, channel });
     if (!pk && kind !== "post" && kind !== "warning") return void rejected.push({ index, why: "Say who: email, handle or business" });
     events.push({ bot, kind, channel, account: str(e.account, 120), business, email, personKey: pk, contactId: UUID.test(str(e.contactId, 40)) ? str(e.contactId, 40) : null,
-      body: str(e.text, 4000), url: link(e.url), variant: str(e.variant, 60), niche: str(e.niche, 60), key, subject: str(e.subject, 200), at: when(e.at, now).toISOString(), mood: kind === "reply" && (MOODS as readonly string[]).includes(str(e.mood, 20)) ? str(e.mood, 20) : "" });
+      body: str(e.text, 4000), url: link(e.url), variant: str(e.variant, 60), niche: str(e.niche, 60), key, subject: str(e.subject, 200), at: when(e.at, now).toISOString(), mood: kind === "reply" && (MOODS as readonly string[]).includes(str(e.mood, 20)) ? str(e.mood, 20) : "", ...(Object.keys(trackFrom(e)).length ? { track: trackFrom(e) } : {}), ...(e.seen === true ? { seen: true } : {}) });
   });
   return { events, rejected };
 }
@@ -133,11 +136,11 @@ export function parseMessage(input: unknown): { message: BotMessage } | { error:
 
 /** What a bot may do in the mockup pipeline: start a lead, mark it being made, mark it sent. Approved, paid and live are never a bot's call. */
 export const BOT_STAGES = ["booked", "in_progress", "sent"] as const;
-export function parseLead(input: unknown): { lead: { contactId: string | null; business: string; email: string; stage: (typeof BOT_STAGES)[number]; mockupLink: string; note: string } } | { error: string } {
+export function parseLead(input: unknown): { lead: { contactId: string | null; business: string; email: string; stage: (typeof BOT_STAGES)[number]; mockupLink: string; note: string; track?: Partial<Track> } } | { error: string } {
   const b = (input ?? {}) as Record<string, unknown>;
   const stage = str(b.stage, 20) as (typeof BOT_STAGES)[number], contactId = UUID.test(str(b.contactId, 40)) ? str(b.contactId, 40) : null;
   const business = str(b.business, 160), email = str(b.email, 200).toLowerCase();
   if (!BOT_STAGES.includes(stage)) return { error: `stage must be one of ${BOT_STAGES.join(", ")}. Sam moves leads past that.` };
   if (!contactId && !business) return { error: "Say who: contactId, or business." };
-  return { lead: { contactId, business, email, stage, mockupLink: link(b.mockupLink), note: str(b.note, 1000) } };
+  return { lead: { contactId, business, email, stage, mockupLink: link(b.mockupLink), note: str(b.note, 1000), ...(Object.keys(trackFrom(b)).length ? { track: trackFrom(b) } : {}) } };
 }

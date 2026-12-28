@@ -1,6 +1,7 @@
 // The agent API: a narrow, read-mostly door into the command center for an outside agent (Grok Bot today,
 // possibly Claude later). The agent prepares; Sam decides and sends. Nothing here sends a message, changes a deal,
 // or touches the client app. Pure helpers only (no I/O), so the rules are unit tested.
+import { NICHE_TRACKS, SCRIPTS, SOURCES } from "@/lib/track";
 import { leadProblem } from "@/lib/gate";
 import { createHash, timingSafeEqual } from "node:crypto";
 
@@ -465,7 +466,7 @@ export const TOOLS = [
   {
     name: "save_lead", title: "Start or move a mockup lead",
     description: "When someone says yes to a mockup, save them at booked. Use in_progress while it's being made and sent once they have the link. Leads only move forward. Sam handles everything after sent.",
-    inputSchema: { type: "object", required: ["stage"], properties: { contactId: uuid, business: { type: "string", description: "If you don't have the contactId" }, stage: { type: "string", enum: ["booked", "in_progress", "sent"] }, mockupLink: { type: "string", description: "https link, needed for sent" }, note: { type: "string", description: "What they asked for, in their words" } } },
+    inputSchema: { type: "object", required: ["stage"], properties: { contactId: uuid, business: { type: "string", description: "If you don't have the contactId" }, stage: { type: "string", enum: ["booked", "in_progress", "sent"] }, mockupLink: { type: "string", description: "Only for a mockup hosted somewhere else. Uploading to PUT /api/agent/preview?lead=<id>&kind=video|desktop|mobile is better: the CRM hosts it and gives you previewUrl" }, note: { type: "string", description: "What they asked for, in their words" }, campaignId: { type: "string" }, leadSource: { type: "string", enum: Object.keys(SOURCES) }, nicheTrack: { type: "string", enum: Object.keys(NICHE_TRACKS) }, scriptVersion: { type: "string", enum: Object.keys(SCRIPTS) } } },
   },
   {
     name: "get_jobs", title: "What you may do on your own",
@@ -486,7 +487,7 @@ export const TOOLS = [
         account: { type: "string", description: "The inbox or page it went from" },
         business: { type: "string" }, email: { type: "string" }, handle: { type: "string", description: "Their @handle or profile link" }, contactId: uuid,
         variant: { type: "string", description: "A short label for the version of the first message, for example menu-photo-v2. Lets Sam see which one works." }, niche: { type: "string", description: "Type of shop, for example bakery" }, subject: { type: "string", description: "The subject line, on emails. Lets Sam see which one gets answered." },
-        text: { type: "string", description: "What was said, word for word" }, url: { type: "string", description: "Link to the conversation or post" }, at: { type: "string", description: "When, as an ISO date and time" },
+        text: { type: "string", description: "What was said, word for word" }, url: { type: "string", description: "Link to the conversation or post" }, at: { type: "string", description: "When, as an ISO date and time" }, seen: { type: "boolean", description: "True once you can see they opened or read it. Send the same id again when that happens later. Never guess." }, campaignId: { type: "string" }, leadSource: { type: "string", enum: Object.keys(SOURCES) }, nicheTrack: { type: "string", enum: Object.keys(NICHE_TRACKS) }, scriptVersion: { type: "string", enum: Object.keys(SCRIPTS), description: "Which script the first message used" },
       } } } } },
   },
   {

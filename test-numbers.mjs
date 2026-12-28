@@ -1,8 +1,9 @@
 // The outreach numbers and the to-do list: sums, winners, ordering. Run: npm test
-import assert from "node:assert/strict";
-import { funnel, groupBy, compareVersions, readyForAuto, change } from "./lib/numbers.ts";
-import { planWork } from "./lib/work.ts";
-import { parseLead } from "./lib/bots.ts";
+import assert from "node:assert/strict"; import { register } from "node:module";
+register("./test-alias-hooks.mjs", import.meta.url);
+const { funnel, groupBy, compareVersions, readyForAuto, change } = await import("./lib/numbers.ts");
+const { planWork } = await import("./lib/work.ts");
+const { parseLead } = await import("./lib/bots.ts");
 let n = 0; const ok = f => { f(); n++; };
 const P = x => ({ k: "a", channel: "email", account: "", variant: "", niche: "", firstAt: "", replied: false, stopped: false, stage: null, won: false, cash: 0, ...x });
 const people = [P({}), P({ replied: true }), P({ replied: true, stage: "booked" }), P({ replied: true, stage: "sent", channel: "facebook" }), P({ replied: true, stage: "live", won: true, cash: 750, channel: "facebook" }), P({ stage: "lost", replied: true })];

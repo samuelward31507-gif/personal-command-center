@@ -1,4 +1,6 @@
 // Database side of the bot desk. Every function takes the sql handle, so tests can run them on a local Postgres.
+import { channelOf, isScript } from "@/lib/track";
+import { saveTrack } from "@/lib/track-db";
 import { cancelFollowups } from "@/lib/quiet-followups-db";
 import { holdFor, isSelling, nameKey, paused } from "@/lib/holds";
 import { plainNote, plainTitle } from "@/lib/plain-note";
@@ -70,8 +72,10 @@ export async function logEvents(sql: Sql, owner: string, events: BotEvent[]) {
     const r = rows(await sql`INSERT INTO public.bot_events (owner_id, bot, kind, channel, account, business, person_key, contact_id, body, url, variant, niche, event_key, occurred_at, mood, subject)
       VALUES (${owner}, ${e.bot}, ${e.kind}, ${e.channel}, ${e.account}, ${e.business}, ${e.personKey}, ${contactId}::uuid, ${e.body}, ${e.url}, ${e.variant}, ${e.niche}, ${e.key}, ${e.at}::timestamptz, ${e.mood}, ${e.subject ?? ""})
       ON CONFLICT (owner_id, event_key) DO NOTHING RETURNING id`);
+    if (e.seen) await sql`UPDATE public.bot_events SET seen_at = coalesce(seen_at, now()) WHERE owner_id = ${owner} AND event_key = ${e.key}`; // sent again later, once it was opened
     if (!r.length) continue;
     added++;
+    if (contactId && (e.track || e.kind === "sent")) await saveTrack(sql, owner, { contactId }, { ...e.track, ...(channelOf(e.channel) && e.kind === "sent" ? { source_channel: channelOf(e.channel) } : {}), ...(e.channel === "facebook_group" && !e.track?.lead_source ? { lead_source: "fb_group_post" as const } : {}), ...(isScript(e.variant) && !e.track?.script_version ? { script_version: e.variant } : {}) });
     if (e.kind === "reply") replies.push(e);
     // "No thanks" counts as stop: it's saved as one, so every check that looks for a stop finds it.
     if (e.kind === "reply" && e.mood === "no") await logEvents(sql, owner, [{ ...e, kind: "stop", mood: "", key: e.key + ":no", contactId }]);

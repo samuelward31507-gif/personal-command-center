@@ -5,9 +5,9 @@ export type ListKey = "booking_funnel" | "weekly_ai" | "cold_nurture" | "clients
 /** `can` is whether a list can be emailed from here. Resend closes accounts that email people who never signed up, so cold_nurture can't be. */
 export const LISTS: { key: ListKey; name: string; about: string; can: boolean }[] = [
   { key: "booking_funnel", name: "Booking funnel", about: "Offer signups who haven't booked.", can: true },
-  { key: "weekly_ai", name: "Weekly", about: "Website signups and prospects who said yes.", can: true },
-  { key: "cold_nurture", name: "Cold nurture", about: "Quiet for 45 days. One invite, no newsletters.", can: false },
-  { key: "clients", name: "Clients", about: "Paid or saved a card.", can: true },
+  { key: "weekly_ai", name: "Prospect Newsletter", about: "Every two weeks. Signups and prospects who said yes.", can: true },
+  { key: "cold_nurture", name: "Prospects waiting on a yes", about: "Added automatically. One invite each, emailed once they say yes.", can: false },
+  { key: "clients", name: "Client & Partner Newsletter", about: "Monthly. Paying clients and referral partners.", can: true },
 ];
 export const isList = (k: unknown): k is ListKey => LISTS.some(l => l.key === k);
 export const BOOK = "https://cal.com/audit-call/15min";

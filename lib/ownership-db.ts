@@ -15,7 +15,7 @@ export async function ownershipOf(sql: Sql, owner: string, leadId: string): Prom
 export async function saveMonth(sql: Sql, owner: string, e: MonthEvent): Promise<Ownership & { justOwned: boolean }> {
   await sql`INSERT INTO public.ownership_months (owner_id, lead_id, invoice_id, subscription_id, due_at, paid_at, failed_at) VALUES (${owner}, ${e.leadId}::uuid, ${e.invoice}, ${e.subscription}, ${e.dueAt}::timestamptz, ${e.paidAt}::timestamptz, ${e.failedAt}::timestamptz)
     ON CONFLICT (invoice_id) DO UPDATE SET paid_at = coalesce(ownership_months.paid_at, excluded.paid_at), failed_at = coalesce(ownership_months.failed_at, excluded.failed_at), updated_at = now() WHERE ownership_months.lead_id = excluded.lead_id`;
-  const o = await ownershipOf(sql, owner, e.leadId); if (!o.owned || o.ownedAt) return { ...o, justOwned: false };
+  const o = await ownershipOf(sql, owner, e.leadId); await sql`UPDATE public.website_leads SET paid_months_count = ${o.months} WHERE id = ${e.leadId}::uuid AND owner_id = ${owner} AND paid_months_count <> ${o.months}`; if (!o.owned || o.ownedAt) return { ...o, justOwned: false };
   const won = await sql`UPDATE public.website_leads SET owned_at = now(), ownership_transferred_at = now(), ownership_how = 'months', updated_at = now() WHERE id = ${e.leadId}::uuid AND owner_id = ${owner} AND owned_at IS NULL AND ownership_transferred_at IS NULL RETURNING owned_at` as Row[];
   return { ...o, ownedAt: iso(won[0]?.owned_at) ?? o.ownedAt, justOwned: won.length > 0 };
 }

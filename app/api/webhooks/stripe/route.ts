@@ -6,6 +6,7 @@ import { verifyStripeSignature, webhookReady, paymentFromEvent, renewalFromEvent
 import { recordPayment } from "@/lib/referrals-run";
 import { sendAlert } from "@/lib/notify";
 import { closePayLink, savedCard } from "@/lib/stripe-pay";
+import { afterPaid } from "@/lib/paid";
 import { cancelFollowups } from "@/lib/quiet-followups-db";
 import { ensureSite } from "@/lib/client-site-db";
 import { BUYOUT, buyoutMatches, daysLeftLine, GRACE_DAYS, monthFromEvent, monthLine, OWN_AFTER, type MonthEvent } from "@/lib/ownership";
@@ -76,6 +77,7 @@ async function handle(sql: Sql, pay: Payment, lead: Record<string, unknown>) {
     WHERE id = ${pay.leadId}::uuid AND owner_id = ${owner} AND stage NOT IN ('paid','live','lost')`;
   const r = await recordPayment(sql, owner, pay.leadId, { kind: "website", amount: dollars, discount: 0, clearedAt, note: `Paid on Stripe (${pay.ref}).` });
   if (r.paymentId) await wakeGrok("client_paid", "", owner);
+  after(() => afterPaid(sql as never, owner, pay.leadId));
   await sql`UPDATE public.stripe_events SET outcome = ${"moved_to_paid" + (r.created ? `:${r.created}_commissions` : "")} WHERE id = ${pay.eventId}`;
   await sendAlert({ subject: `Paid: ${name} paid ${usd(dollars)}`, lines: [
     `${name} paid ${usd(dollars)} on Stripe. The lead is now in Paid and the payment is recorded.`,
@@ -103,7 +105,7 @@ async function saved(sql: Sql, c: CardSaved) {
     await sql`UPDATE public.website_leads SET card_on_file_at = coalesce(card_on_file_at, now()), stripe_customer = ${card.customer}, stripe_payment_method = ${card.method}, signed_at = coalesce(signed_at, now()),
         stage_changed_at = CASE WHEN stage = 'approved' THEN stage_changed_at ELSE now() END, stage = 'approved', updated_at = now() WHERE id = ${c.leadId}::uuid AND owner_id = ${owner} AND stage NOT IN ('paid', 'live', 'lost')`;
     await cancelFollowups(sql, owner, { leadId: c.leadId });
-    await ensureSite(sql, owner, c.leadId);
+    await ensureSite(sql, owner, c.leadId); after(() => afterPaid(sql as never, owner, c.leadId));
     await sql`UPDATE public.stripe_events SET outcome = 'signed_card_on_file' WHERE id = ${c.eventId}`;
     await sendAlert({ subject: `Signed: ${name}, $0 upfront`, lines: [`${name} signed and saved a card. $0 was charged today.`, `${usd(Number(option?.monthly))} a month starts when their site is live, they've approved it, and you press Start on their page.`], link: LINK(c.leadId) });
     return ok();
@@ -200,12 +202,15 @@ async function renew(sql: Sql, pay: Payment & { ok: boolean }, lead: Record<stri
   const own = month && pay.currency === "usd" ? await saveMonth(sql, owner, month) : null;
   if (!pay.ok || pay.currency !== "usd") {
     await sql`UPDATE public.stripe_events SET outcome = 'card_failed' WHERE id = ${pay.eventId}`;
+    // Day 1 of 10. The hourly look takes it from here: day 1, 5 and 9.
+    await sql`UPDATE public.website_leads SET grace_started_at = coalesce(grace_started_at, ${month?.dueAt ?? new Date().toISOString()}::timestamptz) WHERE id = ${pay.leadId}::uuid AND owner_id = ${owner}`;
     after(async () => { const [c] = await sql`SELECT contact_id FROM public.website_leads WHERE id = ${pay.leadId}::uuid`; await onContact(sql as never, owner, "payment_failed", c?.contact_id ? String(c.contact_id) : null, pay.eventId, "Their monthly payment failed."); });
     await sendAlert({ subject: `${name}'s card didn't go through`, lines: [`Their ${usd(dollars)} monthly payment failed. Stripe tries again by itself. A quick text from you usually fixes it.`, ...(own?.grace ? [`${daysLeftLine(own.grace.daysLeft)} to fix it before their ${OWN_AFTER} months start over. They're on ${monthLine(own).toLowerCase()}.`] : [])], link });
     return ok();
   }
   await recordPayment(sql, owner, pay.leadId, { kind: "monthly", amount: dollars, discount: 0, clearedAt: new Date().toISOString(), note: `Monthly, paid on Stripe (${pay.ref}).` });
   await sql`UPDATE public.stripe_events SET outcome = 'monthly_paid' WHERE id = ${pay.eventId}`;
+  await sql`UPDATE public.website_leads SET grace_started_at = NULL, grace_step = 0 WHERE id = ${pay.leadId}::uuid AND owner_id = ${owner} AND grace_started_at IS NOT NULL`;
   // They earned it, so an open buyout link would only take money for nothing.
   if (own?.justOwned) { const l = await buyoutLead(sql, owner, pay.leadId); if (l?.link) await closePayLink(l.link.id); }
   if (own?.justOwned) await sendAlert({ subject: `${name} owns their website now`, lines: [`That was their ${OWN_AFTER}th on-time payment in a row, so the website is theirs under the agreement they signed.`, "Tell them, and send them the site files. Their monthly keeps running until they cancel it."], link });

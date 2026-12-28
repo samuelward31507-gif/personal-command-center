@@ -102,7 +102,9 @@ export const BOTS: Record<string, string> = {
     "- List what's missing and draft the message asking for it.\n" +
     "- Choose the one item that makes them the most money, plus anything in season.\n" +
     "- Save it all as one brief for Claude, who builds the site.\n" +
-    "- Call save_lead with in_progress while it's being made, then sent with the link once they have it.\n" +
+    "- Call save_lead with in_progress while it's being made.\n" +
+    "- Upload the scroll video (MP4), the full-page desktop picture and the phone picture with PUT /api/agent/preview?lead=<id>&kind=video, desktop or mobile, each under 4.3 MB. The CRM hosts them and answers with previewUrl. Never start a Vercel deployment for a mockup.\n" +
+    "- Never message anyone whose get_prospect says sam_is_handling is true.\n" +
     "- When it's built, check it on a phone against the list below.\n" +
     "Tools: get_work, get_pipeline, save_lead, get_prospect, save_brief, queue_message, log_run\n" +
     "\n" +

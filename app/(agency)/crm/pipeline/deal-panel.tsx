@@ -11,10 +11,12 @@ import { I, isClient, stageName, Th } from "../pro";
 import { toast } from "../toast";
 import { money, shortDate, todayLocal } from "../referrals/parts";
 import { ClientLinksPanel } from "../referrals/client-links-panel";
+import { PayLinks } from "../pay-links";
+import { TrackCard } from "../track-card";
 import "../referrals/referrals.css";
 import "./deal-panel.css";
 
-type Lead = DemoLead & { mockup_cover?: string; mockup_video?: string };
+type Lead = DemoLead & { contact_id?: string | null; mockup_cover?: string; mockup_video?: string };
 type Partner = { id: string; name: string; code: string };
 type Move = { stage: MockupStage; sale_amount: string; discount: string; cleared_on: string; lost_reason: string };
 
@@ -80,6 +82,8 @@ function Panel({ lead, partners, now, pendingStage, onClose, onMove, onSave }: {
           {touched && <div className="mk-row-acts"><button type="button" className="pbt is-p" onClick={async () => { if (await onSave({ action: "update", website_price: f.website_price.replace(/[$,\s]/g, ""), mockup_link: f.mockup_link, mockup_cover: f.mockup_cover, mockup_video: f.mockup_video, notes: f.notes, mockup_due_at: f.mockup_due_at ? new Date(f.mockup_due_at).toISOString() : undefined }, "Saved")) onClose(); }}>Save</button></div>}
         </section>
 
+        <TrackCard lead={lead.id} contact={lead.contact_id ?? undefined} />
+        {lead.stage !== "lost" && <PayLinks lead={lead.id} name={lead.company || lead.name} />}
         {lead.stage !== "lost" && <ClientLinksPanel leadId={lead.id} hasMockup={!!lead.mockup_link} />}
 
         {(lead.stage === "paid" || lead.stage === "live") && <section className="mk-group" aria-label="Payments">

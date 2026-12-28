@@ -1,5 +1,8 @@
 import type { Sql } from "@/lib/bots-db";
 import type { Kind, WorkItem } from "@/lib/work";
+import { previewLink } from "@/lib/preview-db";
+import type { Track } from "@/lib/track";
+import { saveTrack } from "@/lib/track-db";
 import { launchedClients } from "@/lib/post-launch-db";
 
 type Row = Record<string, unknown>;
@@ -85,23 +88,26 @@ export async function dueWork(sql: Sql, owner: string): Promise<Omit<WorkItem, "
 }
 
 /** Puts someone in the mockup pipeline, or moves them forward. Never backward, never past "sent". */
-export async function saveLead(sql: Sql, owner: string, l: { contactId: string | null; business: string; email: string; stage: "booked" | "in_progress" | "sent"; mockupLink: string; note: string }, dueHours: number): Promise<{ ok: true; id: string; stage: string; created: boolean } | { ok: false; error: string }> {
+export async function saveLead(sql: Sql, owner: string, l: { contactId: string | null; business: string; email: string; stage: "booked" | "in_progress" | "sent"; mockupLink: string; note: string; track?: Partial<Track> }, dueHours: number): Promise<{ ok: true; id: string; stage: string; created: boolean } | { ok: false; error: string }> {
   const [c] = (l.contactId ? await sql`SELECT id, company, first_name, email, phone FROM public.contacts WHERE owner_id = ${owner} AND id = ${l.contactId}::uuid`
     : await sql`SELECT id, company, first_name, email, phone FROM public.contacts WHERE owner_id = ${owner} AND lower(trim(company)) = ${l.business.toLowerCase()} LIMIT 2`) as Row[];
   if (!c) return { ok: false, error: l.contactId ? "No contact with that id." : "They're not in the CRM yet. Log their reply first, and the CRM adds them." };
   const [cur] = await sql`SELECT id, stage, mockup_link FROM public.website_leads WHERE owner_id = ${owner} AND contact_id = ${String(c.id)}::uuid ORDER BY updated_at DESC LIMIT 1` as Row[];
   const order = ["booked", "in_progress", "sent"];
-  if (l.stage === "sent" && !l.mockupLink && !cur?.mockup_link) return { ok: false, error: "Add mockupLink, the https link to their mockup, before marking it sent." };
+  if (l.stage === "sent" && !l.mockupLink && !cur?.mockup_link && !(cur && await previewLink(sql, owner, String(cur.id)))) return { ok: false, error: "Upload the preview (PUT /api/agent/preview) or add mockupLink before marking it sent." };
   if (cur) {
     const at = order.indexOf(String(cur.stage));
     if (at < 0) return { ok: false, error: `They're already at "${cur.stage}". Sam handles it from here.` };
     if (order.indexOf(l.stage) < at) return { ok: false, error: `They're already at "${cur.stage}". Leads only move forward.` };
     await sql`UPDATE public.website_leads SET stage = ${l.stage}, stage_changed_at = CASE WHEN stage = ${l.stage} THEN stage_changed_at ELSE now() END, mockup_link = CASE WHEN ${l.mockupLink}::text <> '' THEN ${l.mockupLink}::text ELSE mockup_link END,
         notes = CASE WHEN ${l.note}::text <> '' THEN trim(both from concat_ws(E'\n', notes, ${l.note}::text)) ELSE notes END, updated_at = now() WHERE id = ${String(cur.id)}::uuid AND owner_id = ${owner}`;
+    if (l.track) await saveTrack(sql, owner, { contactId: String(c.id), leadId: String(cur.id) }, l.track);
     return { ok: true, id: String(cur.id), stage: l.stage, created: false };
   }
   const [n] = await sql`INSERT INTO public.website_leads (owner_id, contact_id, name, company, email, phone, source, stage, mockup_link, notes, mockup_due_at)
     VALUES (${owner}, ${String(c.id)}::uuid, ${String(c.first_name ?? "")}, ${String(c.company ?? "")}, ${String(c.email ?? "")}, ${String(c.phone ?? "")}, 'other', ${l.stage}, ${l.mockupLink}, ${l.note}, now() + ${`${dueHours} hours`}::interval) RETURNING id` as Row[];
+  await sql`UPDATE public.website_leads w SET outreach_outcome = 'yes', lead_source = c.lead_source, source_channel = c.source_channel, script_version = c.script_version, niche_track = c.niche_track, campaign_id = c.campaign_id FROM public.contacts c WHERE w.id = ${String(n.id)}::uuid AND c.id = w.contact_id AND c.owner_id = ${owner}`;
+  if (l.track) await saveTrack(sql, owner, { contactId: String(c.id), leadId: String(n.id) }, l.track);
   return { ok: true, id: String(n.id), stage: l.stage, created: true };
 }
 export async function listLeads(sql: Sql, owner: string) {

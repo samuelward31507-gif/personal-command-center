@@ -1,20 +1,21 @@
-// The six core workflows: each one is sound, safe, and says only what it does.
+// The seven core workflows: each one is sound, safe, and says only what it does.
 import assert from "node:assert/strict"; import { register } from "node:module";
 register("./test-alias-hooks.mjs", import.meta.url);
 const F = await import("./lib/flows.ts"), K = await import("./lib/core-flows.ts"), C = await import("./lib/flow-compile.ts"), L = await import("./lib/flow-layout.ts"), M = await import("./lib/mockups.ts"), W = await import("./lib/workspace.ts");
 let n = 0; const ok = f => { f(); n++; };
-ok(() => assert.deepEqual(K.CORE.map(f => f.key), ["flagship_build", "post_mockup", "deal_rescue", "closed_won", "post_launch", "morning_brief"]));
-for (const f of K.CORE) {
+ok(() => assert.deepEqual(K.CORE.map(f => f.key), ["flagship_build", "post_mockup", "opened_hot", "no_lead_dies", "reply_triage", "post_launch", "newsletter_guard"]));
+ok(() => assert.deepEqual(K.MORE.map(f => f.key), ["deal_rescue", "closed_won", "morning_brief"]));
+for (const f of [...K.CORE, ...K.MORE]) {
   ok(() => assert.equal(C.defProblem(f.trigger, f.def), "", f.key));
   ok(() => assert.deepEqual(Object.keys(f.spots).sort(), ["@trigger", ...Object.keys(f.def.steps)].sort(), `${f.key}: every card has a place`));
   ok(() => assert.equal(new Set(Object.values(f.spots).map(String)).size, Object.keys(f.spots).length, `${f.key}: no two cards share a place`));
   ok(() => assert.deepEqual(C.cleanDef(f.def), f.def, `${f.key} survives a save untouched`));
   ok(() => { const all = JSON.stringify(f); assert.doesNotMatch(all, /free audit|phase \d|\$149|guarantee/i); for (const s of Object.values(f.def.steps)) if (s.kind === "draft" && s.text) assert.doesNotMatch(s.text, /\$|!|saw you|opened it/i, s.text); });
 }
-const by = k => K.CORE.find(f => f.key === k), kinds = k => Object.values(by(k).def.steps).map(s => s.kind);
+const by = k => [...K.CORE, ...K.MORE].find(f => f.key === k), kinds = k => Object.values(by(k).def.steps).map(s => s.kind);
 ok(() => { const s = by("flagship_build").def.steps; assert.equal(s.pick.no, "again"); assert.equal(s.ok.kind, "ask"); assert.equal(s.ok.yes, "write"); assert.match(s.build.text, /Vercel/); assert.match(s.build.text, /never AI images/); });
-ok(() => { const s = by("post_mockup").def.steps; assert.deepEqual(["w1", "w2", "w3"].map(k => s[k].days), [1, 3, 6]); for (const k of ["w1", "w2", "w3"]) assert.equal(s[k].yes, "tone", "any reply leaves the chase"); assert.equal(s.want.cases.price, "close"); assert.equal(s.want.cases.interested, "close"); });
-ok(() => { const s = by("post_launch").def.steps; let d = 0; assert.deepEqual(["w7", "w21", "w45"].map(k => d += s[k].days), [7, 21, 45]); });
+ok(() => { const s = by("post_mockup").def.steps; let d = 0; assert.deepEqual(["w1", "w2", "w3"].map(k => d += s[k].days), [1, 3, 6], "days 1, 3 and 6"); assert.equal(s.w4.no, "rest"); assert.equal(s.rest.kind, "nurture"); for (const k of ["w1", "w2", "w3", "w4"]) assert.equal(s[k].yes, "tone", "any reply leaves the chase"); assert.equal(s.want.cases.price, "close"); assert.equal(s.want.cases.interested, "close"); });
+ok(() => { const s = by("post_launch").def.steps; let d = 0; assert.deepEqual(["w7", "w21", "w45", "w75"].map(k => d += s[k].days), [7, 21, 45, 75]); });
 ok(() => assert.deepEqual(K.RESCUE_HOURS, { sent: 48, approved: 24 }));
 ok(() => assert.ok(!kinds("morning_brief").includes("send") && !kinds("deal_rescue").includes("send"), "neither can message anyone but Sam"));
 // the clock: 7:30 in Denver on a weekday, either side of daylight saving

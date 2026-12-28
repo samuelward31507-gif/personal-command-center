@@ -13,6 +13,8 @@ async function ask(raw: string, method: "GET" | "OPTIONS", ms: number): Promise<
   }
   return { status: null, html: "", url: url.href };
 }
+/** One page the way a visitor gets it. Only reads. */
+export async function readSite(url: string): Promise<{ up: boolean; html: string }> { const r = await ask(url, "GET", 10_000); return { up: r.status === 200, html: r.html }; }
 /** When the site's certificate runs out, or null when there isn't a valid one to read. */
 export const certificate = (host: string, ms = 6000) => new Promise<string | null>(done => {
   let over = false; const end = (v: string | null) => { if (!over) { over = true; done(v); s.destroy(); } }, s = connect({ host, port: 443, servername: host, rejectUnauthorized: false }, () => { const c = s.getPeerCertificate(), t = c?.valid_to ? Date.parse(c.valid_to) : NaN, named = s.authorized || /EXPIRED/i.test(String(s.authorizationError ?? "")); end(Number.isNaN(t) || !named ? null : new Date(t).toISOString()); });

@@ -9,7 +9,8 @@
       "crm-phase-5": false,
       "crm-phase-6": false,
       "crm-black": false,
-      "crm-canvas": false
+      "crm-canvas": false,
+      "crm-2027-os": false
     }
   },
   "$schema": "https://openapi.vercel.sh/vercel.json",
@@ -149,6 +150,10 @@
     {
       "path": "/api/cron/workflows",
       "schedule": "30 14 * * 1-5"
+    },
+    {
+      "path": "/api/cron/watch",
+      "schedule": "8 * * * *"
     }
   ]
 }

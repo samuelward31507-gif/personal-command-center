@@ -6,6 +6,7 @@ import { hashToken, isTokenShape } from "@/lib/esign";
 import { alertsConfigured, sendAlert } from "@/lib/notify";
 import { alertCopy, isPreviewBot, parseBeat } from "@/lib/mockup-views";
 import { claimAlerts, recordBeat, releaseAlert } from "@/lib/mockup-views-db";
+import { recordOpen } from "@/lib/preview-db";
 import { swapForCall } from "@/lib/quiet-followups-db";
 import { allowEvent } from "@/lib/rate-limit";
 
@@ -35,6 +36,7 @@ export async function POST(request: Request) {
     }
     const l = { linkId: String(k.id), leadId: String(k.lead_id), owner: String(k.owner_id) };
     await recordBeat(sql, l, b, ua, bot);
+    if (!known && !bot && b.page === "review") await recordOpen(sql as never, l.owner, l.leadId);
     // Once they've signed or it's closed, looking again isn't news.
     if (bot || !["booked", "in_progress", "sent", "approved"].includes(String(k.stage)) || k.status === "chosen") return done({ ok: true, ...(bot ? { stop: true } : {}) });
     const hit = await claimAlerts(sql, l, b.page);

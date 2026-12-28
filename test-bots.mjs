@@ -1,6 +1,7 @@
 // Rules for the bot desk: modes, money, copy, and what a bot may report. Run: npm test
-import assert from "node:assert/strict";
-import { modeOf, canSet, namesMoney, copyProblem, personKey, parseEvents, parseMessage, JOBS } from "./lib/bots.ts";
+import assert from "node:assert/strict"; import { register } from "node:module";
+register("./test-alias-hooks.mjs", import.meta.url);
+const { modeOf, canSet, namesMoney, copyProblem, personKey, parseEvents, parseMessage, JOBS } = await import("./lib/bots.ts");
 let n = 0; const ok = f => { f(); n++; };
 ok(() => assert.equal(modeOf("cold_email", {}), "auto"));
 ok(() => assert.equal(modeOf("mockup", {}), "ask"));

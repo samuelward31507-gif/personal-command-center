@@ -4,7 +4,8 @@
 export const REVIEW_SECTIONS = ["Top of the page", "Services and prices", "Photos", "Booking or ordering", "Hours and location", "Words and spelling", "Anything else"] as const;
 export type ReviewNote = { section: string; text: string };
 /** `now` is what they pay to start, when it isn't the whole build price. The rest is due when the site is ready. */
-export type CloseOption = { name: string; setup: number; now?: number; monthly: number; includes: string[] };
+/** `minimumDays` is how long the monthly has to run before they can cancel it. */
+export type CloseOption = { name: string; setup: number; now?: number; monthly: number; minimumDays?: number; includes: string[] };
 export const dueNow = (o: CloseOption) => o.now ?? o.setup;
 /** Nothing to build-pay for: they save a card today and the monthly starts once their site is live and they've approved it. */
 export const zeroUpfront = (o: Pick<CloseOption, "setup" | "monthly">) => o.setup === 0 && o.monthly > 0;
@@ -40,7 +41,7 @@ export function cleanOptions(input: unknown): { ok: CloseOption[] } | { error: s
     if (setup > 0 && (now === null || now < 1 || now > setup)) return { error: `What they pay today for "${name}" has to be between $1 and the build price.` };
     const includes = (Array.isArray(o.includes) ? o.includes : typeof o.includes === "string" ? o.includes.split("\n") : [])
       .map(x => String(x).trim().slice(0, 120)).filter(Boolean).slice(0, 8);
-    out.push({ name, setup, ...(now !== null && now < setup ? { now } : {}), monthly, includes });
+    out.push({ name, setup, ...(now !== null && now < setup ? { now } : {}), monthly, ...(Number(o.minimumDays) === 90 && monthly > 0 ? { minimumDays: 90 } : {}), includes });
   }
   return out.length ? { ok: out } : { error: "Add at least one option with a name and a setup price." };
 }

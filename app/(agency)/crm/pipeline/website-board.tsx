@@ -33,12 +33,14 @@ const VIEWS: Record<string, View> = {
   sent: { title: "Mockup sent", none: "No mockup is out right now.", keep: m => m.stage === "sent" },
   hot: { title: "Opened hot", none: "Nobody has opened their mockup in the last day.", keep: m => ["sent", "approved"].includes(m.stage) && !m.card_on_file_at && !!m.last_view_at && Date.now() - Date.parse(m.last_view_at) < 86_400_000 },
   slow: { title: "Sitting too long", none: "Nothing is sitting too long.", keep: (m, limits) => isSlow(m, limits) },
+  nurture: { title: "Nurture / Resurface", none: "Nobody is resting right now. When day 6 goes unanswered, they land here instead of Lost.", keep: m => m.stage === "sent" && !!m.nurture_status },
   signed: { title: "Signed $0 upfront", none: "Nobody has signed a $0 upfront deal yet.", keep: signedZero },
   paid: { title: "Paid", none: "Paid deals land here on their own.", keep: m => m.stage === "paid" || (m.stage === "live" && !signedZero(m)) },
   lost: { title: "Lost", none: "No lost deals.", keep: m => m.stage === "lost" },
 };
-export const stageOf = (m: Mockup) => (signedZero(m) && m.stage === "approved" ? "Signed, $0 upfront" : stageName(m.stage));
-const nextOf = (m: Mockup) => (signedZero(m) ? m.stage === "live" ? "Start their monthly" : "Build their site" : m.stage === "lost" ? "" : NEXT[m.stage]);
+export const stageOf = (m: Mockup) => (m.stage === "sent" && m.nurture_status ? "Nurture / Resurface" : signedZero(m) && m.stage === "approved" ? "Signed, $0 upfront" : stageName(m.stage));
+const back = (m: Mockup) => (m.resurface_at ? `Comes back ${new Date(m.resurface_at).toLocaleDateString("en-US", { month: "short", day: "numeric" })}` : "On the newsletter");
+const nextOf = (m: Mockup) => (m.stage === "sent" && m.nurture_status ? back(m) : signedZero(m) ? m.stage === "live" ? "Start their monthly" : "Build their site" : m.stage === "lost" ? "" : NEXT[m.stage]);
 
 const BOARD: [string, string][] = [...COLS.map(([k, l]) => [k, l] as [string, string]), ["live", "Live"]];
 const EMPTY: Record<string, string> = { booked: "People who say yes to a free homepage land here.", in_progress: "Nothing being designed.", sent: "No mockup out right now.", approved: "Drag a deal here when they say yes.", paid: "Drag one here when the money clears.", live: "Launched sites land here." };

@@ -150,6 +150,7 @@ export async function POST(req: Request) {
       const clearedAt = dateOr(b.cleared_on, now);
       const [lead] = await sql`UPDATE public.website_leads SET stage = ${stage}, stage_changed_at = now(), updated_at = now(), board_rank = NULL,
           lost_reason = CASE WHEN ${stage} = 'lost' THEN ${text(b.lost_reason, 300)} ELSE lost_reason END,
+          mockup_outcome = CASE WHEN ${stage} = 'lost' THEN 'no' WHEN ${stage} IN ('paid', 'live') THEN 'yes_paid' ELSE '' END, nurture_status = CASE WHEN ${stage} = 'sent' THEN nurture_status ELSE '' END, resurface_at = CASE WHEN ${stage} = 'sent' THEN resurface_at ELSE NULL END,
           signed_at = CASE WHEN ${stage} IN ('approved','paid','live') AND signed_at IS NULL THEN now() ELSE signed_at END,
           paid_at = CASE WHEN ${stage} = 'paid' AND paid_at IS NULL THEN ${clearedAt}::timestamptz ELSE paid_at END,
           live_at = CASE WHEN ${stage} = 'live' AND live_at IS NULL THEN now() ELSE live_at END,

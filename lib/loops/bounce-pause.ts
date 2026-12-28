@@ -6,8 +6,8 @@ import { sendAlert } from "@/lib/notify";
 
 type Sql = NeonQueryFunction<false, false>;
 /** A spike: in the last 24 hours, at least this many bounces AND at least this share of that inbox's sends. */
-export const SPIKE_MIN_BOUNCES = 4;
-export const SPIKE_MIN_RATE = 0.08;
+export const SPIKE_MIN_BOUNCES = 2;
+export const SPIKE_MIN_RATE = 0.05;
 
 export const isSpike = (h: { sent: number; bounced: number }) => h.bounced >= SPIKE_MIN_BOUNCES && h.bounced / Math.max(h.sent, 1) >= SPIKE_MIN_RATE;
 

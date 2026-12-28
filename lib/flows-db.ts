@@ -8,7 +8,7 @@ import { saveMessage, type Sql } from "@/lib/bots-db";
 import { assumptions, changed, cleanDef, editRules, gateSay, withGuard, compileRules, COMPILE_PROMPT, defProblem, readback, readMade, type Made } from "@/lib/flow-compile";
 import { launchItems, launchProblem } from "@/lib/client-care";
 import { cleanOptions } from "@/lib/client-links";
-import { bounceHigh, isBriefTime, RESCUE_HOURS, RIVALS, spotsOf, tapsText } from "@/lib/core-flows";
+import { bounceHigh, isBriefTime, isCore, RESCUE_HOURS, RIVALS, tapsText } from "@/lib/core-flows";
 import { hashToken, newSigningToken } from "@/lib/esign";
 import { aiCost, callCost, FLOWS, flowFits, flowOf, flowProblem, fromMood, INTENT_NAME, intentOf, isLevel, isTrigger, LEVELS, mustWait, PROMPTS, promptKey, recapDraft, replyDraft, RULES, splitGate, TRIGGER_SAYS, vibeOf, VIBE_NAME, type Definition, type FlowKey, type Intent, type Level, type Step, type Trigger } from "@/lib/flows";
 import { checkSends, hold } from "@/lib/gate-db";
@@ -25,6 +25,12 @@ import { firstOf, QUIET, quietDaysFrom, quietDraft, stepDue, type QuietStep } fr
 import { quietLeads, writeQuiet, type QuietLead } from "@/lib/quiet-followups-db";
 import { proofLine } from "@/lib/proof";
 import { proofFor } from "@/lib/proof-db";
+import { previewLink } from "@/lib/preview-db";
+import { looksRebuilt } from "@/lib/nurture";
+import { settleNurture, wakeQuiet } from "@/lib/nurture-db";
+import { enrollEveryone, issuesDue } from "@/lib/newsletter-auto";
+import { checkBounceSpikes } from "@/lib/loops/bounce-pause";
+import { readSite } from "@/lib/site-probe";
 import { versionOf } from "@/lib/website-agreement";
 import { loadWorkspace } from "@/lib/workspace-data";
 
@@ -84,7 +90,7 @@ const fill = (text: string, e: FlowEvent) => text.replace(/\{first\}/gi, e.first
 /** {mockup}, {site} and {review} come from their deal and his settings. "" for the first two means it can't be sent yet. */
 async function links(w: Way, e: FlowEvent, text: string): Promise<{ text: string; missing: string }> {
   if (!/\{(mockup|site|review)\}/.test(text)) return { text, missing: "" };
-  const [l] = e.leadId ? rows(await w.sql`SELECT l.mockup_link, k.site_url FROM public.website_leads l LEFT JOIN public.client_sites k ON k.lead_id = l.id AND k.owner_id = l.owner_id WHERE l.id = ${e.leadId}::uuid AND l.owner_id = ${w.owner}`) : [], review = /\{review\}/.test(text) ? (await loadWorkspace(w.owner).catch(() => null))?.googleReviewUrl ?? "" : "";
+  const page = /\{mockup\}/.test(text) && e.leadId ? await previewLink(w.sql, w.owner, e.leadId, !live(w)) : "", [l] = e.leadId ? rows(await w.sql`SELECT coalesce(nullif(${page}, ''), l.mockup_link) AS mockup_link, k.site_url FROM public.website_leads l LEFT JOIN public.client_sites k ON k.lead_id = l.id AND k.owner_id = l.owner_id WHERE l.id = ${e.leadId}::uuid AND l.owner_id = ${w.owner}`) : [], review = /\{review\}/.test(text) ? (await loadWorkspace(w.owner).catch(() => null))?.googleReviewUrl ?? "" : "";
   const missing = /\{mockup\}/.test(text) && !s(l?.mockup_link) ? "There's no mockup link on their deal yet" : /\{site\}/.test(text) && !s(l?.site_url) ? "There's no site address on their record yet" : "";
   return { text: text.replace(/\{mockup\}/g, s(l?.mockup_link) || "(their mockup link)").replace(/\{site\}/g, s(l?.site_url) || "(their site)").replace(/ ?\{review\}/g, review ? ` ${review}` : ""), missing };
 }
@@ -104,7 +110,10 @@ const TESTS: Record<string, (w: Way, e: FlowEvent, x?: Ctx) => Promise<[boolean,
   warm: async (_w, e) => [!!e.seen && alertsDue(e.seen).length > 0, e.seen ? `${heat(e.seen)}. ${e.seen.opens} ${e.seen.opens === 1 ? "open" : "opens"}, ${e.seen.devices} ${e.seen.devices === 1 ? "device" : "devices"}, ${e.seen.dwell} seconds` : "No visits"],
   looked_today: async (_w, e) => [!!e.quiet?.lead.lookedToday, e.quiet?.lead.lookedToday ? "They opened it in the last 24 hours" : "Not in the last 24 hours"],
   unanswered: async (w, e) => { const [r] = rows(await w.sql`SELECT channel FROM public.bot_events WHERE owner_id = ${w.owner} AND kind = 'sent' AND occurred_at > ${e.at ?? new Date().toISOString()}::timestamptz AND (person_key = ${e.personKey} OR (${e.contactId}::uuid IS NOT NULL AND contact_id = ${e.contactId}::uuid)) LIMIT 1`); return [!r, r ? "Someone already wrote back" : "Nobody has written back"]; },
-  bounce_high: async (_w, _e, x) => { const b = x?.brief?.bounce ?? ""; return [!!b, b || "Every inbox is under 5% over the last 24 hours"]; },
+  rebuilt: async (w, e) => { const [c] = e.contactId ? rows(await w.sql`SELECT website FROM public.contacts WHERE id = ${e.contactId}::uuid AND owner_id = ${w.owner}`) : [], url = s(c?.website).trim(); if (!url) return [false, "No website on file"]; if (w.dry) return [false, "It opens their website when it runs for real"]; const r = looksRebuilt(await readSite(/^https?:/i.test(url) ? url : `https://${url}`)); return [r.rebuilt, r.why]; },
+  upsell_due: async (w, e) => { const [l] = e.leadId ? rows(await w.sql`SELECT future_upsell_tag FROM public.website_leads WHERE id = ${e.leadId}::uuid AND owner_id = ${w.owner}`) : []; return [!!s(l?.future_upsell_tag), s(l?.future_upsell_tag) || "Not tagged"]; },
+  issue_due: async (w, _e, x) => { const d = await issuesDue(w.sql, w.owner); if (x) x.facts = d.join("\n"); return [d.length > 0, d.join(" ") || "Nothing due yet"]; },
+  bounce_high: async (w, _e, x) => { const b = x?.brief?.bounce ?? await bounces(w.sql, w.owner); if (x && !x.brief) x.brief = { subject: "", lines: [], bounce: b }; return [!!b, b || "Every inbox is under 5% over the last 24 hours"]; },
   open_deal: async (w, e) => { const l = await dealOf(w, e); return [!!l, l ? "Yes" : "No website deal yet, so there's nothing to sign"]; },
 };
 async function dealOf(w: Way, e: FlowEvent): Promise<Row | null> {
@@ -126,6 +135,7 @@ const RUN: Record<Step["kind"], (w: Way, e: FlowEvent, x: Ctx, st: Step) => Prom
     const a: Alert = st.use === "note" ? { subject: fill(st.text ?? "", e).slice(0, 160), lines: [...(e.text ? [`"${e.text.slice(0, 400)}"`] : []), ...(e.about ? [e.about.slice(0, 400)] : []), ...(x.facts ? [x.facts.slice(0, 600)] : [])], link: open } : st.use === "heat" && e.heat && e.seen ? { ...alertCopy(e.heat, name, e.seen, e.phone), link: { label: "Open Today", path: "/crm/needs-you" } } : st.use === "vibe" ? { subject: `${name} needs you, not a bot`, lines: [`Their reply ${VIBE_NAME[vibeOf(e.text ?? "", e.mood) ?? "confused"]}:`, `"${(e.text ?? "").slice(0, 400)}"`, "Everything automatic is off for them until you hand them back."], link: open } : { subject: `${name} wants to partner`, lines: [`"${(e.text ?? "").slice(0, 400)}"`], link: open };
     if (st.use === "ready") { a.subject = `${name} wrote back${x.intent ? `: ${INTENT_NAME[x.intent].toLowerCase()}` : ""}`; a.lines = [`"${(e.text ?? "").slice(0, 400)}"`, ...(x.body ? ["Suggested reply, waiting in your queue:", x.body] : [])]; }
     if (st.use === "bounce") { a.subject = "Rest an inbox: bounces are at 5% or more"; a.lines = [x.brief?.bounce ?? "", "Check the bounced addresses before that inbox sends anything else."]; a.link = { label: "Open Sent automatically", path: "/crm/sequences/sent" }; }
+    if (st.use === "issue") { a.subject = "A newsletter is due"; a.lines = x.facts.split("\n").filter(Boolean); a.link = { label: "Open Newsletter", path: "/crm/newsletter" }; }
     if (st.use === "brief") { a.subject = x.brief?.subject ?? "Your morning"; a.lines = x.brief?.lines ?? []; a.link = { label: "Open Today", path: "/crm/needs-you" }; }
     if (!live(w)) return { result: "Would email you", detail: [a.subject, ...(st.use === "brief" ? a.lines : [])].join("\n") }; if (await sendAlert(a)) return { result: "Emailed you", detail: a.subject }; x.bad = "failed"; return { result: "The email didn't send", detail: a.subject };
   },
@@ -213,15 +223,24 @@ const RUN: Record<Step["kind"], (w: Way, e: FlowEvent, x: Ctx, st: Step) => Prom
   },
   until: async (w, e, _x, st) => { const no = await notYet(w, e, st.use ?? ""); return !no ? { result: st.use === "live" ? "It's live" : "The checklist is done" } : live(w) ? { result: st.use === "live" ? "Waiting for you to put it live" : "Waiting on the checklist", detail: no, wait: { days: st.days ?? 60, reply: false, until: st.use } } : { result: "Would wait here", detail: no }; },
   pin: async (w, e, _x, st) => {
+    if (st.use === "hot") { const o = e.seen?.opens ?? 1, detail = `${o} ${o === 1 ? "open" : "opens"}`; if (!e.leadId) return { result: "No deal to pin" }; if (!live(w)) return { result: "Would pin it to Opened Hot", detail }; await w.sql`UPDATE public.website_leads SET preview_opened_at = coalesce(preview_opened_at, now()), preview_last_open_at = now() WHERE id = ${e.leadId}::uuid AND owner_id = ${w.owner}`; return { result: "Pinned to Opened Hot", detail }; }
     const tag = st.use === "tag"; if (!e.leadId) return { result: "No deal to pin" }; if (!live(w)) return { result: tag ? "Would tag it Sitting Too Long" : "Would pin it to Today", detail: e.about };
     await (tag ? w.sql`UPDATE public.website_leads SET stuck_at = now() WHERE id = ${e.leadId}::uuid AND owner_id = ${w.owner}` : w.sql`UPDATE public.website_leads SET pinned_at = now() WHERE id = ${e.leadId}::uuid AND owner_id = ${w.owner}`); return { result: tag ? "Tagged Sitting Too Long" : "At the top of Today", detail: `${e.about ?? ""} It clears when the deal moves.`.trim() };
   },
   brief: async (w, _e, x) => { x.brief = await morning(w.sql, w.owner); x.note.output = x.brief.lines.join("\n"); return { result: x.brief.subject, detail: x.note.output }; },
   enroll: async (w, e, _x, st) => { const key = st.use ?? "", name = flowOf(key)?.name ?? key, l = await levelOf(w.sql, w.owner, key); return l === "off" ? { result: `${name} is off`, detail: "Turn it on and the next launch starts it" } : { result: live(w) ? `${name} has them` : `${name} would take over`, detail: `It started when the site went live. It's on ${l === "shadow" ? "Shadow, so it only writes down what it would do" : l === "auto" ? "Auto" : "Approval"}` }; },
+  // Quiet isn't lost. Nothing here deletes, archives or closes a deal.
+  nurture: async (w, e, _x, st) => {
+    if (!e.leadId) return { result: "No deal to move" }; const go = live(w), r = await settleNurture(w.sql, w.owner, e.leadId, st.use as "rest", !go); return { result: go ? r.did : r.would, detail: r.detail };
+  },
+  newsletter: async (w, _e, _x, st) => {
+    if (st.use === "pause") { if (!live(w)) return { result: "Would pause it", detail: "The hourly check pauses it too" }; const p = await checkBounceSpikes(w.sql as never, w.owner); return { result: p.length ? `Paused ${p.join(", ")}` : "Already paused", detail: "Turn it back on in Settings once the list is clean" }; }
+    const r = await enrollEveryone(w.sql, w.owner, !live(w)); return { result: live(w) ? `Added ${r.prospects} prospects and ${r.clients} clients or partners` : `Would add ${r.prospects} prospects and ${r.clients} clients or partners`, detail: r.say };
+  },
   split: async (w, e, _x, st) => { const a = bucket(`${w.flow ?? ""}:${e.contactId || e.personKey || e.key}`) < (st.share ?? 50); return { result: a ? "Version A" : "Version B", detail: `${st.share ?? 50}% get A. The same person always gets the same one`, next: a ? st.yes : st.no }; },
 };
 /** Only an answer to somebody's own message may ever go out by itself. Everything else is Sam starting a conversation, so he sees it first. */
-const ALWAYS: Partial<Record<Trigger, string>> = { mockup_quiet: "Follow-ups after a mockup always do", consult_ended: "It follows a consultation", mockup_opened: "They've seen their mockup", signup: "They signed up on your website", went_live: "They're a client", change_request: "They're a client", payment_failed: "It's about a payment", mockup_ask: "It has their mockup in it", mockup_sent: "They have their mockup", deal_stuck: "It's about an open deal", deal_paid: "They're a client", weekday: "It runs on the clock" };
+const ALWAYS: Partial<Record<Trigger, string>> = { mockup_quiet: "Follow-ups after a mockup always do", consult_ended: "It follows a consultation", mockup_opened: "They've seen their mockup", signup: "They signed up on your website", went_live: "They're a client", change_request: "They're a client", payment_failed: "It's about a payment", mockup_ask: "It has their mockup in it", mockup_sent: "They have their mockup", deal_stuck: "It's about an open deal", deal_paid: "They're a client", weekday: "It runs on the clock", resurface: "They have their mockup" };
 const low = (t: string) => (t ? t[0].toLowerCase() + t.slice(1) : t);
 /** What still has to happen before a run can go on, or "". */
 async function notYet(w: Pick<Way, "sql" | "owner">, e: FlowEvent, what: string): Promise<string> {
@@ -306,12 +325,12 @@ export async function emit(sql: Sql, owner: string, e: FlowEvent, only?: FlowKey
     await ensureFlows(sql, owner);
     // Somebody mid follow-up who writes back is answered by that workflow, so the router doesn't answer them too.
     const taken = e.trigger === "reply" && rows(await sql`SELECT 1 FROM public.automation_runs r JOIN public.automations a ON a.id = r.automation_id WHERE r.owner_id = ${owner} AND a.key = 'post_mockup' AND a.level IN ('approval', 'auto') AND r.level IN ('approval', 'auto') AND r.wake_at IS NOT NULL AND r.state->>'reply' = 'true' AND ((${e.contactId}::uuid IS NOT NULL AND r.contact_id = ${e.contactId}::uuid) OR (${e.personKey}::text <> '' AND r.event->>'personKey' = ${e.personKey})) LIMIT 1`).length > 0;
-    for (const a of (await allFlows(sql, owner)).filter(f => !(taken && f.key === "reply_router") && f.trigger === e.trigger && f.level !== "off" && (!only || f.key === only))) {
+    for (const a of (await allFlows(sql, owner)).filter(f => !(taken && (f.key === "reply_router" || f.key === "reply_triage")) && f.trigger === e.trigger && f.level !== "off" && (!only || f.key === only))) {
       const [run] = rows(await sql`INSERT INTO public.automation_runs (owner_id, automation_id, version, level, event_key, contact_id, business, event) VALUES (${owner}, ${a.id}::uuid, ${a.version}, ${a.level}, ${e.key}, ${e.contactId}::uuid, ${who(e)}, ${JSON.stringify(e)}::jsonb) ON CONFLICT (automation_id, event_key) DO NOTHING RETURNING id`);
       if (run) out.push(await carry({ sql, owner, level: a.level, dry: false }, a, s(run.id), e));
     }
     // Anything that was waiting for this person to write back carries on now.
-    if (e.trigger === "reply") await wakeRuns(sql, owner, e, out);
+    if (e.trigger === "reply") { if (e.contactId) await wakeQuiet(sql, owner, e.contactId); await wakeRuns(sql, owner, e, out); }
   } catch (err) { console.error("Automations skipped", err instanceof Error ? err.message.slice(0, 200) : err); }
   return out;
 }
@@ -348,7 +367,7 @@ async function outcome(sql: Sql, owner: string, e: FlowEvent, state: Saved): Pro
 }
 /** The deal a waiting run was about has gone somewhere else, so the run has nothing left to do. "" when it hasn't. */
 async function movedOn(sql: Sql, owner: string, e: FlowEvent): Promise<string> {
-  const ok: Partial<Record<Trigger, string[]>> = { mockup_ask: ["booked", "in_progress"], mockup_sent: ["sent"], deal_paid: ["paid", "live"] }, fine = ok[e.trigger]; if (!fine || !e.leadId) return "";
+  const ok: Partial<Record<Trigger, string[]>> = { mockup_ask: ["booked", "in_progress"], mockup_sent: ["sent"], deal_paid: ["paid", "live"], resurface: ["sent"] }, fine = ok[e.trigger]; if (!fine || !e.leadId) return "";
   const [l] = rows(await sql`SELECT stage FROM public.website_leads WHERE id = ${e.leadId}::uuid AND owner_id = ${owner}`); return l && fine.includes(s(l.stage)) ? "" : "Stopped. The deal moved on";
 }
 async function lastReply(sql: Sql, owner: string, e: FlowEvent, since: string): Promise<FlowEvent | null> {
@@ -358,6 +377,7 @@ async function lastReply(sql: Sql, owner: string, e: FlowEvent, since: string): 
 export async function answerRun(sql: Sql, owner: string, id: string, yes: boolean, note: string): Promise<{ ok: true; status: string } | { error: string }> {
   const [r] = rows(await sql`UPDATE public.automation_runs r SET wake_at = NULL FROM public.automations a WHERE r.id = ${id}::uuid AND r.owner_id = ${owner} AND r.wake_at IS NOT NULL AND r.state->>'ask' = 'true' AND a.id = r.automation_id RETURNING r.id, r.level, r.event, r.state, r.wake_step, r.version, r.automation_id, a.key, a.level AS now_level`); if (!r) return { error: "That one already has its answer." };
   const level = isLevel(r.level) && isLevel(r.now_level) ? lower(r.level, r.now_level) : "off", e = parse(r.event) as FlowEvent, state = parse(r.state) as Saved, gone = level === "off" ? "Turned off while it waited" : await movedOn(sql, owner, e); if (gone) { await sql`UPDATE public.automation_runs SET status = 'done', outcome = ${gone}, state = NULL, finished_at = now() WHERE id = ${id}::uuid`; return { ok: true, status: gone }; }
+  if (yes && s(r.key) === "flagship_build" && /^pick/.test(s(r.wake_step)) && e.leadId) await sql`UPDATE public.website_leads SET flagship_picked_at = coalesce(flagship_picked_at, now()) WHERE id = ${e.leadId}::uuid AND owner_id = ${owner}`;
   if (note) state.x.facts = [state.x.facts, `Sam said: ${note}`].filter(Boolean).join("\n\n");
   const [v] = rows(await sql`SELECT definition FROM public.automation_versions WHERE automation_id = ${s(r.automation_id)}::uuid AND version = ${n(r.version)}`), done = await carry({ sql, owner, level, dry: false }, { key: s(r.key), def: parse(v.definition) as Definition }, id, e, { from: { step: s(r.wake_step), state, replied: false, said: { result: yes ? "You said yes" : "You said no", detail: note, next: yes ? "yes" : "no" } } }); return { ok: true, status: done.outcome };
 }
@@ -372,12 +392,17 @@ export async function sweepDeals(sql: Sql, owner: string, only?: string): Promis
   let started = 0;
   try {
     const list = rows(await sql`SELECT id, contact_id, stage, stage_changed_at, booked_at, coalesce(nullif(company, ''), name) AS name, card_on_file_at FROM public.website_leads WHERE owner_id = ${owner} AND contact_id IS NOT NULL AND (${only ?? null}::uuid IS NULL OR id = ${only ?? null}::uuid)
-      AND ((stage = 'booked' AND (booked_at > now() - interval '2 days' OR ${only ?? null}::uuid IS NOT NULL)) OR (stage IN ('sent', 'paid') AND stage_changed_at > now() - interval '2 days') OR (stage = 'sent' AND stage_changed_at < now() - ${`${RESCUE_HOURS.sent} hours`}::interval) OR (stage = 'approved' AND card_on_file_at IS NULL AND stage_changed_at < now() - ${`${RESCUE_HOURS.approved} hours`}::interval)) ORDER BY stage_changed_at DESC LIMIT 100`);
+      AND ((stage = 'booked' AND (booked_at > now() - interval '2 days' OR ${only ?? null}::uuid IS NOT NULL)) OR (stage IN ('sent', 'paid') AND stage_changed_at > now() - interval '2 days') OR (stage = 'sent' AND nurture_status = '' AND stage_changed_at < now() - ${`${RESCUE_HOURS.sent} hours`}::interval) OR (stage = 'approved' AND card_on_file_at IS NULL AND stage_changed_at < now() - ${`${RESCUE_HOURS.approved} hours`}::interval)) ORDER BY stage_changed_at DESC LIMIT 100`);
     const want = list.flatMap((l): { l: Row; trigger: Trigger; key: string; about: string }[] => {
       const at = iso(l.stage_changed_at)!, h = (Date.now() - Date.parse(at)) / 36e5, st = s(l.stage), id = s(l.id), d = Math.floor(h / 24);
       return [...(st === "booked" ? [{ l, trigger: "mockup_ask" as const, key: id, about: "They want a mockup." }] : []), ...(st === "sent" && h < 48 ? [{ l, trigger: "mockup_sent" as const, key: `${id}:${at}`, about: "You sent their mockup." }] : []), ...(st === "paid" ? [{ l, trigger: "deal_paid" as const, key: id, about: "They paid." }] : []),
         ...((st === "sent" && h >= RESCUE_HOURS.sent) || (st === "approved" && h >= RESCUE_HOURS.approved) ? [{ l, trigger: "deal_stuck" as const, key: `${id}:${at}`, about: `${d} ${d === 1 ? "day" : "days"} in ${st === "sent" ? "Mockup sent" : "Said yes"}.` }] : [])];
     });
+    // Day 90, day 180 and the 60-day check-in. Shadow gets its own key, so practising on someone doesn't use up their real turn.
+    const quiet = rows(await sql`SELECT id, contact_id, coalesce(nullif(company, ''), name) AS name, resurface_at, resurface_round, future_upsell_tag, stage_changed_at FROM public.website_leads WHERE owner_id = ${owner} AND contact_id IS NOT NULL AND stage = 'sent' AND resurface_at <= now() AND (${only ?? null}::uuid IS NULL OR id = ${only ?? null}::uuid) ORDER BY resurface_at LIMIT 50`), real = quiet.length > 0 && await isLive(sql, owner, "no_lead_dies");
+    // A follow-up he never approved back then would block the new one, so an old one makes way.
+    if (real) await sql`UPDATE public.bot_messages SET status = 'replaced', updated_at = now() WHERE owner_id = ${owner} AND status = 'waiting' AND bot = 'Cinder' AND job = 'follow_up' AND created_at < now() - interval '7 days' AND contact_id = ANY (${quiet.map(l => s(l.contact_id))}::uuid[])`;
+    for (const l of quiet) want.push({ l, trigger: "resurface", key: `${s(l.id)}:${iso(l.resurface_at)}${real ? "" : ":shadow"}`, about: s(l.future_upsell_tag) ? "60 days since they were tagged." : `Day ${n(l.resurface_round) ? 180 : 90} since they went quiet.` });
     if (!want.length) return 0; const seen = new Set(rows(await sql`SELECT event_key FROM public.automation_runs WHERE owner_id = ${owner} AND event_key = ANY (${want.map(x => `${x.trigger}:${x.key}`)})`).map(r => s(r.event_key)));
     for (const x of want) { if (seen.has(`${x.trigger}:${x.key}`)) continue; const e = await contactEvent(sql, owner, x.trigger, s(x.l.contact_id), x.key, x.about); if (!e) continue; e.leadId = s(x.l.id); e.business ||= s(x.l.name); if (x.trigger === "mockup_sent") e.at = iso(x.l.stage_changed_at)!; started += (await emit(sql, owner, e)).length; }
   } catch (err) { console.error("Deal automations skipped", err instanceof Error ? err.message.slice(0, 200) : err); }
@@ -409,12 +434,12 @@ export async function onGmailReply(sql: Sql, owner: string, contactId: string, v
   const r = await emit(sql, owner, { trigger: "reply", key: `gmail:${contactId}:${v.at}`, contactId, business, first: firstOf(s(c.first_name), business), email, channel: "email", personKey: personKey({ email }), url: "", text: v.snippet, mood: "", at: v.at }), on = (x: RunResult) => x.level === "approval" || x.level === "auto";
   if (r.some(x => x.outcome === "Handed to Grok to send")) await wakeGrok("message_approved", "", owner).catch(() => {});
   // The router has it, or the guardrail just froze them. Either way nothing else may answer.
-  return r.some(x => on(x) && x.status !== "failed" && (x.flow === "reply_router" || x.flow === "post_mockup" || (x.flow === "vibe_check" && x.outcome !== "Sounds fine")));
+  return r.some(x => on(x) && x.status !== "failed" && (x.flow === "reply_router" || x.flow === "reply_triage" || x.flow === "post_mockup" || (x.flow === "vibe_check" && x.outcome !== "Sounds fine")));
 }
 /** Someone opened their mockup. True when the engine told Sam, so the older alert doesn't tell him twice. */
 export async function onHeat(sql: Sql, owner: string, h: { leadId: string; contactId: string | null; name: string; phone: string; kind: AlertKind; seen: Seen; linkId: string }): Promise<boolean> {
   const r = await emit(sql, owner, { ...blank, trigger: "mockup_opened", key: `heat:${h.linkId}:${h.kind}`, contactId: h.contactId, business: h.name, channel: "other", personKey: "", leadId: h.leadId, phone: h.phone, heat: h.kind, seen: h.seen });
-  return r.some(x => x.flow === "mockup_heat" && x.status === "done" && (x.level === "approval" || x.level === "auto"));
+  return r.some(x => (x.flow === "mockup_heat" || x.flow === "opened_hot") && x.status === "done" && (x.level === "approval" || x.level === "auto"));
 }
 /** Every morning, before the older follow-ups run. When the chase is on for real it writes the drafts and the older job stands down. */
 export async function chaseQuiet(sql: Sql, owner: string, now = new Date()): Promise<{ on: boolean; looked: number }> {
@@ -462,8 +487,8 @@ export async function testFlow(sql: Sql, owner: string, key: FlowKey, now = new 
     went_live: () => sql`SELECT contact_id AS cid, '' AS about FROM public.website_leads WHERE owner_id = ${owner} AND contact_id IS NOT NULL AND live_at IS NOT NULL ORDER BY live_at DESC LIMIT 50`, change_request: () => sql`SELECT DISTINCT ON (l.contact_id) l.contact_id AS cid, e.body AS about FROM public.client_edits e JOIN public.client_sites k ON k.id = e.site_id JOIN public.website_leads l ON l.id = k.lead_id WHERE e.owner_id = ${owner} AND l.contact_id IS NOT NULL ORDER BY l.contact_id, e.created_at DESC LIMIT 50`,
     payment_failed: () => sql`SELECT DISTINCT l.contact_id AS cid, 'Their monthly payment failed.' AS about FROM public.stripe_events e JOIN public.website_leads l ON l.id = e.lead_id WHERE e.owner_id = ${owner} AND e.outcome = 'card_failed' AND l.contact_id IS NOT NULL LIMIT 50` };
   if (f.trigger === "weekday") events.push(morningEvent(now));
-  const STAGES: Partial<Record<Trigger, string[]>> = { mockup_ask: ["booked", "in_progress"], mockup_sent: ["sent"], deal_stuck: ["sent", "approved"], deal_paid: ["paid", "live"] }, deals = STAGES[f.trigger] ? rows(await sql`SELECT id, contact_id, stage, stage_changed_at FROM public.website_leads WHERE owner_id = ${owner} AND contact_id IS NOT NULL AND stage = ANY (${STAGES[f.trigger]!}) ORDER BY stage_changed_at DESC LIMIT 50`) : [];
-  for (const l of deals) { const h = (now.getTime() - Date.parse(iso(l.stage_changed_at)!)) / 36e5; if (f.trigger === "deal_stuck" && h < RESCUE_HOURS[s(l.stage) as "sent"]) continue; const e = await contactEvent(sql, owner, f.trigger, s(l.contact_id), "test", f.trigger === "deal_stuck" ? `${Math.floor(h / 24)} days in ${l.stage === "sent" ? "Mockup sent" : "Said yes"}.` : ""); if (e) events.push({ ...e, leadId: s(l.id) }); }
+  const STAGES: Partial<Record<Trigger, string[]>> = { mockup_ask: ["booked", "in_progress"], mockup_sent: ["sent"], deal_stuck: ["sent", "approved"], deal_paid: ["paid", "live"], resurface: ["sent"] }, deals = STAGES[f.trigger] ? rows(await sql`SELECT id, contact_id, stage, stage_changed_at FROM public.website_leads WHERE owner_id = ${owner} AND contact_id IS NOT NULL AND stage = ANY (${STAGES[f.trigger]!}) ORDER BY stage_changed_at DESC LIMIT 50`) : [];
+  for (const l of deals) { const h = (now.getTime() - Date.parse(iso(l.stage_changed_at)!)) / 36e5; if (f.trigger === "deal_stuck" && h < RESCUE_HOURS[s(l.stage) as "sent"]) continue; if (f.trigger === "resurface" && h < 24 * 7) continue; const e = await contactEvent(sql, owner, f.trigger, s(l.contact_id), "test", f.trigger === "deal_stuck" ? `${Math.floor(h / 24)} days in ${l.stage === "sent" ? "Mockup sent" : "Said yes"}.` : ""); if (e) events.push({ ...e, leadId: s(l.id) }); }
   for (const r of rows(await CLIENTS[f.trigger]?.() ?? [])) { const e = await contactEvent(sql, owner, f.trigger, s(r.cid), "test", s(r.about)); if (e) events.push(e); }
   const out: TestResult = { looked: (CLIENTS[f.trigger] && f.trigger !== "signup") || STAGES[f.trigger] || f.trigger === "weekday" ? events.length : ids.length, matched: events.length, wouldSend: 0, wouldWait: 0, blocked: 0, other: 0, samples: [], calls: 0, cost: 0 };
   for (const e of events) {
@@ -487,7 +512,7 @@ export async function loadFlows(sql: Sql, owner: string): Promise<{ flows: FlowR
       FROM public.automations a LEFT JOIN public.automation_runs r ON r.automation_id = a.id AND r.replay_of IS NULL AND r.started_at > now() - interval '30 days' WHERE a.owner_id = ${owner} GROUP BY a.id`,
     sql`SELECT r.id, a.key, r.level, r.business, r.contact_id, r.outcome, r.started_at, r.status, r.wake_at, r.replay_of, r.cost, coalesce(r.state->>'ask' = 'true', false) AS asks FROM public.automation_runs r JOIN public.automations a ON a.id = r.automation_id WHERE r.owner_id = ${owner} ORDER BY r.started_at DESC LIMIT 200`, allFlows(sql, owner),
     sql`SELECT x.key, x.status, x.wake_step, x.started_at, x.wake_at, array_agg(t.step_id ORDER BY t.seq) AS steps FROM (SELECT DISTINCT ON (r.automation_id) r.id, a.key, r.status, r.wake_at, r.wake_step, r.started_at FROM public.automation_runs r JOIN public.automations a ON a.id = r.automation_id WHERE r.owner_id = ${owner} AND r.replay_of IS NULL ORDER BY r.automation_id, r.started_at DESC) x JOIN public.automation_run_steps t ON t.run_id = x.id GROUP BY x.key, x.status, x.wake_step, x.wake_at, x.started_at`]);
-  return { flows: all.map((f): FlowRow => { const x = rows(a).find(z => z.key === f.key), own = flowOf(f.key); return { key: f.key, level: f.level, runs: n(x?.runs), blocked: n(x?.blocked), failed: n(x?.failed), last: iso(x?.last), lastSaid: s(x?.said), cost: n(x?.cost), name: own?.name ?? s(x?.name), line: own?.line ?? s(x?.line), trigger: f.trigger, version: f.version, def: f.def, mine: !own, core: !!spotsOf(f.key), waiting: n(x?.waiting), asks: n(x?.asks), spots: Object.keys((x?.layout ?? {}) as object).length ? parse(x!.layout) as Record<string, [number, number]> : null, ...lastOf(rows(dots).find(z => z.key === f.key)) }; }), runs: rows(r).map(runRow) };
+  return { flows: all.map((f): FlowRow => { const x = rows(a).find(z => z.key === f.key), own = flowOf(f.key); return { key: f.key, level: f.level, runs: n(x?.runs), blocked: n(x?.blocked), failed: n(x?.failed), last: iso(x?.last), lastSaid: s(x?.said), cost: n(x?.cost), name: own?.name ?? s(x?.name), line: own?.line ?? s(x?.line), trigger: f.trigger, version: f.version, def: f.def, mine: !own, core: isCore(f.key), waiting: n(x?.waiting), asks: n(x?.asks), spots: Object.keys((x?.layout ?? {}) as object).length ? parse(x!.layout) as Record<string, [number, number]> : null, ...lastOf(rows(dots).find(z => z.key === f.key)) }; }), runs: rows(r).map(runRow) };
 }
 /** How the newest run went, step by step. It's what the dot on each card shows. */
 function lastOf(r?: Row): Pick<FlowRow, "dots" | "lastStatus"> {
