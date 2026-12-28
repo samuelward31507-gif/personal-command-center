@@ -9,7 +9,7 @@ export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 export const maxDuration = 120;
 
-/** Every hour, all week: stuck mockups, hot opens nobody answered, failed cards, onboarding reminders, quiet leads whose day has come, and the Friday numbers. */
+/** Every hour from 8 in the morning to 8 at night, all week (one daily job per hour, which is what the Vercel plan allows): stuck mockups, hot opens nobody answered, failed cards, onboarding reminders, quiet leads whose day has come, and the Friday numbers. */
 export async function GET(request: Request) {
   if (!bearerMatches(request.headers.get("authorization"), process.env.CRON_SECRET)) return Response.json({ error: "Unauthorized" }, { status: 401 });
   const owner = process.env.CINDER_OWNER_ID?.trim(); if (!owner || !process.env.DATABASE_URL) return Response.json({ error: "Not configured" }, { status: 503 });
