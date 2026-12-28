@@ -2,7 +2,7 @@
 .pgm .wp-y{padding:64px 56px}.pgm .wp-y::after{inset:0}
 .py{overflow:hidden;border-radius:16px;background:#111113;color:#a1a1aa;font:400 15px/22px Geist,Inter,system-ui,sans-serif;font-variant-numeric:tabular-nums;text-align:left;box-shadow:0 0 0 1px rgb(0 0 0/.7),inset 0 1px 0 rgb(255 255 255/.16),0 30px 70px -10px rgb(10 12 20/.55)}
 .py :is(p,ol,li){margin:0;padding:0;list-style:none}
-.py-b{display:flex;align-items:center;gap:9px;height:48px;padding:0 20px;border-bottom:1px solid rgb(255 255 255/.08);color:#fafafa;font-size:14px;font-weight:500}.py-b em{display:grid;place-items:center;width:22px;height:22px;border-radius:6px;background:rgb(255 255 255/.1);font:600 10px/1 Geist,Inter,sans-serif}.py-b i{font-style:normal;font-weight:400;color:#a1a1aa}
+.py-b{display:flex;align-items:center;gap:9px;height:48px;padding:0 20px;border-bottom:1px solid rgb(255 255 255/.08);color:#fafafa;font-size:14px;font-weight:500}.py-b em{display:grid;place-items:center;width:22px;height:22px;border-radius:6px;background:rgb(255 255 255/.1);font:600 11px/1 Geist,Inter,sans-serif}.py-b i{font-style:normal;font-weight:400;color:#a1a1aa}
 .py-m{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.12fr)}
 /* the three moments, on one line that fills as they happen */
 .py-l{display:grid;align-content:space-between;padding:40px 24px 40px 32px!important}
