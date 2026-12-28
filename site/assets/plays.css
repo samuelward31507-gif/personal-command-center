@@ -1,0 +1,26 @@
+/* Diagrams that play: big type, one story, one bright thing (the result). Made by tools/macro/plays.js */
+.pgm .wp-y{padding:64px 56px}.pgm .wp-y::after{inset:0}
+.py{overflow:hidden;border-radius:16px;background:#111113;color:#a1a1aa;font:400 15px/22px Geist,Inter,system-ui,sans-serif;font-variant-numeric:tabular-nums;text-align:left;box-shadow:0 0 0 1px rgb(0 0 0/.7),inset 0 1px 0 rgb(255 255 255/.16),0 30px 70px -10px rgb(10 12 20/.55)}
+.py :is(p,ol,li){margin:0;padding:0;list-style:none}
+.py-b{display:flex;align-items:center;gap:9px;height:48px;padding:0 20px;border-bottom:1px solid rgb(255 255 255/.08);color:#fafafa;font-size:14px;font-weight:500}.py-b em{display:grid;place-items:center;width:22px;height:22px;border-radius:6px;background:rgb(255 255 255/.1);font:600 10px/1 Geist,Inter,sans-serif}.py-b i{font-style:normal;font-weight:400;color:#a1a1aa}
+.py-m{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.12fr)}
+/* the three moments, on one line that fills as they happen */
+.py-l{display:grid;align-content:space-between;padding:40px 24px 40px 32px!important}
+.py-l li{position:relative;display:grid;gap:3px;padding:0 0 0 30px!important}
+.py-l li::before{content:"";position:absolute;left:0;top:6px;width:11px;height:11px;border-radius:50%;background:#3f3f46;transition:background .3s,box-shadow .3s}
+.py-l li+li::after{content:"";position:absolute;left:5px;bottom:calc(100% + 3px);width:1px;height:93px;background:linear-gradient(#fafafa,#fafafa) 0 0/100% 0 no-repeat #3f3f46;transition:background-size .6s cubic-bezier(.23,1,.32,1)}
+.py-l time{font-size:14px;line-height:22px;color:#a1a1aa}.pgm .py-l b{font:600 25px/31px Geist,Inter,sans-serif;letter-spacing:-.03em;color:#fafafa}
+.py-l li>*{transition:opacity .4s}.py-l li:not(.in)>*{opacity:.38}.py-l li.in::before{background:#fafafa;box-shadow:0 0 0 5px rgb(255 255 255/.1)}.py-l li.in::after{background-size:100% 100%}
+/* the conversation */
+.py-t{display:flex;flex-direction:column;align-items:flex-start;gap:10px;padding:26px 28px 28px;border-left:1px solid rgb(255 255 255/.08);background:#0c0c0e}
+.py-w{align-self:center;margin-bottom:6px!important;font-size:14px}
+.py-t :is(.me,.th){max-width:100%;padding:11px 16px;border-radius:19px;font-size:16px;line-height:23px;color:#fafafa;text-wrap:pretty}.py-t .me{align-self:flex-end;background:#2f2f35;border-bottom-right-radius:6px}.py-t .th{background:none;box-shadow:inset 0 0 0 1px rgb(255 255 255/.16);border-bottom-left-radius:6px}
+.py-o{position:relative;align-self:stretch;display:flex;justify-content:flex-end}
+.py-d{position:absolute;right:0;top:0;display:flex;gap:5px;padding:18px 17px;border-radius:19px;border-bottom-right-radius:6px;background:#2f2f35;opacity:0;transition:opacity .2s}.py-d i{width:6px;height:6px;border-radius:50%;background:#fafafa;opacity:.4}[data-s="1"] .py-d{opacity:1}[data-s="1"] .py-d i{animation:pyd .9s infinite}.py-d i:nth-child(2){animation-delay:.15s!important}.py-d i:nth-child(3){animation-delay:.3s!important}@keyframes pyd{40%{opacity:1}}
+.py-k{display:flex;gap:8px}.py-k button{min-height:45px;padding:0 17px;border:0;border-radius:23px;background:none;box-shadow:inset 0 0 0 1px rgb(255 255 255/.16);color:#d4d4d8;font:400 16px/1 Geist,Inter,sans-serif;font-variant-numeric:tabular-nums;cursor:pointer;transition:background .2s,color .2s,transform .14s cubic-bezier(.23,1,.32,1)}.py-k button:active{transform:scale(.97)}.py-k button:focus-visible{outline:2px solid #fafafa;outline-offset:2px}.py-k [aria-pressed=true]{background:rgb(255 255 255/.14);color:#fafafa;font-weight:500}@media(hover:hover){.py-k button:hover{color:#fafafa;background:rgb(255 255 255/.08)}.py-k [aria-pressed=true]:hover{background:rgb(255 255 255/.14)}}
+.py-e{align-self:stretch;display:flex;align-items:center;gap:15px;margin-top:10px;padding:17px 20px;border-radius:16px;background:#fafafa;color:#52525b}.py-e .pi{flex:none;width:28px;height:28px;color:#09090b;fill:currentColor}.py-e p{display:grid}.pgm .py-e b{font:600 22px/28px Geist,Inter,sans-serif;letter-spacing:-.03em;color:#09090b}
+.py-t [data-at]{transition:opacity .35s cubic-bezier(.23,1,.32,1),transform .35s cubic-bezier(.23,1,.32,1)}.py[data-s] .py-t .me[data-at]{transform-origin:100% 100%}.py-t [data-at]:not(.in){opacity:0;transform:translateY(8px) scale(.97);pointer-events:none;visibility:hidden}
+@media(max-width:760px){.pgm .wp-y{padding:24px 12px!important}.py{border-radius:14px}.py-b{height:42px;padding:0 14px}.py-m{grid-template-columns:minmax(0,1fr)}
+.py-l{grid-template-columns:repeat(3,auto);justify-content:space-between;gap:10px;padding:16px 14px 14px!important}.py-l li{padding:18px 0 0!important;gap:1px}.py-l li::before{top:0;width:9px;height:9px}.py-l li+li::after{display:none}.py-l li>span{display:none}.py-l time{font-size:12.5px;line-height:17px}.pgm .py-l b{font-size:15px;line-height:20px;letter-spacing:-.015em}
+.py-t{padding:14px 14px 16px;gap:8px;border-left:0;border-top:1px solid rgb(255 255 255/.08)}.py-w{display:none}.py-t :is(.me,.th){max-width:88%}.py-e{margin-top:6px;padding:14px 16px}.pgm .py-e b{font-size:20px;line-height:26px}}
+@media(prefers-reduced-motion:reduce){.py *,.py ::before,.py ::after{transition:none!important;animation:none!important}}
