@@ -2,7 +2,7 @@
 import { Pill, toneForStatus } from "../ui/logo";
 import { I, isClient } from "./pro";
 import { Head } from "./head";
-import { Table, type Col } from "./table";
+import { Table, type Bulk, type Col, type Done } from "./table";
 import type { FlowLead } from "../../api/flow/route";
 import { useSearchParams } from "next/navigation";
 import { DomainChip, FavButton, Nudge, daysSince } from "../ui/parts";
@@ -33,6 +33,7 @@ const timeText=(iso:string)=>{const d=new Date(iso);return Number.isNaN(d.getTim
 const dateLabel=(v:string)=>v?new Date(/^\d{4}-\d{2}-\d{2}$/.test(v)?v+"T12:00:00":v).toLocaleDateString(undefined,{month:"short",day:"numeric",year:"numeric"}):"—";
 
 type Row=Contact&{flow?:FlowLead};
+const STATUSES=["Lead","Prospect","Contact","Customer","Partner"];
 const STAGE:Record<FlowLead["stage"],string>={new:"Not started",sequence:"In touch",call:"Call today",replied:"Replied",booked:"In a deal",done:"Closed"};
 const STAGE_TAB:Record<string,string>={call:"Call today",replied:"Replied",new:"Not started",sequence:"In touch"};
 const PRESETS=[{name:"All",view:{}},...(["call","replied","new"] as const).map(k=>({name:STAGE[k],view:{rules:[{col:"stage",op:"is",value:k}]}}))];
@@ -59,12 +60,15 @@ const COLS:Col<Row>[]=[
  {key:"website",label:"Website",kind:"text",w:172,get:c=>c.website,edit:"url",show:c=>out(c.website,""),off:true},
  {key:"person",label:"Person",kind:"text",w:140,get:personOf,edit:"text",off:true},
  {key:"niche",label:"Kind of business",kind:"pick",w:150,get:c=>c.niche??"",edit:"text",off:true},
- {key:"status",label:"Status",kind:"pick",w:112,get:c=>c.status,edit:"pick",options:["Lead","Contact","Customer","Partner"].map(x=>[x,x]),off:true},
+ {key:"status",label:"Status",kind:"pick",w:112,get:c=>c.status,edit:"pick",options:STATUSES.map(x=>[x,x]),off:true},
  {key:"touches",label:"Times contacted",kind:"number",w:122,end:true,get:c=>c.flow?.touches.length??0,off:true},
  {key:"source",label:"Came from",kind:"pick",w:130,get:c=>c.source,edit:"text",off:true},
  {key:"notes",label:"Notes",kind:"text",w:260,get:c=>c.notes,edit:"text",off:true},
  {key:"createdAt",label:"Added",kind:"date",w:100,get:c=>c.createdAt,show:c=>short(c.createdAt),off:true},
 ];
+const BULK:Bulk<Row>["fields"]=[{key:"nextFollowUp",label:"Follow up",type:"date"},{key:"status",label:"Status",type:"pick",options:STATUSES.map(x=>[x,x])},{key:"niche",label:"Kind of business",type:"text"},{key:"location",label:"Where",type:"text"},{key:"source",label:"Came from",type:"text"}];
+const copyMany=async(list:string[],one:string,many:string):Promise<Done>=>{const v=[...new Set(list.map(x=>x.trim()).filter(Boolean))];if(!v.length)return{bad:`None of them have ${one==="email"?"an email":"a phone number"}.`};try{await navigator.clipboard.writeText(v.join(one==="email"?", ":"\n"))}catch{return{bad:"Your browser didn't allow copying. Try again."}}return{say:`${v.length.toLocaleString("en-US")} ${v.length===1?one:many} copied`}};
+function exportCsv(list:Contact[]){const cols:(keyof Contact)[]=["name","company","role","email","phone","website","instagram","facebook","location","status","source","lastContact","nextFollowUp","notes","createdAt"];const q=(v:unknown)=>'"'+String(v??"").replaceAll('"','""')+'"';const csv=[cols.join(","),...list.map(c=>cols.map(k=>q(c[k])).join(","))].join("\r\n");const url=URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8"}));const a=document.createElement("a");a.href=url;a.download="cinder-contacts.csv";a.click();URL.revokeObjectURL(url)}
 export default function CompaniesPage(){return <Suspense fallback={null}><Companies/></Suspense>}
 function Companies(){
  const stage=useSearchParams().get("stage")??"",[flow,setFlow]=useState<Map<string,FlowLead>>(new Map());
@@ -109,7 +113,6 @@ function Companies(){
  function add(){setDraft(blank);setEditing(null);setShow(true)}
  function edit(c:Contact){const {id,createdAt,...fields}=c;setDraft({...fields,linkedin:fields.linkedin??""});setEditing(id);setShow(true)}
  async function save(e:React.FormEvent){e.preventDefault();if(!draft.name.trim())return;setSaved(false);try{const send=(allowDuplicate:boolean)=>fetch("/api/contacts",{method:editing?"PATCH":"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({...draft,name:draft.name.trim(),...(editing?{id:editing}:{}),...(allowDuplicate?{allowDuplicate:true}:{})})});let response=await send(false);if(response.status===409&&!editing){const dup=await response.json().catch(()=>({}));if(dup.duplicateId){if(confirm(`${dup.duplicateName||"This person"} is already in Cinder (same ${dup.matchedOn||"email or phone"}). Open that contact instead?\n\nCancel adds a separate contact anyway.`)){setSelected(dup.duplicateId);setShow(false);return}response=await send(true)}}if(!response.ok)throw new Error("Save failed");const result=await response.json();const id=editing||result.id;const listResponse=await fetch("/api/contacts",{cache:"no-store"});if(!listResponse.ok)throw new Error("Could not refresh contacts");const data=await listResponse.json();setContacts(data.contacts||[]);setSelected(id||null);setSaved(true);setShow(false)}catch{setSaved(false);alert("Could not save this contact. Check that you are signed in and try again.")}}
- function exportCsv(){const cols:(keyof Contact)[]=["name","company","role","email","phone","website","instagram","facebook","location","status","source","lastContact","nextFollowUp","notes","createdAt"];const q=(v:unknown)=>'"'+String(v??"").replaceAll('"','""')+'"';const csv=[cols.join(","),...contacts.map(c=>cols.map(k=>q(c[k])).join(","))].join("\r\n");const url=URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8"}));const a=document.createElement("a");a.href=url;a.download="cinder-contacts.csv";a.click();URL.revokeObjectURL(url)}
 
  const href=(v:string,base="")=>v.startsWith("http")?v:"https://"+base+v.replace(/^@/,"");
  const saveCell=useCallback(async(id:string,col:string,value:string):Promise<string|true>=>{
@@ -117,15 +120,23 @@ function Companies(){
   if(!r?.ok)return j?.error||"That didn't save. Try again.";
   setContacts(l=>l.map(c=>c.id!==id?c:{...c,...(col==="person"?{name:value||c.company}:{[col]:value})}));return true;
  },[]);
+ // Many at once. Every change goes in one request, and undo is the same request with what was there before.
+ const setMany=useCallback(async(rows:Row[],col:string,value:string):Promise<Done>=>{
+  const key=col as "nextFollowUp"|"status"|"niche"|"location"|"source",label=BULK.find(f=>f.key===col)!.label,was=rows.map(r=>({id:r.id,value:String(r[key]??"").slice(0,col==="nextFollowUp"?10:300)})),to=new Set(rows.map(r=>r.id));
+  const send=async(list:{id:string;value:string}[])=>{const r=await fetch("/api/contacts",{method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify({many:{col,rows:list}})}).catch(()=>null),j=await r?.json().catch(()=>({})) as {error?:string}|undefined;return r?.ok?true:j?.error||"That didn't save. Try again."};
+  const ok=await send(rows.map(r=>({id:r.id,value})));if(ok!==true)return{bad:ok};setContacts(l=>l.map(c=>to.has(c.id)?{...c,[key]:value}:c));
+  return{say:`${label} ${value?"changed":"cleared"} on ${rows.length.toLocaleString("en-US")} ${rows.length===1?"company":"companies"}`,undo:async()=>{const b=await send(was);if(b===true){const m=new Map(was.map(w=>[w.id,w.value]));setContacts(l=>l.map(c=>m.has(c.id)?{...c,[key]:m.get(c.id)!}:c))}return b}};
+ },[]);
+ const bulk=useMemo(():Bulk<Row>=>({fields:BULK,set:setMany,acts:[{label:"Follow up today",run:r=>setMany(r,"nextFollowUp",today())},{label:"Copy emails",run:r=>copyMany(r.map(c=>c.email),"email","emails")},{label:"Copy phones",run:r=>copyMany(r.map(c=>c.phone),"phone number","phone numbers")},{label:"Export",run:r=>{exportCsv(r);return{say:`${r.length.toLocaleString("en-US")} exported`}}}]}),[setMany]);
  const table=useMemo(()=>contacts.map(c=>({...c,flow:flow.get(c.id)})),[contacts,flow]);
  return <div className="one ct-page" role="region" aria-label="Companies">
   <Head icon="company" title="Companies" sub={contacts.length?`${contacts.length.toLocaleString("en-US")} in all${due?`, ${due} due a follow-up`:""}`:""}>
-   <button type="button" className="pbt hide-s" onClick={exportCsv} disabled={!contacts.length}>Export</button>
+   <button type="button" className="pbt hide-s" onClick={()=>exportCsv(contacts)} disabled={!contacts.length}>Export</button>
    <button type="button" className="pbt" onClick={()=>setShowImport(true)}>Import</button>
    <button type="button" className="pbt is-p" onClick={add}><I n="plus" />Add</button>
   </Head>
   {loaded&&!saved&&<p className="cs-err pin" role="alert">Couldn&apos;t reach your workspace. Changes may not save. Refresh to try again.</p>}
-  {loaded?<Table<Row> of="companies" rows={table} cols={COLS} nameLabel="Company" nameOf={nameOf} name={who} search={searchOf} href={hrefOf} many={["company","companies"]} presets={PRESETS} start={STAGE_TAB[stage]??null} onSave={saveCell} act={callOf} none={<>No companies yet. <button type="button" onClick={()=>setShowImport(true)}>Import a list</button></>} />:<div className="tb-wait" aria-busy="true" />}
+  {loaded?<Table<Row> of="companies" rows={table} cols={COLS} nameLabel="Company" nameOf={nameOf} name={who} search={searchOf} href={hrefOf} many={["company","companies"]} presets={PRESETS} start={STAGE_TAB[stage]??null} onSave={saveCell} act={callOf} bulk={bulk} none={<>No companies yet. <button type="button" onClick={()=>setShowImport(true)}>Import a list</button></>} />:<div className="tb-wait" aria-busy="true" />}
 
   {sheet&&current&&<div className="ct-scrim" onMouseDown={e=>{if(e.target===e.currentTarget)setSheet(false)}}>
    <div className="ct-drawer" role="dialog" aria-modal="true" aria-label={current.company||current.name}>

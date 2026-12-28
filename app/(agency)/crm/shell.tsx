@@ -1,9 +1,11 @@
 "use client";
 
-import { Suspense, ViewTransition } from "react";
+import { Suspense, useEffect, ViewTransition } from "react";
+import { loadPictures } from "../ui/pictures";
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 import CinderSidebar from "../cinder-sidebar";
+import { Shortcuts } from "./shortcuts";
 import BookingAlerts from "./booking-alerts";
 import Inspector from "./inspector";
 import "./workspace-theme.css";
@@ -56,6 +58,7 @@ function CrmLayoutContent({ children }: { children: React.ReactNode }) {
   const searchParams = useSearchParams();
   const view = searchParams.get("view") || "";
   const title = pageTitle(pathname, view);
+  useEffect(() => { const t = setTimeout(() => void loadPictures(), 400); return () => clearTimeout(t); }, []);
   return (
     <div className="app-shell crm-app-shell">
       <CinderSidebar activeKey={view} mode="crm" pathname={pathname} />
@@ -67,6 +70,7 @@ function CrmLayoutContent({ children }: { children: React.ReactNode }) {
         <ViewTransition key={pathname} enter={{ "leave-hq": "none", tab: "none", default: "page" }} exit={{ "leave-hq": "none", tab: "none", default: "page" }} default="none"><div className="px-page">{children}</div></ViewTransition>
       </section></div>
       <Inspector />
+      <Shortcuts />
       <BookingAlerts />
     </div>
   );

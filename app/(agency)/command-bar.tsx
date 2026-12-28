@@ -35,6 +35,7 @@ const ACTIONS: Item[] = [
   { id: "a:audit", label: "Audit a business", hint: "Research before you call", href: "/crm/audit", group: "Do", keywords: "research" },
   { id: "a:report", label: "Write a monthly report", hint: "Clients", href: "/crm/reports", group: "Do", keywords: "client results" },
   { id: "a:ask", label: "Ask Cinder", hint: "Chat about your business", href: "/crm/ask", group: "Do", keywords: "chat question ai" },
+  { id: "a:keys", label: "Keyboard shortcuts", hint: "Press ? any time", href: "", group: "Do", keywords: "keys hotkeys help" },
 ];
 
 const usd = (n: number) => "$" + Math.round(n).toLocaleString("en-US");
@@ -135,6 +136,7 @@ export default function CommandBar({ children, pop = false }: { children?: React
       if (!r?.ok) { toast(j?.error || "That didn't reach Grok. Try again.", { bad: true }); return; }
       const id = j?.id; toast(tag ? `Grok has it, for ${tag.label}` : "Grok has it", { act: "Undo", run: async () => { const u = await fetch("/api/bots/jobs", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ cancel: id }) }).catch(() => null); toast(u?.ok ? "Took it back" : "Too late, Grok already finished it.", { bad: !u?.ok }); } }); close(); return;
     }
+    if (item.id === "a:keys") { close(); setTimeout(() => window.dispatchEvent(new Event("cinder:keys")), 60); return; }
     close(); if (/^https?:/.test(item.href)) window.open(item.href, "_blank", "noopener"); else router.push(item.href);
   }
 

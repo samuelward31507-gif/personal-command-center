@@ -1,6 +1,17 @@
 // Workspace settings: who the business is, what it sells, and the goal. One row per owner.
 // Pure: no I/O. Defaults are today's values, so an empty row behaves exactly like before.
 
+/** How long a deal can sit in a stage before it's worth a look, in days. Sam can change each one on the board. */
+export const STAGE_DAYS = { booked: 2, in_progress: 2, sent: 3, approved: 2, paid: 7 } as const;
+export type StageDays = Record<keyof typeof STAGE_DAYS, number>;
+export const isTimed = (s: unknown): s is keyof StageDays => typeof s === "string" && Object.hasOwn(STAGE_DAYS, s);
+/** A limit he can set: whole days, 1 to 90. */
+export const cleanDays = (v: unknown): number | null => { const n = typeof v === "number" ? v : typeof v === "string" && v.trim() ? Number(v) : NaN; return Number.isInteger(n) && n >= 1 && n <= 90 ? n : null; };
+export function stageDays(v: unknown): StageDays {
+  const r = (v && typeof v === "object" ? v : {}) as Record<string, unknown>;
+  return Object.fromEntries(Object.entries(STAGE_DAYS).map(([k, d]) => [k, cleanDays(r[k]) ?? d])) as StageDays;
+}
+
 export type TierSettings = { label: string; setupFee: number; monthlyFee: number; setupLink: string; monthlyLink: string };
 export type WorkspaceSettings = {
   businessName: string;   // shown to clients: sidebar, signing, kickoff, reports, call opener
@@ -28,6 +39,7 @@ export type WorkspaceSettings = {
   dailyCallTarget: number;
   taxSetAsidePct: number; // share of every payment to set aside for taxes, 0–60
   mockupDueHours: number; // website mockup due this many hours after booking, 1–336
+  stageDays: StageDays;   // how long a website deal can sit in each stage before the board flags it
 };
 
 export const DEFAULT_WORKSPACE: WorkspaceSettings = {
@@ -56,6 +68,7 @@ export const DEFAULT_WORKSPACE: WorkspaceSettings = {
   dailyCallTarget: 100,
   taxSetAsidePct: 28,
   mockupDueHours: 48,
+  stageDays: { ...STAGE_DAYS },
 };
 
 type Env = Record<string, string | undefined>;
@@ -134,6 +147,7 @@ export function mergeWorkspace(saved: unknown, base: WorkspaceSettings = DEFAULT
   if (Number.isFinite(tax) && tax >= 0 && tax <= 60) out.taxSetAsidePct = Math.round(tax);
   const due = money(r.mockupDueHours);
   if (Number.isFinite(due) && due >= 1 && due <= 336) out.mockupDueHours = Math.round(due);
+  if (r.stageDays) out.stageDays = stageDays({ ...out.stageDays, ...(r.stageDays as object) });
   return out;
 }
 

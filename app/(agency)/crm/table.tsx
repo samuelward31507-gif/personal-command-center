@@ -10,30 +10,34 @@ import { toast } from "./toast";
 import "./table.css";
 
 export type Col<T> = { key: string; label: string; kind: Kind; w: number; get: (r: T) => Cell; /** How it reads, when that isn't the value itself. */ show?: (r: T) => ReactNode; edit?: "text" | "tel" | "email" | "url" | "date" | "money" | "pick"; options?: [value: string, label: string][]; /** Not shown until he adds it. */ off?: boolean; end?: boolean; /** Shown under the name on a phone. */ phone?: boolean };
+/** What can be done to every picked row. `run` gives back what to say and, when it can be taken back, how. An empty answer means nothing changed and it said why itself. */
+export type Done = { say: string; undo?: () => Promise<string | true> } | { bad: string } | null;
+export type Bulk<T> = { fields: { key: string; label: string; type: "date" | "pick" | "text"; options?: [string, string][] }[]; set: (rows: T[], key: string, value: string) => Promise<Done>; acts?: { label: string; run: (rows: T[]) => Promise<Done> | Done }[] };
 type Props<T> = {
   of: string; rows: T[]; cols: Col<T>[]; name: (r: T) => ReactNode; nameLabel: string; nameOf: (r: T) => string; search: (r: T) => string; href: (r: T) => string; many: [one: string, many: string];
-  presets: { name: string; view: Partial<View> }[]; start?: string | null; /** True once it's saved, or what went wrong. An empty answer means it was handled another way, like asking for the amount. */ onSave: (id: string, col: string, value: string) => Promise<string | true>; act?: (r: T) => ReactNode; none?: ReactNode;
+  presets: { name: string; view: Partial<View> }[]; start?: string | null; /** True once it's saved, or what went wrong. An empty answer means it was handled another way, like asking for the amount. */ onSave: (id: string, col: string, value: string) => Promise<string | true>; act?: (r: T) => ReactNode; none?: ReactNode; bulk?: Bulk<T>;
 };
 type At = { r: number; c: number };
 const WIDE = 236;
 /** Whether he got into the cell by clicking. The calendar opens for a click; from the keyboard he types the date. */
 const via = { click: false };
 
-export function Table<T extends { id: string }>({ of, rows, cols, name, nameLabel, nameOf, search, href, many, presets, start, onSave, act, none }: Props<T>) {
+export function Table<T extends { id: string }>({ of, rows, cols, name, nameLabel, nameOf, search, href, many, presets, start, onSave, act, none, bulk }: Props<T>) {
   const byKey = useMemo(() => new Map(cols.map(c => [c.key, c])), [cols]), base = useMemo(() => cols.filter(c => !c.off).map(c => c.key), [cols]);
   const presetView = useCallback((n: string) => { const p = presets.find(x => x.name === n); return p ? { ...EMPTY_VIEW, ...p.view } : null; }, [presets]);
   const [tab, setTab] = useState(start && presetView(start) ? start : presets[0].name), [view, setView] = useState<View>(() => presetView(start ?? "") ?? presetView(presets[0].name)!), [saved, setSaved] = useState<{ name: string; view: View }[]>([]);
   const [at, setAt] = useState<At | null>(null), [edit, setEdit] = useState<string | null>(null), [pop, setPop] = useState<"filter" | "cols" | "save" | null>(null), [drag, setDrag] = useState<{ key: string; to: number } | null>(null);
-  const grid = useRef<HTMLDivElement>(null);
+  const grid = useRef<HTMLDivElement>(null), [picked, setPicked] = useState<ReadonlySet<string>>(() => new Set()), anchor = useRef(0);
   // The sidebar's rows are presets too, so picking one there changes the tab here.
-  const [from, setFrom] = useState(start); if (from !== start) { setFrom(start); const v = presetView(start ?? presets[0].name); if (v) { setTab(start ?? presets[0].name); setView(v); setAt(null); } }
+  const [from, setFrom] = useState(start); if (from !== start) { setFrom(start); const v = presetView(start ?? presets[0].name); if (v) { setTab(start ?? presets[0].name); setView(v); setAt(null); setPicked(new Set()); } }
   useEffect(() => { let on = true; fetch(`/api/views?of=${of}`, { cache: "no-store" }).then(r => r.ok ? r.json() : null).then(d => { if (on && d) setSaved(d.views.map((v: { name: string; view: unknown }) => ({ name: v.name, view: cleanView(v.view) }))); }).catch(() => {}); return () => { on = false; }; }, [of]);
 
   const pickCols = view.cols, shown = useMemo(() => (pickCols ?? base).flatMap(k => byKey.get(k) ?? []), [pickCols, base, byKey]), keys = shown.map(c => c.key);
   const list = useMemo(() => apply(rows, view, (r, k) => (k === "name" ? nameOf(r) : byKey.get(k)?.get(r)), search), [rows, view, byKey, nameOf, search]);
   const original = saved.find(v => v.name === tab)?.view ?? presetView(tab) ?? EMPTY_VIEW, mine = saved.some(v => v.name === tab), changed = !same({ ...view, cols: view.cols ?? null }, { ...original, cols: original.cols ?? null });
+  const chosen = useMemo(() => (picked.size ? list.filter(r => picked.has(r.id)) : []), [list, picked]), all = chosen.length > 0 && chosen.length === list.length;
   const put = (v: Partial<View>) => { setView(o => ({ ...o, ...v })); setAt(null); setEdit(null); };
-  const go = (n: string, v: View) => { setTab(n); setView(v); setAt(null); setEdit(null); setPop(null); };
+  const go = (n: string, v: View) => { setTab(n); setView(v); setAt(null); setEdit(null); setPop(null); setPicked(new Set()); };
 
   const keepView = async (n: string) => {
     const label = n.trim(); if (!label) return; if (presets.some(p => p.name.toLowerCase() === label.toLowerCase())) { toast(`${label} is already a view here. Pick another name.`, { bad: true }); return; }
@@ -57,13 +61,22 @@ export function Table<T extends { id: string }>({ of, rows, cols, name, nameLabe
     if (value !== null && l[a.r] && s[a.c - 1]) void save(l[a.r], s[a.c - 1], value);
     if (way === "stay") return; const n = way === "down" ? { r: Math.min(a.r + 1, l.length - 1), c: a.c } : way === "across" ? { r: a.r, c: Math.min(a.c + 1, s.length) } : way === "back" ? { r: a.r, c: Math.max(a.c - 1, 0) } : a; focus(n);
   }, [save, focus]);
+  // Picking rows. Shift takes everything between the last one and this one.
+  const tick = useCallback((i: number, through: boolean) => {
+    const l = last.current.list; if (!l[i]) return; const from = Math.min(anchor.current, i), to = Math.max(anchor.current, i); if (!through) anchor.current = i;
+    setPicked(o => { const n = new Set(o); if (through) for (let k = from; k <= to; k++) n.add(l[k].id); else if (!n.delete(l[i].id)) n.add(l[i].id); return n; });
+  }, []);
   const keysDown = (e: Key<HTMLDivElement>) => {
-    if (edit !== null || e.metaKey || e.ctrlKey || e.altKey || (e.target as HTMLElement) !== grid.current) return;
-    const a = at ?? { r: 0, c: 0 }, move = ({ ArrowDown: [1, 0], ArrowUp: [-1, 0], ArrowRight: [0, 1], ArrowLeft: [0, -1], PageDown: [12, 0], PageUp: [-12, 0] } as Record<string, [number, number]>)[e.key] ?? (e.key === "Tab" && at ? [0, e.shiftKey ? -1 : 1] : null);
+    if (edit !== null || e.altKey || (e.target as HTMLElement) !== grid.current) return;
+    if (bulk && (e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "a") { e.preventDefault(); setPicked(new Set(all ? [] : list.map(r => r.id))); return; }
+    if (e.metaKey || e.ctrlKey) return;
+    if (bulk && at && e.key === " ") { e.preventDefault(); tick(at.r, e.shiftKey); return; }
+    if (bulk && at && e.shiftKey && (e.key === "ArrowDown" || e.key === "ArrowUp")) { e.preventDefault(); const r = Math.max(0, Math.min(list.length - 1, at.r + (e.key === "ArrowDown" ? 1 : -1))); setPicked(o => new Set(o).add(list[at.r].id).add(list[r].id)); anchor.current = r; focus({ r, c: at.c }); return; }
+    const a = at ?? { r: 0, c: 0 }, jk = a.c === 0 ? ({ j: "ArrowDown", k: "ArrowUp" } as Record<string, string>)[e.key] : undefined, move = ({ ArrowDown: [1, 0], ArrowUp: [-1, 0], ArrowRight: [0, 1], ArrowLeft: [0, -1], PageDown: [12, 0], PageUp: [-12, 0] } as Record<string, [number, number]>)[jk ?? e.key] ?? (e.key === "Tab" && at ? [0, e.shiftKey ? -1 : 1] : null);
     if (move) { if (e.key === "Tab" && (a.c + move[1] < 0 || a.c + move[1] > shown.length)) return; e.preventDefault(); focus(at ? { r: Math.max(0, Math.min(list.length - 1, a.r + move[0])), c: Math.max(0, Math.min(shown.length, a.c + move[1])) } : a); return; }
     if (!at) return; const col = shown[at.c - 1];
     if (e.key === "Enter") { e.preventDefault(); if (at.c === 0) grid.current?.querySelector<HTMLAnchorElement>(`[data-at="${at.r}:0"] a`)?.click(); else if (col?.edit) { via.click = false; setEdit(""); } return; }
-    if (e.key === "Escape") { setAt(null); return; }
+    if (e.key === "Escape") { if (picked.size) { e.stopPropagation(); setPicked(new Set()); } else setAt(null); return; }
     if ((e.key === "Backspace" || e.key === "Delete") && col?.edit && col.edit !== "pick" && list[at.r]) { e.preventDefault(); void save(list[at.r], col, ""); return; }
     if (e.key.length === 1 && col?.edit && !["pick", "date"].includes(col.edit)) { e.preventDefault(); setEdit(e.key); }
   };
@@ -92,18 +105,32 @@ export function Table<T extends { id: string }>({ of, rows, cols, name, nameLabe
       <div className="tb-keep">{changed && <button type="button" className="pbt" onClick={() => go(tab, original)}>Reset</button>}{changed && mine && <button type="button" className="pbt" onClick={() => void keepView(tab)}>Update {tab}</button>}{!changed && mine && <button type="button" className="pbt" onClick={() => void dropView()}>Remove view</button>}
         {changed && <Pop open={pop === "save"} onClose={() => setPop(null)} label="Save as a view" onOpen={() => setPop("save")}><form className="tb-save" onSubmit={e => { e.preventDefault(); void keepView(String(new FormData(e.currentTarget).get("n") ?? "")); }}><input name="n" autoFocus maxLength={40} placeholder="Pueblo cafes" aria-label="Name this view" /><button type="submit" className="pbt is-p">Save</button></form></Pop>}</div>
     </div>}
-    <div className={"tb-g" + (drag ? " is-moving" : "")} ref={grid} role="grid" tabIndex={0} aria-label={many[1]} aria-rowcount={list.length} onKeyDown={keysDown} style={{ "--tb": template, "--tw": `${width}px` } as React.CSSProperties}>
-      <div className="tb-r is-h" role="row"><button type="button" role="columnheader" className="tb-c is-n" onClick={() => sortBy("name")}>{nameLabel}{arrow("name")}</button>{shown.map(c => <button key={c.key} type="button" role="columnheader" data-h={c.key} className={"tb-c" + (c.end ? " e" : "") + (drag?.key === c.key ? " is-up" : "") + (slot === c.key ? " is-slot" : "")} aria-sort={view.sort?.col === c.key ? view.sort.down ? "descending" : "ascending" : undefined} onPointerDown={e => head(e, c.key)} onKeyDown={e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); sortBy(c.key); } }}>{c.label}{arrow(c.key)}</button>)}{act && <span className={"tb-c" + (slot === "end" ? " is-slot" : "")} />}</div>
-      {list.map((r, i) => <Line key={r.id} r={r} i={i} cols={shown} name={name} href={href} act={act} at={at?.r === i ? at.c : -1} edit={at?.r === i ? edit : null} pick={pick} done={done} />)}
+    <div className={"tb-g" + (drag ? " is-moving" : "") + (chosen.length ? " is-picking" : "") + (bulk ? " can-pick" : "")} ref={grid} role="grid" tabIndex={0} aria-label={many[1]} aria-rowcount={list.length} onKeyDown={keysDown} style={{ "--tb": template, "--tw": `${width}px` } as React.CSSProperties}>
+      <div className="tb-r is-h" role="row"><span className="tb-c is-n" role="columnheader">{bulk && <button type="button" role="checkbox" className="tb-x" aria-checked={all ? true : chosen.length ? "mixed" : false} aria-label={`Pick every one of these ${many[1]}`} onClick={() => setPicked(new Set(all ? [] : list.map(r => r.id)))}><i /></button>}<button type="button" className="tb-nh" onClick={() => sortBy("name")}>{nameLabel}{arrow("name")}</button></span>{shown.map(c => <button key={c.key} type="button" role="columnheader" data-h={c.key} className={"tb-c" + (c.end ? " e" : "") + (drag?.key === c.key ? " is-up" : "") + (slot === c.key ? " is-slot" : "")} aria-sort={view.sort?.col === c.key ? view.sort.down ? "descending" : "ascending" : undefined} onPointerDown={e => head(e, c.key)} onKeyDown={e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); sortBy(c.key); } }}>{c.label}{arrow(c.key)}</button>)}{act && <span className={"tb-c" + (slot === "end" ? " is-slot" : "")} />}</div>
+      {list.map((r, i) => <Line key={r.id} r={r} i={i} cols={shown} name={name} href={href} act={act} at={at?.r === i ? at.c : -1} edit={at?.r === i ? edit : null} pick={pick} done={done} tick={bulk ? tick : undefined} on={picked.has(r.id)} label={nameOf(r)} />)}
       {!list.length && <p className="tb-none">{rows.length ? <>Nothing matches. <button type="button" onClick={() => go(presets[0].name, presetView(presets[0].name)!)}>Show everything</button></> : none ?? "Nothing here yet."}</p>}
     </div>
+    {bulk && chosen.length > 0 && <Many key={of} rows={chosen} bulk={bulk} many={many} onClear={() => { setPicked(new Set()); grid.current?.focus({ preventScroll: true }); }} />}
   </div>;
 }
 
-type LineProps<T> = { r: T; i: number; cols: Col<T>[]; name: (r: T) => ReactNode; href: (r: T) => string; act?: (r: T) => ReactNode; at: number; edit: string | null; pick: (r: number, c: number) => void; done: (v: string | null, way: "down" | "across" | "back" | "stay") => void };
-const Line = memo(function Line<T>({ r, i, cols, name, href, act, at, edit, pick, done }: LineProps<T>) {
-  return <div className={"tb-r" + (at >= 0 ? " is-on" : "")} role="row">
-    <span className={"tb-c is-n" + (at === 0 ? " is-at" : "")} role="gridcell" data-at={`${i}:0`}><Link href={href(r)} prefetch={false} tabIndex={-1}>{name(r)}</Link><small className="tb-m">{cols.filter(c => c.phone).map(c => c.show?.(r) ?? c.get(r)).filter(Boolean).map((x, n) => <span key={n}>{x}</span>)}</small></span>
+/** The bar that shows up once something is picked. */
+function Many<T>({ rows, bulk, many, onClear }: { rows: T[]; bulk: Bulk<T>; many: [string, string]; onClear: () => void }) {
+  const [open, setOpen] = useState(false), [key, setKey] = useState(bulk.fields[0].key), [v, setV] = useState(""), [busy, setBusy] = useState(false), f = bulk.fields.find(x => x.key === key)!;
+  const tell = async (work: () => Promise<Done> | Done) => { setBusy(true); let r: Done; try { r = await work(); } catch { r = { bad: "That didn't save. Try again." }; } setBusy(false); if (!r) return; if ("bad" in r) { toast(r.bad, { bad: true }); return; } setOpen(false); setV(""); onClear(); const back = r.undo; toast(r.say, back ? { act: "Undo", run: async () => { const b = await back(); toast(b === true ? "Put back" : b, { bad: b !== true }); } } : {}); };
+  return <div className="tb-many" role="toolbar" aria-label="Picked rows"><b>{rows.length.toLocaleString("en-US")} {rows.length === 1 ? many[0] : many[1]}</b>
+    <Pop open={open} onOpen={() => setOpen(true)} onClose={() => setOpen(false)} label="Change"><form className="tb-mf" onSubmit={e => { e.preventDefault(); if (!busy && (f.type !== "pick" || v)) void tell(() => bulk.set(rows, key, v.trim())); }}>
+      <select aria-label="What to change" value={key} onChange={e => { setKey(e.target.value); setV(""); }}>{bulk.fields.map(x => <option key={x.key} value={x.key}>{x.label}</option>)}</select>
+      {f.type === "pick" ? <select aria-label={f.label} value={v} onChange={e => setV(e.target.value)}><option value="">Choose</option>{f.options?.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select> : <input key={key} aria-label={f.label} type={f.type} value={v} onChange={e => setV(e.target.value)} placeholder="Leave empty to clear it" />}
+      <button type="submit" className="pbt is-p" disabled={busy || (f.type === "pick" && !v)}>{busy ? "Saving" : `Change ${rows.length.toLocaleString("en-US")}`}</button></form></Pop>
+    {bulk.acts?.map(a => <button key={a.label} type="button" className="pbt" disabled={busy} onClick={() => void tell(() => a.run(rows))}>{a.label}</button>)}
+    <button type="button" className="pib" aria-label="Let go of them" onClick={onClear}><I n="x" /></button></div>;
+}
+
+type LineProps<T> = { r: T; i: number; cols: Col<T>[]; name: (r: T) => ReactNode; href: (r: T) => string; act?: (r: T) => ReactNode; at: number; edit: string | null; pick: (r: number, c: number) => void; done: (v: string | null, way: "down" | "across" | "back" | "stay") => void; tick?: (r: number, through: boolean) => void; on: boolean; label: string };
+const Line = memo(function Line<T>({ r, i, cols, name, href, act, at, edit, pick, done, tick, on: held, label }: LineProps<T>) {
+  return <div className={"tb-r" + (at >= 0 ? " is-on" : "") + (held ? " is-held" : "")} role="row" aria-selected={tick ? held : undefined}>
+    <span className={"tb-c is-n" + (at === 0 ? " is-at" : "")} role="gridcell" data-at={`${i}:0`}>{tick && <button type="button" role="checkbox" className="tb-x" aria-checked={held} aria-label={`Pick ${label}`} tabIndex={-1} onClick={e => tick(i, e.shiftKey)}><i /></button>}<Link href={href(r)} prefetch={false} tabIndex={-1}>{name(r)}</Link><small className="tb-m">{cols.filter(c => c.phone).map(c => c.show?.(r) ?? c.get(r)).filter(Boolean).map((x, n) => <span key={n}>{x}</span>)}</small></span>
     {cols.map((c, n) => { const on = at === n + 1, v = c.get(r); return <span key={c.key} role="gridcell" data-at={`${i}:${n + 1}`} className={"tb-c" + (c.end ? " e" : "") + (c.edit ? " is-e" : "") + (on ? " is-at" : "")} onClick={() => pick(i, n + 1)}>
       {on && edit !== null ? <Editor col={c as Col<unknown>} value={edit || String(v ?? "")} typed={!!edit} done={done} /> : v === null || v === undefined || v === "" ? <i className="tb-z">{c.edit ? "Add" : ""}</i> : c.show?.(r) ?? <span className="tb-t">{v}</span>}</span>; })}
     {act && <span className="tb-c is-a">{act(r)}</span>}</div>;
@@ -118,7 +145,7 @@ function Editor({ col, value, typed, done }: { col: Col<unknown>; value: string;
   return <input ref={el} className="tb-i" aria-label={col.label} type={col.edit === "date" ? "date" : "text"} inputMode={col.edit === "money" ? "decimal" : col.edit === "tel" ? "tel" : col.edit === "email" ? "email" : undefined} value={v} onChange={e => { setV(e.target.value); if (col.edit === "date" && !typing.current && e.target.value) end(e.target.value, "stay"); }} onBlur={() => end(v, "stay")} onKeyDown={keys} />;
 }
 
-function Pop({ open, onOpen, onClose, label, icon, count, children }: { open: boolean; onOpen: () => void; onClose: () => void; label: string; icon?: string; count?: number; children: ReactNode }) {
+export function Pop({ open, onOpen, onClose, label, icon, count, children }: { open: boolean; onOpen: () => void; onClose: () => void; label: string; icon?: string; count?: number; children: ReactNode }) {
   const box = useRef<HTMLDivElement>(null);
   useEffect(() => { if (!open) return; const out = (e: PointerEvent) => { if (!box.current?.contains(e.target as Node)) onClose(); }, esc = (e: KeyboardEvent) => { if (e.key === "Escape") { e.stopPropagation(); onClose(); } }; window.addEventListener("pointerdown", out); window.addEventListener("keydown", esc, true); return () => { window.removeEventListener("pointerdown", out); window.removeEventListener("keydown", esc, true); }; }, [open, onClose]);
   return <div className="tb-p" ref={box}><button type="button" className="pbt" aria-expanded={open} onClick={() => (open ? onClose() : onOpen())}>{icon && <I n={icon} />}<span>{label}</span>{count ? <em>{count}</em> : null}</button>{open && <div className="tb-pop" role="dialog" aria-label={label}>{children}</div>}</div>;

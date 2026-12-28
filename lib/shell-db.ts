@@ -6,6 +6,8 @@ import { listThreads } from "@/lib/bots-db";
 import { inGrace, ownershipOf, type GraceRow } from "@/lib/ownership-db";
 import type { Ownership } from "@/lib/ownership";
 import { liveSites, notices, requests, type Notice } from "@/lib/client-care-db";
+import { isSlow } from "@/lib/mockups";
+import { loadWorkspace } from "@/lib/workspace-data";
 import { hotOpens, visits, type HotLead, type Visit } from "@/lib/mockup-views-db";
 
 type Row = Record<string, unknown>;
@@ -57,7 +59,7 @@ export type Draft = { id: string; key: string; contactId: string | null; name: s
 export type Callback = { contactId: string; name: string; phone: string; due: string; days: number };
 export type Shell = { clientDrafts: { id: string; client: string; flow: string; body: string; at: string }[]; counts: Record<string, number>; hot: HotLead[]; drafts: Draft[]; unread: { key: string; name: string; said: string; at: string }[]; callbacks: Callback[]; yesterday: Funnel; grace: GraceRow[]; care: { failing: { leadId: string; contactId: string | null; name: string; cover: string; problem: string; at: string | null }[]; late: { id: string; contactId: string | null; name: string; body: string; say: string }[]; notices: Notice[]; churn: ClientRow[] } };
 export async function loadShell(sql: Sql, owner: string): Promise<Shell> {
-  const [hot, threads, drafts, callbacks, yesterday, stages, clients, holds, meetings, broken, grace, sites, asks, notes, theirs] = await Promise.all([
+  const [hot, threads, drafts, callbacks, yesterday, stages, clients, holds, meetings, broken, grace, sites, asks, notes, theirs, open, ws] = await Promise.all([
     hotOpens(sql, owner), listThreads(sql, owner, "all", ""),
     sql`SELECT m.id, coalesce(m.contact_id::text, m.person_key) AS key, m.contact_id, coalesce(nullif(c.company, ''), nullif(m.business, ''), regexp_replace(m.person_key, '^[a-z_]+:', '')) AS name, m.channel, m.body, m.reason, m.created_at, EXISTS (SELECT 1 FROM public.website_leads l WHERE l.owner_id = m.owner_id AND l.contact_id = m.contact_id AND (l.stage IN ('paid', 'live') OR l.card_on_file_at IS NOT NULL)) AS client FROM public.bot_messages m LEFT JOIN public.contacts c ON c.id = m.contact_id AND c.owner_id = m.owner_id
       WHERE m.owner_id = ${owner} AND m.status = 'waiting' ORDER BY m.created_at LIMIT 100`,
@@ -71,6 +73,7 @@ export async function loadShell(sql: Sql, owner: string): Promise<Shell> {
     sql`SELECT count(*)::int AS n FROM public.stripe_events WHERE owner_id = ${owner} AND (outcome LIKE 'error%' OR outcome = 'needs_check') AND received_at > now() - interval '7 days'`,
     inGrace(sql, owner), liveSites(sql, owner), requests(sql, owner), notices(sql, owner),
     sql`SELECT m.id, m.client_id, m.body, m.created_at, f.name AS flow, coalesce(nullif(c.company, ''), c.first_name) AS client FROM public.client_flow_messages m JOIN public.contacts c ON c.id = m.client_id AND c.owner_id = m.owner_id JOIN public.client_flow_runs r ON r.id = m.run_id AND r.client_id = m.client_id JOIN public.client_flows f ON f.id = r.flow_id AND f.client_id = r.client_id WHERE m.owner_id = ${owner} AND m.status = 'waiting' ORDER BY m.created_at LIMIT 100`,
+    sql`SELECT stage, stage_changed_at FROM public.website_leads WHERE owner_id = ${owner} AND stage NOT IN ('live', 'lost')`, loadWorkspace(owner),
   ]);
   const due = rows(callbacks).map((c): Callback => ({ contactId: s(c.id), name: s(c.name) || "No name", phone: s(c.phone), due: iso(c.follow_up_at)!.slice(0, 10), days: n(c.days) })), late = due.filter(c => c.days > 0), d = rows(stages)[0] ?? {};
   const waiting = threads.filter(t => !t.stopped && t.unanswered === true && t.draft !== true), on = (...ch: string[]) => threads.filter(t => ch.includes(s(t.channel))).length;
@@ -79,7 +82,7 @@ export async function loadShell(sql: Sql, owner: string): Promise<Shell> {
     drafts: rows(drafts).map(m => ({ id: s(m.id), key: s(m.key), contactId: m.contact_id ? s(m.contact_id) : null, name: s(m.name), channel: s(m.channel), body: s(m.body), reason: s(m.reason), at: iso(m.created_at)!, client: !!m.client })),
     counts: { hot: hot.length, approvals: rows(drafts).length, waiting: rows(drafts).length + rows(theirs).length, clientDrafts: rows(theirs).length, unread: waiting.length, callbacks: late.length, today: due.filter(c => c.days === 0 && c.phone).length + late.filter(c => c.phone).length, meetings: n(rows(meetings)[0]?.n), stripe: n(rows(broken)[0]?.n),
       messages: threads.length, email: on("email"), instagram: on("instagram"), facebook: on("facebook", "facebook_group"), text: on("text"), held: n(rows(holds)[0]?.n),
-      deals: n(d.all), dealsSent: n(d.sent), owed: n(d.owed), signed: n(d.signed), paid: n(d.paid), lost: n(d.lost), ...Object.fromEntries(CLIENT_VIEWS.map(v => [v, clients[v].length])), changes: asks.length },
+      slow: rows(open).filter(x => isSlow({ stage: s(x.stage), stage_changed_at: iso(x.stage_changed_at) }, ws.stageDays)).length, deals: n(d.all), dealsSent: n(d.sent), owed: n(d.owed), signed: n(d.signed), paid: n(d.paid), lost: n(d.lost), ...Object.fromEntries(CLIENT_VIEWS.map(v => [v, clients[v].length])), changes: asks.length },
   };
 }
 

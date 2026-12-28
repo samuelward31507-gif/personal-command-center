@@ -2,6 +2,7 @@
 // Booked → Mockup in progress → Mockup sent → Approved → Paid → Live, plus Lost (with a reason).
 // Each lead gets a mockup due time: booked time + Sam's setting (48 hours by default).
 
+import type { StageDays } from "@/lib/workspace";
 export const MOCKUP_STAGES = [
   ["booked", "Booked"],
   ["in_progress", "Mockup in progress"],
@@ -73,4 +74,10 @@ export function cleanLink(v: unknown): string | null {
   const s = typeof v === "string" ? v.trim() : "";
   if (!s) return "";
   try { const u = new URL(s); return u.protocol === "https:" && u.hostname.includes(".") ? s.slice(0, 500) : null; } catch { return null; }
+}
+
+/** True once it has been in its stage longer than the limit. Live and lost deals are never late. */
+export function isSlow(m: { stage: string; stage_changed_at?: string | null }, limits: StageDays, now: number = Date.now()): boolean {
+  const limit = Object.hasOwn(limits, m.stage) ? limits[m.stage as keyof StageDays] : 0; if (!limit || !m.stage_changed_at) return false;
+  const at = Date.parse(m.stage_changed_at); return Number.isFinite(at) && now - at >= (limit + 1) * 86_400_000;
 }

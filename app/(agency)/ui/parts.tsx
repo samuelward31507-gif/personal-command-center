@@ -3,7 +3,8 @@
 import { I } from "./icon-set";
 import Link from "next/link";
 import { useEffect, useState, type ReactNode } from "react";
-import { domainOf, Logo } from "./logo";
+import { Logo } from "./logo";
+import { domainOf } from "./pictures";
 
 /** A website as a small blue chip that opens it. */
 export function DomainChip({ website }: { website?: string | null }) {

@@ -4,11 +4,12 @@ import { after } from "next/server";
 import { wakeGrok } from "@/lib/agent-ping";
 import { neon, type NeonQueryFunction } from "@neondatabase/serverless";
 import { getAllowedSession } from "@/lib/auth/server";
+import { cleanDays, isTimed } from "@/lib/workspace";
 import { cleanLink, isStage, moveProblem, mockupDueAt } from "@/lib/mockups";
 import { commissionsToVoid, toCents } from "@/lib/referrals";
 import { cancelFollowups } from "@/lib/quiet-followups-db";
 import { recordPayment } from "@/lib/referrals-run";
-import { loadWorkspace } from "@/lib/workspace-data";
+import { loadWorkspace, saveWorkspace } from "@/lib/workspace-data";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -52,7 +53,7 @@ export async function GET() {
           WHERE l.owner_id = ${o} ORDER BY l.board_rank NULLS FIRST, l.mockup_due_at NULLS LAST, l.created_at DESC LIMIT 1000`,
       sql`SELECT id, name, code FROM public.referral_partners WHERE owner_id = ${o} ORDER BY name LIMIT 500`,
     ]);
-    return reply({ ready: true, dueHours: ws.mockupDueHours, leads, partners });
+    return reply({ ready: true, dueHours: ws.mockupDueHours, stageDays: ws.stageDays, leads, partners });
   } catch (e) {
     if (notReady(e)) return reply({ ready: false, error: NOT_READY, dueHours: ws.mockupDueHours, leads: [], partners: [] });
     console.error("Mockups GET failed", e instanceof Error ? e.message.slice(0, 200) : e);
@@ -66,6 +67,7 @@ export async function GET() {
  *   order?: the ids of that column, top to bottom, after the drop · undo?: { at, signed } puts back what a move he just made had changed
  * POST { action: "order", id, order } — the same column, in a new order
  * POST { action: "update", id, mockup_link?, mockup_video?, mockup_cover?, notes?, mockup_due_at?, website_price?, existing_client? }
+ * POST { action: "limit", stage, days } — how long a deal can sit in that stage before the board flags it
  * POST { action: "claim", id, partner_id, source: "link" | "named", claimed_on? } — earliest claim wins
  * POST { action: "payment", id, amount, discount?, kind?, cleared_on? } — a later installment, as it clears
  * POST { action: "bounced", payment_id } — a recorded payment didn't clear: void its unpaid commissions (paid stay paid)
@@ -109,6 +111,11 @@ export async function POST(req: Request) {
       if (ids.length) await sql`UPDATE public.referral_commissions SET voided_at = now(), void_reason = 'Client payment did not clear.'
         WHERE owner_id = ${o} AND id = ANY(${ids}::uuid[]) AND status <> 'paid' AND voided_at IS NULL`;
       return reply({ voided: ids.length, keptPaid: ks.filter(k => k.status === "paid").length });
+    }
+
+    if (b?.action === "limit") {
+      const days = cleanDays(b.days); if (!isTimed(b.stage)) return reply({ error: "Which stage?" }, 400); if (!days) return reply({ error: "Pick a number of days, 1 to 90." }, 400);
+      const ws = await loadWorkspace(o); await saveWorkspace(o, { ...ws, stageDays: { ...ws.stageDays, [b.stage]: days } }); return reply({ ok: true });
     }
 
     const id = typeof b?.id === "string" && UUID.test(b.id) ? b.id : null;

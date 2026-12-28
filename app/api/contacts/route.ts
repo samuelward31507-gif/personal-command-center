@@ -6,6 +6,8 @@ export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 type ContactStatus = "Lead" | "Contact" | "Customer" | "Partner";
+/** What a contact already on file can be. Prospect comes from deals and imports, so putting one back has to work. */
+const onFile = (v: unknown) => v === "Prospect" || allowedStatuses.has(v as ContactStatus);
 const allowedStatuses = new Set<ContactStatus>(["Lead", "Contact", "Customer", "Partner"]);
 
 // Contact time zone for text drafts: one of the US zones, or blank to work it out from state / area code.
@@ -161,7 +163,7 @@ async function setFields(owner: string, id: string, set: Record<string, unknown>
   const v = (k: string) => (typeof set[k] === "string" ? (set[k] as string).trim().slice(0, max[k]) : null);
   if (v("email") && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v("email")!)) return jsonError("That doesn't look like an email address.", 400);
   if (v("phone") && v("phone")!.replace(/\D/g, "").length < 7) return jsonError("That doesn't look like a phone number.", 400);
-  if (set.status !== undefined && !allowedStatuses.has(set.status as ContactStatus)) return jsonError("Invalid contact status.", 400);
+  if (set.status !== undefined && !onFile(set.status)) return jsonError("Invalid contact status.", 400);
   const day = "nextFollowUp" in set, followUp = validFollowUp(set.nextFollowUp); if (day && followUp === false) return jsonError("Pick a real date.", 400);
   const person = v("person"), [first, ...rest] = (person ?? "").split(/\s+/), sql = db();
   // A row needs something to be called: the business or the person can be cleared, not both.
@@ -174,11 +176,26 @@ async function setFields(owner: string, id: string, set: Record<string, unknown>
   return rows.length ? Response.json({ ok: true }) : jsonError("It needs a business or a person's name.", 400);
 }
 
+/** One field on many companies at once, each with its own value, so undo is the same call with the old values. All of them save, or none do. */
+const MANY: Record<string, number> = { status: 20, nextFollowUp: 10, location: 300, niche: 120, source: 200 };
+async function setMany(owner: string, m: { col?: unknown; rows?: unknown }) {
+  const col = String(m.col), raw = Array.isArray(m.rows) ? m.rows as { id?: unknown; value?: unknown }[] : []; if (!Object.hasOwn(MANY, col)) return jsonError("That can't be changed for many at once.", 400);
+  if (!raw.length || raw.length > 2000 || raw.some(r => !validUuid(r?.id) || typeof r.value !== "string")) return jsonError("Pick up to 2,000 companies.", 400);
+  const ids = raw.map(r => String(r.id)), vals = raw.map(r => String(r.value).trim().slice(0, MANY[col])); if (new Set(ids).size !== ids.length) return jsonError("The same company is in there twice.", 400);
+  if (col === "status" && vals.some(v => !onFile(v))) return jsonError("Invalid contact status.", 400);
+  if (col === "nextFollowUp" && vals.some(v => v && validFollowUp(v) === false)) return jsonError("Pick a real date.", 400);
+  const r = await db()`UPDATE public.contacts c SET updated_at = now(), status = CASE WHEN ${col} = 'status' THEN lower(x.v) ELSE c.status END, follow_up_at = CASE WHEN ${col} = 'nextFollowUp' THEN nullif(x.v, '')::date ELSE c.follow_up_at END,
+      location = CASE WHEN ${col} = 'location' THEN x.v ELSE c.location END, niche = CASE WHEN ${col} = 'niche' THEN x.v ELSE c.niche END, source = CASE WHEN ${col} = 'source' THEN x.v ELSE c.source END
+    FROM unnest(${ids}::uuid[], ${vals}::text[]) AS x(id, v) WHERE c.id = x.id AND c.owner_id = ${owner} RETURNING c.id`;
+  return Response.json({ ok: true, saved: r.length });
+}
+
 export async function PATCH(request: Request) {
   try {
     const user = await currentUser();
     if (!user) return jsonError("Unauthorized", 401);
     const body = await request.json();
+    if (body.many && typeof body.many === "object") return await setMany(user.id, body.many as { col?: unknown; rows?: unknown });
     if (!validUuid(body.id)) return jsonError("A valid contact id is required.", 400);
     if (body.set && typeof body.set === "object") return await setFields(user.id, body.id, body.set as Record<string, unknown>);
     const name = typeof body.name === "string" ? body.name.trim() : "";

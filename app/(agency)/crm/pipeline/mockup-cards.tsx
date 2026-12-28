@@ -8,6 +8,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import Link from "next/link";
 import { cleanLink, stageLabel } from "@/lib/mockups";
+import { STAGE_DAYS, type StageDays } from "@/lib/workspace";
 import "./mockup-cards.css";
 
 export type Mockup = { id: string; name: string; company: string; stage: string; notes: string; mockup_link: string; mockup_video?: string; mockup_cover?: string; website_price: number | string | null; stage_changed_at?: string; contact_id?: string | null; source?: string; origin?: string | null; partner_name?: string | null; received?: number | string; card_on_file_at?: string | null; paid_at?: string | null; last_view_at?: string | null; view_opens?: number; mockup_due_at?: string | null; lost_reason?: string; signed_at?: string | null };
@@ -21,9 +22,9 @@ const days = (iso?: string) => iso ? Math.max(0, Math.floor((Date.now() - Date.p
 export function useMockups(keep: (m: { stage: string }) => boolean = isInterested) {
   const [mockups, setMockups] = useState<Mockup[]>(() => keptLeads().filter(keep));
   const [ready, setReady] = useState(mockups.length > 0);
-  const [error, setError] = useState("");
+  const [error, setError] = useState(""), [limits, setLimits] = useState<StageDays>(STAGE_DAYS);
   const load = useCallback(async () => {
-    try { const r = await fetch("/api/mockups", { cache: "no-store" }); const d = await r.json(); if (!r.ok) throw new Error(d.error); keepLeads(d.leads ?? []); setMockups((d.leads ?? []).filter(keep)); setError(d.ready === false ? d.error : ""); }
+    try { const r = await fetch("/api/mockups", { cache: "no-store" }); const d = await r.json(); if (!r.ok) throw new Error(d.error); keepLeads(d.leads ?? []); if (d.stageDays) setLimits(d.stageDays); setMockups((d.leads ?? []).filter(keep)); setError(d.ready === false ? d.error : ""); }
     catch { setError("Couldn't load your website mockups. Refresh to try again."); }
     finally { setReady(true); }
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -38,5 +39,5 @@ export function useMockups(keep: (m: { stage: string }) => boolean = isIntereste
       await load(); return true;
     } catch { setError("Couldn't save. Check your connection and try again."); return false; }
   };
-  return { mockups, setMockups, ready, error, setError, post, load };
+  return { mockups, setMockups, ready, limits, error, setError, post, load };
 }

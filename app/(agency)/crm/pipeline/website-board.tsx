@@ -5,12 +5,14 @@ import { openDeals } from "@/lib/open-deals";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { cleanLink, dueLabel, isOverdue, mockupOwed, moveProblem, type MockupStage } from "@/lib/mockups";
+import { cleanLink, dueLabel, isOverdue, isSlow, LOST_REASONS, mockupOwed, moveProblem, type MockupStage } from "@/lib/mockups";
+import { cleanDays, isTimed, type StageDays } from "@/lib/workspace";
 import { Cards, placed, useBoard } from "../board";
-import { isLocked, undoMove } from "./undo-move";
+import { canUndo, isLocked, locked, undoMove } from "./undo-move";
+import { toast } from "../toast";
 import { Film, I, PLACE_NAME, placeIcon, Stage, stageName, Th, useRows, isClient } from "../pro";
 import { Head } from "../head";
-import { Table, type Col } from "../table";
+import { Pop, Table, type Bulk, type Col, type Done } from "../table";
 import { DealPanel } from "./deal-panel";
 import { Paid } from "../paid";
 import { NewDeal } from "./new-deal";
@@ -24,12 +26,13 @@ const nameOf = (m: Pick<Mockup, "company" | "name">) => m.company || m.name;
 export const age = (iso?: string) => { const d = iso ? Math.max(0, Math.floor((Date.now() - Date.parse(iso)) / 86400000)) : 0; return d === 0 ? "Today" : d === 1 ? "1 day" : `${d} days`; };
 export const NEXT: Record<string, string> = { booked: "Collect photos and info", in_progress: "Finish the homepage", sent: "Ask what they think", approved: "Get the agreement signed", paid: "Launch it", live: "Keep it running" };
 
-type View = { title: string; none: string; keep: (m: Mockup) => boolean };
+type View = { title: string; none: string; keep: (m: Mockup, limits: StageDays) => boolean };
 const signedZero = (m: Mockup) => !!m.card_on_file_at && !m.paid_at && m.stage !== "lost";
 /** What the sidebar can narrow the list to. */
 const VIEWS: Record<string, View> = {
   sent: { title: "Mockup sent", none: "No mockup is out right now.", keep: m => m.stage === "sent" },
   hot: { title: "Opened hot", none: "Nobody has opened their mockup in the last day.", keep: m => ["sent", "approved"].includes(m.stage) && !m.card_on_file_at && !!m.last_view_at && Date.now() - Date.parse(m.last_view_at) < 86_400_000 },
+  slow: { title: "Sitting too long", none: "Nothing is sitting too long.", keep: (m, limits) => isSlow(m, limits) },
   signed: { title: "Signed $0 upfront", none: "Nobody has signed a $0 upfront deal yet.", keep: signedZero },
   paid: { title: "Paid", none: "Paid deals land here on their own.", keep: m => m.stage === "paid" || (m.stage === "live" && !signedZero(m)) },
   lost: { title: "Lost", none: "No lost deals.", keep: m => m.stage === "lost" },
@@ -58,6 +61,8 @@ const COLUMNS: Col<Mockup>[] = [
   { key: "from", label: "Came from", kind: "pick", w: 130, get: m => from(m) || null, off: true },
   { key: "got", label: "Received", kind: "number", w: 96, end: true, get: m => Number(m.received) || null, show: m => usd(Number(m.received)), off: true },
 ];
+// Paid asks how much, and Live has its checklist, so those two are moved one at a time.
+const BULK: Bulk<Mockup>["fields"] = [{ key: "stage", label: "Stage", type: "pick", options: COLS.filter(([k]) => k !== "paid").map(([k, l]) => [k, l]) }, { key: "lost", label: "Mark lost, because", type: "pick", options: LOST_REASONS.filter(r => r !== "Other").map(r => [r, r]) }];
 const TABS = [{ name: "Open", view: { rules: [{ col: "stage", op: "isnt", value: "lost" }] } }, { name: "Everything", view: {} }];
 
 export function WebsiteBoard({ onAutomations, view = "" }: { onAutomations: () => void; view?: string }) {
@@ -79,6 +84,7 @@ export function WebsiteBoard({ onAutomations, view = "" }: { onAutomations: () =
     if (!same) undoMove(m, stageName(stage), before.filter(x => x.stage === m.stage).map(x => x.id), mw.post);
     return true;
   };
+  const { limits } = mw, columns = useMemo(() => COLUMNS.map(c => c.key !== "since" ? c : { ...c, show: (m: Mockup) => <span className={isSlow(m, limits) ? "tb-pill is-hot" : ""}>{age(m.stage_changed_at)}</span> }), [limits]);
   const { spot, root, grab } = useBoard((id, col, order) => { const m = mw.mockups.find(x => x.id === id); if (m) void move(m, col, order); }), over = spot?.col;
   const list = useRef(mw.mockups), act = useRef(move), post = useRef(mw.post); useEffect(() => { list.current = mw.mockups; act.current = move; post.current = mw.post; });
   const save = useCallback(async (id: string, col: string, value: string): Promise<string | true> => {
@@ -88,25 +94,40 @@ export function WebsiteBoard({ onAutomations, view = "" }: { onAutomations: () =
     return (await post.current({ action: "update", id, ...(col === "price" ? { website_price: n } : col === "link" ? { mockup_link: value } : { notes: value }) })) || "";
   }, []);
 
-  const openSum = openDeals(mw.mockups.map(m => ({ stage: m.stage, price: m.website_price }))).total, late = mw.mockups.filter(m => due(m)?.late).length;
+  const send = async (b: Record<string, unknown>) => { const r = await fetch("/api/mockups", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(b) }).catch(() => null), j = await r?.json().catch(() => ({})) as { error?: string } | undefined; return r?.ok ? "" : j?.error || "That didn't save."; };
+  const setMany = async (rows: Mockup[], key: string, value: string): Promise<Done> => {
+    const stage = key === "lost" ? "lost" : value, clients = rows.filter(m => key === "lost" ? m.paid_at || m.card_on_file_at || m.stage === "paid" || m.stage === "live" : locked(m, stage)), go = rows.filter(m => !clients.includes(m) && m.stage !== stage), left = clients.length ? ` ${clients.length === 1 ? `${nameOf(clients[0])} is a client, so they stayed` : `${clients.length} are clients, so they stayed`} where they were.` : "";
+    if (!go.length) return { bad: left.trim() || `They're already in ${stageName(stage)}.` };
+    const moved: Mockup[] = []; let bad = ""; for (const m of go) { const e = await send({ action: "move", id: m.id, stage, ...(key === "lost" ? { lost_reason: value } : {}) }); if (e) bad = e; else moved.push(m); } await mw.load();
+    if (!moved.length) return { bad }; const back = moved.filter(canUndo);
+    return { say: `${moved.length} moved to ${stageName(stage)}.${left}${moved.length < go.length ? ` ${go.length - moved.length} didn't save.` : ""}`, undo: back.length === moved.length ? async () => { let stuck = 0; for (const m of back) if (await send({ action: "move", id: m.id, stage: m.stage, undo: { at: m.stage_changed_at, signed: !!m.signed_at } })) stuck++; await mw.load(); return stuck ? `${stuck} couldn't be put back. Drag ${stuck === 1 ? "it" : "them"} instead.` : true; } : undefined };
+  };
+  const openSum = openDeals(mw.mockups.map(m => ({ stage: m.stage, price: m.website_price }))).total, late = mw.mockups.filter(m => due(m)?.late).length, slow = mw.mockups.filter(m => isSlow(m, mw.limits)).length;
   const card = (m: Mockup, away: boolean) => { const d = due(m), p = price(m); return <article data-card={m.id} data-row className={"wb-card bd-card" + (away ? " is-away" : "")} onPointerDown={grab} onPointerEnter={() => { if (m.contact_id) router.prefetch(`/crm/client/${m.contact_id}`); }}>
     {m.mockup_cover && <Film cover={m.mockup_cover} video={m.mockup_video} id={m.contact_id} />}
     <div className="bd-top">{!m.mockup_cover && <Th name={nameOf(m)} biz={isClient(m.stage, m.card_on_file_at)} size={20} />}<button type="button" className="bd-open" onClick={() => { if (m.contact_id) router.push(`/crm/client/${m.contact_id}`); else setDeal({ id: m.id }); }}>{nameOf(m)}</button></div>
-    <footer>{p > 0 && <em>{usd(p)}</em>}{m.origin && <i title={`From ${PLACE_NAME[m.origin] ?? "a message"}`}><I n={placeIcon(m.origin)} /></i>}<span className={d?.late ? "is-late" : ""}>{d ? d.say : m.stage === "lost" ? m.lost_reason || "Lost" : nextOf(m)}</span><span className="bd-age">{age(m.stage_changed_at)}</span></footer></article>; };
+    <footer>{p > 0 && <em>{usd(p)}</em>}{m.origin && <i title={`From ${PLACE_NAME[m.origin] ?? "a message"}`}><I n={placeIcon(m.origin)} /></i>}<span className={d?.late ? "is-late" : ""}>{d ? d.say : m.stage === "lost" ? m.lost_reason || "Lost" : nextOf(m)}</span><span className={"bd-age" + (isSlow(m, mw.limits) ? " is-slow" : "")} title={isSlow(m, mw.limits) ? `Over the ${daysOf(mw.limits[m.stage as keyof StageDays])} limit for ${stageName(m.stage)}` : undefined}>{age(m.stage_changed_at)}</span></footer></article>; };
   return <div className="one">
-    <Head icon="deals" title={only ? only.title : "Deals"} sub={only ? mw.mockups.filter(only.keep).length || "" : [openSum > 0 && `${usd(openSum)} open`, late > 0 && `${late} ${late === 1 ? "mockup" : "mockups"} late`].filter(Boolean).join(", ")} seg={only ? undefined : { label: "View", value: mode, options: [["board", "Board"], ["table", "Table"]], onPick: v => show(v as "board" | "table") }}>
+    <Head icon="deals" title={only ? only.title : "Deals"} sub={only ? mw.mockups.filter(m => only.keep(m, mw.limits)).length || "" : [openSum > 0 && `${usd(openSum)} open`, late > 0 && `${late} ${late === 1 ? "mockup" : "mockups"} late`, slow > 0 && `${slow} sitting too long`].filter(Boolean).join(", ")} seg={only ? undefined : { label: "View", value: mode, options: [["board", "Board"], ["table", "Table"]], onPick: v => show(v as "board" | "table") }}>
       {!only && mode === "board" && lost > 0 && <button type="button" className="pbt hide-s" aria-pressed={showLost} onClick={() => setShowLost(v => !v)}>{showLost ? "Hide lost" : `Lost ${lost}`}</button>}
       <button type="button" className="pbt hide-s" onClick={onAutomations}>Automation deals</button><button type="button" className="pbt is-p" onClick={() => setAdding(true)}><I n="plus" />Add</button></Head>
     {mw.error && <p className="cs-err pin" role="alert">{mw.error}</p>}
     {!mw.ready ? <div className="tb-wait" aria-busy="true" /> : mode === "board" && !only ? <div className="pbody" ref={rows}><div className={"wb-cols bd-cols" + (spot ? " is-moving" : "")} ref={root} style={{ gridTemplateColumns: cols.map(c => c.items.length || over === c.k ? "minmax(178px, 1fr)" : "minmax(136px, .5fr)").join(" ") }}>{cols.map(c => <section key={c.k} className={"wb-col" + (over === c.k ? " is-over" : "") + (c.items.length ? "" : " is-none")} data-col={c.k} aria-label={c.label}>
-      <header><b>{c.label}</b><span>{c.items.length || ""}</span>{c.sum > 0 && <span className="r">{usd(c.sum)}</span>}</header>
+      <header><b>{c.label}</b><span>{c.items.length || ""}</span>{isTimed(c.k) && <Limit label={c.label} days={mw.limits[c.k]} save={async n => { const ok = await mw.post({ action: "limit", stage: c.k, days: n }); if (ok) { toast(`${c.label}: flagged after ${daysOf(n)}`); window.dispatchEvent(new Event("cinder:needs")); } return ok; }} />}{c.sum > 0 && <span className="r">{usd(c.sum)}</span>}</header>
       <Cards spot={spot} col={c.k} items={c.items} none={<p className="wb-none">{EMPTY[c.k] ?? "Nothing lost."}</p>}>{card}</Cards></section>)}</div></div>
-      : <Table<Mockup> key={view} of="deals" rows={only ? mw.mockups.filter(only.keep) : mw.mockups} cols={COLUMNS} name={nameCell} nameLabel="Client" nameOf={nameOf} search={wordsOf} href={hrefOf} many={["deal", "deals"]} presets={only ? [{ name: only.title, view: {} }] : TABS} onSave={save} none={<>{only?.none ?? "No websites yet."} {only && <Link href="/crm/pipeline">See every deal</Link>}</>} />}
+      : <Table<Mockup> key={view} of="deals" rows={only ? mw.mockups.filter(m => only.keep(m, mw.limits)) : mw.mockups} cols={columns} bulk={{ fields: BULK, set: setMany }} name={nameCell} nameLabel="Client" nameOf={nameOf} search={wordsOf} href={hrefOf} many={["deal", "deals"]} presets={only ? [{ name: only.title, view: {} }] : TABS} onSave={save} none={<>{only?.none ?? "No websites yet."} {only && <Link href="/crm/pipeline">See every deal</Link>}</>} />}
     {adding && <NewDeal onClose={() => setAdding(false)} onSave={async f => { const ok = await mw.post({ action: "add_lead", ...f }); if (ok) setAdding(false); return ok; }} />}
     {won && <Paid {...won} onDone={() => setWon(null)} />}
     {open && <DealPanel key={open.id + ((open as { stage?: string }).stage ?? "")} id={open.id} stage={(open as { stage?: MockupStage }).stage ?? null} onClose={close} onChanged={() => void mw.load()} />}
     {pay && <Payment m={pay} onClose={() => setPay(null)} save={async amount => { const ok = await mw.post({ action: "move", id: pay.id, stage: "paid", sale_amount: amount }); if (ok) { setWon({ name: nameOf(pay), amount, cover: pay.mockup_cover, video: pay.mockup_video }); setPay(null); } return ok; }} error={mw.error} />}
   </div>;
+}
+
+const daysOf = (n: number) => `${n} ${n === 1 ? "day" : "days"}`;
+/** How long a deal can sit in this column before it's flagged. */
+function Limit({ label, days, save }: { label: string; days: number; save: (n: number) => Promise<boolean> }) {
+  const [open, setOpen] = useState(false), [v, setV] = useState(String(days)), n = cleanDays(v), shut = useCallback(() => setOpen(false), [setOpen]);
+  return <span className="bd-lim"><Pop open={open} onOpen={() => { setV(String(days)); setOpen(true); }} onClose={shut} label={`${days}d limit`}><form className="bd-lf" aria-label={`Limit for ${label}`} onSubmit={async e => { e.preventDefault(); if (n && await save(n)) setOpen(false); }}><label htmlFor="bd-l">Flag after</label><input id="bd-l" autoFocus inputMode="numeric" value={v} onChange={e => setV(e.target.value)} onFocus={e => e.target.select()} />days<button type="submit" className="pbt is-p" disabled={!n}>Save</button></form></Pop></span>;
 }
 
 export function Payment({ m, onClose, save, error }: { m: Pick<Mockup, "company" | "name" | "website_price">; onClose: () => void; save: (amount: number) => Promise<boolean>; error: string }) {
