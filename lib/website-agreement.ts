@@ -7,8 +7,8 @@ export const AGREEMENT_VERSION = "website-2026-12-24";
 /** The $0 upfront version. Sam, Dec 26 2026: Cinder owns the site on the monthly, $1,000 buys it out anytime, and it's theirs after 12 paid months in a row. A payment up to 10 days late still counts. */
 export const ZERO_APPROVED = true;
 export const ZERO_VERSION = "website-zero-2026-12-26-grace";
-/** The version for plans with a 90-day minimum. Written Dec 27 2026. Sam hasn't read this clause yet, so links that need it stay off until he says it's good. */
-export const MINIMUM_APPROVED = false;
+/** The version for plans with a 90-day minimum. Sam, Dec 27 2026: "90-day wording is good, deploy". */
+export const MINIMUM_APPROVED = true;
 export const MINIMUM_VERSION = "website-2027-01-01-minimum";
 const minimum = (o: CloseOption) => (o.monthly > 0 && o.minimumDays) || 0;
 export const BUYOUT = 1000, OWN_AFTER = 12, GRACE_DAYS = 10;
