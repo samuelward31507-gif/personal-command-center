@@ -8,6 +8,7 @@ import { syncReplies } from "@/lib/gmail-sync";
 import { sortNewMail } from "@/lib/gmail-inbox";
 import { USEFUL } from "@/lib/inbox-sort";
 import { watchDeals } from "@/lib/deal-watch";
+import { isLive } from "@/lib/flows-db";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -87,6 +88,8 @@ export async function GET(request: Request) {
   result.clientHealth = health.length;
   if (health.length) lines.unshift(`CLIENT SYSTEMS NEED YOU: ${healthLines(health).join(" ")}`);
   for (const p of problems) lines.push(`Heads up: ${p}`);
+  // On weekdays the Morning Brief workflow sends this at 7:30 once it's on for real, so he never gets two. A client's broken system still can't wait.
+  if (!health.length && !problems.length && !["Sat", "Sun"].includes(new Intl.DateTimeFormat("en-US", { timeZone: tz, weekday: "short" }).format(started)) && await isLive(sql as never, o, "morning_brief")) { result.brief = "Morning Brief workflow"; await logRun(sql, "morning", "cron", "ok", result, started); return Response.json({ ok: true, ...result }); }
   const sentBrief = await sendAlert({ subject: `Today: ${counts.calls_due} callbacks, ${warm.length + (counts.texts_due || 0)} texts, ${mail.length} emails`, lines, link: { label: "Open Today", path: "/crm/needs-you" } });
   result.brief = sentBrief;
   if (!sentBrief) result.briefError = lastAlertError;

@@ -1,7 +1,7 @@
 import { neon } from "@neondatabase/serverless";
 import { bearerMatches } from "@/lib/bearer";
 import { saveMessage } from "@/lib/bots-db";
-import { chaseQuiet, wakeRuns } from "@/lib/flows-db";
+import { chaseQuiet, sweepDeals, wakeRuns } from "@/lib/flows-db";
 import { logRun } from "@/lib/pre-audit";
 import { runQuietFollowups } from "@/lib/quiet-followups-db";
 
@@ -15,10 +15,10 @@ export async function GET(request: Request) {
   const owner = process.env.CINDER_OWNER_ID?.trim(); if (!owner || !process.env.DATABASE_URL) return Response.json({ error: "Not configured" }, { status: 503 });
   const started = new Date(), sql = neon(process.env.DATABASE_URL);
   try {
-    await wakeRuns(sql as never, owner).catch(() => 0);
+    await sweepDeals(sql as never, owner); await wakeRuns(sql as never, owner).catch(() => 0);
     // The chase workflow goes first. In Shadow it only writes down what it would do; once it's on for real it writes the drafts and this job stands down.
     const chase = await chaseQuiet(sql as never, owner).catch(() => ({ on: false, looked: 0 }));
-    if (chase.on) { await logRun(sql, "mockup-followups", "cron", "ok", { by: "Quiet-After-Mockup Chase", looked: chase.looked }, started).catch(() => {}); return Response.json({ ok: true, by: "workflow", looked: chase.looked }); }
+    if (chase.on) { await logRun(sql, "mockup-followups", "cron", "ok", { by: "workflow", looked: chase.looked }, started).catch(() => {}); return Response.json({ ok: true, by: "workflow", looked: chase.looked }); }
     const r = await runQuietFollowups(sql, owner, saveMessage);
     await logRun(sql, "mockup-followups", "cron", "ok", r as unknown as Record<string, unknown>, started).catch(() => {});
     return Response.json({ ok: true, drafted: r.drafted.length, call: r.call.length, skipped: r.skipped.length });

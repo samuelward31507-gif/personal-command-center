@@ -3,7 +3,7 @@ import type { Definition, Step } from "@/lib/flows";
 import { INTENTS, type Intent } from "@/lib/flows";
 
 /** Cards sit at least 44 apart side by side and 60 apart up and down. `wide` is how much a row may hold before its endings move down a row, so the whole thing stays narrow enough to read beside the drawer. */
-export const CARD = { w: 240, h: 64 }, GAP = { x: 44, y: 60, lane: 10, pass: 28 }, WIDE = 820;
+export const CARD = { w: 264, h: 88 }, GAP = { x: 44, y: 60, lane: 10, pass: 28 }, WIDE = 880;
 export const TAG_H = 20;
 /** How wide a label's pill is. The canvas draws it at exactly this width, so nothing it holds is ever cut off. */
 export const tagWidth = (label: string) => Math.ceil(label.length * 5.9) + 18;

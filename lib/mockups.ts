@@ -77,7 +77,9 @@ export function cleanLink(v: unknown): string | null {
 }
 
 /** True once it has been in its stage longer than the limit. Live and lost deals are never late. */
-export function isSlow(m: { stage: string; stage_changed_at?: string | null }, limits: StageDays, now: number = Date.now()): boolean {
+export function isSlow(m: { stage: string; stage_changed_at?: string | null; stuck_at?: string | null }, limits: StageDays, now: number = Date.now()): boolean {
+  // Deal Rescue tagged it since it last moved.
+  if (m.stuck_at && m.stage_changed_at && ["sent", "approved"].includes(m.stage) && Date.parse(m.stuck_at) >= Date.parse(m.stage_changed_at)) return true;
   const limit = Object.hasOwn(limits, m.stage) ? limits[m.stage as keyof StageDays] : 0; if (!limit || !m.stage_changed_at) return false;
   const at = Date.parse(m.stage_changed_at); return Number.isFinite(at) && now - at >= (limit + 1) * 86_400_000;
 }

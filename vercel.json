@@ -8,7 +8,8 @@
       "crm-phase-4": false,
       "crm-phase-5": false,
       "crm-phase-6": false,
-      "crm-black": false
+      "crm-black": false,
+      "crm-canvas": false
     }
   },
   "$schema": "https://openapi.vercel.sh/vercel.json",
@@ -140,6 +141,14 @@
     {
       "path": "/api/cron/newsletter",
       "schedule": "40 15 * * *"
+    },
+    {
+      "path": "/api/cron/workflows",
+      "schedule": "30 13 * * 1-5"
+    },
+    {
+      "path": "/api/cron/workflows",
+      "schedule": "30 14 * * 1-5"
     }
   ]
 }

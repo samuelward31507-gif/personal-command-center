@@ -2,8 +2,8 @@
 import assert from "node:assert/strict"; import { readFileSync } from "node:fs"; import { register } from "node:module";
 register("./test-alias-hooks.mjs", import.meta.url);
 const F = await import("./lib/flows.ts"), B = await import("./lib/bots.ts"), G = await import("./lib/gate.ts"), R = await import("./app/(agency)/crm/rails.ts"), read = f => readFileSync(f, "utf8"); let n = 0; const ok = f => { f(); n++; };
-// five workflows, each one sound
-ok(() => assert.deepEqual(F.FLOWS.map(f => f.key).sort(), ["consult_ended", "mockup_heat", "quiet_chase", "reply_router", "vibe_check"])); for (const f of F.FLOWS) ok(() => assert.equal(F.flowProblem(f.def), "", f.key)); ok(() => assert.equal(F.FLOWS.filter(f => f.trigger === "reply")[0].key, "vibe_check", "the guardrail runs before anything answers"));
+// eleven workflows, each one sound
+ok(() => assert.deepEqual(F.FLOWS.map(f => f.key).sort(), ["closed_won", "consult_ended", "deal_rescue", "flagship_build", "mockup_heat", "morning_brief", "post_launch", "post_mockup", "quiet_chase", "reply_router", "vibe_check"])); for (const f of F.FLOWS) ok(() => assert.equal(F.flowProblem(f.def), "", f.key)); ok(() => assert.equal(F.FLOWS.filter(f => f.trigger === "reply")[0].key, "vibe_check", "the guardrail runs before anything answers"));
 const st = (o = {}) => ({ kind: "stop", label: "x", ...o }); for (const [d, re] of [[{ start: "a", steps: { a: st({ next: "b" }), b: st({ next: "a" }) } }, /circle/], [{ start: "a", steps: { a: st({ next: "z" }) } }, /no step/], [{ start: "a", steps: { a: st(), b: st() } }, /never reached/], [{ start: "a", steps: { a: { kind: "check", label: "x", yes: "b" }, b: st() } }, /yes and a no/], [{ start: "a", steps: { a: { kind: "email_everyone", label: "x" } } }, /can do/]]) ok(() => assert.match(F.flowProblem(d), re));
 const mig = read("db/migrations/0129_automation_engine.sql"); ok(() => assert.match(mig, /level text NOT NULL DEFAULT 'shadow'/)); ok(() => assert.match(mig, /UNIQUE \(automation_id, event_key\)/, "one run per event"));
 // what a reply means
@@ -35,5 +35,5 @@ ok(() => assert.equal(F.aiCost(0), 0)); ok(() => assert.equal(F.aiCost(10), 0.07
 ok(() => { const j = JSON.parse(read("vercel.json")); assert.equal(j.git.deploymentEnabled["crm-phase-2"], false); assert.ok(j.crons.some(c => c.path === "/api/cron/newsletter")); });
 // the page's words: short, true, and nothing about how it was built
 for (const f of F.FLOWS) ok(() => { assert.ok(f.line.split(/\s+/).length <= 8, f.line); assert.doesNotMatch(JSON.stringify([f.line, f.when, f.chip, f.onAuto]), /phase \d/i); });
-ok(() => assert.deepEqual(F.FLOWS.filter(f => /waits for you/.test(f.onAuto)).map(f => f.key), ["quiet_chase", "consult_ended"], "the two that always wait say so"));
+ok(() => assert.deepEqual(F.FLOWS.filter(f => /waits for you/.test(f.onAuto)).map(f => f.key), ["quiet_chase", "consult_ended", "flagship_build", "post_mockup", "closed_won", "post_launch"], "the ones that always wait say so"));
 console.log(`flows: ${n} checks`);

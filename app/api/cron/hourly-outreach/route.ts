@@ -5,7 +5,7 @@ import { logRun } from "@/lib/pre-audit";
 import { createRemoteJWKSet, jwtVerify } from "jose";
 import { runAutopilot } from "@/lib/autopilot-run";
 import { checkBounceSpikes } from "@/lib/loops/bounce-pause";
-import { wakeRuns } from "@/lib/flows-db";
+import { sweepDeals, wakeRuns } from "@/lib/flows-db";
 import { bearerMatches } from "@/lib/bearer";
 const keys = createRemoteJWKSet(new URL("https://token.actions.githubusercontent.com/.well-known/jwks"));
 async function authorized(request: Request) {
@@ -30,6 +30,7 @@ export async function GET(request: Request) {
   if (!bearerMatches(request.headers.get("authorization"), process.env.CRON_SECRET) && !await authorized(request)) return Response.json({ error: "Unauthorized" }, { status: 401 });
   const o = process.env.CINDER_OWNER_ID?.trim();
   if (!o || !sql) return Response.json({ error: "Not configured" }, { status: 503 });
+  await sweepDeals(sql as never, o); // deals that moved since the last look
   await wakeRuns(sql as never, o).catch(() => 0); // workflows whose wait is over
   const ws = await loadWorkspace(o);
   await prepareEmailDrafts(sql,o,ws).catch(() => console.error("Email draft preparation failed"));

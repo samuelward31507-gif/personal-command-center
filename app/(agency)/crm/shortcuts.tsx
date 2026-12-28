@@ -9,7 +9,7 @@ import "./shortcuts.css";
 
 export const GO: [key: string, label: string, href: string][] = [["h", "Home", "/crm/hq"], ["t", "Today", "/crm/needs-you"], ["m", "Messages", "/crm/messages"], ["d", "Deals", "/crm/pipeline"], ["c", "Companies", "/crm"], ["l", "Call list", "/crm/call"], ["a", "Automations", "/crm/automations"], ["s", "Clients", "/crm/client-success"], ["n", "Numbers", "/crm/numbers"], ["e", "Newsletter", "/crm/newsletter"], ["b", "Bots", "/crm/bots"]];
 const LIST: [title: string, rows: [keys: string[], what: string][]][] = [
-  ["Everywhere", [[["\u2318", "K"], "Search everything, or do something"], [["/"], "Search this screen"], [["N"], "Add something here"], [["J"], "Next one down"], [["K"], "Next one up"], [["Enter"], "Open it"], [["Esc"], "Close or let go"], [["\u2318", "\\"], "Fold the sidebar"]]],
+  ["Everywhere", [[["\u2318", "K"], "Search everything, or do something"], [["/"], "Search this screen"], [["N"], "Add something here"], [["J"], "Next one down"], [["K"], "Next one up"], [["Enter"], "Open it"], [["Esc"], "Close or let go"], [["["], "Hide or show the sidebar"]]],
   ["Tables", [[["\u2190", "\u2192"], "Move across"], [["Enter"], "Edit the cell, then save"], [["Tab"], "Save and go across"], [["Space"], "Pick the row"], [["Shift", "\u2193"], "Pick more rows"], [["\u2318", "A"], "Pick every row"]]],
   ["Boards", [[["\u2190", "\u2192"], "Next column"], [["Shift", "\u2192"], "Move the deal"]]],
   ["Messages", [[["R"], "Answer"]]],

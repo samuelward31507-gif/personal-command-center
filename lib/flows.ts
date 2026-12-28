@@ -1,5 +1,6 @@
 // The automation engine's rules: the workflows, what a reply means, and when a message has to wait for Sam. Pure: no I/O.
 import { autoLock } from "@/lib/bots";
+import { CORE } from "@/lib/core-flows";
 
 export const LEVELS = ["off", "shadow", "approval", "auto"] as const;
 export type Level = (typeof LEVELS)[number];
@@ -8,17 +9,18 @@ export const LEVEL_SAYS: Record<Level, string> = { off: "Doesn't run.", shadow: 
 export const isLevel = (v: unknown): v is Level => (LEVELS as readonly unknown[]).includes(v);
 
 export type BuiltIn = "mockup_heat" | "reply_router" | "quiet_chase" | "vibe_check" | "consult_ended";
-/** One of the built-in five, or "c_" and an id for one Sam made. */
+/** One of the built-in ones, or "c_" and an id for one Sam made. */
 export type FlowKey = string;
-export const TRIGGERS = ["reply", "mockup_opened", "mockup_quiet", "consult_ended", "signup", "went_live", "change_request", "payment_failed"] as const;
+export const TRIGGERS = ["reply", "mockup_opened", "mockup_quiet", "consult_ended", "signup", "went_live", "change_request", "payment_failed", "mockup_ask", "mockup_sent", "deal_stuck", "deal_paid", "weekday"] as const;
 export type Trigger = (typeof TRIGGERS)[number];
 export const isTrigger = (v: unknown): v is Trigger => (TRIGGERS as readonly unknown[]).includes(v);
 /** What sets a workflow off: the pill on the page, and the words in a sentence. */
-export const TRIGGER_SAYS: Record<Trigger, [chip: string, when: string]> = { reply: ["Inbound reply", "someone replies"], mockup_opened: ["Mockup opened", "someone opens their mockup"], mockup_quiet: ["Daily", "a mockup has gone quiet for 1, 3, 7 or 14 days"], consult_ended: ["Consultation showed", "you mark a consultation Showed"], signup: ["Website signup", "someone signs up on the website"], went_live: ["Site live", "a client's site goes live"], change_request: ["Change request", "a client asks for a change"], payment_failed: ["Payment failed", "a client's monthly payment fails"] };
+export const TRIGGER_SAYS: Record<Trigger, [chip: string, when: string]> = { reply: ["Inbound reply", "someone replies"], mockup_opened: ["Mockup opened", "someone opens their mockup"], mockup_quiet: ["Daily", "a mockup has gone quiet for 1, 3, 7 or 14 days"], consult_ended: ["Consultation showed", "you mark a consultation Showed"], signup: ["Website signup", "someone signs up on the website"], went_live: ["Site live", "a client's site goes live"], change_request: ["Change request", "a client asks for a change"], payment_failed: ["Payment failed", "a client's monthly payment fails"],
+  mockup_ask: ["Wants a mockup", "someone says yes to a mockup"], mockup_sent: ["Mockup sent", "you send someone their mockup"], deal_stuck: ["Deal idle", "a deal sits over 48 hours in Mockup sent, or 24 in Said yes"], deal_paid: ["Deal paid", "a deal moves to Paid"], weekday: ["Weekdays 7:30 AM", "it's 7:30 on a weekday morning"] };
 /** What a step does. `send` is the only one that can reach a client, and it goes through the send check every time. */
-export const KINDS = ["check", "classify", "vibe", "freeze", "alert", "bump", "snooze", "draft", "close_link", "send", "stop", "research", "score", "gate", "approval", "delay", "wait_reply", "split"] as const;
+export const KINDS = ["check", "classify", "vibe", "freeze", "alert", "bump", "snooze", "draft", "close_link", "send", "stop", "research", "score", "gate", "approval", "delay", "wait_reply", "split", "job", "ask", "until", "pin", "brief", "enroll"] as const;
 export type Kind = (typeof KINDS)[number];
-/** `prompt` replaces the opening instruction of an AI step; the locked rules are always added after it. `text` is a message written word for word. */
+/** `job` hands Grok something to do and waits for it. `ask` stops until Sam answers. `until` waits for something to be true. `prompt` replaces the opening instruction of an AI step; the locked rules are always added after it. `text` is a message written word for word. */
 export type Step = { kind: Kind; label: string; use?: string; next?: string; yes?: string; no?: string; cases?: Record<string, string>; prompt?: string; text?: string; days?: number; min?: number; share?: number };
 export type Definition = { start: string; steps: Record<string, Step> };
 /** `line`, `when`, `chip` and `onAuto` are only words for the page. What a workflow does is `def`. */
@@ -36,11 +38,12 @@ export const FLOWS: Flow[] = [
     def: { start: "looking", steps: { looking: { kind: "check", label: "Looking at it right now?", use: "looked_today", yes: "bump", no: "draft" }, bump: { kind: "bump", label: "Call beats a message. Move them up your call list" }, draft: { kind: "draft", label: "Write the follow-up", use: "quiet", next: "send" }, send: { kind: "send", label: "Put it in your queue", use: "follow_up" } } } },
   { key: "consult_ended", name: "Consultation Ended", line: "Drafts a recap with their signing link", trigger: "consult_ended", when: "You mark a consultation Showed", chip: "Consultation showed", onAuto: "Still waits for you", version: 1,
     def: { start: "deal", steps: { deal: { kind: "check", label: "Is there an open website deal?", use: "open_deal", yes: "link", no: "draft" }, link: { kind: "close_link", label: "Make their signing link", next: "draft" }, draft: { kind: "draft", label: "Write the recap", use: "recap", next: "send" }, send: { kind: "send", label: "Put it in your queue", use: "follow_up" } } } },
+  ...CORE,
 ];
 export const flowOf = (k: unknown) => FLOWS.find(f => f.key === k);
 
-export const TWO_WAY: readonly Kind[] = ["check", "vibe", "score", "gate", "wait_reply", "split"];
-export const USES: Partial<Record<Kind, readonly string[]>> = { check: ["warm", "looked_today", "unanswered", "open_deal"], alert: ["vibe", "heat", "partner", "note"], draft: ["reply", "quiet", "recap", "write", "text"], send: ["reply", "follow_up"], gate: ["sends", "holds"] };
+export const TWO_WAY: readonly Kind[] = ["check", "vibe", "score", "gate", "wait_reply", "split", "ask"];
+export const USES: Partial<Record<Kind, readonly string[]>> = { check: ["warm", "looked_today", "unanswered", "open_deal", "bounce_high"], alert: ["vibe", "heat", "partner", "note", "ready", "brief", "bounce"], draft: ["reply", "quiet", "recap", "write", "text", "taps"], send: ["reply", "follow_up", "day_0", "day_7"], until: ["checklist", "live"], pin: ["tag", "today"], enroll: ["post_launch"], gate: ["sends", "holds"] };
 export const exits = (s: Step) => [s.next, s.yes, s.no, ...Object.values(s.cases ?? {})].filter((x): x is string => !!x);
 /** Every path has to end, every step has to be reachable, and nothing is sent before it's written. Checked before a version is ever saved or run. */
 export function flowProblem(d: Definition): string {
@@ -50,8 +53,10 @@ export function flowProblem(d: Definition): string {
     const say = st.label || id;
     if (TWO_WAY.includes(st.kind) && (!st.yes || !st.no)) { bad = `${id} needs a yes and a no`; return; }
     if (st.kind === "classify" && !Object.keys(st.cases ?? {}).length) { bad = `${say} needs somewhere to go`; return; }
-    const uses = USES[st.kind]; if (uses && (st.use ? !uses.includes(st.use) : st.kind === "check" || st.kind === "gate" || st.kind === "draft")) { bad = `${say} isn't set up`; return; }
+    const uses = USES[st.kind]; if (uses && (st.use ? !uses.includes(st.use) : st.kind === "check" || ["gate", "draft", "until", "pin", "enroll"].includes(st.kind))) { bad = `${say} isn't set up`; return; }
     if ((st.kind === "delay" || st.kind === "wait_reply") && !(Number.isInteger(st.days) && st.days! >= 1 && st.days! <= 60)) { bad = `${say} needs 1 to 60 days`; return; }
+    if ((st.kind === "job" || st.kind === "until") && st.days != null && !(Number.isInteger(st.days) && st.days >= 1 && st.days <= 60)) { bad = `${say} needs 1 to 60 days`; return; }
+    if (st.kind === "job" && !st.text?.trim()) { bad = `Say what ${say} should do`; return; }
     if (st.kind === "score" && !(Number.isInteger(st.min) && st.min! >= 1 && st.min! <= 10)) { bad = `${say} needs a score from 1 to 10`; return; }
     if (st.kind === "split" && !(Number.isInteger(st.share) && st.share! >= 1 && st.share! <= 99)) { bad = `${say} needs a share from 1 to 99`; return; }
     if (st.kind === "draft" && st.use === "write" && !st.prompt?.trim()) { bad = `Tell ${say} what to write`; return; }
@@ -64,14 +69,20 @@ export function flowProblem(d: Definition): string {
 
 /** A step can only read what its trigger brings. An opened mockup has no reply to sort, and a reply has no visit to weigh. */
 export function flowFits(trigger: Trigger, d: Definition): string {
-  for (const st of Object.values(d.steps)) {
-    const say = st.label || st.kind, needs: Trigger[] = st.kind === "classify" || st.kind === "vibe" || (st.kind === "alert" && (st.use === "vibe" || st.use === "partner")) || (st.kind === "check" && st.use === "unanswered") || (st.kind === "draft" && st.use === "reply") ? ["reply"]
-      : (st.kind === "check" && st.use === "warm") || (st.kind === "alert" && st.use === "heat") ? ["mockup_opened"] : (st.kind === "check" && st.use === "looked_today") || (st.kind === "draft" && st.use === "quiet") ? ["mockup_quiet"] : st.kind === "draft" && st.use === "recap" ? ["consult_ended"] : [];
+  // Once somebody has written back, whatever set it off, there's a reply to read.
+  const after = new Set<string>(), mark = (id?: string) => { if (!id || after.has(id) || !d.steps[id]) return; after.add(id); exits(d.steps[id]).forEach(mark); }; for (const st of Object.values(d.steps)) if (st.kind === "wait_reply") mark(st.yes);
+  for (const [id, st] of Object.entries(d.steps)) {
+    const say = st.label || st.kind, needs: Trigger[] = after.has(id) && READS_REPLY(st) ? [] : READS_REPLY(st) ? ["reply"]
+      : (st.kind === "check" && st.use === "warm") || (st.kind === "alert" && st.use === "heat") ? ["mockup_opened"] : (st.kind === "check" && st.use === "looked_today") || (st.kind === "draft" && st.use === "quiet") ? ["mockup_quiet"] : st.kind === "draft" && st.use === "recap" ? ["consult_ended"]
+      : st.kind === "brief" || (st.kind === "check" && st.use === "bounce_high") || (st.kind === "alert" && (st.use === "brief" || st.use === "bounce")) ? ["weekday"] : st.kind === "draft" && st.use === "taps" ? ["went_live"] : st.kind === "enroll" || st.kind === "until" ? ["deal_paid"] : st.kind === "pin" ? ["deal_stuck", "mockup_sent"] : [];
     if (needs.length && !needs.includes(trigger)) return `${say} only works when ${TRIGGER_SAYS[needs[0]][1]}`;
+    if (trigger === "weekday" && !["brief", "check", "alert", "stop"].includes(st.kind)) return `${say} needs a person, and this one runs on the clock`;
+    if (trigger === "weekday" && st.kind === "alert" && st.use !== "note" && !needs.length) return `${say} needs a person, and this one runs on the clock`;
     if (st.kind === "alert" && st.use === "note" && !st.text?.trim()) return `${say} has nothing to tell you`;
   }
   return "";
 }
+const READS_REPLY = (st: Step) => st.kind === "classify" || st.kind === "vibe" || (st.kind === "alert" && ["vibe", "partner", "ready"].includes(st.use ?? "")) || (st.kind === "check" && st.use === "unanswered") || (st.kind === "draft" && st.use === "reply");
 
 export const INTENTS = ["interested", "question", "price", "later", "no", "partner", "auto_reply"] as const;
 export type Intent = (typeof INTENTS)[number];

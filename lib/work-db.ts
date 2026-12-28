@@ -47,6 +47,8 @@ export async function dueWork(sql: Sql, owner: string): Promise<Omit<WorkItem, "
       AND NOT EXISTS (SELECT 1 FROM public.bot_events e WHERE e.owner_id = c.owner_id AND e.contact_id = c.id)`,
   ]) as Row[][];
 
+  // A workflow that's on for real already does these, so Grok isn't asked to do them a second time.
+  const has = new Set((await sql`SELECT key FROM public.automations WHERE owner_id = ${owner} AND level IN ('approval', 'auto') AND key IN ('flagship_build', 'post_mockup', 'closed_won', 'post_launch')`.catch(() => []) as Row[]).map(r => String(r.key)));
   const out: Omit<WorkItem, "job">[] = [], now = Date.now(), day = 86_400_000;
   const t = (v: unknown) => (v ? new Date(String(v)).getTime() : 0), iso = (v: unknown) => (v ? new Date(String(v)).toISOString() : null);
   const add = (kind: Kind, contactId: unknown, business: unknown, detail: string, since: unknown = null, channel = "") => out.push({ kind, contactId: contactId ? String(contactId) : null, business: String(business ?? ""), channel, detail, since: iso(since) });
@@ -61,16 +63,16 @@ export async function dueWork(sql: Sql, owner: string): Promise<Omit<WorkItem, "
   const due = new Map((await launchedClients(sql, owner)).flatMap(c => { const s = c.post_launch_steps.find(x => x.due_now); return s ? [[c.leadId, s.step] as const] : []; }));
   for (const l of leads ?? []) {
     const who = l.company || l.name, quiet = Math.max(t(l.sent_at), t(l.stage_changed_at)), stage = String(l.stage);
-    if (!l.brief && (stage === "booked" || stage === "in_progress")) add("mockup_materials", l.contact_id, who, l.mockup_due_at ? `Mockup due ${new Date(String(l.mockup_due_at)).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "America/Denver" })}.` : "They want a mockup.", l.created_at);
+    if (!l.brief && !has.has("flagship_build") && (stage === "booked" || stage === "in_progress")) add("mockup_materials", l.contact_id, who, l.mockup_due_at ? `Mockup due ${new Date(String(l.mockup_due_at)).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "America/Denver" })}.` : "They want a mockup.", l.created_at);
     if (l.drafted || t(l.reply_at) > t(l.sent_at)) continue;
-    if (stage === "sent" && l.viewed_at && t(l.viewed_at) > t(l.sent_at)) add("opened_mockup", l.contact_id, who, Number(l.opens) > 1 ? `They opened their mockup ${l.opens} times.` : "They opened their mockup.", l.viewed_at);
+    if (stage === "sent" && !has.has("post_mockup") && l.viewed_at && t(l.viewed_at) > t(l.sent_at)) add("opened_mockup", l.contact_id, who, Number(l.opens) > 1 ? `They opened their mockup ${l.opens} times.` : "They opened their mockup.", l.viewed_at);
     // A mockup nobody answered is followed up by the CRM itself on days 1, 3, 7 and 14 (lib/quiet-followups.ts), so Grok doesn't write a second one.
     else if (stage === "approved" && !l.card_on_file_at && now - quiet > 3 * day && Number(l.nudges) <= 2) add("nudge_lead", l.contact_id, who, "They said yes but haven't paid.", new Date(quiet));
-    else if (stage === "paid" && l.paid_at && t(l.sent_at) < t(l.paid_at)) add("welcome_client", l.contact_id, who, "They paid.", l.paid_at);
+    else if (stage === "paid" && l.paid_at && t(l.sent_at) < t(l.paid_at) && !has.has("closed_won")) add("welcome_client", l.contact_id, who, "They paid.", l.paid_at);
     else if (stage === "paid" && now - quiet > 7 * day) add("client_update", l.contact_id, who, "A week since they last heard from you.", new Date(quiet));
     else if (stage === "live" && due.has(String(l.id))) add("post_launch", l.contact_id, who, `${due.get(String(l.id))} is due.`, l.live_at);
     else if (stage === "live" && now - t(l.sent_at) < 3 * day) continue; // they just heard from us
-    else if (stage === "live" && l.live_at && Number(l.reviews) === 0 && now - t(l.live_at) > 7 * day) add("review_request", l.contact_id, who, "Live for a week.", l.live_at);
+    else if (stage === "live" && l.live_at && Number(l.reviews) === 0 && !has.has("post_launch") && now - t(l.live_at) > 7 * day) add("review_request", l.contact_id, who, "Live for a week.", l.live_at);
     else if (stage === "live" && l.live_at && Number(l.reviews) === 1 && now - t(l.live_at) > 21 * day && now - t(l.sent_at) > 7 * day) add("referral_ask", l.contact_id, who, "Live for three weeks.", l.live_at);
   }
   for (const m of meetings ?? []) add("prep_meeting", m.contact_id, m.company, `${m.title}, ${new Date(String(m.starts_at)).toLocaleString("en-US", { weekday: "short", hour: "numeric", minute: "2-digit", timeZone: "America/Denver" })} Mountain`, m.starts_at);

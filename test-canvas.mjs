@@ -1,0 +1,18 @@
+// The draggable canvas: every card has a place, nothing starts out overlapping, and curves meet the cards they join.
+import assert from "node:assert/strict"; import { register } from "node:module"; register("./test-alias-hooks.mjs", import.meta.url);
+const A = await import("./lib/flow-canvas.ts"), K = await import("./lib/core-flows.ts"), F = await import("./lib/flows.ts"), L = await import("./lib/flow-layout.ts"), C = await import("./lib/flow-compile.ts"); let n = 0; const ok = f => { f(); n++; }, { w, h } = L.CARD;
+const apart = (p, name) => { const e = Object.entries(p); for (let i = 0; i < e.length; i++) for (let j = i + 1; j < e.length; j++) assert.ok(Math.abs(e[i][1][0] - e[j][1][0]) >= w || Math.abs(e[i][1][1] - e[j][1][1]) >= h, `${name}: ${e[i][0]} is on top of ${e[j][0]}`); };
+const wires = (def, p) => [[L.TOP, def.start, ""], ...Object.keys(def.steps).flatMap(k => L.edgesOf(k, def.steps[k]).map(e => [k, e.to, e.label]))].map(([a, b, l]) => ({ a, b, l, c: A.curve(p[a], p[b], l) }));
+/** Points along a curve, to see what it runs behind. */
+const along = d => { const v = d.match(/-?[\d.]+/g).map(Number), out = []; for (let i = 1; i < 40; i++) { const t = i / 40, u = 1 - t; out.push([0, 1].map(k => u * u * u * v[k] + 3 * u * u * t * v[2 + k] + 3 * u * t * t * v[4 + k] + t * t * t * v[6 + k])); } return out; };
+for (const f of F.FLOWS) { const p = A.placesOf(f.def, K.spotsOf(f.key), null); ok(() => assert.equal(Object.keys(p).length, Object.keys(f.def.steps).length + 1)); ok(() => apart(p, f.key)); }
+for (const f of K.CORE) { const p = A.placesOf(f.def, f.spots, null);
+  ok(() => { for (const x of wires(f.def, p)) for (const [id, q] of Object.entries(p)) { if (id === x.a || id === x.b) continue; const bad = along(x.c.d).find(([X, Y]) => X > q[0] + 2 && X < q[0] + w - 2 && Y > q[1] + 2 && Y < q[1] + h - 2); assert.ok(!bad, `${f.key}: ${x.a} to ${x.b} runs behind ${id}`); } });
+  ok(() => { for (const x of wires(f.def, p)) if (x.l) for (const [id, q] of Object.entries(p)) { const tw = L.tagWidth(x.l) / 2, t = x.c.tag; assert.ok(t[0] + tw <= q[0] || t[0] - tw >= q[0] + w || t[1] + 10 <= q[1] || t[1] - 10 >= q[1] + h, `${f.key}: "${x.l}" sits on ${id}`); } }); }
+ok(() => { const f = K.CORE[0], p = A.placesOf(f.def, f.spots, { scout: [900, 900] }); assert.deepEqual(p.scout, [900, 900]); assert.deepEqual(p.intake, [A.COL, 0], "only the one he moved moves"); });
+ok(() => { for (const f of K.CORE) for (const part of C.PARTS) { const r = C.insert(f.def, "", "", part.step), p = A.placesOf(r.def, f.spots, null); assert.ok(p[r.id]); apart(p, `${f.key} with ${part.id}`); } });
+ok(() => { const c = (b) => A.curve([0, 0], b); assert.deepEqual([c([400, 0]).from, c([400, 0]).to], ["r", "l"]); assert.deepEqual([c([-400, 10]).from, c([-400, 10]).to], ["l", "r"]); assert.deepEqual([c([0, 300]).from, c([0, 300]).to], ["b", "t"]); assert.deepEqual([c([0, -300]).from, c([0, -300]).to], ["t", "b"]); assert.match(c([400, 0]).d, /^M264 44C/); });
+ok(() => { const f = K.CORE[0], p = A.placesOf(f.def, f.spots, null), v = A.fitTo(p, 918, 800), b = A.bounds(p); assert.ok(v.z >= .72 && v.z <= 1); assert.ok(b.x * v.z + v.x >= 0 && (b.x + b.w) * v.z + v.x <= 918, "all of it shows at a laptop's size"); });
+ok(() => { const v = { x: 10, y: 20, z: 1 }, z = A.zoomAt(v, 1.5, 200, 100), at = q => [(200 - q.x) / q.z, (100 - q.y) / q.z]; assert.deepEqual(at(z).map(Math.round), at(v).map(Math.round), "what's under the pointer stays there"); assert.equal(A.zoomAt(v, 9, 0, 0).z, A.ZOOM.max); });
+ok(() => assert.equal(A.snap(17), 12) ?? assert.equal(A.snap(19), 24));
+console.log(`canvas: ${n} checks passed`);

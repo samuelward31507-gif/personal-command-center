@@ -1,11 +1,12 @@
 "use client";
 
 // One workflow on the canvas. Click a card to set it up, a run to see what each step read, wrote and cost, or a version to go back to it.
-import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { canBlueprint } from "@/lib/blueprints";
 import { append, assumptions, changed, defProblem, gateSay, FAMILY_NAME, familyOf, ifs, insert, PARTS, prune, readback, remove, type Family } from "@/lib/flow-compile";
+import type { Places } from "@/lib/flow-canvas";
 import { TOP } from "@/lib/flow-layout";
 import { INTENT_NAME, LEVEL_NAME, PROMPTS, promptKey, RULES, TRIGGER_SAYS, TWO_WAY, type Definition, type Intent, type Level, type Step, type Trigger } from "@/lib/flows";
 import type { Change, FlowRow, Preview, RunFull, RunRow, StepRow, VersionRow } from "@/lib/flows-db";
@@ -20,11 +21,11 @@ import "./studio.css";
 type Side = { k: "node"; id: string } | { k: "add"; from: string; port: string } | { k: "runs" | "versions" | "test" | "words" } | null;
 const ago = (iso: string) => { const m = Math.max(1, Math.round((Date.now() - Date.parse(iso)) / 60000)); return m < 60 ? `${m}m` : m < 2160 ? `${Math.round(m / 60)}h` : `${Math.round(m / 1440)}d`; };
 export const runTone = (r: Pick<RunRow, "status" | "level">): Tone => (r.status === "failed" || r.status === "blocked" ? "hot" : r.level === "shadow" ? "plain" : "open");
-export const runWord = (r: Pick<RunRow, "status" | "level" | "replay">) => (r.status === "failed" ? "Failed" : r.status === "blocked" ? "Blocked" : r.status === "waiting" ? "Waiting" : r.replay ? "Replay" : LEVEL_NAME[r.level]);
+export const runWord = (r: Pick<RunRow, "status" | "level" | "replay"> & { asks?: boolean }) => r.asks ? "Needs you" : (r.status === "failed" ? "Failed" : r.status === "blocked" ? "Blocked" : r.status === "waiting" ? "Waiting" : r.replay ? "Replay" : LEVEL_NAME[r.level]);
 const Top = ({ icon, title, sub, onClose }: { icon: string; title: string; sub?: string; onClose: () => void }) => <div className="phd"><I n={icon} on={icon !== "plus" && icon !== "list" ? true : undefined} /><b>{title}</b>{sub && <span>{sub}</span>}<button type="button" className="pib r" aria-label="Close" onClick={onClose}><I n="x" /></button></div>;
 
 /** A saved workflow. */
-export function Studio({ row, runs, runId, onLevel, reload }: { row: FlowRow; runs: RunRow[]; runId: string | null; onLevel: (l: Level) => void; reload: () => Promise<void> }) {
+export function Studio({ row, runs, runId, onLevel, reload, alone }: { row: FlowRow; runs: RunRow[]; runId: string | null; onLevel: (l: Level) => void; reload: () => Promise<void>; alone: boolean }) {
   const router = useRouter(), here = `/crm/automations?flow=${row.key}`, [def, setDef] = useState<Definition>(row.def), [side, setSide] = useState<Side>(null), [busy, setBusy] = useState(false), [old, setOld] = useState<VersionRow | null>(null), [run, setRun] = useState<RunFull | null>(null), [runErr, setRunErr] = useState(""), [at, setAt] = useState(0);
   useEffect(() => { setDef(row.def); setOld(null); }, [row.key, row.version]); // eslint-disable-line react-hooks/set-state-in-effect, react-hooks/exhaustive-deps -- a new version replaces what's on screen
   // eslint-disable-next-line react-hooks/set-state-in-effect -- loads from the server
@@ -41,18 +42,22 @@ export function Studio({ row, runs, runId, onLevel, reload }: { row: FlowRow; ru
     : side?.k === "words" ? <Words flow={row.key} trigger={row.trigger} def={def} onClose={close} onMade={setDef} />
     : side?.k === "runs" ? <Runs runs={mine} onOpen={id => router.push(`${here}&run=${id}`)} onClose={close} /> : side?.k === "versions" ? <Versions row={row} at={old?.version ?? row.version} onShow={v => setOld(v.version === row.version ? null : v)} onBack={v => void save({ action: "rollback", to: v })} busy={busy} dirty={dirty} onClose={close} />
     : side?.k === "test" ? <><Top icon="list" title="Test on last 50" onClose={close} /><div className="pbody fl-p"><Test flow={row.key} trigger={row.trigger} /></div></> : null;
-  return <Split label="Details" onClose={close} panel={panel}>
-    <div className="phd stu-t"><Link className="pib" href="/crm/automations" aria-label="Back to Automations"><I n="back" /></Link><h1>{row.name}</h1><span>v{row.version}</span>
+  const waits = useRef<ReturnType<typeof setTimeout> | null>(null), keep = useCallback((spots: Places | null) => { if (waits.current) clearTimeout(waits.current); waits.current = setTimeout(() => { void post<{ ok: boolean }>({ action: "layout", key: row.key, spots: spots ?? {} }).then(r => { if ("error" in r) toast("Couldn't save where you put it. Try again.", { bad: true }); }); }, 350); }, [row.key]);
+  return <div className={"fw-m" + (alone ? " is-alone" : "")}>
+    <div className="phd stu-t"><Link className="pib fw-back" href="/crm/automations?view=all" aria-label="Back to Automations"><I n="back" /></Link><h1>{row.name}</h1><span>v{row.version}</span>
       <div className="stu-m"><Mode name={row.name} level={row.level} onPick={onLevel} /></div>
       <div className="stu-a">{([["runs", "Runs"], ["versions", "Versions"], ["test", "Test 50"]] as const).map(([k, l]) => <button key={k} type="button" className="pbt" aria-pressed={open === k} onClick={() => tab(k)}>{l}</button>)}</div></div>
-    <Canvas trigger={row.trigger} def={shown} pick={runId ? run?.steps[at]?.id ?? null : side?.k === "node" ? side.id : null} ran={run && runId ? { ids: run.steps.map(s => s.id), at: run.steps[at]?.id ?? null } : null}
-      onPick={id => { if (runId) { const i = run?.steps.findIndex(s => s.id === id) ?? -1; if (i >= 0) setAt(i); } else if (!old) setSide({ k: "node", id }); }} onAdd={edit ? (from, port) => setSide({ k: "add", from, port }) : undefined} dock={!!panel}>
-      {edit && side?.k !== "words" && <button type="button" className="stu-w0" onClick={() => setSide({ k: "words" })}><I n="ai" />Describe a change</button>}</Canvas>
+    <Split label="Details" onClose={close} panel={panel}>
+    <Canvas key={row.key} id={row.key} trigger={row.trigger} def={shown} saved={row.spots} dots={row.dots} pick={runId ? run?.steps[at]?.id ?? null : side?.k === "node" ? side.id : null} ran={run && runId ? { ids: run.steps.map(s => s.id), at: run.steps[at]?.id ?? null } : null}
+      onPick={id => { if (runId) { const i = run?.steps.findIndex(s => s.id === id) ?? -1; if (i >= 0) setAt(i); } else if (!old) setSide({ k: "node", id }); }} onAdd={edit ? (from, port) => setSide({ k: "add", from, port }) : undefined} onMove={edit ? keep : undefined}>
+      {edit && side?.k !== "words" && <div className="stu-w1"><button type="button" className="stu-w0" onClick={() => setSide({ k: "add", from: ending(def), port: BELOW })}><I n="plus" />Add step</button><button type="button" className="stu-w0" onClick={() => setSide({ k: "words" })}><I n="ai" />Describe a change</button></div>}</Canvas>
     {run && runId && <Scrub run={run} at={at} setAt={setAt} />}
     {old && <div className="stu-b"><p>Version {old.version}<span>{when(old.at)}</span></p><button type="button" className="pbt" onClick={() => setOld(null)}>Back to newest</button><button type="button" className="pbt is-p" disabled={busy || dirty} onClick={() => void save({ action: "rollback", to: old.version })}>Roll back to this</button></div>}
     {dirty && edit && <div className="stu-b" role="status"><p className={bad ? "is-bad" : ""}>{bad || changed(row.def, def) || "Changed"}{!bad && (row.level === "approval" || row.level === "auto") && <span>Saving puts it back in Shadow</span>}</p>{/never reached$/.test(bad) && <button type="button" className="pbt" onClick={() => setDef(d => prune(d))}>Remove it</button>}<button type="button" className="pbt" onClick={() => { setDef(row.def); setSide(null); }}>Discard</button><button type="button" className="pbt is-p" disabled={!!bad || busy} onClick={() => void save({ action: "save", def })}>Save version</button></div>}
-  </Split>;
+  </Split></div>;
 }
+/** Where "Add step" puts one when he hasn't pointed at a line: after the last thing the main path does. */
+const ending = (d: Definition) => { let at = d.start, i = 0; while (i++ < 60) { const s = d.steps[at], to = s.next ?? (s.kind === "vibe" || s.kind === "wait_reply" ? s.no : s.yes) ?? Object.values(s.cases ?? {})[0]; if (!to || !d.steps[to]) return at; at = to; } return at; };
 
 /** A workflow made from a sentence, before it's saved. */
 export function Draft({ made, ask, onClose, onSaved }: { made: Preview; ask: string; onClose: () => void; onSaved: (key: string) => void }) {
@@ -63,7 +68,7 @@ export function Draft({ made, ask, onClose, onSaved }: { made: Preview; ask: str
     {s ? <><h3 className="sh">{s.label}</h3><p className="stu-q">{s.prompt || s.text || (s.yes ? `Yes when ${ifs(s)[0]}.` : FAMILY_NAME[familyOf(s)])}</p>{s.prompt && s.text && <p className="fl-n">Fallback: {s.text}</p>}<button type="button" className="pbt" onClick={() => setPick(null)}>Back to summary</button></> : <><h3 className="sh">What it does</h3><ol className="stu-r">{made.readback.map((x, i) => <li key={i}>{x}</li>)}</ol><Gate g={made.gate} /><h3 className="sh">Assumes</h3><ul className="stu-r">{made.assumes.map((x, i) => <li key={i}>{x}</li>)}</ul></>}
     <footer><button type="button" className="pbt" onClick={onClose}>Discard</button><button className="pbt is-p" disabled={busy || !name.trim()}>{busy ? "Saving" : "Save in Shadow"}</button></footer></form></>}>
     <div className="phd stu-t"><button type="button" className="pib" aria-label="Back to Automations" onClick={onClose}><I n="back" /></button><h1>{name || "New automation"}</h1><span>Draft</span></div>
-    <Canvas trigger={made.trigger} def={made.def} pick={pick} onPick={setPick} dock /></Split>;
+    <Canvas id="" trigger={made.trigger} def={made.def} pick={pick} onPick={setPick} /></Split>;
 }
 
 // ---- the drawer
@@ -80,7 +85,7 @@ function About({ row, def, onClose, onArchive }: { row: FlowRow; def: Definition
   return <><Top icon={TRIGGER_ICON[row.trigger]} title={chipOf(row.trigger)} sub="Trigger" onClose={onClose} /><div className="pbody fl-p"><dl className="ps is-2"><div><dt>Starts when</dt><dd>{TRIGGER_SAYS[row.trigger][1]}</dd></div><div><dt>30d runs</dt><dd>{row.runs.toLocaleString("en-US")}</dd></div></dl>
     <h3 className="sh">What it does</h3><ol className="stu-r">{readback(row.trigger, def).map((x, i) => <li key={i}>{x}</li>)}</ol><h3 className="sh">Always</h3><ul className="stu-r">{assumptions(row.trigger, def).slice(row.level === "shadow" ? 0 : 1).map((x, i) => <li key={i}>{x}</li>)}</ul><div className="bp-m">{canBlueprint(row.trigger) && <button type="button" className="pbt" disabled={busy} onClick={() => void share()}><I n="copy" />Save as client blueprint</button>}{row.mine && <button type="button" className="pbt" onClick={onArchive}>Put this automation away</button>}</div></div></>;
 }
-const CHECKS: [string, string][] = [["unanswered", "Nobody has answered them yet"], ["open_deal", "They have an open website deal"], ["warm", "They've really looked at the mockup"], ["looked_today", "They opened it in the last 24 hours"]], ONLY: Record<string, Trigger> = { unanswered: "reply", warm: "mockup_opened", looked_today: "mockup_quiet" };
+const CHECKS: [string, string][] = [["bounce_high", "An inbox is at 5% bounces or more"], ["unanswered", "Nobody has answered them yet"], ["open_deal", "They have an open website deal"], ["warm", "They've really looked at the mockup"], ["looked_today", "They opened it in the last 24 hours"]], ONLY: Record<string, Trigger> = { bounce_high: "weekday", unanswered: "reply", warm: "mockup_opened", looked_today: "mockup_quiet" };
 const Go = ({ label, value, onChange, end, to }: { label: string; value?: string; onChange: (v: string) => void; end?: boolean; to: [string, Step][] }) => <label className="stu-i is-row"><span>{label}</span><select value={value ?? ""} onChange={e => onChange(e.target.value)}>{end && <option value="">End here</option>}{to.map(([x, o]) => <option key={x} value={x}>{o.label}</option>)}</select></label>;
 function Node({ id, def, trigger, set, onClose }: { id: string; def: Definition; trigger: Trigger; set: (f: (d: Definition) => Definition) => void; onClose: () => void }) {
   const s = def.steps[id], put = (x: Partial<Step>) => set(d => ({ ...d, steps: { ...d.steps, [id]: { ...d.steps[id], ...x } } })), k = promptKey(s), fam = familyOf(s), num = (v: string, lo: number, hi: number) => Math.max(lo, Math.min(hi, Math.round(Number(v) || lo)));
@@ -90,18 +95,21 @@ function Node({ id, def, trigger, set, onClose }: { id: string; def: Definition;
     {k && <><label className="stu-i"><span>Prompt</span><textarea rows={6} maxLength={1500} value={s.prompt ?? PROMPTS[k]} onChange={e => put({ prompt: e.target.value })} /></label>{s.prompt !== undefined && s.prompt !== PROMPTS[k] && k !== "write" && <button type="button" className="fl-m" onClick={() => set(d => { const n = structuredClone(d); delete n.steps[id].prompt; return n; })}>Use the original</button>}<details className="stu-d"><summary>Rules it always follows</summary><p>{RULES(k, BOOK)}</p></details></>}
     {s.kind === "draft" && (s.use === "write" || s.use === "text") && <label className="stu-i"><span>{s.use === "write" ? "If AI can't write it" : "Message"}</span><textarea rows={4} maxLength={1500} value={s.text ?? ""} onChange={e => put({ text: e.target.value })} /><small>{"{first} and {business} fill in"}</small></label>}
     {s.kind === "alert" && s.use === "note" && <label className="stu-i"><span>Subject</span><input value={s.text ?? ""} maxLength={160} onChange={e => put({ text: e.target.value })} /><small>{"{first} and {business} fill in"}</small></label>}
+    {s.kind === "job" && <><label className="stu-i"><span>What Grok should do</span><textarea rows={8} maxLength={1500} value={s.text ?? ""} onChange={e => put({ text: e.target.value })} /><small>{"{business} fills in. He also gets everything the run has learned so far"}</small></label><label className="stu-i is-row"><span>Give up after, in days</span><input type="number" min={1} max={60} value={s.days ?? 4} onChange={e => put({ days: num(e.target.value, 1, 60) })} /></label></>}
+    {s.kind === "until" && <label className="stu-i is-row"><span>Give up after, in days</span><input type="number" min={1} max={60} value={s.days ?? 60} onChange={e => put({ days: num(e.target.value, 1, 60) })} /></label>}
+    {s.kind === "ask" && <p className="stu-q">The run stops here and emails you. You answer yes or no, and what you write goes to every step after it.</p>}
     {(s.kind === "delay" || s.kind === "wait_reply") && <label className="stu-i is-row"><span>Days</span><input type="number" min={1} max={60} value={s.days ?? 1} onChange={e => put({ days: num(e.target.value, 1, 60) })} /></label>}
     {s.kind === "score" && <label className="stu-i is-row"><span>Yes at or over</span><input type="number" min={1} max={10} value={s.min ?? 6} onChange={e => put({ min: num(e.target.value, 1, 10) })} /></label>}
     {s.kind === "split" && <label className="stu-i is-row"><span>Percent who get A</span><input type="number" min={1} max={99} value={s.share ?? 50} onChange={e => put({ share: num(e.target.value, 1, 99) })} /></label>}
     {s.kind === "check" && <label className="stu-i"><span>Yes when</span><select value={s.use} onChange={e => put({ use: e.target.value })}>{CHECKS.filter(([u]) => !ONLY[u] || ONLY[u] === trigger).map(([u, l]) => <option key={u} value={u}>{l}</option>)}</select></label>}
     {s.kind === "gate" && <label className="stu-i"><span>Checks</span><select value={s.use} onChange={e => put({ use: e.target.value })}><option value="sends">The full send check</option><option value="holds">Only your holds</option></select></label>}
-    {s.kind === "send" && <><h3 className="sh">Always stops for</h3><p className="fl-stop">{["Hold", "Do not contact", "Bounce", "Stop all sending"].map(x => <em key={x}>{x}</em>)}</p><h3 className="sh">Always waits for you</h3><p className="fl-stop">{(trigger === "reply" ? ["Price", "Payment link", "Seen their mockup"] : ["Every message"]).map(x => <em key={x}>{x}</em>)}</p></>}
+    {s.kind === "send" && <><h3 className="sh">Always stops for</h3><p className="fl-stop">{["Hold", "Do not contact", "Bounce", "Stop all sending"].map(x => <em key={x}>{x}</em>)}</p><h3 className="sh">Always waits for you</h3><p className="fl-stop">{(trigger === "reply" ? ["Price", "Payment link", "Seen their mockup"] : ["Every message"]).map(x => <em key={x}>{x}</em>)}</p><h3 className="sh">Channel</h3><p className="fl-stop fl-ch">{(["mail", "instagram", "facebook", "tiktok"] as const).map(x => <em key={x}><I n={x} />{{ mail: "Email", instagram: "Instagram", facebook: "Facebook", tiktok: "TikTok" }[x]}</em>)}</p><p className="fl-n">Goes out where they last talked to you, or by email.</p></>}
     {s.kind !== "stop" && <h3 className="sh">Next</h3>}
-    {TWO_WAY.includes(s.kind) ? <><Go to={to} label={s.kind === "split" ? "Version A" : s.kind === "wait_reply" ? "Reply" : "Yes"} value={s.yes} onChange={v => put({ yes: v })} /><Go to={to} label={s.kind === "split" ? "Version B" : s.kind === "wait_reply" ? "No reply" : "No"} value={s.no} onChange={v => put({ no: v })} /></> : s.kind === "classify" ? Object.keys(INTENT_NAME).map(i => <Go to={to} key={i} label={INTENT_NAME[i as Intent]} value={s.cases?.[i]} end onChange={v => { const c = { ...s.cases }; if (v) c[i] = v; else delete c[i]; put({ cases: c }); }} />) : s.kind !== "stop" && <Go to={to} label="Then" value={s.next} end onChange={v => put({ next: v || undefined })} />}
+    {TWO_WAY.includes(s.kind) ? <><Go to={to} label={s.kind === "split" ? "Version A" : s.kind === "wait_reply" ? "Reply" : s.kind === "ask" ? "You say yes" : "Yes"} value={s.yes} onChange={v => put({ yes: v })} /><Go to={to} label={s.kind === "split" ? "Version B" : s.kind === "wait_reply" ? "No reply" : s.kind === "ask" ? "You say no" : "No"} value={s.no} onChange={v => put({ no: v })} /></> : s.kind === "classify" ? Object.keys(INTENT_NAME).map(i => <Go to={to} key={i} label={INTENT_NAME[i as Intent]} value={s.cases?.[i]} end onChange={v => { const c = { ...s.cases }; if (v) c[i] = v; else delete c[i]; put({ cases: c }); }} />) : s.kind !== "stop" && <Go to={to} label="Then" value={s.next} end onChange={v => put({ next: v || undefined })} />}
     <footer><button type="button" className="pbt" onClick={() => { set(d => remove(d, id)); onClose(); }}>Remove step</button></footer></div></>;
 }
 function Add({ trigger, onPick, onClose }: { trigger: Trigger; onPick: (s: Step) => void; onClose: () => void }) {
-  const fits = (s: Step) => (s.kind === "vibe" || s.kind === "classify" || s.use === "unanswered" ? trigger === "reply" : true);
+  const fits = (s: Step) => trigger === "weekday" ? s.kind === "alert" : (s.kind === "vibe" || s.kind === "classify" || s.use === "unanswered" ? trigger === "reply" : true);
   return <><Top icon="plus" title="Add a step" onClose={onClose} /><div className="pbody fl-p">{(["ai", "gate", "action", "flow"] as Family[]).map(f => <section key={f} className="stu-k" aria-label={FAMILY_NAME[f]}><h3 className="sh">{FAMILY_NAME[f]}</h3><div>{PARTS.filter(p => p.family === f && fits(p.step)).map(p => <button key={p.id} type="button" onClick={() => onPick(p.step)}><I n={ICON[p.step.kind]} />{p.name}</button>)}</div></section>)}</div></>;
 }
 function Runs({ runs, onOpen, onClose }: { runs: RunRow[]; onOpen: (id: string) => void; onClose: () => void }) {
@@ -126,6 +134,7 @@ function Trace({ run, at, setAt, onClose, onUse, onOpen, onDone }: { run: RunFul
   return <><div className="phd"><Th name={run.name} /><b>{run.name}</b><Pill k={runTone(run)}>{runWord(run)}</Pill><button type="button" className="pib r" aria-label="Close" onClick={onClose}><I n="x" /></button></div><div className="pbody fl-p">
     <dl className="ps is-2">{facts.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
     <p className="fl-bar"><b>{when(run.at)}</b>{(run.replay || run.level === "shadow") && <span>0 sent</span>}{run.wakeAt && <span>Continues {when(run.wakeAt)}</span>}{run.from && <button type="button" className="fl-m" onClick={() => onOpen(run.from!)}>Original run</button>}</p>
+    {run.asks && <Answer run={run} onDone={onDone} />}
     <ol className="stu-s">{run.steps.map((s, i) => { const open = i === at, st = run.def.steps[s.id], k = st ? promptKey(st) : "", was = run.before.find(b => b.id === s.id), ed = edit?.step === s.id;
       return <li key={i} className={open ? "is-open" : ""}><button type="button" aria-expanded={open} onClick={() => { setAt(i); setEdit(null); }}><i><I n={ICON[s.kind] ?? "ok"} /></i><span><b>{s.label}</b><small>{s.result}</small></span>{s.cost > 0 && <em>{cents(s.cost)}</em>}</button>
         {open && <div>{s.input && <Bit t="Input">{s.input}</Bit>}
@@ -135,6 +144,12 @@ function Trace({ run, at, setAt, onClose, onUse, onOpen, onDone }: { run: RunFul
           {s.verdict && <Bit t="Gate">{s.verdict}</Bit>}{run.replay && s.prompt && st?.prompt && <button type="button" className="pbt" onClick={() => void onUse(s.id, st.prompt!)}>Save this prompt as a new version</button>}</div>}</li>; })}</ol>
     {run.replays.length > 0 && <><h3 className="sh">Replays</h3><ul className="stu-u is-in">{run.replays.map(r => <li key={r.id}><button type="button" onClick={() => onOpen(r.id)}><span><b>{r.outcome || "Replay"}</b></span><time>{when(r.at)}</time></button></li>)}</ul></>}
     {run.can && <p className="fl-n">{run.can}</p>}{run.contactId && <Link className="pbt stu-o" href={`/crm/client/${run.contactId}`}>Open {run.name}</Link>}</div></>;
+}
+/** The run stopped to ask him something. What he writes goes to everything after it. */
+function Answer({ run, onDone }: { run: RunFull; onDone: () => Promise<void> }) {
+  const router = useRouter(), last = run.steps.at(-1), [note, setNote] = useState(""), [busy, setBusy] = useState(false), ok = /mockup/i.test(last?.label ?? "");
+  const go = async (yes: boolean) => { setBusy(true); const r = await post<{ status: string }>({ action: "answer", run: run.id, yes, note }); setBusy(false); if ("error" in r) { toast(r.error, { bad: true }); return; } toast(yes ? "Carrying on" : "Got it"); window.dispatchEvent(new Event("cinder:needs")); await onDone(); router.push(`/crm/automations?flow=${run.flow}`); };
+  return <section className="stu-ans" aria-label="Your answer"><h3>{last?.label}</h3>{last?.detail && <p>{last.detail}</p>}<textarea rows={3} maxLength={1000} value={note} aria-label="Anything to add" placeholder={ok ? "Anything to change, or leave it empty" : "Which one, and what to borrow from it"} onChange={e => setNote(e.target.value)} /><footer><button type="button" className="pbt" disabled={busy} onClick={() => void go(false)}>{ok ? "Not yet" : "None of these"}</button><button type="button" className="pbt is-p" disabled={busy} onClick={() => void go(true)}>{ok ? "Looks right" : "Go with it"}</button></footer></section>;
 }
 const Bit = ({ t, act, children }: { t: string; act?: ReactNode; children: ReactNode }) => <section className="stu-x"><header><h4>{t}</h4>{act}</header><p>{children}</p></section>;
 const Out = ({ s, ai }: { s: StepRow; ai: boolean }) => { const text = s.output || s.detail, extra = s.output && s.detail && s.detail !== s.output ? s.detail : ""; return <>{text && <Bit t="Output">{text}</Bit>}{extra && <Bit t="Decided">{extra}</Bit>}{s.prompt && !s.cost && <p className="fl-n">{ai ? "AI didn't answer this one, so nothing was charged." : "AI wasn't called on this one."}</p>}</>; };

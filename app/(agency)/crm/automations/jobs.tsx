@@ -19,6 +19,7 @@ const DEFS: Def[] = [
   { job: "weekly-review", name: "Weekly review", what: "Sums up your week: dials, conversations, audits and what to change.", when: "Sundays", fixHref: "/crm/funnel" },
   { job: "client-reports", name: "Client reports", what: "Drafts each client's monthly results report.", when: "1st of the month", fixHref: "/crm/client-success" },
   { job: "mockup-followups", name: "Mockup follow-ups", what: "Drafts the day 1, 3, 7 and 14 follow-ups for you to approve.", when: "Every morning", fixHref: "/crm/messages?view=approvals" },
+  { job: "workflows", name: "Morning workflows", what: "Checks every deal, carries on anything that was waiting, and starts the morning brief.", when: "Weekdays at 7:30", fixHref: "/crm/automations?flow=morning_brief" },
   { job: "newsletter", name: "Newsletter", what: "Adds new clients, drafts invites for people who went quiet, and keeps Resend up to date.", when: "Every morning", fixHref: "/crm/newsletter?view=subscribers" },
   { job: "hourly-outreach", name: "Hourly outreach", what: "Works the outbound loop between autopilot runs.", when: "Hourly" },
 ];
@@ -55,6 +56,7 @@ function read(run: Run): { text: string; needs?: string } {
     case "weekly-review": return { text: s.sent ? "Sent your weekly review." : "Not sent." };
     case "client-reports": return { text: `${n(s.clients)} clients, ${n(s.drafted)} reports drafted.` };
     case "mockup-followups": return { text: s.by ? "The Quiet-After-Mockup Chase workflow does this now." : `Drafted ${n(s.drafted)}. ${n(s.call)} better off with a call.` };
+    case "workflows": return { text: `${n(s.deals)} started from deals, ${n(s.woke)} carried on.${s.brief ? ` Brief: ${String(s.brief)}.` : ""}` };
     case "newsletter": return { text: `${n(obj(s.recycled).invited)} invites drafted, ${n(obj(s.drips).sent)} follow-up emails sent.`, needs: run.status === "error" ? "Part of it failed. Try it again tomorrow, or tell Claude if it keeps happening." : undefined };
     default: return { text: run.status };
   }

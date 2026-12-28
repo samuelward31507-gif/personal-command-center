@@ -10,7 +10,7 @@ export { I };
 
 /** Beside the title of each workspace: that place's own icon in a circle. The emblem stays in the sidebar. */
 /** Titles carry no icon. Kept so older screens still build. */
-export const Badge = (_: { n: string }) => null;
+export const Badge = ({ n }: { n: string }) => <i className="emb"><I n={n} on /></i>;
 
 /** A section of a record: a small header, a rule above it, no box. */
 export const Sec = ({ title, say, act, children, label }: { title: string; say?: ReactNode; act?: ReactNode; children?: ReactNode; label?: string }) => <section className="ds" aria-label={label ?? title}><header><h2 className="sh">{title}</h2>{say && <span>{say}</span>}{act && <div>{act}</div>}</header>{children}</section>;
