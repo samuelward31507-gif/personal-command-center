@@ -43,8 +43,7 @@
 }
 .hb-page .hb-head h1 {
   font:
-    600 clamp(25px, 2.4vw, 35px)/1.12 "Cinder Inter Display",
-    var(--k-ff);
+    600 clamp(25px, 2.4vw, 35px)/1.12 var(--k-ff);
   letter-spacing: -0.045em;
   overflow-wrap: anywhere;
 }
@@ -111,8 +110,7 @@
 }
 .crm-app-shell .hb-page .eng-project h2 {
   font:
-    600 24px/1.2 "Cinder Inter Display",
-    var(--k-ff);
+    600 24px/1.2 var(--k-ff);
   letter-spacing: -0.035em;
   margin: 4px 0 0;
 }
@@ -158,8 +156,7 @@
 }
 .crm-app-shell .hb-page .eng-decision h2 {
   font:
-    600 clamp(18px, 1.7vw, 25px)/1.25 "Cinder Inter Display",
-    var(--k-ff);
+    600 clamp(18px, 1.7vw, 25px)/1.25 var(--k-ff);
   letter-spacing: -0.035em;
   margin: 12px 0 9px;
 }
@@ -194,8 +191,7 @@
 }
 .crm-app-shell .hb-page .eng-sectionhead h2 {
   font:
-    600 18px/1.2 "Cinder Inter Display",
-    var(--k-ff);
+    600 18px/1.2 var(--k-ff);
   letter-spacing: -0.025em;
   margin: 0;
 }

@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
-import { Badge, Stage, Th, isClient } from "../pro";
+import { Stage, Th, isClient } from "../pro";
 import { CALL_MODE_GROUPS, CONVERSATIONS, OUTCOME_LABELS, ATTEMPT_LIMIT, type CallOutcome } from "@/lib/call-outcomes";
 import { buildDraft, contactFirstName, INFO_EMAIL_STYLES } from "@/lib/call-drafts";
 import { localCallInfo } from "@/lib/local-time";
@@ -457,7 +457,7 @@ export default function CallModePage() {
   return <div className="ck" role="region" aria-label="Call mode" ref={root} style={{ "--c": tint.bg, "--ci": tint.ink } as React.CSSProperties}>
     <section className="ck-l">
       {listOpen ? list : <>
-      <p className="ck-pos"><Badge n="phone" />{picked ? <>Callback <button type="button" onClick={() => setPicked(null)}>Back to my list</button></> : `${index + 1} of ${queue.length}, ${item?.group === "prospects" ? "new" : item?.status === "overdue" ? "overdue follow-up" : "follow-up"}`}</p>
+      <p className="ck-pos">{picked ? <>Callback <button type="button" onClick={() => setPicked(null)}>Back to my list</button></> : `${index + 1} of ${queue.length}, ${item?.group === "prospects" ? "new" : item?.status === "overdue" ? "overdue follow-up" : "follow-up"}`}</p>
       <h1 className={"dx" + (who.length > 24 ? " is-long" : "")} key={contact.id}>{who}</h1>
       <div className="ck-meta">
         {contact.name && contact.name !== contact.company && <span>{contact.name}</span>}

@@ -1,0 +1,27 @@
+/* The finish: one left edge, one title, one empty state, one control width. Loaded last. */
+@media (min-width: 768px) {
+  /* Every page title starts 24px in from the sidebar. When the sidebar is folded, black.css still makes room for the button that opens it. */
+  html:not(.rail2-shut) body .crm-app-shell.crm-app-shell.crm-app-shell .phd { padding-left: 24px !important; padding-right: 24px !important; }
+  html body .crm-app-shell.crm-app-shell.crm-app-shell .phd h1 { margin-left: 0; padding-left: 0; font: 600 15px/20px var(--mona) !important; letter-spacing: -.01em; }
+  html body .crm-app-shell.crm-app-shell.crm-app-shell .crm-shell-main :is(.prow.is-msg, .prow.is-move, .mx-row) { padding-left: 18px; padding-right: 18px; }
+  html body .crm-app-shell.crm-app-shell.crm-app-shell .mx .pfind { margin-left: 24px; margin-right: 24px; }
+  /* and so does everything under it. */
+  html body .crm-app-shell.crm-app-shell.crm-app-shell .crm-shell-main :is(.pg0, .psp-l, .fw-l) :is(.pgh, .pin, .lg-r, .ps > div, .care section > header, .rv-n) { padding-left: 24px; padding-right: 24px; }
+  html body .crm-app-shell.crm-app-shell.crm-app-shell .crm-shell-main .rv-n { margin-left: 0; margin-right: 0; }
+  html body .crm-app-shell.crm-app-shell.crm-app-shell .crm-shell-main :is(.pstory, .pnm > section, .ptl, .fu .pbody) { padding-left: 24px; padding-right: 24px; }
+  html body .crm-app-shell.crm-app-shell.crm-app-shell .crm-shell-main .gk { margin-left: 24px; margin-right: 24px; } html body .crm-app-shell.crm-app-shell.crm-app-shell .gk-link { margin-left: 0; }
+  html body .crm-app-shell.crm-app-shell.crm-app-shell .crm-shell-main .u-page:not(.pg) > .u-void.u-void { margin-inline: 24px !important; }
+  html body .crm-app-shell.crm-app-shell.crm-app-shell .crm-shell-main .fw-b { padding-left: 16px; padding-right: 16px; }
+}
+/* Nothing here yet, said in the middle of the space it's about. */
+html body .crm-app-shell.crm-app-shell .none-c { display: grid; place-items: center; box-sizing: border-box; height: 100%; min-height: 220px; margin: 0; padding: 24px; color: #828282; font: 400 13px/20px var(--mona); text-align: center; }
+html body .crm-app-shell.crm-app-shell .psp-r > div:has(> .none-c:only-child) { height: 100%; }
+/* A dropdown's arrow sits in one column. */
+html body .crm-app-shell.crm-app-shell .trk select { width: 220px; max-width: 100%; text-overflow: ellipsis; }
+/* Bars read as bars. */
+html body .crm-app-shell.crm-app-shell.crm-app-shell :is(.pdays span i, .ptl-days button i) { width: min(100%, 28px); border-radius: 3px 3px 0 0; background: #5c5c5c; }
+html body .crm-app-shell.crm-app-shell.crm-app-shell .pdays span i { margin-inline: auto; } html body .crm-app-shell.crm-app-shell.crm-app-shell :is(.pdays span.is-at i, .ptl-days button[aria-selected="true"] i) { background: #fff; }
+/* A list of settings keeps the same gap between every row, however long the note under one runs. */
+html body .crm-app-shell.crm-app-shell.crm-app-shell .pjob { min-height: 0; padding: 11px 0; border-bottom: 1px solid #161616; } html body .crm-app-shell.crm-app-shell.crm-app-shell .pjob:last-child { border-bottom: 0; } html body .crm-app-shell.crm-app-shell.crm-app-shell .pjob p { margin: 2px 0 0; font: 400 13px/18px var(--mona); }
+/* The call screen's first line keeps its height, so the name never slides under the sidebar's button. */
+@media (min-width: 768px) { html body .crm-app-shell.crm-app-shell.crm-app-shell .ck-pos { min-height: 36px; align-content: center; } }

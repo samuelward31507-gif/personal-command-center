@@ -6,7 +6,7 @@ import { useSearchParams } from "next/navigation";
 import type { Board, BoardRow, LabBy, LabRow } from "@/lib/revenue";
 import type { Lab } from "@/lib/revenue-db";
 import { cents } from "../../automations/kit";
-import { Badge, Pill } from "../../pro";
+import { Pill } from "../../pro";
 import "../../automations/flows.css";
 import "./revenue.css";
 
@@ -20,7 +20,7 @@ export default function RevenuePage() {
   const lab = useSearchParams().get("view") === "lab", [days, setDays] = useState(90), [by, setBy] = useState<LabBy>("variant"), [d, setD] = useState<Data | null>(null), [err, setErr] = useState("");
   const load = useCallback(async (n: number) => { const r = await fetch(`/api/revenue?days=${n}`, { cache: "no-store" }).catch(() => null), j = await r?.json().catch(() => null) as Data & { error?: string } | null; if (!r?.ok || !j) setErr(j?.error || "Couldn't load the numbers."); else { setErr(""); setD(j); } }, []);
   useEffect(() => { void load(days); }, [load, days]); // eslint-disable-line react-hooks/set-state-in-effect -- loads from the server
-  return <div className="pg0"><div className="phd"><Badge n="num" /><h1>{lab ? "Outreach Lab" : "Automation P&L"}</h1>
+  return <div className="pg0"><div className="phd"><h1>{lab ? "Outreach Lab" : "Automation P&L"}</h1>
     <div className="pseg r" role="group" aria-label="How far back">{[30, 90, 365].map(n => <button key={n} type="button" aria-pressed={days === n} onClick={() => setDays(n)}>{n === 365 ? "1 year" : `${n} days`}</button>)}</div></div>
     <div className="pbody rv" aria-busy={!d && !err}>{err && <p className="cs-err pin" role="alert">{err} <button type="button" onClick={() => void load(days)}>Try again</button></p>}
       {d && (lab ? <LabView l={d.lab} by={by} setBy={setBy} /> : <Pl b={d.board} />)}</div></div>;

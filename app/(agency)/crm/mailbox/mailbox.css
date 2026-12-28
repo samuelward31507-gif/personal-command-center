@@ -86,8 +86,7 @@
 }
 .mb-message h2 {
   font:
-    600 26px/1.2 "Cinder Inter Display",
-    var(--k-ff);
+    600 26px/1.2 var(--k-ff);
   margin: 12px 0 4px;
 }
 .mb-message header p {

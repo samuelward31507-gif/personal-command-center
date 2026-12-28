@@ -10,7 +10,7 @@ body .db-page .db-step + .db-step { padding-left: 22px; }
 body .db-page .db-step + .db-step::before { content: ""; position: absolute; left: -7px; top: 50%; width: 12px; height: 12px; margin-top: -6px; border-top: 1px solid var(--u-line-2, var(--kx-d3d8df)); border-right: 1px solid var(--u-line-2, var(--kx-d3d8df)); transform: rotate(45deg); background: var(--u-bg); }
 body .db-page .db-step .u-fig-k { margin-bottom: 8px; }
 body .db-page .db-step-n { display: block; font-family: var(--u-display); font-stretch: 125%; font-variation-settings: "wdth" 125; font-size: 30px; font-weight: 500; letter-spacing: -0.02em; line-height: 1; color: var(--u-text); font-variant-numeric: tabular-nums; }
-body .db-page .db-step-r { display: block; margin-top: 10px; min-height: 1.2em; font-size: 12.5px; color: var(--u-muted); }
+body .db-page .db-step-r { display: block; margin-top: 10px; min-height: 1.2em; font-size: 13px; color: var(--u-muted); }
 body .db-page .db-goalbar { position: relative; height: 10px; border-radius: 5px; background: var(--u-line-soft); overflow: hidden; }
 body .db-page .db-goalbar i { position: absolute; top: 0; bottom: 0; left: 0; }
 body .db-page .db-goalbar .is-paid { background: var(--kx-292c32); border-radius: 5px 0 0 5px; }
@@ -40,7 +40,7 @@ body .db-page .db-out-c.is-hot .db-step-r { color: var(--u-text); }
 /* Next up: meeting row with a no-show text button */
 body .db-page .db-ev-wrap { display: flex !important; align-items: center; gap: 12px; }
 body .db-page .db-ev-link { display: flex; align-items: center; gap: inherit; flex: 1; min-width: 0; color: inherit; }
-body .db-page .db-ev-wrap .u-btn { flex: none; font-size: 12.5px; padding: 6px 10px; }
+body .db-page .db-ev-wrap .u-btn { flex: none; font-size: 13px; padding: 6px 10px; }
 
 /* Your follow-ups today */
 body .db-page .db-todo { display: flex !important; align-items: center; gap: 14px; min-height: 54px; }
@@ -69,13 +69,13 @@ html body .u-page > .u-head.s5-top { padding: 26px 40px 20px; border-bottom: 1px
 /* Dec 1 (Attio): Today's header, primary, funnel and pipeline */
 html body .db-page .v5 h1.v5-h1, html body .db-page h1.v5-h1 { font: 600 24px/1.2 var(--k-display, var(--k-ff)); letter-spacing: -.02em; color: var(--k-ink); }
 html body .db-page .v5-sub { font: 400 14px/1.45 var(--k-ff); color: var(--k-g2); }
-html body .db-page .v5 .b5 { height: 30px; border-radius: 7px; font: 500 13.5px/1 var(--k-ff); }
+html body .db-page .v5 .b5 { height: 30px; border-radius: 7px; font: 500 13px/1 var(--k-ff); }
 html body .db-page .v5 .b5.pri { background: var(--k-blue); border-color: var(--k-blue); color: light-dark(#fff, #0a0a0a); }
 html body .db-page .v5 .b5.pri:hover { background: var(--k-blue-ink); }
 html body .db-page .db-fn { margin: 6px 0 0; }
 html body .db-page .db-fn .nd-funnel { margin-top: 0; }
 html body .db-page .db-pipe .u-row-main { display: grid; grid-template-columns: minmax(120px, 160px) minmax(0, 1fr); align-items: center; gap: 12px; }
-html body .db-page .db-pipe-k { display: inline-flex; align-items: center; gap: 8px; font-size: 13.5px; color: var(--k-ink); }
+html body .db-page .db-pipe-k { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; color: var(--k-ink); }
 html body .db-page .db-pipe-k i { width: 8px; height: 8px; border-radius: 50%; flex: none; }
 html body .db-page .db-pipe-bar { height: 8px; border-radius: 4px; background: var(--k-wash); overflow: hidden; }
 html body .db-page .db-pipe-bar i { display: block; height: 100%; border-radius: 4px; }
@@ -87,7 +87,7 @@ html body .db-page .td-tbl tbody tr:first-child td:first-child { box-shadow: ins
 html body .db-page .td-numbers { margin-top: 24px !important; }
 html body .db-page .td-numbers > .u-block, html body .db-page .td-numbers > .u-split { margin-top: 14px; }
 @media (max-width: 700px) { html body .db-page .db-pipe .u-row-main { grid-template-columns: 1fr; gap: 6px; } }
-html body .db-page .s5-figs .v5-lab { font: 600 13.5px/1.3 var(--k-ff); letter-spacing: -.01em; text-transform: none; color: var(--k-ink); }
+html body .db-page .s5-figs .v5-lab { font: 600 13px/1.3 var(--k-ff); letter-spacing: -.01em; text-transform: none; color: var(--k-ink); }
 html body .db-page .s5-figs :is(.v5-hero, .v5-kv) { font: 600 28px/1 var(--k-ff); letter-spacing: -.02em; color: var(--k-ink); font-variant-numeric: tabular-nums; }
 html body .db-page .s5-figs .v5-muted { font: 400 13px/1.4 var(--k-ff); color: var(--k-g2); }
 html body .db-page .s5-figs > a { border: 1px solid var(--k-line2); border-radius: 10px; background: var(--k-card); box-shadow: 0 1px 2px rgb(13 13 13 / .04); }
@@ -144,10 +144,10 @@ dialog.approval-inspector{position:fixed;inset:0 0 0 auto;margin:0;width:min(480
 html body .crm-app-shell .db-page.co-flat > :is(.daily-bar,.desk-title,.desk-grid,.desk-metrics,#day-tasks,.day-performance){margin-inline:clamp(18px,3vw,44px)}
 .daily-bar{min-height:48px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid light-dark(#dfdfdf, #262626);font:500 12px var(--k-ff)}
 .daily-bar nav,.portfolio-head>div:last-child{display:flex;align-items:center;gap:8px}.daily-bar nav a{font-size:12px;color:light-dark(#262626, #f8f8f8);text-decoration:none;padding:6px 9px;border-radius:5px}.daily-bar nav a:last-child{background:light-dark(#1e1e1e, #f8f8f8);color:light-dark(white, #000)}
-.crm-app-shell .db-page .desk-title{border:0;padding:26px 0 20px}.crm-app-shell .db-page .desk-title h1{font:600 clamp(26px,2.6vw,37px)/1.16 "Cinder Inter Display",var(--k-ff);letter-spacing:-.04em}.desk-title p{font-size:13px;color:light-dark(#6e6e6e, #ababab);margin:6px 0 0}
-.desk-title .day-calendar{display:grid;place-items:center;border:1px solid light-dark(#dcdcdc, #262626);min-width:38px;border-radius:5px;overflow:hidden}.day-calendar small{background:light-dark(#f5f5f5, #191919);text-transform:uppercase;text-align:center;width:100%;font:500 10px/1.5 var(--k-ff)}.day-calendar b{font:550 17px/1.45 var(--k-ff)}
-.crm-app-shell .desk-grid{gap:clamp(20px,3vw,40px);margin-block:12px 26px}.crm-app-shell .desk-panel{border:0;border-radius:0}.crm-app-shell .desk-panel header{padding:0;height:41px}.crm-app-shell .desk-panel header h2{font:600 17px "Cinder Inter Display",var(--k-ff)}
-.crm-app-shell .desk-tabs{padding-inline:0}.crm-app-shell .desk-alert{padding:14px 2px;min-height:52px}.crm-app-shell .desk-alert small{font-size:12px}.crm-app-shell .desk-metrics{background:light-dark(#fcfcfc, #131313);padding:17px 14px;border:1px solid light-dark(#e0e0e0, #262626);border-radius:7px}.crm-app-shell .desk-metrics a:first-child{padding-left:7px}.crm-app-shell .desk-metrics strong{font:600 clamp(22px,2vw,29px)/1.2 "Cinder Inter Display",var(--k-ff)}
+.crm-app-shell .db-page .desk-title{border:0;padding:26px 0 20px}.crm-app-shell .db-page .desk-title h1{font:600 clamp(26px,2.6vw,37px)/1.16 var(--k-ff);letter-spacing:-.04em}.desk-title p{font-size:13px;color:light-dark(#6e6e6e, #ababab);margin:6px 0 0}
+.desk-title .day-calendar{display:grid;place-items:center;border:1px solid light-dark(#dcdcdc, #262626);min-width:38px;border-radius:5px;overflow:hidden}.day-calendar small{background:light-dark(#f5f5f5, #191919);text-transform:uppercase;text-align:center;width:100%;font:500 11px/1.5 var(--k-ff)}.day-calendar b{font:550 17px/1.45 var(--k-ff)}
+.crm-app-shell .desk-grid{gap:clamp(20px,3vw,40px);margin-block:12px 26px}.crm-app-shell .desk-panel{border:0;border-radius:0}.crm-app-shell .desk-panel header{padding:0;height:41px}.crm-app-shell .desk-panel header h2{font:600 17px var(--k-ff)}
+.crm-app-shell .desk-tabs{padding-inline:0}.crm-app-shell .desk-alert{padding:14px 2px;min-height:52px}.crm-app-shell .desk-alert small{font-size:12px}.crm-app-shell .desk-metrics{background:light-dark(#fcfcfc, #131313);padding:17px 14px;border:1px solid light-dark(#e0e0e0, #262626);border-radius:7px}.crm-app-shell .desk-metrics a:first-child{padding-left:7px}.crm-app-shell .desk-metrics strong{font:600 clamp(22px,2vw,29px)/1.2 var(--k-ff)}
 @media(max-width:760px){.daily-bar{padding-left:40px}.crm-app-shell .desk-title{align-items:flex-start}.crm-app-shell .desk-grid{grid-template-columns:1fr}.crm-app-shell .desk-metrics{grid-template-columns:1fr 1fr;gap:16px 0}.crm-app-shell .desk-metrics a:nth-child(3){border-left:0;padding-left:7px}}
 
 .crm-app-shell .desk-title .day-calendar small{display:block}

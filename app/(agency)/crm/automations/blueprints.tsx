@@ -7,7 +7,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { CLIENT_SAYS, LEVEL_TELLS, render, TONES, VARS, type VarKey, type Vars } from "@/lib/blueprints";
 import type { BlueprintRow, ClientFlowRow, ClientMessageRow, ClientRunRow, Desk, Said } from "@/lib/blueprints-db";
 import { LEVEL_NAME, type Level } from "@/lib/flows";
-import { Badge, I, Pill, Split, Th } from "../pro";
+import { I, Pill, Split, Th } from "../pro";
 import { refreshShell } from "../shell-data";
 import { toast } from "../toast";
 import { bp, cents, Mode, when } from "./kit";
@@ -34,7 +34,7 @@ export function Blueprints() {
   const panel = b && d ? <Deploy key={b.id + (side as { client: string }).client} b={b} clients={d.clients} at={(side as { client: string }).client} onClose={close} onDone={async id => { await done(); setSide({ k: "flow", id }); }} />
     : f ? <Copy key={f.id} f={f} runs={d!.runs.filter(r => r.clientId === f.clientId && r.flow === f.name)} onLevel={l => void level(f, l)} onClose={close} onDone={done} onRun={id => setSide({ k: "run", id })} /> : run ? <Run r={run} onClose={close} /> : null;
   return <Split label="Details" onClose={close} panel={panel}>
-    <div className="phd"><Badge n="flow" /><h1>Blueprints</h1>{d && <span>{all.length}</span>}</div>
+    <div className="phd"><h1>Blueprints</h1>{d && <span>{all.length}</span>}</div>
     <div className="pbody" aria-busy={!d && !err}>
       {err && <p className="cs-err pin" role="alert">{err} <button type="button" onClick={() => void load()}>Try again</button></p>}
       {d && d.waiting.length > 0 && <section aria-label="Waiting for you"><h2 className="pgh">Waiting for you<span>{d.waiting.length}</span></h2>{d.waiting.map(m => <Waiting key={m.id} m={m} onDone={done} />)}</section>}

@@ -3,7 +3,7 @@ html body .crm-app-shell.crm-app-shell .mk-scrim { position: fixed; inset: 0; z-
 html body .crm-app-shell.crm-app-shell .mk-panel { width: min(440px, 100%); border: 0; background: #0b0b0b; box-shadow: inset 1px 0 0 rgb(255 255 255 / .08), -24px 0 60px rgb(0 0 0 / .4); color: #fff; font-family: var(--mona); outline: 0; }
 html body .crm-app-shell.crm-app-shell .mk-panel-h { gap: 11px; min-height: 60px; box-sizing: border-box; padding: 10px 12px 10px 20px; border-bottom: 1px solid rgb(255 255 255 / .07); }
 html body .crm-app-shell.crm-app-shell .mk-panel-h > div { flex: 1; min-width: 0; } html body .crm-app-shell.crm-app-shell .mk-panel-h h2 { overflow: hidden; margin: 0; color: #fff; font: 600 15px/20px var(--mona); letter-spacing: -.01em; text-overflow: ellipsis; white-space: nowrap; }
-html body .crm-app-shell.crm-app-shell .mk-panel-h p { margin: 0; color: #959595; font: 400 12.5px/18px var(--mona); } html body .crm-app-shell.crm-app-shell .mk-panel-h .is-late { color: #e5534b; }
+html body .crm-app-shell.crm-app-shell .mk-panel-h p { margin: 0; color: #959595; font: 400 13px/18px var(--mona); } html body .crm-app-shell.crm-app-shell .mk-panel-h .is-late { color: #e5534b; }
 html body .crm-app-shell.crm-app-shell .mk-panel-b { padding: 0 0 40px; scrollbar-width: thin; scrollbar-color: #323232 transparent; }
 html body .crm-app-shell.crm-app-shell .mk-group { margin: 0; padding: 18px 20px; border: 0; border-bottom: 1px solid rgb(255 255 255 / .06); } html body .crm-app-shell.crm-app-shell .mk-group:last-child { border: 0; }
 html body .crm-app-shell.crm-app-shell .mk-group h3 { margin: 0 0 10px; color: #fff; font: 500 13px/18px var(--mona); letter-spacing: 0; text-transform: none; }

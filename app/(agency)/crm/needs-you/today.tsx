@@ -11,7 +11,7 @@ import { openInspector, useShell } from "../shell-data";
 import { daysLeftLine, OWN_AFTER } from "@/lib/ownership";
 import { isMove, MoveList, Moves } from "./moves";
 import { toast } from "../toast";
-import { Badge, Film, I, Pill, Split, Stage, stageName, isClient, Th, useRows } from "../pro";
+import { Film, I, Pill, Split, Stage, stageName, isClient, Th, useRows } from "../pro";
 
 type Feed = { type: string; bot: string; title: string; note: string; at: string };
 type Data = { jobs: Job[]; threads: Record<string, StackThread & { channel: string; needs: boolean }>; leads: Record<string, StackLead & { website_price?: string | null; mockup_video?: string }>; meetings: StackMeeting[]; feed: Feed[]; sent: number; replies: number };
@@ -49,7 +49,7 @@ export function Today({ onReport }: { onReport: () => void }) {
   };
 
   return <Split onClose={close} label="Details" panel={view ? null : job && d ? <JobPanel key={job.key} job={job} d={d} onClose={close} onDone={done} /> : meet ? <Meeting m={meet} onClose={close} /> : null}>
-    <div className="phd"><Badge n="today" /><h1>Today</h1><span>{new Date().toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" })}</span><button type="button" className="pbt r" onClick={onReport}>Day report</button>{(d?.jobs.length ?? 0) > 0 && <Link className="pbt is-p" href="/crm/run">Go through them</Link>}</div>
+    <div className="phd"><h1>Today</h1><span>{new Date().toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" })}</span><button type="button" className="pbt r" onClick={onReport}>Day report</button>{(d?.jobs.length ?? 0) > 0 && <Link className="pbt is-p" href="/crm/run">Go through them</Link>}</div>
     <div className="pbody" ref={ref} aria-busy={!d}>
       <Moves d={shell} view={view} />
       {view && <MoveList d={shell} view={view} />}

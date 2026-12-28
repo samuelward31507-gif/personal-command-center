@@ -1,4 +1,3 @@
-@font-face { font-family: "Cinder Inter"; src: url("../../../site/assets/fonts/InterVariable.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
 /* Shared by the personal workspace, including its record and outreach views. */
 .crm-app-shell {
   /* Dec 1: one palette for the whole CRM. The desk colors read from the Attio role tokens in cinder.css. */
@@ -11,8 +10,8 @@
   --desk-blue: var(--k-blue);
   --desk-selected: var(--k-blue-tint);
   --desk-attention: var(--k-amber-ink);
-  --k-ff: "Cinder Inter", Inter, sans-serif;
-  --k-display: "Cinder Inter", Inter, sans-serif;
+  --k-ff: var(--mona, system-ui, sans-serif);
+  --k-display: var(--mona, system-ui, sans-serif);
   --foreground: var(--desk-ink);
   --panel: var(--desk-paper);
   --muted: var(--desk-muted);
@@ -62,16 +61,8 @@ html body .crm-app-shell .crm-shell-main :is(input,textarea,select):focus-visibl
 html body .crm-app-shell :is(.pb-deal,.rel-actions a,.u-btn,.od-person,.rel-page nav a){transition:background-color 120ms ease,border-color 120ms ease,color 120ms ease}
 @media(prefers-reduced-motion:reduce){html body .crm-app-shell *,html body .crm-app-shell *::before,html body .crm-app-shell *::after{scroll-behavior:auto;transition-duration:0s;animation-duration:.01ms;animation-iteration-count:1}}
 
-/* The same display and UI families used in the public Attio reference. */
-@font-face {
-  font-family: "Cinder Inter Display";
-  src: url("../../../site/fonts/InterDisplay-SemiBold.woff") format("woff");
-  font-style: normal;
-  font-weight: 600;
-  font-display: swap;
-}
 html body .crm-app-shell :is(h1.u-title, .v5-h1, .rel-page h1, .od-head h1, .od-recordhead h2, .ask-hello) {
-  font-family: "Cinder Inter Display", var(--k-ff);
+  font-family: var(--k-ff);
   font-weight: 600;
   letter-spacing: -.035em;
 }
@@ -106,7 +97,7 @@ html body .crm-app-shell .cb-group { color: var(--desk-muted); }
 .crm-app-shell .od-launch .od-shortcuts a { border-radius: 10px; padding: 18px; }
 .crm-app-shell .od-shortcuts b { letter-spacing: -.025em; }
 .crm-app-shell .od-launch .od-foot { justify-content: flex-start; column-gap: 18px; }
-.crm-app-shell .mb-head h1 { font: 600 clamp(27px,3vw,38px)/1.12 "Cinder Inter Display", var(--k-ff); letter-spacing: -.045em; }
+.crm-app-shell .mb-head h1 { font: 600 clamp(27px,3vw,38px)/1.12 var(--k-ff); letter-spacing: -.045em; }
 .crm-app-shell .mb-window { box-shadow: 0 8px 28px -18px #727272; }
 
 /* Navigation stays visually quieter than the work on the canvas. */

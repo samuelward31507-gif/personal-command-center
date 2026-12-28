@@ -12,9 +12,9 @@ body .rs-page .rs-verdict { max-width: 68ch; font-size: 19px; line-height: 1.5; 
 body .rs-page .rs-sec { margin-top: 24px; }
 body .rs-page .rs-sec h3 { margin: 0 0 10px; font-size: 13px; font-weight: 500; color: var(--u-muted); }
 body .rs-page .rs-sec ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 8px; }
-body .rs-page .rs-sec li { position: relative; padding-left: 16px; max-width: 72ch; font-size: 14.5px; line-height: 1.55; color: var(--u-soft); }
+body .rs-page .rs-sec li { position: relative; padding-left: 16px; max-width: 72ch; font-size: 14px; line-height: 1.55; color: var(--u-soft); }
 body .rs-page .rs-sec li::before { content: ""; position: absolute; left: 0; top: .75em; width: 6px; height: 1px; background: var(--u-faint); }
-body .rs-page .rs-body > p { max-width: 72ch; margin-top: 14px !important; font-size: 14.5px; line-height: 1.6; color: var(--u-soft); white-space: pre-wrap; }
+body .rs-page .rs-body > p { max-width: 72ch; margin-top: 14px !important; font-size: 14px; line-height: 1.6; color: var(--u-soft); white-space: pre-wrap; }
 body .rs-page .rs-two { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; }
 body .rs-page .rs-src a { color: var(--u-soft); text-decoration: underline; text-decoration-color: var(--u-line); text-underline-offset: 3px; overflow-wrap: anywhere; }
 body .rs-page .rs-form { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }

@@ -12,7 +12,7 @@ body .dv-page .dv-plan { position: sticky; top: 24px; padding: 24px 26px; border
 body .dv-page .dv-plan-head { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; align-items: flex-start; }
 body .dv-page h2.dv-name { font-family: var(--u-display) !important; font-stretch: 118%; font-variation-settings: "wdth" 118; font-size: 26px !important; font-weight: 600 !important; letter-spacing: -0.012em !important; color: var(--u-text) !important; }
 body .dv-page select.dv-sel { height: 36px; width: auto; padding: 0 28px 0 12px; }
-body .dv-page select.u-field.dv-sel-sm { height: 30px; font-size: 12.5px !important; background: transparent !important; border-color: transparent !important; color: var(--u-muted) !important; }
+body .dv-page select.u-field.dv-sel-sm { height: 30px; font-size: 13px !important; background: transparent !important; border-color: transparent !important; color: var(--u-muted) !important; }
 body .dv-page select.u-field.dv-sel-sm:hover { border-color: var(--u-line) !important; }
 body .dv-page .dv-pct { display: flex; align-items: center; gap: 14px; margin: 22px 0 8px; flex-wrap: wrap; }
 body .dv-page .dv-pct b { font-family: var(--u-display); font-stretch: 125%; font-variation-settings: "wdth" 125; font-size: 30px; font-weight: 500; color: var(--u-text); }

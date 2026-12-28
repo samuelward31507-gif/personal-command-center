@@ -40,7 +40,8 @@ const VIEWS: Record<string, View> = {
 };
 export const stageOf = (m: Mockup) => (m.stage === "sent" && m.nurture_status ? "Nurture / Resurface" : signedZero(m) && m.stage === "approved" ? "Signed, $0 upfront" : stageName(m.stage));
 const back = (m: Mockup) => (m.resurface_at ? `Comes back ${new Date(m.resurface_at).toLocaleDateString("en-US", { month: "short", day: "numeric" })}` : "On the newsletter");
-const nextOf = (m: Mockup) => (m.stage === "sent" && m.nurture_status ? back(m) : signedZero(m) ? m.stage === "live" ? "Start their monthly" : "Build their site" : m.stage === "lost" ? "" : NEXT[m.stage]);
+const saidNo = (m: Mockup) => !!m.said_no && !m.paid_at && !m.card_on_file_at && ["booked", "in_progress", "sent", "approved"].includes(m.stage);
+const nextOf = (m: Mockup) => (saidNo(m) ? "Said no. Mark them lost" : m.stage === "sent" && m.nurture_status ? back(m) : signedZero(m) ? m.stage === "live" ? "Start their monthly" : "Build their site" : m.stage === "lost" ? "" : NEXT[m.stage]);
 
 const BOARD: [string, string][] = [...COLS.map(([k, l]) => [k, l] as [string, string]), ["live", "Live"]];
 const EMPTY: Record<string, string> = { booked: "People who say yes to a free homepage land here.", in_progress: "Nothing being designed.", sent: "No mockup out right now.", approved: "Drag a deal here when they say yes.", paid: "Drag one here when the money clears.", live: "Launched sites land here." };
@@ -72,7 +73,7 @@ export function WebsiteBoard({ onAutomations, view = "" }: { onAutomations: () =
   const rows = useRows(mw.ready, mode, true), open = deal ?? (asked ? { id: asked } : null), here = "/crm/pipeline" + (view ? `?view=${view}` : "");
   useEffect(() => { try { if (localStorage.getItem("cinder.deals") === "table") setMode("table"); } catch { /* private window */ } }, []);
   const show = (m: "board" | "table") => { setMode(m); try { localStorage.setItem("cinder.deals", m); } catch { /* private window */ } }, close = useCallback(() => { setDeal(null); if (asked) router.replace(here); }, [asked, router, here]);
-  const cols = useMemo(() => (showLost ? [...BOARD, ["lost", "Lost"] as [string, string]] : BOARD).map(([k, label]) => { const items = mw.mockups.filter(m => m.stage === k); return { k, label, items, sum: items.reduce((a, m) => a + price(m), 0) }; }), [mw.mockups, showLost]);
+  const cols = useMemo(() => (showLost ? [...BOARD, ["lost", "Lost"] as [string, string]] : BOARD).map(([k, label]) => { const items = mw.mockups.filter(m => m.stage === k); return { k, label, items, sum: items.reduce((a, m) => a + (saidNo(m) ? 0 : price(m)), 0) }; }), [mw.mockups, showLost]);
   const lost = mw.mockups.filter(m => m.stage === "lost").length;
 
   const move = async (m: Mockup, stage: string, order: string[] = []): Promise<string | true> => {
@@ -104,11 +105,11 @@ export function WebsiteBoard({ onAutomations, view = "" }: { onAutomations: () =
     if (!moved.length) return { bad }; const back = moved.filter(canUndo);
     return { say: `${moved.length} moved to ${stageName(stage)}.${left}${moved.length < go.length ? ` ${go.length - moved.length} didn't save.` : ""}`, undo: back.length === moved.length ? async () => { let stuck = 0; for (const m of back) if (await send({ action: "move", id: m.id, stage: m.stage, undo: { at: m.stage_changed_at, signed: !!m.signed_at } })) stuck++; await mw.load(); return stuck ? `${stuck} couldn't be put back. Drag ${stuck === 1 ? "it" : "them"} instead.` : true; } : undefined };
   };
-  const openSum = openDeals(mw.mockups.map(m => ({ stage: m.stage, price: m.website_price }))).total, late = mw.mockups.filter(m => due(m)?.late).length, slow = mw.mockups.filter(m => isSlow(m, mw.limits)).length;
+  const openSum = openDeals(mw.mockups.map(m => ({ stage: m.stage, price: m.website_price, no: saidNo(m) }))).total, late = mw.mockups.filter(m => due(m)?.late).length, slow = mw.mockups.filter(m => isSlow(m, mw.limits)).length;
   const card = (m: Mockup, away: boolean) => { const d = due(m), p = price(m); return <article data-card={m.id} data-row className={"wb-card bd-card" + (away ? " is-away" : "")} onPointerDown={grab} onPointerEnter={() => { if (m.contact_id) router.prefetch(`/crm/client/${m.contact_id}`); }}>
     {m.mockup_cover && <Film cover={m.mockup_cover} video={m.mockup_video} id={m.contact_id} />}
     <div className="bd-top">{!m.mockup_cover && <Th name={nameOf(m)} biz={isClient(m.stage, m.card_on_file_at)} size={20} />}<button type="button" className="bd-open" onClick={() => { if (m.contact_id) router.push(`/crm/client/${m.contact_id}`); else setDeal({ id: m.id }); }}>{nameOf(m)}</button></div>
-    <p className={"bd-next" + (d?.late ? " is-late" : "")}>{d ? d.say : m.stage === "lost" ? m.lost_reason || "Lost" : nextOf(m)}</p>
+    <p className={"bd-next" + (d?.late ? " is-late" : "")}>{d && !saidNo(m) ? d.say : m.stage === "lost" ? m.lost_reason || "Lost" : nextOf(m)}</p>
     <footer>{p > 0 && <em>{usd(p)}</em>}<span className={"bd-age" + (isSlow(m, mw.limits) ? " is-slow" : "")} title={isSlow(m, mw.limits) ? `Over the ${daysOf(mw.limits[m.stage as keyof StageDays])} limit for ${stageName(m.stage)}` : undefined}>{age(m.stage_changed_at)}</span></footer></article>; };
   return <div className="one">
     <Head icon="deals" title={only ? only.title : "Deals"} sub={only ? mw.mockups.filter(m => only.keep(m, mw.limits)).length || "" : [openSum > 0 && `${usd(openSum)} open`, late > 0 && `${late} ${late === 1 ? "mockup" : "mockups"} late`, slow > 0 && `${slow} sitting too long`].filter(Boolean).join(", ")} seg={only ? undefined : { label: "View", value: mode, options: [["board", "Board"], ["table", "Table"]], onPick: v => show(v as "board" | "table") }}>

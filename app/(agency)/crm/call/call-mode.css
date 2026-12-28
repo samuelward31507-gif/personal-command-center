@@ -30,14 +30,14 @@ html body main button.cm-q {
 }
 html body main button.cm-q:hover { background: var(--mc-raised) !important; }
 html body main button.cm-q.is-on { background: var(--mc-raised) !important; border-color: var(--mc-line-2) !important; color: var(--kx-121417) !important; }
-.cm-q-name { font-size: 13.5px; font-weight: 550; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 100%; }
+.cm-q-name { font-size: 13px; font-weight: 550; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 100%; }
 .cm-q-why { font-size: 12px; color: var(--kx-575f6b); }
 .cm-logged { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--mc-hover); }
-.cm-logged-row { display: flex; justify-content: space-between; gap: 8px; padding: 4px 12px; font-size: 12.5px; color: var(--kx-4c525c); }
+.cm-logged-row { display: flex; justify-content: space-between; gap: 8px; padding: 4px 12px; font-size: 13px; color: var(--kx-4c525c); }
 .cm-logged-row small { color: var(--kx-8e939a) !important; white-space: nowrap; }
 
 .cm-main { border: 1px solid var(--mc-hover); border-radius: 16px; background: var(--mc-panel); padding: 22px 24px 20px; }
-.cm-mini { font-size: 11.5px; font-weight: 550; color: var(--kx-575f6b); }
+.cm-mini { font-size: 12px; font-weight: 550; color: var(--kx-575f6b); }
 .cm-who { display: flex; justify-content: space-between; align-items: flex-start; gap: 18px; flex-wrap: wrap; }
 .cm-who-main { min-width: 0; }
 html body main h2.cm-company { margin: 6px 0 6px; font-size: 24px !important; font-weight: 600 !important; letter-spacing: -0.025em !important; }
@@ -51,11 +51,11 @@ html body main button.cm-call {
   background: var(--kx-121417) !important; color: var(--mc-panel) !important; font: inherit; font-size: 14px; font-weight: 650; cursor: pointer;
 }
 html body main button.cm-call:hover { background: var(--kx-121417) !important; }
-.cm-page kbd { display: inline-grid; place-items: center; min-width: 18px; height: 18px; padding: 0 4px; border-radius: 4px; font: 600 10.5px/1 ui-sans-serif, system-ui; border: 1px solid currentColor; opacity: .5; }
-.cm-why { margin: 14px 0 16px; font-size: 13.5px; color: var(--kx-4c525c); line-height: 1.55; }
+.cm-page kbd { display: inline-grid; place-items: center; min-width: 18px; height: 18px; padding: 0 4px; border-radius: 4px; font: 600 11px/1 ui-sans-serif, system-ui; border: 1px solid currentColor; opacity: .5; }
+.cm-why { margin: 14px 0 16px; font-size: 13px; color: var(--kx-4c525c); line-height: 1.55; }
 
 .cm-tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--mc-raised); margin-bottom: 16px; }
-html body main button.cm-tabbtn { height: 34px; padding: 0 12px; margin-bottom: -1px; border: 0 !important; border-bottom: 2px solid transparent !important; border-radius: 0; background: transparent !important; color: var(--kx-656e7b) !important; font: inherit; font-size: 13.5px; font-weight: 550; cursor: pointer; }
+html body main button.cm-tabbtn { height: 34px; padding: 0 12px; margin-bottom: -1px; border: 0 !important; border-bottom: 2px solid transparent !important; border-radius: 0; background: transparent !important; color: var(--kx-656e7b) !important; font: inherit; font-size: 13px; font-weight: 550; cursor: pointer; }
 html body main button.cm-tabbtn:hover { color: var(--kx-121417) !important; }
 html body main button.cm-tabbtn.is-on { color: var(--kx-121417) !important; border-bottom-color: var(--kx-22252a) !important; }
 .cm-body { min-height: 180px; }
@@ -70,8 +70,8 @@ html body main .cm-muted { color: var(--kx-575f6b) !important; font-size: 13px; 
 .cm-script li { position: relative; padding-left: 34px; counter-increment: step; }
 .cm-script li::before { content: counter(step); position: absolute; left: 0; top: 0; width: 22px; height: 22px; display: grid; place-items: center; border-radius: 50%; background: var(--mc-hover); color: var(--kx-3b4149); font-size: 12px; font-weight: 600; }
 .cm-step { font-size: 12px; font-weight: 600; color: var(--kx-656e7b); }
-html body main p.cm-say { margin: 4px 0 4px; font-size: 15.5px !important; line-height: 1.6; color: var(--kx-121417) !important; }
-html body main small.cm-tip { font-size: 12.5px; color: var(--kx-575f6b) !important; }
+html body main p.cm-say { margin: 4px 0 4px; font-size: 15px !important; line-height: 1.6; color: var(--kx-121417) !important; }
+html body main small.cm-tip { font-size: 13px; color: var(--kx-575f6b) !important; }
 .cm-objs { display: grid; gap: 6px; }
 .cm-obj { border: 1px solid var(--mc-raised); border-radius: 10px; background: var(--kx-fafafb); }
 .cm-obj.is-open { border-color: var(--mc-line-2); background: var(--mc-raised); }
@@ -102,7 +102,7 @@ html body main button.cm-out:disabled { opacity: .5; }
 .cm-dialog { width: min(480px, 100%); padding: 22px; border-radius: 16px; border: 1px solid var(--mc-line-2); background: var(--mc-panel); box-shadow: 0 30px 80px -20px rgb(0 0 0 / .256); }
 html body main .cm-dialog h3 { margin: 0 0 14px; font-size: 16px !important; }
 .cm-when { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 10px; margin-bottom: 12px; }
-.cm-when label { display: grid; gap: 6px; font-size: 12.5px; color: var(--kx-656e7b); }
+.cm-when label { display: grid; gap: 6px; font-size: 13px; color: var(--kx-656e7b); }
 
 @media (max-width: 900px) {
   .cm-grid { grid-template-columns: 1fr; }
@@ -135,7 +135,7 @@ html body main .cm-dialog h3 { margin: 0 0 14px; font-size: 16px !important; }
 .cm-page .cm-find-none{padding:12px 14px;color:var(--kx-656e7b);font-size:13px}
 /* Call mode v2 */
 .cm-page .cm-stats { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
-.cm-page .cm-stats span { font-size: 12.5px; color: var(--kx-535a65); border: 1px solid var(--mc-hover); border-radius: 999px; padding: 4px 10px; }
+.cm-page .cm-stats span { font-size: 13px; color: var(--kx-535a65); border: 1px solid var(--mc-hover); border-radius: 999px; padding: 4px 10px; }
 .cm-page .cm-stats b { color: var(--kx-121417); font-weight: 650; margin-right: 3px; font-variant-numeric: tabular-nums; }
 .cm-page .cm-history { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; margin: 4px 0 12px; font-size: 13px; color: var(--kx-535a65); }
 .cm-page .cm-local { display: inline-flex; align-items: center; gap: 6px; color: var(--kx-121417); }
@@ -148,11 +148,11 @@ html body main .cm-dialog h3 { margin: 0 0 14px; font-size: 16px !important; }
 .cm-page .cm-draft { margin: 0 0 14px; padding: 14px; border: 1px solid light-dark(rgb(0 0 0 / .225), rgb(255 255 255 / 0.248)); border-radius: 12px; background: var(--kx-fafafb); display: grid; gap: 10px; }
 .cm-page .cm-draft-head { display: grid; gap: 2px; }
 .cm-page .cm-draft-head b { color: var(--kx-121417); font-size: 14px; }
-.cm-page .cm-draft-head span, .cm-page .cm-draft-subject { color: var(--kx-535a65); font-size: 12.5px; }
+.cm-page .cm-draft-head span, .cm-page .cm-draft-subject { color: var(--kx-535a65); font-size: 13px; }
 .cm-page .cm-draft textarea { width: 100%; box-sizing: border-box; font: inherit; font-size: 15px; line-height: 1.5; padding: 10px 12px; border-radius: 8px; border: 1px solid var(--mc-hover) !important; background: var(--kx-fafafb) !important; color: var(--kx-121417) !important; resize: vertical; }
 
 /* The outcome dock only sticks to the bottom on tall screens, where it can't cover the brief. */
 @media (min-width: 901px) and (min-height: 1000px) { .cm-dock { position: sticky; } }
 .cm-page .cm-outgroup .cm-mini { margin-bottom: 0; }
 .cm-page .cm-outcomes { grid-template-columns: repeat(auto-fill, minmax(132px, 1fr)); }
-html body main .cm-outgroup button.cm-out { height: 34px; font-size: 12.5px; }
+html body main .cm-outgroup button.cm-out { height: 34px; font-size: 13px; }

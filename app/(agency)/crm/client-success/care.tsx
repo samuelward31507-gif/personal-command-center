@@ -5,7 +5,7 @@ import { useCallback, useEffect, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { sslDays, SSL_WARN, SOURCE_NAME, type Source } from "@/lib/client-care";
 import type { Care } from "@/lib/client-care-db";
-import { Badge, I, Pill, Th } from "../pro";
+import { I, Pill, Th } from "../pro";
 import { toast } from "../toast";
 import { Checklist } from "./checklist";
 import "./care.css";
@@ -27,7 +27,7 @@ export function CareBoard({ only }: { only: Only }) {
   const goLive = async (id: string, name: string) => { setBusy("live"); const r = await fetch("/api/mockups", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "move", id, stage: "live" }) }).catch(() => null), j = await r?.json().catch(() => null) as { error?: string } | null; setBusy(""); toast(r?.ok ? `${name} is live` : j?.error || "That didn't work. Try again.", r?.ok ? undefined : { bad: true }); await load(); window.dispatchEvent(new Event("cinder:needs")); };
   const show = (k: Exclude<Only, null>) => !only || only === k, failing = d?.sites.filter(s => s.problem).length ?? 0, late = d?.requests.filter(r => r.clock.state === "past").length ?? 0, counted = d?.sites.filter(counts) ?? [], first = open ?? d?.building.find(b => b.launch.some(i => i.checked))?.siteId ?? d?.building[0]?.siteId;
   const cells: [string, ReactNode][] = d ? [["Live sites", d.sites.length], ["Need a look", failing], ["Open requests", <>{d.requests.length}{late > 0 && <small>{late} past 24h</small>}</>], ["In build", d.building.length], ["30d taps", counted.length ? counted.reduce((a, s) => a + s.taps, 0).toLocaleString("en-US") : <i>Not tracked</i>]] : [];
-  return <div className="pg0 care"><div className="phd"><Badge n="clients" /><h1>{only ? TITLE[only] : "Client Success"}</h1></div>
+  return <div className="pg0 care"><div className="phd"><h1>{only ? TITLE[only] : "Client Success"}</h1></div>
     <div className="pbody" aria-busy={!d && !err}>
       {err && <p className="cs-err pin" role="alert">{err} <button type="button" onClick={() => void load()}>Try again</button></p>}
       {d && <>

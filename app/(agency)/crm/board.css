@@ -21,7 +21,7 @@ html body .crm-app-shell.crm-app-shell .bd-card.bd-card { display: block; positi
 .bd-top .bd-open:focus-visible { outline: 0; }
 .bd-top .bd-open:focus-visible::after, .wb-card:focus-visible { outline: 2px solid rgb(255 255 255 / .5); outline-offset: -2px; }
 .bd-card footer em { flex: none; margin: 0; color: #d5d5d5; font: 400 12px/16px var(--mona); font-variant-numeric: tabular-nums; font-style: normal; }
-.bd-card p { display: -webkit-box; overflow: hidden; margin: 6px 0 0; color: #a6a6a6; font: 400 12.5px/17px var(--mona); overflow-wrap: anywhere; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+.bd-card p { display: -webkit-box; overflow: hidden; margin: 6px 0 0; color: #a6a6a6; font: 400 13px/17px var(--mona); overflow-wrap: anywhere; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
 .bd-card footer { margin-top: 8px; color: #828282; font: 400 12px/16px var(--mona); white-space: nowrap; }
 .bd-card footer span { overflow: hidden; text-overflow: ellipsis; }
 .bd-card footer span.is-late { color: #e5534b; }

@@ -107,7 +107,7 @@ export default function MessagesPage() {
       {error && <p className="cs-err pin" role="alert">{error} <button type="button" onClick={() => void loadList()}>Try again</button></p>}
       <div className="pbody" ref={rows} aria-busy={threads === null}>
         {shown?.map(line)}
-        {shown?.length === 0 && !error && <p className="pin pnone">{only && !q ? only.none : q ? "Nobody by that name. Try fewer letters." : tab === "needs" ? "You're all caught up." : "Conversations show up once a bot sends or gets a message."}</p>}
+        {shown?.length === 0 && !error && <p className="none-c">{only && !q ? only.none : q ? "Nobody by that name. Try fewer letters." : tab === "needs" ? "You're all caught up." : "Conversations show up once a bot sends or gets a message."}</p>}
         {rest.length > 0 && <><h2 className="pgh">Waiting on them<span>{rest.length}</span></h2>{rest.map(line)}</>}
       </div>
     </section>
@@ -119,7 +119,7 @@ export default function MessagesPage() {
           {lead && lead.stage !== "lost" && contact ? <><Link className="pbt" href={`/crm/client/${contact.id}`}><I n="deals" />Open their deal</Link>{lead.id && lead.mockup_link && <CloseLink key={lead.id} lead={lead.id} stage={lead.stage} name={current.name} price={Number(lead.website_price) || 0} onLink={u => { putInReply(current.k, u); toast("The link is in your reply. Nothing's sent yet."); }} />}</>
             : <button type="button" className="pbt" disabled={busy} onClick={() => void deal()}><I n="plus" />Make them a mockup</button>}
           <button type="button" className="pbt r" disabled={busy} aria-pressed={!!hold} onClick={() => void flip()}><I n={hold ? "people" : "bot"} />{hold ? "You're handling them" : "Grok can message them"}</button></div>} /></div>
-    </> : threads !== null && <p className="pin pnone">Pick a conversation to read it.</p>}</div></section>
+    </> : threads !== null && <p className="none-c">Pick a conversation to read it.</p>}</div></section>
     {quick && <Answer key={quick.k} k={quick.k} name={quick.name} said={quick.said || quick.body || quick.any_body} detail={quickDetail} needs={quick.needs} onClose={() => setQuick(null)} onDone={async () => { setQuick(null); await refresh(); }} />}
   </div>;
 }

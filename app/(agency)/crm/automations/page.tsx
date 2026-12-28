@@ -8,7 +8,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { LEVEL_NAME, type Level } from "@/lib/flows";
 import type { FlowRow, Preview, RunRow } from "@/lib/flows-db";
 import { CORE, RIVALS } from "@/lib/core-flows";
-import { Badge, I, Pill, Split, Th } from "../pro";
+import { I, Pill, Split, Th } from "../pro";
 import { toast } from "../toast";
 import { Blueprints } from "./blueprints";
 import { Jobs } from "./jobs";
@@ -37,7 +37,7 @@ function Own() {
   const all = d?.flows ?? [], sorted = [...CORE.flatMap(c => all.find(f => f.key === c.key) ?? []), ...all.filter(f => !f.core)], shown = sorted.filter(f => view === "active" ? ["approval", "auto"].includes(f.level) : view === "shadow" ? f.level === "shadow" : true);
   // On a screen with room for both, something is always open beside the list.
   const row = flow ? all.find(f => f.key === flow) : shown[0];
-  if (view === "history" && !flow) return <Split label="Runs" onClose={() => {}} panel={null}><div className="phd"><Badge n="flow" /><h1>{TITLE.history}</h1></div><div className="pbody" aria-busy={!d && !err}>{err && <p className="cs-err pin" role="alert">{err} <button type="button" onClick={() => void load()}>Try again</button></p>}
+  if (view === "history" && !flow) return <Split label="Runs" onClose={() => {}} panel={null}><div className="phd"><h1>{TITLE.history}</h1></div><div className="pbody" aria-busy={!d && !err}>{err && <p className="cs-err pin" role="alert">{err} <button type="button" onClick={() => void load()}>Try again</button></p>}
     {d && <><section aria-label="Workflow runs"><h2 className="pgh">Workflows<span>{d.runs.length || ""}</span></h2>
       {d.runs.map(r => <Link key={r.id} className="prow is-move" href={`/crm/automations?flow=${r.flow}&run=${r.id}`}><Th name={r.name} /><b>{r.name}</b><Pill k={runTone(r)}>{runWord(r)}</Pill><span className="t">{d.flows.find(f => f.key === r.flow)?.name ?? "Put away"}: {r.outcome}</span><time>{ago(r.at)}</time></Link>)}
       {!d.runs.length && <p className="pin pnone">No runs yet.</p>}</section><Jobs /></>}</div></Split>;

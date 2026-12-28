@@ -13,7 +13,7 @@
 .ws-grid.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .ws-field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
 .ws-field.wide { grid-column: 1 / -1; }
-.ws-field > span { font-size: 12.5px; color: var(--kx-31353b); font-weight: 500; }
+.ws-field > span { font-size: 13px; color: var(--kx-31353b); font-weight: 500; }
 .ws-field small { font-size: 12px; color: var(--kx-575f6b); line-height: 1.4; }
 .ws-field textarea { width: 100%; box-sizing: border-box; padding: 9px 11px; border-radius: 9px; border: 1px solid var(--mc-line-2); background: var(--mc-panel); color: var(--kx-121417); font: inherit; font-size: 14px; resize: vertical; }
 .ws-field input, .ws-field select { height: 38px; width: 100%; box-sizing: border-box; padding: 0 11px; border-radius: 9px; border: 1px solid var(--mc-line-2); background: var(--mc-panel); color: var(--kx-121417); font: inherit; font-size: 14px; }

@@ -11,7 +11,7 @@ import { cleanLink, stageLabel } from "@/lib/mockups";
 import { STAGE_DAYS, type StageDays } from "@/lib/workspace";
 import "./mockup-cards.css";
 
-export type Mockup = { id: string; name: string; company: string; stage: string; notes: string; mockup_link: string; mockup_video?: string; mockup_cover?: string; website_price: number | string | null; stage_changed_at?: string; stuck_at?: string | null; nurture_status?: string; resurface_at?: string | null; contact_id?: string | null; source?: string; origin?: string | null; partner_name?: string | null; received?: number | string; card_on_file_at?: string | null; paid_at?: string | null; last_view_at?: string | null; view_opens?: number; mockup_due_at?: string | null; lost_reason?: string; signed_at?: string | null };
+export type Mockup = { id: string; said_no?: boolean; name: string; company: string; stage: string; notes: string; mockup_link: string; mockup_video?: string; mockup_cover?: string; website_price: number | string | null; stage_changed_at?: string; stuck_at?: string | null; nurture_status?: string; resurface_at?: string | null; contact_id?: string | null; source?: string; origin?: string | null; partner_name?: string | null; received?: number | string; card_on_file_at?: string | null; paid_at?: string | null; last_view_at?: string | null; view_opens?: number; mockup_due_at?: string | null; lost_reason?: string; signed_at?: string | null };
 /** Still being won: these sit in Interested. Paid, live and lost ones stay on the Mockups page. */
 export const isInterested = (m: { stage: string }) => ["booked", "in_progress", "sent", "approved"].includes(m.stage);
 const STEPS = ["in_progress", "sent", "approved"] as const;

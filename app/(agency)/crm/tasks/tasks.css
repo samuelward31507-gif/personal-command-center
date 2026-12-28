@@ -18,7 +18,7 @@
 .task-metrics article + article { box-shadow: inset 1px 0 0 var(--k-line); }
 .task-metrics article > span { font-size: 13px; color: var(--k-g2); }
 .task-metrics article > strong { font: 600 24px/30px var(--k-display); letter-spacing: -.4px; font-variant-numeric: tabular-nums; color: var(--k-ink); }
-.task-metrics article > small { font-size: 12.5px; color: var(--k-g3); }
+.task-metrics article > small { font-size: 13px; color: var(--k-g3); }
 
 .task-workspace { background: light-dark(var(--kx-ffffff), #0b0b0b); border-radius: 12px; box-shadow: 0 0 0 1px var(--k-line2), var(--k-sh-btn); overflow: hidden; }
 .task-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 12px; border-bottom: 1px solid var(--k-line); }
