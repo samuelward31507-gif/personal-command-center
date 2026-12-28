@@ -23,7 +23,7 @@ with sync_playwright() as p:
                 for t in still.split(','): g.evaluate(f'seek({t})'); shot(path=f'/tmp/hm/s-{name}-{kind}-{t}.png')
                 c.close(); continue
             tmp = OUT / f'.{name}-{kind}.mp4'
-            f = subprocess.Popen(['ffmpeg', '-y', '-v', 'error', '-f', 'image2pipe', '-framerate', str(60 if name in CRM else FPS), '-c:v', 'mjpeg', '-i', '-', '-vf', (f'scale={"1920:1080" if kind == "desktop" else "1080:1350"}:flags=lanczos,' if name in CRM else '') + 'scale=out_color_matrix=bt709:out_range=tv,format=yuv420p', '-c:v', 'libx264', '-crf', '19' if name in CRM else '23', '-preset', 'medium', '-tune', 'animation', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-movflags', '+faststart', str(tmp)], stdin=subprocess.PIPE)
+            f = subprocess.Popen(['ffmpeg', '-y', '-v', 'error', '-f', 'image2pipe', '-framerate', str(60 if name in CRM else FPS), '-c:v', 'mjpeg', '-i', '-', '-vf', (f'scale={"1920:1080" if kind == "desktop" else "1080:1350"}:flags=lanczos,' if name in CRM else '') + 'scale=out_color_matrix=bt709:out_range=tv,format=yuv420p,lutyuv=u=\'if(eq(val,127),128,val)\':v=\'if(eq(val,127),128,val)\'', '-c:v', 'libx264', '-crf', '19' if name in CRM else '23', '-preset', 'medium', '-tune', 'animation', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-movflags', '+faststart', str(tmp)], stdin=subprocess.PIPE)
             cdp = c.new_cdp_session(g)
             fps = 60 if name in CRM else FPS; N = int(T * fps); first = None
             for i in range(N):
