@@ -1,14 +1,16 @@
 // The camera, the cursor and the callouts of the CRM films. Everything is a function of time; beats come from voice/manifest.json, so the picture follows the voice.
 // A film's run() describes what happens: cam (where the view goes), go (cursor to an element, and a press), view (which screen is open), show/hide/say for what lands on the screen.
 (function () {
-  const { tw, on } = F, $ = (s, r) => (r || document).querySelector(s), PH = innerWidth < 700;
+  const { on } = F, tw = (...a) => F.tw(...a), $ = (s, r) => (r || document).querySelector(s), PH = innerWidth < 700;
   const bez = (x1, y1, x2, y2) => x => { let a = 0, b = 1, u = x; for (let i = 0; i < 22; i++) { u = (a + b) / 2; const v = 3 * u * (1 - u) * (1 - u) * x1 + 3 * u * u * (1 - u) * x2 + u * u * u; v < x ? a = u : b = u; } return 3 * u * (1 - u) * (1 - u) * y1 + 3 * u * u * (1 - u) * y2 + u * u * u; };
-  const GLIDE = bez(.45, .05, .15, 1), CAMERA = bez(.5, 0, .12, 1), cl = (v, a, b) => Math.max(Math.min(a, b), Math.min(Math.max(a, b), v));
+  const GLIDE = bez(.46, 0, .2, 1), CAMERA = bez(.5, 0, .12, 1), cl = (v, a, b) => Math.max(Math.min(a, b), Math.min(Math.max(a, b), v));
   const ST = PH ? { w: 480, h: 600, l: 22, t: 70, b: 556 } : { w: 1280, h: 720, l: 64, t: 62, b: 668 };
-  const win = $('.fw'), cur = $('.cu'), pill = $('.co'), WW = PH ? 496 : 1152, WH = PH ? 552 : 606, REST = PH ? .88 : 1, cams = [], path = [], press = [], views = [], pills = [];
+  const win = $('.fw'), cur = $('.cu'), pill = $('.co'), WW = PH ? 496 : 1152, WH = PH ? 552 : 606, REST = PH ? .88 : 1, bar = ['.fl', '.ft0', '.fr'].map(x => $(x)), cams = [], path = [], press = [], views = [], pills = [];
   const box = e => { if (Array.isArray(e)) { const l = e.map(box), x = Math.min(...l.map(b => b.x)), y = Math.min(...l.map(b => b.y)); return { x, y, w: Math.max(...l.map(b => b.x + b.w)) - x, h: Math.max(...l.map(b => b.y + b.h)) - y }; } const r = (typeof e === 'string' ? $(e) : e).getBoundingClientRect(), o = win.getBoundingClientRect(); return { x: r.x - o.x, y: r.y - o.y, w: r.width, h: r.height }; };
   // where the window sits when the view is on `b` (a box in the window) at zoom z. The window never pulls away from its resting edges
   const place = (b, z) => { const s = z, tx = cl(ST.w / 2 - (b.x + b.w / 2) * s, ST.w - ST.l - WW * s, ST.l), low = ST.t + (b.y + b.h) * s - (ST.h - 34), ty = cl(ST.t - Math.max(0, low), ST.b - WH * s, ST.t) /* the title bar stays under the callout unless the thing to see is lower down */; return { s, tx, ty }; };
+  const busy = [], tw0 = F.tw; // every movement is noted down, so quiet() can prove nothing on screen stands still for long
+  F.tw = (el, p, a, b, t0, d, e) => { if (el && a !== b && d > .05) busy.push([t0, t0 + d * .8]); tw0(el, p, a, b, t0, d, e); };
   const C = window.C = {
     PH, box,
     cam(t, e, z, d = .85, pz) { const b = e ? box(e) : { x: 0, y: 0, w: WW, h: WH }; if (!e) { cams.push({ t, d, s: REST, tx: ST.l, ty: ST.t }); return; } cams.push({ t, d, ...place(b, PH ? pz || cl(440 / (b.w + 34), .88, 1.12) : z) }); },
@@ -24,16 +26,27 @@
     say(e, l) { e = typeof e === 'string' ? $(e) : e; const base = e.innerHTML; on(t => { let v = base; for (const [a, x] of l) if (t >= a) v = x; if (e.__v !== v) { e.__v = v; e.innerHTML = v; } }); },
     cls(e, c, a, b = 1e9) { e = typeof e === 'string' ? $(e) : e; on(t => e.classList.toggle(c, t >= a && t < b)); },
     px(e, prop, from, to, t0, d) { e = typeof e === 'string' ? $(e) : e; on(t => { const p = GLIDE(cl((t - t0) / d, 0, 1)); e.style[prop] = from + (to - from) * p + '%'; }); },
+    /* one label turns into the next: the old one fades as the new one grows in, on the same spot */
+    swap(e, l) { e = $(e); const w = document.createElement('div'); w.className = 'lbx'; e.replaceWith(w); w.append(e); let a = e; l.forEach(([t, h, c]) => { const n = document.createElement('span'); n.className = 'pl ' + (c || ''); n.innerHTML = h; w.append(n); tw(a, 'o', 1, 0, t, .26); tw(n, 'o', 0, 1, t + .04, .3); tw(n, 's', .86, 1, t + .04, .46); a = n; }); },
+    /* someone is typing: three dots where the message will land, until it lands */
+    dots(e, a, z) { e = $(e); if (z - a < .24) return; const d = document.createElement('p'), me = e.classList.contains('me'); d.className = (me ? 'me' : 'th') + ' dt'; d.innerHTML = '<i></i><i></i><i></i>'; e.parentElement.append(d); d.style.top = e.offsetTop + 'px'; d.style[me ? 'right' : 'left'] = 0; busy.push([a, z]); tw(d, 'o', 0, 1, a, .16); tw(d, 'o', 1, 0, z - .06, .1); const k = [...d.children]; on(t => { if (t > a - .1 && t < z + .1) k.forEach((x, i) => { const w = Math.max(0, Math.sin((t - a) * 9 - i * .95)); x.style.transform = `translateY(${-3.5 * w}px)`; x.style.opacity = .45 + .55 * w; }); }); },
+    /* the message is written, word by word */
+    write(e, t, d) { e = $(e); tw(e, 'o', 0, 1, t, .2); tw(e, 'y', 7, 0, t, .4); const n = e.firstChild, l = n.textContent.split(' '), f = document.createDocumentFragment(); l.forEach((x, i) => { const s = document.createElement('span'); s.textContent = x; s.style.display = 'inline-block'; f.append(s, ' '); tw(s, 'o', 0, 1, t + .06 + d * i / l.length, .2); }); n.replaceWith(f); const m = e.querySelector('small'); if (m) tw(m, 'o', 0, 1, t + d, .3); },
+    /* a row lights up once and settles */
+    glow(e, t) { const g = document.createElement('em'); g.className = 'gw'; $(e).append(g); tw(g, 'o', 0, 1, t, .18); tw(g, 'o', 1, 0, t + .2, 1.1, 'inout'); },
+    quiet(T) { const l = [...busy]; path.forEach(q => q.t > 0 && l.push([q.t + q.d * .06, q.t + q.d * .82])); cams.forEach(q => q.t > 0 && l.push([q.t + q.d * .06, q.t + q.d * .62])); l.sort((a, b) => a[0] - b[0]); let z = 0; const o = []; l.concat([[T, T]]).forEach(([a, b]) => { if (a > z + .3) o.push([+z.toFixed(2), +a.toFixed(2)]); z = Math.max(z, b); }); return o; },
     pills(B) { B.forEach((b, i) => pills.push({ a: b.start + .12, z: (B[i + 1] ? B[i + 1].start : 1e9) - .16, x: b.pill })); },
     run(T) {
       F.T = T; F.off = 0; win.style.willChange = 'transform'; const hot = [...document.querySelectorAll('[data-h]')].map(e => [e, box(e), e.closest('.vw')]);
       on(t => {
-        // the view never stands still: between moves it keeps creeping in, about half a percent a second
-        let v0 = { ...cams[0] }; const creep = (v, h) => { const k = 1 + .0065 * Math.max(0, h), cx = ST.w / 2, cy = ST.t; return { s: v.s * k, tx: cx - (cx - v.tx) * k, ty: cy - (cy - v.ty) * k }; };
-        for (let i = 0; i < cams.length && t >= cams[i].t; i++) { const q = cams[i], u = Math.min(t, cams[i + 1] ? cams[i + 1].t : 1e9) - q.t, e = i ? CAMERA(cl(u / q.d, 0, 1)) : 1; v0 = creep({ s: v0.s + (q.s - v0.s) * e, tx: v0.tx + (q.tx - v0.tx) * e, ty: v0.ty + (q.ty - v0.ty) * e }, u - (i ? q.d * .55 : 0)); }
+        // each move starts from wherever the last one is still heading, so nothing kinks when they overlap; at rest the view keeps creeping in, about half a percent a second
+        const creep = (v, h) => { const k = 1 + .0065 * Math.max(0, h), cx = ST.w / 2, cy = ST.t; return { s: v.s * k, tx: cx - (cx - v.tx) * k, ty: cy - (cy - v.ty) * k }; };
+        let v0 = creep(cams[0], t); for (let i = 1; i < cams.length && t >= cams[i].t; i++) { const q = cams[i], u = t - q.t, e = CAMERA(cl(u / q.d, 0, 1)), g = creep(q, u - q.d * .55); v0 = { s: v0.s + (g.s - v0.s) * e, tx: v0.tx + (g.tx - v0.tx) * e, ty: v0.ty + (g.ty - v0.ty) * e }; }
         const { s, tx, ty } = v0; win.style.transform = `translate(${tx}px,${ty}px) scale(${s})`;
-        // the cursor: one smooth path, a slight bend, never a jump
-        let x = path[0].x, y = path[0].y; for (let i = 1; i < path.length; i++) { const q = path[i]; if (t < q.t) break; const e = GLIDE(cl((t - q.t) / q.d, 0, 1)), dx = q.x - x, dy = q.y - y, b = Math.sin(Math.PI * e) * .07; x += dx * e - dy * b; y += dy * e + dx * b; }
+        // the title bar stays whole: its name, clock and status hold to the edges of what the camera can see, and the clock sits under the callout
+        bar[0].style.transform = `translateX(${Math.max(0, -tx / s)}px)`; bar[2].style.transform = `translateX(${Math.min(0, (ST.w - tx) / s - WW)}px)`; bar[1].style.transform = `translateX(${(ST.w / 2 - tx) / s}px) translateX(-50%)`;
+        // the cursor travels in arcs, slow out and slow in, like a wrist
+        let x = path[0].x, y = path[0].y; for (let i = 1; i < path.length; i++) { const q = path[i], p = path[i - 1]; if (t < q.t) break; const e = GLIDE(cl((t - q.t) / q.d, 0, 1)), dx = q.x - p.x, dy = q.y - p.y, L = Math.hypot(dx, dy) || 1, b = Math.min(L * .2, 84) * 4 * e * (1 - e) * (dx * dy > 0 ? 1 : -1); x += (q.x - x) * e - dy / L * b; y += (q.y - y) * e + dx / L * b; }
         let dn = 0; press.forEach(q => { const u = t - q.t; if (u > -.07 && u < .16) dn = Math.max(dn, 1 - Math.abs(u) / (u < 0 ? .07 : .16)); if (q.e) q.e.classList.toggle('dn', u > -.04 && u < .12); });
         cur.style.transform = `translate(${tx + x * s}px,${ty + y * s}px) scale(${(PH ? 1.05 : 1) * (1 - .14 * dn)})`;
         let v = views[0].n; views.forEach(q => { if (t >= q.t) v = q.n; }); document.querySelectorAll('.vw').forEach(e => e.classList.toggle('on', e.dataset.v === v)); document.querySelectorAll('.cc-r [data-to]').forEach(e => e.classList.toggle('on', v.startsWith(e.dataset.to)));

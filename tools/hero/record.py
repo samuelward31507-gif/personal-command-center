@@ -11,7 +11,7 @@ CRM = [k for k, v in json.loads((HERE / 'voice/manifest.json').read_text()).item
 with sync_playwright() as p:
     b = p.chromium.launch(args=['--force-color-profile=srgb'])
     for name in names:
-        for kind, w, h, k in (('desktop', 1280, 720, 2), ('phone', 480, 600, 3)) if name in CRM else (('desktop', 1440, 1400, 2), ('phone', 390, 900, 3)):
+        for kind, w, h, k in (('desktop', 1280, 720, 2),) if name in CRM else (('desktop', 1440, 1400, 2), ('phone', 390, 900, 3)):
             if only and only != kind: continue
             if not still and '--new' in A and (OUT / f'{name}-{kind}.mp4').exists(): continue
             OUT = SITE / ('media/film' if name in CRM else 'media/hero'); OUT.mkdir(parents=True, exist_ok=True)

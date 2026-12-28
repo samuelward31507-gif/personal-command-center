@@ -83,7 +83,7 @@
  },
  "consult": {
   "page": "/free-audit",
-  "length": 23.5,
+  "length": 25.87,
   "ready": false,
   "voice": "stand-in",
   "beats": [
@@ -101,19 +101,19 @@
    },
    {
     "start": 7.085,
-    "end": 14.103,
-    "say": "Here's a sample. Quotes nobody followed up, thirty-one hundred a month. Missed calls after hours, twenty-four hundred.",
+    "end": 16.475,
+    "say": "Here's a sample. Quotes nobody followed up, thirty-one hundred a month. Missed calls after hours, twenty-four hundred. No review requests, nine hundred.",
     "pill": "What each leak costs"
    },
    {
-    "start": 14.383,
-    "end": 17.182,
+    "start": 16.755,
+    "end": 19.554,
     "say": "Add it up, and that's sixty-four hundred dollars a month.",
     "pill": "$6,400 a month, found"
    },
    {
-    "start": 17.462,
-    "end": 22.595,
+    "start": 19.834,
+    "end": 24.967,
     "say": "You leave with one page and what to fix first. Keep it, even if you never hire us.",
     "pill": "The plan is yours to keep"
    }

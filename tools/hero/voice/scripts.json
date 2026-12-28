@@ -1,6 +1,6 @@
 {
  "_": "The words of every narrated clip. say: what the voice reads. pill: the callout on screen for that beat. Every fact comes from the sample screens on the site. Change a line here, then run voice.py and film again: the picture follows the voice.",
- "voice": { "voice_id": "", "model_id": "eleven_multilingual_v2", "output_format": "mp3_44100_192", "voice_settings": { "stability": 0.42, "similarity_boost": 0.8, "style": 0.15, "use_speaker_boost": true, "speed": 1.08 } },
+ "voice": { "name": "Liam", "voice_id": "TX3LPaxmHKxFdv7VOQHJ", "model_id": "eleven_multilingual_v2", "output_format": "mp3_44100_128", "voice_settings": { "stability": 0.42, "similarity_boost": 0.8, "style": 0.15, "use_speaker_boost": true, "speed": 1.08 } },
  "gap": 0.28,
  "clips": {
   "day": { "page": "/day", "beats": [
@@ -19,7 +19,7 @@
   "consult": { "page": "/free-audit", "beats": [
    ["Give us fifteen minutes. No slides, no pitch.", "15 minutes, no pitch"],
    ["We walk your business from the first call to the last invoice.", "First call to last invoice"],
-   ["Here's a sample. Quotes nobody followed up, thirty-one hundred a month. Missed calls after hours, twenty-four hundred.", "What each leak costs"],
+   ["Here's a sample. Quotes nobody followed up, thirty-one hundred a month. Missed calls after hours, twenty-four hundred. No review requests, nine hundred.", "What each leak costs"],
    ["Add it up, and that's sixty-four hundred dollars a month.", "$6,400 a month, found"],
    ["You leave with one page and what to fix first. Keep it, even if you never hire us.", "The plan is yours to keep"] ] },
   "app": { "page": "/software", "beats": [
