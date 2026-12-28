@@ -8,7 +8,10 @@
   const win = $('.fw'), cur = $('.cu'), pill = $('.co'), WW = PH ? 496 : 1152, WH = PH ? 552 : 606, REST = PH ? .88 : 1, bar = ['.fl', '.ft0', '.fr'].map(x => $(x)), cams = [], path = [], press = [], views = [], pills = [];
   const box = e => { if (Array.isArray(e)) { const l = e.map(box), x = Math.min(...l.map(b => b.x)), y = Math.min(...l.map(b => b.y)); return { x, y, w: Math.max(...l.map(b => b.x + b.w)) - x, h: Math.max(...l.map(b => b.y + b.h)) - y }; } const r = (typeof e === 'string' ? $(e) : e).getBoundingClientRect(), o = win.getBoundingClientRect(); return { x: r.x - o.x, y: r.y - o.y, w: r.width, h: r.height }; };
   // where the window sits when the view is on `b` (a box in the window) at zoom z. The window never pulls away from its resting edges
-  const place = (b, z) => { /* the title bar never moves up under the callout: if the thing to see is low in the window, the zoom gives way instead */ const s = Math.max(REST, Math.min(z, (ST.h - 26 - ST.t) / (b.y + b.h))), tx = cl(ST.w / 2 - (b.x + b.w / 2) * s, ST.w - ST.l - WW * s, ST.l), ty = ST.t; return { s, tx, ty }; };
+  // Two framings, never one in between: the whole window, or the page beside the sidebars filling the frame edge to edge, so no word is ever cut at the side
+  const SB = 212, FULL = (ST.w - ST.l) / (WW - SB), LOW = ST.h - ST.t - 30; const near = b => ({ s: FULL, tx: -SB * FULL, ty: ST.t, near: 1 }), home = () => ({ s: REST, tx: ST.l, ty: ST.t });
+  const place = (b, z) => { if (!PH) { if (z < 1.15) return home(); if ((b.y + b.h) * FULL > LOW) { (window.LOWS = window.LOWS || []).push([Math.round(b.y + b.h), z]); return home(); } return near(b); } /* the title bar never moves up under the callout: if the thing to see is low in the window, the zoom gives way instead */ const s = Math.max(REST, Math.min(z, (ST.h - 26 - ST.t) / (b.y + b.h))), tx = cl(ST.w / 2 - (b.x + b.w / 2) * s, ST.w - ST.l - WW * s, ST.l), ty = ST.t; return { s, tx, ty }; };
+  const foot = document.createElement('div'); foot.className = 'ftr'; win.append(foot);
   const busy = [], tw0 = F.tw; // every movement is noted down, so quiet() can prove nothing on screen stands still for long
   F.tw = (el, p, a, b, t0, d, e) => { if (el && a !== b && d > .05) busy.push([t0, t0 + d * .8]); tw0(el, p, a, b, t0, d, e); };
   const C = window.C = {
@@ -18,7 +21,7 @@
     /* on a phone the detail of a row slides over the list, as it does in the app */
     open(v, t) { if (PH) { const p = $(`[data-v="${v}"] .pn`); tw(p, 'x', 442, 0, t, .42, 'inout'); } },
     /* a new row pushes the rest down instead of filling a hole */
-    land(e, t) { e = $(e); const h = e.offsetHeight, l = []; let n = e; while ((n = n.nextElementSibling)) l.push(n); n = e.parentElement; if (n.classList.contains('dl')) while ((n = n.nextElementSibling)) l.push(n); l.forEach(x => tw(x, 'y', -h, 0, t, .42, 'inout')); C.show(e, t + .08, -8, .34); },
+    land(e, t) { e = $(e); const h = e.offsetHeight, l = []; let n = e; while ((n = n.nextElementSibling)) l.push(n); n = e.parentElement; if (n.classList.contains('dl')) while ((n = n.nextElementSibling)) l.push(n); l.forEach(x => tw(x, 'y', -h, 0, t, .42, 'inout')); C.show(e, t + .36, -3, .24); },
     view(t, n) { views.push({ t, n }); },
     show(e, t, y = 8, d = .38) { [].concat(typeof e === 'string' ? [...document.querySelectorAll(e)] : e).forEach((x, i) => { tw(x, 'o', 0, 1, t + i * .07, d); tw(x, 'y', y, 0, t + i * .07, d + .1); }); },
     hide(e, t, d = .2) { tw(typeof e === 'string' ? [...document.querySelectorAll(e)] : e, 'o', 1, 0, t, d); },
@@ -27,18 +30,18 @@
     cls(e, c, a, b = 1e9) { e = typeof e === 'string' ? $(e) : e; on(t => e.classList.toggle(c, t >= a && t < b)); },
     px(e, prop, from, to, t0, d) { e = typeof e === 'string' ? $(e) : e; on(t => { const p = GLIDE(cl((t - t0) / d, 0, 1)); e.style[prop] = from + (to - from) * p + '%'; }); },
     /* one label turns into the next: the old one fades as the new one grows in, on the same spot */
-    swap(e, l) { e = $(e); const w = document.createElement('div'); w.className = 'lbx'; e.replaceWith(w); w.append(e); let a = e; l.forEach(([t, h, c]) => { const n = document.createElement('span'); n.className = (/\bbk\b/.test(c) ? '' : 'pl ') + (c || ''); n.innerHTML = h; w.append(n); tw(a, 'o', 1, 0, t, .1, 'lin'); tw(n, 'o', 0, 1, t + .1, .24); tw(n, 's', .88, 1, t + .1, .4); a = n; }); },
+    swap(e, l) { e = $(e); const w = document.createElement('div'); w.className = 'lbx'; e.replaceWith(w); w.append(e); let a = e; l.forEach(([t, h, c]) => { const n = document.createElement('span'); n.className = (/\bbk\b/.test(c) ? '' : 'pl ') + (c || ''); n.innerHTML = h; w.append(n); tw(a, 'o', 1, 0, t, .1, 'lin'); tw(n, 'o', 0, 1, t + .09, .18); a = n; }); },
     /* someone is typing: three dots where the message will land, until it lands */
     dots(e, a, z) { e = $(e); if (z - a < .24) return; const d = document.createElement('p'), me = e.classList.contains('me'); d.className = (me ? 'me' : 'th') + ' dt'; d.innerHTML = '<i></i><i></i><i></i>'; e.parentElement.append(d); d.style.top = e.offsetTop + 'px'; d.style[me ? 'right' : 'left'] = 0; busy.push([a, z]); tw(d, 'o', 0, 1, a, .16); tw(d, 'o', 1, 0, z - .06, .1); const k = [...d.children]; on(t => { if (t > a - .1 && t < z + .1) k.forEach((x, i) => { const w = Math.max(0, Math.sin((t - a) * 9 - i * .95)); x.style.transform = `translateY(${-3.5 * w}px)`; x.style.opacity = .45 + .55 * w; }); }); },
-    /* the message is written, word by word */
-    write(e, t, d) { e = $(e); tw(e, 'o', 0, 1, t, .1); tw(e, 'y', 7, 0, t, .4); const n = e.firstChild, l = n.textContent.split(' '), f = document.createDocumentFragment(); l.forEach((x, i) => { const s = document.createElement('span'); s.textContent = x; s.style.display = 'inline-block'; f.append(s, ' '); if (i > 1) tw(s, 'o', 0, 1, t + d * (i - 1) / l.length, .16); }); n.replaceWith(f); const m = e.querySelector('small'); if (m) tw(m, 'o', 0, 1, t + d, .3); },
+    /* the dots become the message, whole: never an empty bubble */
+    write(e, t) { e = $(e); e.style.transformOrigin = e.classList.contains('me') ? '100% 0' : '0 0'; tw(e, 'o', 0, 1, t, .16); tw(e, 's', .94, 1, t, .32); },
     /* a row lights up once and settles */
-    glow(e, t) { const g = document.createElement('em'); g.className = 'gw'; (typeof e === 'string' ? $(e) : e).append(g); tw(g, 'o', 0, 1, t, .18); tw(g, 'o', 1, 0, t + .2, 1.1, 'inout'); },
+    glow(e, t) { const g = document.createElement('em'); g.className = 'gw'; (typeof e === 'string' ? $(e) : e).append(g); tw(g, 'o', 0, 1, t, .22); tw(g, 'o', 1, 0, t + .5, .8, 'inout'); },
     /* what every film starts with */
     kit(B, T) { C.pills(B); C.run(T); const b = B.map(x => x.start), e = B.map(x => x.end); C.cam(0, null, 1); return { b, e, at: (i, p) => b[i] + (e[i] - b[i]) * p, ok: document.querySelector('.okx .pi').outerHTML, rest: [1040, 520], $m: n => '$' + Math.round(n).toLocaleString('en-US'), n: (s, a, z, t0, d, f) => { busy.push([t0, t0 + d * .85]); F.num($(s), a, z, t0, d, f); }, nav: (t, to, v) => { const c = C.go(t, `[data-to=${to}]`, { d: .7, press: 1 }); C.view(c, v || to); return c; }, sec: (s, a, z) => { tw($(s), 'o', 0, 1, a, .24); if (z) tw($(s), 'o', 1, 0, z, .2); } }; },
     /* an outline around a real thing on the page the cursor is asking about */
     ring(e, a, z, c) { const g = document.createElement('em'); g.className = 'rg'; if (c) g.style.setProperty('--r', c); e = $(e); e.style.position = 'relative'; e.append(g); tw(g, 'o', 0, 1, a, .22); tw(g, 's', 1.08, 1, a, .4); if (z) tw(g, 'o', 1, 0, z, .22); },
-    glows(l, a, z) { l.forEach((e, i) => C.glow(e, a + (z - a) * i / Math.max(1, l.length - 1))); },
+    glows() { /* no chasing lights: one thing is lit at a time */ },
     /* waits where nothing happens are cut to a quarter second: cuts are [from, to] in the film's own time, and seek() then runs on the shown time */
     trim(l) { const K = .25, s0 = window.seek; F.L = F.T - l.reduce((n, [a, b]) => n + b - a - K, 0); const f0 = s => { let t = s; for (const [a, b] of l) { if (t <= a) break; t = t < a + K ? a + (t - a) / K * (b - a) : t + b - a - K; if (t <= b) break; } s0(t); };
       // the loop: the window and the cursor hold still while the screen inside goes out and the first one comes in. Two pictures are never on top of each other
@@ -50,10 +53,10 @@
       F.T = T; F.off = 0; win.style.willChange = 'transform'; const hot = [...document.querySelectorAll('[data-h]')].map(e => [e, box(e), e.closest('.vw')]);
       on(t => {
         // each move starts from wherever the last one is still heading, so nothing kinks when they overlap; at rest the view keeps creeping in, about half a percent a second
-        const creep = (v, h) => { const k = 1 + .0065 * Math.max(0, h), cx = ST.w / 2, cy = ST.t; return { s: v.s * k, tx: cx - (cx - v.tx) * k, ty: cy - (cy - v.ty) * k }; };
+        const creep = (v, h) => { const k = 1 + .0045 * Math.max(0, h), cx = v.near ? 0 : ST.w / 2, cy = ST.t; return { s: v.s * k, tx: v.near ? -SB * v.s * k : cx - (cx - v.tx) * k, ty: cy - (cy - v.ty) * k }; };
         let v0 = creep(cams[0], t); for (let i = 1; i < cams.length && t >= cams[i].t; i++) { const q = cams[i], u = t - q.t, e = CAMERA(cl(u / q.d, 0, 1)), g = creep(q, u - q.d * .55); v0 = { s: v0.s + (g.s - v0.s) * e, tx: v0.tx + (g.tx - v0.tx) * e, ty: v0.ty + (g.ty - v0.ty) * e }; }
         const hm = (x => x * x * (3 - 2 * x))(cl((t - T + 1.1) / .8, 0, 1)); { const g = cams[0]; v0 = { s: v0.s + (g.s - v0.s) * hm, tx: v0.tx + (g.tx - v0.tx) * hm, ty: v0.ty + (g.ty - v0.ty) * hm }; } // home again before the loop, to the pixel
-        const { s, tx, ty } = v0; win.style.transform = `translate(${tx}px,${ty}px) scale(${s})`;
+        const { s, tx, ty } = v0; if (!PH) { const z = cl((s - 1.04) / .2, 0, 1), y = (ST.h - ty) / s; foot.style.opacity = z; foot.style.top = y - 46 / s + 'px'; foot.style.height = 48 / s + 'px'; } win.style.transform = `translate(${tx}px,${ty}px) scale(${s})`;
         // the title bar stays whole: its name, clock and status hold to the edges of what the camera can see, and the clock sits under the callout
         bar[0].style.transform = `translateX(${Math.max(0, -tx / s)}px)`; bar[2].style.transform = `translateX(${Math.min(0, (ST.w - tx) / s - WW)}px)`; bar[1].style.transform = `translateX(${(ST.w / 2 - tx) / s}px) translateX(-50%)`;
         // the cursor travels in arcs, slow out and slow in, like a wrist

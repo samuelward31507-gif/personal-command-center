@@ -18,7 +18,7 @@
     const t = (s + F.off) % F.T; FN.forEach(f => f(t));
     for (const [el, o] of TR) {
       const g = (k, z) => o[k] ? val(o[k], t) : z, st = el.style;
-      if (o.o) st.opacity = g('o', 1); if (o.x || o.y || o.s) st.transform = `translate(${g('x', 0)}px,${g('y', 0)}px) scale(${g('s', 1)})`; if (o.sy) { st.transformOrigin = '50% 100%'; st.transform = `scaleY(${g('sy', 1)})`; } if (o.sx) { st.transformOrigin = '0 50%'; st.transform = `scaleX(${g('sx', 1)})`; }
+      if (o.o) { const v = g('o', 1); st.opacity = v; st.visibility = v < .004 ? 'hidden' : ''; } if (o.x || o.y || o.s) st.transform = `translate(${g('x', 0)}px,${g('y', 0)}px) scale(${g('s', 1)})`; if (o.sy) { st.transformOrigin = '50% 100%'; st.transform = `scaleY(${g('sy', 1)})`; } if (o.sx) { st.transformOrigin = '0 50%'; st.transform = `scaleX(${g('sx', 1)})`; }
       if (o.clip) st.clipPath = `inset(0 ${g('clip', 0)}% 0 0)`; if (o.bright) st.filter = `brightness(${g('bright', 1)})`; if (o.top) st.top = g('top', 0) + '%';
     }
   };
@@ -29,7 +29,7 @@
     const chat = qa('.tm>p,.x-c>p,.x-d,.ev,.qt,.x-q,.sr,.po2', root), used = new Set();
     seq(chat, 1.1, 6.2, (e, t) => come(e, CL, chat.length < 2 && e.matches('.x-d,.ev') ? 6.2 : t, .45, 10)); // what was booked lands last
     const pills = qa('.pl', root).filter(p => !chat.some(c => c.contains(p)));
-    seq(pills, 1, 6, (p, t) => { const r = p.closest('.tr,.ld1>p,.x-r>p,.kc,.rw,.qu>*') || p; used.add(r); tw(p, 'o', 1, 0, CL, .3); tw(p, 's', 1, .86, CL + .31, .001); tw(p, 'o', 0, 1, t + .18, .3); tw(p, 's', .86, 1, t + .18, .4); [...r.children].filter(k => k !== p && !k.contains(p)).forEach(k => { tw(k, 'o', 1, .3, CL, .35); tw(k, 'o', .3, 1, t, .35); }); });
+    seq(pills, 1, 6, (p, t) => { const r = p.closest('.tr,.ld1>p,.x-r>p,.kc,.rw,.qu>*') || p; used.add(r); tw(p, 'o', 1, 0, CL, .3); tw(p, 's', 1, .86, CL + .31, .001); tw(p, 'o', 0, 1, t + .18, .3); tw(p, 's', .86, 1, t + .18, .4); [...r.children].flatMap(k => k.contains(p) && k !== p ? [...k.children] : [k]).filter(k => k !== p && !k.contains(p)).forEach(k => { tw(k, 'o', 1, .3, CL, .35); tw(k, 'o', .3, 1, t, .35); }); });
     seq(qa('.cg>*,.gt [style*="left"],.gt [style*="grid-column"]', root), 1, 5.4, (e, t) => { if (!used.has(e)) come(e, CL, t, .4, 6); });
     seq(qa('.br i', root), 1, 2.6, (e, t) => { tw(e, 'sy', 1, 0, CL, .4, 'inout'); tw(e, 'sy', 0, 1, t, .9); }); seq(qa('.br b', root), 1.5, 3.1, (e, t) => come(e, CL, t, .4, 0));
     seq(qa('.wv i', root), .9, 2.6, (e, t) => { tw(e, 'o', 1, .2, CL, .3); tw(e, 'o', .2, 1, t, .1); });
