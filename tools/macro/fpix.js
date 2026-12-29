@@ -27,7 +27,7 @@ const P = {
   'phone-agent': [null, X.pwv, X.psl],
   'website-chat': [null, X.pmp, X.prl],
   'social-messages': [null, X.pps, X.psw],
-  'lead-vetting': [X.pgt, X.pdr, X.pln],
+  'lead-vetting': [X.psc, X.pdr, X.pfk],
   'after-hours': [X.arc, X.ntf, X.spl],
   campaigns: [null,
     L => tl(L, [['You text us', 'The idea', 'Peonies are in.'], ['We send back', 'Two versions', 'Nothing goes out until you pick one.'], ['Friday, 10:00 AM', 'The note goes out', '&ldquo;Want me to put a bunch aside for Sunday?&rdquo;'], ['A reply', '&ldquo;Yes please! The pink ones?&rdquo;', 'It lands on your phone.']]),
