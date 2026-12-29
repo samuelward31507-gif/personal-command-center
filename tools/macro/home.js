@@ -33,4 +33,4 @@ const main = `<main id="main" class="pgm m-home"><section class="m-h" id="top"><
   + need + see + different + run
   + faq(KEEP.faq.index).replace('id="faq"', 'id="questions"').replace('</section>', '<p class="m-lk"><a href="/questions">See every question</a></p></section>') + M.close() + '</main>';
 const toc = null;
-module.exports = { main, toc, sets: ['home', 'home', 'home', 'home', 'home', 'home'] }; // the windows wear the color of the page they lead to
+module.exports = { main, toc, sets: ['home', 'calls', 'docs', 'amber', 'tasks', 'cobalt'] }; // the windows wear the color of the page they lead to

@@ -281,3 +281,9 @@ html body .bks nav a,html body .bks nav a[aria-current]{font-size:14px!important
 /* Macro's mention: the word keeps the sentence's own color; only the underline and the small icon mark it */
 .pgm p .mention{color:inherit}.mention>svg{width:.86em;height:.86em;margin-right:.28em;vertical-align:-.1em}.pgm>.m-r>p:not(.m-ac):not(.by),.nd .nd-p>p:not(.m-e):not(.m-ac){color:#a8a8a8}
 .wfw .wf-n.if .d{max-width:calc(100% - 52px)}@media(max-width:760px){.pgm .wfw{padding-inline:22px}}
+
+/* v10: a workflow is a light canvas floating on the page's color, the same way a film's window does */
+.pgm .wfw{--g:44px;padding:calc(64px + var(--g)) calc(28px + var(--g)) calc(40px + var(--g));background:#15161a var(--b) center/cover no-repeat;border-radius:28px}
+.pgm .wfw::before{content:"";position:absolute;inset:var(--g);border-radius:16px;background:var(--pp) radial-gradient(#d6d0c4 1px,transparent 1.2px) 0 0/22px 22px;box-shadow:0 0 0 1px rgb(0 0 0/.35),0 30px 70px -24px rgb(0 0 0/.5)}
+.pgm .wfw>.wf{position:relative}.pgm .wfw .wf-c{left:calc(18px + var(--g));top:calc(16px + var(--g))}
+@media(max-width:760px){.pgm .wfw{--g:14px;padding:calc(58px + var(--g)) calc(14px + var(--g)) calc(28px + var(--g));background-image:var(--bm);border-radius:22px}.pgm .wfw::before{border-radius:13px}}
