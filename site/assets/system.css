@@ -105,54 +105,79 @@ html body .bks nav p{font:380 12px/16px Inter,system-ui,sans-serif!important;let
 html body .bks nav a,html body .bks nav a[aria-current]{font-size:14px!important;font-weight:380!important;letter-spacing:0!important;color:#999}html body .bks nav a svg.ph{width:18px;height:18px}
 @media(max-width:760px){html body .pgm.pgm section h2,html body .pgm.pgm nav h2{font-size:clamp(22px,6.2vw,27px)!important;line-height:1.2!important}.pgm>.m-r{padding:56px 20px 24px!important}.pgm>.m-r>.wp{margin-top:28px!important}.pgm>.m-r>p:not(.m-ac):not(.by),.nd .nd-p>p:not(.m-e):not(.m-ac){font-size:17px;line-height:1.7}.pgm .m-ac{justify-content:flex-start;margin-top:16px!important}.pgm .m-ac a{min-height:44px}}
 
-/* ---- v4: flow diagrams. One component: real start, through Cinder, to a result ---- */
-.pgm .wp.fxw{display:grid;place-items:center;padding:56px 40px!important;max-height:none;overflow:hidden;font-family:Inter,system-ui,sans-serif}
-.pgm .wp.fxw::before{content:"";position:absolute;inset:0;border-radius:inherit;background:rgb(0 0 0/.62)}.pgm .wp.fxw{position:relative}.fxw>*{position:relative}
-.fx{display:flex;align-items:flex-start;justify-content:center;width:100%;--nh:44px}.fx p,.fx small{margin:0;max-width:none}
+/* ---- v5: flow diagrams. One component: real start, through Cinder, to a result ---- */
+.pgm .wp.fxw{position:relative;display:grid;place-items:center;padding:64px 24px!important;max-height:none;overflow:hidden;font-family:Inter,system-ui,sans-serif;container:fxw/inline-size}
+.pgm .wp.fxw::before{content:"";position:absolute;inset:0;border-radius:inherit;background:rgb(0 0 0/.66)}.fxw>*{position:relative}
+.fx{display:flex;align-items:flex-start;justify-content:center;width:100%;--nh:48px}.fx p,.fx small{margin:0;max-width:none}
 .fx-i{display:grid;justify-items:center;gap:6px;flex:none}.fx-i small{font-size:12px;line-height:16px;color:#999;text-align:center}
-.fx .fx-n{display:flex;align-items:center;gap:8px;height:var(--nh);padding:0 14px;border-radius:8px;border:1px solid rgb(255 255 255/.22);background:#0d0d0d;font:450 14px/20px Inter,system-ui,sans-serif;letter-spacing:-.005em;color:#fff;white-space:nowrap}
-.fx-n svg.ph{width:18px;height:18px;flex:none;fill:#999}.fx .fx-n.out{background:#fff;border-color:#fff;color:#0a0a0a;font-weight:550}.fx-n.out svg.ph{fill:#0a0a0a}
-.fx .fx-n.hub{flex-direction:column;justify-content:center;gap:0;height:auto;min-height:64px;padding:10px 20px;border-color:rgb(255 255 255/.6);background:#141414}.fx-n.hub span{font:320 19px/24px var(--slab);letter-spacing:-.02em}.fx-n.hub em{font-style:normal;font-size:12px;line-height:16px;color:#999}
+.fx .fx-n{display:flex;align-items:center;gap:9px;height:var(--nh);padding:0 16px;border-radius:8px;border:1px solid rgb(255 255 255/.24);background:#0d0d0d;font:450 15.5px/22px Inter,system-ui,sans-serif;letter-spacing:-.008em;color:#fff;white-space:nowrap}
+.fx-n svg.ph{width:20px;height:20px;flex:none;fill:#999}.fx .fx-n.out{background:#fff;border-color:#fff;color:#0a0a0a;font-weight:550}.fx-n.out svg.ph{fill:#0a0a0a}
+/* Cinder: the anchor. Bigger, brighter, with a soft light around it */
+.fx .fx-n.hub{flex-direction:column;justify-content:center;gap:1px;height:auto;min-height:84px;padding:14px 30px;border-radius:12px;border-color:rgb(255 255 255/.9);background:#161616;box-shadow:0 0 0 5px rgb(255 255 255/.05),0 0 44px rgb(255 255 255/.2)}.fx-n.hub span{font:320 25px/30px var(--slab);letter-spacing:-.025em}.fx-n.hub em{font-style:normal;font-size:13px;line-height:18px;color:#b8b8b8}
 .fx .fx-n.off{border-style:dashed;color:#999}.fx .fx-n.me{border-style:solid;border-color:rgb(255 255 255/.5);color:#fff}
-/* connectors, and the one pulse that travels them */
-.fx-l{position:relative;flex:1 1 28px;min-width:22px;max-width:72px;height:1px;margin-top:calc(var(--nh)/2);background:rgb(255 255 255/.3)}
+.fx-l{position:relative;flex:1 1 20px;min-width:16px;height:1px;margin-top:calc(var(--nh)/2);background:rgb(255 255 255/.34)}
 .fx-l::after{content:"";position:absolute;left:0;top:-2px;width:5px;height:5px;border-radius:50%;background:#fff;opacity:0}
-.fx.go .fx-l::after{animation:fxh .5s cubic-bezier(.4,0,.2,1) calc(var(--s,0)*.32s) 1 both}@keyframes fxh{0%{left:0;opacity:0}15%{opacity:1}85%{opacity:1}100%{left:calc(100% - 5px);opacity:0}}@keyframes fxv{0%{top:0;opacity:0}15%{opacity:1}85%{opacity:1}100%{top:calc(100% - 5px);opacity:0}}
-/* the band Cinder's steps sit in */
-.fx-b{position:relative;display:flex;align-items:flex-start;flex:none;margin:-14px 0;padding:14px 14px 30px;border-radius:12px;border:1px solid rgb(255 255 255/.14);background:rgb(255 255 255/.04)}.fx-b>small{position:absolute;left:0;right:0;bottom:8px;font-size:12px;line-height:16px;color:#999;text-align:center}.fx-b .fx-l{flex:0 0 28px}
-.fx-chain,.fx-fork{align-items:flex-start;padding-block:14px 30px}
-/* columns that fan in to, or out of, the center */
-.fx-fan,.fx-fork,.fx-joined{align-items:center}.fx-fan>.fx-l,.fx-fork>.fx-l,.fx-joined>.fx-l{margin-top:0}.fx-fork>.fx-i,.fx-fork>.fx-b{align-self:center}.fx-fork>.fx-b{margin:0}
-.fx-col{position:relative;display:grid;gap:10px;flex:none}.fx-row{position:relative;display:flex;align-items:flex-start}.fx-col.l .fx-row>.fx-i,.fx-col.l .fx-n{width:100%}.fx-col.l .fx-i{justify-items:stretch}
-.fx-col.l{margin-right:24px}.fx-col.r{margin-left:24px}.fx-col .fx-row::before{content:"";position:absolute;top:calc(var(--nh)/2);width:24px;height:1px;background:rgb(255 255 255/.3)}.fx-col.l .fx-row::before{left:100%}.fx-col.r .fx-row::before{right:100%}
-.fx-col::after{content:"";position:absolute;top:calc(var(--nh)/2);bottom:calc(var(--nh)/2);width:1px;background:rgb(255 255 255/.3)}.fx-col.l::after{right:-24px}.fx-col.r::after{left:-24px}.fx-col .fx-row:only-child::before{display:none}.fx-col:has(>.fx-row:only-child){margin-inline:0}.fx-col:has(>.fx-row:only-child)::after{display:none}
-.fx-col.r .fx-row{justify-content:flex-start}.fx-map .fx-col.r .fx-i,.fx-map .fx-col.r .fx-n{width:100%}.fx-map .fx-col.r .fx-i{justify-items:stretch}.fx-map .fx-col.r .fx-row{display:grid}
+.fx.go .fx-l::after{animation:fxh .5s cubic-bezier(.4,0,.2,1) calc(var(--s,0)*.3s) 1 both}@keyframes fxh{0%{left:0;opacity:0}15%{opacity:1}85%{opacity:1}100%{left:calc(100% - 5px);opacity:0}}@keyframes fxv{0%{top:0;opacity:0}15%{opacity:1}85%{opacity:1}100%{top:calc(100% - 5px);opacity:0}}
+.fx-b{position:relative;display:flex;align-items:flex-start;flex:none;margin:-16px 0;padding:16px 16px 36px;border-radius:12px;border:1px solid rgb(255 255 255/.6);background:rgb(255 255 255/.05);box-shadow:0 0 0 5px rgb(255 255 255/.04),0 0 44px rgb(255 255 255/.14)}.fx-b>small{position:absolute;left:0;right:0;bottom:10px;font-size:13px;line-height:18px;color:#d6d6d6;text-align:center}.fx-b .fx-l{flex:0 0 24px}
+.fx-chain,.fx-fork{padding-block:16px 36px}.fx-chain{max-width:1010px}.fx-chain:not(.fx-long):not(.fx-mid){width:80%}
+.fx-fan,.fx-fork{align-items:center}.fx-fan{width:82%;max-width:860px}.fx-fork{width:86%;max-width:900px}.fx-fan>.fx-l,.fx-fork>.fx-l{margin-top:0}.fx-fork>.fx-i,.fx-fork>.fx-b{align-self:center}.fx-fork>.fx-b{margin:0}
+.fx-col{position:relative;display:grid;gap:10px;flex:none}.fx-row{position:relative;display:flex;align-items:flex-start}.fx-col.l .fx-row>.fx-i,.fx-col.l .fx-n{width:100%}.fx-col.l .fx-i{justify-items:stretch}.fx-row .fx-l{flex:0 0 28px}
+.fx-col.l{margin-right:28px}.fx-col.r{margin-left:28px}.fx-col .fx-row::before{content:"";position:absolute;top:calc(var(--nh)/2);width:28px;height:1px;background:rgb(255 255 255/.34)}.fx-col.l .fx-row::before{left:100%}.fx-col.r .fx-row::before{right:100%}
+.fx-col::after{content:"";position:absolute;top:calc(var(--nh)/2);bottom:calc(var(--nh)/2);width:1px;background:rgb(255 255 255/.34)}.fx-col.l::after{right:-28px}.fx-col.r::after{left:-28px}.fx-col .fx-row:only-child::before{display:none}.fx-col:has(>.fx-row:only-child){margin-inline:0}.fx-col:has(>.fx-row:only-child)::after{display:none}
+.fx-map .fx-col.r .fx-i,.fx-map .fx-col.r .fx-n{width:100%}.fx-map .fx-col.r .fx-i{justify-items:stretch}.fx-map .fx-col.r .fx-row{display:grid}
+/* the loop: four stops on a ring around Cinder */
+.fx.fx-loop{position:relative;display:grid;grid-template-columns:1fr 1fr;justify-items:center;align-items:center;gap:44px 0;width:80%;max-width:860px}.fx-loop>.fx-h{grid-column:1/-1}
+.fx-ring{position:absolute;inset:calc(var(--nh)/2) 25%;border:1px solid rgb(255 255 255/.34);border-radius:28px}.fx-ring b{position:absolute;left:0;top:0;width:5px;height:5px;margin:-3px;border-radius:50%;background:#fff;opacity:0;offset-path:inset(0 round 28px);offset-distance:0%}
+.fx-loop.go .fx-ring b{animation:fxr 1.8s cubic-bezier(.4,0,.2,1) .2s 1 both}@keyframes fxr{0%{offset-distance:0%;opacity:0}8%{opacity:1}92%{opacity:1}100%{offset-distance:100%;opacity:0}}
+.fx-a{position:absolute;width:8px;height:8px;margin:-4px;border:solid rgb(255 255 255/.8);border-width:1.5px 1.5px 0 0}.fx-a.a1{left:50%;top:calc(var(--nh)/2);rotate:45deg}.fx-a.a2{left:75%;top:50%;rotate:135deg;translate:0 -70px}.fx-a.a3{left:50%;top:calc(100% - var(--nh)/2);rotate:225deg}.fx-a.a4{left:25%;top:50%;rotate:315deg;translate:0 70px}
 /* apart, then joined */
-.pgm .wp.fxw-2{grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:0;padding:0!important;place-items:stretch}.fxw-2>.fx{display:grid;align-content:center;justify-items:center;gap:22px;padding:44px 28px 48px}.fxw-2>.fx+.fx{border-left:1px solid rgb(255 255 255/.14)}
-.fx .fx-t{justify-self:start;font-size:14px;line-height:20px;color:#999}.fx-joined .fx-t{color:#fff}
-.fx-g{display:grid;grid-template-columns:auto auto;gap:14px 22px;justify-items:center}.fx-g>.fx-i:nth-child(3){grid-column:1/-1}.fx-g>.fx-i:nth-child(1){rotate:-2deg}.fx-g>.fx-i:nth-child(2){rotate:1.5deg;translate:0 6px}.fx-g>.fx-i:nth-child(4){rotate:1.5deg}.fx-g>.fx-i:nth-child(5){rotate:-1.5deg;translate:0 -4px}
-.fx-joined{grid-auto-flow:row}.fx-joined .fx-g2{position:relative;display:grid;grid-template-columns:repeat(2,auto);gap:10px;justify-content:center}.fx-joined>.fx-l{flex:none;width:1px;min-width:0;height:22px;margin:-22px 0}.fx-joined>.fx-l::after{left:-2px;top:0}.fx-joined.go>.fx-l::after{animation-name:fxv}
+.pgm .wp.fxw-2{grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:0;padding:0!important;place-items:stretch}.fxw-2>.fx{display:grid;align-content:center;justify-items:center;gap:26px;padding:52px 28px 56px}.fxw-2>.fx+.fx{border-left:1px solid rgb(255 255 255/.14)}
+.fx .fx-t{justify-self:start;font-size:15px;line-height:20px;color:#999}.fx-joined .fx-t{color:#fff}
+.fx-g{display:grid;grid-template-columns:auto auto;gap:18px 26px;justify-items:center}.fx-g>.fx-i:nth-child(3){grid-column:1/-1}.fx-g>.fx-i:nth-child(1){rotate:-2deg}.fx-g>.fx-i:nth-child(2){rotate:1.5deg;translate:0 6px}.fx-g>.fx-i:nth-child(4){rotate:1.5deg}.fx-g>.fx-i:nth-child(5){rotate:-1.5deg;translate:0 -4px}
+.fx-joined .fx-g2{position:relative;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;justify-content:center}.fx-g2 .fx-i,.fx-g2 .fx-n{width:100%}.fx-g2 .fx-i{justify-items:stretch}.fx-joined>.fx-l{flex:none;width:1px;min-width:0;height:26px;margin:-26px 0}.fx-joined>.fx-l::after{left:-2px;top:0}.fx-joined.go>.fx-l::after{animation-name:fxv}
 /* the one CRM window */
 .pgm .wp.ar{display:grid;justify-items:center;padding:56px 32px 0!important;overflow:hidden;font-family:Inter,system-ui,sans-serif}.ar p,.ar ul{margin:0;padding:0;list-style:none;max-width:none}.ar svg.ph{width:1em;height:1em;fill:currentColor}
 .ar-cd{width:100%;max-width:680px;border-radius:14px 14px 0 0;background:#0d0d0d;box-shadow:0 0 0 1px rgb(0 0 0/.8),inset 0 1px 0 rgb(255 255 255/.12),inset 0 0 0 1px rgb(255 255 255/.07),0 30px 80px rgb(0 0 0/.55);color:#b8b8b8;text-align:left;overflow:hidden}
 .pgm .ar-cd>.mw{position:static;display:flex;gap:8px;align-items:center;height:38px;margin:0;padding:0 14px;background:#111;border:0;border-bottom:1px solid rgb(255 255 255/.07)}.pgm .ar-cd>.mw i{width:12px;height:12px;border-radius:50%;background:#ff5f57}.pgm .ar-cd>.mw i:nth-child(2){background:#febc2e}.pgm .ar-cd>.mw i:nth-child(3){background:#28c840}
 .ar .ar-hd{display:flex;align-items:baseline;gap:10px;padding:16px 20px;border-bottom:1px solid rgb(255 255 255/.07)}.ar-hd b{font-size:16px;font-weight:600;color:#fff}.ar-hd span{font-size:14px;color:#8a8a8a}
 .ar-dk ul{padding:6px 8px 26px}.ar-dk li{display:grid;grid-template-columns:20px minmax(0,1fr) auto;gap:12px;align-items:center;padding:11px 12px;border-radius:10px}.ar-dk li>i{display:grid;font-size:18px;color:#8a8a8a}.ar-dk li div{display:grid}.ar-dk li b{font-size:15px;line-height:20px;font-weight:500;color:#fff}.ar-dk li span{font-size:14px;line-height:19px;color:#8a8a8a}.ar-dk li em{padding:4px 11px;border-radius:999px;box-shadow:inset 0 0 0 1px rgb(255 255 255/.14);font-style:normal;font-size:13px;color:#d6d6d6}.ar-dk li:first-child{background:#1a1a1a}.ar-dk li:first-child em{background:#fff;box-shadow:none;color:#0a0a0a}
-.m-home .m-h>.fxw{max-width:900px;margin-inline:auto}.pgm .df-h+.fxw{margin-top:24px}
-.pgm .wp.fxw{container:fxw/inline-size}
-@container fxw (max-width:660px){
-.fx,.fx-b,.fx-row{flex-direction:column;align-items:center}.fx-chain,.fx-fork{padding-block:0}
-.fx-l,.fx-b .fx-l,.fx-fan>.fx-l,.fx-fork>.fx-l{flex:none;width:1px;min-width:0;height:22px;margin:0}.fx-l::after{left:-2px;top:0}.fx.go .fx-l::after{animation-name:fxv}
-.fx-b{margin:0;padding:14px 18px 34px;align-self:center}.fx-i small{margin-bottom:2px}
-.fx-col,.fx-col.l,.fx-col.r{margin:0;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;width:100%;max-width:340px}.fx-col::after,.fx-col .fx-row::before{display:none}.fx-col .fx-row,.fx-col .fx-i,.fx-col .fx-n{width:100%}.fx-col .fx-i{justify-items:stretch}.fx-col.l .fx-row:last-child:nth-child(odd){grid-column:1/-1}
-.fx-col.r{grid-template-columns:minmax(0,1fr);justify-items:center}.fx-col.r .fx-row{width:auto;min-width:200px}.fx-map .fx-col.r .fx-row{width:100%;max-width:240px}.fx-col.r .fx-row+.fx-row{margin-top:4px}
-.fx-fork .fx-col.r{grid-template-columns:repeat(2,minmax(0,1fr));max-width:340px;align-items:start}.fx-fork .fx-col.r .fx-row{min-width:0;width:100%;margin:0}
-.fx .fx-n{padding:0 12px;justify-content:flex-start}.fx-col.r .fx-n,.fx-chain>.fx-i .fx-n,.fx-fork>.fx-i .fx-n{justify-content:center}
-.fxw-2>.fx{padding:28px 16px 32px}.fxw-2>.fx+.fx{border-left:0;border-top:1px solid rgb(255 255 255/.14)}.fx-joined>.fx-l{margin:-22px 0}.fx-g{gap:12px 12px}.fx-joined .fx-g2{grid-template-columns:repeat(2,minmax(0,1fr));width:100%;max-width:340px}.fx-g2 .fx-i,.fx-g2 .fx-n{width:100%}.fx-g2 .fx-i{justify-items:stretch}
+.m-home .m-h>.fxw,.pgm .m-h>.fxw{max-width:none}.pgm .df-h+.fxw{margin-top:24px}
+/* a section's diagram gets the full column, not the narrow one */
+.pgm>.m-r:has(>.fxw){max-width:1168px}.pgm>.m-r>.wp.fxw{max-width:none}.pgm>.m-r:has(>.fxw)>.m-ac{max-width:none}
+/* too narrow to run left to right: the same diagram, top to bottom */
+@container fxw (max-width:680px){.fx{&{flex-direction:column;align-items:center;width:100%}&.fx-chain,&.fx-fork{padding-block:0}
+.fx-b,.fx-row{flex-direction:column;align-items:center}
+.fx-l,.fx-b .fx-l,&.fx-fan>.fx-l,&.fx-fork>.fx-l{flex:none;width:1px;min-width:0;height:24px;margin:0}.fx-l::after{left:-2px;top:0}&.go .fx-l::after{animation-name:fxv}
+.fx-b{margin:0;padding:16px 20px 36px;align-self:center}.fx-i small{margin-bottom:2px}
+.fx-col,.fx-col.l,.fx-col.r{margin:0;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;width:100%;max-width:360px}.fx-col::after,.fx-col .fx-row::before{display:none}.fx-col .fx-row,.fx-col .fx-i,.fx-col .fx-n{width:100%}.fx-col .fx-i{justify-items:stretch}.fx-col.l .fx-row:last-child:nth-child(odd){grid-column:1/-1}
+.fx-col.r{grid-template-columns:minmax(0,1fr);justify-items:center}.fx-col.r .fx-row{width:auto;min-width:210px}&.fx-map .fx-col.r .fx-row{width:100%;max-width:250px}.fx-col.r .fx-row+.fx-row{margin-top:4px}
+&.fx-fork .fx-col.r{grid-template-columns:repeat(2,minmax(0,1fr));max-width:360px;align-items:start}&.fx-fork .fx-col.r .fx-row{min-width:0;width:100%;margin:0}
+.fx-n{padding:0 12px;justify-content:flex-start;font-size:14.5px}.fx-col.r .fx-n,&.fx-chain>.fx-i .fx-n,&.fx-fork>.fx-i .fx-n,.fx-b .fx-n{justify-content:center}.fx-n.hub{align-items:center}}
+.fxw-2>.fx{padding:30px 16px 34px}.fxw-2>.fx+.fx{border-left:0;border-top:1px solid rgb(255 255 255/.14)}.fx .fx-g{gap:12px}.fx-joined .fx-g2{width:100%;max-width:360px}
+.fx.fx-loop{flex-direction:initial;width:100%;max-width:360px;gap:36px 8px}.fx-loop .fx-n{padding:0 10px;gap:7px;font-size:14px}.fx-loop .fx-n svg.ph{width:17px;height:17px}.fx-loop .fx-n.hub{padding:12px 20px;min-height:72px}.fx-a.a2{translate:0 -56px}.fx-a.a4{translate:0 56px}
 }
-@media(min-width:761px){.pgm.pgm .nd .wp.fxw{padding:36px 24px!important}}
-@media(max-width:860px){.pgm .wp.fxw{padding:32px 20px!important}.pgm .wp.fxw-2{grid-template-columns:minmax(0,1fr);padding:0!important}.pgm .wp.ar{padding:32px 16px 0!important;max-height:none}}
-@media(prefers-reduced-motion:reduce){.fx.go .fx-l::after{animation:none}}
+@container fxw (max-width:899px){.fx.fx-mid{&{flex-direction:column;align-items:center;width:100%}&.fx-chain,&.fx-fork{padding-block:0}
+.fx-b,.fx-row{flex-direction:column;align-items:center}
+.fx-l,.fx-b .fx-l,&.fx-fan>.fx-l,&.fx-fork>.fx-l{flex:none;width:1px;min-width:0;height:24px;margin:0}.fx-l::after{left:-2px;top:0}&.go .fx-l::after{animation-name:fxv}
+.fx-b{margin:0;padding:16px 20px 36px;align-self:center}.fx-i small{margin-bottom:2px}
+.fx-col,.fx-col.l,.fx-col.r{margin:0;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;width:100%;max-width:360px}.fx-col::after,.fx-col .fx-row::before{display:none}.fx-col .fx-row,.fx-col .fx-i,.fx-col .fx-n{width:100%}.fx-col .fx-i{justify-items:stretch}.fx-col.l .fx-row:last-child:nth-child(odd){grid-column:1/-1}
+.fx-col.r{grid-template-columns:minmax(0,1fr);justify-items:center}.fx-col.r .fx-row{width:auto;min-width:210px}&.fx-map .fx-col.r .fx-row{width:100%;max-width:250px}.fx-col.r .fx-row+.fx-row{margin-top:4px}
+&.fx-fork .fx-col.r{grid-template-columns:repeat(2,minmax(0,1fr));max-width:360px;align-items:start}&.fx-fork .fx-col.r .fx-row{min-width:0;width:100%;margin:0}
+.fx-n{padding:0 12px;justify-content:flex-start;font-size:14.5px}.fx-col.r .fx-n,&.fx-chain>.fx-i .fx-n,&.fx-fork>.fx-i .fx-n,.fx-b .fx-n{justify-content:center}.fx-n.hub{align-items:center}}}
+@container fxw (max-width:859px){.fx.fx-long{&{flex-direction:column;align-items:center;width:100%}&.fx-chain,&.fx-fork{padding-block:0}
+.fx-b,.fx-row{flex-direction:column;align-items:center}
+.fx-l,.fx-b .fx-l,&.fx-fan>.fx-l,&.fx-fork>.fx-l{flex:none;width:1px;min-width:0;height:24px;margin:0}.fx-l::after{left:-2px;top:0}&.go .fx-l::after{animation-name:fxv}
+.fx-b{margin:0;padding:16px 20px 36px;align-self:center}.fx-i small{margin-bottom:2px}
+.fx-col,.fx-col.l,.fx-col.r{margin:0;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;width:100%;max-width:360px}.fx-col::after,.fx-col .fx-row::before{display:none}.fx-col .fx-row,.fx-col .fx-i,.fx-col .fx-n{width:100%}.fx-col .fx-i{justify-items:stretch}.fx-col.l .fx-row:last-child:nth-child(odd){grid-column:1/-1}
+.fx-col.r{grid-template-columns:minmax(0,1fr);justify-items:center}.fx-col.r .fx-row{width:auto;min-width:210px}&.fx-map .fx-col.r .fx-row{width:100%;max-width:250px}.fx-col.r .fx-row+.fx-row{margin-top:4px}
+&.fx-fork .fx-col.r{grid-template-columns:repeat(2,minmax(0,1fr));max-width:360px;align-items:start}&.fx-fork .fx-col.r .fx-row{min-width:0;width:100%;margin:0}
+.fx-n{padding:0 12px;justify-content:flex-start;font-size:14.5px}.fx-col.r .fx-n,&.fx-chain>.fx-i .fx-n,&.fx-fork>.fx-i .fx-n,.fx-b .fx-n{justify-content:center}.fx-n.hub{align-items:center}}}
+/* six stops on one line: a little tighter so they all fit */
+.fx-long .fx-n{padding:0 13px;gap:8px}.fx-long .fx-b{padding-inline:13px}.fx-long .fx-b .fx-l{flex-basis:16px}.fx-long>.fx-l{min-width:12px}.fx-mid .fx-n{padding:0 14px}.fx-mid .fx-b .fx-l{flex-basis:18px}
+@container fxw (min-width:860px) and (max-width:1039px){.fx-long .fx-n{padding:0 8px;gap:5px;font-size:14px;letter-spacing:-.012em}.fx-long .fx-n svg.ph{width:16px;height:16px}.fx-long .fx-b{padding-inline:8px}.fx-long .fx-b .fx-l{flex-basis:8px}.fx-long>.fx-l{min-width:10px}}
+@container fxw (min-width:900px) and (max-width:960px){.fx-mid .fx-n{padding:0 11px;gap:7px}.fx-mid .fx-b .fx-l{flex-basis:12px}}
+@media(max-width:860px){.pgm .wp.fxw{padding:32px 18px!important}.pgm .wp.fxw-2{grid-template-columns:minmax(0,1fr);padding:0!important}.pgm .wp.ar{padding:32px 16px 0!important;max-height:none}}
+@media(prefers-reduced-motion:reduce){.fx.go .fx-l::after,.fx-loop.go .fx-ring b{animation:none}}
 /* what do you need: the rows across the top, the diagram full width under them */
-@media(min-width:761px){.pgm .nd{grid-template-columns:repeat(5,max-content) minmax(0,1fr);grid-template-rows:auto auto;gap:0 6px;margin-top:40px}.pgm .nd h3{grid-row:1;grid-column:auto;scroll-margin-top:260px}.pgm .nd h3 button{height:44px;padding:0 16px;border-radius:999px;font-size:15px;white-space:nowrap}.pgm .nd .nd-p{grid-row:2;grid-column:1/-1;padding-top:36px}.pgm .nd .nd-p>p:not(.m-ac){max-width:640px}.pgm.pgm .nd .wp.fxw{margin-top:28px!important;padding:56px 40px!important}}
+@media(min-width:761px){.pgm .nd{grid-template-columns:repeat(5,max-content) minmax(0,1fr);grid-template-rows:auto auto;gap:0 6px;margin-top:40px}.pgm .nd h3{grid-row:1;grid-column:auto;scroll-margin-top:260px}.pgm .nd h3 button{height:44px;padding:0 16px;border-radius:999px;font-size:15px;white-space:nowrap}.pgm .nd .nd-p{grid-row:2;grid-column:1/-1;padding-top:36px}.pgm .nd .nd-p>p:not(.m-ac){max-width:640px}.pgm.pgm .nd .wp.fxw{margin-top:28px!important;padding:64px 24px!important}}
 .pgm .nd .nd-p>p.m-ac{font:450 15px/22px Inter,system-ui,sans-serif!important}
