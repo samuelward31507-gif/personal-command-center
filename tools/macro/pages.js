@@ -9,13 +9,14 @@ const WALL = { 'online-presence': 'online', marketing: 'marketing', sales: 'sale
 const HERO = {'local-search': 'search', 'job-photos': 'posting', 'reviews': 'replies', 'review-replies': 'replies', 'referrals': 'referrals', 'answering': 'answer', 'phone-agent': 'phone', 'website-chat': 'inbox', 'social-messages': 'inbox', 'lead-vetting': 'fits', 'after-hours': 'leads', 'campaigns': 'due', 'win-backs': 'due', 'maintenance-reminders': 'due', 'estimates': 'quote', 'proposals': 'quote', 'follow-up': 'chase', 'booking': 'week', 'reminders': 'week', 'invoicing': 'billing', 'bookkeeping': 'bills', 'dispatch': 'dispatch', 'job-updates': 'dispatch', 'hiring': 'hiring', 'team-assistant': 'playbook', 'field-notes': 'notes', 'reports': 'report', 'call-review': 'callreview', 'custom-agents': 'bills', 'integrations': 'sync', 'custom-builds': 'bills', 'websites': 'siteA'}; // the screen each build page opens with
 const TAG = { answering: '', invoicing: 'Invoices', dispatch: 'Scheduling and dispatch', campaigns: 'Email and text campaigns', bookkeeping: 'Bookkeeping prep' };
 
+const FPX = require('./fpix.js');
 /* ---------------- the 32 builds ---------------- */
 for (const [s, b] of Object.entries(B)) {
   const [pil, eye, h1, sub, slot, n, rows, you, c] = b, p = PIL[pil], i = p.items.findIndex(x => x[0] === '/' + s) + 1; if (!i) throw Error('not in a pillar: ' + s);
   const own = (KEEP.tag[NAME[s]] || []).concat(KEEP.faq[s] || []), seen = new Set(), qs = own.filter(q => !seen.has(q[0].toLowerCase()) && seen.add(q[0].toLowerCase())).slice(0, 5).concat(COMMON);
   const near = p.items.filter(x => x[0] !== '/' + s), nx = [near[(i - 1) % near.length], near[i % near.length], near[(i + 1) % near.length]].filter((x, k, a) => a.indexOf(x) === k);
   M.view(eye); O[s] = page(s, { wall: WALL[pil], eye: `${two(i)} &middot; ${eye}`, h1, sub, pic: M.demo(HERO[s], slot, `${M.strip(NAME[s])}: a sample client&rsquo;s screen at work`),
-    body: note(n) + rows.map(row).join('') + strip3([['What we do', `Build it, test it and keep it running. You never touch the software.`], ['What you do', you], ['Works well with', nx.map(x => `<a href="${x[0]}">${x[1]}</a>`).join(', ') + '.']]) + (c ? cmp(c) : '') + faq(qs),
+    body: note(n) + rows.map((r, k) => row(FPX[s] && FPX[s][k] ? [r[0], r[1], r[2], FPX[s][k](M.strip(r[1] + '. ' + r[2]).replace(/"/g, '')), r[4]] : r)).join('') + strip3([['What we do', `Build it, test it and keep it running. You never touch the software.`], ['What you do', you], ['Works well with', nx.map(x => `<a href="${x[0]}">${x[1]}</a>`).join(', ') + '.']]) + (c ? cmp(c) : '') + faq(qs),
     toc: [['why', 'Why it matters'], ...rows.map(r => r[0]), ['at-a-glance', 'At a glance'], ...(c ? [['side-by-side', 'Side by side']] : []), ['faq', 'Questions']] });
   O[s].parent = '/' + pil;
 }

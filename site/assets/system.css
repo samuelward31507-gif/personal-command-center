@@ -608,3 +608,5 @@ html body .pgm .vz.m-q .n{padding:0 0 16px!important;margin:0!important;font:320
 html body .pgm .vz.m-q>div{padding:13px 0!important;border-top:1px solid rgb(29 28 26/.13)!important;font-size:16px!important;line-height:24px}
 html body .pgm .vz.m-q>div span{color:#6f6a61!important}html body .pgm .vz.m-q>div b{font-weight:500;color:#1d1c1a!important;text-align:right}
 @media(max-width:760px){html body .pgm .vz.m-t .ms{font-size:20px!important;padding-left:16px!important}html body .pgm .wp:has(.vz.m-l){padding:22px 12px 0!important}html body .pgm .wp .vz.m-l{padding:20px 18px 8px!important}html body .pgm .vz.m-l .n{font-size:23px!important}html body .pgm .wp .vz.m-q{padding:24px 22px!important}html body .pgm .vz.m-q>div{font-size:15px!important}}
+/* v32: a tile picture with four or five tiles is one row, never an orphan on a second line */
+@media(min-width:900px){.pgm .ti6 ul:has(>li:nth-child(4):last-child){grid-template-columns:repeat(4,minmax(0,1fr))}.pgm .ti6 ul:has(>li:nth-child(5):last-child){grid-template-columns:repeat(5,minmax(0,1fr))}.pgm .ti6 ul:has(>li:nth-child(5):last-child) li{padding:20px 18px}}

@@ -19,7 +19,7 @@ function pic(v) {
   if (v.startsWith('wf:')) { const a = require('./wf.js')[v.slice(3)]; if (!a) throw Error('no workflow ' + v); return a; }
   if (v.startsWith('art:')) { const a = require('./art.js')[v.slice(4)]; if (!a) throw Error('no picture ' + v); return a; }
   if (v.startsWith('cc:')) { const x = CC[v.slice(3)]; if (!x) throw Error('no screen ' + v); return frame(x); } if (v.startsWith('<div class="cc')) return frame(v);
-  if (v.startsWith('<figure')) return v; if (v[0] === '<') return frame(win(v)); if (!R[v]) throw Error('no drawing called ' + v); return frame(win(R[v]));
+  if (v.startsWith('<figure') || /^<ol class="(tl|px)/.test(v)) return v; if (v[0] === '<') return frame(win(v)); if (!R[v]) throw Error('no drawing called ' + v); return frame(win(R[v]));
 }
 /* the picture at the top of a build page: its own screen, with a quiet way to the short demo in the title bar */
 function demo(name, slot, label) {
