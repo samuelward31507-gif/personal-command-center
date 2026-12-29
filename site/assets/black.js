@@ -28,7 +28,7 @@
   if (nd.length) { document.addEventListener("click", function (e) { var a = e.target.closest && e.target.closest('a[href^="#"]'); if (a && jump(a.hash, true)) { e.preventDefault(); history.pushState(null, "", a.hash); } }); addEventListener("popstate", function () { jump(location.hash); }); if (location.hash) addEventListener("load", function () { jump(location.hash); }); }
 
   // The line through the five steps draws itself once, when it comes into view.
-  var fl = $(".fl0"); if (fl && !CALM.matches && window.IntersectionObserver) { fl.classList.add("arm"); new IntersectionObserver(function (e, o) { if (e[e.length - 1].isIntersecting) { fl.classList.add("go"); o.disconnect(); } }, { threshold: .35 }).observe(fl); }
+  $$(".fx").forEach(function (fl) { if (CALM.matches || !window.IntersectionObserver) return; fl.classList.add("arm"); new IntersectionObserver(function (e, o) { if (e[e.length - 1].isIntersecting) { fl.classList.add("go"); o.disconnect(); } }, { threshold: .35 }).observe(fl); });
 
   // The menu lights up the part of the page you are in. The page's own line steps back while it does.
   var spy = []; $$("[data-spy]", sd).forEach(function (a) { a.dataset.spy.split(" ").forEach(function (id) { var s = id && document.getElementById(id); if (s) spy.push([s, a]); }); });
