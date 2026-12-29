@@ -5,7 +5,7 @@
   const bez = (x1, y1, x2, y2) => x => { let a = 0, b = 1, u = x; for (let i = 0; i < 22; i++) { u = (a + b) / 2; const v = 3 * u * (1 - u) * (1 - u) * x1 + 3 * u * u * (1 - u) * x2 + u * u * u; v < x ? a = u : b = u; } return 3 * u * (1 - u) * (1 - u) * y1 + 3 * u * u * (1 - u) * y2 + u * u * u; };
   const GLIDE = bez(.46, 0, .2, 1), CAMERA = bez(.56, 0, .2, 1), cl = (v, a, b) => Math.max(Math.min(a, b), Math.min(Math.max(a, b), v));
   const ST = PH ? { w: 480, h: 600, l: 22, t: 70, b: 556 } : { w: 1280, h: 720, l: 64, t: 66, b: 672 };
-  const win = $('.fw'), cur = $('.cu'), pill = $('.co'), WW = PH ? 496 : 1152, WH = PH ? 552 : 606, REST = PH ? .88 : 1, bar = ['.fl', '.ft0', '.fr'].map(x => $(x)), cams = [], path = [], press = [], views = [], pills = [];
+  const win = $('.fw'), cur = $('.cu'), pill = $('.co'), WW = PH ? 496 : 1152, WH = PH ? 552 : 606, REST = PH ? .88 : 1, bar = ['.fl', '.ft0', '.fr'].map(x => $(x)), cams = [], path = [], press = [], views = [], pills = [], hotX = [];
   const box = e => { if (Array.isArray(e)) { const l = e.map(box), x = Math.min(...l.map(b => b.x)), y = Math.min(...l.map(b => b.y)); return { x, y, w: Math.max(...l.map(b => b.x + b.w)) - x, h: Math.max(...l.map(b => b.y + b.h)) - y }; } const r = (typeof e === 'string' ? $(e) : e).getBoundingClientRect(), o = win.getBoundingClientRect(); return { x: r.x - o.x, y: r.y - o.y, w: r.width, h: r.height }; };
   // where the window sits when the view is on `b` (a box in the window) at zoom z. The window never pulls away from its resting edges
   // Two framings, never one in between: the whole window, or the page beside the sidebars filling the frame edge to edge, so no word is ever cut at the side
@@ -30,7 +30,8 @@
     hide(e, t, d = .2) { tw(typeof e === 'string' ? [...document.querySelectorAll(e)] : e, 'o', 1, 0, t, d); },
     pop(e, t) { e = typeof e === 'string' ? $(e) : e; tw(e, 'o', 0, 1, t, .2); tw(e, 's', .82, 1, t, .36); },
     say(e, l) { e = typeof e === 'string' ? $(e) : e; const base = e.innerHTML; on(t => { let v = base; for (const [a, x] of l) if (t >= a) v = x; if (e.__v !== v) { e.__v = v; e.innerHTML = v; } }); },
-    cls(e, c, a, b = 1e9) { e = typeof e === 'string' ? $(e) : e; on(t => e.classList.toggle(c, t >= a && t < b)); },
+    /* a box is only ever lit while the cursor is inside it: 'sel' no longer holds a highlight after the cursor has left, it just makes the box one the cursor can light */
+    cls(e, c, a, b = 1e9) { e = typeof e === 'string' ? $(e) : e; if (c === 'sel') { e.classList.add('hx'); hotX.push(e); return; } on(t => e.classList.toggle(c, t >= a && t < b)); },
     px(e, prop, from, to, t0, d) { e = typeof e === 'string' ? $(e) : e; on(t => { const p = GLIDE(cl((t - t0) / d, 0, 1)); e.style[prop] = from + (to - from) * p + '%'; }); },
     /* one label turns into the next: the old one fades as the new one grows in, on the same spot */
     swap(e, l) { e = $(e); const w = document.createElement('div'); w.className = 'lbx'; e.replaceWith(w); w.append(e); let a = e; l.forEach(([t, h, c]) => { const n = document.createElement('span'); n.className = (/\bbk\b/.test(c) ? '' : 'pl ') + (c || ''); n.innerHTML = h; w.append(n); tw(a, 'o', 1, 0, t, .1, 'lin'); tw(n, 'o', 0, 1, t + .09, .18); a = n; }); },
@@ -39,11 +40,11 @@
     /* the dots become the message, whole: never an empty bubble */
     write(e, t) { e = $(e); e.style.transformOrigin = e.classList.contains('me') ? '100% 0' : '0 0'; tw(e, 'o', 0, 1, t, .16); tw(e, 's', .94, 1, t, .32); },
     /* a row lights up once and settles */
-    glow(e, t) { const g = document.createElement('em'); g.className = 'gw'; (typeof e === 'string' ? $(e) : e).append(g); tw(g, 'o', 0, 1, t, .22); tw(g, 'o', 1, 0, t + .5, .8, 'inout'); },
+    glow() { /* a row is lit by the cursor and by nothing else */ },
     /* what every film starts with */
     kit(B, T) { C.pills(B); C.run(T); const b = B.map(x => x.start), e = B.map(x => x.end); C.cam(0, null, 1); return { b, e, at: (i, p) => b[i] + (e[i] - b[i]) * p, ok: document.querySelector('.okx .pi').outerHTML, rest: [1040, 520], $m: n => '$' + Math.round(n).toLocaleString('en-US'), n: (s, a, z, t0, d, f) => { busy.push([t0, t0 + d * .85]); F.num($(s), a, z, t0, d, f); }, nav: (t, to, v) => { const c = C.go(t, `[data-to=${to}]`, { d: .7, press: 1 }); C.view(c, v || to); return c; }, sec: (s, a, z) => { tw($(s), 'o', 0, 1, a, .24); if (z) tw($(s), 'o', 1, 0, z, .2); } }; },
     /* an outline around a real thing on the page the cursor is asking about */
-    ring(e, a, z, c) { const g = document.createElement('em'); g.className = 'rg'; if (c) g.style.setProperty('--r', c); e = $(e); e.style.position = 'relative'; e.append(g); tw(g, 'o', 0, 1, a, .22); tw(g, 's', 1.08, 1, a, .4); if (z) tw(g, 'o', 1, 0, z, .22); },
+    ring() { /* no outline on a box the cursor is not in */ },
     glows() { /* no chasing lights: one thing is lit at a time */ },
     /* waits where nothing happens are cut to a quarter second: cuts are [from, to] in the film's own time, and seek() then runs on the shown time */
     trim(l) { once(); l = l.filter(c => c[1] < F.T - 1.5); const K = .25, s0 = window.seek; F.L = F.T - l.reduce((n, [a, b]) => n + b - a - K, 0); const f0 = s => { let t = s; for (const [a, b] of l) { if (t <= a) break; t = t < a + K ? a + (t - a) / K * (b - a) : t + b - a - K; if (t <= b) break; } s0(t); };
@@ -53,7 +54,7 @@
     quiet(T) { once(); const l = [...busy]; path.forEach(q => q.t >= 0 && l.push([q.t, q.t + q.d * .97])); cams.forEach(q => q.t > 0 && l.push([q.t, q.t + q.d * .9])); l.sort((a, b) => a[0] - b[0]); let z = 0; const o = []; l.concat([[T, T]]).forEach(([a, b]) => { if (a > z + .3) o.push([+z.toFixed(2), +a.toFixed(2)]); z = Math.max(z, b); }); return o; },
     pills(B) { B.forEach((b, i) => pills.push({ a: b.start + .12, z: (B[i + 1] ? B[i + 1].start : 1e9) - .16, x: b.pill })); },
     run(T) {
-      F.T = T; F.off = 0; win.style.willChange = 'transform'; const hot = [...document.querySelectorAll('[data-h]')].map(e => [e, box(e), e.closest('.vw')]);
+      F.T = T; F.off = 0; win.style.willChange = 'transform'; let hot = null; const stage = document.querySelector('.fs'); { const st = document.createElement('style'); st.textContent = '.hx.hov{background:rgb(255 255 255/.075)}'; document.head.append(st); }
       on(t => {
         // each move starts from wherever the last one is still heading, so nothing kinks when they overlap; at rest the view keeps creeping in, about half a percent a second
         const creep = (v, h) => { const k = 1 + .016 * (1 - Math.exp(-Math.max(0, h) / 4)), cx = v.near ? 0 : ST.w / 2, cy = ST.t; return { s: v.s * k, tx: v.near ? -SB * v.s * k : cx - (cx - v.tx) * k, ty: cy - (cy - v.ty) * k }; };
@@ -69,7 +70,8 @@
         let dn = 0; press.forEach(q => { const u = t - q.t; if (u > -.07 && u < .16) dn = Math.max(dn, 1 - Math.abs(u) / (u < 0 ? .07 : .16)); if (q.e) q.e.classList.toggle('dn', u > -.04 && u < .12); });
         cur.style.transform = `translate(${tx + x * s}px,${ty + y * s}px) scale(${(PH ? 1.05 : 1) * (1 - .14 * dn)})`;
         let v = views[0].n; views.forEach(q => { if (t >= q.t) v = q.n; }); document.querySelectorAll('.vw').forEach(e => e.classList.toggle('on', e.dataset.v === v)); document.querySelectorAll('.cc-r [data-to]').forEach(e => e.classList.toggle('on', v.startsWith(e.dataset.to)));
-        hot.forEach(([e, b, w]) => e.classList.toggle('hov', (!w || w.dataset.v === v) && x > b.x && x < b.x + b.w && y > b.y && y < b.y + b.h));
+        // where each box is right now, not where it was when the film began: rows land, cards move and panels slide, and the light follows the cursor exactly
+        if (!hot) hot = [...new Set([...document.querySelectorAll('[data-h]'), ...hotX])].map(e => [e, e.closest('.vw')]); { const o = stage.getBoundingClientRect(), px = o.x + tx + x * s, py = o.y + ty + y * s; hot.forEach(([e, w]) => { const r = e.getBoundingClientRect(); e.classList.toggle('hov', r.width > 0 && (!w || w.dataset.v === v) && +(e.style.opacity || 1) > .5 && px > r.left && px < r.right && py > r.top && py < r.bottom); }); }
         const q = pills.find(q => t >= q.a && t < q.z + .2); if (!q) { pill.style.opacity = 0; return; } if (pill.__x !== q.x) { pill.__x = q.x; pill.firstChild.textContent = q.x; } const i = CAMERA(cl((t - q.a) / .42, 0, 1)), o = cl((t - q.z) / .16, 0, 1); pill.style.opacity = i * (1 - o); pill.style.filter = i < 1 ? `blur(${(1 - i) * 7}px)` : 'none'; pill.style.transform = `translateX(-50%) translateY(${(1 - i) * -7}px)`;
       });
     },
