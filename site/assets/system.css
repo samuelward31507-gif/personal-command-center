@@ -757,3 +757,14 @@ html body .pgm .vz.m-q>div span{color:#6f6a61!important}html body .pgm .vz.m-q>d
 .pgm .px.pfk{height:auto;margin:56px 0 20px!important;display:grid;gap:16px}.pfk svg{height:6px;top:94px;bottom:auto}.pfk svg .k{display:none}.pfk p.pfk-d{top:86px;width:16px;height:16px}.pfk-d span{font-size:12px;top:-28px}.pfk-d.o span{left:auto;right:-6px;translate:0 0}.pfk p.pfk-d:nth-of-type(2) span{display:none}.pfk-f{top:-26px;height:132px}.pfk-f b{font-size:28px}
 .pfk p.pfk-in,.pfk p.pfk-q,.pfk p.pfk-y,.pfk p.pfk-n{position:static;width:auto}.pfk p.pfk-in{margin-top:126px;font-size:14px}.pfk-q{font-size:24px}.pfk-y,.pfk-n{padding-left:16px;border-left:3px solid #a9c0de}.pfk-y b,.pfk-n b{font-size:26px}}
 @media(min-width:761px){.pfk-n{left:auto!important;right:13%;text-align:right;justify-items:end}}
+/* v41: lead vetting. The three rules at headline size, then how four inquiries met them */
+.psc-c{padding:48px 56px 0!important}
+.psc-t{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}.psc-t p{margin:0;padding:0 28px;display:grid;gap:14px;border-left:1px solid rgb(255 255 255/.14)}.psc-t p:first-child{padding-left:0;border:0}
+.psc-t span{font-size:15px;font-weight:500;color:#a1a1aa}.psc-t b{font:300 64px/1 var(--slab);letter-spacing:-.045em;white-space:nowrap}
+.psc-k{margin:40px 0 0;padding-top:20px;border-top:1px solid rgb(255 255 255/.12);font-size:15px;color:#a1a1aa}
+.psc-b{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:18px}
+.psc-b p{margin:0;padding:18px 20px 22px;border-radius:16px 16px 0 0;display:grid;gap:12px;background:rgb(255 255 255/.06);box-shadow:inset 0 1px 0 rgb(255 255 255/.14)}
+.psc-b span{font-size:14px;font-weight:500}.psc-b i{display:flex;gap:7px}.psc-b s{width:14px;height:14px;border-radius:50%;background:#f2efea}.psc-b s.no{background:none;box-shadow:inset 0 0 0 1.5px #a1a1aa}
+.psc-b b{font:400 22px/1.1 var(--slab);letter-spacing:-.02em}.psc-b .n b{color:#a1a1aa}.psc-b .a{background:#a9c0de;color:#0c0c0e;box-shadow:none}.psc-b .a s{background:#0c0c0e}.psc-b .a s.no{background:none;box-shadow:inset 0 0 0 1.5px #0c0c0e}.psc-b .a b{color:#0c0c0e}
+@media(max-width:760px){.psc-c{padding:24px 18px 0!important}.psc-t{grid-template-columns:1fr;gap:18px}.psc-t p{padding:0 0 18px;border:0;border-bottom:1px solid rgb(255 255 255/.12);gap:6px}.psc-t b{font-size:44px}.psc-t span{font-size:13.5px}.psc-k{margin-top:4px;border:0;padding-top:14px;font-size:14px}.psc-b{grid-template-columns:1fr 1fr;gap:8px}.psc-b p{padding:14px 14px 16px;border-radius:14px}.psc-b p:nth-child(n+3){border-radius:14px 14px 0 0}.psc-b b{font-size:18px}}
+@media(min-width:761px){.psc-t b{font-size:56px}.psc-t{grid-template-columns:1.1fr 1fr 1fr}}
