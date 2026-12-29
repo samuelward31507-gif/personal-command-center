@@ -14,6 +14,7 @@ const L = (n, l) => `<div class="vz m-l"><p class="n">${n}</p>${l.map(r => `<div
 const Q = (n, l) => `<div class="vz m-q"><p class="n">${n}</p>${l.map(r => `<div><span>${r[0]}</span><b>${r[1]}</b></div>`).join('')}</div>`;
 const CC = require('./screens.js'), CK = require('./cc.js');
 function pic(v) {
+  if (v.startsWith('art:')) { const a = require('./art.js')[v.slice(4)]; if (!a) throw Error('no picture ' + v); return a; }
   if (v.startsWith('cc:')) { const x = CC[v.slice(3)]; if (!x) throw Error('no screen ' + v); return frame(x); } if (v.startsWith('<div class="cc')) return frame(v);
   if (v.startsWith('<figure')) return v; if (v[0] === '<') return frame(win(v)); if (!R[v]) throw Error('no drawing called ' + v); return frame(win(R[v]));
 }
