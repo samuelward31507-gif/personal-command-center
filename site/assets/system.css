@@ -337,3 +337,17 @@ html body .pgm.pgm>.m-bd{padding:40px 24px 0!important;margin-top:0!important}@m
 /* v15: hero emblems drawn in the same single line as the menu's icons */
 .hp-e svg{width:116px;height:116px;fill:#f4f4f5}
 @media(max-width:900px){.hp-e svg{width:76px;height:76px}}
+
+/* v16: the hero changes tab in one clean move. The words leave (200ms), the color behind crossfades (700ms), the new words rise in (360ms) */
+@media(prefers-reduced-motion:no-preference){
+.wp-h .ti{transition:opacity .7s cubic-bezier(.4,0,.2,1),visibility 0s .7s}
+.wp-h .ti.on{transition:opacity .7s cubic-bezier(.4,0,.2,1)}
+.wp-h .ti.out{opacity:1;transition:none}
+.hv.out{transition:opacity .2s ease-out}
+.hv.on{transition:opacity .36s cubic-bezier(.23,1,.32,1)}
+.hv.on .hp>*{animation:hpin .5s cubic-bezier(.23,1,.32,1) both}.hv.on .hp>*+*{animation-delay:.07s}
+}
+@keyframes hpin{from{opacity:0;transform:translateY(8px)}}
+/* the top of Home: one line under the headline, the button, one quiet row */
+.m-home .m-h .m-sub{max-width:34em;margin-inline:auto;text-wrap:balance}
+.m-home .m-h .m-pf{margin-top:26px;font-size:14.5px;color:#a1a1aa}

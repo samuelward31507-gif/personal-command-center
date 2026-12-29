@@ -15,7 +15,7 @@
       if (C.length) { paint(); bar.closest(".wp-h").style.background = "#1b1d23"; } // between two colors the card rests on graphite, never on the first tab's picture
       if (still.matches) { arrive(); return; }
       if (lit === at) { if (leaving) { clearTimeout(timer); leaving = false; put(lit, "on"); } return; } // changed their mind: the one leaving comes back
-      if (!leaving) { leaving = true; put(lit, "out"); timer = setTimeout(arrive, 160); } // already leaving: the timer brings whichever tab was picked last
+      if (!leaving) { leaving = true; put(lit, "out"); timer = setTimeout(arrive, 200); } // already leaving: the timer brings whichever tab was picked last
     };
     // the row of tabs fades out where it runs under the arrow, and on the left once it has moved
     // Only the tab that is actually cut fades. A tab you can see in full is never dimmed.
