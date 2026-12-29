@@ -28,6 +28,7 @@
   if (nd.length) { document.addEventListener("click", function (e) { var a = e.target.closest && e.target.closest('a[href^="#"]'); if (a && jump(a.hash, true)) { e.preventDefault(); history.pushState(null, "", a.hash); } }); addEventListener("popstate", function () { jump(location.hash); }); if (location.hash) addEventListener("load", function () { jump(location.hash); }); }
 
   // The line through the five steps draws itself once, when it comes into view.
+  $$("[data-run]").forEach(function (el) { if (CALM.matches || !window.IntersectionObserver) return; el.classList.add("arm"); new IntersectionObserver(function (e, o) { if (e[e.length - 1].isIntersecting) { el.classList.add("go"); o.disconnect(); } }, { threshold: .5 }).observe(el); });
   $$(".fx").forEach(function (fl) { if (CALM.matches || !window.IntersectionObserver) return; fl.classList.add("arm"); new IntersectionObserver(function (e, o) { if (e[e.length - 1].isIntersecting) { fl.classList.add("go"); o.disconnect(); } }, { threshold: .35 }).observe(fl); });
   // A workflow runs left to right when there is room (a little smaller if it is close), and top to bottom when there is not.
   var fitW = function () { $$(".wfw").forEach(function (f) { var sw = +f.style.getPropertyValue("--sw") || 880, room = f.clientWidth - 2 * parseFloat(getComputedStyle(f).paddingLeft), z = Math.min(1, room / sw), wide = z >= .84 && room > 0; f.classList.toggle("is-w", wide); f.classList.toggle("is-n", !wide); var st = f.querySelector(".wf-xw"); if (st) st.style.setProperty("--z", wide ? z.toFixed(3) : 1); }); };
