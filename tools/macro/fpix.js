@@ -29,9 +29,9 @@ const P = {
   'social-messages': [null, X.pps, X.psw],
   'lead-vetting': [X.psc, X.pdr, X.pfk],
   'after-hours': [X.arc, X.ntf, X.spl],
-  campaigns: [null, X.qab, X.qfn],
+  campaigns: [X.chs, X.cbr, X.ccn],
   'win-backs': [X.wls, X.wch, X.wct],
-  'maintenance-reminders': [null, X.qtp, X.qdu],
+  'maintenance-reminders': [X.mar, X.mwk, X.mls],
   estimates: [null,
     L => tl(L, [['Drafted', 'Menus, heavy stock, two-day rush', '$455, from your list.'], ['You', '&ldquo;Make it 440, they&rsquo;re regulars&rdquo;', 'One text.'], ['Changed', '$440', 'Your number.'], ['Sent', 'To the bistro', 'Only after your OK.']]),
     L => gt(L, [['Look up every item', 'Cinder.'], ['Quantities, extras, tax', 'Cinder.'], ['The final price', 'You.']], ['It drafts', 'From your own price list.'], ['A discount', 'Always yours, for anyone.'])],
@@ -92,5 +92,5 @@ const P = {
 
 /* the page's own drawing (null) carries the colour backdrop. Where it is the first section, the second section goes first, so a diagram sits between the hero's colour and the next one */
 const ORDER = {}; for (const [k, v] of Object.entries(P)) ORDER[k] = v[0] === null ? [1, 0, ...v.map((_, i) => i).slice(2)] : v.map((_, i) => i);
-ORDER['after-hours'] = [0, 1, 2]; ORDER['lead-vetting'] = [1, 0, 2]; ORDER['win-backs'] = [1, 0, 2];
+ORDER['after-hours'] = [0, 1, 2]; ORDER['lead-vetting'] = [1, 0, 2]; ORDER['win-backs'] = [1, 0, 2]; ORDER.campaigns = [1, 0, 2]; ORDER['maintenance-reminders'] = [1, 0, 2];
 module.exports = { P, ORDER };
