@@ -363,3 +363,6 @@ html body .pgm.pgm>.m-bd{padding:40px 24px 0!important;margin-top:0!important}@m
 .m-bl li span{font-size:17px;line-height:1.5;color:#a1a1aa}
 .m-bl li a>svg:last-child{width:18px;height:18px;fill:#8b8b93;justify-self:end}
 @media(max-width:760px){.pgm>.m-bl{padding:72px 20px 8px}.m-bl ul{margin-top:28px}.m-bl li a{grid-template-columns:24px minmax(0,1fr) 18px;gap:6px 14px;padding:18px 2px}.m-bl li b{font-size:21px}.m-bl li span{grid-column:2/3;font-size:15.5px}.m-bl li a>svg:last-child{grid-row:1;grid-column:3}}
+/* v18: a workflow is its own warm canvas straight on the page, no color behind it. Color backdrops belong to films and windows only */
+.pgm .wfw{--g:0px;padding:64px 28px 40px;background:var(--pp);border-radius:24px}.pgm .wfw::before{display:none}
+@media(max-width:760px){.pgm .wfw{--g:0px;padding:58px 22px 28px;background:var(--pp);border-radius:20px}}
