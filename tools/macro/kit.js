@@ -41,13 +41,17 @@ function film(clip, label, bar0) {
 }
 const arrow = ic.arrow, slug = s => s.toLowerCase().replace(/&[a-z]+;/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 const strip = s => s.replace(/<[^>]+>/g, '');
-const links = l => !l ? '' : `<p class="m-lk">${(Array.isArray(l[0]) ? l : [l]).map(x => `<a href="${x[0]}">${x[1]}</a>`).join('')}</p>`;
+const ARROW = '<svg class="ph" viewBox="0 0 256 256" aria-hidden="true"><path d="M221.66,133.66l-72,72a8,8,0,0,1-11.32-11.32L196.69,136H40a8,8,0,0,1,0-16H196.69L138.34,61.66a8,8,0,0,1,11.32-11.32l72,72A8,8,0,0,1,221.66,133.66Z"/></svg>';
+/* the action row under a window: where to read more about what it shows */
+const low = t => /^[A-Z][a-z]/.test(t) && !/^(Google|Facebook|Instagram|Cinder|Custom AI)/.test(t) ? t[0].toLowerCase() + t.slice(1) : t;
+const act = (href, name, plain) => `<p class="m-ac"><a href="${href}"><span>${plain ? name : 'Learn about ' + low(name)}</span>${ARROW}</a></p>`;
+const links = l => !l ? '' : `<p class="m-ac">${(Array.isArray(l[0]) ? l : [l]).map((x, i) => `<a href="${x[0]}"><span>${i ? x[1] : 'Learn about ' + low(x[1])}</span>${ARROW}</a>`).join('')}</p>`;
 const row = r => (view(r[0]), `<section class="m-r" id="${slug(r[0])}"><h2>${r[1]}</h2><p>${r[2]}</p>${pic(r[3])}${links(r[4])}</section>`);
 const note = n => `<section class="m-n" id="why" aria-label="A note from Sam">${n.map(p => `<p>${p}</p>`).join('')}<p class="by">Sam Ward, founder</p></section>`;
 const strip3 = (s, id = 'at-a-glance', t = 'At a glance', vis) => `<section class="m-s${vis ? ' m-s1' : ''}" id="${id}"><h2${vis ? '' : ' class="vh0"'}>${t}</h2>${s.map(x => `<div><h3>${x[0]}</h3><p>${x[1]}</p></div>`).join('')}</section>`;
 const cmp = (c, id = 'side-by-side', t = 'Side by side', sub = '') => `<section class="m-c" id="${id}"><h2>${t}</h2>${sub ? `<p>${sub}</p>` : ''}<div class="tb" role="table" aria-label="${strip(c[0])} compared with ${strip(c[1])}"><p role="row"><span role="columnheader"></span><b role="columnheader">${c[0]}</b><b role="columnheader">${c[1]}</b></p>${c[2].map(r => `<p role="row"><span role="rowheader">${r[0]}</span><span role="cell" data-l="${strip(c[0])}">${r[1]}</span><strong role="cell" data-l="${strip(c[1])}">${r[2]}</strong></p>`).join('')}</div></section>`;
 /* how the homepage and the main pages end */
-const close = () => `<section class="m-b" id="book"><h2>Find out where jobs are slipping through.</h2><p>Fifteen minutes with Sam. It&rsquo;s free, and you keep the plan either way.</p>${cta()}<div class="m-bc">${win('<div class="m-cal"><div id="cal-inline" data-theme="dark"><p class="cal-loading">Loading the calendar&hellip;</p><p class="cal-fallback">Calendar not loading? <a href="https://cal.com/audit-call/15min" rel="noopener">Pick a time here</a>.</p></div></div>', 'Pick a time')}</div></section>`;
+const close = () => `<section class="m-b" id="book"><h2>Find out where jobs are slipping through.</h2><p>Fifteen minutes with Sam. It&rsquo;s free, and you keep the plan either way.</p><div class="m-cta"><a class="btn bk0" href="${CAL}" data-cta data-track="Closing">${BOOK}</a></div></section>`;
 const faq = l => `<section class="m-f" id="faq"><h2>Questions</h2>${l.map(q => `<details><summary>${q[0]}<i></i></summary><p>${q[1]}</p></details>`).join('')}</section>`;
 const cta = (a = BOOK, b) => `<div class="m-cta"><a class="btn b1" href="${CAL}" data-cta>${a}</a>${b ? `<a class="btn b2" href="${b[0]}">${b[1]}</a>` : ''}</div>`;
 /* the founder video under the big window. The address lives in site/config.js. Empty: the section stays hidden (a preview or localhost shows it with ?vsl=test) */
@@ -59,4 +63,4 @@ function page(name, o) {
   const toc = o.toc.map(x => Array.isArray(x) ? x : [slug(x), x]);
   return { main: `<main id="main" class="pgm p-${name}${o.wall ? ' w-' + o.wall : ''}">${o.top || ''}<section class="m-h" id="top">${o.eye ? `<p class="m-e">${o.eye}</p>` : ''}<h1>${o.h1}</h1><p class="m-sub">${o.sub}</p>${o.cta === '' ? '' : o.cta || cta()}${o.pic || ''}</section>${o.body}</main>`, toc };
 }
-module.exports = { BOOK, vsl, spec, film, CC, CK, view, PG, K, R, ROOT, CAL, T, L, Q, win, bar, frame, pic, demo, row, note, strip3, cmp, faq, cta, close, page, slug, strip, ic, icon, tick, arrow };
+module.exports = { act,  BOOK, vsl, spec, film, CC, CK, view, PG, K, R, ROOT, CAL, T, L, Q, win, bar, frame, pic, demo, row, note, strip3, cmp, faq, cta, close, page, slug, strip, ic, icon, tick, arrow };

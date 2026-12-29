@@ -61,7 +61,7 @@
     $("aud-fixbox").hidden = !fix.children.length;
     empty.hidden = true; res.hidden = false;
     // Hand the audit to the booking so the call starts from it.
-    window.cinderBookNotes = "Audit for " + d.business + " (" + d.website + "): about " + usd(d.money.month) + "/mo. " + body.leads + " leads/mo, " + usd(Number(String(body.jobValue).replace(/[^0-9]/g, ""))) + " avg job, " + body.closeRate + "% close.";
+    window.cinderBookNotes = "Site check for " + d.business + " (" + d.website + "): about " + usd(d.money.month) + "/mo. " + body.leads + " leads/mo, " + usd(Number(String(body.jobValue).replace(/[^0-9]/g, ""))) + " avg job, " + body.closeRate + "% close.";
     if (window.cinderLoadCal) window.cinderLoadCal();
     if (window.cinderTrack) window.cinderTrack("click", { label: "Audit: result" });
     if (matchMedia("(max-width: 980px)").matches) res.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });

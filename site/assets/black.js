@@ -27,6 +27,9 @@
   var jump = function (hash, soft) { var h = hash && document.getElementById(hash.slice(1)), i = nd.indexOf(h && h.closest(".nd-i")); if (i < 0) return false; pick(i); h.scrollIntoView({ behavior: soft && !CALM.matches ? "smooth" : "instant" }); return true; };
   if (nd.length) { document.addEventListener("click", function (e) { var a = e.target.closest && e.target.closest('a[href^="#"]'); if (a && jump(a.hash, true)) { e.preventDefault(); history.pushState(null, "", a.hash); } }); addEventListener("popstate", function () { jump(location.hash); }); if (location.hash) addEventListener("load", function () { jump(location.hash); }); }
 
+  // The line through the five steps draws itself once, when it comes into view.
+  var fl = $(".fl0"); if (fl && !CALM.matches && window.IntersectionObserver) { fl.classList.add("arm"); new IntersectionObserver(function (e, o) { if (e[e.length - 1].isIntersecting) { fl.classList.add("go"); o.disconnect(); } }, { threshold: .35 }).observe(fl); }
+
   // The menu lights up the part of the page you are in. The page's own line steps back while it does.
   var spy = []; $$("[data-spy]", sd).forEach(function (a) { a.dataset.spy.split(" ").forEach(function (id) { var s = id && document.getElementById(id); if (s) spy.push([s, a]); }); });
   if (spy.length) {
@@ -79,7 +82,7 @@
     function show(e, d) {
       if (!e.classList.contains("pre")) return; io.unobserve(e); e.classList.remove("pre"); if (d < 0) return;
       var r = e.getBoundingClientRect(), f = { opacity: 0, transform: "translateY(12px)" }; if (r.height < innerHeight * 1.5) f.filter = "blur(4px)";
-      e.animate([f, {}], { duration: 550, delay: d, easing: "cubic-bezier(.22,1,.36,1)", fill: "backwards" });
+      e.animate([f, {}], { duration: 500, delay: d, easing: "cubic-bezier(.22,1,.36,1)", fill: "backwards" });
     }
     io = new IntersectionObserver(function (es) {
       var now = performance.now();
