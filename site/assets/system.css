@@ -1476,3 +1476,5 @@ html body .pgm .vz.m-q>div span{color:#6f6a61!important}html body .pgm .vz.m-q>d
 .z5c-c{grid-template-columns:1fr;gap:22px}.z5c-c>div,.z5c-c>div.n{padding:0;border:0}.z5c b{font-size:25px}}
 /* v79 */
 @media(min-width:761px){.z2a-s p{width:19%}}
+/* v80: the films zoom, so nothing can be laid over the window from outside. No bar and no dots here until the films are re-filmed with the dots in them */
+.wp-f>.mw{display:none!important}
