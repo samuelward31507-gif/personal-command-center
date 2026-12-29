@@ -30,12 +30,14 @@
   // The menu lights up the part of the page you are in. The page's own line steps back while it does.
   var spy = []; $$("[data-spy]", sd).forEach(function (a) { a.dataset.spy.split(" ").forEach(function (id) { var s = id && document.getElementById(id); if (s) spy.push([s, a]); }); });
   if (spy.length) {
-    var own0 = $$("nav [aria-current]", sd), nav0 = $("nav", sd), last0, wait = 0, look = function () {
+    var own0 = $$("nav [aria-current]", sd), nav0 = $("nav", sd), last0, wait = 0, pin = null, look = function () {
       wait = 0; var line = innerHeight * .36, at = null, best = -1e9; spy.forEach(function (p) { var tab = p[0].closest(".nd-i"); if (tab) { if (!tab.classList.contains("on")) return; p = [$("#what-you-need"), p[1]]; } var y = p[0].getBoundingClientRect(), u = p[0].tagName === "LI" && p[0].parentNode.getBoundingClientRect(), t = y.top + (u ? y.height * (y.left - u.left) / u.width : 0); if (t < line && t > best) { best = t; at = p[1]; } });
       if (innerHeight + scrollY > document.documentElement.scrollHeight - 40) spy.forEach(function (p) { if (p[0].id === "book") at = p[1]; });
+      if (pin) at = pin; // the line you clicked stays lit until you scroll yourself
       if (at === last0) return; if (last0) last0.classList.remove("now"); last0 = at; if (at) at.classList.add("now"); own0.forEach(function (a) { a.classList.toggle("dim", !!at && a !== at); });
       if (at && nav0.scrollHeight > nav0.clientHeight) { var r = at.getBoundingClientRect(), n = nav0.getBoundingClientRect(); if (r.top < n.top + 40 || r.bottom > n.bottom - 60) nav0.scrollTop += r.top - n.top - n.height / 2; }
-    }; addEventListener("scroll", function () { wait = wait || requestAnimationFrame(look); }, { passive: true }); addEventListener("load", look); look();
+    }; addEventListener("scroll", function () { wait = wait || requestAnimationFrame(look); }, { passive: true }); addEventListener("load", look); if (location.hash) pin = $('.bks a[href="' + location.hash.replace(/[^#\w-]/g, "") + '"]'); look();
+    sd.addEventListener("click", function (e) { var a = e.target.closest("a[data-spy]"); if (a && a.getAttribute("href")[0] === "#") { pin = a; look(); } }); ["wheel", "touchmove", "keydown"].forEach(function (n) { addEventListener(n, function () { pin = null; }, { passive: true }); });
   }
 
   // Phones: once the page's own button has scrolled away, the same button waits at the bottom. It leaves when the booking section arrives.
@@ -48,11 +50,6 @@
 
   // The build groups fold. Opening one closes the last one you opened.
   $$(".gb,.gx", sd).forEach(function (b) { b.onclick = function () { var o = b.getAttribute("aria-expanded") !== "true"; if (o) $$(".gb,.gx", sd).forEach(function (x) { x.setAttribute("aria-expanded", "false"); }); b.setAttribute("aria-expanded", o); }; });
-
-  // Ask Cinder: the pill or the shortcut opens the palette. On a phone the menu steps out of the way first.
-  var ask = $(".ask"), os = (navigator.userAgentData && navigator.userAgentData.platform) || navigator.platform || ""; if (/Win|CrOS|Chrome ?OS/i.test(os) || (/Linux/i.test(os) && !/Android/i.test(navigator.userAgent))) $("kbd", ask).textContent = "Ctrl K"; if (matchMedia("(hover:none)").matches) $("kbd", ask).hidden = true;
-  function askCinder() { if (sd.classList.contains("open")) menu(false); if (window.cinderAskToggle) window.cinderAskToggle(); }
-  ask.onclick = askCinder; addEventListener("keydown", function (e) { if ((e.metaKey || e.ctrlKey) && !e.altKey && !e.shiftKey && e.key.toLowerCase() === "k") { e.preventDefault(); if (!$("dialog[open]:not(.ask-d)")) askCinder(); } });
 
   // One white button on screen at a time. The bar comes down when the page's own has scrolled away, and leaves when the next one arrives.
   var bar0 = $(".tpb"), root = document.documentElement, own = $$("main a.b1[data-cta],main .btn.b1[data-cta],main .b1[href^='/book']"), seen = new Set(), past = false;
