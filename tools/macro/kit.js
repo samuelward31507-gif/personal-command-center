@@ -14,7 +14,7 @@ const L = (n, l) => `<div class="vz m-l"><p class="n">${n}</p>${l.map(r => `<div
 const Q = (n, l) => `<div class="vz m-q"><p class="n">${n}</p>${l.map(r => `<div><span>${r[0]}</span><b>${r[1]}</b></div>`).join('')}</div>`;
 const CC = require('./screens.js'), CK = require('./cc.js');
 function pic(v) {
-  if (v.startsWith('tl:') || v.startsWith('sx:')) { const a = require('./pix.js')[v]; if (!a) throw Error('no picture ' + v); return a; }
+  if (/^(tl|sx|tk|qa|pp|pl|cv|rg|ti):/.test(v)) { const a = require('./pix.js')[v]; if (!a) throw Error('no picture ' + v); return a; }
   if (v.startsWith('wfd:')) { const a = require('./wf.js')[v.slice(4)]; if (!a) throw Error('no workflow ' + v); return a.replace('class="wfw', 'class="wfw dk'); }
   if (v.startsWith('wf:')) { const a = require('./wf.js')[v.slice(3)]; if (!a) throw Error('no workflow ' + v); return a; }
   if (v.startsWith('art:')) { const a = require('./art.js')[v.slice(4)]; if (!a) throw Error('no picture ' + v); return a; }

@@ -11,8 +11,8 @@ function newHead(n) { // the four parts are new pages: they borrow /everything's
 }
 // one color set per page, one angle per picture: no two pictures on a page share a backdrop until all six angles are used
 const FEW = Object.fromEntries('amber paper forest graphite signal clay moss steel rosewood mint dusk'.split(' ').map(x => [x, 4])); // these have four angles, the rest six
-const PAGE = { day: 'moss', pricing: 'cobalt', consultation: 'forest', software: 'graphite', 'site-check': 'tasks', story: 'steel', 'who-its-for': 'moss', 'whats-new': 'mint', contact: 'graphite', data: 'steel', everything: 'cobalt', book: 'forest' }; // pages with a color of their own
-const SET = { online: 'mint', marketing: 'tasks', sales: 'docs', operations: 'steel', sites: 'silver' }; // one color family a page; no pink, purple, yellow or amber
+const PAGE = { day: 'paper', pricing: 'cobalt', consultation: 'forest', software: 'graphite', 'site-check': 'amber', story: 'steel', 'who-its-for': 'moss', 'whats-new': 'mint', contact: 'graphite', data: 'steel', everything: 'cobalt', book: 'forest' }; // a page with a film wears the film's own color // pages with a color of their own
+const SET = { online: 'mail', marketing: 'calls', sales: 'docs', operations: 'chat', sites: 'silver' }; // each matches the color baked into that page's film
 /* which emblem a page wears, and the color of the wallpaper behind its windows */
 const HUE = { website: 'cobalt', calls: 'signal', follow: 'chat', reviews: 'amber', social: 'rosewood', ops: 'tasks', ai: 'silver' };
 function emblem(n) {
@@ -43,7 +43,7 @@ function write(n, main, toc) {
   const ek = emblem(n); main = main.replace(/<p class="m-e">(?:\d\d &middot; )?([^<]*)<\/p>/, (m, x) => ek ? S.chip(ek) : `<p class="m-e">${x}</p>`); if (ek && !/class="m-e/.test(main)) main = main.replace('<h1>', S.chip(ek) + '<h1>');
   main = dress(n, main);
   const url = n === 'index' ? '/' : '/' + n.replace(/\/index$/, ''), co = /v-(sheetp|quarter|eight|sum|log|both|quiet|plan|papers|clock|hours|ship|jobs|who|biz|pad|life|tick)\b/.test(main);
-  const css = ['black.css?v=35', 'visuals.css?v=39', ...(co ? ['company.css?v=39'] : []), 'craft.css?v=10', 'stone.css?v=13', 'cc.css?v=10', 'trade.css?v=5', 'look.css?v=4', 'system.css?v=23', ...(ROOMS.includes(n) ? ['rooms.css?v=1'] : [])].map(f => `<link rel="stylesheet" href="/assets/${f}">`).join('');
+  const css = ['black.css?v=35', 'visuals.css?v=39', ...(co ? ['company.css?v=39'] : []), 'craft.css?v=10', 'stone.css?v=13', 'cc.css?v=10', 'trade.css?v=5', 'look.css?v=4', 'system.css?v=27', ...(ROOMS.includes(n) ? ['rooms.css?v=1'] : [])].map(f => `<link rel="stylesheet" href="/assets/${f}">`).join('');
   const font = 'Geist-latin.woff2'; main = cross(n, main);
   const head = (HEAD[n] || newHead(n)).replace('</head>', `<meta name="theme-color" content="#000000"><link rel="preload" href="/assets/fonts/InterVariable-latin.woff2?v=3" as="font" type="font/woff2" crossorigin><link rel="preload" href="/assets/fonts/RobotoSlab-latin.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/assets/fonts/${font}" as="font" type="font/woff2" crossorigin>${css}<script src="/config.js"></script></head>`);
   fs.writeFileSync(`${SITE}/${n}.html`, `${head}<body>${S.shell(url === '/' ? '' : url, toc)}${main}${S.foot}${n === 'book' ? js('light', 'hz0312a') : ''}<script src="/book.js?v=o3" defer></script>${js('black', 48)}${js('demo', 4)}${/data-video-slot/.test(main) ? js('media-stage', 9) : ''}${js('stone', 14)}${n === 'site-check' ? '<script src="/site-check.js?v=3" defer></script>' : ''}<script src="/t.js" defer></script></body></html>\n`);
