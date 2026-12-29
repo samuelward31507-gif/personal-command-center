@@ -39,7 +39,7 @@ function stage(c, nodes, edges, order, SW, SH) {
 function fig(label, order, wide, narrow, cls = '') {
   const a = stage('w', ...wide.slice(0, 2), order, wide[2], wide[3]), b = stage('n', ...narrow.slice(0, 2), order, narrow[2], narrow[3]), all = a.css + b.css;
   const css = all + [...all.matchAll(/@keyframes (\w+)/g)].map(m => `.${m[1]}{animation-name:${m[1]};animation-duration:${a.D.toFixed(2)}s}`).join('');
-  return `<figure class="wfw${cls ? ' ' + cls : ''}" style="--sw:${wide[2]}" role="img" aria-label="${label}"><p class="wf-c" aria-hidden="true"><img src="/assets/cinder-logo.svg?v=2" alt="" width="15" height="15">Cinder<span>Done for you</span></p><div class="wf" aria-hidden="true">${a.html}${b.html}</div><style>@media(prefers-reduced-motion:no-preference){${css}}</style></figure>`;
+  return `<figure class="wfw${cls ? ' ' + cls : ''}" style="--sw:${wide[2]}" role="img" aria-label="${label}"><div class="wf" aria-hidden="true">${a.html}${b.html}</div><style>@media(prefers-reduced-motion:no-preference){${css}}</style></figure>`;
 }
 const place = (defs, pos) => { const o = {}; for (const id of Object.keys(pos)) o[id] = { ...defs[id], x: pos[id][0], y: pos[id][1], ...(pos[id][2] || {}) }; return o; };
 const NW = 300, down = ids => ids.slice(1).map((id, i) => [ids[i], 'b', id, 't', 1]);
