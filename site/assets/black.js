@@ -29,6 +29,9 @@
 
   // The line through the five steps draws itself once, when it comes into view.
   $$(".fx").forEach(function (fl) { if (CALM.matches || !window.IntersectionObserver) return; fl.classList.add("arm"); new IntersectionObserver(function (e, o) { if (e[e.length - 1].isIntersecting) { fl.classList.add("go"); o.disconnect(); } }, { threshold: .35 }).observe(fl); });
+  // A workflow runs left to right when there is room (a little smaller if it is close), and top to bottom when there is not.
+  var fitW = function () { $$(".wfw").forEach(function (f) { var sw = +f.style.getPropertyValue("--sw") || 880, room = f.clientWidth - 56, z = Math.min(1, room / sw), wide = z >= .84 && room > 0; f.classList.toggle("is-w", wide); f.classList.toggle("is-n", !wide); var st = f.querySelector(".wf-xw"); if (st) st.style.setProperty("--z", wide ? z.toFixed(3) : 1); }); };
+  if ($(".wfw")) { fitW(); addEventListener("resize", fitW); addEventListener("load", fitW); $$(".nd h3 button").forEach(function (x) { x.addEventListener("click", function () { setTimeout(fitW, 30); }); }); }
 
   // The menu lights up the part of the page you are in. The page's own line steps back while it does.
   var spy = []; $$("[data-spy]", sd).forEach(function (a) { a.dataset.spy.split(" ").forEach(function (id) { var s = id && document.getElementById(id); if (s) spy.push([s, a]); }); });
