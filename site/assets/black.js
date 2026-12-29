@@ -32,6 +32,14 @@
     }; addEventListener("scroll", function () { wait = wait || requestAnimationFrame(look); }, { passive: true }); addEventListener("load", look); look();
   }
 
+  // Phones: once the page's own button has scrolled away, the same button waits at the bottom. It leaves when the booking section arrives.
+  var stk = $("#stk"), first0 = $("main .b1[data-cta]"), end0 = $("#book");
+  if (stk && window.IntersectionObserver && location.pathname !== "/book") {
+    var gone = !first0, end = false, set0 = function () { var o = gone && !end; stk.classList.toggle("on", o); stk.inert = !o; root0.classList.toggle("stk-on", o); }, root0 = document.documentElement;
+    if (first0) new IntersectionObserver(function (e) { var x = e[e.length - 1]; gone = !x.isIntersecting && x.boundingClientRect.top < 0; set0(); }).observe(first0); else set0();
+    if (end0) new IntersectionObserver(function (e) { var x = e[e.length - 1]; end = x.isIntersecting || x.boundingClientRect.top < 0; set0(); }, { rootMargin: "0px 0px -20% 0px" }).observe(end0);
+  }
+
   // The build groups fold. Opening one closes the last one you opened.
   $$(".gb,.gx", sd).forEach(function (b) { b.onclick = function () { var o = b.getAttribute("aria-expanded") !== "true"; if (o) $$(".gb,.gx", sd).forEach(function (x) { x.setAttribute("aria-expanded", "false"); }); b.setAttribute("aria-expanded", o); }; });
 

@@ -18,23 +18,31 @@ function dress(n, main) {
   return main.replace(/<figure class="wp([^"]*)"/g, (m, c) => { if (n === 'index' && c.includes('wp-h')) return m; const s = n === 'index' ? HOME.sets[k] : n === 'pricing' ? ['cobalt', 'cobalt', 'tasks', 'calls', 'docs', 'chat'][k] : set, a = n === 'index' || n === 'pricing' ? k + 1 : i % turn + 1; k++; i++; return `<figure class="wp${c}" style="--b:url(/backdrops/petal-${s}-${a}.webp);--bm:url(/backdrops/petal-${s}-${a}-phone.webp)"`; });
 }
 /* the first time a page's own words mention another part of the site, that word is a link to it. Home and the website pages write theirs by hand */
-const CROSS = [[/\bmissed calls?\b/i, '/marketing#calls'], [/\bfollow(?:s|ed)? up\b|\bfollow-ups?\b|\bchecks? in on\b/i, '/sales#follow-up'], [/\breviews?\b/i, '/online-presence#reviews'], [/\byour website\b/i, '/sites'], [/\bsocial (?:pages|media)\b|\bpost it\b/i, '/online-presence#posting'], [/\bconsultation\b/i, '#book'], [/\bpric(?:es|ing)\b/i, '/pricing']];
+const CROSS = [[/\bmissed calls?\b/i, '/marketing#calls'], [/\bfollow(?:s|ed)? up\b|\bfollow-ups?\b|\bchecks? in on\b/i, '/sales#follow-up'], [/\breviews?\b/i, '/online-presence#reviews'], [/\byour website\b/i, '/sites'], [/\bsocial (?:pages|media)\b|\bpost it\b/i, '/online-presence#posting'], [/\bpric(?:es|ing)\b/i, '/pricing']];
 function cross(n, main) {
   if (n === 'index' || /^(sites\/|questions|data|book|contact)/.test(n)) return main; const used = new Set();
   return main.replace(/(<section class="m-[rnsxb][^>]*>)([\s\S]*?)(?=<figure|<ol|<div class="ck-g|<form|<\/section>)/g, (m, open, x) => open + x.replace(/<p>((?:(?!<a |<\/p>)[\s\S])*)<\/p>/g, (p, words) => {
     for (const [r, u0] of CROSS) { const u = u0 === '#book' && !/id="book"/.test(main) ? '/consultation' : u0, [pg, h] = u.split('#'); if (used.has(u0) || !r.test(words) || (pg === '/' + n && !h)) continue; const to = pg === '/' + n ? '#' + h : u; if (to[0] === '#' && open.includes(`id="${to.slice(1)}"`)) continue; let hit = 0; words = words.split(/(<[^>]+>[^<]*<\/[^>]+>)/).map(s => s[0] === '<' || hit ? s : s.replace(r, w => { hit = 1; return `<a href="${to}">${w}</a>`; })).join(''); if (hit) used.add(u0); }
     return `<p>${words}</p>`; }));
 }
+/* every time the page says "consultation" in a sentence, that word goes to the booking section. Not in headings, buttons, links or the windows */
+function consult(n, main) {
+  if (n === 'book') return main; const shut = []; let fig = 0;
+  return main.replace(/<(\/?)([a-z0-9]+)([^>]*)>|[^<]+/gi, (m, end, tag, at) => {
+    if (!tag) return shut.length || fig ? m : m.replace(/\bconsultation\b/gi, w => `<a class="xl" href="#book">${w}</a>`);
+    tag = tag.toLowerCase(); if (tag === 'figure') fig += end ? -1 : 1; if (/^(a|button|h1|h2|h3|summary|label|select|script|p)$/.test(tag)) { if (tag === 'p' && !end && !/class="(m-e|by|sm1|m-none|m-k)"/.test(at)) return m; if (end) { if (shut[shut.length - 1] === tag) shut.pop(); } else shut.push(tag); } return m; });
+}
 function write(n, main, toc) {
+  if (n !== 'book' && !/id="book"/.test(main)) { main = main.replace('</main>', M.close() + '</main>'); toc = toc && [...toc, ['book', 'Free consultation']]; } main = consult(n, main);
   main = dress(n, main);
   const url = n === 'index' ? '/' : '/' + n.replace(/\/index$/, ''), co = /v-(sheetp|quarter|eight|sum|log|both|quiet|plan|papers|clock|hours|ship|jobs|who|biz|pad|life|tick)\b/.test(main);
-  const css = ['black.css?v=35', 'visuals.css?v=39', ...(co ? ['company.css?v=39'] : []), 'craft.css?v=10', 'stone.css?v=9', 'cc.css?v=10', 'trade.css?v=5', 'look.css?v=3', ...(ROOMS.includes(n) ? ['rooms.css?v=1'] : [])].map(f => `<link rel="stylesheet" href="/assets/${f}">`).join('');
+  const css = ['black.css?v=35', 'visuals.css?v=39', ...(co ? ['company.css?v=39'] : []), 'craft.css?v=10', 'stone.css?v=10', 'cc.css?v=10', 'trade.css?v=5', 'look.css?v=3', ...(ROOMS.includes(n) ? ['rooms.css?v=1'] : [])].map(f => `<link rel="stylesheet" href="/assets/${f}">`).join('');
   const font = 'Geist-latin.woff2'; main = cross(n, main);
   const head = (HEAD[n] || newHead(n)).replace('</head>', `<meta name="theme-color" content="#000000"><link rel="preload" href="/assets/fonts/InterVariable-latin.woff2?v=3" as="font" type="font/woff2" crossorigin><link rel="preload" href="/assets/fonts/RobotoSlab-latin.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/assets/fonts/${font}" as="font" type="font/woff2" crossorigin>${css}<script src="/config.js"></script></head>`);
-  fs.writeFileSync(`${SITE}/${n}.html`, `${head}<body>${S.shell(url === '/' ? '' : url, toc)}${main}${S.foot}${n === 'book' || n.startsWith('sites/') ? (n === 'book' ? js('light', 'hz0312a') : '') + '<script src="/book.js?v=o3" defer></script>' : ''}${js('black', 40)}${js('cinder-ask', 5)}${js('demo', 4)}${/data-video-slot/.test(main) ? js('media-stage', 9) : ''}${js('stone', 9)}${n === 'whats-new' ? js('updates', 1) : ''}${n === 'site-check' ? '<script src="/site-check.js?v=3" defer></script>' : ''}<script src="/t.js" defer></script></body></html>\n`);
+  fs.writeFileSync(`${SITE}/${n}.html`, `${head}<body>${S.shell(url === '/' ? '' : url, toc)}${main}${S.foot}${n === 'book' ? js('light', 'hz0312a') : ''}<script src="/book.js?v=o3" defer></script>${js('black', 41)}${js('cinder-ask', 5)}${js('demo', 4)}${/data-video-slot/.test(main) ? js('media-stage', 9) : ''}${js('stone', 9)}${n === 'site-check' ? '<script src="/site-check.js?v=3" defer></script>' : ''}<script src="/t.js" defer></script></body></html>\n`);
 }
 function run() {
-  write('index', HOME.main, HOME.toc); for (const [n, p] of Object.entries(O)) write(n, n === 'whats-new' ? p.main.replace('<!--follow-->', HEAD._follow) : p.main, p.toc);
+  write('index', HOME.main, HOME.toc); for (const [n, p] of Object.entries(O)) write(n, p.main.replace('<!--follow-->', ''), p.toc);
   // the Ask palette knows every page by name
   const f = SITE + '/assets/cinder-ask.js', L = Object.entries(PIL).flatMap(([s, p]) => p.items.map(x => [x[0], x[1], p.name.replace('&amp;', '&')])).concat([['/everything', 'Everything we build', ''], ['/sites/work', 'Our work', 'Custom websites'], ['/sites/included', 'What you get', 'Custom websites'], ['/sites/pricing', 'Website prices', 'Custom websites'], ['/sites/how-it-works', 'How websites work', 'Custom websites']]);
   fs.writeFileSync(f, fs.readFileSync(f, 'utf8').replace(/\/\*list\*\/.*\/\*end\*\//, `/*list*/${JSON.stringify(L)}/*end*/`)); console.log(names.length, 'pages from tools/macro');

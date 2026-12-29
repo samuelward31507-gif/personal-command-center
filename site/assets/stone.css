@@ -135,7 +135,6 @@ html body.old.old main.sb.sb :is(h1,h1 *,h2,h2 *){font-family:var(--slab)!import
 .m-pf{display:grid;grid-template-columns:repeat(3,auto);justify-content:space-between;gap:12px 28px;padding-top:36px!important;font-size:15px;line-height:22px;color:var(--z2)}
 .m-home .m-n{padding-top:96px!important}
 .m-y .yw{color:var(--z1);font-size:18px}.pgm .m-y>p+p{margin-top:6px;max-width:36em}
-.m-yl{display:none}
 /* what we run */
 .m-w{padding-top:112px!important}.m-w ul{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:28px!important}.pgm .m-w a{display:grid;align-content:start;height:100%;padding:18px;border-radius:14px;background:#0a0a0a;box-shadow:inset 0 0 0 1px var(--ln);color:var(--z2);font-size:15px;line-height:22px;text-decoration:none;transition:background-color .15s}.m-w svg{width:20px;height:20px;margin-bottom:22px;fill:var(--z1)}.m-w b{font-size:16.5px}.m-w span{margin-top:2px;text-wrap:pretty}@media(hover:hover){.pgm .m-w a:hover{background:#151515}}
 /* a strip with its name showing */
@@ -151,7 +150,6 @@ html body.old.old main.sb.sb :is(h1,h1 *,h2,h2 *){font-family:var(--slab)!import
 .pgm .mw,.pgm .win-b{height:36px;padding:0 12px}.pgm .win-b span{line-height:36px}.mw i,.pgm .win-b i{width:11px;height:11px}.pgm .cc.nr .cc-b{height:40px!important;padding:0 12px!important}.pgm .hvs .hv>.cc{grid-template-rows:36px 46px 1fr!important}.pgm .hvs .hv>.cc.nr{grid-template-rows:40px 1fr!important}.fo-in nav{flex-wrap:wrap;gap:8px 20px}.fo-in nav a{white-space:nowrap}
 .pgm .h-tabs .nx{width:38px!important;height:38px!important}.pgm .h-tabs{height:auto!important}
 .m-pf{grid-template-columns:minmax(0,1fr);gap:6px;padding-top:26px!important;text-align:center}.m-home .m-n{padding-top:64px!important}
-.m-yl{display:block;padding-top:64px!important}.m-yl ul{margin-top:14px!important}.pgm .m-yl a{display:flex;align-items:center;justify-content:space-between;min-height:52px;border-top:1px solid var(--ln);color:var(--z1);font-size:17px;text-decoration:none}.m-yl li:last-child a{border-bottom:1px solid var(--ln)}.m-yl svg{width:16px;height:16px;rotate:90deg;fill:none;stroke:var(--z2);stroke-width:1.5}
 .m-w,.m-s1{padding-top:80px!important}.m-w ul{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.pgm .m-w a{padding:14px;font-size:14.5px;line-height:20px}.m-w svg{margin-bottom:14px}.m-c+.m-c{padding-top:64px!important}.m-b{padding-top:96px!important}.pgm .m-b .btn{width:100%;max-width:340px}
 .wks{grid-template-columns:minmax(0,1fr);gap:18px}.m-wk{padding-top:32px!important}}
 /* a window shows the few lines that make the point; the count beside its heading says there are more */
@@ -163,5 +161,20 @@ html .pgm .win-b i{width:12px;height:12px;background:#ff5f57}html .pgm .win-b i:
 @media(min-width:761px){.pgm .hvs .cc>.mw,.pgm .hvs .cc-b>.mw,.pgm .wp:not(.wp-v)>.cc:not(.pzw)>.mw,.pgm .wp:not(.wp-v)>.cc:not(.pzw)>.cc-b>.mw,.pgm .wp:not(.wp-du):not(.wp-lk)>.win:not(:has(.m-cal))>.win-b{zoom:1.13636}.pgm .hvs .hv>.cc{grid-template-rows:auto 52px 1fr!important}.pgm .hvs .hv>.cc.nr{grid-template-rows:44px 1fr!important}.pgm .hvs .cc.nr .cc-b,.pgm .wp>.cc.nr:not(.pzw) .cc-b{height:44px!important;padding-left:16px!important}}
 .pgm .hp-b i{background:#ff5f57}.pgm .hp-b i:nth-of-type(2){background:#febc2e}.pgm .hp-b i:nth-of-type(3){background:#28c840}.pgm .lk-s .hp-b i{width:11px;height:11px}
 html body .pgm .h-tabs{gap:8px!important;padding:0!important;background:none!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}html body .pgm .h-tabs .nx{flex:none!important;box-sizing:border-box;width:42px!important;min-width:42px;height:42px!important;border-radius:50%!important}
-@media(max-width:760px){html body .pgm .h-tabs .nx{width:38px!important;min-width:38px;height:38px!important}.pgm .h-sc{box-sizing:border-box;height:38px;align-items:center}.pgm>.m-yl{padding-inline:18px}}
+@media(max-width:760px){html body .pgm .h-tabs .nx{width:38px!important;min-width:38px;height:38px!important}.pgm .h-sc{box-sizing:border-box;height:38px;align-items:center}}
 @media(max-width:760px){html body .pgm.pgm section h2{font-size:25px!important}html body .pgm.pgm{font-size:16.5px!important}html body .pgm.pgm .h-tabs{height:38px!important}html body .pgm.pgm :is(.m-r,.m-b,.m-w,.m-c)>p:not(.m-lk):not(.yw){font-size:16.5px}}
+
+/* ---- the call is the point: one white button, one line under it, the calendar at the end of every page ---- */
+.pgm .m-fp{margin-top:14px;font-size:14.5px;line-height:20px;color:#8f8f96}.p-sites .m-fp{text-align:center}
+.pgm .xl{color:inherit;text-decoration:underline;text-decoration-color:rgb(255 255 255/.32);text-decoration-thickness:1px;text-underline-offset:4px;transition:color .15s,text-decoration-color .15s}@media(hover:hover){.pgm .xl:hover{color:#fff;text-decoration-color:#fff}}
+.m-s1 .m-cta{grid-column:1/-1;margin-top:4px}.pgm .m-sam h2+p{font-size:19px;line-height:1.62;color:#d4d4d8;max-width:34em}
+.m-bc{max-width:800px;margin:44px auto 0;text-align:left}.m-bc .win{border-radius:14px;box-shadow:0 0 0 1px rgb(255 255 255/.12)}.pgm .m-bc .win-b{background:#0a0a0a}.m-bc .m-cal{min-height:520px}
+.bks nav a.bk1,.bks nav a.bk1.now,.bks nav a.bk1[aria-current]{margin:4px 0!important;background:#fff!important;color:#09090b!important;font-weight:550!important}@media(hover:hover){.bks nav a.bk1:hover{background:#e4e4e7!important;color:#09090b}}
+.stk{display:none}
+@media(max-width:760px){.m-bc{display:none}
+.stk{display:block;position:fixed;z-index:60;left:0;right:0;bottom:0;padding:10px 18px calc(10px + env(safe-area-inset-bottom));background:rgb(0 0 0/.86);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-top:1px solid rgb(255 255 255/.1);transform:translateY(110%);visibility:hidden;transition:transform .22s cubic-bezier(.22,1,.36,1),visibility 0s .22s}.stk.on{transform:none;visibility:visible;transition:transform .22s cubic-bezier(.22,1,.36,1)}.stk a{display:grid;place-items:center;height:48px;border-radius:99px;background:#fff;color:#09090b;font:550 16px/20px Inter,system-ui,sans-serif;letter-spacing:-.01em;text-decoration:none}
+.bkt .bkt-b{transition:opacity .18s,visibility 0s}html.stk-on .bkt .bkt-b{opacity:0;visibility:hidden}html body .fo{padding-bottom:72px}}
+@media(prefers-reduced-motion:reduce){.stk,.stk.on{transition:none}}
+.pgm .m-s1>.m-cta{padding-top:0;border:0;margin-top:0}.m-home :is(#the-call,#sam) .m-cta{justify-content:flex-start}.pgm.pgm .m-y>p{max-width:46em}
+@media(min-width:761px){.pgm .cc .pe .ev~:is(.hd,.kv,.xp){display:none}}
+@media(min-width:761px){.pgm #v-website :is(.hd:has(+.ld1),.ld1){display:none}}
