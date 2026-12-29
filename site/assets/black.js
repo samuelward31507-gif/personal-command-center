@@ -21,11 +21,17 @@
   sd.addEventListener("click", function (e) { var a = e.target.closest("a"); if (a && a.getAttribute("href")[0] === "#") menu(false); });
   $$(".kd-b", sd).forEach(function (b) { b.onclick = function () { var o = b.getAttribute("aria-expanded") !== "true"; b.setAttribute("aria-expanded", o); b.nextElementSibling.hidden = !o; }; });
 
+  // "What do you need?": pick a problem, see the fix. One is open at a time, and nothing moves by itself.
+  var nd = $$(".nd-i"), pick = function (i) { nd.forEach(function (x, k) { x.classList.toggle("on", k === i); $("button", x).setAttribute("aria-expanded", k === i); }); dispatchEvent(new Event("scroll")); };
+  nd.forEach(function (x, i) { $("h3 button", x).onclick = function () { var b = this, y = b.getBoundingClientRect().top; pick(i); var d = b.getBoundingClientRect().top - y; if (d) scrollBy({ top: d, behavior: "instant" }); }; }); // a row closing above must not push the one you tapped off the screen
+  var jump = function (hash, soft) { var h = hash && document.getElementById(hash.slice(1)), i = nd.indexOf(h && h.closest(".nd-i")); if (i < 0) return false; pick(i); h.scrollIntoView({ behavior: soft && !CALM.matches ? "smooth" : "instant" }); return true; };
+  if (nd.length) { document.addEventListener("click", function (e) { var a = e.target.closest && e.target.closest('a[href^="#"]'); if (a && jump(a.hash, true)) { e.preventDefault(); history.pushState(null, "", a.hash); } }); addEventListener("popstate", function () { jump(location.hash); }); if (location.hash) addEventListener("load", function () { jump(location.hash); }); }
+
   // The menu lights up the part of the page you are in. The page's own line steps back while it does.
   var spy = []; $$("[data-spy]", sd).forEach(function (a) { a.dataset.spy.split(" ").forEach(function (id) { var s = id && document.getElementById(id); if (s) spy.push([s, a]); }); });
   if (spy.length) {
     var own0 = $$("nav [aria-current]", sd), nav0 = $("nav", sd), last0, wait = 0, look = function () {
-      wait = 0; var line = innerHeight * .36, at = null, best = -1e9; spy.forEach(function (p) { var y = p[0].getBoundingClientRect(), u = p[0].tagName === "LI" && p[0].parentNode.getBoundingClientRect(), t = y.top + (u ? y.height * (y.left - u.left) / u.width : 0); if (t < line && t > best) { best = t; at = p[1]; } });
+      wait = 0; var line = innerHeight * .36, at = null, best = -1e9; spy.forEach(function (p) { var tab = p[0].closest(".nd-i"); if (tab) { if (!tab.classList.contains("on")) return; p = [$("#what-you-need"), p[1]]; } var y = p[0].getBoundingClientRect(), u = p[0].tagName === "LI" && p[0].parentNode.getBoundingClientRect(), t = y.top + (u ? y.height * (y.left - u.left) / u.width : 0); if (t < line && t > best) { best = t; at = p[1]; } });
       if (innerHeight + scrollY > document.documentElement.scrollHeight - 40) spy.forEach(function (p) { if (p[0].id === "book") at = p[1]; });
       if (at === last0) return; if (last0) last0.classList.remove("now"); last0 = at; if (at) at.classList.add("now"); own0.forEach(function (a) { a.classList.toggle("dim", !!at && a !== at); });
       if (at && nav0.scrollHeight > nav0.clientHeight) { var r = at.getBoundingClientRect(), n = nav0.getBoundingClientRect(); if (r.top < n.top + 40 || r.bottom > n.bottom - 60) nav0.scrollTop += r.top - n.top - n.height / 2; }

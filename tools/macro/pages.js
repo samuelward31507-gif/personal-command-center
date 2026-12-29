@@ -90,7 +90,7 @@ M.view('How pricing works'); O.pricing = page('pricing', { eye: 'How pricing wor
     + row(['Custom Full Office', 'The whole desk, handled', 'Custom Full Office, $2,500&ndash;$7,500 to build, then $1,500&ndash;$3,000 a month. Scheduling, invoices, reminders and the paperwork behind them, built around how your office already runs.', 'cc:ops'])
     + faq(KEEP.faq.pricing) + close(),
   toc: [['why', 'Which one you need'], ['prices', 'Prices'], 'Care', 'Speed-to-Lead', 'Close', 'Custom Full Office', ['faq', 'Questions'], ['book', 'Free consultation']] });
-M.view('Questions'); O.questions = page('questions', { eye: 'Questions', h1: 'Straight answers.', sub: 'Sixty questions, answered plainly, and if yours isn&rsquo;t here, ask it on the call.', 
+M.view('Questions'); O.questions = page('questions', { eye: 'Questions', h1: 'Straight answers.', sub: 'What owners ask before they book, and if yours isn&rsquo;t here, ask it on the call.', 
   pic: `<label class="m-find">${icon('search')}<input type="search" placeholder="Search the answers" aria-label="Search the answers" autocomplete="off"></label>`,
   body: KEEP.groups.map(g => `<section class="m-f" id="${slug(g[0])}"><h2>${g[0] === 'Money' ? 'Getting paid' : g[0]}</h2>${g[1].map(q => `<details><summary>${q[1]}${q[0] ? `<em>${q[0]}</em>` : ''}<i></i></summary><p>${q[2]}</p></details>`).join('')}</section>`).join('') + '<p class="m-none" hidden>Nothing matches that. Ask it on a free 15-minute call.</p>',
   toc: KEEP.groups.map(g => [slug(g[0]), g[0] === 'Money' ? 'Getting paid' : g[0]]) });
