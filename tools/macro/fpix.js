@@ -32,21 +32,11 @@ const P = {
   campaigns: [X.chs, X.cbr, X.ccn],
   'win-backs': [X.wls, X.wch, X.wct],
   'maintenance-reminders': [X.mar, X.mwk, X.mls],
-  estimates: [null,
-    L => tl(L, [['Drafted', 'Menus, heavy stock, two-day rush', '$455, from your list.'], ['You', '&ldquo;Make it 440, they&rsquo;re regulars&rdquo;', 'One text.'], ['Changed', '$440', 'Your number.'], ['Sent', 'To the bistro', 'Only after your OK.']]),
-    L => gt(L, [['Look up every item', 'Cinder.'], ['Quantities, extras, tax', 'Cinder.'], ['The final price', 'You.']], ['It drafts', 'From your own price list.'], ['A discount', 'Always yours, for anyone.'])],
-  proposals: [null,
-    L => pl(L, [['Refresh', 'New logo, colors and type. $2,400'], ['Rebrand', 'Plus signs, menus and a guide. $5,400'], ['Full launch', 'Plus a launch week with us. $8,900']]),
-    L => du(L, [['Tuesday, 9:02 PM', 'Coastal Cafe accepted Rebrand', 'They tapped accept.'], ['Held', 'March 3', 'The start date is theirs.'], ['A text to you', 'You hear first', '&ldquo;Yes!!&rdquo;']])],
-  'follow-up': [null,
-    L => tl(L, [['Day 2', '&ldquo;Any questions on the quote?&rdquo;', 'From your number.'], ['Day 5', '&ldquo;Still happy to hold Thursday&rdquo;', 'First name, short.'], ['Day 6', '&ldquo;Sorry, crazy week. Let&rsquo;s do it&rdquo;', 'Jordan answers.'], ['After that', 'The rest is cancelled', 'One answer ends it.']]),
-    L => wk(L, 'Your follow-up', ['They want to negotiate', 'Straight to you, with the whole thread.'], [['First check-in', 'Day 2'], ['Second', 'Day 5'], ['Last one', 'Day 10'], ['Any answer', 'It stops']])],
-  booking: [null,
-    L => qa(L, 'Hey, can I get in for a skin fade this week?', 'A new client', 'For sure. Marco has Wed 1 PM, Thu 2 PM or Fri 10 AM.', ['They pick Thursday', 'Held for them', 'Reminder set']),
-    L => pl(L, [['Skin fade', '45 minutes'], ['Cut and color', '2 hours'], ['Gap between clients', '10 minutes'], ['Sundays', 'Off']])],
-  reminders: [null,
-    L => du(L, [['The day before', '&ldquo;See you tomorrow at 2:00. All good?&rdquo;', 'Harbor Dental.'], ['Their reply', '&ldquo;Can we do Friday?&rdquo;', '9:30 or 11:00 offered.'], ['Moved', 'Friday at 11', 'Thursday 2:00 is open again.']]),
-    L => tk(L, [['calendar-check', 'The moment they book', 'Date, time, who with.'], ['clock', '24 hours before', 'Asks for a yes.'], ['map-pin', '8 AM on the day', 'Where to park.'], ['check-circle', 'Already confirmed', 'Nothing more.']])],
+  estimates: [X.eml, X.eed, X.ewh],
+  proposals: [X.prd, X.psr, X.pbk],
+  'follow-up': [X.fdr, X.ftr, X.fct],
+  booking: [X.bly, X.bsb, X.brl],
+  reminders: [X.rsw, X.rcp, X.rnm],
   invoicing: [null,
     L => tl(L, [['Friday, 4:12 PM', 'The invoice goes out', '$1,850, with the pay link.'], ['Monday, 9:00 AM', 'A quick reminder', 'Friendly, in your words.'], ['Their reply', '&ldquo;Paid, sorry about that!&rdquo;', 'It stops.'], ['Then', 'It says thanks', 'Nothing more is sent.']]),
     L => pl(L, [['Your pay link', 'The money goes from your customer to you.'], ['Reminders', 'Day 3 and day 7.'], ['Still unpaid', 'You&rsquo;re told, with the amount.']])],
@@ -92,5 +82,5 @@ const P = {
 
 /* the page's own drawing (null) carries the colour backdrop. Where it is the first section, the second section goes first, so a diagram sits between the hero's colour and the next one */
 const ORDER = {}; for (const [k, v] of Object.entries(P)) ORDER[k] = v[0] === null ? [1, 0, ...v.map((_, i) => i).slice(2)] : v.map((_, i) => i);
-ORDER['after-hours'] = [0, 1, 2]; ORDER['lead-vetting'] = [1, 0, 2]; ORDER['win-backs'] = [1, 0, 2]; ORDER.campaigns = [1, 0, 2]; for (const k of ['phone-agent', 'website-chat', 'social-messages']) ORDER[k] = [1, 0, 2]; ORDER['maintenance-reminders'] = [1, 0, 2];
+ORDER['after-hours'] = [0, 1, 2]; ORDER['lead-vetting'] = [1, 0, 2]; ORDER['win-backs'] = [1, 0, 2]; ORDER.campaigns = [1, 0, 2]; for (const k of ['phone-agent', 'website-chat', 'social-messages', 'estimates', 'proposals', 'follow-up', 'booking', 'reminders']) ORDER[k] = [1, 0, 2]; ORDER['maintenance-reminders'] = [1, 0, 2];
 module.exports = { P, ORDER };
