@@ -310,3 +310,17 @@ html body .bks nav a,html body .bks nav a[aria-current]{font-size:14px!important
 .pgm .hp .hp-w{padding-left:40px;border-left:1px solid rgb(255 255 255/.14);font-size:18px;line-height:1.6;color:#d4d4d8}
 .pgm .hp .hp-w b{display:block;margin-bottom:10px;font-weight:500;font-size:15px;line-height:22px;color:#fff}
 @media(max-width:900px){.hp{grid-template-columns:minmax(0,1fr);gap:28px;padding:32px 24px;min-height:0;align-items:start}.pgm .hp .hp-k{font-size:84px!important}.pgm .hp .hp-k.t{font-size:32px!important}.pgm .hp .hp-s{font-size:18px;margin-top:16px}.pgm .hp .hp-w{padding:22px 0 0;border-left:0;border-top:1px solid rgb(255 255 255/.14);font-size:17px}.pgm .wp-h{padding-bottom:20px!important}}
+
+/* v13: the hero card stands on the bottom edge of its color; a link emblem leads to the page that does the work */
+.pgm .wp-h{padding-bottom:0!important}
+.hp{border-radius:22px 22px 0 0;align-items:stretch;min-height:404px;padding-bottom:60px}
+.hp>div:first-child{align-self:end}
+.hp-r{display:flex;flex-direction:column;justify-content:space-between;gap:36px;padding-left:40px;border-left:1px solid rgb(255 255 255/.14)}
+.pgm .hp .hp-w{padding-left:0;border-left:0}
+.hp-e{align-self:flex-start;display:inline-flex;align-items:center;gap:12px;padding:6px 16px 6px 6px;border-radius:14px;background:rgb(255 255 255/.06);box-shadow:inset 0 0 0 1px rgb(255 255 255/.12);color:#fff;font-size:15.5px;line-height:22px;font-weight:500;text-decoration:none;transition:background .15s cubic-bezier(.23,1,.32,1),transform .14s cubic-bezier(.23,1,.32,1)}
+.hp-e:hover{background:rgb(255 255 255/.11)}.hp-e:active{transform:scale(.97)}
+.hp-e i{display:grid;place-items:center;width:40px;height:40px;border-radius:10px;background:#fff}.hp-e i svg{width:22px;height:22px;fill:#0a0a0b}
+.hp-e>svg{width:16px;height:16px;flex:none;opacity:.7}
+.pgm .m-bd{padding-top:8px!important}
+@media(max-width:900px){.hp{padding-bottom:32px}.hp>div:first-child{align-self:start}.hp-r{padding:24px 0 0;border-left:0;border-top:1px solid rgb(255 255 255/.14);gap:20px;flex-direction:column-reverse}.pgm .hp .hp-w{padding:0;border:0}}
+html body .pgm.pgm>.m-bd{padding:40px 24px 0!important;margin-top:0!important}@media(max-width:760px){html body .pgm.pgm>.m-bd{padding:28px 0 0!important}}
