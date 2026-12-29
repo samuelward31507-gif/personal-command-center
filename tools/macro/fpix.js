@@ -25,24 +25,12 @@ const P = {
   'follow-up': [X.fdr, X.ftr, X.fct],
   booking: [X.bly, X.bsb, X.brl],
   reminders: [X.rsw, X.rcp, X.rnm],
-  invoicing: [null,
-    L => tl(L, [['Friday, 4:12 PM', 'The invoice goes out', '$1,850, with the pay link.'], ['Monday, 9:00 AM', 'A quick reminder', 'Friendly, in your words.'], ['Their reply', '&ldquo;Paid, sorry about that!&rdquo;', 'It stops.'], ['Then', 'It says thanks', 'Nothing more is sent.']]),
-    L => pl(L, [['Your pay link', 'The money goes from your customer to you.'], ['Reminders', 'Day 3 and day 7.'], ['Still unpaid', 'You&rsquo;re told, with the amount.']])],
-  bookkeeping: [null,
-    L => ti(L, [['camera', 'Harbor Roasters', 'Photo, $364.26. Matched'], ['envelope-simple', 'City Water', 'Email, $88.10. Matched'], ['file-pdf', 'PackRight', 'PDF, $142.00. Matched']], ['question', 'Oak St Market', 'Photo, $31.75. Which month?']),
-    L => qa(L, 'Lunch for the crew', 'You, once', '$31.75 at Oak St Market on Tuesday. Shop supplies or lunch?', ['Asked once', 'Filed under team meals from now on'])],
-  dispatch: [null,
-    L => tl(L, [['Maya', '&ldquo;Lunch is running 45 over&rdquo;', 'One tap.'], ['The day shifts', 'Theo leaves at 2:15 now', 'He gets his part.'], ['The customer', 'The garden party knows', 'He&rsquo;ll be there at 2:40.'], ['You', 'Hear about it last', 'Nothing left to fix.']]),
-    L => gt(L, [['Can they do it?', 'Maya and Priya can.'], ['Are they close?', 'Maya is nearby. Priya is across town.'], ['Do they have time?', 'Maya is free at 2. Theo is driving.']], ['Best fit: Maya', 'You can always overrule it.'], ['Backup: Priya', 'Theo is a no that day.'])],
-  'job-updates': [null,
-    L => tl(L, [['Checked in', '&ldquo;Your bike is in line.&rdquo;', 'We&rsquo;ll text when we start.'], ['On the stand', '&ldquo;We&rsquo;ve started on your bike.&rdquo;', 'Ready this afternoon.'], ['Done', '&ldquo;New brake cable, gears tuned.&rdquo;', 'Open until 6.'], ['Their reply', '&ldquo;On my way!&rdquo;', 'It lands in your inbox.']]),
-    L => wk(L, 'What sends a text', ['Moved to the back shelf', 'No text. That one&rsquo;s just for you.'], [['Checked in', 'Yes'], ['On the stand', 'Yes'], ['Waiting on a part', 'Yes, with a new time'], ['Back shelf', 'No']])],
-  hiring: [null,
-    L => du(L, [['Within a minute', '&ldquo;Can you work weekends?&rdquo;', 'Tess: yes, both days.'], ['Next', '&ldquo;When could you start?&rdquo;', 'Monday.'], ['A fit', '&ldquo;Want to come in Wednesday at 3:00?&rdquo;', 'No forms and no logins.']]),
-    L => gt(L, [['Works weekends', 'Must have.'], ['Experience', 'Nice to have.'], ['Said yes to everything', 'Offers a time.']], ['A fit', 'Picks an interview time.'], ['Close', 'Comes to you. You decide.'])],
-  'team-assistant': [null,
-    L => ak(L, 'What do we charge for a puppy first visit?', 'Asked by the front desk', ['$68. That covers the exam and the first vaccine.', 'It&rsquo;s on page 2 of your price list.', 'A second puppy is $50 on the same visit.'], 'It answers with the page it came from.'),
-    L => pl(L, [['Prices, hours, policies', 'From your playbook.'], ['How we do things', 'From your playbook.'], ['Something new', 'It asks you, then keeps it.'], ['Anything about a person', 'Always you.']])],
+  invoicing: [X.oia, X.oib, X.oic],
+  bookkeeping: [X.oba, X.obb, X.obc],
+  dispatch: [X.oda, X.odb, X.odc],
+  'job-updates': [X.oja, X.ojb, X.ojc],
+  hiring: [X.oha, X.ohb, X.ohc],
+  'team-assistant': [X.ota, X.otb, X.otc],
   'field-notes': [null,
     L => tk(L, [['ruler', 'Living room, 18 ft', 'On the floor plan.'], ['list-checks', '2 linen samples', 'On the order list.'], ['calendar-check', 'Sofa by March 1', 'On your calendar.'], ['question', '&ldquo;Maybe a darker oak?&rdquo;', 'Comes back as a question.']]),
     L => du(L, [['From the crew', '&ldquo;El sof&aacute; llega el jueves&rdquo;', 'Spoken in Spanish.'], ['Filed as', 'Sofa arrives Thursday', 'In English.'], ['Kept', 'The recording', 'With the notes.']])],
@@ -68,5 +56,5 @@ const P = {
 
 /* the page's own drawing (null) carries the colour backdrop. Where it is the first section, the second section goes first, so a diagram sits between the hero's colour and the next one */
 const ORDER = {}; for (const [k, v] of Object.entries(P)) ORDER[k] = v[0] === null ? [1, 0, ...v.map((_, i) => i).slice(2)] : v.map((_, i) => i);
-ORDER['after-hours'] = [0, 1, 2]; ORDER['lead-vetting'] = [1, 0, 2]; ORDER['win-backs'] = [1, 0, 2]; ORDER.campaigns = [1, 0, 2]; ORDER['local-search'] = [1, 0, 2, 3]; ORDER['job-photos'] = [0, 1, 2]; for (const k of ['phone-agent', 'website-chat', 'social-messages', 'estimates', 'proposals', 'follow-up', 'booking', 'reminders', 'reviews', 'review-replies', 'referrals']) ORDER[k] = [1, 0, 2]; ORDER['maintenance-reminders'] = [1, 0, 2];
+ORDER['after-hours'] = [0, 1, 2]; ORDER['lead-vetting'] = [1, 0, 2]; ORDER['win-backs'] = [1, 0, 2]; ORDER.campaigns = [1, 0, 2]; ORDER['local-search'] = [1, 0, 2, 3]; ORDER['job-photos'] = [0, 1, 2]; for (const k of ['phone-agent', 'website-chat', 'social-messages', 'estimates', 'proposals', 'follow-up', 'booking', 'reminders', 'reviews', 'review-replies', 'referrals', 'invoicing', 'bookkeeping', 'dispatch', 'job-updates', 'hiring', 'team-assistant']) ORDER[k] = [1, 0, 2]; ORDER['maintenance-reminders'] = [1, 0, 2];
 module.exports = { P, ORDER };
