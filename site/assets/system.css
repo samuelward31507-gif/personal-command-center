@@ -1295,7 +1295,6 @@ html body .pgm .vz.m-q>div span{color:#6f6a61!important}html body .pgm .vz.m-q>d
 .evb-s{height:auto;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:10px}.evb svg,.evb-s>i{display:none}.evb-s span{position:static;translate:none;background:none;padding:10px 0 10px 12px;border-left:1.5px solid #fff;font-size:17px}.evb-f{text-align:left}.evb-f b{font-size:26px}
 .evc-s{height:220px}.evc-s p b{font-size:17px}.evc-s p span{font-size:11.5px}.evc-s p.u{top:60px;max-width:60%}.evc-s p.d{left:6%;top:150px}
 .evd-r{grid-template-columns:1fr;gap:8px}.evd-r p{height:84px}.evd-r b{font-size:17px}.evd-r em{font-size:11.5px;line-height:16px}.evd-r.y em{font-size:17px}}
-/* v64: Pricing keeps two colour sections (the hero and the prices), so the calendar is drawn on black; the check-in label stays on one line */
-.pgm .px.pcb{margin:52px 0 0!important;padding:0;border-radius:0;background:none;overflow:visible}.pcb>div{padding:0;border-radius:0;background:none;-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:none}
+/* v64: on Pricing the colour sections are spaced out: the hero, then the calendar. The price list sits on black */
 .pcc-r p b{font-size:18px;white-space:nowrap}.pcc-r p{padding:0 30px}
-@media(max-width:760px){.pgm .px.pcb{margin-top:30px!important;padding:0}.pcb>div{padding:0}}
+.pgm.p-pricing #prices>figure.wp{padding:0!important;height:auto!important;max-height:none!important;background:none!important;border-radius:16px!important;overflow:visible!important}.pgm.p-pricing #prices>figure.wp::after{display:none!important}.pgm.p-pricing #prices>figure.wp>.cc{width:100%;max-width:none;height:auto;margin:0;border-radius:16px!important;box-shadow:inset 0 0 0 1px rgb(255 255 255/.16)!important}
