@@ -97,8 +97,18 @@ function loop(label, c) {
   const narrow = [place(d, { n0: [0, 36, { w: 252 }], n1: [0, 160, { w: 252 }], n2: [0, 284, { w: 252 }], n3: [0, 408, { w: 252 }] }), [['n0', 'b', 'n1', 't', 1], ['n1', 'b', 'n2', 't', 1], ['n2', 'b', 'n3', 't', 1], ['n3', 'r', 'n0', 'r', 1, [[288, 447], [288, 75]]]], NW, 408 + H + 12];
   return fig(label, order, wide, narrow);
 }
+/* ---- separate vendors against one system: the same lead, twice. Above, it dies in a gap. Below, every piece hands it on ---- */
+const versus = (() => {
+  const d = { a1: { ic: 'browsers', t: 'A web guy', d: 'Built it, then moved on', kind: 'off', tag: 'Separate vendors' }, a2: { ic: 'megaphone', t: 'An ads guy', d: 'Sends leads, then nothing', kind: 'off' }, a3: { ic: 'voicemail', t: 'A voicemail box', d: 'Nobody calls back', kind: 'off' }, a4: { ic: 'x-circle', t: 'Lead lost', d: 'It fell in a gap', kind: 'off' },
+    b1: { ic: 'browsers', t: 'Your website', d: 'Turns a look into a call', tag: 'With Cinder' }, b2: { ic: 'phone-call', t: 'Calls &amp; messages', d: 'Answered in seconds' }, b3: { ic: 'paper-plane-tilt', t: 'Follow-up', d: 'Until you hear yes or no' }, b4: { ic: 'calendar-check', t: 'Job booked', d: 'One person answers for it' } };
+  const A = ['a1', 'a2', 'a3', 'a4'], B = ['b1', 'b2', 'b3', 'b4'], x = [16, 294, 572, 850], row = (ids, y) => Object.fromEntries(ids.map((id, i) => [id, [x[i], y]])), across = (ids, on) => ids.slice(1).map((id, i) => [ids[i], 'r', id, 'l', on]);
+  const wide = [place(d, { ...row(A, 44), ...row(B, 44 + H + 92) }), [...across(A, 0), ...across(B, 1)], 1098, 44 + H + 92 + H + 14];
+  const col = (ids, y0) => Object.fromEntries(ids.map((id, i) => [id, [0, y0 + i * 124, { w: NW }]])), y2 = 36 + 4 * 124 + 40;
+  const narrow = [place(d, { ...col(A, 36), ...col(B, y2) }), [...down(A).map(e => [e[0], e[1], e[2], e[3], 0]), ...down(B)], NW, y2 + 3 * 124 + H + 12];
+  return fig('Separate vendors: a web guy, an ads guy and a voicemail box, with nothing joining them, and the lead is lost. With Cinder: your website, calls and messages and follow-up hand the lead on until the job is booked, and one person answers for it', B, wide, narrow, 'wf-vs');
+})();
 module.exports = {
-  hero,
+  hero, versus,
   quotes: chain('A quote is sent, followed up, its questions handled, nudged once more, and signed', [['file-text', 'Quote sent', 'Mon 4:10 PM'], ['arrows-clockwise', 'Follow up', 'Wed 9:00 AM, in your words'], ['question', 'Handle questions', 'Timing, scope, what&rsquo;s included'], ['bell', 'One more nudge', '&ldquo;Any questions before we get you on the schedule?&rdquo;'], ['pencil-simple', 'Quote signed', 'Fri 2:15 PM']]),
   reviews: chain('After a job is finished a thank-you goes out, then a review ask, and the five-star review shows on Google', [['check-square', 'Job finished', '3:30 PM'], ['chat-circle-text', 'Thank-you text', '&ldquo;Thanks again for having us out.&rdquo;'], ['paper-plane-tilt', 'Ask for a review', 'Next day, 10:00 AM'], ['star', '5-star review', '&ldquo;On time, clean work, and they texted me right back.&rdquo;'], ['google-logo', 'Shows on Google', 'Reply drafted for you']]),
   calls: chain('A missed call gets a text back in seconds, a time picked, and a booking', [['phone-x', 'Missed call', '9:42 PM. No voicemail left.'], ['chat-circle-text', 'Text back', HEY], ['clock', 'Pick a time', 'Two open times offered'], ['calendar-check', 'Job booked', 'Thu 9:00 AM, on your calendar']]),
