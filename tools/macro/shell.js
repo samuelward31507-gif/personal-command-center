@@ -13,22 +13,22 @@ const EMB = { website: ['Website', 'browsers', '/sites'], calls: ['Missed calls'
 const emb = (k, size = '') => size === 'l' ? `<i class="em" aria-hidden="true">${ph(EMB[k][1])}</i>` : ph(EMB[k][1]), chip = () => '';
 /* a feature named inside a sentence: its icon, then the word, linked to where it lives */
 const mention = (k, words, href) => `<a class="mention" href="${href || EMB[k][2]}">${ph(EMB[k][1])}<span>${words || EMB[k][0]}</span></a>`;
-const MENU = [[null, [['/', 'Home', 'house', 'top'], ['/#book', 'Free consultation', 'calendar', 'book'], ['/pricing', 'Pricing', 'tag', '']]],
+const MENU = [[null, [['/', 'Home', 'house', 'top'], ['/book', 'Free consultation', 'calendar', 'book'], ['/pricing', 'Pricing', 'tag', '']]],
   ['What you get', [['/#every-call', 'Every call answered', 'phone-call', 'every-call'], ['/#quotes-that-close', 'Quotes that close', 'handshake', 'quotes-that-close'], ['/#more-reviews', 'More reviews', 'medal', 'more-reviews'], ['/#time-back', 'Your time back', 'clock-counter-clockwise', 'time-back'], ['/#something-else', 'Something else', 'puzzle-piece', 'something-else']]],
   ['What we build', [['/sites', 'Websites', 'browsers', 'run-website', 0, 'website'], ['/marketing', 'Lead capture', 'magnet', 'run-calls', 0, 'calls'], ['/sales', 'Follow-up', 'paper-plane-tilt', 'run-follow-up', 0, 'follow'], ['/online-presence', 'Reviews &amp; social', 'megaphone', 'run-reviews run-social', 0, 'reviews'], ['/operations', 'Operations', 'stack', 'run-operations', 0, 'ops'], ['/everything', 'Custom AI', 'sparkle', 'run-ai', 0, 'ai']]],
   ['Why Cinder', [['/#one-system', 'One system, not five vendors', 'link-simple', 'one-system'], ['/#built-by-sam', 'Built by Sam', 'signature', 'built-by-sam sam'], ['/#keeps-improving', 'It keeps improving', 'trend-up', 'keeps-improving'], ['/#vs-agencies', 'Cinder vs. agencies', 'scales', 'vs-agencies']]],
   ['See it work', [['/day', 'A day with Cinder', 'sun-horizon', ''], ['/site-check', 'Check your site', 'magnifying-glass', ''], ['/software', 'Your command center', 'app-window', '']]],
-  ['Company', [['/#the-call', 'The call', 'chat-circle', 'the-call'], ['/#questions', 'Questions', 'question', 'questions'], ['/story', 'Story', 'book-open', ''], ['/contact', 'Contact', 'envelope-simple', '']]]];
+  ['Company', [['/consultation', 'The call', 'chat-circle', 'the-call'], ['/questions', 'Questions', 'question', 'questions'], ['/story', 'Story', 'book-open', ''], ['/contact', 'Contact', 'envelope-simple', '']]]];
 /* the website pages have a menu of their own */
 const SMENU = [[null, [['/', 'Cinder Revenue', 'arrow-left', '']]], ['Websites', [['/sites', 'Websites', 'browser', 'top work why-it-books why what-joseph-said'], ['/sites/pricing', 'Pricing', 'tag', 'prices'], ['/sites#how-it-works', 'How it works', 'path', 'how-it-works'], ['/sites#faq', 'Questions', 'question', 'faq'], ['/sites#book', 'Free consultation', 'calendar', 'book']]]];
 const PARENT = {}; require('../black-pages/pillars.js').P.forEach((p, i) => p.items.forEach(x => { PARENT[x[0]] = ['/online-presence', '/marketing', '/sales', '/operations'][i]; }));
-Object.assign(PARENT, { '/consultation': '/#the-call', '/questions': '/#questions', '/who-its-for': '/story', '/whats-new': '/story', '/data': '/story', '/websites': '/sites', '/sites/how-it-works': '/sites#how-it-works', '/sites/included': '/sites/pricing' });
+Object.assign(PARENT, { '/who-its-for': '/story', '/whats-new': '/story', '/data': '/story', '/websites': '/sites', '/sites/how-it-works': '/sites#how-it-works', '/sites/included': '/sites/pricing' });
 const mk = '<img class="mk" src="/assets/cinder-logo.svg?v=2" alt="Cinder Revenue Company" width="20" height="20"><span>Cinder Revenue</span>';
 /* links with a real address only. LinkedIn joins this list when Sam sends the address. */
 const LINKS = [['https://www.instagram.com/sam.cinderrevenue/', 'Instagram', 'ig'], [MAIL, 'Email', 'mail']];
 const quick = `<a href="${CAL}" data-cta>Free 15-minute consultation</a><a href="/app">Client sign in</a><a href="${MAIL}">Email Sam</a>`;
 function shell(url, toc) {
-  const at = url === '' ? '/' : url, web = /^\/sites(\/|$)/.test(at), menu = web ? SMENU : MENU, up = PARENT[at], hit = u => u === at || u === up; let done = 0;
+  const at = url === '' ? '/' : url, web = /^\/sites(\/|$)/.test(at), menu = MENU, up = web && at !== '/sites' ? '/sites' : PARENT[at], hit = u => u === at || u === up; let done = 0;
   const to = u => { if (u.endsWith('#book')) return /^\/(book|privacy|terms|about)$/.test(at) ? '/book' : '#book'; const [p, h] = u.split('#'); return h && p === at ? '#' + h : u === '/' && at === '/' ? '#top' : u; }; // on the page it is about, a link moves down the page
   const spy = x => (x[3] || '').split(' ').filter(i => i !== 'top' || x[0] === at).join(' '); // the top of a page belongs to its own line only
   const one = x => { const kids = x[4] || [], sub = kids.some(k => k[0] === at), on = !done && (hit(x[0]) && !(web && x[0] === '/')); if (on) done = 1; const id = 'n-' + x[1].toLowerCase().replace(/[^a-z]+/g, '-');

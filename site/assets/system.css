@@ -1356,3 +1356,8 @@ html body .pgm .vz.m-q>div span{color:#6f6a61!important}html body .pgm .vz.m-q>d
 .swb-s p.w{width:auto;white-space:nowrap}.swb-s p.k.w{white-space:nowrap}
 @media(max-width:1100px){.swa-p li::before,.swa-p li::after{display:none}}
 @media(max-width:760px){.swa-k.d{top:10px;right:14px}.swb-s p.a,.swb-s p.w{position:static;translate:none;width:auto;height:auto;display:block;text-align:left;white-space:normal}.swb-s p.a{padding-left:14px;border-left:1.5px solid #a9c0de}.swb-s p.k{position:static;padding:0;background:none}.swb-s p.a b,.swb-s p.w b{font-size:18px}}
+/* v74: on a hero film the three dots sit on the window inside the film, where the sample name was; no bar across the backdrop */
+.wp-f{container-type:inline-size;--fl:0px;--ft:0px}
+.wp-f>.mw{position:absolute!important;z-index:2;left:calc(var(--fl) + 5.1cqw);top:calc(var(--ft) + 5.5cqw);width:16cqw;height:2.7cqw;margin:0;padding:0 0 0 1.05cqw;display:flex;align-items:center;gap:max(2px,.42cqw);background:#000!important;border:0;border-radius:0;box-shadow:none;pointer-events:none}
+.wp-f>.mw i{flex:none;width:max(3px,.62cqw);height:max(3px,.62cqw);margin:0}
+@media(max-width:760px){.pgm .wp-f{--fl:14px;--ft:40px}}
