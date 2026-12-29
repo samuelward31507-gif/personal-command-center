@@ -3,23 +3,11 @@ const { tl, sx, track: tk, qa, paper: pp, plates: pl, ring: rg, tiles: ti, frame
 const X = require('./pix2.js');
 const du = (L, items) => tl(L, items); /* three stops on the running line: the framed version sat on a second colour backdrop and crowded its labels */
 const P = {
-  'local-search': [null,
-    L => ak(L, 'Where can I get fresh sourdough before 9 on a Saturday?', 'Asked in ChatGPT', ['Bramble Bakery opens at 6 AM on Saturdays.', 'It bakes sourdough daily.', 'Recent reviews say it sells out by noon.'], 'Read from the website, the listing and the reviews.'),
-    L => tk(L, [['browsers', 'Your website', 'What you do, where and when.'], ['storefront', 'Your listing', 'The same hours and phone.'], ['list-checks', 'The directories', 'Brought into line.'], ['check-circle', 'They agree', 'Nothing left to guess.']]),
-    L => gt(L, [['Open now?', 'Left alone, it shows closed.'], ['Last post?', 'Left alone, it&rsquo;s from 2021.'], ['Questions?', 'Left alone, three sit unanswered.']], ['Looked after', 'Open now, posted Friday, answered with the menu. Gets the visit.'], ['Left alone', 'Looks closed, so they tap the next place down.'])],
-  'job-photos': [
-    L => ti(L, [['google-logo', 'Google Business', 'Cropped 4:3, caption written'], ['instagram-logo', 'Instagram', 'Cropped 4:5, in your words'], ['facebook-logo', 'Facebook', 'Square, with your hours'], ['browsers', 'Your website', 'Added to Recent work']], ['camera', 'One photo, 1:22 PM', 'Texted by your team.']),
-    null,
-    L => tl(L, [['The evening before', 'Two posts lined up', 'Buns at 7 AM, the rye loaf at noon.'], ['Your reply', 'Yes to the buns', 'Not the rye. The recipe changed.'], ['7:00 AM', 'The buns go out', 'Only what you approved.'], ['Later', 'We ask again', 'When you send a new rye photo.']])],
-  reviews: [null,
-    L => tk(L, [['chat-circle', 'We ask', 'While the visit is fresh.'], ['google-logo', 'A public door', 'Your Google page.'], ['envelope-simple', 'A private one', 'A note straight to you.'], ['bell', 'You hear the same day', 'If there&rsquo;s a problem.']]),
-    L => qa(L, 'Done! Everyone loved it', 'Elena, after picking up her cake', 'Hi Elena, thanks for picking up your cake today! A quick review really helps a small bakery like ours.', ['From your number', 'Her name', 'What she bought'])],
-  'review-replies': [null,
-    L => qa(L, 'Waited fifty minutes for a table we had booked.', 'Chris B., 2 stars', 'Chris, that&rsquo;s not the night you booked, and I&rsquo;m sorry. I&rsquo;d like to hear what happened. Could you call me?', ['A draft for you', 'Waiting for your OK']),
-    L => gt(L, [['Four and five stars', 'Answered on its own.'], ['Stars with no words', 'Answered on its own.'], ['Three stars or fewer', 'It stops here.']], ['The easy ones', 'Go out on their own.'], ['Money, safety or staff', 'Wait for you, with a draft.'])],
-  referrals: [null,
-    L => tl(L, [['Monday', 'A five-star review', 'Mia loved the recital.'], ['Same day', 'We ask, once', '&ldquo;This link is yours to share.&rdquo;'], ['Her reply', '&ldquo;Sending it to my neighbor&rdquo;', 'Right now.'], ['After that', 'Nobody asks again', 'Not for a year.']]),
-    L => rg(L, [['A friend signs up', 'Tom&rsquo;s son started Thursday'], ['Sent by Sarah K.', 'You know it'], ['The thank-you goes out', 'A free lesson, that day'], ['She tells a friend', 'Round it goes']])],
+  'local-search': [X.lsm, X.lsa, X.lsw, X.lsc],
+  'job-photos': [X.jpf, X.jpc, X.jpg],
+  reviews: [X.rvc, X.rvd, X.rvm],
+  'review-replies': [X.rrg, X.rrd, X.rrt],
+  referrals: [X.rft, X.rfk, X.rfp],
   answering: [
     L => tl(L, [['2:14 PM', 'A missed call', 'You&rsquo;re on a job.'], ['Seconds later', 'A text from your number', '&ldquo;What can we help with?&rdquo;'], ['Their reply', 'An estimate, 14 Oak St', 'Any day this week.'], ['Offered', 'Wed 1, Thu 2 or Fri 8', 'Times you&rsquo;re really free.'], ['Booked', 'Thursday, 2:00 PM', 'On your calendar.']]),
     L => sx(L, 'While you were busy', 'All there when you put your tools down', [['calendar-check', 'Jordan P.', 'Estimate, 14 Oak St', 'Thu 2:00 PM'], ['chat-circle', 'Ana W.', 'Asked about Saturday hours', 'Answered'], ['phone-x', 'Unknown number', 'No reply to the text', 'Left alone']]),
@@ -75,12 +63,10 @@ const P = {
   'custom-builds': [null,
     L => pp(L, 'In writing', 'Scope, written with you', 'Your yes, before anything is built.', [['What it will do', 'Match each bill to its order'], ['What it won&rsquo;t do', 'Pay anything'], ['Timeline', 'Agreed before we start'], ['Cost', 'Agreed before we start']], 'One page of plain English.'),
     L => tl(L, [['You text us', 'A new supplier starts Monday', 'Northside.'], ['We ask', 'For one of their bills', 'To teach it the layout.'], ['You', 'Send one', 'That&rsquo;s all.'], ['Done', 'Tested on it', 'Reads fine.']])],
-  websites: [null,
-    L => wk(L, 'Your website, this week', ['One short report', 'So you never have to look.'], [['Pages people tap', 'In the report'], ['Who called', 'In the report'], ['What we changed', 'In the report'], ['Logging in', 'Never']]),
-    L => du(L, [['You text', '&ldquo;We&rsquo;re closed Monday for the holiday&rdquo;', 'That&rsquo;s the whole job.'], ['Changed', 'On the site and on Google', 'Both places.'], ['You', '&ldquo;That was fast&rdquo;', 'The site never goes stale.']])]
+  websites: [null, X.wbr, X.wbc]
 };
 
 /* the page's own drawing (null) carries the colour backdrop. Where it is the first section, the second section goes first, so a diagram sits between the hero's colour and the next one */
 const ORDER = {}; for (const [k, v] of Object.entries(P)) ORDER[k] = v[0] === null ? [1, 0, ...v.map((_, i) => i).slice(2)] : v.map((_, i) => i);
-ORDER['after-hours'] = [0, 1, 2]; ORDER['lead-vetting'] = [1, 0, 2]; ORDER['win-backs'] = [1, 0, 2]; ORDER.campaigns = [1, 0, 2]; for (const k of ['phone-agent', 'website-chat', 'social-messages', 'estimates', 'proposals', 'follow-up', 'booking', 'reminders']) ORDER[k] = [1, 0, 2]; ORDER['maintenance-reminders'] = [1, 0, 2];
+ORDER['after-hours'] = [0, 1, 2]; ORDER['lead-vetting'] = [1, 0, 2]; ORDER['win-backs'] = [1, 0, 2]; ORDER.campaigns = [1, 0, 2]; ORDER['local-search'] = [1, 0, 2, 3]; ORDER['job-photos'] = [0, 1, 2]; for (const k of ['phone-agent', 'website-chat', 'social-messages', 'estimates', 'proposals', 'follow-up', 'booking', 'reminders', 'reviews', 'review-replies', 'referrals']) ORDER[k] = [1, 0, 2]; ORDER['maintenance-reminders'] = [1, 0, 2];
 module.exports = { P, ORDER };
