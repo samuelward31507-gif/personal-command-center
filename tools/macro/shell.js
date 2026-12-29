@@ -30,7 +30,7 @@ const quick = `<a href="${CAL}" data-cta>Free 15-minute consultation</a><a href=
 function shell(url, toc) {
   const at = url === '' ? '/' : url, web = /^\/sites(\/|$)/.test(at), menu = MENU, up = web && at !== '/sites' ? '/sites' : PARENT[at], hit = u => u === at || u === up; let done = 0;
   const to = u => { if (u.endsWith('#book')) return /^\/(book|privacy|terms|about)$/.test(at) ? '/book' : '#book'; const [p, h] = u.split('#'); return h && p === at ? '#' + h : u === '/' && at === '/' ? '#top' : u; }; // on the page it is about, a link moves down the page
-  const spy = x => (x[3] || '').split(' ').filter(i => i !== 'top' || x[0] === at).join(' '); // the top of a page belongs to its own line only
+  const spy = x => x[0] !== at ? '' : (x[3] || '').split(' ').filter(Boolean).join(' '); // the top of a page belongs to its own line only
   const one = x => { const kids = x[4] || [], sub = kids.some(k => k[0] === at), on = !done && (hit(x[0]) && !(web && x[0] === '/')); if (on) done = 1; const id = 'n-' + x[1].toLowerCase().replace(/[^a-z]+/g, '-');
     const link = `<a${on && !kids.some(k => k[0] === x[0]) ? ` aria-current="${x[0] === at ? 'page' : 'true'}"` : sub || on ? ' aria-current="true"' : ''} ${x[3] === 'book' ? ' class="bk1"' : ''} href="${to(x[0])}"${spy(x) ? ` data-spy="${spy(x)}"` : ''}>${ph(x[5] ? EMB[x[5]][1] : x[2])}<span>${x[1]}</span></a>`;
     return kids.length ? `<li class="kd">${link}<button type="button" class="kd-b" aria-expanded="${sub}" aria-controls="${id}" aria-label="More under ${x[1]}">${ph('caret-down')}</button><ul id="${id}"${sub ? '' : ' hidden'}>${kids.map(k => `<li><a${k[0] === at ? ' aria-current="page"' : ''} href="${k[0]}">${k[1]}</a></li>`).join('')}</ul></li>` : `<li>${link}</li>`; };
