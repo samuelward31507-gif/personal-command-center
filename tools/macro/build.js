@@ -20,7 +20,7 @@ function emblem(n) {
   const p = PIL[n] ? '/' + n : O[n] && O[n].parent; return { '/online-presence': 'reviews', '/marketing': 'calls', '/sales': 'follow', '/operations': 'ops' }[p] || '';
 }
 /* every smaller page has a colour scheme of its own: tools/macro/hues.py turns the pillar's backdrops to that page's hue */
-const OWNHUE = require('./hues.json');
+const OWNHUE = require('./hues.json'); delete OWNHUE.software; delete OWNHUE.consultation; // their hero films carry their own colour, so the page keeps the film's scheme
 function dress(n, main) { const hue = HUE[emblem(n)];
   const w = (main.match(/<main[^>]*class="[^"]*\bw-([a-z]+)/) || [])[1], set = PAGE[n] || SET[w] || 'home', turn = set in FEW ? FEW[set] : 6, own = !!PAGE[n] || n === 'index' || n.startsWith('sites/') || !!PIL[n]; let i = set === 'silver' ? 2 : own ? 0 : [...n].reduce((a, c) => a + c.charCodeAt(0), 0) % turn, k = 0;
   return main.replace(/<figure class="(wp|wfw|sx|px)([^"]*)"( style=")?/g, (m, t, c, st) => { if (n === 'index' && c.includes('wp-h')) return m; if (OWNHUE[n]) { const a = k % 4 + 1; k++; return `<figure class="${t}${c}" style="--b:url(/backdrops/petal-x-${n}-${a}.webp);--bm:url(/backdrops/petal-x-${n}-${a}-phone.webp)${st ? ';' : '"'}`; } const s = n === 'index' ? HOME.sets[k % HOME.sets.length] : set, lim = s in FEW ? FEW[s] : 6, a = (n === 'index' || n === 'pricing' ? k : i) % lim + 1; k++; i++; const b = `--b:url(/backdrops/petal-${s}-${a}.webp);--bm:url(/backdrops/petal-${s}-${a}-phone.webp)`; return `<figure class="${t}${c}" style="${b}${st ? ';' : '"'}`; });
