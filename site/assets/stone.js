@@ -25,7 +25,7 @@
     films = intros(P); $(".nx", bar).onclick = function () { go(at + 1); };
     // the hero moves on by itself every 7 seconds until someone picks a tab; it waits while the pointer is on it, the page is hidden or it is off screen
     var fig = bar.closest("[data-auto]"), seen = true, hold = false, auto = 0, quit = function () { clearInterval(auto); auto = 0; if (fig) fig.classList.remove("au"); };
-    if (fig && !still.matches) { fig.classList.add("au"); auto = setInterval(function () { if (!document.hidden && seen && !hold) go(at + 1); }, 7000);
+    if (fig && !still.matches) { fig.classList.add("au"); auto = setInterval(function () { if (!document.hidden && seen && !hold) go(at + 1); }, 8000);
       fig.addEventListener("pointerenter", function () { hold = true; }); fig.addEventListener("pointerleave", function () { hold = false; });
       bar.addEventListener("pointerdown", quit); bar.addEventListener("keydown", quit);
       if ("IntersectionObserver" in window) new IntersectionObserver(function (e) { seen = e[e.length - 1].isIntersecting; }, { threshold: .25 }).observe(fig); }

@@ -298,3 +298,15 @@ html body .bks nav a,html body .bks nav a[aria-current]{font-size:14px!important
 @keyframes bdrun{to{transform:translateX(-50%)}}
 @media(max-width:760px){.m-bd{grid-template-columns:minmax(0,1fr);gap:12px;padding:32px 0 0!important;text-align:center}.m-bd li{padding-right:36px}}
 .pgm>.m-r>p.by{margin-top:14px;color:#a1a1aa;font-size:15px}
+
+/* v12: the Home hero says why it matters. One statement a tab, on that tab's color, no software in the picture */
+.pgm .wp-h{padding-bottom:56px!important}.pgm .wp-h .hvs{min-height:0!important}
+.hp{max-width:940px;margin:0 auto;padding:56px 60px;border-radius:22px;background:rgb(9 9 11/.8);-webkit-backdrop-filter:blur(28px) saturate(1.3);backdrop-filter:blur(28px) saturate(1.3);box-shadow:inset 0 0 0 1px rgb(255 255 255/.1),inset 0 1px 0 rgb(255 255 255/.12),0 30px 80px rgb(0 0 0/.45);display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:56px;align-items:end;text-align:left;min-height:360px}
+.pgm .hp p{margin:0;max-width:none}
+.pgm .hp .hp-k{font:300 120px/1 var(--slab)!important;font-family:"Roboto Slab",Georgia,serif!important;letter-spacing:-.045em;color:#fff}
+.pgm .hp .hp-k.t{font-size:46px!important;line-height:1.08!important;letter-spacing:-.03em;text-wrap:balance}
+.pgm .hp .hp-s{margin-top:22px;font-size:21px;line-height:1.45;color:#e4e4e7;max-width:23em}
+.pgm .hp .hp-c{margin-top:14px;font-size:13.5px;line-height:20px;color:#8b8b93}
+.pgm .hp .hp-w{padding-left:40px;border-left:1px solid rgb(255 255 255/.14);font-size:18px;line-height:1.6;color:#d4d4d8}
+.pgm .hp .hp-w b{display:block;margin-bottom:10px;font-weight:500;font-size:15px;line-height:22px;color:#fff}
+@media(max-width:900px){.hp{grid-template-columns:minmax(0,1fr);gap:28px;padding:32px 24px;min-height:0;align-items:start}.pgm .hp .hp-k{font-size:84px!important}.pgm .hp .hp-k.t{font-size:32px!important}.pgm .hp .hp-s{font-size:18px;margin-top:16px}.pgm .hp .hp-w{padding:22px 0 0;border-left:0;border-top:1px solid rgb(255 255 255/.14);font-size:17px}.pgm .wp-h{padding-bottom:20px!important}}
