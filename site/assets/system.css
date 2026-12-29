@@ -284,6 +284,17 @@ html body .bks nav a,html body .bks nav a[aria-current]{font-size:14px!important
 
 /* v10: a workflow is a light canvas floating on the page's color, the same way a film's window does */
 .pgm .wfw{--g:44px;padding:calc(64px + var(--g)) calc(28px + var(--g)) calc(40px + var(--g));background:#15161a var(--b) center/cover no-repeat;border-radius:28px}
-.pgm .wfw::before{content:"";position:absolute;inset:var(--g);border-radius:16px;background:var(--pp) radial-gradient(#d6d0c4 1px,transparent 1.2px) 0 0/22px 22px;box-shadow:0 0 0 1px rgb(0 0 0/.35),0 30px 70px -24px rgb(0 0 0/.5)}
+.pgm .wfw::before{content:"";position:absolute;inset:var(--g);border-radius:16px;background:var(--pp);box-shadow:0 0 0 1px rgb(0 0 0/.35),0 30px 70px -24px rgb(0 0 0/.5)}
 .pgm .wfw>.wf{position:relative}.pgm .wfw .wf-c{left:calc(18px + var(--g));top:calc(16px + var(--g))}
 @media(max-width:760px){.pgm .wfw{--g:14px;padding:calc(58px + var(--g)) calc(14px + var(--g)) calc(28px + var(--g));background-image:var(--bm);border-radius:22px}.pgm .wfw::before{border-radius:13px}}
+
+/* v11: Home. The band under the hero, in one gray, and the words that explain who and why */
+.m-bd{max-width:1168px;margin:0 auto;padding:44px 24px 8px!important;display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:28px;color:#8b8b93;font-size:15px;line-height:22px}
+.m-bd p{margin:0;white-space:nowrap;color:#71717a}
+.bd-t{overflow:hidden;-webkit-mask:linear-gradient(90deg,transparent,#000 56px,#000 calc(100% - 56px),transparent);mask:linear-gradient(90deg,transparent,#000 56px,#000 calc(100% - 56px),transparent)}
+.m-bd ul{display:flex;width:max-content;margin:0;padding:0;list-style:none}
+.m-bd li{display:flex;align-items:center;gap:10px;padding-right:52px;white-space:nowrap;color:#a1a1aa}.m-bd li svg{width:20px;height:20px;fill:currentColor;flex:none}
+@media(prefers-reduced-motion:no-preference){.m-bd ul{animation:bdrun 46s linear infinite}.bd-t:hover ul{animation-play-state:paused}}
+@keyframes bdrun{to{transform:translateX(-50%)}}
+@media(max-width:760px){.m-bd{grid-template-columns:minmax(0,1fr);gap:12px;padding:32px 0 0!important;text-align:center}.m-bd li{padding-right:36px}}
+.pgm>.m-r>p.by{margin-top:14px;color:#a1a1aa;font-size:15px}
