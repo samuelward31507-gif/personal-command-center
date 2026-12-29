@@ -4,7 +4,7 @@
   var bar = $(".h-tabs"), sc = $(".h-sc");
   if (bar) {
     var T = $$("[role=tab]", bar), P = $$(".hv"), C = $$(".wp-h .ti"), at = 0, small = matchMedia("(max-width:760px)").matches;
-    var paint = function () { C.forEach(function (c) { c.style.setProperty("--tw", "url(/backdrops/petal-" + c.dataset.w + (small ? "-phone" : "") + ".webp)"); }); };
+    var paint = function () { C.forEach(function (c) { var w = c.dataset.w, own = /^(glass|silver|stone)/.test(w); c.style.setProperty("--tw", "url(/backdrops/" + (own ? "" : "petal-") + w + (small && !/^(glass|silver)/.test(w) ? "-phone" : "") + ".webp)"); }); };
     if (C.length) (window.requestIdleCallback || setTimeout)(paint, { timeout: 1500 });
     // One panel at a time: `lit` is the one on screen. It leaves (160ms), it is hidden, and only then does the panel you picked last arrive (180ms).
     var lit = 0, leaving = false, timer, films, still = matchMedia("(prefers-reduced-motion:reduce)"), put = function (k, c) { [P[k], C[k]].forEach(function (e) { if (e) { e.classList.remove("on", "out"); if (c) e.classList.add(c); } }); };

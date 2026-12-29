@@ -333,3 +333,7 @@ html body .pgm.pgm>.m-bd{padding:40px 24px 0!important;margin-top:0!important}@m
 .pgm .hp .hp-l{margin-top:16px;font-size:15.5px;line-height:22px}.hp-l a{display:inline-flex;align-items:center;gap:6px;color:#fff;text-decoration:underline;text-decoration-color:rgb(255 255 255/.35);text-underline-offset:4px}.hp-l a:hover{text-decoration-color:#fff}.hp-l svg{width:15px;height:15px}
 @media(max-width:900px){.hp-r{flex-direction:column}.hp-e{align-self:flex-start;margin:0}.hp-e svg{width:84px;height:84px}}
 .hp-l svg{fill:currentColor;stroke:currentColor}
+
+/* v15: hero emblems drawn in the same single line as the menu's icons */
+.hp-e svg{width:116px;height:116px;fill:#f4f4f5}
+@media(max-width:900px){.hp-e svg{width:76px;height:76px}}
