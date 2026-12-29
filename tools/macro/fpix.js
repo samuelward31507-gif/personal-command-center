@@ -23,12 +23,12 @@ const P = {
   answering: [
     L => tl(L, [['2:14 PM', 'A missed call', 'You&rsquo;re on a job.'], ['Seconds later', 'A text from your number', '&ldquo;What can we help with?&rdquo;'], ['Their reply', 'An estimate, 14 Oak St', 'Any day this week.'], ['Offered', 'Wed 1, Thu 2 or Fri 8', 'Times you&rsquo;re really free.'], ['Booked', 'Thursday, 2:00 PM', 'On your calendar.']]),
     L => sx(L, 'While you were busy', 'All there when you put your tools down', [['calendar-check', 'Jordan P.', 'Estimate, 14 Oak St', 'Thu 2:00 PM'], ['chat-circle', 'Ana W.', 'Asked about Saturday hours', 'Answered'], ['phone-x', 'Unknown number', 'No reply to the text', 'Left alone']]),
-    X.dyb],
-  'phone-agent': [null, X.pwv, X.psl],
-  'website-chat': [null, X.pmp, X.prl],
-  'social-messages': [null, X.pps, X.psw],
+    X.xwr],
+  'phone-agent': [X.xst, X.pwv, X.xnt],
+  'website-chat': [X.xve, X.pmp, X.prl],
+  'social-messages': [X.xif, X.xsq, X.xtm],
   'lead-vetting': [X.psc, X.pdr, X.pfk],
-  'after-hours': [X.arc, X.ntf, X.spl],
+  'after-hours': [X.arc, X.ntf, X.xhs],
   campaigns: [X.chs, X.cbr, X.ccn],
   'win-backs': [X.wls, X.wch, X.wct],
   'maintenance-reminders': [X.mar, X.mwk, X.mls],
@@ -92,5 +92,5 @@ const P = {
 
 /* the page's own drawing (null) carries the colour backdrop. Where it is the first section, the second section goes first, so a diagram sits between the hero's colour and the next one */
 const ORDER = {}; for (const [k, v] of Object.entries(P)) ORDER[k] = v[0] === null ? [1, 0, ...v.map((_, i) => i).slice(2)] : v.map((_, i) => i);
-ORDER['after-hours'] = [0, 1, 2]; ORDER['lead-vetting'] = [1, 0, 2]; ORDER['win-backs'] = [1, 0, 2]; ORDER.campaigns = [1, 0, 2]; ORDER['maintenance-reminders'] = [1, 0, 2];
+ORDER['after-hours'] = [0, 1, 2]; ORDER['lead-vetting'] = [1, 0, 2]; ORDER['win-backs'] = [1, 0, 2]; ORDER.campaigns = [1, 0, 2]; for (const k of ['phone-agent', 'website-chat', 'social-messages']) ORDER[k] = [1, 0, 2]; ORDER['maintenance-reminders'] = [1, 0, 2];
 module.exports = { P, ORDER };
