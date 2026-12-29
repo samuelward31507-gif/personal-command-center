@@ -112,7 +112,7 @@
   if (sum) {
     var v = {}, usd = function (n) { return "$" + Math.round(n).toLocaleString("en-US"); }, go2 = function () {
       $$("input", sum).forEach(function (i) { var k = i.dataset.k; v[k] = +i.value; $("[data-o=" + k + "]", sum).textContent = k === "worth" ? usd(v[k]) : v[k] + (k === "leads" ? "" : "%"); i.style.setProperty("--p", (i.value - i.min) / (i.max - i.min) * 100 + "%"); });
-      var s = Math.round(v.leads * v.slip / 100), y = v.leads * v.slip / 100 * v.close / 100; $("[data-sum]", sum).textContent = usd(y * v.worth); $("[data-say]", sum).textContent = s + (s === 1 ? " person" : " people") + " didn\u2019t hear back. About " + Math.round(y) + " of them would have said yes.";
+      var s = Math.round(v.leads * v.slip / 100), y = v.leads * v.slip / 100 * v.close / 100; $("[data-sum]", sum).textContent = usd(y * v.worth); sum.style.setProperty("--slip", v.slip / 100); sum.style.setProperty("--yes", v.close / 100); $("[data-say]", sum).textContent = s + (s === 1 ? " person" : " people") + " didn\u2019t hear back. About " + Math.round(y) + " of them would have said yes.";
     }; sum.addEventListener("input", go2); go2();
   }
 })();
