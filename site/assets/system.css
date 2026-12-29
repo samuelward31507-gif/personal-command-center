@@ -379,7 +379,7 @@ html body .pgm.pgm>.m-bd{padding:40px 24px 0!important;margin-top:0!important}@m
 .nd .wfw .wf-s.done{background:#232326;box-shadow:inset 0 0 0 1px rgb(255 255 255/.12);color:#e4e4e7}.nd .wfw .wf-s.run{background:#17171a;box-shadow:inset 0 0 0 1px rgb(255 255 255/.14);color:#a1a1aa}.nd .wfw .wf-s.run svg{fill:#a1a1aa}
 .nd .wfw .wf-p{background:#0c0c0e}.nd .wfw .wf-o{color:#a1a1aa}
 .pgm>.m-tl{max-width:1168px!important}
-.tl{list-style:none;margin:64px 0 0;padding:0;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));position:relative;text-align:left}
+.tl{list-style:none;margin:64px 0 0;padding:0;display:grid;grid-template-columns:repeat(var(--n,6),minmax(0,1fr));position:relative;text-align:left}
 .tl::before{content:"";position:absolute;left:0;right:0;top:58px;height:1px;background:linear-gradient(90deg,rgb(255 255 255/.16),rgb(255 255 255/.5) 82%,#fff)}
 .tl li{position:relative;display:grid;grid-template-rows:58px auto auto;align-content:start;padding-right:20px}
 .tl li::before{content:"";position:absolute;left:0;top:53px;width:11px;height:11px;border-radius:50%;background:#000;box-shadow:inset 0 0 0 1.5px #a1a1aa}
@@ -398,7 +398,7 @@ html body .pgm.pgm>.m-bd{padding:40px 24px 0!important;margin-top:0!important}@m
 .tl.arm.go li{animation:tlon .45s ease-out forwards;animation-delay:calc(.25s + var(--i)*.55s)}
 .tl.arm.go li:last-child::before{animation:tlend .3s ease-out 3.15s forwards}
 }
-@keyframes tlrun{to{width:calc(100%*5/6 + 11px)}}@keyframes tlon{to{opacity:1}}@keyframes tlend{to{background:#a9c0de;box-shadow:0 0 0 5px rgb(169 192 222/.22)}}
+@keyframes tlrun{to{width:calc(100%*(var(--n,6) - 1)/var(--n,6) + 11px)}}@keyframes tlon{to{opacity:1}}@keyframes tlend{to{background:#a9c0de;box-shadow:0 0 0 5px rgb(169 192 222/.22)}}
 @media(max-width:900px){.tl.arm li{opacity:0;transform:translateY(8px)}.tl.arm.go li{animation:tlup .45s cubic-bezier(.23,1,.32,1) forwards;animation-delay:calc(var(--i)*.16s)}}
 @keyframes tlup{to{opacity:1;transform:none}}
 /* everyone else, and us: loose pieces with gaps beside one joined system */
@@ -438,3 +438,23 @@ html body .pgm.pgm>.m-bd{padding:40px 24px 0!important;margin-top:0!important}@m
 .sx li:first-child i{background:#fff;color:#0a0a0b;box-shadow:none}
 .sx.arm li{opacity:0;transform:translateY(8px)}.sx.arm.go li{animation:tlup .45s cubic-bezier(.23,1,.32,1) forwards;animation-delay:calc(.1s + var(--i)*.13s)}
 @media(max-width:760px){.sx{margin-top:28px;padding:22px 12px 0;border-radius:22px;background-image:var(--bm)}.sx-c{padding:20px 18px 8px;border-radius:16px 16px 0 0}.sx-h b{font-size:23px}.sx-h span{display:none}.sx li{gap:2px 12px;padding:14px 0}.sx li b{font-size:16px}.sx li span{font-size:14px}.pgm>.m-c>.wfw{margin:32px 0 44px}}
+
+/* v23: the dark board for any page; the timeline takes as many stops as it is given; films wait for a click */
+.pgm .wfw.dk{--ink:#f4f4f5;--pp:#0c0c0e;--ln:#3f3f46;background:#0c0c0e radial-gradient(rgb(255 255 255/.1) 1px,transparent 1.2px) 0 0/22px 22px;box-shadow:inset 0 0 0 1px rgb(255 255 255/.1)}
+.wfw.dk .wf-c{background:#18181b;box-shadow:inset 0 0 0 1px rgb(255 255 255/.12);color:#fff}.wfw.dk .wf-c img{filter:brightness(0) invert(1)}.wfw.dk .wf-c span{color:#a1a1aa}
+.wfw.dk .wf-n{background:#17171a;box-shadow:inset 0 0 0 1px rgb(255 255 255/.13),0 12px 26px -16px #000}
+.wfw.dk .wf-n b{color:#fff}.wfw.dk .wf-n .d{color:#a1a1aa}
+.wfw.dk .wf-n p i{background:#232326;box-shadow:inset 0 0 0 1px rgb(255 255 255/.1)}
+.wfw.dk .wf-n.hub{background:#fff;box-shadow:none}.wfw.dk .wf-n.hub b{color:#0a0a0b}.wfw.dk .wf-n.hub .d{color:#52525b}.wfw.dk .wf-n.hub p i{background:#0a0a0b}.wfw.dk .wf-n.hub p i img{filter:brightness(0) invert(1)}
+.wfw.dk .wf-n.off{background:#111113}.wfw.dk .wf-n.off b,.wfw.dk .wf-n.off .d{color:#71717a}
+.wfw.dk .wf-t{background:#fff;color:#0a0a0b}.wfw.dk .wf-t svg{fill:#0a0a0b}
+.wfw.dk .wf-s.done{background:#232326;box-shadow:inset 0 0 0 1px rgb(255 255 255/.12);color:#e4e4e7}.wfw.dk .wf-s.run{background:#17171a;box-shadow:inset 0 0 0 1px rgb(255 255 255/.14);color:#a1a1aa}.wfw.dk .wf-s.run svg{fill:#a1a1aa}
+.wfw.dk .wf-p{background:#0c0c0e}.wfw.dk .wf-o{color:#a1a1aa}
+.tl.arm.go li:last-child::before{animation-delay:calc(.25s + (var(--n,6) - 1)*.55s + .2s)}
+.pgm .wp-f{position:relative}.pgm .wp-f .fpv{cursor:pointer}
+.wp-f .fbig{position:absolute;left:50%;top:50%;z-index:3;width:92px;height:92px;margin:-46px 0 0 -46px;display:grid;place-items:center;border:0;border-radius:50%;background:rgb(255 255 255/.94);color:#0a0a0b;box-shadow:0 20px 50px rgb(0 0 0/.45);opacity:0;pointer-events:none;cursor:pointer;transition:opacity .2s cubic-bezier(.23,1,.32,1),transform .16s cubic-bezier(.23,1,.32,1)}
+.wp-f .fbig svg{width:34px;height:34px;margin-left:4px}
+.wp-f.held .fbig{pointer-events:auto}.wp-f .fbig:active{transform:scale(.97)}
+@media(hover:hover){.wp-f.held:hover .fbig,.wp-f.held .fbig:focus-visible{opacity:1}}
+@media(hover:none){.wp-f.held .fbig{opacity:1}}
+@media(max-width:760px){.wp-f .fbig{width:72px;height:72px;margin:-36px 0 0 -36px}.wp-f .fbig svg{width:28px;height:28px}}

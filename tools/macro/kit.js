@@ -14,6 +14,8 @@ const L = (n, l) => `<div class="vz m-l"><p class="n">${n}</p>${l.map(r => `<div
 const Q = (n, l) => `<div class="vz m-q"><p class="n">${n}</p>${l.map(r => `<div><span>${r[0]}</span><b>${r[1]}</b></div>`).join('')}</div>`;
 const CC = require('./screens.js'), CK = require('./cc.js');
 function pic(v) {
+  if (v.startsWith('tl:') || v.startsWith('sx:')) { const a = require('./pix.js')[v]; if (!a) throw Error('no picture ' + v); return a; }
+  if (v.startsWith('wfd:')) { const a = require('./wf.js')[v.slice(4)]; if (!a) throw Error('no workflow ' + v); return a.replace('class="wfw', 'class="wfw dk'); }
   if (v.startsWith('wf:')) { const a = require('./wf.js')[v.slice(3)]; if (!a) throw Error('no workflow ' + v); return a; }
   if (v.startsWith('art:')) { const a = require('./art.js')[v.slice(4)]; if (!a) throw Error('no picture ' + v); return a; }
   if (v.startsWith('cc:')) { const x = CC[v.slice(3)]; if (!x) throw Error('no screen ' + v); return frame(x); } if (v.startsWith('<div class="cc')) return frame(v);
@@ -33,7 +35,7 @@ const VO = JSON.parse(fs.readFileSync(__dirname + '/../hero/voice/manifest.json'
 /* one 16:9 film for every screen, phones too. A CRM film (tools/hero/crm): plays by itself without sound; the player in stone.js adds play, the scrubber and "Watch with sound". A stand-in voice only shows up in a preview build (PREVIEW_VOICE=1), and check.js stops it from going live */
 function crm(clip, label) {
   const m0 = VO[clip], out = t => (m0.cut || []).reduce((n, [a, b]) => n - (t >= b ? b - a - .25 : t > a ? (t - a) * (1 - .25 / (b - a)) : 0), t), m = { ...m0, length: out(m0.length), beats: m0.beats.map(b => ({ ...b, start: out(b.start) })) }, f = k => `/media/film/${clip}-${k}`, has = k => fs.existsSync(`${ROOT}/site${f(k)}.mp4`), snd = m.ready || process.env.PREVIEW_VOICE, words = m.beats.map(b => b.say).join(' ');
-  return `<figure class="wp wp-v wp-f"${snd ? ` data-voice="${m.voice}"` : ''} data-says="${esc(m.beats.map(b => b.pill).join('|'))}" data-marks="${m.beats.slice(1).map(b => (b.start / m.length * 100).toFixed(2)).join()}">${CK.MW}<video class="fpv" autoplay muted loop playsinline width="1920" height="1080" poster="${f('desktop')}.webp?v=${clip === 'pricing' ? FV + 2 : FV}" aria-label="${label}. ${esc(words)}">${has('desktop') ? `<source src="${f('desktop')}.mp4?v=${clip === 'pricing' ? FV + 2 : FV}" type="video/mp4">` : ''}</video></figure>`;
+  return `<figure class="wp wp-v wp-f"${snd ? ` data-voice="${m.voice}"` : ''} data-says="${esc(m.beats.map(b => b.pill).join('|'))}" data-marks="${m.beats.slice(1).map(b => (b.start / m.length * 100).toFixed(2)).join()}">${CK.MW}<video class="fpv" muted loop playsinline preload="none" width="1920" height="1080" poster="${f('desktop')}.webp?v=${clip === 'pricing' ? FV + 2 : FV}" aria-label="${label}. ${esc(words)}">${has('desktop') ? `<source src="${f('desktop')}.mp4?v=${clip === 'pricing' ? FV + 2 : FV}" type="video/mp4">` : ''}</video></figure>`;
 }
 function film(clip, label, bar0) {
   if (VO[clip] && !bar0?.old) return crm(clip, label);

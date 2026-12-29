@@ -48,6 +48,9 @@
     var tick = function () { draw(); if (!v().paused) requestAnimationFrame(tick); };
     V.forEach(function (x) { x.addEventListener("play", function () { face(); tick(); }); x.addEventListener("pause", face); x.addEventListener("loadedmetadata", draw); x.addEventListener("ended", function () { on = false; x.muted = true; x.loop = true; x.currentTime = 0; go(x); face(); }); });
     P.onclick = function () { var x = v(); if (x.paused) go(x); else x.pause(); };
+    // nothing plays until it is asked to: a round button in the middle (on hover with a mouse, straight away on a phone) starts it; a click on the picture holds it
+    var B = document.createElement("button"); B.type = "button"; B.className = "fbig"; B.setAttribute("aria-label", "Play video"); B.innerHTML = svg("play"); f.appendChild(B); B.onclick = function () { go(v()); };
+    V.forEach(function (x) { x.addEventListener("click", function () { if (x.paused) go(x); else x.pause(); }); });
     S.onclick = function () { var x = v(); if (on) { x.muted = !x.muted; face(); return; } on = true; x.muted = false; x.loop = false; x.currentTime = 0; go(x); face(); };
     R.addEventListener("input", function () { drag = true; var x = v(); if (x.duration) x.currentTime = R.value / 1000 * x.duration; draw(); }); R.addEventListener("change", function () { drag = false; });
     new IntersectionObserver(function (e) { if (on && !e[e.length - 1].isIntersecting) v().pause(); }).observe(f); // nobody wants a voice from a video they scrolled past
