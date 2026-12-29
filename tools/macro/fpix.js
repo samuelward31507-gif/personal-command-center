@@ -1,7 +1,8 @@
 /* one picture per section of the smaller pages, drawn from that section's own sample. null keeps the page's own drawing (its one colour backdrop besides the hero) */
 const { tl, sx, track: tk, qa, paper: pp, plates: pl, ring: rg, tiles: ti, frame, duo, gate: gt, ask: ak, week: wk } = require('./pix.js');
+const X = require('./pix2.js');
 const du = (L, items) => tl(L, items); /* three stops on the running line: the framed version sat on a second colour backdrop and crowded its labels */
-module.exports = {
+const P = {
   'local-search': [null,
     L => ak(L, 'Where can I get fresh sourdough before 9 on a Saturday?', 'Asked in ChatGPT', ['Bramble Bakery opens at 6 AM on Saturdays.', 'It bakes sourdough daily.', 'Recent reviews say it sells out by noon.'], 'Read from the website, the listing and the reviews.'),
     L => tk(L, [['browsers', 'Your website', 'What you do, where and when.'], ['storefront', 'Your listing', 'The same hours and phone.'], ['list-checks', 'The directories', 'Brought into line.'], ['check-circle', 'They agree', 'Nothing left to guess.']]),
@@ -22,7 +23,7 @@ module.exports = {
   answering: [
     L => tl(L, [['2:14 PM', 'A missed call', 'You&rsquo;re on a job.'], ['Seconds later', 'A text from your number', '&ldquo;What can we help with?&rdquo;'], ['Their reply', 'An estimate, 14 Oak St', 'Any day this week.'], ['Offered', 'Wed 1, Thu 2 or Fri 8', 'Times you&rsquo;re really free.'], ['Booked', 'Thursday, 2:00 PM', 'On your calendar.']]),
     L => sx(L, 'While you were busy', 'All there when you put your tools down', [['calendar-check', 'Jordan P.', 'Estimate, 14 Oak St', 'Thu 2:00 PM'], ['chat-circle', 'Ana W.', 'Asked about Saturday hours', 'Answered'], ['phone-x', 'Unknown number', 'No reply to the text', 'Left alone']]),
-    L => wk(L, 'What callers hear back', ['Wants a person', 'It rings you.'], [['While you&rsquo;re working', 'We&rsquo;re on a job'], ['After 6 PM', 'Back at 8, here are times'], ['Customers you know', 'Uses their name'], ['Sundays', 'Its own message']])],
+    X.dyb],
   'phone-agent': [null,
     L => du(L, [['Asked', '&ldquo;Can you fit in a golden retriever this week?&rdquo;', 'It says it&rsquo;s the studio&rsquo;s assistant.'], ['It asks', 'A full groom? The dog&rsquo;s name?', 'Your questions, in your order.'], ['Booked', 'Biscuit, full groom', 'Thursday at 10:30.']]),
     L => tk(L, [['phone-call', 'Dana M.', 'Biscuit, full groom. Thu 10:30 AM.'], ['tag', 'Raj P.', 'Price for a nail trim. Answered.'], ['user', 'Lena O.', 'Asked for a person. Put through.'], ['note', 'Written down', 'Before they hang up.']])],
@@ -35,9 +36,7 @@ module.exports = {
   'lead-vetting': [null,
     L => du(L, [['Asked', '&ldquo;Can you do headshots tomorrow?&rdquo;', 'Coastal Realty.'], ['A kind no', '&ldquo;We only shoot weddings.&rdquo;', 'Quick and polite.'], ['A door left open', '&ldquo;Lena nearby does lovely headshots.&rdquo;', '&ldquo;That&rsquo;s so helpful, yes please.&rdquo;']]),
     L => wk(L, 'Your rules', ['Just outside the rules', 'You get one question and two buttons.'], [['What you take on', 'Weddings only'], ['Farthest you&rsquo;ll travel', '60 miles'], ['Smallest booking', 'Half day'], ['Close calls', 'Come to you']])],
-  'after-hours': [null,
-    L => pp(L, '7:00 AM', 'While you were closed', 'A party for forty wants a call today.', [['9:48 PM', 'Table for eight, Saturday. Booked, 7:30 PM'], ['11:20 PM', '&ldquo;Is there parking?&rdquo; Answered'], ['1:15 AM', 'A party for forty. Wants a call today']], 'One text with your coffee.'),
-    L => tk(L, [['moon', '10 PM', 'It starts by itself.'], ['chat-circle', 'Everything else', 'Answered and booked.'], ['warning', 'Leak, lockout, alarm', 'First slot tomorrow.'], ['sun', '7 AM', 'It ends, and you get one text.']])],
+  'after-hours': [X.arc, X.ntf, X.spl],
   campaigns: [null,
     L => tl(L, [['You text us', 'The idea', 'Peonies are in.'], ['We send back', 'Two versions', 'Nothing goes out until you pick one.'], ['Friday, 10:00 AM', 'The note goes out', '&ldquo;Want me to put a bunch aside for Sunday?&rdquo;'], ['A reply', '&ldquo;Yes please! The pink ones?&rdquo;', 'It lands on your phone.']]),
     L => gt(L, [['Bought last Mother&rsquo;s Day', 'Picked by what they bought, and when.'], ['Said yes to texts', 'Only people who asked for them.'], ['Heard from you this month', 'Left out this time.']], ['On the list', 'Gets one short note.'], ['Ever said stop', 'Left out, for good.'])],
@@ -104,3 +103,8 @@ module.exports = {
     L => wk(L, 'Your website, this week', ['One short report', 'So you never have to look.'], [['Pages people tap', 'In the report'], ['Who called', 'In the report'], ['What we changed', 'In the report'], ['Logging in', 'Never']]),
     L => du(L, [['You text', '&ldquo;We&rsquo;re closed Monday for the holiday&rdquo;', 'That&rsquo;s the whole job.'], ['Changed', 'On the site and on Google', 'Both places.'], ['You', '&ldquo;That was fast&rdquo;', 'The site never goes stale.']])]
 };
+
+/* the page's own drawing (null) carries the colour backdrop. Where it is the first section, the second section goes first, so a diagram sits between the hero's colour and the next one */
+const ORDER = {}; for (const [k, v] of Object.entries(P)) ORDER[k] = v[0] === null ? [1, 0, ...v.map((_, i) => i).slice(2)] : v.map((_, i) => i);
+ORDER['after-hours'] = [0, 1, 2];
+module.exports = { P, ORDER };

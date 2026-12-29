@@ -12,11 +12,11 @@ const TAG = { answering: '', invoicing: 'Invoices', dispatch: 'Scheduling and di
 const FPX = require('./fpix.js');
 /* ---------------- the 32 builds ---------------- */
 for (const [s, b] of Object.entries(B)) {
-  const [pil, eye, h1, sub, slot, n, rows, you, c] = b, p = PIL[pil], i = p.items.findIndex(x => x[0] === '/' + s) + 1; if (!i) throw Error('not in a pillar: ' + s);
+  const [pil, eye, h1, sub, slot, n, rows0, you, c] = b, rows = (FPX.ORDER[s] || rows0.map((_, k) => k)).map(k => { const r = rows0[k], f = FPX.P[s] && FPX.P[s][k]; return f ? [r[0], r[1], r[2], f(M.strip(r[1] + '. ' + r[2]).replace(/"/g, '')), r[4]] : r; }), p = PIL[pil], i = p.items.findIndex(x => x[0] === '/' + s) + 1; if (!i) throw Error('not in a pillar: ' + s);
   const own = (KEEP.tag[NAME[s]] || []).concat(KEEP.faq[s] || []), seen = new Set(), qs = own.filter(q => !seen.has(q[0].toLowerCase()) && seen.add(q[0].toLowerCase())).slice(0, 5).concat(COMMON);
   const near = p.items.filter(x => x[0] !== '/' + s), nx = [near[(i - 1) % near.length], near[i % near.length], near[(i + 1) % near.length]].filter((x, k, a) => a.indexOf(x) === k);
   M.view(eye); O[s] = page(s, { wall: WALL[pil], eye: `${two(i)} &middot; ${eye}`, h1, sub, pic: M.demo(HERO[s], slot, `${M.strip(NAME[s])}: a sample client&rsquo;s screen at work`),
-    body: note(n) + rows.map((r, k) => row(FPX[s] && FPX[s][k] ? [r[0], r[1], r[2], FPX[s][k](M.strip(r[1] + '. ' + r[2]).replace(/"/g, '')), r[4]] : r)).join('') + strip3([['What we do', `Build it, test it and keep it running. You never touch the software.`], ['What you do', you], ['Works well with', nx.map(x => `<a href="${x[0]}">${x[1]}</a>`).join(', ') + '.']]) + (c ? cmp(c) : '') + faq(qs),
+    body: note(n) + rows.map(row).join('') + strip3([['What we do', `Build it, test it and keep it running. You never touch the software.`], ['What you do', you], ['Works well with', nx.map(x => `<a href="${x[0]}">${x[1]}</a>`).join(', ') + '.']]) + (c ? cmp(c) : '') + faq(qs),
     toc: [['why', 'Why it matters'], ...rows.map(r => r[0]), ['at-a-glance', 'At a glance'], ...(c ? [['side-by-side', 'Side by side']] : []), ['faq', 'Questions']] });
   O[s].parent = '/' + pil;
 }
@@ -110,7 +110,7 @@ M.view('Check your site'); O['site-check'] = page('site-check', { eye: 'Check yo
   toc: [['check', 'Check your homepage'], 'What it looks at', ['on-the-call', 'On the call'], ['at-a-glance', 'What happens next']] });
 M.view('Book'); O.book = page('book', { eye: 'Book', h1: 'Book your free 15-minute consultation.', sub: 'Fifteen minutes with Sam on where calls, quotes and time are slipping, and you leave with a clear picture either way.', cta: '',
   pic: frame(win('<div class="m-cal"><div id="cal-inline" data-theme="dark"><p class="cal-loading">Loading the calendar&hellip;</p><p class="cal-fallback">Calendar not loading? <a href="https://cal.com/audit-call/15min" rel="noopener">Pick a time here</a>.</p></div></div>', 'Pick a time')),
-  body: row(['What to expect', 'What you&rsquo;re putting on your calendar', 'Fifteen minutes with the person who builds it, not a salesperson. You keep the notes either way.', 'tick']) + faq([['What does the consultation cost?', 'Nothing. It is free, and you keep the plan whether or not you work with us.'], ['Do I need to prepare?', 'Just rough numbers. We do the rest.']]), toc: [['top', 'Pick a time'], 'What to expect', ['faq', 'Questions']] });
+  body: row(['What to expect', 'What you&rsquo;re putting on your calendar', 'Fifteen minutes with the person who builds it, not a salesperson. You keep the notes either way.', require('./pix2.js').r15('Fifteen minutes, in this order: your business, where it slips, what each one costs, and what to fix first. You keep the notes either way')]) + faq([['What does the consultation cost?', 'Nothing. It is free, and you keep the plan whether or not you work with us.'], ['Do I need to prepare?', 'Just rough numbers. We do the rest.']]), toc: [['top', 'Pick a time'], 'What to expect', ['faq', 'Questions']] });
 
 /* ---------------- company ---------------- */
 M.view('Our story'); O.story = page('story', { eye: 'Our story', h1: 'The phone was never the job.', sub: 'Why businesses of every size lose work they already earned, and what we do about it.', pic: M.film('jobs', 'A working day, and thirteen times somebody needed you while your hands were full', 'Our story'),
