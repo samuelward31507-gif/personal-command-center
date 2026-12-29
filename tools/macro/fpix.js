@@ -27,7 +27,7 @@ const P = {
   'phone-agent': [null, X.pwv, X.psl],
   'website-chat': [null, X.pmp, X.prl],
   'social-messages': [null, X.pps, X.psw],
-  'lead-vetting': [null, X.pdr, X.pzn],
+  'lead-vetting': [X.pgt, X.pdr, X.pln],
   'after-hours': [X.arc, X.ntf, X.spl],
   campaigns: [null,
     L => tl(L, [['You text us', 'The idea', 'Peonies are in.'], ['We send back', 'Two versions', 'Nothing goes out until you pick one.'], ['Friday, 10:00 AM', 'The note goes out', '&ldquo;Want me to put a bunch aside for Sunday?&rdquo;'], ['A reply', '&ldquo;Yes please! The pink ones?&rdquo;', 'It lands on your phone.']]),
@@ -98,5 +98,5 @@ const P = {
 
 /* the page's own drawing (null) carries the colour backdrop. Where it is the first section, the second section goes first, so a diagram sits between the hero's colour and the next one */
 const ORDER = {}; for (const [k, v] of Object.entries(P)) ORDER[k] = v[0] === null ? [1, 0, ...v.map((_, i) => i).slice(2)] : v.map((_, i) => i);
-ORDER['after-hours'] = [0, 1, 2];
+ORDER['after-hours'] = [0, 1, 2]; ORDER['lead-vetting'] = [1, 0, 2];
 module.exports = { P, ORDER };
