@@ -1,6 +1,6 @@
 // What Cinder sells in 2027. Every price on the site comes from this file: /sites, /sites/pricing and /pricing print it, nothing else types a number.
 // The year-end banner is switched in site/config.js (YEAR_END_OFFER) and takes itself down on January 1, 2027.
-const { cc, site, ph, pill, head } = require('./cc.js'), CAL = 'https://cal.com/audit-call/15min', BOOK = 'Book free 15-minute consultation';
+const { cc, site, ph, pill, head } = require('./cc.js'), CAL = 'https://cal.com/audit-call/15min', BOOK = 'Book your free 15-minute consultation';
 const tick = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
 const UNTIL = '2027-01-01T07:00:00Z'; // midnight in Colorado
 const NINETY = 'The monthly runs for at least 90 days from the day it starts, so the first 3 monthly payments are owed even if you stop sooner. After that it&rsquo;s month to month.';

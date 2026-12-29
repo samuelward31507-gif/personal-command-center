@@ -53,7 +53,7 @@
   function draw() {
     if (chat) return; var q = inp.value.trim(); list.textContent = ""; list.scrollTop = 0; rows = []; list.setAttribute("role", "listbox");
     if (!q) {
-      head("Ask"); ["What do websites cost?", "How does missed-call texting work?"].forEach(function (t) { row({ n: t, i: ASK, run: function () { ask(t); } }); }); row({ n: "Book a 15-minute consultation", i: CAL, run: go("/book") });
+      head("Ask"); ["What do websites cost?", "How does missed-call texting work?"].forEach(function (t) { row({ n: t, i: ASK, run: function () { ask(t); } }); }); row({ n: "Book your free 15-minute consultation", i: CAL, run: go("/book") });
       head("Go to"); ["/everything", "/sites", "/sites/work", "/sites/pricing", "/pricing", "/contact"].forEach(function (h) { var p = pages().filter(function (x) { return x.h === h; })[0]; if (p) pageRow(p); });
     } else {
       var m = match(q).slice(0, 8), question = /\?/.test(q) || q.split(/\s+/).length > 2 || !m.length, askRow = function () { head("Ask Cinder"); row({ n: q, i: ASK, g: "Get an answer", run: function () { ask(q); } }); };

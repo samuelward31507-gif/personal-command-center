@@ -1,7 +1,7 @@
 // The page system: one shell, one stone backdrop, one dark window. page() puts a page together; the words live in build-pages.js, pages.js and home.js.
 const fs = require('fs'), path = require('path'), ROOT = path.join(__dirname, '../..');
 const PG = require('../black-pages/flagships.js'), K = PG.KIT, ic = K.ic, icon = K.icon, tick = ic.tick;
-const CAL = 'https://cal.com/audit-call/15min', BOOK = 'Book free 15-minute consultation';
+const CAL = 'https://cal.com/audit-call/15min', BOOK = 'Book your free 15-minute consultation';
 const R = require('../black-pages/registry.js'); // every drawing by name
 const FILMS = JSON.parse(fs.readFileSync(ROOT + '/site/assets/video/manifest.json')).slots;
 let VIEW = 'Overview'; const view = t => { VIEW = t; }; // the title in a plain window: the name of the section it sits in
@@ -31,11 +31,11 @@ const VO = JSON.parse(fs.readFileSync(__dirname + '/../hero/voice/manifest.json'
 /* one 16:9 film for every screen, phones too. A CRM film (tools/hero/crm): plays by itself without sound; the player in stone.js adds play, the scrubber and "Watch with sound". A stand-in voice only shows up in a preview build (PREVIEW_VOICE=1), and check.js stops it from going live */
 function crm(clip, label) {
   const m0 = VO[clip], out = t => (m0.cut || []).reduce((n, [a, b]) => n - (t >= b ? b - a - .25 : t > a ? (t - a) * (1 - .25 / (b - a)) : 0), t), m = { ...m0, length: out(m0.length), beats: m0.beats.map(b => ({ ...b, start: out(b.start) })) }, f = k => `/media/film/${clip}-${k}`, has = k => fs.existsSync(`${ROOT}/site${f(k)}.mp4`), snd = m.ready || process.env.PREVIEW_VOICE, words = m.beats.map(b => b.say).join(' ');
-  return `<figure class="wp wp-v wp-f"${snd ? ` data-voice="${m.voice}"` : ''} data-says="${esc(m.beats.map(b => b.pill).join('|'))}" data-marks="${m.beats.slice(1).map(b => (b.start / m.length * 100).toFixed(2)).join()}"><video class="fpv" autoplay muted loop playsinline width="1920" height="1080" poster="${f('desktop')}.webp?v=${clip === 'pricing' ? FV + 2 : FV}" aria-label="${label}. ${esc(words)}">${has('desktop') ? `<source src="${f('desktop')}.mp4?v=${clip === 'pricing' ? FV + 2 : FV}" type="video/mp4">` : ''}</video></figure>`;
+  return `<figure class="wp wp-v wp-f"${snd ? ` data-voice="${m.voice}"` : ''} data-says="${esc(m.beats.map(b => b.pill).join('|'))}" data-marks="${m.beats.slice(1).map(b => (b.start / m.length * 100).toFixed(2)).join()}">${CK.MW}<video class="fpv" autoplay muted loop playsinline width="1920" height="1080" poster="${f('desktop')}.webp?v=${clip === 'pricing' ? FV + 2 : FV}" aria-label="${label}. ${esc(words)}">${has('desktop') ? `<source src="${f('desktop')}.mp4?v=${clip === 'pricing' ? FV + 2 : FV}" type="video/mp4">` : ''}</video></figure>`;
 }
 function film(clip, label, bar0) {
   if (VO[clip] && !bar0?.old) return crm(clip, label);
-  const { CLIPS, load, FULL, WHOLE } = HC(), v = video(clip, label); if (FULL.includes(clip)) return `<figure class="wp wp-v">${v}</figure>`; if (WHOLE.includes(clip)) return frame(`<div class="cc cc-v">${v}</div>`);
+  const { CLIPS, load, FULL, WHOLE } = HC(), v = video(clip, label); if (FULL.includes(clip)) return `<figure class="wp wp-v">${CK.MW}${v}</figure>`; if (WHOLE.includes(clip)) return frame(`<div class="cc cc-v">${CK.MW}${v}</div>`);
   const h = (load()[clip] || '').trim(); if (!h) throw Error('no clip ' + clip); if (h.startsWith('<div class="win')) return frame(`<div class="win">${bar(bar0)}<div class="win-v">${v}</div></div>`);
   return frame(h.slice(0, h.indexOf('<div class="cc-m">')).replace(/^<div class="cc( hx)?/, '<div class="cc cc-v') + v + '</div>');
 }
@@ -44,8 +44,10 @@ const strip = s => s.replace(/<[^>]+>/g, '');
 const links = l => !l ? '' : `<p class="m-lk">${(Array.isArray(l[0]) ? l : [l]).map(x => `<a href="${x[0]}">${x[1]}</a>`).join('')}</p>`;
 const row = r => (view(r[0]), `<section class="m-r" id="${slug(r[0])}"><h2>${r[1]}</h2><p>${r[2]}</p>${pic(r[3])}${links(r[4])}</section>`);
 const note = n => `<section class="m-n" id="why" aria-label="A note from Sam">${n.map(p => `<p>${p}</p>`).join('')}<p class="by">Sam Ward, founder</p></section>`;
-const strip3 = s => `<section class="m-s" id="at-a-glance"><h2 class="vh0">At a glance</h2>${s.map(x => `<div><h3>${x[0]}</h3><p>${x[1]}</p></div>`).join('')}</section>`;
-const cmp = c => `<section class="m-c" id="side-by-side"><h2>Side by side</h2><div class="tb" role="table" aria-label="${strip(c[0])} compared with ${strip(c[1])}"><p role="row"><span role="columnheader"></span><b role="columnheader">${c[0]}</b><b role="columnheader">${c[1]}</b></p>${c[2].map(r => `<p role="row"><span role="rowheader">${r[0]}</span><span role="cell" data-l="${strip(c[0])}">${r[1]}</span><strong role="cell" data-l="${strip(c[1])}">${r[2]}</strong></p>`).join('')}</div></section>`;
+const strip3 = (s, id = 'at-a-glance', t = 'At a glance', vis) => `<section class="m-s${vis ? ' m-s1' : ''}" id="${id}"><h2${vis ? '' : ' class="vh0"'}>${t}</h2>${s.map(x => `<div><h3>${x[0]}</h3><p>${x[1]}</p></div>`).join('')}</section>`;
+const cmp = (c, id = 'side-by-side', t = 'Side by side', sub = '') => `<section class="m-c" id="${id}"><h2>${t}</h2>${sub ? `<p>${sub}</p>` : ''}<div class="tb" role="table" aria-label="${strip(c[0])} compared with ${strip(c[1])}"><p role="row"><span role="columnheader"></span><b role="columnheader">${c[0]}</b><b role="columnheader">${c[1]}</b></p>${c[2].map(r => `<p role="row"><span role="rowheader">${r[0]}</span><span role="cell" data-l="${strip(c[0])}">${r[1]}</span><strong role="cell" data-l="${strip(c[1])}">${r[2]}</strong></p>`).join('')}</div></section>`;
+/* how the homepage and the main pages end */
+const close = () => `<section class="m-b" id="book"><h2>Find out what to fix first.</h2><p>Fifteen minutes with Sam. It&rsquo;s free, and you keep the plan either way.</p>${cta()}</section>`;
 const faq = l => `<section class="m-f" id="faq"><h2>Questions</h2>${l.map(q => `<details><summary>${q[0]}<i></i></summary><p>${q[1]}</p></details>`).join('')}</section>`;
 const cta = (a = BOOK, b) => `<div class="m-cta"><a class="btn b1" href="${CAL}" data-cta>${a}</a>${b ? `<a class="btn b2" href="${b[0]}">${b[1]}</a>` : ''}</div>`;
 /* the founder video under the big window. The address lives in site/config.js. Empty: the section stays hidden (a preview or localhost shows it with ?vsl=test) */
@@ -57,4 +59,4 @@ function page(name, o) {
   const toc = o.toc.map(x => Array.isArray(x) ? x : [slug(x), x]);
   return { main: `<main id="main" class="pgm p-${name}${o.wall ? ' w-' + o.wall : ''}">${o.top || ''}<section class="m-h" id="top">${o.eye ? `<p class="m-e">${o.eye}</p>` : ''}<h1>${o.h1}</h1><p class="m-sub">${o.sub}</p>${o.cta === '' ? '' : o.cta || cta()}${o.pic || ''}</section>${o.body}</main>`, toc };
 }
-module.exports = { BOOK, vsl, spec, film, CC, CK, view, PG, K, R, ROOT, CAL, T, L, Q, win, bar, frame, pic, demo, row, note, strip3, cmp, faq, cta, page, slug, strip, ic, icon, tick, arrow };
+module.exports = { BOOK, vsl, spec, film, CC, CK, view, PG, K, R, ROOT, CAL, T, L, Q, win, bar, frame, pic, demo, row, note, strip3, cmp, faq, cta, close, page, slug, strip, ic, icon, tick, arrow };

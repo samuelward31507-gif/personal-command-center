@@ -31,7 +31,7 @@
       + '<p class="dq-n">You&rsquo;ll also get the Cinder newsletter: what we&rsquo;re building and practical tips for your business. Occasional emails. Unsubscribe anytime. <a href="/privacy" target="_blank">Privacy</a></p></form>'
       + '<div class="dq-2" hidden><h2 tabindex="-1">' + (VSL ? "Here&rsquo;s how it works" : "You&rsquo;re on the list") + '</h2><p class="dq-s">' + (VSL ? "Press play when you&rsquo;re ready." : "The video isn&rsquo;t up yet. To see it now, book a free 15-minute consultation and Sam will show you himself.") + '</p>'
       + '<div class="dq-v"><p><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8.5 5.6v12.8a.8.8 0 0 0 1.2.7l10.4-6.4a.8.8 0 0 0 0-1.4L9.7 4.9a.8.8 0 0 0-1.2.7z"/></svg><b>Sam&rsquo;s ' + LEN + ' walkthrough</b><span>Coming soon</span></p></div>'
-      + '<p class="dq-a"><a class="btn b1" href="https://cal.com/audit-call/15min" data-cta data-track="Book: demo">Book a free 15-minute consultation</a><button type="button" class="btn b2 dq-c">Close</button></p></div>';
+      + '<p class="dq-a"><a class="btn b1" href="https://cal.com/audit-call/15min" data-cta data-track="Book: demo">Book your free 15-minute consultation</a><button type="button" class="btn b2 dq-c">Close</button></p></div>';
     document.body.appendChild(d);
     var f = d.querySelector("form"), n = f.elements.namedItem("name"), em = f.elements.namedItem("email"), ro = f.elements.namedItem("role"), bz = f.elements.namedItem("business"), go = d.querySelector(".dq-b"), r = d.querySelector(".dq-r"), label = go.textContent;
     var bad = function (el, t) { r.textContent = t; if (el) { el.setAttribute("aria-invalid", "true"); el.focus(); } };

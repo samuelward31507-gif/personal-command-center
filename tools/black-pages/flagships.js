@@ -3,7 +3,7 @@
 // Motion: site/assets/build.js. A box with data-run steps through its states; data-on says in which states a piece shows.
 const SAMPLE = 'Sample client';
 const ic = { arrow: '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg>', tick: '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="m3.2 8.4 3 3 6.6-6.8"/></svg>', x: '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4 4 8 8m0-8-8 8"/></svg>' };
-const top = (g, n, h, p, c = '') => `<div class="fx-t${c}"><p class="eb"><em>${g}</em><b>${n}</b></p><h1>${h}</h1><p>${p}</p><div class="cta"><a class="btn b1" href="/book" data-cta>Book consultation</a><a class="btn b2" href="/free-audit">How the consultation works</a></div></div>`;
+const top = (g, n, h, p, c = '') => `<div class="fx-t${c}"><p class="eb"><em>${g}</em><b>${n}</b></p><h1>${h}</h1><p>${p}</p><div class="cta"><a class="btn b1" href="/book" data-cta>Book your free 15-minute consultation</a><a class="btn b2" href="/free-audit">How the consultation works</a></div></div>`;
 const win = (t, body, c = '') => `<div class="fw${c}"><div class="fb"><i></i><i></i><i></i><b>${t}</b><em>${SAMPLE}</em></div>${body}</div>`;
 const head = (h, s, c = '') => `<div class="fx-hd${c}"><h2>${h}</h2>${s ? `<p>${s}</p>` : ''}</div>`;
 const calls = rows => `<div class="co">${rows.map(r => `<div><h3>${r[0]}</h3><p>${r[1]}</p></div>`).join('')}</div>`;

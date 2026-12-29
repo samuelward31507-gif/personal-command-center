@@ -35,12 +35,14 @@ const AT = [[/^New leads/, 'New leads'], [/^Online presence/, 'Online'], [/^Refe
 const side = (m, title = '', n = 0) => { const l = SUB[m] || [], x = AT.find(a => a[0].test(title) && l.some(r => r[0] === a[1])), at = x ? x[1] : (l[0] || [])[0]; return `<p class="cc-k">${m}</p><ul>${l.map(r => `<li${r[0] === at ? ' class="on"' : ''}>${ph(r[1])}<span>${r[0]}</span>${r[2] && n ? `<i>${n}</i>` : ''}</li>`).join('')}</ul>`; };
 const FIND = `<p class="cc-f">${ph('magnifying-glass')}<span>Search</span><kbd>&#8984;K</kbd></p>`;
 /* o: ws, on (module), title, live, body, cls, ws may be a ready list for a concept site. The window is the CRM's own: places in a narrow rail, what's inside the place beside it, then the page. */
+/* the three dots of a Mac window. A plain window wears them in its own title bar; a CRM window has a slim bar above */
+const MW = '<p class="mw" aria-hidden="true"><i></i><i></i><i></i></p>';
 function cc(o) {
   const c = o.ws.concept, w = c ? [o.ws.n, o.ws.ini] : WS[o.ws], places = c ? ['Preview', 'Pages', 'Design', 'Bookings'] : SEVEN.concat(w[3]);
   const rail = `<div class="cc-1"><em>${w[1]}</em><ul>${places.map(m => `<li class="${m === o.on ? 'on' : ''}${!c && w[2][m] && m !== o.on ? ' dt' : ''}">${ph(MOD[m], m === o.on)}</li>`).join('')}</ul>${c ? '' : `<b>${w[5].replace('Dr. ', '')[0]}</b>`}</div>`;
   const name = `<span>${w[0]}</span>${c ? '' : '<i class="sm0">Sample</i>'}`;
   const words = `<div class="cc-2"><p class="cc-n">${w[0]}</p>${FIND}${c ? `<ul>${places.map(m => `<li${m === o.on ? ' class="on"' : ''}>${ph(MOD[m])}<span>${m}</span></li>`).join('')}</ul>` : side(o.on, o.title, w[2][o.on]) + `<p class="cc-k">Built for ${w[0].replace(/<s>.*<\/s>/, '').split(' ')[0]}</p><ul>${w[3].filter(m => m !== o.on).map(m => `<li>${ph(MOD[m])}<span>${m}</span></li>`).join('')}</ul>`}</div>`;
-  return `<div class="cc${o.cls ? ' ' + o.cls : ''}"><div class="cc-b"><span class="cc-w"><em>${w[1]}</em>${name}</span><span class="cc-t">${ph(MOD[o.on] || 'squares-four')}<span>${o.on}</span>${ph('caret-right')}<b>${o.title}</b></span><span class="cc-l">${c ? '' : '<i class="sm0">Sample</i>'}<!--demo--><span>${ph(c ? 'pencil-simple' : 'pulse')}${o.live || '6 <span>agents</span> active'}</span></span></div><div class="cc-m"><div class="cc-r" aria-hidden="true">${rail}${words}</div><div class="cc-c">${o.body}</div></div></div>`;
+  return `<div class="cc${o.cls ? ' ' + o.cls : ''}">${/\bnr\b/.test(o.cls || '') ? '' : MW}<div class="cc-b">${/\bnr\b/.test(o.cls || '') ? MW : ''}<span class="cc-w"><em>${w[1]}</em>${name}</span><span class="cc-t">${ph(MOD[o.on] || 'squares-four')}<span>${o.on}</span>${ph('caret-right')}<b>${o.title}</b></span><span class="cc-l">${c ? '' : '<i class="sm0">Sample</i>'}<!--demo--><span>${ph(c ? 'pencil-simple' : 'pulse')}${o.live || '6 <span>agents</span> active'}</span></span></div><div class="cc-m"><div class="cc-r" aria-hidden="true">${rail}${words}</div><div class="cc-c">${o.body}</div></div></div>`;
 }
 /* the CRM's stage ring, full: it's done */
 const DONE = '<svg class="pi sgm" viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="7" r="6.5"/><path d="m4.4 7.2 1.8 1.8 3.4-3.7" fill="none" stroke="#000" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
@@ -61,4 +63,4 @@ const card = (t, x, r, c = '') => `<section class="cd${c ? ' ' + c : ''}">${t ? 
 const kv = l => `<div class="kv">${l.map(r => `<p><span>${r[0]}</span><b>${r[1]}</b></p>`).join('')}</div>`;
 const split = (a, b, c = '') => `<div class="sp ${c}"><div>${a}</div><div>${b}</div></div>`;
 const ch = x => `<em class="chn">${x}</em>`; // the channel something came in on
-module.exports = { cc, ph, pill, stats, head, led, ask, th, ev, tbl, card, kv, split, ch, WS, site, side, FIND, DONE };
+module.exports = { MW, cc, ph, pill, stats, head, led, ask, th, ev, tbl, card, kv, split, ch, WS, site, side, FIND, DONE };

@@ -17,6 +17,21 @@
   addEventListener("keydown", function (e) { if (e.key === "Escape" && sd.classList.contains("open")) { menu(false); m.focus(); } });
   wide.addEventListener("change", function () { menu(false); }); addEventListener("pageshow", function (e) { if (e.persisted) menu(false); });
 
+  // A link that moves down this page closes the phone menu first. The small arrow opens what sits under a line.
+  sd.addEventListener("click", function (e) { var a = e.target.closest("a"); if (a && a.getAttribute("href")[0] === "#") menu(false); });
+  $$(".kd-b", sd).forEach(function (b) { b.onclick = function () { var o = b.getAttribute("aria-expanded") !== "true"; b.setAttribute("aria-expanded", o); b.nextElementSibling.hidden = !o; }; });
+
+  // The menu lights up the part of the page you are in. The page's own line steps back while it does.
+  var spy = []; $$("[data-spy]", sd).forEach(function (a) { a.dataset.spy.split(" ").forEach(function (id) { var s = id && document.getElementById(id); if (s) spy.push([s, a]); }); });
+  if (spy.length) {
+    var own0 = $$("nav [aria-current]", sd), nav0 = $("nav", sd), last0, wait = 0, look = function () {
+      wait = 0; var line = innerHeight * .36, at = null, best = -1e9; spy.forEach(function (p) { var y = p[0].getBoundingClientRect(), u = p[0].tagName === "LI" && p[0].parentNode.getBoundingClientRect(), t = y.top + (u ? y.height * (y.left - u.left) / u.width : 0); if (t < line && t > best) { best = t; at = p[1]; } });
+      if (innerHeight + scrollY > document.documentElement.scrollHeight - 40) spy.forEach(function (p) { if (p[0].id === "book") at = p[1]; });
+      if (at === last0) return; if (last0) last0.classList.remove("now"); last0 = at; if (at) at.classList.add("now"); own0.forEach(function (a) { a.classList.toggle("dim", !!at && a !== at); });
+      if (at && nav0.scrollHeight > nav0.clientHeight) { var r = at.getBoundingClientRect(), n = nav0.getBoundingClientRect(); if (r.top < n.top + 40 || r.bottom > n.bottom - 60) nav0.scrollTop += r.top - n.top - n.height / 2; }
+    }; addEventListener("scroll", function () { wait = wait || requestAnimationFrame(look); }, { passive: true }); addEventListener("load", look); look();
+  }
+
   // The build groups fold. Opening one closes the last one you opened.
   $$(".gb,.gx", sd).forEach(function (b) { b.onclick = function () { var o = b.getAttribute("aria-expanded") !== "true"; if (o) $$(".gb,.gx", sd).forEach(function (x) { x.setAttribute("aria-expanded", "false"); }); b.setAttribute("aria-expanded", o); }; });
 
