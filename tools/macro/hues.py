@@ -17,6 +17,7 @@ def dom(im):
     hs = np.deg2rad(hs); return np.rad2deg(np.arctan2(np.sin(hs).mean(), np.cos(hs).mean())) % 360
 out = {}
 for i, (page, st) in enumerate(PAGES):
+    if page.startswith('_'): continue  # a slot left empty on purpose, so a hue that turns part of the picture orange is not used
     target = HUES[(i * 4) % 11]; sat, val = TONES[i % 3]
     for k, src in enumerate((1, 4, 2, 5)):
         for suf in ('', '-phone'):
