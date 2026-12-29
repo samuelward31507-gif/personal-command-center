@@ -1478,3 +1478,11 @@ html body .pgm .vz.m-q>div span{color:#6f6a61!important}html body .pgm .vz.m-q>d
 @media(min-width:761px){.z2a-s p{width:19%}}
 /* v80: the films zoom, so nothing can be laid over the window from outside. No bar and no dots here until the films are re-filmed with the dots in them */
 .wp-f>.mw{display:none!important}
+/* v81: the films play by themselves; the round button only shows once someone has paused. Chapters under the bar: tap one to jump */
+.wp-f:not(.ask) .fbig{opacity:0!important;pointer-events:none!important}
+.wp-f .cplay-n{display:flex!important;flex-wrap:wrap;gap:4px 18px;margin:0 0 10px!important}
+.wp-f .cplay-n button{appearance:none;border:0;background:none;padding:6px 0;font:500 13.5px/18px Inter,sans-serif;letter-spacing:0;color:rgb(255 255 255/.55);cursor:pointer;text-align:left}
+.wp-f .cplay-n button.on{color:#fff}.wp-f .cplay-n button:focus-visible{outline:2px solid #fff;outline-offset:2px}
+@media(hover:hover){.wp-f .cplay-n button:hover{color:#fff}}
+@media(max-width:760px){.wp-f .cplay-n{display:grid!important;gap:0;margin:0 0 12px!important}.wp-f .cplay-n button{padding:9px 0;font:400 17px/22px var(--slab);letter-spacing:-.015em;border-top:1px solid rgb(255 255 255/.1)}.wp-f .cplay-n button:first-child{border:0}.wp-f .cplay-n button.on{color:#a9c0de}}
+@media(min-width:761px){.wp-f .cplay{padding-top:70px;background:linear-gradient(to top,rgb(0 0 0/.92) 0,rgb(0 0 0/.8) 46%,transparent)}}
