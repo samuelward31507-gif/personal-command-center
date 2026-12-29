@@ -312,6 +312,11 @@
       "permanent": true
     },
     {
+      "source": "/sites/included",
+      "destination": "/sites/pricing",
+      "permanent": false
+    },
+    {
       "source": "/demo/rueda",
       "destination": "/sites/work",
       "permanent": true
