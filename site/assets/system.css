@@ -281,3 +281,24 @@ html body .bks nav a,html body .bks nav a[aria-current]{font-size:14px!important
 /* Macro's mention: the word keeps the sentence's own color; only the underline and the small icon mark it */
 .pgm p .mention{color:inherit}.mention>svg{width:.86em;height:.86em;margin-right:.28em;vertical-align:-.1em}.pgm>.m-r>p:not(.m-ac):not(.by),.nd .nd-p>p:not(.m-e):not(.m-ac){color:#a8a8a8}
 .wfw .wf-n.if .d{max-width:calc(100% - 52px)}@media(max-width:760px){.pgm .wfw{padding-inline:22px}}
+/* ---- v9: Home as a service firm's page. A top bar, one column, the pitch in order ---- */
+body.tp .bks,body.tp .bkt,body.tp .stk{display:none!important}body.tp{--sdw:0px;--rr:0px;padding-left:0!important}
+.tb{position:sticky;top:0;z-index:40;background:rgb(0 0 0/.82);backdrop-filter:blur(14px) saturate(140%);border-bottom:1px solid rgb(255 255 255/.07)}
+.tb-in{display:flex;align-items:center;gap:28px;max-width:1168px;height:64px;margin:0 auto;padding:0 24px}.tb-l{display:flex;align-items:center;gap:9px;font:550 16px/20px Inter,system-ui,sans-serif;letter-spacing:-.01em;color:#fff;text-decoration:none;white-space:nowrap}.tb-l img{width:20px;height:20px}
+.tb nav{display:flex;gap:26px;margin-left:auto}.tb nav a{font:400 14.5px/20px Inter,system-ui,sans-serif;color:#a8a8a8;text-decoration:none;white-space:nowrap}@media(hover:hover){.tb nav a:hover{color:#fff}}
+.tb-b{display:inline-flex;align-items:center;height:40px;padding:0 18px;border-radius:999px;background:linear-gradient(165deg,#fff 35%,#ededee);box-shadow:inset 0 1px 0 #fff,0 10px 24px -12px rgb(0 0 0/.7);font:500 14px/20px Inter,system-ui,sans-serif;color:#0a0a0a;text-decoration:none;white-space:nowrap}.tb-b span+span{display:none}
+.tb-m{display:none;position:relative}.tb-m summary{display:grid;place-content:center;gap:6px;width:40px;height:40px;list-style:none;cursor:pointer}.tb-m summary::-webkit-details-marker{display:none}.tb-m summary i{display:block;width:20px;height:1.5px;background:#fff}
+.tb-m nav{position:absolute;right:0;top:48px;display:grid;gap:0;min-width:200px;margin:0;padding:8px;border-radius:14px;background:#141414;box-shadow:inset 0 0 0 1px rgb(255 255 255/.1),0 24px 56px -18px rgb(0 0 0/.8)}.tb-m nav a{padding:12px 12px;font-size:16px;color:#fff;border-radius:8px}
+@media(max-width:900px){.tb-in>nav{display:none}.tb-m{display:block;margin-left:0}.tb-b{margin-left:auto}.tb-b span:first-child{display:none}.tb-b span+span{display:inline}.tb-in{gap:8px;height:58px;padding:0 14px 0 18px}.tb-b{height:38px;padding:0 14px;font-size:13.5px}}
+html body.tp main.pgm{margin-left:auto!important;margin-right:auto!important;padding-left:0;padding-right:0;max-width:none;width:auto}
+body.tp .pgm>section,body.tp .fo-in{margin-inline:auto}body.tp .pgm .m-h{padding-top:88px;text-align:center}body.tp .pgm .m-h h1,body.tp .pgm .m-h .m-sub{margin-inline:auto}body.tp .pgm .m-h .m-cta{justify-content:center}
+body.tp .pgm .m-h .wfw{margin-top:64px}
+/* what you get: the heading holds still, the five results run down beside it */
+.v9-g{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:0 64px;align-items:start}.v9-g>div{position:sticky;top:112px}.v9-g>div p{margin-top:16px;max-width:22em;font-size:18px;line-height:1.6;color:#a8a8a8}
+.pgm .v9-g ul{margin:0;padding:0;list-style:none}.v9-g li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 24px;align-items:baseline;padding:30px 0;border-top:1px solid rgb(255 255 255/.1)}.v9-g li:last-child{border-bottom:1px solid rgb(255 255 255/.1)}
+.pgm .v9-g h3{grid-column:1;font:320 28px/1.2 var(--slab);letter-spacing:-.03em;color:#fff}.pgm .v9-g li p{grid-column:1;max-width:30em;font:370 17.5px/1.7 Inter,system-ui,sans-serif;color:#a8a8a8}
+.v9-g li a{grid-column:2;grid-row:1;display:inline-flex;align-items:center;gap:6px;font:450 15px/22px Inter,system-ui,sans-serif;color:#fff;text-decoration:none;white-space:nowrap}.v9-g li a span{text-decoration:underline;text-decoration-thickness:1px;text-decoration-color:rgb(255 255 255/.4);text-underline-offset:.22em}.v9-g li a svg{width:14px;height:14px;fill:#fff}
+.pgm .v9-h li h3{margin-top:22px;font:320 24px/1.25 var(--slab);letter-spacing:-.03em;color:#fff}.pgm .v9-h li p{margin-top:10px;font-size:17.5px;line-height:1.6;color:#a8a8a8}
+@media(max-width:860px){.v9-g{grid-template-columns:minmax(0,1fr);gap:28px}.v9-g>div{position:static}.v9-g li{grid-template-columns:minmax(0,1fr);padding:24px 0}.v9-g li a{grid-column:1;grid-row:auto;margin-top:6px;min-height:32px}.pgm .v9-g h3{font-size:23px}body.tp .pgm .m-h{padding-top:48px;text-align:left}body.tp .pgm .m-h h1,body.tp .pgm .m-h .m-sub{margin-inline:0}body.tp .pgm .m-h .wfw{margin-top:36px}
+.pgm .v9-h li{display:block}.pgm .v9-h li h3{margin-top:10px;font-size:21px}.pgm .v9-h li b{font-size:40px}}
+@media(max-width:430px){.tb-l span{display:none}.tb-l img{width:24px;height:24px}}.tb-in{min-width:0}body.tp{overflow-x:clip}

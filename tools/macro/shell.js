@@ -40,6 +40,9 @@ function shell(url, toc) {
     + `<aside class="bks" id="bks"><div class="bks-h"><a href="/" class="bks-l" aria-label="Cinder Revenue Company, home">${mk}</a></div><button type="button" class="btn b2 sm-d" data-demo-open>Request a demo</button><nav aria-label="Main">${nav}</nav></aside>`
     + (!/^\/(privacy|terms)$/.test(at) ? '' : `<aside class="rl" aria-label="Book, and where you are"><a class="btn b1" href="${CAL}" data-cta>Free 15-minute consultation</a><button type="button" class="btn b2" data-demo-open>Request a demo</button>${mid}</aside>`);
 }
+/* the simple top bar: a logo, four links, one button. Home uses it; the sidebar stays in the page, hidden, so nothing else breaks */
+const TOPNAV = [['#what-you-get', 'What you get'], ['#how-it-works', 'How it works'], ['/pricing', 'Pricing'], ['/story', 'About']];
+const top = () => `<header class="tb"><div class="tb-in"><a href="/" class="tb-l" aria-label="Cinder Revenue Company, home">${mk}</a><nav aria-label="Main">${TOPNAV.map(l => `<a href="${l[0]}">${l[1]}</a>`).join('')}</nav><a class="tb-b" href="${CAL}" data-cta data-track="Top bar"><span>Book your free 15-minute consultation</span><span>Free 15-minute consultation</span></a><details class="tb-m"><summary aria-label="Menu"><i></i><i></i></summary><nav aria-label="Menu">${TOPNAV.map(l => `<a href="${l[0]}">${l[1]}</a>`).join('')}</nav></details></div></header>`;
 const bar = `<div class="stk" id="stk" inert><a href="${CAL}" data-cta data-track="Phone bar">Free 15-minute consultation</a></div>`;
 const foot = bar + `<footer class="fo"><div class="fo-in"><p>&copy; 2026&ndash;2027 Cinder Revenue Company, Colorado</p><p>Sample client system</p><nav aria-label="Footer"><a href="/consultation">What the call covers</a><a href="/who-its-for">Who it&rsquo;s for</a><a href="/whats-new">Updates</a><a href="/data">Your data</a><a href="/app">Client sign in</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a></nav></div></footer>`;
-module.exports = { EMB, emb, chip, mention, ph, shell, foot, CAL, MENU, s, I };
+module.exports = { top, EMB, emb, chip, mention, ph, shell, foot, CAL, MENU, s, I };
