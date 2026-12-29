@@ -324,3 +324,12 @@ html body .bks nav a,html body .bks nav a[aria-current]{font-size:14px!important
 .pgm .m-bd{padding-top:8px!important}
 @media(max-width:900px){.hp{padding-bottom:32px}.hp>div:first-child{align-self:start}.hp-r{padding:24px 0 0;border-left:0;border-top:1px solid rgb(255 255 255/.14);gap:20px;flex-direction:column-reverse}.pgm .hp .hp-w{padding:0;border:0}}
 html body .pgm.pgm>.m-bd{padding:40px 24px 0!important;margin-top:0!important}@media(max-width:760px){html body .pgm.pgm>.m-bd{padding:28px 0 0!important}}
+
+/* v14: the hero emblem is the drawing alone, large, in two tones of white */
+.hp-r{gap:28px}
+.hp-e{align-self:center;padding:0;background:none!important;box-shadow:none;border-radius:20px;margin:auto 0}
+.hp-e svg{display:block;width:132px;height:132px;fill:#fff;color:#fff;opacity:1;transition:transform .2s cubic-bezier(.23,1,.32,1)}
+.hp-e:hover svg{transform:scale(1.04)}.hp-e:active svg{transform:scale(.97)}
+.pgm .hp .hp-l{margin-top:16px;font-size:15.5px;line-height:22px}.hp-l a{display:inline-flex;align-items:center;gap:6px;color:#fff;text-decoration:underline;text-decoration-color:rgb(255 255 255/.35);text-underline-offset:4px}.hp-l a:hover{text-decoration-color:#fff}.hp-l svg{width:15px;height:15px}
+@media(max-width:900px){.hp-r{flex-direction:column}.hp-e{align-self:flex-start;margin:0}.hp-e svg{width:84px;height:84px}}
+.hp-l svg{fill:currentColor;stroke:currentColor}
