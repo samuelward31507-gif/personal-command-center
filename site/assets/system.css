@@ -351,3 +351,15 @@ html body .pgm.pgm>.m-bd{padding:40px 24px 0!important;margin-top:0!important}@m
 /* the top of Home: one line under the headline, the button, one quiet row */
 .m-home .m-h .m-sub{max-width:34em;margin-inline:auto;text-wrap:balance}
 .m-home .m-h .m-pf{margin-top:26px;font-size:14.5px;color:#a1a1aa}
+
+/* v17: Home. What we build as six plain rows, each with the menu's own icon */
+.pgm>.m-bl{max-width:1168px;margin:0 auto;padding:120px 24px 24px;text-align:left}
+.pgm>.m-bl>p{margin-top:14px;color:#a1a1aa;font-size:17.5px;line-height:1.6}
+.m-bl ul{list-style:none;margin:44px 0 0;padding:0;border-top:1px solid rgb(255 255 255/.1)}
+.m-bl li a{display:grid;grid-template-columns:28px minmax(0,260px) minmax(0,1fr) 20px;align-items:center;gap:20px;padding:22px 6px;border-bottom:1px solid rgb(255 255 255/.1);color:#fff;text-decoration:none;transition:background .15s cubic-bezier(.23,1,.32,1),padding .2s cubic-bezier(.23,1,.32,1)}
+.m-bl li a:hover{background:rgb(255 255 255/.04);padding-inline:14px}
+.m-bl li svg.ph{width:24px;height:24px;fill:#e4e4e7}
+.m-bl li b{font:320 25px/1.2 var(--slab);letter-spacing:-.02em}
+.m-bl li span{font-size:17px;line-height:1.5;color:#a1a1aa}
+.m-bl li a>svg:last-child{width:18px;height:18px;fill:#8b8b93;justify-self:end}
+@media(max-width:760px){.pgm>.m-bl{padding:72px 20px 8px}.m-bl ul{margin-top:28px}.m-bl li a{grid-template-columns:24px minmax(0,1fr) 18px;gap:6px 14px;padding:18px 2px}.m-bl li b{font-size:21px}.m-bl li span{grid-column:2/3;font-size:15.5px}.m-bl li a>svg:last-child{grid-row:1;grid-column:3}}
