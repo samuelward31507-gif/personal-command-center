@@ -232,7 +232,7 @@ const face=v=>{v=cl(v);v=v*v*(3-2*v);const x=v*46;$('.run path').forEach((p,i)=>
 // the lines are measured from where the cards actually sit: a dot where each one leaves, an arrowhead where it lands
 const box=F=>{const b=F.getBoundingClientRect();return e=>{const r=e.getBoundingClientRect(),l=r.left-b.left,t=r.top-b.top;return{l,t,r:l+r.width,b:t+r.height,x:l+r.width/2,y:t+r.height/2}}},
 lay=(F,ps)=>{const b=F.getBoundingClientRect(),W=$('.wire',F)[0];W.setAttribute('viewBox',`0 0 ${b.width} ${b.height}`);const hd=([x,y,k])=>k==='o'?`M${x-3} ${y}a3 3 0 1 0 6 0a3 3 0 1 0 -6 0`:k==='d'?`M${x-6} ${y-7}L${x} ${y}L${x+6} ${y-7}`:k==='l'?`M${x+7} ${y-6}L${x} ${y}L${x+7} ${y+6}`:`M${x-7} ${y-6}L${x} ${y}L${x-7} ${y+6}`;W.innerHTML=ps.map(p=>`<path class=b d="${p.d}"/>`).join('')+ps.map(p=>`<path class=d d="${p.d}"/>`).join('')+ps.map(p=>`<path class=h d="${hd(p.e)}"/>`).join('')+ps.map(p=>p.s?`<circle class=o cx=${p.s[0]} cy=${p.s[1]} r=4.5 />`:'').join('');for(const p of $('.d',W)){const n=p.getTotalLength();p.style.strokeDasharray=`${n} ${n}`;p.dataset.n=n}},
-run=(F,i,x)=>{const d=$('.d',F)[i],h=$('.h',F)[i];x=cl(x);d.style.strokeDashoffset=d.dataset.n*(1-x);d.style.opacity=x>0?1:0;h.style.opacity=x>.985?1:0},
+run=(F,i,x)=>{const d=$('.d',F)[i],h=$('.h',F)[i];x=cl(x);if(!small())x=x*x*(3-2*x);d.style.strokeDashoffset=d.dataset.n*(1-x);d.style.opacity=x>0?1:0;h.style.opacity=x>.985?1:0},
 sx=(x,y,X,Y)=>{const m=(x+X)/2;return`M${x} ${y}C${m} ${y} ${m} ${Y} ${X} ${Y}`},sy=(x,y,X,Y)=>{const m=(y+Y)/2;return`M${x} ${y}C${x} ${m} ${X} ${m} ${X} ${Y}`};
 const wire=()=>{{const F=$('.flow')[0],q=box(F),sr=$('.src',F)[0],ou=$('.out',F)[0],S=q($('img',sr)[0]),M=q($('img',ou)[0]),A=q(sr),Z=q(ou),li=$('li',F),L=li.map(q),I=li.map(e=>q($('img',e)[0])),ax=S.l+(S.r-S.l)*.735,ay=S.t+(S.b-S.t)*.44,zx=M.l+(M.r-M.l)*.12,zy=M.t+(M.b-M.t)*.44,cx=(L[0].l+L[1].r)/2;
  lay(F,small()?[{d:`M${cx} ${A.b+12}V${M.t-10}`,s:[cx,A.b+12],e:[cx,M.t-10,'d']},...I.map((e,i)=>{const l=i%2===0,X=l?L[i].r+2:L[i].l-2,k=l?-1:1;return{d:`M${cx} ${e.y-26}C${cx} ${e.y-6} ${cx+k*6} ${e.y} ${X} ${e.y}`,e:[X,e.y,l?'l':'r']}})]:[...L.map(e=>({d:sx(ax,ay,e.l-8,e.y),s:[ax,ay],e:[e.l-8,e.y,'r']})),...L.map(e=>({d:sx(e.r,e.y,zx,zy),s:[e.r,e.y],e:[zx,zy,'r']}))])}
@@ -240,14 +240,20 @@ const wire=()=>{{const F=$('.flow')[0],q=box(F),sr=$('.src',F)[0],ou=$('.out',F)
 const lit=(e,x)=>e.style.setProperty('--o',(.18+.82*cl(x)).toFixed(3));
 const flow=v=>{v=cl(v);const F=$('.flow')[0],li=$('li',F);if(small()){run(F,0,v/.94);li.forEach((l,i)=>{const s=.20+(i>>1)*.36;run(F,i+1,(v-s)/.12);lit(l,(v-s-.08)/.12)})}else for(let i=0;i<4;i++){run(F,i,(v-i*.03)/.36);run(F,i+4,(v-.52-i*.03)/.34);lit(li[i],(v-.30-i*.03)/.14)}$('.out',F)[0].style.setProperty('--o',cl((v-.90)/.10).toFixed(3))};
 const tree=v=>{v=cl(v);const F=$('.tree')[0];if(!F)return;$('.lens span',F).forEach((l,i)=>{run(F,i,(v-.04-i*.08)/.2);lit(l,(v-i*.08)/.08)});$('.acts li',F).forEach((l,i)=>{run(F,i+4,(v-.50-i*.05)/.32);lit(l,(v-.78-i*.05)/.1)})};
+// played once: starts when it is properly on screen, runs on time not scroll, never rewinds. scrolled straight past, it is simply finished
+// cap holds the tall phone diagram at the next picture until that picture is on screen
+const plays=[],busy=()=>plays.some(p=>p.on&&p.v<p.cap()),play=(e,ms,at,set,o={})=>plays.push({e,ms,at,set,v:0,on:0,cap:()=>1,free:()=>1,...o}),
+clock=dt=>{const V=innerHeight,end=scrollY+V>=document.documentElement.scrollHeight-4;for(const p of plays){if(p.v>=1)continue;const b=p.e.getBoundingClientRect();if(b.bottom<0){p.on=1;p.set(p.v=1);continue}if(!p.on&&(b.top+b.height*p.at<V*(small()?.74:.84)||end)&&p.free())p.on=1;if(!p.on)continue;const v=Math.min(p.cap(),p.v+dt/p.ms);if(v>p.v)p.set(p.v=v)}};
+{const F=$('.flow')[0],li=$('li',F),seen=e=>e.getBoundingClientRect().top<innerHeight*(small()?.74:.8);let c=0;
+ play(F,2600,small()?.2:.62,flow,{cap:()=>!small()?1:c=Math.max(c,seen($('.out',F)[0])?1:seen(li[2])?.88:seen(li[0])?.52:.17)});
+ let was=null;$('.moves li').forEach(e=>{const ls=$('i',e),n=ls.length,T=160+n*65,ms=T+380,me=was;play(e,ms,0,v=>{const x=v*ms;e.style.setProperty('--x',out(cl(x/480)).toFixed(4));type(ls,x,160,T);e.style.setProperty('--t',cl((x-T)/380).toFixed(3))},{free:()=>!me||me.v*me.ms>=me.T,T});was=plays.at(-1)});
+ $('.glow').forEach(e=>play(e,520,.5,v=>e.style.setProperty('--x',(1-out(v)).toFixed(4))));
+ play($('.clk')[0],1900,.5,face)}
 const measure=()=>{V=innerHeight;clear();travel=Math.max(1,stage.offsetHeight-$('.hold')[0].offsetHeight);const max=document.documentElement.scrollHeight-V;items=[];shots();
  for(const f of films){if(f.el.dataset.film==='front'){const[t,h]=top(f.el);items.push({p:s=>0,set:()=>f.reel.to(0),t,h,reel:f.reel});continue}const[t,h]=top(f.el);const a=t-V*.92,b=Math.min(t+h/2-V*.52,max-24);items.push({p:s=>(s-a)/(b-a),set:p=>{f.reel.to(p)},t,h,reel:f.reel})}
  const slide=(e,p)=>{const i=e;let l=-1;items.push({p,set:v=>{v=(1-out(cl(v))).toFixed(4);if(v!==l){l=v;i.style.setProperty('--x',v)}}})};
  if(!small())$('.pc').forEach(e=>{const[t]=top(e);if(!e.offsetParent)return;const d=+getComputedStyle(e).getPropertyValue('--d')||0,a=t-V*(.98-d*.05),b=t-V*(.60-d*.05);slide(e,s=>(s-a)/(b-a))});
- {const u=$('.flow')[0],[t,h]=top(u),a=t-V*.80,b=small()?t+h-V*.72:Math.max(a+V*.5,t+h-V*.92);wire();items.push({p:s=>(s-a)/(b-a),set:flow})}if($('.tree')[0]){const u=$('.tree')[0],[t,h]=top(u),a=t-V*.62,b=Math.max(a+V*.45,t+h-V*.90);items.push({p:s=>(s-a)/(b-a),set:tree})}
- {const k=$('.clk')[0],[t,h]=top(k),a=Math.min(t+h*.35-V*.92,max-V*.42),b=Math.min(t+h*.5-V*.46,max-40);items.push({p:s=>(s-a)/(b-a),set:face})}
- $('.glow').forEach(e=>{const[t,h]=top(e),a=t+h/2-V*.92,b=t+h/2-V*.62;slide(e,s=>(s-a)/(b-a))});
- $('.moves li').forEach(e=>{const[t]=top(e),a=t-V*.88,b=t-V*.44,ls=$('i',e);items.push({p:s=>(s-a)/(b-a),set:v=>{v=cl(v);e.style.setProperty('--x',out(cl(v/.7)).toFixed(4));type(ls,v,.08,.86);e.style.setProperty('--t',cl((v-.62)/.38).toFixed(3))}})})};
+ wire();plays.forEach(p=>p.set(p.v))};
 const films=$('.film').map(el=>({el,reel:new Live($('canvas',el)[0],el.dataset.film,0,flat)})),shots=()=>films.forEach(f=>{const n=f.el.dataset.film;f.reel.shot(small()||n==='clock'?n+'p':n)});
 const paint=()=>{hero.to(S/(travel*.97));for(const i of items)i.set(i.p(S));for(const i of items)if(i.reel&&!i.reel.on&&!lite&&hero.on&&S>i.t-V*3)i.reel.load()};
 const calm=()=>Math.abs(scrollY-S)<.3;
@@ -255,8 +261,8 @@ const all=()=>[hero,...films.map(f=>f.reel)],sharp=v=>{for(const r of all())if(r
 const move=dt=>{const d=scrollY-S;S=Math.abs(d)>V*3||Math.abs(d)<.3?scrollY:S+d*(1-Math.exp(-dt/90));paint()};
 // if a device cannot keep up it draws a little softer while moving, then snaps back to full sharpness at rest; if softer is no faster (low power mode), it stays sharp
 const tick=t=>{raf=0;const gap=was?t-was:16;was=t;const dt=Math.min(gap,64);if(!fixed&&all().some(r=>r.live)){slow=slow*.88+Math.min(gap,50)*.12;if(tried&&++since>24){if(slow>tried*.85){q=1;fixed=1}tried=0}else if(!tried&&slow>25&&q>.5){tried=slow;since=0;q=Math.max(.5,q*.7)}}
- if(q<1&&!calm())sharp(q);move(dt);step();if(!calm()||Math.abs(want()-cur)>.0003){clearTimeout(rest);wake()}else{was=0;clearTimeout(rest);rest=setTimeout(()=>sharp(1),120)}};function wake(){if(go&&!raf)raf=requestAnimationFrame(tick)}
-window.frame=()=>{move(16.7);step()};window.town={all,get q(){return q}};
+ if(q<1&&!calm())sharp(q);move(dt);step();clock(dt);if(!calm()||busy()||Math.abs(want()-cur)>.0003){clearTimeout(rest);wake()}else{was=0;clearTimeout(rest);rest=setTimeout(()=>sharp(1),120)}};function wake(){if(go&&!raf)raf=requestAnimationFrame(tick)}
+window.frame=()=>{move(16.7);step();clock(16.7)};window.plays=plays;window.town={all,get q(){return q}};
 
 // the route
 const T=$('.town')[0],svg=$('svg',T)[0],lots=$('.lot',T);let stopAt=[],P,C,L,segs,stops,shop,H,cur=0,phone;
