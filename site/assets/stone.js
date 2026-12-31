@@ -22,7 +22,7 @@
     var edge = function () { var a = sc.scrollLeft, z = a + sc.clientWidth, l = 0, r = 0; T.forEach(function (t) { var s = t.offsetLeft, e = s + t.offsetWidth; if (s < a - 2 && e > a) l = e - a; if (e > z + 2 && s < z) r = z - s; }); sc.classList.toggle("l", l > 0); sc.classList.toggle("r", r > 0); sc.style.setProperty("--fl", l + "px"); sc.style.setProperty("--fr", r + "px"); }; sc.addEventListener("scroll", edge, { passive: true }); addEventListener("resize", edge); edge();
     T.forEach(function (t, i) { t.onclick = function () { go(i); }; });
     if ("IntersectionObserver" in window) new IntersectionObserver(function (e, o) { if (e[e.length - 1].isIntersecting) { bar.closest(".wp-h").classList.add("go"); o.disconnect(); } }, { threshold: .3 }).observe(bar.closest(".wp-h")); else bar.closest(".wp-h").classList.add("go");
-    films = intros(P); $(".nx", bar).onclick = function () { go(at + 1); };
+    films = reels(P); $(".nx", bar).onclick = function () { go(at + 1); };
     // the hero moves on by itself every 7 seconds until someone picks a tab; it waits while the pointer is on it, the page is hidden or it is off screen
     var fig = bar.closest("[data-auto]"), seen = true, hold = false, auto = 0, quit = function () { clearInterval(auto); auto = 0; if (fig) fig.classList.remove("au"); };
     if (fig && !still.matches) { fig.classList.add("au"); auto = setInterval(function () { if (!document.hidden && seen && !hold) go(at + 1); }, 8000);
@@ -66,22 +66,25 @@
     b.onclick = function () { var off = b.classList.toggle("off"); b.textContent = off ? "Play" : "Pause"; v.forEach(function (x) { if (off) x.pause(); else if (x.getClientRects().length) { var p = x.play(); if (p) p.catch(function () {}); } }); };
     matchMedia("(max-width:760px)").addEventListener("change", function () { v.forEach(function (x) { x.load(); }); }); // the browser picks the right file again
   });
-  // /sites: each tab plays that website's own opening, from the first frame, when you get to it or pick it. With motion off the finished page is shown.
-  function intros(P) {
-    var B = P.map(function (p) { return $("[data-intro]", p); }); if (!B[0]) return null; if (matchMedia("(prefers-reduced-motion:reduce)").matches) return null;
-    var phone = matchMedia("(max-width:760px)"), V = [], near = false, seen = false, now = 0, timer;
-    var make = function (i) {
-      if (V[i]) return V[i]; var v = document.createElement("video"); v.muted = true; v.defaultMuted = true; v.playsInline = true; v.setAttribute("muted", ""); v.setAttribute("playsinline", ""); v.preload = "auto"; v.tabIndex = -1; v.setAttribute("aria-hidden", "true");
-      v.src = "/media/sites/intro/" + B[i].dataset.intro + (phone.matches ? "-phone" : "-desktop") + ".mp4?v=2"; v.addEventListener("loadeddata", function () { B[i].classList.add("on"); }); v.addEventListener("error", function () { B[i].classList.remove("on"); }); B[i].appendChild(v); return V[i] = v;
-    };
-    var still = function (i) { B[i].classList.remove("on"); };
-    var play = function (i) { now = i; if (!near) return; clearTimeout(timer); var v = make(i); if (v.readyState > 1) B[i].classList.add("on"); if (v.currentTime) v.currentTime = 0; var p = v.play(); if (p) p.catch(function () { still(i); }); // a phone saving power may refuse: the finished page stays
-      timer = setTimeout(function () { V.forEach(function (o, k) { if (o && k !== i) { o.pause(); o.currentTime = 0; } }); B.forEach(function (x, k) { if (k !== i) make(k); }); }, 420); };
-    var card = $(".wp-h");
-    new IntersectionObserver(function (e) { near = e[e.length - 1].isIntersecting; if (near) make(now); }, { rootMargin: "400px 0px" }).observe(card);
-    new IntersectionObserver(function (e, o) { if (!e[e.length - 1].isIntersecting) return; o.disconnect(); near = true; if (!seen) { seen = true; play(now); } }, { threshold: .3 }).observe(card);
-    phone.addEventListener("change", function () { V.forEach(function (v) { if (v) v.remove(); }); V = []; B.forEach(function (x, k) { still(k); }); if (seen) play(now); });
-    return function (i) { seen = true; near = true; play(i); };
+  // /sites: each tab is a video of that website, scrolled top to bottom. Nothing plays or downloads until you press play. After that, picking another tab plays that one.
+  function reels(P) {
+    var B = P.map(function (p) { return $("[data-reel]", p); }); if (!B[0]) return null;
+    var phone = matchMedia("(max-width:760px)"), V = [], now = 0, rolling = false, svg = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.2v13.6L19 12z" fill="currentColor"/></svg>';
+    var K = B.map(function (b, i) { var k = document.createElement("button"), r = document.createElement("div"); k.type = "button"; k.className = "rl-b"; k.innerHTML = "<span>" + svg + "</span>"; k.setAttribute("aria-label", "Play the " + b.dataset.name + " website video"); r.className = "rl-p"; r.innerHTML = '<i></i><input type="range" min="0" max="1000" value="0" aria-label="Move through the video">'; b.append(k, r);
+      k.onclick = function () { var v = V[i]; if (v && !v.paused) { rolling = false; v.pause(); } else { rolling = true; start(i); } };
+      var x = $("input", r); x.oninput = function () { var v = V[i]; if (v && v.duration) { v.currentTime = x.value / 1000 * v.duration; draw(i); } }; return k; });
+    var draw = function (i) { var v = V[i], k = v.duration ? v.currentTime / v.duration : 0; $(".rl-p i", B[i]).style.transform = "scaleX(" + k + ")"; $(".rl-p input", B[i]).value = k * 1000; };
+    var tick = function (i) { return function f() { draw(i); if (!V[i].paused) requestAnimationFrame(f); }; };
+    var make = function (i) { if (V[i]) return V[i]; var v = document.createElement("video"), b = B[i]; v.muted = v.defaultMuted = v.playsInline = true; v.setAttribute("muted", ""); v.setAttribute("playsinline", ""); v.preload = "auto"; v.tabIndex = -1; v.setAttribute("aria-hidden", "true"); v.src = "/media/sites/reel/" + b.dataset.reel + (phone.matches ? "-phone" : "-desktop") + ".mp4?v=1";
+      v.onplaying = function () { b.classList.add("on", "run"); b.classList.remove("wait"); K[i].setAttribute("aria-label", "Pause the video"); tick(i)(); };
+      v.onwaiting = function () { b.classList.add("wait"); }; v.onpause = function () { b.classList.remove("run", "wait"); K[i].setAttribute("aria-label", "Play the " + b.dataset.name + " website video"); };
+      v.onended = function () { rolling = false; b.classList.remove("on", "run"); }; v.onerror = function () { rolling = false; b.classList.remove("on", "run", "wait"); };
+      b.insertBefore(v, K[i]); return V[i] = v; };
+    var start = function (i) { var v = make(i); if (v.ended) v.currentTime = 0; B[i].classList.add("wait"); var p = v.play(); if (p) p.catch(function () { B[i].classList.remove("wait"); }); };
+    var stop = function (i) { var v = V[i]; if (!v) return; v.pause(); v.currentTime = 0; B[i].classList.remove("on", "run", "wait"); };
+    if ("IntersectionObserver" in window) new IntersectionObserver(function (e) { var see = e[e.length - 1].isIntersecting, v = V[now]; if (!v || !rolling) return; if (see) start(now); else v.pause(); }, { threshold: .15 }).observe($(".wp-h"));
+    phone.addEventListener("change", function () { V.forEach(function (v, i) { if (v) { stop(i); v.remove(); } }); V = []; rolling = false; });
+    return function (i) { var go = rolling; B.forEach(function (b, k) { if (k !== i) stop(k); }); now = i; if (go) start(i); };
   }
   var L = $$(".rl-t a");
   if (L.length) {
